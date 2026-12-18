@@ -58,9 +58,19 @@ export const ENDED_WITHIN: readonly EndedWithin[] = ['30', '90', '365']
 export type TeamStatus = 'pending' | 'overdue'
 export const TEAM_STATUSES: readonly TeamStatus[] = ['pending', 'overdue']
 
-/** Committee actions' lists: To verify or I'm involved; To do when absent. */
-export type ActionList = 'verify' | 'involved'
-export const ACTION_LISTS: readonly ActionList[] = ['verify', 'involved']
+/**
+ * Committee actions' Your part (2026-12-15, one table): the actions given to you, those you verify, those you are named
+ * on. In the address as `list`, comma-separated: absent for the two that need you (given to you, to verify), `all`
+ * for no narrowing. The old `list=verify` and `list=involved` read as that part alone.
+ */
+export type ActionList = 'mine' | 'verify' | 'involved'
+export const ACTION_LISTS: readonly ActionList[] = ['mine', 'verify', 'involved']
+export const DEFAULT_ACTION_LISTS: readonly ActionList[] = ['mine', 'verify']
+const ALL_ACTIONS = 'all'
+
+/** Committee actions' order: due first (absent), or the latest update first. */
+export type ActionSortParam = 'changed'
+export const ACTION_SORTS: readonly ActionSortParam[] = ['changed']
 
 /** Committee actions' Status: the word each action shows. */
 export type RagFilter = 'overdue' | 'due_soon' | 'at_risk' | 'on_track' | 'to_verify'
@@ -75,8 +85,8 @@ export const MAX_WORDS = 200
 /** What the Inbox's address keeps. Defaults are left out. */
 export interface InboxSearch {
   tab?: InboxTab
-  /** Waiting for you: the order. The old `assigned` reads as `newest`. */
-  sort?: TaskSort
+  /** Waiting for you: the order (the old `assigned` reads as `newest`); Committee actions: `changed`, else due first. */
+  sort?: TaskSort | ActionSortParam
   /** Waiting for you, Drafts, Ongoing, Ended: memo type ids, comma-separated in the address (see [typesOf]). */
   type?: string
   /** Waiting for you: the Due filter. */
@@ -103,8 +113,8 @@ export interface InboxSearch {
   unit?: string
   /** Team: the person. */
   person?: string
-  /** Committee actions: the list. */
-  list?: ActionList
+  /** Committee actions: Your part, comma-separated, or `all` (see [actionListsOf]). */
+  list?: string
   /** Committee actions: the committee. */
   forum?: string
   /** Committee actions: the words shown, comma-separated (see [ragsOf]). */
@@ -198,7 +208,11 @@ export function parseInboxSearch(search: Record<string, unknown>): InboxSearch {
     case 'actions':
       return compact({
         tab,
-        list: oneOf(ACTION_LISTS, search.list),
+        list:
+          search.list === ALL_ACTIONS
+            ? ALL_ACTIONS
+            : actionListParam(many(ACTION_LISTS, search.list)?.split(',') ?? DEFAULT_ACTION_LISTS),
+        sort: oneOf(ACTION_SORTS, search.sort),
         forum: id(search.forum),
         rag: many(RAG_FILTERS, search.rag),
       })
@@ -234,6 +248,19 @@ export function asksOf(search: InboxSearch): AskFilter[] {
 /** Ended's outcomes. */
 export function outcomesOf(search: InboxSearch): Outcome[] {
   return (many(OUTCOMES, search.outcome)?.split(',') ?? []) as Outcome[]
+}
+
+/** Committee actions' Your part: the parts listed, none for every part. */
+export function actionListsOf(search: InboxSearch): ActionList[] {
+  if (search.list === ALL_ACTIONS) return []
+  return (many(ACTION_LISTS, search.list)?.split(',') ?? [...DEFAULT_ACTION_LISTS]) as ActionList[]
+}
+
+/** The `list` parameter for [lists]: none for the default two, `all` for none chosen. */
+export function actionListParam(lists: readonly string[]): string | undefined {
+  const picked = ACTION_LISTS.filter((l) => lists.includes(l))
+  if (picked.length === 0) return ALL_ACTIONS
+  return picked.join(',') === DEFAULT_ACTION_LISTS.join(',') ? undefined : picked.join(',')
 }
 
 /** Committee actions' words. */

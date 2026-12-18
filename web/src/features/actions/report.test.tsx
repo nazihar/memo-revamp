@@ -155,6 +155,7 @@ function reportHandler(body: ActionReportResponse = report) {
   server.use(
     sessionHandler(signedInSession()),
     accessHandler([]),
+    http.get(`${API}/meetings/m4`, () => HttpResponse.json<MeetingResponse>(meeting)),
     http.get(`${API}/meetings/m4/action-report`, ({ request }) => {
       const revision = new URL(request.url).searchParams.get('revision')
       asked.push(revision)
@@ -169,70 +170,90 @@ describe('the action taken report (Phase 4 E07 T11, flow AO)', () => {
     reportHandler()
     const { container } = renderRoute('/meetings/m4/action-report')
     expect(
-      await screen.findByRole(
-        'heading',
-        { level: 1, name: 'Action taken report — Board Risk Committee, BRC 4/2026' },
-        { timeout: 5000 },
-      ),
+      await screen.findByRole('heading', { level: 1, name: 'Action taken report for BRC 4/2026' }, { timeout: 5000 }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/Built when the agenda was published on November 28, 2026 at/)).toHaveTextContent(
-      'It does not change.',
-    )
-    expect(screen.getByText('“Since the last meeting” means since BRC 3/2026 began.')).toBeInTheDocument()
+    expect(screen.getByText('Revision 2')).toBeInTheDocument()
+    expect(await screen.findByText('Meeting on Dec 12, 2026')).toBeInTheDocument()
+    expect(screen.getByText(/^Built Nov 28, 2026, /)).toBeInTheDocument()
+    const stands = screen.getByRole('region', { name: 'Where the report stands' })
+    expect(stands).toHaveTextContent(/Built when the agenda was published on Nov 28, 2026 at/)
+    expect(stands).toHaveTextContent('It does not change. “Since the last meeting” means since BRC 3/2026 began.')
     expect(
       within(screen.getByRole('article'))
         .getAllByRole('heading', { level: 2 })
         .map((h) => h.textContent),
     ).toEqual([
-      '1. Proposed to close (1) — the committee is asked to agree',
+      '1. Proposed to close (1)',
       '2. Overdue (1)',
       '3. Open (0)',
-      '4. Closed since the last meeting, for noting (1)',
-      '5. Cancelled since the last meeting, for noting (1)',
+      '4. Closed since the last meeting (1)',
+      '5. Cancelled since the last meeting (1)',
       '6. Corrections to earlier minutes (1)',
+      'About this report',
       'Key',
     ])
-    const toClose = screen.getByRole('region', { name: /^1\. Proposed to close/ })
-    expect(within(toClose).getByRole('link', { name: 'BRC A9/2026' })).toHaveAttribute('href', '/actions/a9')
-    expect(toClose).toHaveTextContent('Done, to be verified')
+    const toClose = screen.getByRole('region', { name: '1. Proposed to close (1)' })
+    expect(toClose).toHaveTextContent('The committee is asked to agree.')
+    expect(within(toClose).getByRole('link', { name: 'Revise the liquidity contingency plan' })).toHaveAttribute(
+      'href',
+      '/actions/a9',
+    )
+    expect(toClose).toHaveTextContent('Marked done')
     expect(toClose).toHaveTextContent(
       'Owner: Head of Treasury (held by A. Karim) · Done Dec 2, 2026 · BRC 3/2026, item 7',
     )
     expect(toClose).toHaveTextContent('Dec 2, 2026: “Plan revised and approved by ALCO on 1 Dec.”')
     const memos = within(toClose).getByRole('list', { name: 'Follow-up memos, as they stand now' })
+    expect(within(memos).getByRole('link', { name: 'MEMO/2026/0412 — Revised liquidity plan' })).toHaveAttribute(
+      'href',
+      '/memos/mm1',
+    )
+    expect(within(memos).getByRole('link', { name: 'Treasury note' })).toHaveAttribute('href', '/memos/mm2')
     expect(
-      within(memos).getByRole('link', { name: 'Memo MEMO/2026/0412: Revised liquidity plan (Approved)' }),
-    ).toHaveAttribute('href', '/memos/mm1')
-    expect(
-      within(memos).getByRole('link', { name: 'Memo not yet numbered: Treasury note (Draft)' }),
-    ).toBeInTheDocument()
-    expect(screen.getByText('Due within 10 working days, at risk, or no recent update')).toBeInTheDocument()
+      within(memos)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['MEMO/2026/0412 — Revised liquidity planApproved', 'Treasury noteDraft'])
     const overdue = screen.getByRole('region', { name: '2. Overdue (1)' })
     expect(overdue).toHaveTextContent('due Oct 30, 2026 (originally Oct 15, 2026, revised twice)')
     expect(overdue).toHaveTextContent('Overdue')
     expect(screen.getByRole('region', { name: '3. Open (0)' })).toHaveTextContent('None.')
-    const cancelled = screen.getByRole('region', { name: /^5\. Cancelled/ })
+    expect(screen.getByRole('region', { name: '4. Closed since the last meeting (1)' })).toHaveTextContent(
+      'For noting.',
+    )
+    const cancelled = screen.getByRole('region', { name: '5. Cancelled since the last meeting (1)' })
+    expect(cancelled).toHaveTextContent('For noting.')
     expect(cancelled).toHaveTextContent('Cancelled: risk accepted')
     expect(cancelled).toHaveTextContent('“Superseded by the new risk appetite.”')
     expect(screen.getByRole('region', { name: /^6\. Corrections/ })).toHaveTextContent(
       'BRC 2/2026, item 4: the amount read BDT 50 crore (approved November 15, 2026)',
     )
     expect(screen.getByText('And 2 more open actions: see the committee’s tracker.')).toBeInTheDocument()
-    expect(
-      screen.getByText('1 action was held back by the secretary. Only officers see this line.'),
-    ).toBeInTheDocument()
+    // About this report: the meeting and committee as links, the other revisions, when it was built, since, held back.
+    const about = screen.getByRole('region', { name: 'About this report' })
+    expect(within(about).getByRole('link', { name: 'BRC 4/2026' })).toHaveAttribute('href', '/meetings/m4')
+    expect(within(about).getByRole('link', { name: 'Board Risk Committee' })).toHaveAttribute('href', '/committees/f1')
+    expect(about).toHaveTextContent('Revision2, the latest')
+    expect(within(about).getByRole('button', { name: 'Revision 1' })).toBeInTheDocument()
+    expect(about).toHaveTextContent('SinceBRC 3/2026 began')
+    expect(about).toHaveTextContent('Held back1 actionBy the secretary. Only officers see this.')
     const print = screen.getByRole('link', { name: 'Print' })
     expect(print).toHaveAttribute('href', '/api/v1/meetings/m4/action-report/pdf')
     expect(print).toHaveAccessibleDescription('Opens your rows as a PDF, to print or keep.')
-    // The way back is above the title, in the frame's place (E09 T10); one per page.
-    const back = screen.getByRole('link', { name: 'Back to the meeting' })
+    // A reader who closes nothing has Print alone.
+    expect(
+      within(screen.getByRole('toolbar', { name: 'Report actions' }))
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual(['Print'])
+    // The way back is above the title, to the meeting by its name; one per page.
+    const back = screen.getByRole('link', { name: 'Back to BRC 4/2026' })
     expect(back).toHaveAttribute('href', '/meetings/m4')
-    expect(screen.getAllByRole('link', { name: 'Back to the meeting' })).toHaveLength(1)
     expect(
       back.compareDocumentPosition(screen.getByRole('heading', { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
-    // The key in the report's look: each colour's icon in its pill, said in words.
-    const key = screen.getByRole('heading', { level: 2, name: 'Key' }).closest('section')!
+    // The key as a card: each colour's icon in its pill, said in words.
+    const key = screen.getByRole('region', { name: 'Key' })
     expect(
       within(key)
         .getAllByRole('listitem')
@@ -241,7 +262,7 @@ describe('the action taken report (Phase 4 E07 T11, flow AO)', () => {
       'Overdue or off track',
       expect.stringMatching(/^Due within \d+ working days?, at risk, or no recent update$/),
       'On track',
-      'Done, to be verified',
+      'Marked done, waiting to be verified',
     ])
     await expectNoA11yViolations(container)
   })
@@ -250,29 +271,28 @@ describe('the action taken report (Phase 4 E07 T11, flow AO)', () => {
     const asked = reportHandler()
     const user = userEvent.setup()
     const { router } = renderRoute('/meetings/m4/action-report')
-    const select = await screen.findByRole('combobox', { name: 'Agenda revision' }, { timeout: 5000 })
-    expect(select).toHaveTextContent('Revision 2 (latest)')
-    await user.click(select)
-    const listbox = await screen.findByRole('listbox')
-    expect(
-      within(listbox)
-        .getAllByRole('option')
-        .map((o) => o.textContent),
-    ).toEqual(['Revision 2 (latest)', 'Revision 1'])
-    await user.click(within(listbox).getByRole('option', { name: 'Revision 1' }))
+    const about = await screen.findByRole('region', { name: 'About this report' }, { timeout: 5000 })
+    await user.click(within(about).getByRole('button', { name: 'Revision 1' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ revision: 1 })
     })
     await waitFor(() => {
       expect(asked).toContain('1')
     })
-    expect(await screen.findByRole('link', { name: 'Print' })).toHaveAttribute(
+    expect(await screen.findByText('Revision 1, not the latest')).toBeInTheDocument()
+    const stands = screen.getByRole('region', { name: 'Where the report stands' })
+    expect(stands).toHaveTextContent('This is the report of revision 1 of the agenda')
+    expect(stands).toHaveTextContent('Revision 2 is the latest. Each revision’s report stays as it was built.')
+    expect(screen.getByRole('link', { name: 'Print' })).toHaveAttribute(
       'href',
       '/api/v1/meetings/m4/action-report/pdf?revision=1',
     )
+    expect(screen.getByRole('region', { name: 'About this report' })).not.toHaveTextContent('Held back')
+    await user.click(within(stands).getByRole('button', { name: 'Read the latest' }))
     await waitFor(() => {
-      expect(screen.queryByText(/held back by the secretary/)).toBeNull()
+      expect(router.state.location.search).toEqual({})
     })
+    expect(await screen.findByText('Revision 2')).toBeInTheDocument()
   })
 
   it('says there is no report for a reader it is not for (404)', async () => {
@@ -406,7 +426,7 @@ function meetingPage(agenda: MemberAgendaResponse) {
 }
 
 describe('the Matters arising item’s link to its report (Phase 4 E07 T11, flow AO)', () => {
-  it('says when the report was built and the reader’s counts in their words, with Open the report', async () => {
+  it('lists the report among the item’s papers with the reader’s counts in their words, and in “For this meeting”', async () => {
     meetingPage(
       agendaOf([
         {
@@ -421,13 +441,18 @@ describe('the Matters arising item’s link to its report (Phase 4 E07 T11, flow
       ]),
     )
     const { container } = renderRoute('/meetings/m4')
-    expect(
-      await screen.findByText('Action taken report (as published on November 28)', {}, { timeout: 8000 }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText('2 proposed to close · 3 overdue · 9 open · 4 closed since the last meeting'),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Open the report' })).toHaveAttribute('href', '/meetings/m4/action-report')
+    // A row of the item's papers (the `Meeting` boards, 2026-12-17): the report, the counts under it, when published.
+    const row = (await screen.findByRole('link', { name: 'Action taken report' }, { timeout: 8000 })).closest('li')
+    expect(within(row as HTMLElement).getByRole('link')).toHaveAttribute('href', '/meetings/m4/action-report')
+    expect(row).toHaveTextContent('2 proposed to close · 3 overdue · 9 open · 4 closed since the last meeting')
+    expect(row).toHaveTextContent('Published Nov 28')
+    expect(row).not.toHaveTextContent('99 open')
+    // And in the right column, before the meeting starts.
+    const card = screen.getByRole('region', { name: 'For this meeting' })
+    expect(within(card).getByRole('link', { name: /^Action taken report for / })).toHaveAttribute(
+      'href',
+      '/meetings/m4/action-report',
+    )
     await expectNoA11yViolations(container)
   })
 
@@ -437,7 +462,7 @@ describe('the Matters arising item’s link to its report (Phase 4 E07 T11, flow
     expect(
       await screen.findByRole('heading', { name: /Matters arising and actions/ }, { timeout: 8000 }),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Open the report' })).toBeNull()
+    expect(screen.queryByRole('link', { name: /Action taken report/ })).toBeNull()
   })
 
   it('words the link’s structured counts in the reader’s language, and shows the label only without counts', () => {

@@ -19,6 +19,7 @@ export const PERMISSION = {
   forumTypesManage: 'forum.types.manage',
   forumTypesApprove: 'forum.types.approve',
   forumsManage: 'forums.manage',
+  forumRead: 'forum.read',
   workflowTasksReassign: 'workflow.tasks.reassign',
   workflowDefinitionsManage: 'workflow.definitions.manage',
   workflowDefinitionsApprove: 'workflow.definitions.approve',

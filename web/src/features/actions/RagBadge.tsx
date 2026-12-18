@@ -2,6 +2,7 @@ import { CircleX } from 'lucide-react'
 import { useIntl } from 'react-intl'
 import type { ActionRagResponse } from '@/api/generated/types.gen'
 import { pillLooks, StatusPill, type PillTone } from '@/components/ui/badge'
+import { CardFrame } from '@/features/memo/aside/state-card'
 import { cn } from '@/lib/utils'
 import { am } from './messages'
 import { ragWord, type RagColour } from './words'
@@ -17,7 +18,7 @@ const TONES: Record<RagColour, PillTone> = {
 
 /**
  * Red, amber or green in words with its icon (design §1.5, WCAG 1.4.1), on the kit's action status pill (Rules §11):
- * ▲ overdue or off track, ● due soon, at risk or no recent update, ✓ on track, ◐ done to be verified; a cancelled action
+ * ▲ overdue or off track, ● due soon, at risk or no recent update, ✓ on track, ◐ marked done (to be verified); a cancelled action
  * has ⨯. The colour never stands alone.
  */
 export function RagBadge({
@@ -45,10 +46,10 @@ export function RagBadge({
 
 /**
  * The key under every list (principle 2): each colour's icon and what it means, with this committee type's numbers.
- * `section` is the action taken report's (E09 T10, the ActionReport board): a heading of the report's size and each
- * icon in its pill, as the rows show it; the lists keep the compact line.
+ * `card` is the action taken report's (the `ActionReport` boards, 2026-12-17): a card beside the report, one colour a
+ * line, each icon in its pill as the rows show it; the lists keep the compact line.
  */
-export function RagKey({ amberWorkingDays, look = 'line' }: { amberWorkingDays?: number; look?: 'line' | 'section' }) {
+export function RagKey({ amberWorkingDays, look = 'line' }: { amberWorkingDays?: number; look?: 'line' | 'card' }) {
   const intl = useIntl()
   const rows: { colour: RagColour; text: string }[] = [
     { colour: 'RED', text: intl.formatMessage(am.keyRed) },
@@ -62,18 +63,20 @@ export function RagKey({ amberWorkingDays, look = 'line' }: { amberWorkingDays?:
     { colour: 'GREEN', text: intl.formatMessage(am.keyGreen) },
     { colour: 'BLUE', text: intl.formatMessage(am.keyBlue) },
   ]
-  if (look === 'section') {
+  if (look === 'card') {
     return (
-      <section className="flex flex-col gap-1.5">
-        <h2 className="text-base font-semibold">{intl.formatMessage(am.keyTitle)}</h2>
-        <ul className="flex flex-wrap gap-x-4.5 gap-y-1.5 text-[0.8125rem]">
+      <CardFrame id="rag-key" title={intl.formatMessage(am.keyTitle)}>
+        <ul className="flex flex-col gap-2 text-[0.8125rem]">
           {rows.map((r) => {
             const { icon: Icon, className } = pillLooks[TONES[r.colour]]
             return (
-              <li key={r.colour} className="inline-flex items-center gap-1.5">
+              <li key={r.colour} className="flex items-start gap-2.5">
                 <span
                   aria-hidden="true"
-                  className={cn('inline-flex h-5.5 items-center rounded-md border px-1.25', className)}
+                  className={cn(
+                    'inline-flex h-5 w-6 shrink-0 items-center justify-center rounded-full border',
+                    className,
+                  )}
                 >
                   <Icon className="size-3.5" />
                 </span>
@@ -82,7 +85,7 @@ export function RagKey({ amberWorkingDays, look = 'line' }: { amberWorkingDays?:
             )
           })}
         </ul>
-      </section>
+      </CardFrame>
     )
   }
   return (

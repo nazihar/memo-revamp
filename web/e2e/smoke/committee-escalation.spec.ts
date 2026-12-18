@@ -12,7 +12,7 @@ import { pageAs } from '../roles'
  * The E02 journey (test plan T5, flow M): a credit proposal of BDT 12 million, above the demo's committee threshold of
  * BDT 10 million, goes to the credit desk; after the head of credit's recommendation the route waits for the Management
  * Credit Committee (ADR-0058) and the memo says so. The company secretary accepts the paper from the committee's
- * Submissions tab with the keyboard, and the initiator sees it accepted on the memo's committee panel.
+ * Papers tab with the keyboard, and the initiator sees it accepted on the memo's committee panel.
  *
  * The exit journey's E06 leg (T12): the secretary places the paper on a meeting held now (prepared through the API; the
  * chair's agreement to the late item recorded on their behalf), records "Approved" in the Decisions tab and marks the
@@ -88,16 +88,16 @@ test.describe('as the initiator', () => {
     const secretary = await pageAs(browser, 'secretary')
     await secretary.goto('/committees')
     await secretary.getByRole('link', { name: 'Management Credit Committee' }).click()
-    await secretary.getByRole('tab', { name: /^Submissions/ }).press('Enter')
+    await secretary.getByRole('tab', { name: /^Papers/ }).press('Enter')
     // The Triage menu button is named after the memo's number ("Triage CR/…"): its row is found by the subject.
     const triage = triageMenu(secretary, subject)
     await triage.focus()
     await triage.press('Enter')
-    await secretary.getByRole('menuitem', { name: 'Accept…' }).press('Enter')
+    await secretary.getByRole('menuitem', { name: 'Accept', exact: true }).press('Enter')
     const dialog = secretary.getByRole('dialog', { name: 'Accept the paper' })
     await expect(dialog.getByText(/The memo keeps waiting for the committee’s decision/)).toBeVisible()
     await dialog.getByLabel(/Target meeting date/).fill(dayFromNow(28))
-    await dialog.getByRole('button', { name: 'Accept' }).press('Enter')
+    await dialog.getByRole('button', { name: 'Accept', exact: true }).press('Enter')
     await expect(secretary.getByText('Paper accepted.')).toBeVisible()
     await expect(triage).toHaveCount(0)
 
@@ -186,11 +186,13 @@ test.describe('as the initiator', () => {
       .fill('It was RESOLVED that the term loan of BDT 12 million be approved.')
     await decision.getByRole('button', { name: 'Record the decision' }).press('Enter')
     await expect(secretary.getByText('The decision is recorded.')).toBeVisible()
-    await secretary.getByRole('button', { name: /^Actions for / }).press('Enter')
-    await secretary.getByRole('menuitem', { name: 'Mark as held…' }).press('Enter')
+    await secretary
+      .getByRole('toolbar', { name: 'Meeting actions' })
+      .getByRole('button', { name: 'Mark as held', exact: true })
+      .press('Enter')
     const held = secretary.getByRole('dialog', { name: /as held\?$/ })
     await expect(held).toContainText('1 memo will move on now')
-    await held.getByRole('button', { name: 'Mark as held' }).press('Enter')
+    await held.getByRole('button', { name: 'Mark as held', exact: true }).press('Enter')
     let number = ''
     await expect(async () => {
       await secretary.reload()

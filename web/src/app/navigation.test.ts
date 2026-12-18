@@ -126,11 +126,15 @@ describe('Work in the menu', () => {
     expect(visibleTo({ signedIn: false, permissions: [], unitScope: true }, 'unitScope')).toBe(false)
   })
 
-  it('keeps the committee entries between Saved searches and Organisation, by their audiences', () => {
+  it('keeps Meetings after Inbox and the committee entries before Organisation, by their audiences', () => {
+    // Meetings is in the menu for a seat or oversight; anyone may open it (guests, from the home page's card).
     expect(labels(signedIn([]), 'work')).toEqual(['Home', 'Inbox', 'Saved searches', 'Committees', 'Organisation'])
+    expect(entry(signedIn([]), '/me/meetings')).toBeUndefined()
+    expect(entry(signedIn([], { committeeSeat: true }), '/me/meetings')?.id).toBe('meetings')
     expect(labels(signedIn(['forum.read'], { unitScope: true }), 'work')).toEqual([
       'Home',
       'Inbox',
+      'Meetings',
       'Saved searches',
       'Dashboard',
       'Committees',
@@ -142,6 +146,7 @@ describe('Work in the menu', () => {
     expect(labels(signedIn([], { committeeSeat: true }), 'work')).toEqual([
       'Home',
       'Inbox',
+      'Meetings',
       'Saved searches',
       'Committees',
       'Decisions',

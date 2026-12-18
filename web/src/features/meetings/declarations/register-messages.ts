@@ -2,37 +2,29 @@ import { defineMessages } from 'react-intl'
 
 /**
  * Texts of the register of declarations across committees (Phase 4 E04 T8, flow U): `/declarations`, its filters, the
- * table, a row's details and the Excel export. In the `declarations` catalogue part, which the route loads.
+ * table and the Excel export. In the `declarations` catalogue part, which the route loads.
  */
 export const gm = defineMessages({
   title: { id: 'declarations.register.title', defaultMessage: 'Register of declarations of interest' },
   lead: {
     id: 'declarations.register.lead',
-    defaultMessage:
-      'Declarations of interest in the committees you oversee, newest first. A row’s details say how it was made and decided.',
+    defaultMessage: 'Declarations of interest in the committees you oversee. A row opens the meeting’s declarations.',
   },
-  filters: { id: 'declarations.register.filters', defaultMessage: 'Filters' },
-  search: { id: 'declarations.register.search', defaultMessage: 'Search' },
+  filters: { id: 'declarations.register.filters', defaultMessage: 'Filter the register' },
   committee: { id: 'declarations.register.committee', defaultMessage: 'Committee' },
-  allCommittees: { id: 'declarations.register.allCommittees', defaultMessage: 'All' },
+  noCommittees: { id: 'declarations.register.noCommittees', defaultMessage: 'No committees found.' },
+  member: { id: 'declarations.register.member', defaultMessage: 'Member' },
+  noMembers: { id: 'declarations.register.noMembers', defaultMessage: 'No members found.' },
+  state: { id: 'declarations.register.state', defaultMessage: 'State' },
+  meetingDate: { id: 'declarations.register.meetingDate', defaultMessage: 'Meeting date' },
   from: { id: 'declarations.register.from', defaultMessage: 'From' },
   to: { id: 'declarations.register.to', defaultMessage: 'To' },
-  member: { id: 'declarations.register.member', defaultMessage: 'Member' },
-  anyMember: { id: 'declarations.register.anyMember', defaultMessage: 'Any' },
-  searchCommittees: { id: 'declarations.register.searchCommittees', defaultMessage: 'Search committees' },
-  noCommittees: { id: 'declarations.register.noCommittees', defaultMessage: 'No committees found.' },
-  searchMembers: { id: 'declarations.register.searchMembers', defaultMessage: 'Search members' },
-  noMembers: { id: 'declarations.register.noMembers', defaultMessage: 'No members found.' },
-  memberHint: {
-    id: 'declarations.register.memberHint',
-    defaultMessage: 'Choose a committee to pick one of its members.',
-  },
-  state: { id: 'declarations.register.state', defaultMessage: 'State' },
-  anyState: { id: 'declarations.register.anyState', defaultMessage: 'Any' },
-  export: { id: 'declarations.register.export', defaultMessage: 'Export to Excel' },
-  exportHint: {
-    id: 'declarations.register.exportHint',
-    defaultMessage: 'The export holds the rows under these filters, at most 20,000. It is recorded in the audit log.',
+  show: { id: 'declarations.register.show', defaultMessage: 'Show declarations' },
+  order: { id: 'declarations.register.order', defaultMessage: 'Newest first.' },
+  export: { id: 'declarations.register.export', defaultMessage: 'Export' },
+  exportNote: {
+    id: 'declarations.register.exportNote',
+    defaultMessage: 'Export takes the rows under these filters, at most 20,000, and is recorded in the audit log.',
   },
   exported: { id: 'declarations.register.exported', defaultMessage: 'The workbook has been downloaded.' },
   tooMany: {
@@ -44,17 +36,15 @@ export const gm = defineMessages({
     defaultMessage: 'The export did not work. Try again in a moment.',
   },
   caption: { id: 'declarations.register.caption', defaultMessage: 'Declarations of interest, newest first' },
-  colMeeting: { id: 'declarations.register.col.meeting', defaultMessage: 'Meeting' },
   colItem: { id: 'declarations.register.col.item', defaultMessage: 'Item' },
   colMember: { id: 'declarations.register.col.member', defaultMessage: 'Member' },
-  colWhat: { id: 'declarations.register.col.what', defaultMessage: 'What' },
   colInterest: { id: 'declarations.register.col.interest', defaultMessage: 'Interest' },
   colDecision: { id: 'declarations.register.col.decision', defaultMessage: 'Decision' },
+  colState: { id: 'declarations.register.col.state', defaultMessage: 'State' },
   restrictedInterest: { id: 'declarations.register.restrictedInterest', defaultMessage: '(restricted item)' },
   noDecision: { id: 'declarations.register.noDecision', defaultMessage: '—' },
-  details: { id: 'declarations.register.details', defaultMessage: 'Details' },
-  atMeeting: { id: 'declarations.register.atMeeting', defaultMessage: 'Declared during the meeting.' },
   empty: { id: 'declarations.register.empty', defaultMessage: 'No declarations match these filters.' },
+  refusedTitle: { id: 'declarations.register.refusedTitle', defaultMessage: 'You cannot read this register' },
   forbidden: {
     id: 'declarations.register.forbidden',
     defaultMessage:
@@ -67,15 +57,15 @@ export const gm = defineMessages({
 })
 
 export const gmv = defineMessages<{
-  details: { member: string; item: string }
   meetingOf: { committee: string }
-  cardTitle: { member: string; state: string }
-  cardMeeting: { meeting: string; date: string }
-  cardItem: { item: string }
+  where: { meeting: string; date: string }
+  dates: { from: string; to: string }
+  datesFrom: { from: string }
+  datesTo: { to: string }
 }>({
-  details: { id: 'declarations.register.detailsNamed', defaultMessage: 'Details: {member}, item {item}' },
   meetingOf: { id: 'declarations.register.meetingOf', defaultMessage: '{committee} meeting' },
-  cardTitle: { id: 'declarations.register.cardTitle', defaultMessage: '{member} · {state}' },
-  cardMeeting: { id: 'declarations.register.cardMeeting', defaultMessage: '{meeting}, {date}' },
-  cardItem: { id: 'declarations.register.cardItem', defaultMessage: 'item {item}' },
+  where: { id: 'declarations.register.where', defaultMessage: '{meeting} · {date}' },
+  dates: { id: 'declarations.register.dates', defaultMessage: '{from} – {to}' },
+  datesFrom: { id: 'declarations.register.datesFrom', defaultMessage: 'from {from}' },
+  datesTo: { id: 'declarations.register.datesTo', defaultMessage: 'to {to}' },
 })

@@ -4,7 +4,6 @@ import { am } from './messages'
 
 export type RagWord = ActionRagResponse['word']
 export type RagColour = ActionRagResponse['colour']
-export type ActionStatus = ActionResponse['status']
 export type Confidence = NonNullable<ActionResponse['confidence']>
 export type How = 'PHONE' | 'EMAIL' | 'IN_PERSON' | 'MEETING'
 export type CancelKind = NonNullable<ActionResponse['cancelKind']>
@@ -22,10 +21,6 @@ export function dayOf(intl: IntlShape, instant: string, style: 'long' | 'medium'
 /** The colour's word (design §1.5): never shown without it. */
 export function ragWord(intl: IntlShape, word: RagWord): string {
   return intl.formatMessage(am[`rag${word}`])
-}
-
-export function statusWord(intl: IntlShape, status: ActionStatus): string {
-  return intl.formatMessage(am[`status${status}`])
 }
 
 export function confidenceWord(intl: IntlShape, confidence: Confidence): string {

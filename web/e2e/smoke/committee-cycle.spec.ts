@@ -16,7 +16,7 @@ import {
   scheduleNowAndPlace,
   uploadDocument,
 } from '../cycle'
-import { chooseOption } from '../choose'
+import { pressAction } from '../committee-pages'
 import { expect, test } from '../fixtures'
 import { checkPageA11y } from '../meetings'
 import { chooseMemoType } from '../memo-type'
@@ -28,7 +28,7 @@ import { pickInDirectory } from '../picker'
  * creation to the register's export. Each leg is an earlier epic's journey made a step (`e2e/cycle.ts`, `e2e/actions.ts`):
  *  1. **E02** A credit memo of BDT 25 million, above the BDT 10 million limit, is recommended at the credit desk and waits
  *     for the Management Credit Committee.
- *  2. **E02** The company secretary accepts it from the committee's Submissions tab.
+ *  2. **E02** The company secretary accepts it from the committee's Papers tab.
  *  3. **E03** The secretary schedules a meeting for now, builds its agenda from the standard agenda with the paper from the
  *     tray (late, so the chair agrees to it), the chair agrees the agenda, and revision 1 is published.
  *  4. **E05** The invitations went out when it was scheduled: Demo Director, Demo Head of Credit and Demo Head of Finance
@@ -102,10 +102,10 @@ test.describe('the committee cycle', () => {
     await checkPageA11y(page)
 
     // 6. Attendance and quorum: started, everyone who said yes present, the CRO arriving; the item in progress.
-    await meetingCommand(page, 'Start the meeting…')
-    await press(page.getByRole('dialog').getByRole('button', { name: 'Start the meeting' }))
+    await meetingCommand(page, 'Start the meeting')
+    await press(page.getByRole('dialog').getByRole('button', { name: 'Start the meeting', exact: true }))
     await expect(page.getByRole('tab', { name: 'Attendance' })).toHaveAttribute('aria-selected', 'true')
-    const banner = page.getByRole('region', { name: 'Quorum' })
+    const banner = page.getByRole('region', { name: 'Where the meeting stands' })
     await press(page.getByRole('button', { name: 'Mark everyone who said yes as present (3)' }))
     await press(
       page
@@ -173,10 +173,10 @@ test.describe('the committee cycle', () => {
     await expect(page.getByText('Demo Head of Credit is back in the room.')).toBeVisible()
 
     // 8. Marked as held: the resolution is numbered.
-    await meetingCommand(page, 'Mark as held…')
+    await meetingCommand(page, 'Mark as held')
     const held = page.getByRole('dialog', { name: /as held\?$/ })
     await expect(held).toContainText('1 memo will move on now')
-    await press(held.getByRole('button', { name: 'Mark as held' }))
+    await press(held.getByRole('button', { name: 'Mark as held', exact: true }))
     await expect(held).toBeHidden()
     await page.getByRole('tab', { name: 'Decisions' }).click()
     const number = await resolutionNumber(page, subject)
@@ -222,9 +222,14 @@ test.describe('the committee cycle', () => {
     const actionUrl = owner.url()
     await expect(owner.getByText(number).first()).toBeVisible()
     await expect(owner.getByText(/Chief Financial Officer/).first()).toBeVisible()
-    const reference = ((await owner.getByText(/^MCC A\d+\/\d{4} · /).textContent()) ?? '').split(' · ')[0] ?? ''
+    const reference = (
+      (await owner
+        .getByText(/^MCC A\d+\/\d{4}$/)
+        .first()
+        .textContent()) ?? ''
+    ).trim()
     expect(reference).toMatch(/^MCC A\d+\/\d{4}$/)
-    await owner.getByRole('button', { name: 'Raise a memo' }).click()
+    await pressAction(owner, 'Raise a memo')
     const raise = owner.getByRole('dialog', { name: `Raise a memo from ${reference}` })
     await chooseMemoType(owner, 'General memo')
     await expect(raise.getByRole('textbox', { name: 'Subject' })).toHaveValue(condition)
@@ -268,13 +273,13 @@ test.describe('the committee cycle', () => {
 
     // 14. The register finds the resolution by its number and by the memo's number.
     const byNumber = await findInRegister(page, number, subject)
-    await expect(byNumber).toContainText(`Resolution ${number}`)
+    await expect(byNumber).toContainText(number)
     await expect(byNumber).toContainText('Approved with conditions')
-    await expect(byNumber.getByRole('link', { name: `Memo ${memoNumber}` })).toBeVisible()
-    await expect(byNumber.getByRole('link', { name: /^Meeting MCC \d+\/\d{4}$/ })).toBeVisible()
+    await expect(byNumber.getByRole('link', { name: memoNumber })).toBeVisible()
+    await expect(byNumber.getByRole('link', { name: /^MCC \d+\/\d{4}, item \d+$/ })).toBeVisible()
     await checkPageA11y(page)
     const byMemo = await findInRegister(page, memoNumber, subject)
-    await expect(byMemo).toContainText(`Resolution ${number}`)
+    await expect(byMemo).toContainText(number)
     // Oversight: the demo auditor (the "Committee oversight" role, forum.read) reads the same row in full.
     const oversight = await pageAs(browser, 'auditor')
     const seen = await findInRegister(oversight, number, subject)
@@ -283,14 +288,14 @@ test.describe('the committee cycle', () => {
     await oversight.context().close()
 
     // 15. Export: the committee's register as a spreadsheet.
-    const register = page.getByRole('search', { name: 'Decisions' })
+    const register = page.getByRole('search', { name: 'Search and filter decisions' })
     await register.getByRole('searchbox', { name: 'Words, a resolution number or a memo number' }).fill('')
-    await chooseOption(register.getByRole('combobox', { name: 'Committee', exact: true }), committee)
-    await register.getByRole('button', { name: 'Search' }).click()
-    await expect(
-      page.getByRole('heading', { level: 2, name: /^Showing (more than )?[\d,]+ decisions?$/ }),
-    ).toBeFocused()
-    await page.getByRole('button', { name: 'Export…' }).click()
+    await register.getByRole('button', { name: 'Committee', exact: true }).click()
+    // Each committee with how many decisions it has: "Management Credit Committee (12)".
+    await page.getByRole('radio', { name: new RegExp(`^${committee} \\(`) }).click()
+    await expect(register.getByRole('button', { name: `Committee: ${committee}` })).toBeVisible()
+    await expect(page.getByText(/^(More than )?[\d,]+ decisions? · newest first$/)).toBeVisible()
+    await page.getByRole('button', { name: 'Export', exact: true }).click()
     const exporting = page.getByRole('dialog', { name: 'Export decisions' })
     await expect(exporting.getByRole('radio', { name: 'Spreadsheet (.xlsx)' })).toBeChecked()
     await checkPageA11y(page)

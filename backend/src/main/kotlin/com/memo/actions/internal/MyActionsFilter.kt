@@ -15,6 +15,13 @@ data class MyActionsFilter(
 /** The body of `POST /api/v1/me/actions/query`: the words stay out of the address (AGENTS.md §3.4). */
 data class MyActionsQuery(
     val tab: MyActionsTab? = null,
+    /**
+     * The Inbox's one table (2026-12-15, the `InboxActions` board): the parts listed together, each row saying which is
+     * the reader's ([MyActionsResponse.parts]). Takes the place of [tab] when given.
+     */
+    val parts: List<MyActionsTab>? = null,
+    /** Due first (the default) or the latest update first. */
+    val sort: MyActionsSort? = null,
     val forumId: UUID? = null,
     val rags: List<RagWord>? = null,
     val q: String? = null,

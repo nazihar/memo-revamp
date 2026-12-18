@@ -67,11 +67,14 @@ test.describe('as the head of credit', () => {
     await expect(row).toBeVisible()
 
     await row.getByRole('checkbox', { name: /^Select / }).check()
-    await page.getByRole('toolbar', { name: 'Bulk actions' }).getByRole('button', { name: 'Reassign…' }).click()
+    await page
+      .getByRole('toolbar', { name: 'Bulk actions' })
+      .getByRole('button', { name: 'Reassign', exact: true })
+      .click()
     const dialog = page.getByRole('dialog', { name: 'Reassign the selected tasks' })
     await pickInDirectory(dialog.getByRole('combobox', { name: 'New person' }), 'Head of Fin', /Demo Head of Finance/)
     await dialog.getByLabel('Reason').fill('Demo User is on leave this week')
-    await dialog.getByRole('button', { name: 'Reassign' }).click()
+    await dialog.getByRole('button', { name: 'Reassign', exact: true }).click()
     // Step-up is asked unless the head confirmed it was them in the last 30 minutes.
     const done = page.getByRole('status').filter({ hasText: /^1 reassigned$/ })
     await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), done)

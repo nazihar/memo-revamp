@@ -27,8 +27,12 @@ function missingOf(kind: DecisionKind): MessageDescriptor {
   return mm.remarkRequired
 }
 
-/** The plain remarks' placeholders (the board); the note editor has none. */
+/** The remarks' placeholders (the `MemoDialogs` board), in the note editor or the plain box. */
 const PLACEHOLDERS: Partial<Record<DecisionKind, MessageDescriptor>> = {
+  approve: dm.placeholderNoteSheet,
+  recommend: dm.placeholderNoteSheet,
+  return: dm.placeholderReturn,
+  reject: dm.placeholderReject,
   sendBack: dm.placeholderSendBack,
   forward: dm.placeholderForward,
   delegate: dm.placeholderDelegate,
@@ -59,7 +63,8 @@ export function RemarkField({
   if (rule.remark === 'none') return null
   const required = rule.remark === 'required'
   const label = intl.formatMessage(labelOf(kind))
-  const placeholder = PLACEHOLDERS[kind]
+  const hint = PLACEHOLDERS[kind]
+  const placeholder = hint ? intl.formatMessage(hint) : undefined
   const check = ({ value }: { value: string }) => {
     const text = value.trim()
     if (required && !text) return intl.formatMessage(missingOf(kind))
@@ -79,6 +84,7 @@ export function RemarkField({
               <Suspense fallback={<NoteEditorFrame />}>
                 <NoteEditor
                   label={label}
+                  placeholder={placeholder}
                   control={{
                     describedBy: p['aria-describedby'],
                     invalid: p['aria-invalid'],
@@ -97,7 +103,7 @@ export function RemarkField({
                   name={field.name}
                   rows={4}
                   maxLength={REMARK_MAX}
-                  placeholder={placeholder ? intl.formatMessage(placeholder) : undefined}
+                  placeholder={placeholder}
                   value={field.state.value}
                   onBlur={() => {
                     field.handleBlur()

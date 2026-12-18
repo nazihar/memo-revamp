@@ -1,19 +1,17 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { BellRing, CalendarDays, ChevronRight, Languages, LogOut, ShieldCheck, UsersRound } from 'lucide-react'
+import { BellRing, ChevronRight, Languages, LogOut, ShieldCheck } from 'lucide-react'
 import { useId } from 'react'
 import { useIntl } from 'react-intl'
 import { logout } from '@/api/generated/sdk.gen'
 import type { DeferredMenuProps } from '@/components/shell/DeferredMenu'
 import { ENDONYMS, localeMessages } from '@/components/shell/locale-menu'
 import { LocaleMenuRadioItems } from '@/components/shell/LocaleMenuItems'
-import { themeMessages } from '@/components/shell/theme-menu'
-import { ThemeMenuRadioItems } from '@/components/shell/ThemeMenuItems'
+import { ThemeMenuSegments } from '@/components/shell/ThemeMenuItems'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -22,7 +20,6 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { useTerms } from '@/features/terms/terms'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { formattingLocale } from '@/i18n/locales'
 import { ACCOUNT_TRIGGER_CLASS, accountMessages as messages } from './account-menu'
@@ -36,7 +33,6 @@ const THEME_ORDER = ['system', 'light', 'dark'] as const
 /** The account menu itself, loaded by [AccountMenu] when first wanted, for a signed-in person. */
 export default function AccountMenuFull({ defaultOpen }: DeferredMenuProps) {
   const intl = useIntl()
-  const terms = useTerms()
   const session = useSession()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -77,14 +73,6 @@ export default function AccountMenuFull({ defaultOpen }: DeferredMenuProps) {
           <ShieldCheck aria-hidden="true" />
           {intl.formatMessage(messages.security)}
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => void navigate({ to: '/me/committees' })}>
-          <UsersRound aria-hidden="true" />
-          {intl.formatMessage(messages.forums, terms)}
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => void navigate({ to: '/me/meetings' })}>
-          <CalendarDays aria-hidden="true" />
-          {intl.formatMessage(messages.meetings)}
-        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => void navigate({ to: '/me/notifications' })}>
           <BellRing aria-hidden="true" />
           {intl.formatMessage(messages.notifications)}
@@ -102,12 +90,7 @@ export default function AccountMenuFull({ defaultOpen }: DeferredMenuProps) {
             <LocaleMenuRadioItems aria-label={intl.formatMessage(localeMessages.label)} />
           </DropdownMenuSubContent>
         </DropdownMenuSub>
-        <DropdownMenuGroup>
-          <DropdownMenuLabel id={themeLabel} className="text-xs font-medium text-muted-foreground">
-            {intl.formatMessage(themeMessages.label)}
-          </DropdownMenuLabel>
-          <ThemeMenuRadioItems aria-labelledby={themeLabel} icons themes={THEME_ORDER} />
-        </DropdownMenuGroup>
+        <ThemeMenuSegments labelId={themeLabel} themes={THEME_ORDER} />
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void signOut()}>
           <LogOut aria-hidden="true" />

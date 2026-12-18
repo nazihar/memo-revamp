@@ -341,7 +341,8 @@ for (const variant of variants) {
     await setUp(page, variant.theme, variant.locale)
     await app.visit('/inbox')
     await rowsShown(page)
-    await expect(page.getByRole('tabpanel').getByRole('table').getByRole('row')).toHaveCount(5)
+    // The header, the four tasks and the memo sent back to the reader (a row of Waiting for you, 2026-12-15).
+    await expect(page.getByRole('tabpanel').getByRole('table').getByRole('row')).toHaveCount(6)
     await app.checkA11y()
     await expect(page).toHaveScreenshot(`tasks-${variant.name}.png`, { fullPage: true })
   })
@@ -366,7 +367,7 @@ for (const variant of [variants[0], variants[2]]) {
     const bar = page.getByRole('toolbar', { name: BULK })
     await expect(bar).toBeVisible()
     await expect(page).toHaveScreenshot(`team-selected-${variant.name}.png`, { fullPage: true })
-    await bar.getByRole('button', { name: /^(Reassign…|إعادة الإسناد…)$/ }).click()
+    await bar.getByRole('button', { name: /^(Reassign|إعادة الإسناد)$/ }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await app.checkA11y()
     await expect(page).toHaveScreenshot(`team-reassign-${variant.name}.png`)

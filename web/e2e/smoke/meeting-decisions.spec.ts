@@ -155,7 +155,7 @@ test.describe('decisions at the meeting', () => {
     await press(agendaItem(page, PORTFOLIO))
     const portfolio = panel(page, PORTFOLIO)
     await portfolio.getByRole('radio', { name: 'Noted' }).check()
-    await press(portfolio.getByRole('button', { name: 'Record without a quorum…' }))
+    await press(portfolio.getByRole('button', { name: 'Record without a quorum', exact: true }))
     const override = page.getByRole('dialog', { name: 'Record without quorum' })
     await expect(override).toContainText('This item is not quorate: 2 of 3 needed.')
     await override.getByRole('textbox', { name: /^Reason/ }).fill('The report goes to the regulator today.')
@@ -165,13 +165,12 @@ test.describe('decisions at the meeting', () => {
     await expect(agendaItem(page, PORTFOLIO)).toContainText('To be ratified')
 
     // Marked as held: the two resolutions are numbered in agenda order (the limit, then the policy).
-    await press(page.getByRole('button', { name: /^Actions for / }))
-    await page.getByRole('menuitem', { name: 'Mark as held…' }).press('Enter')
+    await press(page.getByRole('toolbar', { name: 'Meeting actions' }).getByRole('button', { name: 'Mark as held' }))
     const held = page.getByRole('dialog', { name: /as held\?$/ })
     await expect(held).toContainText(
       /4 decisions are recorded\. 2 are resolutions and will be numbered in agenda order/,
     )
-    await press(held.getByRole('button', { name: 'Mark as held' }))
+    await press(held.getByRole('button', { name: 'Mark as held', exact: true }))
     const numberOf = async (name: string) => {
       const text = (await agendaItem(page, name).textContent()) ?? ''
       return Number(/MCC\/\d{4}\/(\d{3})/.exec(text)?.[1])

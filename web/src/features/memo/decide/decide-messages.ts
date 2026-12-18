@@ -23,6 +23,12 @@ export const dm = defineMessages({
   coveringNoteOptional: { id: 'memoPage.decide.coveringNote.optional', defaultMessage: 'Covering note (optional)' },
   closingRemarkOptional: { id: 'memoPage.decide.closingRemark.optional', defaultMessage: 'Closing remark (optional)' },
   keepIt: { id: 'memoPage.decide.discard.keep', defaultMessage: 'Keep it' },
+  placeholderNoteSheet: {
+    id: 'memoPage.decide.placeholder.noteSheet',
+    defaultMessage: 'Add a remark for the note sheet…',
+  },
+  placeholderReturn: { id: 'memoPage.decide.placeholder.return', defaultMessage: 'What needs to change…' },
+  placeholderReject: { id: 'memoPage.decide.placeholder.reject', defaultMessage: 'Why it is rejected…' },
   placeholderSendBack: { id: 'memoPage.decide.placeholder.sendBack', defaultMessage: 'Why it needs another look…' },
   placeholderForward: { id: 'memoPage.decide.placeholder.forward', defaultMessage: 'Why you are handing it on…' },
   placeholderDelegate: { id: 'memoPage.decide.placeholder.delegate', defaultMessage: 'Anything they should know…' },

@@ -1,12 +1,9 @@
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
-import { useId, useState } from 'react'
-import { useIntl } from 'react-intl'
 import { getForumActionsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import {
   cancelAction,
   changeActionOwner,
-  clearActionRag,
   decideActionDue,
   discardAction,
   holdActionFromReport,
@@ -16,20 +13,19 @@ import {
   reopenAction,
 } from '@/api/generated/sdk.gen'
 import type { ActionResponse } from '@/api/generated/types.gen'
-import { Button } from '@/components/ui/button'
 import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { useTerms } from '@/features/terms/terms'
 import { confidenceWord, day, ownerWords, type CancelKind, type Confidence, type How } from '../words'
-import { ActionForm, Warnings } from './ActionForm'
+import { ActionForm } from './ActionForm'
 import { problemOf, useActionSend } from './send'
 import { ao } from './messages'
 import { ownerChoice, ownerInput, type OwnerChoice } from './owner'
 import { OwnerPicker } from './OwnerPicker'
-import { officerRefusal } from './problems'
 import { ifMatch, ownerUserId, todayIso } from './shared'
 
-type Kind = 'edit' | 'issue' | 'discard' | 'decideDue' | 'owner' | 'colour' | 'cancel' | 'reopen' | 'hold' | 'behalf'
+/** The officers' dialogs, opened from the action page's toolbar. */
+export type OfficerKind =
+  'edit' | 'issue' | 'discard' | 'decideDue' | 'owner' | 'colour' | 'cancel' | 'reopen' | 'hold' | 'behalf'
 
 /** What an officer's change reports: the action as it is now (when the answer is one) and the sentence to announce. */
 export type OfficerDone = (next: ActionResponse | undefined, said: string) => void
@@ -40,121 +36,48 @@ const HOWS: readonly How[] = ['PHONE', 'EMAIL', 'IN_PERSON', 'MEETING']
 const CONFIDENCES: readonly Confidence[] = ['ON_TRACK', 'AT_RISK', 'OFF_TRACK']
 
 /**
- * The officers' buttons on the action page (flow AN, design §1.3–§1.10, §1.12), each shown only when the server's
- * `can` allows it: edit, send a draft to its owner or discard it, answer a date request, change the owner, set the colour
- * by hand or take it away, record an update the owner gave by phone, cancel (with "risk accepted" for the chair, or
- * recorded for the chair), reopen, and keep the action out of the next report. A recused officer gets none of them
- * (ADR-0062): the server's `can` is false for them.
+ * The officers' dialogs on the action page (flow AN, design §1.3–§1.10, §1.12), opened from the page's toolbar, each
+ * offered only when the server's `can` allows it: edit, send a draft to its owner or discard it, answer a date request,
+ * change the owner, set the colour by hand, record an update the owner gave by phone, cancel (with "risk accepted" for the
+ * chair, or recorded for the chair), reopen, and keep the action out of the next report. A recused officer gets none of
+ * them (ADR-0062): the server's `can` is false for them.
  */
-export function OfficerActions({
+export function OfficerDialog({
+  kind,
   action: a,
+  onClose,
   onDone,
   onStale,
-  busy,
 }: {
+  kind: OfficerKind
   action: ActionResponse
+  onClose: () => void
   onDone: OfficerDone
   onStale: () => void
-  busy?: boolean
 }) {
-  const intl = useIntl()
-  const terms = useTerms()
-  const [open, setOpen] = useState<Kind>()
-  const [clearing, setClearing] = useState(false)
-  const headingId = useId()
-  const can = a.can
-  const offer = (when: boolean, key: Kind | 'clear', label: string) => (when ? [{ key, label }] : [])
-  const buttons = [
-    ...offer(can.issue, 'issue', intl.formatMessage(ao.issue)),
-    ...offer(can.edit, 'edit', intl.formatMessage(ao.edit)),
-    ...offer(can.discard, 'discard', intl.formatMessage(ao.discard)),
-    ...offer(can.decideDue && a.pendingRequest != null, 'decideDue', intl.formatMessage(ao.decideDue)),
-    ...offer(can.updateOnBehalf, 'behalf', intl.formatMessage(ao.onBehalf)),
-    ...offer(can.changeOwner, 'owner', intl.formatMessage(ao.changeOwner)),
-    ...offer(can.overrideRag, 'colour', intl.formatMessage(ao.setColour)),
-    ...offer(can.overrideRag && a.rag.override != null, 'clear', intl.formatMessage(ao.clearColour)),
-    // The server's rule: a secretary or forums.manage not recused, an issued action, and a meeting to come not yet holding it.
-    ...offer(can.holdBack, 'hold', intl.formatMessage(ao.holdBack)),
-    ...offer(can.cancel, 'cancel', intl.formatMessage(ao.cancelAction)),
-    ...offer(can.reopen, 'reopen', intl.formatMessage(ao.reopen)),
-  ]
-  const officer = buttons.length > 0 || (a.warnings.length > 0 && (can.edit || can.issue))
-  if (!officer) return null
-
-  const clear = async () => {
-    setClearing(true)
-    try {
-      const next = await clearActionRag({ path: { actionId: a.id }, headers: ifMatch(a), throwOnError: true })
-      onDone(next.data, intl.formatMessage(ao.colourCleared))
-    } catch (problem) {
-      onDone(undefined, officerRefusal(intl, terms, problem))
-      onStale()
-    } finally {
-      setClearing(false)
-    }
+  const props = { action: a, onClose, onDone, onStale }
+  switch (kind) {
+    case 'edit':
+      return <ActionForm action={a} canSend={a.can.issue} onClose={onClose} onSaved={onDone} />
+    case 'issue':
+      return <IssueDialog {...props} />
+    case 'discard':
+      return <DiscardDialog {...props} />
+    case 'decideDue':
+      return <DecideDialog {...props} />
+    case 'owner':
+      return <OwnerDialog {...props} />
+    case 'colour':
+      return <ColourDialog {...props} />
+    case 'cancel':
+      return <CancelDialog {...props} />
+    case 'reopen':
+      return <ReopenDialog {...props} />
+    case 'hold':
+      return <HoldDialog {...props} />
+    case 'behalf':
+      return <BehalfDialog {...props} />
   }
-  const close = () => {
-    setOpen(undefined)
-  }
-  const done: OfficerDone = (next, said) => {
-    setOpen(undefined)
-    onDone(next, said)
-  }
-  const props = { action: a, onClose: close, onDone: done, onStale }
-
-  return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <h2 id={headingId} className="text-base font-semibold">
-        {intl.formatMessage(ao.officerTitle, terms)}
-      </h2>
-      {a.warnings.length ? <Warnings action={a} title={intl.formatMessage(ao.warningsOnPage)} /> : null}
-      {buttons.length ? (
-        <div className="flex flex-wrap gap-2">
-          {buttons.map((b) => (
-            <Button
-              key={b.key}
-              variant={b.key === 'issue' ? 'default' : 'outline'}
-              disabled={Boolean(busy) || (b.key === 'clear' && clearing)}
-              onClick={() => {
-                if (b.key === 'clear') void clear()
-                else setOpen(b.key)
-              }}
-            >
-              {b.label}
-            </Button>
-          ))}
-        </div>
-      ) : null}
-      {open === 'edit' ? (
-        <ActionForm
-          action={a}
-          canSend={can.issue}
-          onClose={close}
-          onSaved={(next, said) => {
-            done(next, said)
-          }}
-        />
-      ) : open === 'issue' ? (
-        <IssueDialog {...props} />
-      ) : open === 'discard' ? (
-        <DiscardDialog {...props} />
-      ) : open === 'decideDue' ? (
-        <DecideDialog {...props} />
-      ) : open === 'owner' ? (
-        <OwnerDialog {...props} />
-      ) : open === 'colour' ? (
-        <ColourDialog {...props} />
-      ) : open === 'cancel' ? (
-        <CancelDialog {...props} />
-      ) : open === 'reopen' ? (
-        <ReopenDialog {...props} />
-      ) : open === 'hold' ? (
-        <HoldDialog {...props} />
-      ) : open === 'behalf' ? (
-        <BehalfDialog {...props} />
-      ) : null}
-    </section>
-  )
 }
 
 interface DialogProps {

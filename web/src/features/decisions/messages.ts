@@ -72,7 +72,7 @@ export const dm = defineMessages({
   recheck: { id: 'decisions.recheck', defaultMessage: 'Check the quorum again at the time the item was taken' },
   record: { id: 'decisions.record', defaultMessage: 'Record the decision' },
   correctSubmit: { id: 'decisions.correctSubmit', defaultMessage: 'Correct the decision' },
-  recordWithoutQuorum: { id: 'decisions.recordWithoutQuorum', defaultMessage: 'Record without a quorum…' },
+  recordWithoutQuorum: { id: 'decisions.recordWithoutQuorum', defaultMessage: 'Record without a quorum' },
   cancel: { id: 'decisions.cancel', defaultMessage: 'Cancel' },
   correct: { id: 'decisions.correct', defaultMessage: 'Correct' },
   history: { id: 'decisions.history', defaultMessage: 'History' },

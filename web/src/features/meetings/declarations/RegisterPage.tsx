@@ -1,7 +1,7 @@
-import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
-import { FileSpreadsheet } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { Link } from '@tanstack/react-router'
+import { Clock3, Download, Lock, LogOut, Undo2, type LucideIcon } from 'lucide-react'
+import { useId, useMemo, useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
   listDeclarationsInfiniteOptions,
@@ -12,13 +12,16 @@ import { exportDeclarations } from '@/api/generated/sdk.gen'
 import type { DeclarationRegisterRowResponse, ListDeclarationsData } from '@/api/generated/types.gen'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
-import { useShowMore } from '@/components/page/use-show-more'
-import { FormGrid, FormPage } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
+import { EmptyState } from '@/components/page/States'
+import { useShowMore } from '@/components/page/use-show-more'
+import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { useAppForm } from '@/components/ui/form'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/toast-context'
 import { holds, useMyAccess } from '@/features/access/access'
+import { ListFilters } from '@/features/inbox/ListFilters'
 import { usePhone } from '@/lib/use-media-query'
 import { om, omv } from './officer-messages'
 import { itemLabel, originWords, rulingWords, stateWords } from './officers'
@@ -31,21 +34,29 @@ const STATES: State[] = ['RECUSED', 'AWAITING_RULING', 'TAKING_PART', 'WITHDRAWN
 const OFFICER_SEATS = new Set(['SECRETARY', 'CHAIR', 'VICE_CHAIR'])
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 
-/** The meeting's day (a local date of the meeting's zone), as the reader's locale writes it. */
+/** Each state's badge: leaving the room and withdrawn are facts (neutral), waiting asks for a decision. */
+const STATE_LOOK: Record<State, { tone: Tone; icon?: LucideIcon }> = {
+  RECUSED: { tone: 'neutral', icon: LogOut },
+  AWAITING_RULING: { tone: 'warn', icon: Clock3 },
+  TAKING_PART: { tone: 'ok' },
+  WITHDRAWN: { tone: 'neutral', icon: Undo2 },
+}
+
+/** A day (`YYYY-MM-DD`, the meeting's local date), as the reader's locale writes it. */
 const dayOf = (locale: string, day: string) =>
   new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(`${day}T12:00:00Z`),
   )
 
 /**
- * `/declarations` (Phase 4 E04 T8, flow U): the register of declarations of interest across committees, for auditors
- * with oversight access, administrators, and each committee's secretaries and chairs (the server decides; anyone else
- * reads why). Filters by committee, dates, member and state; 50 rows a batch with Show more (keyset); each row's
- * details say how it was made and decided; "Export to Excel" downloads the rows under the filters (rate-limited and
- * audited by the server). Titles and interests the reader may not see read "Restricted item" and "(restricted item)".
- * The filters are a FormPage (redesign E02 T6c): they apply with Search, as in the decision register. On phones each
- * row is a card titled "{member} · {state}" with the meeting and item, the interest, how it was made and the decision
- * as lines (redesign E09 T11, E09-D11); Search and Show more stay.
+ * `/declarations` (Phase 4 E04 T8, flow U; 2026-12-16 the Declarations board): the register of declarations of interest
+ * across committees, for auditors with oversight access, administrators, and each committee's secretaries and chairs
+ * (the server decides; anyone else reads why, and nothing else). The reviewed pages' list kit: dashed filters for the
+ * committee, the state, the member (once a committee is chosen) and the meeting's dates, applied at once; Export at the
+ * toolbar's end downloads the rows under the filters (rate-limited and audited by the server). The rows, newest first,
+ * 50 a batch with Show more: the member with how it was made, the item (its link opens the meeting's declarations), the
+ * interest, the decision and the state as a badge; the whole row opens the item's link. On phones one Filters sheet and
+ * cards. Titles and interests the reader may not see read "Restricted item" and "(restricted item)".
  */
 export function RegisterPage({ forumId: initialForum }: { forumId?: string | undefined }) {
   const intl = useIntl()
@@ -53,20 +64,20 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
   const phone = usePhone()
   const access = useMyAccess()
   const forums = useQuery(listForumsOptions())
-  const start = { forumId: initialForum ?? '', from: '', to: '', userId: '', state: '' as State | '' }
-  const form = useAppForm({ defaultValues: start })
-  // The filters the list shows: the form's, once searched.
-  const [applied, setApplied] = useState(start)
-  const chosenForum = useSelector(form.store, (s) => s.values.forumId)
+  const [forumId, setForumId] = useState(initialForum ?? '')
+  const [userId, setUserId] = useState('')
+  const [state, setState] = useState<State | ''>('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
   const [exporting, setExporting] = useState(false)
   const members = useQuery({
-    ...listForumMembersOptions({ path: { forumId: chosenForum }, query: { history: true } }),
-    enabled: chosenForum !== '',
+    ...listForumMembersOptions({ path: { forumId }, query: { history: true } }),
+    enabled: forumId !== '',
   })
 
   const overseer = holds(access.data, 'forum.read') || holds(access.data, 'forums.manage')
   const committees = (forums.data ?? [])
-    .filter((f) => overseer || (f.myRole !== undefined && OFFICER_SEATS.has(f.myRole)) || f.id === chosenForum)
+    .filter((f) => overseer || (f.myRole !== undefined && OFFICER_SEATS.has(f.myRole)) || f.id === forumId)
     .sort((a, b) => a.name.localeCompare(b.name, intl.locale))
   const people = useMemo(() => {
     const map = new Map<string, string>()
@@ -74,7 +85,6 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
     return [...map.entries()].sort((a, b) => a[1].localeCompare(b[1], intl.locale))
   }, [members.data, intl.locale])
 
-  const { forumId, from, to, userId, state } = applied
   const query: Query = {
     ...(forumId ? { forumId } : {}),
     ...(DAY.test(from) ? { from } : {}),
@@ -82,12 +92,21 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
     ...(userId ? { userId } : {}),
     ...(state ? { state } : {}),
   }
+  const filtered = Object.keys(query).length > 0
   // The register takes no batch size: the server sends 50 rows a batch.
   const register = useShowMore(
     () => listDeclarationsInfiniteOptions({ query }),
     (page) => ({ items: page.items, next: page.nextCursor }),
   )
   const refused = register.query.isError && isProblem(register.query.error) ? register.query.error.status : undefined
+
+  const clearFilters = () => {
+    setForumId('')
+    setUserId('')
+    setState('')
+    setFrom('')
+    setTo('')
+  }
 
   const download = async () => {
     setExporting(true)
@@ -109,16 +128,92 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
     }
   }
 
+  const header = (
+    <PageHeader
+      title={<span id="declarations-register-title">{intl.formatMessage(gm.title)}</span>}
+      description={intl.formatMessage(gm.lead)}
+    />
+  )
+  // Not one of those the register is for: why, and nothing else (the board's lock panel).
+  if (refused === 403) {
+    return (
+      <section aria-labelledby="declarations-register-title" className="flex flex-col gap-4">
+        {header}
+        <EmptyState
+          icon={Lock}
+          title={intl.formatMessage(gm.refusedTitle)}
+          description={intl.formatMessage(gm.forbidden)}
+        />
+      </section>
+    )
+  }
+
+  const dates =
+    from && to
+      ? intl.formatMessage(gmv.dates, { from: dayOf(intl.locale, from), to: dayOf(intl.locale, to) })
+      : from
+        ? intl.formatMessage(gmv.datesFrom, { from: dayOf(intl.locale, from) })
+        : to
+          ? intl.formatMessage(gmv.datesTo, { to: dayOf(intl.locale, to) })
+          : undefined
+
   const meetingOf = (r: DeclarationRegisterRowResponse) =>
     r.meetingLabel ?? intl.formatMessage(gmv.meetingOf, { committee: r.committee })
+  const itemLink = (r: DeclarationRegisterRowResponse) => (
+    <Link
+      to="/meetings/$meetingId"
+      params={{ meetingId: r.meetingId }}
+      search={{ tab: 'declarations' }}
+      dir="auto"
+      className="font-medium text-primary underline-offset-4 hover:underline"
+    >
+      {itemLabel(intl, r.itemNumber, r.itemTitle)}
+    </Link>
+  )
+  const interest = (r: DeclarationRegisterRowResponse, className: string) =>
+    r.nature ? (
+      <span dir="auto" className={className}>
+        {r.nature}
+      </span>
+    ) : (
+      <span className="text-muted-foreground">{intl.formatMessage(gm.restrictedInterest)}</span>
+    )
+  const decision = (r: DeclarationRegisterRowResponse) =>
+    r.ruling ? (
+      <>
+        {rulingWords(intl, r.ruling)}
+        {r.ruling.note ? <> {intl.formatMessage(omv.rulingNote, { note: r.ruling.note })}</> : null}
+      </>
+    ) : null
+  const origin = (r: DeclarationRegisterRowResponse) =>
+    r.correction ? `${originWords(intl, r)} ${intl.formatMessage(om.correction)}` : originWords(intl, r)
+  const badge: DataTableColumn<DeclarationRegisterRowResponse> = {
+    id: 'state',
+    phone: 'badge',
+    header: intl.formatMessage(gm.colState),
+    cell: ({ row: { original: r } }) => (
+      <Badge
+        className="whitespace-nowrap"
+        tone={STATE_LOOK[r.state].tone}
+        {...(STATE_LOOK[r.state].icon ? { icon: STATE_LOOK[r.state].icon } : {})}
+      >
+        {stateWords(intl, r.state)}
+      </Badge>
+    ),
+  }
+
   const columns: DataTableColumn<DeclarationRegisterRowResponse>[] = [
     {
-      id: 'meeting',
-      header: intl.formatMessage(gm.colMeeting),
+      id: 'member',
+      rowHeader: true,
+      header: intl.formatMessage(gm.colMember),
       cell: ({ row: { original: r } }) => (
-        <span className="flex flex-col">
-          <span className="font-medium">{meetingOf(r)}</span>
-          <span className="text-muted-foreground">{dayOf(intl.locale, r.meetingDate)}</span>
+        <span className="flex flex-col gap-0.5">
+          <span className="font-medium">{r.user.name}</span>
+          <span className="text-xs text-muted-foreground">{originWords(intl, r)}</span>
+          {r.correction ? (
+            <span className="text-xs text-muted-foreground">{intl.formatMessage(om.correction)}</span>
+          ) : null}
         </span>
       ),
     },
@@ -126,177 +221,156 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
       id: 'item',
       phone: 'title',
       header: intl.formatMessage(gm.colItem),
-      cell: ({ row: { original: r } }) => <span dir="auto">{itemLabel(intl, r.itemNumber, r.itemTitle)}</span>,
-    },
-    {
-      id: 'member',
-      header: intl.formatMessage(gm.colMember),
       cell: ({ row: { original: r } }) => (
-        <span className="flex flex-col">
-          <span className="font-medium">{r.user.name}</span>
-          <span className="text-muted-foreground">{originWords(intl, r)}</span>
+        <span className="flex flex-col gap-0.5">
+          {itemLink(r)}
+          <span className="text-xs text-muted-foreground">
+            {intl.formatMessage(gmv.where, { meeting: meetingOf(r), date: dayOf(intl.locale, r.meetingDate) })}
+          </span>
         </span>
       ),
     },
-    { id: 'what', header: intl.formatMessage(gm.colWhat), cell: ({ row }) => stateWords(intl, row.original.state) },
     {
       id: 'interest',
       header: intl.formatMessage(gm.colInterest),
-      cell: ({ row: { original: r } }) =>
-        r.nature ? (
-          <span dir="auto" className="line-clamp-3 whitespace-pre-line">
-            {r.nature}
-          </span>
-        ) : (
-          <span className="text-muted-foreground">{intl.formatMessage(gm.restrictedInterest)}</span>
-        ),
+      cell: ({ row: { original: r } }) => interest(r, 'line-clamp-3 whitespace-pre-line'),
     },
     {
       id: 'decision',
       header: intl.formatMessage(gm.colDecision),
-      cell: ({ row: { original: r } }) => (
-        <span className="flex flex-col gap-1">
-          <span>{r.ruling ? rulingWords(intl, r.ruling) : intl.formatMessage(gm.noDecision)}</span>
-          <Details row={r} />
-        </span>
-      ),
+      cell: ({ row: { original: r } }) =>
+        decision(r) ?? <span className="text-muted-foreground">{intl.formatMessage(gm.noDecision)}</span>,
     },
+    badge,
   ]
 
-  // The phone card (the DeclarationsPhone board): the person and the state as its title, then one line each.
+  // The phone card (the DeclarationsPhone board): the item as its title and the state at its end, then the member,
+  // meeting and day; the interest; the decision; how it was made.
   const cards: DataTableColumn<DeclarationRegisterRowResponse>[] = [
     {
-      id: 'card',
+      id: 'item',
       phone: 'title',
+      header: intl.formatMessage(gm.colItem),
+      cell: ({ row: { original: r } }) => itemLink(r),
+    },
+    badge,
+    {
+      id: 'member',
+      phone: { line: 1 },
       header: intl.formatMessage(gm.colMember),
-      cell: ({ row: { original: r } }) =>
-        intl.formatMessage(gmv.cardTitle, { member: r.user.name, state: stateWords(intl, r.state) }),
+      cell: ({ row: { original: r } }) => r.user.name,
     },
     {
       id: 'meeting',
       phone: { line: 1 },
-      header: intl.formatMessage(gm.colMeeting),
-      cell: ({ row: { original: r } }) =>
-        intl.formatMessage(gmv.cardMeeting, { meeting: meetingOf(r), date: dayOf(intl.locale, r.meetingDate) }),
+      header: intl.formatMessage(gm.colItem),
+      cell: ({ row: { original: r } }) => meetingOf(r),
     },
     {
-      id: 'item',
+      id: 'date',
       phone: { line: 1 },
-      header: intl.formatMessage(gm.colItem),
-      cell: ({ row: { original: r } }) => (
-        <span dir="auto">{intl.formatMessage(gmv.cardItem, { item: itemLabel(intl, r.itemNumber, r.itemTitle) })}</span>
-      ),
+      header: intl.formatMessage(gm.meetingDate),
+      cell: ({ row: { original: r } }) => dayOf(intl.locale, r.meetingDate),
     },
     {
       id: 'interest',
       phone: { line: 2 },
       header: intl.formatMessage(gm.colInterest),
-      cell: ({ row: { original: r } }) => (
-        <span dir="auto" className="whitespace-pre-line text-[13px] text-foreground">
-          {r.nature ?? intl.formatMessage(gm.restrictedInterest)}
-        </span>
-      ),
-    },
-    {
-      id: 'origin',
-      phone: { line: 3 },
-      header: intl.formatMessage(gm.colMember),
-      cell: ({ row: { original: r } }) => originWords(intl, r),
+      cell: ({ row: { original: r } }) => interest(r, 'line-clamp-3 whitespace-pre-line text-sm text-foreground'),
     },
     {
       id: 'decision',
-      phone: { line: 4 },
+      phone: { line: 3 },
       header: intl.formatMessage(gm.colDecision),
-      cell: ({ row: { original: r } }) =>
-        r.ruling ? (
-          <span className="text-[13px] text-foreground">
-            {rulingWords(intl, r.ruling)}
-            {r.ruling.note ? <> {intl.formatMessage(omv.rulingNote, { note: r.ruling.note })}</> : null}
-          </span>
-        ) : null,
+      cell: ({ row: { original: r } }) => {
+        const words = decision(r)
+        return words ? <span className="text-foreground">{words}</span> : null
+      },
+    },
+    {
+      id: 'origin',
+      phone: { line: 4 },
+      header: intl.formatMessage(gm.colMember),
+      cell: ({ row: { original: r } }) => origin(r),
     },
   ]
 
   return (
     <section aria-labelledby="declarations-register-title" className="flex flex-col gap-4">
-      <PageHeader
-        title={<span id="declarations-register-title">{intl.formatMessage(gm.title)}</span>}
-        description={intl.formatMessage(gm.lead)}
-        actions={
-          <Button disabled={exporting || refused === 403} onClick={() => void download()}>
-            <FileSpreadsheet aria-hidden="true" />
-            {intl.formatMessage(gm.export)}
-          </Button>
-        }
-      />
-      <p className="text-sm text-muted-foreground">{intl.formatMessage(gm.exportHint)}</p>
-      <div role="search" aria-label={intl.formatMessage(gm.filters)}>
-        <FormPage
-          form={form}
-          submitLabel={intl.formatMessage(gm.search)}
-          discard={false}
-          guard={false}
-          onSubmit={async (value) => {
-            setApplied(value)
-            return Promise.resolve(undefined)
-          }}
-        >
-          <FormGrid>
-            <form.AppField name="forumId">
-              {(field) => (
-                // The organisation's committees, a list that grows: a Combobox (redesign E02 T6c). None chosen is all
-                // of them; Clear goes back to that. Another committee has other members, so the member goes.
-                <field.ComboboxField
-                  label={intl.formatMessage(gm.committee)}
-                  options={committees.map((f) => ({ value: f.id, label: f.name }))}
-                  placeholder={intl.formatMessage(gm.allCommittees)}
-                  searchLabel={intl.formatMessage(gm.searchCommittees)}
-                  emptyText={intl.formatMessage(gm.noCommittees)}
-                  clearable
-                  onChoose={() => {
-                    form.setFieldValue('userId', '')
-                  }}
-                />
-              )}
-            </form.AppField>
-            <form.AppField name="from">
-              {(field) => <field.DateField label={intl.formatMessage(gm.from)} />}
-            </form.AppField>
-            <form.AppField name="to">{(field) => <field.DateField label={intl.formatMessage(gm.to)} />}</form.AppField>
-            <form.AppField name="userId">
-              {(field) => (
-                // The committee's members: a Combobox. None chosen is any member.
-                <field.ComboboxField
-                  label={intl.formatMessage(gm.member)}
-                  hint={chosenForum ? undefined : intl.formatMessage(gm.memberHint)}
-                  disabled={!chosenForum}
-                  options={people.map(([id, name]) => ({ value: id, label: name }))}
-                  placeholder={intl.formatMessage(gm.anyMember)}
-                  searchLabel={intl.formatMessage(gm.searchMembers)}
-                  emptyText={intl.formatMessage(gm.noMembers)}
-                  clearable
-                />
-              )}
-            </form.AppField>
-            <form.AppField name="state">
-              {(field) => (
-                <field.SelectField<State | ''>
-                  label={intl.formatMessage(gm.state)}
-                  options={[
-                    { value: '', label: intl.formatMessage(gm.anyState) },
-                    ...STATES.map((s) => ({ value: s, label: stateWords(intl, s) })),
-                  ]}
-                />
-              )}
-            </form.AppField>
-          </FormGrid>
-        </FormPage>
+      {header}
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <ListFilters
+          label={intl.formatMessage(gm.filters)}
+          filters={[
+            {
+              id: 'committee',
+              label: intl.formatMessage(gm.committee),
+              kind: 'one',
+              options: committees.map((f) => ({ value: f.id, label: f.name })),
+              value: forumId ? [forumId] : [],
+              onChange: (values) => {
+                setForumId(values[values.length - 1] ?? '')
+                // Another committee has other members.
+                setUserId('')
+              },
+              none: intl.formatMessage(gm.noCommittees),
+              className: 'w-72',
+            },
+            {
+              id: 'state',
+              label: intl.formatMessage(gm.state),
+              kind: 'one',
+              options: STATES.map((s) => ({ value: s, label: stateWords(intl, s) })),
+              value: state ? [state] : [],
+              onChange: (values) => {
+                setState(STATES.find((s) => s === values[values.length - 1]) ?? '')
+              },
+              className: 'w-64',
+            },
+            // The members are a committee's: the filter comes once a committee is chosen.
+            ...(forumId
+              ? [
+                  {
+                    id: 'member',
+                    label: intl.formatMessage(gm.member),
+                    kind: 'one' as const,
+                    options: people.map(([id, name]) => ({ value: id, label: name })),
+                    value: userId ? [userId] : [],
+                    onChange: (values: string[]) => {
+                      setUserId(values[values.length - 1] ?? '')
+                    },
+                    none: intl.formatMessage(gm.noMembers),
+                    className: 'w-72',
+                  },
+                ]
+              : []),
+          ]}
+          custom={[
+            {
+              id: 'dates',
+              label: intl.formatMessage(gm.meetingDate),
+              value: dates,
+              onClear: () => {
+                setFrom('')
+                setTo('')
+              },
+              render: () => <DateRange from={from} to={to} onFrom={setFrom} onTo={setTo} />,
+              className: 'w-72',
+            },
+          ]}
+          showLabel={intl.formatMessage(gm.show)}
+          onClear={clearFilters}
+        />
+        <Button variant="outline" className="ms-auto" disabled={exporting} onClick={() => void download()}>
+          <Download aria-hidden="true" />
+          {intl.formatMessage(gm.export)}
+        </Button>
       </div>
-      {refused === 403 ? (
-        <p role="alert" className="rounded-md border p-4 text-lg">
-          {intl.formatMessage(gm.forbidden)}
-        </p>
-      ) : refused === 404 ? (
+      <div className="flex flex-wrap justify-between gap-x-2 gap-y-1 text-sm text-muted-foreground">
+        <p>{intl.formatMessage(gm.order)}</p>
+        <p>{intl.formatMessage(gm.exportNote)}</p>
+      </div>
+      {refused === 404 ? (
         <p role="alert" className="rounded-md border p-4 text-lg">
           {intl.formatMessage(gm.notFound)}
         </p>
@@ -306,39 +380,40 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
           columns={phone ? cards : columns}
           getRowId={(r) => r.id}
           {...register.table}
-          empty={<p className="p-4 text-muted-foreground">{intl.formatMessage(gm.empty)}</p>}
+          empty={
+            <EmptyState title={intl.formatMessage(gm.empty)} {...(filtered ? { onClearFilters: clearFilters } : {})} />
+          }
         />
       )}
     </section>
   )
 }
 
-/** A row's history as the register holds it: how it was made, by whom, and the decision with its note (flow U1). */
-function Details({ row: r }: { row: DeclarationRegisterRowResponse }) {
+/** The meeting's dates: from and to, each a day or none; the list follows each change. */
+function DateRange({
+  from,
+  to,
+  onFrom,
+  onTo,
+}: {
+  from: string
+  to: string
+  onFrom: (day: string) => void
+  onTo: (day: string) => void
+}) {
   const intl = useIntl()
+  const fromId = useId()
+  const toId = useId()
   return (
-    <details>
-      <summary
-        className="inline-flex cursor-pointer items-center text-primary touch:min-h-11"
-        aria-label={intl.formatMessage(gmv.details, {
-          member: r.user.name,
-          item: itemLabel(intl, r.itemNumber, r.itemTitle),
-        })}
-      >
-        {intl.formatMessage(gm.details)}
-      </summary>
-      <ul className="mt-1 flex max-w-80 flex-col gap-1 text-sm">
-        <li>{originWords(intl, r)}</li>
-        {r.atMeeting ? <li>{intl.formatMessage(gm.atMeeting)}</li> : null}
-        {r.correction ? <li>{intl.formatMessage(om.correction)}</li> : null}
-        <li>{stateWords(intl, r.state)}</li>
-        {r.ruling ? (
-          <li>
-            {rulingWords(intl, r.ruling)}
-            {r.ruling.note ? <> {intl.formatMessage(omv.rulingNote, { note: r.ruling.note })}</> : null}
-          </li>
-        ) : null}
-      </ul>
-    </details>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={fromId}>{intl.formatMessage(gm.from)}</Label>
+        <DatePicker id={fromId} value={from} onChange={onFrom} {...(to ? { max: to } : {})} />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={toId}>{intl.formatMessage(gm.to)}</Label>
+        <DatePicker id={toId} value={to} onChange={onTo} {...(from ? { min: from } : {})} />
+      </div>
+    </div>
   )
 }

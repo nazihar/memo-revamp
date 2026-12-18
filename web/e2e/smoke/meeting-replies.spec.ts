@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '../fixtures'
 import { checkPageA11y, committeeId, dayFromNow, MeetingApi } from '../meetings'
+import { rowOf } from '../cycle'
 import { chooseLanguage } from '../preferences'
 import { pageAs } from '../roles'
 
@@ -12,20 +13,22 @@ import { pageAs } from '../roles'
  * - Demo Head of Credit sees that they attend in the director's place;
  * - the secretary records Demo Board Member's "Yes, in person" given by phone, and the Invitations and replies tab shows
  *   both answers with how each came.
- * Every target of "Will you attend?" is at least 44 px, and axe finds nothing serious in English or Arabic.
+ * Every target of "Will you attend?" is at least 24 px on a computer and 44 px on a phone (the kit's sizes; the larger
+ * "room" sizes were retired on 2026-12-17), and axe finds nothing serious in English or Arabic.
  */
 interface Meeting {
   id: string
   version: number
 }
 
-/** Buttons and links of [region] smaller than 44 by 44 CSS pixels (flow V). */
+/** Buttons and links of [region] smaller than 24 by 24 CSS pixels, or 44 by 44 below 640 px (flow V; `touch:`). */
 async function smallTargets(region: Locator): Promise<string[]> {
+  const least = (region.page().viewportSize()?.width ?? 1280) < 640 ? 44 : 24
   const small: string[] = []
   for (const target of await region.locator('button, a').all()) {
     if (!(await target.isVisible())) continue
     const box = await target.boundingBox()
-    if (box && (box.height < 44 || box.width < 44)) {
+    if (box && (box.height < least || box.width < least)) {
       small.push(`${(await target.innerText()).trim()}: ${String(box.width)}×${String(box.height)}`)
     }
   }
@@ -42,9 +45,9 @@ async function toEnglish(page: Page) {
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
 }
 
-/** The row of the invitations table whose row header is [name]. */
+/** The row of the invitations table whose row header names [name], the person's role under it. */
 function row(table: Locator, name: string): Locator {
-  return table.getByRole('row').filter({ has: table.page().getByRole('rowheader', { name, exact: true }) })
+  return rowOf(table, name)
 }
 
 test.describe('replies to an invitation', () => {
@@ -77,10 +80,12 @@ test.describe('replies to an invitation', () => {
 
     // The director answers "Yes, online" with the keyboard; focus moves to the saved answer.
     await app.visit(`/meetings/${created.id}`)
-    const card = page.getByRole('region', { name: 'Will you attend?' })
+    const card = page.getByRole('region', { name: 'Where the meeting stands' })
     const answers = card.getByRole('group', { name: 'Will you attend?' })
     await expect(answers.getByRole('button', { name: 'Yes, in person' })).toBeVisible()
-    await expect(card.getByRole('link', { name: 'Add to my calendar' })).toBeVisible()
+    await expect(
+      page.getByRole('toolbar', { name: 'Meeting actions' }).getByRole('link', { name: 'Add to my calendar' }),
+    ).toBeVisible()
     expect(await smallTargets(card)).toEqual([])
     const online = answers.getByRole('button', { name: 'Yes, online' })
     await online.focus()
@@ -113,7 +118,7 @@ test.describe('replies to an invitation', () => {
 
     // In Arabic, right to left, still without serious axe findings.
     await toArabic(page)
-    await expect(page.getByRole('region', { name: 'هل ستحضر؟' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'أين وصل الاجتماع' })).toBeVisible()
     await checkPageA11y(page)
     await toEnglish(page)
 
@@ -122,7 +127,7 @@ test.describe('replies to an invitation', () => {
     await alternate.goto(`/meetings/${created.id}`)
     await expect(
       alternate
-        .getByRole('region', { name: 'Will you attend?' })
+        .getByRole('region', { name: 'Where the meeting stands' })
         .getByText('You are attending in place of Demo Director.'),
     ).toBeVisible()
     await alternate.context().close()
@@ -132,7 +137,7 @@ test.describe('replies to an invitation', () => {
     await secretary.getByRole('tab', { name: 'Invitations and replies' }).click()
     const table = secretary.getByRole('table', { name: 'Invitations and replies' })
     await row(table, 'Demo Board Member').getByRole('button', { name: 'Actions for Demo Board Member' }).click()
-    await secretary.getByRole('menuitem', { name: 'Record an answer…' }).click()
+    await secretary.getByRole('menuitem', { name: 'Record an answer', exact: true }).click()
     const record = secretary.getByRole('dialog', { name: 'Record an answer for Demo Board Member' })
     await expect(record).toContainText('Demo Board Member will be told that you recorded this answer.')
     await record.getByRole('radio', { name: 'Yes, in person' }).check()

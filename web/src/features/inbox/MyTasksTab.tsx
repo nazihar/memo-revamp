@@ -1,14 +1,16 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { CircleCheck, MessageCircleQuestion, MessageSquare, ThumbsUp, Undo2 } from 'lucide-react'
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { listMemoTypesOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { InboxItem, InboxPage, Named } from '@/api/generated/types.gen'
+import type { InboxItem, InboxPage, MyMemoPage, Named } from '@/api/generated/types.gen'
 import { BulkBarAction } from '@/components/page/BulkBar'
 import type { DataTableColumn } from '@/components/page/DataTable'
 import { EmptyState, LoadingState } from '@/components/page/States'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
+import { cn } from '@/lib/utils'
 import { Switch } from '@/components/ui/switch'
 import { AccountInitial } from '@/features/auth/AccountInitial'
 import { useSession } from '@/features/auth/session'
@@ -17,10 +19,11 @@ import { usePhone } from '@/lib/use-media-query'
 import { fm } from './inbox-messages'
 import { InboxList, SubjectCell, type InboxBulk } from './InboxList'
 import { asksOf, DEFAULT_TASK_SORT, inboxSearch, listParam, typeParam, wordsHash, type AskFilter } from './inbox-params'
+import { memoListBody, myMemosOptions } from './memo-list'
 import { km, kmv } from './my-tasks-messages'
 import { pnm } from './pane-messages'
 import { MY_TASKS_KEY, myTasksOptions, queueOf, queueState, type TaskQueue } from './queue'
-import { ReturnedMemos } from './ReturnedMemos'
+import { isReturned, returnedRow, waitingRowId, withReturned, type WaitingRow } from './returned-rows'
 import { TaskFilters, type TaskFilterChange } from './TaskFilters'
 import { useTaskRowMenu } from './TaskRowMenu'
 import type { TabProps } from './tabs'
@@ -37,6 +40,25 @@ const ACTION = {
   GIVE_OPINION: km.actionGIVE_OPINION,
   ANSWER: km.actionANSWER,
 } as const
+
+/** Each action's icon, as the `InboxTasks` board draws it before the words. */
+const ACTION_ICON = {
+  APPROVE: CircleCheck,
+  RECOMMEND: ThumbsUp,
+  GIVE_OPINION: MessageSquare,
+  ANSWER: MessageCircleQuestion,
+} as const
+
+/** Each action's icon colour: approving green, the other asks blue; a memo sent back is amber. */
+const ACTION_TONE = {
+  APPROVE: 'text-status-ok-fg',
+  RECOMMEND: 'text-info-fg',
+  GIVE_OPINION: 'text-info-fg',
+  ANSWER: 'text-info-fg',
+} as const
+
+/** How many memos sent back the list reads: an author rarely has more than a few back at once. */
+const RETURNED_LIMIT = 100
 
 const DAY = 86_400_000
 
@@ -158,12 +180,32 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
     queue.from !== undefined
   // Only Change and resubmit asked for: the memos sent back, no task.
   const tasksShown = asks.length === 0 || asks.some((a) => a !== 'resubmit')
-  // The memos sent back have no due time and no sender of a task.
-  const returnedShown = (asks.length === 0 || asks.includes('resubmit')) && !queue.due && !queue.from
+  // The memos sent back have no due time.
+  const returnedShown = (asks.length === 0 || asks.includes('resubmit')) && !queue.due
 
-  // From: the people who handed the person the tasks loaded so far, remembered while the tab is open.
+  // The memos sent back to the reader (a return makes no task): rows of the same list, "Change and resubmit", with the
+  // toolbar's words and memo types; From is who sent it back.
+  const returnedQuery = useInfiniteQuery({
+    ...myMemosOptions(memoListBody('RETURNED', search, hash, RETURNED_LIMIT)),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last: MyMemoPage) => last.nextCursor ?? undefined,
+    enabled: returnedShown,
+    placeholderData: keepPreviousData,
+  })
+  const returned = returnedShown
+    ? (returnedQuery.data?.pages[0]?.items ?? [])
+        .map(returnedRow)
+        .filter((row) => !queue.from || row.from?.id === queue.from)
+    : []
+  const taskRows = tasksShown ? list.rows : []
+  const more = tasksShown && list.table.more.hasMore
+  const rows = withReturned(taskRows, returned, queue.sort, more)
+  const listed = (tasksShown ? (total ?? list.rows.length) : 0) + returned.length
+
+  // From: the people who handed the person the tasks loaded so far, and who sent memos back, remembered while the tab
+  // is open.
   const [senders, setSenders] = useState<Named[]>([])
-  const fresh = list.rows
+  const fresh = rows
     .map((item) => item.from)
     .filter(
       (p, i, all): p is Named =>
@@ -172,18 +214,22 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
   if (fresh.length > 0) setSenders([...senders, ...fresh])
   const state = queueState(queue)
 
-  const act = (action: 'CLAIM' | 'RELEASE', selected: InboxItem[], perform: InboxBulk<InboxItem>['perform']) =>
+  // The bulk actions are the tasks': a memo sent back is the reader's own, with no task to claim and always followed.
+  const tasksOf = (selected: WaitingRow[]) => selected.filter((row): row is InboxItem => !isReturned(row))
+  const act = (action: 'CLAIM' | 'RELEASE', selected: WaitingRow[], perform: InboxBulk<WaitingRow>['perform']) => {
+    const tasks = tasksOf(selected)
     void perform(
       action,
-      selected.map((item) => item.taskId),
-      Object.fromEntries(selected.map((item) => [item.taskId, memoName(intl, item.memo)])),
+      tasks.map((item) => item.taskId),
+      Object.fromEntries(tasks.map((item) => [item.taskId, memoName(intl, item.memo)])),
     )
-  const watch = (selected: InboxItem[], perform: InboxBulk<InboxItem>['perform']) => {
-    const memos = new Map(selected.map((item) => [item.memo.id, memoName(intl, item.memo)]))
+  }
+  const watch = (selected: WaitingRow[], perform: InboxBulk<WaitingRow>['perform']) => {
+    const memos = new Map(tasksOf(selected).map((item) => [item.memo.id, memoName(intl, item.memo)]))
     void perform('WATCH', [...memos.keys()], Object.fromEntries(memos))
   }
 
-  const columns: DataTableColumn<InboxItem>[] = [
+  const columns: DataTableColumn<WaitingRow>[] = [
     {
       id: 'memo',
       grow: true,
@@ -191,7 +237,7 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
       header: intl.formatMessage(km.colMemo),
       cell: ({ row }) => {
         const item = row.original
-        const note = noteOf(intl, item, me)
+        const note = isReturned(item) ? undefined : noteOf(intl, item, me)
         const chip: ReactNode = note ? <Badge tone="neutral">{note}</Badge> : undefined
         const reference = referenceOf(intl, item.memo.reference)
         return (
@@ -214,13 +260,26 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
       phone: 'meta',
       header: intl.formatMessage(km.colAction),
       cell: ({ row }) => {
-        const { action, stepName } = row.original
-        const words = intl.formatMessage(ACTION[action])
-        if (phone || !stepName) return <span className="whitespace-nowrap">{words}</span>
+        const item = row.original
+        // A memo sent back reads "Change and resubmit", "Returned to you" under it, its icon amber (the board).
+        const returned = isReturned(item)
+        const Icon = returned ? Undo2 : ACTION_ICON[item.action]
+        const words = intl.formatMessage(returned ? km.askResubmit : ACTION[item.action])
+        const step = returned ? intl.formatMessage(km.returnedToYou) : item.stepName
+        const action = (
+          <span className="flex items-center gap-1.5 font-medium whitespace-nowrap">
+            <Icon
+              aria-hidden="true"
+              className={cn('size-3.5 shrink-0', returned ? 'text-status-warn-fg' : ACTION_TONE[item.action])}
+            />
+            {words}
+          </span>
+        )
+        if (phone || !step) return action
         return (
           <div className="flex min-w-0 flex-col">
-            <span className="whitespace-nowrap">{words}</span>
-            <span className="truncate text-xs text-muted-foreground">{stepName}</span>
+            {action}
+            <span className="truncate text-xs text-muted-foreground">{step}</span>
           </div>
         )
       },
@@ -255,18 +314,21 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
       id: 'received',
       phone: 'meta',
       header: intl.formatMessage(km.colReceived),
-      cell: ({ row }) => (
-        <time dateTime={row.original.assignedAt} className="whitespace-nowrap tabular-nums">
-          {phone ? relativeWhen(intl, row.original.assignedAt) : shortWhen(intl, row.original.assignedAt)}
-        </time>
-      ),
+      cell: ({ row }) => {
+        const at = isReturned(row.original) ? row.original.at : row.original.assignedAt
+        return (
+          <time dateTime={at} className="whitespace-nowrap tabular-nums">
+            {phone ? relativeWhen(intl, at) : shortWhen(intl, at)}
+          </time>
+        )
+      },
     },
     {
       id: 'due',
       phone: 'badge',
       header: intl.formatMessage(km.colDue),
       cell: ({ row }) => {
-        const { dueAt } = row.original
+        const dueAt = isReturned(row.original) ? undefined : row.original.dueAt
         if (!dueAt)
           return phone ? null : (
             <span className="whitespace-nowrap text-muted-foreground">{intl.formatMessage(km.noDue)}</span>
@@ -328,36 +390,23 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
   const clearFilters = () => {
     show({ sort: queue.sort, types: [] }, [], '')
   }
-  // Only "Change and resubmit" asked for: the memos sent back alone, and "Nothing matches." when none is.
-  if (!tasksShown) {
-    const noMatch = (
-      <EmptyState
-        title={intl.formatMessage(km.noMatch)}
-        description={intl.formatMessage(km.noMatchText)}
-        onClearFilters={clearFilters}
-      />
-    )
-    return (
-      <div className="flex flex-col gap-3">
-        {toolbar}
-        {returnedShown ? <ReturnedMemos search={search} hash={hash} empty={noMatch} /> : noMatch}
-      </div>
-    )
-  }
-  const returned = returnedShown ? <ReturnedMemos search={search} hash={hash} /> : null
-
   return (
     <div className="flex flex-col gap-3">
       {toolbar}
-      {returned}
-      <InboxList<InboxItem>
+      <InboxList<WaitingRow>
         caption={intl.formatMessage(fm.tabTasks)}
-        list={list.table}
+        list={{
+          ...list.table,
+          rows,
+          // Waits for both reads; Show more is the tasks' while they are listed.
+          state: tasksShown ? list.table.state : returnedQuery.isPending ? 'loading' : 'ready',
+          more: { ...list.table.more, hasMore: more },
+        }}
         columns={columns}
-        getRowId={(item) => item.taskId}
+        getRowId={waitingRowId}
         rowName={(item) => memoName(intl, item.memo)}
         noun={intl.formatMessage(km.noun)}
-        total={total}
+        total={listed}
         bulk={{
           onDone: refresh,
           actions: ({ selected, busy, perform }) => (
@@ -389,7 +438,7 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
             </>
           ),
         }}
-        menu={menu}
+        menu={(item) => (isReturned(item) ? [] : menu(item))}
         empty={<EmptyState title={intl.formatMessage(km.empty)} description={intl.formatMessage(km.emptyText)} />}
         filters={{
           active,

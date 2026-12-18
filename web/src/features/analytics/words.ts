@@ -1,11 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import type { IntlShape } from 'react-intl'
 import { getCommitteeAnalyticsDetailOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type {
-  CommitteeSummaryResponse,
-  MemberAttendanceResponse,
-  MemberMeetingResponse,
-} from '@/api/generated/types.gen'
+import type { MemberAttendanceResponse } from '@/api/generated/types.gen'
 import type { PeriodSearch } from './analytics-params'
 import { am, amv } from './messages'
 import { formatPercent, periodQuery, quarterParts } from './period'
@@ -24,19 +20,6 @@ export const LINK =
 
 export function roleWords(intl: IntlShape, role: MemberAttendanceResponse['role']) {
   return intl.formatMessage(am[`role${role}`])
-}
-
-/** A meeting's attendance in words, with what else happened ("Attended remotely (joined late)"). */
-export function seatWords(intl: IntlShape, meeting: MemberMeetingResponse) {
-  const seat = intl.formatMessage(am[`seat${meeting.attendance}`])
-  const notes = [
-    meeting.byAlternate ? intl.formatMessage(am.byAlternateWord) : null,
-    meeting.joinedLate ? intl.formatMessage(am.joinedLateWord) : null,
-    meeting.leftEarly ? intl.formatMessage(am.leftEarlyWord) : null,
-  ].filter((n): n is string => n !== null)
-  return notes.length === 0
-    ? seat
-    : intl.formatMessage(amv.seatWithNotes, { seat, notes: intl.formatList(notes, { type: 'conjunction' }) })
 }
 
 /** A share in percent, or "None" when there was nothing to share. */
@@ -68,20 +51,7 @@ export function quarterWords(intl: IntlShape, quarter: string) {
   })
 }
 
-/** The sentence before a committee's table: "92 % attendance at 12 meetings · 3 actions overdue · decisions took…". */
-export function summarySentence(intl: IntlShape, c: CommitteeSummaryResponse) {
-  const attendance =
-    c.attendance.ratePercent == null || c.attendance.heldMeetings === 0
-      ? intl.formatMessage(am.noMeetingsPart)
-      : intl.formatMessage(amv.summaryAttendance, {
-          rate: formatPercent(intl, c.attendance.ratePercent),
-          meetings: c.attendance.heldMeetings,
-        })
-  const actions = intl.formatMessage(amv.summaryOverdue, { count: c.actions.overdue })
-  const t = c.timeToDecision
-  const timing =
-    t.enough && t.medianDays != null
-      ? intl.formatMessage(amv.summaryMedian, { days: t.medianDays })
-      : intl.formatMessage(t.decisions === 0 ? am.noDecisions : am.tooFew)
-  return intl.formatMessage(amv.summary, { attendance, actions, timing })
+/** A period as a link's query (BackLink takes plain strings). */
+export function searchOf(period: { period?: string; from?: string; to?: string }): Record<string, string> {
+  return Object.fromEntries(Object.entries(period).filter((e): e is [string, string] => typeof e[1] === 'string'))
 }

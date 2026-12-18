@@ -458,7 +458,7 @@ internal object ReportWords {
             RagWord.DRAFT to "Draft",
             RagWord.CLOSED to "Closed",
             RagWord.CANCELLED to "Cancelled",
-            RagWord.TO_VERIFY to "Done, to be verified",
+            RagWord.TO_VERIFY to "Marked done",
             RagWord.OVERRIDE_RED to "Red (set by the committee)",
             RagWord.OVERRIDE_AMBER to "Amber (set by the committee)",
             RagWord.OVERRIDE_GREEN to "Green (set by the committee)",

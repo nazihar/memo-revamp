@@ -17,7 +17,7 @@ enum class RagWord(
     CLOSED(RagColour.GREY),
     CANCELLED(RagColour.GREY),
 
-    /** "Done, to be verified". */
+    /** "Marked done" (to be verified). */
     TO_VERIFY(RagColour.BLUE),
 
     /** A secretary's or the chair's override, with its reason ("set by {name}: {reason}"). */

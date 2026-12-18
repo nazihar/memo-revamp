@@ -1,15 +1,17 @@
 import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 import { Info, Printer } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import {
+  getAgendaDraftOptions,
   getMeetingAgendaOptions,
   getMeetingAgendaQueryKey,
   listAgendaRevisionsOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
 import { askToDiscuss, markAgendaSeen, withdrawDiscussionRequest } from '@/api/generated/sdk.gen'
 import type {
+  AgendaItemResponse,
   MeetingResponse,
   MemberAgendaResponse,
   MemberItemResponse,
@@ -19,20 +21,22 @@ import type {
 import { isProblem } from '@/api/http'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { ComboboxSelect } from '@/components/ui/combobox'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { DecisionsProvider } from '@/features/decisions/MemberDecisions'
 import { DeclarationsProvider } from '@/features/meetings/declarations/DeclarationsContext'
 import { DeclarationsPanel } from '@/features/meetings/declarations/DeclarationsPanel'
 import { newIdempotencyKey } from '@/lib/idempotency'
+import { usePhone } from '@/lib/use-media-query'
 import { AgendaView } from './AgendaView'
+import { lm } from './layout-messages'
+import { AboutMeeting, AgendaRevisions, FromThisMeeting, MeetingGuests } from './MeetingAside'
 import { pm, pmv } from './messages'
 import { PaperViewer } from './PaperViewer'
 import { ROOM_HEADING, ROOM_NOTE, ROOM_WARN } from './room'
 import { keepTab } from './search'
 import { WhatChangedDialog } from './WhatChanged'
-import { lineName } from './words'
+import { countItems, lineName } from './words'
 import './print.css'
 
 const longDate = { day: 'numeric', month: 'long', year: 'numeric' } as const
@@ -92,16 +96,21 @@ function refusal(intl: IntlShape, problem: unknown): string {
 }
 
 /**
- * The agenda part of the meeting page (flow P): the revision the reader is on (the latest, or an earlier one they chose),
+ * The agenda tab of the meeting page (flow P; the `Meeting` boards as redrawn on 2026-12-17), in two columns: the
+ * agenda, and beside it (under it on phones) "Your declarations" (above the agenda on phones), "For this meeting" or
+ * "From this meeting", "About this meeting" with the agenda's revisions, and the guests. [below] follows the agenda in
+ * its column ("Actions from this meeting" for the officers). The agenda part (flow P): the revision the reader is on (the latest, or an earlier one they chose),
  * "What changed since you last looked" with "Show changes" (P2), the agenda itself, papers in the PDF viewer, and
  * consent requests. A revision shown is marked seen once, after it is on screen. Above it, the Declarations panel, and
  * on its items declaring an interest (E04 T6, flow S) for everyone in the audience and the officers once the agenda is
  * published; a `forum.read` holder outside the audience declares nothing. The `Meeting` board's look (redesign E09
- * T5): the room's size, notes at 14 px, 44 px buttons; a refused consent request or withdrawal is said under its item,
+ * T5): the kit's sizes, 32 px buttons (44 px on phones); a refused consent request or withdrawal is said under its item,
  * never in a toast.
  */
-export function MeetingAgenda({ meetingId, relation }: { meetingId: string; relation: MeetingResponse['relation'] }) {
+export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; below?: ReactNode }) {
+  const { id: meetingId, forumId, relation } = meeting
   const intl = useIntl()
+  const phone = usePhone()
   const queryClient = useQueryClient()
   const toast = useToast()
   const titleId = useId()
@@ -119,6 +128,24 @@ export function MeetingAgenda({ meetingId, relation }: { meetingId: string; rela
   const agenda = useQuery({ ...options, placeholderData: keepPreviousData })
   const data = agenda.data
   const latest = data ? data.revision == null || data.revision === data.latestRevision : true
+  // For the officers, a paper on the agenda opens the paper's page (the `Meeting` boards, 2026-12-16): the draft knows
+  // which paper each item carries, under the same item ids.
+  const draft = useQuery({
+    ...getAgendaDraftOptions({ path: { meetingId } }),
+    enabled: relation === 'OFFICER',
+    retry: false,
+  })
+  const submissions = useMemo(() => {
+    const byItem = new Map<string, string>()
+    const walk = (items: AgendaItemResponse[]) => {
+      for (const item of items) {
+        if (item.submissionId) byItem.set(item.id, item.submissionId)
+        walk(item.subItems)
+      }
+    }
+    for (const section of draft.data?.sections ?? []) walk(section.items)
+    return byItem
+  }, [draft.data])
   const revisions = useQuery({
     ...listAgendaRevisionsOptions({ path: { meetingId } }),
     enabled: (data?.latestRevision ?? 0) > 1,
@@ -217,144 +244,195 @@ export function MeetingAgenda({ meetingId, relation }: { meetingId: string; rela
   const published = data.publishedAt
     ? intl.formatDate(data.publishedAt, { ...longDate, timeZone: data.timeZone })
     : undefined
+  const span = intl.formatDateTimeRange(new Date(data.startsAt), new Date(data.endsAt), {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: data.timeZone,
+  })
+  const goRevision = (next: number) => {
+    void navigate({
+      search: { ...keepTab(search), ...(next === data.latestRevision ? {} : { revision: next }) },
+      replace: true,
+    })
+  }
+  const agendaPart = (
+    <section aria-labelledby={titleId} className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h2 id={titleId} className={ROOM_HEADING}>
+            {intl.formatMessage(pm.agenda)}
+          </h2>
+          {revision != null ? (
+            <p className="text-[0.8125rem] text-muted-foreground tabular-nums">
+              {[
+                intl.formatMessage(lm.revisionN, { number: revision }),
+                intl.formatMessage(lm.itemCount, { count: countItems(data) }),
+                span,
+              ].join(' · ')}
+            </p>
+          ) : null}
+        </div>
+        {revision != null ? (
+          <Button
+            variant="outline"
+            className="max-sm:hidden print:hidden"
+            onClick={() => {
+              window.print()
+            }}
+          >
+            <Printer aria-hidden="true" />
+            {intl.formatMessage(pm.print)}
+          </Button>
+        ) : null}
+      </div>
+      {revision == null ? (
+        <p className="text-sm text-muted-foreground">{intl.formatMessage(pm.notPublished)}</p>
+      ) : (
+        <>
+          {published ? (
+            <p className="hidden print:block">
+              {intl.formatMessage(pmv.printedRevision, { number: revision, date: published })}
+            </p>
+          ) : null}
+          {search.paper && !paper ? (
+            <p role="status" className={ROOM_WARN}>
+              {intl.formatMessage(pm.paperMissing)}
+            </p>
+          ) : null}
+          {!latest ? (
+            <div className={`${ROOM_WARN} flex-wrap items-center gap-3 print:hidden`}>
+              <p className="min-w-0 flex-1">
+                {intl.formatMessage(pmv.readingEarlier, { number: revision, date: published ?? '' })}
+              </p>
+              <Button
+                variant="outline"
+                className="max-sm:min-h-11"
+                onClick={() => {
+                  void navigate({ search: keepTab(search), replace: true })
+                }}
+              >
+                {intl.formatMessage(pm.readLatest)}
+              </Button>
+            </div>
+          ) : changes?.count ? (
+            <div
+              role="note"
+              className="flex flex-col gap-x-3.5 gap-y-2.5 rounded-md border border-info-border bg-info-bg px-3.5 py-2.5 text-sm sm:flex-row sm:items-center print:hidden"
+            >
+              <div className="flex min-w-0 flex-1 gap-2.5">
+                <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-info-fg" />
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <p className="font-semibold">{intl.formatMessage(pmv.changesSince, { count: changes.count })}</p>
+                  <p className="text-text-2">
+                    {[
+                      intl.formatMessage(pmv.changedOn, { number: revision, date: published ?? '' }),
+                      data.note ? intl.formatMessage(pmv.note, { note: data.note }) : undefined,
+                      intl.formatMessage(lm.eachMarked),
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  </p>
+                </div>
+              </div>
+              <Button
+                variant="outline"
+                className="shrink-0 max-sm:min-h-11"
+                onClick={() => {
+                  setShowChanges(true)
+                }}
+              >
+                {intl.formatMessage(pm.showChanges)}
+              </Button>
+            </div>
+          ) : revision > 1 || data.note ? (
+            <div role="note" className={`${ROOM_NOTE} print:hidden`}>
+              <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <p>
+                {[
+                  intl.formatMessage(revision > 1 ? pmv.changedOn : pmv.publishedOn, {
+                    number: revision,
+                    date: published ?? '',
+                  }),
+                  data.note ? intl.formatMessage(pmv.note, { note: data.note }) : undefined,
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              </p>
+            </div>
+          ) : null}
+          <AgendaView
+            agenda={data}
+            latest={latest}
+            actions={{
+              onOpenPaper: openPaper,
+              ...(submissions.size ? { paperPage: { forumId, submissions } } : {}),
+              onAsk: (item) => {
+                setAsking(item)
+              },
+              onWithdraw: (item) => void withdraw(item),
+              ...(busyItem ? { busyItem } : {}),
+              ...(refused ? { refused } : {}),
+            }}
+          />
+        </>
+      )}
+      {paper && revision != null ? (
+        <PaperViewer
+          key={paper.id}
+          meetingId={meetingId}
+          revision={revision}
+          paper={paper}
+          onOpened={() => {
+            markOpened(paper.id)
+          }}
+          onClose={closePaper}
+        />
+      ) : null}
+      {showChanges && changes ? (
+        <WhatChangedDialog
+          changes={changes}
+          onClose={() => {
+            setShowChanges(false)
+          }}
+        />
+      ) : null}
+      {asking ? (
+        <AskDialog
+          meetingId={meetingId}
+          item={asking}
+          onClose={() => {
+            setAsking(undefined)
+          }}
+        />
+      ) : null}
+    </section>
+  )
   return (
     <DeclarationsProvider agenda={data} enabled={relation !== 'READER' && revision != null && !data.preview}>
       <DecisionsProvider agenda={latest ? data : undefined}>
-        <DeclarationsPanel />
-        <section aria-labelledby={titleId} className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id={titleId} className={ROOM_HEADING}>
-              {intl.formatMessage(pm.agenda)}
-            </h2>
-            {revision != null ? (
-              <Button
-                variant="outline"
-                size="room"
-                className="print:hidden"
-                onClick={() => {
-                  window.print()
-                }}
-              >
-                <Printer aria-hidden="true" />
-                {intl.formatMessage(pm.print)}
-              </Button>
-            ) : null}
+        <div className="flex flex-wrap items-start gap-6">
+          <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
+            {phone ? <DeclarationsPanel /> : null}
+            {agendaPart}
+            {below}
           </div>
-          {revision == null ? (
-            <p className="text-sm text-muted-foreground">{intl.formatMessage(pm.notPublished)}</p>
-          ) : (
-            <>
-              {published ? (
-                <p className="hidden print:block">
-                  {intl.formatMessage(pmv.printedRevision, { number: revision, date: published })}
-                </p>
-              ) : null}
-              {data.latestRevision > 1 ? (
-                <RevisionPicker
-                  published={revisions.data ?? []}
-                  value={revision}
-                  latest={data.latestRevision}
-                  onChange={(next) => {
-                    void navigate({
-                      search: { ...keepTab(search), ...(next === data.latestRevision ? {} : { revision: next }) },
-                      replace: true,
-                    })
-                  }}
-                />
-              ) : null}
-              {search.paper && !paper ? (
-                <p role="status" className={ROOM_WARN}>
-                  {intl.formatMessage(pm.paperMissing)}
-                </p>
-              ) : null}
-              {latest ? (
-                <div role="note" className={`${ROOM_NOTE} print:hidden`}>
-                  <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                  <div className="flex min-w-0 flex-col gap-1.5">
-                    <p>
-                      {intl.formatMessage(revision > 1 ? pmv.changedOn : pmv.publishedOn, {
-                        number: revision,
-                        date: published ?? '',
-                      })}
-                    </p>
-                    {data.note ? <p>{intl.formatMessage(pmv.note, { note: data.note })}</p> : null}
-                    {changes?.count ? (
-                      <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                        <span className="font-semibold">
-                          {intl.formatMessage(pmv.changesSince, { count: changes.count })}
-                        </span>
-                        <Button
-                          variant="outline"
-                          size="room"
-                          onClick={() => {
-                            setShowChanges(true)
-                          }}
-                        >
-                          {intl.formatMessage(pm.showChanges)}
-                        </Button>
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-              ) : (
-                <div className={`${ROOM_WARN} flex-wrap items-center gap-3 print:hidden`}>
-                  <p>{intl.formatMessage(pmv.readingEarlier, { number: revision, date: published ?? '' })}</p>
-                  <Button
-                    variant="outline"
-                    size="room"
-                    onClick={() => {
-                      void navigate({ search: keepTab(search), replace: true })
-                    }}
-                  >
-                    {intl.formatMessage(pm.readLatest)}
-                  </Button>
-                </div>
-              )}
-              <AgendaView
-                agenda={data}
-                latest={latest}
-                actions={{
-                  onOpenPaper: openPaper,
-                  onAsk: (item) => {
-                    setAsking(item)
-                  },
-                  onWithdraw: (item) => void withdraw(item),
-                  ...(busyItem ? { busyItem } : {}),
-                  ...(refused ? { refused } : {}),
-                }}
-              />
-            </>
-          )}
-          {paper && revision != null ? (
-            <PaperViewer
-              key={paper.id}
-              meetingId={meetingId}
-              revision={revision}
-              paper={paper}
-              onOpened={() => {
-                markOpened(paper.id)
-              }}
-              onClose={closePaper}
+          <aside
+            aria-label={intl.formatMessage(lm.asideLabel)}
+            className="flex max-w-[360px] min-w-0 flex-[1_1_300px] flex-col gap-4 max-sm:max-w-none print:hidden"
+          >
+            {phone ? null : <DeclarationsPanel />}
+            <FromThisMeeting meeting={meeting} agenda={data} />
+            <AboutMeeting
+              meeting={meeting}
+              agenda={
+                revision != null ? (
+                  <AgendaRevisions agenda={data} published={revisions.data ?? []} onRevision={goRevision} />
+                ) : undefined
+              }
             />
-          ) : null}
-          {showChanges && changes ? (
-            <WhatChangedDialog
-              changes={changes}
-              onClose={() => {
-                setShowChanges(false)
-              }}
-            />
-          ) : null}
-          {asking ? (
-            <AskDialog
-              meetingId={meetingId}
-              item={asking}
-              onClose={() => {
-                setAsking(undefined)
-              }}
-            />
-          ) : null}
-        </section>
+            {relation === 'OFFICER' || meeting.canManage ? <MeetingGuests meeting={meeting} /> : null}
+          </aside>
+        </div>
       </DecisionsProvider>
     </DeclarationsProvider>
   )
@@ -368,51 +446,6 @@ function withPaperOpened(current: MemberAgendaResponse, paperId: string): Member
     subItems: i.subItems.map(item),
   })
   return { ...current, sections: current.sections.map((s) => ({ ...s, items: s.items.map(item) })) }
-}
-
-/** Earlier revisions of the agenda, the latest first. */
-function RevisionPicker({
-  published,
-  value,
-  latest,
-  onChange,
-}: {
-  published: { number: number; publishedAt: string }[]
-  value: number
-  latest: number
-  onChange: (revision: number) => void
-}) {
-  const intl = useIntl()
-  const id = useId()
-  const listed = published.length ? [...published].reverse() : [{ number: value, publishedAt: '' }]
-  return (
-    <div className="flex w-full max-w-80 flex-col gap-1.5 print:hidden">
-      <label htmlFor={id} className="text-sm font-medium">
-        {intl.formatMessage(pm.revision)}
-      </label>
-      {/* The agenda's published revisions, a list that grows: a Combobox (redesign E02 T6c). */}
-      <ComboboxSelect
-        id={id}
-        className="min-h-11 w-full text-base"
-        value={String(value)}
-        onValueChange={(next) => {
-          if (next !== null) onChange(Number(next))
-        }}
-        options={listed.map((r) => {
-          const date = r.publishedAt ? intl.formatDate(r.publishedAt, longDate) : ''
-          return {
-            value: String(r.number),
-            label: intl.formatMessage(r.number === latest ? pmv.revisionLatest : pmv.revisionOption, {
-              number: r.number,
-              date,
-            }),
-          }
-        })}
-        searchLabel={intl.formatMessage(pm.searchRevisions)}
-        emptyText={intl.formatMessage(pm.noRevisions)}
-      />
-    </div>
-  )
 }
 
 /**

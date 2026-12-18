@@ -107,7 +107,7 @@ export const hmv = defineMessages<{
   dueInDays: { id: 'home.due.inDays', defaultMessage: '{days, plural, one {Due in # day} other {Due in # days}}' },
   dueOn: { id: 'home.due.on', defaultMessage: 'Due {date}' },
   dot: { id: 'home.dot', defaultMessage: '{first} · {second}' },
-  committees: { id: 'home.forums', defaultMessage: 'My {forums}' },
+  committees: { id: 'home.forums', defaultMessage: 'Your {forums}' },
   committeesFailed: { id: 'home.committees.failed', defaultMessage: 'Your {forums} could not be loaded.' },
   unitPhoneTitle: { id: 'home.unit.phoneTitle', defaultMessage: 'Your unit · {unit}' },
   unitLine: {

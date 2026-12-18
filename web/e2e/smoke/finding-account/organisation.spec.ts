@@ -37,7 +37,7 @@ for (const width of WIDTHS) {
 
       // Sub-units to drill into.
       const subUnits = unit.getByRole('heading', { level: 3, name: 'Sub-units' }).locator('..')
-      await subUnits.getByRole('button', { name: /Retail Credit/ }).click()
+      await subUnits.getByRole('link', { name: /Retail Credit/ }).click()
       await expect(page).toHaveURL(/unit=/)
       await expect(page.getByRole('heading', { level: 2, name: 'Retail Credit' })).toBeVisible()
       await expect(

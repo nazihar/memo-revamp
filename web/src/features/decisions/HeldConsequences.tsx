@@ -18,7 +18,7 @@ export function HeldConsequences({ meeting: m }: { meeting: MeetingResponse }) {
   const decisions = useQuery(getMeetingDecisionsOptions(path))
   const { memoResumes } = useDecisionPolicy(m)
   if (agenda.isPending || decisions.isPending) {
-    return <p className="text-base text-muted-foreground">{intl.formatMessage(dm.heldLoading)}</p>
+    return <p className="text-sm text-muted-foreground">{intl.formatMessage(dm.heldLoading)}</p>
   }
   if (agenda.isError || decisions.isError) return null
   const items = panelItems(agenda.data)
@@ -37,7 +37,7 @@ export function HeldConsequences({ meeting: m }: { meeting: MeetingResponse }) {
     ),
   )
   return (
-    <section aria-label={intl.formatMessage(dm.heldTitle)} className="flex flex-col gap-2 text-base">
+    <section aria-label={intl.formatMessage(dm.heldTitle)} className="flex flex-col gap-2 text-sm">
       <ul className="flex list-disc flex-col gap-1 ps-5">
         <li>
           {decided.length

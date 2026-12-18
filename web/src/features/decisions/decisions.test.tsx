@@ -468,7 +468,7 @@ describe('Recording decisions (Phase 4 E06 T10, flow AA)', () => {
     ).toBeInTheDocument()
     expect(within(p).queryByRole('button', { name: 'Record the decision' })).not.toBeInTheDocument()
     await user.click(within(p).getByRole('radio', { name: 'Approved' }))
-    await user.click(within(p).getByRole('button', { name: 'Record without a quorum…' }))
+    await user.click(within(p).getByRole('button', { name: 'Record without a quorum' }))
     const dialog = await screen.findByRole('dialog', { name: 'Record without quorum' })
     await user.type(within(dialog).getByRole('textbox'), 'Urgent liquidity need')
     await user.click(within(dialog).getByRole('button', { name: /^Record/ }))
@@ -491,7 +491,7 @@ describe('Recording decisions (Phase 4 E06 T10, flow AA)', () => {
     renderRoute('/meetings/m1?tab=decisions')
     const p = await panel()
     await user.click(await within(p).findByRole('radio', { name: 'Noted' }))
-    await user.click(within(p).getByRole('button', { name: 'Record without a quorum…' }))
+    await user.click(within(p).getByRole('button', { name: 'Record without a quorum' }))
     const dialog = await screen.findByRole('dialog', { name: 'Record without quorum' })
     await user.type(within(dialog).getByRole('textbox'), 'We must')
     await user.click(within(dialog).getByRole('button', { name: /^Record/ }))
@@ -699,8 +699,10 @@ describe('Recording decisions (Phase 4 E06 T10, flow AA)', () => {
     })
     renderRoute('/meetings/m1?tab=decisions')
     await panel()
-    await user.click(screen.getByRole('button', { name: /^Actions for / }))
-    await user.click(await screen.findByRole('menuitem', { name: /Mark as held|held/i }))
+    // The step that moves the meeting on is the header's main button (the `Meeting` boards, 2026-12-16).
+    await user.click(
+      within(screen.getByRole('toolbar', { name: 'Meeting actions' })).getByRole('button', { name: /held/i }),
+    )
     const dialog = await screen.findByRole('dialog')
     expect(
       await within(dialog).findByText('2 decisions are recorded. 1 is a resolution and will be numbered (5).'),

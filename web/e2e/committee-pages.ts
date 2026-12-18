@@ -1,4 +1,4 @@
-import type { Locator } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expect } from './fixtures'
 import { committeeId, type MeetingApi } from './meetings'
 import type { SignedInRole } from './roles'
@@ -7,6 +7,25 @@ import type { SignedInRole } from './roles'
  * Helpers of the committee pages' specs (`smoke/committee-pages/`, redesign E09 T1, design §3.3): the committee pages
  * by role at a desktop and a phone width.
  */
+
+/**
+ * Presses one of an action's actions (the `Action` board, 2026-12-17): a button in its toolbar, or an item under ⋯ (a
+ * menu on desktops, a sheet on phones).
+ */
+export async function pressAction(page: Page, name: string): Promise<void> {
+  const bar = page.getByRole('toolbar', { name: 'Action’s actions' })
+  await expect(bar).toBeVisible()
+  const button = bar.getByRole('button', { name, exact: true })
+  if ((await button.count()) > 0) {
+    await button.click()
+    return
+  }
+  await bar.getByRole('button', { name: 'More actions for the action' }).click()
+  await page
+    .getByRole('menuitem', { name, exact: true })
+    .or(page.getByRole('dialog', { name: 'More actions for the action' }).getByRole('button', { name, exact: true }))
+    .click()
+}
 
 /**
  * The Management Credit Committee's people (backend `DemoForums`): the company secretary (of every demo committee),

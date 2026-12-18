@@ -1,9 +1,23 @@
 import type { IntlShape } from 'react-intl'
-import type { ChangedItemResponse, MemberItemResponse, MemberPaperResponse } from '@/api/generated/types.gen'
+import type {
+  ChangedItemResponse,
+  MemberAgendaResponse,
+  MemberItemResponse,
+  MemberPaperResponse,
+} from '@/api/generated/types.gen'
 import { itemFlags, paperFlags, pm, pmv } from './messages'
 
 type ItemFlag = MemberItemResponse['changes'][number]
 type PaperFlag = MemberPaperResponse['changes'][number]
+
+/** An item's title as the reader may see it: "Restricted item" when it is hidden from them, "Break" for a break. */
+export function itemTitle(
+  intl: IntlShape,
+  item: Pick<MemberItemResponse, 'title' | 'access'> & { kind?: MemberItemResponse['kind'] },
+): string {
+  if (item.access !== 'HIDDEN' && item.title) return item.title
+  return intl.formatMessage(item.kind === 'BREAK' ? pm.break : pm.restrictedItem)
+}
 
 /**
  * An item's line as the reader may see it (design §1.9): "7 Quarterly compliance report", "6 Restricted item" when the
@@ -13,12 +27,7 @@ export function lineName(
   intl: IntlShape,
   item: Pick<MemberItemResponse, 'number' | 'title' | 'access'> & { kind?: MemberItemResponse['kind'] },
 ): string {
-  const title =
-    item.access === 'HIDDEN' || !item.title
-      ? item.kind === 'BREAK'
-        ? intl.formatMessage(pm.break)
-        : intl.formatMessage(pm.restrictedItem)
-      : item.title
+  const title = itemTitle(intl, item)
   return item.number ? intl.formatMessage(pmv.numbered, { number: item.number, title }) : title
 }
 
@@ -63,7 +72,7 @@ export function paperUrl(meetingId: string, paperId: string, revision: number): 
   return `/api/v1/meetings/${encodeURIComponent(meetingId)}/papers/${encodeURIComponent(paperId)}/content?${query.toString()}`
 }
 
-/** The paper's button text: its title and, when known, its pages. */
-export function paperLabel(intl: IntlShape, paper: Pick<MemberPaperResponse, 'title' | 'pages'>): string {
-  return paper.pages ? intl.formatMessage(pmv.paper, { title: paper.title, pages: paper.pages }) : paper.title
+/** The items the agenda counts in its head ("9 items"): the numbered ones, breaks left out. */
+export function countItems(agenda: MemberAgendaResponse): number {
+  return agenda.sections.reduce((n, s) => n + s.items.filter((i) => i.kind !== 'BREAK').length, 0)
 }

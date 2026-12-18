@@ -150,6 +150,12 @@ export const ROUTES: Route[] = [
   },
   {
     kind: 'redirect',
+    file: '_shell/_signedIn/analytics.committees.$forumId.attendance.index.tsx',
+    path: '/analytics/committees/$forumId/attendance',
+    note: 'Opens the committee’s analytics, where attendance is the first tab.',
+  },
+  {
+    kind: 'redirect',
     file: '_shell/_signedIn/analytics.index.tsx',
     path: '/analytics',
     note: 'Opens /analytics/committees, the only analytics there are.',
@@ -257,7 +263,12 @@ export const ROUTES: Route[] = [
       return `/committees/${mcc}/submissions/${first(papers, 'paper sent to MCC').id}`
     },
   },
-  { kind: 'page', file: '_shell/_signedIn/me.committees.tsx', path: '/me/committees', who: 'secretary', keyboard: E09 },
+  {
+    kind: 'redirect',
+    file: '_shell/_signedIn/me.committees.tsx',
+    path: '/me/committees',
+    note: 'The old My committees: opens Committees on Mine (2026-12-15).',
+  },
   { kind: 'page', file: '_shell/_signedIn/me.meetings.tsx', path: '/me/meetings', who: 'secretary', keyboard: E09 },
   {
     kind: 'page',
@@ -350,14 +361,6 @@ export const ROUTES: Route[] = [
     who: 'secretary',
     keyboard: E09,
     example: async (api) => `/analytics/committees/${await committee(api, 'MCC')}`,
-  },
-  {
-    kind: 'page',
-    file: '_shell/_signedIn/analytics.committees.$forumId.attendance.index.tsx',
-    path: '/analytics/committees/$forumId/attendance',
-    who: 'secretary',
-    keyboard: E09,
-    example: async (api) => `/analytics/committees/${await committee(api, 'MCC')}/attendance`,
   },
   {
     kind: 'page',

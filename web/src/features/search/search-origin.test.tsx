@@ -17,6 +17,7 @@ const imported: SearchResultView = {
   memoId: 'm1',
   number: 'CR/2016/0108',
   subject: 'Working capital line for Meghna Agro',
+  title: [{ text: 'Working capital line for Meghna Agro', match: false }],
   typeId: 't1',
   typeName: 'Credit proposal',
   status: 'APPROVED',
@@ -32,13 +33,14 @@ const native: SearchResultView = {
   memoId: 'm2',
   number: 'CR/2026/0001',
   subject: 'Renewal',
+  title: [{ text: 'Renewal', match: false }],
   origin: 'NATIVE',
 }
 const page: SearchPageView = {
   results: [imported, native],
   count: 2,
   capped: false,
-  facets: { status: [], type: [], unit: [] },
+  facets: { status: [], type: [], unit: [], source: [] },
   cursor: null,
 }
 

@@ -606,8 +606,9 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
       }),
     )
     renderRoute('/meetings/m1')
-    await user.click(await screen.findByRole('button', { name: /^Actions for / }, { timeout: 8000 }))
-    await user.click(await screen.findByRole('menuitem', { name: /held/i }))
+    // The step that moves the meeting on is in the header's toolbar (the `Meeting` boards, 2026-12-16).
+    const tools = await screen.findByRole('toolbar', { name: 'Meeting actions' }, { timeout: 8000 })
+    await user.click(await within(tools).findByRole('button', { name: 'Mark as held' }))
     const dialog = await screen.findByRole('dialog')
     const tick = await within(dialog).findByRole('checkbox', {
       name: 'Send the 2 draft actions to their owners now',
@@ -642,7 +643,7 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
   it('a member sees no officer lists on the meeting page', async () => {
     meetingPage({ m: { ...meeting, relation: 'MEMBER', canManage: false } })
     renderRoute('/meetings/m1')
-    expect(await screen.findByText('Saturday, December 12, 2026', {}, { timeout: 8000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: /BRC 3\/2026/ }, { timeout: 8000 })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Actions from this meeting' })).not.toBeInTheDocument()
   }, 30_000)
 })
@@ -687,16 +688,43 @@ function actionPage(view: ActionResponse) {
   return { sent, answer }
 }
 
-describe('The officers’ buttons on the action page (flow AN)', () => {
+/** The action's actions: the toolbar's buttons, then what is under ⋯ (the menu is closed again). */
+async function actionNames(user: ReturnType<typeof userEvent.setup>): Promise<{ buttons: string[]; more: string[] }> {
+  const bar = await screen.findByRole('toolbar', { name: 'Action’s actions' }, { timeout: 8000 })
+  const menu = within(bar).queryByRole('button', { name: 'More actions for the action' })
+  const buttons = within(bar)
+    .getAllByRole('button')
+    .filter((b) => b !== menu)
+    .map((b) => b.textContent)
+  if (!menu) return { buttons, more: [] }
+  await user.click(menu)
+  const more = (await screen.findAllByRole('menuitem')).map((m) => m.textContent)
+  await user.keyboard('{Escape}')
+  return { buttons, more }
+}
+
+/** Presses one of the action's actions: a button in the toolbar, or an item under ⋯. */
+async function press(user: ReturnType<typeof userEvent.setup>, name: string) {
+  const bar = await screen.findByRole('toolbar', { name: 'Action’s actions' }, { timeout: 8000 })
+  const button = within(bar).queryByRole('button', { name })
+  if (button) {
+    await user.click(button)
+    return
+  }
+  await user.click(within(bar).getByRole('button', { name: 'More actions for the action' }))
+  await user.click(await screen.findByRole('menuitem', { name }))
+}
+
+describe('The officers’ actions on the action page (flow AN; one toolbar on the Action board)', () => {
   it('offers “Keep out of the next report” only when the server’s can.holdBack says so', async () => {
     actionPage(action({ can: { ...SECRETARY, holdBack: false } }))
     renderRoute('/actions/a9')
-    const officer = await screen.findByRole('region', { name: 'For the committee’s officers' }, { timeout: 8000 })
-    expect(within(officer).getByRole('button', { name: 'Edit' })).toBeInTheDocument()
-    expect(within(officer).queryByRole('button', { name: 'Keep out of the next report' })).not.toBeInTheDocument()
+    const { more } = await actionNames(userEvent.setup())
+    expect(more).toContain('Edit')
+    expect(more).not.toContain('Keep out of the next report')
   }, 30_000)
 
-  it('shows the officer’s buttons the server allows, and changes the owner with a reason and If-Match', async () => {
+  it('shows the officer’s actions the server allows, and changes the owner with a reason and If-Match', async () => {
     const user = userEvent.setup()
     const { sent, answer } = actionPage(action())
     answer('owner', () =>
@@ -706,23 +734,25 @@ describe('The officers’ buttons on the action page (flow AN)', () => {
       }),
     )
     const { container } = renderRoute('/actions/a9')
-    const officer = await screen.findByRole('region', { name: 'For the committee’s officers' }, { timeout: 8000 })
-    const names = within(officer)
-      .getAllByRole('button')
-      .map((b) => b.textContent)
-    expect(names).toEqual([
-      'Edit',
-      'Record an update for the owner',
-      'Change the owner',
-      'Set the colour',
-      'Keep out of the next report',
-      'Cancel the action',
-    ])
-    expect(screen.getByRole('button', { name: 'Change the date' })).toBeInTheDocument()
-    expect(screen.queryByText('There is nothing for you to do on this action.')).not.toBeInTheDocument()
+    expect(await actionNames(user)).toEqual({
+      buttons: ['Record an update for the owner', 'Change the date'],
+      more: [
+        'Link an existing memo',
+        'Edit',
+        'Change the owner',
+        'Set the colour',
+        'Keep out of the next report',
+        'Cancel the action',
+      ],
+    })
+    // An officer's way back is to the committee's actions.
+    expect(screen.getByRole('link', { name: 'Back to Board Risk Committee' })).toHaveAttribute(
+      'href',
+      '/committees/f1?tab=actions',
+    )
     await expectNoA11yViolations(container)
 
-    await user.click(within(officer).getByRole('button', { name: 'Change the owner' }))
+    await press(user, 'Change the owner')
     const dialog = await screen.findByRole('dialog', { name: 'Change the owner' })
     expect(within(dialog).getByText('Now: Head of Treasury (A. Karim)')).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Change the owner' }))
@@ -749,7 +779,7 @@ describe('The officers’ buttons on the action page (flow AN)', () => {
     const { sent, answer } = actionPage(action())
     answer('cancel', () => action({ status: 'CANCELLED', cancelKind: 'RISK_ACCEPTED', can: can({ reopen: true }) }))
     renderRoute('/actions/a9')
-    await user.click(await screen.findByRole('button', { name: 'Cancel the action' }, { timeout: 8000 }))
+    await press(user, 'Cancel the action')
     const dialog = await screen.findByRole('dialog', { name: 'Cancel the action' })
     await user.click(within(dialog).getByRole('radio', { name: 'Risk accepted by the chair' }))
     expect(
@@ -798,7 +828,7 @@ describe('The officers’ buttons on the action page (flow AN)', () => {
     answer('report-hold', () => problem(409, { reason: 'NO_MEETING' }))
     answer('due-requests/r1/decide', () => action({ version: 6, dueDate: '2027-01-20', dueRevisions: 2 }))
     renderRoute('/actions/a9')
-    await user.click(await screen.findByRole('button', { name: 'Set the colour' }, { timeout: 8000 }))
+    await press(user, 'Set the colour')
     let dialog = await screen.findByRole('dialog', { name: 'Set the colour by hand' })
     await user.click(within(dialog).getByRole('radio', { name: 'Amber: at risk' }))
     await user.type(within(dialog).getByRole('textbox', { name: 'Why it changes' }), 'Plan is with ALCO.')
@@ -806,7 +836,7 @@ describe('The officers’ buttons on the action page (flow AN)', () => {
     expect(await screen.findByText('The colour was set by hand.')).toHaveFocus()
     expect(sent.find((s) => s.path === 'rag')?.body).toEqual({ rag: 'AMBER', reason: 'Plan is with ALCO.' })
 
-    await user.click(screen.getByRole('button', { name: 'Keep out of the next report' }))
+    await press(user, 'Keep out of the next report')
     dialog = await screen.findByRole('dialog', { name: 'Keep it out of the next report' })
     await user.type(within(dialog).getByRole('textbox', { name: 'Why' }), 'Discussed in camera.')
     await user.click(within(dialog).getByRole('button', { name: 'Keep it out' }))
@@ -819,7 +849,11 @@ describe('The officers’ buttons on the action page (flow AN)', () => {
     ).toHaveTextContent(/^Not done/)
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
 
-    await user.click(screen.getByRole('button', { name: 'Answer the date request' }))
+    // The date request is the banner's, with the reason quoted.
+    const banner = screen.getByRole('region', { name: 'Where the action stands' })
+    expect(within(banner).getByText('A. Karim asked to move the date to Jan 20, 2027')).toBeInTheDocument()
+    expect(within(banner).getByText('“Stress results delayed.”')).toBeInTheDocument()
+    await user.click(within(banner).getByRole('button', { name: 'Answer the request' }))
     dialog = await screen.findByRole('dialog', { name: 'The owner asks for a new date' })
     expect(
       within(dialog).getByText(
@@ -858,12 +892,12 @@ describe('The officers’ buttons on the action page (flow AN)', () => {
     })
   }, 40_000)
 
-  it('a recused secretary (ADR-0062) and a member get no officer buttons: the server allows none', async () => {
+  it('a recused secretary (ADR-0062) and a member get no officer actions: the server allows none', async () => {
     actionPage(action({ can: NOTHING, viewerRecused: false }))
     const { unmount } = renderRoute('/actions/a9')
     expect(await screen.findByRole('heading', { name: 'Revise the liquidity contingency plan' }, { timeout: 8000 }))
-    expect(screen.queryByRole('region', { name: 'For the committee’s officers' })).not.toBeInTheDocument()
-    expect(screen.getByText('There is nothing for you to do on this action.')).toBeInTheDocument()
+    expect(screen.queryByRole('toolbar', { name: 'Action’s actions' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to my actions' })).toBeInTheDocument()
     unmount()
   }, 30_000)
 
@@ -968,6 +1002,15 @@ function trackerPage(view: ForumActionsResponse | Response, f: ForumResponse = f
     http.get(`${API}/forums/f1/meetings`, () => HttpResponse.json({ items: [], nextCursor: null })),
     http.get(`${API}/forums/f1/submissions`, () => HttpResponse.json([])),
     http.get(`${API}/authz/classification-levels`, () => HttpResponse.json([])),
+    http.get(`${API}/me`, () =>
+      HttpResponse.json({
+        id: 'u-me',
+        displayName: 'Company Secretary',
+        email: 'secretary@example.test',
+        mfaEnrolled: true,
+        tenantAdmin: false,
+      }),
+    ),
     http.get(`${API}/forums/f1/actions`, ({ request }) => {
       asked.push(new URL(request.url).searchParams)
       return view instanceof Response ? view.clone() : HttpResponse.json<ForumActionsResponse>(view)
@@ -977,7 +1020,7 @@ function trackerPage(view: ForumActionsResponse | Response, f: ForumResponse = f
 }
 
 describe('The committee’s action tracker (flow AN)', () => {
-  it('lists the rows with their colour in words, the totals as toggles, the key with this committee’s numbers', async () => {
+  it('lists the rows with their colour in words, the key with this committee’s numbers, and the list kit’s toolbar', async () => {
     const user = userEvent.setup()
     const { asked } = trackerPage(tracker())
     const { container, router } = renderRoute('/committees/f1?tab=actions')
@@ -991,14 +1034,12 @@ describe('The committee’s action tracker (flow AN)', () => {
     expect(within(rows[0]!).getByText('Overdue').closest('[data-rag]')).toHaveAttribute('data-rag', 'RED')
     expect(within(rows[1]!).getByText('At risk')).toBeInTheDocument()
     expect(within(region).getByRole('link', { name: 'BRC A9/2026' })).toHaveAttribute('href', '/actions/a9')
-    const totals = within(region).getByRole('group', { name: 'Totals' })
-    expect(
-      within(totals)
-        .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['Overdue or off track: 3', 'Due soon or at risk: 2', 'On track: 7', 'To verify: 2'])
-    expect(within(region).getByText('Closed or cancelled: 4 · Drafts: 1')).toBeInTheDocument()
-    expect(within(region).getByText('2 actions match.')).toBeInTheDocument()
+    // 2026-12-15 (the Committee boards): no totals row and no labelled selects; the totals are in Status's menu.
+    expect(within(region).queryByRole('group', { name: 'Totals' })).not.toBeInTheDocument()
+    expect(within(region).queryByText(/Closed or cancelled: 4/)).not.toBeInTheDocument()
+    expect(within(region).queryByRole('heading', { name: 'Board Risk Committee — Actions' })).not.toBeInTheDocument()
+    const toolbar = within(region).getByRole('search', { name: 'Search and filter the actions' })
+    expect(within(toolbar).getByRole('button', { name: 'Sort: Due date' })).toBeInTheDocument()
     expect(within(region).getByText('Due within 10 working days, at risk, or no recent update')).toBeInTheDocument()
     expect(
       within(region).getByText(
@@ -1009,23 +1050,82 @@ describe('The committee’s action tracker (flow AN)', () => {
     expect(asked[0]?.get('sort')).toBe('DUE')
     await expectNoA11yViolations(container)
 
-    await user.click(within(totals).getByRole('button', { name: 'Overdue or off track: 3' }))
+    // Status: one choice, each colour with its total.
+    await user.click(within(toolbar).getByRole('button', { name: 'Status' }))
+    const status = await screen.findByRole('radiogroup', { name: 'Status' })
+    expect(within(status).getAllByRole('radio')).toHaveLength(7)
+    for (const name of [
+      'Overdue or off track (3)',
+      'Due soon or at risk (2)',
+      'On track (7)',
+      'To verify (2)',
+      'Closed or cancelled',
+      'Drafts',
+      'All',
+    ]) {
+      expect(within(status).getByRole('radio', { name })).toBeInTheDocument()
+    }
+    await user.click(within(status).getByRole('radio', { name: 'Overdue or off track (3)' }))
     await waitFor(() => {
       expect(asked.at(-1)?.get('rag')).toBe('RED')
     })
-    expect(within(totals).getByRole('button', { name: 'Overdue or off track: 3' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    await user.click(within(region).getByRole('combobox', { name: 'Colour' }))
-    await user.click(await screen.findByRole('option', { name: 'Overdue' }))
+    expect(asked.at(-1)?.getAll('status')).toEqual(['OPEN', 'IN_PROGRESS', 'DONE_PENDING'])
+    expect(within(toolbar).getByRole('button', { name: 'Status: Overdue or off track' })).toBeInTheDocument()
+    expect(within(region).getByText('2 actions match.')).toBeVisible()
+    await user.click(within(toolbar).getByRole('button', { name: 'Status: Overdue or off track' }))
+    await user.click(await screen.findByRole('radio', { name: 'Closed or cancelled' }))
     await waitFor(() => {
-      expect(asked.at(-1)?.get('overdue')).toBe('true')
+      expect(asked.at(-1)?.getAll('status')).toEqual(['CLOSED', 'CANCELLED'])
     })
-    await user.type(within(region).getByRole('searchbox', { name: 'Search actions' }), 'liquidity')
+    expect(asked.at(-1)?.get('rag')).toBeNull()
+
+    // Owner: me (the signed-in person: their own actions and their positions').
+    await user.click(within(toolbar).getByRole('button', { name: 'Owner' }))
+    await user.click(await screen.findByRole('radio', { name: 'Me' }))
+    await waitFor(() => {
+      expect(asked.at(-1)?.get('owner')).toBe('u-me')
+    })
+    expect(within(toolbar).getByRole('button', { name: 'Owner: Me' })).toBeInTheDocument()
+
+    await user.type(within(toolbar).getByRole('searchbox', { name: 'Search actions' }), 'liquidity')
     await waitFor(() => {
       expect(asked.at(-1)?.get('text')).toBe('liquidity')
     })
+    await user.click(within(toolbar).getByRole('button', { name: 'Sort: Due date' }))
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Latest update' }))
+    await waitFor(() => {
+      expect(asked.at(-1)?.get('sort')).toBe('UPDATED')
+    })
+
+    // Clear filters: every filter off, the words kept.
+    await user.click(within(toolbar).getByRole('button', { name: 'Clear filters' }))
+    await waitFor(() => {
+      expect(asked.at(-1)?.get('owner')).toBeNull()
+    })
+    expect(asked.at(-1)?.getAll('status')).toEqual(['OPEN', 'IN_PROGRESS', 'DONE_PENDING'])
+    expect(asked.at(-1)?.get('text')).toBe('liquidity')
+    expect(within(toolbar).getByRole('button', { name: 'Status' })).toBeInTheDocument()
+  }, 40_000)
+
+  it('says once that the committee has no actions, and offers Clear filters when the filters find none', async () => {
+    const user = userEvent.setup()
+    trackerPage(
+      tracker({
+        items: [],
+        matching: 0,
+        totals: { red: 0, amber: 0, green: 0, toVerify: 0, closed: 0, drafts: 0, all: 0 },
+      }),
+    )
+    renderRoute('/committees/f1?tab=actions')
+    const region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' }, { timeout: 8000 })
+    expect(within(region).getAllByText('This committee has no actions yet.')).toHaveLength(1)
+    expect(within(region).queryByRole('table')).not.toBeInTheDocument()
+    await user.click(within(region).getByRole('button', { name: 'Status' }))
+    await user.click(await screen.findByRole('radio', { name: 'Drafts' }))
+    expect(await within(region).findByText('No actions match these filters.')).toBeInTheDocument()
+    const clear = within(region).getAllByRole('button', { name: 'Clear filters' })
+    await user.click(clear.at(-1)!)
+    expect(await within(region).findByText('This committee has no actions yet.')).toBeInTheDocument()
   }, 40_000)
 
   it('asks owners for an update and exports, with the refusals in words (ALREADY_ASKED, too many exports)', async () => {
@@ -1165,9 +1265,7 @@ describe('The committee’s action tracker (flow AN)', () => {
   it('in Arabic, right to left, the tracker has no serious axe findings and its words are Arabic', async () => {
     trackerPage(tracker())
     const { container } = renderRoute('/committees/f1?tab=actions', { locale: 'ar' })
-    expect(
-      await screen.findByRole('button', { name: 'متأخر أو خارج المسار: 3' }, { timeout: 8000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'الحالة' }, { timeout: 8000 })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'إجراء جديد' })).toBeInTheDocument()
     expect(document.documentElement.dir).toBe('rtl')
     await expectNoA11yViolations(container)
@@ -1245,7 +1343,16 @@ describe('Closing at the meeting (flow AM2)', () => {
       }),
     )
     const { container } = renderRoute('/meetings/m1/action-report')
-    const region = await screen.findByRole('region', { name: 'Close what the committee agreed' }, { timeout: 8000 })
+    // The officer's ask is in the banner; the close is the report's primary action, in a dialog.
+    expect(
+      await screen.findByText(
+        '2 actions are proposed to close: the committee is asked to agree',
+        {},
+        { timeout: 8000 },
+      ),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Close what the committee agreed' }))
+    const region = await screen.findByRole('dialog', { name: 'Close what the committee agreed' })
     await user.click(within(region).getByRole('button', { name: 'Close the actions the committee agreed (0)' }))
     expect(within(region).getByText('Tick at least one action.')).toBeInTheDocument()
     expect(within(region).getByRole('checkbox', { name: 'Agreed to close BRC A9/2026' })).toHaveFocus()
@@ -1253,13 +1360,56 @@ describe('Closing at the meeting (flow AM2)', () => {
     await user.click(within(region).getByRole('checkbox', { name: 'Agreed to close BRC A10/2026' }))
     await expectNoA11yViolations(container)
     await user.click(within(region).getByRole('button', { name: 'Close the actions the committee agreed (2)' }))
-    const said = await within(region).findByText(/^1 closed\. 1 was not closed:/)
-    // Focus moves in an effect after the text renders; findByText can resolve between the two (flaky on master too).
+    // A refusal stays in the dialog, in words, with the one not closed still ticked.
+    const said = await within(region).findByRole('alert')
+    expect(said).toHaveTextContent(/^1 closed\. 1 was not closed:/)
+    expect(said).toHaveTextContent('BRC A10/2026: you are its owner or involved in it, so another officer closes it')
+    expect(within(region).getByRole('checkbox', { name: 'Agreed to close BRC A9/2026' })).not.toBeChecked()
+    expect(within(region).getByRole('checkbox', { name: 'Agreed to close BRC A10/2026' })).toBeChecked()
+    expect(sent[0]?.body).toEqual({ actionIds: ['a9', 'a10'] })
+  }, 40_000)
+
+  it('closes all the ticked actions, closes the dialog and says so on the page', async () => {
+    const user = userEvent.setup()
+    let closed = false
+    const after: ActionReportResponse = {
+      ...report,
+      sections: report.sections.map((s) => ({ ...s, rows: s.rows.map((r) => ({ ...r, canClose: false })) })),
+    }
+    server.use(
+      sessionHandler(signedInSession()),
+      accessHandler([]),
+      csrfHandler(),
+      http.get(`${API}/meetings/m1`, () => HttpResponse.json<MeetingResponse>({ ...meeting, status: 'IN_PROGRESS' })),
+      http.get(`${API}/meetings/m1/action-report`, () =>
+        HttpResponse.json<ActionReportResponse>(closed ? after : report),
+      ),
+      http.post(`${API}/meetings/m1/actions/close-agreed`, () => {
+        closed = true
+        return HttpResponse.json({
+          results: [
+            { actionId: 'a9', closed: true, reference: 'BRC A9/2026' },
+            { actionId: 'a10', closed: true, reference: 'BRC A10/2026' },
+          ],
+        })
+      }),
+    )
+    renderRoute('/meetings/m1/action-report')
+    await user.click(await screen.findByRole('button', { name: 'Close what the committee agreed' }, { timeout: 8000 }))
+    const dialog = await screen.findByRole('dialog', { name: 'Close what the committee agreed' })
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Agreed to close BRC A9/2026' }))
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Agreed to close BRC A10/2026' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Close the actions the committee agreed (2)' }))
+    const said = await screen.findByText('2 actions were closed.', {}, { timeout: 8000 })
+    expect(said).toHaveAttribute('role', 'status')
     await waitFor(() => {
       expect(said).toHaveFocus()
     })
-    expect(said).toHaveTextContent('BRC A10/2026: you are its owner or involved in it, so another officer closes it')
-    expect(sent[0]?.body).toEqual({ actionIds: ['a9', 'a10'] })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(
+      await screen.findByText('2 actions were closed as the committee agreed', {}, { timeout: 8000 }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Close what the committee agreed' })).not.toBeInTheDocument()
   }, 40_000)
 
   it('offers only the actions the server says this reader may close', async () => {
@@ -1276,8 +1426,10 @@ describe('Closing at the meeting (flow AM2)', () => {
       accessHandler([]),
       http.get(`${API}/meetings/m1/action-report`, () => HttpResponse.json<ActionReportResponse>(mixed)),
     )
+    const user = userEvent.setup()
     renderRoute('/meetings/m1/action-report')
-    const region = await screen.findByRole('region', { name: 'Close what the committee agreed' }, { timeout: 8000 })
+    await user.click(await screen.findByRole('button', { name: 'Close what the committee agreed' }, { timeout: 8000 }))
+    const region = await screen.findByRole('dialog', { name: 'Close what the committee agreed' })
     expect(within(region).getByRole('checkbox', { name: 'Agreed to close BRC A9/2026' })).toBeInTheDocument()
     expect(within(region).queryByRole('checkbox', { name: 'Agreed to close BRC A10/2026' })).not.toBeInTheDocument()
   }, 30_000)
@@ -1292,7 +1444,7 @@ describe('Closing at the meeting (flow AM2)', () => {
     )
     renderRoute('/meetings/m1/action-report')
     expect(await screen.findByText('Revise the liquidity contingency plan', {}, { timeout: 8000 })).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Close what the committee agreed' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Close what the committee agreed' })).not.toBeInTheDocument()
   }, 30_000)
 })
 

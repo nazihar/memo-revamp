@@ -285,6 +285,9 @@ data class MeetingActionsResponse(
  */
 enum class MyActionsTab { MINE, TO_VERIFY, CONTRIBUTING }
 
+/** The order of "My actions": by due date (the soonest first) or by the latest update (the newest first). */
+enum class MyActionsSort { DUE, CHANGED }
+
 /** The counts of "My actions" per tab for the inbox badge, each from the same predicate as its rows. */
 data class MyActionCounts(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val mine: Int,
@@ -300,6 +303,18 @@ data class MyActionsResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val counts: MyActionCounts,
     /** The key's numbers of each committee of [items] (the committee type's actions policy today). */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val keys: List<CommitteeRagKey> = emptyList(),
+    /** The reader's part in each of [items], by action id: MINE before TO_VERIFY before CONTRIBUTING. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val parts: Map<UUID, MyActionsTab> = emptyMap(),
+    /** The actions in the parts asked for, as filtered: each once, whatever parts it is in. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val total: Int = 0,
+    /** Who marked each of [items] waiting to be verified as done, and when (its latest DONE entry), by action id. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val markedDone: Map<UUID, ActionMark> = emptyMap(),
+)
+
+/** Who marked an action as done, and when. */
+data class ActionMark(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val by: ActionPerson,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val at: Instant,
 )
 
 /** How issuing one draft of a bulk request went. */

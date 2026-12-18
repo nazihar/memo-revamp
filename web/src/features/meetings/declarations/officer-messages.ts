@@ -18,6 +18,7 @@ export const om = defineMessages({
     defaultMessage: 'Everyone has reviewed the latest agenda.',
   },
   remind: { id: 'declarations.officer.remind', defaultMessage: 'Remind them now' },
+  reviewsTitle: { id: 'declarations.officer.reviewsTitle', defaultMessage: 'Reviewed the agenda for interests' },
   remindedNone: {
     id: 'declarations.officer.remindedNone',
     defaultMessage: 'Nobody was reminded: everyone has reviewed the agenda or was already reminded of this revision.',
@@ -42,15 +43,15 @@ export const om = defineMessages({
     defaultMessage: 'Nobody can decide: the committee has no chair or vice-chair in office who is free to.',
   },
   waitingYou: { id: 'declarations.officer.waitingYou', defaultMessage: 'Waiting for your decision.' },
-  decide: { id: 'declarations.officer.decide', defaultMessage: 'Decide…' },
-  changeDecision: { id: 'declarations.officer.changeDecision', defaultMessage: 'Change the decision…' },
-  recordRuling: { id: 'declarations.officer.recordRuling', defaultMessage: 'Record the chair’s decision…' },
-  withdraw: { id: 'declarations.officer.withdraw', defaultMessage: 'Withdraw…' },
+  decide: { id: 'declarations.officer.decide', defaultMessage: 'Decide' },
+  changeDecision: { id: 'declarations.officer.changeDecision', defaultMessage: 'Change the decision' },
+  recordRuling: { id: 'declarations.officer.recordRuling', defaultMessage: 'Record the chair’s decision' },
+  withdraw: { id: 'declarations.officer.withdraw', defaultMessage: 'Withdraw' },
   quorumTip: {
     id: 'declarations.officer.quorumTip',
     defaultMessage: 'Consider inviting alternates, or referring the item to the board.',
   },
-  record: { id: 'declarations.officer.record', defaultMessage: 'Record a declaration…' },
+  record: { id: 'declarations.officer.record', defaultMessage: 'Record a declaration' },
   registerLink: {
     id: 'declarations.officer.registerLink',
     defaultMessage: 'Register of declarations for this committee',
@@ -188,7 +189,8 @@ export const omv = defineMessages<{
   numbered: { number: string; title: string }
   item: { name: string }
   revision: { revision: number }
-  reviewed: { reviewed: number; total: number }
+  reviewedCount: { reviewed: number; total: number }
+  declarationCount: { count: number }
   notYet: { names: string }
   remindedName: { name: string }
   reminded: { count: number; names: string }
@@ -221,10 +223,11 @@ export const omv = defineMessages<{
 }>({
   numbered: { id: 'declarations.officer.numbered', defaultMessage: '{number} {title}' },
   item: { id: 'declarations.officer.item', defaultMessage: 'Item {name}' },
-  revision: { id: 'declarations.officer.revision', defaultMessage: 'Revision {revision} published' },
-  reviewed: {
-    id: 'declarations.officer.reviewed',
-    defaultMessage: 'Reviewed: {reviewed} of {total}',
+  revision: { id: 'declarations.officer.revision', defaultMessage: 'For revision {revision} of the agenda' },
+  reviewedCount: { id: 'declarations.officer.reviewedCount', defaultMessage: '{reviewed} of {total}' },
+  declarationCount: {
+    id: 'declarations.officer.declarationCount',
+    defaultMessage: '{count, plural, one {# declaration} other {# declarations}}',
   },
   notYet: { id: 'declarations.officer.notYet', defaultMessage: 'Not yet: {names}' },
   remindedName: { id: 'declarations.officer.remindedName', defaultMessage: '{name} (reminded)' },

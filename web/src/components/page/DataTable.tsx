@@ -9,7 +9,7 @@ import {
   type SortingState,
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -27,6 +27,7 @@ import {
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { ErrorState } from './States'
+import { openRow } from './row-open'
 import type { DataTableColumn, DataTableFeatures, PhoneRole, RowState } from './data-table-features'
 import { dataTableFeatures } from './data-table-features'
 import type { ShowMoreState } from './use-show-more'
@@ -102,30 +103,6 @@ export interface DataTableProps<T extends RowData> {
 }
 
 const SKELETON_ROWS = 5
-
-/** Clicks on these, inside a row, are theirs: they never open the row (Rules §6: checkboxes and ⋯ do not). */
-const OWN_CLICKS =
-  'a,button,input,select,textarea,label,summary,details,dialog,[role=checkbox],[role=button],[role=menu],[role=menuitem],[role=dialog],[role=alertdialog],[data-row-ignore]'
-
-/**
- * The whole row opens the item (Rules §6): a click on the row's background is passed to the row's own link or
- * button, the element marked `data-row-open` or else the first link or button in the title column. Keyboard and screen
- * reader users reach that link itself; the row adds nothing for them, so no row is a fake button.
- */
-function openRow(event: MouseEvent<HTMLElement>) {
-  if (event.defaultPrevented || event.button !== 0) return
-  const row = event.currentTarget
-  const target = event.target
-  // React passes clicks in a portal (a row's menu) up its tree: only clicks on the row itself count.
-  if (!(target instanceof Element) || !row.contains(target)) return
-  const own = target.closest(OWN_CLICKS)
-  if (own && row.contains(own)) return
-  if (window.getSelection()?.toString()) return
-  const opener =
-    row.querySelector<HTMLElement>('[data-row-open]') ??
-    row.querySelector<HTMLElement>('[data-row-title] a[href], [data-row-title] button')
-  opener?.click()
-}
 
 /** A selected row: --active under muted text is 4.3:1 (WCAG 1.4.3 wants 4.5), so the lighter --hover tint. */
 const SELECTED = 'data-[state=selected]:bg-hover/60'
@@ -355,10 +332,14 @@ export function DataTable<T extends RowData>({
                 {boxes ? <div className="pt-0.5">{selectRow(row)}</div> : null}
                 {/* At least 4rem for the title: where a long badge leaves less (320 px, 400 % zoom), the badge and the
                     actions wrap below together rather than squeeze it to a letter a line and push the page sideways
-                    (E10 T2). */}
+                    (E10 T2). The title is two lines at most, all of it while its link has the focus (WCAG 2.4.11). */}
                 <div data-phone-main="" className="flex min-w-0 flex-1 basis-16 flex-col gap-0.5">
                   {of('title').map((cell) => (
-                    <div key={cell.id} data-row-title="" className="line-clamp-2 text-sm font-medium">
+                    <div
+                      key={cell.id}
+                      data-row-title=""
+                      className="line-clamp-2 text-sm font-medium focus-within:line-clamp-none"
+                    >
                       {render(cell)}
                     </div>
                   ))}

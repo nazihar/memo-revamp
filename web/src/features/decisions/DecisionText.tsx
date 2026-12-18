@@ -3,6 +3,7 @@ import { CircleCheck } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import type { DecisionResponse } from '@/api/generated/types.gen'
+import { cn } from '@/lib/utils'
 import { dm, dmv } from './messages'
 import { outcomeLine } from './shared'
 
@@ -16,21 +17,27 @@ export function DecisionText({
   decision: d,
   timeZone,
   conditionAction,
+  small = false,
 }: {
   decision: DecisionResponse
   timeZone: string
   /** Beside each condition (E07 T10, flow AJ1): "Make this an action" for the secretaries. */
   conditionAction?: (index: number) => ReactNode
+  /** On the agenda (the `Meeting` boards, 2026-12-17): at the item's 14 px, the outcome in the green box's colour. */
+  small?: boolean
 }) {
   const intl = useIntl()
   const day = (date: string) => intl.formatDate(`${date}T12:00:00Z`, { dateStyle: 'long', timeZone: 'UTC' })
   const vote = d.vote?.mode === 'VOTE' ? d.vote : undefined
   const abstentions = d.abstentions ?? []
   return (
-    <div className="flex flex-col gap-1.5 text-lg">
+    <div className={cn('flex flex-col', small ? 'gap-1 text-sm leading-[21px]' : 'gap-1.5 text-base')}>
       {d.viewerRecused ? <p className="font-medium">{intl.formatMessage(dm.recusedLine)}</p> : null}
-      <p className="flex items-start gap-2 font-semibold">
-        <CircleCheck aria-hidden="true" className="mt-1 size-5 shrink-0 text-status-ok-fg" />
+      <p className={cn('flex items-start gap-2 font-semibold', small && 'text-status-ok-fg')}>
+        <CircleCheck
+          aria-hidden="true"
+          className={cn('shrink-0 text-status-ok-fg', small ? 'mt-0.5 size-4' : 'mt-1 size-5')}
+        />
         <span>{outcomeLine(intl, d)}</span>
       </p>
       {d.text ? <p className="whitespace-pre-line">{d.text}</p> : null}
@@ -82,7 +89,7 @@ export function DecisionText({
       ) : null}
       {d.toBeRatified ? <p className="font-medium">{intl.formatMessage(dm.toBeRatifiedLine)}</p> : null}
       {d.recordedAt && d.recordedBy ? (
-        <p className="text-base text-muted-foreground">
+        <p className={cn('text-muted-foreground', small ? 'text-[0.8125rem]' : 'text-sm')}>
           {intl.formatMessage(dmv.historyRecorded, {
             time: intl.formatDate(d.recordedAt, { dateStyle: 'medium', timeStyle: 'short', timeZone }),
             name: d.recordedBy.name,
@@ -93,7 +100,10 @@ export function DecisionText({
         <Link
           to="/resolutions/$resolutionId"
           params={{ resolutionId: d.resolutionId }}
-          className="inline-flex min-h-8 w-fit items-center text-base underline touch:min-h-11 underline-offset-4 print:hidden"
+          className={cn(
+            'inline-flex min-h-8 w-fit items-center underline touch:min-h-11 underline-offset-4 print:hidden',
+            small ? 'text-sm' : 'text-sm',
+          )}
         >
           {intl.formatMessage(dm.openResolution)}
         </Link>

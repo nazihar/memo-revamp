@@ -51,6 +51,7 @@ export default function NoteEditor({
   onChange,
   autoFocus = false,
   control,
+  placeholder,
 }: {
   initial?: NoteDoc
   label: string
@@ -58,6 +59,8 @@ export default function NoteEditor({
   autoFocus?: boolean
   /** A kit `Field`'s wiring (its hint and error, invalid, required) when the editor is a form's field (E05 T8). */
   control?: { describedBy?: string; invalid?: boolean; required?: boolean }
+  /** Shown while the note is empty (the `MemoDialogs` board's hints), and read out as the box's placeholder. */
+  placeholder?: string
 }) {
   const intl = useIntl()
   const listId = useId()
@@ -130,6 +133,7 @@ export default function NoteEditor({
         ...(control?.describedBy ? { 'aria-describedby': control.describedBy } : {}),
         ...(control?.invalid ? { 'aria-invalid': 'true' } : {}),
         ...(control?.required ? { 'aria-required': 'true' } : {}),
+        ...(placeholder ? { 'aria-placeholder': placeholder } : {}),
         class:
           'ProseMirror min-h-28 rounded-md border px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-ring',
       },
@@ -207,6 +211,14 @@ export default function NoteEditor({
           aria-controls={picking ? listId : undefined}
           aria-expanded={picking ? true : undefined}
         />
+        {placeholder && editor.isEmpty ? (
+          <p
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-px top-px px-3 py-2 text-sm text-muted-foreground"
+          >
+            {placeholder}
+          </p>
+        ) : null}
         {picking ? (
           <ul
             id={listId}

@@ -1,5 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { CalendarPlus, ExternalLink, ListOrdered } from 'lucide-react'
+import { Fragment, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { getMeetingOptions } from '@/api/generated/@tanstack/react-query.gen'
 import {
@@ -17,18 +19,24 @@ import { isProblem } from '@/api/http'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Dialog } from '@/components/ui/dialog'
 import { useAppForm, type Refusal } from '@/components/ui/form'
-import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
+import { Button } from '@/components/ui/button'
+import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { PeoplePicker } from '@/features/org/PeoplePicker'
 import { sendHeldDrafts } from '@/features/actions/officer/issue'
 import { HeldDraftsLine } from '@/features/actions/officer/MeetingActions'
 import { HeldConsequences } from '@/features/decisions/HeldConsequences'
+import { mn } from '@/features/minutes/messages'
+import { WITH_MINUTES } from '@/features/minutes/standing'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { meetingValues, onMeetingFields, placeBody, timesBody } from './form'
 import { ClassificationField, KindField, PlaceFields, ReasonField, TimesFields, TitleField } from './MeetingFields'
 import { mm, mmv } from './messages'
+import { pm, sm, smv } from './page/messages'
+import { rm } from './replies/messages'
+import { calendarOffered } from './replies/words'
 import {
   actionsFor,
   ifMatch,
@@ -83,7 +91,7 @@ export function MeetingMenu({
   }
   return (
     <>
-      <ResponsiveMenu size={meeting ? 'room' : 'icon-sm'} label={intl.formatMessage(mmv.actionsFor, { name })}>
+      <ResponsiveMenu size="icon-sm" label={intl.formatMessage(mmv.actionsFor, { name })}>
         {actions.map((action) => (
           <ResponsiveMenuItem
             key={action}
@@ -102,6 +110,198 @@ export function MeetingMenu({
         ) : (
           <LoadedAction action={open} meetingId={meetingId} onClose={close} />
         )
+      ) : null}
+    </>
+  )
+}
+
+/** The step that moves the meeting on: a button of its own beside ⋯ on the meeting page. */
+const NEXT: MeetingAction[] = ['schedule', 'start', 'end']
+
+/** Puts the calendar file in the person's downloads, as the link "Add to my calendar" did. */
+function download(url: string) {
+  const a = document.createElement('a')
+  a.href = url
+  a.download = ''
+  document.body.append(a)
+  a.click()
+  a.remove()
+}
+
+/**
+ * The meeting page's actions (the `Meeting` boards, 2026-12-16), in the header on desktop and in a bar at the foot on
+ * phones ([phone]). For its secretaries the step that moves it on is the main button (Schedule, Start the meeting,
+ * Mark as held; Open the minutes once held), beside "Agenda builder" and ⋯ with the rest (Edit settings, Reschedule,
+ * Add to my calendar, then Cancel the meeting in red); on phones "Join the meeting" and "Agenda builder" are in ⋯.
+ * For the people attending: "Join the meeting" and "Add to my calendar". Nothing for a reader outside the audience.
+ */
+export function MeetingSteps({ meeting: m, phone }: { meeting: MeetingResponse; phone: boolean }) {
+  const intl = useIntl()
+  const navigate = useNavigate()
+  const [open, setOpen] = useState<MeetingAction>()
+  const officer = m.relation === 'OFFICER'
+  const actions = m.canManage ? actionsFor(m.status) : []
+  const next = actions.find((a) => NEXT.includes(a))
+  const rest = actions.filter((a) => a !== next)
+  const minutes = officer && WITH_MINUTES.includes(m.status)
+  const builder = officer && m.status !== 'CANCELLED'
+  const join =
+    m.joinUrl && m.relation !== 'READER' && ['DRAFT', 'SCHEDULED', 'IN_PROGRESS'].includes(m.status)
+      ? m.joinUrl
+      : undefined
+  const calendar = m.status === 'SCHEDULED' && calendarOffered(m) ? `/api/v1/meetings/${m.id}/calendar.ics` : undefined
+  const name = meetingName(m)
+
+  const menuCalendar = officer ? calendar : undefined
+  const menuJoin = phone && officer ? join : undefined
+  const menuBuilder = phone && builder
+  const hasMenu = rest.length > 0 || Boolean(menuCalendar) || Boolean(menuJoin) || menuBuilder
+  const main = next ? (
+    <Button
+      size={phone ? 'room' : 'default'}
+      className={phone ? 'flex-1' : undefined}
+      onClick={() => {
+        setOpen(next)
+      }}
+    >
+      {intl.formatMessage(actionLabel(next, m.status))}
+    </Button>
+  ) : minutes ? (
+    <Button
+      size={phone ? 'room' : 'default'}
+      className={phone ? 'flex-1' : undefined}
+      render={<Link to="/meetings/$meetingId/minutes" params={{ meetingId: m.id }} />}
+    >
+      {intl.formatMessage(mn.openMinutes)}
+    </Button>
+  ) : null
+  const menu = hasMenu ? (
+    <ResponsiveMenu label={intl.formatMessage(smv.more, { name })} size={phone ? 'room' : 'icon'} outline>
+      {menuJoin ? (
+        <ResponsiveMenuItem
+          onSelect={() => {
+            window.open(menuJoin, '_blank', 'noopener,noreferrer')
+          }}
+        >
+          {intl.formatMessage(mm.join)}
+        </ResponsiveMenuItem>
+      ) : null}
+      {menuBuilder ? (
+        <ResponsiveMenuItem
+          onSelect={() => {
+            void navigate({ to: '/meetings/$meetingId/agenda', params: { meetingId: m.id } })
+          }}
+        >
+          {intl.formatMessage(pm.builder)}
+        </ResponsiveMenuItem>
+      ) : null}
+      {rest
+        .filter((a) => a !== 'cancel')
+        .map((action) => (
+          <ResponsiveMenuItem
+            key={action}
+            onSelect={() => {
+              setOpen(action)
+            }}
+          >
+            {intl.formatMessage(actionLabel(action, m.status))}
+          </ResponsiveMenuItem>
+        ))}
+      {menuCalendar ? (
+        <ResponsiveMenuItem
+          onSelect={() => {
+            download(menuCalendar)
+          }}
+        >
+          {intl.formatMessage(rm.addToCalendar)}
+        </ResponsiveMenuItem>
+      ) : null}
+      {rest.includes('cancel') ? (
+        <>
+          <ResponsiveMenuSeparator />
+          <ResponsiveMenuItem
+            destructive
+            onSelect={() => {
+              setOpen('cancel')
+            }}
+          >
+            {intl.formatMessage(actionLabel('cancel', m.status))}
+          </ResponsiveMenuItem>
+        </>
+      ) : null}
+    </ResponsiveMenu>
+  ) : null
+  const joinButton = join ? (
+    <Button
+      variant={officer ? 'outline' : 'default'}
+      size={phone ? 'room' : 'default'}
+      className={phone ? 'flex-1' : undefined}
+      render={<a href={join} target="_blank" rel="noopener noreferrer" />}
+    >
+      <ExternalLink aria-hidden="true" />
+      {intl.formatMessage(mm.join)}
+      <span className="sr-only"> {intl.formatMessage(mm.joinNewTab)}</span>
+    </Button>
+  ) : null
+  const calendarButton =
+    calendar && !officer ? (
+      <Button
+        variant="outline"
+        size={phone ? 'room' : 'default'}
+        className={phone && !join ? 'flex-1' : undefined}
+        render={<a href={calendar} download />}
+      >
+        <CalendarPlus aria-hidden="true" />
+        {intl.formatMessage(rm.addToCalendar)}
+      </Button>
+    ) : null
+  const parts = phone
+    ? officer
+      ? [main ?? (hasMenu ? <span key="gap" className="flex-1" /> : null), menu]
+      : [joinButton, calendarButton]
+    : [
+        builder ? (
+          <Button
+            key="builder"
+            variant="outline"
+            render={<Link to="/meetings/$meetingId/agenda" params={{ meetingId: m.id }} />}
+          >
+            <ListOrdered aria-hidden="true" />
+            {intl.formatMessage(pm.builder)}
+          </Button>
+        ) : null,
+        joinButton,
+        calendarButton,
+        main,
+        menu,
+      ]
+  if (!parts.some(Boolean) && !open) return null
+  return (
+    <>
+      {parts.some(Boolean) ? (
+        <div
+          role="toolbar"
+          aria-label={intl.formatMessage(sm.actions)}
+          {...(phone ? { 'data-slot': 'decision-bar' } : {})}
+          className={
+            phone
+              ? 'fixed inset-x-0 bottom-0 z-10 flex items-center gap-2 border-t bg-background px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] print:hidden'
+              : 'flex shrink-0 flex-wrap items-center gap-2 print:hidden'
+          }
+        >
+          {parts.map((part, i) => (
+            <Fragment key={i}>{part}</Fragment>
+          ))}
+        </div>
+      ) : null}
+      {open ? (
+        <ActionDialog
+          action={open}
+          meeting={m}
+          onClose={() => {
+            setOpen(undefined)
+          }}
+        />
       ) : null}
     </>
   )

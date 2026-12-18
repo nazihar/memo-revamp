@@ -14,12 +14,7 @@ import {
   proposeMinutesCorrection,
   retryMinutesRecord,
 } from '@/api/generated/sdk.gen'
-import type {
-  MinutesApprovalResponse,
-  MinutesCorrectionResponse,
-  MinutesRecordCheckResponse,
-  MinutesRecordResponse,
-} from '@/api/generated/types.gen'
+import type { MinutesCorrectionResponse, MinutesRecordCheckResponse } from '@/api/generated/types.gen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -28,9 +23,11 @@ import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { CopyViewer, type CopySource } from './CopyViewer'
+import { CardFrame } from '@/features/memo/aside/state-card'
+import { CopyViewer } from './CopyViewer'
 import { POLL_MS, useMinutesWrite } from './data'
-import { BOX, CARD, CARD_TITLE, REFUSAL } from './look'
+import { Row } from './DraftCard'
+import { REFUSAL } from './look'
 import { mn, mnv } from './messages'
 import {
   day,
@@ -38,6 +35,7 @@ import {
   fieldProblems,
   fingerprint,
   itemName,
+  moment,
   redactedWords,
   refusal,
   type Minutes,
@@ -49,11 +47,11 @@ const MAX_REASON = 500
 const MAX_NOTE = 1_000
 
 /**
- * The approved minutes (flow AG4): "Read the minutes" (the reader's own copy of the current record version), the
- * record with its fingerprint and the approval stamps with "Check", the earlier versions, and the corrections (proposed
- * by a secretary, approved or declined by the chair with a fresh step-up; E06 T8). While a record version is made, the
- * page asks again every two seconds. When what the reader reads could not be made, it says so (the secretary has been
- * told); a secretary not recused gets "Make the record again".
+ * The approved minutes (flow AG4; the `Minutes` boards, 2026-12-17): "The record", with its version, fingerprint and
+ * the approval stamps, "Check" at its title's end and the earlier versions under it, then "Corrections" (proposed by a
+ * secretary, approved or declined by the chair with a fresh step-up; E06 T8). "Read the minutes" is in the header.
+ * While a record version is made, the page asks again every two seconds. When what the reader reads could not be made,
+ * it says so (the secretary has been told); a secretary not recused gets "Make the record again".
  */
 export function ApprovedPanel({
   page,
@@ -75,7 +73,11 @@ export function ApprovedPanel({
     refetchInterval: (q) => (q.state.data?.some((r) => r.state === 'PENDING') ? POLL_MS : false),
   })
   const approvals = useQuery({ ...listMinutesApprovalsOptions({ path: { meetingId } }), retry: false })
-  const [reading, setReading] = useState<CopySource>()
+  const [reading, setReading] = useState<number>()
+  const [result, setResult] = useState<MinutesRecordCheckResponse>()
+  const [checkFailed, setCheckFailed] = useState(false)
+  const [checking, setChecking] = useState(false)
+  const resultRef = useRef<HTMLDivElement>(null)
   const versions = records.data ?? []
   const current = versions.find((r) => r.current) ?? versions.find((r) => r.state === 'READY')
   const pending = versions.find((r) => r.state === 'PENDING')
@@ -89,28 +91,36 @@ export function ApprovedPanel({
   }, [pending, queryClient, meetingId])
   // What the reader reads could not be made: the record, or their own copy of it.
   const failed = !current?.file && versions.some((r) => r.failed)
+  const file = current?.file
+  const ready = versions.filter((r) => r.state === 'READY')
+  const check = async (version: number) => {
+    setChecking(true)
+    setCheckFailed(false)
+    try {
+      const { data } = await checkMinutesRecord({ path: { meetingId, version }, throwOnError: true })
+      setResult(data)
+    } catch {
+      setCheckFailed(true)
+    } finally {
+      setChecking(false)
+      requestAnimationFrame(() => resultRef.current?.focus())
+    }
+  }
   return (
     <>
-      <div className={cn(CARD, 'flex-row flex-wrap items-center')}>
-        <Button
-          size="room"
-          onClick={() => {
-            setReading({ kind: 'own' })
-          }}
-        >
-          {intl.formatMessage(mn.readMinutes)}
-        </Button>
-        {page.correctedAt ? (
-          <Badge tone="neutral">
-            {intl.formatMessage(mnv.correctedOn, { date: day(intl, page.correctedAt, timeZone) })}
-          </Badge>
-        ) : null}
-      </div>
-      <section aria-labelledby="minutes-record" className={CARD}>
-        <h2 id="minutes-record" className={CARD_TITLE}>
-          {intl.formatMessage(mn.recordTitle)}
-        </h2>
-        <p role="status" className={cn(!pending && !page.mayRetryRecord && !failed && 'sr-only')}>
+      <CardFrame
+        id="minutes-record"
+        title={intl.formatMessage(mn.recordTitle)}
+        sub={intl.formatMessage(mn.recordLead)}
+        end={
+          current && file ? (
+            <Button variant="outline" size="sm" disabled={checking} onClick={() => void check(current.version)}>
+              {intl.formatMessage(mn.check)}
+            </Button>
+          ) : null
+        }
+      >
+        <p role="status" className={cn('text-sm', !pending && !page.mayRetryRecord && !failed && 'sr-only')}>
           {pending
             ? intl.formatMessage(mn.recordPending)
             : page.mayRetryRecord
@@ -120,47 +130,97 @@ export function ApprovedPanel({
                 : ''}
         </p>
         {page.mayRetryRecord && !pending ? <RetryRecord meetingId={meetingId} /> : null}
-        {current?.file ? <RecordLine meetingId={meetingId} record={current} approvals={approvals.data ?? []} /> : null}
-        {versions.filter((r) => r.state === 'READY').length > 1 ? (
-          <div className="flex flex-col gap-2 border-t pt-3">
-            <h3 className="font-semibold">{intl.formatMessage(mn.versions)}</h3>
-            <ul className="flex flex-col gap-2">
-              {versions
-                .filter((r) => r.state === 'READY')
-                .map((r) => (
-                  <li key={r.version} className="flex flex-wrap items-center gap-3">
-                    <span>
-                      {intl.formatMessage(mnv.versionLine, {
-                        version: r.version,
-                        date: day(intl, r.builtAt ?? r.createdAt, timeZone),
-                      })}
-                      {r.current ? <span className="ms-1">{intl.formatMessage(mn.current)}</span> : null}
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="room"
-                      onClick={() => {
-                        setReading({ kind: 'record', version: r.version })
-                      }}
-                    >
-                      {intl.formatMessage(mnv.readVersion, { version: r.version })}
-                    </Button>
-                  </li>
-                ))}
+        {current && file ? (
+          <dl className="flex flex-col divide-y divide-border/60 text-sm">
+            <Row label={intl.formatMessage(mn.rowVersion)}>
+              {intl.formatMessage(file.compliant ? mnv.recordVersion : mnv.recordVersionNot, {
+                version: current.version,
+              })}
+            </Row>
+            <Row label={intl.formatMessage(mn.rowFingerprint)}>
+              <span dir="ltr" className="font-mono text-xs">
+                {intl.formatMessage(mnv.sha, { fingerprint: fingerprint(file.sha256) })}
+              </span>
+            </Row>
+            {(approvals.data ?? []).map((a) => (
+              <Row
+                key={a.id}
+                label={intl.formatMessage(a.kind === 'CORRECTION' ? mn.rowCorrectionBy : mn.rowApprovedBy)}
+              >
+                <span className="flex flex-col">
+                  <span>
+                    {intl.formatMessage(mnv.stampWho, { name: a.by.name, role: intl.formatMessage(mn[a.role]) })}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {intl.formatMessage(mnv.stampHow, {
+                      date: moment(intl, a.at, timeZone),
+                      factors: factorWords(intl, a),
+                    })}
+                  </span>
+                </span>
+              </Row>
+            ))}
+          </dl>
+        ) : null}
+        {current?.redacted.length ? (
+          <p className="border-t pt-3 text-[0.8125rem] text-muted-foreground">
+            {intl.formatMessage(mnv.yourCopyLeavesOut, { items: redactedWords(intl, current.redacted) })}
+          </p>
+        ) : null}
+        <div ref={resultRef} tabIndex={-1} role="status" className="text-sm outline-none">
+          {checkFailed ? <p>{intl.formatMessage(mn.failed)}</p> : null}
+          {result ? (
+            result.matches ? (
+              <p className="flex items-center gap-2 rounded-md bg-status-ok-bg p-3 text-status-ok-fg">
+                <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
+                {intl.formatMessage(mn.checkMatches)}
+              </p>
+            ) : (
+              <div className={REFUSAL}>
+                <p>{intl.formatMessage(mn.checkProblems)}</p>
+                <ul className="list-disc ps-6">
+                  {result.problems.map((p) => (
+                    <li key={p.code}>{checkWords(intl, p.code)}</li>
+                  ))}
+                </ul>
+              </div>
+            )
+          ) : null}
+        </div>
+        {ready.length > 1 ? (
+          <div className="flex flex-col gap-1 border-t pt-3">
+            <h3 className="text-sm font-semibold">{intl.formatMessage(mn.versions)}</h3>
+            <ul className="flex flex-col divide-y divide-border/60 text-sm">
+              {ready.map((r) => (
+                <li key={r.version} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span>
+                    {intl.formatMessage(mnv.versionLine, {
+                      version: r.version,
+                      date: day(intl, r.builtAt ?? r.createdAt, timeZone),
+                    })}
+                    {r.current ? <span className="ms-1">{intl.formatMessage(mn.current)}</span> : null}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setReading(r.version)
+                    }}
+                  >
+                    {intl.formatMessage(mnv.readVersion, { version: r.version })}
+                  </Button>
+                </li>
+              ))}
             </ul>
           </div>
         ) : null}
-      </section>
+      </CardFrame>
       <Corrections page={page} items={items} timeZone={timeZone} />
-      {reading ? (
+      {reading !== undefined ? (
         <CopyViewer
           meetingId={meetingId}
-          source={reading}
-          title={
-            reading.kind === 'record'
-              ? `${meetingName} — ${intl.formatMessage(mnv.readVersion, { version: reading.version })}`
-              : `${intl.formatMessage(mn.title)} — ${meetingName}`
-          }
+          source={{ kind: 'record', version: reading }}
+          title={`${meetingName} — ${intl.formatMessage(mnv.readVersion, { version: reading })}`}
           onClose={() => {
             setReading(undefined)
           }}
@@ -194,93 +254,15 @@ function RetryRecord({ meetingId }: { meetingId: string }) {
   return (
     <div className="flex flex-col gap-2">
       <div>
-        <Button size="room" disabled={busy} onClick={() => void retry()}>
+        <Button disabled={busy} onClick={() => void retry()}>
           {intl.formatMessage(mn.retryRecord)}
         </Button>
       </div>
       {refused ? (
-        <p role="alert" className={REFUSAL}>
+        <p role="alert" className={cn(REFUSAL, 'text-sm')}>
           {refused}
         </p>
       ) : null}
-    </div>
-  )
-}
-
-/** The current record version: fingerprint, what the reader's copy leaves out, the stamps and "Check". */
-function RecordLine({
-  meetingId,
-  record,
-  approvals,
-}: {
-  meetingId: string
-  record: MinutesRecordResponse
-  approvals: MinutesApprovalResponse[]
-}) {
-  const intl = useIntl()
-  const [result, setResult] = useState<MinutesRecordCheckResponse>()
-  const [failed, setFailed] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const resultRef = useRef<HTMLDivElement>(null)
-  const file = record.file
-  const check = async () => {
-    setBusy(true)
-    setFailed(false)
-    try {
-      const { data } = await checkMinutesRecord({ path: { meetingId, version: record.version }, throwOnError: true })
-      setResult(data)
-    } catch {
-      setFailed(true)
-    } finally {
-      setBusy(false)
-      requestAnimationFrame(() => resultRef.current?.focus())
-    }
-  }
-  return (
-    <div className="flex flex-col gap-2">
-      {file ? (
-        <p>
-          <span className="font-mono text-sm">
-            {intl.formatMessage(mnv.recordLine, { version: record.version, fingerprint: fingerprint(file.sha256) })}
-          </span>
-          {file.compliant ? null : (
-            <span className="ms-1">{intl.formatMessage(mnv.paren, { text: intl.formatMessage(mn.notCompliant) })}</span>
-          )}
-        </p>
-      ) : null}
-      {record.redacted.length ? (
-        <p>{intl.formatMessage(mnv.yourCopyLeavesOut, { items: redactedWords(intl, record.redacted) })}</p>
-      ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <ul className="flex flex-col gap-2">
-          {approvals.map((a) => (
-            <li key={a.id} className="flex items-start gap-2">
-              <ShieldCheck aria-hidden="true" className="mt-1 size-5 shrink-0 text-status-ok-fg" />
-              <span>{stampWords(intl, a)}</span>
-            </li>
-          ))}
-        </ul>
-        <Button variant="outline" size="room" disabled={busy} onClick={() => void check()}>
-          {intl.formatMessage(mn.check)}
-        </Button>
-      </div>
-      <div ref={resultRef} tabIndex={-1} role="status" className="outline-none">
-        {failed ? <p>{intl.formatMessage(mn.failed)}</p> : null}
-        {result ? (
-          result.matches ? (
-            <p className="rounded-md bg-status-ok-bg p-3 text-status-ok-fg">{intl.formatMessage(mn.checkMatches)}</p>
-          ) : (
-            <div className={REFUSAL}>
-              <p>{intl.formatMessage(mn.checkProblems)}</p>
-              <ul className="list-disc ps-6">
-                {result.problems.map((p) => (
-                  <li key={p.code}>{checkWords(intl, p.code)}</li>
-                ))}
-              </ul>
-            </div>
-          )
-        ) : null}
-      </div>
     </div>
   )
 }
@@ -296,15 +278,6 @@ function checkWords(intl: ReturnType<typeof useIntl>, code: string): string {
     default:
       return intl.formatMessage(mn.checkOther)
   }
-}
-
-/** "Approved by Dr F. Karim, Chair — authenticated with password and authenticator, 1 minute before". */
-function stampWords(intl: ReturnType<typeof useIntl>, a: MinutesApprovalResponse): string {
-  const values = { name: a.by.name, role: intl.formatMessage(mn[a.role]), factors: factorWords(intl, a) }
-  if (a.kind === 'CORRECTION') return intl.formatMessage(mnv.correctionApprovedBy, values)
-  return a.stepUpAgeSeconds != null
-    ? intl.formatMessage(mnv.approvedByAge, { ...values, minutes: Math.floor(a.stepUpAgeSeconds / 60) })
-    : intl.formatMessage(mnv.approvedBy, values)
 }
 
 /** The corrections after approval: the list, "Propose a correction", and the approver's answer with a step-up. */
@@ -324,16 +297,31 @@ function Corrections({ page, items, timeZone }: { page: Minutes; items: MinutesI
     requestAnimationFrame(() => saidRef.current?.focus())
   }
   return (
-    <section aria-labelledby="minutes-corrections" className={CARD}>
-      <h2 id="minutes-corrections" className={CARD_TITLE}>
-        {intl.formatMessage(mn.correctionsTitle)}
-      </h2>
-      <p ref={saidRef} tabIndex={-1} role="status" className={cn('outline-none', !said && 'sr-only')}>
+    <CardFrame
+      id="minutes-corrections"
+      title={intl.formatMessage(mn.correctionsTitle)}
+      end={
+        page.mayProposeCorrection || corrections.data?.mayPropose ? (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setProposing(true)
+            }}
+          >
+            {intl.formatMessage(mn.proposeCorrection)}
+          </Button>
+        ) : null
+      }
+    >
+      <p ref={saidRef} tabIndex={-1} role="status" className={cn('text-sm outline-none', !said && 'sr-only')}>
         {said}
       </p>
-      {corrections.isSuccess && !list.length ? <p>{intl.formatMessage(mn.correctionsNone)}</p> : null}
+      {corrections.isSuccess && !list.length ? (
+        <p className="text-sm text-muted-foreground">{intl.formatMessage(mn.correctionsNone)}</p>
+      ) : null}
       {list.length ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col divide-y divide-border/60 text-sm">
           {list.map((c) => (
             <Correction
               key={c.id}
@@ -346,19 +334,6 @@ function Corrections({ page, items, timeZone }: { page: Minutes; items: MinutesI
           ))}
         </ul>
       ) : null}
-      {page.mayProposeCorrection || corrections.data?.mayPropose ? (
-        <div>
-          <Button
-            variant="outline"
-            size="room"
-            onClick={() => {
-              setProposing(true)
-            }}
-          >
-            {intl.formatMessage(mn.proposeCorrection)}
-          </Button>
-        </div>
-      ) : null}
       {proposing ? (
         <ProposeDialog
           page={page}
@@ -369,7 +344,7 @@ function Corrections({ page, items, timeZone }: { page: Minutes; items: MinutesI
           }}
         />
       ) : null}
-    </section>
+    </CardFrame>
   )
 }
 
@@ -417,8 +392,8 @@ function Correction({
   }
   const state = c.state === 'APPROVED' ? intl.formatMessage(mn.APPROVED) : intl.formatMessage(mn[c.state])
   return (
-    <li className={BOX}>
-      <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+    <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+      <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <Badge tone={c.state === 'APPROVED' ? 'ok' : c.state === 'DECLINED' ? 'neutral' : 'warn'}>{state}</Badge>
         {intl.formatMessage(mnv.correctionLine, {
           part,
@@ -458,7 +433,7 @@ function Correction({
         <div className="flex flex-wrap justify-end gap-2">
           <Button
             variant="outline"
-            size="room"
+            size="sm"
             disabled={busy}
             onClick={() => {
               setDeclining(true)
@@ -467,7 +442,7 @@ function Correction({
             {intl.formatMessage(mn.declineCorrection)}
           </Button>
           <Button
-            size="room"
+            size="sm"
             disabled={busy}
             onClick={() => {
               setBusy(true)
@@ -510,7 +485,6 @@ function DeclineDialog({
   const form = useAppForm({ defaultValues: { note: '' } })
   return (
     <FormDialog
-      large
       destructive
       form={form}
       title={intl.formatMessage(mn.declineTitle)}
@@ -551,7 +525,6 @@ function ProposeDialog({
   const form = useAppForm({ defaultValues: { itemId: '', text: '', reason: '' } })
   return (
     <FormDialog
-      large
       side
       form={form}
       title={intl.formatMessage(mn.proposeCorrection)}

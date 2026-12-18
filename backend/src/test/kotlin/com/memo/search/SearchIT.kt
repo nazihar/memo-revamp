@@ -37,6 +37,11 @@ class SearchIT : MemoIntegrationTest() {
         assertThat((0 until snippet.size()).filter { snippet[it]["match"].asBoolean() }.map { snippet[it]["text"].asString() })
             .contains("Rent", "schedule")
         assertThat(page["results"][0]["foundIn"]["kind"].asString()).isEqualTo("DETAILS")
+        // The title is the whole subject with the words marked, stemmed as the search is ("Schedules" would mark too).
+        val title = page["results"][0]["title"]
+        assertThat((0 until title.size()).joinToString("") { title[it]["text"].asString() }).isEqualTo("Rent schedule for floor three")
+        assertThat((0 until title.size()).filter { title[it]["match"].asBoolean() }.map { title[it]["text"].asString() })
+            .containsExactly("Rent", "schedule")
         assertThat(page["count"].asInt()).isEqualTo(1)
         assertThat(page["capped"].asBoolean()).isFalse()
         assertThat(page["facets"]["status"][0]["value"].asString()).isEqualTo("DRAFT")
@@ -60,9 +65,20 @@ class SearchIT : MemoIntegrationTest() {
         assertThat(result["memoId"].asString()).isEqualTo(memo)
         assertThat(result["foundIn"]["kind"].asString()).isEqualTo("NOTE")
         assertThat(result["foundIn"]["name"].asString()).isNotBlank()
+        // The title has no match: the words are in the note.
+        assertThat(result["title"].size()).isEqualTo(1)
+        assertThat(result["title"][0]["match"].asBoolean()).isFalse()
         // Notes only, or details only.
         assertThat(ids(search(alice, "q=pelican&in=metadata"))).isEmpty()
         assertThat(ids(search(alice, "q=pelican&in=notes"))).containsExactly(memo)
+
+        // Found in counts each place with the other filters, also when where to look is narrowed.
+        val other = memo(alice, "Pelican crossing")
+        val everywhere = search(alice, "q=pelican").json()
+        assertThat(sources(everywhere)).isEqualTo(mapOf("metadata" to 1, "notes" to 1))
+        val notesOnly = search(alice, "q=pelican&in=notes").json()
+        assertThat(ids(notesOnly)).containsExactly(memo).doesNotContain(other)
+        assertThat(sources(notesOnly)).isEqualTo(mapOf("metadata" to 1, "notes" to 1))
     }
 
     @Test
@@ -194,6 +210,11 @@ class SearchIT : MemoIntegrationTest() {
         assertThat(page["results"]).describedAs(page.toString()).isNotNull()
         val results = page["results"]
         return (0 until results.size()).map { results[it]["memoId"].asString() }
+    }
+
+    private fun sources(page: JsonNode): Map<String, Int> {
+        val facet = page["facets"]["source"]
+        return (0 until facet.size()).associate { facet[it]["value"].asString() to facet[it]["count"].asInt() }
     }
 
     private fun problems(result: MvcTestResult): List<String> {

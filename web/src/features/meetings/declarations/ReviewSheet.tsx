@@ -58,7 +58,6 @@ export function ReviewSheet({
 
   return (
     <FormDialog
-      large
       size="list"
       title={intl.formatMessage(dmv.reviewTitle, { date })}
       description={intl.formatMessage(dm.reviewExplain)}
@@ -68,7 +67,7 @@ export function ReviewSheet({
       onClose={onClose}
     >
       {mine.reviewedRevision != null ? (
-        <p className="text-base">{intl.formatMessage(dmv.reviewSince, { revision: mine.reviewedRevision })}</p>
+        <p className="touch:text-base">{intl.formatMessage(dmv.reviewSince, { revision: mine.reviewedRevision })}</p>
       ) : null}
       <ul aria-label={intl.formatMessage(dm.reviewList)} className="flex flex-col divide-y border-y">
         {mine.toReview.map((item) => {
@@ -76,11 +75,10 @@ export function ReviewSheet({
           const d = declared.get(item.itemId)
           return (
             <li key={item.itemId} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2">
-              <span className="text-lg">{name}</span>
+              <span className="text-base">{name}</span>
               {/* One control per row whatever its state, so focus stays on it once the member has declared. */}
               <Button
                 variant="outline"
-                size="room"
                 className="h-auto whitespace-normal"
                 aria-label={
                   d
@@ -105,7 +103,7 @@ export function ReviewSheet({
           )
         })}
       </ul>
-      <p className="text-base text-muted-foreground">{intl.formatMessage(dm.confirmHint)}</p>
+      <p className="text-sm text-muted-foreground">{intl.formatMessage(dm.confirmHint)}</p>
     </FormDialog>
   )
 }

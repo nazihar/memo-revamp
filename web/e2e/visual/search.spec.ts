@@ -21,6 +21,7 @@ const results: SearchPageView = {
       memoId: 'm42',
       number: 'M-2026-00042',
       subject: 'Office lease extension',
+      title: [{ text: 'Office lease extension', match: false }],
       typeId: 't1',
       typeName: 'General memo',
       status: 'IN_REVIEW',
@@ -39,6 +40,7 @@ const results: SearchPageView = {
       memoId: 'm1',
       number: 'CR/2026/0001',
       subject: 'Credit line renewal for Meghna Agro',
+      title: [{ text: 'Credit line renewal for Meghna Agro', match: false }],
       typeId: 't2',
       typeName: 'Credit proposal',
       status: 'APPROVED',
@@ -57,6 +59,11 @@ const results: SearchPageView = {
       memoId: 'm7',
       number: null,
       subject: 'Branch rent review 2027',
+      title: [
+        { text: 'Branch ', match: false },
+        { text: 'rent', match: true },
+        { text: ' review 2027', match: false },
+      ],
       typeId: 't1',
       typeName: 'General memo',
       status: 'DRAFT',
@@ -81,6 +88,11 @@ const results: SearchPageView = {
       { value: 't2', label: 'Credit proposal', count: 6 },
     ],
     unit: [{ value: 'u1', label: 'Credit Division', count: 21 }],
+    source: [
+      { value: 'metadata', label: 'metadata', count: 14 },
+      { value: 'notes', label: 'notes', count: 6 },
+      { value: 'documents', label: 'documents', count: 9 },
+    ],
   },
   cursor: 'next',
 }
@@ -90,7 +102,7 @@ const empty: SearchPageView = {
   results: [],
   count: 0,
   capped: false,
-  facets: { status: [], type: [], unit: [] },
+  facets: { status: [], type: [], unit: [], source: [] },
   cursor: null,
 }
 

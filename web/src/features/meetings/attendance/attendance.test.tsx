@@ -579,7 +579,7 @@ describe('The attendance register (Phase 4 E05 T8, flow X)', () => {
     const { sent } = setup()
     renderRoute('/meetings/m1')
     await user.click(within(await rowOf('R. Das')).getByRole('button', { name: 'More for R. Das' }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Correct an entry…' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Correct an entry' }))
     const dialog = await screen.findByRole('dialog', { name: 'Correct an entry for R. Das' })
     expect(within(dialog).getByRole('combobox', { name: 'Entry' })).toHaveTextContent(
       'Arrived in person at 10:40 AM, during item 3',
@@ -647,7 +647,7 @@ describe('The attendance register (Phase 4 E05 T8, flow X)', () => {
     expect(within(await rowOf('N. Chowdhury')).queryByRole('button', { name: /In person:/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Mark everyone who said yes/ })).toBeNull()
     await user.click(within(await rowOf('M. Hossain')).getByRole('button', { name: 'More for M. Hossain' }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Record a missed entry…' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Record a missed entry' }))
     const dialog = await screen.findByRole('dialog', { name: 'Record a missed entry for M. Hossain' })
     await user.click(within(dialog).getByRole('radio', { name: 'Apologies' }))
     await user.click(within(dialog).getByRole('button', { name: 'Record' }))
@@ -672,11 +672,11 @@ describe('The attendance register (Phase 4 E05 T8, flow X)', () => {
       }),
     })
     renderRoute('/meetings/m1')
-    const card = await screen.findByRole('region', { name: 'At the meeting' })
+    const card = await screen.findByRole('region', { name: 'Where the meeting stands' })
     expect(await within(card).findByText('You are recorded as present (online).')).toBeInTheDocument()
     expect(within(card).getByText('The meeting is waiting for quorum.')).toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: 'Attendance' })).toBeNull()
-    expect(screen.queryByRole('region', { name: 'Quorum' })).toBeNull()
+    expect(within(card).queryByRole('button', { name: 'Quorum by item' })).toBeNull()
   }, 30_000)
 
   it('works with the keyboard only: arrivals, the item in progress, a departure and a void with a reason', async () => {
@@ -715,7 +715,7 @@ describe('The attendance register (Phase 4 E05 T8, flow X)', () => {
       .getByRole('button', { name: 'More for Dr F. Karim' })
       .focus()
     await user.keyboard('{Enter}')
-    await screen.findByRole('menuitem', { name: 'Correct an entry…' })
+    await screen.findByRole('menuitem', { name: 'Correct an entry' })
     await user.keyboard('{End}{Enter}')
     const dialog = await screen.findByRole('dialog', { name: 'Correct an entry for Dr F. Karim' })
     within(dialog)
@@ -756,7 +756,7 @@ describe('The live quorum (Phase 4 E05 T8, flow Y)', () => {
       ],
     })
     renderRoute('/meetings/m1')
-    const banner = await screen.findByRole('region', { name: 'Quorum' })
+    const banner = await screen.findByRole('region', { name: 'Where the meeting stands' })
     expect(await within(banner).findByText('Quorate — meeting: 5 of 7 present, 4 needed.')).toBeInTheDocument()
     expect(await within(banner).findByText('Item 3: quorate — 5 of 7 counted, 4 needed.')).toBeInTheDocument()
     const status = within(banner).getByRole('status')
@@ -788,7 +788,7 @@ describe('The live quorum (Phase 4 E05 T8, flow Y)', () => {
       }),
     })
     renderRoute('/meetings/m1')
-    const banner = await screen.findByRole('region', { name: 'Quorum' })
+    const banner = await screen.findByRole('region', { name: 'Where the meeting stands' })
     expect(
       await within(banner).findByText('Not quorate — the meeting is waiting for quorum: 2 of 7 present, 4 needed.'),
     ).toBeInTheDocument()
@@ -818,7 +818,7 @@ describe('The live quorum (Phase 4 E05 T8, flow Y)', () => {
       }),
     })
     renderRoute('/meetings/m1')
-    await user.click(await screen.findByRole('button', { name: 'Quorum by item…' }))
+    await user.click(await screen.findByRole('button', { name: 'Quorum by item' }))
     const dialog = await screen.findByRole('dialog', { name: 'Quorum by item' })
     await user.click(within(dialog).getByRole('combobox', { name: 'Item' }))
     await user.click(await within(dialog).findByRole('option', { name: '5 Term loan, Delta Textiles' }))
@@ -841,7 +841,7 @@ describe('The live quorum (Phase 4 E05 T8, flow Y)', () => {
       itemQuorum: (itemId) => ({ quorate: false, basis: 7, needed: 4, present: 3, itemId, unmet: [], seats: null }),
     })
     renderRoute('/meetings/m1')
-    await user.click(await screen.findByRole('button', { name: 'Quorum by item…' }))
+    await user.click(await screen.findByRole('button', { name: 'Quorum by item' }))
     const dialog = await screen.findByRole('dialog', { name: 'Quorum by item' })
     expect(
       await within(dialog).findByText(
@@ -857,7 +857,7 @@ describe('The live quorum (Phase 4 E05 T8, flow Y)', () => {
     const { container } = renderRoute('/meetings/m1', { locale: 'ar' })
     expect(await screen.findByRole('tab', { name: 'الحضور' })).toHaveAttribute('aria-selected', 'true')
     await screen.findByRole('table', { name: 'الأعضاء' })
-    expect(await screen.findByRole('region', { name: 'النصاب' })).toHaveTextContent(/النصاب مكتمل — الاجتماع/)
+    expect(await screen.findByRole('region', { name: 'أين وصل الاجتماع' })).toHaveTextContent(/النصاب مكتمل — الاجتماع/)
     expect(document.documentElement).toHaveAttribute('dir', 'rtl')
     await expectNoA11yViolations(container)
   }, 30_000)
@@ -969,7 +969,7 @@ describe('The register and the quorum on the redesigned meeting page (E09 T6)', 
 
     await user.click(within(cards[3] ?? document.body).getByRole('button', { name: 'More for S. Ali' }))
     const sheet = await screen.findByRole('dialog', { name: 'More for S. Ali' })
-    expect(within(sheet).getByRole('button', { name: 'Left at another time…' })).toBeInTheDocument()
+    expect(within(sheet).getByRole('button', { name: 'Left at another time' })).toBeInTheDocument()
     await expectNoA11yViolations(document.body)
   }, 30_000)
 
@@ -991,7 +991,7 @@ describe('The register and the quorum on the redesigned meeting page (E09 T6)', 
       }),
     })
     renderRoute('/meetings/m1')
-    const banner = await screen.findByRole('region', { name: 'Quorum' })
+    const banner = await screen.findByRole('region', { name: 'Where the meeting stands' })
     expect(
       await within(banner).findByText('Not quorate — the meeting is waiting for quorum: 3 of 7 present, 4 needed.'),
     ).toBeInTheDocument()
@@ -1056,7 +1056,7 @@ describe('The register and the quorum on the redesigned meeting page (E09 T6)', 
     setup()
     const view = renderRoute('/meetings/m1')
     await user.click(within(await rowOf('Dr F. Karim')).getByRole('button', { name: 'More for Dr F. Karim' }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Left at another time…' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Left at another time' }))
     const later = await screen.findByRole('dialog', { name: 'At another time — Dr F. Karim' })
     expect(later).not.toHaveAttribute('data-side')
     await user.click(within(later).getByRole('button', { name: 'Cancel' }))
@@ -1068,7 +1068,7 @@ describe('The register and the quorum on the redesigned meeting page (E09 T6)', 
     })
     renderRoute('/meetings/m1?tab=attendance')
     await user.click(within(await rowOf('M. Hossain')).getByRole('button', { name: 'More for M. Hossain' }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Record a missed entry…' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Record a missed entry' }))
     expect(await screen.findByRole('dialog', { name: 'Record a missed entry for M. Hossain' })).toHaveAttribute(
       'data-side',
       'right',

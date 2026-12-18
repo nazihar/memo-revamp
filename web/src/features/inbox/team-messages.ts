@@ -41,7 +41,7 @@ export const tm = defineMessages({
   noMatch: { id: 'inbox.team.noMatch', defaultMessage: 'Nothing matches.' },
   noMatchText: { id: 'inbox.team.noMatch.text', defaultMessage: 'Try other words, or clear the filters.' },
   dueTomorrow: { id: 'inbox.team.due.tomorrow', defaultMessage: 'Due tomorrow' },
-  reassign: { id: 'inbox.bulk.reassign', defaultMessage: 'Reassign…' },
+  reassign: { id: 'inbox.bulk.reassign', defaultMessage: 'Reassign' },
 
   reassignTitle: { id: 'inbox.reassign.title', defaultMessage: 'Reassign the selected tasks' },
   reassignTo: { id: 'inbox.reassign.to', defaultMessage: 'New person' },

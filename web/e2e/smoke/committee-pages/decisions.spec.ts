@@ -107,8 +107,6 @@ for (const width of WIDTHS) {
       await page.getByRole('navigation', { name: 'Agenda' }).getByRole('button', { name: T7_LIMIT }).click()
       const panel = page.getByRole('region', { name: ` — ${T7_LIMIT}` })
       await expect(panel.getByText(/^APPROVED/)).toBeVisible()
-      // The room's reading size on the panel: 17 px from 640 px, 16 on phones.
-      await expect(panel).toHaveCSS('font-size', isPhone(width) ? '16px' : '17px')
 
       // Correct the decision: a side sheet (a tall bottom sheet on phones) with the whole form.
       const correct = panel.getByRole('button', { name: 'Correct', exact: true })
@@ -148,14 +146,16 @@ for (const width of WIDTHS) {
       await page.keyboard.press('Escape')
       await expect(ruling).toBeHidden()
 
-      await page.getByRole('button', { name: 'Record a declaration…' }).click()
+      await page.getByRole('button', { name: 'Record a declaration', exact: true }).click()
       const record = page.getByRole('dialog', { name: 'Record a declaration of interest' })
       await expectLongForm(record, width)
       await app.checkA11y()
       await page.keyboard.press('Escape')
       await expect(record).toBeHidden()
 
-      // Actions from the meeting: one card of rows, with Add an action for the meeting (the action form a side sheet).
+      // Actions from the meeting: one card of rows, with Add an action for the meeting (the action form a side sheet),
+      // under the decisions (and under the agenda) since the Meeting boards of 2026-12-17.
+      await page.getByRole('tab', { name: 'Decisions' }).click()
       const actions = page.getByRole('region', { name: 'Actions from this meeting' })
       await actions.getByRole('button', { name: 'Add an action for the meeting' }).click()
       const form = page.getByRole('dialog', { name: /^New action/ })

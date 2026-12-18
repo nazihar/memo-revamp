@@ -1,49 +1,69 @@
 import { useIntl } from 'react-intl'
 import type { MemberAgendaResponse, MemberItemResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { ITEM_BUTTON, useDeclarations } from './context'
 import { dm, dmv } from './messages'
 import { declarable, isOpen, standingLines } from './words'
 
+/** The reader's open declaration on [item], if any. */
+function mineOn(item: MemberItemResponse) {
+  return isOpen(item.myDeclaration) ? item.myDeclaration : undefined
+}
+
 /**
- * What an agenda item says about the reader's own interest (flow S1): under a recused line, why ("You will be asked to
- * leave the room for this item. Its papers are not shown to you.") and "My declaration"; on an item the reader may
- * declare on, "Declare an interest". The button keeps its place whichever it is, so focus stays on it after a change.
- * A member who sees only "Restricted item" has nothing to declare on (E04 §1.3: they do not see what the item is).
+ * Under an item the reader declared on (flow S1), why: "You will be asked to leave the room for this item. Its papers are
+ * not shown to you.", or that the chair decides or has decided.
  */
-export function ItemDeclaration({ item, name, latest }: { item: MemberItemResponse; name: string; latest: boolean }) {
+export function ItemDeclarationNote({ item }: { item: MemberItemResponse }) {
   const intl = useIntl()
-  const context = useDeclarations()
-  const mine = isOpen(item.myDeclaration) ? item.myDeclaration : undefined
-  const note = mine
-    ? mine.state === 'AWAITING_RULING'
+  const mine = mineOn(item)
+  if (!mine) return null
+  const note =
+    mine.state === 'AWAITING_RULING'
       ? dm.lineAwaiting
       : mine.state === 'TAKING_PART'
         ? dm.lineTakingPart
         : dm.lineRecused
-    : undefined
+  return <p className="text-sm text-text-2">{intl.formatMessage(note)}</p>
+}
+
+/**
+ * The reader's step on an agenda item (flow S1), a quiet button at the end of its title (under it on phones, the
+ * `Meeting` boards, 2026-12-17): "Declare an interest" on an item they may declare on, "My declaration" on one they
+ * declared on. A member who sees only "Restricted item" has nothing to declare on (E04 §1.3: they do not see what the
+ * item is). The button keeps its place whichever it is, so focus stays on it after a change.
+ */
+export function ItemDeclareButton({
+  item,
+  name,
+  latest,
+  className,
+}: {
+  item: MemberItemResponse
+  name: string
+  latest: boolean
+  className?: string
+}) {
+  const intl = useIntl()
+  const context = useDeclarations()
+  const mine = mineOn(item)
   const canDeclare = !mine && !item.recused && context?.open === true && declarable(item)
-  const button = context && latest && (mine ?? canDeclare)
-  if (!note && !button) return null
+  if (!context || !latest || !(mine ?? canDeclare)) return null
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      {note ? <p>{intl.formatMessage(note)}</p> : null}
-      {button ? (
-        <Button
-          variant="outline"
-          size="room"
-          className="h-auto whitespace-normal print:hidden"
-          aria-label={intl.formatMessage(mine ? dmv.mineNamed : dmv.declareNamed, { item: name })}
-          {...{ [ITEM_BUTTON]: item.id }}
-          onClick={(e) => {
-            if (mine) context.show(mine, name, e.currentTarget)
-            else context.declare({ itemId: item.id, name }, e.currentTarget)
-          }}
-        >
-          {intl.formatMessage(mine ? dm.myDeclaration : dm.declare)}
-        </Button>
-      ) : null}
-    </div>
+    <Button
+      variant="ghost"
+      size="sm"
+      className={cn('h-auto shrink-0 text-[0.8125rem] whitespace-normal text-text-2 print:hidden', className)}
+      aria-label={intl.formatMessage(mine ? dmv.mineNamed : dmv.declareNamed, { item: name })}
+      {...{ [ITEM_BUTTON]: item.id }}
+      onClick={(e) => {
+        if (mine) context.show(mine, name, e.currentTarget)
+        else context.declare({ itemId: item.id, name }, e.currentTarget)
+      }}
+    >
+      {intl.formatMessage(mine ? dm.myDeclaration : dm.declare)}
+    </Button>
   )
 }
 
@@ -57,8 +77,8 @@ export function StandingDeclarations({ agenda }: { agenda: MemberAgendaResponse 
   if (!lines.length) return null
   const labelId = `standing-${agenda.meetingId}`
   return (
-    <div className="flex flex-col gap-0.5 text-sm">
-      <p id={labelId} className="font-medium">
+    <div className="flex flex-col gap-0.5 text-[0.8125rem] leading-5">
+      <p id={labelId} className="font-medium text-muted-foreground">
         {intl.formatMessage(dm.standingLabel)}
       </p>
       <ul aria-labelledby={labelId} className="flex flex-col gap-0.5">

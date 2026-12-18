@@ -1,11 +1,11 @@
 /**
  * The meeting page's shared look (redesign E09 T5, the `Meeting` boards), for the parts other tasks put on it (the
- * attendance and quorum of T6, the decisions and declarations of T7, the minutes' card of T9). The column is already at
- * the room's size (`text-room`, 17 px from 640 px); a part sets only what differs.
+ * attendance and quorum of T6, the decisions and declarations of T7, the minutes' card of T9). Since 2026-12-17 the
+ * page takes the kit's sizes (14 px text, 32 px buttons, 44 px on phones and touch screens), as every other page.
  */
 
-/** A section's heading (the board's 18 px, semibold). */
-export const ROOM_HEADING = 'text-lg font-semibold'
+/** A section's heading (the kit's 16 px, semibold). */
+export const ROOM_HEADING = 'text-base font-semibold'
 
 /** A card in the column: "Will you attend?", "Declarations of interest", "At the meeting". */
 export const ROOM_CARD = 'flex flex-col gap-3 rounded-[10px] border bg-card p-4 text-card-foreground sm:px-[18px]'

@@ -105,7 +105,7 @@ export function MyDeclarationSheet({
         footer={
           // Close first, then the actions: on phones the footer stacks with the last button on top (redesign E02 T2).
           <>
-            <Button variant="outline" size="room" onClick={onClose}>
+            <Button variant="outline" onClick={onClose}>
               {intl.formatMessage(dm.close)}
             </Button>
             {live ? (
@@ -113,7 +113,6 @@ export function MyDeclarationSheet({
                 <Button
                   ref={withdrawButton}
                   variant="outline"
-                  size="room"
                   className="h-auto whitespace-normal text-destructive"
                   disabled={busy}
                   onClick={() => {
@@ -125,7 +124,6 @@ export function MyDeclarationSheet({
                 </Button>
                 <Button
                   variant="outline"
-                  size="room"
                   className="h-auto whitespace-normal"
                   disabled={busy}
                   onClick={() => void changeIntent()}
@@ -137,12 +135,12 @@ export function MyDeclarationSheet({
           </>
         }
       >
-        <div className="flex flex-col gap-4 text-base">
+        <div className="flex flex-col gap-4 text-sm">
           <p>{origin(intl, d, timeZone)}</p>
           {d.source === 'ON_BEHALF' && d.howNote ? (
             <p className="text-muted-foreground">{intl.formatMessage(dmv.howNote, { note: d.howNote })}</p>
           ) : null}
-          <blockquote dir="auto" className="whitespace-pre-line border-s-4 ps-3 text-room">
+          <blockquote dir="auto" className="whitespace-pre-line border-s-4 ps-3 text-sm">
             {intl.formatMessage(dmv.nature, { nature: d.nature })}
           </blockquote>
           <p className="font-medium">{intl.formatMessage(d.intent === 'LEAVE' ? dm.choseLeave : dm.choseAsk)}</p>
@@ -199,7 +197,6 @@ function WithdrawDialog({
 
   return (
     <FormDialog
-      large
       destructive
       form={form}
       title={intl.formatMessage(dmv.withdrawTitle, { item: name })}

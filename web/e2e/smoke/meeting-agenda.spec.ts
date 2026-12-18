@@ -47,16 +47,16 @@ test.describe('as the company secretary', () => {
     const noting = `E2E noting paper ${stamp}`
     await creditProposalToCommittee(browser, subject)
 
-    // Accept the paper from the committee's Submissions tab.
+    // Accept the paper from the committee's Papers tab.
     await page.goto('/committees')
     await page.getByRole('link', { name: 'Management Credit Committee' }).click()
-    await page.getByRole('tab', { name: /^Submissions/ }).press('Enter')
+    await page.getByRole('tab', { name: /^Papers/ }).press('Enter')
     const triage = triageMenu(page, subject)
     await triage.focus()
     await triage.press('Enter')
-    await page.getByRole('menuitem', { name: 'Accept…' }).press('Enter')
+    await page.getByRole('menuitem', { name: 'Accept', exact: true }).press('Enter')
     const accept = page.getByRole('dialog', { name: 'Accept the paper' })
-    await accept.getByRole('button', { name: 'Accept' }).press('Enter')
+    await accept.getByRole('button', { name: 'Accept', exact: true }).press('Enter')
     await expect(page.getByText('Paper accepted.')).toBeVisible()
 
     // Schedule a meeting four weeks ahead, well before its paper deadline.
@@ -87,7 +87,7 @@ test.describe('as the company secretary', () => {
     )
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.getByRole('link', { name: meetingTitle }).click()
-    await page.getByRole('link', { name: 'Open the agenda builder' }).click()
+    await page.getByRole('link', { name: 'Agenda builder', exact: true }).click()
     const builder = page.url()
 
     // Start from the committee's standard agenda and place the paper from the tray.
@@ -106,7 +106,7 @@ test.describe('as the company secretary', () => {
 
     // The smoke stack has no document converter, so the memo's Word document has no PDF for members and would refuse
     // the publication (PAPER_NOT_READABLE): the secretary leaves it out of the pack, which keeps it with the memo.
-    await command(page, subject, 'Papers…')
+    await command(page, subject, 'Papers')
     const pack = page.getByRole('dialog', { name: `· ${subject}` })
     await pack.getByRole('button', { name: /^Actions for the paper Paper: / }).press('Enter')
     await page.getByRole('menuitem', { name: 'Remove from the pack' }).press('Enter')
@@ -129,7 +129,7 @@ test.describe('as the company secretary', () => {
     await expect(menu(page, noting)).toBeVisible()
 
     // With the keyboard: to For decision, then a sub-item of the credit paper above it.
-    await command(page, noting, 'Move to section…')
+    await command(page, noting, 'Move to section')
     const moving = page.getByRole('dialog', { name: `Move ${noting} to another section` })
     await chooseOption(moving.getByRole('combobox', { name: /^Section/ }), 'For decision')
     await moving.getByRole('radio', { name: 'At the end' }).check()
@@ -141,14 +141,14 @@ test.describe('as the company secretary', () => {
     await expect(page.getByRole('list', { name: `Sub-items of ${subject}` })).toContainText(noting)
 
     // A paper on it, from the item's side sheet.
-    await command(page, noting, 'Papers…')
+    await command(page, noting, 'Papers')
     let side = page.getByRole('dialog', { name: `· ${noting}` })
     await side.getByLabel('Upload a paper').setInputFiles({
       name: 'noting.pdf',
       mimeType: 'application/pdf',
       buffer: pdf('Noting paper, version 1'),
     })
-    await expect(side.getByRole('list', { name: 'Papers' })).toContainText('noting.pdf')
+    await expect(side.getByRole('list', { name: 'Papers', exact: true })).toContainText('noting.pdf')
     await app.checkA11y()
     await page.keyboard.press('Escape')
     await expect(side).toBeHidden()
@@ -172,13 +172,15 @@ test.describe('as the company secretary', () => {
     await app.checkA11y()
     await publishing.getByRole('button', { name: 'Publish' }).press('Enter')
     await expect(page.getByText('Revision 1 of the agenda is published.').first()).toBeAttached()
-    await expect(page.getByText('The members see the agenda as it is here.')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Where the agenda stands' })).toContainText(
+      'Members see the agenda as it is here.',
+    )
 
     // Replace the paper, and publish revision 2 with a note.
-    await command(page, noting, 'Papers…')
+    await command(page, noting, 'Papers')
     side = page.getByRole('dialog', { name: `· ${noting}` })
     await side.getByRole('button', { name: 'Actions for the paper noting.pdf' }).press('Enter')
-    await page.getByRole('menuitem', { name: 'Replace with a new version…' }).press('Enter')
+    await page.getByRole('menuitem', { name: 'Replace with a new version', exact: true }).press('Enter')
     await page.getByLabel('New version').setInputFiles({
       name: 'noting.pdf',
       mimeType: 'application/pdf',
@@ -186,7 +188,9 @@ test.describe('as the company secretary', () => {
     })
     await expect(said(page)).toHaveText('Paper replaced.')
     await page.keyboard.press('Escape')
-    await expect(page.getByText(/There are changes the members do not see yet/)).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Where the agenda stands' })).toContainText(
+      'Changes the members do not see yet',
+    )
     await page.getByRole('button', { name: 'Publish revision 2' }).click()
     publishing = page.getByRole('dialog', { name: 'Publish revision 2 of the agenda' })
     await expect(publishing.getByRole('list')).toContainText('Paper replaced')

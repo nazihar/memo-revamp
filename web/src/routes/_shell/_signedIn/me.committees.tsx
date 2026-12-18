@@ -1,12 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { defineMessages } from 'react-intl'
-import { MyForumsPage } from '@/features/forums/MyForumsPage'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-const crumbs = defineMessages({
-  page: { id: 'nav.myForums', defaultMessage: 'My {forums}' },
-})
-
+/** `/me/committees`, the old My committees, opens Committees on Mine (2026-12-15: one page), so old links still work. */
 export const Route = createFileRoute('/_shell/_signedIn/me/committees')({
-  component: MyForumsPage,
-  staticData: { crumb: crumbs.page },
+  beforeLoad: () => {
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router's redirect() is designed to be thrown
+    throw redirect({ to: '/committees', replace: true })
+  },
 })

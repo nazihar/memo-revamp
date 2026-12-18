@@ -4,10 +4,15 @@ import { defineMessages, type NoMessageValues } from 'react-intl'
 type Args = Record<string, string | number>
 
 type WithValues =
+  | 'chip'
+  | 'moreFiltersCount'
+  | 'summary'
+  | 'summaryCapped'
+  | 'shownOf'
+  | 'shownOfCapped'
   | 'lead'
   | 'noScope'
   | 'noScopeHint'
-  | 'queryHint'
   | 'committee'
   | 'allCommittees'
   | 'searchCommittees'
@@ -15,23 +20,14 @@ type WithValues =
   | 'searchTypes'
   | 'noTypes'
   | 'dissolved'
-  | 'chip'
-  | 'removeFilter'
-  | 'count'
-  | 'countCapped'
-  | 'byCommittee'
-  | 'facetValue'
   | 'emptyAll'
   | 'meetingItem'
   | 'meetingOnly'
-  | 'resolution'
   | 'untitled'
   | 'conditions'
   | 'validUntil'
   | 'validityPassed'
   | 'minutesApprovedOn'
-  | 'memoLink'
-  | 'meetingLink'
   | 'outOfScope'
   | 'sortNeedsOne'
   | 'checkComplete'
@@ -56,12 +52,29 @@ type WithValues =
   | 'exportRateLimitedAt'
   | 'exportForbidden'
   | 'exportOutOfScope'
+  | 'committeeEmpty'
+  | 'committeeShow'
 
 type Plain =
+  | 'toBeforeFrom'
+  | 'toolbar'
+  | 'placeholder'
+  | 'dates'
+  | 'colDecision'
+  | 'colResolution'
+  | 'colMeeting'
+  | 'outcomeHidden'
+  | 'orderNewest'
+  | 'orderOldest'
+  | 'orderRelevance'
+  | 'orderNumber'
   | 'title'
+  | 'committeeSearch'
+  | 'committeeWords'
+  | 'committeeYear'
+  | 'committeeNoYears'
+  | 'committeeLead'
   | 'queryLabel'
-  | 'search'
-  | 'filters'
   | 'committeeType'
   | 'any'
   | 'from'
@@ -74,22 +87,14 @@ type Plain =
   | 'state'
   | 'searchMemoTypes'
   | 'noMemoTypes'
-  | 'toBeforeFrom'
-  | 'activeFilters'
-  | 'reset'
   | 'searching'
-  | 'sort'
   | 'sortNewest'
   | 'sortOldest'
   | 'sortRelevance'
   | 'sortNumber'
   | 'restrictedNote'
-  | 'byOutcome'
-  | 'byYear'
   | 'facetHint'
   | 'results'
-  | 'showMore'
-  | 'loadingMore'
   | 'empty'
   | 'emptyHint'
   | 'noNumber'
@@ -102,7 +107,6 @@ type Plain =
   | 'ratified'
   | 'corrected'
   | 'memoLinkNoNumber'
-  | 'meetingLinkNoLabel'
   | 'stateRECORDED'
   | 'stateNUMBERED'
   | 'stateRELEASED'
@@ -159,6 +163,33 @@ type Values = Record<WithValues, Args> & Record<Plain, NoMessageValues>
  */
 export const drm = defineMessages<Values>({
   title: { id: 'decisionRegister.title', defaultMessage: 'Decisions' },
+
+  // The list (2026-12-17: the Inbox’s toolbar and a table)
+  toolbar: { id: 'decisionRegister.toolbar', defaultMessage: 'Search and filter decisions' },
+  placeholder: { id: 'decisionRegister.placeholder', defaultMessage: 'Words, a resolution or memo number' },
+  dates: { id: 'decisionRegister.dates', defaultMessage: 'Date' },
+  toBeforeFrom: {
+    id: 'decisionRegister.toBeforeFrom',
+    defaultMessage: 'The end date must be on or after the start date.',
+  },
+  colDecision: { id: 'decisionRegister.col.decision', defaultMessage: 'Decision' },
+  colResolution: { id: 'decisionRegister.col.resolution', defaultMessage: 'Resolution' },
+  colMeeting: { id: 'decisionRegister.col.meeting', defaultMessage: 'Meeting' },
+  outcomeHidden: { id: 'decisionRegister.outcomeHidden', defaultMessage: 'Not shown' },
+  orderNewest: { id: 'decisionRegister.order.newest', defaultMessage: 'newest first' },
+  orderOldest: { id: 'decisionRegister.order.oldest', defaultMessage: 'oldest first' },
+  orderRelevance: { id: 'decisionRegister.order.relevance', defaultMessage: 'best match first' },
+  orderNumber: { id: 'decisionRegister.order.number', defaultMessage: 'in number order' },
+  summary: {
+    id: 'decisionRegister.summary',
+    defaultMessage: '{count, plural, =0 {No decisions} one {# decision} other {# decisions}} · {order}',
+  },
+  summaryCapped: { id: 'decisionRegister.summaryCapped', defaultMessage: 'More than {count} decisions · {order}' },
+  shownOf: { id: 'decisionRegister.shownOf', defaultMessage: '{shown, number} of {total, number} shown' },
+  shownOfCapped: {
+    id: 'decisionRegister.shownOfCapped',
+    defaultMessage: '{shown, number} of more than {total, number} shown',
+  },
   lead: {
     id: 'decisionRegister.lead',
     defaultMessage: 'Search decisions and resolutions of the {forums} you can see.',
@@ -174,12 +205,6 @@ export const drm = defineMessages<Values>({
 
   // The search form
   queryLabel: { id: 'decisionRegister.query', defaultMessage: 'Words, a resolution number or a memo number' },
-  queryHint: {
-    id: 'decisionRegister.queryHint',
-    defaultMessage: 'For example: liquidity, BRC/2026/014, or 14 with one {forum} chosen.',
-  },
-  search: { id: 'decisionRegister.search', defaultMessage: 'Search' },
-  filters: { id: 'decisionRegister.filters', defaultMessage: 'Filters' },
   committee: { id: 'decisionRegister.committee', defaultMessage: '{Forum}' },
   allCommittees: { id: 'decisionRegister.allCommittees', defaultMessage: 'All my {forums}' },
   dissolved: { id: 'decisionRegister.dissolved', defaultMessage: '{name} (dissolved)' },
@@ -190,7 +215,9 @@ export const drm = defineMessages<Values>({
   outcome: { id: 'decisionRegister.outcome', defaultMessage: 'Outcome' },
   resolutionsOnly: { id: 'decisionRegister.resolutionsOnly', defaultMessage: 'Resolutions only' },
   moreFilters: { id: 'decisionRegister.moreFilters', defaultMessage: 'More filters' },
-  exceptions: { id: 'decisionRegister.exceptions', defaultMessage: 'Exceptions' },
+  chip: { id: 'decisionRegister.chip', defaultMessage: '{name}: {value}' },
+  moreFiltersCount: { id: 'decisionRegister.moreFiltersCount', defaultMessage: 'More filters ({count, number})' },
+  exceptions: { id: 'decisionRegister.exceptions', defaultMessage: 'Only those' },
   memoType: { id: 'decisionRegister.memoType', defaultMessage: 'Memo type' },
   state: { id: 'decisionRegister.state', defaultMessage: 'State' },
   searchCommittees: { id: 'decisionRegister.searchCommittees', defaultMessage: 'Search {forums}' },
@@ -199,23 +226,9 @@ export const drm = defineMessages<Values>({
   noTypes: { id: 'decisionRegister.noTypes', defaultMessage: 'No {forum} types found.' },
   searchMemoTypes: { id: 'decisionRegister.searchMemoTypes', defaultMessage: 'Search memo types' },
   noMemoTypes: { id: 'decisionRegister.noMemoTypes', defaultMessage: 'No memo types found.' },
-  toBeforeFrom: {
-    id: 'decisionRegister.toBeforeFrom',
-    defaultMessage: 'The end date must be on or after the start date.',
-  },
 
   // Chips, count and order
-  activeFilters: { id: 'decisionRegister.activeFilters', defaultMessage: 'Active filters' },
-  chip: { id: 'decisionRegister.chip', defaultMessage: '{name}: {value}' },
-  removeFilter: { id: 'decisionRegister.removeFilter', defaultMessage: 'Remove filter {filter}' },
-  reset: { id: 'decisionRegister.reset', defaultMessage: 'Reset' },
-  count: {
-    id: 'decisionRegister.count',
-    defaultMessage: '{count, plural, =0 {No decisions} one {Showing # decision} other {Showing # decisions}}',
-  },
-  countCapped: { id: 'decisionRegister.countCapped', defaultMessage: 'Showing more than {count} decisions' },
   searching: { id: 'decisionRegister.searching', defaultMessage: 'Searching…' },
-  sort: { id: 'decisionRegister.sort', defaultMessage: 'Order' },
   sortNewest: { id: 'decisionRegister.sort.newest', defaultMessage: 'Newest first' },
   sortOldest: { id: 'decisionRegister.sort.oldest', defaultMessage: 'Oldest first' },
   sortRelevance: { id: 'decisionRegister.sort.relevance', defaultMessage: 'Best match' },
@@ -227,33 +240,26 @@ export const drm = defineMessages<Values>({
   },
 
   // Facets
-  byCommittee: { id: 'decisionRegister.byCommittee', defaultMessage: 'By {forum}' },
-  byOutcome: { id: 'decisionRegister.byOutcome', defaultMessage: 'By outcome' },
-  byYear: { id: 'decisionRegister.byYear', defaultMessage: 'By year' },
-  facetValue: { id: 'decisionRegister.facetValue', defaultMessage: '{label} ({count})' },
   facetHint: {
     id: 'decisionRegister.facetHint',
-    defaultMessage: 'Outcome counts include only decisions you can see in full.',
+    defaultMessage: 'Counts include only decisions you can see in full.',
   },
 
   // Results
   results: { id: 'decisionRegister.results', defaultMessage: 'Decisions' },
-  showMore: { id: 'decisionRegister.showMore', defaultMessage: 'Show more decisions' },
-  loadingMore: { id: 'decisionRegister.loadingMore', defaultMessage: 'Loading more decisions…' },
   empty: { id: 'decisionRegister.empty', defaultMessage: 'No decisions match.' },
   emptyHint: { id: 'decisionRegister.emptyHint', defaultMessage: 'Try a wider date range or fewer filters.' },
   emptyAll: { id: 'decisionRegister.emptyAll', defaultMessage: 'No decision has been recorded in your {forums} yet.' },
   meetingItem: { id: 'decisionRegister.meetingItem', defaultMessage: '{meeting}, item {item}' },
   meetingOnly: { id: 'decisionRegister.meetingOnly', defaultMessage: 'Meeting of {date}' },
-  resolution: { id: 'decisionRegister.resolution', defaultMessage: 'Resolution {number}' },
-  noNumber: { id: 'decisionRegister.noNumber', defaultMessage: 'No resolution number' },
+  noNumber: { id: 'decisionRegister.noNumber', defaultMessage: 'No number' },
   untitled: { id: 'decisionRegister.untitled', defaultMessage: 'Item {item}' },
   untitledNoItem: { id: 'decisionRegister.untitledNoItem', defaultMessage: 'Decision without a title' },
   restricted: { id: 'decisionRegister.restricted', defaultMessage: 'Restricted item' },
-  reasonRecused: { id: 'decisionRegister.reason.recused', defaultMessage: 'You declared an interest in this item.' },
+  reasonRecused: { id: 'decisionRegister.reason.recused', defaultMessage: 'You declared an interest' },
   reasonRestricted: {
     id: 'decisionRegister.reason.restricted',
-    defaultMessage: 'This item is restricted to named members.',
+    defaultMessage: 'Restricted to named members',
   },
   conditions: {
     id: 'decisionRegister.conditions',
@@ -266,10 +272,7 @@ export const drm = defineMessages<Values>({
   validUntil: { id: 'decisionRegister.validUntil', defaultMessage: 'valid until {date}' },
   validityPassed: { id: 'decisionRegister.validityPassed', defaultMessage: 'validity passed on {date}' },
   minutesApprovedOn: { id: 'decisionRegister.minutesApprovedOn', defaultMessage: 'Minutes approved {date}' },
-  memoLink: { id: 'decisionRegister.memoLink', defaultMessage: 'Memo {number}' },
   memoLinkNoNumber: { id: 'decisionRegister.memoLinkNoNumber', defaultMessage: 'The memo' },
-  meetingLink: { id: 'decisionRegister.meetingLink', defaultMessage: 'Meeting {meeting}' },
-  meetingLinkNoLabel: { id: 'decisionRegister.meetingLinkNoLabel', defaultMessage: 'The meeting' },
 
   // States in words (flow AS)
   stateRECORDED: { id: 'decisionRegister.state.recorded', defaultMessage: 'Recorded at the meeting' },
@@ -357,7 +360,7 @@ export const drm = defineMessages<Values>({
   checkFailed: { id: 'decisionRegister.check.failed', defaultMessage: 'The numbers could not be checked. Try again.' },
 
   // Export (flow AT)
-  export: { id: 'decisionRegister.export', defaultMessage: 'Export…' },
+  export: { id: 'decisionRegister.export', defaultMessage: 'Export' },
   exportTitle: { id: 'decisionRegister.export.title', defaultMessage: 'Export decisions' },
   exportCount: {
     id: 'decisionRegister.export.count',
@@ -429,4 +432,22 @@ export const drm = defineMessages<Values>({
   download: { id: 'decisionRegister.export.download', defaultMessage: 'Download' },
   preparing: { id: 'decisionRegister.export.preparing', defaultMessage: 'Preparing the file…' },
   downloaded: { id: 'decisionRegister.export.downloaded', defaultMessage: 'The register has been downloaded.' },
+
+  // A committee's Decisions tab (2026-12-15): the register filtered to the committee, on its page
+  committeeSearch: { id: 'decisionRegister.committee.search', defaultMessage: 'Search and filter the decisions' },
+  committeeWords: { id: 'decisionRegister.committee.words', defaultMessage: 'Search decisions' },
+  committeeYear: { id: 'decisionRegister.committee.year', defaultMessage: 'Year' },
+  committeeNoYears: { id: 'decisionRegister.committee.noYears', defaultMessage: 'No decision has a year yet.' },
+  committeeLead: {
+    id: 'decisionRegister.committee.lead',
+    defaultMessage: 'The latest first. Resolutions are numbered in order; a void number is never given again.',
+  },
+  committeeEmpty: {
+    id: 'decisionRegister.committee.empty',
+    defaultMessage: '{forumGender, select, other {No decision of this {forum} has been recorded yet.}}',
+  },
+  committeeShow: {
+    id: 'decisionRegister.committee.show',
+    defaultMessage: '{count, plural, one {Show # decision} other {Show # decisions}}',
+  },
 })

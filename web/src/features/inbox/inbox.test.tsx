@@ -23,6 +23,8 @@ import { typeInPicker } from '@/test/picker'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { media } from '@/test/setup'
 import {
+  actionListParam,
+  actionListsOf,
   inboxSearch,
   parseInboxSearch,
   ongoingStatusOf,
@@ -164,6 +166,9 @@ const actionCounts: MyActionsResponse = {
   keys: [],
   items: [],
   nextCursor: null,
+  parts: {},
+  total: 0,
+  markedDone: {},
 }
 
 describe('the frame', () => {
@@ -324,7 +329,20 @@ describe('the address', () => {
     })
     expect(parseInboxSearch({ tab: 'team', status: 'RETURNED', unit: '../x' })).toEqual({ tab: 'team' })
     expect(parseInboxSearch({ tab: 'actions', list: 'involved' })).toEqual({ tab: 'actions', list: 'involved' })
-    expect(parseInboxSearch({ tab: 'actions', list: 'mine' })).toEqual({ tab: 'actions' })
+    // Your part: given to you and to verify when absent; `all` when none is chosen; in the parts' order, once each.
+    expect(parseInboxSearch({ tab: 'actions', list: 'mine' })).toEqual({ tab: 'actions', list: 'mine' })
+    expect(parseInboxSearch({ tab: 'actions', list: 'verify,mine' })).toEqual({ tab: 'actions' })
+    expect(parseInboxSearch({ tab: 'actions', list: 'all', sort: 'changed' })).toEqual({
+      tab: 'actions',
+      list: 'all',
+      sort: 'changed',
+    })
+    expect(parseInboxSearch({ tab: 'actions', list: 'nope', sort: 'due' })).toEqual({ tab: 'actions' })
+    expect(actionListsOf({ tab: 'actions' })).toEqual(['mine', 'verify'])
+    expect(actionListsOf({ tab: 'actions', list: 'all' })).toEqual([])
+    expect(actionListParam(['involved', 'mine'])).toBe('mine,involved')
+    expect(actionListParam(['verify', 'mine'])).toBeUndefined()
+    expect(actionListParam([])).toBe('all')
   })
 
   it('keeps memo types comma-separated, well formed, once each, at most ten', () => {
@@ -1086,8 +1104,8 @@ describe('team', () => {
       within(bar)
         .getAllByRole('button')
         .map((b) => b.getAttribute('aria-label') ?? b.textContent),
-    ).toEqual(['Reassign…', 'Watch', 'Clear selection'])
-    await user.click(within(bar).getByRole('button', { name: 'Reassign…' }))
+    ).toEqual(['Reassign', 'Watch', 'Clear selection'])
+    await user.click(within(bar).getByRole('button', { name: 'Reassign' }))
 
     const dialog = await screen.findByRole('dialog', { name: 'Reassign the selected tasks' })
     expect(within(dialog).getByText(/^The 2 tasks go to the person you choose/)).toBeInTheDocument()
@@ -1120,7 +1138,7 @@ describe('team', () => {
     })
   })
 
-  it('offers Reassign… and Watch in each row’s menu, without Watch on a memo the person may not read', async () => {
+  it('offers Reassign and Watch in each row’s menu, without Watch on a memo the person may not read', async () => {
     const user = userEvent.setup()
     teamHandler()
     const bodies = bulkHandler((body) => ({ results: body.ids.map((id) => ({ id, outcome: 'OK' })) }))
@@ -1129,8 +1147,8 @@ describe('team', () => {
     await within(table).findByRole('link', { name: 'Office lease extension' })
 
     await user.click(within(table).getByRole('button', { name: 'More actions for Restricted memo' }))
-    expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent)).toEqual(['Reassign…'])
-    await user.click(screen.getByRole('menuitem', { name: 'Reassign…' }))
+    expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent)).toEqual(['Reassign'])
+    await user.click(screen.getByRole('menuitem', { name: 'Reassign' }))
     const dialog = await screen.findByRole('dialog', { name: 'Reassign the selected tasks' })
     expect(within(dialog).getByText(/^The task goes to the person you choose/)).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))

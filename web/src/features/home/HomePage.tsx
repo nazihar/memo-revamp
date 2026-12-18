@@ -124,13 +124,13 @@ function Seat() {
   )
 }
 
-/** "My committees · Management Credit Committee", a link to My committees (the organisation's word for committees). */
+/** "Your committees · Management Credit Committee", a link to Committees (Mine) (the organisation's word for committees). */
 function CommitteesLine({ names }: { names: string[] }) {
   const intl = useIntl()
   const terms = useTerms()
   return (
     <Link
-      to="/me/committees"
+      to="/committees"
       className="flex items-center gap-2.5 rounded-[10px] border bg-card px-3.5 py-2.5 text-[0.8125rem] text-card-foreground hover:bg-accent touch:min-h-11"
     >
       <UsersRound aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />

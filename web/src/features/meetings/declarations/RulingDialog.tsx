@@ -102,9 +102,9 @@ export function RulingDialog({
   }
 
   const facts = (
-    <div className="flex flex-col gap-2 text-base">
+    <div className="flex flex-col gap-2 text-sm">
       <p className="font-medium">{intl.formatMessage(omv.rulingWho, { name, item })}</p>
-      <blockquote dir="auto" className="whitespace-pre-line border-s-4 ps-3 text-lg">
+      <blockquote dir="auto" className="whitespace-pre-line border-s-4 ps-3 text-base">
         {intl.formatMessage(dmv.nature, { nature: d.nature })}
       </blockquote>
       <p className="text-muted-foreground">
@@ -125,7 +125,6 @@ export function RulingDialog({
   if (onBehalf) {
     return (
       <FormDialog
-        large
         size="list"
         form={form}
         title={intl.formatMessage(omv.recordRulingTitle, { name, item })}
@@ -142,7 +141,6 @@ export function RulingDialog({
         >
           {(field) => (
             <field.RadioField
-              size="room"
               inline
               listClassName="gap-x-4 gap-y-3"
               label={intl.formatMessage(om.decisionLegend)}
@@ -156,7 +154,6 @@ export function RulingDialog({
         >
           {(field) => (
             <field.RadioField
-              size="room"
               inline
               listClassName="gap-x-4 gap-y-3"
               label={intl.formatMessage(om.givenHow)}
@@ -173,7 +170,6 @@ export function RulingDialog({
   const [primary, secondary] = outcomes.length === 2 ? (['TAKE_PART', 'LEAVE'] as const) : [outcomes[0], undefined]
   return (
     <FormDialog
-      large
       size="list"
       form={form}
       title={intl.formatMessage(omv.rulingTitle, { date: meetingDate })}
@@ -221,7 +217,6 @@ export function WithdrawForDialog({
 
   return (
     <FormDialog
-      large
       destructive
       form={form}
       title={intl.formatMessage(omv.withdrawTitle, { name, item })}

@@ -256,10 +256,10 @@ describe('the builder for a recused secretary (Phase 4 E04 T7, flow T4)', () => 
     const user = userEvent.setup()
     setup()
     renderRoute('/meetings/m1/agenda')
-    await user.click(await screen.findByRole('combobox', { name: 'Preview as' }))
+    await user.click(await screen.findByRole('button', { name: 'Preview' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Preview the agenda' })
+    await user.click(within(dialog).getByRole('combobox', { name: 'As' }))
     await user.click(await screen.findByRole('option', { name: 'Demo Director' }))
-    await user.click(screen.getByRole('button', { name: 'Preview' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Preview as Demo Director' })
     expect(dialog).toHaveTextContent('Items you declared an interest in are hidden in this preview.')
     expect(
       await within(dialog).findByText('6 Restricted item — an interest is declared, papers withheld'),

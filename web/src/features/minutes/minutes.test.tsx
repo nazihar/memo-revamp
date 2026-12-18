@@ -291,10 +291,8 @@ describe('Drafting the minutes (flow AD)', () => {
     renderRoute('/meetings/m1/minutes')
 
     expect(partsForPath('/meetings/m1/minutes')).toContain('minutes')
-    expect(
-      await screen.findByRole('heading', { name: 'Minutes — Board Risk Committee — BRC 3/2026' }),
-    ).toBeInTheDocument()
-    const steps = screen.getByRole('navigation', { name: 'Steps' })
+    expect(await screen.findByRole('heading', { name: 'Minutes of BRC 3/2026' })).toBeInTheDocument()
+    const steps = screen.getByRole('region', { name: 'Steps' })
     expect(
       within(steps)
         .getAllByRole('listitem')
@@ -306,7 +304,9 @@ describe('Drafting the minutes (flow AD)', () => {
       '4Approved at the next meeting',
       '5Approved by the chair',
     ])
-    expect(screen.getByText(/^No draft yet/)).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Where the minutes stand' })).toHaveTextContent(
+      /^No draft yetIt will be made/,
+    )
     expect(
       screen.getByText('Item 6 has no decision. Record one before you send the minutes to the chair.'),
     ).toBeInTheDocument()
@@ -320,9 +320,7 @@ describe('Drafting the minutes (flow AD)', () => {
       )
     })
     // The page reads itself again while the job runs, then shows the draft; Send waits for the check of its blocks.
-    expect(
-      await screen.findByText('Draft ready (version 1, Dec 12, 2026, 3:20 PM, by K. Secretary)', {}, { timeout: 8000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Dec 12, 2026, 3:20 PM, by K. Secretary', {}, { timeout: 8000 })).toBeInTheDocument()
     const send = screen.getByRole('button', { name: 'Send to the chair' })
     expect(send).toBeDisabled()
     expect(send).toHaveAccessibleDescription('Checking the draft’s item blocks…')
@@ -429,7 +427,7 @@ describe('Drafting the minutes (flow AD)', () => {
       ]),
     )
     const first = renderRoute('/meetings/m1/minutes')
-    expect(await screen.findByText('Dr F. Karim sent the draft back on December 13, 2026.')).toBeInTheDocument()
+    expect(await screen.findByText('Dr F. Karim sent the draft back on December 13, 2026')).toBeInTheDocument()
     expect(screen.getByText('“Add the sector outlook”')).toBeInTheDocument()
     first.unmount()
 
@@ -473,12 +471,17 @@ describe('The chair’s review (flow AE)', () => {
     )
     const { router } = renderRoute('/meetings/m1/minutes')
 
-    const card = await screen.findByRole('region', {
-      name: 'Draft minutes of Board Risk Committee — BRC 3/2026 — ready for your review',
-    })
-    expect(within(card).getByRole('link', { name: 'Suggest changes in the document' })).toHaveAccessibleDescription(
-      'Your changes show as suggestions the secretary accepts or rejects.',
+    const card = await screen.findByRole('region', { name: 'Your review' })
+    expect(card).toHaveTextContent('Your changes show as suggestions the secretary accepts or rejects.')
+    expect(screen.getByRole('region', { name: 'Where the minutes stand' })).toHaveTextContent(
+      'The draft is with you for review',
     )
+    const tools = screen.getByRole('toolbar', { name: 'Minutes actions' })
+    expect(within(tools).getByRole('link', { name: 'Suggest changes' })).toHaveAttribute(
+      'href',
+      '/meetings/m1/minutes/edit',
+    )
+    expect(within(tools).getByRole('button', { name: 'Read the draft' })).toBeInTheDocument()
     await user.click(within(card).getByRole('button', { name: 'Send back with comments' }))
     expect(within(card).getByText('Say what should change.')).toBeInTheDocument()
     expect(within(card).getByRole('textbox', { name: /Comments to the secretary/ })).toHaveFocus()
@@ -512,8 +515,8 @@ describe('The chair’s review (flow AE)', () => {
       ]),
     )
     renderRoute('/meetings/m1/minutes')
-    expect(await screen.findByText('The draft is with Dr F. Karim for review.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Record the chair’s agreement…' }))
+    expect(await screen.findByText('With Dr F. Karim for review')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Record the chair’s agreement' }))
     const dialog = await screen.findByRole('dialog', { name: 'Record the chair’s agreement' })
     await user.click(within(dialog).getByRole('radio', { name: 'By phone' }))
     await user.type(within(dialog).getByRole('textbox', { name: /Note/ }), 'Call of 13 December')
@@ -569,11 +572,14 @@ describe('Circulation (flow AF)', () => {
     )
     renderRoute('/meetings/m1/minutes')
 
-    const card = await screen.findByRole('region', { name: 'Draft minutes of Board Risk Committee — BRC 3/2026' })
-    expect(card).toHaveTextContent('Please send any comments by Saturday, December 19.')
+    expect(await screen.findByRole('region', { name: 'Where the minutes stand' })).toHaveTextContent(
+      'Send any comments by Saturday, December 19Read the minutes, then suggest a correction or tell the secretary you have none.',
+    )
     // Their own comment with the secretary's reply.
-    expect(await within(card).findByText('My question on the sector outlook is not recorded')).toBeInTheDocument()
-    expect(within(card).getByText('Adopted — K. Secretary: added to item 5')).toBeInTheDocument()
+    const mine = await screen.findByRole('region', { name: 'Your comments' })
+    expect(within(mine).getByText('My question on the sector outlook is not recorded')).toBeInTheDocument()
+    expect(within(mine).getByText('Adopted — K. Secretary: added to item 5')).toBeInTheDocument()
+    const card = screen.getByRole('toolbar', { name: 'Minutes actions' })
 
     await user.click(within(card).getByRole('button', { name: 'Read the minutes' }))
     const viewer = await screen.findByRole('dialog', { name: 'Draft minutes of Board Risk Committee — BRC 3/2026' })
@@ -596,7 +602,7 @@ describe('Circulation (flow AF)', () => {
     await waitFor(() => {
       expect(calls.posts[0]).toMatchObject({ path: 'comments', body: { kind: 'NO_COMMENTS' } })
     })
-    const said = await within(card).findByText(/You told the secretary you have no comments\. You can still suggest/)
+    const said = await screen.findByText(/You told the secretary you have no comments\. You can still suggest/)
     await waitFor(() => {
       expect(said).toHaveFocus()
     })
@@ -652,9 +658,10 @@ describe('Circulation (flow AF)', () => {
     )
     renderRoute('/meetings/m1/minutes')
 
-    expect(
-      await screen.findByText('Circulated on December 14, 2026. Comments by Saturday, December 19.'),
-    ).toBeInTheDocument()
+    const banner = await screen.findByRole('region', { name: 'Where the minutes stand' })
+    expect(banner).toHaveTextContent('Comments by Saturday, December 19')
+    expect(banner).toHaveTextContent('Circulated on December 14, 2026. 5 of 7 readers have answered.')
+    expect(within(banner).getByRole('button', { name: 'Change the deadline' })).toBeInTheDocument()
     const panel = screen.getByRole('region', { name: 'Comments' })
     expect(panel).toHaveTextContent('7 readers: 4 said no comments · 1 suggestion · 2 have not answered yet')
     expect(await within(panel).findByText('No comments: R. Das')).toBeInTheDocument()
@@ -667,8 +674,15 @@ describe('Circulation (flow AF)', () => {
       })
     })
 
-    await user.click(screen.getByRole('button', { name: 'See the copy for…' }))
-    const copies = await screen.findByRole('dialog', { name: 'See the copy for…' })
+    await user.click(screen.getByRole('button', { name: 'More actions for the minutes' }))
+    expect((await screen.findAllByRole('menuitem')).map((i) => i.textContent)).toEqual([
+      'Ask someone else for comments',
+      'Read my copy',
+      'See someone’s copy',
+      'Take back to draft',
+    ])
+    await user.click(screen.getByRole('menuitem', { name: 'See someone’s copy' }))
+    const copies = await screen.findByRole('dialog', { name: 'See someone’s copy' })
     expect(
       within(copies).getByRole('radio', { name: 'Demo Director — item 5 (declared an interest) left out' }),
     ).toBeChecked()
@@ -678,7 +692,7 @@ describe('Circulation (flow AF)', () => {
       expect(pdf.urls).toEqual(['/api/v1/meetings/m1/minutes/preview?as=u3'])
     })
     // Behind the copy, which Base UI shows as a modal: the page is hidden from assistive technology meanwhile.
-    expect(screen.getByRole('button', { name: 'Take back to draft…', hidden: true })).toBeInTheDocument()
+    expect(screen.getByRole('toolbar', { name: 'Minutes actions', hidden: true })).toBeInTheDocument()
   }, 30_000)
 })
 
@@ -729,12 +743,14 @@ describe('Approval (flow AG)', () => {
     )
     renderRoute('/meetings/m1/minutes')
 
-    const card = await screen.findByRole('region', {
-      name: 'Approve the minutes of Board Risk Committee — BRC 3/2026 (December 12, 2026)',
-    })
-    expect(card).toHaveTextContent('Approved at BRC 4/2026 on January 9, 2027.')
-    expect(card).toHaveTextContent('When you approve, the minutes are locked and kept as the permanent record.')
-    expect(within(card).getByRole('link', { name: 'Not yet' })).toHaveAttribute('href', '/meetings/m1')
+    const banner = await screen.findByRole('region', { name: 'Where the minutes stand' })
+    expect(banner).toHaveTextContent('The minutes wait for your approval')
+    expect(banner).toHaveTextContent('Approved at BRC 4/2026 on January 9, 2027.')
+    expect(banner).toHaveTextContent(
+      'When you approve, the minutes are locked and kept as the permanent record. You will confirm with your authenticator.',
+    )
+    const card = screen.getByRole('toolbar', { name: 'Minutes actions' })
+    expect(within(card).getByRole('button', { name: 'Read the final minutes' })).toBeInTheDocument()
     await user.click(within(card).getByRole('button', { name: 'Approve the minutes' }))
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
     await user.type(await within(stepUp).findByLabelText('Code'), '123456')
@@ -747,7 +763,7 @@ describe('Approval (flow AG)', () => {
 
     refuse = true
     await user.click(within(card).getByRole('button', { name: 'Approve the minutes' }))
-    expect(await within(card).findByRole('alert')).toHaveTextContent(
+    expect(await screen.findByRole('alert')).toHaveTextContent(
       'Only the chair approves these minutes (the vice-chair when the chair declared an interest).',
     )
   }, 30_000)
@@ -844,17 +860,16 @@ describe('Approval (flow AG)', () => {
     )
     renderRoute('/meetings/m1/minutes')
 
-    expect(await screen.findByText('Approved on January 9, 2027')).toBeInTheDocument()
-    expect(await screen.findByText('Record version 1: PDF/A, fingerprint 3f9a00…c21e')).toBeInTheDocument()
-    expect(screen.getByText('Your copy leaves out item 5 (declared an interest).')).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        'Approved by Dr F. Karim, Chair — authenticated with password and authenticator, 1 minute before',
-      ),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Approved on January 9, 2027 by Dr F. Karim, Chair')).toBeInTheDocument()
+    const record = screen.getByRole('region', { name: 'The record' })
+    expect(await within(record).findByText('1, PDF/A')).toBeInTheDocument()
+    expect(within(record).getByText('SHA-256 3f9a00…c21e')).toBeInTheDocument()
+    expect(within(record).getByText('Your copy leaves out item 5 (declared an interest).')).toBeInTheDocument()
+    expect(within(record).getByText('Dr F. Karim, Chair')).toBeInTheDocument()
+    expect(within(record).getByText('Jan 9, 2027, 2:00 PM, with password and authenticator')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Check' }))
     expect(await screen.findByText('Your copy no longer matches its fingerprint.')).toBeInTheDocument()
-    expect(screen.getByText('Corrections: none')).toBeInTheDocument()
+    expect(screen.getByText('No corrections.')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Propose a correction' }))
     const propose = await screen.findByRole('dialog', { name: 'Propose a correction' })
@@ -990,7 +1005,7 @@ describe('Approval (flow AG)', () => {
 })
 
 describe('Minutes elsewhere', () => {
-  it('“Minutes to read” in My meetings, waiting ones first', async () => {
+  it('“Minutes to read” on Meetings, waiting ones first', async () => {
     const summary = (id: string, myAction: string, state: string): MeetingSummaryResponse => ({
       id,
       forumId: 'f1',
@@ -1019,17 +1034,18 @@ describe('Minutes elsewhere', () => {
     renderRoute('/me/meetings')
     const section = await screen.findByRole('region', { name: 'Minutes to read' })
     const cards = within(section).getAllByRole('listitem')
-    expect(cards.map((c) => within(c).getByText(/^(Minutes|Draft minutes)/).textContent)).toEqual([
-      'Minutes ready for your approval',
-      'Draft minutes to read',
+    // One row each: the meeting, then its date and what is asked.
+    expect(cards.map((c) => within(c).getByText(/ · (Minutes|Draft minutes)/).textContent)).toEqual([
+      'Sat, Dec 12, 2026 · Minutes ready for your approval',
+      'Sat, Dec 12, 2026 · Draft minutes to read',
     ])
     expect(
       within(section).getByRole('link', { name: 'Open the minutes of Board Risk Committee — BRC 2/2026' }),
     ).toHaveAttribute('href', '/meetings/2/minutes')
   }, 20_000)
 
-  /** The next meeting's agenda with its "Minutes of the previous meeting" item carrying [link]. */
-  const previousMinutesAgenda = (link: ItemLink) => [
+  /** The next meeting's agenda with its "Minutes of the previous meeting" item carrying [links]. */
+  const previousMinutesAgenda = (...links: ItemLink[]) => [
     http.get(`${API}/meetings/m1/agenda`, () =>
       HttpResponse.json<MemberAgendaResponse>({
         ...agenda,
@@ -1043,7 +1059,7 @@ describe('Minutes elsewhere', () => {
               item('i3', '3', 'Minutes of the previous meeting', {
                 kind: 'STANDING',
                 standingKind: 'PREVIOUS_MINUTES',
-                links: [link],
+                links,
               }),
             ],
           },
@@ -1069,12 +1085,41 @@ describe('Minutes elsewhere', () => {
       }),
     )
     renderRoute('/meetings/m1')
-    expect(await screen.findByRole('link', { name: 'Minutes of BRC 2/2026 (draft) — read your copy' })).toHaveAttribute(
-      'href',
-      '/meetings/m0/minutes',
-    )
-    // The officers' card on the meeting page.
-    expect(await screen.findByRole('region', { name: 'Minutes' })).toHaveTextContent('The minutes: Draft.')
+    // A row of the item's papers (the `Meeting` boards, 2026-12-17): the minutes, "Your copy", and where they stand.
+    const papers = await screen.findByRole('list', { name: /^Papers for / })
+    const previous = within(papers).getByRole('link', { name: 'Minutes of BRC 2/2026' })
+    expect(previous).toHaveAttribute('href', '/meetings/m0/minutes')
+    expect(previous.closest('li')).toHaveTextContent('Your copy')
+    expect(previous.closest('li')).toHaveTextContent('Draft')
+    // Where the minutes stand, in the meeting page's banner, and the way to them in the header (the `Meeting` boards).
+    const banner = await screen.findByRole('region', { name: 'Where the meeting stands' })
+    expect(banner).toHaveTextContent('Held: the minutes are next')
+    expect(await within(banner).findByText('The minutes: Draft.')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('toolbar', { name: 'Meeting actions' })).getByRole('link', { name: 'Open the minutes' }),
+    ).toHaveAttribute('href', '/meetings/m1/minutes')
+  }, 20_000)
+
+  it('shows the first three previous minutes and the rest behind “Show more”, which takes focus to the fourth', async () => {
+    const minutesOf = (n: number): ItemLink => ({
+      kind: 'MINUTES',
+      meetingId: `m0${n}`,
+      label: `Minutes of BRC ${n}/2026`,
+      state: 'APPROVED',
+      meetingLabel: `BRC ${n}/2026`,
+      meetingStartsAt: `2026-0${n}-14T04:00:00Z`,
+      meetingTimeZone: 'Asia/Dhaka',
+    })
+    server.use(...previousMinutesAgenda(minutesOf(1), minutesOf(2), minutesOf(3), minutesOf(4), minutesOf(5)))
+    renderRoute('/meetings/m1')
+    const named = (n: number) => `Minutes of BRC ${n}/2026`
+    const papers = await screen.findByRole('list', { name: /^Papers for / })
+    expect(await within(papers).findByRole('link', { name: named(3) })).toBeInTheDocument()
+    expect(within(papers).queryByRole('link', { name: named(4) })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Show 2 more' }))
+    expect(within(papers).getByRole('link', { name: named(4) })).toHaveFocus()
+    expect(within(papers).getByRole('link', { name: named(5) })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Show 2 more' })).toBeNull()
   }, 20_000)
 
   it('in Arabic the previous-minutes link is in Arabic words, never the server’s English label', async () => {
@@ -1093,8 +1138,9 @@ describe('Minutes elsewhere', () => {
     const first = renderRoute('/meetings/m1', { locale: 'ar' })
     const link = await screen.findByRole('link', { name: /^محضر اجتماع / })
     expect(link).toHaveAttribute('href', '/meetings/m0/minutes')
-    expect(link.textContent).toMatch(/\(معتمد\) — اقرأ نسختك$/)
-    expect(link.textContent).not.toMatch(/[A-Za-z]/)
+    expect(link.closest('li')).toHaveTextContent('معتمد')
+    expect(link.closest('li')).toHaveTextContent('نسختك')
+    expect(link.closest('li')?.textContent).not.toMatch(/[A-Za-z]/)
     first.unmount()
 
     // A numbered one: the meeting's number, inside Arabic words.
@@ -1110,19 +1156,18 @@ describe('Minutes elsewhere', () => {
       }),
     )
     renderRoute('/meetings/m1', { locale: 'ar' })
-    const numbered = await screen.findByRole('link', { name: 'محضر BRC 2/2026 (مسودة) — اقرأ نسختك' })
-    expect(numbered.textContent.replace('BRC 2/2026', '')).not.toMatch(/[A-Za-z]/)
+    const numbered = await screen.findByRole('link', { name: 'محضر BRC 2/2026' })
+    expect(numbered.closest('li')?.textContent.replace('BRC 2/2026', '')).not.toMatch(/[A-Za-z]/)
   }, 30_000)
 
   it('reads right to left in Arabic without accessibility violations (the secretary and a reader)', async () => {
     const calls: Calls = { posts: [] }
     server.use(...handlers(calls, [circulated]))
     const first = renderRoute('/meetings/m1/minutes', { locale: 'ar' })
-    expect(
-      await screen.findByRole('heading', { name: 'المحضر — Board Risk Committee — BRC 3/2026' }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'محضر BRC 3/2026' })).toBeInTheDocument()
     expect(document.documentElement).toHaveAttribute('dir', 'rtl')
-    expect(await screen.findByRole('button', { name: 'عرض نسخة…' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'مزيد من إجراءات المحضر' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'الفتح في المحرر' })).toBeInTheDocument()
     await expectNoA11yViolations(first.container)
     first.unmount()
 
@@ -1192,11 +1237,7 @@ describe('the minutes editor in the whole window (the MinutesEdit boards, 2026-1
     expect(screen.getByRole('button', { name: 'About saving' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Done' }))
     expect(
-      await screen.findByRole(
-        'heading',
-        { level: 1, name: 'Minutes — Board Risk Committee — BRC 3/2026' },
-        { timeout: 5000 },
-      ),
+      await screen.findByRole('heading', { level: 1, name: 'Minutes of BRC 3/2026' }, { timeout: 5000 }),
     ).toBeInTheDocument()
     expect(destroyed).toEqual([true])
     delete window.DocsAPI
@@ -1205,35 +1246,40 @@ describe('the minutes editor in the whole window (the MinutesEdit boards, 2026-1
 })
 
 describe('The page’s frame (redesign E09 T9)', () => {
-  it('puts Back to the meeting above the title, and the page at the room’s size', async () => {
+  it('puts Back to BRC 3/2026 above the title, and the steps and About these minutes beside the work', async () => {
     server.use(...handlers({ posts: [] }, [circulated]))
     renderRoute('/meetings/m1/minutes')
-    const title = await screen.findByRole('heading', { level: 1, name: 'Minutes — Board Risk Committee — BRC 3/2026' })
-    const back = screen.getByRole('link', { name: 'Back to the meeting' })
+    const title = await screen.findByRole('heading', { level: 1, name: 'Minutes of BRC 3/2026' })
+    const back = screen.getByRole('link', { name: 'Back to BRC 3/2026' })
     expect(back).toHaveAttribute('href', '/meetings/m1')
     expect(back.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(title.closest('section')).toHaveClass('text-room')
+    const aside = screen.getByRole('complementary', { name: 'About the minutes' })
+    expect(within(aside).getByRole('region', { name: 'Steps' })).toBeInTheDocument()
+    const about = within(aside).getByRole('region', { name: 'About these minutes' })
+    expect(within(about).getByRole('link', { name: 'BRC 3/2026' })).toHaveAttribute('href', '/meetings/m1')
+    expect(about).toHaveTextContent('ApprovalAt the next meeting')
+    expect(about).toHaveTextContent('Comments bySaturday, December 19')
     // The comments are a part of their own, beside the secretary's tools.
     expect(await screen.findByRole('region', { name: 'Comments' })).toBeInTheDocument()
   }, 20_000)
 
-  it('keeps the title and the meeting’s state for a reader refused the minutes, with the sentence under them', async () => {
+  it('keeps the title and the meeting’s state for a reader refused the minutes, with a locked empty state', async () => {
     // The first handler that answers wins: the refusal before the page's usual handlers.
     server.use(
       http.get(`${API}/meetings/m1/minutes`, () => problem(404, { type: 'urn:memo:problem:not-found' })),
       ...handlers({ posts: [] }, [base], { meeting: { ...meeting, relation: 'MEMBER', canManage: false } }),
     )
     const { container } = renderRoute('/meetings/m1/minutes')
-    const sentence = await screen.findByText('This copy is not available to you.')
-    const title = await screen.findByRole('heading', { level: 1, name: 'Minutes — Board Risk Committee — BRC 3/2026' })
+    const sentence = await screen.findByText('These minutes are not open to you yet')
+    const title = await screen.findByRole('heading', { level: 1, name: 'Minutes of BRC 3/2026' })
     const page = title.closest('section')
     if (!page) throw new Error('no page')
     expect(within(page).getByText('Held')).toBeInTheDocument()
-    expect(within(page).getByText('December 12, 2026')).toBeInTheDocument()
+    expect(within(page).getByText('Held on December 12, 2026')).toBeInTheDocument()
     expect(title.compareDocumentPosition(sentence) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Back to the meeting' })).toHaveAttribute('href', '/meetings/m1')
+    expect(screen.getByRole('link', { name: 'Back to BRC 3/2026' })).toHaveAttribute('href', '/meetings/m1')
     // Nothing of the minutes themselves.
-    expect(screen.queryByRole('navigation', { name: 'Steps' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Steps' })).not.toBeInTheDocument()
     await expectNoA11yViolations(container)
   }, 20_000)
 
@@ -1244,7 +1290,7 @@ describe('The page’s frame (redesign E09 T9)', () => {
       ...handlers({ posts: [] }, [base]),
     )
     renderRoute('/meetings/m1/minutes')
-    expect(await screen.findByText('This copy is not available to you.')).toBeInTheDocument()
+    expect(await screen.findByText('These minutes are not open to you yet')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'Minutes' })).toBeInTheDocument()
     await waitFor(() => {
       expect(screen.queryByRole('link', { name: 'Back to the meeting' })).not.toBeInTheDocument()

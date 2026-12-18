@@ -444,7 +444,7 @@ describe('scheduling a meeting (flow N2)', () => {
     expect(guests).toHaveTextContent('1 guest could not be added. Add them under Guests below.')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Board Risk Committee')
     expect(screen.queryByText('Meeting scheduled. The members can see it now.')).toBeNull()
-    expect(screen.getByRole('button', { name: /^Actions for / })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^More actions for / })).toBeInTheDocument()
   }, 20_000)
 
   it('says in words at the time that a time in a clock change does not exist', async () => {
@@ -514,9 +514,12 @@ describe('the meeting’s page (flow N2: reschedule, cancel, guests)', () => {
     const { container } = renderRoute('/meetings/m1')
 
     const title = await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })
-    expect(title).toHaveTextContent('Board Risk Committee — BRC 3/2026')
-    expect(screen.getByText('Saturday, December 12, 2026')).toBeInTheDocument()
-    expect(screen.getByText('Board Room, Level 12, Head Office')).toBeInTheDocument()
+    // The number as the title; the committee, the date and the place under it (the `Meeting` boards, 2026-12-16).
+    expect(title).toHaveTextContent('BRC 3/2026')
+    const meta = title.closest('div')?.nextElementSibling
+    expect(meta).toHaveTextContent('Board Risk Committee')
+    expect(meta).toHaveTextContent(/Sat, Dec 12, 2026 · 10:00 AM – 1:00 PM Dhaka time/)
+    expect(meta).toHaveTextContent('Board Room, Level 12, Head Office')
     expect(screen.getByRole('link', { name: /Join the meeting/ })).toHaveAttribute('href', 'https://meet.example/abc')
     expect(await screen.findByText('Confidential')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to Board Risk Committee' })).toHaveAttribute(
@@ -525,8 +528,8 @@ describe('the meeting’s page (flow N2: reschedule, cancel, guests)', () => {
     )
     await expectNoA11yViolations(container)
 
-    await user.click(screen.getByRole('button', { name: 'Actions for Board Risk Committee — BRC 3/2026' }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Reschedule…' }))
+    await user.click(screen.getByRole('button', { name: 'More actions for BRC 3/2026' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Reschedule' }))
     const dialog = await screen.findByRole('dialog', { name: 'Reschedule BRC 3/2026' })
     expect(within(dialog).getByLabelText(/^Date/)).toHaveValue('12 Dec 2026')
     expect(within(dialog).getByLabelText(/^From/)).toHaveValue('10:00')
@@ -571,10 +574,8 @@ describe('the meeting’s page (flow N2: reschedule, cancel, guests)', () => {
     )
     renderRoute('/meetings/m1')
 
-    await user.click(
-      await screen.findByRole('button', { name: 'Actions for Board Risk Committee — BRC 3/2026' }, { timeout: 5000 }),
-    )
-    await user.click(await screen.findByRole('menuitem', { name: 'Cancel the meeting…' }))
+    await user.click(await screen.findByRole('button', { name: 'More actions for BRC 3/2026' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Cancel the meeting' }))
     const dialog = await screen.findByRole('dialog', { name: 'Cancel BRC 3/2026?' })
     expect(dialog).toHaveTextContent('Members will be told. Items from the queue go back to Ready for an agenda.')
     await user.click(within(dialog).getByRole('button', { name: 'Cancel the meeting' }))
@@ -660,12 +661,13 @@ describe('the meeting’s page (flow N2: reschedule, cancel, guests)', () => {
     renderRoute('/meetings/m1')
 
     expect(
-      await screen.findByText('Hybrid · The place and the link are shown to the people attending.', undefined, {
+      await screen.findByText('The place and the link are shown to the people attending.', undefined, {
         timeout: 5000,
       }),
     ).toBeInTheDocument()
+    expect(screen.getByText('How').nextSibling).toHaveTextContent('Hybrid')
     expect(screen.queryByRole('link', { name: /Join the meeting/ })).toBeNull()
-    expect(screen.queryByRole('button', { name: /^Actions for/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^More actions for/ })).toBeNull()
   })
 })
 
@@ -714,7 +716,8 @@ describe('my meetings (flow N3)', () => {
     expect(within(card).getByRole('link', { name: 'All my meetings' })).toHaveAttribute('href', '/me/meetings')
   })
 
-  it('lists coming and recent meetings on /me/meetings and the next one on My committees', async () => {
+  it('lists Coming up and Past 30 days as a table on Meetings, finds and filters them, and schedules; Committees, Mine names the next', async () => {
+    const user = userEvent.setup()
     const membership: MyForumResponse = {
       forumId: 'f1',
       name: 'Board Risk Committee',
@@ -728,26 +731,99 @@ describe('my meetings (flow N3)', () => {
       termNumber: 1,
       canOpen: true,
     }
+    const asked = { canAnswer: true, stale: false, alternateAttends: false, capacity: 'MEMBER' as const }
     const list = [
-      mine('a', 3, here, { relation: 'GUEST' }),
+      mine('a', 3, here, { relation: 'GUEST', rsvp: { ...asked, capacity: 'GUEST', answer: 'IN_PERSON' } }),
+      mine('b', 5, here, {
+        forumId: 'f2',
+        forumName: 'Management Credit Committee',
+        label: 'MCC 7/2026',
+        mode: 'IN_PERSON',
+        rsvp: asked,
+      }),
       mine('c', -3, here, { status: 'CANCELLED', label: null, title: 'Strategy day' }),
     ]
-    server.use(...handlers(), myMeetingsHandler(list), myForumsHandler([membership]))
+    server.use(
+      ...handlers(),
+      myMeetingsHandler(list),
+      myForumsHandler([membership]),
+      // Committees the viewer runs: Schedule a meeting offers them.
+      http.get(`${API}/forums`, () => HttpResponse.json<ForumResponse[]>([brc])),
+    )
     const { container, router } = renderRoute('/me/meetings')
 
-    const coming = await screen.findByRole('region', { name: 'Coming up' }, { timeout: 5000 })
-    expect(within(coming).getByRole('article')).toHaveTextContent('You attend as a guest.')
-    const recent = screen.getByRole('region', { name: 'Recent' })
-    expect(within(recent).getByRole('article', { name: /Strategy day/ })).toHaveTextContent('Cancelled')
+    const coming = await screen.findByRole('tab', { name: 'Coming up (2)' }, { timeout: 5000 })
+    expect(screen.getByRole('heading', { level: 1, name: 'Meetings' })).toBeInTheDocument()
+    expect(coming).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Past 30 days (1)' })).toBeInTheDocument()
+    // The kit's table: Date, Meeting, How, Status and Your answer, a row each, under the list's line.
+    const table = screen.getByRole('table', { name: 'Meetings' })
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Date', 'Meeting', 'How', 'Status', 'Your answer'])
+    expect(screen.getByText('2 meetings · soonest first')).toBeInTheDocument()
+    const guest = screen.getByRole('link', { name: 'Board Risk Committee — BRC 3/2026' }).closest('tr') as HTMLElement
+    expect(guest).toHaveTextContent('you attend as a guest')
+    expect(guest).toHaveTextContent('Yes, in person')
+    expect(guest).toHaveTextContent(/ – .+ time/)
+    const credit = screen.getByRole('link', { name: 'Management Credit Committee — MCC 7/2026' })
+    expect(credit).toHaveAttribute('href', '/meetings/b')
+    const answers = within(credit.closest('tr') as HTMLElement).getByRole('group', {
+      name: 'Will you attend? Management Credit Committee — MCC 7/2026',
+    })
+    expect(
+      within(answers)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Yes, in person', 'Apologies'])
     await expectNoA11yViolations(container)
 
-    await router.navigate({ to: '/me/committees' })
-    const card = await screen.findByRole('article', { name: 'Board Risk Committee' }, { timeout: 5000 })
-    const next = await within(card).findByRole('link', { name: /^Next meeting: / })
-    expect(next).toHaveAttribute('href', '/meetings/a')
-  }, 20_000)
+    // The words find a meeting by its number; they stay out of the address.
+    const words = screen.getByRole('searchbox', { name: 'Words, a meeting number or a place' })
+    await user.type(words, 'mcc 7')
+    await vi.waitFor(() => {
+      expect(screen.queryByRole('link', { name: 'Board Risk Committee — BRC 3/2026' })).toBeNull()
+    })
+    expect(screen.getByText('1 meeting · soonest first')).toBeInTheDocument()
+    await user.clear(words)
+    expect(await screen.findByRole('link', { name: 'Board Risk Committee — BRC 3/2026' })).toBeInTheDocument()
 
-  it('names the scheduled meeting as My committees’ next, not a secretary’s draft before it (E09 T4)', async () => {
+    // Waiting for your reply leaves the meeting already answered out; the address keeps it.
+    await user.click(screen.getByRole('button', { name: /^Waiting for your reply/ }))
+    expect(await screen.findByRole('button', { name: /^Waiting for your reply/, pressed: true })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Board Risk Committee — BRC 3/2026' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Management Credit Committee — MCC 7/2026' })).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ waiting: true })
+
+    // Past 30 days: the cancelled meeting, the latest first, its state as a badge.
+    await user.click(screen.getByRole('tab', { name: 'Past 30 days (1)' }))
+    const past = (await screen.findByRole('link', { name: 'Board Risk Committee — Strategy day' })).closest('tr')
+    expect(past).toHaveTextContent('Cancelled')
+    expect(screen.getByText('1 meeting · latest first')).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ tab: 'past' })
+
+    // The secretary's committee: Schedule a meeting opens its sheet.
+    await user.click(screen.getByRole('button', { name: 'Schedule a meeting' }))
+    expect(
+      await screen.findByRole('dialog', { name: 'New meeting of Board Risk Committee' }, { timeout: 5000 }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+
+    // A click anywhere on a row opens its meeting, as on the other lists.
+    await user.click(within(past as HTMLElement).getByText('Cancelled'))
+    await vi.waitFor(() => {
+      expect(router.state.location.pathname).toBe('/meetings/c')
+    })
+
+    await router.navigate({ to: '/committees' })
+    const row = (await screen.findByRole('link', { name: 'Board Risk Committee' }, { timeout: 5000 })).closest('tr')
+    const next = await within(row as HTMLElement).findByRole('link', { name: /^\w{3}, \w{3} \d{1,2}, \d{4}$/ })
+    expect(next).toHaveAttribute('href', '/meetings/a')
+  }, 30_000)
+
+  it('names the scheduled meeting as a committee’s next on Mine, not a secretary’s draft before it (E09 T4)', async () => {
     const membership: MyForumResponse = {
       forumId: 'f1',
       name: 'Board Risk Committee',
@@ -766,9 +842,9 @@ describe('my meetings (flow N3)', () => {
       mine('s', 9, here, { relation: 'OFFICER' }),
     ]
     server.use(...handlers(), myMeetingsHandler(list), myForumsHandler([membership]))
-    renderRoute('/me/committees')
-    const card = await screen.findByRole('article', { name: 'Board Risk Committee' }, { timeout: 5000 })
-    const next = await within(card).findByRole('link', { name: /^Next meeting: / })
+    renderRoute('/committees')
+    const row = (await screen.findByRole('link', { name: 'Board Risk Committee' }, { timeout: 5000 })).closest('tr')
+    const next = await within(row as HTMLElement).findByRole('link', { name: /^\w{3}, \w{3} \d{1,2}, \d{4}$/ })
     expect(next).toHaveAttribute('href', '/meetings/s')
   }, 20_000)
 })

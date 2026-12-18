@@ -205,6 +205,8 @@ describe('an imported memo on the read page’s parts (redesign E05 T19, design 
     expect(screen.queryByRole('toolbar')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Correct a legacy detail' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^More options/ })).not.toBeInTheDocument()
+    // Nothing ever notifies on an imported memo, so it offers no Watch.
+    expect(screen.queryByRole('button', { name: /watch/i })).not.toBeInTheDocument()
     await expectNoA11yViolations(container)
 
     // Original documents: TIFF download only, a restricted original named only as restricted.
@@ -224,12 +226,17 @@ describe('an imported memo on the read page’s parts (redesign E05 T19, design 
     expect(screen.getByText('Brought in from LEGACY-DMS, row 214, with 3 originals.')).toBeInTheDocument()
   }, 30_000)
 
-  it('shows a linked initiator by name, and holders of memo.import the batch’s name', async () => {
+  it('shows a linked initiator by name, once when the names match, and holders of memo.import the batch’s name', async () => {
+    const same = { name: 'Demo Head of Credit', user: { id: 'u7', name: 'Demo Head of Credit' } }
     server.use(
       ...handlers(
         {
           ...memo,
-          legacy: { ...legacy, initiator: { name: 'R. K. Bansal', user: { id: 'u3', name: 'Rakesh Bansal' } } },
+          legacy: {
+            ...legacy,
+            initiator: { name: 'R. K. Bansal', user: { id: 'u3', name: 'Rakesh Bansal' } },
+            approvals: [{ ...legacy.approvals[0]!, person: same }],
+          },
         },
         ['memo.import'],
       ),
@@ -241,6 +248,9 @@ describe('an imported memo on the read page’s parts (redesign E05 T19, design 
     expect(screen.getByRole('region', { name: 'Legacy details' })).toHaveTextContent(
       'R. K. Bansal (linked: Rakesh Bansal)',
     )
+    const approvals = screen.getByRole('region', { name: 'Legacy approval history' })
+    expect(approvals).toHaveTextContent('Demo Head of Credit · Recommended')
+    expect(approvals).not.toHaveTextContent('linked')
   }, 20_000)
 
   it('lets a holder correct a detail (a page action) and raise the classification (More options), through step-up', async () => {

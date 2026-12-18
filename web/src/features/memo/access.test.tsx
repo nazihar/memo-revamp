@@ -147,7 +147,7 @@ describe('people with access', () => {
     expect(within(box).getByText('Each approver can read it once it reaches them.')).toBeInTheDocument()
 
     expect(within(box).getByRole('button', { name: 'Share' })).toBeInTheDocument()
-    expect(within(box).getByRole('button', { name: 'Copy to…' })).toBeInTheDocument()
+    expect(within(box).getByRole('button', { name: 'Copy to' })).toBeInTheDocument()
     expect(within(box).getByRole('button', { name: 'Copies and receipts' })).toBeInTheDocument()
     await user.click(within(shared).getByRole('button', { name: 'Revoke Demo Legal Counsel' }))
     await vi.waitFor(() => {
@@ -188,7 +188,7 @@ describe('people with access', () => {
     expect(screen.getByRole('note')).toHaveTextContent('You received a copy of this memo for information')
     expect(await screen.findByRole('heading', { name: 'Copies' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Share' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Copy to…' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Copy to' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Copies and receipts' })).not.toBeInTheDocument()
   })
 
@@ -236,7 +236,7 @@ describe('people with access', () => {
       }),
     )
     renderWithProviders(<PeopleWithAccess memo={memo} me="u1" onProblem={() => undefined} />)
-    await user.click(await screen.findByRole('button', { name: 'Copy to…' }))
+    await user.click(await screen.findByRole('button', { name: 'Copy to' }))
     const dialog = await screen.findByRole('dialog', { name: 'Copy to' })
     // The copies already sent are listed but cannot change.
     expect(within(dialog).getByText('Demo Auditor')).toBeInTheDocument()
@@ -274,7 +274,7 @@ describe('people with access', () => {
       }),
     )
     renderWithProviders(<PeopleWithAccess memo={memo} me="u1" onProblem={() => undefined} />)
-    await user.click(await screen.findByRole('button', { name: 'Copy to…' }))
+    await user.click(await screen.findByRole('button', { name: 'Copy to' }))
     const dialog = await screen.findByRole('dialog', { name: 'Copy to' })
     await user.click(within(dialog).getByRole('button', { name: 'Remove Credit committee' }))
     expect(within(dialog).queryByText('Credit committee')).not.toBeInTheDocument()
@@ -295,7 +295,7 @@ describe('people with access', () => {
       }),
     )
     renderWithProviders(<PeopleWithAccess memo={{ ...memo, status: 'APPROVED' }} me="u1" onProblem={() => undefined} />)
-    await user.click(await screen.findByRole('button', { name: 'Copy to…' }))
+    await user.click(await screen.findByRole('button', { name: 'Copy to' }))
     const dialog = await screen.findByRole('dialog', { name: 'Copy to' })
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
     expect(within(dialog).getByText('Add a person, a position or a list.')).toBeInTheDocument()

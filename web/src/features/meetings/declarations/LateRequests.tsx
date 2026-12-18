@@ -102,7 +102,7 @@ export function LateRequests({ meeting }: { meeting: MeetingResponse }) {
   const deadline = requests.data?.paperDeadline
   return (
     <section aria-labelledby={TITLE_ID} className={cn(ROOM_CARD, 'border-status-warn-border print:hidden')}>
-      <h2 id={TITLE_ID} tabIndex={-1} className="text-base font-semibold outline-none sm:text-lg">
+      <h2 id={TITLE_ID} tabIndex={-1} className="text-base font-semibold outline-none">
         {intl.formatMessage(lm.title)}
       </h2>
       {status ? (
@@ -140,7 +140,6 @@ export function LateRequests({ meeting }: { meeting: MeetingResponse }) {
                   <div className="flex flex-wrap gap-2">
                     <Button
                       variant="outline"
-                      size="room"
                       className={button}
                       disabled={busy}
                       aria-label={intl.formatMessage(lmv.declineNamed, { name })}
@@ -151,7 +150,6 @@ export function LateRequests({ meeting }: { meeting: MeetingResponse }) {
                       {intl.formatMessage(lm.decline)}
                     </Button>
                     <Button
-                      size="room"
                       className={button}
                       disabled={busy}
                       aria-label={intl.formatMessage(lmv.includeNamed, { name })}

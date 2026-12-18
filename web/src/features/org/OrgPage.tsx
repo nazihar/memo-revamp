@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ChevronRight, Plus, Search } from 'lucide-react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Plus, Search } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import {
   getOrgUnitOptions,
@@ -36,6 +36,9 @@ import { isStale, om, omc, omt, omv } from './org-messages'
 
 type Pending = 'addUnit' | 'addRoot' | 'addEntity' | 'rename' | 'move' | 'close' | 'addPosition'
 
+/** A link that looks like one, as on the lists (2026-12-17): always underlined, darker on hover. */
+const LINK = 'underline decoration-border-strong underline-offset-4 hover:decoration-foreground'
+
 function buildTree(units: OrgUnit[]): TreeNode[] {
   const children = new Map<string | null, OrgUnit[]>()
   for (const u of units) children.set(u.parentId ?? null, [...(children.get(u.parentId ?? null) ?? []), u])
@@ -60,7 +63,8 @@ async function reloading<T>(call: Promise<T>, reload: () => Promise<unknown>): P
 /**
  * `/org` (redesign E06 T8, design §4.7; the `Org` and `OrgPhone` boards): the units tree beside the chosen unit's panel.
  * With no unit in the address it opens the first top unit (decision 12). On phones there is no tree: Find a unit, the
- * unit's path as links and its sub-units to drill into.
+ * unit's path as links and its sub-units to drill into. Since 2026-12-17 (the Organisation board redrawn) the positions,
+ * the path and the sub-units are underlined links, and the units panel stays in view and scrolls on its own.
  */
 export function OrgPage({ selected }: { selected?: string }) {
   const intl = useIntl()
@@ -72,7 +76,14 @@ export function OrgPage({ selected }: { selected?: string }) {
   const entities = useQuery(listLegalEntitiesOptions())
   const access = useMyAccess()
   const [filter, setFilter] = useState('')
+  // Another unit opened (the tree, the path, a sub-unit, Back): the words found it, so they go.
+  const [shown, setShown] = useState(selected)
+  if (shown !== selected) {
+    setShown(selected)
+    setFilter('')
+  }
   const [pending, setPending] = useState<Pending>()
+  const treeBox = useRef<HTMLDivElement>(null)
   const tree = useMemo(() => buildTree(units.data ?? []), [units.data])
   // The roots and every ancestor of the selected unit start open, so the selection is always in view.
   const expanded = useMemo(() => {
@@ -86,6 +97,12 @@ export function OrgPage({ selected }: { selected?: string }) {
     setFilter('')
     void navigate({ to: '/org', search: { unit: id } })
   }
+  // The chosen unit in view inside the panel, which scrolls on its own.
+  useEffect(() => {
+    const chosen = treeBox.current?.querySelector('[aria-selected="true"]')
+    // Not in every browser-like test runner.
+    if (chosen && 'scrollIntoView' in chosen) chosen.scrollIntoView({ block: 'nearest' })
+  }, [selected, units.data])
   const refresh = () => queryClient.invalidateQueries()
 
   // No unit in the address: the first top unit, and the address says so (replaced, so Back leaves the page).
@@ -168,7 +185,7 @@ export function OrgPage({ selected }: { selected?: string }) {
   ) : null
 
   const panel = selected ? (
-    <UnitPanel id={selected} units={units.data ?? []} phone={phone} onAction={setPending} onPick={select} />
+    <UnitPanel id={selected} units={units.data ?? []} phone={phone} onAction={setPending} />
   ) : null
 
   return (
@@ -192,18 +209,21 @@ export function OrgPage({ selected }: { selected?: string }) {
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(15rem,17.5rem)_1fr]">
-          <aside className="flex flex-col gap-3 self-start rounded-lg border p-3">
+          {/* In view while the unit scrolls (under the shell's 3rem header), the tree scrolling on its own. */}
+          <aside className="flex flex-col gap-3 self-start rounded-lg border p-3 lg:sticky lg:top-16 lg:max-h-[calc(100dvh-5rem)]">
             {find}
-            {found ?? (
-              <TreePanel
-                key={selected}
-                label={intl.formatMessage(omt.treeLabel, terms)}
-                nodes={tree}
-                selectedId={selected}
-                onSelect={select}
-                defaultExpanded={expanded}
-              />
-            )}
+            <div ref={treeBox} className="-m-1 min-h-0 overflow-y-auto p-1">
+              {found ?? (
+                <TreePanel
+                  key={selected}
+                  label={intl.formatMessage(omt.treeLabel, terms)}
+                  nodes={tree}
+                  selectedId={selected}
+                  onSelect={select}
+                  defaultExpanded={expanded}
+                />
+              )}
+            </div>
           </aside>
           <div className="min-w-0">{panel}</div>
         </div>
@@ -233,7 +253,7 @@ function UnitPath({ path, name }: { path: OrgUnit[]; name: string }) {
       <ol className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-muted-foreground">
         {path.map((p) => (
           <li key={p.id} className="flex items-center gap-1.5 after:content-['›'] rtl:after:content-['‹']">
-            <Link to="/org" search={{ unit: p.id }} className="hover:text-foreground hover:underline touch:py-2">
+            <Link to="/org" search={{ unit: p.id }} className={`${LINK} hover:text-foreground touch:py-2`}>
               {p.name}
             </Link>
           </li>
@@ -266,13 +286,11 @@ function UnitPanel({
   units,
   phone,
   onAction,
-  onPick,
 }: {
   id: string
   units: OrgUnit[]
   phone: boolean
   onAction: (action: Pending) => void
-  onPick: (id: string) => void
 }) {
   const intl = useIntl()
   const terms = useTerms()
@@ -300,11 +318,12 @@ function UnitPanel({
             <Link
               to="/org/positions/$positionId"
               params={{ positionId: row.original.position.id }}
-              className="font-medium hover:underline"
+              className={`font-medium text-foreground ${LINK}`}
             >
               {row.original.position.title}
             </Link>
-            {row.original.position.head ? <Badge tone="neutral">{intl.formatMessage(om.head)}</Badge> : null}
+            {/* A label, not a state: no icon. */}
+            {row.original.position.head ? <Badge tone="muted">{intl.formatMessage(om.head)}</Badge> : null}
           </span>
           {row.original.position.code ? (
             <span className="text-xs text-muted-foreground">{row.original.position.code}</span>
@@ -327,10 +346,13 @@ function UnitPanel({
       id: 'since',
       phone: 'meta',
       header: intl.formatMessage(om.colSince),
-      cell: ({ row }) =>
-        row.original.holderSince
-          ? intl.formatMessage(omv.since, { date: intl.formatDate(row.original.holderSince, { dateStyle: 'medium' }) })
-          : '–',
+      // The date alone under the Since heading; "Since 1 Mar 2023" on a phone's card.
+      cell: ({ row }) => {
+        const since = row.original.holderSince
+        if (!since) return '–'
+        const date = intl.formatDate(since, { dateStyle: 'medium' })
+        return phone ? intl.formatMessage(omv.since, { date }) : <span className="whitespace-nowrap">{date}</span>
+      },
     },
   ]
 
@@ -447,15 +469,13 @@ function UnitPanel({
               const inside = units.filter((u) => u.parentId === s.id).length
               return (
                 <li key={s.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onPick(s.id)
-                    }}
+                  <Link
+                    to="/org"
+                    search={{ unit: s.id }}
                     className="flex w-full items-center gap-3 rounded-lg border px-3.5 py-2.5 text-start hover:bg-muted touch:min-h-11"
                   >
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="text-sm font-medium">{s.name}</span>
+                      <span className={`w-fit text-sm font-medium ${LINK}`}>{s.name}</span>
                       <span className={`${JOINED} text-xs text-muted-foreground`}>
                         <span>{s.code}</span>
                         {inside > 0 ? (
@@ -465,8 +485,7 @@ function UnitPanel({
                         ) : null}
                       </span>
                     </span>
-                    <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
-                  </button>
+                  </Link>
                 </li>
               )
             })}

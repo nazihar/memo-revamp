@@ -321,49 +321,48 @@ test.describe('the Team tab', () => {
 })
 
 /**
- * Committee actions (T9, design §4.6; My actions until 2026-12-14), as the demo director: the lists are pills with
- * their counts, To do pressed by default, each an address; the rows a table (cards on phones) with the colour in words,
- * or the list's empty words; the key below. axe and the CSP fixture on each step, in light, dark and Arabic.
+ * Committee actions (2026-12-15: like the other tabs), as the demo director: one table of the director's parts, Your
+ * part opening on the two that need them, with the toolbar above it (Your part, Committee, Status, Sort), each choice an
+ * address; the rows with their part, committee, colour in words and due date (cards on phones), or the empty words. No
+ * list buttons and no key. axe and the CSP fixture on each step, in light, dark and Arabic.
  */
 test.describe('Committee actions', () => {
   test.use({ role: 'director' })
 
-  /** The pills, each with its count. */
-  const LISTS = [/^To do \(\d+\)$/, /^To verify \(\d+\)$/, /^I’m involved \(\d+\)$/]
+  const EMPTY = 'You have no committee actions.'
 
   test.describe('1280 px', () => {
     test.use({ viewport: { width: 1280, height: 800 } })
 
-    test('the lists are pills with counts, each an address, above a table and the key, in light, dark and Arabic', async ({
-      app,
-      page,
-    }) => {
+    test('one table under the toolbar, each choice an address, in light, dark and Arabic', async ({ app, page }) => {
       await app.visit('/inbox?tab=actions')
-      const lists = page.getByRole('group', { name: 'Which actions' })
-      const pills = lists.getByRole('button')
-      await expect(pills).toHaveCount(3)
-      for (const [i, name] of LISTS.entries()) await expect(pills.nth(i)).toHaveText(name)
-      await expect(lists.getByRole('button', { name: LISTS[0], pressed: true })).toBeVisible()
+      const toolbar = page.getByRole('search', { name: 'Search and filter committee actions' })
+      await expect(toolbar.getByRole('button', { name: 'Your part: Assigned to you, You verify it' })).toBeVisible()
+      await expect(toolbar.getByRole('button', { name: 'Sort: Due first' })).toBeVisible()
+      await expect(page.getByRole('group', { name: 'Which actions' })).toHaveCount(0)
+      await expect(page.getByRole('heading', { name: 'Key' })).toHaveCount(0)
       const table = page.getByRole('table', { name: 'Committee actions' })
-      await expect(table.getByRole('columnheader')).toHaveText(['Status', 'Action', 'Open'])
+      await expect(table.getByRole('columnheader')).toHaveText([
+        'Action',
+        'Your part',
+        'Committee',
+        'Status',
+        'Due',
+        'Latest update',
+      ])
       const rows = table.getByRole('row').filter({ has: page.locator('[data-rag]') })
-      const empty = page.getByText('You have no actions. Actions given to you by a committee will appear here.')
-      await expect(rows.first().or(empty)).toBeVisible()
-      await expect(page.getByRole('heading', { name: 'Key' })).toBeVisible()
+      await expect(rows.first().or(page.getByText('Nothing matches.')).or(page.getByText(EMPTY))).toBeVisible()
       await app.checkA11y()
 
-      await lists.getByRole('button', { name: LISTS[1] }).click()
-      await expect(page).toHaveURL(/\/inbox\?tab=actions&list=verify$/)
-      await expect(lists.getByRole('button', { name: LISTS[1], pressed: true })).toBeVisible()
-      await expect(
-        rows
-          .first()
-          .or(
-            page.getByText(
-              'Nothing is waiting for you to verify. Actions marked as done that you check will appear here.',
-            ),
-          ),
-      ).toBeVisible()
+      // Every part, then the latest update first: each in the address.
+      await toolbar.getByRole('button', { name: /^Your part/ }).click()
+      await page.getByRole('checkbox', { name: 'Involved' }).click()
+      await expect(page).toHaveURL(/\/inbox\?tab=actions&list=mine%2Cverify%2Cinvolved$/)
+      await page.keyboard.press('Escape')
+      await toolbar.getByRole('button', { name: 'Sort: Due first' }).click()
+      await page.getByRole('menuitemradio', { name: 'Latest update first' }).click()
+      await expect(page).toHaveURL(/sort=changed/)
+      await expect(rows.first().or(page.getByText(EMPTY))).toBeVisible()
       await app.checkA11y()
 
       await chooseTheme(page, 'Dark')
@@ -372,8 +371,7 @@ test.describe('Committee actions', () => {
 
       await chooseLanguage(page, 'العربية')
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-      await expect(page.getByRole('group', { name: 'أي الإجراءات' }).getByRole('button')).toHaveCount(3)
-      await expect(page.getByRole('heading', { name: 'مفتاح الألوان' })).toBeVisible()
+      await expect(page.getByRole('table', { name: 'إجراءات اللجان' }).getByRole('columnheader')).toHaveCount(6)
       await app.checkA11y()
     })
   })
@@ -381,20 +379,17 @@ test.describe('Committee actions', () => {
   test.describe('390 px', () => {
     test.use({ viewport: { width: 390, height: 844 } })
 
-    test('the pills stay in one row and each action is a card, in light and dark', async ({ app, page }) => {
-      await app.visit('/inbox?tab=actions')
-      const lists = page.getByRole('group', { name: 'Which actions' })
-      await expect(lists.getByRole('button')).toHaveCount(3)
-      // One row: the pills share a top, and the page never scrolls sideways.
-      const tops = await lists
-        .getByRole('button')
-        .evaluateAll((pills) => pills.map((p) => p.getBoundingClientRect().top))
-      expect(new Set(tops).size).toBe(1)
+    test('each action is a card, the filters in a sheet, in light and dark', async ({ app, page }) => {
+      await app.visit('/inbox?tab=actions&list=all')
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
       await expect(page.getByRole('table')).toHaveCount(0)
       const cards = page.getByRole('list', { name: 'Committee actions' })
-      const empty = page.getByText('You have no actions. Actions given to you by a committee will appear here.')
-      await expect(cards.or(empty)).toBeVisible()
+      await expect(cards.or(page.getByText(EMPTY))).toBeVisible()
+      await expect(
+        page
+          .getByRole('search', { name: 'Search and filter committee actions' })
+          .getByRole('button', { name: /^Filters/ }),
+      ).toBeVisible()
       await app.checkA11y()
 
       await chooseTheme(page, 'Dark')

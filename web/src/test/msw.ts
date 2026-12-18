@@ -5,6 +5,7 @@ import type {
   ApprovalsDashboard,
   BoxPage,
   CommitteeWorkResponse,
+  ForumResponse,
   ForumTypeImpactView,
   Health,
   InboxPage,
@@ -154,6 +155,10 @@ export const forumTypeImpactHandlers = (
 export const memoPapersHandler = (body: SubmissionResponse[] = []) =>
   http.get(`${API_ORIGIN}/api/v1/memos/:memoId/forum-submissions`, () => HttpResponse.json<SubmissionResponse[]>(body))
 /** The user's meetings (Phase 4 E03): none, unless a test says so; the home page and My committees ask for them. */
+/** The committees the viewer may see (`GET /forums`): none unless a test says (Meetings asks, for Schedule a meeting). */
+export const forumsListHandler = (body: ForumResponse[] = []) =>
+  http.get(`${API_ORIGIN}/api/v1/forums`, () => HttpResponse.json<ForumResponse[]>(body))
+
 export const myMeetingsHandler = (body: MeetingSummaryResponse[] = []) =>
   http.get(`${API_ORIGIN}/api/v1/me/meetings`, () => HttpResponse.json<MeetingSummaryResponse[]>(body))
 
@@ -172,6 +177,9 @@ export const myActionsHandler = (body: Partial<MyActionsResponse> = {}) =>
       counts: { mine: 0, toVerify: 0, contributing: 0 },
       nextCursor: null,
       keys: [],
+      parts: {},
+      total: 0,
+      markedDone: {},
       ...body,
     }),
   )
@@ -185,6 +193,9 @@ export const myActionsQueryHandler = (body: Partial<MyActionsResponse> = {}) =>
       counts: { mine: 0, toVerify: 0, contributing: 0 },
       nextCursor: null,
       keys: [],
+      parts: {},
+      total: 0,
+      markedDone: {},
       ...body,
     }),
   )
@@ -285,6 +296,7 @@ export const server = setupServer(
   ...forumTypeImpactHandlers(),
   memoPapersHandler(),
   myMeetingsHandler(),
+  forumsListHandler(),
   lateRequestsHandler(),
   myActionsHandler(),
   myActionsQueryHandler(),

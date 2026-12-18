@@ -3,7 +3,7 @@
 // the button. On phones the button shows only the order ("Due first"); its name is "Sort: Due first" everywhere, and the
 // menu's items are 44 px (the E02 log: phones had no sort control).
 import { ArrowUpDown } from 'lucide-react'
-import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
+import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -12,11 +12,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-
-const messages = defineMessages<{ name: { order: string }; prefix: NoMessageValues }>({
-  name: { id: 'listKit.sort', defaultMessage: 'Sort: {order}' },
-  prefix: { id: 'listKit.sort.prefix', defaultMessage: 'Sort:' },
-})
+import { sortMessages } from './sort-messages'
 
 export interface SortOption<V extends string> {
   value: V
@@ -43,13 +39,13 @@ export function SortButton<V extends string>({ value, options, onValueChange, cl
             variant="outline"
             // The strong border of a filter that has a value: a sort always has one.
             className="border-border-strong"
-            aria-label={intl.formatMessage(messages.name, { order: chosen?.label ?? '' })}
+            aria-label={intl.formatMessage(sortMessages.name, { order: chosen?.label ?? '' })}
           />
         }
       >
         <ArrowUpDown aria-hidden="true" />
         <span className="hidden font-normal text-muted-foreground sm:inline">
-          {intl.formatMessage(messages.prefix)}
+          {intl.formatMessage(sortMessages.prefix)}
         </span>
         {chosen?.label}
       </DropdownMenuTrigger>

@@ -113,7 +113,6 @@ function EntryFields({
         <form.AppField name="kind">
           {(field) => (
             <field.RadioField
-              size="room"
               inline
               listClassName="gap-x-4 gap-y-3"
               label={intl.formatMessage(am.entryKind)}
@@ -126,7 +125,6 @@ function EntryFields({
         <form.AppField name="mode">
           {(field) => (
             <field.RadioField
-              size="room"
               inline
               listClassName="gap-x-4 gap-y-3"
               label={intl.formatMessage(am.entryMode)}
@@ -222,7 +220,6 @@ export function EntryDialog({
     <FormDialog
       // A correction adds its reason to the entry's fields: a long form (design §3.2); another time is a short one.
       side={correcting}
-      large
       form={form}
       title={intl.formatMessage(correcting ? amv.correctionTitle : amv.laterTitle, { name: person.name })}
       description={intl.formatMessage(correcting ? am.correctionHint : am.laterHint)}
@@ -299,7 +296,6 @@ export function CorrectDialog({
   return (
     <FormDialog
       side
-      large
       form={form}
       title={intl.formatMessage(amv.correctTitle, { name: person.name })}
       description={intl.formatMessage(am.correctHint)}
@@ -362,7 +358,7 @@ export function CorrectDialog({
       </form.AppField>
       <form.AppField name="again">
         {(field) => (
-          <Label className="cursor-pointer gap-3 text-base font-normal">
+          <Label className="cursor-pointer gap-3 text-sm font-normal">
             <Checkbox
               checked={field.state.value}
               onCheckedChange={(checked) => {

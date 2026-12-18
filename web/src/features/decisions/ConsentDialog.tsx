@@ -96,7 +96,6 @@ export function ConsentDialog({
 
   return (
     <FormDialog
-      large
       form={form}
       title={intl.formatMessage(dm.decideConsentTitle)}
       submitLabel={intl.formatMessage(dm.decideConsentSubmit)}
@@ -104,7 +103,7 @@ export function ConsentDialog({
       onSubmit={submit}
       onClose={onClose}
     >
-      <div className="flex flex-col gap-2 text-base">
+      <div className="flex flex-col gap-2 text-sm">
         {remaining.length ? (
           [...groups].map(([outcome, group]) => (
             <p key={outcome}>

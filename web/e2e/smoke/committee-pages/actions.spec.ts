@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { as, at, expectLongForm, WIDTHS } from '../../committee-pages'
+import { as, at, expectLongForm, pressAction, WIDTHS } from '../../committee-pages'
 import { expect, test } from '../../fixtures'
 import { committeeId, dayFromNow, MeetingApi, myId } from '../../meetings'
 import { pageAs } from '../../roles'
@@ -39,7 +39,7 @@ for (const width of WIDTHS) {
     test.describe('as its owner', () => {
       test.use({ role: as.chair })
 
-      test('“What you can do” heads the owner’s buttons; Post an update and Mark as done are long forms', async ({
+      test('the owner’s actions are in the header’s toolbar; Post an update and Mark as done are long forms', async ({
         app,
         page,
         browser,
@@ -52,20 +52,24 @@ for (const width of WIDTHS) {
 
         await app.visit(`/actions/${id}`)
         await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
-        await expect(page.getByText(/^BRC A\d+\/\d{4} · Board Risk Committee$/)).toBeVisible()
-        const next = page.getByRole('region', { name: 'What you can do' })
-        await expect(next.getByRole('heading', { level: 2, name: 'What you can do' })).toBeVisible()
+        await expect(page.getByText(/^BRC A\d+\/\d{4}$/).first()).toBeVisible()
+        await expect(page.getByRole('link', { name: 'Back to my actions' })).toBeVisible()
+        await expect(page.getByRole('region', { name: 'Where the action stands' })).toContainText(/^Due on /)
         await expect(page.getByRole('heading', { level: 2, name: 'Timeline' })).toBeVisible()
+        await expect(page.getByRole('heading', { level: 2, name: 'About this action' })).toBeVisible()
+        const bar = page.getByRole('toolbar', { name: 'Action’s actions' })
+        if (width < 640) await expect(bar).toHaveAttribute('data-slot', 'decision-bar')
 
         for (const name of ['Post an update', 'Mark as done']) {
-          const opener = next.getByRole('button', { name })
-          await opener.click()
+          const opener = bar.getByRole('button', { name, exact: true })
+          const inBar = (await opener.count()) > 0
+          await pressAction(page, name)
           const sheet = page.getByRole('dialog', { name })
           await expectLongForm(sheet, width)
           await app.checkA11y()
           await page.keyboard.press('Escape')
           await expect(sheet).toBeHidden()
-          await expect(opener).toBeFocused()
+          if (inBar) await expect(opener).toBeFocused()
         }
       })
     })
@@ -86,22 +90,21 @@ for (const width of WIDTHS) {
         const id = await sentAction(page, ownerId, title)
 
         await app.visit(`/actions/${id}`)
-        const officer = page.getByRole('region', { name: 'For the committee’s officers' })
-        const record = officer.getByRole('button', { name: 'Record an update for the owner' })
-        await record.click()
+        await expect(page.getByRole('link', { name: 'Back to Board Risk Committee' })).toBeVisible()
+        await pressAction(page, 'Record an update for the owner')
         const sheet = page.getByRole('dialog', { name: /^Record an update for / })
         await expectLongForm(sheet, width)
         await app.checkA11y()
         await page.keyboard.press('Escape')
         await expect(sheet).toBeHidden()
         // Change the owner stays a centred dialog (one person and a reason).
-        await officer.getByRole('button', { name: 'Change the owner' }).click()
+        await pressAction(page, 'Change the owner')
         const changeOwner = page.getByRole('dialog', { name: 'Change the owner' })
         await expect(changeOwner).toBeVisible()
         await page.keyboard.press('Escape')
         await expect(changeOwner).toBeHidden()
 
-        // The demo's quarterly risk review: the report reads in words, the way back above its title.
+        // The demo's quarterly risk review: the report reads in words, the way back to the meeting above its title.
         const api = new MeetingApi(page)
         const brc = await committeeId(api, 'BRC')
         const meetings = await api.get<{ items: { id: string; title: string }[] } | { id: string; title: string }[]>(
@@ -112,14 +115,14 @@ for (const width of WIDTHS) {
         )
         if (!review) throw new Error('no quarterly risk review')
         await app.visit(`/meetings/${review.id}/action-report`)
-        const heading = page.getByRole('heading', { level: 1, name: /^Action taken report — / })
+        const heading = page.getByRole('heading', { level: 1, name: /^Action taken report for / })
         await expect(heading).toBeVisible()
-        const back = page.getByRole('link', { name: 'Back to the meeting' })
+        const back = page.getByRole('link', { name: /^Back to BRC / })
         await expect(back).toHaveAttribute('href', `/meetings/${review.id}`)
         const [backBox, headingBox] = [await back.boundingBox(), await heading.boundingBox()]
         expect(backBox?.y ?? 0).toBeLessThan(headingBox?.y ?? 0)
         await expect(page.getByRole('heading', { level: 2, name: /^1\. / })).toBeVisible()
-        const key = page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name: 'Key' }) })
+        const key = page.getByRole('region', { name: 'Key' })
         await expect(key.getByText('Overdue or off track')).toBeVisible()
         await expect(page.locator('[data-rag]').first()).toHaveText(/\S/)
       })

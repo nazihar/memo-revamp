@@ -56,8 +56,8 @@ export const fmm = defineMessages({
   exampleLoading: { id: 'forumMinutes.exampleLoading', defaultMessage: 'Working out an example…' },
   template: { id: 'forumMinutes.template', defaultMessage: 'Minutes template' },
   builtIn: { id: 'forumMinutes.template.builtIn', defaultMessage: 'Built-in template' },
-  upload: { id: 'forumMinutes.template.upload', defaultMessage: 'Upload a Word template…' },
-  replace: { id: 'forumMinutes.template.replace', defaultMessage: 'Replace the template…' },
+  upload: { id: 'forumMinutes.template.upload', defaultMessage: 'Upload a Word template' },
+  replace: { id: 'forumMinutes.template.replace', defaultMessage: 'Replace the template' },
   uploadHint: {
     id: 'forumMinutes.template.uploadHint',
     defaultMessage:

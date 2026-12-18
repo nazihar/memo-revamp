@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
+import { CardFrame } from '@/features/memo/aside/state-card'
 import { CopyViewer } from './CopyViewer'
 import { useMinutesWrite } from './data'
 import { BOX, CARD, CARD_TITLE } from './look'
@@ -58,7 +59,7 @@ export function ReaderCard({
     requestAnimationFrame(() => saidRef.current?.focus())
   }
   return (
-    <section aria-labelledby={titleId} className={cn(CARD, 'text-room')}>
+    <section aria-labelledby={titleId} className={cn(CARD, 'text-sm')}>
       <Heading id={titleId} className={CARD_TITLE}>
         {intl.formatMessage(mnv.draftOf, { meeting: meetingName })}
       </Heading>
@@ -69,7 +70,6 @@ export function ReaderCard({
       <div className="flex flex-wrap gap-2">
         {page.mayReadCopy ? (
           <Button
-            size="room"
             onClick={() => {
               setReading(true)
             }}
@@ -80,7 +80,6 @@ export function ReaderCard({
         {page.mayComment && !page.answered ? (
           <Button
             variant="outline"
-            size="room"
             onClick={() => {
               setAsking('none')
             }}
@@ -91,7 +90,6 @@ export function ReaderCard({
         {page.mayComment ? (
           <Button
             variant="outline"
-            size="room"
             onClick={() => {
               setAsking('suggest')
             }}
@@ -152,19 +150,28 @@ export function ReaderCard({
   )
 }
 
-function MyComment({ comment: c, timeZone }: { comment: MinutesCommentResponse; timeZone?: string }) {
+export function MyComment({
+  comment: c,
+  timeZone,
+  plain = false,
+}: {
+  comment: MinutesCommentResponse
+  timeZone?: string
+  /** A row of the minutes page's `Your comments` card, not a box. */
+  plain?: boolean
+}) {
   const intl = useIntl()
   const part = c.itemNumber ? intl.formatMessage(mnv.item, { number: c.itemNumber }) : intl.formatMessage(mn.inGeneral)
   return (
-    <li className={BOX}>
-      <p className="text-sm text-muted-foreground">
+    <li className={plain ? 'flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0' : BOX}>
+      <p className={plain ? 'text-xs text-muted-foreground' : 'text-sm text-muted-foreground'}>
         <MessageSquareText aria-hidden="true" className="me-1 inline size-4" />
         {intl.formatMessage(mnv.partSent, { part, date: moment(intl, c.at, timeZone) })}
       </p>
       <p dir="auto" className="whitespace-pre-line">
         {c.text}
       </p>
-      <p className="text-sm">
+      <p className={plain ? 'text-[0.8125rem] text-muted-foreground' : 'text-sm'}>
         {c.response && c.respondedBy
           ? c.responseNote
             ? intl.formatMessage(mnv.responseLineNote, {
@@ -183,12 +190,19 @@ function MyComment({ comment: c, timeZone }: { comment: MinutesCommentResponse; 
 }
 
 /** "No comments", asked once (flow AF3). */
-function NoCommentsDialog({ page, onDone, onClose }: { page: Minutes; onDone: () => void; onClose: () => void }) {
+export function NoCommentsDialog({
+  page,
+  onDone,
+  onClose,
+}: {
+  page: Minutes
+  onDone: () => void
+  onClose: () => void
+}) {
   const intl = useIntl()
   const write = useMinutesWrite()
   return (
     <FormDialog
-      large
       title={intl.formatMessage(mn.noCommentsTitle)}
       submitLabel={intl.formatMessage(mn.noComments)}
       onClose={onClose}
@@ -214,7 +228,7 @@ function NoCommentsDialog({ page, onDone, onClose }: { page: Minutes; onDone: ()
 }
 
 /** "Suggest a correction" (flow AF3): which part, and the suggestion. */
-function SuggestDialog({
+export function SuggestDialog({
   page,
   items,
   onDone,
@@ -230,7 +244,6 @@ function SuggestDialog({
   const form = useAppForm({ defaultValues: { itemId: '', text: '' } })
   return (
     <FormDialog
-      large
       form={form}
       title={intl.formatMessage(mn.suggestCorrection)}
       description={intl.formatMessage(mn.suggestionHint)}
@@ -288,5 +301,29 @@ function SuggestDialog({
         )}
       </form.AppField>
     </FormDialog>
+  )
+}
+
+/**
+ * "Your comments" on the minutes page (the `Minutes` boards, 2026-12-17): a reader's suggestions with the secretary's
+ * replies, as rows of a card. Nothing until they have suggested something.
+ */
+export function YourComments({ page, timeZone }: { page: Minutes; timeZone?: string }) {
+  const intl = useIntl()
+  const comments = useQuery({
+    ...listMinutesCommentsOptions({ path: { meetingId: page.meetingId } }),
+    enabled: page.mayComment || page.answered,
+    retry: false,
+  })
+  const mine = (comments.data?.comments ?? []).filter((c) => c.mine && c.kind === 'SUGGESTION')
+  if (!mine.length) return null
+  return (
+    <CardFrame id="minutes-mine" title={intl.formatMessage(mn.myComments)}>
+      <ul className="flex flex-col divide-y divide-border/60 text-sm">
+        {mine.map((c) => (
+          <MyComment key={c.id} comment={c} timeZone={timeZone} plain />
+        ))}
+      </ul>
+    </CardFrame>
   )
 }

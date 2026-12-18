@@ -218,6 +218,31 @@ export function DropdownMenuRadioItem({
   )
 }
 
+/**
+ * A radio item drawn as one segment of a small segmented switch (the account menu's theme, the `Main` board): an icon
+ * named by `aria-label`, no dot, the chosen one raised. Put the segments in a `DropdownMenuRadioGroup` laid out in a
+ * row; arrows still move between them as between any items, and choosing one closes the menu, as a radio item does.
+ */
+export function DropdownMenuRadioSegment({
+  className,
+  closeOnClick = true,
+  ...props
+}: Omit<MenuPrimitive.RadioItem.Props, 'className'> & { className?: string }) {
+  return (
+    <MenuPrimitive.RadioItem
+      data-slot="dropdown-menu-radio-segment"
+      closeOnClick={closeOnClick}
+      className={cn(
+        'inline-flex h-6 w-7 cursor-default items-center justify-center rounded-md border border-transparent text-muted-foreground outline-none select-none touch:h-9 touch:w-10 [&_svg]:size-3.5 [&_svg]:shrink-0',
+        'data-highlighted:text-foreground data-highlighted:outline-2 data-highlighted:outline-ring',
+        'data-checked:border-border data-checked:bg-background data-checked:text-foreground data-checked:shadow-xs',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
 export function DropdownMenuSeparator({
   className,
   ...props

@@ -34,7 +34,7 @@ for (const width of WIDTHS) {
         await page.getByRole('button', { name: /^Filters/ }).click()
         const sheet = page.getByRole('dialog', { name: 'Filters' })
         await expect(sheet.getByRole('button', { name: 'Clear' })).toBeVisible()
-        await expect(sheet.getByRole('group', { name: 'Search in' })).toBeVisible()
+        await expect(sheet.getByRole('group', { name: 'Date' })).toBeVisible()
         await app.checkA11y()
         await sheet.getByRole('group', { name: 'Status' }).getByRole('checkbox').first().click()
         // Nothing searches until Show results.
@@ -76,21 +76,21 @@ for (const width of WIDTHS) {
       await page.getByRole('button', { name: 'View saved searches' }).click()
 
       await expect(page.getByRole('heading', { level: 1, name: 'Saved searches' })).toBeVisible()
+      // The list kit (the Saved boards, 2026-12-17): a table on desktop, its name the row's link, Rename and Delete as
+      // icon buttons; one card per search on a phone, its actions under ⋯. The words, then what differs, in the row.
       const row = page
         .getByRole('main')
-        .getByRole('listitem')
+        .getByRole(isPhone(width) ? 'listitem' : 'row')
         .filter({ has: page.getByRole('link', { name }) })
       await expect(row.getByText('“Meghna”')).toBeVisible()
-      await expect(row.getByText(/^Status: /).first()).toBeVisible()
-      await expect(row.getByText(/^Saved /)).toBeVisible()
       if (isPhone(width)) {
+        await expect(row.getByText(/^Saved /)).toBeVisible()
         await row.getByRole('button', { name: `Actions for ${name}` }).click()
         const actions = page.getByRole('dialog', { name: `Actions for ${name}` })
         await expect(actions.getByRole('button', { name: 'Open' })).toBeVisible()
         await app.checkA11y()
         await actions.getByRole('button', { name: 'Delete' }).click()
       } else {
-        await expect(row.getByRole('link', { name: `Open ${name}` })).toBeVisible()
         await expect(row.getByRole('button', { name: `Rename ${name}` })).toBeVisible()
         await app.checkA11y()
         await row.getByRole('button', { name: `Delete ${name}` }).click()

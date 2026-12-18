@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Info, Plus, TriangleAlert } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import { Clock3, Info, Plus, TriangleAlert } from 'lucide-react'
+import { useCallback, useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
   getAgendaDraftOptions,
@@ -25,7 +25,7 @@ import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useSession } from '@/features/auth/session'
 import { cn } from '@/lib/utils'
-import { ROOM_CARD, ROOM_HEADING } from '../page/room'
+import { ROOM_HEADING } from '../page/room'
 import { dm, dmv } from './messages'
 import { om, omv } from './officer-messages'
 import {
@@ -47,8 +47,6 @@ import { RecordSheet, type Choice } from './RecordSheet'
 import { RulingDialog, WithdrawForDialog } from './RulingDialog'
 
 const TITLE_ID = 'officer-declarations-title'
-
-const button = 'h-auto whitespace-normal'
 
 type Dialog =
   | { kind: 'record'; opener: HTMLElement | null }
@@ -132,7 +130,7 @@ export function OfficerDeclarations({ meeting }: { meeting: MeetingResponse }) {
   if (register.isPending) return <LoadingState rows={4} />
   if (register.isError) {
     return isProblem(register.error) && register.error.status === 403 ? (
-      <p className="text-lg">{intl.formatMessage(om.forbidden)}</p>
+      <p className="text-base">{intl.formatMessage(om.forbidden)}</p>
     ) : (
       <ErrorState
         title={intl.formatMessage(om.loadFailed)}
@@ -181,27 +179,45 @@ export function OfficerDeclarations({ meeting }: { meeting: MeetingResponse }) {
   }
 
   return (
-    <section aria-labelledby={TITLE_ID} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id={TITLE_ID} tabIndex={-1} className={cn(ROOM_HEADING, 'outline-none')}>
-          {intl.formatMessage(dm.panelTitle)}
-        </h2>
-        {data.latestRevision > 0 ? (
-          <span className="text-sm text-muted-foreground">
-            {intl.formatMessage(omv.revision, { revision: data.latestRevision })}
-          </span>
-        ) : null}
+    <section aria-labelledby={TITLE_ID} className="flex flex-col gap-4 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex flex-col gap-0.5">
+          <h2 id={TITLE_ID} tabIndex={-1} className={cn(ROOM_HEADING, 'outline-none')}>
+            {intl.formatMessage(dm.panelTitle)}
+          </h2>
+          {data.latestRevision > 0 ? (
+            <span className="text-[0.8125rem] text-muted-foreground">
+              {intl.formatMessage(omv.revision, { revision: data.latestRevision })}
+            </span>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Link
+            to="/declarations"
+            search={{ forumId: meeting.forumId }}
+            className="inline-flex min-h-6 items-center text-[0.8125rem] underline decoration-border-strong underline-offset-4 hover:decoration-foreground max-sm:min-h-11"
+          >
+            {intl.formatMessage(om.registerLink)}
+          </Link>
+          {canRecord ? (
+            <Button
+              variant="outline"
+              onClick={(e) => {
+                setDialog({ kind: 'record', opener: e.currentTarget })
+              }}
+            >
+              <Plus aria-hidden="true" />
+              {intl.formatMessage(om.record)}
+            </Button>
+          ) : null}
+        </div>
       </div>
-      <Reviews data={data} reminding={reminding} onRemind={() => void remind()} />
-      {status ? (
-        <p
-          role={status.problem ? 'alert' : 'status'}
-          className={status.problem ? 'text-destructive' : 'text-status-ok-fg'}
-        >
-          {status.text}
+      <Reviews data={data} reminding={reminding} onRemind={() => void remind()} status={status} />
+      {data.items.length === 0 ? (
+        <p className="rounded-[10px] border bg-card px-4 py-6 text-center text-muted-foreground">
+          {intl.formatMessage(om.none)}
         </p>
       ) : null}
-      {data.items.length === 0 ? <p className="text-muted-foreground">{intl.formatMessage(om.none)}</p> : null}
       {data.items.map((item) => (
         <ItemDeclarations
           key={item.itemId}
@@ -219,28 +235,6 @@ export function OfficerDeclarations({ meeting }: { meeting: MeetingResponse }) {
           }}
         />
       ))}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
-        {canRecord ? (
-          <Button
-            variant="outline"
-            size="room"
-            className={button}
-            onClick={(e) => {
-              setDialog({ kind: 'record', opener: e.currentTarget })
-            }}
-          >
-            <Plus aria-hidden="true" />
-            {intl.formatMessage(om.record)}
-          </Button>
-        ) : null}
-        <Link
-          to="/declarations"
-          search={{ forumId: meeting.forumId }}
-          className="inline-flex min-h-11 items-center text-base text-primary underline-offset-4 hover:underline"
-        >
-          {intl.formatMessage(om.registerLink)}
-        </Link>
-      </div>
       {dialog?.kind === 'record' ? (
         <RecordSheet
           meetingId={meetingId}
@@ -276,50 +270,93 @@ export function OfficerDeclarations({ meeting }: { meeting: MeetingResponse }) {
   )
 }
 
-/** "Reviewed: 5 of 7 · Not yet: N. Rahman, K. Hossain [Remind them now]" (flow T1). */
+/**
+ * Who has reviewed the agenda for interests, in a card (flow T1): "Reviewed the agenda for interests · 3 of 5" with a
+ * bar, "Not yet: N. Rahman (reminded), K. Hossain" and Remind them now, and what reminding did.
+ */
 function Reviews({
   data,
   reminding,
   onRemind,
+  status,
 }: {
   data: MeetingDeclarationRegisterResponse
   reminding: boolean
   onRemind: () => void
+  status: { text: string; problem: boolean } | undefined
 }) {
   const intl = useIntl()
-  if (data.latestRevision === 0) return <p className="text-muted-foreground">{intl.formatMessage(om.notPublished)}</p>
+  const titleId = useId()
+  const said = status ? (
+    <p role={status.problem ? 'alert' : 'status'} className={status.problem ? 'text-destructive' : 'text-status-ok-fg'}>
+      {status.text}
+    </p>
+  ) : null
+  if (data.latestRevision === 0) {
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="text-muted-foreground">{intl.formatMessage(om.notPublished)}</p>
+        {said}
+      </div>
+    )
+  }
   const waiting = data.reviews.filter((r) => r.toReview > 0)
-  const done = data.reviews.length - waiting.length
+  const total = data.reviews.length
+  const done = total - waiting.length
   return (
-    <div className="flex flex-col items-start gap-2">
-      <p className="font-semibold">
-        {intl.formatMessage(omv.reviewed, { reviewed: done, total: data.reviews.length })}
-      </p>
-      {waiting.length ? (
-        <p>
-          {intl.formatMessage(omv.notYet, {
-            names: intl.formatList(
-              waiting.map((r) =>
-                r.remindedRevision === data.latestRevision
-                  ? intl.formatMessage(omv.remindedName, { name: r.user.name })
-                  : r.user.name,
-              ),
-            ),
-          })}
+    <section aria-labelledby={titleId} className="flex flex-col gap-2.5 rounded-[10px] border bg-card px-4 py-3.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h3 id={titleId} className="font-semibold">
+          {intl.formatMessage(om.reviewsTitle)}
+        </h3>
+        <span className="font-semibold tabular-nums">
+          {intl.formatMessage(omv.reviewedCount, { reviewed: done, total })}
+        </span>
+      </div>
+      <div
+        role="progressbar"
+        aria-labelledby={titleId}
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={done}
+        className="h-1.5 overflow-hidden rounded-full bg-muted"
+      >
+        <div
+          className="h-full rounded-full bg-status-ok-fg"
+          style={{ width: `${String(total ? (done / total) * 100 : 100)}%` }}
+        />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <p className="min-w-0 text-[0.8125rem] text-text-2">
+          {waiting.length
+            ? intl.formatMessage(omv.notYet, {
+                names: intl.formatList(
+                  waiting.map((r) =>
+                    r.remindedRevision === data.latestRevision
+                      ? intl.formatMessage(omv.remindedName, { name: r.user.name })
+                      : r.user.name,
+                  ),
+                ),
+              })
+            : intl.formatMessage(om.everyoneReviewed)}
         </p>
-      ) : (
-        <p>{intl.formatMessage(om.everyoneReviewed)}</p>
-      )}
-      {data.canRemind && waiting.length ? (
-        <Button variant="outline" size="room" className={button} disabled={reminding} onClick={onRemind}>
-          {intl.formatMessage(om.remind)}
-        </Button>
-      ) : null}
-    </div>
+        {data.canRemind && waiting.length ? (
+          <Button variant="outline" disabled={reminding} onClick={onRemind}>
+            {intl.formatMessage(om.remind)}
+          </Button>
+        ) : null}
+      </div>
+      {said}
+    </section>
   )
 }
 
-/** One item of the register: its declarations, the memo flag and the quorum warning. */
+/**
+ * One item of the register, as a card with a head like the agenda's sections (the `Meeting` boards as redrawn on
+ * 2026-12-17): per declaration the name and its state, how and when it was made, the interest set apart, the chair's
+ * decision, and while it waits an amber line with "Decide" (the person who rules) or "Record the chair's decision"
+ * (the secretaries); Withdraw a quiet red button at the row's end. Then the memo flag and the quorum warning.
+ */
 function ItemDeclarations({
   item,
   me,
@@ -346,13 +383,20 @@ function ItemDeclarations({
   const acting = officersAct(meeting.status)
   const officer = meeting.relation === 'OFFICER'
   return (
-    <section aria-labelledby={headingId} className={ROOM_CARD}>
-      <h3 id={headingId} dir="auto" className="text-base font-semibold">
-        {intl.formatMessage(omv.item, { name: label })}
-      </h3>
-      {item.recused ? <p className="text-muted-foreground">{intl.formatMessage(om.youRecused)}</p> : null}
+    <section aria-labelledby={headingId} className="min-w-0 rounded-[10px] border bg-card text-card-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-t-[10px] border-b bg-sidebar px-4 py-2.5">
+        <h3 id={headingId} dir="auto" className="font-semibold">
+          {intl.formatMessage(omv.item, { name: label })}
+        </h3>
+        {item.declarations.length ? (
+          <span className="text-xs text-muted-foreground">
+            {intl.formatMessage(omv.declarationCount, { count: item.declarations.length })}
+          </span>
+        ) : null}
+      </div>
+      {item.recused ? <p className="px-4 pt-3 text-muted-foreground">{intl.formatMessage(om.youRecused)}</p> : null}
       {item.declarations.length ? (
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col">
           {item.declarations.map((d) => {
             const open = d.state !== 'WITHDRAWN'
             const own = d.user.id === me
@@ -366,100 +410,104 @@ function ItemDeclarations({
               (own || !item.recused) &&
               ((officer && acting) || (meeting.status === 'HELD' && meeting.canManage))
             const values = { name: d.user.name, item: short }
+            const awaiting = d.state === 'AWAITING_RULING'
+            const decide =
+              (rules || records) && decision ? (
+                <Button
+                  variant={awaiting ? 'default' : 'outline'}
+                  className="h-auto whitespace-normal"
+                  aria-label={intl.formatMessage(
+                    rules ? (awaiting ? omv.decideNamed : omv.changeNamed) : omv.recordRulingNamed,
+                    values,
+                  )}
+                  onClick={(e) => {
+                    onRule(d, !rules, e.currentTarget)
+                  }}
+                >
+                  {intl.formatMessage(rules ? (awaiting ? om.decide : om.changeDecision) : om.recordRuling)}
+                </Button>
+              ) : null
             return (
-              <li key={d.id} className="flex flex-col gap-1.5 border-t pt-3 first:border-t-0 first:pt-0">
-                <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span className="font-medium">{d.user.name}</span>
-                  <Badge tone={tones[d.state]}>{stateWords(intl, d.state)}</Badge>
-                </p>
-                <p className="text-sm text-muted-foreground">{originWords(intl, d, meeting.timeZone)}</p>
-                {d.correction ? <p className="text-base">{intl.formatMessage(om.correction)}</p> : null}
-                <blockquote dir="auto" className="whitespace-pre-line">
+              <li key={d.id} className="flex flex-col gap-2 border-t px-4 py-3.5 first:border-t-0">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="font-medium">{d.user.name}</span>
+                      <Badge tone={tones[d.state]} icon={null}>
+                        {stateWords(intl, d.state)}
+                      </Badge>
+                    </p>
+                    <p className="text-xs text-muted-foreground">{originWords(intl, d, meeting.timeZone)}</p>
+                  </div>
+                  {withdraws ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="-me-2 shrink-0 text-destructive hover:text-destructive"
+                      aria-label={intl.formatMessage(omv.withdrawNamed, values)}
+                      onClick={(e) => {
+                        onWithdraw(d, e.currentTarget)
+                      }}
+                    >
+                      {intl.formatMessage(om.withdraw)}
+                    </Button>
+                  ) : null}
+                </div>
+                {d.correction ? <p>{intl.formatMessage(om.correction)}</p> : null}
+                <blockquote
+                  dir="auto"
+                  className="rounded-e-md border-s-[3px] border-border-strong bg-sidebar px-3 py-2 whitespace-pre-line"
+                >
                   {intl.formatMessage(dmv.nature, { nature: d.nature })}
                 </blockquote>
-                {d.ruling && d.state !== 'AWAITING_RULING' ? (
-                  <p className="text-base">
+                {d.ruling && !awaiting ? (
+                  <p className="text-[0.8125rem] text-text-2">
                     {rulingWords(intl, d.ruling, meeting.timeZone)}
                     {d.ruling.note ? <> {intl.formatMessage(omv.rulingNote, { note: d.ruling.note })}</> : null}
                   </p>
                 ) : null}
-                {d.state === 'AWAITING_RULING' ? (
-                  <p className="text-base">
-                    {ruler === undefined
-                      ? intl.formatMessage(om.noRuler)
-                      : ruler === me
-                        ? intl.formatMessage(om.waitingYou)
-                        : intl.formatMessage(omv.waitingFor, { name: names.get(ruler) ?? '' })}
-                  </p>
-                ) : null}
-                {((rules || records) && decision) || withdraws ? (
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {rules && decision ? (
-                      <Button
-                        size="room"
-                        className={button}
-                        aria-label={intl.formatMessage(
-                          d.state === 'AWAITING_RULING' ? omv.decideNamed : omv.changeNamed,
-                          values,
-                        )}
-                        onClick={(e) => {
-                          onRule(d, false, e.currentTarget)
-                        }}
-                      >
-                        {intl.formatMessage(d.state === 'AWAITING_RULING' ? om.decide : om.changeDecision)}
-                      </Button>
-                    ) : null}
-                    {records && decision ? (
-                      <Button
-                        variant={d.state === 'AWAITING_RULING' ? 'default' : 'outline'}
-                        size="room"
-                        className={button}
-                        aria-label={intl.formatMessage(omv.recordRulingNamed, values)}
-                        onClick={(e) => {
-                          onRule(d, true, e.currentTarget)
-                        }}
-                      >
-                        {intl.formatMessage(om.recordRuling)}
-                      </Button>
-                    ) : null}
-                    {withdraws ? (
-                      <Button
-                        variant="outline"
-                        size="room"
-                        className={`${button} text-destructive`}
-                        aria-label={intl.formatMessage(omv.withdrawNamed, values)}
-                        onClick={(e) => {
-                          onWithdraw(d, e.currentTarget)
-                        }}
-                      >
-                        {intl.formatMessage(om.withdraw)}
-                      </Button>
-                    ) : null}
+                {awaiting ? (
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border border-status-warn-border bg-status-warn-bg py-2 ps-3 pe-2">
+                    <p className="flex items-center gap-2 text-[0.8125rem]">
+                      <Clock3 aria-hidden="true" className="size-4 shrink-0 text-status-warn-fg" />
+                      {ruler === undefined
+                        ? intl.formatMessage(om.noRuler)
+                        : ruler === me
+                          ? intl.formatMessage(om.waitingYou)
+                          : intl.formatMessage(omv.waitingFor, { name: names.get(ruler) ?? '' })}
+                    </p>
+                    {decide}
                   </div>
+                ) : decide ? (
+                  <div>{decide}</div>
                 ) : null}
               </li>
             )
           })}
         </ul>
       ) : null}
-      {item.alsoReadsMemo.length ? (
-        <p className="flex gap-2 text-base">
-          <Info aria-hidden="true" className="mt-1 size-5 shrink-0" />
-          <span>
-            {intl.formatMessage(omv.alsoReads, {
-              names: intl.formatList(item.alsoReadsMemo.map((p) => p.name)),
-              count: item.alsoReadsMemo.length,
-            })}
-          </span>
-        </p>
-      ) : null}
-      {item.quorumWarning ? (
-        <div className="flex gap-2 rounded-md border border-status-warn-fg/40 bg-status-warn-bg p-3 text-base text-status-warn-fg">
-          <TriangleAlert aria-hidden="true" className="mt-1 size-5 shrink-0" />
-          <div className="flex flex-col gap-1">
-            <p>{quorumWords(intl, short, item.quorumWarning)}</p>
-            <p>{intl.formatMessage(om.quorumTip)}</p>
-          </div>
+      {item.alsoReadsMemo.length || item.quorumWarning ? (
+        <div className="flex flex-col gap-3 border-t px-4 py-3.5">
+          {item.alsoReadsMemo.length ? (
+            <p className="flex gap-2">
+              <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <span>
+                {intl.formatMessage(omv.alsoReads, {
+                  names: intl.formatList(item.alsoReadsMemo.map((p) => p.name)),
+                  count: item.alsoReadsMemo.length,
+                })}
+              </span>
+            </p>
+          ) : null}
+          {item.quorumWarning ? (
+            <div className="flex gap-2 rounded-lg border border-status-warn-border bg-status-warn-bg p-3 text-status-warn-fg">
+              <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <div className="flex flex-col gap-1">
+                <p>{quorumWords(intl, short, item.quorumWarning)}</p>
+                <p>{intl.formatMessage(om.quorumTip)}</p>
+              </div>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </section>

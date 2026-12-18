@@ -44,7 +44,6 @@ export function DeclareSheet({
   return (
     <FormDialog
       side
-      large
       form={form}
       title={intl.formatMessage(dmv.declareTitle, { item: name })}
       description={intl.formatMessage(dm.declareExplain)}
@@ -99,7 +98,6 @@ export function DeclareSheet({
       <form.AppField name="intent">
         {(field) => (
           <field.RadioField
-            size="room"
             label={intl.formatMessage(dm.intentLegend)}
             className="gap-2"
             listClassName="gap-2"

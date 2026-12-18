@@ -202,7 +202,7 @@ export const im = defineMessages({
   noProblems: { id: 'imports.problems.none', defaultMessage: 'No problem matches these filters.' },
   noRows: { id: 'imports.rows.none', defaultMessage: 'No row matches this filter.' },
   // Import (N1, N2)
-  start: { id: 'imports.start', defaultMessage: 'Import…' },
+  start: { id: 'imports.start', defaultMessage: 'Import' },
   startConfirm: { id: 'imports.start.confirm', defaultMessage: 'Confirm and verify identity' },
   startFinal: {
     id: 'imports.start.final',

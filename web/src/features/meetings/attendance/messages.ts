@@ -61,12 +61,12 @@ export const am = defineMessages({
   actionBack: { id: 'meetingAttendance.action.back', defaultMessage: 'Back' },
   menuCameInPerson: { id: 'meetingAttendance.menu.cameInPerson', defaultMessage: 'Came after all, in person' },
   menuCameOnline: { id: 'meetingAttendance.menu.cameOnline', defaultMessage: 'Came after all, online' },
-  menuArrivedAt: { id: 'meetingAttendance.menu.arrivedAt', defaultMessage: 'Arrived at another time…' },
-  menuLeftAt: { id: 'meetingAttendance.menu.leftAt', defaultMessage: 'Left at another time…' },
+  menuArrivedAt: { id: 'meetingAttendance.menu.arrivedAt', defaultMessage: 'Arrived at another time' },
+  menuLeftAt: { id: 'meetingAttendance.menu.leftAt', defaultMessage: 'Left at another time' },
   menuNowOnline: { id: 'meetingAttendance.menu.nowOnline', defaultMessage: 'Changed to online' },
   menuNowInPerson: { id: 'meetingAttendance.menu.nowInPerson', defaultMessage: 'Changed to in person' },
-  menuRecordEntry: { id: 'meetingAttendance.menu.recordEntry', defaultMessage: 'Record a missed entry…' },
-  menuCorrect: { id: 'meetingAttendance.menu.correct', defaultMessage: 'Correct an entry…' },
+  menuRecordEntry: { id: 'meetingAttendance.menu.recordEntry', defaultMessage: 'Record a missed entry' },
+  menuCorrect: { id: 'meetingAttendance.menu.correct', defaultMessage: 'Correct an entry' },
   nowNone: { id: 'meetingAttendance.now.none', defaultMessage: 'Now: no item chosen' },
   nowChange: { id: 'meetingAttendance.now.change', defaultMessage: 'Change the item' },
   nowMenu: { id: 'meetingAttendance.now.menu', defaultMessage: 'The item in progress' },
@@ -181,7 +181,6 @@ export const am = defineMessages({
   },
   failed: { id: 'meetingAttendance.problem.failed', defaultMessage: 'That did not work. Please try again.' },
   // The live quorum (flow Y1) and the per-item view (Y2)
-  quorumTitle: { id: 'meetingAttendance.quorum.title', defaultMessage: 'Quorum' },
   quorumLoading: { id: 'meetingAttendance.quorum.loading', defaultMessage: 'Loading the quorum…' },
   quorumUnavailable: {
     id: 'meetingAttendance.quorum.unavailable',
@@ -191,7 +190,7 @@ export const am = defineMessages({
     id: 'meetingAttendance.quorum.noDecision',
     defaultMessage: 'No decision can be recorded until quorum is restored.',
   },
-  byItemOpen: { id: 'meetingAttendance.byItem.open', defaultMessage: 'Quorum by item…' },
+  byItemOpen: { id: 'meetingAttendance.byItem.open', defaultMessage: 'Quorum by item' },
   byItemTitle: { id: 'meetingAttendance.byItem.title', defaultMessage: 'Quorum by item' },
   byItemChoose: { id: 'meetingAttendance.byItem.choose', defaultMessage: 'Item' },
   noItems: { id: 'meetingAttendance.byItem.noItems', defaultMessage: 'The agenda has no published items.' },
@@ -226,6 +225,18 @@ export const am = defineMessages({
     defaultMessage: 'You are expected. The secretary records you when you arrive.',
   },
   // The forecast (flow W1)
+  forecastQuorate: {
+    id: 'meetingAttendance.forecast.quorateTitle',
+    defaultMessage: 'Quorate if everyone who said yes attends',
+  },
+  forecastShort: {
+    id: 'meetingAttendance.forecast.shortTitle',
+    defaultMessage: 'Not quorate even if everyone who said yes attends',
+  },
+  forecastItemsShort: {
+    id: 'meetingAttendance.forecast.itemsShortTitle',
+    defaultMessage: 'Quorate if everyone who said yes attends, but not for every item',
+  },
   forecastUnavailable: {
     id: 'meetingAttendance.forecast.unavailable',
     defaultMessage: 'The quorum forecast cannot be shown right now.',
@@ -331,10 +342,9 @@ export const amv = defineMessages<{
   resultNotQuorate: { present: number; needed: number }
   youLeft: { at: string }
   youStandIn: { name: string }
-  forecastQuorate: { present: number; basis: number; needed: number }
-  forecastNotQuorate: { present: number; basis: number; needed: number }
-  forecastItem: { number: string; present: number; needed: number }
-  forecastItemDeclared: { number: string; present: number; needed: number; declared: number }
+  forecastNumbers: { present: number; basis: number; needed: number }
+  forecastItems: { count: number; numbers: string; present: number; needed: number }
+  forecastItemsDeclared: { count: number; numbers: string; present: number; needed: number; declared: number }
   noDecisionNotQuorate: { present: number; needed: number }
   overrideNotQuorate: { present: number; needed: number }
   overrideReasonHint: { max: number }
@@ -502,22 +512,18 @@ export const amv = defineMessages<{
   },
   youLeft: { id: 'meetingAttendance.you.left', defaultMessage: 'You are recorded as having left at {at}.' },
   youStandIn: { id: 'meetingAttendance.you.standIn', defaultMessage: 'You are attending in place of {name}.' },
-  forecastQuorate: {
-    id: 'meetingAttendance.forecast.quorate',
-    defaultMessage: 'If everyone who said yes attends: quorate — {present} of {basis} members, {needed} needed.',
+  forecastNumbers: {
+    id: 'meetingAttendance.forecast.numbers',
+    defaultMessage: '{present} of {basis} members, {needed} needed.',
   },
-  forecastNotQuorate: {
-    id: 'meetingAttendance.forecast.notQuorate',
-    defaultMessage: 'If everyone who said yes attends: not quorate — {present} of {basis} members, {needed} needed.',
+  forecastItems: {
+    id: 'meetingAttendance.forecast.items',
+    defaultMessage: '{count, plural, one {Item} other {Items}} {numbers}: {present} of {needed} needed.',
   },
-  forecastItem: {
-    id: 'meetingAttendance.forecast.item',
-    defaultMessage: 'Item {number}: not quorate even then — {present} of {needed} needed.',
-  },
-  forecastItemDeclared: {
-    id: 'meetingAttendance.forecast.itemDeclared',
+  forecastItemsDeclared: {
+    id: 'meetingAttendance.forecast.itemsDeclared',
     defaultMessage:
-      'Item {number}: not quorate even then — {present} of {needed} needed ({declared, plural, one {# member has} other {# members have}} declared an interest).',
+      '{count, plural, one {Item} other {Items}} {numbers}: {present} of {needed} needed, as {declared, plural, one {# member has} other {# members have}} declared an interest.',
   },
   noDecisionNotQuorate: {
     id: 'meetingAttendance.override.noDecision',

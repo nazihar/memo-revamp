@@ -111,6 +111,9 @@ export function ImportedPage({
           </>
         }
         actions={{
+          // Nothing ever notifies on an imported memo (E06 §5.4: no watch news, corrections included), so no Watch:
+          // its initiator also read as offered a Watch they are an author of (2026-12-15).
+          noWatch: true,
           onCorrectLegacy: () => {
             setDialog('correct')
           },

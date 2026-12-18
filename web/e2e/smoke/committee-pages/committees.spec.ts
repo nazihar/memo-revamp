@@ -9,38 +9,32 @@ import { committeeId, MeetingApi } from '../../meetings'
  * screen task has a spec file of its own in this folder.
  */
 
-// E09 T4: Committees, a committee, a paper and My committees (design §4.1). The demo's Management Credit Committee.
+// E09 T4: Committees (Mine, All, Former since 2026-12-15), a committee and a paper (design §4.1). The demo's Management Credit Committee.
 for (const width of WIDTHS) {
-  test.describe(`committees, a committee, a paper and My committees at ${String(width)} px`, () => {
+  test.describe(`committees, a committee and a paper at ${String(width)} px`, () => {
     test.use(at(width))
 
     test.describe('as the administrator', () => {
       test.use({ role: as.admin })
 
-      test('Committees as a table or cards; New committee a long form; the committee’s ⋯ menu', async ({
+      test('Committees, All, as a table or cards; New committee a long form; the committee’s ⋯ menu', async ({
         app,
         page,
       }) => {
-        await app.visit('/committees')
+        await app.visit('/committees?tab=all')
         await expect(page.getByRole('heading', { level: 1, name: 'Committees' })).toBeVisible()
+        await expect(page.getByText(/^\d+ committees · by name$/)).toBeVisible()
         if (isPhone(width)) {
           const card = page
-            .getByRole('list', { name: 'Committees you may see' })
+            .getByRole('list', { name: 'All committees' })
             .getByRole('listitem')
             .filter({ has: page.getByRole('link', { name: 'Management Credit Committee', exact: true }) })
           await expect(card.locator('[data-phone-line="1"] > *').first()).toHaveText('MCC')
           await expect(card.locator('[data-phone-line="2"] > *').first()).toHaveText(/^Chair: /)
           await expect(card.locator('[data-phone-line="2"] > *').nth(1)).toHaveText(/ members?$/)
         } else {
-          const table = page.getByRole('table', { name: 'Committees you may see' })
-          await expect(table.getByRole('columnheader')).toHaveText([
-            'Name',
-            'Code',
-            'Type',
-            'Chair',
-            'Members',
-            'Status',
-          ])
+          const table = page.getByRole('table', { name: 'All committees' })
+          await expect(table.getByRole('columnheader')).toHaveText(['Committee', 'Chair', 'Members', 'Status'])
         }
 
         const add = page.getByRole('button', { name: 'New committee' })
@@ -93,15 +87,16 @@ for (const width of WIDTHS) {
           await expect(page.getByRole('table', { name: /^Members on / })).toBeVisible()
         }
 
-        await page.getByRole('tab', { name: /^Submissions/ }).click()
+        await page.getByRole('tab', { name: /^Papers/ }).click()
         await expect(page).toHaveURL(/[?&]tab=submissions\b/)
-        await expect(page.getByRole('button', { name: /^Waiting/, pressed: true })).toBeVisible()
+        await expect(page.getByRole('tab', { name: /^Waiting/, selected: true })).toBeVisible()
         await app.checkA11y()
         const triage = page.getByRole('button', { name: /^Triage / }).first()
         if (await triage.isVisible()) {
           await expect(triage).toHaveText('Triage')
-          await triage.click()
+          // Its name first: on phones the sheet hides the page, the button with it.
           const name = (await triage.getAttribute('aria-label')) ?? ''
+          await triage.click()
           const menu = isPhone(width) ? page.getByRole('dialog', { name }) : page.getByRole('menu', { name })
           await expect(menu).toBeVisible()
           await app.checkA11y()
@@ -109,20 +104,21 @@ for (const width of WIDTHS) {
           await expect(menu).toBeHidden()
         }
 
-        // A paper of the committee: the way back above the title, its timeline.
+        // A paper of the committee (the Paper board): the way back above the memo's subject, where it stands, its timeline.
         const papers = await api.get<{ id: string }[]>(`/forums/${mcc}/submissions`)
         const first = papers[0]
         if (first) {
           await app.visit(`/committees/${mcc}/submissions/${first.id}`)
-          const title = page.getByRole('heading', { level: 1, name: 'Paper for Management Credit Committee' })
+          const title = page.getByRole('heading', { level: 1 })
           await expect(title).toBeVisible()
           const back = page.getByRole('link', { name: 'Back to Management Credit Committee' })
           const [backBox, titleBox] = [await back.boundingBox(), await title.boundingBox()]
           expect(backBox?.y ?? 0).toBeLessThan(titleBox?.y ?? 0)
+          await expect(page.getByRole('region', { name: 'Where the paper stands' })).toBeVisible()
           await expect(page.getByRole('list', { name: 'What has happened to the paper' })).toBeVisible()
           await app.checkA11y()
           await back.click()
-          await expect(page.getByRole('tab', { name: /^Submissions/, selected: true })).toBeVisible()
+          await expect(page.getByRole('tab', { name: /^Papers/, selected: true })).toBeVisible()
         }
 
         await page.getByRole('tab', { name: 'Meetings' }).click()
@@ -136,13 +132,27 @@ for (const width of WIDTHS) {
     test.describe('as a member', () => {
       test.use({ role: as.member })
 
-      test('My committees: a card per membership, opening the committee', async ({ app, page }) => {
-        await app.visit('/me/committees')
-        await expect(page.getByRole('heading', { level: 1, name: 'My committees' })).toBeVisible()
-        const card = page.getByRole('article', { name: 'Management Credit Committee' })
-        await expect(card).toBeVisible()
-        await expect(card.getByText(/· (votes|does not vote)/)).toBeVisible()
-        await expect(card.getByRole('link', { name: 'Open Management Credit Committee' })).toBeVisible()
+      test('Committees opens on Mine: the role and term on each committee, no All; a name or code finds one', async ({
+        app,
+        page,
+      }) => {
+        await app.visit('/committees')
+        await expect(page.getByRole('heading', { level: 1, name: 'Committees' })).toBeVisible()
+        const mine = isPhone(width)
+          ? page.getByRole('list', { name: 'Your committees' }).getByRole('listitem')
+          : page.getByRole('table', { name: 'Your committees' }).getByRole('row')
+        const row = mine.filter({ has: page.getByRole('link', { name: 'Management Credit Committee', exact: true }) })
+        await expect(row).toBeVisible()
+        await expect(row.getByText(/· (votes|does not vote)/)).toBeVisible()
+        await expect(page.getByRole('tab', { name: /^All/ })).toHaveCount(0)
+        await expect(page.getByText(/^\d+ committees? · next meeting first$/)).toBeVisible()
+        await app.checkA11y()
+
+        // The words field (2026-12-17): the code finds the committee, and the line says how many match.
+        await page.getByRole('searchbox', { name: 'A name or code' }).fill('mcc')
+        await expect(page.getByText(/^1 of \d+ match$/)).toBeVisible()
+        await expect(mine).toHaveCount(isPhone(width) ? 1 : 2)
+        await expect(row).toBeVisible()
       })
     })
   })

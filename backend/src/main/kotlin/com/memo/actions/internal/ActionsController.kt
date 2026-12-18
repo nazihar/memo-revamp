@@ -193,7 +193,7 @@ class ActionsController(
         @RequestParam(required = false) forumId: UUID?,
         @RequestParam(required = false) cursor: String?,
         @RequestParam(required = false, defaultValue = "50") limit: Int,
-    ): ResponseEntity<MyActionsResponse> = noStore(calls.read { access.mine(tab ?: MyActionsTab.MINE, forumId, cursor, limit) })
+    ): ResponseEntity<MyActionsResponse> = noStore(calls.read { access.mine(setOf(tab ?: MyActionsTab.MINE), forumId, cursor, limit) })
 
     @PostMapping("/api/v1/me/actions/query")
     @SignedIn
@@ -209,7 +209,10 @@ class ActionsController(
         }
         if (words != null) calls.limitFilter()
         val limit = body.limit ?: DEFAULT_LIMIT
-        return noStore(calls.read { access.mine(body.tab ?: MyActionsTab.MINE, body.forumId, body.cursor, limit, body.filter()) })
+        val parts = body.parts?.toSet()?.takeIf { it.isNotEmpty() } ?: setOf(body.tab ?: MyActionsTab.MINE)
+        return noStore(
+            calls.read { access.mine(parts, body.forumId, body.cursor, limit, body.filter(), body.sort ?: MyActionsSort.DUE) },
+        )
     }
 
     @ExceptionHandler(HttpMessageNotReadableException::class)

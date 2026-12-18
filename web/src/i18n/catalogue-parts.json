@@ -23,7 +23,7 @@
     "prefixes": ["forumTypes"]
   },
   "forums": {
-    "routes": ["/committees", "/me/committees"],
+    "routes": ["/committees"],
     "prefixes": ["forums"]
   },
   "papers": {
@@ -32,8 +32,8 @@
     "prefixes": ["papers"]
   },
   "meetings": {
-    "$comment": "Meetings (Phase 4 E03 T6): the committee page's Meetings tab, a meeting's page, My meetings, and the My meetings card on the home page and the next meeting on the My committees cards.",
-    "routes": ["/", "/committees", "/me/committees", "/me/meetings", "/meetings"],
+    "$comment": "Meetings (Phase 4 E03 T6): the committee page's Meetings tab, a meeting's page, My meetings, and the My meetings card on the home page and the next meeting on the Mine tab of Committees.",
+    "routes": ["/", "/committees", "/me/meetings", "/meetings"],
     "prefixes": ["meetings"]
   },
   "agendaBuilder": {
@@ -110,7 +110,7 @@
   },
   "listKit": {
     "$comment": "The list kit's words (redesign E04 T4): FilterButton, SortButton, the bulk bar and DataTable's Select mode and selected count. The Arabic core had no room for them; a page that uses one of these parts adds its route here.",
-    "routes": ["/inbox", "/patterns"],
+    "routes": ["/inbox", "/patterns", "/committees"],
     "prefixes": ["listKit"]
   },
   "dashboard": {
@@ -123,13 +123,13 @@
     "prefixes": ["analytics"]
   },
   "decisionRegister": {
-    "$comment": "The decision register (Phase 4 E08 T6, flows AS and AT): search, filters, the number check and the export.",
-    "routes": ["/decisions"],
+    "$comment": "The decision register (Phase 4 E08 T6, flows AS and AT): search, filters, the number check and the export. Also a committee’s Decisions tab (2026-12-15), the register filtered to the committee.",
+    "routes": ["/decisions", "/committees"],
     "prefixes": ["decisionRegister"]
   },
   "registerLinks": {
-    "$comment": "The register's entry points on other pages (E08 T6, design §1.6): Decisions of this committee on the committee page, and In the register on a resolution's page (a page that places it adds its route here).",
-    "routes": ["/committees", "/resolutions"],
+    "$comment": "The register’s entry points on other pages (E08 T6, design §1.6): In the register on a resolution’s page (a page that places it adds its route here). The committee page’s link became its Decisions tab (2026-12-15).",
+    "routes": ["/resolutions"],
     "prefixes": ["registerLinks"]
   },
   "imports": {

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { UserPlus } from 'lucide-react'
+import { Info, UserPlus } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
@@ -10,7 +10,7 @@ import {
 } from '@/api/generated/@tanstack/react-query.gen'
 import type { ForumPolicyResponse, ForumResponse, MemberResponse } from '@/api/generated/types.gen'
 import { PageHeader } from '@/components/page/PageHeader'
-import { ErrorState, LoadingState, pageStateFor } from '@/components/page/States'
+import { LoadingState, pageStateFor } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
@@ -18,27 +18,25 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { holds, useMyAccess } from '@/features/access/access'
 import { ao } from '@/features/actions/officer/messages'
 import { Tracker } from '@/features/actions/officer/Tracker'
-import { CommitteeDecisionsLink } from '@/features/decision-register/links'
+import { DecisionsTab } from '@/features/decision-register/CommitteeDecisions'
+import { seesCommitteeDecisions } from '@/features/decision-register/committee-access'
 import { MeetingsTab } from '@/features/meetings/MeetingsTab'
-import { rsm } from '@/features/resolutions/messages'
-import { readsRegister } from '@/features/resolutions/register'
-import { ResolutionsTab } from '@/features/resolutions/ResolutionsTab'
 import { mm } from '@/features/meetings/messages'
 import { useTerms } from '@/features/terms/terms'
 import { usePhone } from '@/lib/use-media-query'
+import { AboutSheet } from './AboutSheet'
 import { CloneForumDialog, DissolveForumDialog, EditForumDialog } from './ForumDialogs'
-import { FORUM_TABS, type ForumTab } from './forum-tabs'
-import { HistoryTab } from './HistoryTab'
+import { ForumFacts } from './ForumFacts'
+import { FORUM_TABS, type ForumSearch, type ForumTab } from './forum-tabs'
 import { ChangeRoleDialog, EndDialog, RenewDialog, WithdrawDialog } from './MemberDialogs'
 import { MembersTab } from './MembersTab'
 import { MemberSheet } from './MemberSheet'
 import { fm, fmt, fmv } from './messages'
-import { PolicyTab } from './PolicyTab'
 import { sm, smv } from './submission-messages'
 import { seesPapers } from './submissions'
 import { openPapersOptions } from './papers'
 import { SubmissionsTab } from './SubmissionsTab'
-import { formatDay, today } from './shared'
+import { today } from './shared'
 
 /** What a row menu or the page menu opened. */
 export type MemberAction = 'renew' | 'changeRole' | 'edit' | 'end' | 'withdraw'
@@ -47,26 +45,30 @@ type Open =
   { kind: 'add' } | { kind: 'clone' | 'editForum' | 'dissolve' } | { kind: MemberAction; member: MemberResponse }
 
 /**
- * `/committees/$forumId` (flow K2, ADR-0056): the committee's summary, its members on a chosen date with the quorum
- * that day, its meetings (Phase 4 E03, flow N1), every term of office in History, and the type's published policy to
- * read. Administrators and the committee's secretaries add and change members; administrators also clone, edit and
- * dissolve, from the page's ⋯ (a bottom sheet on phones; only Clone once dissolved). The tabs are underlined on desktop
+ * `/committees/$forumId` (flow K2, ADR-0056; redesigned 2026-12-15): the title with its type, classification and
+ * reporting line, a strip of what people come for (ForumFacts), then five tabs: Members (in office on a date, or every
+ * term), Meetings, Papers (officers), Decisions (members, officers and oversight) and Actions. "About this committee"
+ * opens a side sheet with its people, where it sits, its code and its rules. Administrators and the committee's
+ * secretaries add and change members; administrators also clone, edit and dissolve, from the page's ⋯ (only Clone once
+ * dissolved). On phones About, Add member and those sit in one ⋯ (a bottom sheet). The tabs are underlined on desktop
  * and pills on phones (redesign E09 T4); "Back to Committees" is the route's (`staticData.back`), above the title.
  */
 export function ForumPage({
   forumId,
-  tab,
-  onTab,
+  search,
+  onSearch,
 }: {
   forumId: string
-  tab?: ForumTab | undefined
-  onTab: (tab: ForumTab) => void
+  search: ForumSearch
+  onSearch: (next: ForumSearch) => void
 }) {
   const intl = useIntl()
   const terms = useTerms()
   const forum = useQuery(getForumOptions({ path: { forumId } }))
   const [on, setOn] = useState(today())
   const policy = useQuery({ ...getForumPolicyOptions({ path: { forumId }, query: { on } }), enabled: Boolean(on) })
+  // The strip's quorum and About read the policy today, whatever day Members shows (the same query when it is today).
+  const policyToday = useQuery(getForumPolicyOptions({ path: { forumId }, query: { on: today() } }))
   const [open, setOpen] = useState<Open>()
   const officer = forum.data ? seesPapers(forum.data) : false
   const papers = useQuery({ ...openPapersOptions(forumId), enabled: officer })
@@ -91,10 +93,59 @@ export function ForumPage({
   const close = () => {
     setOpen(undefined)
   }
-  // The resolution register (E06 T10, flow AC1): the officers, forums.manage and forum.read.
-  const register = readsRegister(f, holds(access.data, 'forum.read'))
+  // Decisions (2026-12-15): the register filtered to the committee, for its members, officers and oversight.
+  const decisions = seesCommitteeDecisions(f, access.data)
   // The action tracker (E07 T10, flow AN): its officers, members, forum.read and forums.manage; the server decides the rows.
   const tracker = Boolean(f.myRole) || f.canManage || holds(access.data, 'forum.read')
+  const shown: ForumTab =
+    search.tab &&
+    FORUM_TABS.includes(search.tab) &&
+    (search.tab !== 'submissions' || officer) &&
+    (search.tab !== 'resolutions' || decisions) &&
+    (search.tab !== 'actions' || tracker)
+      ? search.tab
+      : 'members'
+  const goTab = (next: ForumTab) => {
+    onSearch(next === 'members' ? {} : { tab: next })
+  }
+  const setAbout = (about: boolean) => {
+    const rest: ForumSearch = { ...search }
+    delete rest.about
+    onSearch(about ? { ...rest, about: true } : rest)
+  }
+  const waiting = papers.data?.filter((p) => p.status === 'QUEUED').length ?? 0
+  const addsMembers = f.canManageMembers && f.status === 'ACTIVE'
+  const aboutLabel = intl.formatMessage(fmt.about, terms)
+  const adminItems = f.canManage ? (
+    <>
+      <ResponsiveMenuItem
+        onSelect={() => {
+          setOpen({ kind: 'clone' })
+        }}
+      >
+        {intl.formatMessage(fm.clone)}
+      </ResponsiveMenuItem>
+      {f.status === 'ACTIVE' ? (
+        <>
+          <ResponsiveMenuItem
+            onSelect={() => {
+              setOpen({ kind: 'editForum' })
+            }}
+          >
+            {intl.formatMessage(fm.edit)}
+          </ResponsiveMenuItem>
+          <ResponsiveMenuItem
+            destructive
+            onSelect={() => {
+              setOpen({ kind: 'dissolve' })
+            }}
+          >
+            {intl.formatMessage(fm.dissolve)}
+          </ResponsiveMenuItem>
+        </>
+      ) : null}
+    </>
+  ) : null
 
   return (
     <section aria-labelledby="forum-title" className="flex flex-col gap-4">
@@ -104,64 +155,62 @@ export function ForumPage({
         status={<Badge tone={f.status === 'ACTIVE' ? 'ok' : 'neutral'}>{intl.formatMessage(fm[f.status])}</Badge>}
         description={<Summary forum={f} policy={policy.data} />}
         actions={
-          <>
-            <CommitteeDecisionsLink forum={f} />
-            {f.canManageMembers ? (
-              <Button
-                onClick={() => {
-                  setOpen({ kind: 'add' })
+          phone ? (
+            <ResponsiveMenu label={intl.formatMessage(fm.more)} size="icon" outline>
+              <ResponsiveMenuItem
+                onSelect={() => {
+                  setAbout(true)
                 }}
               >
-                <UserPlus aria-hidden="true" />
-                {intl.formatMessage(fm.addMember)}
-              </Button>
-            ) : null}
-            {f.canManage ? (
-              <ResponsiveMenu label={intl.formatMessage(fm.more)} size="icon" outline>
+                {aboutLabel}
+              </ResponsiveMenuItem>
+              {addsMembers ? (
                 <ResponsiveMenuItem
                   onSelect={() => {
-                    setOpen({ kind: 'clone' })
+                    setOpen({ kind: 'add' })
                   }}
                 >
-                  {intl.formatMessage(fm.clone)}
+                  {intl.formatMessage(fm.addMember)}
                 </ResponsiveMenuItem>
-                {f.status === 'ACTIVE' ? (
-                  <>
-                    <ResponsiveMenuItem
-                      onSelect={() => {
-                        setOpen({ kind: 'editForum' })
-                      }}
-                    >
-                      {intl.formatMessage(fm.edit)}
-                    </ResponsiveMenuItem>
-                    <ResponsiveMenuItem
-                      destructive
-                      onSelect={() => {
-                        setOpen({ kind: 'dissolve' })
-                      }}
-                    >
-                      {intl.formatMessage(fm.dissolve)}
-                    </ResponsiveMenuItem>
-                  </>
-                ) : null}
-              </ResponsiveMenu>
-            ) : null}
-          </>
+              ) : null}
+              {adminItems}
+            </ResponsiveMenu>
+          ) : (
+            <>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setAbout(true)
+                }}
+              >
+                <Info aria-hidden="true" />
+                {aboutLabel}
+              </Button>
+              {addsMembers ? (
+                <Button
+                  onClick={() => {
+                    setOpen({ kind: 'add' })
+                  }}
+                >
+                  <UserPlus aria-hidden="true" />
+                  {intl.formatMessage(fm.addMember)}
+                </Button>
+              ) : null}
+              {adminItems ? (
+                <ResponsiveMenu label={intl.formatMessage(fm.more)} size="icon" outline>
+                  {adminItems}
+                </ResponsiveMenu>
+              ) : null}
+            </>
+          )
         }
       />
+      <ForumFacts forum={f} policy={policyToday.data} officer={officer} tracker={tracker} onTab={goTab} />
       <Tabs
-        value={
-          tab &&
-          FORUM_TABS.includes(tab) &&
-          (tab !== 'submissions' || officer) &&
-          (tab !== 'resolutions' || register) &&
-          (tab !== 'actions' || tracker)
-            ? tab
-            : 'members'
-        }
+        value={shown}
         onValueChange={(value) => {
           const next = FORUM_TABS.find((t) => t === value)
-          if (next) onTab(next)
+          if (next) goTab(next)
         }}
       >
         <TabsList
@@ -173,15 +222,11 @@ export function ForumPage({
           <TabsTrigger value="meetings">{intl.formatMessage(mm.tab)}</TabsTrigger>
           {officer ? (
             <TabsTrigger value="submissions">
-              {papers.data?.length
-                ? intl.formatMessage(smv.tabCount, { count: papers.data.length })
-                : intl.formatMessage(sm.tab)}
+              {waiting ? intl.formatMessage(smv.tabCount, { count: waiting }) : intl.formatMessage(sm.tab)}
             </TabsTrigger>
           ) : null}
-          {register ? <TabsTrigger value="resolutions">{intl.formatMessage(rsm.tab)}</TabsTrigger> : null}
+          {decisions ? <TabsTrigger value="resolutions">{intl.formatMessage(fm.tabDecisions)}</TabsTrigger> : null}
           {tracker ? <TabsTrigger value="actions">{intl.formatMessage(ao.tab)}</TabsTrigger> : null}
-          <TabsTrigger value="history">{intl.formatMessage(fm.tabHistory)}</TabsTrigger>
-          <TabsTrigger value="policy">{intl.formatMessage(fm.tabPolicy)}</TabsTrigger>
         </TabsList>
         <TabsContent value="members" className="pt-4">
           <MembersTab
@@ -190,6 +235,10 @@ export function ForumPage({
             policyPending={policy.isPending}
             on={on}
             onDate={setOn}
+            view={search.view === 'every' ? 'every' : 'inOffice'}
+            onView={(view) => {
+              onSearch(view === 'every' ? { view: 'every' } : {})
+            }}
             onAction={act}
           />
         </TabsContent>
@@ -201,29 +250,39 @@ export function ForumPage({
             <SubmissionsTab forum={f} policy={policy.data} />
           </TabsContent>
         ) : null}
-        {register ? (
+        {decisions ? (
           <TabsContent value="resolutions" className="pt-4">
-            <ResolutionsTab forum={f} />
+            <DecisionsTab forum={f} />
           </TabsContent>
         ) : null}
         {tracker ? (
           <TabsContent value="actions" className="pt-4">
-            <Tracker forum={f} />
+            <Tracker forum={f} meeting={search.meeting} />
           </TabsContent>
         ) : null}
-        <TabsContent value="history" className="pt-4">
-          <HistoryTab forum={f} onAction={act} />
-        </TabsContent>
-        <TabsContent value="policy" className="pt-4">
-          {policy.isPending ? (
-            <LoadingState />
-          ) : policy.isError ? (
-            <ErrorState error={policy.error} onRetry={() => void policy.refetch()} />
-          ) : (
-            <PolicyTab policy={policy.data} />
-          )}
-        </TabsContent>
       </Tabs>
+      {search.about ? (
+        <AboutSheet
+          forum={f}
+          policy={policyToday.data}
+          policyError={policyToday.isError ? policyToday.error : undefined}
+          onRetry={() => void policyToday.refetch()}
+          onClose={() => {
+            setAbout(false)
+          }}
+          onEdit={
+            f.canManage && f.status === 'ACTIVE'
+              ? () => {
+                  setAbout(false)
+                  setOpen({ kind: 'editForum' })
+                }
+              : undefined
+          }
+          onMembers={() => {
+            onSearch({})
+          }}
+        />
+      ) : null}
       {open?.kind === 'add' ? <MemberSheet forum={f} policy={policy.data} onClose={close} /> : null}
       {open?.kind === 'edit' ? (
         <MemberSheet forum={f} policy={policy.data} member={open.member} onClose={close} />
@@ -241,39 +300,17 @@ export function ForumPage({
   )
 }
 
-/**
- * "Board committee · Confidential · Reports to: Board", then the secretaries, then how it was dissolved, if it was. The
- * classification is the committee's own, else its type's default.
- */
+/** "Board committee · Confidential · Reports to: Board". The classification is the committee's own, else its type's default. */
 function Summary({ forum, policy }: { forum: ForumResponse; policy?: ForumPolicyResponse }) {
   const intl = useIntl()
   const levels = useQuery(listClassificationLevelsOptions())
-  const names = forum.secretaries.map((s) => s.name)
   const classificationId = forum.classificationId ?? policy?.defaultClassificationId
   const classification = levels.data?.find((l) => l.id === classificationId)?.name
-  const line = [
+  return [
     forum.typeName,
     classification,
     forum.parentName ? intl.formatMessage(fmv.reportsTo, { name: forum.parentName }) : undefined,
   ]
     .filter(Boolean)
     .join(' · ')
-  return (
-    <span className="flex flex-col gap-1">
-      <span>{line}</span>
-      <span>
-        {names.length
-          ? intl.formatMessage(fmv.secretaries, { count: names.length, names: intl.formatList(names) })
-          : intl.formatMessage(fm.noSecretary)}
-      </span>
-      {forum.status === 'DISSOLVED' && forum.dissolvedOn ? (
-        <span>
-          {intl.formatMessage(fmv.dissolved, {
-            date: formatDay(intl, forum.dissolvedOn),
-            reason: forum.dissolvedReason ?? '',
-          })}
-        </span>
-      ) : null}
-    </span>
-  )
 }

@@ -70,7 +70,7 @@ export function Badge({
 
 /**
  * The action status pill (Rules §11): ▲ Overdue / Off track (red), ● Due soon / At risk / No recent update (amber),
- * ✓ On track (green), ◐ Done, to be verified (blue), Closed and Cancelled (grey), Draft (dashed). A key sits under every
+ * ✓ On track (green), ◐ Marked done (blue), Closed and Cancelled (grey), Draft (dashed). A key sits under every
  * list of them (`RagKey`).
  */
 export type PillTone = 'red' | 'amber' | 'green' | 'blue' | 'grey' | 'draft'

@@ -71,6 +71,10 @@ textarea{font-family:inherit}
         <span class="lbl" style="flex: 1">Inbox</span>
         <span class="lbl" style="font-size: 12px; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums">8</span>
       </a>
+      <a href="MyMeetings.dc.html" class="nav-item" title="Meetings" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 6px; text-decoration: none; color: var(--fg)">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path></svg>
+        <span class="lbl">Meetings</span>
+      </a>
       <a href="Saved.dc.html" class="nav-item" title="Saved searches" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 6px; text-decoration: none; color: var(--fg)">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>
         <span class="lbl">Saved searches</span>
@@ -152,14 +156,14 @@ textarea{font-family:inherit}
         <sc-if value="{{canEdit}}" hint-placeholder-val="{{true}}">
           <button type="button" class="ghost" onClick="{{openNewTop}}" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-size: 13px; font-weight: 500; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.05)">
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
-            New top unit
+            Add top unit
           </button>
         </sc-if>
       </div>
 
       <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px">
         <!-- Tree -->
-        <nav aria-label="Units" style="flex: 0 1 300px; min-width: 240px; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card)">
+        <nav aria-label="Units" style="position: sticky; top: 16px; max-height: calc(100vh - 32px); flex: 0 1 300px; min-width: 240px; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card)">
           <div style="padding: 10px; border-bottom: 1px solid var(--border)">
             <label style="position: relative; display: flex; align-items: center">
               <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Find a unit</span>
@@ -168,7 +172,7 @@ textarea{font-family:inherit}
             </label>
           </div>
           <div style="padding: 8px 4px 6px 12px; font-size: 12px; font-weight: 500; color: var(--muted-fg)">Units</div>
-          <ul role="tree" aria-label="Units" style="list-style: none; margin: 0; padding: 0 6px 8px">
+          <ul role="tree" aria-label="Units" style="list-style: none; margin: 0; padding: 0 6px 8px; overflow-y: auto; min-height: 0">
             <sc-for list="{{tree}}" as="n" hint-placeholder-count="10">
               <li role="treeitem" aria-expanded="{{n.ariaExp}}" aria-selected="{{n.ariaSel}}" aria-level="{{n.level}}" style="{{n.rowStyle}}">
                 <sc-if value="{{n.hasKids}}" hint-placeholder-val="{{true}}">
@@ -239,7 +243,6 @@ textarea{font-family:inherit}
                       <th scope="col" style="height: 40px; padding: 0 16px; font-weight: 500">Position</th>
                       <th scope="col" style="padding: 0 12px; font-weight: 500">Held by</th>
                       <th scope="col" style="padding: 0 12px; font-weight: 500; width: 120px">Since</th>
-                      <th scope="col" style="padding: 0 16px 0 12px; font-weight: 500; width: 40px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Open</span></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -247,7 +250,7 @@ textarea{font-family:inherit}
                       <tr class="lrow" style="border-top: 1px solid var(--hover)">
                         <td style="padding: 10px 16px; vertical-align: middle">
                           <span style="display: flex; align-items: center; gap: 8px">
-                            <a href="Position.dc.html" style="font-weight: 500; color: var(--fg); text-decoration: none">{{p.title}}</a>
+                            <a href="Position.dc.html" style="font-weight: 500; color: var(--fg); text-decoration: underline; text-decoration-color: var(--border-strong, var(--border)); text-underline-offset: 4px">{{p.title}}</a>
                             <sc-if value="{{p.head}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; background: var(--muted); font-size: 11px; font-weight: 500">Head</span></sc-if>
                           </span>
                           <sc-if value="{{p.hasCode}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: var(--muted-fg); font-family: 'Geist Mono', ui-monospace, monospace">{{p.code}}</span></sc-if>
@@ -261,9 +264,6 @@ textarea{font-family:inherit}
                           </sc-if>
                         </td>
                         <td style="padding: 0 12px; color: var(--muted-fg); white-space: nowrap">{{p.since}}</td>
-                        <td style="padding: 0 16px 0 12px; text-align: right">
-                          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--muted-fg)"><path d="m9 18 6-6-6-6"></path></svg>
-                        </td>
                       </tr>
                     </sc-for>
                   </tbody>
@@ -281,7 +281,7 @@ textarea{font-family:inherit}
               <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px">
                 <sc-for list="{{subunits}}" as="s" hint-placeholder-count="2">
                   <button type="button" onClick="{{s.pick}}" class="ghost" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--fg); text-align: left; cursor: pointer">
-                    <span style="font-weight: 500">{{s.name}}</span>
+                    <span style="font-weight: 500; text-decoration: underline; text-decoration-color: var(--border-strong, var(--border)); text-underline-offset: 4px">{{s.name}}</span>
                     <span style="font-size: 12px; color: var(--muted-fg)">{{s.meta}}</span>
                   </button>
                 </sc-for>
@@ -473,7 +473,7 @@ class Component extends DCLogic {
       title: p[0], holder: p[1] || 'Vacant', since: p[2] || '—', head: p[3], code: p[4], hasCode: !!p[4],
       filled: !!p[1], vacant: !p[1], initials: p[1] ? p[1].split(' ').map((x) => x[0]).join('') : ''
     }));
-    const subunits = kids(sel).map((k) => { const n = kids(k.id).length; return { name: k.name, meta: k.code + (n ? ' · ' + n + (n === 1 ? ' sub-unit' : ' sub-units') : ''), pick: () => pickUnit(k.id) }; });
+    const subunits = kids(sel).map((k) => { const n = kids(k.id).length; return { name: k.name, meta: k.code + (n ? ' · Sub-units: ' + n : ''), pick: () => pickUnit(k.id) }; });
     const vacant = positions.filter((p) => p.vacant).length;
     const menuOpen = !!st.menu;
     const closeMenu = () => this.setState({ menu: false });
@@ -557,7 +557,7 @@ class Component extends DCLogic {
       themeClass: (this.state && this.state.theme) || this.props.theme || 'system',
       canEdit: this.props.canEdit !== false,
       tree: tree,
-      unit: { name: u.name, code: u.code, since: u.since, summary: positions.length + (positions.length === 1 ? ' position' : ' positions') + (vacant ? ', ' + vacant + ' vacant' : '') },
+      unit: { name: u.name, code: u.code, since: u.since, summary: 'Positions: ' + positions.length + (vacant ? ' · Vacant: ' + vacant : '') },
       crumbs: path.map((q) => ({ name: q.name, pick: () => pickUnit(q.id) })),
       histOpen: !!st.hist, histAria: st.hist ? 'true' : 'false', toggleHist: () => this.setState({ hist: !st.hist }),
       histChev: 'transition: transform 0.15s; color: var(--muted-fg); transform: rotate(' + (st.hist ? '90deg' : '0') + ')',

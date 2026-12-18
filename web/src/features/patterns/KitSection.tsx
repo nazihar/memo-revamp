@@ -62,7 +62,7 @@ const m = defineMessages({
   offTrack: { id: 'patterns.kit.pill.offTrack', defaultMessage: 'Off track' },
   atRisk: { id: 'patterns.kit.pill.atRisk', defaultMessage: 'At risk' },
   onTrack: { id: 'patterns.kit.pill.onTrack', defaultMessage: 'On track' },
-  toVerify: { id: 'patterns.kit.pill.toVerify', defaultMessage: 'Done, to be verified' },
+  toVerify: { id: 'patterns.kit.pill.toVerify', defaultMessage: 'Marked done' },
   closed: { id: 'patterns.kit.pill.closed', defaultMessage: 'Closed' },
   pillDraft: { id: 'patterns.kit.pill.draft', defaultMessage: 'Draft' },
   surfaces: { id: 'patterns.kit.surfaces', defaultMessage: 'Cards, alerts and loading' },

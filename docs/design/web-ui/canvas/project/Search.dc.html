@@ -71,6 +71,10 @@ textarea{font-family:inherit}
         <span class="lbl" style="flex: 1">Inbox</span>
         <span class="lbl" style="font-size: 12px; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums">8</span>
       </a>
+      <a href="MyMeetings.dc.html" class="nav-item" title="Meetings" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 6px; text-decoration: none; color: var(--fg)">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path></svg>
+        <span class="lbl">Meetings</span>
+      </a>
       <a href="Saved.dc.html" class="nav-item" title="Saved searches" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 6px; text-decoration: none; color: var(--fg)">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>
         <span class="lbl">Saved searches</span>
@@ -155,32 +159,61 @@ textarea{font-family:inherit}
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>
             Saved searches
           </a>
+          <sc-if value="{{searching}}" hint-placeholder-val="{{true}}">
           <button type="button" class="ghost" aria-haspopup="dialog" onClick="{{openSave}}" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-size: 13px; font-weight: 500; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.05)">
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>
             Save this search
           </button>
+          </sc-if>
         </div>
       </div>
 
-      <!-- Query -->
-      <form role="search" novalidate onSubmit="{{noop}}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
-        <label style="position: relative; display: flex; align-items: center; flex: 1 1 360px; min-width: 0">
+      <!-- Query: the words alone; the results follow them as they are typed (300 ms rest), and on Enter. Where to look is a filter -->
+      <form role="search" novalidate onSubmit="{{noop}}" style="display: flex">
+        <label style="position: relative; display: flex; align-items: center; flex: 1 1 auto; min-width: 0; max-width: 760px">
           <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Words to find</span>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--muted-fg); position: absolute; left: 12px"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-          <input type="search" value="Meghna valuation" style="width: 100%; height: 36px; padding: 0 12px 0 36px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: 15px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); outline: none">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--muted-fg); position: absolute; left: 12px; pointer-events: none"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <input type="search" value="{{q}}" onChange="{{typeQ}}" placeholder="Search memos by words or number…" style="width: 100%; height: 40px; padding: 0 12px 0 38px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: 15px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); outline: none">
         </label>
-        <fieldset style="margin: 0; padding: 0; border: 0; display: flex; align-items: center; gap: 8px">
-          <legend style="float: left; margin-right: 4px; padding: 0; font-size: 13px; color: var(--muted-fg)">Search in</legend>
-          <sc-for list="{{sources}}" as="s" hint-placeholder-count="3">
-            <label style="{{s.style}}">
-              <input type="checkbox" checked="{{s.on}}" onChange="{{s.toggle}}" style="margin: 0; width: 14px; height: 14px; accent-color: var(--primary)">
-              {{s.label}}
-            </label>
-          </sc-for>
-        </fieldset>
-        <button type="submit" style="height: 36px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--primary); color: var(--primary-fg); font-size: 14px; font-weight: 500; cursor: pointer">Search</button>
       </form>
 
+      <!-- Before any words: recent searches, saved searches, and what can be searched -->
+      <sc-if value="{{starting}}" hint-placeholder-val="{{false}}">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; max-width: 980px">
+          <section aria-labelledby="s-recent" style="display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px">
+              <h2 id="s-recent" style="margin: 0; font-size: 14px; font-weight: 600">Recent searches</h2>
+              <sc-if value="{{hasRecent}}" hint-placeholder-val="{{true}}">
+                <button type="button" class="ghost" onClick="{{clearRecent}}" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2); font-size: 12px; font-weight: 500; cursor: pointer">Clear</button>
+              </sc-if>
+            </div>
+            <sc-if value="{{hasRecent}}" hint-placeholder-val="{{true}}">
+              <ul style="list-style: none; margin: 0 -8px; padding: 0">
+                <sc-for list="{{recent}}" as="rc" hint-placeholder-count="3">
+                  <li><button type="button" class="ghost" onClick="{{rc.run}}" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: var(--fg); font-size: 14px; text-align: left; cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: var(--muted-fg)"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{rc.text}}</span></button></li>
+                </sc-for>
+              </ul>
+            </sc-if>
+            <sc-if value="{{noRecent}}" hint-placeholder-val="{{false}}">
+              <p style="margin: 0; font-size: 13px; color: var(--muted-fg)">The words you search for appear here until you close the page.</p>
+            </sc-if>
+          </section>
+          <section aria-labelledby="s-saved" style="display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--card)">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px">
+              <h2 id="s-saved" style="margin: 0; font-size: 14px; font-weight: 600">Saved searches</h2>
+              <a href="Saved.dc.html" style="font-size: 12px; font-weight: 500; color: var(--text-2)">All saved searches</a>
+            </div>
+            <ul style="list-style: none; margin: 0 -8px; padding: 0">
+              <sc-for list="{{saved}}" as="sv" hint-placeholder-count="3">
+                <li><button type="button" class="ghost" onClick="{{sv.run}}" style="display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 8px; border: 0; border-radius: 6px; background: transparent; color: var(--fg); text-align: left; cursor: pointer"><span style="padding-top: 3px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: var(--muted-fg)"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 14px; font-weight: 500">{{sv.name}}</span><span style="font-size: 12px; color: var(--muted-fg)">{{sv.line}}</span></span></button></li>
+              </sc-for>
+            </ul>
+          </section>
+        </div>
+        <p style="margin: 0; font-size: 13px; color: var(--muted-fg)">Words are found in a memo’s details, notes and documents. A memo number, like <span style="font-family: 'Geist Mono', ui-monospace, monospace; color: var(--text-2)">CR/2026/0142</span>, finds that memo. Only memos you are cleared to read are shown.</p>
+      </sc-if>
+
+      <sc-if value="{{searching}}" hint-placeholder-val="{{true}}">
       <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px">
 
         <!-- Filters -->
@@ -247,12 +280,7 @@ textarea{font-family:inherit}
               <button type="button" class="ghost" onClick="{{clearFilters}}" style="height: 24px; padding: 0 6px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2); font-size: 12px; font-weight: 500; cursor: pointer">Clear filters</button>
             </sc-if>
             <span style="flex: 1"></span>
-            <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted-fg)">Sort
-              <select onChange="{{onSort}}" style="height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-family: inherit; font-size: 13px">
-                <option value="relevance">Relevance</option>
-                <option value="newest">Newest</option>
-              </select>
-            </label>
+            <button type="button" onClick="{{toggleSort}}" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg); font-size: 13px; font-weight: 500; color: var(--fg); cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.05)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg><span style="color: var(--muted-fg); font-weight: 400">Sort:</span> {{sortLabel}}</button>
           </div>
 
           <sc-if value="{{hasResults}}" hint-placeholder-val="{{true}}">
@@ -260,7 +288,7 @@ textarea{font-family:inherit}
               <sc-for list="{{results}}" as="r" hint-placeholder-count="6">
                 <li class="lrow" style="{{r.rowStyle}}">
                   <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px">
-                    <a href="{{r.href}}" style="font-size: 15px; font-weight: 500; color: var(--fg); text-decoration: none">{{r.subject}}</a>
+                    <a href="{{r.href}}" style="font-size: 15px; font-weight: 500; color: var(--fg); text-decoration: none"><sc-for list="{{r.subject}}" as="p" hint-placeholder-count="3"><sc-if value="{{p.match}}" hint-placeholder-val="{{false}}"><mark style="padding: 0 1px; border-radius: 3px; background: var(--warn-bg); color: inherit; font-weight: 600">{{p.text}}</mark></sc-if><sc-if value="{{p.plain}}" hint-placeholder-val="{{true}}">{{p.text}}</sc-if></sc-for></a>
                     <span style="{{r.statusStyle}}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.icon}}"></path></svg>{{r.status}}</span>
                     <sc-if value="{{r.imported}}" hint-placeholder-val="{{false}}">
                       <span style="display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; background: var(--muted); color: var(--text-2); font-size: 11px; font-weight: 500">Imported</span>
@@ -272,10 +300,9 @@ textarea{font-family:inherit}
                     <span aria-hidden="true">·</span><span>{{r.unit}}</span>
                     <span aria-hidden="true">·</span><span>Updated {{r.updated}}</span>
                   </div>
-                  <p style="margin: 2px 0 0; font-size: 13px; line-height: 20px; color: var(--text-1)">
-                    <sc-for list="{{r.snippet}}" as="p" hint-placeholder-count="3"><sc-if value="{{p.match}}" hint-placeholder-val="{{false}}"><mark style="padding: 0 2px; border-radius: 3px; background: var(--warn-bg); color: var(--fg); font-weight: 600">{{p.text}}</mark></sc-if><sc-if value="{{p.plain}}" hint-placeholder-val="{{true}}">{{p.text}}</sc-if></sc-for>
-                  </p>
-                  <span style="font-size: 12px; color: var(--muted-fg)">{{r.foundIn}}</span>
+                  <sc-if value="{{r.hasWhere}}" hint-placeholder-val="{{true}}">
+                    <p style="margin: 2px 0 0; font-size: 13px; line-height: 20px; color: var(--text-1); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden"><span style="color: var(--muted-fg)">{{r.where}}: </span><sc-for list="{{r.snippet}}" as="p" hint-placeholder-count="3"><sc-if value="{{p.match}}" hint-placeholder-val="{{false}}"><mark style="padding: 0 1px; border-radius: 3px; background: var(--warn-bg); color: inherit; font-weight: 600">{{p.text}}</mark></sc-if><sc-if value="{{p.plain}}" hint-placeholder-val="{{true}}">{{p.text}}</sc-if></sc-for></p>
+                  </sc-if>
                 </li>
               </sc-for>
             </ul>
@@ -288,12 +315,13 @@ textarea{font-family:inherit}
           <sc-if value="{{noResults}}" hint-placeholder-val="{{false}}">
             <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 48px 24px; border: 1px dashed var(--border); border-radius: 10px; text-align: center">
               <span style="font-weight: 500; font-size: 16px">No memos match</span>
-              <span style="font-size: 14px; color: var(--muted-fg); max-width: 420px">Check the spelling, remove filters, or search all of the memo’s text.</span>
+              <span style="font-size: 14px; color: var(--muted-fg); max-width: 420px">Check the spelling, or remove filters.</span>
               <button type="button" onClick="{{clearFilters}}" style="height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-size: 13px; font-weight: 500; cursor: pointer">Clear filters</button>
             </div>
           </sc-if>
         </section>
       </div>
+      </sc-if>
     </main>
   </div>
 
@@ -356,45 +384,41 @@ class Component extends DCLogic {
   data() {
     const S = (t) => t.split('*').map((text, i) => ({ text: text, match: i % 2 === 1, plain: i % 2 === 0 }));
     return [
-      { id: 'r1', iso: '2026-11-16', subject: 'Credit line renewal for Meghna Agro', number: 'CR/2026/0142', status: 'In review', type: 'Credit proposal', unit: 'Corporate Banking', updated: '16 Nov 2026', order: 1, src: 'notes', foundIn: 'Found in: a note by Sadia Islam', href: 'Memo.dc.html', snippet: S('…Updated *valuation* from the panel valuer is attached. Security cover is now 1.4×. Recommend renewal…') },
-      { id: 'r2', iso: '2026-10-03', subject: 'Meghna Agro collateral revaluation', number: 'RSK/2026/0031', status: 'Closed', type: 'General memo', unit: 'Credit Risk', updated: '3 Oct 2026', order: 3, src: 'documents', foundIn: 'Found in: the document', href: '#', snippet: S('…the panel *valuation* of the Narsingdi warehouse held as security for *Meghna* Agro Ltd. puts the market value at…') },
-      { id: 'r3', iso: '2025-12-02', subject: 'Credit line for Meghna Agro, 2025', number: 'CR/2025/0388', status: 'Approved', type: 'Credit proposal', unit: 'Corporate Banking', updated: '2 Dec 2025', order: 4, src: 'metadata', foundIn: 'Found in: details', href: '#', snippet: S('Borrower: *Meghna* Agro Ltd. · Facility: revolving credit line · BDT 250,000,000') },
-      { id: 'r4', iso: '2026-07-28', subject: 'Agro sector exposure limits', number: 'RSK/2026/0012', status: 'Closed', type: 'Policy', unit: 'Credit Risk', updated: '28 Jul 2026', order: 5, src: 'documents', foundIn: 'Found in: an attachment, Exposure by borrower.xlsx', href: '#', snippet: S('…largest exposures, including *Meghna* Agro and two related borrowers, stay within…') },
-      { id: 'r5', iso: '2026-02-14', subject: 'Panel valuer appointments 2026', number: 'PRC/2026/0040', status: 'Approved', type: 'Procurement', unit: 'Procurement', updated: '14 Feb 2026', order: 6, src: 'metadata', foundIn: 'Found in: details', href: '#', snippet: S('Scope: property and collateral *valuation* services for the credit division…') },
-      { id: 'r6', iso: '2019-04-09', subject: 'Meghna Agro overdraft', number: 'CR/2019/1180', status: 'Approved', type: 'Credit proposal', unit: 'Corporate Banking', updated: '9 Apr 2019', order: 2, src: 'documents', foundIn: 'Found in: the document', href: 'Imported.dc.html', imported: true, snippet: S('…overdraft facility for *Meghna* Agro Ltd. against hypothecation of stock, subject to annual *valuation*…') }
+      { id: 'r1', iso: '2026-11-16', subject: S('Credit line renewal for *Meghna* Agro'), number: 'CR/2026/0142', status: 'In review', type: 'Credit proposal', unit: 'Corporate Banking', updated: '16 Nov 2026', order: 1, src: 'notes', where: 'In a note by Sadia Islam', href: 'Memo.dc.html', snippet: S('…Updated *valuation* from the panel valuer is attached. Security cover is now 1.4×. Recommend renewal…') },
+      { id: 'r2', iso: '2026-10-03', subject: S('*Meghna* Agro collateral revaluation'), number: 'RSK/2026/0031', status: 'Closed', type: 'General memo', unit: 'Credit Risk', updated: '3 Oct 2026', order: 3, src: 'documents', where: 'In the document', href: '#', snippet: S('…the panel *valuation* of the Narsingdi warehouse held as security for *Meghna* Agro Ltd. puts the market value at…') },
+      { id: 'r3', iso: '2025-12-02', subject: S('Credit line for *Meghna* Agro, 2025'), number: 'CR/2025/0388', status: 'Approved', type: 'Credit proposal', unit: 'Corporate Banking', updated: '2 Dec 2025', order: 4, src: 'metadata', where: '', href: '#', snippet: [] },
+      { id: 'r4', iso: '2026-07-28', subject: S('Agro sector exposure limits'), number: 'RSK/2026/0012', status: 'Closed', type: 'Policy', unit: 'Credit Risk', updated: '28 Jul 2026', order: 5, src: 'documents', where: 'In Exposure by borrower.xlsx', href: '#', snippet: S('…largest exposures, including *Meghna* Agro and two related borrowers, stay within…') },
+      { id: 'r5', iso: '2026-02-14', subject: S('Panel valuer appointments 2026'), number: 'PRC/2026/0040', status: 'Approved', type: 'Procurement', unit: 'Procurement', updated: '14 Feb 2026', order: 6, src: 'metadata', where: 'In the details', href: '#', snippet: S('Scope: property and collateral *valuation* services for the credit division…') },
+      { id: 'r6', iso: '2019-04-09', subject: S('*Meghna* Agro overdraft'), number: 'CR/2019/1180', status: 'Approved', type: 'Credit proposal', unit: 'Corporate Banking', updated: '9 Apr 2019', order: 2, src: 'documents', where: 'In the document', href: 'Imported.dc.html', imported: true, snippet: S('…overdraft facility for *Meghna* Agro Ltd. against hypothecation of stock, subject to annual *valuation*…') }
     ];
   }
   renderVals() {
     const st = this.state || {};
-    const sel = st.sel || { status: {}, type: {}, unit: {} };
-    const sources = st.sources || { metadata: true, notes: true, documents: true };
+    const q = st.q !== undefined ? st.q : 'Meghna valuation';
+    const searching = q.trim() !== '';
+    const sel = st.sel || { src: {}, status: {}, type: {}, unit: {} };
     const origin = st.origin || 'all';
     const sort = st.sort || 'relevance';
     const all = this.data();
     const inFacet = (key, r) => { const s = sel[key]; const on = Object.keys(s).filter((k) => s[k]); return on.length === 0 || on.indexOf(r[key]) >= 0; };
-    const base = all.filter((r) => sources[r.src] && (origin === 'all' || (origin === 'imported' ? r.imported : !r.imported)));
-    const shown = base.filter((r) => inFacet('status', r) && inFacet('type', r) && inFacet('unit', r))
+    const base = all.filter((r) => origin === 'all' || (origin === 'imported' ? r.imported : !r.imported));
+    const shown = base.filter((r) => inFacet('src', r) && inFacet('status', r) && inFacet('type', r) && inFacet('unit', r))
       .slice().sort(sort === 'newest' ? (a, b) => b.iso.localeCompare(a.iso) : (a, b) => a.order - b.order);
-
     const setFacet = (key, value) => { const next = JSON.parse(JSON.stringify(sel)); next[key][value] = !next[key][value]; this.setState({ sel: next }); };
-    const facetDefs = [{ key: 'status', title: 'Status' }, { key: 'type', title: 'Type' }, { key: 'unit', title: 'Unit' }];
+    const SRC = { metadata: 'Details', notes: 'Notes', documents: 'Documents' };
+    const facetDefs = [{ key: 'src', title: 'Found in' }, { key: 'status', title: 'Status' }, { key: 'type', title: 'Type' }, { key: 'unit', title: 'Unit' }];
+    const labelOf = (key, v) => key === 'src' ? SRC[v] : v;
     const facets = facetDefs.map((f) => {
       const values = [];
-      base.forEach((r) => { if (values.indexOf(r[f.key]) < 0) values.push(r[f.key]); });
+      (f.key === 'src' ? ['metadata', 'notes', 'documents'] : []).concat(base.map((r) => r[f.key])).forEach((v) => { if (values.indexOf(v) < 0 && base.some((r) => r[f.key] === v)) values.push(v); });
       return {
         title: f.title,
-        options: values.map((v) => ({
-          label: v,
-          count: String(base.filter((r) => r[f.key] === v).length),
-          on: !!sel[f.key][v],
-          toggle: () => setFacet(f.key, v)
-        }))
+        options: values.map((v) => ({ label: labelOf(f.key, v), count: String(base.filter((r) => r[f.key] === v).length), on: !!sel[f.key][v], toggle: () => setFacet(f.key, v) }))
       };
-    });
+    }).filter((f) => f.options.length > 1);
     const chips = [];
-    facetDefs.forEach((f) => Object.keys(sel[f.key]).forEach((v) => { if (sel[f.key][v]) chips.push({ label: f.title + ': ' + v, removeLabel: 'Remove filter ' + f.title + ' ' + v, remove: () => setFacet(f.key, v) }); }));
+    facetDefs.forEach((f) => Object.keys(sel[f.key]).forEach((v) => { if (sel[f.key][v]) chips.push({ label: f.title + ': ' + labelOf(f.key, v), removeLabel: 'Remove filter ' + f.title + ' ' + labelOf(f.key, v), remove: () => setFacet(f.key, v) }); }));
     if (origin !== 'all') chips.push({ label: origin === 'imported' ? 'Imported' : 'Created here', removeLabel: 'Remove origin filter', remove: () => this.setState({ origin: 'all' }) });
-
     const statusStyles = {
       'In review': 'border: 1px solid var(--info-border); background: var(--info-bg); color: var(--info-fg)',
       'Approved': 'border: 1px solid var(--ok-border); background: var(--ok-bg); color: var(--ok-fg)',
@@ -405,23 +429,30 @@ class Component extends DCLogic {
       'Approved': 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0m7 0 2 2 4-4',
       'Closed': 'M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4'
     };
+    // Before any words: the recent searches (this page only, never stored), and the saved ones.
+    const recentTerms = st.recentCleared ? [] : ['Meghna valuation', 'CR/2026/0142', 'panel valuer'];
+    const recent = recentTerms.map((t) => ({ text: t, run: () => this.setState({ q: t }) }));
+    const saved = [
+      { name: 'Meghna Agro, all memos', line: '“Meghna” · Newest first', q: 'Meghna' },
+      { name: 'Credit proposals in review', line: 'Type: Credit proposal · Status: In review', q: 'credit' },
+      { name: 'Valuations this year', line: '“valuation” · From 1 Jan 2026', q: 'valuation' }
+    ].map((s) => Object.assign({}, s, { run: () => this.setState({ q: s.q }) }));
     const results = shown.map((r, i) => Object.assign({}, r, {
       imported: !!r.imported,
+      hasWhere: r.snippet.length > 0,
       rowStyle: 'display: flex; flex-direction: column; gap: 4px; padding: 12px 16px' + (i > 0 ? '; border-top: 1px solid var(--hover)' : ''),
       statusStyle: 'display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: 6px; font-size: 11px; font-weight: 500; ' + (statusStyles[r.status] || 'border: 1px solid var(--border); background: var(--muted); color: var(--text-2)'),
       icon: statusIcons[r.status]
     }));
-    const srcDefs = [{ id: 'metadata', label: 'Details' }, { id: 'notes', label: 'Notes' }, { id: 'documents', label: 'Documents' }];
 
     const saveOpen = !!st.saveOpen;
-    const saveName = st.saveName !== undefined ? st.saveName : 'Meghna valuation';
+    const saveName = st.saveName !== undefined ? st.saveName : q;
     const saveTried = !!st.saveTried;
     const nameEmpty = !saveName.trim();
     const nameLong = saveName.length > 100;
     const atLimit = !!this.props.atLimit;
     const saveError = saveTried && (nameEmpty || nameLong);
-    const summary = [{ text: '“Meghna valuation”', strong: true }]
-      .concat([{ text: 'In: ' + srcDefs.filter((x) => sources[x.id]).map((x) => x.label).join(', '), strong: false }])
+    const summary = [{ text: '“' + q.trim() + '”', strong: true }]
       .concat(chips.map((c) => ({ text: c.label, strong: false })))
       .concat([{ text: (st.sort || 'relevance') === 'newest' ? 'Newest first' : 'Relevance', strong: false }])
       .map((c) => ({ text: c.text, style: 'display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; ' + (c.strong ? 'background: var(--muted); color: var(--fg); font-weight: 600' : 'border: 1px solid var(--border); color: var(--text-2)') }));
@@ -433,17 +464,22 @@ class Component extends DCLogic {
     return {
       themeClass: (this.state && this.state.theme) || this.props.theme || 'system',
       noop: (e) => { if (e && e.preventDefault) e.preventDefault(); },
-      sources: srcDefs.map((s) => ({
-        label: s.label, on: !!sources[s.id],
-        style: 'display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; font-size: 13px; cursor: pointer; ' + (sources[s.id] ? 'border: 1px solid var(--border-strong); background: var(--muted); color: var(--fg)' : 'border: 1px solid var(--border); background: var(--bg); color: var(--muted-fg)'),
-        toggle: () => { const n = Object.assign({}, sources); n[s.id] = !n[s.id]; this.setState({ sources: n }); }
-      })),
+      q: q,
+      typeQ: (e) => this.setState({ q: e && e.target ? e.target.value : '' }),
+      searching: searching,
+      starting: !searching,
+      recent: recent,
+      hasRecent: recent.length > 0,
+      noRecent: recent.length === 0,
+      clearRecent: () => this.setState({ recentCleared: true }),
+      saved: saved,
+      sortLabel: sort === 'newest' ? 'Newest first' : 'Relevance',
+      toggleSort: () => this.setState({ sort: sort === 'newest' ? 'relevance' : 'newest' }),
       facets: facets,
       origins: [{ id: 'all', label: 'All memos' }, { id: 'native', label: 'Created here' }, { id: 'imported', label: 'Imported' }].map((o) => ({ label: o.label, on: o.id === origin, pick: () => this.setState({ origin: o.id }) })),
       chips: chips,
       hasChips: chips.length > 0,
-      clearFilters: () => this.setState({ sel: { status: {}, type: {}, unit: {} }, origin: 'all' }),
-      onSort: (e) => this.setState({ sort: e && e.target ? e.target.value : 'relevance' }),
+      clearFilters: () => this.setState({ sel: { src: {}, status: {}, type: {}, unit: {} }, origin: 'all' }),
       saveOpen: saveOpen,
       openSave: () => this.setState({ saveOpen: true, saveTried: false, savedToast: false }),
       closeSave: closeSave,

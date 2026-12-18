@@ -299,6 +299,7 @@ const searchPage: SearchPageView = {
       memoId: 'm1',
       number: 'CR/2016/0108',
       subject: 'Working capital line for Meghna Agro',
+      title: [{ text: 'Working capital line for Meghna Agro', match: false }],
       typeId: 't1',
       typeName: 'Credit proposal',
       status: 'APPROVED',
@@ -316,7 +317,7 @@ const searchPage: SearchPageView = {
   ],
   count: 1,
   capped: false,
-  facets: { status: [{ value: 'APPROVED', label: 'APPROVED', count: 1 }], type: [], unit: [] },
+  facets: { status: [{ value: 'APPROVED', label: 'APPROVED', count: 1 }], type: [], unit: [], source: [] },
   cursor: null,
 }
 

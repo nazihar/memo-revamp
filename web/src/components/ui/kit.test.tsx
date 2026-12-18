@@ -261,7 +261,7 @@ describe('Badge, StatusPill, Alert, Skeleton', () => {
         <Badge tone="overdue">Overdue 1 day</Badge>
         <Badge tone="muted">Recommended</Badge>
         <StatusPill tone="blue" data-rag="BLUE">
-          Done, to be verified
+          Marked done
         </StatusPill>
       </>,
     )
@@ -270,7 +270,7 @@ describe('Badge, StatusPill, Alert, Skeleton', () => {
     expect(overdue).toHaveClass('bg-destructive')
     expect(overdue.querySelector('svg')).not.toBeNull()
     expect(screen.getByText('Recommended').querySelector('svg')).toBeNull()
-    const pill = screen.getByText('Done, to be verified')
+    const pill = screen.getByText('Marked done')
     expect(pill).toHaveAttribute('data-rag', 'BLUE')
     expect(pill.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
   })

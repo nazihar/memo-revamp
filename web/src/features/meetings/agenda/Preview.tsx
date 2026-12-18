@@ -1,11 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { Eye, FileText } from 'lucide-react'
+import { FileText } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { previewAgendaAsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { MemberItemResponse } from '@/api/generated/types.gen'
 import { ErrorState, LoadingState } from '@/components/page/States'
-import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { useTerms } from '@/features/terms/terms'
@@ -13,80 +12,62 @@ import { om, omv } from '@/features/meetings/declarations/officer-messages'
 import { allItems, localTime } from './draft'
 import { ap, apv, purposeLabels } from './messages'
 import { agendaRefusal } from './problems'
-import { useAgenda, type Person } from './useAgenda'
+import { bm } from './builder-messages'
+import { useAgenda } from './useAgenda'
 
-/** "Preview as… [person]" (flow O4): the draft as that person would read it if it were published now. */
-export function PreviewAs() {
-  const intl = useIntl()
-  const { audience } = useAgenda()
-  const id = useId()
-  const [person, setPerson] = useState(audience[0]?.id ?? '')
-  const [open, setOpen] = useState<Person>()
-  if (!audience.length) return null
-  return (
-    <div className="flex flex-wrap items-end gap-2">
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={id} className="text-sm font-medium">
-          {intl.formatMessage(ap.previewAs)}
-        </label>
-        {/* The meeting's audience, as many as the committee has: a Combobox (redesign E02 T3, design §5). */}
-        <ComboboxSelect
-          id={id}
-          className="w-56"
-          value={person || null}
-          onValueChange={(next) => {
-            if (next !== null) setPerson(next)
-          }}
-          options={audience.map((p) => ({ value: p.id, label: p.name }))}
-          searchLabel={intl.formatMessage(ap.searchPeople)}
-          emptyText={intl.formatMessage(ap.noPeopleFound)}
-        />
-      </div>
-      <Button
-        variant="outline"
-        onClick={() => {
-          setOpen(audience.find((p) => p.id === person))
-        }}
-      >
-        <Eye aria-hidden="true" />
-        {intl.formatMessage(ap.preview)}
-      </Button>
-      {open ? (
-        <PreviewDialog
-          person={open}
-          onClose={() => {
-            setOpen(undefined)
-          }}
-        />
-      ) : null}
-    </div>
-  )
-}
-
-function PreviewDialog({ person, onClose }: { person: Person; onClose: () => void }) {
+/**
+ * Preview (flow O4; the `Agenda` board, 2026-12-16): opened from the header, it shows the draft as the person chosen at
+ * its top would read it if it were published now.
+ */
+export function PreviewDialog({ onClose }: { onClose: () => void }) {
   const intl = useIntl()
   const terms = useTerms()
-  const { meeting, draft } = useAgenda()
+  const { meeting, draft, audience } = useAgenda()
+  const id = useId()
+  const [personId, setPersonId] = useState(audience[0]?.id ?? '')
+  const person = audience.find((p) => p.id === personId)
   // Items the previewing officer declared an interest in show as their own line only (E04 §1.7, flow T4).
   const ownRecusals = allItems(draft).some((i) => i.recused)
-  const preview = useQuery(previewAgendaAsOptions({ path: { meetingId: meeting.id }, query: { as: person.id } }))
+  const preview = useQuery({
+    ...previewAgendaAsOptions({ path: { meetingId: meeting.id }, query: { as: personId } }),
+    enabled: Boolean(personId),
+  })
   return (
     <Dialog
       open
       onOpenChange={(o) => {
         if (!o) onClose()
       }}
-      title={intl.formatMessage(apv.previewTitle, { name: person.name })}
+      title={intl.formatMessage(bm.previewTitle)}
       size="preview"
     >
-      <p
-        role="note"
-        className="mb-4 rounded-md border border-status-warn-fg/40 bg-status-warn-bg p-3 text-sm text-status-warn-fg"
-      >
-        {intl.formatMessage(apv.previewBanner, { name: person.name })}
-        {ownRecusals ? <> {intl.formatMessage(om.previewHidden)}</> : null}
-      </p>
-      {preview.isPending ? <LoadingState rows={4} /> : null}
+      <div className="mb-4 flex flex-col gap-1.5">
+        <label htmlFor={id} className="text-sm font-medium">
+          {intl.formatMessage(bm.previewPerson)}
+        </label>
+        {/* The meeting's audience, as many as the committee has: a Combobox (redesign E02 T3, design §5). */}
+        <ComboboxSelect
+          id={id}
+          className="w-72 max-w-full"
+          value={personId || null}
+          onValueChange={(next) => {
+            if (next !== null) setPersonId(next)
+          }}
+          options={audience.map((p) => ({ value: p.id, label: p.name }))}
+          searchLabel={intl.formatMessage(ap.searchPeople)}
+          emptyText={intl.formatMessage(ap.noPeopleFound)}
+        />
+      </div>
+      {person ? (
+        <p
+          role="note"
+          className="mb-4 rounded-md border border-status-warn-fg/40 bg-status-warn-bg p-3 text-sm text-status-warn-fg"
+        >
+          {intl.formatMessage(apv.previewBanner, { name: person.name })}
+          {ownRecusals ? <> {intl.formatMessage(om.previewHidden)}</> : null}
+        </p>
+      ) : null}
+      {person && preview.isPending ? <LoadingState rows={4} /> : null}
       {preview.isError ? (
         <ErrorState
           title={agendaRefusal(intl, terms, preview.error)}

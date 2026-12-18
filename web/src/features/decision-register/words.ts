@@ -1,5 +1,6 @@
 import type { IntlShape } from 'react-intl'
 import type { DecisionRowView, RegisterScopeView } from '@/api/generated/types.gen'
+import type { Tone } from '@/components/ui/badge'
 import type { TermValues } from '@/features/terms/terms'
 import { orgToday } from '@/lib/org-today'
 import { drm } from './messages'
@@ -18,6 +19,26 @@ export function instantDay(intl: IntlShape, instant: string): string {
 export function outcomeWords(intl: IntlShape, outcome: string): string {
   const known = OUTCOMES.find((o) => o === outcome)
   return known ? intl.formatMessage(drm[`outcome${known}`]) : outcome
+}
+
+/**
+ * An outcome's tone (the Decisions board): approved green, noted or withdrawn grey, deferred, referred or returned amber,
+ * rejected red. An organisation's own label keeps its kind's tone.
+ */
+export function outcomeTone(outcome: string | null | undefined): Tone {
+  switch (outcome) {
+    case 'APPROVED':
+    case 'APPROVED_WITH_CONDITIONS':
+      return 'ok'
+    case 'DEFERRED':
+    case 'REFERRED':
+    case 'RETURNED':
+      return 'warn'
+    case 'REJECTED':
+      return 'danger'
+    default:
+      return 'neutral'
+  }
 }
 
 export function stateWords(intl: IntlShape, state: string): string {

@@ -1,16 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { createContext, useContext, type ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
 import { getMeetingDecisionsOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { DecisionResponse, MemberAgendaResponse } from '@/api/generated/types.gen'
+import type { MemberAgendaResponse } from '@/api/generated/types.gen'
+import { DecisionsContext, type Known } from './decisions-context'
 import { DecisionText } from './DecisionText'
 import { WITH_DECISIONS } from './shared'
-
-interface Known {
-  byItem: Map<string, DecisionResponse>
-  timeZone: string
-}
-
-const DecisionsContext = createContext<Known | null>(null)
 
 /**
  * The meeting's decisions as the reader may see them (flow AB, design §1.9), for the agenda on the meeting page: read once
@@ -34,6 +28,7 @@ export function DecisionsProvider({
     enabled && decisions.data
       ? {
           byItem: new Map(decisions.data.decisions.map((d) => [d.itemId, d])),
+          all: decisions.data.decisions,
           timeZone: agenda.timeZone,
         }
       : null
@@ -46,8 +41,8 @@ export function ItemDecisionLine({ itemId }: { itemId: string }) {
   const decision = known?.byItem.get(itemId)
   if (!known || !decision) return null
   return (
-    <div className="rounded-md border-s-4 border-status-ok-fg/60 bg-muted/30 py-2 ps-3 pe-2">
-      <DecisionText decision={decision} timeZone={known.timeZone} />
+    <div className="rounded-lg border border-status-ok-border bg-status-ok-bg px-3.5 py-3">
+      <DecisionText decision={decision} timeZone={known.timeZone} small />
     </div>
   )
 }

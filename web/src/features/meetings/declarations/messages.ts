@@ -7,6 +7,7 @@ import { defineMessages } from 'react-intl'
  */
 export const dm = defineMessages({
   panelTitle: { id: 'declarations.panel.title', defaultMessage: 'Declarations of interest' },
+  cardTitle: { id: 'declarations.panel.card', defaultMessage: 'Your declarations' },
   prompt: {
     id: 'declarations.panel.prompt',
     defaultMessage: 'Please read the agenda and tell us about any interest.',
@@ -106,7 +107,7 @@ export const dm = defineMessages({
   },
   askInstead: { id: 'declarations.mine.askInstead', defaultMessage: 'Ask the chair to decide instead' },
   leaveInstead: { id: 'declarations.mine.leaveInstead', defaultMessage: 'I will leave the room instead' },
-  withdrawOpen: { id: 'declarations.mine.withdraw', defaultMessage: 'Withdraw this declaration…' },
+  withdrawOpen: { id: 'declarations.mine.withdraw', defaultMessage: 'Withdraw this declaration' },
   close: { id: 'declarations.close', defaultMessage: 'Close' },
   closed: {
     id: 'declarations.mine.closed',

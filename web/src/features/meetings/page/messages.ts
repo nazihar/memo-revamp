@@ -14,9 +14,6 @@ export const pm = defineMessages({
   nothingShown: { id: 'meetingPage.nothingShown', defaultMessage: 'No item of this agenda is shown to you.' },
   print: { id: 'meetingPage.print', defaultMessage: 'Print the agenda' },
   // Revisions
-  revision: { id: 'meetingPage.revision', defaultMessage: 'Revision of the agenda' },
-  searchRevisions: { id: 'meetingPage.searchRevisions', defaultMessage: 'Search revisions' },
-  noRevisions: { id: 'meetingPage.noRevisions', defaultMessage: 'No revisions found.' },
   readLatest: { id: 'meetingPage.readLatest', defaultMessage: 'Read the latest revision' },
   showChanges: { id: 'meetingPage.showChanges', defaultMessage: 'Show changes' },
   changesTitle: { id: 'meetingPage.changes.title', defaultMessage: 'Changes since you last looked' },
@@ -27,12 +24,6 @@ export const pm = defineMessages({
   DISCUSSION: { id: 'meetingPage.purpose.discussion', defaultMessage: 'For discussion' },
   INFORMATION: { id: 'meetingPage.purpose.information', defaultMessage: 'For noting' },
   break: { id: 'meetingPage.break', defaultMessage: 'Break' },
-  papersRestricted: { id: 'meetingPage.papersRestricted', defaultMessage: '— papers restricted' },
-  recused: { id: 'meetingPage.recused', defaultMessage: '— You declared an interest' },
-  awaitingRuling: {
-    id: 'meetingPage.awaitingRuling',
-    defaultMessage: '— Waiting for the chair’s decision, papers withheld until then',
-  },
   LATE: { id: 'meetingPage.late', defaultMessage: 'Late paper' },
   TABLED: { id: 'meetingPage.tabled', defaultMessage: 'Tabled at the meeting' },
   membersOnly: { id: 'meetingPage.membersOnly', defaultMessage: 'Members only' },
@@ -103,8 +94,6 @@ export const paperFlags = defineMessages({
 
 export const pmv = defineMessages<{
   yourTimes: { times: string; city: string }
-  revisionOption: { number: number; date: string }
-  revisionLatest: { number: number; date: string }
   readingEarlier: { number: number; date: string }
   publishedOn: { number: number; date: string }
   changedOn: { number: number; date: string }
@@ -114,10 +103,7 @@ export const pmv = defineMessages<{
   changedLine: { line: string; changes: string }
   numbered: { number: string; title: string }
   moved: { number: string }
-  changed: { changes: string }
-  minutes: { minutes: number }
   presenters: { count: number; names: string }
-  paper: { title: string; pages: number }
   papersOf: { item: string }
   liftedBy: { names: string }
   askNamed: { item: string }
@@ -127,8 +113,6 @@ export const pmv = defineMessages<{
   guestsFailed: { count: number }
 }>({
   yourTimes: { id: 'meetingPage.when.yours', defaultMessage: '({times} your time, {city})' },
-  revisionOption: { id: 'meetingPage.revision.option', defaultMessage: 'Revision {number}, {date}' },
-  revisionLatest: { id: 'meetingPage.revision.latest', defaultMessage: 'Revision {number}, {date} (the latest)' },
   readingEarlier: {
     id: 'meetingPage.revision.earlier',
     defaultMessage: 'You are reading revision {number} of {date}, an earlier version of the agenda.',
@@ -150,15 +134,9 @@ export const pmv = defineMessages<{
   changedLine: { id: 'meetingPage.changes.line', defaultMessage: '{line}: {changes}' },
   numbered: { id: 'meetingPage.numbered', defaultMessage: '{number} {title}' },
   moved: { id: 'meetingPage.flag.movedFrom', defaultMessage: 'moved (was item {number})' },
-  changed: { id: 'meetingPage.changed', defaultMessage: 'Changed: {changes}' },
-  minutes: { id: 'meetingPage.minutes', defaultMessage: '{minutes} min' },
   presenters: {
     id: 'meetingPage.presenters',
     defaultMessage: '{count, plural, one {Presenter} other {Presenters}}: {names}',
-  },
-  paper: {
-    id: 'meetingPage.paper',
-    defaultMessage: '{title} · {pages, plural, one {# page} other {# pages}}',
   },
   papersOf: { id: 'meetingPage.papersOf', defaultMessage: 'Papers for {item}' },
   liftedBy: { id: 'meetingPage.liftedBy', defaultMessage: 'Lifted for discussion at the request of {names}.' },
@@ -174,4 +152,68 @@ export const pmv = defineMessages<{
     defaultMessage:
       '{count, plural, one {# guest could not be added} other {# guests could not be added}}. Add them under Guests below.',
   },
+})
+
+/** Where the meeting stands, and the header's actions (the `Meeting` boards, 2026-12-16). */
+export const sm = defineMessages({
+  whereItStands: { id: 'meetingPage.stands.label', defaultMessage: 'Where the meeting stands' },
+  cancelled: { id: 'meetingPage.stands.cancelled', defaultMessage: 'Cancelled' },
+  draft: { id: 'meetingPage.stands.draft', defaultMessage: 'A draft: only the secretaries and the chair see it' },
+  draftOfficer: {
+    id: 'meetingPage.stands.draftOfficer',
+    defaultMessage: 'Schedule it to send the invitations to the members.',
+  },
+  draftOther: {
+    id: 'meetingPage.stands.draftOther',
+    defaultMessage: 'The secretary schedules it to send the invitations.',
+  },
+  reader: { id: 'meetingPage.stands.reader', defaultMessage: 'You can read this meeting' },
+  readerLine: {
+    id: 'meetingPage.stands.readerLine',
+    defaultMessage: 'You were not invited: the place and the link are shown to the people attending.',
+  },
+  readerHeld: {
+    id: 'meetingPage.stands.readerHeld',
+    defaultMessage: 'You can read this meeting. You were not invited.',
+  },
+  scheduled: { id: 'meetingPage.stands.scheduled', defaultMessage: 'Scheduled' },
+  everyoneAnswered: { id: 'meetingPage.stands.everyoneAnswered', defaultMessage: 'Everyone has answered.' },
+  seeReplies: { id: 'meetingPage.stands.seeReplies', defaultMessage: 'See the replies' },
+  moved: { id: 'meetingPage.stands.moved', defaultMessage: 'The meeting moved: will you still attend?' },
+  canChange: {
+    id: 'meetingPage.stands.canChange',
+    defaultMessage: 'You can change your answer until the meeting starts.',
+  },
+  minutesNext: { id: 'meetingPage.stands.minutesNext', defaultMessage: 'Held: the minutes are next' },
+  minutesApproved: { id: 'meetingPage.stands.minutesApproved', defaultMessage: 'Held: the minutes are approved' },
+  minutesLater: {
+    id: 'meetingPage.stands.minutesLater',
+    defaultMessage: 'The minutes are shared once they are approved.',
+  },
+  actions: { id: 'meetingPage.actions', defaultMessage: 'Meeting actions' },
+  hiddenDescription: {
+    id: 'meetingPage.missing.description',
+    defaultMessage: 'If you should see it, ask the committee’s secretary to add you.',
+  },
+})
+
+export const smv = defineMessages<{
+  replied: { replied: number; total: number }
+  notAnswered: { count: number }
+  answeredOn: { at: string }
+  reason: { reason: string }
+  heldOn: { date: string }
+  more: { name: string }
+  withOnline: { place: string }
+}>({
+  replied: { id: 'meetingPage.stands.replied', defaultMessage: 'Scheduled: {replied} of {total} have replied' },
+  notAnswered: {
+    id: 'meetingPage.stands.notAnswered',
+    defaultMessage: '{count, plural, one {# has not answered yet.} other {# have not answered yet.}}',
+  },
+  answeredOn: { id: 'meetingPage.stands.answeredOn', defaultMessage: 'Answered {at}.' },
+  reason: { id: 'meetingPage.stands.reason', defaultMessage: 'Reason: {reason}' },
+  heldOn: { id: 'meetingPage.stands.heldOn', defaultMessage: 'Held on {date}' },
+  more: { id: 'meetingPage.more', defaultMessage: 'More actions for {name}' },
+  withOnline: { id: 'meetingPage.place.withOnline', defaultMessage: '{place}, and online' },
 })

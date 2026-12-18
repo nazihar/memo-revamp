@@ -222,7 +222,12 @@ test.describe('the committee cycle', () => {
     const actionUrl = owner.url()
     await expect(owner.getByText(number).first()).toBeVisible()
     await expect(owner.getByText(/Chief Financial Officer/).first()).toBeVisible()
-    const reference = ((await owner.getByText(/^MCC A\d+\/\d{4} · /).textContent()) ?? '').split(' · ')[0] ?? ''
+    const reference = (
+      (await owner
+        .getByText(/^MCC A\d+\/\d{4}$/)
+        .first()
+        .textContent()) ?? ''
+    ).trim()
     expect(reference).toMatch(/^MCC A\d+\/\d{4}$/)
     await pressAction(owner, 'Raise a memo')
     const raise = owner.getByRole('dialog', { name: `Raise a memo from ${reference}` })

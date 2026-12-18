@@ -21,7 +21,13 @@ function subscribe(listener: () => void) {
 export function rememberSearch(owner: string, term: string) {
   const clean = term.trim()
   if (!owner || !clean) return
-  const earlier = recent.owner === owner ? recent.terms.filter((t) => t !== clean) : []
+  // Results follow the words as they are typed (2026-12-15), so "Megh" then "Meghna" is one search, not two: a term
+  // that only grows or shrinks the latest one takes its place.
+  const mine = recent.owner === owner ? recent.terms : NONE
+  const latest = mine[0]?.toLowerCase()
+  const lower = clean.toLowerCase()
+  const typing = latest !== undefined && (lower.startsWith(latest) || latest.startsWith(lower))
+  const earlier = (typing ? mine.slice(1) : mine).filter((t) => t !== clean)
   recent = { owner, terms: [clean, ...earlier].slice(0, MAX_RECENT) }
   listeners.forEach((l) => {
     l()

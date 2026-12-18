@@ -11,8 +11,68 @@ export const mn = defineMessages({
   title: { id: 'minutes.title', defaultMessage: 'Minutes' },
   backToMeeting: { id: 'minutes.backToMeeting', defaultMessage: 'Back to the meeting' },
   backToMinutes: { id: 'minutes.backToMinutes', defaultMessage: 'Back to the minutes' },
-  AT_NEXT_MEETING: { id: 'minutes.mode.atNextMeeting', defaultMessage: 'approved at the next meeting' },
-  BY_CIRCULATION: { id: 'minutes.mode.byCirculation', defaultMessage: 'approved by circulation' },
+  AT_NEXT_MEETING: { id: 'minutes.mode.atNextMeeting', defaultMessage: 'Approved at the next meeting' },
+  BY_CIRCULATION: { id: 'minutes.mode.byCirculation', defaultMessage: 'Approved by circulation' },
+  actions: { id: 'minutes.actions', defaultMessage: 'Minutes actions' },
+  more: { id: 'minutes.more', defaultMessage: 'More actions for the minutes' },
+  whereTheyStand: { id: 'minutes.whereTheyStand', defaultMessage: 'Where the minutes stand' },
+  aboutAside: { id: 'minutes.aboutAside', defaultMessage: 'About the minutes' },
+  about: { id: 'minutes.about', defaultMessage: 'About these minutes' },
+  rowMeeting: { id: 'minutes.row.meeting', defaultMessage: 'Meeting' },
+  rowHeldOn: { id: 'minutes.row.heldOn', defaultMessage: 'Held on' },
+  rowApproval: { id: 'minutes.row.approval', defaultMessage: 'Approval' },
+  rowReviewer: { id: 'minutes.row.reviewer', defaultMessage: 'Reviewer' },
+  rowCirculated: { id: 'minutes.row.circulated', defaultMessage: 'Circulated' },
+  rowCommentsBy: { id: 'minutes.row.commentsBy', defaultMessage: 'Comments by' },
+  rowApprovingMeeting: { id: 'minutes.row.approvingMeeting', defaultMessage: 'Approving meeting' },
+  rowApproved: { id: 'minutes.row.approved', defaultMessage: 'Approved' },
+  approvalAtNext: { id: 'minutes.approval.atNext', defaultMessage: 'At the next meeting' },
+  approvalByCirculation: { id: 'minutes.approval.byCirculation', defaultMessage: 'By circulation' },
+  notOpenTitle: { id: 'minutes.notOpen.title', defaultMessage: 'These minutes are not open to you yet' },
+  notOpenLine: { id: 'minutes.notOpen.line', defaultMessage: 'They open to you once the secretary sends them to you.' },
+  // Where the minutes stand
+  noDraftTitle: { id: 'minutes.banner.noDraft', defaultMessage: 'No draft yet' },
+  makingTitle: { id: 'minutes.banner.making', defaultMessage: 'The draft is being made' },
+  draftingTitle: { id: 'minutes.banner.drafting', defaultMessage: 'Drafting the minutes' },
+  draftingLine: {
+    id: 'minutes.banner.draftingLine',
+    defaultMessage: 'Work on the draft in the editor, then send it to the chair.',
+  },
+  returnedLine: {
+    id: 'minutes.banner.returnedLine',
+    defaultMessage: 'Make the changes in the editor, then send it to the chair again.',
+  },
+  withReviewerLine: {
+    id: 'minutes.banner.withReviewerLine',
+    defaultMessage:
+      'Their changes show as suggestions in the editor. If they agreed outside the app, record their agreement.',
+  },
+  reviewYouTitle: { id: 'minutes.banner.reviewYou', defaultMessage: 'The draft is with you for review' },
+  reviewYouLine: {
+    id: 'minutes.banner.reviewYouLine',
+    defaultMessage: 'Read it, suggest changes in the document, then send it back or say it is ready to circulate.',
+  },
+  confirmTitle: { id: 'minutes.banner.confirm', defaultMessage: 'The minutes wait for your approval' },
+  readerLine: {
+    id: 'minutes.banner.readerLine',
+    defaultMessage: 'Read the minutes, then suggest a correction or tell the secretary you have none.',
+  },
+  linkedTitle: { id: 'minutes.banner.linked', defaultMessage: 'The next meeting approves these minutes' },
+  linkedLine: { id: 'minutes.banner.linkedLine', defaultMessage: 'Read your copy before it.' },
+  periodEndedTitle: { id: 'minutes.banner.periodEnded', defaultMessage: 'The comment period has ended' },
+  waitsForChair: { id: 'minutes.banner.waitsForChair', defaultMessage: 'The minutes wait for the chair’s approval.' },
+  lockedLine: {
+    id: 'minutes.banner.locked',
+    defaultMessage: 'The minutes are locked and kept as the permanent record.',
+  },
+  // The secretary's draft
+  draftTitle: { id: 'minutes.draft.title', defaultMessage: 'The draft' },
+  draftLeadDraft: { id: 'minutes.draft.leadDraft', defaultMessage: 'Work on it in the editor.' },
+  draftLeadReview: { id: 'minutes.draft.leadReview', defaultMessage: 'The chair suggests changes in the editor.' },
+  draftLeadCirculated: { id: 'minutes.draft.leadCirculated', defaultMessage: 'The copy the readers have.' },
+  draftLeadAwaiting: { id: 'minutes.draft.leadAwaiting', defaultMessage: 'The final copy, waiting for approval.' },
+  rowVersion: { id: 'minutes.row.version', defaultMessage: 'Version' },
+  rowSaved: { id: 'minutes.row.saved', defaultMessage: 'Saved' },
   // Stages
   DRAFT: { id: 'minutes.stage.draft', defaultMessage: 'Draft' },
   CHAIR_REVIEW: { id: 'minutes.stage.chairReview', defaultMessage: 'With the chair for review' },
@@ -33,7 +93,7 @@ export const mn = defineMessages({
   noDraft: {
     id: 'minutes.noDraft',
     defaultMessage:
-      'No draft yet. It will be made from the committee’s template with the attendance, declarations, decisions and your notes.',
+      'It will be made from the committee’s template with the attendance, declarations, decisions and your notes.',
   },
   makeDraft: { id: 'minutes.makeDraft', defaultMessage: 'Make the draft' },
   making: { id: 'minutes.making', defaultMessage: 'Making the draft… This takes a few seconds.' },
@@ -46,7 +106,7 @@ export const mn = defineMessages({
   openEditor: { id: 'minutes.openEditor', defaultMessage: 'Open in the editor' },
   sendToChair: { id: 'minutes.sendToChair', defaultMessage: 'Send to the chair' },
   circulate: { id: 'minutes.circulate', defaultMessage: 'Circulate for comments' },
-  seeCopyFor: { id: 'minutes.seeCopyFor', defaultMessage: 'See the copy for…' },
+  seeCopyFor: { id: 'minutes.seeCopyFor', defaultMessage: 'See someone’s copy' },
   readMyCopy: { id: 'minutes.readMyCopy', defaultMessage: 'Read my copy' },
   checking: { id: 'minutes.checking', defaultMessage: 'Checking the draft’s item blocks…' },
   structureTitle: { id: 'minutes.structure.title', defaultMessage: 'Something is wrong with the draft' },
@@ -65,7 +125,7 @@ export const mn = defineMessages({
     defaultMessage: 'An item’s block is filled again from its decision and your notes. Your edits elsewhere stay.',
   },
   fillAgain: { id: 'minutes.fillAgain', defaultMessage: 'Fill it again' },
-  remakeAll: { id: 'minutes.remakeAll', defaultMessage: 'Make the whole draft again…' },
+  remakeAll: { id: 'minutes.remakeAll', defaultMessage: 'Make the whole draft again' },
   remakeAllTitle: { id: 'minutes.remakeAll.title', defaultMessage: 'Make the whole draft again?' },
   remakeAllWarning: { id: 'minutes.remakeAll.warning', defaultMessage: 'All your edits will be replaced.' },
   remakeAllConfirm: { id: 'minutes.remakeAll.confirm', defaultMessage: 'Make it again' },
@@ -103,7 +163,8 @@ export const mn = defineMessages({
   // The chair's review (flow AE1)
   reviewReady: { id: 'minutes.review.ready', defaultMessage: 'Ready for your review' },
   readDraft: { id: 'minutes.review.read', defaultMessage: 'Read the draft' },
-  suggestChanges: { id: 'minutes.review.suggest', defaultMessage: 'Suggest changes in the document' },
+  suggestChanges: { id: 'minutes.review.suggest', defaultMessage: 'Suggest changes' },
+  yourReview: { id: 'minutes.review.yours', defaultMessage: 'Your review' },
   suggestHint: {
     id: 'minutes.review.suggestHint',
     defaultMessage: 'Your changes show as suggestions the secretary accepts or rejects.',
@@ -126,7 +187,7 @@ export const mn = defineMessages({
       'You agreed the draft. The secretary accepts or rejects your suggested changes, then circulates it.',
   },
   // On the chair's behalf
-  recordAgreement: { id: 'minutes.onBehalf', defaultMessage: 'Record the chair’s agreement…' },
+  recordAgreement: { id: 'minutes.onBehalf', defaultMessage: 'Record the chair’s agreement' },
   recordAgreementTitle: { id: 'minutes.onBehalf.title', defaultMessage: 'Record the chair’s agreement' },
   howAgreed: { id: 'minutes.onBehalf.how', defaultMessage: 'How did they agree?' },
   EMAIL: { id: 'minutes.how.email', defaultMessage: 'By email' },
@@ -150,7 +211,7 @@ export const mn = defineMessages({
   responseNote: { id: 'minutes.comments.note', defaultMessage: 'Note to the member' },
   ADOPTED: { id: 'minutes.comments.adopted', defaultMessage: 'Adopted' },
   NOT_ADOPTED: { id: 'minutes.comments.notAdopted', defaultMessage: 'Not adopted' },
-  askOthers: { id: 'minutes.ask', defaultMessage: 'Ask someone else for comments…' },
+  askOthers: { id: 'minutes.ask', defaultMessage: 'Ask someone else for comments' },
   askTitle: { id: 'minutes.ask.title', defaultMessage: 'Ask someone else for comments' },
   askLead: {
     id: 'minutes.ask.lead',
@@ -173,7 +234,7 @@ export const mn = defineMessages({
     defaultMessage: 'Someone you named could not read any of these items. Choose other items or other people.',
   },
   asked: { id: 'minutes.ask.done', defaultMessage: 'They are asked for comments and get their own copy.' },
-  withdraw: { id: 'minutes.withdraw', defaultMessage: 'Take back to draft…' },
+  withdraw: { id: 'minutes.withdraw', defaultMessage: 'Take back to draft' },
   withdrawTitle: { id: 'minutes.withdraw.title', defaultMessage: 'Take the minutes back to the draft?' },
   withdrawLead: {
     id: 'minutes.withdraw.lead',
@@ -182,7 +243,7 @@ export const mn = defineMessages({
   },
   withdrawConfirm: { id: 'minutes.withdraw.confirm', defaultMessage: 'Take back to draft' },
   withdrawn: { id: 'minutes.withdrawn', defaultMessage: 'The minutes are back in the draft.' },
-  endEarly: { id: 'minutes.end', defaultMessage: 'End the comment period now…' },
+  endEarly: { id: 'minutes.end', defaultMessage: 'End the comment period now' },
   endTitle: { id: 'minutes.end.title', defaultMessage: 'End the comment period now?' },
   endLead: {
     id: 'minutes.end.lead',
@@ -227,7 +288,6 @@ export const mn = defineMessages({
     defaultMessage: 'The next meeting is asked to approve these minutes. Read your copy before it.',
   },
   // The copy viewer (flow AF2)
-  copyMissing: { id: 'minutes.copy.missing', defaultMessage: 'This copy is not available to you.' },
   copyChoose: { id: 'minutes.copy.choose', defaultMessage: 'Whose copy?' },
   everyoneElse: { id: 'minutes.copy.everyoneElse', defaultMessage: 'Everyone else — the full minutes' },
   showCopy: { id: 'minutes.copy.show', defaultMessage: 'Show the copy' },
@@ -241,16 +301,18 @@ export const mn = defineMessages({
     id: 'minutes.approve.lead',
     defaultMessage: 'When you approve, the minutes are locked and kept as the permanent record.',
   },
-  notYet: { id: 'minutes.approve.notYet', defaultMessage: 'Not yet' },
   approve: { id: 'minutes.approve', defaultMessage: 'Approve the minutes' },
   approveStepUp: {
     id: 'minutes.approve.stepUp',
     defaultMessage: 'You will confirm with your authenticator.',
   },
   approvedNow: { id: 'minutes.approve.done', defaultMessage: 'The minutes are approved and kept as the record.' },
-  endedByCirculation: { id: 'minutes.approve.ended', defaultMessage: 'The comment period has ended.' },
   // The approved minutes (flow AG4)
   recordTitle: { id: 'minutes.record.title', defaultMessage: 'The record' },
+  recordLead: { id: 'minutes.record.lead', defaultMessage: 'The approved minutes, kept as they were approved.' },
+  rowFingerprint: { id: 'minutes.row.fingerprint', defaultMessage: 'Fingerprint' },
+  rowApprovedBy: { id: 'minutes.row.approvedBy', defaultMessage: 'Approved by' },
+  rowCorrectionBy: { id: 'minutes.row.correctionBy', defaultMessage: 'Correction approved by' },
   recordPending: { id: 'minutes.record.pending', defaultMessage: 'The record is being made…' },
   recordFailed: {
     id: 'minutes.record.failed',
@@ -287,7 +349,7 @@ export const mn = defineMessages({
   withPassword: { id: 'minutes.factors.password', defaultMessage: 'password' },
   // Corrections (flow AG4, E06 T8)
   correctionsTitle: { id: 'minutes.corrections.title', defaultMessage: 'Corrections' },
-  correctionsNone: { id: 'minutes.corrections.none', defaultMessage: 'Corrections: none' },
+  correctionsNone: { id: 'minutes.corrections.none', defaultMessage: 'No corrections.' },
   proposeCorrection: { id: 'minutes.corrections.propose', defaultMessage: 'Propose a correction' },
   proposeLead: {
     id: 'minutes.corrections.proposeLead',
@@ -302,7 +364,7 @@ export const mn = defineMessages({
   PROPOSED: { id: 'minutes.corrections.state.proposed', defaultMessage: 'Waiting for the chair' },
   DECLINED: { id: 'minutes.corrections.state.declined', defaultMessage: 'Declined' },
   approveCorrection: { id: 'minutes.corrections.approve', defaultMessage: 'Approve the correction' },
-  declineCorrection: { id: 'minutes.corrections.decline', defaultMessage: 'Decline…' },
+  declineCorrection: { id: 'minutes.corrections.decline', defaultMessage: 'Decline' },
   declineTitle: { id: 'minutes.corrections.declineTitle', defaultMessage: 'Decline the correction?' },
   declineNote: { id: 'minutes.corrections.declineNote', defaultMessage: 'Note to the secretary' },
   declineConfirm: { id: 'minutes.corrections.declineConfirm', defaultMessage: 'Decline' },
@@ -337,7 +399,6 @@ export const mn = defineMessages({
     defaultMessage: 'The draft cannot be opened in the editor now.',
   },
   // The meeting page's card
-  cardTitle: { id: 'minutes.card.title', defaultMessage: 'Minutes' },
   openMinutes: { id: 'minutes.card.open', defaultMessage: 'Open the minutes' },
   previousMeeting: { id: 'minutes.previousMeeting', defaultMessage: 'the previous meeting' },
   // Refusals in words
@@ -412,14 +473,11 @@ export const mn = defineMessages({
 
 export const mnv = defineMessages<{
   pageTitle: { meeting: string }
-  lead: { date: string; mode: string }
   undecided: { count: number; items: string }
   filling: { number: string }
-  draftLine: { number: number; when: string }
-  draftLineBy: { number: number; when: string; name: string }
   returned: { name: string; date: string }
   agreed: { name: string; date: string }
-  agreedBehalf: { name: string; date: string; by: string; how: string }
+  agreedBehalf: { by: string; how: string }
   agreedNext: { name: string }
   reviewComment: { comment: string }
   marks: { changes: number; comments: number }
@@ -432,7 +490,20 @@ export const mnv = defineMessages<{
   fillAgainNamed: { number: string }
   fillTitle: { number: string }
   withReviewer: { name: string }
-  circulatedOn: { date: string; until: string }
+  circulatedAnswered: { date: string; answered: number; readers: number }
+  commentsByTitle: { date: string }
+  withReviewerTitle: { name: string }
+  approvingTitle: { meeting: string; date: string }
+  approvedOnBy: { date: string; name: string; role: string }
+  backTo: { meeting: string }
+  heldOn: { date: string }
+  savedBy: { when: string; name: string }
+  sendCommentsBy: { date: string }
+  recordVersion: { version: number }
+  recordVersionNot: { version: number }
+  sha: { fingerprint: string }
+  stampWho: { name: string; role: string }
+  stampHow: { date: string; factors: string }
   linkedTo: { meeting: string }
   answers: { readers: number; noComments: number; suggestions: number; notYet: number }
   noCommentsFrom: { names: string }
@@ -448,15 +519,10 @@ export const mnv = defineMessages<{
   amend: { name: string }
   waitingFor: { name: string }
   periodEnded: { noComments: number; suggestions: number; notYet: number }
-  approveOf: { meeting: string; date: string }
   approvedOn: { date: string }
   correctedOn: { date: string }
-  recordLine: { version: number; fingerprint: string }
   versionLine: { version: number; date: string }
   readVersion: { version: number }
-  approvedBy: { name: string; role: string; factors: string }
-  approvedByAge: { name: string; role: string; factors: string; minutes: number }
-  correctionApprovedBy: { name: string; role: string; factors: string }
   yourCopyLeavesOut: { items: string }
   redactedItem: { number: string; why: string }
   copyFor: { names: string; items: string }
@@ -465,8 +531,7 @@ export const mnv = defineMessages<{
   correctionReasonLine: { reason: string }
   correctionDecided: { state: string; name: string; date: string }
   correctionWithheld: { number: string }
-  previousMinutes: { meeting: string; stage: string }
-  previousMinutesNoted: { meeting: string; date: string }
+  previousMinutesMore: { count: number }
   editing: { meeting: string }
   reviewing: { meeting: string }
   removePerson: { name: string }
@@ -476,26 +541,22 @@ export const mnv = defineMessages<{
   paren: { text: string }
   correctionDecidedNote: { state: string; name: string; date: string; note: string }
   partSent: { part: string; date: string }
-  reviewTitle: { meeting: string }
 }>({
-  pageTitle: { id: 'minutes.v.title', defaultMessage: 'Minutes — {meeting}' },
-  lead: { id: 'minutes.v.lead', defaultMessage: '{date} · {mode}' },
+  pageTitle: { id: 'minutes.v.title', defaultMessage: 'Minutes of {meeting}' },
   undecided: {
     id: 'minutes.v.undecided',
     defaultMessage:
       '{count, plural, one {Item {items} has no decision} other {Items {items} have no decision}}. Record one before you send the minutes to the chair.',
   },
   filling: { id: 'minutes.v.filling', defaultMessage: 'Filling item {number} again…' },
-  draftLine: { id: 'minutes.v.draftLine', defaultMessage: 'Draft ready (version {number}, {when})' },
-  draftLineBy: { id: 'minutes.v.draftLineBy', defaultMessage: 'Draft ready (version {number}, {when}, by {name})' },
-  returned: { id: 'minutes.v.returned', defaultMessage: '{name} sent the draft back on {date}.' },
+  returned: { id: 'minutes.v.returned', defaultMessage: '{name} sent the draft back on {date}' },
   agreed: {
     id: 'minutes.v.agreed',
-    defaultMessage: '{name} agreed the draft on {date}.',
+    defaultMessage: '{name} agreed the draft on {date}',
   },
   agreedBehalf: {
     id: 'minutes.v.agreedBehalf',
-    defaultMessage: '{name} agreed the draft on {date} ({how}, recorded by {by}).',
+    defaultMessage: '{how}, recorded by {by}.',
   },
   agreedNext: {
     id: 'minutes.v.agreedNext',
@@ -531,7 +592,24 @@ export const mnv = defineMessages<{
     defaultMessage: 'Fill item {number} again from the decision and notes?',
   },
   withReviewer: { id: 'minutes.v.withReviewer', defaultMessage: 'The draft is with {name} for review.' },
-  circulatedOn: { id: 'minutes.v.circulatedOn', defaultMessage: 'Circulated on {date}. Comments by {until}.' },
+  circulatedAnswered: {
+    id: 'minutes.v.circulatedAnswered',
+    defaultMessage:
+      'Circulated on {date}. {answered} of {readers, plural, one {# reader has} other {# readers have}} answered.',
+  },
+  commentsByTitle: { id: 'minutes.v.commentsByTitle', defaultMessage: 'Comments by {date}' },
+  withReviewerTitle: { id: 'minutes.v.withReviewerTitle', defaultMessage: 'With {name} for review' },
+  approvingTitle: { id: 'minutes.v.approvingTitle', defaultMessage: 'To be approved at {meeting} on {date}' },
+  approvedOnBy: { id: 'minutes.v.approvedOnBy', defaultMessage: 'Approved on {date} by {name}, {role}' },
+  backTo: { id: 'minutes.v.backTo', defaultMessage: 'Back to {meeting}' },
+  heldOn: { id: 'minutes.v.heldOn', defaultMessage: 'Held on {date}' },
+  savedBy: { id: 'minutes.v.savedBy', defaultMessage: '{when}, by {name}' },
+  sendCommentsBy: { id: 'minutes.v.sendCommentsBy', defaultMessage: 'Send any comments by {date}' },
+  recordVersion: { id: 'minutes.v.recordVersion', defaultMessage: '{version}, PDF/A' },
+  recordVersionNot: { id: 'minutes.v.recordVersionNot', defaultMessage: '{version}, not confirmed as PDF/A' },
+  sha: { id: 'minutes.v.sha', defaultMessage: 'SHA-256 {fingerprint}' },
+  stampWho: { id: 'minutes.v.stampWho', defaultMessage: '{name}, {role}' },
+  stampHow: { id: 'minutes.v.stampHow', defaultMessage: '{date}, with {factors}' },
   linkedTo: {
     id: 'minutes.v.linkedTo',
     defaultMessage: 'On the agenda of {meeting} as “Minutes of the previous meeting”.',
@@ -558,34 +636,16 @@ export const mnv = defineMessages<{
     id: 'minutes.v.amend',
     defaultMessage: 'Apply any amendments in the editor, then {name} approves the minutes.',
   },
-  waitingFor: { id: 'minutes.v.waitingFor', defaultMessage: 'Waiting for {name} to approve.' },
+  waitingFor: { id: 'minutes.v.waitingFor', defaultMessage: 'Waiting for {name} to approve' },
   periodEnded: {
     id: 'minutes.v.periodEnded',
     defaultMessage:
       'The comment period has ended: {noComments, plural, one {# said no comments} other {# said no comments}}, {suggestions, plural, one {# suggestion} other {# suggestions}}, {notYet, plural, one {# did not answer} other {# did not answer}}.',
   },
-  approveOf: { id: 'minutes.v.approveOf', defaultMessage: 'Approve the minutes of {meeting} ({date})' },
   approvedOn: { id: 'minutes.v.approvedOn', defaultMessage: 'Approved on {date}' },
   correctedOn: { id: 'minutes.v.correctedOn', defaultMessage: 'Corrected on {date}' },
-  recordLine: {
-    id: 'minutes.v.recordLine',
-    defaultMessage: 'Record version {version}: PDF/A, fingerprint {fingerprint}',
-  },
   versionLine: { id: 'minutes.v.versionLine', defaultMessage: 'Version {version}, made {date}' },
   readVersion: { id: 'minutes.v.readVersion', defaultMessage: 'Read version {version}' },
-  approvedBy: {
-    id: 'minutes.v.approvedBy',
-    defaultMessage: 'Approved by {name}, {role} — authenticated with {factors}',
-  },
-  approvedByAge: {
-    id: 'minutes.v.approvedByAge',
-    defaultMessage:
-      'Approved by {name}, {role} — authenticated with {factors}, {minutes, plural, =0 {less than a minute} one {# minute} other {# minutes}} before',
-  },
-  correctionApprovedBy: {
-    id: 'minutes.v.correctionApprovedBy',
-    defaultMessage: 'Correction approved by {name}, {role} — authenticated with {factors}',
-  },
   yourCopyLeavesOut: { id: 'minutes.v.yourCopyLeavesOut', defaultMessage: 'Your copy leaves out {items}.' },
   redactedItem: { id: 'minutes.v.redactedItem', defaultMessage: 'item {number} ({why})' },
   copyFor: { id: 'minutes.v.copyFor', defaultMessage: '{names} — {items} left out' },
@@ -597,14 +657,7 @@ export const mnv = defineMessages<{
     id: 'minutes.v.correctionWithheld',
     defaultMessage: 'A correction to item {number}, which your copy leaves out.',
   },
-  previousMinutes: {
-    id: 'minutes.v.previousMinutes',
-    defaultMessage: 'Minutes of {meeting} ({stage, select, APPROVED {approved} other {draft}}) — read your copy',
-  },
-  previousMinutesNoted: {
-    id: 'minutes.v.previousMinutesNoted',
-    defaultMessage: 'Minutes of {meeting}, approved by circulation on {date}, for noting — read your copy',
-  },
+  previousMinutesMore: { id: 'minutes.v.previousMinutesMore', defaultMessage: 'Show {count} more' },
   editing: { id: 'minutes.v.editing', defaultMessage: 'Editing the draft minutes of {meeting}' },
   reviewing: { id: 'minutes.v.reviewing', defaultMessage: 'Suggesting changes to the draft minutes of {meeting}' },
   removePerson: { id: 'minutes.v.removePerson', defaultMessage: 'Remove {name}' },
@@ -617,5 +670,4 @@ export const mnv = defineMessages<{
     defaultMessage: '{state} by {name} on {date}: {note}',
   },
   partSent: { id: 'minutes.v.partSent', defaultMessage: '{part} · sent on {date}' },
-  reviewTitle: { id: 'minutes.v.reviewTitle', defaultMessage: 'Draft minutes of {meeting} — ready for your review' },
 })

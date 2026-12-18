@@ -1,31 +1,30 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate } from '@tanstack/react-router'
-import { useId, useRef, useState } from 'react'
+import { useNavigate } from '@tanstack/react-router'
+import { useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { getMinutesQueryKey } from '@/api/generated/@tanstack/react-query.gen'
-import { confirmMinutes, reviewMinutes } from '@/api/generated/sdk.gen'
+import { reviewMinutes } from '@/api/generated/sdk.gen'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast-context'
-import { useWithStepUp } from '@/features/auth/step-up-context'
+import { CardFrame } from '@/features/memo/aside/state-card'
 import { refreshMeetings } from '@/features/meetings/shared'
-import { CopyViewer } from './CopyViewer'
 import { useMinutesWrite } from './data'
-import { CARD, CARD_TITLE, REFUSAL } from './look'
-import { mn, mnv } from './messages'
-import { day, fieldProblems, ifMatch, refusal, type Minutes } from './words'
+import { REFUSAL } from './look'
+import { mn } from './messages'
+import { fieldProblems, ifMatch, refusal, type Minutes } from './words'
 
 const MAX_NOTE = 1_000
 
 /**
- * The chair's review (flow AE1): read the draft (their copy), suggest changes in the document (review mode: tracked
- * changes the secretary accepts or rejects), comments to the secretary, then "Send back with comments" (a comment
- * required) or "Ready to circulate". Sent back, the reviewer reads the minutes no more: they go back to the meeting.
+ * The chair's review (flow AE1; the `Minutes` boards, 2026-12-17): comments to the secretary, then "Send back with
+ * comments" (a comment required) or "Ready to circulate". Reading the draft and suggesting changes in the document
+ * (review mode: tracked changes the secretary accepts or rejects) are in the header. Sent back, the reviewer reads the
+ * minutes no more: they go back to the meeting.
  */
-export function ReviewCard({ page, meetingName }: { page: Minutes; meetingName: string }) {
+export function ReviewCard({ page }: { page: Minutes }) {
   const intl = useIntl()
-  const titleId = useId()
   const navigate = useNavigate()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -34,7 +33,6 @@ export function ReviewCard({ page, meetingName }: { page: Minutes; meetingName: 
   const [error, setError] = useState<string>()
   const [refused, setRefused] = useState<string>()
   const [busy, setBusy] = useState(false)
-  const [reading, setReading] = useState(false)
   const commentRef = useRef<HTMLTextAreaElement>(null)
 
   const review = async (decision: 'AGREE' | 'RETURN') => {
@@ -82,45 +80,8 @@ export function ReviewCard({ page, meetingName }: { page: Minutes; meetingName: 
   }
 
   return (
-    <section aria-labelledby={titleId} className={CARD}>
-      <h2 id={titleId} className={CARD_TITLE}>
-        {intl.formatMessage(mnv.reviewTitle, { meeting: meetingName })}
-      </h2>
-      <div className="flex flex-wrap gap-2">
-        {page.mayReadCopy ? (
-          <Button
-            variant="outline"
-            size="room"
-            onClick={() => {
-              setReading(true)
-            }}
-          >
-            {intl.formatMessage(mn.readDraft)}
-          </Button>
-        ) : null}
-        {page.mayEdit ? (
-          <Button
-            variant="outline"
-            size="room"
-            render={
-              <Link
-                to="/meetings/$meetingId/minutes/edit"
-                params={{ meetingId: page.meetingId }}
-                aria-describedby={`${titleId}-suggest`}
-              />
-            }
-          >
-            {intl.formatMessage(mn.suggestChanges)}
-          </Button>
-        ) : null}
-      </div>
-      {page.mayEdit ? (
-        <p id={`${titleId}-suggest`} className="text-sm text-muted-foreground">
-          {intl.formatMessage(mn.suggestHint)}
-        </p>
-      ) : null}
+    <CardFrame id="minutes-review" title={intl.formatMessage(mn.yourReview)} sub={intl.formatMessage(mn.suggestHint)}>
       <Field
-        size="room"
         label={intl.formatMessage(mn.commentsToSecretary)}
         optionalLabel={intl.formatMessage(mn.optional)}
         error={error}
@@ -130,7 +91,7 @@ export function ReviewCard({ page, meetingName }: { page: Minutes; meetingName: 
             {...p}
             ref={commentRef}
             name="comment"
-            rows={4}
+            rows={3}
             maxLength={MAX_NOTE}
             value={comment}
             onChange={(e) => {
@@ -140,138 +101,18 @@ export function ReviewCard({ page, meetingName }: { page: Minutes; meetingName: 
         )}
       </Field>
       {refused ? (
-        <p role="alert" className={REFUSAL}>
+        <p role="alert" className={`${REFUSAL} text-sm`}>
           {refused}
         </p>
       ) : null}
       <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="outline" size="room" disabled={busy} onClick={() => void review('RETURN')}>
+        <Button variant="outline" disabled={busy} onClick={() => void review('RETURN')}>
           {intl.formatMessage(mn.sendBack)}
         </Button>
-        <Button size="room" disabled={busy} onClick={() => void review('AGREE')}>
+        <Button disabled={busy} onClick={() => void review('AGREE')}>
           {intl.formatMessage(mn.readyToCirculate)}
         </Button>
       </div>
-      {reading ? (
-        <CopyViewer
-          meetingId={page.meetingId}
-          source={{ kind: 'own' }}
-          title={intl.formatMessage(mnv.draftOf, { meeting: meetingName })}
-          onClose={() => {
-            setReading(false)
-          }}
-        />
-      ) : null}
-    </section>
-  )
-}
-
-/**
- * The chair's approval (flow AG3): how the minutes were approved, "Read the final minutes", what approving means, and
- * "Approve the minutes" with a fresh step-up (the authenticator code). "Not yet" goes back to the meeting.
- */
-export function ConfirmCard({
-  page,
-  meetingName,
-  meetingDate,
-  timeZone,
-}: {
-  page: Minutes
-  meetingName: string
-  meetingDate?: string
-  timeZone?: string
-}) {
-  const intl = useIntl()
-  const titleId = useId()
-  const toast = useToast()
-  const write = useMinutesWrite()
-  const withStepUp = useWithStepUp()
-  const [refused, setRefused] = useState<string>()
-  const [busy, setBusy] = useState(false)
-  const [reading, setReading] = useState(false)
-
-  const approve = async () => {
-    setRefused(undefined)
-    setBusy(true)
-    try {
-      const headers = ifMatch(page)
-      await write({ headers }, (key) =>
-        withStepUp(() =>
-          confirmMinutes({
-            path: { meetingId: page.meetingId },
-            headers: { 'Idempotency-Key': key, ...headers },
-            throwOnError: true,
-          }),
-        ),
-      )
-      toast.show(intl.formatMessage(mn.approvedNow), 'success')
-    } catch (problem) {
-      setRefused(refusal(intl, problem))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const approving = page.approvingMeeting
-  return (
-    <section aria-labelledby={titleId} className={CARD}>
-      <h2 id={titleId} className={CARD_TITLE}>
-        {meetingDate
-          ? intl.formatMessage(mnv.approveOf, { meeting: meetingName, date: day(intl, meetingDate, timeZone) })
-          : intl.formatMessage(mn.approveTitle)}
-      </h2>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <p>
-          {approving
-            ? intl.formatMessage(mnv.approvedAt, {
-                meeting: approving.label ?? day(intl, approving.startsAt, timeZone),
-                date: day(intl, approving.startsAt, timeZone),
-              })
-            : intl.formatMessage(mn.endedByCirculation)}
-        </p>
-        {page.mayReadCopy ? (
-          <Button
-            variant="outline"
-            size="room"
-            onClick={() => {
-              setReading(true)
-            }}
-          >
-            {intl.formatMessage(mn.readFinal)}
-          </Button>
-        ) : null}
-      </div>
-      <p className="border-t pt-3">{intl.formatMessage(mn.approveLead)}</p>
-      {refused ? (
-        <p role="alert" className={REFUSAL}>
-          {refused}
-        </p>
-      ) : null}
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button
-          variant="outline"
-          size="room"
-          render={<Link to="/meetings/$meetingId" params={{ meetingId: page.meetingId }} />}
-        >
-          {intl.formatMessage(mn.notYet)}
-        </Button>
-        <Button size="room" disabled={busy} aria-describedby={`${titleId}-stepup`} onClick={() => void approve()}>
-          {intl.formatMessage(mn.approve)}
-        </Button>
-      </div>
-      <p id={`${titleId}-stepup`} className="text-end text-sm text-muted-foreground">
-        {intl.formatMessage(mn.approveStepUp)}
-      </p>
-      {reading ? (
-        <CopyViewer
-          meetingId={page.meetingId}
-          source={{ kind: 'own' }}
-          title={intl.formatMessage(mnv.draftOf, { meeting: meetingName })}
-          onClose={() => {
-            setReading(false)
-          }}
-        />
-      ) : null}
-    </section>
+    </CardFrame>
   )
 }

@@ -18,6 +18,7 @@ export interface Draft {
   to: string
   amountMin: string
   amountMax: string
+  /** Found in: the places ticked; none is all three (2026-12-15, a facet like the others). */
   in: Source[]
   origin: Origin | ''
 }
@@ -31,7 +32,7 @@ export function draftOf(params: SearchParams): Draft {
     to: params.to ?? '',
     amountMin: params.amountMin === undefined ? '' : String(params.amountMin),
     amountMax: params.amountMax === undefined ? '' : String(params.amountMax),
-    in: params.in ?? [...SOURCES],
+    in: params.in ?? [],
     origin: params.origin ?? '',
   }
 }
@@ -50,7 +51,6 @@ export function checkDraft(draft: Draft): FieldErrors {
   const min = amountOf(draft.amountMin)
   const max = amountOf(draft.amountMax)
   if (min !== undefined && max !== undefined && max < min) errors.amountMax = sm.maxBelowMin
-  if (draft.in.length === 0) errors.in = sm.inRequired
   return errors
 }
 
@@ -65,12 +65,13 @@ export function paramsOf(draft: Draft, sort: SearchParams['sort']): SearchParams
     to: draft.to || undefined,
     amountMin: amountOf(draft.amountMin),
     amountMax: amountOf(draft.amountMax),
-    in: draft.in.length < SOURCES.length ? SOURCES.filter((s) => draft.in.includes(s)) : undefined,
+    in:
+      draft.in.length > 0 && draft.in.length < SOURCES.length ? SOURCES.filter((s) => draft.in.includes(s)) : undefined,
     origin: draft.origin || undefined,
   }
 }
 
-/** No filter: every status, type and unit, any date and amount, all three places, both origins. */
+/** No filter: every status, type and unit, any date and amount, found anywhere, both origins. */
 export const NO_FILTERS: Draft = draftOf({})
 
 export interface FilterDraft {

@@ -1,29 +1,15 @@
 import { defineMessages } from 'react-intl'
-import type { TermValues } from '@/features/terms/terms'
 
 /**
- * Texts of resolutions (Phase 4 E06 T10, flow AC): the committee's register (its Resolutions tab), one resolution's
- * page, certified extracts and the starting number. The `resolutions` prefix is its own catalogue part, loaded on the
+ * Texts of resolutions (Phase 4 E06 T10, flow AC): one resolution's page, certified extracts and the starting number
+ * (set from the committee's Decisions tab). The `resolutions` prefix is its own catalogue part, loaded on the
  * committee pages and the resolution pages.
  */
 export const rsm = defineMessages({
-  tab: { id: 'resolutions.tab', defaultMessage: 'Resolutions' },
-  year: { id: 'resolutions.year', defaultMessage: 'Year' },
-  check: { id: 'resolutions.check', defaultMessage: 'Check the register' },
-  none: { id: 'resolutions.none', defaultMessage: 'No resolution has been numbered yet.' },
-  colNumber: { id: 'resolutions.col.number', defaultMessage: 'Number' },
-  colMeeting: { id: 'resolutions.col.meeting', defaultMessage: 'Meeting' },
-  colItem: { id: 'resolutions.col.item', defaultMessage: 'Item' },
-  colOutcome: { id: 'resolutions.col.outcome', defaultMessage: 'Outcome' },
-  colMemo: { id: 'resolutions.col.memo', defaultMessage: 'Memo' },
-  restricted: { id: 'resolutions.restricted', defaultMessage: 'Restricted' },
-  noMemo: { id: 'resolutions.noMemo', defaultMessage: '—' },
-  searchYears: { id: 'resolutions.searchYears', defaultMessage: 'Search years' },
-  noYears: { id: 'resolutions.noYears', defaultMessage: 'No years found.' },
   inForce: { id: 'resolutions.inForce', defaultMessage: 'In force' },
   void: { id: 'resolutions.void', defaultMessage: 'Void' },
   failed: { id: 'resolutions.failed', defaultMessage: 'That did not work. Try again.' },
-  startNumber: { id: 'resolutions.start', defaultMessage: 'Set the starting resolution number…' },
+  startNumber: { id: 'resolutions.start', defaultMessage: 'Set the starting resolution number' },
   startTitle: { id: 'resolutions.start.title', defaultMessage: 'Set the starting resolution number' },
   startLead: {
     id: 'resolutions.start.lead',
@@ -54,14 +40,44 @@ export const rsm = defineMessages({
   cancel: { id: 'resolutions.cancel', defaultMessage: 'Cancel' },
   // One resolution
   conditions: { id: 'resolutions.page.conditions', defaultMessage: 'Conditions' },
-  memo: { id: 'resolutions.page.memo', defaultMessage: 'Memo' },
-  minutes: { id: 'resolutions.page.minutes', defaultMessage: 'Minutes' },
-  minutesNotApproved: { id: 'resolutions.page.minutesNotApproved', defaultMessage: 'not yet approved' },
+  actions: { id: 'resolutions.page.actions', defaultMessage: 'Resolution actions' },
+  whereItStands: { id: 'resolutions.page.whereItStands', defaultMessage: 'Where the resolution stands' },
+  minutesPendingLine: {
+    id: 'resolutions.page.minutesPendingLine',
+    defaultMessage: 'The minutes are not yet approved. An extract issued now says so.',
+  },
+  voidLine: {
+    id: 'resolutions.page.voidLine',
+    defaultMessage: 'It no longer has effect, and no extract can be issued.',
+  },
   recused: {
     id: 'resolutions.page.recused',
     defaultMessage: 'You declared an interest in this item and took no part.',
   },
+  recusedLine: {
+    id: 'resolutions.page.recusedLine',
+    defaultMessage:
+      'You see the outcome, the text and the conditions. The meeting, the memo and the extracts are left out.',
+  },
   backToMeeting: { id: 'resolutions.page.backToMeeting', defaultMessage: 'Back to the meeting' },
+  theResolution: { id: 'resolutions.page.theResolution', defaultMessage: 'The resolution' },
+  theResolutionLead: {
+    id: 'resolutions.page.theResolutionLead',
+    defaultMessage: 'What the committee resolved, as the minutes record it.',
+  },
+  about: { id: 'resolutions.page.about', defaultMessage: 'About this resolution' },
+  aboutAside: { id: 'resolutions.page.aboutAside', defaultMessage: 'About the resolution' },
+  number: { id: 'resolutions.page.number', defaultMessage: 'Number' },
+  committee: { id: 'resolutions.page.committee', defaultMessage: 'Committee' },
+  meeting: { id: 'resolutions.page.meeting', defaultMessage: 'Meeting' },
+  item: { id: 'resolutions.page.item', defaultMessage: 'Item' },
+  numbered: { id: 'resolutions.page.numbered', defaultMessage: 'Numbered' },
+  minutes: { id: 'resolutions.page.minutes', defaultMessage: 'Minutes' },
+  minutesNotApproved: { id: 'resolutions.page.minutesNotApproved', defaultMessage: 'Not yet approved' },
+  theMemo: { id: 'resolutions.page.theMemo', defaultMessage: 'The memo' },
+  openMemo: { id: 'resolutions.page.openMemo', defaultMessage: 'Open the memo' },
+  movedOn: { id: 'resolutions.page.movedOn', defaultMessage: 'Moved on' },
+  notNumbered: { id: 'resolutions.page.notNumbered', defaultMessage: 'Not numbered yet' },
   missing: {
     id: 'resolutions.page.missing',
     defaultMessage: 'This resolution is not there, or it is not yours to see.',
@@ -73,7 +89,12 @@ export const rsm = defineMessages({
   goToDecisions: { id: 'resolutions.page.goToDecisions', defaultMessage: 'Go to Decisions' },
   // Extracts
   extracts: { id: 'resolutions.extracts', defaultMessage: 'Certified extracts' },
-  extractsNone: { id: 'resolutions.extracts.none', defaultMessage: 'Extracts issued: none.' },
+  extractsLead: {
+    id: 'resolutions.extracts.lead',
+    defaultMessage:
+      'A signed copy for use outside the committee: the number, the outcome, the text and the conditions.',
+  },
+  extractsNone: { id: 'resolutions.extracts.none', defaultMessage: 'No certified extract has been issued.' },
   issue: { id: 'resolutions.extracts.issue', defaultMessage: 'Issue a certified extract' },
   issueTitle: { id: 'resolutions.extracts.issueTitle', defaultMessage: 'Issue a certified extract' },
   issueSubmit: { id: 'resolutions.extracts.issueSubmit', defaultMessage: 'Confirm with your authenticator' },
@@ -94,8 +115,8 @@ export const rsm = defineMessages({
     id: 'resolutions.extracts.issued',
     defaultMessage: 'The extract is being made. It opens from here when ready.',
   },
-  pending: { id: 'resolutions.extracts.pending', defaultMessage: 'Being made…' },
-  open: { id: 'resolutions.extracts.open', defaultMessage: 'Open the extract (PDF)' },
+  pending: { id: 'resolutions.extracts.pending', defaultMessage: 'Being made. It opens from here when ready.' },
+  open: { id: 'resolutions.extracts.open', defaultMessage: 'Open' },
   failedExtract: { id: 'resolutions.extracts.failed', defaultMessage: 'It could not be made. Issue a new one.' },
   changedExtract: {
     id: 'resolutions.extracts.changed',
@@ -118,74 +139,55 @@ export const rsm = defineMessages({
 
 /** Texts with values. */
 export const rsmv = defineMessages<{
-  registerTitle: { committee: string }
-  checkComplete: { first: number; last: number; inForce: number; void: number }
-  checkEmpty: Record<string, never>
-  checkMissing: { numbers: string; count: number }
-  checkDuplicates: { numbers: string; count: number }
-  checkStray: { numbers: string; count: number }
-  voidReason: { reason: string }
-  meetingLine: { committee: string; meeting: string; date: string; item: string }
+  backTo: { meeting: string }
+  resolutionOf: { committee: string }
+  meetingOn: { meeting: string; date: string }
   itemNumber: { number: string }
   itemTitle: { number: string; title: string }
+  inForceSince: { date: string }
+  voidSince: { date: string }
+  minutesApprovedLine: { date: string }
   validUntil: { date: string }
-  memoMoved: { reference: string; date: string }
   minutesApproved: { date: string }
-  extractLine: { time: string; name: string }
-  extractMinutes: { approved: string }
+  movedOnValue: { date: string }
+  extractTitle: { time: string }
+  extractOpen: { time: string }
+  extractSub: { name: string; approved: string }
+  extractSubPages: { name: string; approved: string; pages: number }
   fingerprint: { hash: string }
   certifyAs: { committee: string }
   numberTitle: { number: string }
-  voidedOn: { date: string; reason: string }
 }>({
-  registerTitle: { id: 'resolutions.registerTitle', defaultMessage: '{committee} — Resolutions' },
-  checkComplete: {
-    id: 'resolutions.check.complete',
-    defaultMessage:
-      '{first} to {last} are all accounted for ({inForce, plural, one {# in force} other {# in force}}, {void, plural, one {# void} other {# void}}).',
+  backTo: { id: 'resolutions.backTo', defaultMessage: 'Back to {meeting}' },
+  resolutionOf: { id: 'resolutions.resolutionOf', defaultMessage: 'Resolution of the {committee}' },
+  meetingOn: { id: 'resolutions.meetingOn', defaultMessage: '{meeting}, {date}' },
+  itemNumber: { id: 'resolutions.itemNumber', defaultMessage: 'Item {number}' },
+  itemTitle: { id: 'resolutions.itemTitle', defaultMessage: '{number}, {title}' },
+  inForceSince: { id: 'resolutions.inForceSince', defaultMessage: 'In force since {date}' },
+  voidSince: { id: 'resolutions.voidSince', defaultMessage: 'Void since {date}' },
+  minutesApprovedLine: {
+    id: 'resolutions.minutesApprovedLine',
+    defaultMessage: 'The minutes were approved on {date}.',
   },
-  checkEmpty: { id: 'resolutions.check.empty', defaultMessage: 'No number has been given in this period.' },
-  checkMissing: {
-    id: 'resolutions.check.missing',
-    defaultMessage: '{count, plural, one {Number {numbers} is missing.} other {Numbers {numbers} are missing.}}',
-  },
-  checkDuplicates: {
-    id: 'resolutions.check.duplicates',
-    defaultMessage:
-      '{count, plural, one {Number {numbers} is given twice.} other {Numbers {numbers} are given twice.}}',
-  },
-  checkStray: {
-    id: 'resolutions.check.stray',
-    defaultMessage:
-      '{count, plural, one {Number {numbers} is outside the counter.} other {Numbers {numbers} are outside the counter.}}',
-  },
-  voidReason: { id: 'resolutions.voidReason', defaultMessage: 'Void: {reason}' },
-  meetingLine: { id: 'resolutions.meetingLine', defaultMessage: '{committee} · {meeting} · {date} · {item}' },
-  itemNumber: { id: 'resolutions.itemNumber', defaultMessage: 'item {number}' },
-  itemTitle: { id: 'resolutions.itemTitle', defaultMessage: 'item {number}, {title}' },
   validUntil: { id: 'resolutions.validUntil', defaultMessage: 'Valid until {date}' },
-  memoMoved: { id: 'resolutions.memoMoved', defaultMessage: '{reference} (moved on {date})' },
-  minutesApproved: { id: 'resolutions.minutesApproved', defaultMessage: 'approved on {date}' },
-  extractLine: { id: 'resolutions.extracts.line', defaultMessage: 'Issued {time} by {name}' },
-  extractMinutes: {
-    id: 'resolutions.extracts.minutes',
+  minutesApproved: { id: 'resolutions.minutesApproved', defaultMessage: 'Approved on {date}' },
+  movedOnValue: { id: 'resolutions.movedOnValue', defaultMessage: '{date}, with this decision' },
+  extractTitle: { id: 'resolutions.extracts.title', defaultMessage: 'Certified extract, {time}' },
+  extractOpen: { id: 'resolutions.extracts.openNamed', defaultMessage: 'Open the certified extract of {time}' },
+  extractSub: {
+    id: 'resolutions.extracts.sub',
     defaultMessage:
-      '{approved, select, yes {says the minutes are approved} other {says the minutes are not yet approved}}',
+      'Issued by {name} · {approved, select, yes {says the minutes are approved} other {says the minutes are not yet approved}}',
   },
-  fingerprint: { id: 'resolutions.extracts.fingerprint', defaultMessage: 'Fingerprint (SHA-256): {hash}' },
+  extractSubPages: {
+    id: 'resolutions.extracts.subPages',
+    defaultMessage:
+      'Issued by {name} · {approved, select, yes {says the minutes are approved} other {says the minutes are not yet approved}} · {pages, plural, one {# page} other {# pages}}',
+  },
+  fingerprint: { id: 'resolutions.extracts.fingerprint', defaultMessage: 'SHA-256 {hash}' },
   certifyAs: {
     id: 'resolutions.extracts.certifyAs',
     defaultMessage: 'You will certify this extract as a secretary of the {committee}.',
   },
   numberTitle: { id: 'resolutions.numberTitle', defaultMessage: 'Resolution {number}' },
-  voidedOn: { id: 'resolutions.voidedOn', defaultMessage: 'Void since {date}: {reason}' },
-})
-
-/** Texts with the organisation's words. */
-export const rsmt = defineMessages<Record<'lead', TermValues>>({
-  lead: {
-    id: 'resolutions.lead',
-    defaultMessage:
-      'Every resolution of this {forum} in number order, the latest first. A void number is never given again.',
-  },
 })

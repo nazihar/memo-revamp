@@ -1,5 +1,6 @@
 import type { IntlShape, MessageDescriptor } from 'react-intl'
 import type {
+  ItemLink,
   MeetingResponse,
   MemberAgendaResponse,
   MemberItemResponse,
@@ -209,4 +210,18 @@ export function copyLabel(intl: IntlShape, c: MinutesCopySetResponse): string {
     ),
     items: redactedWords(intl, c.redacted),
   })
+}
+
+/**
+ * The linked meeting in the reader's words, from its own fields (never the server's English `label`): its number
+ * ("BRC 3/2026"), else "the meeting of 12 December 2026" on its own calendar, else "the previous meeting".
+ */
+export function meetingOf(intl: IntlShape, link: ItemLink): string {
+  if (link.meetingLabel) return link.meetingLabel
+  if (link.meetingStartsAt) {
+    return intl.formatMessage(mnv.meetingOn, {
+      date: day(intl, link.meetingStartsAt, link.meetingTimeZone ?? undefined),
+    })
+  }
+  return intl.formatMessage(mn.previousMeeting)
 }

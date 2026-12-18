@@ -8,10 +8,9 @@ import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { cn } from '@/lib/utils'
 import { FACETS, facetLabels, originLabels, sourceLabels, statusLabel, type NameOf } from './search-chips'
 import { sm, smv } from './search-messages'
-import { ORIGINS, SOURCES, type Origin, type SearchParams } from './search-params'
+import { ORIGINS, SOURCES, type Origin, type SearchParams, type Source } from './search-params'
 import type { FieldErrors } from './search-problems'
 import { useFilterDraft, type FilterDraft } from './use-filter-draft'
 
@@ -22,22 +21,20 @@ function messageOf(filter: FilterDraft, server: FieldErrors) {
 }
 
 /**
- * The filters (design §4.1): the Status, Type and Unit facets with every value and its count (E06-c), Date, Amount and
- * Origin; Search in too where the query bar has no room for it (the phone sheet). Used by the desktop column, where a
- * change searches after a pause, and by the sheet, where Show results does.
+ * The filters (design §4.1, redrawn 2026-12-15): the Found in, Status, Type and Unit facets with every value and its
+ * count (E06-c), each hidden while it offers a single value; then Date, Amount and Origin. Used by the desktop column,
+ * where a change searches after a pause, and by the sheet, where Show results does.
  */
 export function FilterFields({
   filter,
   facets,
   nameOf,
   server,
-  withSources = false,
 }: {
   filter: FilterDraft
   facets?: SearchFacetsView
   nameOf: NameOf
   server: FieldErrors
-  withSources?: boolean
 }) {
   const intl = useIntl()
   const { draft, change } = filter
@@ -54,24 +51,36 @@ export function FilterFields({
           {intl.formatMessage(filters)}
         </p>
       ) : null}
-      {withSources ? (
-        <Group legend={intl.formatMessage(sm.searchIn)} error={message('in')}>
-          {SOURCES.map((source) => (
-            <CheckRow
-              key={source}
-              checked={draft.in.includes(source)}
-              onChange={(on) => {
-                change({ in: on ? [...draft.in, source] : draft.in.filter((s) => s !== source) })
-              }}
-            >
-              {intl.formatMessage(sourceLabels[source])}
-            </CheckRow>
-          ))}
-        </Group>
-      ) : null}
+      {(() => {
+        const options = facetOptions(facets?.source ?? [], draft.in).filter((o) => isSource(o.value))
+        if (options.length < 2 && draft.in.length === 0 && !message('in')) return null
+        return (
+          <Group legend={intl.formatMessage(sm.facetSource)} error={message('in')}>
+            {options.map((o) => {
+              const source = o.value as Source
+              const label = intl.formatMessage(sourceLabels[source])
+              return (
+                <CheckRow
+                  key={source}
+                  checked={draft.in.includes(source)}
+                  count={o.count === undefined ? undefined : intl.formatNumber(o.count)}
+                  name={
+                    o.count === undefined ? undefined : intl.formatMessage(smv.facetOption, { label, count: o.count })
+                  }
+                  onChange={(on) => {
+                    change({ in: on ? [...draft.in, source] : draft.in.filter((s) => s !== source) })
+                  }}
+                >
+                  {label}
+                </CheckRow>
+              )
+            })}
+          </Group>
+        )
+      })()}
       {FACETS.map((facet) => {
         const options = facetOptions(facets?.[facet] ?? [], draft[facet])
-        if (options.length === 0) return null
+        if (options.length < 2 && draft[facet].length === 0 && !message(facet)) return null
         return (
           <Group key={facet} legend={intl.formatMessage(facetLabels[facet])} error={message(facet)}>
             {options.map((o) => {
@@ -179,49 +188,6 @@ export function FilterFields({
 }
 
 /**
- * Search in (Details, Notes, Documents) as pills inside the desktop query bar (design §4.1); at least one stays on. A
- * change searches after the same pause as the filters.
- */
-export function SourcePills({ filter, server }: { filter: FilterDraft; server: FieldErrors }) {
-  const intl = useIntl()
-  const id = useId()
-  const { draft, change } = filter
-  const error = messageOf(filter, server)('in')
-  return (
-    <fieldset aria-describedby={error ? id : undefined} className="flex flex-wrap items-center gap-2">
-      <legend className="float-start me-1 text-[0.8125rem] text-muted-foreground">
-        {intl.formatMessage(sm.searchIn)}
-      </legend>
-      {SOURCES.map((source) => {
-        const on = draft.in.includes(source)
-        return (
-          <label
-            key={source}
-            className={cn(
-              'inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[0.8125rem] touch:h-11',
-              on ? 'border-border-strong bg-muted text-foreground' : 'bg-background text-muted-foreground',
-            )}
-          >
-            <Checkbox
-              checked={on}
-              onCheckedChange={(checked) => {
-                change({ in: checked ? [...draft.in, source] : draft.in.filter((s) => s !== source) })
-              }}
-            />
-            {intl.formatMessage(sourceLabels[source])}
-          </label>
-        )
-      })}
-      {error ? (
-        <p id={id} className="basis-full text-xs font-medium text-destructive">
-          {intl.formatMessage(error)}
-        </p>
-      ) : null}
-    </fieldset>
-  )
-}
-
-/**
  * The filters below 1024 px (design §4.1, E06-D2): a sheet (a tall bottom sheet on phones) with Clear and Show results.
  * Nothing searches until Show results; closing it otherwise keeps the search as it was.
  */
@@ -230,7 +196,6 @@ export function FilterSheet({
   facets,
   nameOf,
   server,
-  withSources,
   onApply,
   onClose,
 }: {
@@ -238,7 +203,6 @@ export function FilterSheet({
   facets?: SearchFacetsView
   nameOf: NameOf
   server: FieldErrors
-  withSources: boolean
   onApply: (next: SearchParams) => void
   onClose: () => void
 }) {
@@ -267,9 +231,13 @@ export function FilterSheet({
         </>
       }
     >
-      <FilterFields filter={filter} facets={facets} nameOf={nameOf} server={server} withSources={withSources} />
+      <FilterFields filter={filter} facets={facets} nameOf={nameOf} server={server} />
     </Dialog>
   )
+}
+
+function isSource(value: string): value is Source {
+  return (SOURCES as readonly string[]).includes(value)
 }
 
 /** The facet's values with their counts, plus values chosen earlier that no longer match anything (no count). */

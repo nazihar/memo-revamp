@@ -24,6 +24,7 @@ const lease: SearchResultView = {
   memoId: 'm1',
   number: 'M-2026-00042',
   subject: 'Office lease extension',
+  title: [{ text: 'Office lease extension', match: false }],
   typeId: 't1',
   typeName: 'General memo',
   status: 'IN_REVIEW',
@@ -44,6 +45,7 @@ const credit: SearchResultView = {
   memoId: 'm2',
   number: 'CR/2026/0001',
   subject: 'Credit line renewal for Meghna Agro',
+  title: [{ text: 'Credit line renewal for Meghna Agro', match: false }],
   typeId: 't2',
   typeName: 'Credit proposal',
   status: 'APPROVED',
@@ -73,6 +75,11 @@ const results = (over: Partial<SearchPageView> = {}): SearchPageView => ({
       { value: 't2', label: 'Credit proposal', count: 1 },
     ],
     unit: [{ value: 'u1', label: 'Credit Division', count: 2 }],
+    source: [
+      { value: 'metadata', label: 'metadata', count: 1 },
+      { value: 'notes', label: 'notes', count: 1 },
+      { value: 'documents', label: 'documents', count: 1 },
+    ],
   },
   cursor: null,
   ...over,
@@ -173,8 +180,9 @@ describe('search page', () => {
     expect(screen.getByText(/for floors <b>3<\/b> and 4…/)).toBeInTheDocument()
     expect(container.querySelector('article b')).toBeNull()
 
-    expect(screen.getByText('Found in: a note by Demo Head of Credit')).toBeInTheDocument()
-    expect(screen.getByText('Found in: an attachment, annex-b.pdf')).toBeInTheDocument()
+    // Where it matched, since the title does not show it: the note's author, the attachment's name.
+    expect(screen.getByText('In a note by Demo Head of Credit:')).toBeInTheDocument()
+    expect(screen.getByText('In annex-b.pdf:')).toBeInTheDocument()
     const article = link.closest('article')
     if (!article) throw new Error('no article')
     // The number (mono) · type · unit · Updated, the separators drawn by CSS.
@@ -185,6 +193,19 @@ describe('search page', () => {
     expect(within(article).getByText('In review')).toBeInTheDocument()
     expect(screen.getByText('Only memos you are cleared to read are shown.')).toBeInTheDocument()
     await expectNoA11yViolations(container)
+  })
+
+  it('opens the memo from anywhere on its row, as a table row does', async () => {
+    const user = userEvent.setup()
+    searchHandler()
+    const { router } = renderRoute('/search#q=rent')
+    const link = await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    const article = link.closest('article')
+    if (!article) throw new Error('no article')
+    await user.click(within(article).getByText('Credit Division'))
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/memos/m1')
+    })
   })
 
   it('says "2,000+" when the count reaches the cap', async () => {
@@ -218,9 +239,11 @@ describe('search page', () => {
     expect(await screen.findByRole('button', { name: 'Remove filter Status: In review' })).toBeInTheDocument()
     expect(filterPanel().getByRole('checkbox', { name: 'In review (1)' })).toBeChecked()
 
-    // Search in is in the query bar.
+    // Found in is a facet like the others: none ticked looks everywhere.
+    expect(within(screen.getByRole('search')).queryByRole('checkbox')).not.toBeInTheDocument()
     await user.type(filterPanel().getByLabelText('From'), '2026-11-01')
-    await user.click(within(screen.getByRole('search')).getByRole('checkbox', { name: 'Documents' }))
+    await user.click(filterPanel().getByRole('checkbox', { name: 'Details (1)' }))
+    await user.click(filterPanel().getByRole('checkbox', { name: 'Notes (1)' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({
         status: ['IN_REVIEW'],
@@ -235,7 +258,8 @@ describe('search page', () => {
         sent('rent', { status: ['IN_REVIEW'], from: '2026-11-01', in: ['metadata', 'notes'] }),
       )
     })
-    expect(screen.getByRole('button', { name: 'Remove filter Search in: Details and Notes' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Remove filter Found in: Details' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Remove filter Found in: Notes' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Filters · 3' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Remove filter Status: In review' }))
@@ -258,13 +282,14 @@ describe('search page', () => {
     const bodies = searchHandler()
     const { router } = renderRoute('/search#q=rent')
     await screen.findByRole('heading', { name: '2 results' }, { timeout: 5000 })
-    await user.click(screen.getByRole('combobox', { name: 'Sort' }))
-    await user.click(await screen.findByRole('option', { name: 'Newest' }))
+    await user.click(screen.getByRole('button', { name: 'Sort: Relevance' }))
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Newest first' }))
     await waitFor(() => {
       expect(bodies.at(-1)).toEqual(sent('rent', { sort: 'newest' }))
     })
     expect(router.state.location.search).toEqual({ sort: 'newest' })
     expect(qOf(router.state.location.hash)).toBe('rent')
+    expect(await screen.findByRole('button', { name: 'Sort: Newest first' })).toBeInTheDocument()
   })
 
   it('checks dates and amounts at their fields before searching', async () => {
@@ -306,16 +331,11 @@ describe('search page', () => {
   it('says when nothing matches, with Clear filters', async () => {
     const user = userEvent.setup()
     searchHandler(() =>
-      HttpResponse.json(results({ results: [], count: 0, facets: { status: [], type: [], unit: [] } })),
+      HttpResponse.json(results({ results: [], count: 0, facets: { status: [], type: [], unit: [], source: [] } })),
     )
     const { router } = renderRoute(`/search?status=${json(['REJECTED'])}#q=rent`)
-    expect(
-      await screen.findByText(
-        'No memos match. Check the spelling, remove filters, or search all of the memo’s text.',
-        {},
-        { timeout: 5000 },
-      ),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('No memos match', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getByText('Check the spelling, or remove filters.')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '0 results' })).toBeInTheDocument()
     // The chosen status still shows (and can be unticked) although nothing matches it now.
     expect(filterPanel().getByRole('checkbox', { name: 'Rejected' })).toBeChecked()
@@ -405,6 +425,109 @@ describe('search page', () => {
     expect(screen.queryByRole('button', { name: 'Save this search' })).not.toBeInTheDocument()
   })
 
+  it('before any words, offers the recent searches, the newest saved ones and what can be searched', async () => {
+    const user = userEvent.setup()
+    const bodies = searchHandler()
+    server.use(savedHandler([savedSearch, typed]))
+    const { container, router } = renderRoute('/search')
+    const recent = await screen.findByRole('region', { name: 'Recent searches' }, { timeout: 5000 })
+    expect(
+      within(recent).getByText('The words you search for appear here until you close the page.'),
+    ).toBeInTheDocument()
+    const saved = screen.getByRole('region', { name: 'Saved searches' })
+    expect(within(saved).getByRole('link', { name: 'All saved searches' })).toHaveAttribute('href', '/search/saved')
+    // Newest first; each with its words and only what differs from a plain search.
+    const first = await within(saved).findByRole('link', { name: /^Credit renewals in review/ })
+    expect(first).toHaveAttribute(
+      'href',
+      `/search?type=${json(['t2', 't9'])}&unit=${json(['u1'])}&sort=newest#q=renewal`,
+    )
+    expect(within(first).getByText('“renewal”')).toBeInTheDocument()
+    expect(within(first).getByText('Newest first')).toBeInTheDocument()
+    expect(
+      within(saved)
+        .getAllByRole('link')
+        .map((a) => a.textContent.split('“')[0]),
+    ).toEqual(['All saved searches', 'Credit renewals in review', 'Credit memos this quarter'])
+    expect(screen.getByText(/A memo number, or just its last digits, finds that memo\./)).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+
+    // A search run is offered again, from memory only; Clear forgets it.
+    await user.type(screen.getByLabelText('Words to find'), 'lease{Enter}')
+    await screen.findByRole('heading', { name: '2 results' })
+    await user.clear(screen.getByLabelText('Words to find'))
+    await waitFor(() => {
+      expect(qOf(router.state.location.hash)).toBeUndefined()
+    })
+    const again = await screen.findByRole('region', { name: 'Recent searches' })
+    await user.click(within(again).getByRole('button', { name: 'lease' }))
+    await waitFor(() => {
+      expect(qOf(router.state.location.hash)).toBe('lease')
+    })
+    expect(new Set(bodies.map((b) => b.q))).toEqual(new Set(['lease']))
+    await user.clear(screen.getByLabelText('Words to find'))
+    await user.click(await screen.findByRole('button', { name: 'Clear' }))
+    expect(screen.getByText('The words you search for appear here until you close the page.')).toBeInTheDocument()
+  })
+
+  it('follows the words as they are typed, after a pause; a single letter waits for Enter', async () => {
+    const user = userEvent.setup()
+    const bodies = searchHandler()
+    const { router } = renderRoute('/search')
+    const query = await screen.findByLabelText('Words to find', {}, { timeout: 5000 })
+    await user.type(query, 'r')
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    expect(bodies).toEqual([])
+    await user.type(query, 'ent')
+    await waitFor(() => {
+      expect(qOf(router.state.location.hash)).toBe('rent')
+    })
+    await screen.findByRole('heading', { name: '2 results' })
+    // Typing on keeps the field as typed while the address catches up.
+    await user.type(query, ' sch')
+    expect(query).toHaveValue('rent sch')
+    await waitFor(() => {
+      expect(bodies.at(-1)).toEqual(sent('rent sch'))
+    })
+    expect(query).toHaveValue('rent sch')
+    expect(bodies.map((b) => b.q)).toEqual(['rent', 'rent sch'])
+    expectNoWordsInUrls('rent')
+  })
+
+  it('marks the words in the title and then says no more; a number match is marked in the meta line', async () => {
+    searchHandler(() =>
+      HttpResponse.json(
+        results({
+          results: [
+            {
+              ...lease,
+              title: [
+                { text: 'Office ', match: false },
+                { text: 'lease', match: true },
+                { text: ' extension', match: false },
+              ],
+              foundIn: { kind: 'DETAILS' },
+            },
+            { ...credit, memoId: 'm3', foundIn: { kind: 'NUMBER' } },
+            { ...credit, memoId: 'm4', number: 'CR/2026/0002', foundIn: { kind: 'DETAILS' } },
+          ],
+          count: 3,
+        }),
+      ),
+    )
+    const { container } = renderRoute('/search#q=lease')
+    const link = await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    expect(link.querySelector('mark')).toHaveTextContent('lease')
+    const rows = screen.getAllByRole('article')
+    expect(within(rows[0]!).queryByText(/^In (the details|.*:)$/)).not.toBeInTheDocument()
+    expect(rows[1]!.querySelector('mark')).toHaveTextContent('CR/2026/0001')
+    expect(within(rows[1]!).queryByText(/^In (the details|.*:)$/)).not.toBeInTheDocument()
+    // Found in the details but not in the title: says so, with no snippet.
+    expect(within(rows[2]!).getByText('In the details')).toBeInTheDocument()
+    expect(rows[2]!.querySelector('mark')).toBeNull()
+    await expectNoA11yViolations(container)
+  })
+
   it('keeps only well-formed filters in the query string, and the words in the fragment', () => {
     expect(
       parseSearchParams({
@@ -428,7 +551,7 @@ describe('search page', () => {
     const { container } = renderRoute('/search#q=rent', { locale: 'ar' })
     expect(await screen.findByRole('heading', { level: 1, name: 'البحث' }, { timeout: 5000 })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'نتيجتان' })).toBeInTheDocument()
-    expect(screen.getByText('وُجد في: ملاحظة كتبها Demo Head of Credit')).toBeInTheDocument()
+    expect(screen.getByText('في ملاحظة كتبها Demo Head of Credit:')).toBeInTheDocument()
     expect(document.documentElement).toHaveAttribute('dir', 'rtl')
     await expectNoA11yViolations(container)
   }, 20_000)
@@ -450,6 +573,7 @@ describe('filters (design §4.1)', () => {
               { value: 't2', label: 'Credit proposal', count: 1 },
             ],
             unit: [{ value: 'u1', label: 'Credit Division', count: 2 }],
+            source: [],
           },
         }),
       ),
@@ -473,6 +597,9 @@ describe('filters (design §4.1)', () => {
     expect(screen.getByRole('button', { name: 'Remove filter Status: In review' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Remove filter Type: General memo' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Apply filters' })).not.toBeInTheDocument()
+    // A facet that offers a single value is left out: one unit, no Found in.
+    expect(filterPanel().queryByRole('group', { name: 'Unit' })).not.toBeInTheDocument()
+    expect(filterPanel().queryByRole('group', { name: 'Found in' })).not.toBeInTheDocument()
   })
 
   it('on a phone, Filters opens a sheet with Clear and Show results; nothing searches until Show results', async () => {
@@ -481,7 +608,7 @@ describe('filters (design §4.1)', () => {
     const bodies = searchHandler()
     const { router } = renderRoute(`/search?status=${json(['APPROVED'])}#q=rent`)
     await screen.findByRole('heading', { name: '2 results' }, { timeout: 5000 })
-    // 25 a batch on a phone; the field fills the width with Save beside it; Search in is in the sheet.
+    // 25 a batch on a phone; the field fills the width with Save beside it; Found in is in the sheet.
     expect(bodies).toEqual([sent('rent', { status: ['APPROVED'], limit: 25 })])
     expect(screen.queryByRole('complementary', { name: 'Filters' })).not.toBeInTheDocument()
     expect(within(screen.getByRole('search')).queryByRole('checkbox')).not.toBeInTheDocument()
@@ -492,11 +619,11 @@ describe('filters (design §4.1)', () => {
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ status: ['APPROVED'], sort: 'newest' })
     })
-    expect(await screen.findByRole('button', { name: 'Sort: Newest' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Sort: Newest first' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Filters · 1' }))
     const sheet = await screen.findByRole('dialog', { name: 'Filters' })
-    expect(within(sheet).getByRole('group', { name: 'Search in' })).toBeInTheDocument()
+    expect(within(sheet).getByRole('group', { name: 'Found in' })).toBeInTheDocument()
     await user.click(within(sheet).getByRole('button', { name: 'Clear' }))
     expect(within(sheet).getByRole('checkbox', { name: 'Approved (1)' })).not.toBeChecked()
     await user.click(within(sheet).getByRole('checkbox', { name: 'In review (1)' }))
@@ -545,7 +672,7 @@ describe('save this search', () => {
       within(what)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
-    ).toEqual(['“rent”', 'In: Notes', 'Status: In review', 'Newest first'])
+    ).toEqual(['“rent”', 'Status: In review', 'Found in: Notes', 'Newest first'])
 
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
     expect(name).toHaveAccessibleDescription(expect.stringContaining('Enter a name.'))
@@ -627,16 +754,35 @@ describe('saved searches', () => {
 
     const link = await screen.findByRole('link', { name: 'Credit memos this quarter' }, { timeout: 5000 })
     expect(link.getAttribute('href')).toBe(`/search?status=${json(['IN_REVIEW'])}#q=credit`)
-    expect(screen.getByRole('link', { name: 'Open Credit memos this quarter' })).toHaveAttribute(
-      'href',
-      `/search?status=${json(['IN_REVIEW'])}#q=credit`,
-    )
-    const row = link.closest('li')
+    // The kit table (the Saved boards, 2026-12-17): the name is the row's link; no Open button; Rename and Delete are
+    // icon buttons named for the search.
+    expect(screen.queryByRole('link', { name: /^Open / })).not.toBeInTheDocument()
+    const table = screen.getByRole('table', { name: 'Saved searches' })
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Saved search', 'Saved', 'Actions'])
+    const row = link.closest('tr')
     if (!row) throw new Error('no row')
+    // The words, then only what differs from a plain search (the value alone); the day it was saved in its column.
     expect(within(row).getByText('“credit”')).toBeInTheDocument()
-    expect(within(row).getByText('Status: In review')).toBeInTheDocument()
-    expect(within(row).getByText('Relevance')).toBeInTheDocument()
-    expect(within(row).getByText(/^Saved .*2026$/)).toBeInTheDocument()
+    expect(within(row).getByText('In review')).toBeInTheDocument()
+    expect(within(row).queryByText('Relevance')).not.toBeInTheDocument()
+    expect(within(row).queryByText(/^In: /)).not.toBeInTheDocument()
+    expect(within(row).getByText(/^Nov \d+, 2026$/)).toBeInTheDocument()
+    expect(screen.getByText('1 of 50 saved · newest first')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Each saved search keeps its words, filters and sort; the results are worked out again when you open it.',
+      ),
+    ).toBeInTheDocument()
+    // The toolbar's words field is always there.
+    expect(
+      within(screen.getByRole('search', { name: 'Search saved searches' })).getByRole('searchbox', {
+        name: 'A name or words',
+      }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'New search' })).toHaveAttribute('href', '/search')
     await expectNoA11yViolations(container)
 
@@ -657,11 +803,13 @@ describe('saved searches', () => {
     await user.click(within(confirm).getByRole('button', { name: 'Delete' }))
     expect(await screen.findByText('No saved searches yet')).toBeInTheDocument()
     expect(screen.getByText('Run a search and choose Save this search.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Go to Search' })).toHaveAttribute('href', '/search')
+    // New search in the header is the way on; the empty state has no button of its own.
+    expect(screen.queryByRole('link', { name: 'Go to Search' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'New search' })).toHaveAttribute('href', '/search')
     expect(deletes).toEqual(['"4"'])
   })
 
-  it('shows types and units by name, one no longer in use as such, newest first, and when changed', async () => {
+  it('shows types and units by name, one no longer in use as such, newest first', async () => {
     server.use(savedHandler([savedSearch, typed]))
     renderRoute('/search/saved')
     await screen.findByRole('link', { name: 'Credit renewals in review' }, { timeout: 5000 })
@@ -670,21 +818,51 @@ describe('saved searches', () => {
       .map((a) => a.textContent)
       .filter((text) => text === 'Credit renewals in review' || text === 'Credit memos this quarter')
     expect(names).toEqual(['Credit renewals in review', 'Credit memos this quarter'])
-    const row = screen.getByRole('link', { name: 'Credit renewals in review' }).closest('li')
+    const row = screen.getByRole('link', { name: 'Credit renewals in review' }).closest('tr')
     if (!row) throw new Error('no row')
-    expect(
-      within(row)
-        .getAllByRole('listitem')
-        .map((li) => li.textContent),
-    ).toEqual([
+    const line = within(row).getByText('“renewal”').parentElement
+    expect([...(line?.children ?? [])].map((part) => part.textContent)).toEqual([
       '“renewal”',
-      'In: Details, Notes, and Documents',
-      'Type: Credit proposal',
-      'Type: A type no longer in use',
-      'Unit: Credit Division',
+      'Credit proposal',
+      'A type no longer in use',
+      'Credit Division',
       'Newest first',
     ])
-    expect(within(row).getByText(/^Saved .* · changed .*$/)).toBeInTheDocument()
+    expect(row).toHaveTextContent('Nov 3, 2026')
+  })
+
+  it('finds them by name or by their words, says how many match, and how to clear it', async () => {
+    const user = userEvent.setup()
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      ...savedSearch,
+      id: `s${String(i)}`,
+      name: i % 4 === 0 ? `Lease ${String(i)}` : `Credit ${String(i)}`,
+      createdAt: `2026-11-${String(10 + i)}T10:00:00Z`,
+    }))
+    server.use(savedHandler(many))
+    const { container } = renderRoute('/search/saved')
+    const find = await screen.findByRole('searchbox', { name: 'A name or words' }, { timeout: 5000 })
+    expect(screen.getByText('12 of 50 saved · newest first')).toBeInTheDocument()
+    await user.type(find, 'lease')
+    expect(await screen.findByText('3 of 12 match')).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /^Lease / }).map((a) => a.textContent)).toEqual([
+      'Lease 8',
+      'Lease 4',
+      'Lease 0',
+    ])
+    expect(screen.queryByRole('link', { name: /^Credit / })).not.toBeInTheDocument()
+    // The searches' own words count too: every one searches for "credit".
+    await user.clear(find)
+    await user.type(find, 'credit')
+    expect(await screen.findByText('12 of 12 match')).toBeInTheDocument()
+    await user.type(find, 'zz')
+    expect(await screen.findByText('No saved search matches “creditzz”')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear' }))
+    await waitFor(() => {
+      expect(find).toHaveValue('')
+    })
+    expect(screen.getAllByRole('link', { name: /^(Lease|Credit) / })).toHaveLength(12)
+    await expectNoA11yViolations(container)
   })
 
   it('on a phone, each row has a ⋯ menu with Open, Rename and Delete', async () => {

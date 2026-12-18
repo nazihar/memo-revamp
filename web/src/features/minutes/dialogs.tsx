@@ -52,7 +52,6 @@ export function RemakeDialog({ page, onDone, onClose }: StepProps) {
   const write = useMinutesWrite()
   return (
     <FormDialog
-      large
       destructive
       title={intl.formatMessage(mn.remakeAllTitle)}
       description={intl.formatMessage(mn.remakeAllWarning)}
@@ -92,7 +91,6 @@ export function FillDialog({
   const write = useMinutesWrite()
   return (
     <FormDialog
-      large
       title={
         restore
           ? intl.formatMessage(mnv.restore, { number: item.number })
@@ -124,7 +122,7 @@ export function FillDialog({
         }
       }}
     >
-      <p className="text-base">{itemName(intl, item)}</p>
+      <p className="touch:text-base">{itemName(intl, item)}</p>
     </FormDialog>
   )
 }
@@ -135,7 +133,6 @@ export function SendDialog({ page, onDone, onClose, onNoReviewer }: StepProps & 
   const write = useMinutesWrite()
   return (
     <FormDialog
-      large
       title={intl.formatMessage(mn.sendTitle)}
       description={intl.formatMessage(mn.sendLead)}
       submitLabel={intl.formatMessage(mn.send)}
@@ -172,7 +169,6 @@ export function CirculateDialog({ page, noReviewer, onDone, onClose }: StepProps
   const form = useAppForm({ defaultValues: { commentsUntil: '', reason: '' } })
   return (
     <FormDialog
-      large
       form={form}
       title={intl.formatMessage(noReviewer ? mn.noReviewerTitle : mn.circulateTitle)}
       description={intl.formatMessage(noReviewer ? mn.noReviewer : mn.circulateLead)}
@@ -234,7 +230,6 @@ export function OnBehalfDialog({ page, onDone, onClose }: StepProps) {
   const form = useAppForm<{ how: How; comment: string }>({ defaultValues: { how: 'EMAIL', comment: '' } })
   return (
     <FormDialog
-      large
       form={form}
       title={intl.formatMessage(mn.recordAgreementTitle)}
       description={page.reviewer ? intl.formatMessage(mnv.withReviewer, { name: page.reviewer.name }) : undefined}
@@ -263,7 +258,6 @@ export function OnBehalfDialog({ page, onDone, onClose }: StepProps) {
       <form.AppField name="how">
         {(field) => (
           <field.RadioField
-            size="room"
             label={intl.formatMessage(mn.howAgreed)}
             itemClassName="gap-3 py-1"
             options={HOW.map((h) => ({ value: h, label: intl.formatMessage(mn[h]) }))}
@@ -292,7 +286,6 @@ export function ReasonDialog({ page, kind, onDone, onClose }: StepProps & { kind
   const form = useAppForm({ defaultValues: { reason: '' } })
   return (
     <FormDialog
-      large
       form={form}
       destructive={withdraw}
       title={intl.formatMessage(withdraw ? mn.withdrawTitle : mn.endTitle)}
@@ -339,7 +332,6 @@ export function DeadlineDialog({ page, onDone, onClose }: StepProps) {
   const form = useAppForm({ defaultValues: { commentsUntil: page.commentsUntil?.slice(0, 10) ?? '' } })
   return (
     <FormDialog
-      large
       form={form}
       title={intl.formatMessage(mn.changeDeadlineTitle)}
       submitLabel={intl.formatMessage(mn.save)}
@@ -384,7 +376,6 @@ export function AskDialog({ page, items, onDone, onClose }: StepProps & { items:
   return (
     <FormDialog
       side
-      large
       form={form}
       title={intl.formatMessage(mn.askTitle)}
       description={intl.formatMessage(mn.askLead)}
@@ -505,7 +496,6 @@ export function CopyForDialog({
   const form = useAppForm({ defaultValues: { setKey: copies[0]?.setKey ?? '' } })
   return (
     <FormDialog
-      large
       form={form}
       title={intl.formatMessage(mn.seeCopyFor)}
       submitLabel={intl.formatMessage(mn.showCopy)}
@@ -520,7 +510,6 @@ export function CopyForDialog({
       <form.AppField name="setKey">
         {(field) => (
           <field.RadioField
-            size="room"
             label={intl.formatMessage(mn.copyChoose)}
             listClassName="gap-1"
             itemClassName="gap-3 py-1"

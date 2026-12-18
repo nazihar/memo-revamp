@@ -37,7 +37,7 @@ export const sm = defineMessages({
   saveThis: { id: 'search.save', defaultMessage: 'Save this search' },
   savedLink: { id: 'search.savedLink', defaultMessage: 'Saved searches' },
   queryLabel: { id: 'search.query', defaultMessage: 'Words to find' },
-  submit: { id: 'search.submit', defaultMessage: 'Search' },
+  placeholder: { id: 'search.placeholder', defaultMessage: 'Search memos by words or number…' },
   prompt: {
     id: 'search.prompt',
     defaultMessage: 'Type words from a memo’s details, notes or documents, or a memo number.',
@@ -45,9 +45,7 @@ export const sm = defineMessages({
   searching: { id: 'search.searching', defaultMessage: 'Searching…' },
   clearFilters: { id: 'search.clearFilters', defaultMessage: 'Clear filters' },
   activeFilters: { id: 'search.activeFilters', defaultMessage: 'Active filters' },
-  sort: { id: 'search.sort', defaultMessage: 'Sort' },
   sortRelevance: { id: 'search.sort.relevance', defaultMessage: 'Relevance' },
-  sortNewest: { id: 'search.sort.newest', defaultMessage: 'Newest' },
   filters: { id: 'search.filters', defaultMessage: 'Filters' },
   facetStatus: { id: 'search.facet.status', defaultMessage: 'Status' },
   facetType: { id: 'search.facet.type', defaultMessage: 'Type' },
@@ -58,7 +56,7 @@ export const sm = defineMessages({
   amount: { id: 'search.amount', defaultMessage: 'Amount' },
   amountMin: { id: 'search.amount.min', defaultMessage: 'Minimum' },
   amountMax: { id: 'search.amount.max', defaultMessage: 'Maximum' },
-  searchIn: { id: 'search.in', defaultMessage: 'Search in' },
+  facetSource: { id: 'search.facet.source', defaultMessage: 'Found in' },
   origin: { id: 'search.origin', defaultMessage: 'Origin' },
   originAll: { id: 'search.origin.all', defaultMessage: 'All memos' },
   originNative: { id: 'search.origin.native', defaultMessage: 'Created here' },
@@ -72,15 +70,24 @@ export const sm = defineMessages({
   footnote: { id: 'search.footnote', defaultMessage: 'Only memos you are cleared to read are shown.' },
   newestFirst: { id: 'search.sort.newestFirst', defaultMessage: 'Newest first' },
   results: { id: 'search.results', defaultMessage: 'Results' },
-  foundDetails: { id: 'search.foundIn.details', defaultMessage: 'Found in: details' },
-  foundNumber: { id: 'search.foundIn.number', defaultMessage: 'Found in: its number' },
-  foundNoteAnyone: { id: 'search.foundIn.noteAnyone', defaultMessage: 'Found in: a note' },
-  foundDocument: { id: 'search.foundIn.document', defaultMessage: 'Found in: the document' },
-  foundAttachmentAny: { id: 'search.foundIn.attachmentAny', defaultMessage: 'Found in: an attachment' },
+  whereDetails: { id: 'search.where.details', defaultMessage: 'In the details' },
+  whereNoteAnyone: { id: 'search.where.noteAnyone', defaultMessage: 'In a note:' },
+  whereDocument: { id: 'search.where.document', defaultMessage: 'In the document:' },
+  whereAttachmentAny: { id: 'search.where.attachmentAny', defaultMessage: 'In an attachment:' },
   loadMore: { id: 'search.loadMore', defaultMessage: 'Show more' },
-  empty: {
-    id: 'search.empty',
-    defaultMessage: 'No memos match. Check the spelling, remove filters, or search all of the memo’s text.',
+  emptyTitle: { id: 'search.emptyTitle', defaultMessage: 'No memos match' },
+  emptyHint: { id: 'search.emptyHint', defaultMessage: 'Check the spelling, or remove filters.' },
+  recentTitle: { id: 'search.start.recent', defaultMessage: 'Recent searches' },
+  recentEmpty: {
+    id: 'search.start.recentEmpty',
+    defaultMessage: 'The words you search for appear here until you close the page.',
+  },
+  allSaved: { id: 'search.start.allSaved', defaultMessage: 'All saved searches' },
+  allSavedShort: { id: 'search.start.allSavedShort', defaultMessage: 'All' },
+  startHelp: {
+    id: 'search.start.help',
+    defaultMessage:
+      'Words are found in a memo’s details, notes and documents. A memo number, or just its last digits, finds that memo. Only memos you are cleared to read are shown.',
   },
   rateLimited: { id: 'search.rateLimited', defaultMessage: 'Too many searches in a minute. Try again shortly.' },
   timeout: { id: 'search.timeout', defaultMessage: 'That search took too long. Add words or filters.' },
@@ -132,13 +139,21 @@ export const sm = defineMessages({
   },
   savedEmpty: { id: 'search.savedPage.emptyTitle', defaultMessage: 'No saved searches yet' },
   savedEmptyHint: { id: 'search.savedPage.emptyHint', defaultMessage: 'Run a search and choose Save this search.' },
-  goToSearch: { id: 'search.savedPage.goToSearch', defaultMessage: 'Go to Search' },
   newSearch: { id: 'search.savedPage.newSearch', defaultMessage: 'New search' },
   open: { id: 'search.savedPage.open', defaultMessage: 'Open' },
   savedFoot: {
-    id: 'search.savedPage.foot',
+    id: 'search.savedPage.footNote',
     defaultMessage:
-      'Newest first. Each saved search keeps its words, filters and sort; results are worked out again when you open it.',
+      'Each saved search keeps its words, filters and sort; the results are worked out again when you open it.',
+  },
+  listLabel: { id: 'search.savedPage.listLabel', defaultMessage: 'Search saved searches' },
+  wordsLabel: { id: 'search.savedPage.wordsLabel', defaultMessage: 'A name or words' },
+  colName: { id: 'search.savedPage.colName', defaultMessage: 'Saved search' },
+  colSaved: { id: 'search.savedPage.colSaved', defaultMessage: 'Saved' },
+  colActions: { id: 'search.savedPage.colActions', defaultMessage: 'Actions' },
+  noMatchHint: {
+    id: 'search.savedPage.noMatchWordsHint',
+    defaultMessage: 'Names and the searches’ words are searched here. To search memos, use Search.',
   },
   renameLead: {
     id: 'search.savedPage.renameLead',
@@ -168,14 +183,14 @@ export const smv = defineMessages<{
   removeFilter: { filter: string }
   facetOption: { label: string; count: number }
   updated: { date: string }
-  foundNote: { name: string }
-  foundAttachment: { name: string }
+  whereNote: { name: string }
+  whereAttachment: { name: string }
   words: { q: string }
-  sources: { sources: string }
   counter: { count: number; max: number }
   savedOn: { created: string }
-  savedChanged: { created: string; updated: string }
-  openFor: { name: string }
+  savedLine: { count: number; max: number }
+  matchLine: { shown: number; count: number }
+  noMatch: { q: string }
   actionsFor: { name: string }
   renameFor: { name: string }
   deleteFor: { name: string }
@@ -192,14 +207,14 @@ export const smv = defineMessages<{
   removeFilter: { id: 'search.removeFilter', defaultMessage: 'Remove filter {filter}' },
   facetOption: { id: 'search.facetOption', defaultMessage: '{label} ({count, number})' },
   updated: { id: 'search.updatedOn', defaultMessage: 'Updated {date}' },
-  foundNote: { id: 'search.foundIn.noteBy', defaultMessage: 'Found in: a note by {name}' },
-  foundAttachment: { id: 'search.foundIn.attachmentNamed', defaultMessage: 'Found in: an attachment, {name}' },
+  whereNote: { id: 'search.where.noteBy', defaultMessage: 'In a note by {name}:' },
+  whereAttachment: { id: 'search.where.attachmentNamed', defaultMessage: 'In {name}:' },
   words: { id: 'search.savedPage.words', defaultMessage: '“{q}”' },
-  sources: { id: 'search.summary.sources', defaultMessage: 'In: {sources}' },
   counter: { id: 'search.saveDialog.counter', defaultMessage: '{count, number} / {max, number}' },
   savedOn: { id: 'search.savedPage.savedOn', defaultMessage: 'Saved {created}' },
-  savedChanged: { id: 'search.savedPage.savedChanged', defaultMessage: 'Saved {created} · changed {updated}' },
-  openFor: { id: 'search.savedPage.openFor', defaultMessage: 'Open {name}' },
+  savedLine: { id: 'search.savedPage.line', defaultMessage: '{count, number} of {max, number} saved · newest first' },
+  matchLine: { id: 'search.savedPage.matchLine', defaultMessage: '{shown, number} of {count, number} match' },
+  noMatch: { id: 'search.savedPage.noMatchWords', defaultMessage: 'No saved search matches “{q}”' },
   actionsFor: { id: 'search.savedPage.actionsFor', defaultMessage: 'Actions for {name}' },
   renameFor: { id: 'search.savedPage.renameFor', defaultMessage: 'Rename {name}' },
   deleteFor: { id: 'search.savedPage.deleteFor', defaultMessage: 'Delete {name}' },

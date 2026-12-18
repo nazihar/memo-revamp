@@ -74,6 +74,8 @@ describe('org directory', () => {
     const table = await screen.findByRole('table', { name: 'Positions of the unit' })
     expect(within(table).getByRole('link', { name: 'Credit Officer' })).toHaveAttribute('href', '/org/positions/p1')
     expect(within(table).getByText('Leila Nasser')).toBeInTheDocument()
+    // Under the Since heading, the date alone (2026-12-17).
+    expect(within(table).getByRole('cell', { name: 'Feb 1, 2026' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Unit path' })).toHaveTextContent('Head Office')
     expect(screen.queryByRole('button', { name: 'Add position' })).not.toBeInTheDocument()
     await expectNoA11yViolations(container)
@@ -156,7 +158,10 @@ describe('organisation (redesign E06 T8)', () => {
       expect(within(panel).getByText('Code CRD')).toBeInTheDocument()
     })
     const subUnits = screen.getByRole('heading', { level: 3, name: 'Sub-units' }).closest('section')!
-    expect(within(subUnits).getByRole('button', { name: /Retail Credit/ })).toHaveTextContent('CRD-RTLSub-units: 1')
+    // Each sub-unit is a link to it (2026-12-17).
+    const retail = within(subUnits).getByRole('link', { name: /Retail Credit/ })
+    expect(retail).toHaveAttribute('href', '/org?unit=crd-rtl')
+    expect(retail).toHaveTextContent('CRD-RTLSub-units: 1')
 
     await user.click(screen.getByRole('button', { name: 'More for this unit' }))
     const menu = await screen.findByRole('menu')
@@ -226,10 +231,14 @@ describe('organisation (redesign E06 T8)', () => {
     expect(await screen.findByRole('dialog', { name: 'More for this unit' })).toBeInTheDocument()
     await user.keyboard('{Escape}')
 
-    await user.click(screen.getByRole('button', { name: /Retail Credit/ }))
+    // Words in Find a unit go once another unit opens.
+    const find = screen.getByRole('searchbox', { name: 'Find a unit' })
+    await user.type(find, 'zz')
+    await user.click(screen.getByRole('link', { name: /Retail Credit/ }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ unit: 'crd-rtl' })
     })
+    expect(find).toHaveValue('')
   })
 })
 

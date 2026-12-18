@@ -1,31 +1,34 @@
-import { keepPreviousData, useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ArrowUpDown, Bookmark, BookmarkPlus, Search, SlidersHorizontal, X } from 'lucide-react'
-import { Fragment, useEffect, useId, useState, type ReactNode, type SyntheticEvent } from 'react'
+import { ArrowUpDown, Bookmark, BookmarkPlus, History, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Fragment, useEffect, useId, useRef, useState, type SyntheticEvent } from 'react'
 import { useIntl, type IntlShape, type MessageDescriptor } from 'react-intl'
+import { listSavedSearchesOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { search } from '@/api/generated/sdk.gen'
-import type { SearchPageView, SearchResultView } from '@/api/generated/types.gen'
+import type { SearchPageView, SearchResultView, SnippetPart } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { PageHeader } from '@/components/page/PageHeader'
+import { openRow } from '@/components/page/row-open'
+import { SortButton } from '@/components/page/SortButton'
+import { sortMessages } from '@/components/page/sort-messages'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { useListBatch } from '@/components/page/use-show-more'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { SimpleSelect } from '@/components/ui/select'
 import { useSession } from '@/features/auth/session'
 import { statusIcon, statusTone, type MemoStatus } from '@/features/memo/memo-status'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
-import { rememberSearch } from './recent-searches'
+import { forgetRecentSearches, rememberSearch, useRecentSearches } from './recent-searches'
 import { SaveSearchDialog } from './SaveSearchDialog'
+import { newestFirst, savedLine } from './saved-lines'
 import { chipsOf, statusLabel, type Chip, type NameOf } from './search-chips'
-import { FilterFields, FilterSheet, SourcePills } from './search-filters'
+import { FilterFields, FilterSheet } from './search-filters'
 import { sm, smv } from './search-messages'
-import { filterCount, hashOf, searchBody, withoutFilters, type SearchParams } from './search-params'
+import { filterCount, hashOf, locationOf, searchBody, withoutFilters, type SearchParams } from './search-params'
 import { searchFailure, type FieldErrors } from './search-problems'
-import { useFilterDraft } from './use-filter-draft'
+import { APPLY_PAUSE_MS, useFilterDraft } from './use-filter-draft'
 
 /** Query key of a search; the words are in it in memory only, never in a URL. */
 const SEARCH_KEY = 'memoSearch'
@@ -33,11 +36,24 @@ const SEARCH_KEY = 'memoSearch'
 /** The meta line's parts, with a "·" between them drawn by CSS (no literal punctuation in the markup). */
 const META = "flex flex-wrap items-center gap-x-1.5 gap-y-0.5 [&>*+*]:before:me-1.5 [&>*+*]:before:content-['·']"
 
+/** The same "·" for a one-line run of inline parts that ends in "…" when it is too long. */
+const LINE = "truncate [&>*+*]:before:mx-1 [&>*+*]:before:content-['·']"
+
+/** Saved searches on the start view (board Search, 2026-12-15). */
+const START_SAVED = 3
+
+/** A one-letter word is searched on Enter only: it would match too much to follow as it is typed. */
+const LIVE_MIN = 2
+
+type Sort = 'relevance' | 'newest'
+
 /**
- * `/search` (flow H2, redesign E06 §4.1): the filters live in the query string and the words in the fragment, and the
- * search itself is a POST, so the words never reach a server log or a query string. On desktop the filters are a
- * column that searches after a 300 ms pause; below 1024 px they are a sheet with Show results. The results show where
- * each memo matched, with the matches marked. Only memos the reader may read are found or counted (the server decides).
+ * `/search` (flow H2, redrawn 2026-12-15 "Search like the Inbox"): the filters live in the query string and the words in
+ * the fragment, and the search itself is a POST, so the words never reach a server log or a query string. The results
+ * follow the words as they are typed (after a pause) and on Enter; before any words the page offers the recent and
+ * saved searches. On desktop the filters are a column that searches after a pause; below 1024 px they are a sheet with
+ * Show results. Each result marks the words in its title, and says where it matched when that is not the title. Only
+ * memos the reader may read are found or counted (the server decides).
  */
 export function SearchPage({ params, q = '' }: { params: SearchParams; q?: string }) {
   const intl = useIntl()
@@ -49,7 +65,8 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
   const userId = session.data?.user?.id
   const [saving, setSaving] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const go = (next: SearchParams, words = q) => void navigate({ to: '/search', search: next, hash: hashOf(words) })
+  const go = (next: SearchParams, words = q, replace = false) =>
+    void navigate({ to: '/search', search: next, hash: hashOf(words), replace })
   const live = useFilterDraft(
     params,
     (next) => {
@@ -92,6 +109,11 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
 
   const count = filterCount(params)
   const chips = chipsOf(intl, params, nameOf)
+  const sort: Sort = params.sort ?? 'relevance'
+  const sortLabel = intl.formatMessage(sort === 'newest' ? sm.newestFirst : sm.sortRelevance)
+  const setSort = (next: Sort) => {
+    go({ ...params, sort: next === 'newest' ? 'newest' : undefined })
+  }
   const clearFilters = () => {
     go(withoutFilters(params))
   }
@@ -134,14 +156,12 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
         }
       />
       <QueryBar
-        key={q}
-        initial={q}
-        phone={phone}
+        q={q}
         error={fieldErrors.q}
-        sources={phone ? undefined : <SourcePills filter={live} server={fieldErrors} />}
         onSave={q && phone ? openSave : undefined}
         onSearch={(text) => {
-          go(params, text)
+          // Refining the words replaces the entry; starting or ending a search adds one, so Back returns to the start.
+          go(params, text, Boolean(q) && Boolean(text))
         }}
       />
       {q ? (
@@ -157,7 +177,16 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
           <div className="flex min-w-0 flex-col gap-3">
             {phone ? (
               <>
-                <PhoneBar params={params} count={count} chips={chips} onFilters={openFilters} onChange={go} />
+                <PhoneBar
+                  count={count}
+                  chips={chips}
+                  sortLabel={sortLabel}
+                  onFilters={openFilters}
+                  onSort={() => {
+                    setSort(sort === 'newest' ? 'relevance' : 'newest')
+                  }}
+                  onChange={go}
+                />
                 <div aria-live="polite" aria-atomic="true">
                   {countLine}
                 </div>
@@ -177,21 +206,16 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
                     {intl.formatMessage(sm.clearFilters)}
                   </Button>
                 ) : null}
-                <Field label={intl.formatMessage(sm.sort)} className="ms-auto w-40">
-                  {(p) => (
-                    <SimpleSelect<'relevance' | 'newest'>
-                      {...p}
-                      value={params.sort ?? 'relevance'}
-                      onValueChange={(next) => {
-                        go({ ...params, sort: next === 'newest' ? 'newest' : undefined })
-                      }}
-                      options={[
-                        { value: 'relevance', label: intl.formatMessage(sm.sortRelevance) },
-                        { value: 'newest', label: intl.formatMessage(sm.sortNewest) },
-                      ]}
-                    />
-                  )}
-                </Field>
+                <span className="ms-auto">
+                  <SortButton<Sort>
+                    value={sort}
+                    onValueChange={setSort}
+                    options={[
+                      { value: 'relevance', label: intl.formatMessage(sm.sortRelevance) },
+                      { value: 'newest', label: intl.formatMessage(sm.newestFirst) },
+                    ]}
+                  />
+                </span>
               </div>
             )}
             {first?.capped ? (
@@ -201,6 +225,7 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
             ) : null}
             <Results
               items={items}
+              phone={phone}
               pending={results.isPending}
               stale={results.isPlaceholderData}
               failure={failure?.kind}
@@ -213,14 +238,21 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
             />
           </div>
         </div>
-      ) : null}
+      ) : (
+        <StartView
+          userId={userId}
+          phone={phone}
+          onRun={(term) => {
+            go(params, term)
+          }}
+        />
+      )}
       {filtersOpen ? (
         <FilterSheet
           params={params}
           facets={first?.facets}
           nameOf={nameOf}
           server={fieldErrors}
-          withSources={phone}
           onApply={go}
           onClose={() => {
             setFiltersOpen(false)
@@ -242,110 +274,226 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
 }
 
 /**
- * The words (design §4.1): on desktop a bar with the field, Search in as pills and Search; on a phone the field fills
- * the width with Save beside it, and Enter searches.
+ * The words alone (2026-12-15): the results follow them after the same pause as the filters, and at once on Enter. On a
+ * phone, Save this search sits beside the field while there are words. The field follows the address when the words
+ * change from elsewhere (a recent search, Back), but not when the address only caught up with what is typed.
  */
 function QueryBar({
-  initial,
-  phone,
+  q,
   error,
-  sources,
   onSave,
   onSearch,
 }: {
-  initial: string
-  phone: boolean
+  q: string
   error?: MessageDescriptor
-  sources?: ReactNode
   onSave?: () => void
   onSearch: (text: string) => void
 }) {
   const intl = useIntl()
   const id = useId()
-  const [text, setText] = useState(initial)
+  const [text, setText] = useState(q)
+  const [seen, setSeen] = useState(q)
+  const [sent, setSent] = useState(q)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current)
+    },
+    [],
+  )
+  if (q !== seen) {
+    setSeen(q)
+    if (q !== sent) {
+      setText(q)
+      setSent(q)
+    }
+  }
+  const send = (value: string) => {
+    clearTimeout(timer.current)
+    const words = value.trim()
+    setSent(words)
+    if (words !== q) onSearch(words)
+  }
   const submit = (e: SyntheticEvent) => {
     e.preventDefault()
-    if (text.trim()) onSearch(text.trim())
-  }
-  const field = (
-    <div className="relative flex min-w-0 flex-[1_1_22rem] items-center">
-      <label htmlFor={id} className="sr-only">
-        {intl.formatMessage(sm.queryLabel)}
-      </label>
-      <Search aria-hidden="true" className="pointer-events-none absolute start-3 size-4 text-muted-foreground" />
-      <Input
-        id={id}
-        type="search"
-        name="q"
-        value={text}
-        autoComplete="off"
-        enterKeyHint="search"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className="ps-9"
-        onChange={(e) => {
-          setText(e.target.value)
-        }}
-      />
-    </div>
-  )
-  const problem = error ? (
-    <p id={`${id}-error`} className="basis-full text-xs font-medium text-destructive">
-      {intl.formatMessage(error)}
-    </p>
-  ) : null
-  if (phone) {
-    return (
-      <div className="flex flex-wrap items-center gap-1">
-        <form role="search" noValidate onSubmit={submit} className="flex min-w-0 flex-1">
-          {field}
-        </form>
-        {onSave ? (
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-haspopup="dialog"
-            aria-label={intl.formatMessage(sm.saveThis)}
-            onClick={onSave}
-          >
-            <BookmarkPlus aria-hidden="true" />
-          </Button>
-        ) : null}
-        {problem}
-      </div>
-    )
+    send(text)
   }
   return (
-    <form
-      role="search"
-      noValidate
-      onSubmit={submit}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border bg-card p-3"
-    >
-      {field}
-      {sources}
-      <Button type="submit">{intl.formatMessage(sm.submit)}</Button>
-      {problem}
-    </form>
+    <div className="flex flex-wrap items-center gap-1">
+      <form role="search" noValidate onSubmit={submit} className="flex min-w-0 flex-1 sm:max-w-[47.5rem]">
+        <div className="relative flex min-w-0 flex-1 items-center">
+          <label htmlFor={id} className="sr-only">
+            {intl.formatMessage(sm.queryLabel)}
+          </label>
+          <Search aria-hidden="true" className="pointer-events-none absolute start-3 size-4 text-muted-foreground" />
+          <Input
+            id={id}
+            type="search"
+            name="q"
+            value={text}
+            autoComplete="off"
+            enterKeyHint="search"
+            placeholder={intl.formatMessage(sm.placeholder)}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${id}-error` : undefined}
+            className="h-10 ps-9 sm:text-[0.9375rem]"
+            onChange={(e) => {
+              const value = e.target.value
+              setText(value)
+              clearTimeout(timer.current)
+              const words = value.trim()
+              if (words === sent || (words.length > 0 && words.length < LIVE_MIN)) return
+              timer.current = setTimeout(() => {
+                send(value)
+              }, APPLY_PAUSE_MS)
+            }}
+          />
+        </div>
+      </form>
+      {onSave ? (
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-haspopup="dialog"
+          aria-label={intl.formatMessage(sm.saveThis)}
+          onClick={onSave}
+        >
+          <BookmarkPlus aria-hidden="true" />
+        </Button>
+      ) : null}
+      {error ? (
+        <p id={`${id}-error`} className="basis-full text-xs font-medium text-destructive">
+          {intl.formatMessage(error)}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+/**
+ * Before any words (2026-12-15): the recent searches (this page only, never stored), the newest saved searches with a
+ * link to all of them, and what can be searched.
+ */
+function StartView({ userId, phone, onRun }: { userId?: string; phone: boolean; onRun: (term: string) => void }) {
+  const intl = useIntl()
+  const recent = useRecentSearches(userId)
+  const saved = useQuery(listSavedSearchesOptions())
+  const newest = newestFirst(saved.data ?? []).slice(0, START_SAVED)
+  const recentId = useId()
+  const savedId = useId()
+  const box =
+    'flex flex-col gap-1 sm:rounded-lg sm:border sm:bg-card sm:p-4 max-sm:-mx-4 max-sm:border-t max-sm:px-4 max-sm:pt-2'
+  const head = 'flex min-h-8 items-center justify-between gap-2 sm:mb-1'
+  const item =
+    'flex w-full items-center gap-2.5 rounded-md px-2 text-start text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring touch:min-h-11 max-sm:px-0 max-sm:text-[0.9375rem]'
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid gap-4 sm:max-w-[61.25rem] sm:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))]">
+        <section aria-labelledby={recentId} className={box}>
+          <div className={head}>
+            <h2 id={recentId} className="text-sm font-semibold">
+              {intl.formatMessage(sm.recentTitle)}
+            </h2>
+            {recent.length > 0 ? (
+              <Button variant="ghost" size="sm" onClick={forgetRecentSearches}>
+                {intl.formatMessage(sm.clear)}
+              </Button>
+            ) : null}
+          </div>
+          {recent.length > 0 ? (
+            <ul className="-mx-2 flex flex-col max-sm:mx-0">
+              {recent.map((term) => (
+                <li key={term}>
+                  <button
+                    type="button"
+                    dir="auto"
+                    className={cn(item, 'h-9')}
+                    onClick={() => {
+                      onRun(term)
+                    }}
+                  >
+                    <History aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                    <span className="min-w-0 flex-1 truncate">{term}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(sm.recentEmpty)}</p>
+          )}
+        </section>
+        <section aria-labelledby={savedId} className={box}>
+          <div className={head}>
+            <h2 id={savedId} className="text-sm font-semibold">
+              {intl.formatMessage(sm.savedLink)}
+            </h2>
+            <Link
+              to="/search/saved"
+              aria-label={phone ? intl.formatMessage(sm.allSaved) : undefined}
+              className="text-xs font-medium text-foreground/80 underline-offset-4 hover:underline max-sm:text-sm"
+            >
+              {intl.formatMessage(phone ? sm.allSavedShort : sm.allSaved)}
+            </Link>
+          </div>
+          {newest.length > 0 ? (
+            <ul className="-mx-2 flex flex-col max-sm:mx-0">
+              {newest.map((s) => {
+                const target = locationOf(s.criteria)
+                const line = savedLine(intl, s)
+                return (
+                  <li key={s.id}>
+                    <Link
+                      to="/search"
+                      search={target.search}
+                      hash={target.hash}
+                      className={cn(item, 'items-start py-2')}
+                    >
+                      <Bookmark aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                      <span className="flex min-w-0 flex-col">
+                        <span dir="auto" className="truncate font-medium">
+                          {s.name}
+                        </span>
+                        <span className={cn(LINE, 'text-xs text-muted-foreground')}>
+                          <span dir="auto">{line.words}</span>
+                          {line.rest.map((part) => (
+                            <span key={part}>{part}</span>
+                          ))}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : saved.isSuccess ? (
+            <p className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(sm.savedEmptyHint)}</p>
+          ) : null}
+        </section>
+      </div>
+      <p className="text-[0.8125rem] text-muted-foreground max-sm:-mx-4 max-sm:border-t max-sm:px-4 max-sm:pt-3">
+        {intl.formatMessage(sm.startHelp)}
+      </p>
+    </div>
   )
 }
 
 /** The phone's scrolling row (design §4.1): Filters · n, the chosen values as removable chips, and the order. */
 function PhoneBar({
-  params,
   count,
   chips,
+  sortLabel,
   onFilters,
+  onSort,
   onChange,
 }: {
-  params: SearchParams
   count: number
   chips: Chip[]
+  sortLabel: string
   onFilters: () => void
+  onSort: () => void
   onChange: (next: SearchParams) => void
 }) {
   const intl = useIntl()
-  const sortName = intl.formatMessage(params.sort === 'newest' ? sm.sortNewest : sm.sortRelevance)
   return (
     <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
       <Button
@@ -361,13 +509,12 @@ function PhoneBar({
       <Button
         variant="outline"
         className="shrink-0 rounded-full"
-        aria-label={intl.formatMessage(smv.chip, { name: intl.formatMessage(sm.sort), value: sortName })}
-        onClick={() => {
-          onChange({ ...params, sort: params.sort === 'newest' ? undefined : 'newest' })
-        }}
+        aria-label={intl.formatMessage(sortMessages.name, { order: sortLabel })}
+        onClick={onSort}
       >
         <ArrowUpDown aria-hidden="true" />
-        {sortName}
+        <span className="font-normal text-muted-foreground">{intl.formatMessage(sortMessages.prefix)}</span>
+        {sortLabel}
       </Button>
     </div>
   )
@@ -414,6 +561,7 @@ function Chips({
 
 function Results({
   items,
+  phone,
   pending,
   stale,
   failure,
@@ -425,6 +573,7 @@ function Results({
   loadingMore,
 }: {
   items: SearchResultView[]
+  phone: boolean
   pending: boolean
   stale: boolean
   failure?: 'rateLimited' | 'timeout' | 'invalid' | 'other'
@@ -446,7 +595,8 @@ function Results({
   if (items.length === 0) {
     return (
       <EmptyState
-        title={intl.formatMessage(sm.empty)}
+        title={intl.formatMessage(sm.emptyTitle)}
+        description={intl.formatMessage(sm.emptyHint)}
         action={
           filtered ? (
             <Button variant="outline" onClick={onClear}>
@@ -468,8 +618,9 @@ function Results({
         )}
       >
         {items.map((item) => (
-          <li key={item.memoId}>
-            <ResultRow item={item} />
+          // A mouse shortcut to the result's own link, as a table row is (see openRow); keyboard users use that link.
+          <li key={item.memoId} onClick={openRow} className="cursor-pointer transition-colors hover:bg-hover">
+            <ResultRow item={item} phone={phone} />
           </li>
         ))}
       </ul>
@@ -485,72 +636,100 @@ function Results({
   )
 }
 
-function foundIn(intl: IntlShape, item: SearchResultView): string {
+/** Text with its matches marked; each part is text: the server marks matches with a flag, never with HTML (E05 §3). */
+function Marked({ parts }: { parts: SnippetPart[] }) {
+  return parts.map((part, i) =>
+    part.match ? (
+      <mark key={i} className="rounded-[3px] bg-status-warn-bg px-px font-semibold text-inherit">
+        {part.text}
+      </mark>
+    ) : (
+      <Fragment key={i}>{part.text}</Fragment>
+    ),
+  )
+}
+
+/**
+ * Where a result matched, when its title does not show it (2026-12-15): a note (by whom), the document or an attachment,
+ * with the snippet; the details when the words are there but not in the title. Nothing for the number (marked in the
+ * meta line) or a title with its matches.
+ */
+function whereOf(intl: IntlShape, item: SearchResultView): { label: string; snippet: boolean } | undefined {
   const name = item.foundIn.name ?? undefined
   switch (item.foundIn.kind) {
-    case 'DETAILS':
-      return intl.formatMessage(sm.foundDetails)
-    case 'NUMBER':
-      return intl.formatMessage(sm.foundNumber)
     case 'NOTE':
-      return name ? intl.formatMessage(smv.foundNote, { name }) : intl.formatMessage(sm.foundNoteAnyone)
+      return {
+        label: name ? intl.formatMessage(smv.whereNote, { name }) : intl.formatMessage(sm.whereNoteAnyone),
+        snippet: true,
+      }
     case 'DOCUMENT':
-      return intl.formatMessage(sm.foundDocument)
+      return { label: intl.formatMessage(sm.whereDocument), snippet: true }
     case 'ATTACHMENT':
-      return name ? intl.formatMessage(smv.foundAttachment, { name }) : intl.formatMessage(sm.foundAttachmentAny)
+      return {
+        label: name ? intl.formatMessage(smv.whereAttachment, { name }) : intl.formatMessage(sm.whereAttachmentAny),
+        snippet: true,
+      }
+    case 'DETAILS':
+      return item.title.some((part) => part.match)
+        ? undefined
+        : { label: intl.formatMessage(sm.whereDetails), snippet: false }
+    case 'NUMBER':
+      return undefined
   }
 }
 
 /**
- * One result (design §4.1): the subject as the link, the status and Imported badges, then the number · type · unit ·
- * Updated; the snippet with its matches (two lines on a phone); where it was found.
+ * One result (board Search, 2026-12-15): the title with its matches, the status (and Imported) badge; the number · type
+ * · unit · Updated; and, when the match is not in the title, where it was found with the snippet (two lines at most).
+ * The whole row opens the memo, as a table row does; on a phone the unit is left out.
  */
-function ResultRow({ item }: { item: SearchResultView }) {
+function ResultRow({ item, phone }: { item: SearchResultView; phone: boolean }) {
   const intl = useIntl()
+  const where = whereOf(intl, item)
+  const status = (
+    <Badge
+      tone={item.status in statusTone ? statusTone[item.status as MemoStatus] : 'neutral'}
+      {...(item.status in statusIcon ? { icon: statusIcon[item.status as MemoStatus] } : {})}
+    >
+      {statusLabel(intl, item.status)}
+    </Badge>
+  )
+  const imported = item.origin === 'IMPORTED'
   return (
     <article className="flex flex-col gap-1 px-4 py-3">
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-        <h3 className="min-w-0 text-[0.9375rem] font-medium">
+      <div className={cn('flex gap-x-2.5 gap-y-1', phone ? 'items-start' : 'flex-wrap items-center')}>
+        <h3 data-row-title className={cn('min-w-0 text-[0.9375rem] font-medium', phone && 'flex-1')}>
           <Link
             to="/memos/$memoId"
             params={{ memoId: item.memoId }}
             search={{ from: 'search' }}
             className="underline-offset-4 hover:underline"
           >
-            {item.subject}
+            <Marked parts={item.title.length > 0 ? item.title : [{ text: item.subject, match: false }]} />
           </Link>
         </h3>
-        <Badge
-          tone={item.status in statusTone ? statusTone[item.status as MemoStatus] : 'neutral'}
-          {...(item.status in statusIcon ? { icon: statusIcon[item.status as MemoStatus] } : {})}
-        >
-          {statusLabel(intl, item.status)}
-        </Badge>
-        {item.origin === 'IMPORTED' ? <Badge tone="neutral">{intl.formatMessage(sm.imported)}</Badge> : null}
+        {status}
+        {imported && !phone ? <Badge tone="neutral">{intl.formatMessage(sm.imported)}</Badge> : null}
       </div>
       <p className={cn(META, 'text-xs text-muted-foreground')}>
-        {item.number ? <span className="font-mono text-foreground/80">{item.number}</span> : null}
+        {item.number ? (
+          <span className="font-mono text-foreground/80">
+            {item.foundIn.kind === 'NUMBER' ? <Marked parts={[{ text: item.number, match: true }]} /> : item.number}
+          </span>
+        ) : null}
         <span>{item.typeName}</span>
-        {item.unitName ? <span>{item.unitName}</span> : null}
+        {item.unitName && !phone ? <span>{item.unitName}</span> : null}
         <span>
           {intl.formatMessage(smv.updated, { date: intl.formatDate(item.updatedAt, { dateStyle: 'medium' }) })}
         </span>
+        {imported && phone ? <span>{intl.formatMessage(sm.imported)}</span> : null}
       </p>
-      {item.snippet.length > 0 ? (
-        <p className="text-[0.8125rem] leading-5 max-sm:line-clamp-2">
-          {/* Each part is text; the server marks matches with a flag, never with HTML (design E05 §3). */}
-          {item.snippet.map((part, i) =>
-            part.match ? (
-              <mark key={i} className="rounded-sm bg-status-warn-bg px-0.5 font-semibold text-foreground">
-                {part.text}
-              </mark>
-            ) : (
-              <Fragment key={i}>{part.text}</Fragment>
-            ),
-          )}
+      {where ? (
+        <p className="line-clamp-2 text-[0.8125rem] leading-5">
+          <span className="me-1 text-muted-foreground">{where.label}</span>
+          {where.snippet ? <Marked parts={item.snippet} /> : null}
         </p>
       ) : null}
-      <p className="text-xs text-muted-foreground">{foundIn(intl, item)}</p>
     </article>
   )
 }

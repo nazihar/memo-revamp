@@ -270,10 +270,16 @@ export async function declareInterest(page: Page, meetingId: string, item: strin
   await expect(page.getByRole('listitem').filter({ has: line }).first()).toContainText('You declared an interest')
 }
 
-/** The table row whose row header is [name]. */
+/**
+ * The table row whose row header is [name], or starts with it on a line of its own (Invitations and replies puts the
+ * person's role under the name, 2026-12-17).
+ */
 export function rowOf(scope: Page | Locator, name: string): Locator {
   const page = 'page' in scope ? scope.page() : scope
-  return scope.getByRole('row').filter({ has: page.getByRole('rowheader', { name, exact: true }) })
+  const header = page
+    .getByRole('rowheader', { name, exact: true })
+    .or(page.getByRole('rowheader').filter({ has: page.getByText(name, { exact: true }) }))
+  return scope.getByRole('row').filter({ has: header })
 }
 
 /** Presses [target] with the keyboard. */

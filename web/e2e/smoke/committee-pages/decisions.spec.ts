@@ -153,7 +153,9 @@ for (const width of WIDTHS) {
       await page.keyboard.press('Escape')
       await expect(record).toBeHidden()
 
-      // Actions from the meeting: one card of rows, with Add an action for the meeting (the action form a side sheet).
+      // Actions from the meeting: one card of rows, with Add an action for the meeting (the action form a side sheet),
+      // under the decisions (and under the agenda) since the Meeting boards of 2026-12-17.
+      await page.getByRole('tab', { name: 'Decisions' }).click()
       const actions = page.getByRole('region', { name: 'Actions from this meeting' })
       await actions.getByRole('button', { name: 'Add an action for the meeting' }).click()
       const form = page.getByRole('dialog', { name: /^New action/ })

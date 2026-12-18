@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '../fixtures'
 import { checkPageA11y, committeeId, dayFromNow, MeetingApi } from '../meetings'
+import { rowOf } from '../cycle'
 import { chooseLanguage } from '../preferences'
 import { pageAs } from '../roles'
 
@@ -44,9 +45,9 @@ async function toEnglish(page: Page) {
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
 }
 
-/** The row of the invitations table whose row header is [name]. */
+/** The row of the invitations table whose row header names [name], the person's role under it. */
 function row(table: Locator, name: string): Locator {
-  return table.getByRole('row').filter({ has: table.page().getByRole('rowheader', { name, exact: true }) })
+  return rowOf(table, name)
 }
 
 test.describe('replies to an invitation', () => {

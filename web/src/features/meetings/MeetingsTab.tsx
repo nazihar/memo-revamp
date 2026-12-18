@@ -18,6 +18,9 @@ import { cityOf, whenIn, yourTimes } from './time'
 
 type List = 'upcoming' | 'past' | 'cancelled'
 
+/** Meetings shown at first in Upcoming and Cancelled; Show more adds as many again (2026-12-15). */
+const STEP = 10
+
 /** A year before [day] (`YYYY-MM-DD`), [years] times. */
 function yearsBefore(years: number): string {
   const d = new Date()
@@ -117,6 +120,7 @@ function MeetingList({
   earlier?: () => void
 }) {
   const intl = useIntl()
+  const [shown, setShown] = useState(STEP)
   const page = { path: { forumId: forum.id }, query: { status: statuses, ...(from ? { from } : {}) } }
   const meetings = useInfiniteQuery({
     ...listForumMeetingsInfiniteOptions(page),
@@ -129,9 +133,11 @@ function MeetingList({
     if (latestFirst && hasNextPage && !isFetchingNextPage) void fetchNextPage()
   }, [latestFirst, hasNextPage, isFetchingNextPage, fetchNextPage])
 
-  const rows = meetings.data ? meetings.data.pages.flatMap((p) => p.items) : []
-  if (latestFirst) rows.reverse()
-  const more = !latestFirst && meetings.hasNextPage
+  const all = meetings.data ? meetings.data.pages.flatMap((p) => p.items) : []
+  if (latestFirst) all.reverse()
+  // The latest first shows its whole year; the others a few at a time, the next page loading once those run out.
+  const rows = latestFirst ? all : all.slice(0, shown)
+  const more = !latestFirst && (all.length > shown || meetings.hasNextPage)
   const officer = forum.canManageMembers
   const columns: DataTableColumn<MeetingSummaryResponse>[] = [
     {
@@ -192,7 +198,10 @@ function MeetingList({
                 hasMore: true,
                 loading: meetings.isFetchingNextPage,
                 failed: meetings.isFetchNextPageError,
-                onShowMore: () => void meetings.fetchNextPage(),
+                onShowMore: () => {
+                  setShown(shown + STEP)
+                  if (all.length <= shown + STEP && meetings.hasNextPage) void meetings.fetchNextPage()
+                },
               }
             : undefined
         }

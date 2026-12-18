@@ -175,7 +175,7 @@ export function AttendancePanel({ meeting: m }: { meeting: MeetingResponse }) {
   }
 
   return (
-    <section ref={panelRef} aria-labelledby={titleId} className="flex flex-col gap-4 text-room">
+    <section ref={panelRef} aria-labelledby={titleId} className="flex flex-col gap-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <h2 id={titleId} className={ROOM_HEADING}>
           {intl.formatMessage(amv.registerTitle, { name: meetingName(m) })}
@@ -228,7 +228,6 @@ export function AttendancePanel({ meeting: m }: { meeting: MeetingResponse }) {
       {live && recording && yesCount > 0 ? (
         <div>
           <Button
-            size="room"
             className="h-auto whitespace-normal"
             disabled={busy}
             onClick={() => {
@@ -375,7 +374,7 @@ function NowItem({
       </p>
       {canChange && items.length ? (
         <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="outline" size="room" disabled={busy} />}>
+          <DropdownMenuTrigger render={<Button variant="outline" disabled={busy} />}>
             {intl.formatMessage(am.nowChange)}
             <ChevronDown aria-hidden="true" />
           </DropdownMenuTrigger>
@@ -519,7 +518,7 @@ function RowMenu({ person, menu, busy }: { person: Person; menu: MenuEntry[]; bu
   const intl = useIntl()
   if (!menu.length) return null
   return (
-    <ResponsiveMenu size="room" disabled={busy} label={intl.formatMessage(amv.moreFor, { name: person.name })}>
+    <ResponsiveMenu disabled={busy} label={intl.formatMessage(amv.moreFor, { name: person.name })}>
       {menu.map((item) => (
         <ResponsiveMenuItem key={item.key} onSelect={item.select}>
           {item.label}
@@ -591,7 +590,6 @@ function personParts(
     <Button
       key={key}
       variant="outline"
-      size="room"
       disabled={busy}
       aria-label={intl.formatMessage(amv.actionFor, { action: text, name })}
       onClick={onClick}
@@ -742,7 +740,6 @@ function BulkDialog({
   const total = groups.reduce((n, g) => n + g.userIds.length, 0)
   return (
     <FormDialog
-      large
       title={intl.formatMessage(am.bulkTitle)}
       description={intl.formatMessage(amv.bulkConfirm, {
         count: total,
@@ -788,7 +785,6 @@ function History({
       <div>
         <Button
           variant="ghost"
-          size="room"
           className="h-auto max-w-full whitespace-normal py-2 text-start"
           aria-expanded={open}
           aria-controls={open ? listId : undefined}

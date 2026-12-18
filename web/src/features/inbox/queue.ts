@@ -47,7 +47,7 @@ export function queueOf(search: InboxSearch, hash: string): TaskQueue {
   const q = wordsOf(hash)
   const asks = asksOf(search).filter((a): a is TaskAsk => a !== 'resubmit')
   return {
-    sort: search.sort ?? DEFAULT_TASK_SORT,
+    sort: TASK_SORTS.find((s) => s === search.sort) ?? DEFAULT_TASK_SORT,
     types: typesOf(search),
     ...(search.due ? { due: search.due } : {}),
     ...(q ? { q } : {}),

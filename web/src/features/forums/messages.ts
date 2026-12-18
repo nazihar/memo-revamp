@@ -2,8 +2,8 @@ import { defineMessages } from 'react-intl'
 import type { TermValues } from '@/features/terms/terms'
 
 /**
- * Texts of the committees, their members and "My committees" (Phase 4 E01 T5, flows K and L). The `forums` prefix
- * loads with `/committees` and `/me/committees` (catalogue part `forums`), which members open as well as
+ * Texts of the committees and their members (Phase 4 E01 T5, flows K and L). The `forums` prefix
+ * loads with `/committees` (catalogue part `forums`), which members open as well as
  * administrators. Messages that name the committee take the organisation's terms (ADR-0032): `{forum}`, `{forums}`,
  * `{Forum}`, `{Forums}` and `{forumGender}`.
  */
@@ -104,14 +104,40 @@ export const fm = defineMessages({
   edit: { id: 'forums.action.edit', defaultMessage: 'Edit' },
   dissolve: { id: 'forums.action.dissolve', defaultMessage: 'Dissolve' },
   tabMembers: { id: 'forums.tab.members', defaultMessage: 'Members' },
-  tabHistory: { id: 'forums.tab.history', defaultMessage: 'History' },
-  tabPolicy: { id: 'forums.tab.policy', defaultMessage: 'Policy' },
-  noSecretary: { id: 'forums.noSecretary', defaultMessage: 'Secretary: none yet' },
-  membersOn: { id: 'forums.membersOn', defaultMessage: 'Members on' },
+  tabDecisions: { id: 'forums.tab.decisions', defaultMessage: 'Decisions' },
+  // 2026-12-15: Members' two views, the date as a list filter, the strip under the title and About.
+  membersView: { id: 'forums.members.view', defaultMessage: 'Which members' },
+  inOffice: { id: 'forums.members.inOffice', defaultMessage: 'In office' },
+  everyTerm: { id: 'forums.members.everyTerm', defaultMessage: 'Every term' },
+  inOfficeOn: { id: 'forums.members.inOfficeOn', defaultMessage: 'In office on' },
+  inOfficeOnPick: { id: 'forums.members.inOfficeOn.pick', defaultMessage: 'Who was in office on' },
+  summary: { id: 'forums.summary', defaultMessage: 'Summary' },
+  yourSeat: { id: 'forums.summary.seat', defaultMessage: 'Your seat' },
+  noSeat: { id: 'forums.summary.noSeat', defaultMessage: 'You do not sit on it' },
+  quorumTodayLabel: { id: 'forums.summary.quorum', defaultMessage: 'Quorum today' },
+  papers: { id: 'forums.summary.papers', defaultMessage: 'Papers' },
+  aboutPeople: { id: 'forums.about.people', defaultMessage: 'People' },
+  chair: { id: 'forums.about.chair', defaultMessage: 'Chair' },
+  nobodyYet: { id: 'forums.about.nobody', defaultMessage: 'None yet' },
+  inOfficeLabel: { id: 'forums.about.inOffice', defaultMessage: 'Members in office' },
+  seeMembers: { id: 'forums.about.seeMembers', defaultMessage: 'See the members' },
+  aboutWhere: { id: 'forums.about.where', defaultMessage: 'Where it sits' },
+  aboutType: { id: 'forums.about.type', defaultMessage: 'Type' },
+  reportingToIt: { id: 'forums.about.reportingToIt', defaultMessage: 'Reporting to it' },
+  aboutCode: { id: 'forums.about.code', defaultMessage: 'Its code' },
+  numbers: { id: 'forums.about.numbers', defaultMessage: 'Numbers' },
+  aboutRules: { id: 'forums.about.rules', defaultMessage: 'Its rules' },
+  marks: { id: 'forums.about.marks', defaultMessage: 'Member marks' },
+  marksHint: { id: 'forums.about.marks.hint', defaultMessage: 'Shown beside a member’s role.' },
+  numbered: { id: 'forums.about.numbered', defaultMessage: 'Numbered' },
+  stillReadable: {
+    id: 'forums.about.stillReadable',
+    defaultMessage: 'Its meetings, decisions and actions can still be read.',
+  },
+  close: { id: 'forums.about.close', defaultMessage: 'Close' },
   historyLead: {
     id: 'forums.history.lead',
-    defaultMessage:
-      'Every term of office, newest first. Renewing a term or changing a role adds a row; ending a membership keeps its row. Nothing is deleted.',
+    defaultMessage: 'Every term of office, newest first, including those that have ended. Nothing is deleted.',
   },
   // Member row actions
   renew: { id: 'forums.member.renew', defaultMessage: 'Renew term' },
@@ -205,26 +231,58 @@ export const fm = defineMessages({
   BEFORE_START: { id: 'forums.problem.beforeStart', defaultMessage: 'The end cannot be before the start.' },
   UNKNOWN_ATTRIBUTE: { id: 'forums.problem.unknownAttribute', defaultMessage: 'Not an attribute of this type.' },
   unknownPerson: { id: 'forums.problem.unknownPerson', defaultMessage: 'That person or position cannot be added.' },
-  // My committees
-  open: { id: 'forums.mine.open', defaultMessage: 'Open' },
+  // The tabs of Committees (2026-12-15: My committees folded in)
+  tabMine: { id: 'forums.tab.mine', defaultMessage: 'Mine' },
+  tabAll: { id: 'forums.tab.all', defaultMessage: 'All' },
+  tabFormer: { id: 'forums.tab.former', defaultMessage: 'Former' },
+  colYourRole: { id: 'forums.col.yourRole', defaultMessage: 'Your role' },
+  colNextMeeting: { id: 'forums.col.nextMeeting', defaultMessage: 'Next meeting' },
+  noneScheduled: { id: 'forums.mine.noneScheduled', defaultMessage: 'None scheduled' },
+  noMeeting: { id: 'forums.mine.noMeeting', defaultMessage: 'No meeting scheduled' },
+  upcomingBadge: { id: 'forums.mine.upcoming', defaultMessage: 'Upcoming' },
   votesYes: { id: 'forums.mine.votes', defaultMessage: 'votes' },
   votesNo: { id: 'forums.mine.noVote', defaultMessage: 'does not vote' },
-  formerOnly: {
-    id: 'forums.mine.former',
-    defaultMessage: 'You no longer sit on it, so only your own membership is shown.',
+  // The lists' words field (2026-12-17, the Committees board).
+  wordsLabel: { id: 'forums.list.words', defaultMessage: 'A name or code' },
+  clearWords: { id: 'forums.list.clear', defaultMessage: 'Clear' },
+})
+
+/** The line over each list of Committees (2026-12-17): "3 committees · next meeting first", "1 of 7 match". */
+export const fml = defineMessages<{
+  listLine: { count: number; forum: string; forums: string; order: 'next' | 'name' | 'ended' }
+  matchLine: { shown: number; count: number }
+  noMatch: TermValues & { q: string }
+}>({
+  listLine: {
+    id: 'forums.list.line',
+    defaultMessage:
+      '{count, plural, one {# {forum}} other {# {forums}}} · {order, select, next {next meeting first} name {by name} other {the latest ended first}}',
   },
+  matchLine: { id: 'forums.list.matchLine', defaultMessage: '{shown, number} of {count, number} match' },
+  noMatch: { id: 'forums.list.noMatch', defaultMessage: '{forumGender, select, other {No {forum} matches “{q}”}}' },
 })
 
 /** Texts with values besides the terms. */
 export const fmv = defineMessages<{
   nameWithCode: { name: string; code: string }
   reportsTo: { name: string }
-  secretaries: { count: number; names: string }
-  dissolved: { date: string; reason: string }
+  secretaryLabel: { count: number }
+  viceChairs: { count: number }
+  dissolvedOn: { date: string }
   membersCaption: { date: string }
   historyCaption: { name: string }
-  quorumToday: { needed: number; basis: number; who: string }
-  quorumOn: { needed: number; basis: number; who: string; date: string }
+  quorumValue: { needed: number; basis: number; who: string }
+  holderPost: { name: string; post: string }
+  inOfficeCount: { count: number; voting: number }
+  codeLine: { code: string; shortName: string }
+  latestResolution: { number: string }
+  nextMeetingLabel: { label: string }
+  countsAs: { meaning: string }
+  papersWaiting: { count: number }
+  oldestWaiting: { days: number }
+  actionsOpen: { count: number }
+  actionsOverdue: { count: number }
+  meetingSub: { name: string; mode: string }
   noMembersOn: { date: string }
   warnings: { count: number }
   seatHolder: { name: string }
@@ -248,40 +306,56 @@ export const fmv = defineMessages<{
   dissolveTitle: { name: string }
   termFromType: { months: number }
   fixedValues: { key: string; type: string }
-  policyOf: { name: string; version: number }
   termMonths: { months: number }
   maxTerms: { max: number }
   reminders: { days: string }
-  outcome: { label: string; meaning: string }
   mineRole: { role: string; votes: string }
   mineTermEnds: { n: number; date: string }
   mineStarts: { date: string }
   mineEnded: { date: string }
   mineChair: { name: string }
   mineMembers: { count: number }
-  openNamed: { name: string }
+  tabCount: { tab: string; count: number }
   alternateLine: { name: string }
   span: { from: string; to: string }
 }>({
   nameWithCode: { id: 'forums.nameWithCode', defaultMessage: '{name} ({code})' },
   reportsTo: { id: 'forums.reportsTo.named', defaultMessage: 'Reports to: {name}' },
-  secretaries: {
-    id: 'forums.secretaries',
-    defaultMessage: '{count, plural, one {Secretary} other {Secretaries}}: {names}',
+  secretaryLabel: {
+    id: 'forums.about.secretary',
+    defaultMessage: '{count, plural, one {Secretary} other {Secretaries}}',
   },
-  dissolved: { id: 'forums.dissolved', defaultMessage: 'Dissolved on {date}: {reason}' },
+  viceChairs: {
+    id: 'forums.about.viceChairs',
+    defaultMessage: '{count, plural, one {Vice-chair} other {Vice-chairs}}',
+  },
+  dissolvedOn: { id: 'forums.about.dissolvedOn', defaultMessage: 'Dissolved on {date}' },
   membersCaption: { id: 'forums.members.caption', defaultMessage: 'Members on {date}' },
   historyCaption: { id: 'forums.history.caption', defaultMessage: 'Every term of office of {name}' },
-  quorumToday: {
-    id: 'forums.quorum.today',
+  // The strip under the title (2026-12-15): "3 of 5 voting members", "2 waiting for triage", "6 open".
+  quorumValue: {
+    id: 'forums.summary.quorumValue',
     defaultMessage:
-      '{who, select, seats {Quorum today: {needed} of {basis} seats} all {Quorum today: {needed} of {basis} members} other {Quorum today: {needed} of {basis} voting members}}',
+      '{who, select, seats {{needed} of {basis} seats} all {{needed} of {basis} members} other {{needed} of {basis} voting members}}',
   },
-  quorumOn: {
-    id: 'forums.quorum.on',
-    defaultMessage:
-      '{who, select, seats {Quorum on {date}: {needed} of {basis} seats} all {Quorum on {date}: {needed} of {basis} members} other {Quorum on {date}: {needed} of {basis} voting members}}',
+  papersWaiting: {
+    id: 'forums.summary.papersWaiting',
+    defaultMessage: '{count, plural, =0 {None waiting} other {# waiting for triage}}',
   },
+  oldestWaiting: {
+    id: 'forums.summary.oldestWaiting',
+    defaultMessage: '{days, plural, one {The oldest for # day} other {The oldest for # days}}',
+  },
+  actionsOpen: { id: 'forums.summary.actionsOpen', defaultMessage: '{count, plural, =0 {None open} other {# open}}' },
+  actionsOverdue: { id: 'forums.summary.actionsOverdue', defaultMessage: '{count, number} overdue or off track' },
+  meetingSub: { id: 'forums.summary.meetingSub', defaultMessage: '{name} · {mode}' },
+  // About (2026-12-15).
+  holderPost: { id: 'forums.about.holderPost', defaultMessage: '{name} · {post}' },
+  inOfficeCount: { id: 'forums.about.inOfficeCount', defaultMessage: '{count, number}, of whom {voting, number} vote' },
+  codeLine: { id: 'forums.about.codeLine', defaultMessage: '{code} · short name {shortName}' },
+  latestResolution: { id: 'forums.about.latestResolution', defaultMessage: 'Latest resolution: {number}' },
+  nextMeetingLabel: { id: 'forums.about.nextMeeting', defaultMessage: 'Next meeting: {label}' },
+  countsAs: { id: 'forums.about.countsAs', defaultMessage: 'counts as {meaning}' },
   noMembersOn: { id: 'forums.members.none', defaultMessage: 'Nobody is in office on {date}.' },
   warnings: {
     id: 'forums.warnings',
@@ -327,10 +401,6 @@ export const fmv = defineMessages<{
     defaultMessage: '{months, plural, one {# month, as the type says.} other {# months, as the type says.}}',
   },
   fixedValues: { id: 'forums.fixedValues', defaultMessage: 'These never change: workflow key {key}, type {type}.' },
-  policyOf: {
-    id: 'forums.policy.of',
-    defaultMessage: 'The policy of the type “{name}”, version {version}. It is shown here to read only.',
-  },
   termMonths: {
     id: 'forums.policy.termMonths',
     defaultMessage: '{months, plural, one {A term usually lasts # month.} other {A term usually lasts # months.}}',
@@ -344,14 +414,13 @@ export const fmv = defineMessages<{
     id: 'forums.policy.reminders',
     defaultMessage: 'The secretary is reminded {days} days before a term ends.',
   },
-  outcome: { id: 'forums.policy.outcome', defaultMessage: '{label} ({meaning})' },
   mineRole: { id: 'forums.mine.role', defaultMessage: '{role} · {votes}' },
   mineTermEnds: { id: 'forums.mine.termEnds', defaultMessage: 'Term {n} ends on {date}' },
   mineStarts: { id: 'forums.mine.starts', defaultMessage: 'Starts on {date}' },
   mineEnded: { id: 'forums.mine.ended', defaultMessage: 'Ended on {date}' },
   mineChair: { id: 'forums.mine.chair', defaultMessage: 'Chair: {name}' },
   mineMembers: { id: 'forums.mine.members', defaultMessage: '{count, plural, one {# member} other {# members}}' },
-  openNamed: { id: 'forums.mine.openNamed', defaultMessage: 'Open {name}' },
+  tabCount: { id: 'forums.tab.count', defaultMessage: '{tab}, {count, number}' },
   // A member's card on phones (redesign E09 T4): "Member · votes · alternate Karim Reza".
   alternateLine: { id: 'forums.member.alternateLine', defaultMessage: 'alternate {name}' },
   // A term's card in History on phones: "1 Dec 2026 – 30 Nov 2027 (planned)".
@@ -360,10 +429,15 @@ export const fmv = defineMessages<{
 
 type TermMessage =
   | 'title'
-  | 'lead'
+  | 'leadMine'
+  | 'leadAll'
+  | 'leadFormer'
   | 'add'
-  | 'caption'
-  | 'empty'
+  | 'captionMine'
+  | 'captionAll'
+  | 'captionFormer'
+  | 'colForum'
+  | 'emptyAll'
   | 'back'
   | 'tabs'
   | 'keyHint'
@@ -373,12 +447,12 @@ type TermMessage =
   | 'cloneLead'
   | 'dissolveLead'
   | 'policyLink'
+  | 'about'
   | 'ONE_CHAIR'
   | 'ALREADY_MEMBER'
   | 'FORUM_DISSOLVED'
-  | 'mineTitle'
-  | 'mineLead'
   | 'mineEmpty'
+  | 'mineEmptyAll'
   | 'search'
   | 'searchEmpty'
   | 'goTo'
@@ -387,17 +461,24 @@ type TermMessage =
 /** Texts that name the committee: they take the organisation's terms (ADR-0032). */
 export const fmt = defineMessages<Record<TermMessage, TermValues>>({
   title: { id: 'forums.title', defaultMessage: '{Forums}' },
-  lead: {
-    id: 'forums.lead',
-    defaultMessage:
-      'Each {forum} you may see, with its chair and how many members it has today. Sitting on a {forum} is what lets you see it.',
+  leadMine: {
+    id: 'forums.lead.mine',
+    defaultMessage: 'The {forums} you sit on or are about to join, with your role, your term and the next meeting.',
+  },
+  leadAll: {
+    id: 'forums.lead.all',
+    defaultMessage: 'Every {forum}, with its chair and how many members it has today.',
+  },
+  leadFormer: {
+    id: 'forums.lead.former',
+    defaultMessage: '{Forums} you used to sit on. You no longer sit on them, so only your own membership is shown.',
   },
   add: { id: 'forums.add', defaultMessage: 'New {forum}' },
-  caption: { id: 'forums.caption', defaultMessage: '{Forums} you may see' },
-  empty: {
-    id: 'forums.empty',
-    defaultMessage: 'There is nothing to show yet. A {forum} appears here when you sit on it.',
-  },
+  captionMine: { id: 'forums.caption.mine', defaultMessage: 'Your {forums}' },
+  captionAll: { id: 'forums.caption.all', defaultMessage: 'All {forums}' },
+  captionFormer: { id: 'forums.caption.former', defaultMessage: '{Forums} you used to sit on' },
+  colForum: { id: 'forums.col.forum', defaultMessage: '{Forum}' },
+  emptyAll: { id: 'forums.empty.all', defaultMessage: 'There is no {forum} you may see.' },
   back: { id: 'forums.back', defaultMessage: 'Back to {Forums}' },
   goTo: { id: 'forums.goTo', defaultMessage: 'Go to {Forums}' },
   notFound: { id: 'forums.notFound', defaultMessage: 'This {forum} does not exist, or you may not see it.' },
@@ -423,7 +504,8 @@ export const fmt = defineMessages<Record<TermMessage, TermValues>>({
     defaultMessage:
       'The {forum} stops taking members and items. Its members and history stay. There is no way back; clone it to start again.',
   },
-  policyLink: { id: 'forums.policy.link', defaultMessage: 'Open the {forum} type' },
+  policyLink: { id: 'forums.policy.link', defaultMessage: 'Change them in the {forum} type' },
+  about: { id: 'forums.about.title', defaultMessage: 'About this {forum}' },
   ONE_CHAIR: {
     id: 'forums.problem.oneChair',
     defaultMessage: 'The {forum} already has a chair for part of that time. End or change the current chair first.',
@@ -436,10 +518,18 @@ export const fmt = defineMessages<Record<TermMessage, TermValues>>({
     id: 'forums.problem.dissolved',
     defaultMessage: 'The {forum} is dissolved. Members can only be ended.',
   },
-  mineTitle: { id: 'forums.mine.title', defaultMessage: 'My {forums}' },
-  mineLead: {
-    id: 'forums.mine.lead',
-    defaultMessage: 'Each {forum} you sit on, will sit on or sat on, with your role and term.',
-  },
   mineEmpty: { id: 'forums.mine.empty', defaultMessage: 'You do not sit on any {forum}.' },
+  mineEmptyAll: {
+    id: 'forums.mine.emptyAll',
+    defaultMessage: 'You do not sit on any {forum}. All shows every {forum}.',
+  },
+})
+
+/** About's rules (2026-12-15): where they come from, naming the committee in the organisation's terms. */
+export const fmr = defineMessages<{ rulesFrom: TermValues & { type: string; version: string } }>({
+  rulesFrom: {
+    id: 'forums.about.rulesFrom',
+    defaultMessage:
+      'These rules come from its type, {type} (version {version}). Every {forum} of this type follows them.',
+  },
 })

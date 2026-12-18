@@ -4,22 +4,25 @@ import { useIntl } from 'react-intl'
 import { listForumMembersOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { ForumPolicyResponse, ForumResponse, MemberResponse } from '@/api/generated/types.gen'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { FilterButton } from '@/components/page/FilterButton'
 import { EmptyState } from '@/components/page/States'
 import { Field } from '@/components/ui/field'
 import { DatePicker } from '@/components/ui/date-picker'
-import { quorumSentence } from '@/features/forum-types/quorum-words'
-import { ruleOf } from '@/features/forum-types/settings'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { usePhone } from '@/lib/use-media-query'
 import type { MemberAction } from './ForumPage'
+import type { MembersView } from './forum-tabs'
+import { HistoryTab } from './HistoryTab'
 import { NameCell, RowMenu, TermCell } from './MemberRow'
 import { fm, fmv } from './messages'
-import { attributeLabels, attributeNames, formatDay, today } from './shared'
+import { attributeLabels, formatDay, today } from './shared'
 
 /**
- * Members on a date (flow K2): the members in office that day, the quorum that day ("Quorum today: 3 of 5 voting
- * members") with the rule in words, and a row menu for those who manage members. On phones each member is a card
- * (redesign E09 T4): the name (with who holds a position seat), "Member · votes · alternate {name}", the attributes when
- * the type has any, and the term.
+ * Members (flow K2; 2026-12-15): two views, In office and Every term (the old History tab). In office lists who is in
+ * office on a date (today unless "In office on", a list filter, says otherwise), with a row menu for those who manage
+ * members; the quorum today is in the strip under the title. On phones each member is a card (redesign E09 T4): the
+ * name (with who holds a position seat), "Member · votes · alternate {name}", the attributes when the type has any, and
+ * the term.
  */
 export function MembersTab({
   forum,
@@ -27,6 +30,8 @@ export function MembersTab({
   policyPending = false,
   on,
   onDate,
+  view,
+  onView,
   onAction,
 }: {
   forum: ForumResponse
@@ -36,15 +41,16 @@ export function MembersTab({
   policyPending?: boolean
   on: string
   onDate: (day: string) => void
+  view: MembersView
+  onView: (view: MembersView) => void
   onAction: (action: MemberAction, member: MemberResponse) => void
 }) {
   const intl = useIntl()
   const members = useQuery({
     ...listForumMembersOptions({ path: { forumId: forum.id }, query: { on } }),
-    enabled: Boolean(on),
+    enabled: Boolean(on) && view === 'inOffice',
   })
   const date = on ? formatDay(intl, on) : ''
-  const labels = attributeNames(policy)
   const phone = usePhone()
 
   // Memoised: a cell function is a component to the table, so new functions would remount the row menus.
@@ -108,42 +114,50 @@ export function MembersTab({
     [intl, forum, policy, onAction, phone],
   )
 
-  const who = policy?.quorum.basis === 'SEATS' ? 'seats' : policy?.quorum.counts === 'ALL' ? 'all' : 'voting'
+  const isToday = on === today()
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <Field label={intl.formatMessage(fm.membersOn)} className="w-full sm:w-52">
-          {(p) => <DatePicker {...p} value={on} onChange={onDate} />}
-        </Field>
-        {policy && on ? (
-          <div className="flex max-w-xl flex-col gap-1 pb-1 text-sm sm:items-end sm:text-end">
-            <p aria-live="polite" className="font-semibold">
-              {on === today()
-                ? intl.formatMessage(fmv.quorumToday, {
-                    needed: policy.quorumNeeded,
-                    basis: policy.quorumBasis,
-                    who,
-                  })
-                : intl.formatMessage(fmv.quorumOn, {
-                    needed: policy.quorumNeeded,
-                    basis: policy.quorumBasis,
-                    who,
-                    date,
-                  })}
-            </p>
-            <p className="text-muted-foreground">{quorumSentence(intl, ruleOf(policy.quorum), labels)}</p>
-          </div>
+    <Tabs
+      value={view}
+      onValueChange={(next) => {
+        onView(next === 'every' ? 'every' : 'inOffice')
+      }}
+      className="flex flex-col gap-4"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <TabsList look="segmented" activateOnFocus={false} aria-label={intl.formatMessage(fm.membersView)}>
+          <TabsTrigger value="inOffice">{intl.formatMessage(fm.inOffice)}</TabsTrigger>
+          <TabsTrigger value="every">{intl.formatMessage(fm.everyTerm)}</TabsTrigger>
+        </TabsList>
+        {view === 'inOffice' ? (
+          <FilterButton
+            label={intl.formatMessage(fm.inOfficeOn)}
+            value={isToday || !on ? undefined : date}
+            onClear={() => {
+              onDate(today())
+            }}
+            className="w-72"
+          >
+            <Field label={intl.formatMessage(fm.inOfficeOnPick)}>
+              {(p) => <DatePicker {...p} value={on} onChange={onDate} />}
+            </Field>
+          </FilterButton>
         ) : null}
       </div>
-      <DataTable
-        caption={intl.formatMessage(fmv.membersCaption, { date })}
-        columns={columns}
-        rows={members.data ?? []}
-        getRowId={(row) => row.id}
-        state={!on ? 'ready' : members.isPending || policyPending ? 'loading' : members.isError ? 'error' : 'ready'}
-        error={{ error: members.error, onRetry: () => void members.refetch() }}
-        empty={on ? <EmptyState title={intl.formatMessage(fmv.noMembersOn, { date })} /> : null}
-      />
-    </div>
+      <TabsContent value={view}>
+        {view === 'every' ? (
+          <HistoryTab forum={forum} onAction={onAction} />
+        ) : (
+          <DataTable
+            caption={intl.formatMessage(fmv.membersCaption, { date })}
+            columns={columns}
+            rows={members.data ?? []}
+            getRowId={(row) => row.id}
+            state={!on ? 'ready' : members.isPending || policyPending ? 'loading' : members.isError ? 'error' : 'ready'}
+            error={{ error: members.error, onRetry: () => void members.refetch() }}
+            empty={on ? <EmptyState title={intl.formatMessage(fmv.noMembersOn, { date })} /> : null}
+          />
+        )}
+      </TabsContent>
+    </Tabs>
   )
 }

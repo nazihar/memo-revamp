@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useTerms } from '@/features/terms/terms'
 import { usePhone } from '@/lib/use-media-query'
 import { openPapersOptions, paperTone, triageName, type Submission, type SubmissionStatus } from './papers'
@@ -27,7 +28,7 @@ const OF_FILTER: Record<Exclude<Filter, 'closed'>, SubmissionStatus> = {
 const CLOSED: SubmissionStatus[] = ['DECIDED', 'RETURNED', 'DECLINED', 'WITHDRAWN', 'REFERRED']
 
 /**
- * The Submissions tab (flow M1, design E02 §10): the committee's papers, oldest first, by Waiting, Accepted, Deferred
+ * The Papers tab (flow M1, design E02 §10; named Submissions until 2026-12-15): the committee's papers, oldest first, by Waiting, Accepted, Deferred
  * and Closed, with purpose, memo (or "Restricted"), sender, age, flags and status. Secretaries and administrators get a
  * Triage menu per open paper ("Triage ▾", a bottom sheet titled "Triage {reference}" on phones); the chair reads. On
  * phones each paper is a card (redesign E09 T4): the memo, the purpose, "From {name} · waiting {n} days" and the flags.
@@ -135,32 +136,36 @@ export function SubmissionsTab({ forum, policy }: { forum: ForumResponse; policy
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="group" aria-label={intl.formatMessage(sm.show)} className="flex flex-wrap gap-2">
-        {FILTERS.map((f) => {
-          const n = count(f)
-          return (
-            <Button
-              key={f}
-              variant={filter === f ? 'default' : 'outline'}
-              aria-pressed={filter === f}
-              onClick={() => {
-                setFilter(f)
-              }}
-            >
-              {n ? intl.formatMessage(smv.filterCount, { label: labels[f], count: n }) : labels[f]}
-            </Button>
-          )
-        })}
-      </div>
-      <DataTable
-        caption={intl.formatMessage(smv.caption, { name: forum.name })}
-        columns={columns}
-        rows={rows}
-        getRowId={(row) => row.id}
-        state={query.isPending ? 'loading' : query.isError ? 'error' : 'ready'}
-        error={{ error: query.error, onRetry: () => void query.refetch() }}
-        empty={<EmptyState title={empties[filter]} />}
-      />
+      <Tabs
+        value={filter}
+        onValueChange={(next) => {
+          const f = FILTERS.find((x) => x === next)
+          if (f) setFilter(f)
+        }}
+        className="flex flex-col gap-4"
+      >
+        <TabsList look="segmented" activateOnFocus={false} aria-label={intl.formatMessage(sm.show)}>
+          {FILTERS.map((f) => {
+            const n = count(f)
+            return (
+              <TabsTrigger key={f} value={f}>
+                {n ? intl.formatMessage(smv.filterCount, { label: labels[f], count: n }) : labels[f]}
+              </TabsTrigger>
+            )
+          })}
+        </TabsList>
+        <TabsContent value={filter}>
+          <DataTable
+            caption={intl.formatMessage(smv.caption, { name: forum.name })}
+            columns={columns}
+            rows={rows}
+            getRowId={(row) => row.id}
+            state={query.isPending ? 'loading' : query.isError ? 'error' : 'ready'}
+            error={{ error: query.error, onRetry: () => void query.refetch() }}
+            empty={<EmptyState title={empties[filter]} />}
+          />
+        </TabsContent>
+      </Tabs>
       {open ? (
         <TriageDialog
           action={open.action}
@@ -179,22 +184,28 @@ export function SubmissionsTab({ forum, policy }: { forum: ForumResponse; policy
 function MemoCell({ submission }: { submission: Submission }) {
   const intl = useIntl()
   const memo = submission.memo
-  if (!memo) {
-    return (
-      <span className="flex flex-col">
-        <span className="font-medium">{intl.formatMessage(pm.restricted)}</span>
-        <span className="text-xs text-muted-foreground">{intl.formatMessage(pm.restrictedHint)}</span>
-      </span>
-    )
-  }
+  // The paper's page: a click on the row's background opens it too (openRow).
   return (
-    <Link to="/memos/$memoId" params={{ memoId: memo.id }} className="flex flex-col underline-offset-4 hover:underline">
-      {memo.reference ? (
-        <span dir="ltr" className="w-fit font-medium">
-          {memo.reference}
-        </span>
-      ) : null}
-      <span dir="auto">{memo.subject}</span>
+    <Link
+      to="/committees/$forumId/submissions/$submissionId"
+      params={{ forumId: submission.forumId, submissionId: submission.id }}
+      className="flex flex-col underline-offset-4 hover:underline"
+    >
+      {memo ? (
+        <>
+          {memo.reference ? (
+            <span dir="ltr" className="w-fit font-medium">
+              {memo.reference}
+            </span>
+          ) : null}
+          <span dir="auto">{memo.subject}</span>
+        </>
+      ) : (
+        <>
+          <span className="font-medium">{intl.formatMessage(pm.restricted)}</span>
+          <span className="text-xs text-muted-foreground">{intl.formatMessage(pm.restrictedHint)}</span>
+        </>
+      )}
     </Link>
   )
 }

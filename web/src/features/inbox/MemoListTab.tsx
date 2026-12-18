@@ -12,6 +12,7 @@ import { useShowMore } from '@/components/page/use-show-more'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/toast-context'
+import { WatchTip } from '@/features/memo/WatchTip'
 import { referenceOf } from '@/features/memo/memo-fields'
 import { memoTitles, mmv, statusLabels } from '@/features/memo/memo-messages'
 import { statusIcon, statusTone } from '@/features/memo/memo-status'
@@ -127,17 +128,21 @@ function WatchBell({ item, onChanged }: { item: MyMemoItem; onChanged: () => Pro
   }
   const name = `${referenceOf(intl, item.reference)} · ${item.subject}`
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-pressed={watching}
-      aria-label={intl.formatMessage(lmv.watchName, { name })}
-      title={intl.formatMessage(watching ? lm.watching : lm.watch)}
-      disabled={busy}
-      onClick={() => void toggle()}
-    >
-      {watching ? <BellRing aria-hidden="true" className="text-primary" /> : <Bell aria-hidden="true" />}
-    </Button>
+    <WatchTip tip={intl.formatMessage(watching ? lm.watching : lm.watch)}>
+      {(tipId) => (
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-pressed={watching}
+          aria-label={intl.formatMessage(lmv.watchName, { name })}
+          aria-describedby={tipId}
+          disabled={busy}
+          onClick={() => void toggle()}
+        >
+          {watching ? <BellRing aria-hidden="true" className="text-primary" /> : <Bell aria-hidden="true" />}
+        </Button>
+      )}
+    </WatchTip>
   )
 }
 

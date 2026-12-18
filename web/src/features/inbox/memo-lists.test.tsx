@@ -240,50 +240,68 @@ describe('waiting for you', () => {
     returned: { at: '2026-12-12T09:00:00Z', by: { id: 'p2', name: 'Demo Credit Officer' }, remark: 'Add the quotes' },
   })
 
-  it('shows the memos sent back above the tasks, with who, when and why, and Change and resubmit', async () => {
+  /** The data rows of Waiting for you, by subject. */
+  async function subjects() {
+    const table = await screen.findByRole('table', { name: 'Waiting for you' }, { timeout: 5000 })
+    return within(table)
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => within(row).queryAllByRole('link')[0]?.textContent)
+  }
+
+  it('lists a memo sent back as a row of the same list: Change and resubmit, Returned to you, who and when', async () => {
     tasksHandler()
     const bodies = memosHandler((body) => (body.view === 'RETURNED' ? page([returned]) : page([])))
     const { container } = renderRoute('/inbox')
 
-    const group = await screen.findByRole('region', { name: /Sent back to you/ }, { timeout: 5000 })
-    expect(group).toHaveTextContent(
-      /Fleet renewal.*M-2026-00060.* · .?Demo Credit Officer.? sent it back · Dec 12.*Add the quotes/,
+    // Due first: neither has a due time, so the earlier one comes first (the task came on 10 Nov).
+    await waitFor(async () => {
+      expect(await subjects()).toEqual(['Office lease extension', 'Fleet renewal'])
+    })
+    const row = screen.getAllByRole('row').find((r) => within(r).queryByRole('link', { name: 'Fleet renewal' }))!
+    expect(row).toHaveTextContent(
+      /M-2026-00060.*Change and resubmit.*Returned to you.*Demo Credit Officer.*No due date/,
     )
-    expect(within(group).getByRole('link', { name: 'Change and resubmit' })).toHaveAttribute('href', '/memos/m5')
-    expect(bodies[0]).toEqual({ view: 'RETURNED', limit: 20 })
-    expect(await screen.findByRole('table', { name: 'Waiting for you' })).toBeInTheDocument()
+    expect(within(row).getByRole('link', { name: 'Fleet renewal' })).toHaveAttribute('href', '/memos/m5')
+    // No task to claim, and its author always follows it: no ⋯ menu.
+    expect(within(row).queryByRole('button', { name: /^More actions for/ })).toBeNull()
+    expect(screen.queryByRole('region', { name: /Sent back to you/ })).toBeNull()
+    expect(bodies[0]).toEqual({ view: 'RETURNED', limit: 100 })
     await expectNoA11yViolations(container)
   })
 
-  it('narrows by Asks you to and From, and Change and resubmit alone shows only the memos sent back', async () => {
+  it('narrows by Asks you to and From, and Change and resubmit alone lists only the memos sent back', async () => {
     const user = userEvent.setup()
     const tasks = tasksHandler()
     memosHandler((body) => (body.view === 'RETURNED' ? page([returned]) : page([])))
     const { router } = renderRoute('/inbox')
-    await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    await screen.findByRole('link', { name: 'Fleet renewal' }, { timeout: 5000 })
 
+    // From lists who sent a memo back too; the memo sent back stays with its sender.
     await user.click(screen.getByRole('button', { name: 'From' }))
-    await user.click(
-      within(await screen.findByRole('dialog', { name: 'From' })).getByRole('radio', { name: 'Rahim Uddin' }),
-    )
+    const from = await screen.findByRole('dialog', { name: 'From' })
+    expect(within(from).getByRole('radio', { name: 'Demo Credit Officer' })).toBeInTheDocument()
+    await user.click(within(from).getByRole('radio', { name: 'Rahim Uddin' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ tab: 'tasks', from: 'p7' })
     })
     await waitFor(() => {
       expect(tasks.at(-1)).toEqual({ sort: 'DUE', limit: 50, from: 'p7' })
     })
-    // Memos sent back have no sender of a task: the group goes while From is on.
-    expect(screen.queryByRole('region', { name: /Sent back to you/ })).toBeNull()
+    await waitFor(() => {
+      expect(screen.queryByRole('link', { name: 'Fleet renewal' })).toBeNull()
+    })
 
     await router.navigate({ to: '/inbox', search: { tab: 'tasks', ask: 'approve' } })
     await waitFor(() => {
       expect(tasks.at(-1)).toEqual({ sort: 'DUE', limit: 50, actions: ['APPROVE'] })
     })
-    expect(screen.queryByRole('region', { name: /Sent back to you/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Fleet renewal' })).toBeNull()
 
     await router.navigate({ to: '/inbox', search: { tab: 'tasks', ask: 'resubmit' } })
-    expect(await screen.findByRole('region', { name: /Sent back to you/ })).toBeInTheDocument()
-    expect(screen.queryByRole('table', { name: 'Waiting for you' })).toBeNull()
+    await waitFor(async () => {
+      expect(await subjects()).toEqual(['Fleet renewal'])
+    })
   })
 
   it('says "Nothing matches." when only Change and resubmit is asked for and nothing is sent back', async () => {
@@ -293,7 +311,7 @@ describe('waiting for you', () => {
     const { container, router } = renderRoute('/inbox?tab=tasks&ask=resubmit')
 
     expect(await screen.findByText('Nothing matches.', {}, { timeout: 5000 })).toBeInTheDocument()
-    expect(screen.queryByRole('table', { name: 'Waiting for you' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Office lease extension' })).toBeNull()
     await expectNoA11yViolations(container)
     // Clear filters is in the toolbar and in the empty state's words.
     await user.click(screen.getAllByRole('button', { name: 'Clear filters' }).at(-1)!)

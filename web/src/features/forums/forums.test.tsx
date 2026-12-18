@@ -12,9 +12,11 @@ import type {
   ForumTypeResponse,
   MemberChangeResponse,
   MemberRequest,
+  MeetingSummaryResponse,
   MemberResponse,
   MyForumResponse,
   RenewRequest,
+  SubmissionResponse,
 } from '@/api/generated/types.gen'
 import { partsForPath } from '@/i18n/catalogue-parts'
 import {
@@ -22,6 +24,7 @@ import {
   API_ORIGIN,
   csrfHandler,
   myForumsHandler,
+  myMeetingsHandler,
   server,
   sessionHandler,
   signedInSession,
@@ -197,12 +200,28 @@ async function rowAction(user: ReturnType<typeof userEvent.setup>, name: string,
   await user.click(await screen.findByRole('menuitem', { name: action }, { timeout: 5000 }))
 }
 
+/** A paper sent to the committee, waiting ([status] QUEUED) or further on. */
+const paper = (id: string, status: SubmissionResponse['status'], submittedAt: string): SubmissionResponse => ({
+  id,
+  forumId: 'f1',
+  forumName: brc.name,
+  subjectType: 'memo',
+  subjectId: `m-${id}`,
+  memo: { id: `m-${id}`, reference: 'CR/2026-27/0042', subject: 'Term loan, Delta Textiles' },
+  waits: true,
+  purpose: 'DECISION',
+  status,
+  submittedBy: { id: 'u5', name: 'R. Khan' },
+  submittedAt,
+  version: 1,
+})
+
 const change = (m: MemberResponse): MemberChangeResponse => ({ member: m, beyondMaxTerms: false })
 
 describe('committees (Phase 4 E01 T5, flow K)', () => {
-  it('lists the committees with their type, chair, members and terms needing attention', async () => {
+  it('lists every committee on All with its type, chair, members and terms needing attention', async () => {
     server.use(...handlers())
-    const { container } = renderRoute('/committees')
+    const { container } = renderRoute('/committees?tab=all')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Committees' }, { timeout: 5000 })).toBeInTheDocument()
     const cells = within(
@@ -214,7 +233,6 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
     expect(cells.getByText('1 term ends soon or has ended')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'New committee' })).toBeInTheDocument()
     expect(partsForPath('/committees/f1')).toEqual(expect.arrayContaining(['forums', 'forumAdmin']))
-    expect(partsForPath('/me/committees')).toContain('forums')
     await expectNoA11yViolations(container)
   })
 
@@ -298,7 +316,7 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
     expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument()
   }, 20_000)
 
-  it('shows the members on a chosen date with the quorum that day and the rule in words', async () => {
+  it('shows the members in office, the quorum today in the strip with its rule, and another day from In office on', async () => {
     const user = userEvent.setup()
     const seen: Seen = { memberQueries: [], policyQueries: [] }
     server.use(...handlers(brc, ['forums.manage'], seen))
@@ -313,49 +331,92 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
     const seat = within(within(table).getByText('Chief Risk Officer').closest('tr') as HTMLElement)
     expect(seat.getByText('Now: N. Hossain')).toBeInTheDocument()
     expect(seat.getByText('Ex officio')).toBeInTheDocument()
-    expect(screen.getByText('Quorum today: 2 of 3 voting members')).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        'More than half of the voting members in office, and never fewer than 2, including the chair or a vice-chair, with a majority of them independent.',
-      ),
-    ).toBeInTheDocument()
     expect(seen.memberQueries.at(-1)?.get('on')).toBe(today())
 
-    const date = screen.getByLabelText('Members on')
+    // The quorum today is in the strip under the title, its rule in words on the fact.
+    const quorum = await screen.findByText('2 of 3 voting members')
+    expect(quorum.closest('[title]')).toHaveAttribute(
+      'title',
+      'More than half of the voting members in office, and never fewer than 2, including the chair or a vice-chair, with a majority of them independent.',
+    )
+    expect(screen.getByText('Quorum today')).toBeInTheDocument()
+
+    // Another day: the list kit's filter button, dashed until a day other than today is chosen.
+    await user.click(screen.getByRole('button', { name: 'In office on' }))
+    const date = await screen.findByLabelText('Who was in office on')
     await user.clear(date)
     await user.type(date, '2027-03-01{Enter}')
-    expect(await screen.findByText('Quorum on Mar 1, 2027: 2 of 3 voting members')).toBeInTheDocument()
+    expect(await screen.findByRole('table', { name: 'Members on Mar 1, 2027' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'In office on: Mar 1, 2027' })).toBeInTheDocument()
     expect(seen.memberQueries.at(-1)?.get('on')).toBe('2027-03-01')
-    expect(seen.policyQueries.at(-1)?.get('on')).toBe('2027-03-01')
+    expect(seen.policyQueries.some((q) => q.get('on') === '2027-03-01')).toBe(true)
+    // The strip still says today's quorum.
+    expect(screen.getByText('2 of 3 voting members')).toBeInTheDocument()
   }, 20_000)
 
-  it('keeps every term in History and shows the type’s policy to read', async () => {
-    const user = userEvent.setup()
-    server.use(...handlers({ ...brc, canManage: false, canManageMembers: false }, []))
-    renderRoute('/committees/f1')
-
-    await user.click(await screen.findByRole('tab', { name: 'History' }, { timeout: 5000 }))
-    const table = await screen.findByRole('table', { name: 'Every term of office of Board Risk Committee' })
-    expect(await within(table).findByText('Ended: Renewed')).toBeInTheDocument()
-    expect(within(table).getByText('Board resolution of 12 June 2022')).toBeInTheDocument()
-    expect(screen.getByText(/ending a membership keeps its row\. Nothing is deleted\./)).toBeInTheDocument()
-
-    await user.click(screen.getByRole('tab', { name: 'Policy' }))
-    expect(await screen.findByText(/^The policy of the type “Board committee”, version 2/)).toBeInTheDocument()
-    expect(screen.getByText(/^More than half of the voting members in office/)).toBeInTheDocument()
-    expect(screen.getByText('A term usually lasts 36 months.')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Open the committee type' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Add member' })).not.toBeInTheDocument()
-  }, 20_000)
-
-  it('keeps the tab chosen in the address, across a change of language and Back', async () => {
+  it('shows every term as Members’ second view, and the type’s rules in About', async () => {
     const user = userEvent.setup()
     server.use(...handlers({ ...brc, canManage: false, canManageMembers: false }, []))
     const { router } = renderRoute('/committees/f1')
 
-    await user.click(await screen.findByRole('tab', { name: 'History' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: 'Every term' }, { timeout: 5000 }))
+    const table = await screen.findByRole('table', { name: 'Every term of office of Board Risk Committee' })
+    expect(await within(table).findByText('Ended: Renewed')).toBeInTheDocument()
+    expect(within(table).getByText('Board resolution of 12 June 2022')).toBeInTheDocument()
+    expect(screen.getByText(/including those that have ended\. Nothing is deleted\./)).toBeInTheDocument()
     await waitFor(() => {
-      expect(router.state.location.search).toEqual({ tab: 'history' })
+      expect(router.state.location.search).toEqual({ view: 'every' })
+    })
+    expect(screen.queryByRole('tab', { name: 'History' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Policy' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'About this committee' }))
+    const about = await screen.findByRole('dialog', { name: 'About this committee' })
+    // People: the chair, the secretaries and the members in office, with a way to the list.
+    const people = within(within(about).getByRole('region', { name: 'People' }))
+    expect(await people.findByText('S. Ali')).toBeInTheDocument()
+    expect(people.getByText('Company Secretary')).toBeInTheDocument()
+    expect(await people.findByText('4, of whom 3 vote')).toBeInTheDocument()
+    // Where it sits: the type, and the committee it reports to as a link.
+    const where = within(within(about).getByRole('region', { name: 'Where it sits' }))
+    expect(where.getByText('Board committee')).toBeInTheDocument()
+    expect(await where.findByRole('link', { name: 'Board of Directors (BOD)' })).toHaveAttribute(
+      'href',
+      '/committees/f0',
+    )
+    expect(within(about).getByText('BRC · short name Risk')).toBeInTheDocument()
+    // Its rules: where they come from, then short rows.
+    const rules = within(within(about).getByRole('region', { name: 'Its rules' }))
+    expect(
+      rules.getByText(
+        'These rules come from its type, Board committee (version 2). Every committee of this type follows them.',
+      ),
+    ).toBeInTheDocument()
+    expect(rules.getByText(/^More than half of the voting members in office/)).toBeInTheDocument()
+    expect(rules.getByText('A term usually lasts 36 months.')).toBeInTheDocument()
+    expect(rules.getByText('Numbered')).toBeInTheDocument()
+    expect(rules.queryByText(/counts as/)).not.toBeInTheDocument()
+    expect(rules.getByText('Independent and Non-executive')).toBeInTheDocument()
+    expect(within(about).queryByRole('link', { name: 'Change them in the committee type' })).not.toBeInTheDocument()
+    expect(within(about).queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ view: 'every', about: true })
+
+    // "See the members" closes About on the members in office.
+    await user.click(within(about).getByRole('button', { name: 'See the members' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({})
+    })
+    expect(screen.queryByRole('button', { name: 'Add member' })).not.toBeInTheDocument()
+  }, 20_000)
+
+  it('keeps the tab and Members’ view in the address, across a change of language and Back', async () => {
+    const user = userEvent.setup()
+    server.use(...handlers({ ...brc, canManage: false, canManageMembers: false }, []))
+    const { router } = renderRoute('/committees/f1')
+
+    await user.click(await screen.findByRole('tab', { name: 'Every term' }, { timeout: 5000 }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ view: 'every' })
     })
     await user.click(screen.getByRole('button', { name: /^Account menu/ }))
     // Language is a submenu of the account menu (redesign E03 T4): Enter opens it, Enter chooses.
@@ -366,48 +427,107 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
     await waitFor(() => {
       expect(document.documentElement).toHaveAttribute('dir', 'rtl')
     })
-    expect(await screen.findByRole('tab', { name: 'السجل' })).toHaveAttribute('aria-selected', 'true')
+    expect(await screen.findByRole('tab', { name: 'كل المدد' })).toHaveAttribute('aria-selected', 'true')
 
     // Members, the tab the page opens on, leaves the address; another page and Back return to the tab chosen.
-    await user.click(screen.getByRole('tab', { name: 'الأعضاء' }))
+    await user.click(screen.getByRole('tab', { name: 'الحاليون' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({})
     })
-    await user.click(screen.getByRole('tab', { name: 'السياسة' }))
+    await user.click(screen.getByRole('tab', { name: 'الاجتماعات' }))
     await router.navigate({ to: '/committees' })
     router.history.back()
-    expect(await screen.findByRole('tab', { name: 'السياسة' }, { timeout: 5000 })).toHaveAttribute(
+    expect(await screen.findByRole('tab', { name: 'الاجتماعات' }, { timeout: 5000 })).toHaveAttribute(
       'aria-selected',
       'true',
     )
-    expect(router.state.location.search).toEqual({ tab: 'policy' })
+    expect(router.state.location.search).toEqual({ tab: 'meetings' })
   }, 30_000)
 
-  it('ignores a tab the address names but the page does not have', async () => {
+  it('ignores a tab the address names but the page does not have, and leads the old History and Policy on', async () => {
     server.use(...handlers())
-    renderRoute('/committees/f1?tab=minutes')
+    const page = renderRoute('/committees/f1?tab=minutes')
     expect(await screen.findByRole('tab', { name: 'Members' }, { timeout: 5000 })).toHaveAttribute(
       'aria-selected',
       'true',
     )
+    page.unmount()
+
+    const history = renderRoute('/committees/f1?tab=history')
+    expect(await screen.findByRole('tab', { name: 'Every term' }, { timeout: 5000 })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(history.router.state.location.search).toEqual({ view: 'every' })
+    history.unmount()
+
+    renderRoute('/committees/f1?tab=policy')
+    expect(await screen.findByRole('dialog', { name: 'About this committee' }, { timeout: 5000 })).toBeInTheDocument()
   }, 20_000)
 
-  it('links to the decisions of this committee for officers, members and oversight (Phase 4 E08 T6)', async () => {
+  it('gives members, officers and oversight a Decisions tab; an observer has none (Phase 4 E08 T6, 2026-12-15)', async () => {
     server.use(...handlers({ ...brc, canManage: false, canManageMembers: false, myRole: 'MEMBER' }, []))
     const page = renderRoute('/committees/f1')
-    expect(await screen.findByRole('link', { name: 'Decisions of this committee' }, { timeout: 5000 })).toHaveAttribute(
-      'href',
-      '/decisions?committee=f1',
-    )
-    expect(partsForPath('/committees/f1')).toContain('registerLinks')
+    expect(await screen.findByRole('tab', { name: 'Decisions' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Decisions of this committee' })).not.toBeInTheDocument()
     page.unmount()
 
     // An observer without oversight has no register.
     server.use(...handlers({ ...brc, canManage: false, canManageMembers: false, myRole: 'OBSERVER' }, []))
     renderRoute('/committees/f1')
     expect(await screen.findByRole('tab', { name: 'Members' }, { timeout: 5000 })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Decisions of this committee' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Decisions' })).not.toBeInTheDocument()
   }, 20_000)
+
+  it('puts the next meeting, the seat, the papers waiting and an Edit in About for an administrator (2026-12-15)', async () => {
+    const user = userEvent.setup()
+    server.use(
+      ...handlers({ ...brc, myRole: 'SECRETARY' }, ['forums.manage', 'forum.types.manage']),
+      myForumsHandler([
+        {
+          forumId: 'f1',
+          name: brc.name,
+          code: brc.code,
+          role: 'SECRETARY',
+          voting: false,
+          attributes: [],
+          state: 'IN_OFFICE',
+          status: 'ACTIVE',
+          canOpen: true,
+          startsOn: '2025-07-01',
+          termNumber: 2,
+          termEndsOn: '2027-06-30',
+        },
+      ]),
+      http.get(`${API}/forums/:id/submissions`, () =>
+        HttpResponse.json<SubmissionResponse[]>([
+          paper('s1', 'QUEUED', new Date(Date.now() - 3 * 86_400_000).toISOString()),
+          paper('s2', 'ACCEPTED', new Date().toISOString()),
+        ]),
+      ),
+    )
+    const { router } = renderRoute('/committees/f1')
+
+    expect(await screen.findByText('Secretary · does not vote', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getByText('2nd term, to Jun 30, 2027')).toBeInTheDocument()
+    // Papers counts only what waits for triage, here and on its tab; the fact opens the tab.
+    expect(await screen.findByRole('tab', { name: 'Papers (1)' })).toBeInTheDocument()
+    expect(screen.getByText('The oldest for 3 days')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '1 waiting for triage' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'submissions' })
+    })
+
+    await user.click(screen.getByRole('button', { name: 'About this committee' }))
+    const about = await screen.findByRole('dialog', { name: 'About this committee' })
+    expect(await within(about).findByRole('link', { name: 'Change them in the committee type' })).toHaveAttribute(
+      'href',
+      '/admin/committee-types/t1',
+    )
+    await user.click(within(about).getByRole('button', { name: 'Edit' }))
+    expect(await screen.findByRole('dialog', { name: /^Edit / })).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ tab: 'submissions' })
+  }, 30_000)
 
   it('adds a person with an alternate, a term from the type and an authority', async () => {
     const user = userEvent.setup()
@@ -665,11 +785,11 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
     expect(matches).toEqual(['"3"'])
   }, 20_000)
 
-  it('makes each committee a card on phones: the code and type, then the chair and size, then the warning (E09 T4)', async () => {
+  it('makes each committee a card on phones on All: the code and type, then the chair and size, then the warning (E09 T4)', async () => {
     media.phone = true
     server.use(...handlers())
-    const { container } = renderRoute('/committees')
-    const list = await screen.findByRole('list', { name: 'Committees you may see' }, { timeout: 5000 })
+    const { container } = renderRoute('/committees?tab=all')
+    const list = await screen.findByRole('list', { name: 'All committees' }, { timeout: 5000 })
     const card = (await within(list).findByRole('link', { name: 'Board Risk Committee' })).closest('li') as HTMLElement
     const line = (n: number) =>
       Array.from(card.querySelector(`[data-phone-line="${String(n)}"]`)?.children ?? [], (c) => c.textContent)
@@ -709,7 +829,7 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
     ).toEqual(['Clone'])
   }, 20_000)
 
-  it('on phones puts the tabs in pills, the ⋯ menu in a bottom sheet and each member on a card (E09 T4)', async () => {
+  it('on phones puts the tabs in pills, About and the ⋯ menu in one bottom sheet and each member on a card (E09 T4)', async () => {
     media.phone = true
     const user = userEvent.setup()
     server.use(...handlers())
@@ -733,23 +853,23 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
       within(sheet)
         .getAllByRole('button')
         .map((b) => b.textContent),
-    ).toEqual(['Clone', 'Edit', 'Dissolve', 'Close'])
+    ).toEqual(['About this committee', 'Add member', 'Clone', 'Edit', 'Dissolve', 'Close'])
   }, 20_000)
 
-  it('reads in Arabic, right to left, with the quorum sentence translated', async () => {
+  it('reads in Arabic, right to left, with the quorum translated', async () => {
     server.use(...handlers())
     const { container } = renderRoute('/committees/f1', { locale: 'ar' })
 
     expect(await screen.findByRole('tab', { name: 'الأعضاء' }, { timeout: 5000 })).toBeInTheDocument()
     expect(document.documentElement.dir).toBe('rtl')
-    expect(await screen.findByText('النصاب اليوم: 2 من أصل 3 من الأعضاء ذوي حق التصويت')).toBeInTheDocument()
-    expect(screen.getByText(/^أكثر من نصف الأعضاء الحاليين ذوي حق التصويت/)).toBeInTheDocument()
+    const quorum = await screen.findByText('2 من أصل 3 من الأعضاء ذوي حق التصويت')
+    expect(quorum.closest('[title]')?.getAttribute('title')).toMatch(/^أكثر من نصف الأعضاء الحاليين ذوي حق التصويت/)
     await screen.findByText('Demo Director')
     await expectNoA11yViolations(container)
   }, 20_000)
 })
 
-describe('my committees (Phase 4 E01 T5, flow L1)', () => {
+describe('Committees: Mine, All, Former (2026-12-15, flow L1 folded in)', () => {
   const mine: MyForumResponse[] = [
     {
       forumId: 'f1',
@@ -781,49 +901,122 @@ describe('my committees (Phase 4 E01 T5, flow L1)', () => {
     },
   ]
 
-  it('shows a card per membership with role, vote, attributes, term and the committee’s officers', async () => {
-    server.use(...handlers(brc, []), myForumsHandler(mine))
-    const { container } = renderRoute('/me/committees')
+  /** The committee's next meeting, three days on, 10:00–12:00 in Dhaka. */
+  const nextMeeting = (): MeetingSummaryResponse => {
+    const day = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10)
+    return {
+      id: 'm1',
+      forumId: 'f1',
+      forumName: 'Board Risk Committee',
+      forumCode: 'BRC',
+      kind: 'ORDINARY',
+      startsAt: `${day}T04:00:00Z`,
+      endsAt: `${day}T06:00:00Z`,
+      localStartsAt: `${day}T10:00:00`,
+      localEndsAt: `${day}T12:00:00`,
+      timeZone: 'Asia/Dhaka',
+      mode: 'IN_PERSON',
+      label: 'BRC 3/2026',
+      status: 'SCHEDULED',
+      relation: 'MEMBER',
+      rsvp: { capacity: 'MEMBER', alternateAttends: false, stale: false, canAnswer: true },
+    }
+  }
 
-    const card = await screen.findByRole('article', { name: 'Board Risk Committee' }, { timeout: 5000 })
-    expect(await within(card).findByText('Member · votes · Independent')).toBeInTheDocument()
-    expect(within(card).getByText('Term 1 ends on Dec 31, 2026')).toBeInTheDocument()
-    expect(await within(card).findByText('Chair: S. Ali')).toBeInTheDocument()
-    expect(within(card).getByText('Secretary: Company Secretary')).toBeInTheDocument()
-    expect(within(card).getByText('4 members')).toBeInTheDocument()
-    expect(within(card).getByRole('link', { name: 'Open Board Risk Committee' })).toHaveAttribute(
-      'href',
-      '/committees/f1',
-    )
-    const former = screen.getByRole('article', { name: 'Old Credit Committee' })
-    expect(within(former).getByText('Ended on Dec 31, 2023')).toBeInTheDocument()
-    expect(within(former).queryByRole('link')).toBeNull()
+  it('opens on Mine: role, vote and attributes, term, chair and next meeting; Former holds the rest', async () => {
+    const user = userEvent.setup()
+    server.use(...handlers(brc, []), myForumsHandler(mine), myMeetingsHandler([nextMeeting()]))
+    const { container, router } = renderRoute('/committees')
+
+    expect(await screen.findByText('Member · votes · Independent', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getByText('1 committee · next meeting first')).toBeInTheDocument()
+    expect(screen.getByRole('search', { name: 'Search committees' })).toBeInTheDocument()
+    const row = within(screen.getByRole('link', { name: 'Board Risk Committee' }).closest('tr') as HTMLElement)
+    expect(row.getByText('BRC')).toBeInTheDocument()
+    expect(row.getByText('Term 1 ends on Dec 31, 2026')).toBeInTheDocument()
+    expect(await row.findByText('S. Ali')).toBeInTheDocument()
+    // The next meeting: its date is the link, its times on the meeting's clock under it.
+    const date = await row.findByRole('link', { name: /^\w{3}, \w{3} \d{1,2}, \d{4}$/ })
+    expect(date).toHaveAttribute('href', '/meetings/m1')
+    expect(row.getByText('10:00 AM – 12:00 PM Dhaka time')).toBeInTheDocument()
+    // Not one who sees every committee: no All, and no New committee; Former, because there is one.
+    expect(screen.getAllByRole('tab').map((t) => t.getAttribute('aria-label') ?? t.textContent)).toEqual([
+      'Mine, 1',
+      'Former, 1',
+    ])
+    expect(screen.queryByRole('button', { name: 'New committee' })).toBeNull()
+    expect(screen.queryByText('Old Credit Committee')).toBeNull()
     await expectNoA11yViolations(container)
+
+    await user.click(screen.getByRole('tab', { name: 'Former, 1' }))
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'former' })
+    })
+    const former = within((await screen.findByText('Old Credit Committee')).closest('tr') as HTMLElement)
+    expect(screen.getByText('1 committee · the latest ended first')).toBeInTheDocument()
+    expect(former.getByText('Ended on Dec 31, 2023')).toBeInTheDocument()
+    expect(former.queryByRole('link')).toBeNull()
+    expect(screen.getByText(/so only your own membership is shown/)).toBeInTheDocument()
   }, 20_000)
 
-  it('shows only the person’s own membership on a former committee’s card, even one the list has (E09-D6)', async () => {
-    const old: ForumResponse = { ...brc, id: 'f5', code: 'OCC', name: 'Old Credit Committee' }
-    server.use(
-      ...handlers(brc, []),
-      http.get(`${API}/forums`, () => HttpResponse.json<ForumResponse[]>([brc, old])),
-      myForumsHandler(mine),
-    )
-    renderRoute('/me/committees')
-    const card = await screen.findByRole('article', { name: 'Board Risk Committee' }, { timeout: 5000 })
-    expect(await within(card).findByText('Chair: S. Ali')).toBeInTheDocument()
-    const former = screen.getByRole('article', { name: 'Old Credit Committee' })
+  it('offers All and New committee to administrators, and says so when they sit on none', async () => {
+    server.use(...handlers(), myForumsHandler([]))
+    renderRoute('/committees')
     expect(
-      within(former).getByText('You no longer sit on it, so only your own membership is shown.'),
+      await screen.findByText('You do not sit on any committee. All shows every committee.', {}, { timeout: 5000 }),
     ).toBeInTheDocument()
-    expect(within(former).queryByText('Chair: S. Ali')).toBeNull()
-    expect(within(former).queryByText(/members$/)).toBeNull()
+    expect(screen.getAllByRole('tab').map((t) => t.getAttribute('aria-label') ?? t.textContent)).toEqual([
+      'Mine',
+      'All, 2',
+    ])
+    expect(screen.getByRole('button', { name: 'New committee' })).toBeInTheDocument()
   }, 20_000)
 
-  it('puts a card on the home page while the user sits on a committee', async () => {
+  it('finds a committee by its name or code, says how many match, and clears (2026-12-17)', async () => {
+    const user = userEvent.setup()
+    server.use(...handlers(), myForumsHandler([]))
+    const { container } = renderRoute('/committees?tab=all')
+    expect(await screen.findByText('2 committees · by name', {}, { timeout: 5000 })).toBeInTheDocument()
+    const table = screen.getByRole('table', { name: 'All committees' })
+    const names = () =>
+      within(table)
+        .queryAllByRole('link')
+        .map((l) => l.textContent)
+    expect(names()).toEqual(['Board of Directors', 'Board Risk Committee'])
+    await expectNoA11yViolations(container)
+
+    const words = screen.getByRole('searchbox', { name: 'A name or code' })
+    await user.type(words, 'brc')
+    expect(await screen.findByText('1 of 2 match')).toBeInTheDocument()
+    expect(names()).toEqual(['Board Risk Committee'])
+
+    await user.clear(words)
+    await user.type(words, 'directors board')
+    await waitFor(() => {
+      expect(names()).toEqual(['Board of Directors'])
+    })
+
+    await user.clear(words)
+    await user.type(words, 'audit')
+    expect(await screen.findByText('No committee matches “audit”')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(await screen.findByText('2 committees · by name')).toBeInTheDocument()
+    expect(words).toHaveValue('')
+  }, 20_000)
+
+  it('opens Mine from the old address, with no tabs when Mine is all there is', async () => {
+    server.use(...handlers(brc, []), myForumsHandler(mine.slice(0, 1)))
+    const { router } = renderRoute('/me/committees')
+    expect(await screen.findByRole('link', { name: 'Board Risk Committee' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/committees')
+    expect(screen.queryByRole('tablist')).toBeNull()
+  }, 20_000)
+
+  it('puts a line on the home page while the user sits on a committee', async () => {
     server.use(...handlers(brc, []), myForumsHandler(mine))
     renderRoute('/')
-    const link = await screen.findByRole('link', { name: /My committees/ }, { timeout: 5000 })
-    expect(link).toHaveAttribute('href', '/me/committees')
+    const link = await screen.findByRole('link', { name: /Your committees/ }, { timeout: 5000 })
+    expect(link).toHaveAttribute('href', '/committees')
     expect(link).toHaveTextContent('Board Risk Committee')
     expect(link).not.toHaveTextContent('Old Credit Committee')
   })

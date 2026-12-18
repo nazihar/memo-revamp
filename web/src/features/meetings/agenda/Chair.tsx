@@ -1,4 +1,3 @@
-import { CircleCheck, Clock } from 'lucide-react'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { agreeAgenda, commentOnAgenda, decideLateItem, decideLatePaper } from '@/api/generated/sdk.gen'
@@ -14,63 +13,8 @@ import { waitingForChair, type Waiting } from './draft'
 import { ap, apv, purposeLabels } from './messages'
 import { useAgenda } from './useAgenda'
 
-/**
- * The chair's agreement in the builder's header (flows O2 and Q1): given (by whom, when, and how when a secretary
- * recorded it), or awaited, with "Record the chair's agreement…" for the secretaries.
- */
-export function ChairAgreementLine() {
-  const intl = useIntl()
-  const { draft } = useAgenda()
-  const [recording, setRecording] = useState(false)
-  const a = draft.chairAgreement
-  if (!draft.chairAgreementRequired && !a) return null
-  if (a) {
-    const when = intl.formatDate(a.at, { dateStyle: 'medium' })
-    return (
-      <p className="flex items-start gap-2 text-sm">
-        <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-status-ok-fg" />
-        <span>
-          {a.onBehalfBy
-            ? intl.formatMessage(apv.agreedOnBehalf, {
-                chair: a.by?.name ?? '',
-                when,
-                secretary: a.onBehalfBy.name,
-                note: a.note ?? '',
-              })
-            : intl.formatMessage(apv.agreed, { chair: a.by?.name ?? '', when })}
-        </span>
-      </p>
-    )
-  }
-  if (draft.currentRevision > 0) return null
-  return (
-    <div className="flex flex-wrap items-center gap-3 text-sm">
-      <span className="flex items-center gap-2">
-        <Clock aria-hidden="true" className="size-4 shrink-0" />
-        {intl.formatMessage(ap.awaitingAgreement)}
-      </span>
-      {draft.canEdit ? (
-        <Button
-          variant="outline"
-          onClick={() => {
-            setRecording(true)
-          }}
-        >
-          {intl.formatMessage(ap.recordAgreement)}
-        </Button>
-      ) : null}
-      {recording ? (
-        <RecordAgreementDialog
-          onClose={() => {
-            setRecording(false)
-          }}
-        />
-      ) : null}
-    </div>
-  )
-}
-
-function RecordAgreementDialog({ onClose }: { onClose: () => void }) {
+/** "Record the chair's agreement" (flow O2): the secretary records an agreement given outside the app, and how. */
+export function RecordAgreementDialog({ onClose }: { onClose: () => void }) {
   const intl = useIntl()
   const { meeting, change, announce } = useAgenda()
   const form = useAppForm({ defaultValues: { note: '' } })

@@ -24,6 +24,7 @@ export const km = defineMessages({
   wordsPlaceholder: { id: 'inbox.tasks.words.placeholder', defaultMessage: 'Search subject or reference…' },
   filterAsks: { id: 'inbox.tasks.filter.asks', defaultMessage: 'Asks you to' },
   askResubmit: { id: 'inbox.tasks.filter.asks.resubmit', defaultMessage: 'Change and resubmit' },
+  returnedToYou: { id: 'inbox.tasks.returnedToYou', defaultMessage: 'Returned to you' },
   filterFrom: { id: 'inbox.tasks.filter.from', defaultMessage: 'From' },
   noSenders: { id: 'inbox.tasks.filter.from.none', defaultMessage: 'Nobody has handed you a task yet.' },
   filterType: { id: 'inbox.tasks.filter.type', defaultMessage: 'Memo type' },

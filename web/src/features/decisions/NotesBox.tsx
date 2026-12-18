@@ -146,7 +146,7 @@ export function NotesBox({
         maxLength={MAX_NOTES}
         readOnly={closed}
         aria-describedby={`${id}-hint`}
-        className="field-sizing-content min-h-24 text-base"
+        className="field-sizing-content min-h-24 touch:text-base"
         value={value}
         onChange={(e) => {
           setText(e.target.value)

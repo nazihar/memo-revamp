@@ -82,8 +82,6 @@ export const lm = defineMessages({
   watchFailed: { id: 'inbox.memos.watch.failed', defaultMessage: 'That didn’t work. Try again.' },
 
   sentBackToYou: { id: 'inbox.memos.sentBackToYou', defaultMessage: 'Sent back to you' },
-  returnedTitle: { id: 'inbox.memos.returned.title', defaultMessage: 'Sent back to you' },
-  resubmit: { id: 'inbox.memos.returned.resubmit', defaultMessage: 'Change and resubmit' },
 })
 
 /** The memo lists' words with values. */
@@ -93,7 +91,6 @@ export const lmv = defineMessages<{
   where: { step: string; names: string }
   withForum: { committee: string }
   sentBackTo: { name: string }
-  sentBackBy: { reference: string; name: string; date: string }
   watchName: { name: string }
   startedBy: { name: string }
 }>({
@@ -106,7 +103,6 @@ export const lmv = defineMessages<{
   where: { id: 'inbox.memos.where', defaultMessage: '{step}: {names}' },
   withForum: { id: 'inbox.memos.withForum', defaultMessage: 'With {committee}' },
   sentBackTo: { id: 'inbox.memos.sentBackTo', defaultMessage: 'Sent back to {name}' },
-  sentBackBy: { id: 'inbox.memos.sentBackBy', defaultMessage: '{reference} · {name} sent it back · {date}' },
   watchName: { id: 'inbox.memos.watch.name', defaultMessage: 'Watch {name}' },
   startedBy: { id: 'inbox.memos.startedBy', defaultMessage: 'Started by {name}' },
 })

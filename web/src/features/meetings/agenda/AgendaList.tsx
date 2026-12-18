@@ -2,6 +2,7 @@ import { Coffee, Lock, Plus, TriangleAlert } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { useSelector } from '@tanstack/react-form'
+import { Link } from '@tanstack/react-router'
 import {
   addAgendaItem,
   addAgendaSection,
@@ -175,7 +176,7 @@ function ItemRow({
   onAddSubItem: (parentId: string) => void
 }) {
   const intl = useIntl()
-  const { editable, register } = useAgenda()
+  const { meeting, editable, register } = useAgenda()
   // Phones move items by the ⋯ menu only (design §4.5): no handle, no drag.
   const phone = usePhone()
   const draggable = editable && !phone
@@ -206,9 +207,21 @@ function ItemRow({
             </span>
             <div className="mt-1 flex min-w-0 flex-1 flex-col gap-0.5 touch:mt-2">
               <p className="flex flex-wrap items-baseline gap-x-3">
-                <span dir="auto" className="font-semibold">
-                  {title}
-                </span>
+                {/* A paper's item opens the paper (the `Agenda` board, 2026-12-16). */}
+                {item.submissionId && !recused ? (
+                  <Link
+                    to="/committees/$forumId/submissions/$submissionId"
+                    params={{ forumId: meeting.forumId, submissionId: item.submissionId }}
+                    dir="auto"
+                    className="font-semibold underline decoration-border-strong underline-offset-4 hover:decoration-foreground"
+                  >
+                    {title}
+                  </Link>
+                ) : (
+                  <span dir="auto" className="font-semibold">
+                    {title}
+                  </span>
+                )}
                 {item.purpose && !isBreak ? (
                   <span className="text-sm text-muted-foreground">
                     {intl.formatMessage(purposeLabels[item.purpose])}

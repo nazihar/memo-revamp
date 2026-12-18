@@ -6,7 +6,7 @@ import type { TermValues } from '@/features/terms/terms'
  * the paper page. Purpose and status labels and the timeline are shared with the memo page (`papers-messages.ts`).
  */
 export const sm = defineMessages({
-  tab: { id: 'forums.sub.tab', defaultMessage: 'Submissions' },
+  tab: { id: 'forums.sub.tab', defaultMessage: 'Papers' },
   show: { id: 'forums.sub.show', defaultMessage: 'Show' },
   waiting: { id: 'forums.sub.filter.waiting', defaultMessage: 'Waiting' },
   accepted: { id: 'forums.sub.filter.accepted', defaultMessage: 'Accepted' },
@@ -27,11 +27,11 @@ export const sm = defineMessages({
   forInformation: { id: 'forums.sub.flag.information', defaultMessage: 'For information only' },
   resubmitted: { id: 'forums.sub.flag.resubmitted', defaultMessage: 'Sent again' },
   triage: { id: 'forums.sub.triage', defaultMessage: 'Triage' },
-  accept: { id: 'forums.sub.accept', defaultMessage: 'Accept…' },
-  defer: { id: 'forums.sub.defer', defaultMessage: 'Defer…' },
-  returnIt: { id: 'forums.sub.return', defaultMessage: 'Return for more information…' },
-  decline: { id: 'forums.sub.decline', defaultMessage: 'Decline…' },
-  coverSheet: { id: 'forums.sub.coverSheet', defaultMessage: 'Edit cover sheet…' },
+  accept: { id: 'forums.sub.accept', defaultMessage: 'Accept' },
+  defer: { id: 'forums.sub.defer', defaultMessage: 'Defer' },
+  returnIt: { id: 'forums.sub.return', defaultMessage: 'Return for more information' },
+  decline: { id: 'forums.sub.decline', defaultMessage: 'Decline' },
+  coverSheet: { id: 'forums.sub.coverSheet', defaultMessage: 'Edit cover sheet' },
   openPaper: { id: 'forums.sub.open', defaultMessage: 'Open the paper' },
   acceptTitle: { id: 'forums.sub.accept.title', defaultMessage: 'Accept the paper' },
   acceptSubmit: { id: 'forums.sub.accept.submit', defaultMessage: 'Accept' },
@@ -102,7 +102,7 @@ export const smt = defineMessages<{
     id: 'forums.sub.notFound.hint',
     defaultMessage: 'A paper sent from your memo is also shown on the memo, under {Forums}.',
   },
-  refer: { id: 'forums.sub.refer', defaultMessage: '{forumGender, select, other {Refer to another {forum}…}}' },
+  refer: { id: 'forums.sub.refer', defaultMessage: '{forumGender, select, other {Refer to another {forum}}}' },
   referTitle: {
     id: 'forums.sub.refer.title',
     defaultMessage: '{forumGender, select, other {Refer to another {forum}}}',
@@ -162,7 +162,7 @@ export const smv = defineMessages<{
 }>({
   // The committee's page, at its papers (Rules §7: "Back to" and the page's name).
   back: { id: 'forums.sub.back', defaultMessage: 'Back to {name}' },
-  tabCount: { id: 'forums.sub.tab.count', defaultMessage: 'Submissions ({count})' },
+  tabCount: { id: 'forums.sub.tab.count', defaultMessage: 'Papers ({count})' },
   filterCount: { id: 'forums.sub.filter.count', defaultMessage: '{label} ({count})' },
   caption: { id: 'forums.sub.caption', defaultMessage: 'Papers sent to {name}' },
   age: { id: 'forums.sub.age', defaultMessage: '{days, plural, =0 {Today} one {# day} other {# days}}' },

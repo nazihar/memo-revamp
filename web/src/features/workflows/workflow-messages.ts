@@ -27,11 +27,15 @@ export const wm = defineMessages({
     defaultMessage: 'Lower case letters, digits and dashes, starting with a letter. It never changes.',
   },
   name: { id: 'workflows.field.name', defaultMessage: 'Name' },
-  description: { id: 'workflows.field.description', defaultMessage: 'Description (optional)' },
+  description: { id: 'workflows.field.description', defaultMessage: 'Description' },
   fragmentField: { id: 'workflows.field.fragment', defaultMessage: 'Meant to be used inside other workflows' },
   create: { id: 'workflows.create.submit', defaultMessage: 'Create draft' },
   cancel: { id: 'workflows.cancel', defaultMessage: 'Cancel' },
-  keyTaken: { id: 'workflows.keyTaken', defaultMessage: 'A workflow with this key exists.' },
+  /** A key's format, for workflows and queues alike (owner feedback 2026-12-19: one statement, not the hint). */
+  keyFormat: {
+    id: 'workflows.key.format',
+    defaultMessage: 'Lower-case letters, digits and dashes, starting with a letter.',
+  },
 
   body: { id: 'workflows.body', defaultMessage: 'Definition' },
   bodyHint: {
@@ -69,6 +73,11 @@ export const wm = defineMessages({
   migrationCaption: { id: 'workflows.migration.caption', defaultMessage: 'Running memos on other versions' },
   preview: { id: 'workflows.migration.preview', defaultMessage: 'Find memos' },
   migrate: { id: 'workflows.migration.migrate', defaultMessage: 'Move selected' },
+  migrateTitle: { id: 'workflows.migration.migrate.title', defaultMessage: 'Move the selected memos?' },
+  migrateText: {
+    id: 'workflows.migration.migrate.text',
+    defaultMessage: 'They carry on under this version from the step they are at. This cannot be undone.',
+  },
   colMemo: { id: 'workflows.col.memo', defaultMessage: 'Memo' },
   colFrom: { id: 'workflows.col.from', defaultMessage: 'On version' },
   colAt: { id: 'workflows.col.at', defaultMessage: 'At' },
@@ -77,6 +86,10 @@ export const wm = defineMessages({
   moved: { id: 'workflows.migration.moved', defaultMessage: 'Moved' },
   yes: { id: 'workflows.yes', defaultMessage: 'Yes' },
   nothingToMove: { id: 'workflows.migration.none', defaultMessage: 'No memos run on other versions.' },
+  nothingToMoveLead: {
+    id: 'workflows.migration.none.lead',
+    defaultMessage: 'Running memos on older versions of this workflow appear here, to move to this one.',
+  },
 
   // The list on the admin kit (redesign E07 T7).
   tabs: { id: 'workflows.list.tabs', defaultMessage: 'Which workflows' },
@@ -84,8 +97,8 @@ export const wm = defineMessages({
   tabMain: { id: 'workflows.list.tab.main', defaultMessage: 'Workflows' },
   tabSub: { id: 'workflows.list.tab.sub', defaultMessage: 'Sub-workflows' },
   tabOpen: { id: 'workflows.list.tab.open', defaultMessage: 'Changes in progress' },
-  filter: { id: 'workflows.list.filter', defaultMessage: 'Filter by name or key' },
-  filterPlaceholder: { id: 'workflows.list.filter.placeholder', defaultMessage: 'Filter by name or key…' },
+  filter: { id: 'workflows.list.filter', defaultMessage: 'Search workflows' },
+  filterPlaceholder: { id: 'workflows.list.filter.placeholder', defaultMessage: 'Search name or key…' },
   colActions: { id: 'workflows.col.actions', defaultMessage: 'Actions' },
   open: { id: 'workflows.list.open', defaultMessage: 'Open' },
   emptyTitle: { id: 'workflows.list.empty', defaultMessage: 'No workflows yet.' },

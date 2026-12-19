@@ -16,11 +16,12 @@ import type { DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { required, useAppForm } from '@/components/ui/form'
+import { all, atMost, formMessages, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { holds, PERMISSION, useMyAccess } from '@/features/access/access'
 import { exportUrl } from './export-url'
 import { stateLabels, wm, wmv } from './workflow-messages'
+import { titleLink } from '@/components/ui/link-styles'
 
 const KEY = /^[a-z][a-z0-9-]{0,99}$/
 
@@ -39,6 +40,8 @@ const inTab: Record<Tab, (d: DefinitionSummary) => boolean> = {
   sub: (d) => d.fragment,
   open: (d) => Boolean(d.openVersion),
 }
+
+const TAB_LABEL = { all: wm.tabAll, main: wm.tabMain, sub: wm.tabSub, open: wm.tabOpen } as const
 
 /** Downloads a file from our API through an anchor: a menu item cannot be a link. */
 function download(url: string) {
@@ -102,11 +105,11 @@ export function WorkflowDefinitionsPage() {
       cell: ({ row }) => (
         <span className="flex flex-col gap-0.5">
           <span className="flex flex-wrap items-center gap-2">
-            <Link to="/admin/workflows/$key" params={{ key: row.original.key }} className="font-medium underline">
+            <Link to="/admin/workflows/$key" params={{ key: row.original.key }} className={titleLink}>
               {row.original.name}
             </Link>
-            {row.original.builtIn ? <Badge tone="neutral">{intl.formatMessage(wm.builtIn)}</Badge> : null}
-            {row.original.fragment ? <Badge tone="neutral">{intl.formatMessage(wm.fragment)}</Badge> : null}
+            {row.original.builtIn ? <Badge tone="muted">{intl.formatMessage(wm.builtIn)}</Badge> : null}
+            {row.original.fragment ? <Badge tone="muted">{intl.formatMessage(wm.fragment)}</Badge> : null}
           </span>
           {row.original.description ? (
             <span className="text-sm text-muted-foreground max-sm:hidden" dir="auto">
@@ -189,16 +192,12 @@ export function WorkflowDefinitionsPage() {
           onValueChange: (value) => {
             setTab(value as Tab)
           },
-          items: [
-            { value: 'all', label: intl.formatMessage(wm.tabAll) },
-            { value: 'main', label: intl.formatMessage(wm.tabMain) },
-            { value: 'sub', label: intl.formatMessage(wm.tabSub) },
-            {
-              value: 'open',
-              label: intl.formatMessage(wm.tabOpen),
-              count: definitions.data ? all.filter(inTab.open).length : undefined,
-            },
-          ],
+          // Every tab with its count, from the whole list in the browser (owner feedback 2026-12-19).
+          items: (['all', 'main', 'sub', 'open'] as const).map((value) => ({
+            value,
+            label: intl.formatMessage(TAB_LABEL[value]),
+            count: definitions.data ? all.filter(inTab[value]).length : undefined,
+          })),
         }}
         filter={{
           label: intl.formatMessage(wm.filter),
@@ -246,7 +245,7 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
       cancelLabel={intl.formatMessage(wm.cancel)}
       problemMessage={(problem) =>
         isProblem(problem) && problem.reason === 'KEY_TAKEN'
-          ? { fields: { key: intl.formatMessage(wm.keyTaken) } }
+          ? { fields: { key: intl.formatMessage(formMessages.taken) } }
           : intl.formatMessage(wm.failed)
       }
       onSubmit={async (value) => {
@@ -266,14 +265,15 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
       }}
       onClose={onClose}
     >
-      <form.AppField name="name" validators={{ onDynamic: required }}>
-        {(field) => <field.TextField label={intl.formatMessage(wm.name)} required maxLength={200} autoComplete="off" />}
+      <form.AppField name="name" validators={{ onDynamic: all(required, atMost(200)) }}>
+        {(field) => <field.TextField label={intl.formatMessage(wm.name)} required autoComplete="off" />}
       </form.AppField>
       <form.AppField
         name="key"
         validators={{
-          onDynamic: ({ value }) =>
-            required({ value }) ?? (KEY.test(value.trim()) ? undefined : intl.formatMessage(wm.keyHint)),
+          onDynamic: all(required, atMost(100), ({ value }) =>
+            KEY.test(String(value).trim()) ? undefined : wm.keyFormat,
+          ),
         }}
       >
         {(field) => (
@@ -282,13 +282,12 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
             hint={intl.formatMessage(wm.keyHint)}
             required
             dir="ltr"
-            maxLength={100}
             autoComplete="off"
           />
         )}
       </form.AppField>
-      <form.AppField name="description">
-        {(field) => <field.TextareaField label={intl.formatMessage(wm.description)} rows={3} maxLength={2000} />}
+      <form.AppField name="description" validators={{ onDynamic: atMost(2000) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(wm.description)} optional rows={3} />}
       </form.AppField>
       <form.AppField name="fragment">
         {(field) => <field.CheckboxField label={intl.formatMessage(wm.fragmentField)} />}

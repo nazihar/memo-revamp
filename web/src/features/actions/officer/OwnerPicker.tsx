@@ -3,6 +3,7 @@ import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import type { ActionPerson } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
+import { FieldError } from '@/components/ui/field'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
@@ -80,11 +81,7 @@ export function OwnerPicker({
       <p id={hintId} className="text-xs text-muted-foreground">
         {intl.formatMessage(ao.ownerHint)}
       </p>
-      {error ? (
-        <p id={errorId} className="text-xs font-medium text-destructive">
-          {error}
-        </p>
-      ) : null}
+      <FieldError id={errorId}>{error}</FieldError>
     </fieldset>
   )
 }
@@ -176,11 +173,7 @@ export function ContributorsField({
       <p id={hintId} className="text-xs text-muted-foreground">
         {intl.formatMessage(ao.contributorsHint)}
       </p>
-      {error ? (
-        <p id={errorId} className="text-xs font-medium text-destructive">
-          {error}
-        </p>
-      ) : null}
+      <FieldError id={errorId}>{error}</FieldError>
       <p aria-live="polite" className="sr-only">
         {said}
       </p>

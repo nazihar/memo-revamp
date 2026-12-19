@@ -2,15 +2,14 @@
 // `TotpSetup`, the QR code beside the key with Copy the key, then the code. Both run on the platform API only. Operators
 // have no recovery codes, so this is not E06's `EnrolSteps` (design §3.2); the QR and key are E06's `TotpKey`, which
 // makes no call, with the console's own words.
-import { useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { confirmPlatformMfaEnrolment, startPlatformMfaEnrolment } from '@/api/generated/sdk.gen'
 import type { MfaEnrolment, PlatformSession } from '@/api/generated/types.gen'
 import { problemType, PROBLEM } from '@/api/http'
 import { LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
-import { FormRefusal, formMessages } from '@/components/ui/form'
+import { FormRefusal, required, useLightForm, useFormSubmit, type Refusal } from '@/components/ui/form-core'
 import { InputOTP } from '@/components/ui/input-otp'
 import { AuthHeading } from '@/features/auth/AuthLayout'
 import { TotpKey } from '@/features/auth/EnrolMfaPage'
@@ -18,9 +17,10 @@ import { pm } from './platform-messages'
 import { sm } from './signin-messages'
 
 /**
- * A 6-digit code and Continue, `noValidate`: nothing typed says "Required." under the boxes and the button stays
- * enabled; a wrong code says so under the boxes; too many attempts and other failures go in "Not done". [send] makes
- * the call; [after] goes under the button; [autoFocus] puts the focus in the boxes (the sign-in's code step).
+ * A 6-digit code and Continue on the kit's form (owner feedback 2026-12-19): nothing typed says "Required." under the
+ * boxes and takes the focus, the button stays enabled; a wrong code says so under the boxes; too many attempts and other
+ * failures go in "Not done" above the button. [send] makes the call; [after] goes under the button; [autoFocus] puts the
+ * focus in the boxes (the sign-in's code step).
  */
 export function CodeForm({
   send,
@@ -34,55 +34,49 @@ export function CodeForm({
   autoFocus?: boolean
 }) {
   const intl = useIntl()
-  const [code, setCode] = useState('')
-  const [missing, setMissing] = useState(false)
-  const [wrong, setWrong] = useState(false)
-  const [notDone, setNotDone] = useState<string>()
-  const [busy, setBusy] = useState(false)
+  const form = useLightForm({ defaultValues: { code: '' } })
+  const { ref, submit, busy, notDone } = useFormSubmit(form)
 
-  const submit = async (e: SyntheticEvent) => {
-    e.preventDefault()
-    if (busy) return
-    const empty = code.trim() === ''
-    setMissing(empty)
-    setWrong(false)
-    setNotDone(undefined)
-    if (empty) return
-    setBusy(true)
+  const verify = async ({ code }: { code: string }): Promise<Refusal | undefined> => {
     try {
       onDone(await send(code.trim()))
+      return undefined
     } catch (err) {
+      form.setFieldValue('code', '', { dontValidate: true })
       const type = problemType(err)
-      if (type === PROBLEM.invalidCredentials) setWrong(true)
-      else setNotDone(intl.formatMessage(type === PROBLEM.rateLimited ? sm.tooMany : pm.failed))
-      setCode('')
-    } finally {
-      setBusy(false)
+      if (type === PROBLEM.invalidCredentials) return { fields: { code: intl.formatMessage(sm.codeInvalid) } }
+      return intl.formatMessage(type === PROBLEM.rateLimited ? sm.tooMany : pm.failed)
     }
   }
 
-  const error = missing
-    ? intl.formatMessage(formMessages.required)
-    : wrong
-      ? intl.formatMessage(sm.codeInvalid)
-      : undefined
   return (
-    <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-      <FormRefusal sentences={notDone ? [notDone] : []} />
-      <Field label={intl.formatMessage(sm.code)} required error={error}>
-        {(p) => (
-          <InputOTP
-            {...p}
-            autoFocus={autoFocus}
-            value={code}
-            onValueChange={(value) => {
-              setCode(value)
-              if (value) setMissing(false)
-            }}
-            disabled={busy}
-          />
+    <form
+      ref={ref}
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault()
+        void submit(verify)
+      }}
+      className="flex flex-col gap-4"
+    >
+      <form.AppField name="code" validators={{ onDynamic: required }}>
+        {(field) => (
+          <field.CustomField label={intl.formatMessage(sm.code)} required>
+            {(p) => (
+              <InputOTP
+                {...p}
+                autoFocus={autoFocus}
+                value={field.state.value}
+                onValueChange={(value) => {
+                  field.handleChange(value)
+                }}
+                disabled={busy}
+              />
+            )}
+          </field.CustomField>
         )}
-      </Field>
+      </form.AppField>
+      <FormRefusal sentences={notDone} />
       <Button type="submit" size="lg" aria-busy={busy || undefined}>
         {intl.formatMessage(sm.continue)}
       </Button>

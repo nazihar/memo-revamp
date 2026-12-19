@@ -187,7 +187,7 @@ describe('organisation (redesign E06 T8)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
     const code = within(dialog).getByLabelText(/Code/)
     await waitFor(() => {
-      expect(code).toHaveAccessibleDescription(/Another open unit or position has this code\./)
+      expect(code).toHaveAccessibleDescription(/Already in use\./)
     })
     expect(code).toHaveAttribute('aria-invalid', 'true')
   })
@@ -222,7 +222,7 @@ describe('organisation (redesign E06 T8)', () => {
     const { router } = renderRoute('/org?unit=crd')
     await screen.findByRole('heading', { level: 2, name: /Credit Division/ }, { timeout: 5000 })
     expect(screen.queryByRole('tree')).not.toBeInTheDocument()
-    expect(screen.getByRole('searchbox', { name: 'Find a unit' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Search units' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Head Office' })).toHaveAttribute('href', '/org?unit=hq')
     const positions = screen.getByRole('heading', { level: 3, name: 'Positions' }).parentElement!
     expect(within(positions).getByRole('button', { name: 'Add position' })).toBeInTheDocument()
@@ -231,8 +231,8 @@ describe('organisation (redesign E06 T8)', () => {
     expect(await screen.findByRole('dialog', { name: 'More for this unit' })).toBeInTheDocument()
     await user.keyboard('{Escape}')
 
-    // Words in Find a unit go once another unit opens.
-    const find = screen.getByRole('searchbox', { name: 'Find a unit' })
+    // Words in Search units go once another unit opens.
+    const find = screen.getByRole('searchbox', { name: 'Search units' })
     await user.type(find, 'zz')
     await user.click(screen.getByRole('link', { name: /Retail Credit/ }))
     await waitFor(() => {
@@ -360,7 +360,8 @@ describe('position (redesign E06 T8)', () => {
     )
     renderRoute('/org/positions/p1')
     const row = (await screen.findByRole('cell', { name: 'Rezaul Karim' }, { timeout: 5000 })).closest('tr')!
-    await user.click(within(row).getByRole('button', { name: 'Cancel record' }))
+    await user.click(within(row).getByRole('button', { name: 'Actions for Rezaul Karim' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Cancel record' }))
     const dialog = await screen.findByRole('dialog', { name: 'Cancel Rezaul Karim’s record?' })
     await user.click(within(dialog).getByRole('button', { name: 'Cancel record' }))
     expect(await within(dialog).findByText('A cancelled record cannot change.')).toBeInTheDocument()

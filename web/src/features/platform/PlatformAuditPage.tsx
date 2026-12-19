@@ -8,9 +8,8 @@ import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Button } from '@/components/ui/button'
-import { DatePicker } from '@/components/ui/date-picker'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { AuditDates } from '@/features/admin/AuditDates'
+import { ListFilters } from '@/features/inbox/ListFilters'
 import { instant, lastSevenDays, periodProblem } from '@/lib/audit-period'
 import { browserTimeZone } from '@/lib/time-zones'
 import { cn } from '@/lib/utils'
@@ -31,13 +30,15 @@ const same = (a: Filters, b: Filters) => a.from === b.from && a.to === b.to && a
 
 /**
  * `/platform/audit` (ADR-0031, redesign E08 T4, design §4.5): the platform chain, newest first, with the organisation
- * Audit's filters (From, To, Action starts with, Clear filters) and its period checks before the server is asked.
+ * Audit's filters (the action's first words, Dates, and Clear filters while the dates are changed; owner feedback
+ * 2026-12-19) and its period checks before the server is asked.
  * Who is the operator by name (looked up when read; "Not signed in" and "System" in muted italics); Object is
  * "Organisation · {name}" linking to its page, "Operator · {email}", or the type and id when the server has no label.
  */
 export function PlatformAuditPage() {
   const intl = useIntl()
-  const [values, setValues] = useState(defaults)
+  const [start] = useState(defaults)
+  const [values, setValues] = useState(start)
   const current: Filters = { ...values, action: values.action.trim() }
   const problem = periodProblem(values.from, values.to)
   // The list keeps the last period the server would take while From or To is being corrected.
@@ -56,11 +57,10 @@ export function PlatformAuditPage() {
       }),
     (page) => ({ items: page.items, next: page.nextCursor }),
   )
-  const set = (key: keyof Filters) => (value: string) => {
-    setValues((v) => ({ ...v, [key]: value }))
-  }
+  const periodOn = values.from !== start.from || values.to !== start.to
+  const narrowed = periodOn || current.action !== ''
   const clear = () => {
-    setValues(defaults())
+    setValues(start)
   }
 
   const who = (e: PlatformAuditEvent): { text: string; muted: boolean } => {
@@ -84,7 +84,7 @@ export function PlatformAuditPage() {
             key="label"
             to="/platform/tenants/$tenantId"
             params={{ tenantId: e.objectId }}
-            className="text-primary underline-offset-4 hover:underline"
+            className="underline-offset-4 hover:underline"
           >
             {e.objectLabel}
           </Link>
@@ -151,52 +151,46 @@ export function PlatformAuditPage() {
         title={<span id="platform-audit-title">{intl.formatMessage(pam.title)}</span>}
         description={intl.formatMessage(pam.lead)}
       />
-      <form
-        role="search"
-        aria-label={intl.formatMessage(pam.filters)}
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault()
+      <ListFilters
+        label={intl.formatMessage(pam.filters)}
+        words={current.action}
+        wordsLabel={intl.formatMessage(pam.action)}
+        placeholder={intl.formatMessage(pam.actionPlaceholder)}
+        onWords={(action) => {
+          setValues((v) => ({ ...v, action }))
         }}
-        className="flex flex-wrap items-start gap-2.5"
-      >
-        <Field
-          label={intl.formatMessage(pam.from)}
-          error={problem ? intl.formatMessage(problem === 'afterTo' ? pam.afterTo : pam.tooLong) : undefined}
-          className="w-40 max-sm:w-[calc(50%-0.3125rem)]"
-        >
-          {(p) => <DatePicker {...p} value={values.from} onChange={set('from')} />}
-        </Field>
-        <Field label={intl.formatMessage(pam.to)} className="w-40 max-sm:w-[calc(50%-0.3125rem)]">
-          {(p) => <DatePicker {...p} value={values.to} onChange={set('to')} />}
-        </Field>
-        <Field label={intl.formatMessage(pam.action)} className="w-52 max-sm:w-full">
-          {(p) => (
-            <Input
-              {...p}
-              dir="ltr"
-              autoComplete="off"
-              placeholder={intl.formatMessage(pam.actionPlaceholder)}
-              value={values.action}
-              onChange={(e) => {
-                set('action')(e.target.value)
+        filters={[]}
+        extra={{
+          node: (
+            <AuditDates
+              label={intl.formatMessage(pam.period)}
+              value={{ from: values.from, to: values.to }}
+              onChange={(range) => {
+                setValues((v) => ({ ...v, ...range }))
               }}
+              onClear={() => {
+                setValues((v) => ({ ...v, from: start.from, to: start.to }))
+              }}
+              error={problem ? intl.formatMessage(problem === 'afterTo' ? pam.afterTo : pam.tooLong) : undefined}
             />
-          )}
-        </Field>
-        {/* The label's height above it, so the button lines up with the fields. */}
-        <Button type="button" variant="ghost" onClick={clear} className="mt-6 max-sm:mt-0">
-          {intl.formatMessage(pam.clearFilters)}
-        </Button>
-      </form>
+          ),
+          active: periodOn,
+        }}
+        showLabel={intl.formatMessage(pam.show)}
+        onClear={() => {
+          setValues((v) => ({ ...start, action: v.action }))
+        }}
+      />
       {nothing ? (
         <AdminEmpty
           title={intl.formatMessage(pam.empty)}
           description={intl.formatMessage(pam.emptyText)}
           action={
-            <Button variant="outline" onClick={clear}>
-              {intl.formatMessage(pam.clearFilters)}
-            </Button>
+            narrowed ? (
+              <Button variant="outline" onClick={clear}>
+                {intl.formatMessage(pam.clearFilters)}
+              </Button>
+            ) : undefined
           }
         />
       ) : (

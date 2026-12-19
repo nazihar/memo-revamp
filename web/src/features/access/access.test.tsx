@@ -168,7 +168,7 @@ describe('roles', () => {
     expect(within(dialog).getByRole('checkbox', { name: /Manage committees and their members/ })).toBeInTheDocument()
     await user.type(within(dialog).getByLabelText(/^Name/), 'Readers')
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
-    expect(await within(dialog).findByText('Choose at least one permission.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
     expect(within(dialog).getAllByRole('checkbox')[0]).toHaveFocus()
     expect(sent).toBe(0)
     await expectNoA11yViolations(dialog)

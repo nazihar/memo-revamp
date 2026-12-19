@@ -387,7 +387,7 @@ describe('branding', () => {
     const bar = saveBar('Save the branding')
     expect(bar).toHaveTextContent('A colour is too hard to read.')
     await user.click(within(bar).getByRole('button', { name: 'Save' }))
-    expect(await screen.findByText('Too little contrast. Choose a darker colour.')).toBeInTheDocument()
+    expect(await screen.findByText('Too little contrast. A darker colour is needed.')).toBeInTheDocument()
     expect(puts).toBe(0)
 
     // Readable on the page (4.54:1 on white) but not under the text on the colour (4.35:1 on #fafafa; ADR-0072).

@@ -22,7 +22,7 @@ for (const width of WIDTHS) {
       if (isPhone(width)) await expect(page.getByRole('tree')).toHaveCount(0)
       else await expect(page.getByRole('tree', { name: 'Units' })).toBeVisible()
 
-      await page.getByRole('searchbox', { name: 'Find a unit' }).fill('Credit Division')
+      await page.getByRole('searchbox', { name: 'Search units' }).fill('Credit Division')
       await page.getByRole('button', { name: 'Credit Division (CRD)' }).click()
       const unit = page.getByRole('article')
       await expect(unit.getByRole('heading', { level: 2, name: 'Credit Division' })).toBeVisible()
@@ -70,7 +70,7 @@ test.describe('organisation as a branch administrator', () => {
 
   test('has the unit actions on their branch only', async ({ app, page }) => {
     await app.visit('/org')
-    const find = page.getByRole('searchbox', { name: 'Find a unit' })
+    const find = page.getByRole('searchbox', { name: 'Search units' })
     await find.fill('Gulshan')
     await page.getByRole('button', { name: 'Gulshan Branch (BR-GUL)' }).click()
     await expect(page.getByRole('button', { name: 'More for this unit' })).toBeVisible()

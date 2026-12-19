@@ -1,27 +1,31 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useIntl } from 'react-intl'
 import { getMinutesQueryKey } from '@/api/generated/@tanstack/react-query.gen'
 import { reviewMinutes } from '@/api/generated/sdk.gen'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/textarea'
+import { useConfirm } from '@/components/ui/confirm'
+import { atMost, FormRefusal, required, useAppForm, useFormSubmit, type Refusal } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { CardFrame } from '@/features/memo/aside/state-card'
 import { refreshMeetings } from '@/features/meetings/shared'
 import { useMinutesWrite } from './data'
-import { REFUSAL } from './look'
 import { mn } from './messages'
 import { fieldProblems, ifMatch, refusal, type Minutes } from './words'
 
 const MAX_NOTE = 1_000
+
+type Decision = 'AGREE' | 'RETURN'
 
 /**
  * The chair's review (flow AE1; the `Minutes` boards, 2026-12-17): comments to the secretary, then "Send back with
  * comments" (a comment required) or "Ready to circulate". Reading the draft and suggesting changes in the document
  * (review mode: tracked changes the secretary accepts or rejects) are in the header. Sent back, the reviewer reads the
  * minutes no more: they go back to the meeting.
+ *
+ * The comment is the kit's form (owner feedback 2026-12-19): checked when a button is pressed, then on every change;
+ * "Required." only for "Send back" (the hint says so, and the label carries no "(optional)"); a refusal in "Not done".
  */
 export function ReviewCard({ page }: { page: Minutes }) {
   const intl = useIntl()
@@ -29,90 +33,100 @@ export function ReviewCard({ page }: { page: Minutes }) {
   const toast = useToast()
   const queryClient = useQueryClient()
   const write = useMinutesWrite()
-  const [comment, setComment] = useState('')
-  const [error, setError] = useState<string>()
-  const [refused, setRefused] = useState<string>()
-  const [busy, setBusy] = useState(false)
-  const commentRef = useRef<HTMLTextAreaElement>(null)
+  const [confirm, confirmDialog] = useConfirm()
+  const form = useAppForm({ defaultValues: { comment: '' } })
+  const { ref, submit, busy, notDone } = useFormSubmit(form)
+  // The button pressed last: the comment is required only to send the draft back.
+  const decision = useRef<Decision>('AGREE')
 
-  const review = async (decision: 'AGREE' | 'RETURN') => {
-    setError(undefined)
-    setRefused(undefined)
-    if (decision === 'RETURN' && !comment.trim()) {
-      setError(intl.formatMessage(mn.sayWhat))
-      commentRef.current?.focus()
-      return
-    }
-    setBusy(true)
-    try {
-      const body = { decision, ...(comment.trim() ? { comment: comment.trim() } : {}) }
-      const headers = ifMatch(page)
-      const result = await write(
-        { body, headers },
-        (key) =>
-          reviewMinutes({
-            path: { meetingId: page.meetingId },
-            headers: { 'Idempotency-Key': key, ...headers },
-            body,
-            throwOnError: true,
-          }),
-        decision === 'AGREE',
-      )
-      if (decision === 'RETURN') {
-        // 204: the draft is back with the secretary and the chair reads it no more.
-        toast.show(intl.formatMessage(mn.sentBack), 'success')
-        queryClient.removeQueries({ queryKey: getMinutesQueryKey({ path: { meetingId: page.meetingId } }) })
-        await refreshMeetings(queryClient)
-        await navigate({ to: '/meetings/$meetingId', params: { meetingId: page.meetingId } })
-        return
+  const review =
+    (chosen: Decision) =>
+    async ({ comment }: { comment: string }): Promise<Refusal | undefined> => {
+      try {
+        const body = { decision: chosen, ...(comment.trim() ? { comment: comment.trim() } : {}) }
+        const headers = ifMatch(page)
+        const result = await write(
+          { body, headers },
+          (key) =>
+            reviewMinutes({
+              path: { meetingId: page.meetingId },
+              headers: { 'Idempotency-Key': key, ...headers },
+              body,
+              throwOnError: true,
+            }),
+          chosen === 'AGREE',
+        )
+        if (chosen === 'RETURN') {
+          // 204: the draft is back with the secretary and the chair reads it no more.
+          toast.show(intl.formatMessage(mn.sentBack), 'success')
+          queryClient.removeQueries({ queryKey: getMinutesQueryKey({ path: { meetingId: page.meetingId } }) })
+          await refreshMeetings(queryClient)
+          await navigate({ to: '/meetings/$meetingId', params: { meetingId: page.meetingId } })
+          return undefined
+        }
+        const after = (result.data as Minutes | undefined)?.state
+        toast.show(intl.formatMessage(after === 'CIRCULATED' ? mn.agreedCirculated : mn.agreedChanges), 'success')
+        return undefined
+      } catch (problem) {
+        const fields = fieldProblems(intl, problem)
+        return fields.comment ? { fields: { comment: fields.comment } } : refusal(intl, problem)
       }
-      const after = (result.data as Minutes | undefined)?.state
-      toast.show(intl.formatMessage(after === 'CIRCULATED' ? mn.agreedCirculated : mn.agreedChanges), 'success')
-    } catch (problem) {
-      const fields = fieldProblems(intl, problem)
-      if (fields.comment) {
-        setError(fields.comment)
-        commentRef.current?.focus()
-      } else setRefused(refusal(intl, problem))
-    } finally {
-      setBusy(false)
     }
+
+  const send = (chosen: Decision) => {
+    decision.current = chosen
+    return submit(review(chosen))
   }
 
   return (
     <CardFrame id="minutes-review" title={intl.formatMessage(mn.yourReview)} sub={intl.formatMessage(mn.suggestHint)}>
-      <Field
-        label={intl.formatMessage(mn.commentsToSecretary)}
-        optionalLabel={intl.formatMessage(mn.optional)}
-        error={error}
+      <form
+        ref={ref}
+        noValidate
+        className="flex flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault()
+          void send('RETURN')
+        }}
       >
-        {(p) => (
-          <Textarea
-            {...p}
-            ref={commentRef}
-            name="comment"
-            rows={3}
-            maxLength={MAX_NOTE}
-            value={comment}
-            onChange={(e) => {
-              setComment(e.target.value)
+        <form.AppField
+          name="comment"
+          validators={{
+            onDynamic: (field) =>
+              (decision.current === 'RETURN' ? required(field) : undefined) ?? atMost(MAX_NOTE)(field),
+          }}
+        >
+          {(field) => (
+            <field.TextareaField
+              label={intl.formatMessage(mn.commentsToSecretary)}
+              hint={intl.formatMessage(mn.commentsHint)}
+              rows={3}
+            />
+          )}
+        </form.AppField>
+        <FormRefusal sentences={notDone} />
+        <div className="flex flex-wrap justify-end gap-2">
+          {/* Send back amber, as Returned (owner feedback 2026-12-19). */}
+          <Button type="submit" variant="return" disabled={busy}>
+            {intl.formatMessage(mn.sendBack)}
+          </Button>
+          <Button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              confirm({
+                title: intl.formatMessage(mn.readyToCirculateTitle),
+                description: intl.formatMessage(mn.readyToCirculateText),
+                confirmLabel: intl.formatMessage(mn.readyToCirculate),
+                onConfirm: () => void send('AGREE'),
+              })
             }}
-          />
-        )}
-      </Field>
-      {refused ? (
-        <p role="alert" className={`${REFUSAL} text-sm`}>
-          {refused}
-        </p>
-      ) : null}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="outline" disabled={busy} onClick={() => void review('RETURN')}>
-          {intl.formatMessage(mn.sendBack)}
-        </Button>
-        <Button disabled={busy} onClick={() => void review('AGREE')}>
-          {intl.formatMessage(mn.readyToCirculate)}
-        </Button>
-      </div>
+          >
+            {intl.formatMessage(mn.readyToCirculate)}
+          </Button>
+        </div>
+      </form>
+      {confirmDialog}
     </CardFrame>
   )
 }

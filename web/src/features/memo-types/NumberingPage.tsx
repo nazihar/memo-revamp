@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { TriangleAlert } from 'lucide-react'
+import { Hash, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import {
@@ -14,7 +14,8 @@ import { isProblem } from '@/api/http'
 import { AdminEmpty } from '@/components/admin/AdminList'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
-import { ErrorState, LoadingState } from '@/components/page/States'
+import { RowActions } from '@/components/page/RowActions'
+import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -42,6 +43,15 @@ const m = defineMessages({
   open: { id: 'memoNumbering.open', defaultMessage: 'Register' },
   showing: { id: 'memoNumbering.showing', defaultMessage: 'Showing' },
   none: { id: 'memoNumbering.none', defaultMessage: 'No numbers given yet.' },
+  noneLead: {
+    id: 'memoNumbering.none.lead',
+    defaultMessage: 'Each period’s counter appears here once the first number is given.',
+  },
+  registerEmpty: { id: 'memoNumbering.register.none', defaultMessage: 'No numbers in this register yet.' },
+  registerEmptyLead: {
+    id: 'memoNumbering.register.none.lead',
+    defaultMessage: 'Each number given in this period appears here, in order.',
+  },
   noSeries: { id: 'memoNumbering.noSeries', defaultMessage: 'No numbering series yet.' },
   noSeriesLead: {
     id: 'memoNumbering.noSeries.lead',
@@ -70,7 +80,7 @@ const m = defineMessages({
   startUnit: { id: 'memoNumbering.startUnit', defaultMessage: 'Unit' },
   startUnitHint: { id: 'memoNumbering.startUnit.hint', defaultMessage: 'This series keeps a counter for each unit.' },
   startNext: { id: 'memoNumbering.startNext', defaultMessage: 'First number' },
-  wholeNumber: { id: 'memoNumbering.wholeNumber', defaultMessage: 'A whole number, 1 or more.' },
+  wholeNumber: { id: 'memoNumbering.wholeNumber', defaultMessage: 'Must be a whole number, 1 or more.' },
   save: { id: 'memoNumbering.save', defaultMessage: 'Set' },
   cancel: { id: 'memoNumbering.cancel', defaultMessage: 'Cancel' },
   saved: { id: 'memoNumbering.saved', defaultMessage: 'Saved.' },
@@ -213,11 +223,7 @@ function SeriesCard({
           <span dir="ltr" className="font-mono text-xs">
             {row.original.lastNumber}
           </span>
-          {row.original.startedByAdmin ? (
-            <Badge tone="neutral" icon={null}>
-              {intl.formatMessage(m.started)}
-            </Badge>
-          ) : null}
+          {row.original.startedByAdmin ? <Badge tone="neutral">{intl.formatMessage(m.started)}</Badge> : null}
         </span>
       ),
     },
@@ -228,17 +234,19 @@ function SeriesCard({
       cell: ({ row }) => {
         const on = shown === counterKey(row.original)
         return (
-          <Button
-            variant={on ? 'default' : 'outline'}
-            size="sm"
-            aria-pressed={on}
-            data-row-open=""
-            onClick={() => {
-              onShow(row.original)
-            }}
-          >
-            {intl.formatMessage(on ? m.showing : m.open)}
-          </Button>
+          <RowActions>
+            <Button
+              variant={on ? 'default' : 'outline'}
+              size="sm"
+              aria-pressed={on}
+              data-row-open=""
+              onClick={() => {
+                onShow(row.original)
+              }}
+            >
+              {intl.formatMessage(on ? m.showing : m.open)}
+            </Button>
+          </RowActions>
         )
       },
     },
@@ -284,7 +292,7 @@ function SeriesCard({
             rowState={(row) => (shown === counterKey(row) ? 'selected' : undefined)}
           />
         ) : (
-          <p className="px-3 pb-3 text-sm text-muted-foreground">{intl.formatMessage(m.none)}</p>
+          <EmptyState icon={Hash} title={intl.formatMessage(m.none)} description={intl.formatMessage(m.noneLead)} />
         )}
       </CardContent>
     </Card>
@@ -373,6 +381,13 @@ function Register({ series, counter, focus }: Shown & { focus: boolean }) {
         caption={intl.formatMessage(m.registerCaption)}
         columns={columns}
         getRowId={(row) => String(row.sequence)}
+        empty={
+          <EmptyState
+            icon={Hash}
+            title={intl.formatMessage(m.registerEmpty)}
+            description={intl.formatMessage(m.registerEmptyLead)}
+          />
+        }
         {...register.table}
       />
     </section>

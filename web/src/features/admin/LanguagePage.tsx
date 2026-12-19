@@ -15,11 +15,20 @@ import { SaveBarForm } from '@/components/admin/SaveBar'
 import { UnsavedChangesGuard } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
-import { TableScroll } from '@/components/page/TableScroll'
 import { AlertDialog } from '@/components/ui/dialog'
-import { defaultRefusal, required, useAppForm, type AppForm, type Refusal } from '@/components/ui/form'
+import {
+  atMost,
+  defaultRefusal,
+  formatFormError,
+  required,
+  useAppForm,
+  type AppForm,
+  type Refusal,
+} from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { FieldError } from '@/components/ui/field'
 import { SimpleSelect } from '@/components/ui/select'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { termDefaults, TERMS, type TermKey } from '@/features/terms/terms'
 import { timeZoneOptions } from '@/lib/time-zones'
@@ -201,6 +210,9 @@ function DefaultsForm({
   )
 }
 
+/** The server's limit for a term (owner feedback 2026-12-19: said with "At most 40 characters.", never cut short). */
+const MAX_TERM = 40
+
 interface Row {
   one: string
   other: string
@@ -224,9 +236,9 @@ function TermInput({
 }) {
   const intl = useIntl()
   return (
-    <form.Field name={name}>
+    <form.Field name={name} validators={{ onDynamic: atMost(MAX_TERM) }}>
       {(field) => {
-        const error = field.state.meta.errors[0] as string | undefined
+        const error = formatFormError(intl, field.state.meta.errors[0])
         const errorId = `${name}-error`
         return (
           <div data-slot="field" data-invalid={error ? '' : undefined} className="flex flex-col gap-1">
@@ -236,18 +248,13 @@ function TermInput({
               value={field.state.value}
               placeholder={placeholder}
               dir={dir}
-              maxLength={40}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? errorId : undefined}
               onChange={(e) => {
                 field.handleChange(e.target.value)
               }}
             />
-            {error ? (
-              <p id={errorId} className="text-xs font-medium text-destructive">
-                {typeof error === 'string' ? error : intl.formatMessage(sm.invalid)}
-              </p>
-            ) : null}
+            <FieldError id={errorId}>{error}</FieldError>
           </div>
         )
       }}
@@ -323,73 +330,60 @@ function TermsForm({
         })
       }}
     >
-      <TableScroll>
-        <table className="w-full text-sm">
-          <caption className="sr-only">{intl.formatMessage(sm.termsCaption)}</caption>
-          <thead>
-            <tr className="text-start text-muted-foreground">
-              <th scope="col" className="py-2 pe-3 text-start font-medium">
-                {intl.formatMessage(sm.colTerm)}
-              </th>
-              <th scope="col" className="py-2 pe-3 text-start font-medium">
-                {intl.formatMessage(sm.colOne)}
-              </th>
-              <th scope="col" className="py-2 pe-3 text-start font-medium">
-                {intl.formatMessage(sm.colOther)}
-              </th>
-              {gendered ? (
-                <th scope="col" className="py-2 text-start font-medium">
-                  {intl.formatMessage(sm.colGender)}
-                </th>
-              ) : null}
-            </tr>
-          </thead>
-          <tbody>
-            {TERMS.map((term) => {
-              const label = intl.formatMessage(termLabels[term])
-              const cell = (column: string) => intl.formatMessage(smv.termCell, { term: label, column })
-              const dir = language === 'ar' ? 'rtl' : 'ltr'
-              return (
-                <tr key={term} className="border-t align-top">
-                  <th scope="row" className="py-2 pe-3 text-start font-medium">
-                    {label}
-                  </th>
-                  {(['one', 'other'] as const).map((key) => (
-                    <td key={key} className="py-2 pe-3">
-                      <TermInput
-                        form={form}
-                        name={`${term}.${key}`}
-                        label={cell(intl.formatMessage(key === 'one' ? sm.colOne : sm.colOther))}
-                        placeholder={sameLanguage ? intl.formatMessage(termDefaults[term][key]) : undefined}
-                        dir={dir}
-                      />
-                    </td>
-                  ))}
-                  {gendered ? (
-                    <td className="py-2">
-                      <form.Field name={`${term}.gender`}>
-                        {(field) => (
-                          <SimpleSelect
-                            aria-label={cell(intl.formatMessage(sm.colGender))}
-                            value={field.state.value}
-                            onValueChange={(value) => {
-                              field.handleChange(value)
-                            }}
-                            options={[
-                              { value: 'masculine', label: intl.formatMessage(sm.masculine) },
-                              { value: 'feminine', label: intl.formatMessage(sm.feminine) },
-                            ]}
-                          />
-                        )}
-                      </form.Field>
-                    </td>
-                  ) : null}
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </TableScroll>
+      {/* The kit's table parts (owner feedback 2026-12-19); the card around it is the tab's. */}
+      <Table>
+        <caption className="sr-only">{intl.formatMessage(sm.termsCaption)}</caption>
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead scope="col">{intl.formatMessage(sm.colTerm)}</TableHead>
+            <TableHead scope="col">{intl.formatMessage(sm.colOne)}</TableHead>
+            <TableHead scope="col">{intl.formatMessage(sm.colOther)}</TableHead>
+            {gendered ? <TableHead scope="col">{intl.formatMessage(sm.colGender)}</TableHead> : null}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {TERMS.map((term) => {
+            const label = intl.formatMessage(termLabels[term])
+            const cell = (column: string) => intl.formatMessage(smv.termCell, { term: label, column })
+            const dir = language === 'ar' ? 'rtl' : 'ltr'
+            return (
+              <TableRow key={term} className="align-top hover:bg-transparent">
+                <TableRowHead className="py-3.5 align-top">{label}</TableRowHead>
+                {(['one', 'other'] as const).map((key) => (
+                  <TableCell key={key} className="align-top">
+                    <TermInput
+                      form={form}
+                      name={`${term}.${key}`}
+                      label={cell(intl.formatMessage(key === 'one' ? sm.colOne : sm.colOther))}
+                      placeholder={sameLanguage ? intl.formatMessage(termDefaults[term][key]) : undefined}
+                      dir={dir}
+                    />
+                  </TableCell>
+                ))}
+                {gendered ? (
+                  <TableCell className="align-top">
+                    <form.Field name={`${term}.gender`}>
+                      {(field) => (
+                        <SimpleSelect
+                          aria-label={cell(intl.formatMessage(sm.colGender))}
+                          value={field.state.value}
+                          onValueChange={(value) => {
+                            field.handleChange(value)
+                          }}
+                          options={[
+                            { value: 'masculine', label: intl.formatMessage(sm.masculine) },
+                            { value: 'feminine', label: intl.formatMessage(sm.feminine) },
+                          ]}
+                        />
+                      )}
+                    </form.Field>
+                  </TableCell>
+                ) : null}
+              </TableRow>
+            )
+          })}
+        </TableBody>
+      </Table>
     </SaveBarForm>
   )
 }

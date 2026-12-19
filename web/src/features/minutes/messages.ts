@@ -131,7 +131,6 @@ export const mn = defineMessages({
   remakeAllConfirm: { id: 'minutes.remakeAll.confirm', defaultMessage: 'Make it again' },
   fillWarning: { id: 'minutes.fill.warning', defaultMessage: 'Your edits to this item will be replaced.' },
   cancel: { id: 'minutes.cancel', defaultMessage: 'Cancel' },
-  optional: { id: 'minutes.optional', defaultMessage: '(optional)' },
   // Send to the chair (flow AD5)
   sendTitle: { id: 'minutes.send.title', defaultMessage: 'Send the draft to the chair?' },
   sendLead: {
@@ -170,9 +169,18 @@ export const mn = defineMessages({
     defaultMessage: 'Your changes show as suggestions the secretary accepts or rejects.',
   },
   commentsToSecretary: { id: 'minutes.review.comments', defaultMessage: 'Comments to the secretary' },
+  commentsHint: {
+    id: 'minutes.review.comments.hint',
+    defaultMessage: 'Needed to send the draft back; optional when it is ready to circulate.',
+  },
   sendBack: { id: 'minutes.review.sendBack', defaultMessage: 'Send back with comments' },
   readyToCirculate: { id: 'minutes.review.agree', defaultMessage: 'Ready to circulate' },
-  sayWhat: { id: 'minutes.review.sayWhat', defaultMessage: 'Say what should change.' },
+  readyToCirculateTitle: { id: 'minutes.review.agree.title', defaultMessage: 'Agree the draft?' },
+  readyToCirculateText: {
+    id: 'minutes.review.agree.text',
+    defaultMessage:
+      'The draft goes to the members for their comments, or first back to the secretary if you suggested changes.',
+  },
   sentBack: {
     id: 'minutes.review.sentBack',
     defaultMessage: 'The draft is back with the secretary with your comments.',
@@ -227,8 +235,6 @@ export const mn = defineMessages({
   },
   askItems: { id: 'minutes.ask.items', defaultMessage: 'On which items?' },
   askSend: { id: 'minutes.ask.send', defaultMessage: 'Ask for comments' },
-  askNobody: { id: 'minutes.ask.nobody', defaultMessage: 'Add at least one person.' },
-  askNoItem: { id: 'minutes.ask.noItem', defaultMessage: 'Choose at least one item.' },
   askNotCleared: {
     id: 'minutes.ask.notCleared',
     defaultMessage: 'Someone you named could not read any of these items. Choose other items or other people.',
@@ -252,7 +258,6 @@ export const mn = defineMessages({
   endConfirm: { id: 'minutes.end.confirm', defaultMessage: 'End the comment period' },
   ended: { id: 'minutes.ended', defaultMessage: 'The comment period has ended. The minutes are with the chair.' },
   reason: { id: 'minutes.reason', defaultMessage: 'Reason' },
-  reasonRequired: { id: 'minutes.reason.required', defaultMessage: 'Say why.' },
   editsUpdate: {
     id: 'minutes.editsUpdate',
     defaultMessage: 'Edits you make now update everyone’s copy a few minutes after you save.',
@@ -275,7 +280,6 @@ export const mn = defineMessages({
     id: 'minutes.suggest.hint',
     defaultMessage: 'The secretary and the chair will see this; other members will not.',
   },
-  writeSuggestion: { id: 'minutes.suggest.required', defaultMessage: 'Write your suggestion.' },
   sendSuggestion: { id: 'minutes.suggest.send', defaultMessage: 'Send' },
   suggestionSent: {
     id: 'minutes.suggest.sent',
@@ -302,6 +306,11 @@ export const mn = defineMessages({
     defaultMessage: 'When you approve, the minutes are locked and kept as the permanent record.',
   },
   approve: { id: 'minutes.approve', defaultMessage: 'Approve the minutes' },
+  approveConfirmTitle: { id: 'minutes.approve.confirm.title', defaultMessage: 'Approve the minutes?' },
+  approveConfirmText: {
+    id: 'minutes.approve.confirm.text',
+    defaultMessage: 'They become the meeting’s record. After that, they change only through a correction.',
+  },
   approveStepUp: {
     id: 'minutes.approve.stepUp',
     defaultMessage: 'You will confirm with your authenticator.',
@@ -358,12 +367,16 @@ export const mn = defineMessages({
   },
   correctionText: { id: 'minutes.corrections.text', defaultMessage: 'The correction' },
   correctionReason: { id: 'minutes.corrections.reason', defaultMessage: 'Why it is needed' },
-  correctionRequired: { id: 'minutes.corrections.required', defaultMessage: 'Write the correction.' },
   propose: { id: 'minutes.corrections.send', defaultMessage: 'Send to the chair' },
   proposed: { id: 'minutes.corrections.proposed', defaultMessage: 'The correction is sent to the chair for approval.' },
   PROPOSED: { id: 'minutes.corrections.state.proposed', defaultMessage: 'Waiting for the chair' },
   DECLINED: { id: 'minutes.corrections.state.declined', defaultMessage: 'Declined' },
   approveCorrection: { id: 'minutes.corrections.approve', defaultMessage: 'Approve the correction' },
+  approveCorrectionTitle: { id: 'minutes.corrections.approve.title', defaultMessage: 'Approve the correction?' },
+  approveCorrectionText: {
+    id: 'minutes.corrections.approve.text',
+    defaultMessage: 'The approved minutes change as the correction says. The change is kept in their history.',
+  },
   declineCorrection: { id: 'minutes.corrections.decline', defaultMessage: 'Decline' },
   declineTitle: { id: 'minutes.corrections.declineTitle', defaultMessage: 'Decline the correction?' },
   declineNote: { id: 'minutes.corrections.declineNote', defaultMessage: 'Note to the secretary' },
@@ -451,10 +464,9 @@ export const mn = defineMessages({
   },
   forbidden: { id: 'minutes.problem.forbidden', defaultMessage: 'You cannot do this.' },
   failed: { id: 'minutes.problem.failed', defaultMessage: 'That did not work. Try again.' },
-  tooLong: { id: 'minutes.problem.tooLong', defaultMessage: 'This is too long.' },
   dateRange: {
     id: 'minutes.problem.dateRange',
-    defaultMessage: 'Choose a day from tomorrow to a year ahead.',
+    defaultMessage: 'Must be from tomorrow to a year from today.',
   },
   INVALID_TEMPLATE: {
     id: 'minutes.work.invalidTemplate',
@@ -541,7 +553,12 @@ export const mnv = defineMessages<{
   paren: { text: string }
   correctionDecidedNote: { state: string; name: string; date: string; note: string }
   partSent: { part: string; date: string }
+  askTooMany: { max: number }
 }>({
+  askTooMany: {
+    id: 'minutes.ask.tooMany',
+    defaultMessage: '{max, plural, one {At most # person at a time.} other {At most # people at a time.}}',
+  },
   pageTitle: { id: 'minutes.v.title', defaultMessage: 'Minutes of {meeting}' },
   undecided: {
     id: 'minutes.v.undecided',

@@ -149,7 +149,7 @@ for (const variant of variants) {
     // Fields: label, hint and error wired.
     const amount = kit.getByRole('textbox', { name: t('patterns.kit.field.amount') })
     await expect(amount).toHaveAttribute('aria-invalid', 'true')
-    await expect(amount).toHaveAccessibleDescription(t('patterns.kit.field.required'))
+    await expect(amount).toHaveAccessibleDescription(t('form.required'))
 
     // Checkbox: named by its label; click and Space toggle it, and so does a click on the label's words.
     const watch = kit.getByRole('checkbox', { name: t('patterns.kit.checkbox.watch') })

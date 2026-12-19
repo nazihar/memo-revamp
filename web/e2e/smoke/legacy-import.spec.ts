@@ -176,7 +176,7 @@ test.describe('as the tenant administrator', () => {
     // The import, with a step-up; then the verification and the report.
     await page.getByTestId('step-import').click()
     await page.getByTestId('start-import').click()
-    await page.getByTestId('start-confirm').click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Confirm and verify identity' }).click()
     await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), page.getByTestId('import-progress'))
     await expect(page.getByTestId('batch-state')).toHaveText('State: Completed', { timeout: 180_000 })
 

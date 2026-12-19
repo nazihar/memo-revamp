@@ -21,6 +21,7 @@ import { CardError } from './HomeSection'
 import { NeedsDecision } from './NeedsDecision'
 import { YourMemos } from './YourMemos'
 import { YourUnit } from './YourUnit'
+import { PageTitle } from '@/components/page/PageHeader'
 
 // The card, its replies and their messages load only for someone with a meeting to show: they are not in Home's script
 // for everyone else (NFR P5).
@@ -45,10 +46,8 @@ export function HomePage() {
     <div className="flex flex-col gap-5 max-sm:gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-0.5">
-          <p className="text-[0.8125rem] text-muted-foreground">{longDay(intl, session.data?.today ?? orgToday())}</p>
-          <h1 className="text-xl leading-7 font-semibold tracking-[-0.01em] max-sm:text-lg max-sm:leading-6.5">
-            {intl.formatMessage(hmv.greeting, { part: dayPart(), name })}
-          </h1>
+          <p className="text-meta text-muted-foreground">{longDay(intl, session.data?.today ?? orgToday())}</p>
+          <PageTitle>{intl.formatMessage(hmv.greeting, { part: dayPart(), name })}</PageTitle>
         </div>
         {phone ? null : (
           <Button render={<Link to="/memos/new" />}>
@@ -131,9 +130,9 @@ function CommitteesLine({ names }: { names: string[] }) {
   return (
     <Link
       to="/committees"
-      className="flex items-center gap-2.5 rounded-[10px] border bg-card px-3.5 py-2.5 text-[0.8125rem] text-card-foreground hover:bg-accent touch:min-h-11"
+      className="flex items-center gap-2.5 rounded-[10px] border bg-card px-3.5 py-2.5 text-meta text-card-foreground hover:bg-accent touch:min-h-11"
     >
-      <UsersRound aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+      <UsersRound aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
       <span className="flex min-w-0 flex-1 flex-wrap gap-x-1.5">
         <strong className="font-semibold">{intl.formatMessage(hmv.committees, terms)}</strong>
         <span aria-hidden="true" className="before:content-['·']" />

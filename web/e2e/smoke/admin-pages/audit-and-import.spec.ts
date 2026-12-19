@@ -19,7 +19,7 @@ for (const [width, height] of [
       await expect(page.getByRole('heading', { level: 1, name: 'Audit' })).toBeVisible()
       await expect(page.getByRole('navigation', { name: 'Records' })).toBeVisible()
       const filters = page.getByRole('search', { name: 'Filter the entries' })
-      await expect(filters.getByLabel('Action starts with')).toBeVisible()
+      await expect(filters.getByRole('searchbox', { name: 'Search actions' })).toBeVisible()
       await expect(page.getByText(/^Times are in .+\. Older entries load as you ask for them\.$/)).toBeVisible()
       const details = page.getByRole('button', { name: 'Details', exact: true }).first()
       await details.click()
@@ -27,7 +27,7 @@ for (const [width, height] of [
       await app.checkA11y()
 
       // With a filter, the dialog says the export cannot prove that nothing is missing.
-      await filters.getByLabel('Action starts with').fill('identity.')
+      await filters.getByRole('searchbox', { name: 'Search actions' }).fill('identity.')
       await page.getByRole('button', { name: 'Export' }).click()
       const dialog = page.getByRole('dialog', { name: 'Export audit entries' })
       await expect(dialog.getByText(/^Filtered: Action starts with “identity\.”\./)).toBeVisible()

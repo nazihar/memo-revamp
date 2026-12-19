@@ -4,7 +4,8 @@ import { defineMessages, useIntl } from 'react-intl'
 import type { FieldProblem } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
+import { useVersionProblems } from '@/components/admin/version-problems'
+import { Field, FieldError } from '@/components/ui/field'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
 import { SimpleSelect } from '@/components/ui/select'
@@ -131,6 +132,9 @@ export function StepPanel({
   const [confirming, setConfirming] = useState(askRemove)
   const index = body.steps.findIndex((s) => s.id === step.id)
   const own = problemsByStep(problems).get(index) ?? []
+  // The step's fields by JSON pointer, as the builder's checks and the server name them.
+  const at = `/steps/${String(index)}`
+  const nameError = useVersionProblems()[`${at}/name`]
   // The committee picker shows its own problem in place (flow L2).
   const listed = own.filter((problem) => !isUnknownForum(problem))
   const connect = (from: Slot) => (to: string) => {
@@ -138,12 +142,11 @@ export function StepPanel({
   }
   return (
     <div className="flex flex-col gap-3">
-      <Field label={intl.formatMessage(bm.stepName)}>
+      <Field label={intl.formatMessage(bm.stepName)} error={nameError}>
         {(p) => (
           <Input
             {...p}
             dir="auto"
-            maxLength={200}
             value={step.name ?? ''}
             onChange={(e) => {
               onCommand({ kind: 'set', id: step.id, patch: { name: e.target.value } })
@@ -151,7 +154,7 @@ export function StepPanel({
           />
         )}
       </Field>
-      <StepDetails step={step} labels={labels} problems={own} onLabel={onLabel} onCommand={onCommand} />
+      <StepDetails step={step} at={at} labels={labels} problems={own} onLabel={onLabel} onCommand={onCommand} />
       {step.type === 'branch' ? (
         <BranchEditor body={body} step={step} onCommand={onCommand} />
       ) : (
@@ -164,12 +167,13 @@ export function StepPanel({
         />
       )}
       {listed.length > 0 ? (
-        <section aria-label={intl.formatMessage(bmv.stepProblems, { name: stepName(step) })}>
-          <ul className="flex flex-col gap-1 text-sm text-destructive">
-            {listed.map((problem) => (
-              <li key={`${problem.field}:${problem.code}`}>{problem.message}</li>
-            ))}
-          </ul>
+        <section
+          aria-label={intl.formatMessage(bmv.stepProblems, { name: stepName(step) })}
+          className="flex flex-col gap-1"
+        >
+          {listed.map((problem) => (
+            <FieldError key={`${problem.field}:${problem.code}`}>{problem.message}</FieldError>
+          ))}
         </section>
       ) : null}
       <div className="flex flex-wrap items-end justify-between gap-3 border-t pt-3">

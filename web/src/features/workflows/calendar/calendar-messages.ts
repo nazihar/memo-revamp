@@ -20,6 +20,13 @@ export const calendarMessages = defineMessages({
   saveWeek: { id: 'workflows.calendar.saveWeek', defaultMessage: 'Save working hours' },
   days: { id: 'workflows.calendar.days', defaultMessage: 'Holidays and special days' },
   noDays: { id: 'workflows.calendar.noDays', defaultMessage: 'No special days this month.' },
+  noDaysLead: {
+    id: 'workflows.calendar.noDays.lead',
+    defaultMessage: 'Holidays and days with other hours in this month appear here.',
+  },
+  colDay: { id: 'workflows.calendar.col.day', defaultMessage: 'Day' },
+  colHours: { id: 'workflows.calendar.col.hours', defaultMessage: 'Hours' },
+  colActions: { id: 'workflows.calendar.col.actions', defaultMessage: 'Actions' },
   closed: { id: 'workflows.calendar.closed', defaultMessage: 'Closed' },
   otherHours: { id: 'workflows.calendar.otherHours', defaultMessage: 'Other hours' },
   notWorkingDays: { id: 'workflows.calendar.legend.notWorking', defaultMessage: 'Grey dates are not working days' },
@@ -32,7 +39,7 @@ export const calendarMessages = defineMessages({
     defaultMessage: 'A holiday, or a day with other hours. Tasks already waiting keep their due times.',
   },
   firstDay: { id: 'workflows.calendar.firstDay', defaultMessage: 'First day' },
-  lastDay: { id: 'workflows.calendar.lastDay', defaultMessage: 'Last day (for a range)' },
+  lastDay: { id: 'workflows.calendar.lastDay', defaultMessage: 'Last day of a range' },
   dayKind: { id: 'workflows.calendar.dayKind', defaultMessage: 'The day is' },
   kindClosed: { id: 'workflows.calendar.kind.closed', defaultMessage: 'Closed (a holiday)' },
   kindHours: { id: 'workflows.calendar.kind.hours', defaultMessage: 'Worked, with these hours' },
@@ -55,12 +62,19 @@ export const calendarMessages = defineMessages({
     defaultMessage: 'Someone changed the hours meanwhile. They have been reloaded.',
   },
   notDone: { id: 'workflows.calendar.notDone', defaultMessage: 'Not done' },
+  removeDayText: {
+    id: 'workflows.calendar.removeDay.text',
+    defaultMessage:
+      'The day goes back to the usual working hours, for every due date counted from now. Its hours and note are not kept.',
+  },
+  removeDayConfirm: { id: 'workflows.calendar.removeDay.confirm', defaultMessage: 'Remove' },
 })
 
 export const calendarValues = defineMessages<{
   timeZone: { zone: string }
   removePeriod: { day: string }
   removeDay: { day: string }
+  removeDayTitle: { day: string }
   due: { time: string }
   example: { time: string }
   periodFrom: { day: string }
@@ -71,6 +85,7 @@ export const calendarValues = defineMessages<{
   cellOff: { day: string }
 }>({
   periodFrom: { id: 'workflows.calendar.periodFrom', defaultMessage: '{day}, from' },
+  removeDayTitle: { id: 'workflows.calendar.removeDay.title', defaultMessage: 'Remove {day} from the calendar?' },
   periodUntil: { id: 'workflows.calendar.periodUntil', defaultMessage: '{day}, until' },
   timeZone: { id: 'workflows.calendar.timeZone', defaultMessage: 'Time zone: {zone}' },
   removePeriod: { id: 'workflows.calendar.removePeriod', defaultMessage: 'Remove these hours on {day}' },

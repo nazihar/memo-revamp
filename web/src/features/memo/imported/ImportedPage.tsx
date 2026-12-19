@@ -102,7 +102,7 @@ export function ImportedPage({
         from={search.from}
         badge={
           <>
-            <Badge tone="neutral">
+            <Badge tone="muted">
               <span data-testid="imported-badge">{intl.formatMessage(lm.imported)}</span>
             </Badge>
             <Badge tone={statusTone[view.status]} icon={statusIcon[view.status]}>

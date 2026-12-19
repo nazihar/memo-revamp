@@ -113,7 +113,7 @@ function SelectLabel({ className, ...props }: Omit<SelectPrimitive.GroupLabel.Pr
 
 /** One option: 32 px, 44 px on phones and touch screens; a tick on the chosen one. */
 export const optionClassName =
-  "relative flex min-h-8 w-full cursor-default items-center gap-2 rounded-md py-1 pe-8 ps-2 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-60 touch:min-h-11 touch:text-base [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+  "relative flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-md py-1 pe-8 ps-2 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-60 touch:min-h-11 touch:text-base [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
 
 function SelectItem({ className, children, ...props }: Omit<SelectPrimitive.Item.Props, 'className'> & ClassName) {
   return (

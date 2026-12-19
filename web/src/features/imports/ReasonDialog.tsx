@@ -1,5 +1,5 @@
 import { useIntl } from 'react-intl'
-import { required as requiredRule, useAppForm } from '@/components/ui/form'
+import { all, atMost, required as requiredRule, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { im } from './messages'
 
@@ -40,14 +40,13 @@ export function ReasonDialog({
       }}
       onClose={onClose}
     >
-      <form.AppField name="reason" validators={required ? { onDynamic: requiredRule } : {}}>
+      <form.AppField name="reason" validators={{ onDynamic: required ? all(requiredRule, atMost(500)) : atMost(500) }}>
         {(field) => (
           <field.TextareaField
             label={intl.formatMessage(im.reason)}
             required={required}
-            optionalLabel={intl.formatMessage(im.optional)}
+            optional={!required}
             rows={3}
-            maxLength={500}
           />
         )}
       </form.AppField>

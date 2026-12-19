@@ -1,8 +1,9 @@
 import { ReadOnlyFieldset } from '@/components/admin/read-only'
 import { Plus, Trash2 } from 'lucide-react'
+import { useId } from 'react'
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
+import { Field, FieldError } from '@/components/ui/field'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { ft, ftv } from './messages'
@@ -25,8 +26,11 @@ export function TermsTab({
   errors: Record<string, string>
 }) {
   const intl = useIntl()
+  const id = useId()
   const set = (next: Partial<TypeSettings>) => onChange?.(next)
   const days = settings.reminderDays
+  // The server names the list as a whole ("At most 3 reminders."); the editor names each row.
+  const remindersError = errors['termPolicy.reminderDays']
   const papers = settings.submissionPolicy
   const setPapers = (next: Partial<Papers>) => {
     set({ submissionPolicy: { ...papers, ...next } })
@@ -37,13 +41,12 @@ export function TermsTab({
       <Field
         label={intl.formatMessage(ft.termMonths)}
         hint={intl.formatMessage(ft.termMonthsHint)}
+        optional
         error={errors['termPolicy.termMonths']}
       >
         {(p) => (
           <NumberInput
             {...p}
-            min={1}
-            max={120}
             value={settings.termMonths}
             onChange={(termMonths) => {
               set({ termMonths })
@@ -54,13 +57,12 @@ export function TermsTab({
       <Field
         label={intl.formatMessage(ft.maxTerms)}
         hint={intl.formatMessage(ft.maxTermsHint)}
+        optional
         error={errors['termPolicy.maxTerms']}
       >
         {(p) => (
           <NumberInput
             {...p}
-            min={1}
-            max={20}
             value={settings.maxTerms}
             onChange={(maxTerms) => {
               set({ maxTerms })
@@ -68,46 +70,60 @@ export function TermsTab({
           />
         )}
       </Field>
-      <fieldset className="flex flex-col gap-2" aria-describedby="reminders-hint">
+      <fieldset
+        className="flex flex-col gap-2"
+        aria-describedby={remindersError ? `${id}-hint ${id}-error` : `${id}-hint`}
+        data-slot="field"
+        data-invalid={remindersError ? '' : undefined}
+      >
         <legend className="text-sm font-medium">{intl.formatMessage(ft.reminders)}</legend>
-        <p id="reminders-hint" className="text-xs text-muted-foreground">
+        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
           {intl.formatMessage(ft.remindersHint)}
         </p>
         {days.length === 0 ? <p className="text-sm">{intl.formatMessage(ft.noReminders)}</p> : null}
         <ul className="flex flex-col gap-2">
           {days.map((d, i) => {
             const n = i + 1
+            const error = errors[`termPolicy.reminderDays[${String(i)}]`]
+            const errorId = `${id}-${String(i)}-error`
+            const describedBy = [error ? errorId : '', remindersError ? `${id}-error` : ''].filter(Boolean).join(' ')
             return (
-              <li key={String(i)} className="flex flex-wrap items-center gap-2 text-sm">
-                <NumberInput
-                  aria-label={intl.formatMessage(ftv.reminder, { n })}
-                  min={1}
-                  max={365}
-                  value={d}
-                  onChange={(value) => {
-                    set({ reminderDays: days.map((x, j) => (j === i ? value : x)) })
-                  }}
-                />
-                <span>{intl.formatMessage(ft.daysBefore)}</span>
-                {onChange ? (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={intl.formatMessage(ftv.reminderRemove, { n })}
-                    onClick={() => {
-                      set({ reminderDays: days.filter((_, j) => j !== i) })
+              <li
+                key={String(i)}
+                className="flex flex-col gap-1"
+                data-slot="field"
+                data-invalid={error ? '' : undefined}
+              >
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <NumberInput
+                    aria-label={intl.formatMessage(ftv.reminder, { n })}
+                    aria-invalid={error || remindersError ? true : undefined}
+                    aria-describedby={describedBy || undefined}
+                    value={d}
+                    onChange={(value) => {
+                      set({ reminderDays: days.map((x, j) => (j === i ? value : x)) })
                     }}
-                  >
-                    <Trash2 aria-hidden="true" />
-                  </Button>
-                ) : null}
+                  />
+                  <span>{intl.formatMessage(ft.daysBefore)}</span>
+                  {onChange ? (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={intl.formatMessage(ftv.reminderRemove, { n })}
+                      onClick={() => {
+                        set({ reminderDays: days.filter((_, j) => j !== i) })
+                      }}
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </Button>
+                  ) : null}
+                </div>
+                <FieldError id={errorId}>{error}</FieldError>
               </li>
             )
           })}
         </ul>
-        {errors['termPolicy.reminderDays'] ? (
-          <p className="text-xs font-medium text-destructive">{errors['termPolicy.reminderDays']}</p>
-        ) : null}
+        <FieldError id={`${id}-error`}>{remindersError}</FieldError>
         {onChange && days.length < MAX_REMINDERS ? (
           <div>
             <Button
@@ -130,13 +146,12 @@ export function TermsTab({
         <Field
           label={intl.formatMessage(ft.deadline)}
           hint={intl.formatMessage(ft.deadlineHint)}
+          required
           error={errors['submissionPolicy.deadlineWorkingDays']}
         >
           {(p) => (
             <NumberInput
               {...p}
-              min={0}
-              max={30}
               value={papers.deadlineWorkingDays}
               onChange={(deadlineWorkingDays) => {
                 setPapers({ deadlineWorkingDays })
@@ -173,13 +188,12 @@ export function TermsTab({
         <Field
           label={intl.formatMessage(ft.triage)}
           hint={intl.formatMessage(ft.triageHint)}
+          required
           error={errors['submissionPolicy.triageWorkingDays']}
         >
           {(p) => (
             <NumberInput
               {...p}
-              min={1}
-              max={30}
               value={papers.triageWorkingDays}
               onChange={(triageWorkingDays) => {
                 setPapers({ triageWorkingDays })

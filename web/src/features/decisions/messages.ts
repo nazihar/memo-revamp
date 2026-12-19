@@ -22,7 +22,6 @@ export const dm = defineMessages({
   decision: { id: 'decisions.decision', defaultMessage: 'Decision' },
   resolutionText: { id: 'decisions.resolutionText', defaultMessage: 'Resolution (as it will be minuted)' },
   decisionText: { id: 'decisions.decisionText', defaultMessage: 'What was decided' },
-  optional: { id: 'decisions.optional', defaultMessage: '(optional)' },
   conditions: { id: 'decisions.conditions', defaultMessage: 'Conditions' },
   addCondition: { id: 'decisions.addCondition', defaultMessage: 'Add a condition' },
   validUntil: { id: 'decisions.validUntil', defaultMessage: 'Valid until' },
@@ -50,9 +49,9 @@ export const dm = defineMessages({
   abstained: { id: 'decisions.person.abstained', defaultMessage: 'Abstained' },
   dissentReason: {
     id: 'decisions.dissentReason',
-    defaultMessage: 'Reason they asked to be recorded (optional)',
+    defaultMessage: 'Reason they asked to be recorded',
   },
-  ratifies: { id: 'decisions.ratifies', defaultMessage: 'This decision ratifies (optional)' },
+  ratifies: { id: 'decisions.ratifies', defaultMessage: 'This decision ratifies' },
   ratifiesNone: { id: 'decisions.ratifies.none', defaultMessage: 'Nothing' },
   searchMeetings: { id: 'decisions.searchMeetings', defaultMessage: 'Search meetings' },
   noMeetingsFound: { id: 'decisions.noMeetingsFound', defaultMessage: 'No meetings found.' },
@@ -79,21 +78,12 @@ export const dm = defineMessages({
   recorded: { id: 'decisions.recorded', defaultMessage: 'The decision is recorded.' },
   corrected: { id: 'decisions.corrected', defaultMessage: 'The decision is corrected.' },
   failed: { id: 'decisions.failed', defaultMessage: 'That did not work. Try again.' },
-  checkForm: { id: 'decisions.checkForm', defaultMessage: 'Some answers need your attention.' },
   // Field problems in words
-  outcomeRequired: { id: 'decisions.outcomeRequired', defaultMessage: 'Choose the decision.' },
   OUTCOME_NOT_OFFERED: {
     id: 'decisions.problem.outcomeNotOffered',
-    defaultMessage: 'Choose one of the outcomes offered.',
+    defaultMessage: 'Not one of the outcomes offered.',
   },
-  TEXT_REQUIRED: {
-    id: 'decisions.problem.textRequired',
-    defaultMessage: 'Write the resolution as it will be minuted.',
-  },
-  CONDITIONS_REQUIRED: { id: 'decisions.problem.conditionsRequired', defaultMessage: 'Add at least one condition.' },
-  TARGET_REQUIRED: { id: 'decisions.problem.targetRequired', defaultMessage: 'Say where it goes.' },
-  SAME_FORUM: { id: 'decisions.problem.sameForum', defaultMessage: 'Choose another committee.' },
-  REASON_REQUIRED: { id: 'decisions.problem.reasonRequired', defaultMessage: 'Give a reason.' },
+  SAME_FORUM: { id: 'decisions.problem.sameForum', defaultMessage: 'Must be another committee.' },
   NOT_PRESENT: { id: 'decisions.problem.notPresent', defaultMessage: 'This person was not present for the item.' },
   NOT_VOTING: { id: 'decisions.problem.notVoting', defaultMessage: 'This person may not vote on this committee.' },
   RECUSED_NAMED: {
@@ -106,11 +96,10 @@ export const dm = defineMessages({
   },
   DUPLICATE: { id: 'decisions.problem.duplicate', defaultMessage: 'Each person can be named once.' },
   BOTH: { id: 'decisions.problem.both', defaultMessage: 'Nobody can both dissent and abstain.' },
-  VOTE_MODE: { id: 'decisions.problem.voteMode', defaultMessage: 'Give the counts only with a vote.' },
-  TIME_REQUIRED: { id: 'decisions.problem.timeRequired', defaultMessage: 'Say when this item was taken.' },
+  VOTE_MODE: { id: 'decisions.problem.voteMode', defaultMessage: 'Counts are given only with a vote.' },
   TIME_OUT_OF_RANGE: {
     id: 'decisions.problem.timeOutOfRange',
-    defaultMessage: 'Give a time during the meeting, not in the future.',
+    defaultMessage: 'Must be a time during the meeting, not in the future.',
   },
   RATIFY_NOT_QUORATE: {
     id: 'decisions.problem.ratifyNotQuorate',
@@ -118,9 +107,9 @@ export const dm = defineMessages({
   },
   OUTCOME: { id: 'decisions.problem.outcome', defaultMessage: 'A ratification approves or notes the decision.' },
   RANGE: { id: 'decisions.problem.range', defaultMessage: 'This value is out of range.' },
-  LENGTH: { id: 'decisions.problem.length', defaultMessage: 'This is too long.' },
-  unknown: { id: 'decisions.problem.unknown', defaultMessage: 'This is no longer available. Choose again.' },
-  invalid: { id: 'decisions.problem.invalid', defaultMessage: 'Check this answer.' },
+  unknown: { id: 'decisions.problem.unknown', defaultMessage: 'No longer available.' },
+  invalid: { id: 'decisions.problem.invalid', defaultMessage: 'This answer was not accepted.' },
+  wholeNumber: { id: 'decisions.problem.wholeNumber', defaultMessage: 'Not a whole number.' },
   // Refusals in words
   RECUSED: {
     id: 'decisions.refusal.recused',

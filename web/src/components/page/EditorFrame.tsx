@@ -82,7 +82,7 @@ export function EditorNote({ text, onHide }: { text: string; onHide: () => void 
   return (
     <div
       role="note"
-      className="flex min-h-9 shrink-0 items-center gap-2 border-b bg-muted/40 py-1 ps-4 pe-2 text-[13px] text-muted-foreground"
+      className="flex min-h-9 shrink-0 items-center gap-2 border-b bg-muted/40 py-1 ps-4 pe-2 text-meta text-muted-foreground"
     >
       <Info aria-hidden="true" className="size-3.5 shrink-0" />
       <span className="min-w-0 flex-1">{text}</span>
@@ -105,7 +105,7 @@ export function EditorNoteButton({ text }: { text: string }) {
           </Button>
         }
       />
-      <PopoverContent align="end" className="w-80 text-[13px] leading-snug">
+      <PopoverContent align="end" className="w-80 text-meta leading-snug">
         {text}
       </PopoverContent>
     </Popover>

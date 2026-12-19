@@ -89,7 +89,7 @@ export function DecisionText({
       ) : null}
       {d.toBeRatified ? <p className="font-medium">{intl.formatMessage(dm.toBeRatifiedLine)}</p> : null}
       {d.recordedAt && d.recordedBy ? (
-        <p className={cn('text-muted-foreground', small ? 'text-[0.8125rem]' : 'text-sm')}>
+        <p className={cn('text-muted-foreground', small ? 'text-meta' : 'text-sm')}>
           {intl.formatMessage(dmv.historyRecorded, {
             time: intl.formatDate(d.recordedAt, { dateStyle: 'medium', timeStyle: 'short', timeZone }),
             name: d.recordedBy.name,

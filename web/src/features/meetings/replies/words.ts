@@ -70,6 +70,18 @@ export interface Asker {
   alternate?: string
 }
 
+/** The server's limits on an answer's notes (the member's note, the officer's "how" note), by field. */
+const NOTE_LIMITS: Record<string, number> = { note: 300, howNote: 200 }
+
+/**
+ * "At most 300 characters." for a note the server found too long, in the kit's wording (owner feedback 2026-12-19). Its
+ * own message, not the kit's `formMessages`: this file is on Home (the My meetings card's answers), which does not
+ * load the form kit until someone opens a form.
+ */
+export function lengthWords(intl: IntlShape, field: string | undefined): string {
+  return intl.formatMessage(rmv.atMost, { max: NOTE_LIMITS[field ?? ''] ?? 300 })
+}
+
 /** A refused answer, in words (flow V3's refusals; flow W2's for an answer recorded on someone's behalf). */
 export function answerRefusal(intl: IntlShape, terms: TermValues, problem: unknown, asker: Asker = {}): string {
   if (!isProblem(problem)) return intl.formatMessage(rm.failed)
@@ -91,12 +103,10 @@ export function answerRefusal(intl: IntlShape, terms: TermValues, problem: unkno
         : intl.formatMessage(rm.alternateBusyTheirs)
     case 'ALTERNATE_WITH_APOLOGIES':
       return intl.formatMessage(rm.ALTERNATE_WITH_APOLOGIES)
-    case 'HOW_REQUIRED':
-      return intl.formatMessage(rm.HOW_REQUIRED)
     case 'NOT_INVITABLE':
       return intl.formatMessage(rm.NOT_INVITABLE)
     case 'LENGTH':
-      return intl.formatMessage(rm.LENGTH)
+      return lengthWords(intl, problem.errors?.[0]?.field)
   }
   if (problem.status === 412 || problem.status === 428) return intl.formatMessage(rm.stale)
   if (problem.status === 409) return intl.formatMessage(rm.WRONG_STATE)

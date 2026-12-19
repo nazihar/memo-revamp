@@ -71,7 +71,6 @@ export const mm = defineMessages({
   // The forms
   kindLegend: { id: 'meetings.form.kind', defaultMessage: 'Kind of meeting' },
   title: { id: 'meetings.form.title', defaultMessage: 'Title' },
-  optional: { id: 'meetings.form.optional', defaultMessage: '(optional)' },
   date: { id: 'meetings.form.date', defaultMessage: 'Date' },
   from: { id: 'meetings.form.from', defaultMessage: 'From' },
   to: { id: 'meetings.form.to', defaultMessage: 'To' },
@@ -155,7 +154,6 @@ export const mm = defineMessages({
   guestAdded: { id: 'meetings.done.guestAdded', defaultMessage: 'Guest added.' },
   guestRemoved: { id: 'meetings.done.guestRemoved', defaultMessage: 'Guest removed.' },
   // Problems
-  required: { id: 'meetings.problem.required', defaultMessage: 'Fill this in.' },
   UNKNOWN_LOCAL_TIME: {
     id: 'meetings.problem.unknownLocalTime',
     defaultMessage: 'This time does not exist on that day because the clocks change. Choose another time.',
@@ -163,25 +161,16 @@ export const mm = defineMessages({
   UNKNOWN_ZONE: { id: 'meetings.problem.unknownZone', defaultMessage: 'Choose a time zone from the list.' },
   END_BEFORE_START: { id: 'meetings.problem.endBeforeStart', defaultMessage: 'The meeting must end after it starts.' },
   TOO_LONG: { id: 'meetings.problem.tooLong', defaultMessage: 'A meeting can last at most 7 days.' },
-  locationRequired: { id: 'meetings.problem.locationRequired', defaultMessage: 'Say where the meeting is held.' },
-  linkRequired: { id: 'meetings.problem.linkRequired', defaultMessage: 'Give the link to join online.' },
-  linkFormat: {
-    id: 'meetings.problem.linkFormat',
-    defaultMessage: 'This is not a web address. Paste the whole link, starting with https://.',
-  },
-  linkNotHttps: { id: 'meetings.problem.linkNotHttps', defaultMessage: 'Use a secure link that starts with https://.' },
   linkCredentials: {
     id: 'meetings.problem.linkCredentials',
     defaultMessage: 'Leave the user name and password out of the link. Put how to join in the joining instructions.',
   },
-  tooLongText: { id: 'meetings.problem.length', defaultMessage: 'This is too long.' },
   guestNotCleared: {
     id: 'meetings.problem.guestNotCleared',
     defaultMessage: 'This person is not cleared for the meeting’s classification.',
   },
   unknownPerson: { id: 'meetings.problem.unknownPerson', defaultMessage: 'Choose a person from the list.' },
   unknownLevel: { id: 'meetings.problem.unknownLevel', defaultMessage: 'Choose a level from the list.' },
-  REASON_REQUIRED: { id: 'meetings.problem.reasonRequired', defaultMessage: 'Give a reason.' },
   WRONG_STATE: {
     id: 'meetings.problem.wrongState',
     defaultMessage: 'This cannot be done now: the meeting has moved on. The page shows its latest state.',
@@ -231,7 +220,9 @@ export const mym = defineMessages({
   myFilteredEmpty: { id: 'meetings.mine.filteredEmpty', defaultMessage: 'No meetings match these filters.' },
   myFilters: { id: 'meetings.mine.filters', defaultMessage: 'Filter my meetings' },
   myWaiting: { id: 'meetings.mine.waiting', defaultMessage: 'Waiting for your reply' },
-  myWords: { id: 'meetings.mine.words', defaultMessage: 'Words, a meeting number or a place' },
+  // The words field (owner feedback 2026-12-19: named "Search …", the placeholder says what it searches).
+  myWordsLabel: { id: 'meetings.mine.wordsLabel', defaultMessage: 'Search meetings' },
+  myWords: { id: 'meetings.mine.words', defaultMessage: 'Search committee, number or place…' },
   mySoonest: { id: 'meetings.mine.soonest', defaultMessage: 'soonest first' },
   myLatest: { id: 'meetings.mine.latest', defaultMessage: 'latest first' },
   myColAnswer: { id: 'meetings.mine.colAnswer', defaultMessage: 'Your answer' },

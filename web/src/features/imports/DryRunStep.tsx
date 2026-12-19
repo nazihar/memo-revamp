@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Play } from 'lucide-react'
+import { CircleCheck, Play, Rows3, SearchX } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
@@ -15,16 +15,16 @@ import type {
   ListImportProblemsData,
 } from '@/api/generated/types.gen'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { EmptyState } from '@/components/page/States'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Button } from '@/components/ui/button'
-import { ComboboxSelect } from '@/components/ui/combobox'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
-import { SimpleSelect } from '@/components/ui/select'
+import { FormRefusal } from '@/components/ui/form'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { ListFilters } from '@/features/inbox/ListFilters'
 import { problemText } from './codes'
 import { levelLabels, resultLabels, sheetLabels } from './format'
 import { im, imv } from './messages'
+import { stepRefusal } from './refusal'
 
 type Level = ImportProblemView['level']
 type Sheet = NonNullable<ImportProblemView['sheet']>
@@ -50,6 +50,8 @@ export function DryRunStep({
   const intl = useIntl()
   const queryClient = useQueryClient()
   const [busy, setBusy] = useState(false)
+  // The run's refusal, in the step's "Not done" alert (owner feedback 2026-12-19: never a passing toast).
+  const [notDone, setNotDone] = useState<string[]>([])
   const running = batch.state === 'DRY_RUN'
   const counts = useQuery({
     ...listImportProblemsOptions({ path: { id: batch.id }, query: { limit: 1 } }),
@@ -65,10 +67,12 @@ export function DryRunStep({
 
   const run = async () => {
     setBusy(true)
+    setNotDone([])
     try {
       const next = await startImportDryRun({ path: { id: batch.id }, throwOnError: true })
       onChanged(next.data)
     } catch (error) {
+      setNotDone([stepRefusal(intl, error)])
       onRefused(error)
     } finally {
       setBusy(false)
@@ -88,6 +92,7 @@ export function DryRunStep({
           </Button>
         ) : null}
       </div>
+      <FormRefusal sentences={notDone} />
       <p role="status" className="text-sm" data-testid="dry-run-status">
         {running
           ? intl.formatMessage(im.dryRunning)
@@ -134,7 +139,10 @@ export function DryRunStep({
   )
 }
 
-/** The problems with their filters (level, code, sheet, row) and counts, in batches with Show more. */
+/**
+ * The problems with their filters (level, code and sheet as filter buttons with their counts, the row number as the
+ * words, and Clear filters while one is on; owner feedback 2026-12-19), in batches with Show more.
+ */
 export function ProblemList({ batchId }: { batchId: string }) {
   const intl = useIntl()
   const [level, setLevel] = useState<Level | ''>('')
@@ -155,7 +163,7 @@ export function ProblemList({ batchId }: { batchId: string }) {
   const first = problems.query.data?.pages[0]
   const byLevel = first?.byLevel ?? {}
   const byCode = first?.byCode ?? {}
-  const any = intl.formatMessage(im.any)
+  const narrowed = Boolean(level || code || sheet || row.trim())
 
   const columns: DataTableColumn<ImportProblemView>[] = [
     {
@@ -197,81 +205,85 @@ export function ProblemList({ batchId }: { batchId: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-end gap-3" data-testid="problem-filters">
-        <Field label={intl.formatMessage(im.level)} className="w-44">
-          {(p) => (
-            <SimpleSelect<Level | ''>
-              {...p}
-              value={level}
-              onValueChange={setLevel}
-              options={[
-                { value: '', label: any },
-                ...LEVELS.map((l) => ({
-                  value: l,
-                  label: intl.formatMessage(imv.levelCount, {
-                    level: intl.formatMessage(levelLabels[l]),
-                    count: byLevel[l] ?? 0,
-                  }),
-                })),
-              ]}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(im.code)} className="w-64">
-          {(p) => (
-            // The codes found, which can be many: a Combobox (redesign E02 T6b, design §5).
-            <ComboboxSelect
-              {...p}
-              value={code}
-              onValueChange={(next) => {
-                setCode(next ?? '')
-              }}
-              options={[
-                { value: '', label: any },
-                ...Object.entries(byCode)
-                  .sort(([a], [b]) => a.localeCompare(b))
-                  .map(([c, n]) => ({ value: c, label: intl.formatMessage(imv.levelCount, { level: c, count: n }) })),
-              ]}
-              searchLabel={intl.formatMessage(im.searchCodes)}
-              emptyText={intl.formatMessage(im.noCodes)}
-              // Codes read left to right on an Arabic page; "Any code" keeps its own direction.
-              dir="auto"
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(im.sheet)} className="w-40">
-          {(p) => (
-            <SimpleSelect<Sheet | ''>
-              {...p}
-              value={sheet}
-              onValueChange={setSheet}
-              options={[
-                { value: '', label: any },
-                ...SHEETS.map((s) => ({ value: s, label: intl.formatMessage(sheetLabels[s]) })),
-              ]}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(im.row)} className="w-28">
-          {(p) => (
-            <Input
-              {...p}
-              inputMode="numeric"
-              value={row}
-              onChange={(e) => {
-                setRow(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-      </div>
+      <ListFilters
+        label={intl.formatMessage(im.problemFilters)}
+        words={row.trim()}
+        wordsLabel={intl.formatMessage(im.rowSearch)}
+        placeholder={intl.formatMessage(im.rowPlaceholder)}
+        onWords={setRow}
+        filters={[
+          {
+            id: 'level',
+            label: intl.formatMessage(im.level),
+            kind: 'one',
+            options: LEVELS.map((l) => ({
+              value: l,
+              label: intl.formatMessage(levelLabels[l]),
+              count: byLevel[l] ?? 0,
+            })),
+            value: level ? [level] : [],
+            onChange: (values) => {
+              setLevel(LEVELS.find((l) => l === values.at(-1)) ?? '')
+            },
+          },
+          {
+            id: 'code',
+            label: intl.formatMessage(im.code),
+            kind: 'one',
+            // The codes found, which can be many: the choices get a field to find one from eight of them.
+            options: Object.entries(byCode)
+              .sort(([x], [y]) => x.localeCompare(y))
+              .map(([c, n]) => ({ value: c, label: c, count: n })),
+            value: code ? [code] : [],
+            onChange: (values) => {
+              setCode(values.at(-1) ?? '')
+            },
+            none: intl.formatMessage(im.noCodes),
+          },
+          {
+            id: 'sheet',
+            label: intl.formatMessage(im.sheet),
+            kind: 'one',
+            options: SHEETS.map((x) => ({ value: x, label: intl.formatMessage(sheetLabels[x]) })),
+            value: sheet ? [sheet] : [],
+            onChange: (values) => {
+              setSheet(SHEETS.find((x) => x === values.at(-1)) ?? '')
+            },
+          },
+        ]}
+        showLabel={intl.formatMessage(im.showProblems)}
+        onClear={() => {
+          setLevel('')
+          setCode('')
+          setSheet('')
+        }}
+      />
       <div data-testid="problem-table">
         <DataTable
           caption={intl.formatMessage(im.problemsCaption)}
           columns={columns}
           getRowId={(p) => p.id}
           {...problems.table}
-          empty={intl.formatMessage(im.noProblems)}
+          empty={
+            narrowed ? (
+              <EmptyState
+                icon={SearchX}
+                title={intl.formatMessage(im.noProblems)}
+                onClearFilters={() => {
+                  setLevel('')
+                  setCode('')
+                  setSheet('')
+                  setRow('')
+                }}
+              />
+            ) : (
+              <EmptyState
+                icon={CircleCheck}
+                title={intl.formatMessage(im.noProblemsYet)}
+                description={intl.formatMessage(im.noProblemsLead)}
+              />
+            )
+          }
         />
       </div>
     </div>
@@ -338,26 +350,48 @@ function RowList({ batchId }: { batchId: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <Field label={intl.formatMessage(im.result)} className="w-44">
-        {(p) => (
-          <SimpleSelect<Result | ''>
-            {...p}
-            value={result}
-            onValueChange={setResult}
-            options={[
-              { value: '', label: intl.formatMessage(im.any) },
-              ...RESULTS.map((r) => ({ value: r, label: intl.formatMessage(resultLabels[r]) })),
-            ]}
-          />
-        )}
-      </Field>
+      <ListFilters
+        label={intl.formatMessage(im.rowFilters)}
+        filters={[
+          {
+            id: 'result',
+            label: intl.formatMessage(im.result),
+            kind: 'one',
+            options: RESULTS.map((r) => ({ value: r, label: intl.formatMessage(resultLabels[r]) })),
+            value: result ? [result] : [],
+            onChange: (values) => {
+              setResult(RESULTS.find((r) => r === values.at(-1)) ?? '')
+            },
+          },
+        ]}
+        showLabel={intl.formatMessage(im.showRows)}
+        onClear={() => {
+          setResult('')
+        }}
+      />
       <div data-testid="row-table">
         <DataTable
           caption={intl.formatMessage(im.rowsCaption)}
           columns={columns}
           getRowId={(r) => r.rowId}
           {...rows.table}
-          empty={intl.formatMessage(im.noRows)}
+          empty={
+            result ? (
+              <EmptyState
+                icon={SearchX}
+                title={intl.formatMessage(im.noRows)}
+                onClearFilters={() => {
+                  setResult('')
+                }}
+              />
+            ) : (
+              <EmptyState
+                icon={Rows3}
+                title={intl.formatMessage(im.noRowsYet)}
+                description={intl.formatMessage(im.noRowsLead)}
+              />
+            )
+          }
         />
       </div>
     </div>

@@ -4,14 +4,15 @@ import { useIntl } from 'react-intl'
 import { listDistributionListsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { addMemoCopies, replaceMemoCopies } from '@/api/generated/sdk.gen'
 import type { CopyView } from '@/api/generated/types.gen'
-import { isProblem, type Problem } from '@/api/http'
+import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { Field } from '@/components/ui/field'
-import { useAppForm, type FormError, type Refusal } from '@/components/ui/form'
+import { required, useAppForm, type FormError, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { PeoplePicker } from '@/features/org/PeoplePicker'
 import { am, amv } from './access-messages'
+import { useMemoRefusal } from '../page/use-memo-view'
 import { PersonLine } from './PersonLine'
 
 /** A recipient in the dialog: who, and when they get the copy. */
@@ -36,7 +37,6 @@ export function CopyToDialog({
   copies,
   onClose,
   onDone,
-  onProblem,
 }: {
   memoId: string
   /** After approval: recipients can only be added, and go at once. */
@@ -45,9 +45,9 @@ export function CopyToDialog({
   copies: readonly CopyView[]
   onClose: () => void
   onDone: () => void
-  onProblem: (problem: Problem | undefined) => void
 }) {
   const intl = useIntl()
+  const refuse = useMemoRefusal(memoId)
   const lists = useQuery(listDistributionListsOptions())
   const unsent: CopyRow[] = copies
     .filter((c) => !c.sentAt)
@@ -56,8 +56,9 @@ export function CopyToDialog({
   const form = useAppForm({ defaultValues: { copies: adding ? [] : unsent } })
   const kindWord = (kind: CopyRow['kind']) =>
     intl.formatMessage(kind === 'POSITION' ? am.kindPosition : kind === 'LIST' ? am.kindList : am.kindPerson)
+  // After approval the list starts empty and must have someone: the kit's "Required." (owner feedback 2026-12-19).
   const atLeastOne = ({ value }: { value: CopyRow[] }): FormError | undefined =>
-    adding && value.length === 0 ? intl.formatMessage(am.addSomeone) : undefined
+    adding ? required({ value }) : undefined
 
   return (
     <FormDialog
@@ -71,8 +72,7 @@ export function CopyToDialog({
         const problem = isProblem(error) ? error : undefined
         if (problem?.errors?.length)
           return { fields: Object.fromEntries(problem.errors.map((e) => [e.field, e.message])) }
-        onProblem(problem)
-        return {}
+        return refuse(problem)
       }}
       onSubmit={async (value) => {
         const body = { copies: value.copies.map(({ kind, id, sendWhen }) => ({ kind, id, sendWhen })) }
@@ -100,8 +100,8 @@ export function CopyToDialog({
           return (
             <div className="flex flex-col gap-3">
               <div className="grid gap-2 sm:grid-cols-3">
-                {/* The array's own error ("Add a person, a position or a list.") sits under the first adder. */}
-                <field.CustomField label={intl.formatMessage(am.addPerson)}>
+                {/* The array's own error ("Required.") sits under the first adder. */}
+                <field.CustomField label={intl.formatMessage(am.addPerson)} required={adding}>
                   {(p) => (
                     <PeoplePicker
                       id={p.id}

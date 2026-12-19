@@ -114,7 +114,7 @@ export function OverlaysSection() {
 
   return (
     <section aria-labelledby="patterns-overlays" className="flex flex-col gap-3">
-      <h2 id="patterns-overlays" className="text-lg font-semibold">
+      <h2 id="patterns-overlays" className="text-base font-semibold">
         {t(m.title)}
       </h2>
       <p className="text-sm text-muted-foreground">{t(m.lead)}</p>
@@ -254,7 +254,7 @@ export function OverlaysSection() {
 
       <Sheet open={open === 'filters'} onOpenChange={closer} label={t(m.filters)} side="end">
         <div className="flex flex-col gap-3 p-4">
-          <h3 className="text-base font-semibold">{t(m.filters)}</h3>
+          <h3 className="text-sm font-semibold">{t(m.filters)}</h3>
           <p className="text-sm text-muted-foreground">{t(m.filtersLead)}</p>
           <Button variant="outline" onClick={close}>
             {t(m.done)}

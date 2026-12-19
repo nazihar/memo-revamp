@@ -90,7 +90,7 @@ export function DecisionsTab({ forum }: { forum: ForumResponse }) {
             label={intl.formatMessage(drm.committeeSearch)}
             words={words}
             wordsLabel={intl.formatMessage(drm.committeeWords)}
-            placeholder={intl.formatMessage(drm.committeeWords)}
+            placeholder={intl.formatMessage(drm.placeholder)}
             onWords={setWords}
             filters={[
               {

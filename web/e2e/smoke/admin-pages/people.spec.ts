@@ -23,7 +23,7 @@ for (const width of [1280, 390]) {
       await app.visit('/admin/users')
       await expect(heading(page, 'Users')).toBeVisible()
       await expect(page.getByRole('tablist', { name: 'Show users' })).toBeVisible()
-      await expect(page.getByRole('searchbox', { name: 'Search by name or email' })).toBeVisible()
+      await expect(page.getByRole('searchbox', { name: 'Search users' })).toBeVisible()
       await openDemoUser(page)
       await expect(page.getByRole('button', { name: 'Give a role' })).toBeVisible()
       await app.checkA11y()

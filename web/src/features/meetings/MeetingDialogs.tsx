@@ -18,7 +18,7 @@ import type { MeetingGuestResponse, MeetingResponse } from '@/api/generated/type
 import { isProblem } from '@/api/http'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Dialog } from '@/components/ui/dialog'
-import { useAppForm, type Refusal } from '@/components/ui/form'
+import { atMost, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { Button } from '@/components/ui/button'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { useToast } from '@/components/ui/toast-context'
@@ -31,7 +31,7 @@ import { mn } from '@/features/minutes/messages'
 import { WITH_MINUTES } from '@/features/minutes/standing'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
-import { meetingValues, onMeetingFields, placeBody, timesBody } from './form'
+import { meetingFieldProblems, meetingValues, onMeetingFields, placeBody, timesBody } from './form'
 import { ClassificationField, KindField, PlaceFields, ReasonField, TimesFields, TitleField } from './MeetingFields'
 import { mm, mmv } from './messages'
 import { pm, sm, smv } from './page/messages'
@@ -40,13 +40,18 @@ import { calendarOffered } from './replies/words'
 import {
   actionsFor,
   ifMatch,
-  meetingFieldProblems,
   meetingName,
   meetingRefusal,
   refreshMeetings,
   type MeetingAction,
   type MeetingStatus,
 } from './shared'
+
+/**
+ * The colour of a step's button and its dialog: the state it leads to (owner feedback 2026-12-19). Schedule and Start
+ * the blue of Scheduled and In progress, Mark as held the green of Held.
+ */
+const STEP_TONE = { schedule: 'submit', start: 'submit', end: 'approve' } as const
 
 /** The menu label of [action] for a meeting in [status] (a draft's times are changed, a scheduled meeting is rescheduled). */
 function actionLabel(action: MeetingAction, status: MeetingStatus) {
@@ -93,15 +98,18 @@ export function MeetingMenu({
     <>
       <ResponsiveMenu size="icon-sm" label={intl.formatMessage(mmv.actionsFor, { name })}>
         {actions.map((action) => (
-          <ResponsiveMenuItem
-            key={action}
-            destructive={action === 'cancel'}
-            onSelect={() => {
-              setOpen(action)
-            }}
-          >
-            {intl.formatMessage(actionLabel(action, status))}
-          </ResponsiveMenuItem>
+          <Fragment key={action}>
+            {/* Cancel ends the meeting: last, after a separator, in red (owner feedback 2026-12-19). */}
+            {action === 'cancel' && actions.length > 1 ? <ResponsiveMenuSeparator /> : null}
+            <ResponsiveMenuItem
+              destructive={action === 'cancel'}
+              onSelect={() => {
+                setOpen(action)
+              }}
+            >
+              {intl.formatMessage(actionLabel(action, status))}
+            </ResponsiveMenuItem>
+          </Fragment>
         ))}
       </ResponsiveMenu>
       {open ? (
@@ -158,6 +166,7 @@ export function MeetingSteps({ meeting: m, phone }: { meeting: MeetingResponse; 
   const hasMenu = rest.length > 0 || Boolean(menuCalendar) || Boolean(menuJoin) || menuBuilder
   const main = next ? (
     <Button
+      variant={next === 'schedule' || next === 'start' || next === 'end' ? STEP_TONE[next] : 'default'}
       size={phone ? 'room' : 'default'}
       className={phone ? 'flex-1' : undefined}
       onClick={() => {
@@ -462,7 +471,7 @@ function RescheduleDialog({ meeting, onClose }: { meeting: MeetingResponse; onCl
       onClose={onClose}
     >
       <TimesFields form={form} />
-      {draft ? null : <ReasonField form={form} hint={intl.formatMessage(mm.rescheduleReasonHint)} needed />}
+      {draft ? null : <ReasonField form={form} hint={intl.formatMessage(mm.rescheduleReasonHint)} />}
     </FormDialog>
   )
 }
@@ -500,7 +509,7 @@ function CancelDialog({ meeting, onClose }: { meeting: MeetingResponse; onClose:
       }
       onClose={onClose}
     >
-      <ReasonField form={form} hint={intl.formatMessage(mm.cancelReasonHint)} needed />
+      <ReasonField form={form} hint={intl.formatMessage(mm.cancelReasonHint)} />
     </FormDialog>
   )
 }
@@ -552,6 +561,7 @@ function StepDialog({
       title={intl.formatMessage(texts.title, { name })}
       description={intl.formatMessage(texts.explain)}
       submitLabel={intl.formatMessage(texts.submit)}
+      tone={STEP_TONE[step]}
       cancelLabel={intl.formatMessage(mm.dismiss)}
       onSubmit={() =>
         step === 'end' && drafts.send && drafts.count > 0 && meeting.canManage
@@ -606,12 +616,9 @@ export function AddGuestDialog({ meeting, onClose }: { meeting: MeetingResponse;
       }
       onClose={onClose}
     >
-      <form.AppField
-        name="person"
-        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(mm.unknownPerson)) }}
-      >
+      <form.AppField name="person" validators={{ onDynamic: required }}>
         {(field) => (
-          <field.CustomField label={intl.formatMessage(mm.guestPerson)}>
+          <field.CustomField label={intl.formatMessage(mm.guestPerson)} required>
             {(p) => (
               <PeoplePicker
                 id={p.id}
@@ -628,13 +635,12 @@ export function AddGuestDialog({ meeting, onClose }: { meeting: MeetingResponse;
           </field.CustomField>
         )}
       </form.AppField>
-      <form.AppField name="note">
+      <form.AppField name="note" validators={{ onDynamic: atMost(200) }}>
         {(field) => (
           <field.TextField
             label={intl.formatMessage(mm.guestNote)}
             hint={intl.formatMessage(mm.guestNoteHint)}
-            optionalLabel={intl.formatMessage(mm.optional)}
-            maxLength={200}
+            optional
           />
         )}
       </form.AppField>

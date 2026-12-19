@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
   getAgendaDraftOptions,
@@ -23,6 +23,11 @@ import { triageRefusal } from '@/features/forums/submissions'
  * Accept and place (flow O6): the queue's Accept dialog gains "Place on the agenda of [meeting]". Choosing a meeting
  * reads its draft agenda and says, before anything is sent, what the committee's late rule means for the paper (to the
  * chair first, accepted as late, or not accepted); placing a queued submission accepts it in the same step.
+ *
+ * That line is information about the choice, not an error (owner feedback 2026-12-19: no error before a submit), so it
+ * is a plain status the combobox names in `aria-describedby`; pressing Accept with a meeting that does not take the
+ * paper answers the same sentence as the refusal, which the dialog shows in its "Not done" alert. The choice always has a
+ * value ("Not now" is one), so it is neither required nor optional.
  */
 export function usePlaceOnAgenda(forumId: string, enabled: boolean) {
   const intl = useIntl()
@@ -36,6 +41,7 @@ export function usePlaceOnAgenda(forumId: string, enabled: boolean) {
     .filter((m) => notEnded(m))
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
   const [meetingId, setMeetingId] = useState('')
+  const statusId = useId()
   const draft = useQuery({ ...getAgendaDraftOptions({ path: { meetingId } }), enabled: Boolean(meetingId) })
   const d = meetingId ? draft.data : undefined
   const late = d?.started ? lateness(intl, terms, d) : undefined
@@ -61,6 +67,7 @@ export function usePlaceOnAgenda(forumId: string, enabled: boolean) {
           {/* The committee's meetings, a growing list: a Combobox (redesign E02 T3, design §5). */}
           <ComboboxSelect
             {...p}
+            aria-describedby={[p['aria-describedby'], status ? statusId : undefined].filter(Boolean).join(' ')}
             value={meetingId}
             onValueChange={(next) => {
               setMeetingId(next ?? '')
@@ -82,7 +89,7 @@ export function usePlaceOnAgenda(forumId: string, enabled: boolean) {
             emptyText={intl.formatMessage(ap.noMeetingsFound)}
           />
           {status ? (
-            <p role="status" className={blocked ? 'text-sm font-medium text-destructive' : 'text-sm'}>
+            <p id={statusId} role="status" className={blocked ? 'text-sm font-medium' : 'text-sm'}>
               {status}
             </p>
           ) : null}

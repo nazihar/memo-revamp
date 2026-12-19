@@ -6,7 +6,7 @@ import { operatorPage } from '../../platform'
 /**
  * The platform audit (redesign E08 T4, design §4.5): the operator's own sign-in is an entry by name, organisations'
  * entries link to their pages, the period is checked before the server is asked, and Clear filters goes back to the
- * last seven days.
+ * last seven days (keeping the words, as every list's Clear filters).
  */
 test('the platform audit names who acted, links organisations and checks the period', async ({
   browser,
@@ -30,24 +30,18 @@ test('the platform audit names who acted, links organisations and checks the per
   await assertNoA11yViolations(operator)
 
   // Organisations' entries link to their pages (the demo organisation's, or one made by another journey).
-  await operator.getByRole('textbox', { name: 'Action starts with' }).fill('tenant.')
-  const from = operator.getByRole('textbox', { name: 'From' })
-  await from.fill('2020-01-01')
-  await from.press('Tab')
+  await operator.getByRole('searchbox', { name: 'Search actions' }).fill('tenant.')
+  // One Dates field in its filter button: a period longer than a year is refused at the field (owner feedback
+  // 2026-12-19: one range field, in a filter button).
+  await operator.getByRole('button', { name: /^Dates: / }).click()
+  const period = operator.getByRole('textbox', { name: 'Dates' })
+  await period.fill('2020-01-01 – 2026-01-01')
+  await period.press('Tab')
   await expect(operator.getByText('At most one year at a time.')).toBeVisible()
   await operator.getByRole('button', { name: 'Clear filters' }).first().click()
   await expect(operator.getByText('At most one year at a time.')).toBeHidden()
-  await expect(operator.getByRole('textbox', { name: 'Action starts with' })).toHaveValue('')
-
-  const to = operator.getByRole('textbox', { name: 'To' })
-  const today = await to.inputValue()
-  await from.fill('2999-01-01')
-  await from.press('Tab')
-  await expect(operator.getByText('Choose a day on or before the To day.')).toBeVisible()
-  await expect(to).toHaveValue(today)
-  await operator.getByRole('button', { name: 'Clear filters' }).first().click()
-
-  await operator.getByRole('textbox', { name: 'Action starts with' }).fill('tenant.')
+  await expect(operator.getByRole('button', { name: 'Clear filters' })).toHaveCount(0)
+  await expect(operator.getByRole('searchbox', { name: 'Search actions' })).toHaveValue('tenant.')
   const organisation = table.getByRole('link').first()
   if (await organisation.isVisible()) {
     const name = (await organisation.textContent()) ?? ''

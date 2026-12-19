@@ -311,7 +311,7 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
     await vi.waitFor(() => {
       expect(code).toHaveAttribute('aria-invalid', 'true')
     })
-    expect(code).toHaveAccessibleDescription(/has this code/)
+    expect(code).toHaveAccessibleDescription(/Already in use\./)
     expect(code).toHaveValue('BAC')
     expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument()
   }, 20_000)
@@ -511,7 +511,7 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
     expect(await screen.findByText('Secretary · does not vote', {}, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByText('2nd term, to Jun 30, 2027')).toBeInTheDocument()
     // Papers counts only what waits for triage, here and on its tab; the fact opens the tab.
-    expect(await screen.findByRole('tab', { name: 'Papers (1)' })).toBeInTheDocument()
+    expect(await screen.findByRole('tab', { name: 'Papers 1' })).toBeInTheDocument()
     expect(screen.getByText('The oldest for 3 days')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '1 waiting for triage' }))
     await waitFor(() => {
@@ -659,7 +659,7 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
     )
     await user.click(within(roleDialog).getByRole('combobox', { name: 'New role' }))
     await user.click(await screen.findByRole('option', { name: 'Vice-chair' }))
-    const from = within(roleDialog).getByLabelText('First day in the new role')
+    const from = within(roleDialog).getByLabelText(/^First day in the new role/)
     await user.clear(from)
     await user.type(from, '2027-01-01')
     await user.click(within(roleDialog).getByRole('button', { name: 'Change role' }))
@@ -985,7 +985,7 @@ describe('Committees: Mine, All, Former (2026-12-15, flow L1 folded in)', () => 
     expect(names()).toEqual(['Board of Directors', 'Board Risk Committee'])
     await expectNoA11yViolations(container)
 
-    const words = screen.getByRole('searchbox', { name: 'A name or code' })
+    const words = screen.getByRole('searchbox', { name: 'Search committees' })
     await user.type(words, 'brc')
     expect(await screen.findByText('1 of 2 match')).toBeInTheDocument()
     expect(names()).toEqual(['Board Risk Committee'])
@@ -999,7 +999,7 @@ describe('Committees: Mine, All, Former (2026-12-15, flow L1 folded in)', () => 
     await user.clear(words)
     await user.type(words, 'audit')
     expect(await screen.findByText('No committee matches “audit”')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Clear' }))
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(await screen.findByText('2 committees · by name')).toBeInTheDocument()
     expect(words).toHaveValue('')
   }, 20_000)

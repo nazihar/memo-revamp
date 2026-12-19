@@ -204,9 +204,22 @@ describe('Administration → Import (Phase 3 E06 T9, flow L1–L2)', () => {
     await user.click(within(empty).getByRole('button', { name: 'New batch' }))
     const dialog = await screen.findByRole('dialog', { name: 'New import batch' })
     await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'X')
+    // A code the form cannot take is said before anything is sent; one the server refuses, under the field too.
     await user.type(within(dialog).getByRole('textbox', { name: /Source code/ }), 'A B')
     await user.click(within(dialog).getByRole('button', { name: 'Create' }))
-    expect(await within(dialog).findByText(/Use 1 to 20 capital letters/)).toBeInTheDocument()
+    expect(
+      await within(dialog).findByText('Capital letters, digits and dashes, starting with a letter or digit.'),
+    ).toBeInTheDocument()
+    expect(calls).toBe(0)
+    await user.clear(within(dialog).getByRole('textbox', { name: /Source code/ }))
+    await user.type(within(dialog).getByRole('textbox', { name: /Source code/ }), 'AB')
+    await user.click(within(dialog).getByRole('button', { name: 'Create' }))
+    await vi.waitFor(() => {
+      expect(calls).toBe(1)
+    })
+    expect(
+      await within(dialog).findByText('Capital letters, digits and dashes, starting with a letter or digit.'),
+    ).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Create' }))
     expect(
       await within(dialog).findByText('Five batches are open already. Close or abandon one first.'),
@@ -541,14 +554,16 @@ describe('mappings (flow M1)', () => {
     expect(rows()).toEqual(['mapping-CLASSIFICATION-Internal', 'mapping-CLASSIFICATION-Strictly private'])
     expect(screen.getByText(/Order the legacy markings from least to most strict/)).toBeInTheDocument()
 
-    // Moving the stricter marking first breaks the rule: Secret then Internal.
+    // Moving the stricter marking first breaks the rule: Secret then Internal. It is said on Save, under the table.
     await user.click(screen.getByRole('button', { name: 'Move “Strictly private” up (less strict)' }))
     expect(rows()).toEqual(['mapping-CLASSIFICATION-Strictly private', 'mapping-CLASSIFICATION-Internal'])
+    expect(screen.queryByTestId('mapping-error')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Save mappings' }))
     expect(screen.getByTestId('mapping-error')).toHaveTextContent(
       '“Internal” is stricter than “Strictly private” but maps to a lower level.',
     )
-    await user.click(screen.getByRole('button', { name: 'Save mappings' }))
     expect(saved).toHaveLength(0)
+    expect(screen.getByRole('combobox', { name: 'Ours for “Internal”' })).toHaveAttribute('aria-invalid', 'true')
 
     // Down again, by keyboard, puts it right; the order is saved with every row.
     screen.getByRole('button', { name: 'Move “Strictly private” down (stricter)' }).focus()
@@ -664,10 +679,17 @@ describe('dry run (flow M2)', () => {
     expect(fileRow).toHaveTextContent('File 2017/CR-0108/main.pdf was not received.')
     await expectNoA11yViolations(container)
 
-    await choose(user, screen.getByRole('combobox', { name: 'Level' }), /^Errors/)
-    await choose(user, screen.getByRole('combobox', { name: 'Code' }), /^NUMBER_IN_USE/)
-    await choose(user, screen.getByRole('combobox', { name: 'Sheet' }), 'Memos')
-    await user.type(screen.getByRole('textbox', { name: 'Row' }), '214')
+    // The list kit's filter buttons (owner feedback 2026-12-19): each choice applies at once.
+    for (const [filter, choice] of [
+      ['Level', /^Errors/],
+      ['Code', /^NUMBER_IN_USE/],
+      ['Sheet', /^Memos/],
+    ] as const) {
+      await user.click(screen.getByRole('button', { name: filter }))
+      await user.click(await screen.findByRole('radio', { name: choice }))
+    }
+    expect(screen.getByRole('button', { name: 'Clear filters' })).toBeInTheDocument()
+    await user.type(screen.getByRole('searchbox', { name: 'Search row number' }), '214')
     await vi.waitFor(() => {
       const last = queries.at(-1)
       expect(last?.getAll('level')).toEqual(['ERROR'])
@@ -781,7 +803,7 @@ describe('import (flow N1, N2)', () => {
     await user.click(screen.getByTestId('start-import'))
     const dialog = await screen.findByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: 'Confirm and verify identity' }))
-    expect(await within(dialog).findByTestId('start-error')).toHaveTextContent(words)
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(words)
   })
 
   it('shows progress with Stop, the throttle, and a stopped import’s Resume (step-up) and Finish', async () => {

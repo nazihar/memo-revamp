@@ -35,6 +35,7 @@ import { rm } from './replies/messages'
 import { meetingName, whenLine } from './shared'
 import { StatusBadge } from './StatusBadge'
 import { cityOf, viewerZone, yourTimes } from './time'
+import { PageTitle } from '@/components/page/PageHeader'
 
 /**
  * `/meetings/$meetingId` (flow P, Phase 4 E03 T8; redesign E09 T5, design §4.2; the `Meeting` boards as redrawn on
@@ -182,13 +183,13 @@ function Header({ meeting: m, actions }: { meeting: MeetingResponse; actions: Re
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-            <h1 id="meeting-title" dir="auto" className="text-xl font-semibold tracking-tight">
+            <PageTitle id="meeting-title" dir="auto">
               {name}
-            </h1>
+            </PageTitle>
             <StatusBadge meeting={m} officer={m.relation === 'OFFICER'} />
           </div>
           {/* Each part carries its dot in front; the dot that starts a line is clipped, so none dangles at a line's end. */}
-          <p className="overflow-hidden text-[0.9375rem] text-text-2 max-sm:text-sm">
+          <p className="overflow-hidden text-base text-text-2 max-sm:text-sm">
             <span className="-ms-5 flex flex-wrap gap-y-1">
               {meta.map((part, i) => (
                 <span key={i} className="flex min-w-0">

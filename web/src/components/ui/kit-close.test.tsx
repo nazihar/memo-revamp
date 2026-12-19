@@ -188,8 +188,31 @@ describe('TimeInput', () => {
     expect(onChange).toHaveBeenLastCalledWith('')
     expect(input).toHaveValue('soon')
     expect(input).toHaveAttribute('aria-invalid', 'true')
-    expect(input).toHaveAccessibleDescription('On a 24-hour clock. Not a time. Type it like 14:30.')
+    expect(input).toHaveAccessibleDescription(
+      'On a 24-hour clock. Not a time. Type it like 14:30, or choose it in the list.',
+    )
     await expectNoA11yViolations(container)
+  })
+
+  it('opens a list of times on the nearest one; the keys move through it and Enter chooses', async () => {
+    const user = userEvent.setup()
+    function Time() {
+      const [value, setValue] = useState('10:20')
+      return <TimeInput aria-label="Starts at" value={value} onChange={setValue} />
+    }
+    renderKit(<Time />)
+    await user.click(screen.getByRole('button', { name: 'Choose a time' }))
+    const list = await screen.findByRole('listbox', { name: 'Times' })
+    expect(list.children).toHaveLength(96)
+    // 10:20 is nearest 10:15.
+    await waitFor(() => {
+      expect(screen.getByRole('option', { name: '10:15' })).toHaveFocus()
+    })
+    await user.keyboard('{ArrowDown}{PageDown}{Enter}')
+    expect(screen.getByRole('textbox', { name: 'Starts at' })).toHaveValue('11:30')
+    await waitFor(() => {
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    })
   })
 
   it('takes a new value from outside (a reset)', async () => {

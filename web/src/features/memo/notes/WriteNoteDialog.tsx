@@ -7,7 +7,7 @@ import type { NoteEntryView } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { FileUpload } from '@/components/page/FileUpload'
 import { Button } from '@/components/ui/button'
-import { formMessages, useAppForm, type Refusal } from '@/components/ui/form'
+import { all, atMost, formMessages, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { MAX_FILES, MAX_TEXT, plainText, type NoteDoc } from './note-doc'
 import { NoteEditorFrame } from './NoteEditorFrame'
@@ -21,7 +21,6 @@ const m = defineMessages({
   post: { id: 'memo.notes.dialog.post', defaultMessage: 'Post note' },
   cancel: { id: 'memo.notes.dialog.cancel', defaultMessage: 'Cancel' },
   shareAndMention: { id: 'memo.notes.dialog.shareAndMention', defaultMessage: 'Share and mention' },
-  empty: { id: 'memo.notes.dialog.empty', defaultMessage: 'Write the note first.' },
 })
 
 /** The redesigned dialog's own words (E05 T16, the `MemoParts` board), in the memo page's catalogue part. */
@@ -32,10 +31,8 @@ const wm = defineMessages({
   },
   yourNote: { id: 'memoPage.notes.correct.yours', defaultMessage: 'Your note' },
   correctHint: { id: 'memoPage.notes.correct.noteHint', defaultMessage: 'The original stays, marked “Corrected ↓”.' },
-  correctEmpty: { id: 'memoPage.notes.correct.empty', defaultMessage: 'Write the corrected note.' },
   reason: { id: 'memoPage.notes.correct.reason', defaultMessage: 'Reason' },
   reasonPlaceholder: { id: 'memoPage.notes.correct.reason.placeholder', defaultMessage: 'What was wrong…' },
-  reasonEmpty: { id: 'memoPage.notes.correct.reason.empty', defaultMessage: 'Give a reason.' },
   shareReason: { id: 'memoPage.notes.share.reason', defaultMessage: 'Reason for sharing' },
 })
 
@@ -46,7 +43,6 @@ const mv = defineMessages<{
   removeFile: { name: string }
   noAccess: { names: string }
   failed: { message: string }
-  tooLong: { max: number }
 }>({
   correctTitle: { id: 'memo.notes.dialog.correct', defaultMessage: 'Correction of your note of {when}' },
   saved: { id: 'memo.notes.dialog.saved', defaultMessage: 'Draft saved {time} · only you can see it' },
@@ -57,7 +53,6 @@ const mv = defineMessages<{
     defaultMessage: '{names} cannot see this memo. Share it with them?',
   },
   failed: { id: 'memo.notes.dialog.failed', defaultMessage: 'The note could not be posted: {message}' },
-  tooLong: { id: 'memo.notes.dialog.tooLong', defaultMessage: 'The note is longer than {max, number} characters.' },
 })
 
 interface Draft {
@@ -80,6 +75,9 @@ const FILE_MAX_BYTES = 50 * 1024 * 1024
 const REASON_MAX = 500
 /** The types memo attachments take (ADR-0046); the server checks the content. */
 const NOTE_FILE_TYPES = '.pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.zip,.docx,.xlsx,.pptx,.odt,.ods,.odp'
+/** The note's and the reasons' rules: "Required." and the server's length (owner feedback 2026-12-19). */
+const checkNote = all(required, atMost(MAX_TEXT))
+const checkReason = all(required, atMost(REASON_MAX))
 
 /**
  * Writing a note (flow C2) in the kit's `FormDialog` on its own form (E05 design §12): the editor as the Note field,
@@ -156,16 +154,10 @@ export default function WriteNoteDialog({
   }, [doc, edited, memoId, corrects])
 
   const initial = corrects ? startDoc : (draft.data?.body ?? undefined)
-  const checkNote = ({ value }: { value: string }) => {
-    const text = value.trim()
-    if (text.length === 0) return intl.formatMessage(corrects ? wm.correctEmpty : m.empty)
-    if (value.length > MAX_TEXT) return intl.formatMessage(mv.tooLong, { max: MAX_TEXT })
-    return undefined
-  }
 
   async function post(values: NoteValues): Promise<Refusal | undefined> {
-    if (!doc) return intl.formatMessage(m.empty)
-    if (plainText(doc).length > MAX_TEXT) return { fields: { note: intl.formatMessage(mv.tooLong, { max: MAX_TEXT }) } }
+    // The field's rules ("Required.", the length) have checked the note's text; [doc] is that note.
+    if (!doc) return { fields: { note: intl.formatMessage(formMessages.required) } }
     const res = await postMemoNote({
       path: { id: memoId },
       body: {
@@ -260,18 +252,12 @@ export default function WriteNoteDialog({
         )}
       </form.AppField>
       {corrects ? (
-        <form.AppField
-          name="reason"
-          validators={{
-            onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(wm.reasonEmpty)),
-          }}
-        >
+        <form.AppField name="reason" validators={{ onDynamic: checkReason }}>
           {(field) => (
             <field.TextareaField
               label={intl.formatMessage(wm.reason)}
               required
               rows={3}
-              maxLength={REASON_MAX}
               placeholder={intl.formatMessage(wm.reasonPlaceholder)}
             />
           )}
@@ -321,12 +307,9 @@ export default function WriteNoteDialog({
           <p className="text-sm">{intl.formatMessage(mv.noAccess, { names: intl.formatList(blind.names) })}</p>
           <form.AppField
             name="shareReason"
-            validators={{
-              onDynamic: ({ value }) =>
-                !blindRef.current || value.trim() ? undefined : intl.formatMessage(formMessages.required),
-            }}
+            validators={{ onDynamic: (field) => (blindRef.current ? checkReason(field) : undefined) }}
           >
-            {(field) => <field.TextField label={intl.formatMessage(wm.shareReason)} required maxLength={REASON_MAX} />}
+            {(field) => <field.TextField label={intl.formatMessage(wm.shareReason)} required />}
           </form.AppField>
         </div>
       ) : null}

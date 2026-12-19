@@ -11,7 +11,20 @@ import { ifMatch, refusal, type Minutes, type MinutesItem } from './words'
 
 /** What the page has open: a step's dialog, or a copy to read. */
 export type DeskOpen =
-  | { kind: 'remake' | 'send' | 'behalf' | 'withdraw' | 'end' | 'deadline' | 'ask' | 'copies' | 'none' | 'suggest' }
+  | {
+      kind:
+        | 'remake'
+        | 'send'
+        | 'behalf'
+        | 'withdraw'
+        | 'end'
+        | 'deadline'
+        | 'ask'
+        | 'copies'
+        | 'none'
+        | 'suggest'
+        | 'approve'
+    }
   | { kind: 'circulate'; noReviewer: boolean }
   | { kind: 'fill'; item: MinutesItem; restore: boolean }
   | { kind: 'copy'; copy: MinutesCopySetResponse }

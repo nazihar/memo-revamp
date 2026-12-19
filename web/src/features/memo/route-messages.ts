@@ -15,7 +15,6 @@ export const rm = defineMessages({
   memberKind: { id: 'memo.route.group.memberKind', defaultMessage: 'Member is' },
   member: { id: 'memo.route.group.member', defaultMessage: 'Member' },
   addMember: { id: 'memo.route.group.addMember', defaultMessage: 'Add member' },
-  groupNeeds: { id: 'memo.route.group.needs', defaultMessage: 'A group needs at least two members.' },
 })
 
 export const rmv = defineMessages<{

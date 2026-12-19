@@ -77,7 +77,7 @@ export default function DocPages({
     loaded.state === 'notReady' || (loaded.state === 'failed' && (!loaded.reason || RETRYABLE.has(loaded.reason)))
   return (
     <div className="mx-auto flex max-w-prose flex-col items-start gap-4 py-8">
-      <p role="status" className="text-lg">
+      <p role="status" className="text-base">
         {intl.formatMessage(said)}
       </p>
       {again ? (

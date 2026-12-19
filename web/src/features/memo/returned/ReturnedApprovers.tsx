@@ -102,7 +102,7 @@ export function ReturnedApprovers({
       footer={
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-b-lg border-t bg-sidebar px-4 py-3">
           <Info aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-          <p className="min-w-0 flex-[1_1_16rem] text-[0.8125rem] text-text-2">
+          <p className="min-w-0 flex-[1_1_16rem] text-meta text-text-2">
             {name
               ? intl.formatMessage(rtmv.whenResubmitted, { ...values, name })
               : intl.formatMessage(rtmv.whenResubmittedNoName, values)}

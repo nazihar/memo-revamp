@@ -3,10 +3,8 @@ import { useIntl } from 'react-intl'
 import { agreeAgenda, commentOnAgenda, decideLateItem, decideLatePaper } from '@/api/generated/sdk.gen'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
 import { RadioField } from '@/components/ui/radio-field'
-import { Textarea } from '@/components/ui/textarea'
-import { useAppForm } from '@/components/ui/form'
+import { all, atMost, FormRefusal, required, useAppForm, useFormSubmit } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { waitingForChair, type Waiting } from './draft'
@@ -43,10 +41,7 @@ export function RecordAgreementDialog({ onClose }: { onClose: () => void }) {
         return Object.keys(out.fields).length ? { fields: out.fields } : out.refusal
       }}
     >
-      <form.AppField
-        name="note"
-        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(ap.howGiven)) }}
-      >
+      <form.AppField name="note" validators={{ onDynamic: all(required, atMost(500)) }}>
         {(field) => (
           <field.TextareaField
             label={intl.formatMessage(ap.howGivenField)}
@@ -54,7 +49,6 @@ export function RecordAgreementDialog({ onClose }: { onClose: () => void }) {
             required
             dir="auto"
             rows={2}
-            maxLength={500}
           />
         )}
       </form.AppField>
@@ -65,50 +59,49 @@ export function RecordAgreementDialog({ onClose }: { onClose: () => void }) {
 /**
  * The chair's side (flow Q1): while the first publication waits for the agreement, "Agree the agenda"; at any time a
  * comment to the secretaries. The secretaries read the chair's comments here too.
+ *
+ * The comment is the kit's form (owner feedback 2026-12-19): "Send comments" checks it (required, at most 2,000
+ * characters), then re-checks as the chair types; a refusal of the comment or of "Agree the agenda" shows in the kit's
+ * "Not done" alert above the buttons.
  */
 export function ChairPanel() {
   const intl = useIntl()
   const { draft, meeting, change, announce } = useAgenda()
-  const [comment, setComment] = useState('')
-  const [error, setError] = useState<string>()
-  const [refusal, setRefusal] = useState<string>()
-  const [busy, setBusy] = useState(false)
+  const form = useAppForm({ defaultValues: { text: '' } })
+  const { ref, submit, busy, notDone } = useFormSubmit(form)
+  const [agreeRefusal, setAgreeRefusal] = useState<string>()
   const [confirming, setConfirming] = useState(false)
   const awaiting = draft.chairAgreementRequired && !draft.chairAgreement && draft.currentRevision === 0
   if (!draft.canAgree && !draft.chairComments.length) return null
 
-  const send = async () => {
-    setRefusal(undefined)
-    if (!comment.trim()) {
-      setError(intl.formatMessage(ap.required))
-      return
-    }
-    setError(undefined)
-    setBusy(true)
+  const send = async ({ text }: { text: string }) => {
+    setAgreeRefusal(undefined)
     const out = await change(() =>
       commentOnAgenda({
         path: { meetingId: meeting.id },
         headers: { 'Idempotency-Key': newIdempotencyKey() },
-        body: { text: comment.trim() },
+        body: { text: text.trim() },
         throwOnError: true,
       }),
     )
-    setBusy(false)
     if (out.draft) {
-      setComment('')
+      form.reset()
       announce(intl.formatMessage(ap.commentSent))
-    } else if (out.fields.text) setError(out.fields.text)
-    else setRefusal(out.refusal)
+      return undefined
+    }
+    return out.fields.text ? { fields: { text: out.fields.text } } : out.refusal
   }
 
   const agree = async () => {
-    setRefusal(undefined)
+    setAgreeRefusal(undefined)
     const out = await change((headers) =>
       agreeAgenda({ path: { meetingId: meeting.id }, headers, body: {}, throwOnError: true }),
     )
     if (out.draft) announce(intl.formatMessage(ap.agreedDone))
-    else setRefusal(out.refusal)
+    else setAgreeRefusal(out.refusal)
   }
+  // The refusal of the last thing tried: the comment's, or the agreement's.
+  const refusals = agreeRefusal ? [agreeRefusal] : notDone
 
   return (
     <section aria-labelledby="agenda-chair" className="flex flex-col gap-3 rounded-lg border bg-card px-4 py-3.5">
@@ -133,31 +126,28 @@ export function ChairPanel() {
         </ul>
       ) : null}
       {draft.canAgree ? (
-        <>
-          <Field
-            label={intl.formatMessage(ap.commentField)}
-            optionalLabel={intl.formatMessage(ap.optional)}
-            error={error}
-          >
-            {(p) => (
-              <Textarea
-                {...p}
-                dir="auto"
-                rows={3}
-                maxLength={2000}
-                value={comment}
-                onChange={(e) => {
-                  setComment(e.target.value)
-                }}
-              />
+        <form
+          ref={ref}
+          noValidate
+          className="flex flex-col gap-3"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void submit(send)
+          }}
+        >
+          <form.AppField name="text" validators={{ onDynamic: all(required, atMost(2000)) }}>
+            {(field) => (
+              <field.TextareaField label={intl.formatMessage(ap.commentField)} required dir="auto" rows={3} />
             )}
-          </Field>
+          </form.AppField>
+          <FormRefusal sentences={refusals} />
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" disabled={busy} onClick={() => void send()}>
+            <Button type="submit" variant="outline" disabled={busy}>
               {intl.formatMessage(ap.sendComments)}
             </Button>
             {awaiting ? (
               <Button
+                variant="approve"
                 onClick={() => {
                   setConfirming(true)
                 }}
@@ -166,12 +156,7 @@ export function ChairPanel() {
               </Button>
             ) : null}
           </div>
-        </>
-      ) : null}
-      {refusal ? (
-        <p role="alert" className="text-sm text-destructive">
-          {refusal}
-        </p>
+        </form>
       ) : null}
       {confirming ? (
         <AlertDialog
@@ -183,6 +168,7 @@ export function ChairPanel() {
           description={intl.formatMessage(ap.agreeText)}
           confirmLabel={intl.formatMessage(ap.agreeAgenda)}
           cancelLabel={intl.formatMessage(ap.notYet)}
+          tone="approve"
           onConfirm={() => void agree()}
         />
       ) : null}
@@ -231,6 +217,7 @@ function LatePaper({ waiting }: { waiting: Waiting }) {
     paper?.pages ? intl.formatMessage(apv.pages, { count: paper.pages }) : undefined,
   ].filter(Boolean)
 
+  // A refusal of the dialog's answer shows in the dialog; of the row's buttons, under them in the kit's alert.
   const decide = async (agree: boolean, onBehalf: boolean, note?: string): Promise<string | undefined> => {
     setRefusal(undefined)
     const body = { agree, onBehalf, ...(note ? { note } : {}) }
@@ -243,7 +230,7 @@ function LatePaper({ waiting }: { waiting: Waiting }) {
       announce(intl.formatMessage(agree ? apv.lateAgreed : apv.lateDeclined, { title }))
       return undefined
     }
-    setRefusal(out.refusal)
+    if (!onBehalf) setRefusal(out.refusal)
     return Object.keys(out.fields).length ? Object.values(out.fields).join(' ') : out.refusal
   }
 
@@ -263,15 +250,18 @@ function LatePaper({ waiting }: { waiting: Waiting }) {
       <div className="flex flex-wrap gap-2">
         {item.decides ? (
           <>
+            {/* Not this meeting in the red of Declined, Agree to include it green (owner feedback 2026-12-19). */}
             <Button
-              variant="outline"
+              variant="reject"
               onClick={() => {
                 setDialog('decline')
               }}
             >
               {intl.formatMessage(ap.notThisMeeting)}
             </Button>
-            <Button onClick={() => void decide(true, false)}>{intl.formatMessage(ap.agreeInclude)}</Button>
+            <Button variant="approve" onClick={() => void decide(true, false)}>
+              {intl.formatMessage(ap.agreeInclude)}
+            </Button>
           </>
         ) : draft.canEdit ? (
           <Button
@@ -284,11 +274,7 @@ function LatePaper({ waiting }: { waiting: Waiting }) {
           </Button>
         ) : null}
       </div>
-      {refusal ? (
-        <p role="alert" className="text-sm text-destructive">
-          {refusal}
-        </p>
-      ) : null}
+      <FormRefusal sentences={refusal ? [refusal] : []} />
       {dialog === 'decline' ? (
         <AlertDialog
           open
@@ -366,10 +352,7 @@ function RecordAnswerDialog({
           />
         )}
       </form.AppField>
-      <form.AppField
-        name="note"
-        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(ap.howGiven)) }}
-      >
+      <form.AppField name="note" validators={{ onDynamic: all(required, atMost(500)) }}>
         {(field) => (
           <field.TextareaField
             label={intl.formatMessage(ap.howGivenField)}
@@ -377,7 +360,6 @@ function RecordAnswerDialog({
             required
             dir="auto"
             rows={2}
-            maxLength={500}
           />
         )}
       </form.AppField>

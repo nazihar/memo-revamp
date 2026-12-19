@@ -4,7 +4,7 @@ import { useIntl } from 'react-intl'
 import { decideConsentSection } from '@/api/generated/sdk.gen'
 import type { DecisionResponse, MeetingResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import { useAppForm, type Refusal } from '@/components/ui/form'
+import { formMessages, useAppForm, type Refusal } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { instantOf, joinLocal } from '@/features/meetings/time'
@@ -86,8 +86,9 @@ export function ConsentDialog({
       if (isProblem(problem) && problem.status === 422) {
         const code = problem.errors?.[0]?.code
         // The time taken is the only field: its refusals show under it.
-        return code === 'TIME_REQUIRED' || code === 'TIME_OUT_OF_RANGE'
-          ? { fields: { time: intl.formatMessage(dm[code]) } }
+        if (code === 'TIME_REQUIRED') return { fields: { time: intl.formatMessage(formMessages.required) } }
+        return code === 'TIME_OUT_OF_RANGE'
+          ? { fields: { time: intl.formatMessage(dm.TIME_OUT_OF_RANGE) } }
           : intl.formatMessage(dm.invalid)
       }
       return decisionRefusal(intl, problem)
@@ -124,7 +125,11 @@ export function ConsentDialog({
       {held && remaining.length ? (
         <form.AppField name="time">
           {(field) => (
-            <field.TimeField label={intl.formatMessage(dm.whenTaken)} hint={intl.formatMessage(dm.whenTakenHint)} />
+            <field.TimeField
+              label={intl.formatMessage(dm.whenTaken)}
+              hint={intl.formatMessage(dm.whenTakenHint)}
+              optional
+            />
           )}
         </form.AppField>
       ) : null}

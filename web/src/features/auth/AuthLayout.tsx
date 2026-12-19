@@ -8,6 +8,15 @@ import { useSession } from './session'
 import { LocaleMenu } from '@/components/shell/LocaleMenu'
 import { ThemeMenu } from '@/components/shell/ThemeMenu'
 import { ToastProvider } from '@/components/ui/toast'
+import { PageTitle } from '@/components/page/PageHeader'
+import { Button } from '@/components/ui/button'
+import {
+  FormRefusal,
+  useFormSubmit,
+  type SubmittableForm,
+  type Refusal,
+  type SubmitAction,
+} from '@/components/ui/form-core'
 
 const messages = defineMessages({
   product: { id: 'app.name', defaultMessage: 'Memo & Meetings' },
@@ -107,13 +116,58 @@ export function AuthLayout({ children }: { children: ReactNode }) {
 export function AuthHeading({ title, lead }: { title: ReactNode; lead?: ReactNode }) {
   return (
     <div className="mb-5">
-      <h1 className="text-xl font-semibold">{title}</h1>
+      <PageTitle>{title}</PageTitle>
       {lead ? <p className="mt-1 text-sm text-muted-foreground">{lead}</p> : null}
     </div>
   )
 }
 
-/** An error the user can act on, announced to screen readers. */
+/**
+ * The sign-in pages' form (owner feedback 2026-12-19: one timing and one place for refusals): the kit's form
+ * (`useLightForm` and `useFormSubmit`), so it checks on submit, re-checks as the person types once they have submitted,
+ * moves the focus to the first field with an error, and shows a refusal in the kit's "Not done" alert above the
+ * button, which is never disabled for a mistake. [after] goes under the button ("Back to sign in", other ways).
+ */
+export function AuthForm<TValues>({
+  form,
+  onSubmit,
+  submitLabel,
+  problemMessage,
+  after,
+  children,
+}: {
+  form: SubmittableForm<TValues>
+  onSubmit: SubmitAction<TValues>
+  submitLabel: string
+  problemMessage?: (error: unknown) => Refusal
+  after?: ReactNode
+  children: ReactNode
+}) {
+  const { ref, submit, busy, notDone } = useFormSubmit(form, problemMessage)
+  return (
+    <form
+      ref={ref}
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault()
+        void submit(onSubmit)
+      }}
+      className="flex flex-col gap-4"
+    >
+      {children}
+      <FormRefusal sentences={notDone} />
+      <Button type="submit" size="lg" aria-busy={busy || undefined}>
+        {submitLabel}
+      </Button>
+      {after}
+    </form>
+  )
+}
+
+/**
+ * A notice about the page, not a form's refusal (a setup that could not start, an expired link): announced to screen
+ * readers. A form's refusal is [AuthForm]'s "Not done" alert.
+ */
 export function FormAlert({ children }: { children: ReactNode }) {
   if (!children) return null
   return (

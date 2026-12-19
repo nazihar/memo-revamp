@@ -385,8 +385,8 @@ describe('Recording decisions (Phase 4 E06 T10, flow AA)', () => {
     await user.type(within(p).getByRole('textbox', { name: 'Against' }), '1')
     await user.click(within(p).getByRole('button', { name: 'Dissent and abstentions (optional)' }))
     // Demo Director declared an interest: not offered.
-    expect(within(p).queryByRole('group', { name: 'Demo Director' })).not.toBeInTheDocument()
-    const ali = within(p).getByRole('group', { name: 'S. Ali' })
+    expect(within(p).queryByRole('radiogroup', { name: 'Demo Director' })).not.toBeInTheDocument()
+    const ali = within(p).getByRole('radiogroup', { name: 'S. Ali' })
     await user.click(within(ali).getByRole('radio', { name: 'Dissented' }))
     await user.type(within(p).getByLabelText('Reason they asked to be recorded (optional)'), 'Sector outlook')
     await expectNoA11yViolations(container)
@@ -432,7 +432,11 @@ describe('Recording decisions (Phase 4 E06 T10, flow AA)', () => {
     renderRoute('/meetings/m1?tab=decisions')
     const p = await panel()
     await user.click(await within(p).findByRole('button', { name: 'Record the decision' }))
-    expect(await within(p).findByText('Choose the decision.')).toBeInTheDocument()
+    // The kit's words (owner feedback 2026-12-19): an empty choice is "Required.", focus on it.
+    expect(await within(p).findByText('Required.')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(within(p).getAllByRole('radio')[0]).toHaveFocus()
+    })
     expect(sent).toHaveLength(0)
 
     await user.click(within(p).getByRole('radio', { name: 'Approved' }))
@@ -443,12 +447,25 @@ describe('Recording decisions (Phase 4 E06 T10, flow AA)', () => {
     expect(
       await within(p).findByText('There are only 4 voting members present who may vote on this item.'),
     ).toBeInTheDocument()
+    // The vote's error is the group's: under the three counts, and each count names it.
+    expect(within(p).getByRole('textbox', { name: 'For' })).toHaveAccessibleDescription(
+      'There are only 4 voting members present who may vote on this item.',
+    )
+    expect(within(p).getByRole('textbox', { name: 'For' })).toHaveAttribute('aria-invalid', 'true')
     expect(sent).toHaveLength(0)
 
+    // Checked again as the person types, once submitted: a count that is not a whole number says so.
+    await user.clear(within(p).getByRole('textbox', { name: 'For' }))
+    await user.type(within(p).getByRole('textbox', { name: 'For' }), '2.5')
+    expect(await within(p).findByText('Not a whole number.')).toBeInTheDocument()
+    expect(within(p).getByRole('textbox', { name: 'Against' })).not.toHaveAttribute('aria-invalid')
     await user.clear(within(p).getByRole('textbox', { name: 'For' }))
     await user.type(within(p).getByRole('textbox', { name: 'For' }), '3')
+    expect(within(p).queryByText('Not a whole number.')).not.toBeInTheDocument()
     await user.click(within(p).getByRole('button', { name: 'Dissent and abstentions (optional)' }))
-    await user.click(within(within(p).getByRole('group', { name: 'S. Ali' })).getByRole('radio', { name: 'Dissented' }))
+    await user.click(
+      within(within(p).getByRole('radiogroup', { name: 'S. Ali' })).getByRole('radio', { name: 'Dissented' }),
+    )
     await user.click(within(p).getByRole('button', { name: 'Record the decision' }))
     expect(
       await within(p).findByText(
@@ -552,7 +569,8 @@ describe('Recording decisions (Phase 4 E06 T10, flow AA)', () => {
     await expectNoA11yViolations(sheet)
 
     await user.click(within(sheet).getByRole('button', { name: 'Correct the decision' }))
-    expect(await within(sheet).findByText('Give a reason.')).toBeInTheDocument()
+    expect(await within(sheet).findByText('Required.')).toBeInTheDocument()
+    expect(within(sheet).getByLabelText(/^Why are you correcting it\?/)).toHaveAttribute('aria-invalid', 'true')
     await user.type(
       within(sheet).getByLabelText(/^Why are you correcting it\?/),
       'Condition wording agreed with the chair',

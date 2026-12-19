@@ -17,8 +17,6 @@ export const gm = defineMessages({
   noMembers: { id: 'declarations.register.noMembers', defaultMessage: 'No members found.' },
   state: { id: 'declarations.register.state', defaultMessage: 'State' },
   meetingDate: { id: 'declarations.register.meetingDate', defaultMessage: 'Meeting date' },
-  from: { id: 'declarations.register.from', defaultMessage: 'From' },
-  to: { id: 'declarations.register.to', defaultMessage: 'To' },
   show: { id: 'declarations.register.show', defaultMessage: 'Show declarations' },
   order: { id: 'declarations.register.order', defaultMessage: 'Newest first.' },
   export: { id: 'declarations.register.export', defaultMessage: 'Export' },

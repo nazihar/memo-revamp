@@ -43,7 +43,6 @@ export const sm = defineMessages({
     defaultMessage: 'Type words from a memo’s details, notes or documents, or a memo number.',
   },
   searching: { id: 'search.searching', defaultMessage: 'Searching…' },
-  clearFilters: { id: 'search.clearFilters', defaultMessage: 'Clear filters' },
   activeFilters: { id: 'search.activeFilters', defaultMessage: 'Active filters' },
   sortRelevance: { id: 'search.sort.relevance', defaultMessage: 'Relevance' },
   filters: { id: 'search.filters', defaultMessage: 'Filters' },
@@ -67,6 +66,7 @@ export const sm = defineMessages({
   sourceDocuments: { id: 'search.in.documents', defaultMessage: 'Documents' },
   showResults: { id: 'search.showResults', defaultMessage: 'Show results' },
   clear: { id: 'search.clear', defaultMessage: 'Clear' },
+  clearFilters: { id: 'search.clearFilters', defaultMessage: 'Clear filters' },
   footnote: { id: 'search.footnote', defaultMessage: 'Only memos you are cleared to read are shown.' },
   newestFirst: { id: 'search.sort.newestFirst', defaultMessage: 'Newest first' },
   results: { id: 'search.results', defaultMessage: 'Results' },
@@ -74,7 +74,6 @@ export const sm = defineMessages({
   whereNoteAnyone: { id: 'search.where.noteAnyone', defaultMessage: 'In a note:' },
   whereDocument: { id: 'search.where.document', defaultMessage: 'In the document:' },
   whereAttachmentAny: { id: 'search.where.attachmentAny', defaultMessage: 'In an attachment:' },
-  loadMore: { id: 'search.loadMore', defaultMessage: 'Show more' },
   emptyTitle: { id: 'search.emptyTitle', defaultMessage: 'No memos match' },
   emptyHint: { id: 'search.emptyHint', defaultMessage: 'Check the spelling, or remove filters.' },
   recentTitle: { id: 'search.start.recent', defaultMessage: 'Recent searches' },
@@ -95,9 +94,7 @@ export const sm = defineMessages({
   qRequired: { id: 'search.error.q.required', defaultMessage: 'Type at least one word.' },
   qTooLong: { id: 'search.error.q.tooLong', defaultMessage: 'The search is too long. Use fewer words.' },
   qTooManyTerms: { id: 'search.error.q.tooManyTerms', defaultMessage: 'Too many words. Keep the most telling ones.' },
-  toBeforeFrom: { id: 'search.error.to.beforeFrom', defaultMessage: 'The end date is before the start date.' },
   maxBelowMin: { id: 'search.error.amount.belowMin', defaultMessage: 'The maximum is below the minimum.' },
-  inRequired: { id: 'search.error.in.required', defaultMessage: 'Choose at least one place to search.' },
   tooManyValues: { id: 'search.error.filters.tooMany', defaultMessage: 'Too many values in one filter. Choose fewer.' },
   badFilter: { id: 'search.error.filter', defaultMessage: 'Check this filter.' },
 
@@ -116,8 +113,6 @@ export const sm = defineMessages({
   viewSaved: { id: 'search.viewSaved', defaultMessage: 'View saved searches' },
   cancel: { id: 'search.cancel', defaultMessage: 'Cancel' },
   saved: { id: 'search.saved', defaultMessage: 'Search saved.' },
-  nameRequired: { id: 'search.error.name.required', defaultMessage: 'Enter a name.' },
-  nameTooLong: { id: 'search.error.name.tooLong', defaultMessage: 'Use at most 100 characters.' },
   tooLarge: {
     id: 'search.error.criteria.tooLarge',
     defaultMessage: 'This search is too large to save. Remove some filters.',
@@ -147,7 +142,8 @@ export const sm = defineMessages({
       'Each saved search keeps its words, filters and sort; the results are worked out again when you open it.',
   },
   listLabel: { id: 'search.savedPage.listLabel', defaultMessage: 'Search saved searches' },
-  wordsLabel: { id: 'search.savedPage.wordsLabel', defaultMessage: 'A name or words' },
+  wordsLabel: { id: 'search.savedPage.wordsLabel', defaultMessage: 'Search saved searches' },
+  wordsPlaceholder: { id: 'search.savedPage.wordsPlaceholder', defaultMessage: 'Search name or words…' },
   colName: { id: 'search.savedPage.colName', defaultMessage: 'Saved search' },
   colSaved: { id: 'search.savedPage.colSaved', defaultMessage: 'Saved' },
   colActions: { id: 'search.savedPage.colActions', defaultMessage: 'Actions' },
@@ -191,9 +187,6 @@ export const smv = defineMessages<{
   savedLine: { count: number; max: number }
   matchLine: { shown: number; count: number }
   noMatch: { q: string }
-  actionsFor: { name: string }
-  renameFor: { name: string }
-  deleteFor: { name: string }
   deleteTitle: { name: string }
 }>({
   count: { id: 'search.resultCount', defaultMessage: '{count, plural, one {# result} other {# results}}' },
@@ -215,8 +208,5 @@ export const smv = defineMessages<{
   savedLine: { id: 'search.savedPage.line', defaultMessage: '{count, number} of {max, number} saved · newest first' },
   matchLine: { id: 'search.savedPage.matchLine', defaultMessage: '{shown, number} of {count, number} match' },
   noMatch: { id: 'search.savedPage.noMatchWords', defaultMessage: 'No saved search matches “{q}”' },
-  actionsFor: { id: 'search.savedPage.actionsFor', defaultMessage: 'Actions for {name}' },
-  renameFor: { id: 'search.savedPage.renameFor', defaultMessage: 'Rename {name}' },
-  deleteFor: { id: 'search.savedPage.deleteFor', defaultMessage: 'Delete {name}' },
   deleteTitle: { id: 'search.savedPage.deleteTitle', defaultMessage: 'Delete “{name}”?' },
 })

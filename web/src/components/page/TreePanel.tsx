@@ -129,7 +129,7 @@ export function TreePanel({
             }}
             style={{ paddingInlineStart: `${String(0.5 + v.depth)}rem` }}
             className={cn(
-              'flex min-h-9 cursor-default items-center gap-1.5 rounded-md pe-2 text-sm hover:bg-accent/60',
+              'flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md pe-2 text-sm hover:bg-accent/60',
               selected && 'bg-accent font-semibold text-accent-foreground',
             )}
           >

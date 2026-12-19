@@ -18,8 +18,7 @@ export const am = defineMessages({
   periodThisYear: { id: 'analytics.period.thisYear', defaultMessage: 'This year so far' },
   periodLastYear: { id: 'analytics.period.lastYear', defaultMessage: 'Last calendar year' },
   periodCustom: { id: 'analytics.period.custom', defaultMessage: 'Choose dates' },
-  from: { id: 'analytics.period.from', defaultMessage: 'From' },
-  to: { id: 'analytics.period.to', defaultMessage: 'To' },
+  dates: { id: 'analytics.period.custom.dates', defaultMessage: 'Dates' },
   apply: { id: 'analytics.period.apply', defaultMessage: 'Show' },
   periodPrefix: { id: 'analytics.period.prefix', defaultMessage: 'Period:' },
   // A period with one end open (only To given): the server's own start.

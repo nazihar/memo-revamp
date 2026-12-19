@@ -10,14 +10,14 @@ import {
   returnForumSubmission,
 } from '@/api/generated/sdk.gen'
 import type { SubmissionPolicy } from '@/api/generated/types.gen'
-import { required, useAppForm, type Refusal } from '@/components/ui/form'
+import { all, atMost, notBefore, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { usePlaceOnAgenda } from '@/features/meetings/agenda/PlaceOnAgenda'
 import type { Picked } from '@/features/org/PeoplePicker'
 import { useTerms } from '@/features/terms/terms'
 import { FieldPicker } from './MemberSheet'
-import { fm, fmt, fmv } from './messages'
+import { fmt, fmv } from './messages'
 import type { Submission } from './papers'
 import { pm } from './papers-messages'
 import { today } from './shared'
@@ -226,8 +226,10 @@ export function TriageDialog({
       }
       submitLabel={action === 'accept' && onAgenda.chosen ? onAgenda.submitLabel : submits[action]}
       destructive={action === 'decline'}
-      // Returning a paper sends it back to its author: the amber of Returned, as on a memo (2026-12-13).
-      {...(action === 'return' ? { tone: 'return' as const } : {})}
+      // The colour of the state it leads to (2026-12-13, owner feedback 2026-12-19): Accept green, Return and Defer
+      // the amber of Returned and Deferred, Decline red.
+      {...(action === 'accept' ? { tone: 'approve' as const } : {})}
+      {...(action === 'return' || action === 'defer' ? { tone: 'return' as const } : {})}
       onSubmit={submit}
       onClose={onClose}
     >
@@ -238,29 +240,24 @@ export function TriageDialog({
             {(field) => (
               <field.RadioField
                 label={intl.formatMessage(sm.purpose)}
-                required
                 listClassName="gap-3"
                 options={PURPOSES.map((x) => ({ value: x, label: intl.formatMessage(pm[x]) }))}
               />
             )}
           </form.AppField>
-          <form.AppField name="resolutionSought">
+          <form.AppField name="resolutionSought" validators={{ onDynamic: atMost(2000) }}>
             {(field) => (
               <field.TextareaField
                 label={intl.formatMessage(sm.resolutionSought)}
                 hint={intl.formatMessage(smt.resolutionHint, terms)}
-                optionalLabel={intl.formatMessage(fm.optional)}
+                optional
                 rows={3}
-                maxLength={2000}
               />
             )}
           </form.AppField>
           <form.AppField name="presenterId">
             {(field) => (
-              <field.CustomField
-                label={intl.formatMessage(sm.presenter)}
-                optionalLabel={intl.formatMessage(fm.optional)}
-              >
+              <field.CustomField label={intl.formatMessage(sm.presenter)} optional>
                 {(p) => (
                   <FieldPicker
                     control={p}
@@ -296,11 +293,11 @@ export function TriageDialog({
       ) : null}
       {onAgenda.field}
       {(action === 'accept' && !onAgenda.chosen) || action === 'defer' || action === 'cover' ? (
-        <form.AppField name="targetDate">
+        <form.AppField name="targetDate" validators={{ onDynamic: notBefore(today) }}>
           {(field) => (
             <field.DateField
               label={intl.formatMessage(sm.targetDate)}
-              optionalLabel={intl.formatMessage(fm.optional)}
+              optional
               hint={
                 policy && action !== 'defer'
                   ? intl.formatMessage(smv.deadline, {
@@ -315,17 +312,13 @@ export function TriageDialog({
         </form.AppField>
       ) : null}
       {needsReason ? (
-        <form.AppField
-          name="reason"
-          validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(sm.required)) }}
-        >
+        <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(2000)) }}>
           {(field) => (
             <field.TextareaField
               label={intl.formatMessage(sm.reason)}
               hint={intl.formatMessage(action === 'return' ? sm.returnHint : sm.reasonHint)}
               required
               rows={3}
-              maxLength={2000}
             />
           )}
         </form.AppField>

@@ -287,3 +287,20 @@ export function sampleMembers(
   }
   return members
 }
+
+/**
+ * A number of the minutes and actions policies left empty while typing (their API types take no null): kept as -1, so
+ * the box stays empty, the page's check says "Required." and the server, if asked, names the field (owner feedback
+ * 2026-12-19: no number quietly changed to another).
+ */
+export const EMPTY_NUMBER = -1
+
+/** The box's value for such a number: empty for [EMPTY_NUMBER]. */
+export function shownNumber(value: number | null | undefined): number | null {
+  return value == null || value === EMPTY_NUMBER ? null : value
+}
+
+/** The policy's value for what was typed: [EMPTY_NUMBER] for an empty box. */
+export function typedNumber(value: number | null): number {
+  return value ?? EMPTY_NUMBER
+}

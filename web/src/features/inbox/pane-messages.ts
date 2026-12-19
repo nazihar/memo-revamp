@@ -11,7 +11,6 @@ export const pnm = defineMessages({
   clear: { id: 'inbox.pane.clear', defaultMessage: 'Nothing else waits for you.' },
   clearText: { id: 'inbox.pane.clearText', defaultMessage: 'New tasks show here as they reach you.' },
   failed: { id: 'inbox.pane.failed', defaultMessage: 'This memo could not be opened here.' },
-  showMore: { id: 'inbox.pane.showMore', defaultMessage: 'Show more' },
 })
 
 /** Messages with values. */

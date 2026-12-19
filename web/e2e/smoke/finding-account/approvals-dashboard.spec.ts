@@ -1,4 +1,3 @@
-import { openedPopup } from '../../choose'
 import { as, at } from '../../finding-account'
 import { sideways } from '../../focus'
 import { expect, test } from '../../fixtures'
@@ -52,13 +51,12 @@ test.describe('the Approvals dashboard as a unit head at 1280 px', () => {
     await expect(page).toHaveURL(/[?&]weeks=4/)
     await expect(page.getByRole('tab', { name: 'Last 4 weeks' })).toHaveAttribute('aria-selected', 'true')
 
-    // A Combobox (redesign E02 T6a): the units first, Me last. Me by its whole name, in the Combobox's own popup: dev's
-    // data has a unit whose name starts with "Me" (E10 T1).
-    const scope = page.getByRole('combobox', { name: 'Scope' })
-    await scope.click()
-    const popup = await openedPopup(scope)
-    await expect(popup.getByRole('option').last()).toHaveText('Me')
-    await popup.getByRole('option', { name: 'Me', exact: true }).click()
+    // A filter button (owner feedback 2026-12-19): the units first, Me last. Me by its whole name, in the button's own
+    // popover: dev's data has a unit whose name starts with "Me" (E10 T1).
+    await page.getByRole('button', { name: /^Scope: / }).click()
+    const choices = page.getByRole('radiogroup', { name: 'Scope' })
+    await expect(choices.getByRole('radio').last()).toHaveAccessibleName('Me')
+    await choices.getByRole('radio', { name: 'Me', exact: true }).click()
     await expect(page.getByText(/^Showing: Me, /)).toBeVisible()
     await expect(page).toHaveURL(/[?&]scope=me/)
     await expect(page.getByRole('figure', { name: 'Pending by person' })).toHaveCount(0)

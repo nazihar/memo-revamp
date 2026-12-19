@@ -1,12 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
+import { ListChecks, Plus } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { getActionOptions, getMeetingActionsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { issueMeetingActions } from '@/api/generated/sdk.gen'
 import type { ActionResponse, ActionSummary, DecisionResponse, MeetingResponse } from '@/api/generated/types.gen'
-import { ErrorState, LoadingState } from '@/components/page/States'
+import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useTerms } from '@/features/terms/terms'
@@ -19,6 +19,7 @@ import { issueWords } from './issue'
 import { ao } from './messages'
 import { reasonWords } from './problems'
 import { RAISING, refreshActions } from './shared'
+import { useConfirm } from '@/components/ui/confirm'
 
 /** What a list says after a change, and a count that moves focus to it each time. */
 function useSaid() {
@@ -259,6 +260,7 @@ export function MeetingActions({ meeting: m }: { meeting: MeetingResponse }) {
   const list = useQuery(getMeetingActionsOptions({ path: { meetingId: m.id } }))
   const [key, setKey] = useState(() => newIdempotencyKey())
   const [sending, setSending] = useState(false)
+  const [confirm, confirmDialog] = useConfirm()
   const raising = m.canManage && RAISING.includes(m.status)
   if (list.isPending) return <LoadingState rows={2} />
   if (list.isError) return <ErrorState error={list.error} onRetry={() => void list.refetch()} />
@@ -302,17 +304,31 @@ export function MeetingActions({ meeting: m }: { meeting: MeetingResponse }) {
       ) : null}
       {region}
       {actions.length ? (
-        <ul className="flex flex-col divide-y rounded-[10px] border bg-card text-card-foreground">
+        <ul className="flex flex-col divide-y rounded-lg border bg-card text-card-foreground">
           {actions.map((a) => (
             <ActionRow key={a.id} action={a} withSource {...(raising ? { onEdit: (x) => void form.edit(x) } : {})} />
           ))}
         </ul>
       ) : (
-        <p className="text-muted-foreground">{intl.formatMessage(ao.meetingNone)}</p>
+        // The kit's empty state on the list's card (owner feedback 2026-12-19).
+        <div className="rounded-lg border bg-card">
+          <EmptyState icon={ListChecks} title={intl.formatMessage(ao.meetingNone)} />
+        </div>
       )}
+      {confirmDialog}
       <div className="flex flex-wrap gap-2">
         {canSend ? (
-          <Button disabled={sending} onClick={() => void send()}>
+          <Button
+            disabled={sending}
+            onClick={() => {
+              confirm({
+                title: intl.formatMessage(ao.sendDraftsTitle, { count: drafts }),
+                description: intl.formatMessage(ao.sendDraftsText),
+                confirmLabel: intl.formatMessage(ao.sendDraftsConfirm),
+                onConfirm: () => void send(),
+              })
+            }}
+          >
             {intl.formatMessage(ao.sendDrafts, { count: drafts })}
           </Button>
         ) : null}

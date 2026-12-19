@@ -3,9 +3,9 @@ import { useIntl } from 'react-intl'
 import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
-import { useAppForm } from '@/components/ui/form'
+import { all, atMost, formatFormError, formMessages, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { NoteField } from '@/features/meetings/declarations/fields'
+import { noteControl } from '@/features/meetings/declarations/fields'
 import { useTerms } from '@/features/terms/terms'
 import { am, amt, amv } from './messages'
 
@@ -56,7 +56,6 @@ export function QuorumOverrideDialog({
   const form = useAppForm({ defaultValues: { reason: '' } })
   const [refused, setRefused] = useState(!allowed)
   const numbers = { present: quorum.present, needed: quorum.needed }
-  const tooLong = intl.formatMessage(amv.overrideTooLong, { max: MAX_OVERRIDE_REASON })
 
   const submit = async ({ reason }: { reason: string }) => {
     try {
@@ -64,23 +63,27 @@ export function QuorumOverrideDialog({
       onClose()
       return undefined
     } catch (problem) {
-      if (!isProblem(problem)) return intl.formatMessage(am.failed)
+      if (!isProblem(problem)) return intl.formatMessage(formMessages.failed)
       const code = problem.status === 422 ? problem.errors?.[0]?.code : undefined
       switch (problem.reason ?? code) {
         case 'OVERRIDE_NOT_ALLOWED':
           setRefused(true)
           return undefined
         case 'REASON_REQUIRED':
-          return { fields: { reason: intl.formatMessage(am.overrideReasonRequired) } }
+          return { fields: { reason: intl.formatMessage(formMessages.required) } }
         case 'LENGTH':
-          return { fields: { reason: tooLong } }
+          return {
+            fields: {
+              reason: formatFormError(intl, { ...formMessages.atMost, values: { max: MAX_OVERRIDE_REASON } }) ?? '',
+            },
+          }
         case 'RECUSED':
           return intl.formatMessage(am.overrideRecused)
         case 'NOT_QUORATE':
           return intl.formatMessage(am.overrideNotQuorate)
       }
       if (problem.status === 403 || problem.status === 404) return intl.formatMessage(am.overrideForbidden)
-      return intl.formatMessage(am.failed)
+      return intl.formatMessage(formMessages.failed)
     }
   }
 
@@ -117,23 +120,15 @@ export function QuorumOverrideDialog({
       onClose={onClose}
     >
       <p className="touch:text-base">{intl.formatMessage(amt.overrideRules, terms)}</p>
-      <form.AppField
-        name="reason"
-        validators={{
-          onDynamic: ({ value }) =>
-            !value.trim()
-              ? intl.formatMessage(am.overrideReasonRequired)
-              : value.trim().length > MAX_OVERRIDE_REASON
-                ? tooLong
-                : undefined,
-        }}
-      >
-        {() => (
-          <NoteField
+      <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(MAX_OVERRIDE_REASON)) }}>
+        {(field) => (
+          <field.TextareaField
             label={intl.formatMessage(am.overrideReason)}
             hint={intl.formatMessage(amv.overrideReasonHint, { max: MAX_OVERRIDE_REASON })}
             required
             rows={3}
+            dir="auto"
+            controlClassName={noteControl(3)}
           />
         )}
       </form.AppField>

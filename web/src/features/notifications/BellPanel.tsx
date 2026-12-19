@@ -167,7 +167,7 @@ function Item({ item, onOpen }: { item: NotificationView; onOpen: () => void }) 
         className={cn('mt-1.5 size-1.5 shrink-0 rounded-full', item.read ? 'bg-transparent' : 'bg-primary')}
       />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className={cn('text-[13px] leading-4.5', item.read ? 'text-text-1' : 'font-semibold')}>
+        <span className={cn('text-meta leading-4.5', item.read ? 'text-text-1' : 'font-semibold')}>
           {item.read ? (
             text
           ) : (

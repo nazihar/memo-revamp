@@ -17,11 +17,9 @@ export const dm = defineMessages({
     id: 'memoPage.decide.remark.hint',
     defaultMessage: 'Goes on the note sheet with your name and position.',
   },
-  answerRequired: { id: 'memoPage.decide.answer.required', defaultMessage: 'Write your answer.' },
-  opinionRequired: { id: 'memoPage.decide.opinion.required', defaultMessage: 'Write your opinion.' },
-  reasonOptional: { id: 'memoPage.decide.reason.optional', defaultMessage: 'Reason (optional)' },
-  coveringNoteOptional: { id: 'memoPage.decide.coveringNote.optional', defaultMessage: 'Covering note (optional)' },
-  closingRemarkOptional: { id: 'memoPage.decide.closingRemark.optional', defaultMessage: 'Closing remark (optional)' },
+  reason: { id: 'memoPage.decide.reason', defaultMessage: 'Reason' },
+  coveringNote: { id: 'memoPage.decide.coveringNote', defaultMessage: 'Covering note' },
+  closingRemark: { id: 'memoPage.decide.closingRemark', defaultMessage: 'Closing remark' },
   keepIt: { id: 'memoPage.decide.discard.keep', defaultMessage: 'Keep it' },
   placeholderNoteSheet: {
     id: 'memoPage.decide.placeholder.noteSheet',
@@ -40,13 +38,11 @@ export const dm = defineMessages({
 })
 
 export const dmv = defineMessages<{
-  tooLong: { max: number }
   count: { count: number; max: number }
   chosen: { count: number; max: number }
   asked: { name: string; time: string }
   askedOpinions: { name: string; time: string }
 }>({
-  tooLong: { id: 'memoPage.decide.remark.tooLong', defaultMessage: 'At most {max, number} characters.' },
   count: { id: 'memoPage.decide.remark.count', defaultMessage: '{count, number} / {max, number}' },
   chosen: { id: 'memoPage.decide.refer.chosen', defaultMessage: '{count, number} of {max, number} chosen.' },
   asked: { id: 'memoPage.decide.asked', defaultMessage: '{name} asked · {time}' },

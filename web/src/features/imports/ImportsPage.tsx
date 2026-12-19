@@ -19,7 +19,16 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ComboboxSelect } from '@/components/ui/combobox'
-import { required, useAppForm, type Refusal } from '@/components/ui/form'
+import {
+  all,
+  atMost,
+  formatFormError,
+  formMessages,
+  required,
+  useAppForm,
+  type FormError,
+  type Refusal,
+} from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
 import { newIdempotencyKey } from '@/lib/idempotency'
@@ -27,6 +36,20 @@ import { browserTimeZone, timeZoneOptions } from '@/lib/time-zones'
 import { answerText } from './codes'
 import { stateLabels, stateTone } from './format'
 import { im } from './messages'
+
+/** The server's limits on a batch's settings (`ImportBatches`). */
+const NAME_MAX = 200
+const CODE_MAX = 20
+const SOURCE_CODE = /^[A-Z0-9][A-Z0-9-]*$/
+const NUMBER_PREFIX = /^[A-Za-z0-9][A-Za-z0-9/._-]*$/
+
+/** A format check: [pattern] or the server's words for [code]. An empty value passes. */
+function format(pattern: RegExp, words: () => string) {
+  return ({ value }: { value: unknown }): FormError | undefined => {
+    const text = typeof value === 'string' ? value.trim() : ''
+    return text === '' || pattern.test(text) ? undefined : words()
+  }
+}
 
 /**
  * `/admin/imports` (ux-review L1, redesign E07 T11): the batches, newest first, each opening its page; New batch and
@@ -203,7 +226,17 @@ export function BatchSettingsDialog({
       if (problem?.errors?.length) {
         return {
           fields: Object.fromEntries(
-            problem.errors.map((e) => [e.field, e.code ? answerText(intl, e.code) : e.message] as const),
+            problem.errors.map(
+              (e) =>
+                [
+                  e.field,
+                  e.code === 'TOO_LONG'
+                    ? (formatFormError(intl, { ...formMessages.atMost, values: { max: NAME_MAX } }) ?? e.message)
+                    : e.code
+                      ? answerText(intl, e.code)
+                      : e.message,
+                ] as const,
+            ),
           ),
         }
       }
@@ -222,10 +255,19 @@ export function BatchSettingsDialog({
       onSubmit={save}
       onClose={onClose}
     >
-      <form.AppField name="name" validators={{ onDynamic: required }}>
-        {(field) => <field.TextField label={intl.formatMessage(im.name)} required maxLength={200} />}
+      <form.AppField name="name" validators={{ onDynamic: all(required, atMost(NAME_MAX)) }}>
+        {(field) => <field.TextField label={intl.formatMessage(im.name)} required />}
       </form.AppField>
-      <form.AppField name="sourceCode" validators={{ onDynamic: required }}>
+      <form.AppField
+        name="sourceCode"
+        validators={{
+          onDynamic: all(
+            required,
+            atMost(CODE_MAX),
+            format(SOURCE_CODE, () => answerText(intl, 'SOURCE_CODE_INVALID')),
+          ),
+        }}
+      >
         {(field) => (
           <field.CustomField
             label={intl.formatMessage(im.sourceCode)}
@@ -237,7 +279,6 @@ export function BatchSettingsDialog({
                 {...p}
                 name={field.name}
                 dir="ltr"
-                maxLength={20}
                 className="w-48 uppercase"
                 value={field.state.value}
                 onBlur={field.handleBlur}
@@ -286,19 +327,26 @@ export function BatchSettingsDialog({
           </field.CustomField>
         )}
       </form.AppField>
-      <form.AppField name="numberPrefix">
+      <form.AppField
+        name="numberPrefix"
+        validators={{
+          onDynamic: all(
+            atMost(CODE_MAX),
+            format(NUMBER_PREFIX, () => answerText(intl, 'NUMBER_PREFIX_INVALID')),
+          ),
+        }}
+      >
         {(field) => (
           <field.CustomField
             label={intl.formatMessage(im.numberPrefix)}
             hint={intl.formatMessage(im.numberPrefixHint)}
-            optionalLabel={intl.formatMessage(im.optional)}
+            optional
           >
             {(p) => (
               <Input
                 {...p}
                 name={field.name}
                 dir="ltr"
-                maxLength={20}
                 className="w-48"
                 value={field.state.value}
                 onBlur={field.handleBlur}

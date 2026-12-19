@@ -31,6 +31,24 @@
 /* The shell's 860 px (Rules §5): below it the sidebar is a drawer (`max-shell:`); from it, a column (`shell:`). */
 @theme {
   --breakpoint-shell: 53.75rem;
+  /*
+   * The type scale (owner feedback 2026-12-19): every text size in the application is one of these steps, never a
+   * size set by hand (a test checks it).
+   * - text-xs 12 px: captions, hints, badges, counts, initials. Nothing is smaller.
+   * - text-meta 13 px: the second line of a list row, table notes, metadata beside a title.
+   * - text-sm 14 px: body text, controls, card titles and sub-section headings (h3, semibold).
+   * - text-base 16 px: lead text and section headings (h2, semibold); inputs on phones.
+   * - text-lg 18 px: dialog titles, and card titles in the committee room.
+   * - text-title 22 px: the page title (h1, `PageTitle`).
+   * - text-2xl 24 px and text-figure 28 px: the big numbers of Home and the dashboards (24 on phones, 28 from 640 px).
+   * The committee room reads in `text-room` (17 px, below).
+   */
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: calc(1.125 / 0.8125);
+  --text-title: 1.375rem;
+  --text-title--line-height: calc(1.75 / 1.375);
+  --text-figure: 1.75rem;
+  --text-figure--line-height: calc(2.25 / 1.75);
 }
 
 @theme inline {
@@ -133,6 +151,103 @@
      * takes `min-w-0` to shrink below its longest one.
      */
     overflow-wrap: break-word;
+  }
+
+  /*
+   * Everything that acts on a click shows the hand (owner feedback 2026-12-19): buttons, tabs, menu items, options,
+   * checkboxes, radios, switches and the labels that hold them. Tailwind v4 (like the browsers) leaves buttons with the
+   * arrow; `:where` keeps this at no specificity, so a class still wins. A disabled button takes no pointer events and
+   * keeps the arrow; a disabled box or option says not-allowed.
+   */
+  :where(
+    button,
+    [role='button'],
+    [role='tab'],
+    [role='menuitem'],
+    [role='menuitemcheckbox'],
+    [role='menuitemradio'],
+    [role='option'],
+    [role='checkbox'],
+    [role='radio'],
+    [role='switch'],
+    summary,
+    select,
+    input:is(
+      [type='checkbox'],
+      [type='radio'],
+      [type='file'],
+      [type='color'],
+      [type='submit'],
+      [type='button'],
+      [type='reset']
+    ),
+    label:has(input:is([type='checkbox'], [type='radio']), [role='checkbox'], [role='radio'], [role='switch'])
+  ) {
+    cursor: pointer;
+  }
+  :where(
+    button,
+    [role='button'],
+    [role='tab'],
+    [role='menuitem'],
+    [role='menuitemcheckbox'],
+    [role='menuitemradio'],
+    [role='option'],
+    [role='checkbox'],
+    [role='radio'],
+    [role='switch'],
+    select,
+    input
+  ):is(:disabled, [aria-disabled='true'], [data-disabled]) {
+    cursor: not-allowed;
+  }
+
+  /*
+   * Slim scrollbars everywhere (the page, the sidebar, tables, sheets, menus), in the look of shadcn's ScrollArea: a
+   * rounded thumb on no track, without arrow buttons, a shade darker under the pointer. CSS only, so scrolling stays the
+   * browser's own (keyboard, wheel, touch, screen readers). The thumb stays visible rather than appearing on hover: a
+   * reader should see there is more below (AGENTS.md §3.7). The colours follow the theme through --muted-foreground.
+   *
+   * Chrome, Edge and Safari take the ::-webkit-scrollbar rules: a 10 px strip with a 5 px thumb that widens to 8 px under
+   * the pointer. Chrome ignores them on any element with `scrollbar-width` or `scrollbar-color` set, so those standard
+   * properties are given to Firefox alone, which supports only them (a thin bar in the same colours). In this layer,
+   * `no-scrollbar` and `.base-ui-disable-scrollbar` still hide a bar where one is not wanted.
+   */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+    background-color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+  }
+  /* 5 px at rest in the 10 px strip (3 + 2 px of transparent border: whole pixels, so it does not round to 6). */
+  ::-webkit-scrollbar-thumb:vertical {
+    border-left-width: 3px;
+  }
+  ::-webkit-scrollbar-thumb:horizontal {
+    border-top-width: 3px;
+  }
+  /* Under the pointer or while dragged it widens to 8 px and darkens, so it is easy to take hold of. */
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    border-width: 1px;
+    background-color: color-mix(in oklab, var(--muted-foreground) 75%, transparent);
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+  @supports (-moz-appearance: none) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
+    }
   }
   *,
   ::before,

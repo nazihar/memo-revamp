@@ -8,7 +8,7 @@ import type { MemoView, RecordVersionView } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { required, useAppForm } from '@/components/ui/form'
+import { all, atMost, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { holds, useMyAccess } from '@/features/access/access'
@@ -166,7 +166,7 @@ export function FinalRecord({
       className="flex flex-col gap-3 rounded-lg border border-border-strong bg-card px-4 py-3.5 text-card-foreground shadow-xs"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="final-record" className="text-sm font-semibold">
+        <h2 id="final-record" className="text-base font-semibold">
           {intl.formatMessage(m.title)}
         </h2>
         {intl.locale !== 'en' ? (
@@ -178,7 +178,7 @@ export function FinalRecord({
           <span aria-hidden="true" className="size-10 shrink-0 rounded-md bg-muted" />
           <div role="status" className="flex flex-1 flex-col gap-2">
             <span className="text-sm font-medium">{intl.formatMessage(rm.preparing)}</span>
-            <span className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(rm.preparingText)}</span>
+            <span className="text-meta text-muted-foreground">{intl.formatMessage(rm.preparingText)}</span>
             <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-muted">
               <span className="block h-full w-2/5 animate-pulse rounded-full bg-border-strong" />
             </span>
@@ -186,7 +186,7 @@ export function FinalRecord({
         </div>
       ) : null}
       {data.state === 'FAILED' && !current ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-md border border-status-danger-border bg-status-danger-bg px-3 py-2.5 text-[0.8125rem] text-status-danger-fg">
+        <div className="flex flex-wrap items-center gap-3 rounded-md border border-status-danger-border bg-status-danger-bg px-3 py-2.5 text-meta text-status-danger-fg">
           <p role="alert" className="flex-[1_1_16rem]">
             {intl.formatMessage(m.failed)}
           </p>
@@ -227,7 +227,7 @@ export function FinalRecord({
       ) : null}
       {earlier.length > 0 ? (
         <div className="border-t pt-3 text-sm">
-          <h3 className="text-[0.8125rem] font-semibold">{intl.formatMessage(m.earlier)}</h3>
+          <h3 className="text-sm font-semibold">{intl.formatMessage(m.earlier)}</h3>
           <ul className="mt-1 flex flex-col gap-1">
             {earlier.map((v) => (
               <li key={v.version} className="flex flex-wrap items-center justify-between gap-2 text-muted-foreground">
@@ -322,7 +322,7 @@ function CurrentRecord({
       <div className="flex flex-wrap items-center gap-3">
         <span
           aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-md bg-status-danger-bg text-[10px] font-bold tracking-wide text-status-danger-fg"
+          className="flex size-10 shrink-0 items-center justify-center rounded-md bg-status-danger-bg text-xs font-bold tracking-wide text-status-danger-fg"
         >
           {intl.formatMessage(tm.kindPdf)}
         </span>
@@ -415,8 +415,8 @@ function RegenerateDialog({
       onSubmit={({ reason }) => onSubmit(reason.trim())}
       onClose={onClose}
     >
-      <form.AppField name="reason" validators={{ onDynamic: required }}>
-        {(field) => <field.TextareaField label={intl.formatMessage(m.reason)} required maxLength={500} rows={3} />}
+      <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(500)) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(m.reason)} required rows={3} />}
       </form.AppField>
     </FormDialog>
   )

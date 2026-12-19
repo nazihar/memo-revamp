@@ -93,7 +93,7 @@ test('form template: server field error focuses the field; unsaved changes ask b
   await code.fill('TAKEN')
   await expect(page.getByText('You have unsaved changes.')).toBeVisible()
   await page.getByRole('button', { name: 'Save changes' }).click()
-  await expect(page.getByText('This code is already used by another unit.')).toBeVisible()
+  await expect(page.getByText('Already in use.')).toBeVisible()
   await expect(code).toBeFocused()
   await expect(code).toHaveAttribute('aria-invalid', 'true')
 
@@ -155,7 +155,7 @@ test('form dialog: "Required." under each missing field, a field refusal under i
   await name.fill('Credit Risk')
   await code.fill('TAKEN')
   await code.press('Enter')
-  await expect(dialog.getByText('This code is already used by another unit.')).toBeVisible()
+  await expect(dialog.getByText('Already in use.')).toBeVisible()
   await expect(code).toBeFocused()
   await expect(dialog.getByRole('alert')).toHaveCount(0)
 
@@ -209,10 +209,10 @@ test('admin kit: the list filters to "No … matches." and back; sending a versi
   await expect(
     section.getByRole('navigation', { name: 'People and access' }).getByRole('link', { name: 'Users' }),
   ).toHaveAttribute('aria-current', 'page')
-  const filter = section.getByRole('searchbox', { name: 'Filter by name or code' })
+  const filter = section.getByRole('searchbox', { name: 'Search memo types' })
   await filter.fill('zzz')
   await expect(section.getByText('No memo type matches.')).toBeVisible()
-  await section.getByRole('button', { name: 'Clear the filter' }).click()
+  await section.getByRole('button', { name: 'Clear filters' }).click()
   await expect(section.getByRole('table', { name: 'Memo types' })).toBeVisible()
   await section.getByRole('tab', { name: /^Switched off/ }).click()
   await expect(section.getByRole('table', { name: 'Memo types' }).getByRole('row')).toHaveCount(3)
@@ -226,7 +226,7 @@ test('admin kit: the list filters to "No … matches." and back; sending a versi
   await section.getByRole('button', { name: 'Send back' }).click()
   const dialog = page.getByRole('dialog', { name: 'Send version 5 back?' })
   await dialog.getByRole('button', { name: 'Send back' }).click()
-  await expect(dialog.getByText('Say what needs to change.')).toBeVisible()
+  await expect(dialog.getByText('Required.')).toBeVisible()
   await expect(dialog.getByRole('textbox', { name: /Remark/ })).toBeFocused()
   await app.checkA11y()
   await dialog.getByRole('textbox', { name: /Remark/ }).fill('Add two decimals.')

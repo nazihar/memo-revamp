@@ -69,7 +69,7 @@ export function MemoHistory({ memo }: { memo: MemoView }) {
         {rows.map((row) => (
           <li
             key={row.key}
-            className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-b border-hover py-2 text-[0.8125rem] last:border-b-0"
+            className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-b border-hover py-2 text-meta last:border-b-0"
           >
             <time dateTime={row.at} className="w-32 shrink-0 text-muted-foreground tabular-nums">
               {intl.formatDate(row.at, { dateStyle: 'medium', timeStyle: 'short' })}

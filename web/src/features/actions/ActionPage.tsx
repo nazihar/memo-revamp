@@ -33,6 +33,8 @@ import { actionRefusal, staleRefusal } from './problems'
 import { RagBadge } from './RagBadge'
 import { Timeline } from './Timeline'
 import { day, dayOf, ownerWords, referenceWords } from './words'
+import { PageTitle } from '@/components/page/PageHeader'
+import { useConfirm } from '@/components/ui/confirm'
 
 type Open = Exclude<ActionKey, 'start' | 'clearColour'>
 
@@ -63,6 +65,7 @@ export function ActionPage({ actionId }: { actionId: string }) {
   // What the page last said, and a count that moves focus to it each time (after the dialog returned focus to its opener).
   const [said, setSaid] = useState({ text: '', times: 0 })
   const [busy, setBusy] = useState(false)
+  const [confirm, confirmDialog] = useConfirm()
   const saidRef = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
     if (said.times > 0) saidRef.current?.focus()
@@ -140,7 +143,14 @@ export function ActionPage({ actionId }: { actionId: string }) {
   }
   const pick = (key: ActionKey) => {
     if (key === 'start') void start()
-    else if (key === 'clearColour') void clearColour()
+    else if (key === 'clearColour')
+      confirm({
+        title: intl.formatMessage(ao.clearColourTitle),
+        description: intl.formatMessage(ao.clearColourText),
+        confirmLabel: intl.formatMessage(ao.clearColourConfirm),
+        destructive: true,
+        onConfirm: () => void clearColour(),
+      })
     else setOpen(key)
   }
 
@@ -176,9 +186,9 @@ export function ActionPage({ actionId }: { actionId: string }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-              <h1 id="action-title" dir="auto" className="text-xl font-semibold tracking-tight">
+              <PageTitle id="action-title" dir="auto">
                 {a.title}
-              </h1>
+              </PageTitle>
               <RagBadge rag={a.rag} />
               {a.priority === 'HIGH' ? <Badge tone="warn">{intl.formatMessage(am.priorityHigh)}</Badge> : null}
             </div>
@@ -228,14 +238,14 @@ export function ActionPage({ actionId }: { actionId: string }) {
               {a.context ? (
                 <blockquote
                   dir="auto"
-                  className="border-s-[3px] border-border-strong ps-3 text-[0.9375rem] leading-[23px] whitespace-pre-line"
+                  className="border-s-[3px] border-border-strong ps-3 text-base leading-[23px] whitespace-pre-line"
                 >
                   {intl.formatMessage(am.quoted, { text: a.context })}
                 </blockquote>
               ) : null}
               {a.description ? (
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-[0.8125rem] font-medium">{intl.formatMessage(am.details)}</span>
+                  <span className="text-meta font-medium">{intl.formatMessage(am.details)}</span>
                   <p dir="auto" className="text-sm whitespace-pre-line">
                     {a.description}
                   </p>
@@ -280,6 +290,7 @@ export function ActionPage({ actionId }: { actionId: string }) {
           onStale={() => void reload()}
         />
       ) : null}
+      {confirmDialog}
     </article>
   )
 }
@@ -287,7 +298,7 @@ export function ActionPage({ actionId }: { actionId: string }) {
 /** The line under the title; each part carries its dot in front, and the dot that starts a line is clipped. */
 function Meta({ parts }: { parts: ReactNode[] }) {
   return (
-    <p className="overflow-hidden text-[0.8125rem] text-muted-foreground">
+    <p className="overflow-hidden text-meta text-muted-foreground">
       <span className="-ms-5 flex flex-wrap gap-y-1">
         {parts.map((part, i) => (
           <span key={i} className="flex min-w-0">
@@ -304,7 +315,7 @@ function Meta({ parts }: { parts: ReactNode[] }) {
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[108px_1fr] gap-2.5 py-2.5 first:pt-0 last:pb-0">
-      <dt className="text-[0.8125rem] text-muted-foreground">{label}</dt>
+      <dt className="text-meta text-muted-foreground">{label}</dt>
       <dd className="min-w-0 break-words">{children}</dd>
     </div>
   )
@@ -326,7 +337,7 @@ function About({ action: a }: { action: ActionResponse }) {
       <dl className="flex flex-col divide-y divide-border/60 text-sm">
         <Row label={intl.formatMessage(am.aboutReference)}>
           {a.reference ? (
-            <span className="font-mono text-[0.8125rem]">{referenceWords(intl, a.reference)}</span>
+            <span className="font-mono text-meta">{referenceWords(intl, a.reference)}</span>
           ) : (
             intl.formatMessage(am.referencePending)
           )}

@@ -248,7 +248,7 @@ function SidebarMenuLabel({ className, ...props }: ComponentProps<'span'>) {
 }
 
 /**
- * A count on the entry's end (the Inbox, E04); not shown when collapsed. Hidden from screen readers: put the count in
+ * A count on the entry's end (the Inbox, E04), in the kit's Count look (count.tsx); not shown when collapsed. Hidden from screen readers: put the count in
  * words in the entry's label ("Inbox, 8 waiting for you"), which stays when the sidebar collapses.
  */
 function SidebarMenuBadge({ className, ...props }: ComponentProps<'span'>) {
@@ -257,7 +257,7 @@ function SidebarMenuBadge({ className, ...props }: ComponentProps<'span'>) {
       data-slot="sidebar-menu-badge"
       aria-hidden="true"
       className={cn(
-        'shrink-0 text-xs font-medium text-sidebar-foreground tabular-nums group-data-[collapsible=icon]/sidebar:hidden',
+        'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-chip px-1.5 text-xs font-medium text-text-2 tabular-nums group-data-[collapsible=icon]/sidebar:hidden',
         className,
       )}
       {...props}

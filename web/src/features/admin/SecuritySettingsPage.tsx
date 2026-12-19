@@ -172,7 +172,6 @@ function SecurityForm({ view }: { view: SecuritySettingsView }) {
                 // Two choices that stay in view: radios (redesign E02 T6b, design §5).
                 <field.RadioField
                   label={intl.formatMessage(sm.mfa)}
-                  required
                   options={[
                     { value: 'all', label: intl.formatMessage(sm.mfaAll) },
                     { value: 'admins', label: intl.formatMessage(sm.mfaAdmins) },

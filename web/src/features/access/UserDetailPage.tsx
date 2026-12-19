@@ -1,7 +1,7 @@
 import { useSelector } from '@tanstack/react-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
+import { Briefcase, Plus, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
@@ -16,7 +16,8 @@ import {
 import { grantRole, revokeGrant, setClearance } from '@/api/generated/sdk.gen'
 import type { AdminUser, Grant, OrgUserPosition } from '@/api/generated/types.gen'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
-import { LoadingState, pageStateFor } from '@/components/page/States'
+import { RowActions } from '@/components/page/RowActions'
+import { EmptyState, LoadingState, pageStateFor } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { required, useAppForm } from '@/components/ui/form'
@@ -25,7 +26,6 @@ import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/c
 import { useToast } from '@/components/ui/toast-context'
 import {
   displayName,
-  initialsOf,
   isEnding,
   userActionLabel,
   userActionsFor,
@@ -38,6 +38,8 @@ import { useWithStepUp } from '@/features/auth/step-up-context'
 import { cn } from '@/lib/utils'
 import { holds, PERMISSION, useMyAccess } from './access'
 import { accessRefusal, am, amv, catalogueLabel } from './access-messages'
+import { PageTitle } from '@/components/page/PageHeader'
+import { Initials } from '@/components/ui/initials'
 
 /** Header buttons at most (design §4.2): with more actions, the first stays a button and the rest go in ⋯. */
 const MAX_BUTTONS = 2
@@ -136,17 +138,20 @@ export function UserDetailPage({ userId }: { userId: string }) {
       id: 'actions',
       phone: 'actions',
       header: () => <span className="sr-only">{intl.formatMessage(am.colActions)}</span>,
+      // The row's one action (owner feedback 2026-12-19): an outline button at the row's end.
       cell: ({ row }) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-label={intl.formatMessage(amv.revokeFor, { role: roleName(row.original) })}
-          onClick={() => {
-            setRevoking(row.original)
-          }}
-        >
-          {intl.formatMessage(am.revoke)}
-        </Button>
+        <RowActions>
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={intl.formatMessage(amv.revokeFor, { role: roleName(row.original) })}
+            onClick={() => {
+              setRevoking(row.original)
+            }}
+          >
+            {intl.formatMessage(am.revoke)}
+          </Button>
+        </RowActions>
       ),
     },
   ]
@@ -159,23 +164,12 @@ export function UserDetailPage({ userId }: { userId: string }) {
   return (
     <section aria-labelledby="user-title">
       <div className="mb-5 flex flex-wrap items-start gap-4">
-        <span
-          aria-hidden="true"
-          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-muted text-base font-medium text-text-2"
-        >
-          {initialsOf(person.displayName)}
-        </span>
+        <Initials name={person.displayName} size="lg" />
         <div className="min-w-0 flex-[1_1_16rem]">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 id="user-title" className="text-[1.375rem] font-semibold leading-tight">
-              {displayName(intl, person, self)}
-            </h1>
+            <PageTitle id="user-title">{displayName(intl, person, self)}</PageTitle>
             <UserStatusBadge status={person.status} />
-            {person.tenantAdmin ? (
-              <Badge tone="muted" icon={null}>
-                {intl.formatMessage(um.admin)}
-              </Badge>
-            ) : null}
+            {person.tenantAdmin ? <Badge tone="muted">{intl.formatMessage(um.admin)}</Badge> : null}
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {[person.email, intl.formatMessage(am.userLead)].join(' · ')}
@@ -243,7 +237,13 @@ export function UserDetailPage({ userId }: { userId: string }) {
           getRowId={(a) => a.id}
           state={assignments.isPending ? 'loading' : assignments.isError ? 'error' : 'ready'}
           error={{ error: assignments.error, onRetry: () => void assignments.refetch() }}
-          empty={intl.formatMessage(am.noPositions)}
+          empty={
+            <EmptyState
+              icon={Briefcase}
+              title={intl.formatMessage(am.noPositions)}
+              description={intl.formatMessage(am.noPositionsLead)}
+            />
+          }
         />
       </section>
 
@@ -254,7 +254,6 @@ export function UserDetailPage({ userId }: { userId: string }) {
               {intl.formatMessage(am.roles)}
             </h2>
             <Button
-              variant="outline"
               className="ms-auto"
               onClick={() => {
                 setDialog('grant')
@@ -271,7 +270,13 @@ export function UserDetailPage({ userId }: { userId: string }) {
             getRowId={(g) => g.id}
             state={access.isPending ? 'loading' : access.isError ? 'error' : 'ready'}
             error={{ error: access.error, onRetry: () => void access.refetch() }}
-            empty={intl.formatMessage(am.noRoles)}
+            empty={
+              <EmptyState
+                icon={ShieldCheck}
+                title={intl.formatMessage(am.noRolesTitle)}
+                description={intl.formatMessage(am.noRoles)}
+              />
+            }
             note={intl.formatMessage(am.userRolesNote)}
           />
         </section>
@@ -507,7 +512,8 @@ function ClearanceDialog({ userId, current, onClose }: { userId: string; current
       }}
       onClose={onClose}
     >
-      <form.AppField name="levelId" validators={{ onDynamic: required }}>
+      {/* Always a level chosen (the current one to start with), so neither `required` nor "(optional)". */}
+      <form.AppField name="levelId">
         {(field) => (
           <field.RadioField
             label={intl.formatMessage(am.clearance)}
@@ -517,11 +523,7 @@ function ClearanceDialog({ userId, current, onClose }: { userId: string; current
               label: (
                 <span className="flex flex-wrap items-center gap-2">
                   {l.name}
-                  {l.id === current ? (
-                    <Badge tone="muted" icon={null}>
-                      {intl.formatMessage(am.current)}
-                    </Badge>
-                  ) : null}
+                  {l.id === current ? <Badge tone="muted">{intl.formatMessage(am.current)}</Badge> : null}
                 </span>
               ),
               ...(l.description ? { detail: l.description } : {}),

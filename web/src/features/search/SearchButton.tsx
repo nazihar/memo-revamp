@@ -101,11 +101,11 @@ export function SearchButton() {
           onClick={show}
           className="flex h-8 w-full min-w-0 items-center gap-2 rounded-lg border bg-background ps-2.5 pe-1.5 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring touch:h-11"
         >
-          <Search aria-hidden="true" className="size-3.5 shrink-0" />
+          <Search aria-hidden="true" className="size-4 shrink-0" />
           <span className="min-w-0 flex-1 truncate text-start">{intl.formatMessage(sbm.button)}</span>
           <kbd
             aria-hidden="true"
-            className="shrink-0 rounded border bg-muted px-1.5 font-mono text-[11px] leading-4 text-muted-foreground"
+            className="shrink-0 rounded border bg-muted px-1.5 font-mono text-xs leading-4 text-muted-foreground"
           >
             {shortcut}
           </kbd>

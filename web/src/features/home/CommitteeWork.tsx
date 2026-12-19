@@ -86,7 +86,7 @@ function Committee({ committee }: { committee: CommitteeWorkItem }) {
             {forum.name}
           </Link>
         </h3>
-        <span className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(cw.secretary)}</span>
+        <span className="text-meta text-muted-foreground">{intl.formatMessage(cw.secretary)}</span>
       </div>
       <ul aria-labelledby={id}>
         {LINES.filter((line) => counts[line.count] > 0).map((line) => (
@@ -131,14 +131,14 @@ function Line({
         id={`${id}-n`}
         className={cn(
           'inline-flex h-6 min-w-7 shrink-0 items-center justify-center rounded-full border px-1.5',
-          'text-[0.8125rem] font-semibold tabular-nums',
+          'text-meta font-semibold tabular-nums',
           PILL[line.tone],
         )}
       >
         {intl.formatNumber(count)}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span id={`${id}-w`} className="text-[0.8125rem] font-medium max-sm:text-sm">
+        <span id={`${id}-w`} className="text-meta font-medium max-sm:text-sm">
           {intl.formatMessage(cwLines[line.count], { count })}
         </span>
         {when ? (

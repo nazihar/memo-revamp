@@ -1,6 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Download, Plus } from 'lucide-react'
+import { Download, ListChecks, Plus, SearchX } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { getForumActionsInfiniteOptions, listForumMeetingsOptions } from '@/api/generated/@tanstack/react-query.gen'
@@ -8,12 +8,11 @@ import { askForActionUpdates, exportForumActions } from '@/api/generated/sdk.gen
 import type { ActionSummary, ForumResponse } from '@/api/generated/types.gen'
 import { isProblem, PROBLEM, type Problem } from '@/api/http'
 import { DataTable, type DataTableColumn, type ShowMoreState } from '@/components/page/DataTable'
-import { FilterButton } from '@/components/page/FilterButton'
+import { FilterButton, FilterOptions } from '@/components/page/FilterButton'
 import { SortButton } from '@/components/page/SortButton'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { RadioField } from '@/components/ui/radio-field'
 import { useToast } from '@/components/ui/toast-context'
 import { useMe } from '@/features/auth/session'
 import { ListFilters } from '@/features/inbox/ListFilters'
@@ -29,6 +28,7 @@ import { ao } from './messages'
 import { officerRefusal } from './problems'
 import { refreshActions, todayIso } from './shared'
 import { PAGE, statusQuery, type StatusChoice, type TrackerQuery, type TrackerSort } from './tracker-query'
+import { useConfirm } from '@/components/ui/confirm'
 
 type Query = TrackerQuery
 type Sort = TrackerSort
@@ -64,6 +64,7 @@ export function Tracker({ forum, meeting }: { forum: ForumResponse; meeting?: st
   const [creating, setCreating] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [asking, setAsking] = useState(false)
+  const [confirm, confirmDialog] = useConfirm()
   const [askedNow, setAskedNow] = useState(false)
   const [askKey, setAskKey] = useState(() => newIdempotencyKey())
   const [said, setSaid] = useState({ text: '', times: 0 })
@@ -181,14 +182,16 @@ export function Tracker({ forum, meeting }: { forum: ForumResponse; meeting?: st
         setOwner(undefined)
       }}
       className="w-80"
+      flush
     >
       {(close) => (
-        <div className="flex flex-col gap-3">
-          <RadioField<OwnerKind>
-            aria-label={intl.formatMessage(ao.filterOwner)}
-            value={ownerKind ?? null}
-            onValueChange={(next) => {
-              setOwnerKind(next)
+        <div className="flex flex-col">
+          <FilterOptions
+            label={intl.formatMessage(ao.filterOwner)}
+            kind="one"
+            value={ownerKind ? [ownerKind] : []}
+            onChange={([next]) => {
+              setOwnerKind(next as OwnerKind)
               setOwner(undefined)
               if (next === 'ME') close()
             }}
@@ -199,7 +202,7 @@ export function Tracker({ forum, meeting }: { forum: ForumResponse; meeting?: st
             ]}
           />
           {ownerKind === 'PERSON' || ownerKind === 'POSITION' ? (
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-1.5 border-t p-2.5">
               <Label htmlFor={ownerId}>{intl.formatMessage(ao.ownerWho)}</Label>
               <PeoplePicker
                 key={ownerKind}
@@ -220,65 +223,83 @@ export function Tracker({ forum, meeting }: { forum: ForumResponse; meeting?: st
 
   return (
     <section aria-label={intl.formatMessage(ao.trackerTitle, { name: forum.name })} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <ListFilters
-          label={intl.formatMessage(ao.findActions)}
-          words={term}
-          wordsLabel={intl.formatMessage(ao.search)}
-          placeholder={intl.formatMessage(ao.search)}
-          onWords={setTerm}
-          filters={[
-            {
-              id: 'status',
-              label: intl.formatMessage(ao.filterStatus),
-              kind: 'one',
-              options: CHOICES.map((c) => ({
-                value: c,
-                label: statusLabel(c),
-                ...(counted && c in TOTAL_OF ? { count: totals[TOTAL_OF[c as keyof typeof TOTAL_OF]] } : {}),
-              })),
-              value: status ? [status] : [],
-              onChange: (values) => {
-                setStatus(CHOICES.find((c) => c === values[values.length - 1]))
+      {/* The filters, the sort at their end, then the officers' buttons with New action last (owner feedback 2026-12-19:
+          in a tab, its create action ends the tab's toolbar). */}
+      <div className="flex flex-wrap items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <ListFilters
+            label={intl.formatMessage(ao.findActions)}
+            words={term}
+            wordsLabel={intl.formatMessage(ao.search)}
+            placeholder={intl.formatMessage(ao.searchPlaceholder)}
+            onWords={setTerm}
+            filters={[
+              {
+                id: 'status',
+                label: intl.formatMessage(ao.filterStatus),
+                kind: 'one',
+                options: CHOICES.map((c) => ({
+                  value: c,
+                  label: statusLabel(c),
+                  ...(counted && c in TOTAL_OF ? { count: totals[TOTAL_OF[c as keyof typeof TOTAL_OF]] } : {}),
+                })),
+                value: status ? [status] : [],
+                onChange: (values) => {
+                  setStatus(CHOICES.find((c) => c === values[values.length - 1]))
+                },
+                className: 'w-72',
               },
-              className: 'w-72',
-            },
-            {
-              id: 'meeting',
-              label: intl.formatMessage(ao.filterMeeting),
-              kind: 'one',
-              options: (meetings.data?.items ?? []).map((mt) => ({
-                value: mt.id,
-                label:
-                  mt.label ?? mt.title ?? intl.formatDate(mt.startsAt, { dateStyle: 'medium', timeZone: mt.timeZone }),
-              })),
-              value: meetingId ? [meetingId] : [],
-              onChange: (values) => {
-                setMeetingId(values[values.length - 1] ?? '')
+              {
+                id: 'meeting',
+                label: intl.formatMessage(ao.filterMeeting),
+                kind: 'one',
+                options: (meetings.data?.items ?? []).map((mt) => ({
+                  value: mt.id,
+                  label:
+                    mt.label ??
+                    mt.title ??
+                    intl.formatDate(mt.startsAt, { dateStyle: 'medium', timeZone: mt.timeZone }),
+                })),
+                value: meetingId ? [meetingId] : [],
+                onChange: (values) => {
+                  setMeetingId(values[values.length - 1] ?? '')
+                },
+                none: intl.formatMessage(ao.meetingNoneFound),
+                className: 'w-72',
               },
-              none: intl.formatMessage(ao.meetingNoneFound),
-              className: 'w-72',
-            },
-          ]}
-          extra={{ node: ownerButton, active: ownerOn }}
-          sort={
-            <SortButton<Sort>
-              value={sort}
-              onValueChange={setSort}
-              options={SORTS.map((s) => ({ value: s, label: intl.formatMessage(ao[`sort${s}`]) }))}
-            />
-          }
-          showLabel={intl.formatMessage(am.showActions, { count: matching })}
-          onClear={clearFilters}
-        />
+            ]}
+            extra={{ node: ownerButton, active: ownerOn }}
+            sort={
+              <SortButton<Sort>
+                value={sort}
+                onValueChange={setSort}
+                options={SORTS.map((s) => ({ value: s, label: intl.formatMessage(ao[`sort${s}`]) }))}
+              />
+            }
+            showLabel={intl.formatMessage(am.showActions, { count: matching })}
+            onClear={clearFilters}
+          />
+        </div>
         <div className="ms-auto flex flex-wrap items-center gap-2">
           {askable ? (
-            <Button variant="outline" disabled={asking} onClick={() => void ask()}>
+            <Button
+              variant="outline"
+              disabled={asking}
+              onClick={() => {
+                confirm({
+                  title: intl.formatMessage(ao.askUpdatesTitle),
+                  description: intl.formatMessage(ao.askUpdatesText),
+                  confirmLabel: intl.formatMessage(ao.askUpdatesConfirm),
+                  onConfirm: () => void ask(),
+                })
+              }}
+            >
               {intl.formatMessage(ao.askUpdates)}
             </Button>
           ) : can.askedToday || askedNow ? (
             <p className="text-sm text-muted-foreground">{intl.formatMessage(ao.askedToday)}</p>
           ) : null}
+          {confirmDialog}
           {can.export ? (
             <Button variant="outline" disabled={exporting} onClick={() => void download()}>
               <Download aria-hidden="true" />
@@ -316,21 +337,15 @@ export function Tracker({ forum, meeting }: { forum: ForumResponse; meeting?: st
       {items.length === 0 ? (
         filtered || term ? (
           <EmptyState
+            icon={SearchX}
             title={intl.formatMessage(ao.noneMatch)}
-            action={
-              <Button
-                variant="outline"
-                onClick={() => {
-                  clearFilters()
-                  setTerm('')
-                }}
-              >
-                {intl.formatMessage(ao.clearFilters)}
-              </Button>
-            }
+            onClearFilters={() => {
+              clearFilters()
+              setTerm('')
+            }}
           />
         ) : (
-          <EmptyState title={intl.formatMessage(ao.empty)} />
+          <EmptyState icon={ListChecks} title={intl.formatMessage(ao.empty)} />
         )
       ) : (
         <Rows

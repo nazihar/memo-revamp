@@ -2,9 +2,15 @@
 
 > Read at the start of every session; update at the end (see `AGENTS.md §0`). Keep this page short and current. Move history into the phase folder's `log.md`.
 
-**Last updated:** 2026-12-18 (UTC+06:00) by Claude (agent), the committee pages and the lists
+**Last updated:** 2026-12-19 (UTC+06:00) by Claude (agent), the owner's look-and-feel feedback
 
 ## Current position
+- **The owner's look-and-feel feedback, built live** (2026-12-19; branch `redesign/owner-feedback`, one PR, web only):
+  - Thin scrollbars; modals and sheets that animate; one date and time picker kit; one type scale.
+  - Tables and their toolbars in one kit; the pointer cursor on every button; one style for form validation.
+  - Schedule a meeting is now a page.
+  - Status colours: grey, blue, amber, green and red by meaning, and outcome colours on action buttons.
+  - Log: `web-redesign/epic-11-improvements/log/owner-feedback.md`.
 - **The committee pages and the lists, reviewed and built live with the owner** (2026-12-15..18; branch `redesign/memo-pages-2`, one PR):
   - One Committees page (Mine, All, Former); a committee's page with five tabs and About this committee.
   - The paper, the agenda builder, the meeting page, the declarations register, a resolution, the minutes, an action and the action taken report in one kit: a short title with the state, actions in the header, one banner for where it stands.

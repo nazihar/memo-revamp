@@ -1,6 +1,6 @@
 import { useIntl } from 'react-intl'
 import type { OrgUnit } from '@/api/generated/types.gen'
-import { required, useAppForm } from '@/components/ui/form'
+import { all, atMost, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { om, omv, orgRefusal, today } from './org-messages'
 import { PeoplePicker, type Picked } from './PeoplePicker'
@@ -41,10 +41,8 @@ export function UnitFormDialog({
         {(field) => <field.TextField label={intl.formatMessage(om.name)} required autoComplete="off" />}
       </form.AppField>
       {withCode ? (
-        <form.AppField name="code" validators={{ onDynamic: required }}>
-          {(field) => (
-            <field.TextField label={intl.formatMessage(om.code)} required autoComplete="off" maxLength={30} />
-          )}
+        <form.AppField name="code" validators={{ onDynamic: all(required, atMost(30)) }}>
+          {(field) => <field.TextField label={intl.formatMessage(om.code)} required autoComplete="off" />}
         </form.AppField>
       ) : null}
     </FormDialog>
@@ -184,8 +182,8 @@ export function PositionFormDialog({
       <form.AppField name="title" validators={{ onDynamic: required }}>
         {(field) => <field.TextField label={intl.formatMessage(om.positionTitle)} required autoComplete="off" />}
       </form.AppField>
-      <form.AppField name="code">
-        {(field) => <field.TextField label={intl.formatMessage(om.positionCode)} autoComplete="off" maxLength={30} />}
+      <form.AppField name="code" validators={{ onDynamic: atMost(30) }}>
+        {(field) => <field.TextField label={intl.formatMessage(om.code)} optional autoComplete="off" />}
       </form.AppField>
       <form.AppField name="head">
         {(field) => <field.CheckboxField label={intl.formatMessage(om.headOfUnit)} />}

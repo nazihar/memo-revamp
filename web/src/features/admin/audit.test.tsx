@@ -111,7 +111,7 @@ describe('the audit page', () => {
     await expectNoA11yViolations(container)
   }, 20_000)
 
-  it('says a period that ends before it starts under From, and keeps the last list', async () => {
+  it('says a period longer than a year under Dates, and keeps the last list', async () => {
     const user = userEvent.setup()
     const queries: URLSearchParams[] = []
     server.use(auditHandler([locked], queries))
@@ -119,12 +119,13 @@ describe('the audit page', () => {
 
     await screen.findByText('identity.user.locked', {}, { timeout: 10_000 })
     const asked = queries.length
-    const from = screen.getByRole('textbox', { name: 'From' })
-    await user.clear(from)
-    await user.type(from, '2030-01-01')
-    await user.tab()
-    expect(await screen.findByText('Choose a day on or before the To day.')).toBeInTheDocument()
-    expect(from).toHaveAttribute('aria-invalid', 'true')
+    await user.click(screen.getByRole('button', { name: /^Dates: / }))
+    const period = await screen.findByRole('textbox', { name: 'Dates' })
+    await user.clear(period)
+    await user.type(period, '2024-01-01 – 2026-01-01')
+    await user.keyboard('{Enter}')
+    expect(await screen.findByText('At most one year at a time.')).toBeInTheDocument()
+    expect(period).toHaveAttribute('aria-invalid', 'true')
     expect(queries).toHaveLength(asked)
     expect(screen.getByText('identity.user.locked')).toBeInTheDocument()
   }, 20_000)
@@ -135,13 +136,13 @@ describe('the audit page', () => {
     renderRoute('/admin/audit')
 
     await screen.findByText('identity.user.locked', {}, { timeout: 10_000 })
-    await user.type(screen.getByRole('textbox', { name: 'Action starts with' }), 'memo.')
+    await user.type(screen.getByRole('searchbox', { name: 'Search actions' }), 'memo.')
     expect(await screen.findByText('Nothing in this period.')).toBeInTheDocument()
     expect(screen.getByText('Try a longer period, or clear the filters.')).toBeInTheDocument()
     const clear = screen.getAllByRole('button', { name: 'Clear filters' })
     await user.click(clear[clear.length - 1]!)
     expect(await screen.findByText('identity.user.locked')).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Action starts with' })).toHaveValue('')
+    expect(screen.getByRole('searchbox', { name: 'Search actions' })).toHaveValue('')
   }, 20_000)
 
   it('exports in a dialog that warns when filters apply, and keeps a refusal inside it', async () => {
@@ -172,7 +173,7 @@ describe('the audit page', () => {
     expect(within(dialog).queryByTestId('audit-export-filtered')).not.toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
 
-    await user.type(screen.getByRole('textbox', { name: 'Action starts with' }), 'authz.')
+    await user.type(screen.getByRole('searchbox', { name: 'Search actions' }), 'authz.')
     await vi.waitFor(() => {
       expect(screen.queryByText('identity.user.locked')).not.toBeInTheDocument()
     })

@@ -35,11 +35,11 @@ export function Tray({ ask }: { ask: (s: SubmissionResponse) => void }) {
   return (
     <section aria-labelledby="agenda-tray" className="flex flex-col gap-3">
       <div className="flex flex-col gap-0.5">
-        <h2 id="agenda-tray" className="text-[0.9375rem] font-semibold">
+        <h2 id="agenda-tray" className="text-base font-semibold">
           {intl.formatMessage(apv.trayTitle, { count: list.length })}
         </h2>
         {list.length ? (
-          <p className="text-[0.8125rem] text-muted-foreground">
+          <p className="text-meta text-muted-foreground">
             {landing && canAdd
               ? intl.formatMessage(bmv.trayLead, { section: landing.title })
               : intl.formatMessage(bm.trayLead)}
@@ -83,7 +83,7 @@ export function Tray({ ask }: { ask: (s: SubmissionResponse) => void }) {
                 >
                   {s.memo?.subject ?? title}
                 </Link>
-                <span className="text-[0.8125rem] text-muted-foreground">{meta.join(' · ')}</span>
+                <span className="text-meta text-muted-foreground">{meta.join(' · ')}</span>
                 {canAdd ? (
                   <Button
                     variant="outline"

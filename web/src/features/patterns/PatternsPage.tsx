@@ -1,6 +1,6 @@
 import type { SortingState } from '@tanstack/react-table'
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { Download, Plus } from 'lucide-react'
+import { Download, Plus, Users } from 'lucide-react'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { defineMessages, useIntl, type IntlShape } from 'react-intl'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
@@ -11,10 +11,9 @@ import { TreePanel, type TreeNode } from '@/components/page/TreePanel'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
-import { required, useAppForm, type Refusal } from '@/components/ui/form'
+import { formMessages, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { SearchField } from '@/components/ui/search-field'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useToast } from '@/components/ui/toast-context'
 
@@ -50,8 +49,8 @@ const m = defineMessages({
   colName: { id: 'patterns.col.name', defaultMessage: 'Name' },
   colRole: { id: 'patterns.col.role', defaultMessage: 'Role' },
   colStatus: { id: 'patterns.col.status', defaultMessage: 'Status' },
-  filter: { id: 'patterns.filter', defaultMessage: 'Filter' },
-  filterHint: { id: 'patterns.filter.hint', defaultMessage: 'Name or email' },
+  search: { id: 'patterns.search', defaultMessage: 'Search users' },
+  searchPlaceholder: { id: 'patterns.search.placeholder', defaultMessage: 'Search name or email…' },
   details: { id: 'patterns.tab.details', defaultMessage: 'Details' },
   history: { id: 'patterns.tab.history', defaultMessage: 'History' },
   unitName: { id: 'patterns.unit.name', defaultMessage: 'Name' },
@@ -59,7 +58,6 @@ const m = defineMessages({
   unitCodeHint: { id: 'patterns.unit.code.hint', defaultMessage: 'Used in reference numbers. 2–10 letters.' },
   unitParent: { id: 'patterns.unit.parent', defaultMessage: 'Parent unit' },
   unitDescription: { id: 'patterns.unit.description', defaultMessage: 'Description' },
-  optional: { id: 'patterns.optional', defaultMessage: '(optional)' },
   save: { id: 'patterns.save', defaultMessage: 'Save changes' },
   discard: { id: 'patterns.discard', defaultMessage: 'Discard changes' },
   saved: { id: 'patterns.saved', defaultMessage: 'Changes saved' },
@@ -68,7 +66,6 @@ const m = defineMessages({
     defaultMessage: 'Code "TAKEN" is refused on the field; "LOCKED" is refused for the whole form.',
   },
   locked: { id: 'patterns.locked', defaultMessage: 'The unit is locked while its review is open.' },
-  codeTaken: { id: 'patterns.code.taken', defaultMessage: 'This code is already used by another unit.' },
   units: { id: 'patterns.units', defaultMessage: 'Units' },
   openDialog: { id: 'patterns.dialog.open', defaultMessage: 'Open dialog' },
   dialogTitle: { id: 'patterns.dialog.title', defaultMessage: 'Rename unit' },
@@ -86,6 +83,10 @@ const m = defineMessages({
   },
   deactivate: { id: 'patterns.deactivate', defaultMessage: 'Deactivate' },
   emptyTitle: { id: 'patterns.empty.title', defaultMessage: 'No users match these filters' },
+  emptyDescription: {
+    id: 'patterns.empty.description',
+    defaultMessage: 'Users whose name or email has the words show here.',
+  },
 })
 
 // Messages with placeholders are typed (react-intl 12).
@@ -184,21 +185,16 @@ function ListSection() {
         }
         className="mb-0"
       />
-      <div className="max-w-sm">
-        <Field label={intl.formatMessage(m.filter)} hint={intl.formatMessage(m.filterHint)}>
-          {(p) => (
-            <Input
-              {...p}
-              type="search"
-              value={filter}
-              onChange={(e) => {
-                setFilter(e.target.value)
-                setShown(PAGE)
-              }}
-            />
-          )}
-        </Field>
-      </div>
+      {/* The toolbar's search box (owner feedback 2026-12-19): no label over it, its name and placeholder say what it searches. */}
+      <SearchField
+        aria-label={intl.formatMessage(m.search)}
+        placeholder={intl.formatMessage(m.searchPlaceholder)}
+        value={filter}
+        onChange={(e) => {
+          setFilter(e.target.value)
+          setShown(PAGE)
+        }}
+      />
       <DataTable
         caption={intl.formatMessage(m.users)}
         columns={columns}
@@ -210,7 +206,16 @@ function ListSection() {
           setSorting(s)
           setShown(PAGE)
         }}
-        empty={<EmptyState title={intl.formatMessage(m.emptyTitle)} />}
+        empty={
+          <EmptyState
+            icon={Users}
+            title={intl.formatMessage(m.emptyTitle)}
+            description={intl.formatMessage(m.emptyDescription)}
+            onClearFilters={() => {
+              setFilter('')
+            }}
+          />
+        }
         more={{
           hasMore: shown < rows.length,
           loading: false,
@@ -230,7 +235,7 @@ function DetailSection() {
   const tab = search.tab === 'history' ? 'history' : 'details'
   return (
     <section aria-labelledby="patterns-detail" className="flex flex-col gap-3">
-      <h2 id="patterns-detail" className="text-lg font-semibold">
+      <h2 id="patterns-detail" className="text-base font-semibold">
         {intl.formatMessage(m.detail)}
       </h2>
       <Tabs
@@ -254,7 +259,7 @@ function DetailSection() {
 
 /** The server the gallery's forms pretend to talk to: "TAKEN" is refused on the code, "LOCKED" for the whole form. */
 function simulatedServer(intl: IntlShape, code: string): Refusal | undefined {
-  if (code.trim() === 'TAKEN') return { fields: { code: intl.formatMessage(m.codeTaken) } }
+  if (code.trim() === 'TAKEN') return { fields: { code: intl.formatMessage(formMessages.taken) } }
   if (code.trim() === 'LOCKED') return intl.formatMessage(m.locked)
   return undefined
 }
@@ -268,7 +273,7 @@ function FormSection() {
   return (
     <section aria-labelledby="patterns-form" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 id="patterns-form" className="text-lg font-semibold">
+        <h2 id="patterns-form" className="text-base font-semibold">
           {intl.formatMessage(m.form)}
         </h2>
         <form.Subscribe selector={(s) => s.isDirty}>{(dirty) => <UnsavedBanner visible={dirty} />}</form.Subscribe>
@@ -305,7 +310,7 @@ function FormSection() {
             {(field) => (
               <field.TextareaField
                 label={intl.formatMessage(m.unitDescription)}
-                optionalLabel={intl.formatMessage(m.optional)}
+                optional
                 className="md:col-span-2"
                 rows={3}
               />
@@ -387,7 +392,7 @@ function TreeSection() {
   }, [selected])
   return (
     <section aria-labelledby="patterns-tree" className="flex flex-col gap-3">
-      <h2 id="patterns-tree" className="text-lg font-semibold">
+      <h2 id="patterns-tree" className="text-base font-semibold">
         {intl.formatMessage(m.tree)}
       </h2>
       <div className="grid gap-4 md:grid-cols-[18rem_1fr]">
@@ -413,7 +418,7 @@ function DialogSection() {
   const [confirmOpen, setConfirmOpen] = useState(false)
   return (
     <section aria-labelledby="patterns-dialogs" className="flex flex-col gap-3">
-      <h2 id="patterns-dialogs" className="text-lg font-semibold">
+      <h2 id="patterns-dialogs" className="text-base font-semibold">
         {intl.formatMessage(m.dialogs)}
       </h2>
       <div className="flex flex-wrap gap-2">

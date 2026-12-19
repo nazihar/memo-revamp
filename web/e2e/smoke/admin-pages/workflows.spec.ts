@@ -18,7 +18,7 @@ for (const [width, height] of [
       await app.visit('/admin/workflows')
       await expect(page.getByRole('heading', { level: 1, name: 'Workflows' })).toBeVisible()
       await expect(page.getByRole('tab', { name: /^Changes in progress/ })).toBeVisible()
-      await page.getByRole('searchbox', { name: 'Filter by name or key' }).fill('credit')
+      await page.getByRole('searchbox', { name: 'Search workflows' }).fill('credit')
       await expect(page.getByRole('link', { name: 'Credit facility' })).toBeVisible()
       await page.getByRole('button', { name: 'Actions for Credit facility' }).click()
       await app.checkA11y()

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, Copy, Plus, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Copy, Plus, TriangleAlert, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
@@ -18,17 +18,20 @@ import { ReadOnlyFieldset } from '@/components/admin/read-only'
 import { DocViewer } from '@/components/doc-viewer/DocViewer'
 import { FileUpload } from '@/components/page/FileUpload'
 import { ErrorState, LoadingState } from '@/components/page/States'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
+import { Field, FieldError } from '@/components/ui/field'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { SimpleSelect } from '@/components/ui/select'
 import { useToast } from '@/components/ui/toast-context'
+import { cn } from '@/lib/utils'
 import { useTerms } from '@/features/terms/terms'
 import { fmm, fmmt, fmmv } from './minutes-messages'
 import { NumberInput } from './NumberInput'
+import { shownNumber, typedNumber } from './settings'
 import { templatePreview } from './template-preview'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx'
@@ -110,15 +113,14 @@ export function MinutesTab({
               label={intl.formatMessage(fmm.circulationDays)}
               hint={intl.formatMessage(fmm.circulationDaysHint)}
               error={errors['minutes/circulationWorkingDays']}
+              required
             >
               {(p) => (
                 <NumberInput
                   {...p}
-                  min={1}
-                  max={20}
-                  value={minutes.circulationWorkingDays}
+                  value={shownNumber(minutes.circulationWorkingDays)}
                   onChange={(v) => {
-                    set({ circulationWorkingDays: v ?? 0 })
+                    set({ circulationWorkingDays: typedNumber(v) })
                   }}
                 />
               )}
@@ -127,15 +129,14 @@ export function MinutesTab({
               label={intl.formatMessage(fmm.draftDays)}
               hint={intl.formatMessage(fmm.draftDaysHint)}
               error={errors['minutes/draftWorkingDays']}
+              required
             >
               {(p) => (
                 <NumberInput
                   {...p}
-                  min={1}
-                  max={30}
-                  value={minutes.draftWorkingDays}
+                  value={shownNumber(minutes.draftWorkingDays)}
                   onChange={(v) => {
-                    set({ draftWorkingDays: v ?? 0 })
+                    set({ draftWorkingDays: typedNumber(v) })
                   }}
                 />
               )}
@@ -186,12 +187,15 @@ export function MinutesTab({
 /** Radios in the kit's RadioGroup, named by the fieldset's legend ([labelledBy]). */
 function Choices<T extends string>({
   labelledBy,
+  errorId,
   disabled,
   value,
   choices,
   onChange,
 }: {
   labelledBy: string
+  /** The id of the problem under the radios: they say it and turn red. */
+  errorId?: string
   disabled: boolean
   value: T
   choices: readonly { value: T; label: string }[]
@@ -200,6 +204,7 @@ function Choices<T extends string>({
   return (
     <RadioGroup
       aria-labelledby={labelledBy}
+      aria-describedby={errorId}
       disabled={disabled}
       value={value}
       onValueChange={(next) => {
@@ -210,7 +215,7 @@ function Choices<T extends string>({
     >
       {choices.map((c) => (
         <Label key={c.value} className="font-normal">
-          <RadioGroupItem value={c.value} />
+          <RadioGroupItem value={c.value} aria-invalid={errorId ? true : undefined} />
           {c.label}
         </Label>
       ))}
@@ -264,115 +269,139 @@ function Numbering({
     // The body string stands for the numbering, so equal numberings do not ask again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [body])
-  const numberingErrors = Object.entries(errors).filter(([k]) => k.startsWith('minutes/resolutionNumbering'))
+  // Problems with the numbering (the editor's and the server's), each under what it is about.
+  const at = 'minutes/resolutionNumbering'
+  const partsError = errors[`${at}/parts`]
+  const resetError = errors[`${at}/reset`]
+  const fyError = errors[`${at}/fyStartMonth`]
 
   return (
     <section aria-labelledby="resolution-numbers" className="flex flex-col gap-3 border-t pt-4">
-      <h3 id="resolution-numbers" className="text-base font-semibold">
+      <h3 id="resolution-numbers" className="text-sm font-semibold">
         {intl.formatMessage(fmm.numbers)}
       </h3>
       <p className="text-xs text-muted-foreground">{intl.formatMessage(fmm.numbersLead)}</p>
-      <ol className="flex flex-col gap-2">
-        {parts.map((part, i) => {
-          const name = intl.formatMessage(PART_LABELS[part.kind])
-          return (
-            <li key={`${String(i)}-${part.kind}`} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
-              <span className="w-36 text-sm font-medium">{name}</span>
-              {part.kind === 'TEXT' ? (
-                <Input
-                  aria-label={name}
-                  dir="ltr"
-                  className="w-32"
-                  maxLength={20}
-                  value={part.text ?? ''}
-                  onChange={(e) => {
-                    setPart(i, { ...part, text: e.target.value })
-                  }}
-                />
-              ) : null}
-              {part.kind === 'YEAR' ? (
-                <SimpleSelect
-                  aria-label={intl.formatMessage(fmm.digits)}
-                  className="w-24"
-                  disabled={off}
-                  value={String(part.digits ?? 4)}
-                  onValueChange={(next) => {
-                    setPart(i, { ...part, digits: Number(next) })
-                  }}
-                  options={[
-                    { value: '4', label: YEAR_SAMPLE.long },
-                    { value: '2', label: YEAR_SAMPLE.short },
-                  ]}
-                />
-              ) : null}
-              {part.kind === 'FINANCIAL_YEAR' ? (
-                <SimpleSelect<'LONG' | 'SHORT'>
-                  aria-label={name}
-                  className="w-28"
-                  disabled={off}
-                  value={part.style ?? 'LONG'}
-                  onValueChange={(style) => {
-                    setPart(i, { ...part, style })
-                  }}
-                  options={[
-                    { value: 'LONG', label: intl.formatMessage(fmm.styleLong) },
-                    { value: 'SHORT', label: intl.formatMessage(fmm.styleShort) },
-                  ]}
-                />
-              ) : null}
-              {part.kind === 'SEQUENCE' ? (
-                <label className="flex items-center gap-2 text-sm">
-                  {intl.formatMessage(fmm.digits)}
-                  <Input
-                    inputMode="numeric"
-                    className="w-20"
-                    value={String(part.digits ?? 3)}
-                    onChange={(e) => {
-                      setPart(i, { ...part, digits: Number.parseInt(e.target.value, 10) || 1 })
-                    }}
-                  />
-                </label>
-              ) : null}
-              {onChange ? (
-                <span className="ms-auto flex gap-1">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    disabled={i === 0}
-                    aria-label={intl.formatMessage(fmmv.moveUp, { name })}
-                    onClick={() => {
-                      move(i, i - 1)
-                    }}
-                  >
-                    <ArrowUp aria-hidden="true" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    disabled={i === parts.length - 1}
-                    aria-label={intl.formatMessage(fmmv.moveDown, { name })}
-                    onClick={() => {
-                      move(i, i + 1)
-                    }}
-                  >
-                    <ArrowDown aria-hidden="true" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label={intl.formatMessage(fmmv.remove, { name })}
-                    onClick={() => {
-                      set({ parts: parts.filter((_, j) => j !== i) })
-                    }}
-                  >
-                    <X aria-hidden="true" />
-                  </Button>
-                </span>
-              ) : null}
-            </li>
-          )
-        })}
-      </ol>
+      <div className="flex flex-col gap-1.5" data-slot="field" data-invalid={partsError ? '' : undefined}>
+        <ol className="flex flex-col gap-2" aria-describedby={partsError ? `${id}-parts-error` : undefined}>
+          {parts.map((part, i) => {
+            const name = intl.formatMessage(PART_LABELS[part.kind])
+            const error =
+              errors[`${at}/parts/${String(i)}/text`] ??
+              errors[`${at}/parts/${String(i)}/digits`] ??
+              errors[`${at}/parts/${String(i)}/style`]
+            const errorId = `${id}-part-${String(i)}-error`
+            const wiring = error ? { 'aria-invalid': true as const, 'aria-describedby': errorId } : {}
+            return (
+              <li
+                key={`${String(i)}-${part.kind}`}
+                className={cn('flex flex-col gap-1 rounded-md border p-2', error && 'border-destructive')}
+                data-slot="field"
+                data-invalid={error ? '' : undefined}
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="w-36 text-sm font-medium">{name}</span>
+                  {part.kind === 'TEXT' ? (
+                    <Input
+                      {...wiring}
+                      aria-label={name}
+                      aria-required
+                      dir="ltr"
+                      className="w-32"
+                      value={part.text ?? ''}
+                      onChange={(e) => {
+                        setPart(i, { ...part, text: e.target.value })
+                      }}
+                    />
+                  ) : null}
+                  {part.kind === 'YEAR' ? (
+                    <SimpleSelect
+                      aria-label={intl.formatMessage(fmm.digits)}
+                      className="w-24"
+                      disabled={off}
+                      value={String(part.digits ?? 4)}
+                      onValueChange={(next) => {
+                        setPart(i, { ...part, digits: Number(next) })
+                      }}
+                      options={[
+                        { value: '4', label: YEAR_SAMPLE.long },
+                        { value: '2', label: YEAR_SAMPLE.short },
+                      ]}
+                    />
+                  ) : null}
+                  {part.kind === 'FINANCIAL_YEAR' ? (
+                    <SimpleSelect<'LONG' | 'SHORT'>
+                      {...wiring}
+                      aria-label={name}
+                      className="w-28"
+                      disabled={off}
+                      value={part.style ?? 'LONG'}
+                      onValueChange={(style) => {
+                        setPart(i, { ...part, style })
+                      }}
+                      options={[
+                        { value: 'LONG', label: intl.formatMessage(fmm.styleLong) },
+                        { value: 'SHORT', label: intl.formatMessage(fmm.styleShort) },
+                      ]}
+                    />
+                  ) : null}
+                  {part.kind === 'SEQUENCE' ? (
+                    <label className="flex items-center gap-2 text-sm">
+                      {intl.formatMessage(fmm.digits)}
+                      <NumberInput
+                        {...wiring}
+                        aria-required
+                        className="w-20"
+                        value={shownNumber(part.digits)}
+                        onChange={(digits) => {
+                          setPart(i, { ...part, digits })
+                        }}
+                      />
+                    </label>
+                  ) : null}
+                  {onChange ? (
+                    <span className="ms-auto flex gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        disabled={i === 0}
+                        aria-label={intl.formatMessage(fmmv.moveUp, { name })}
+                        onClick={() => {
+                          move(i, i - 1)
+                        }}
+                      >
+                        <ArrowUp aria-hidden="true" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        disabled={i === parts.length - 1}
+                        aria-label={intl.formatMessage(fmmv.moveDown, { name })}
+                        onClick={() => {
+                          move(i, i + 1)
+                        }}
+                      >
+                        <ArrowDown aria-hidden="true" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={intl.formatMessage(fmmv.remove, { name })}
+                        onClick={() => {
+                          set({ parts: parts.filter((_, j) => j !== i) })
+                        }}
+                      >
+                        <X aria-hidden="true" />
+                      </Button>
+                    </span>
+                  ) : null}
+                </div>
+                <FieldError id={errorId}>{error}</FieldError>
+              </li>
+            )
+          })}
+        </ol>
+        <FieldError id={`${id}-parts-error`}>{partsError}</FieldError>
+      </div>
       {onChange ? (
         <div className="flex flex-wrap gap-2">
           {KINDS.map((kind) => (
@@ -400,12 +429,13 @@ function Numbering({
           ))}
         </div>
       ) : null}
-      <fieldset className="flex flex-col gap-1">
+      <fieldset className="flex flex-col gap-1" data-slot="field" data-invalid={resetError ? '' : undefined}>
         <legend id={`${id}-reset`} className="text-sm font-medium">
           {intl.formatMessage(fmm.reset)}
         </legend>
         <Choices
           labelledBy={`${id}-reset`}
+          {...(resetError ? { errorId: `${id}-reset-error` } : {})}
           disabled={off}
           value={numbering.reset}
           choices={[
@@ -417,9 +447,10 @@ function Numbering({
             set({ reset })
           }}
         />
+        <FieldError id={`${id}-reset-error`}>{resetError}</FieldError>
       </fieldset>
       {numbering.reset === 'FINANCIAL_YEAR' || parts.some((p) => p.kind === 'FINANCIAL_YEAR') ? (
-        <Field label={intl.formatMessage(fmm.fyStart)} className="w-56">
+        <Field label={intl.formatMessage(fmm.fyStart)} error={fyError} className="w-56">
           {(p) => (
             <ComboboxSelect
               {...p}
@@ -449,9 +480,11 @@ function Numbering({
         ) : !sample ? (
           <p className="mt-1 text-sm text-muted-foreground">{intl.formatMessage(fmm.exampleLoading)}</p>
         ) : null}
-        {sample?.problems.length || numberingErrors.length ? (
-          <ul className="mt-1 list-disc ps-5 text-sm text-destructive">
-            {[...(sample?.problems ?? []), ...numberingErrors.map(([, m]) => m)].map((p) => (
+        {/* Why no example can be shown yet, in the example's own words: the problems themselves show under their
+            parts once Save is pressed (owner feedback 2026-12-19: no errors before the first save). */}
+        {sample?.problems.length ? (
+          <ul className="mt-1 list-disc ps-5 text-sm text-muted-foreground">
+            {sample.problems.map((p) => (
               <li key={p}>{p}</li>
             ))}
           </ul>
@@ -505,7 +538,7 @@ function Template({
   const { template, problems, warnings, refusals, available, tags, owner } = info.data
   return (
     <section aria-labelledby="minutes-template" className="flex flex-col gap-3 border-t pt-4">
-      <h3 id="minutes-template" className="text-base font-semibold">
+      <h3 id="minutes-template" className="text-sm font-semibold">
         {intl.formatMessage(fmm.template)}
       </h3>
       <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -527,26 +560,34 @@ function Template({
           {intl.formatMessage(fmm.preview)}
         </Button>
       </div>
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {/* The stored template's check, in the kit's alert: a report on the file, not a refusal of a save. */}
       {refusals.length ? (
-        <div role="alert" className="rounded-md border border-destructive p-3 text-sm">
-          <p className="font-medium text-destructive">{intl.formatMessage(fmm.refusals)}</p>
-          <ul className="mt-1 list-disc ps-5">
-            {refusals.map((r) => (
-              <li key={`${r.rule}-${r.where}`}>{intl.formatMessage(fmmv.refusal, { rule: r.rule, where: r.where })}</li>
-            ))}
-          </ul>
-        </div>
+        <Alert variant="destructive">
+          <TriangleAlert aria-hidden="true" />
+          <AlertTitle>{intl.formatMessage(fmm.refusals)}</AlertTitle>
+          <AlertDescription>
+            <ul className="list-disc ps-5">
+              {refusals.map((r) => (
+                <li key={`${r.rule}-${r.where}`}>
+                  {intl.formatMessage(fmmv.refusal, { rule: r.rule, where: r.where })}
+                </li>
+              ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
       ) : null}
       {problems.length ? (
-        <div role="alert" className="rounded-md border border-destructive p-3 text-sm">
-          <p className="font-medium text-destructive">{intl.formatMessage(fmm.problems)}</p>
-          <ul className="mt-1 flex list-disc flex-col gap-1 ps-5">
-            {problems.map((p, i) => (
-              <ProblemItem key={`${p.part}-${String(p.paragraph)}-${String(i)}`} problem={p} />
-            ))}
-          </ul>
-        </div>
+        <Alert variant="destructive">
+          <TriangleAlert aria-hidden="true" />
+          <AlertTitle>{intl.formatMessage(fmm.problems)}</AlertTitle>
+          <AlertDescription>
+            <ul className="flex list-disc flex-col gap-1 ps-5">
+              {problems.map((p, i) => (
+                <ProblemItem key={`${p.part}-${String(p.paragraph)}-${String(i)}`} problem={p} />
+              ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
       ) : null}
       {warnings.length ? (
         <div className="rounded-md border border-status-warn-fg/40 bg-status-warn-bg p-3 text-sm">
@@ -569,10 +610,13 @@ function Template({
             owner={owner}
             accept={DOCX}
             maxBytes={MAX_BYTES}
+            error={error}
             onUploaded={() => void refresh()}
           />
         )
       ) : null}
+      {/* Without the upload on screen, the version's problem with its template file still shows, in the kit's look. */}
+      {draft && !unsaved ? null : <FieldError>{error}</FieldError>}
       {tags.length ? (
         <div className="text-sm">
           <p className="font-medium">{intl.formatMessage(fmm.used)}</p>

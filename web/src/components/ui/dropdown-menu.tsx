@@ -131,7 +131,7 @@ export function DropdownMenuLabel({ className, ...props }: ComponentProps<'div'>
 }
 
 const item = [
-  'relative flex min-h-8 cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none touch:min-h-11',
+  'relative flex min-h-8 cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none touch:min-h-11',
   'focus:bg-accent focus:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground',
   'data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
   'data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:text-destructive',
@@ -233,7 +233,7 @@ export function DropdownMenuRadioSegment({
       data-slot="dropdown-menu-radio-segment"
       closeOnClick={closeOnClick}
       className={cn(
-        'inline-flex h-6 w-7 cursor-default items-center justify-center rounded-md border border-transparent text-muted-foreground outline-none select-none touch:h-9 touch:w-10 [&_svg]:size-3.5 [&_svg]:shrink-0',
+        'inline-flex h-6 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent text-muted-foreground outline-none select-none touch:h-9 touch:w-10 [&_svg]:size-3.5 [&_svg]:shrink-0',
         'data-highlighted:text-foreground data-highlighted:outline-2 data-highlighted:outline-ring',
         'data-checked:border-border data-checked:bg-background data-checked:text-foreground data-checked:shadow-xs',
         className,

@@ -184,7 +184,7 @@ describe('the register of declarations (Phase 4 E04 T8, flow U; the Declarations
     const state = setup()
     const { container } = renderRoute('/declarations')
 
-    expect(partsForPath('/declarations')).toEqual(['declarations'])
+    expect(partsForPath('/declarations')).toEqual(['declarations', 'listKit'])
     expect(await screen.findByRole('heading', { name: 'Register of declarations of interest' })).toBeInTheDocument()
     expect(
       screen.getByText(
@@ -271,8 +271,7 @@ describe('the register of declarations (Phase 4 E04 T8, flow U; the Declarations
     await user.click(screen.getByRole('button', { name: 'State' }))
     await user.click(await screen.findByRole('radio', { name: 'Waiting for a decision' }))
     await user.click(screen.getByRole('button', { name: 'Meeting date' }))
-    await user.type(await screen.findByLabelText('From'), '01/01/2026')
-    await user.type(screen.getByLabelText('To'), '31/12/2026')
+    await user.type(await screen.findByRole('textbox', { name: 'Meeting date' }), '01/01/2026 – 31/12/2026')
     await waitFor(() => {
       expect(Object.fromEntries(state.reads.at(-1) ?? [])).toEqual({
         forumId: 'f1',

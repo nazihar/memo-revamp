@@ -52,7 +52,7 @@ export function StepAside({
   return (
     <div className="flex flex-col gap-2">
       <p>
-        <Badge tone="neutral">{describeType(intl, step)}</Badge>
+        <Badge tone="muted">{describeType(intl, step)}</Badge>
       </p>
       <StepFacts step={step} steps={body.steps} labels={labels} />
     </div>

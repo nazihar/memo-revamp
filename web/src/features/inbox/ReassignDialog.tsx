@@ -1,9 +1,12 @@
 import { useIntl } from 'react-intl'
-import { useAppForm } from '@/components/ui/form'
+import { all, atMost, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { im } from './inbox-messages'
 import { tm, tmv } from './team-messages'
+
+/** The longest reason the server takes (owner feedback 2026-12-19: said, not cut short). */
+const REASON_MAX = 4000
 
 /**
  * Reassign the Team tab's tasks, one from its row or the selected ones (flow I1; redesign E04 design §4.5): the new
@@ -33,10 +36,7 @@ export function ReassignDialog({
       }}
       onClose={onClose}
     >
-      <form.AppField
-        name="person"
-        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(tm.reassignPersonRequired)) }}
-      >
+      <form.AppField name="person" validators={{ onDynamic: required }}>
         {(field) => (
           <field.CustomField label={intl.formatMessage(tm.reassignTo)} required>
             {(p) => (
@@ -55,19 +55,13 @@ export function ReassignDialog({
           </field.CustomField>
         )}
       </form.AppField>
-      <form.AppField
-        name="reason"
-        validators={{
-          onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(tm.reassignReasonRequired)),
-        }}
-      >
+      <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(REASON_MAX)) }}>
         {(field) => (
           <field.TextareaField
             label={intl.formatMessage(tm.reassignReason)}
             hint={intl.formatMessage(tm.reassignReasonHint)}
             required
             rows={3}
-            maxLength={4000}
           />
         )}
       </form.AppField>

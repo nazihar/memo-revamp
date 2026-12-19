@@ -11,6 +11,7 @@ import type {
   UnmetCondition,
 } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
+import { formatFormError, formMessages } from '@/components/ui/form'
 import { am, amv } from './messages'
 
 export type Person = AttendancePersonResponse
@@ -230,9 +231,23 @@ export function eventWords(intl: IntlShape, e: AttendanceEvent, ctx: Omit<Contex
   }
 }
 
+/**
+ * A reason the server refused (`REASON_REQUIRED`, `LENGTH`), under the reason field in the kit's words (owner feedback
+ * 2026-12-19); undefined for any other refusal.
+ */
+export function reasonRefusal(intl: IntlShape, problem: unknown): { fields: { reason: string } } | undefined {
+  if (!isProblem(problem) || problem.status !== 422) return undefined
+  const error = problem.errors?.find((e) => e.field === 'reason')
+  if (error?.code === 'REASON_REQUIRED') return { fields: { reason: intl.formatMessage(formMessages.required) } }
+  if (error?.code === 'LENGTH') {
+    return { fields: { reason: formatFormError(intl, { ...formMessages.atMost, values: { max: 500 } }) ?? '' } }
+  }
+  return undefined
+}
+
 /** A refused attendance write, in words; [name] is the person it was for. */
 export function attendanceRefusal(intl: IntlShape, problem: unknown, name?: string): string {
-  if (!isProblem(problem)) return intl.formatMessage(am.failed)
+  if (!isProblem(problem)) return intl.formatMessage(formMessages.failed)
   const field = problem.status === 422 ? problem.errors?.[0]?.code : undefined
   switch (problem.reason ?? field) {
     case 'WRONG_STATE':
@@ -248,18 +263,18 @@ export function attendanceRefusal(intl: IntlShape, problem: unknown, name?: stri
     case 'MODE_REQUIRED':
       return intl.formatMessage(am.MODE_REQUIRED)
     case 'REASON_REQUIRED':
-      return intl.formatMessage(am.REASON_REQUIRED)
+      return intl.formatMessage(formMessages.required)
     case 'NOT_INVITABLE':
       return intl.formatMessage(am.NOT_INVITABLE)
     case 'LENGTH':
-      return intl.formatMessage(am.LENGTH)
+      return formatFormError(intl, { ...formMessages.atMost, values: { max: 500 } }) ?? ''
   }
   if (problem.status === 412 || problem.status === 428) {
     return name ? intl.formatMessage(amv.stale, { name }) : intl.formatMessage(am.staleRegister)
   }
   if (problem.status === 409) return intl.formatMessage(am.WRONG_STATE)
   if (problem.status === 403 || problem.status === 404) return intl.formatMessage(am.forbidden)
-  return intl.formatMessage(am.failed)
+  return intl.formatMessage(formMessages.failed)
 }
 
 /** Whether [problem] means the register on screen is out of date (reload it). */

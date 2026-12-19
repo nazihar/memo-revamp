@@ -294,7 +294,8 @@ describe('an imported memo on the read page’s parts (redesign E05 T19, design 
     expect(within(dialog).getByText('Required.')).toBeInTheDocument()
     await user.type(within(dialog).getByRole('textbox', { name: /Reason/ }), 'Wrong day in the export')
     await user.click(within(dialog).getByRole('button', { name: 'Confirm and verify identity' }))
-    expect(await within(dialog).findByText('The date cannot be in the future.')).toBeInTheDocument()
+    // The server's refusal in the kit's words for a date (owner feedback 2026-12-19).
+    expect(await within(dialog).findByText(/^Must be on or before /)).toBeInTheDocument()
     expect(corrections[0]).toEqual({ field: 'DECIDED_ON', value: '2016-03-21', reason: 'Wrong day in the export' })
 
     // Second try: the server asks for the step-up first.

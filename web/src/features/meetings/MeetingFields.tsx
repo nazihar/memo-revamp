@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSelector } from '@tanstack/react-form'
 import { X } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { listClassificationLevelsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { Button } from '@/components/ui/button'
 import { ComboboxSelect } from '@/components/ui/combobox'
-import type { AppForm } from '@/components/ui/form'
+import { all, atMost, notBefore, required, webAddress, type AppForm } from '@/components/ui/form'
 import { PeoplePicker } from '@/features/org/PeoplePicker'
 import { useTerms } from '@/features/terms/terms'
 import { mm, mms, mmt, mmv } from './messages'
@@ -20,11 +20,19 @@ type MeetingForm = AppForm<MeetingFormValues>
 
 /**
  * Date, from, to, "ends on another day", the time zone by city, and the times on the viewer's clock when they differ.
- * The date and both times are needed ("Fill this in."); the server checks the rest, in words.
+ * The date and both times are required. The end is checked against the start here too (owner feedback 2026-12-19): an
+ * end date before the date says "Must be on or after …", and an end time not after the start on the same day "The
+ * meeting must end after it starts."; the server checks the rest (a time the clocks skip, at most 7 days), in words.
  */
 export function TimesFields({ form }: { form: MeetingForm }) {
   const intl = useIntl()
-  const filled = ({ value }: { value: string }) => (value ? undefined : intl.formatMessage(mm.required))
+  const endsAfterStart = ({ value }: { value: unknown }) => {
+    const { date, from, otherDay, endDate } = form.state.values
+    const sameDay = !otherDay || !endDate || endDate === date
+    return typeof value === 'string' && value && from && sameDay && value <= from
+      ? intl.formatMessage(mm.END_BEFORE_START)
+      : undefined
+  }
   const times = useSelector(form.store, (s) => s.values)
   const body = timesBody(times)
   const start = times.zone && times.date && times.from ? instantOf(body.startsAt, times.zone) : undefined
@@ -34,13 +42,16 @@ export function TimesFields({ form }: { form: MeetingForm }) {
   return (
     <>
       <div className="flex flex-wrap gap-4">
-        <form.AppField name="date" validators={{ onDynamic: filled }}>
+        <form.AppField name="date" validators={{ onDynamic: required }}>
           {(field) => <field.DateField label={intl.formatMessage(mm.date)} required className="w-44" />}
         </form.AppField>
-        <form.AppField name="from" validators={{ onDynamic: filled }}>
+        <form.AppField name="from" validators={{ onDynamic: required }}>
           {(field) => <field.TimeField label={intl.formatMessage(mm.from)} required />}
         </form.AppField>
-        <form.AppField name="to" validators={{ onDynamic: filled }}>
+        <form.AppField
+          name="to"
+          validators={{ onDynamic: all(required, endsAfterStart), onChangeListenTo: ['from', 'otherDay', 'endDate'] }}
+        >
           {(field) => <field.TimeField label={intl.formatMessage(mm.to)} required />}
         </form.AppField>
       </div>
@@ -56,7 +67,16 @@ export function TimesFields({ form }: { form: MeetingForm }) {
         {(field) => <field.CheckboxField label={intl.formatMessage(mm.otherDay)} />}
       </form.AppField>
       {times.otherDay ? (
-        <form.AppField name="endDate" validators={{ onDynamic: filled }}>
+        <form.AppField
+          name="endDate"
+          validators={{
+            onDynamic: all(
+              required,
+              notBefore(() => form.state.values.date),
+            ),
+            onChangeListenTo: ['date'],
+          }}
+        >
           {(field) => <field.DateField label={intl.formatMessage(mm.endDate)} required className="w-44" />}
         </form.AppField>
       ) : null}
@@ -109,20 +129,19 @@ export function PlaceFields({ form }: { form: MeetingForm }) {
         )}
       </form.AppField>
       {mode !== 'ONLINE' ? (
-        <form.AppField name="location">
+        <form.AppField name="location" validators={{ onDynamic: all(required, atMost(500)) }}>
           {(field) => (
             <field.TextField
               label={intl.formatMessage(mm.location)}
               hint={intl.formatMessage(mm.locationHint)}
               required
-              maxLength={500}
             />
           )}
         </form.AppField>
       ) : null}
       {mode !== 'IN_PERSON' ? (
         <>
-          <form.AppField name="joinUrl">
+          <form.AppField name="joinUrl" validators={{ onDynamic: all(required, webAddress, atMost(2000)) }}>
             {(field) => (
               <field.TextField
                 label={intl.formatMessage(mm.joinUrl)}
@@ -132,18 +151,16 @@ export function PlaceFields({ form }: { form: MeetingForm }) {
                 inputMode="url"
                 dir="ltr"
                 placeholder="https://"
-                maxLength={2000}
               />
             )}
           </form.AppField>
-          <form.AppField name="joinDetails">
+          <form.AppField name="joinDetails" validators={{ onDynamic: atMost(1000) }}>
             {(field) => (
               <field.TextareaField
                 label={intl.formatMessage(mm.joinDetails)}
                 hint={intl.formatMessage(mm.joinDetailsHint)}
-                optionalLabel={intl.formatMessage(mm.optional)}
+                optional
                 rows={2}
-                maxLength={1000}
               />
             )}
           </form.AppField>
@@ -178,13 +195,12 @@ export function TitleField({ form }: { form: MeetingForm }) {
   const intl = useIntl()
   const terms = useTerms()
   return (
-    <form.AppField name="title">
+    <form.AppField name="title" validators={{ onDynamic: atMost(200) }}>
       {(field) => (
         <field.TextField
           label={intl.formatMessage(mm.title)}
           hint={intl.formatMessage(mmt.titleHint, terms)}
-          optionalLabel={intl.formatMessage(mm.optional)}
-          maxLength={200}
+          optional
         />
       )}
     </form.AppField>
@@ -254,19 +270,12 @@ export function ClassificationField({
   )
 }
 
-/** The reason for rescheduling or cancelling; with [needed], "Give a reason." while it is empty. */
-export function ReasonField({ form, hint, needed }: { form: MeetingForm; hint: string; needed: boolean }) {
+/** The reason for rescheduling or cancelling: required, at most 500 characters (the server's limit). */
+export function ReasonField({ form, hint }: { form: MeetingForm; hint: string }) {
   const intl = useIntl()
   return (
-    <form.AppField
-      name="reason"
-      validators={{
-        onDynamic: ({ value }) => (needed && !value.trim() ? intl.formatMessage(mm.REASON_REQUIRED) : undefined),
-      }}
-    >
-      {(field) => (
-        <field.TextareaField label={intl.formatMessage(mm.reason)} hint={hint} required rows={2} maxLength={500} />
-      )}
+    <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(500)) }}>
+      {(field) => <field.TextareaField label={intl.formatMessage(mm.reason)} hint={hint} required rows={2} />}
     </form.AppField>
   )
 }
@@ -274,32 +283,28 @@ export function ReasonField({ form, hint, needed }: { form: MeetingForm; hint: s
 /** Guests for the whole meeting, chosen one by one in the directory; they are added once the meeting exists. */
 export function GuestsField({ form }: { form: MeetingForm }) {
   const intl = useIntl()
-  const guestsId = useId()
   // A fresh picker after each choice, so it is empty for the next guest.
   const [pickerKey, setPickerKey] = useState(0)
   return (
     <form.AppField name="guests">
       {(field) => (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={guestsId} className="flex gap-1 text-sm font-medium">
-            {intl.formatMessage(mm.guests)}
-            <span className="font-normal text-muted-foreground">{intl.formatMessage(mm.optional)}</span>
-          </label>
-          <PeoplePicker
-            key={pickerKey}
-            id={guestsId}
-            kind="user"
-            describedBy={`${guestsId}-hint`}
-            onChange={(picked) => {
-              if (!picked) return
-              const guests = field.state.value
-              if (!guests.some((g) => g.id === picked.id)) field.handleChange([...guests, picked])
-              setPickerKey((k) => k + 1)
-            }}
-          />
-          <p id={`${guestsId}-hint`} className="text-xs text-muted-foreground">
-            {intl.formatMessage(mm.guestsHint)}
-          </p>
+          <field.CustomField label={intl.formatMessage(mm.guests)} hint={intl.formatMessage(mm.guestsHint)} optional>
+            {(p) => (
+              <PeoplePicker
+                key={pickerKey}
+                id={p.id}
+                kind="user"
+                describedBy={p['aria-describedby']}
+                onChange={(picked) => {
+                  if (!picked) return
+                  const guests = field.state.value
+                  if (!guests.some((g) => g.id === picked.id)) field.handleChange([...guests, picked])
+                  setPickerKey((k) => k + 1)
+                }}
+              />
+            )}
+          </field.CustomField>
           {field.state.value.length ? (
             <ul aria-label={intl.formatMessage(mm.guests)} className="flex flex-wrap gap-2">
               {field.state.value.map((g) => (

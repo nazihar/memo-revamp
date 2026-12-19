@@ -25,7 +25,8 @@ import { am, amt, amv } from './messages'
 import { PeriodButton } from './PeriodButton'
 import { formatDay, formatPercent } from './period'
 import { Arrow, Loaded, type Detail } from './shared'
-import { End, ROW_LINK } from './table-bits'
+import { titleLink } from '@/components/ui/link-styles'
+import { End } from './table-bits'
 import { LINK, quarterWords, rateWords, searchOf, useCommitteeDetail } from './words'
 
 const TAB_LABELS = {
@@ -81,7 +82,7 @@ export function DetailPage({ forumId, search }: { forumId: string; search: Detai
           const a = data.attendance.summary
           return (
             <>
-              <p aria-live="polite" className="text-[0.8125rem] text-muted-foreground">
+              <p aria-live="polite" className="text-meta text-muted-foreground">
                 {intl.formatMessage(amv.dot, {
                   first: intl.formatMessage(amv.periodDates, {
                     from: formatDay(intl, data.from),
@@ -154,7 +155,7 @@ function Sentence({ text, basis }: { text: string; basis?: string | undefined })
 
 /** The list's line over a tab's table ("12 meetings · latest first"). */
 function Line({ children }: { children: string }) {
-  return <p className="text-[0.8125rem] text-muted-foreground">{children}</p>
+  return <p className="text-meta text-muted-foreground">{children}</p>
 }
 
 function ActionsTab({ data }: { data: Detail }) {
@@ -422,7 +423,7 @@ function DecisionsTab({ data }: { data: Detail }) {
         </div>
       ) : null}
       <section aria-labelledby="timing-title" className="flex flex-col gap-2">
-        <h2 id="timing-title" className="text-[0.9375rem] font-semibold">
+        <h2 id="timing-title" className="text-base font-semibold">
           {intl.formatMessage(am.timingTitle)}
         </h2>
         <Sentence
@@ -460,7 +461,7 @@ function DecisionsTab({ data }: { data: Detail }) {
         ) : null}
       </section>
       <section aria-labelledby="deferrals-title" className="flex flex-col gap-2">
-        <h2 id="deferrals-title" className="text-[0.9375rem] font-semibold">
+        <h2 id="deferrals-title" className="text-base font-semibold">
           {intl.formatMessage(am.deferralsTitle)}
         </h2>
         <Sentence
@@ -523,7 +524,7 @@ function MeetingsTab({ data }: { data: Detail }) {
   const name = (m: MeetingPapersResponse) =>
     m.label ?? intl.formatMessage(amv.meetingOf, { date: formatDay(intl, m.date) })
   const link = (m: MeetingPapersResponse) => (
-    <Link to="/meetings/$meetingId" params={{ meetingId: m.meetingId }} className={ROW_LINK}>
+    <Link to="/meetings/$meetingId" params={{ meetingId: m.meetingId }} className={titleLink}>
       {name(m)}
     </Link>
   )

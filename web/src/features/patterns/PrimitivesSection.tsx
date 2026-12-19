@@ -50,7 +50,7 @@ export function PrimitivesSection() {
 
   return (
     <section aria-labelledby="patterns-primitives" className="flex flex-col gap-3">
-      <h2 id="patterns-primitives" className="text-lg font-semibold">
+      <h2 id="patterns-primitives" className="text-base font-semibold">
         {t(m.title)}
       </h2>
       <p className="text-sm text-muted-foreground">{t(m.lead)}</p>

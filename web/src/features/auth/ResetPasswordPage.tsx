@@ -1,14 +1,13 @@
 import { Link } from '@tanstack/react-router'
-import { useRef, useState, type SyntheticEvent } from 'react'
+import { useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import { completePasswordReset, requestPasswordReset } from '@/api/generated/sdk.gen'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
-import { AuthHeading, FormAlert } from './AuthLayout'
+import { AuthForm, AuthHeading, FormAlert } from './AuthLayout'
 import { takeLinkToken } from './link-token'
-import { passwordLead, passwordMissing, passwordProblemMessage, usePasswordRules } from './password-messages'
+import { newPasswordCheck, passwordLead, passwordProblemMessage, usePasswordRules } from './password-messages'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { all, email as emailAddress, required, useLightForm, type Refusal } from '@/components/ui/form-core'
 
 const messages = defineMessages({
   requestTitle: { id: 'reset.request.title', defaultMessage: 'Reset your password' },
@@ -17,7 +16,6 @@ const messages = defineMessages({
     defaultMessage: 'Enter your work email. If it has an account, we will email you a link.',
   },
   email: { id: 'reset.email', defaultMessage: 'Email' },
-  emailMissing: { id: 'signIn.email.missing', defaultMessage: 'Enter your email.' },
   send: { id: 'reset.send', defaultMessage: 'Email me a link' },
   sentTitle: { id: 'reset.sent.title', defaultMessage: 'Check your email' },
   sentLead: {
@@ -51,32 +49,8 @@ export function ResetPasswordPage() {
 
 function RequestLink({ notice }: { notice?: string }) {
   const intl = useIntl()
-  const [email, setEmail] = useState('')
-  const [missing, setMissing] = useState(false)
+  const form = useLightForm({ defaultValues: { email: '' } })
   const [sent, setSent] = useState(false)
-  const [error, setError] = useState<string>()
-  const [busy, setBusy] = useState(false)
-  const field = useRef<HTMLInputElement>(null)
-
-  const submit = async (e: SyntheticEvent) => {
-    e.preventDefault()
-    if (busy) return
-    setMissing(email.trim() === '')
-    if (email.trim() === '') {
-      field.current?.focus()
-      return
-    }
-    setBusy(true)
-    setError(undefined)
-    try {
-      await requestPasswordReset({ body: { email: email.trim() }, throwOnError: true })
-      setSent(true)
-    } catch (err) {
-      setError(intl.formatMessage(problemType(err) === PROBLEM.rateLimited ? messages.tooMany : messages.failed))
-    } finally {
-      setBusy(false)
-    }
-  }
 
   if (sent) {
     return (
@@ -89,32 +63,27 @@ function RequestLink({ notice }: { notice?: string }) {
   return (
     <>
       <AuthHeading title={intl.formatMessage(messages.requestTitle)} lead={intl.formatMessage(messages.requestLead)} />
-      <FormAlert>{error ?? notice}</FormAlert>
-      <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-        <Field
-          label={intl.formatMessage(messages.email)}
-          required
-          error={missing ? intl.formatMessage(messages.emailMissing) : undefined}
-        >
-          {(p) => (
-            <Input
-              {...p}
-              ref={field}
-              name="email"
-              type="email"
-              autoComplete="username"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value)
-              }}
-            />
+      <FormAlert>{notice}</FormAlert>
+      <AuthForm
+        form={form}
+        submitLabel={intl.formatMessage(messages.send)}
+        after={<BackToSignIn />}
+        onSubmit={async ({ email }) => {
+          try {
+            await requestPasswordReset({ body: { email: email.trim() }, throwOnError: true })
+            setSent(true)
+            return undefined
+          } catch (err) {
+            return intl.formatMessage(problemType(err) === PROBLEM.rateLimited ? messages.tooMany : messages.failed)
+          }
+        }}
+      >
+        <form.AppField name="email" validators={{ onDynamic: all(required, emailAddress) }}>
+          {(field) => (
+            <field.TextField label={intl.formatMessage(messages.email)} required type="email" autoComplete="username" />
           )}
-        </Field>
-        <Button type="submit" size="lg" aria-busy={busy || undefined}>
-          {intl.formatMessage(messages.send)}
-        </Button>
-        <BackToSignIn />
-      </form>
+        </form.AppField>
+      </AuthForm>
     </>
   )
 }
@@ -122,39 +91,9 @@ function RequestLink({ notice }: { notice?: string }) {
 function NewPassword({ token }: { token: string }) {
   const intl = useIntl()
   const rules = usePasswordRules()
-  const [password, setPassword] = useState('')
-  const [fieldError, setFieldError] = useState<string>()
-  const [alert, setAlert] = useState<string>()
+  const form = useLightForm({ defaultValues: { newPassword: '' } })
   const [linkInvalid, setLinkInvalid] = useState(false)
   const [done, setDone] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const field = useRef<HTMLInputElement>(null)
-
-  const submit = async (e: SyntheticEvent) => {
-    e.preventDefault()
-    if (busy) return
-    setAlert(undefined)
-    if (password.length === 0) {
-      setFieldError(passwordMissing(intl))
-      field.current?.focus()
-      return
-    }
-    setBusy(true)
-    setFieldError(undefined)
-    try {
-      await completePasswordReset({ body: { token, newPassword: password }, throwOnError: true })
-      setDone(true)
-    } catch (err) {
-      const fieldProblem = isProblem(err) ? err.errors?.find((f) => f.field === 'newPassword') : undefined
-      if (fieldProblem) {
-        setFieldError(passwordProblemMessage(intl, fieldProblem, rules))
-        field.current?.focus()
-      } else if (problemType(err) === PROBLEM.rateLimited) setAlert(intl.formatMessage(messages.tooMany))
-      else setLinkInvalid(true)
-    } finally {
-      setBusy(false)
-    }
-  }
 
   if (linkInvalid) return <RequestLink notice={intl.formatMessage(messages.invalidLink)} />
   if (done) {
@@ -170,27 +109,33 @@ function NewPassword({ token }: { token: string }) {
   return (
     <>
       <AuthHeading title={intl.formatMessage(messages.newTitle)} lead={passwordLead(intl, rules)} />
-      <FormAlert>{alert}</FormAlert>
-      <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-        <Field label={intl.formatMessage(messages.newPassword)} required error={fieldError}>
-          {(p) => (
-            <Input
-              {...p}
-              ref={field}
-              name="newPassword"
+      <AuthForm
+        form={form}
+        submitLabel={intl.formatMessage(messages.save)}
+        onSubmit={async ({ newPassword }): Promise<Refusal | undefined> => {
+          try {
+            await completePasswordReset({ body: { token, newPassword }, throwOnError: true })
+            setDone(true)
+          } catch (err) {
+            const fieldProblem = isProblem(err) ? err.errors?.find((f) => f.field === 'newPassword') : undefined
+            if (fieldProblem) return { fields: { newPassword: passwordProblemMessage(intl, fieldProblem, rules) } }
+            if (problemType(err) === PROBLEM.rateLimited) return intl.formatMessage(messages.tooMany)
+            setLinkInvalid(true)
+          }
+          return undefined
+        }}
+      >
+        <form.AppField name="newPassword" validators={{ onDynamic: newPasswordCheck(rules) }}>
+          {(field) => (
+            <field.TextField
+              label={intl.formatMessage(messages.newPassword)}
+              required
               type="password"
               autoComplete="new-password"
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value)
-              }}
             />
           )}
-        </Field>
-        <Button type="submit" size="lg" aria-busy={busy || undefined}>
-          {intl.formatMessage(messages.save)}
-        </Button>
-      </form>
+        </form.AppField>
+      </AuthForm>
     </>
   )
 }

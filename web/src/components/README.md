@@ -48,9 +48,13 @@ the gallery's Primitives, Kit, Overlays and Choosing sections open every surface
 | A fixed list of about ten              | `select` (`SimpleSelect`)                                                | `value`, `onValueChange(value)`, `options`; an `''` option ("All") works like any other                                                                                                                                                                                                                                                                                                                                                                  |
 | The organisation's data or a long list | `combobox` (`ComboboxSelect`)                                            | Search field in the popup (a bottom sheet on phones); `searchLabel`, `emptyText`, `selected`, `search` (a server search), `clearable`, `dir`, `ref` (the trigger). `''` is a value like any other. The directory (people, positions, units) is `features/org/PeoplePicker` on it                                                                                                                                                                         |
 | A day                                  | `date-picker` (`DatePicker`)                                             | ISO `YYYY-MM-DD` (`''` for none), shown "28 Nov 2026"; typing accepted; the calendar loads on first open                                                                                                                                                                                                                                                                                                                                                 |
+| A period                               | `date-range-picker` (`DateRangePicker`)                                  | One field for both ends, "1 Dec 2026 – 19 Dec 2026"; typing accepted (one day, either end open, a reversed period swapped); the calendar takes the first day, then the last                                                                                                                                                                                                                                                                              |
 | A time of day                          | `time-input` (`TimeInput`)                                               | `HH:mm` on a 24-hour clock (`''` for none); typing accepted ("9.30", "0930", "2:30 pm", Arabic digits); "Not a time…" under it otherwise                                                                                                                                                                                                                                                                                                                 |
 | A one-time code                        | `input-otp` (`InputOTP`)                                                 | Six boxes on Base UI's OTP field; `autocomplete="one-time-code"` on the first, which takes paste and autofill                                                                                                                                                                                                                                                                                                                                            |
-| Status                                 | `badge` (`Badge`, `StatusPill`)                                          | Tones `neutral`, `warn`, `ok`, `danger`, `overdue` (solid red, overdue only), `muted`; the action pill (icon and word). Status is always text and icon                                                                                                                                                                                                                                                                                                   |
+| Status                                 | `badge` (`Badge`, `StatusPill`)                                          | Tones `neutral`, `warn`, `ok`, `danger`, `overdue` (solid red, overdue only), `muted`; the action pill (icon and word). Status is always text and icon; a label (For noting, Built-in, a classification) is `muted`, with no icon                                                                                                                                                                                                                        |
+| A count                                | `count` (`Count`)                                                        | One 20 px pill with 12 px figures: tabs, the sidebar, headings. Say the number in the name beside it too, or hide the pill                                                                                                                                                                                                                                                                                                                               |
+| A person                               | `initials` (`Initials`)                                                  | Initials in a circle: `sm` 24 px in rows, `md` 32 px beside a name with a second line, `lg` 48 px on the person's page                                                                                                                                                                                                                                                                                                                                   |
+| Text sizes                             | the type scale (`styles/index.css`)                                      | `text-xs` 12, `text-meta` 13, `text-sm` 14, `text-base` 16, `text-lg` 18, `text-title` 22, `text-2xl`/`text-figure` 24/28 for big numbers; never a size by hand (a test checks). Headings: h2 16 px semibold, h3 14 px semibold; the page title is `PageTitle` (`page/PageHeader`). Icons 16 px beside 14 px text, 14 px beside 12–13 px                                                                                                                 |
 | Messages on the page                   | `alert` (`Alert`), `toast` (`useToast()` from `toast-context`)           | `Alert` is `role="alert"` unless told otherwise; a toast is a short confirmation ("Saved.", "Done."), read out through one polite live region; `show(message, tone, actions)` may add buttons for a next step that is also reachable elsewhere ("Open next task"). Errors belong on the fields or in `ErrorState`, never in a toast                                                                                                                      |
 | Surfaces                               | `card`, `separator`, `skeleton`, `scroll-area`, `tooltip`, `breadcrumbs` | Tooltips only repeat a visible or accessible name (Base UI's are not announced). `Breadcrumbs` is the Organisation unit path (the shell has none since E03 T1)                                                                                                                                                                                                                                                                                           |
 | Sections                               | `tabs` (`Tabs`, `TabsList look`, `TabsTrigger`, `TabsContent`)           | Looks `underline` (sections), `segmented` (a list's main filter), `pills` (phones). Arrows choose (`activateOnFocus`); pass `activateOnFocus={false}` where each tab is an address                                                                                                                                                                                                                                                                       |
@@ -83,9 +87,20 @@ closes it ("You were signed out" does not; see Frame).
   content never widening the table (the Memo column of a table with many columns). The whole row opens the item through
   its own link. A hand-written `<table>` goes in `TableScroll`, so a wide table scrolls inside it at 320 px (WCAG 1.4.10).
 - **The list kit** (redesign E04 T4; the gallery's "Lists" section), for lists with filters and bulk actions:
+  - The toolbar is `features/inbox/ListFilters`: the words (`SearchField`, debounced), a `FilterButton` per filter,
+    `custom` filters with a picker of their own, `toggles` (on/off filters), `ClearFilters` while one is on, and the
+    sort at the end. On phones the filters are one "Filters (n)" sheet. Owner feedback 2026-12-19: every list's
+    filters go through it (no labelled fields, chip rows or "More filters" popovers above a table).
   - `FilterButton` (`label`, `value`: the chosen words, `onClear`, the picker as children, or `(close) => …` for a
-    picker that closes once chosen): a dashed button, "Memo type: Credit proposal" once chosen (two values, then
-    "+2"), opening a Popover with the picker (checkboxes, a `RadioField`, a `ComboboxSelect`) and Clear at its foot.
+    picker that closes once chosen): a dashed ⊕ button; once chosen it is solid and shows up to two values as chips,
+    then one "3 selected" chip. It opens a Popover with the picker and Clear at its foot. A list of choices is always
+    `FilterOptions` (with `flush`); dates a `DateRangePicker`; a person a `PeoplePicker`. `FilterToggle` is an on/off
+    filter in the same look.
+  - `ui/search-field` (`SearchField`): every list's search box, 320 px, the magnifier inside, "Search name or code…".
+  - `RowActions`: a row's actions at its end. Two or more: one ⋯ menu (`RowMenu`, destructive last and red); one
+    that is the row's purpose: an outline sm button.
+  - `ListFooter`: DataTable's foot (the count, `useShownNote`'s "25 of 140 shown", and an outline Show more) for a
+    list that is not a DataTable.
   - `SortButton` (`value`, `options` of `{ value, label }`, `onValueChange`): "Sort: Due first", a menu of radio items;
     on phones it shows only the order.
   - `BulkBar` (`count`, `onClear`, `status`) with `BulkBarAction` buttons: the dark bar, floating at the bottom of the
@@ -94,8 +109,8 @@ closes it ("You were signed out" does not; see Frame).
   - `DataTable`'s `selectMode` (phones: checkboxes only after "Select", "Done" clears), `selectRowLabel` and
     `selectAllLabel` (the checkboxes' names), `footer={{ total }}` ("{n} of {total} selected" while rows are selected,
     else the note) and `rowState` (`selected` or `muted` backgrounds).
-  - Their words are the `listKit` catalogue part (`i18n/catalogue-parts.json`), loaded on `/inbox` and `/patterns`: a
-    page elsewhere that uses one of them adds its route there.
+  - Their words are the `listKit` catalogue part (`i18n/catalogue-parts.json`), loaded on every page with a list: a
+    new top-level page that uses one of them adds its route there.
   - The Inbox's tables wrap all of it in `features/inbox/InboxList` (with `SubjectCell` for the memo column).
 - **Forms:** `FormPage` (with `FormGrid`, `FormActions`, `UnsavedBanner`, `UnsavedChangesGuard`) for a page's form.
 - **Trees:** `TreePanel` (WAI-ARIA tree keyboard pattern).
@@ -428,6 +443,20 @@ button for a mistake, and show a refusal under its field or in a "Not done" aler
 typed (Rules §6, E02 design §4). The gallery's "Form page" and "Dialogs" sections are the working examples
 (`features/patterns/PatternsPage.tsx`).
 
+One wording, look and timing for every form (owner feedback 2026-12-19):
+
+- An empty field says **"Required."** (`required`); the label says what is missing. Every other problem is a short
+  statement with a full stop and no "Please": `atMost(500)` "At most 500 characters.", `atLeast`,
+  `between(0, 600)`, `email`, `webAddress`, `notBefore(day)` / `notAfter(day)` "Must be on or after 1 Dec 2026.",
+  `formMessages.taken` "Already in use."; `all(required, atMost(200))` chains them.
+- A field with the `required` validator has the `required` prop; an optional one has `optional` ("(optional)" after
+  the label, never written into the label). A radio or select that always has a value has neither.
+- No `maxLength` on text: a limit is `atMost`, so nothing is cut short without a word. No browser `min`/`max`; no
+  number quietly changed to another.
+- Every error is in the slot under its control (a field part, `Field`, `CustomField`, or `FieldError` for a group
+  or a list of rows), with `aria-invalid` and the red border on the control. `FileUpload` takes the form's `error`.
+- A form's refusal is the "Not done" alert above its buttons (`FormRefusal`), never a toast or a red box.
+
 ```tsx
 import { required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
@@ -456,7 +485,7 @@ function NewUnitDialog({ onClose }: { onClose: () => void }) {
           <field.ComboboxField label={…} required options={units} searchLabel={intl.formatMessage(m.searchUnits)} />
         )}
       </form.AppField>
-      <form.AppField name="opens">{(field) => <field.DateField label={…} optionalLabel={…} />}</form.AppField>
+      <form.AppField name="opens">{(field) => <field.DateField label={…} optional />}</form.AppField>
     </FormDialog>
   )
 }

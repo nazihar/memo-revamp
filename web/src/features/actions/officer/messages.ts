@@ -121,25 +121,9 @@ export const ao = plain(
     someone: { id: 'actionsOfficer.someone', defaultMessage: 'Someone named' },
 
     // Field problems and refusals in words (design §3, as built in T3–T8).
-    fieldRequiredTitle: { id: 'actionsOfficer.field.title.required', defaultMessage: 'Say what is to be done.' },
-    fieldRequiredOwner: { id: 'actionsOfficer.field.owner.required', defaultMessage: 'Choose who owns the action.' },
-    fieldRequiredDue: { id: 'actionsOfficer.field.dueDate.required', defaultMessage: 'Choose when it is due.' },
-    fieldRequiredReason: { id: 'actionsOfficer.field.reason.required', defaultMessage: 'Give a reason.' },
-    fieldRequiredHow: {
-      id: 'actionsOfficer.field.how.required',
-      defaultMessage: 'Say how you heard from the owner.',
-    },
-    fieldRequiredHowChair: {
-      id: 'actionsOfficer.field.how.chair',
-      defaultMessage: 'Say how the chair told you they accept the risk.',
-    },
-    fieldRequiredKind: { id: 'actionsOfficer.field.kind.required', defaultMessage: 'Say why the action is cancelled.' },
-    fieldRequiredRag: { id: 'actionsOfficer.field.rag.required', defaultMessage: 'Choose red, amber or green.' },
-    fieldRequiredDecision: { id: 'actionsOfficer.field.decision.required', defaultMessage: 'Agree or decline.' },
-    fieldTooLong: { id: 'actionsOfficer.field.length', defaultMessage: 'This is too long.' },
-    fieldDueInPast: {
-      id: 'actionsOfficer.field.dueInPast',
-      defaultMessage: 'Please enter a date on or after today, for example {example}.',
+    sendIncomplete: {
+      id: 'actionsOfficer.send.incomplete',
+      defaultMessage: 'It has no owner or no due date.',
     },
     fieldOwnerNotCleared: {
       id: 'actionsOfficer.field.ownerNotCleared',
@@ -174,7 +158,7 @@ export const ao = plain(
     },
     fieldSupersededBy: {
       id: 'actionsOfficer.field.supersededBy',
-      defaultMessage: 'Choose the issued action of this committee that replaces it.',
+      defaultMessage: 'Must be an issued action of this committee.',
     },
     fieldUnknownPerson: { id: 'actionsOfficer.field.unknownPerson', defaultMessage: 'Choose someone from the list.' },
     refusedRECUSED: {
@@ -247,6 +231,16 @@ export const ao = plain(
       id: 'actionsOfficer.meeting.send',
       defaultMessage: 'Send the {count, plural, one {draft} other {# drafts}} to their owners',
     },
+    sendDraftsTitle: {
+      id: 'actionsOfficer.meeting.send.title',
+      defaultMessage: 'Send {count, plural, one {the draft} other {the # drafts}} to their owners?',
+    },
+    sendDraftsText: {
+      id: 'actionsOfficer.meeting.send.text',
+      defaultMessage:
+        'Each owner is told about their action and its due date. Once sent, an action can be changed or cancelled but not called back.',
+    },
+    sendDraftsConfirm: { id: 'actionsOfficer.meeting.send.confirm', defaultMessage: 'Send' },
     sendLater: {
       id: 'actionsOfficer.meeting.sendLater',
       defaultMessage: 'Drafts are sent to their owners once the meeting is held.',
@@ -285,6 +279,16 @@ export const ao = plain(
     changeOwner: { id: 'actionsOfficer.do.changeOwner', defaultMessage: 'Change the owner' },
     setColour: { id: 'actionsOfficer.do.setColour', defaultMessage: 'Set the colour' },
     clearColour: { id: 'actionsOfficer.do.clearColour', defaultMessage: 'Take away the colour set by hand' },
+    clearColourTitle: {
+      id: 'actionsOfficer.do.clearColour.title',
+      defaultMessage: 'Take away the colour set by hand?',
+    },
+    clearColourText: {
+      id: 'actionsOfficer.do.clearColour.text',
+      defaultMessage:
+        'The action goes back to the colour worked out from its dates and updates. The reason and the end date you gave are not kept.',
+    },
+    clearColourConfirm: { id: 'actionsOfficer.do.clearColour.confirm', defaultMessage: 'Take it away' },
     cancelAction: { id: 'actionsOfficer.do.cancel', defaultMessage: 'Cancel the action' },
     reopen: { id: 'actionsOfficer.do.reopen', defaultMessage: 'Reopen' },
     holdBack: { id: 'actionsOfficer.do.holdBack', defaultMessage: 'Keep out of the next report' },
@@ -305,7 +309,8 @@ export const ao = plain(
     },
     discardWhy: { id: 'actionsOfficer.discard.why', defaultMessage: 'Why' },
     discarded: { id: 'actionsOfficer.discard.done', defaultMessage: 'The draft was discarded.' },
-    optional: { id: 'actionsOfficer.optional', defaultMessage: '(optional)' },
+    // The kit's own words (`ui/field`), for the parts the kit's `optional` cannot reach (owner feedback 2026-12-19).
+    optional: { id: 'form.optional', defaultMessage: '(optional)' },
 
     decideTitle: { id: 'actionsOfficer.decide.title', defaultMessage: 'The owner asks for a new date' },
     decideAsked: {
@@ -434,7 +439,6 @@ export const ao = plain(
       id: 'actionsOfficer.close.send',
       defaultMessage: 'Close the actions the committee agreed ({count, number})',
     },
-    closeChooseOne: { id: 'actionsOfficer.close.chooseOne', defaultMessage: 'Tick at least one action.' },
     closedAll: {
       id: 'actionsOfficer.close.all',
       defaultMessage: '{count, plural, one {# action was closed.} other {# actions were closed.}}',
@@ -460,6 +464,12 @@ export const ao = plain(
     },
     exportFailed: { id: 'actionsOfficer.tracker.exportFailed', defaultMessage: 'The export did not work. Try again.' },
     askUpdates: { id: 'actionsOfficer.tracker.ask', defaultMessage: 'Ask owners for an update' },
+    askUpdatesTitle: { id: 'actionsOfficer.tracker.ask.title', defaultMessage: 'Ask every owner for an update?' },
+    askUpdatesText: {
+      id: 'actionsOfficer.tracker.ask.text',
+      defaultMessage: 'The owners of the open actions are each sent a request. You can ask once a day.',
+    },
+    askUpdatesConfirm: { id: 'actionsOfficer.tracker.ask.confirm', defaultMessage: 'Ask' },
     askedToday: {
       id: 'actionsOfficer.tracker.askedToday',
       defaultMessage: 'Owners were asked for an update today. You can ask again tomorrow.',
@@ -483,6 +493,8 @@ export const ao = plain(
     filterMeeting: { id: 'actionsOfficer.tracker.meeting', defaultMessage: 'Meeting' },
     meetingNoneFound: { id: 'actionsOfficer.tracker.meeting.none', defaultMessage: 'No meetings found.' },
     search: { id: 'actionsOfficer.tracker.search', defaultMessage: 'Search actions' },
+    // What the words find (owner feedback 2026-12-19: the placeholder says what it searches).
+    searchPlaceholder: { id: 'actionsOfficer.tracker.searchPlaceholder', defaultMessage: 'Search title or reference…' },
     sortDUE: { id: 'actionsOfficer.tracker.sort.due', defaultMessage: 'Due date' },
     sortUPDATED: { id: 'actionsOfficer.tracker.sort.updated', defaultMessage: 'Latest update' },
     sortREFERENCE: { id: 'actionsOfficer.tracker.sort.reference', defaultMessage: 'Reference' },
@@ -498,7 +510,6 @@ export const ao = plain(
     revised: { id: 'actionsOfficer.tracker.revised', defaultMessage: '(rev. {count, number})' },
     empty: { id: 'actionsOfficer.tracker.empty', defaultMessage: 'This committee has no actions yet.' },
     noneMatch: { id: 'actionsOfficer.tracker.noneMatch', defaultMessage: 'No actions match these filters.' },
-    clearFilters: { id: 'actionsOfficer.tracker.clearFilters', defaultMessage: 'Clear filters' },
     notYours: {
       id: 'actionsOfficer.tracker.notYours',
       defaultMessage: 'There are no actions of this committee for you to see.',

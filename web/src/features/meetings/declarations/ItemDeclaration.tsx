@@ -54,7 +54,7 @@ export function ItemDeclareButton({
     <Button
       variant="ghost"
       size="sm"
-      className={cn('h-auto shrink-0 text-[0.8125rem] whitespace-normal text-text-2 print:hidden', className)}
+      className={cn('h-auto shrink-0 text-meta whitespace-normal text-text-2 print:hidden', className)}
       aria-label={intl.formatMessage(mine ? dmv.mineNamed : dmv.declareNamed, { item: name })}
       {...{ [ITEM_BUTTON]: item.id }}
       onClick={(e) => {
@@ -77,7 +77,7 @@ export function StandingDeclarations({ agenda }: { agenda: MemberAgendaResponse 
   if (!lines.length) return null
   const labelId = `standing-${agenda.meetingId}`
   return (
-    <div className="flex flex-col gap-0.5 text-[0.8125rem] leading-5">
+    <div className="flex flex-col gap-0.5 text-meta leading-5">
       <p id={labelId} className="font-medium text-muted-foreground">
         {intl.formatMessage(dm.standingLabel)}
       </p>

@@ -42,6 +42,7 @@ import { fam } from './actions-messages'
 import { ActionsTab } from './ActionsTab'
 import { againstVersion, changesBetween } from './changes'
 import { ChangesTab } from './ChangesTab'
+import { typeProblems } from './checks'
 import { fieldLabel } from './field-labels'
 import { TypeNotes } from './impact'
 import { hasImpact, useTypeImpact } from './impact-query'
@@ -250,6 +251,7 @@ function ForumTypeEditor({
       onReset={() => {
         setEdited(undefined)
       }}
+      check={() => typeProblems(intl, settings)}
       fieldLabel={(field) => fieldLabel(intl, terms, settings, field)}
     >
       <EditorTabs

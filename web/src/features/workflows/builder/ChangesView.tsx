@@ -88,7 +88,7 @@ function StepChangeItem({
         <h4 className="font-semibold" dir="auto">
           {stepName(change.step)}
         </h4>
-        <Badge tone="neutral">{describeType(intl, change.step)}</Badge>
+        <Badge tone="muted">{describeType(intl, change.step)}</Badge>
         <Badge tone={kindTones[change.kind]}>{intl.formatMessage(kindLabels[change.kind])}</Badge>
       </div>
       {change.changes.length > 0 ? (

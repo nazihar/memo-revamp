@@ -13,6 +13,7 @@ import { useToast } from '@/components/ui/toast-context'
 import { answerText } from './codes'
 import { im, imv } from './messages'
 import { ReasonDialog } from './ReasonDialog'
+import { stepRefusal } from './refusal'
 
 const partLabels: Record<string, MessageDescriptor> = {
   SUMMARY: im.partSUMMARY,
@@ -175,9 +176,11 @@ export function ReportStep({
               onChanged(next.data)
               toast.show(intl.formatMessage(im.closed), 'success')
             } catch (error) {
-              setClosing(false)
+              // The refusal stays in the dialog, with the reason kept (owner feedback 2026-12-19); the batch is reloaded.
               onRefused(error)
+              return stepRefusal(intl, error)
             }
+            return undefined
           }}
         />
       ) : null}

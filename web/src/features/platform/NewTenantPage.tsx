@@ -10,7 +10,7 @@ import { BackLink } from '@/components/page/BackLink'
 import { FormPage } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
-import { defaultRefusal, required, useAppForm } from '@/components/ui/form'
+import { all, defaultRefusal, email as emailAddress, required, useAppForm } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
@@ -185,7 +185,7 @@ export function NewTenantPage() {
             <form.AppField name="adminName" validators={{ onDynamic: required }}>
               {(field) => <field.TextField label={intl.formatMessage(tm.adminName)} required autoComplete="off" />}
             </form.AppField>
-            <form.AppField name="adminEmail" validators={{ onDynamic: required }}>
+            <form.AppField name="adminEmail" validators={{ onDynamic: all(required, emailAddress) }}>
               {(field) => (
                 <field.TextField label={intl.formatMessage(tm.adminEmail)} required type="email" autoComplete="off" />
               )}

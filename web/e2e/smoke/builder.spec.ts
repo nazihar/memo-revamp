@@ -172,6 +172,7 @@ test.describe('as a tenant admin', () => {
     await expect(path.getByText('Not cleared for this classification.').first()).toBeVisible()
 
     await page.getByRole('button', { name: 'Submit for review' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Submit', exact: true }).click()
     await expect(page.getByText('Submitted for review.')).toBeVisible()
     await expect(page.getByRole('combobox', { name: 'Version' })).toHaveText(/Version 1 · In review/)
 
@@ -203,6 +204,7 @@ test.describe('as a tenant admin', () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page.getByText('Saved.')).toBeVisible()
     await page.getByRole('button', { name: 'Submit for review' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Submit', exact: true }).click()
     await expect(memoTypeVersion(page)).toHaveText(/Version 1 · In review/)
     await reviewer.goto(typeUrl)
     await publishMemoType(reviewer)

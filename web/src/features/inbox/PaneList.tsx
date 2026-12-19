@@ -2,7 +2,7 @@ import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import type { InboxItem } from '@/api/generated/types.gen'
 import type { ShowMoreState } from '@/components/page/DataTable'
-import { Button } from '@/components/ui/button'
+import { ListFooter } from '@/components/page/ListFooter'
 import { referenceOf } from '@/features/memo/memo-fields'
 import { memoTitles } from '@/features/memo/memo-messages'
 import { cn } from '@/lib/utils'
@@ -41,8 +41,8 @@ function shortDue(intl: IntlShape, dueAt: string, now = new Date()): { words: st
  * The reading pane's list (redesign E04 design §7, the `InboxReading` board): 380 px on the start side, a row per task
  * with the unread dot, the subject and its short due, then "{ref} · {action} · from {name}". The selected row has the
  * active background and `aria-current`. ↓ and ↑ move the selection and Enter opens the full page while the focus is in
- * the list; under it, "{n} left · J K to move" and Show more, as in the table. A restricted memo's row is listed but
- * cannot be chosen.
+ * the list; under it, the list's foot (`ListFooter`): "{n} left · J K to move" and Show more. A restricted memo's
+ * row is listed but cannot be chosen.
  */
 export function PaneList({
   items,
@@ -98,17 +98,16 @@ export function PaneList({
             <Row item={item} current={item.taskId === selected} onSelect={onSelect} />
           </li>
         ))}
-        {more.hasMore ? (
-          <li className="p-2">
-            <Button variant="ghost" className="w-full" disabled={more.loading} onClick={more.onShowMore}>
-              {intl.formatMessage(pnm.showMore)}
-            </Button>
-          </li>
-        ) : null}
       </ul>
-      <p className="border-t px-3 py-2 text-xs text-muted-foreground">
-        {intl.formatMessage(pnmv.left, { count: total ?? items.length })}
-      </p>
+      {/* The list's foot, as every list's (owner feedback 2026-12-19): what is left on the left, Show more on the right. */}
+      <ListFooter
+        className="text-xs"
+        note={intl.formatMessage(pnmv.left, { count: total ?? items.length })}
+        hasMore={more.hasMore}
+        loading={more.loading}
+        failed={more.failed ?? false}
+        onShowMore={more.onShowMore}
+      />
     </div>
   )
 }

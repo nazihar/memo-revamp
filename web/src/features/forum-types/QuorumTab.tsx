@@ -6,7 +6,7 @@ import { previewQuorum } from '@/api/generated/sdk.gen'
 import type { QuorumResult } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
+import { Field, FieldError } from '@/components/ui/field'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { Label } from '@/components/ui/label'
@@ -292,9 +292,17 @@ function roleLabel(role: Role) {
   return role in roleLabels ? roleLabels[role as keyof typeof roleLabels] : ft.MEMBER
 }
 
+/** What a row gives the controls its problem is about: the error's id and the invalid state. */
+interface Wiring {
+  'aria-describedby'?: string
+  'aria-invalid'?: true
+}
+
 /**
  * One row of the builder: a label column and the controls (stacked on a phone). With [choice], the row's radios are one
- * kit RadioGroup named by the legend (the number fields beside some radios sit inside it).
+ * kit RadioGroup named by the legend (the number fields beside some radios sit inside it). The row's problem shows under
+ * it in the kit's look; [children] as a function get its wiring for the controls it is about (owner feedback
+ * 2026-12-19: every error in its slot, named by its control).
  */
 function Row({
   legend,
@@ -307,11 +315,21 @@ function Row({
   hint?: string
   error?: string
   choice?: { value: string; onValueChange: (value: string) => void; disabled: boolean }
-  children: ReactNode
+  children: ReactNode | ((wiring: Wiring) => ReactNode)
 }) {
   const id = useId()
+  const hintId = hint ? `${id}-hint` : undefined
+  const errorId = error ? `${id}-error` : undefined
+  const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
+  const wiring: Wiring = errorId ? { 'aria-describedby': errorId, 'aria-invalid': true } : {}
+  const body = typeof children === 'function' ? children(wiring) : children
   return (
-    <fieldset className="grid gap-2 border-b pb-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
+    <fieldset
+      className="grid gap-2 border-b pb-4 sm:grid-cols-[10rem_minmax(0,1fr)]"
+      aria-describedby={choice ? undefined : describedBy}
+      data-slot="field"
+      data-invalid={error ? '' : undefined}
+    >
       <legend id={id} className="float-start pt-2 text-sm font-medium sm:w-40">
         {legend}
       </legend>
@@ -319,6 +337,7 @@ function Row({
         {choice ? (
           <RadioGroup
             aria-labelledby={id}
+            aria-describedby={describedBy}
             disabled={choice.disabled}
             value={choice.value}
             onValueChange={(value) => {
@@ -326,13 +345,17 @@ function Row({
             }}
             className="gap-3 py-1"
           >
-            {children}
+            {body}
           </RadioGroup>
         ) : (
-          children
+          body
         )}
-        {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
-        {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
+        {hint ? (
+          <p id={hintId} className="text-xs text-muted-foreground">
+            {hint}
+          </p>
+        ) : null}
+        <FieldError id={errorId}>{error}</FieldError>
       </div>
     </fieldset>
   )
@@ -379,6 +402,7 @@ function Builder({
     set({ composition })
   }
   const keys = attributes.map((a) => a.key)
+  const rowId = useId()
   // The kit's radios, checkboxes and selects do not read the disabled fieldset: each is told.
   const off = !onChange
 
@@ -411,22 +435,25 @@ function Builder({
           },
         }}
       >
-        <Radio value="IN_OFFICE">{intl.formatMessage(ft.basisInOffice)}</Radio>
-        <div className="flex flex-wrap items-center gap-3">
-          <Radio value="SEATS">{intl.formatMessage(ft.basisSeats)}</Radio>
-          {rule.basis === 'SEATS' ? (
-            <NumberInput
-              aria-label={intl.formatMessage(ft.seats)}
-              aria-invalid={errors['quorum.seats'] ? true : undefined}
-              min={1}
-              max={100}
-              value={rule.seats}
-              onChange={(seats) => {
-                set({ seats })
-              }}
-            />
-          ) : null}
-        </div>
+        {(wiring) => (
+          <>
+            <Radio value="IN_OFFICE">{intl.formatMessage(ft.basisInOffice)}</Radio>
+            <div className="flex flex-wrap items-center gap-3">
+              <Radio value="SEATS">{intl.formatMessage(ft.basisSeats)}</Radio>
+              {rule.basis === 'SEATS' ? (
+                <NumberInput
+                  {...wiring}
+                  aria-label={intl.formatMessage(ft.seats)}
+                  aria-required
+                  value={rule.seats}
+                  onChange={(seats) => {
+                    set({ seats })
+                  }}
+                />
+              ) : null}
+            </div>
+          </>
+        )}
       </Row>
       <Row
         legend={intl.formatMessage(ft.howMany)}
@@ -439,58 +466,65 @@ function Builder({
           },
         }}
       >
-        <Radio value="MAJORITY">{intl.formatMessage(ft.thresholdMajority)}</Radio>
-        <div className="flex flex-wrap items-center gap-3">
-          <Radio value="FRACTION">{intl.formatMessage(ft.thresholdFraction)}</Radio>
-          {t.kind === 'FRACTION' ? (
-            <span className="flex flex-wrap items-center gap-2 text-sm">
-              <NumberInput
-                className="w-20"
-                aria-label={intl.formatMessage(ft.numerator)}
-                min={1}
-                max={10}
-                value={t.numerator}
-                onChange={(numerator) => {
-                  set({ threshold: { ...t, numerator } })
-                }}
-              />
-              <span aria-hidden="true">{intl.formatMessage(ft.fractionBar)}</span>
-              <NumberInput
-                className="w-20"
-                aria-label={intl.formatMessage(ft.denominator)}
-                min={1}
-                max={10}
-                value={t.denominator}
-                onChange={(denominator) => {
-                  set({ threshold: { ...t, denominator } })
-                }}
-              />
-              {intl.formatMessage(ft.roundedUp)}
-            </span>
-          ) : null}
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Radio value="COUNT">{intl.formatMessage(ft.thresholdCount)}</Radio>
-          {t.kind === 'COUNT' ? (
-            <NumberInput
-              aria-label={intl.formatMessage(ft.fixedNumber)}
-              min={1}
-              max={100}
-              value={t.count}
-              onChange={(count) => {
-                set({ threshold: { ...t, count } })
-              }}
-            />
-          ) : null}
-        </div>
+        {(wiring) => (
+          <>
+            <Radio value="MAJORITY">{intl.formatMessage(ft.thresholdMajority)}</Radio>
+            <div className="flex flex-wrap items-center gap-3">
+              <Radio value="FRACTION">{intl.formatMessage(ft.thresholdFraction)}</Radio>
+              {t.kind === 'FRACTION' ? (
+                <span className="flex flex-wrap items-center gap-2 text-sm">
+                  <NumberInput
+                    {...wiring}
+                    className="w-20"
+                    aria-label={intl.formatMessage(ft.numerator)}
+                    aria-required
+                    value={t.numerator}
+                    onChange={(numerator) => {
+                      set({ threshold: { ...t, numerator } })
+                    }}
+                  />
+                  <span aria-hidden="true">{intl.formatMessage(ft.fractionBar)}</span>
+                  <NumberInput
+                    {...wiring}
+                    className="w-20"
+                    aria-label={intl.formatMessage(ft.denominator)}
+                    aria-required
+                    value={t.denominator}
+                    onChange={(denominator) => {
+                      set({ threshold: { ...t, denominator } })
+                    }}
+                  />
+                  {intl.formatMessage(ft.roundedUp)}
+                </span>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Radio value="COUNT">{intl.formatMessage(ft.thresholdCount)}</Radio>
+              {t.kind === 'COUNT' ? (
+                <NumberInput
+                  {...wiring}
+                  aria-label={intl.formatMessage(ft.fixedNumber)}
+                  aria-required
+                  value={t.count}
+                  onChange={(count) => {
+                    set({ threshold: { ...t, count } })
+                  }}
+                />
+              ) : null}
+            </div>
+          </>
+        )}
       </Row>
       <div className="grid gap-2 border-b pb-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
-        <Field label={intl.formatMessage(ft.minimum)} error={errors['quorum.minimum']} className="sm:col-span-2">
+        <Field
+          label={intl.formatMessage(ft.minimum)}
+          error={errors['quorum.minimum']}
+          required
+          className="sm:col-span-2"
+        >
           {(p) => (
             <NumberInput
               {...p}
-              min={1}
-              max={100}
               value={rule.minimum}
               onChange={(minimum) => {
                 set({ minimum })
@@ -507,12 +541,16 @@ function Builder({
           const n = i + 1
           const left = REQUIRED_ROLES.filter((r) => !roles.includes(r))
           const error = errors[`quorum.required[${String(i)}]`]
+          const errorId = `${rowId}-required-${String(i)}-error`
           return (
             <div
               key={`${String(i)}-${roles.join('-')}`}
               role="group"
               aria-label={intl.formatMessage(ftv.requirement, { n })}
+              aria-describedby={error ? errorId : undefined}
               className="flex flex-col gap-1"
+              data-slot="field"
+              data-invalid={error ? '' : undefined}
             >
               <div className="flex flex-wrap items-center gap-2">
                 {roles.map((role) => {
@@ -544,6 +582,8 @@ function Builder({
                   <SimpleSelect<Role>
                     className="w-auto"
                     aria-label={intl.formatMessage(ftv.requirementAddRole, { n })}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? errorId : undefined}
                     disabled={off}
                     value={null}
                     placeholder={intl.formatMessage(ft.addRole)}
@@ -567,7 +607,7 @@ function Builder({
                   </Button>
                 </EditOnly>
               </div>
-              {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
+              <FieldError id={errorId}>{error}</FieldError>
             </div>
           )
         })}
@@ -595,11 +635,18 @@ function Builder({
           const n = i + 1
           const at = `quorum.composition[${String(i)}]`
           const error = errors[`${at}.attribute`] ?? errors[`${at}.atLeast`] ?? errors[at]
+          const errorId = `${rowId}-composition-${String(i)}-error`
+          const numberWrong = Boolean(errors[`${at}.atLeast`] ?? errors[at])
           const change = (next: Partial<Rule['composition'][number]>) => {
             setComposition(rule.composition.map((x, j) => (j === i ? { ...x, ...next } : x)))
           }
           return (
-            <div key={String(i)} className="flex flex-col gap-1">
+            <div
+              key={String(i)}
+              className="flex flex-col gap-1"
+              data-slot="field"
+              data-invalid={error ? '' : undefined}
+            >
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <SimpleSelect<'atLeast' | 'majority'>
                   className="w-auto"
@@ -619,8 +666,9 @@ function Builder({
                   <NumberInput
                     className="w-20"
                     aria-label={intl.formatMessage(ftv.conditionNumber, { n })}
-                    min={1}
-                    max={100}
+                    aria-required
+                    aria-invalid={numberWrong ? true : undefined}
+                    aria-describedby={numberWrong ? errorId : undefined}
                     value={c.atLeast}
                     onChange={(atLeast) => {
                       change({ atLeast })
@@ -632,6 +680,7 @@ function Builder({
                   className="w-auto"
                   aria-label={intl.formatMessage(ftv.conditionAttribute, { n })}
                   aria-invalid={errors[`${at}.attribute`] ? true : undefined}
+                  aria-describedby={errors[`${at}.attribute`] ? errorId : undefined}
                   disabled={off}
                   value={c.attribute}
                   onValueChange={(next) => {
@@ -657,7 +706,7 @@ function Builder({
                   </Button>
                 </EditOnly>
               </div>
-              {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
+              <FieldError id={errorId}>{error}</FieldError>
             </div>
           )
         })}

@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Plus, Search } from 'lucide-react'
+import { Briefcase, Plus } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import {
@@ -24,8 +24,8 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { TreePanel, type TreeNode } from '@/components/page/TreePanel'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
+import { SearchField } from '@/components/ui/search-field'
 import { holds, PERMISSION, useMyAccess } from '@/features/access/access'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
@@ -33,6 +33,7 @@ import { usePhone } from '@/lib/use-media-query'
 import { HistoryList } from './HistoryList'
 import { DateDialog, MoveUnitDialog, PositionFormDialog, UnitFormDialog } from './OrgDialogs'
 import { isStale, om, omc, omt, omv } from './org-messages'
+import { titleLink } from '@/components/ui/link-styles'
 
 type Pending = 'addUnit' | 'addRoot' | 'addEntity' | 'rename' | 'move' | 'close' | 'addPosition'
 
@@ -132,7 +133,6 @@ export function OrgPage({ selected }: { selected?: string }) {
       ) : null}
       {entity && tenantWideManage ? (
         <Button
-          variant="outline"
           onClick={() => {
             setPending('addRoot')
           }}
@@ -144,23 +144,17 @@ export function OrgPage({ selected }: { selected?: string }) {
     </>
   )
 
+  // Every list's search box (owner feedback 2026-12-19); the whole width of the tree's panel.
   const find = (
-    <label className="relative block">
-      <span className="sr-only">{intl.formatMessage(omt.filter, terms)}</span>
-      <Search
-        aria-hidden="true"
-        className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
-      />
-      <Input
-        type="search"
-        placeholder={intl.formatMessage(omt.filter, terms)}
-        value={filter}
-        onChange={(e) => {
-          setFilter(e.target.value)
-        }}
-        className="ps-8"
-      />
-    </label>
+    <SearchField
+      aria-label={intl.formatMessage(omt.filter, terms)}
+      placeholder={intl.formatMessage(om.filterPlaceholder)}
+      value={filter}
+      onChange={(e) => {
+        setFilter(e.target.value)
+      }}
+      className="sm:w-full"
+    />
   )
   const found = matches ? (
     matches.length === 0 ? (
@@ -250,7 +244,7 @@ function UnitPath({ path, name }: { path: OrgUnit[]; name: string }) {
   const intl = useIntl()
   return (
     <nav aria-label={intl.formatMessage(om.unitPath)} className="mb-1">
-      <ol className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-muted-foreground">
+      <ol className="flex flex-wrap items-center gap-1.5 text-meta text-muted-foreground">
         {path.map((p) => (
           <li key={p.id} className="flex items-center gap-1.5 after:content-['›'] rtl:after:content-['‹']">
             <Link to="/org" search={{ unit: p.id }} className={`${LINK} hover:text-foreground touch:py-2`}>
@@ -273,7 +267,7 @@ const JOINED = "flex flex-wrap items-center gap-x-1.5 gap-y-0.5 [&>*~*]:before:m
 
 function MetaLine({ items }: { items: ReactNode[] }) {
   return (
-    <p className={`${JOINED} text-[0.8125rem] text-muted-foreground`}>
+    <p className={`${JOINED} text-meta text-muted-foreground`}>
       {items.map((item, i) => (
         <span key={i}>{item}</span>
       ))}
@@ -318,7 +312,7 @@ function UnitPanel({
             <Link
               to="/org/positions/$positionId"
               params={{ positionId: row.original.position.id }}
-              className={`font-medium text-foreground ${LINK}`}
+              className={titleLink}
             >
               {row.original.position.title}
             </Link>
@@ -356,10 +350,11 @@ function UnitPanel({
     },
   ]
 
+  // The unit's own action, beside its ⋯ menu: outline, so the page header's "Add top unit" stays the one solid button
+  // (owner feedback 2026-12-19).
   const addPosition = (
     <Button
-      size={phone ? 'sm' : 'default'}
-      variant={phone ? 'outline' : 'default'}
+      variant="outline"
       onClick={() => {
         onAction('addPosition')
       }}
@@ -409,7 +404,7 @@ function UnitPanel({
         <UnitPath path={path} name={unit.name} />
         <div className="flex flex-wrap items-start gap-3">
           <div className="min-w-0 flex-[1_1_16rem]">
-            <h2 id="unit-title" className="flex flex-wrap items-center gap-2 text-lg font-semibold">
+            <h2 id="unit-title" className="flex flex-wrap items-center gap-2 text-base font-semibold">
               {unit.name}
               {open ? null : <Badge tone="neutral">{intl.formatMessage(om.closed)}</Badge>}
             </h2>
@@ -455,7 +450,13 @@ function UnitPanel({
           getRowId={(p) => p.position.id}
           state={positions.isPending ? 'loading' : positions.isError ? 'error' : 'ready'}
           error={{ error: positions.error, onRetry: () => void positions.refetch() }}
-          empty={intl.formatMessage(omt.noPositions, terms)}
+          empty={
+            <EmptyState
+              icon={Briefcase}
+              title={intl.formatMessage(omt.noPositions, terms)}
+              description={intl.formatMessage(omt.noPositionsLead, terms)}
+            />
+          }
         />
       </section>
 
@@ -475,7 +476,7 @@ function UnitPanel({
                     className="flex w-full items-center gap-3 rounded-lg border px-3.5 py-2.5 text-start hover:bg-muted touch:min-h-11"
                   >
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className={`w-fit text-sm font-medium ${LINK}`}>{s.name}</span>
+                      <span className={`w-fit text-sm ${titleLink}`}>{s.name}</span>
                       <span className={`${JOINED} text-xs text-muted-foreground`}>
                         <span>{s.code}</span>
                         {inside > 0 ? (

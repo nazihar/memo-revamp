@@ -2,7 +2,7 @@ import { useSelector } from '@tanstack/react-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
-import { useIntl } from 'react-intl'
+import { useIntl, type MessageDescriptor } from 'react-intl'
 import {
   listClassificationLevelsOptions,
   listForumsOptions,
@@ -11,7 +11,7 @@ import {
 import { cloneForum, createForum, dissolveForum, updateForum } from '@/api/generated/sdk.gen'
 import type { ForumRequest, ForumResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import { required, useAppForm, type AppForm } from '@/components/ui/form'
+import { all, atMost, required, useAppForm, type AppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
 import { useToast } from '@/components/ui/toast-context'
@@ -49,40 +49,47 @@ function blank(overrides: Partial<ForumValues> = {}): ForumValues {
 }
 
 /** Name, short name, code and (for a new committee) the workflow key, suggested from the name until it is typed. */
+/** The server's rules for a committee's code and workflow key (`ForumTypeChecks.CODE`, `Forums.KEY`). */
+const CODE = /^[A-Z0-9][A-Z0-9-]{0,9}$/
+const KEY = /^[a-z][a-z0-9-]*$/
+
 function NameFields({ form, withKey }: { form: AppForm<ForumValues>; withKey: boolean }) {
   const intl = useIntl()
   const terms = useTerms()
   const keyTyped = useRef(false)
+  // A code or key the server would refuse is said at its field before sending (owner feedback 2026-12-19).
+  const format =
+    (pattern: RegExp, words: MessageDescriptor) =>
+    ({ value }: { value: unknown }) =>
+      typeof value === 'string' && value.trim() && !pattern.test(value.trim()) ? intl.formatMessage(words) : undefined
   return (
     <>
       <form.AppField
         name="name"
-        validators={{ onDynamic: required }}
+        validators={{ onDynamic: all(required, atMost(200)) }}
         listeners={{
           onChange: ({ value }) => {
             if (withKey && !keyTyped.current) form.setFieldValue('key', suggestKey(value), { dontUpdateMeta: true })
           },
         }}
       >
-        {(field) => <field.TextField label={intl.formatMessage(fm.name)} required maxLength={200} />}
+        {(field) => <field.TextField label={intl.formatMessage(fm.name)} required />}
       </form.AppField>
-      <form.AppField name="shortName" validators={{ onDynamic: required }}>
+      <form.AppField name="shortName" validators={{ onDynamic: all(required, atMost(40)) }}>
         {(field) => (
           <field.TextField
             label={intl.formatMessage(fm.shortName)}
             hint={intl.formatMessage(fm.shortNameHint)}
             required
-            maxLength={40}
           />
         )}
       </form.AppField>
-      <form.AppField name="code" validators={{ onDynamic: required }}>
+      <form.AppField name="code" validators={{ onDynamic: all(required, format(CODE, fm.codeFormat)) }}>
         {(field) => (
           <field.CustomField label={intl.formatMessage(fm.code)} hint={intl.formatMessage(fm.codeHint)} required>
             {(p) => (
               <Input
                 {...p}
-                maxLength={10}
                 dir="ltr"
                 className="w-40 uppercase"
                 value={field.state.value}
@@ -96,7 +103,7 @@ function NameFields({ form, withKey }: { form: AppForm<ForumValues>; withKey: bo
         )}
       </form.AppField>
       {withKey ? (
-        <form.AppField name="key" validators={{ onDynamic: required }}>
+        <form.AppField name="key" validators={{ onDynamic: all(required, atMost(100), format(KEY, fm.keyFormat)) }}>
           {(field) => (
             <field.CustomField
               label={intl.formatMessage(fm.key)}
@@ -106,7 +113,6 @@ function NameFields({ form, withKey }: { form: AppForm<ForumValues>; withKey: bo
               {(p) => (
                 <Input
                   {...p}
-                  maxLength={100}
                   dir="ltr"
                   value={field.state.value}
                   onBlur={field.handleBlur}
@@ -138,7 +144,7 @@ function PlacementFields({ form, self }: { form: AppForm<ForumValues>; self?: st
         {(field) => (
           <field.ComboboxField
             label={intl.formatMessage(fm.reportsTo)}
-            optionalLabel={intl.formatMessage(fm.optional)}
+            optional
             options={[
               { value: '', label: intl.formatMessage(fm.reportsToNone) },
               ...(forums.data ?? [])
@@ -338,7 +344,7 @@ export function CloneForumDialog({ forum, onClose }: { forum: ForumResponse; onC
       {withMembers ? (
         <form.AppField name="startsOn">
           {(field) => (
-            <field.DateField label={intl.formatMessage(fm.copyFrom)} hint={intl.formatMessage(fm.copyHint)} />
+            <field.DateField label={intl.formatMessage(fm.copyFrom)} hint={intl.formatMessage(fm.copyHint)} optional />
           )}
         </form.AppField>
       ) : null}
@@ -381,12 +387,10 @@ export function DissolveForumDialog({ forum, onClose }: { forum: ForumResponse; 
       onClose={onClose}
     >
       <form.AppField name="dissolvedOn">
-        {(field) => <field.DateField label={intl.formatMessage(fm.dissolvedOn)} />}
+        {(field) => <field.DateField label={intl.formatMessage(fm.dissolvedOn)} optional />}
       </form.AppField>
-      <form.AppField name="reason" validators={{ onDynamic: required }}>
-        {(field) => (
-          <field.TextareaField label={intl.formatMessage(fm.dissolveReason)} required rows={3} maxLength={500} />
-        )}
+      <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(500)) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(fm.dissolveReason)} required rows={3} />}
       </form.AppField>
     </FormDialog>
   )

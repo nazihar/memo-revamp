@@ -32,9 +32,9 @@ for (const [width, height] of [
       await expect(confirm).toBeHidden()
 
       // Nothing matches: the box says so and clears the filter.
-      await page.getByRole('searchbox', { name: 'Filter committee types' }).fill('no such committee type zz')
+      await page.getByRole('searchbox', { name: 'Search committee types' }).fill('no such committee type zz')
       await expect(page.getByText('No committee type matches.')).toBeVisible()
-      await page.getByRole('button', { name: 'Clear the filter' }).click()
+      await page.getByRole('button', { name: 'Clear filters' }).click()
 
       await page.getByRole('link', { name, exact: true }).click()
       await expect(page.getByRole('combobox', { name: 'Version' })).toHaveText(/^Version \d+ · /)

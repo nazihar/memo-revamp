@@ -194,15 +194,15 @@ export function HowItEnded({
           <Icon className="size-[18px] max-sm:size-4" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <p className="text-[0.9375rem] leading-[22px] font-semibold max-sm:text-sm max-sm:leading-5">{words.title}</p>
-          {words.line ? <p className={cn('text-[0.8125rem]', t.fg)}>{words.line}</p> : null}
+          <p className="text-base leading-[22px] font-semibold max-sm:text-sm max-sm:leading-5">{words.title}</p>
+          {words.line ? <p className={cn('text-meta', t.fg)}>{words.line}</p> : null}
         </div>
       </div>
       {words.remark ? (
         <blockquote
           dir="auto"
           className={cn(
-            'rounded-md border bg-card px-3.5 py-2.5 text-[0.9375rem] leading-6 whitespace-pre-line text-foreground max-sm:px-3 max-sm:text-sm',
+            'rounded-md border bg-card px-3.5 py-2.5 text-base leading-6 whitespace-pre-line text-foreground max-sm:px-3 max-sm:text-sm',
             t.quote,
           )}
         >

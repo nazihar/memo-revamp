@@ -5,7 +5,7 @@ import { getMeetingInvitationsQueryKey } from '@/api/generated/@tanstack/react-q
 import { resendMeetingInvitations } from '@/api/generated/sdk.gen'
 import type { InvitationsResponse, InviteeResponse } from '@/api/generated/types.gen'
 import { isProblem, PROBLEM } from '@/api/http'
-import { useAppForm } from '@/components/ui/form'
+import { formMessages, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { newIdempotencyKey } from '@/lib/idempotency'
@@ -89,7 +89,7 @@ export function ResendDialog({
       onClose()
       return undefined
     } catch (problem) {
-      if (!isProblem(problem)) return intl.formatMessage(rm.failed)
+      if (!isProblem(problem)) return intl.formatMessage(formMessages.failed)
       if (problem.reason === 'RESEND_TOO_SOON') {
         await queryClient.invalidateQueries({ queryKey: panelKey })
         return tooSoon(intl, queryClient.getQueryData<InvitationsResponse>(panelKey), userIds)
@@ -100,7 +100,7 @@ export function ResendDialog({
         return intl.formatMessage(rm.resendWrongState)
       }
       if (problem.status === 403) return intl.formatMessage(rm.forbidden)
-      return intl.formatMessage(rm.failed)
+      return intl.formatMessage(formMessages.failed)
     }
   }
 

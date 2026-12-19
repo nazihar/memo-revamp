@@ -47,7 +47,7 @@ export function CopyDownloadSection() {
   const t = (d: (typeof m)[keyof typeof m]) => intl.formatMessage(d)
   return (
     <section aria-labelledby="patterns-copy" className="flex flex-col gap-4">
-      <h2 id="patterns-copy" className="text-lg font-semibold">
+      <h2 id="patterns-copy" className="text-base font-semibold">
         {t(m.title)}
       </h2>
       <p className="text-sm text-muted-foreground">{t(m.lead)}</p>

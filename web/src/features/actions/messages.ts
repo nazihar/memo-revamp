@@ -254,7 +254,6 @@ export const am = plain(
     markDone: { id: 'actions.do.markDone', defaultMessage: 'Mark as done' },
     verify: { id: 'actions.do.verify', defaultMessage: 'Verify' },
     cancel: { id: 'actions.do.cancel', defaultMessage: 'Cancel' },
-    optional: { id: 'actions.optional', defaultMessage: '(optional)' },
 
     // Post an update (AL2).
     updateTitle: { id: 'actions.update.title', defaultMessage: 'Post an update' },
@@ -499,24 +498,12 @@ export const am = plain(
       defaultMessage: 'Too many tries. Wait a moment and try again.',
     },
     refusedFailed: { id: 'actions.refused.failed', defaultMessage: 'That did not work. Try again.' },
-    fieldRequired: { id: 'actions.field.required', defaultMessage: 'This is needed.' },
-    fieldTextLength: { id: 'actions.field.textLength', defaultMessage: 'This is too long: at most 4,000 characters.' },
-    fieldNoteLength: { id: 'actions.field.noteLength', defaultMessage: 'This is too long: at most 2,000 characters.' },
-    fieldReasonLength: {
-      id: 'actions.field.reasonLength',
-      defaultMessage: 'This is too long: at most 500 characters.',
-    },
     fieldConfidence: { id: 'actions.field.confidence', defaultMessage: 'Only the owner says how it is going.' },
-    fieldEvidenceRequired: {
-      id: 'actions.field.evidenceRequired',
-      defaultMessage: 'This {forum} asks for evidence: attach the files.',
-    },
     fieldFilesTooMany: { id: 'actions.field.filesTooMany', defaultMessage: 'At most 10 files.' },
     fieldFileUnknown: {
       id: 'actions.field.fileUnknown',
       defaultMessage: 'A file is not one you attached to this action. Remove it and attach it again.',
     },
-    fieldDueInPast: { id: 'actions.field.dueInPast', defaultMessage: 'Choose today or a later date.' },
     fieldSameDate: { id: 'actions.field.sameDate', defaultMessage: 'The action is due on that date already.' },
     fieldMemosTooMany: {
       id: 'actions.field.memosTooMany',
@@ -537,7 +524,6 @@ export const am = plain(
       id: 'actions.field.belowTypeDefault',
       defaultMessage: 'This level is below what this memo type needs.',
     },
-    fieldRemarkRequired: { id: 'actions.field.remarkRequired', defaultMessage: 'Say what is missing to send it back.' },
 
     // The action taken report (flow AO).
     // The report in the kit of the paper, the meeting, the minutes and the action (the `ActionReport` boards, 2026-12-17).

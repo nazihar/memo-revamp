@@ -10,24 +10,35 @@ import { FileUpload } from '@/components/page/FileUpload'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AlertDialog, Dialog } from '@/components/ui/dialog'
-import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
-import { Field } from '@/components/ui/field'
+import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
+import { Field, FieldError } from '@/components/ui/field'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Textarea } from '@/components/ui/textarea'
 import { mm } from '../messages'
-import { formatFormError, useAppForm, type AppForm, type Refusal } from '@/components/ui/form'
+import {
+  all,
+  atMost,
+  formatFormError,
+  FormRefusal,
+  required,
+  useAppForm,
+  useFormSubmit,
+  type AppForm,
+  type Refusal,
+} from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { newIdempotencyKey } from '@/lib/idempotency'
+import { cn } from '@/lib/utils'
 import { focusWhenGone, neighbours, paperMenuId, papersLeadId } from './focus'
 import { CheckField } from './CheckField'
 import { itemChange, locate, paperChange, PURPOSES, type Item, type Paper, type Purpose } from './draft'
 import { ap, apv, purposeLabels, sourceLabels } from './messages'
+import { MAX_MINUTES, wholeBetween } from './problems'
 import { useAgenda, type Person, type SheetTab } from './useAgenda'
 
 const PAPER_TYPES = '.pdf,.png,.jpg,.jpeg,.webp,.txt,.docx,.xlsx,.pptx,.odt,.ods,.odp'
@@ -89,11 +100,11 @@ export function ItemSheet({ itemId, tab, onClose }: { itemId: string; tab: Sheet
   )
 }
 
-/** Saves the item with [overrides]; answers a refusal (or field problems) to show. */
+/** Saves the item with [overrides]; answers nothing when it worked, else the refusal for the tab's form. */
 function useSaveItem(item: Item) {
   const { meeting, change, announce } = useAgenda()
   const intl = useIntl()
-  return async (overrides: Partial<AgendaItemChangeRequest>) => {
+  return async (overrides: Partial<AgendaItemChangeRequest>): Promise<Refusal | undefined> => {
     const out = await change((headers) =>
       updateAgendaItem({
         path: { meetingId: meeting.id, itemId: item.id },
@@ -102,34 +113,33 @@ function useSaveItem(item: Item) {
         throwOnError: true,
       }),
     )
-    if (out.draft) announce(intl.formatMessage(apv.itemSaved, { title: overrides.title ?? item.title }))
-    return out
+    if (out.draft) {
+      announce(intl.formatMessage(apv.itemSaved, { title: overrides.title ?? item.title }))
+      return undefined
+    }
+    return Object.keys(out.fields).length ? { fields: out.fields } : out.refusal
   }
 }
 
-/** A save button and the refusal of a tab, in words (role="alert"). */
+/**
+ * The buttons of a tab, with the form's refusal above them in the kit's "Not done" alert (owner feedback 2026-12-19:
+ * refusals in one place).
+ */
 function TabActions({
   busy,
-  refusal,
+  notDone,
   label,
   onCancel,
 }: {
   busy: boolean
-  refusal?: string
+  notDone: readonly string[]
   label: string
   onCancel: () => void
 }) {
   const intl = useIntl()
   return (
     <>
-      {refusal ? (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive"
-        >
-          {refusal}
-        </p>
-      ) : null}
+      <FormRefusal sentences={notDone} />
       <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
         <Button variant="outline" onClick={onCancel}>
           {intl.formatMessage(ap.close)}
@@ -148,244 +158,273 @@ interface PresenterRow {
   name: string
 }
 
+interface DetailsValues {
+  title: string
+  purpose: Purpose
+  resolutionSought: string
+  description: string
+  minutes: string
+  presenters: PresenterRow[]
+  attendees: Person[]
+}
+
+/** The longest presenter name typed in (the server's `MAX_NAME`). */
+const MAX_NAME = 200
+
+/**
+ * Details (the kit's form, owner feedback 2026-12-19): checked on submit, then as the secretary types; the server's
+ * field problems go under their fields (the presenters and attendees under their groups), the rest in "Not done".
+ */
 function DetailsTab({ item, subItem, onClose }: { item: Item; subItem: boolean; onClose: () => void }) {
   const intl = useIntl()
   const save = useSaveItem(item)
   const isBreak = item.kind === 'BREAK'
-  const [title, setTitle] = useState(item.title)
-  const [purpose, setPurpose] = useState<Purpose>(item.purpose ?? 'INFORMATION')
-  const purposeId = useId()
-  const [resolution, setResolution] = useState(item.resolutionSought ?? '')
-  const [description, setDescription] = useState(item.description ?? '')
-  const [minutes, setMinutes] = useState(item.minutes == null ? '' : String(item.minutes))
-  const [presenters, setPresenters] = useState<PresenterRow[]>(
-    item.presenters.map((p, i) => ({ key: String(i), ...(p.userId ? { userId: p.userId } : {}), name: p.name })),
-  )
   const presenterIds = new Set(item.presenters.flatMap((p) => (p.userId ? [p.userId] : [])))
-  const [attendees, setAttendees] = useState<Person[]>(item.attendees.filter((a) => !presenterIds.has(a.id)))
-  const [typed, setTyped] = useState('')
-  const [picking, setPicking] = useState<Picked>()
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [refusal, setRefusal] = useState<string>()
-  const [busy, setBusy] = useState(false)
-  const typedId = useId()
-
-  const submit = async () => {
-    const missing: Record<string, string> = {}
-    if (!title.trim()) missing.title = intl.formatMessage(ap.required)
-    if (minutes && (!/^\d+$/.test(minutes) || Number(minutes) > 600))
-      missing.minutes = intl.formatMessage(ap.minutesRange)
-    setErrors(missing)
-    setRefusal(undefined)
-    if (Object.keys(missing).length) return
-    setBusy(true)
-    const out = await save({
-      title: title.trim(),
-      ...(isBreak ? {} : { purpose }),
-      resolutionSought: resolution.trim() || null,
-      description: description.trim() || null,
-      minutes: subItem || !minutes ? null : Number(minutes),
-      presenters: presenters.map((p) => (p.userId ? { userId: p.userId } : { name: p.name })),
-      attendees: [...attendees.map((a) => a.id), ...presenters.flatMap((p) => (p.userId ? [p.userId] : []))],
-    })
-    setBusy(false)
-    if (out.draft) return
-    setErrors(out.fields)
-    if (!Object.keys(out.fields).length) setRefusal(out.refusal)
-  }
+  const form = useAppForm<DetailsValues>({
+    defaultValues: {
+      title: item.title,
+      purpose: item.purpose ?? 'INFORMATION',
+      resolutionSought: item.resolutionSought ?? '',
+      description: item.description ?? '',
+      minutes: item.minutes == null ? '' : String(item.minutes),
+      presenters: item.presenters.map((p, i) => ({
+        key: String(i),
+        ...(p.userId ? { userId: p.userId } : {}),
+        name: p.name,
+      })),
+      attendees: item.attendees.filter((a) => !presenterIds.has(a.id)),
+    },
+  })
+  const { ref, submit, busy, notDone } = useFormSubmit(form)
 
   return (
     <form
+      ref={ref}
       noValidate
       className="flex flex-col gap-5"
       onSubmit={(e) => {
         e.preventDefault()
-        void submit()
+        void submit((values) =>
+          save({
+            title: values.title.trim(),
+            ...(isBreak ? {} : { purpose: values.purpose }),
+            resolutionSought: values.resolutionSought.trim() || null,
+            description: values.description.trim() || null,
+            minutes: subItem || !values.minutes.trim() ? null : Number(values.minutes),
+            presenters: values.presenters.map((p) => (p.userId ? { userId: p.userId } : { name: p.name })),
+            attendees: [
+              ...values.attendees.map((a) => a.id),
+              ...values.presenters.flatMap((p) => (p.userId ? [p.userId] : [])),
+            ],
+          }),
+        )
       }}
     >
-      <Field label={intl.formatMessage(ap.itemTitle)} required error={errors.title}>
-        {(p) => (
-          <Input
-            {...p}
-            dir="auto"
-            maxLength={300}
-            value={title}
-            onChange={(e) => {
-              setTitle(e.target.value)
-            }}
-          />
-        )}
-      </Field>
+      <form.AppField name="title" validators={{ onDynamic: all(required, atMost(300)) }}>
+        {(field) => <field.TextField label={intl.formatMessage(ap.itemTitle)} required dir="auto" />}
+      </form.AppField>
       {!isBreak ? (
-        <div className="flex flex-col gap-2">
-          <p id={purposeId} className="text-sm font-medium">
-            {intl.formatMessage(ap.purpose)}
-          </p>
-          <RadioGroup
-            aria-labelledby={purposeId}
-            value={purpose}
-            onValueChange={(next) => {
-              const x = PURPOSES.find((y) => y === next)
-              if (x) setPurpose(x)
-            }}
-            className="flex flex-wrap gap-x-5 gap-y-3"
-          >
-            {PURPOSES.map((x) => (
-              <Label key={x} className="font-normal">
-                <RadioGroupItem value={x} />
-                {intl.formatMessage(purposeLabels[x])}
-              </Label>
-            ))}
-          </RadioGroup>
-        </div>
-      ) : null}
-      {!isBreak ? (
-        <Field
-          label={intl.formatMessage(ap.resolutionSought)}
-          optionalLabel={intl.formatMessage(ap.optional)}
-          error={errors.resolutionSought}
-        >
-          {(p) => (
-            <Textarea
-              {...p}
-              dir="auto"
-              rows={3}
-              maxLength={2000}
-              value={resolution}
-              onChange={(e) => {
-                setResolution(e.target.value)
-              }}
+        // Three fixed choices that always have one chosen: neither required nor optional.
+        <form.AppField name="purpose">
+          {(field) => (
+            <field.RadioField
+              label={intl.formatMessage(ap.purpose)}
+              inline
+              listClassName="gap-x-5 gap-y-3"
+              options={PURPOSES.map((x) => ({ value: x, label: intl.formatMessage(purposeLabels[x]) }))}
             />
           )}
-        </Field>
+        </form.AppField>
       ) : null}
       {!isBreak ? (
-        <Field
-          label={intl.formatMessage(ap.description)}
-          optionalLabel={intl.formatMessage(ap.optional)}
-          error={errors.description}
-        >
-          {(p) => (
-            <Textarea
-              {...p}
-              dir="auto"
-              rows={2}
-              maxLength={2000}
-              value={description}
-              onChange={(e) => {
-                setDescription(e.target.value)
-              }}
-            />
+        <form.AppField name="resolutionSought" validators={{ onDynamic: atMost(2000) }}>
+          {(field) => (
+            <field.TextareaField label={intl.formatMessage(ap.resolutionSought)} optional dir="auto" rows={3} />
           )}
-        </Field>
+        </form.AppField>
+      ) : null}
+      {!isBreak ? (
+        <form.AppField name="description" validators={{ onDynamic: atMost(2000) }}>
+          {(field) => <field.TextareaField label={intl.formatMessage(ap.description)} optional dir="auto" rows={2} />}
+        </form.AppField>
       ) : null}
       {!subItem ? (
-        <Field
-          label={intl.formatMessage(ap.minutes)}
-          optionalLabel={intl.formatMessage(ap.optional)}
-          error={errors.minutes}
-        >
-          {(p) => (
-            <Input
-              {...p}
+        <form.AppField name="minutes" validators={{ onDynamic: wholeBetween(0, MAX_MINUTES) }}>
+          {(field) => (
+            <field.TextField
+              label={intl.formatMessage(ap.minutes)}
+              optional
               type="number"
               inputMode="numeric"
-              min={0}
-              max={600}
-              className="w-28"
-              value={minutes}
-              onChange={(e) => {
-                setMinutes(e.target.value)
-              }}
+              controlClassName="w-28"
             />
           )}
-        </Field>
+        </form.AppField>
       ) : (
         <p className="text-sm text-muted-foreground">{intl.formatMessage(ap.subItemNoTime)}</p>
       )}
       {!isBreak ? (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-medium">{intl.formatMessage(ap.presentersField)}</legend>
-          <PeopleChips
-            people={presenters.map((p) => ({ id: p.key, name: p.name }))}
-            onRemove={(key) => {
-              setPresenters(presenters.filter((p) => p.key !== key))
+        <form.Field name="presenters">
+          {(field) => (
+            <Presenters
+              presenters={field.state.value}
+              onChange={(next) => {
+                field.handleChange(next)
+              }}
+              error={formatFormError(intl, field.state.meta.errors[0])}
+            />
+          )}
+        </form.Field>
+      ) : null}
+      {!isBreak ? (
+        <form.Field name="attendees">
+          {(field) => (
+            <Attendees
+              attendees={field.state.value}
+              onChange={(next) => {
+                field.handleChange(next)
+              }}
+              error={formatFormError(intl, field.state.meta.errors[0])}
+            />
+          )}
+        </form.Field>
+      ) : null}
+      <TabActions busy={busy} notDone={notDone} label={intl.formatMessage(ap.save)} onCancel={onClose} />
+    </form>
+  )
+}
+
+/**
+ * The presenters (up to five): chips, a person from the directory or a typed name. The group is a field box
+ * (`data-slot="field"`) whose error ("Choose a person or type a name for each presenter.") sits under it, wired to its
+ * controls, so a failed save moves focus here.
+ */
+function Presenters({
+  presenters,
+  onChange,
+  error,
+}: {
+  presenters: PresenterRow[]
+  onChange: (next: PresenterRow[]) => void
+  error?: string | undefined
+}) {
+  const intl = useIntl()
+  const id = useId()
+  const errorId = `${id}-error`
+  const [typed, setTyped] = useState('')
+  const [typedError, setTypedError] = useState<string>()
+  const [picking, setPicking] = useState<Picked>()
+  const describedBy = error ? errorId : undefined
+  return (
+    <fieldset data-slot="field" data-invalid={error ? '' : undefined} className="flex flex-col gap-2">
+      <legend className="mb-1 text-sm font-medium">{intl.formatMessage(ap.presentersField)}</legend>
+      <PeopleChips
+        people={presenters.map((p) => ({ id: p.key, name: p.name }))}
+        onRemove={(key) => {
+          onChange(presenters.filter((p) => p.key !== key))
+        }}
+      />
+      {presenters.length < 5 ? (
+        <div className="flex flex-col gap-2">
+          <label className="text-sm" htmlFor={`${id}-person`}>
+            {intl.formatMessage(ap.presenterPerson)}
+          </label>
+          <PeoplePicker
+            id={`${id}-person`}
+            kind="user"
+            value={picking}
+            invalid={Boolean(error)}
+            {...(describedBy ? { describedBy } : {})}
+            onChange={(picked) => {
+              if (!picked) return
+              setPicking(undefined)
+              if (!presenters.some((p) => p.userId === picked.id)) {
+                onChange([...presenters, { key: picked.id, userId: picked.id, name: picked.label }])
+              }
             }}
           />
-          {errors.presenters ? <p className="text-xs font-medium text-destructive">{errors.presenters}</p> : null}
-          {presenters.length < 5 ? (
-            <div className="flex flex-col gap-2">
-              <label className="text-sm" htmlFor={`${typedId}-person`}>
-                {intl.formatMessage(ap.presenterPerson)}
-              </label>
-              <PeoplePicker
-                id={`${typedId}-person`}
-                kind="user"
-                value={picking}
-                onChange={(picked) => {
-                  if (!picked) return
-                  setPicking(undefined)
-                  if (!presenters.some((p) => p.userId === picked.id)) {
-                    setPresenters([...presenters, { key: picked.id, userId: picked.id, name: picked.label }])
-                  }
-                }}
-              />
-              <label className="text-sm" htmlFor={typedId}>
-                {intl.formatMessage(ap.presenterName)}
-              </label>
+          {/* "Add the name" checks the typed name as a form would: the limit is said, never cut short. */}
+          <Field label={intl.formatMessage(ap.presenterName)} error={typedError}>
+            {(p) => (
               <div className="flex flex-wrap gap-2">
                 <Input
-                  id={typedId}
+                  {...p}
                   dir="auto"
-                  maxLength={200}
                   className="flex-1"
                   value={typed}
                   onChange={(e) => {
                     setTyped(e.target.value)
+                    if (typedError) setTypedError(undefined)
                   }}
                 />
                 <Button
                   variant="outline"
                   disabled={!typed.trim()}
                   onClick={() => {
-                    setPresenters([...presenters, { key: `name-${typed.trim()}`, name: typed.trim() }])
+                    const name = typed.trim()
+                    const tooLong = atMost(MAX_NAME)({ value: name })
+                    if (tooLong) {
+                      setTypedError(formatFormError(intl, tooLong))
+                      return
+                    }
+                    onChange([...presenters, { key: `name-${name}`, name }])
                     setTyped('')
                   }}
                 >
                   {intl.formatMessage(ap.addName)}
                 </Button>
               </div>
-            </div>
-          ) : null}
-        </fieldset>
+            )}
+          </Field>
+        </div>
       ) : null}
-      {!isBreak ? (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-medium">{intl.formatMessage(ap.attendeesField)}</legend>
-          <p className="text-xs text-muted-foreground">{intl.formatMessage(ap.attendeesHint)}</p>
-          <PeopleChips
-            people={attendees}
-            onRemove={(id) => {
-              setAttendees(attendees.filter((a) => a.id !== id))
-            }}
-          />
-          {errors.attendees ? <p className="text-xs font-medium text-destructive">{errors.attendees}</p> : null}
-          <label className="text-sm" htmlFor={`${typedId}-attendee`}>
-            {intl.formatMessage(ap.addAttendee)}
-          </label>
-          <PeoplePicker
-            id={`${typedId}-attendee`}
-            kind="user"
-            onChange={(picked) => {
-              if (picked && !attendees.some((a) => a.id === picked.id)) {
-                setAttendees([...attendees, { id: picked.id, name: picked.label }])
-              }
-            }}
-          />
-        </fieldset>
-      ) : null}
-      <TabActions busy={busy} refusal={refusal} label={intl.formatMessage(ap.save)} onCancel={onClose} />
-    </form>
+      <FieldError id={errorId}>{error}</FieldError>
+    </fieldset>
+  )
+}
+
+/** The people in attendance for this item: chips and a picker; the group's error under it, wired to the picker. */
+function Attendees({
+  attendees,
+  onChange,
+  error,
+}: {
+  attendees: Person[]
+  onChange: (next: Person[]) => void
+  error?: string | undefined
+}) {
+  const intl = useIntl()
+  const id = useId()
+  const hintId = `${id}-hint`
+  const errorId = `${id}-error`
+  return (
+    <fieldset data-slot="field" data-invalid={error ? '' : undefined} className="flex flex-col gap-2">
+      <legend className="mb-1 text-sm font-medium">{intl.formatMessage(ap.attendeesField)}</legend>
+      <p id={hintId} className="text-xs text-muted-foreground">
+        {intl.formatMessage(ap.attendeesHint)}
+      </p>
+      <PeopleChips
+        people={attendees}
+        onRemove={(personId) => {
+          onChange(attendees.filter((a) => a.id !== personId))
+        }}
+      />
+      <label className="text-sm" htmlFor={`${id}-attendee`}>
+        {intl.formatMessage(ap.addAttendee)}
+      </label>
+      <PeoplePicker
+        id={`${id}-attendee`}
+        kind="user"
+        invalid={Boolean(error)}
+        describedBy={error ? `${hintId} ${errorId}` : hintId}
+        onChange={(picked) => {
+          if (picked && !attendees.some((a) => a.id === picked.id)) {
+            onChange([...attendees, { id: picked.id, name: picked.label }])
+          }
+        }}
+      />
+      <FieldError id={errorId}>{error}</FieldError>
+    </fieldset>
   )
 }
 
@@ -422,7 +461,19 @@ function useLevels(floorId: string) {
   return levels.filter((l) => l.rank >= floor).sort((a, b) => a.rank - b.rank)
 }
 
-/** "Only these people": checkboxes over the meeting's audience. */
+/**
+ * "Only these people" with nobody chosen is an empty choice: "Required." (owner feedback 2026-12-19, one message for
+ * nothing given), checked only while that choice is made.
+ */
+function restrictionProblem(only: boolean, chosen: string[]) {
+  return only ? required({ value: chosen }) : undefined
+}
+
+/**
+ * "Who can see this": everyone, or only the people ticked in a list of the meeting's audience. The group is a field
+ * box (`data-slot="field"`, `data-invalid`): while "Only these people" has an error the list's border is red, its boxes
+ * are `aria-invalid` and name the error, so a failed save moves focus to the first box.
+ */
 function Restriction({
   name,
   only,
@@ -437,14 +488,17 @@ function Restriction({
   chosen: string[]
   onOnly: (only: boolean) => void
   onChosen: (ids: string[]) => void
-  error?: string
+  error?: string | undefined
   everyoneLabel: string
 }) {
   const intl = useIntl()
   const { audience } = useAgenda()
   const legendId = useId()
+  const hintId = `${legendId}-hint`
+  const errorId = `${legendId}-error`
+  const shown = only ? error : undefined
   return (
-    <fieldset className="flex flex-col gap-2">
+    <fieldset data-slot="field" data-invalid={shown ? '' : undefined} className="flex flex-col gap-2">
       <legend id={legendId} className="mb-1 text-sm font-medium">
         {intl.formatMessage(ap.whoCanSeeField)}
       </legend>
@@ -465,16 +519,23 @@ function Restriction({
       </RadioGroup>
       {only ? (
         <div className="ms-6 flex flex-col gap-1">
-          <p className="text-xs text-muted-foreground">{intl.formatMessage(ap.onlyTheseHint)}</p>
+          <p id={hintId} className="text-xs text-muted-foreground">
+            {intl.formatMessage(ap.onlyTheseHint)}
+          </p>
           <ul
             aria-label={intl.formatMessage(ap.onlyThese)}
-            className="flex max-h-64 flex-col overflow-y-auto rounded-md border p-1"
+            className={cn(
+              'flex max-h-64 flex-col overflow-y-auto rounded-md border p-1',
+              shown && 'border-destructive',
+            )}
           >
             {audience.map((person) => (
               <li key={person.id}>
                 <label className="flex items-center gap-2 px-2 py-1.5 text-sm">
                   <Checkbox
                     checked={chosen.includes(person.id)}
+                    aria-invalid={shown ? true : undefined}
+                    aria-describedby={shown ? `${hintId} ${errorId}` : hintId}
                     onCheckedChange={(checked) => {
                       onChosen(checked ? [...chosen, person.id] : chosen.filter((id) => id !== person.id))
                     }}
@@ -484,80 +545,106 @@ function Restriction({
               </li>
             ))}
           </ul>
-          {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
+          <FieldError id={errorId}>{shown}</FieldError>
         </div>
       ) : null}
     </fieldset>
   )
 }
 
+interface AccessValues {
+  only: boolean
+  restrictedTo: string[]
+  titleHidden: boolean
+  classificationId: string
+}
+
+/** Who can see this (the kit's form, owner feedback 2026-12-19): the restriction, the hidden title and the level. */
 function AccessTab({ item, onClose }: { item: Item; onClose: () => void }) {
   const intl = useIntl()
   const { meeting } = useAgenda()
   const save = useSaveItem(item)
   const levels = useLevels(meeting.classificationId)
-  const [only, setOnly] = useState(Boolean(item.restrictedTo))
-  const [chosen, setChosen] = useState<string[]>(item.restrictedTo?.map((p) => p.id) ?? [])
-  const [hidden, setHidden] = useState(item.titleHidden)
-  const [level, setLevel] = useState(item.classificationId)
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [refusal, setRefusal] = useState<string>()
-  const [busy, setBusy] = useState(false)
-
-  const submit = async () => {
-    setRefusal(undefined)
-    if (only && !chosen.length) {
-      setErrors({ restrictedTo: intl.formatMessage(ap.restrictionEmpty) })
-      return
-    }
-    setErrors({})
-    setBusy(true)
-    const out = await save({ restrictedTo: only ? chosen : null, titleHidden: hidden, classificationId: level })
-    setBusy(false)
-    if (out.draft) return
-    setErrors(out.fields)
-    if (!Object.keys(out.fields).length) setRefusal(out.refusal)
-  }
+  const form = useAppForm<AccessValues>({
+    defaultValues: {
+      only: Boolean(item.restrictedTo),
+      restrictedTo: item.restrictedTo?.map((p) => p.id) ?? [],
+      titleHidden: item.titleHidden,
+      classificationId: item.classificationId,
+    },
+  })
+  const { ref, submit, busy, notDone } = useFormSubmit(form)
+  const only = useSelector(form.store, (s) => s.values.only)
 
   return (
     <form
+      ref={ref}
       noValidate
       className="flex flex-col gap-5"
       onSubmit={(e) => {
         e.preventDefault()
-        void submit()
+        void submit((values) =>
+          save({
+            restrictedTo: values.only ? values.restrictedTo : null,
+            titleHidden: values.titleHidden,
+            classificationId: values.classificationId,
+          }),
+        )
       }}
     >
-      <Restriction
-        name="item-access"
-        only={only}
-        chosen={chosen}
-        onOnly={setOnly}
-        onChosen={setChosen}
-        error={errors.restrictedTo}
-        everyoneLabel={intl.formatMessage(ap.everyone)}
-      />
-      <CheckField
-        label={intl.formatMessage(ap.hideTitle)}
-        hint={intl.formatMessage(ap.hideTitleHint)}
-        checked={hidden}
-        onChange={setHidden}
-      />
-      <Field label={intl.formatMessage(ap.classification)} error={errors.classificationId}>
-        {(p) => (
-          <ComboboxSelect
-            {...p}
-            value={level || null}
-            onValueChange={(next) => {
-              if (next !== null) setLevel(next)
+      <form.Field
+        name="restrictedTo"
+        validators={{
+          onDynamic: ({ value, fieldApi }) => restrictionProblem(fieldApi.form.getFieldValue('only'), value),
+        }}
+      >
+        {(field) => (
+          <Restriction
+            name="item-access"
+            only={only}
+            chosen={field.state.value}
+            onOnly={(next) => {
+              form.setFieldValue('only', next)
             }}
-            options={levels.map((l) => ({ value: l.id, label: l.name }))}
-            searchLabel={intl.formatMessage(mm.searchClassifications)}
-            emptyText={intl.formatMessage(mm.noClassifications)}
+            onChosen={(ids) => {
+              field.handleChange(ids)
+            }}
+            error={formatFormError(intl, field.state.meta.errors[0])}
+            everyoneLabel={intl.formatMessage(ap.everyone)}
           />
         )}
-      </Field>
-      <TabActions busy={busy} refusal={refusal} label={intl.formatMessage(ap.save)} onCancel={onClose} />
+      </form.Field>
+      <form.Field name="titleHidden">
+        {(field) => (
+          <CheckField
+            label={intl.formatMessage(ap.hideTitle)}
+            hint={intl.formatMessage(ap.hideTitleHint)}
+            checked={field.state.value}
+            onChange={(next) => {
+              field.handleChange(next)
+            }}
+          />
+        )}
+      </form.Field>
+      <form.AppField name="classificationId">
+        {(field) => (
+          <field.CustomField label={intl.formatMessage(ap.classification)}>
+            {(p) => (
+              <ComboboxSelect
+                {...p}
+                value={field.state.value || null}
+                onValueChange={(next) => {
+                  if (next !== null) field.handleChange(next)
+                }}
+                options={levels.map((l) => ({ value: l.id, label: l.name }))}
+                searchLabel={intl.formatMessage(mm.searchClassifications)}
+                emptyText={intl.formatMessage(mm.noClassifications)}
+              />
+            )}
+          </field.CustomField>
+        )}
+      </form.AppField>
+      <TabActions busy={busy} notDone={notDone} label={intl.formatMessage(ap.save)} onCancel={onClose} />
     </form>
   )
 }
@@ -619,14 +706,8 @@ function PapersTab({ item }: { item: Item }) {
           </ul>
         </section>
       ) : null}
-      {refusal ? (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive"
-        >
-          {refusal}
-        </p>
-      ) : null}
+      {/* A refused upload, put-back or removal: the kit's "Not done" alert (owner feedback 2026-12-19). */}
+      <FormRefusal sentences={refusal ? [refusal] : []} />
       {canAdd && item.papers.length < 20 ? (
         <FileUpload
           label={intl.formatMessage(ap.uploadPaper)}
@@ -675,7 +756,6 @@ function PaperRow({ paper, item, onRefusal }: { paper: Paper; item: Item; onRefu
       {editable ? (
         <ResponsiveMenu
           id={paperMenuId(paper.id)}
-          size="icon"
           label={intl.formatMessage(apv.paperActions, { title: paper.title })}
           className="min-w-60"
         >
@@ -702,6 +782,7 @@ function PaperRow({ paper, item, onRefusal }: { paper: Paper; item: Item; onRefu
           >
             {intl.formatMessage(ap.onlyTheseAction)}
           </ResponsiveMenuItem>
+          <ResponsiveMenuSeparator />
           <ResponsiveMenuItem
             destructive
             onSelect={() => {
@@ -814,11 +895,8 @@ function RenamePaperDialog({ paper, onClose }: { paper: Paper; onClose: () => vo
       onClose={onClose}
       onSubmit={({ title }) => save({ title: title.trim() })}
     >
-      <form.AppField
-        name="title"
-        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(ap.required)) }}
-      >
-        {(field) => <field.TextField label={intl.formatMessage(ap.paperTitle)} required dir="auto" maxLength={300} />}
+      <form.AppField name="title" validators={{ onDynamic: all(required, atMost(300)) }}>
+        {(field) => <field.TextField label={intl.formatMessage(ap.paperTitle)} required dir="auto" />}
       </form.AppField>
     </PaperDialog>
   )
@@ -849,8 +927,7 @@ function PaperAccessDialog({ paper, item, onClose }: { paper: Paper; item: Item;
       <form.AppField
         name="restrictedTo"
         validators={{
-          onDynamic: ({ value, fieldApi }) =>
-            fieldApi.form.getFieldValue('only') && !value.length ? intl.formatMessage(ap.restrictionEmpty) : undefined,
+          onDynamic: ({ value, fieldApi }) => restrictionProblem(fieldApi.form.getFieldValue('only'), value),
         }}
       >
         {(field) => (

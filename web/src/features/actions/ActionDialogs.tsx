@@ -8,7 +8,7 @@ import {
   verifyAction,
 } from '@/api/generated/sdk.gen'
 import type { ActionResponse } from '@/api/generated/types.gen'
-import { useAppForm } from '@/components/ui/form'
+import { all, atMost, notBefore, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useTerms } from '@/features/terms/terms'
 import { EvidenceFiles, type Attached } from './Evidence'
@@ -16,6 +16,7 @@ import { am } from './messages'
 import { DoneSummary } from './officer/DoneSummary'
 import { problemOf, useActionSend } from './officer/send'
 import { ao } from './officer/messages'
+import { todayIso } from './officer/shared'
 import { actionRefusal, fieldProblems } from './problems'
 import { confidenceWord, day, type Confidence } from './words'
 
@@ -76,12 +77,10 @@ function useSend(onStale: () => void) {
   const terms = useTerms()
   const s = useActionSend({
     onStale,
-    fieldWords: (problem) => fieldProblems(intl, terms, problem),
+    fieldWords: (problem) => fieldProblems(intl, problem),
     refusalWords: (problem) => actionRefusal(intl, terms, problem),
   })
-  /** "This is needed." for a blank text. */
-  const needed = ({ value }: { value: string }) => (value.trim() ? undefined : intl.formatMessage(am.fieldRequired))
-  return { ...s, needed }
+  return s
 }
 
 /** AL2: "What has happened?", "How is it going?" for the owner, and files: a side sheet (E09 decision 4). */
@@ -114,10 +113,8 @@ function UpdateDialog({ action, onClose, onDone, onStale }: DialogProps) {
         })
       }
     >
-      <form.AppField name="text" validators={{ onDynamic: s.needed }}>
-        {(field) => (
-          <field.TextareaField label={intl.formatMessage(am.updateText)} required rows={6} maxLength={TEXT_MAX} />
-        )}
+      <form.AppField name="text" validators={{ onDynamic: all(required, atMost(TEXT_MAX)) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(am.updateText)} required rows={6} />}
       </form.AppField>
       {action.can.confidence ? (
         <form.AppField name="confidence">
@@ -186,13 +183,11 @@ function DueDialog({ action, onClose, onDone, onStale, direct }: DialogProps & {
         })
       }
     >
-      <form.AppField name="newDate" validators={{ onDynamic: s.needed }}>
-        {(field) => <field.DateField label={intl.formatMessage(am.dueNew)} required />}
+      <form.AppField name="newDate" validators={{ onDynamic: all(required, notBefore(todayIso)) }}>
+        {(field) => <field.DateField label={intl.formatMessage(am.dueNew)} required min={todayIso()} />}
       </form.AppField>
-      <form.AppField name="reason" validators={{ onDynamic: s.needed }}>
-        {(field) => (
-          <field.TextareaField label={intl.formatMessage(am.dueWhy)} required rows={3} maxLength={REASON_MAX} />
-        )}
+      <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(REASON_MAX)) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(am.dueWhy)} required rows={3} />}
       </form.AppField>
     </FormDialog>
   )
@@ -213,6 +208,8 @@ function DoneDialog({ action, onClose, onDone, onStale }: DialogProps) {
       title={intl.formatMessage(am.doneTitle)}
       description={intl.formatMessage(am.doneHint)}
       submitLabel={intl.formatMessage(am.doneSend)}
+      // The blue of Marked done (owner feedback 2026-12-19).
+      tone="submit"
       onClose={onClose}
       onSubmit={(value) =>
         s.run(['note', 'fileIds'], async (headers) => {
@@ -229,10 +226,8 @@ function DoneDialog({ action, onClose, onDone, onStale }: DialogProps) {
         })
       }
     >
-      <form.AppField name="note" validators={{ onDynamic: s.needed }}>
-        {(field) => (
-          <field.TextareaField label={intl.formatMessage(am.doneWhat)} required rows={5} maxLength={NOTE_MAX} />
-        )}
+      <form.AppField name="note" validators={{ onDynamic: all(required, atMost(NOTE_MAX)) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(am.doneWhat)} required rows={5} />}
       </form.AppField>
       {action.evidenceRequired ? (
         <p className="text-base font-medium">{intl.formatMessage(am.evidenceRequired, terms)}</p>
@@ -241,8 +236,7 @@ function DoneDialog({ action, onClose, onDone, onStale }: DialogProps) {
         name="fileIds"
         validators={{
           // The committee type's rule, said before sending (the server's 422 EVIDENCE_REQUIRED says the same).
-          onDynamic: ({ value }) =>
-            action.evidenceRequired && !value.length ? intl.formatMessage(am.fieldEvidenceRequired, terms) : undefined,
+          onDynamic: (field) => (action.evidenceRequired ? required(field) : undefined),
         }}
       >
         {(field) => (
@@ -276,6 +270,8 @@ function VerifyDialog({ action, onClose, onDone, onStale }: DialogProps) {
       form={form}
       title={intl.formatMessage(am.verifyTitle)}
       submitLabel={intl.formatMessage(am.verifySend)}
+      // Closing it green, sending it back amber (owner feedback 2026-12-19).
+      tone={decision === 'CLOSE' ? 'approve' : 'return'}
       onClose={onClose}
       onSubmit={(value) =>
         s.run(['remark'], async (headers) => {
@@ -305,10 +301,10 @@ function VerifyDialog({ action, onClose, onDone, onStale }: DialogProps) {
       <form.AppField
         name="remark"
         validators={{
-          onDynamic: ({ value, fieldApi }) =>
-            fieldApi.form.getFieldValue('decision') === 'SEND_BACK' && !value.trim()
-              ? intl.formatMessage(am.fieldRemarkRequired)
-              : undefined,
+          // Required only to send it back (owner feedback 2026-12-19: "Required." like every empty field).
+          onDynamic: (field) =>
+            (field.fieldApi.form.getFieldValue('decision') === 'SEND_BACK' ? required(field) : undefined) ??
+            atMost(NOTE_MAX)(field),
         }}
       >
         {(field) => (
@@ -316,9 +312,8 @@ function VerifyDialog({ action, onClose, onDone, onStale }: DialogProps) {
             label={intl.formatMessage(am.verifyRemark)}
             hint={intl.formatMessage(am.verifyRemarkHint)}
             required={decision === 'SEND_BACK'}
-            optionalLabel={intl.formatMessage(am.optional)}
+            optional
             rows={3}
-            maxLength={NOTE_MAX}
           />
         )}
       </form.AppField>

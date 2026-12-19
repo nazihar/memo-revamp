@@ -140,6 +140,7 @@ test.describe('drafting, reviewing, circulating and approving the minutes', () =
     await expect(page.getByRole('region', { name: 'Where the minutes stand' })).toContainText(/^With .+ for review/)
     await chair.goto(minutes)
     await press(chair.getByRole('region', { name: 'Your review' }).getByRole('button', { name: 'Ready to circulate' }))
+    await press(chair.getByRole('alertdialog').getByRole('button', { name: 'Ready to circulate' }))
     await expect(chair.getByText('You agreed the draft. It is now circulated for comments.')).toBeVisible()
 
     // A member says "No comments".
@@ -200,6 +201,7 @@ test.describe('drafting, reviewing, circulating and approving the minutes', () =
     await checkPageA11y(chair)
     await chooseLanguage(chair, 'English')
     await press(approve.getByRole('button', { name: 'Approve the minutes' }))
+    await press(chair.getByRole('alertdialog').getByRole('button', { name: 'Approve the minutes' }))
     await confirmIfAsked(chair, demoSecret('MEMO_DEMO_TOTP_SECRET'), chair.getByText(/^Approved on /))
     await expect(chair.getByText(/^Approved on /)).toBeVisible()
     await expect(chair.getByRole('heading', { name: 'The record' })).toBeVisible()

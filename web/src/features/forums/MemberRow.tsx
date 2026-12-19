@@ -1,6 +1,7 @@
 import { useIntl } from 'react-intl'
 import type { ForumResponse, MemberResponse } from '@/api/generated/types.gen'
-import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
+import { RowActions } from '@/components/page/RowActions'
+import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { useSession } from '@/features/auth/session'
 import type { MemberAction } from './ForumPage'
 import { fm, fmv } from './messages'
@@ -47,7 +48,8 @@ export function TermCell({ member }: { member: MemberResponse }) {
 
 /**
  * The row menu (flow K2): Renew term, Change role, Edit, End membership, and Withdraw for a row that has not started.
- * Shown only on rows the user may change; ended rows have none.
+ * Shown only on rows the user may change; ended rows have none. End membership and Withdraw end something, so they come
+ * last, after a separator, in red (owner feedback 2026-12-19: one ⋯ at the row's end, at the table's size).
  */
 export function RowMenu({
   forum,
@@ -73,19 +75,28 @@ export function RowMenu({
     end: intl.formatMessage(fm.end),
     withdraw: intl.formatMessage(fm.withdraw),
   }
+  const ending = (action: MemberAction) => action === 'end' || action === 'withdraw'
+  const item = (action: MemberAction) => (
+    <ResponsiveMenuItem
+      key={action}
+      destructive={ending(action)}
+      onSelect={() => {
+        onAction(action, member)
+      }}
+    >
+      {labels[action]}
+    </ResponsiveMenuItem>
+  )
+  const plain = actions.filter((a) => !ending(a))
+  const last = actions.filter(ending)
   // A ⋯ menu on desktop, a bottom sheet titled "Actions for …" on phones (Rules §9, the committee boards).
   return (
-    <ResponsiveMenu label={intl.formatMessage(fmv.rowActions, { name: memberName(intl, member) })} size="icon">
-      {actions.map((action) => (
-        <ResponsiveMenuItem
-          key={action}
-          onSelect={() => {
-            onAction(action, member)
-          }}
-        >
-          {labels[action]}
-        </ResponsiveMenuItem>
-      ))}
-    </ResponsiveMenu>
+    <RowActions>
+      <ResponsiveMenu label={intl.formatMessage(fmv.rowActions, { name: memberName(intl, member) })}>
+        {plain.map(item)}
+        {plain.length > 0 && last.length > 0 ? <ResponsiveMenuSeparator /> : null}
+        {last.map(item)}
+      </ResponsiveMenu>
+    </RowActions>
   )
 }

@@ -12,6 +12,11 @@ export const dm = defineMessages({
       'Rules say who must approve which memos, group by group. A new version takes effect on its date once someone other than its author approves it; memos keep the version in force when they started.',
   },
   caption: { id: 'workflows.doa.caption', defaultMessage: 'Versions, newest first' },
+  versionsEmpty: { id: 'workflows.doa.versions.none', defaultMessage: 'No versions yet.' },
+  versionsEmptyLead: {
+    id: 'workflows.doa.versions.none.lead',
+    defaultMessage: 'Each version of the delegation of authority appears here once it is saved.',
+  },
   colVersion: { id: 'workflows.doa.col.version', defaultMessage: 'Version' },
   colState: { id: 'workflows.doa.col.state', defaultMessage: 'State' },
   colEffective: { id: 'workflows.doa.col.effective', defaultMessage: 'Takes effect' },
@@ -86,7 +91,7 @@ export const dm = defineMessages({
   noDoa: { id: 'workflows.doa.sim.noDoa', defaultMessage: 'No version is in force.' },
   noRule: { id: 'workflows.doa.sim.noRule', defaultMessage: 'No rule applies to such a memo.' },
   nobody: { id: 'workflows.doa.sim.nobody', defaultMessage: 'Nobody holds these now.' },
-  chooseInitiator: { id: 'workflows.doa.sim.chooseInitiator', defaultMessage: 'Choose the initiator.' },
+  rankWhole: { id: 'workflows.doa.sim.rankWhole', defaultMessage: 'Must be a whole number, 0 or more.' },
   // The search fields in the pickers' popups (redesign E02 T6b).
   searchMemoTypes: { id: 'workflows.doa.searchMemoTypes', defaultMessage: 'Search memo types' },
   noMemoTypes: { id: 'workflows.doa.noMemoTypes', defaultMessage: 'No memo types found.' },

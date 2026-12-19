@@ -5,7 +5,6 @@ type Args = Record<string, string | number>
 
 type WithValues =
   | 'chip'
-  | 'moreFiltersCount'
   | 'summary'
   | 'summaryCapped'
   | 'shownOf'
@@ -17,8 +16,6 @@ type WithValues =
   | 'allCommittees'
   | 'searchCommittees'
   | 'noCommittees'
-  | 'searchTypes'
-  | 'noTypes'
   | 'dissolved'
   | 'emptyAll'
   | 'meetingItem'
@@ -56,7 +53,6 @@ type WithValues =
   | 'committeeShow'
 
 type Plain =
-  | 'toBeforeFrom'
   | 'toolbar'
   | 'placeholder'
   | 'dates'
@@ -76,16 +72,13 @@ type Plain =
   | 'committeeLead'
   | 'queryLabel'
   | 'committeeType'
-  | 'any'
   | 'from'
   | 'to'
   | 'outcome'
   | 'resolutionsOnly'
-  | 'moreFilters'
   | 'exceptions'
   | 'memoType'
   | 'state'
-  | 'searchMemoTypes'
   | 'noMemoTypes'
   | 'searching'
   | 'sortNewest'
@@ -166,12 +159,9 @@ export const drm = defineMessages<Values>({
 
   // The list (2026-12-17: the Inbox’s toolbar and a table)
   toolbar: { id: 'decisionRegister.toolbar', defaultMessage: 'Search and filter decisions' },
-  placeholder: { id: 'decisionRegister.placeholder', defaultMessage: 'Words, a resolution or memo number' },
+  // The words field (owner feedback 2026-12-19): named "Search decisions", its placeholder says what it searches.
+  placeholder: { id: 'decisionRegister.placeholder', defaultMessage: 'Search words or numbers…' },
   dates: { id: 'decisionRegister.dates', defaultMessage: 'Date' },
-  toBeforeFrom: {
-    id: 'decisionRegister.toBeforeFrom',
-    defaultMessage: 'The end date must be on or after the start date.',
-  },
   colDecision: { id: 'decisionRegister.col.decision', defaultMessage: 'Decision' },
   colResolution: { id: 'decisionRegister.col.resolution', defaultMessage: 'Resolution' },
   colMeeting: { id: 'decisionRegister.col.meeting', defaultMessage: 'Meeting' },
@@ -204,27 +194,21 @@ export const drm = defineMessages<Values>({
   },
 
   // The search form
-  queryLabel: { id: 'decisionRegister.query', defaultMessage: 'Words, a resolution number or a memo number' },
+  queryLabel: { id: 'decisionRegister.query', defaultMessage: 'Search decisions' },
   committee: { id: 'decisionRegister.committee', defaultMessage: '{Forum}' },
   allCommittees: { id: 'decisionRegister.allCommittees', defaultMessage: 'All my {forums}' },
   dissolved: { id: 'decisionRegister.dissolved', defaultMessage: '{name} (dissolved)' },
   committeeType: { id: 'decisionRegister.committeeType', defaultMessage: 'Type' },
-  any: { id: 'decisionRegister.any', defaultMessage: 'Any' },
   from: { id: 'decisionRegister.from', defaultMessage: 'From' },
   to: { id: 'decisionRegister.to', defaultMessage: 'To' },
   outcome: { id: 'decisionRegister.outcome', defaultMessage: 'Outcome' },
   resolutionsOnly: { id: 'decisionRegister.resolutionsOnly', defaultMessage: 'Resolutions only' },
-  moreFilters: { id: 'decisionRegister.moreFilters', defaultMessage: 'More filters' },
   chip: { id: 'decisionRegister.chip', defaultMessage: '{name}: {value}' },
-  moreFiltersCount: { id: 'decisionRegister.moreFiltersCount', defaultMessage: 'More filters ({count, number})' },
   exceptions: { id: 'decisionRegister.exceptions', defaultMessage: 'Only those' },
   memoType: { id: 'decisionRegister.memoType', defaultMessage: 'Memo type' },
   state: { id: 'decisionRegister.state', defaultMessage: 'State' },
   searchCommittees: { id: 'decisionRegister.searchCommittees', defaultMessage: 'Search {forums}' },
   noCommittees: { id: 'decisionRegister.noCommittees', defaultMessage: 'No {forums} found.' },
-  searchTypes: { id: 'decisionRegister.searchTypes', defaultMessage: 'Search {forum} types' },
-  noTypes: { id: 'decisionRegister.noTypes', defaultMessage: 'No {forum} types found.' },
-  searchMemoTypes: { id: 'decisionRegister.searchMemoTypes', defaultMessage: 'Search memo types' },
   noMemoTypes: { id: 'decisionRegister.noMemoTypes', defaultMessage: 'No memo types found.' },
 
   // Chips, count and order

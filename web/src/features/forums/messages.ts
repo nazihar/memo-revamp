@@ -64,11 +64,14 @@ export const fm = defineMessages({
     id: 'forums.code.hint',
     defaultMessage: 'Up to 10 capital letters, digits or hyphens. Meeting and resolution numbers use it.',
   },
-  codeFormat: { id: 'forums.code.format', defaultMessage: 'Use 1 to 10 capital letters, digits or hyphens.' },
+  codeFormat: {
+    id: 'forums.code.format',
+    defaultMessage: 'Capital letters, digits and hyphens, starting with a letter or digit; 10 at most.',
+  },
   key: { id: 'forums.key', defaultMessage: 'Workflow key' },
   keyFormat: {
     id: 'forums.key.format',
-    defaultMessage: 'Start with a small letter; then small letters, digits or hyphens.',
+    defaultMessage: 'Lower-case letters, digits and hyphens, starting with a letter.',
   },
   reportsTo: { id: 'forums.reportsTo', defaultMessage: 'Reports to' },
   reportsToNone: { id: 'forums.reportsTo.none', defaultMessage: 'No one' },
@@ -82,8 +85,6 @@ export const fm = defineMessages({
   create: { id: 'forums.create', defaultMessage: 'Create' },
   save: { id: 'forums.save', defaultMessage: 'Save' },
   cancel: { id: 'forums.cancel', defaultMessage: 'Cancel' },
-  required: { id: 'forums.required', defaultMessage: 'Required.' },
-  optional: { id: 'forums.optional', defaultMessage: '(optional)' },
   failed: { id: 'forums.failed', defaultMessage: 'That did not work. Try again.' },
   saved: { id: 'forums.saved', defaultMessage: 'Saved.' },
   conflict: {
@@ -155,8 +156,6 @@ export const fm = defineMessages({
     id: 'forums.member.position.hint',
     defaultMessage: 'For example, the Chief Risk Officer. The seat passes to whoever holds the position.',
   },
-  pickPerson: { id: 'forums.member.pickPerson', defaultMessage: 'Choose a person from the list.' },
-  pickPosition: { id: 'forums.member.pickPosition', defaultMessage: 'Choose a position from the list.' },
   role: { id: 'forums.member.role', defaultMessage: 'Role' },
   secretaryHint: {
     id: 'forums.member.secretaryHint',
@@ -242,9 +241,14 @@ export const fm = defineMessages({
   upcomingBadge: { id: 'forums.mine.upcoming', defaultMessage: 'Upcoming' },
   votesYes: { id: 'forums.mine.votes', defaultMessage: 'votes' },
   votesNo: { id: 'forums.mine.noVote', defaultMessage: 'does not vote' },
-  // The lists' words field (2026-12-17, the Committees board).
-  wordsLabel: { id: 'forums.list.words', defaultMessage: 'A name or code' },
-  clearWords: { id: 'forums.list.clear', defaultMessage: 'Clear' },
+  // The lists' words field (2026-12-17, the Committees board; owner feedback 2026-12-19: "Search {what}…").
+  wordsPlaceholder: { id: 'forums.list.words', defaultMessage: 'Search name or code…' },
+  // Every term (owner feedback 2026-12-19: every list says what will appear in it).
+  historyEmpty: { id: 'forums.history.empty', defaultMessage: 'No terms of office yet' },
+  historyEmptyHint: {
+    id: 'forums.history.emptyHint',
+    defaultMessage: 'Each member’s terms of office will appear here, including those that have ended.',
+  },
 })
 
 /** The line over each list of Committees (2026-12-17): "3 committees · next meeting first", "1 of 7 match". */
@@ -441,8 +445,6 @@ type TermMessage =
   | 'back'
   | 'tabs'
   | 'keyHint'
-  | 'keyTaken'
-  | 'codeTaken'
   | 'parentCycle'
   | 'cloneLead'
   | 'dissolveLead'
@@ -489,8 +491,6 @@ export const fmt = defineMessages<Record<TermMessage, TermValues>>({
     id: 'forums.key.hint',
     defaultMessage: 'Workflow steps name the {forum} by this key. It is suggested from the name and never changes.',
   },
-  keyTaken: { id: 'forums.key.taken', defaultMessage: 'Another {forum} has this key.' },
-  codeTaken: { id: 'forums.code.taken', defaultMessage: 'Another {forum} has this code.' },
   parentCycle: {
     id: 'forums.parent.cycle',
     defaultMessage: '{forumGender, select, other {A {forum} cannot report to itself or to one that reports to it.}}',

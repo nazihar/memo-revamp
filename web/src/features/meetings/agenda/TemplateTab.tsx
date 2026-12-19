@@ -3,9 +3,10 @@ import { useIntl } from 'react-intl'
 import type { AgendaPolicy, AgendaTemplateItem, AgendaTemplateSection } from '@/api/generated/types.gen'
 import { EditOnly, ReadOnlyFieldset, ReadOnlyProvider } from '@/components/admin/read-only'
 import { useEditable } from '@/components/admin/read-only-context'
+import { useVersionProblems } from '@/components/admin/version-problems'
 import { Button } from '@/components/ui/button'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
-import { Field } from '@/components/ui/field'
+import { Field, FieldError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { SimpleSelect } from '@/components/ui/select'
 import { CheckField } from './CheckField'
@@ -29,6 +30,9 @@ function shift<T>(list: T[], from: number, up: boolean): T[] {
  * The committee type's Agenda tab (flow R): whether the chair agrees the agenda before its first publication, and the
  * standard agenda new meetings start from — sections (consent, members only, where new items land) and their standing
  * items, each with its Move menu. Only a draft version changes; meetings already started keep their agenda.
+ *
+ * Each problem the versioned editor has for the tab (the server's, and `templateProblems` once the page merges them)
+ * shows under its field; nothing is cut short as it is typed (owner feedback 2026-12-19: no silent limits).
  */
 export function TemplateTab({
   agenda,
@@ -39,6 +43,7 @@ export function TemplateTab({
   onChange?: (agenda: AgendaPolicy) => void
 }) {
   const intl = useIntl()
+  const problems = useVersionProblems()
   const sections = agenda.sections ?? []
   const chair = agenda.chairAgreement ?? true
   const set = (next: Partial<AgendaPolicy>) => onChange?.({ ...agenda, chairAgreement: chair, sections, ...next })
@@ -84,12 +89,16 @@ export function TemplateTab({
               className="flex flex-col gap-3 rounded-md border p-3"
             >
               <div className="flex flex-wrap items-end gap-3">
-                <Field label={intl.formatMessage(tm.sectionTitle)} className="min-w-56 flex-1">
+                <Field
+                  label={intl.formatMessage(tm.sectionTitle)}
+                  required
+                  className="min-w-56 flex-1"
+                  error={problems[`agenda.sections[${String(index)}].title`]}
+                >
                   {(p) => (
                     <Input
                       {...p}
                       dir="auto"
-                      maxLength={200}
                       defaultValue={section.title}
                       onBlur={(e) => {
                         if (e.target.value !== section.title) setSection(index, { title: e.target.value })
@@ -141,6 +150,7 @@ export function TemplateTab({
                 />
               </div>
               <StandingItems
+                at={`agenda.sections[${String(index)}]`}
                 section={section}
                 used={used}
                 onChange={(items) => {
@@ -150,6 +160,8 @@ export function TemplateTab({
             </li>
           ))}
         </ol>
+        {/* The list's own problems: too many sections or items, more than one where new items land, too large. */}
+        <FieldError>{problems['agenda.sections'] ?? problems.agenda}</FieldError>
         <EditOnly>
           <div>
             <Button
@@ -179,10 +191,13 @@ export function TemplateTab({
 }
 
 function StandingItems({
+  at,
   section,
   used,
   onChange,
 }: {
+  /** The section's field path (`agenda.sections[0]`), for its items' problems. */
+  at: string
   section: AgendaTemplateSection
   used: Set<string | undefined>
   onChange: (items: AgendaTemplateItem[]) => void
@@ -194,6 +209,8 @@ function StandingItems({
   }
   const free = STANDING_KINDS.find((k) => !used.has(k))
   const off = !useEditable()
+  const problems = useVersionProblems()
+  const problem = (index: number, field: string) => problems[`${at}.items[${String(index)}].${field}`]
   return (
     <div className="flex flex-col gap-2">
       {items.length ? (
@@ -203,12 +220,11 @@ function StandingItems({
               key={`${String(index)}-${item.title}`}
               className="grid items-end gap-2 rounded-md bg-muted/30 p-2 sm:grid-cols-[minmax(10rem,1fr)_12rem_10rem_6rem_auto]"
             >
-              <Field label={intl.formatMessage(tm.itemTitle)}>
+              <Field label={intl.formatMessage(tm.itemTitle)} required error={problem(index, 'title')}>
                 {(p) => (
                   <Input
                     {...p}
                     dir="auto"
-                    maxLength={300}
                     defaultValue={item.title}
                     onBlur={(e) => {
                       if (e.target.value !== item.title) setItem(index, { title: e.target.value })
@@ -216,7 +232,8 @@ function StandingItems({
                   />
                 )}
               </Field>
-              <Field label={intl.formatMessage(tm.standingKind)}>
+              {/* Always has a value ("Other" is one): neither required nor optional. */}
+              <Field label={intl.formatMessage(tm.standingKind)} error={problem(index, 'standingKind')}>
                 {(p) => (
                   <SimpleSelect<StandingKind | ''>
                     {...p}
@@ -249,14 +266,12 @@ function StandingItems({
                   />
                 )}
               </Field>
-              <Field label={intl.formatMessage(tm.minutes)}>
+              <Field label={intl.formatMessage(tm.minutes)} optional error={problem(index, 'minutes')}>
                 {(p) => (
                   <Input
                     {...p}
                     type="number"
                     inputMode="numeric"
-                    min={0}
-                    max={600}
                     value={item.minutes == null ? '' : String(item.minutes)}
                     onChange={(e) => {
                       setItem(index, { minutes: e.target.value === '' ? null : Number(e.target.value) })
@@ -330,7 +345,7 @@ function ListMenu({
   onRemove: () => void
 }) {
   return (
-    <ResponsiveMenu size="icon" label={label} className="min-w-52">
+    <ResponsiveMenu label={label} className="min-w-52">
       <ResponsiveMenuItem
         disabled={first}
         onSelect={() => {

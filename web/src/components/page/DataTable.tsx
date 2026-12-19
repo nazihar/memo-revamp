@@ -26,6 +26,8 @@ import {
 } from '@/components/ui/table'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
+import { ListFooter } from './ListFooter'
+import { useShownNote } from './list-footer-messages'
 import { ErrorState } from './States'
 import { openRow } from './row-open'
 import type { DataTableColumn, DataTableFeatures, PhoneRole, RowState } from './data-table-features'
@@ -37,11 +39,7 @@ const messages = defineMessages<{
   selectRow: { label: string }
   sortBy: { column: string }
   loading: NoMessageValues
-  showMore: NoMessageValues
-  retry: NoMessageValues
-  shown: { count: number }
   moreShown: { count: number }
-  moreFailed: NoMessageValues
   select: NoMessageValues
   done: NoMessageValues
   selectedOf: { count: number; total: number }
@@ -50,11 +48,7 @@ const messages = defineMessages<{
   selectRow: { id: 'table.selectRow', defaultMessage: 'Select row {label}' },
   sortBy: { id: 'table.sortBy', defaultMessage: 'Sort by {column}' },
   loading: { id: 'table.loading', defaultMessage: 'Loading' },
-  showMore: { id: 'table.showMore', defaultMessage: 'Show more' },
-  retry: { id: 'table.retry', defaultMessage: 'Try again' },
-  shown: { id: 'table.shown', defaultMessage: '{count, plural, one {# shown} other {# shown}}' },
   moreShown: { id: 'table.moreShown', defaultMessage: '{count, plural, one {# more shown} other {# more shown}}' },
-  moreFailed: { id: 'table.moreFailed', defaultMessage: 'The next rows could not be loaded.' },
   // The list kit's words (redesign E04 T4) load with the pages that use it (the `listKit` catalogue part).
   select: { id: 'listKit.select', defaultMessage: 'Select' },
   done: { id: 'listKit.done', defaultMessage: 'Done' },
@@ -88,7 +82,9 @@ export interface DataTableProps<T extends RowData> {
   onSelectionChange?: (selection: RowSelectionState) => void
   /** Show more for a cursor list (`useShowMore`); a list without it is one batch. */
   more?: ShowMoreState
-  /** The footer's left side: a count or a note. A list with Show more says "N shown" by default. */
+  /** In place of "Show more" ("Show earlier meetings"). */
+  showMoreLabel?: string
+  /** The footer's left side: a count or a note. A list with Show more says "N shown" by default, "N of T shown" with `footer.total`. */
   note?: ReactNode
   /**
    * The footer's selection count: while rows are selected, its left side says "{n} of {total} selected" in place of
@@ -167,6 +163,7 @@ export function DataTable<T extends RowData>({
   onSelectionChange,
   more,
   note,
+  showMoreLabel,
   footer: count,
   rowState,
   state = 'ready',
@@ -174,6 +171,7 @@ export function DataTable<T extends RowData>({
   empty,
 }: DataTableProps<T>) {
   const intl = useIntl()
+  const shownNote = useShownNote()
   const phone = usePhone()
   const [localSelection, setLocalSelection] = useState<RowSelectionState>({})
   const [selecting, setSelecting] = useState(false)
@@ -466,24 +464,18 @@ export function DataTable<T extends RowData>({
 
   const footer =
     (more || note !== undefined || (count && selectedCount > 0)) && state === 'ready' && rows.length > 0 ? (
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t px-3 py-2 text-sm text-muted-foreground">
-        <div className="min-w-0 flex-1">
-          {more?.failed ? (
-            <p role="alert" className="text-destructive">
-              {intl.formatMessage(messages.moreFailed)}
-            </p>
-          ) : count && selectedCount > 0 ? (
-            intl.formatMessage(messages.selectedOf, { count: selectedCount, total: count.total ?? rows.length })
-          ) : (
-            (note ?? (more ? intl.formatMessage(messages.shown, { count: rows.length }) : null))
-          )}
-        </div>
-        {more && (more.hasMore || more.failed) ? (
-          <Button variant="outline" disabled={more.loading} onClick={showMore}>
-            {intl.formatMessage(more.failed ? messages.retry : messages.showMore)}
-          </Button>
-        ) : null}
-      </div>
+      <ListFooter
+        note={
+          count && selectedCount > 0
+            ? intl.formatMessage(messages.selectedOf, { count: selectedCount, total: count.total ?? rows.length })
+            : (note ?? (more ? shownNote(rows.length, count?.total) : null))
+        }
+        hasMore={more?.hasMore ?? false}
+        loading={more?.loading ?? false}
+        failed={more?.failed ?? false}
+        onShowMore={more ? showMore : undefined}
+        showMoreLabel={showMoreLabel}
+      />
     ) : null
 
   return (

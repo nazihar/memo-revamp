@@ -2,19 +2,20 @@ import { Plus, Trash2 } from 'lucide-react'
 import { useId } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
+import { useVersionProblems } from '@/components/admin/version-problems'
+import { Field, FieldError } from '@/components/ui/field'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { SimpleSelect } from '@/components/ui/select'
 import { RadioField } from '@/components/ui/radio-field'
 import { AssigneeEditor } from './AssigneeEditor'
+import { checkMessages, checkValues, joinDuration, splitDuration } from './checks'
 import type { SlaJson, StepJson } from './definition'
 import type { Labels } from './describe'
 import type { Command } from './edit'
 
 const sm = defineMessages({
   has: { id: 'builder.sla.has', defaultMessage: 'This step has a deadline' },
-  due: { id: 'builder.sla.field.due', defaultMessage: 'Due after' },
   workingTime: {
     id: 'builder.sla.field.workingTime',
     defaultMessage: 'Count working time only (the business calendar)',
@@ -23,7 +24,6 @@ const sm = defineMessages({
     id: 'builder.sla.field.remindBefore',
     defaultMessage: 'Remind the holder before it is due',
   },
-  before: { id: 'builder.sla.field.before', defaultMessage: 'How long before' },
   remindersAfter: { id: 'builder.sla.field.after', defaultMessage: 'Reminders after it is due' },
   addReminder: { id: 'builder.sla.addReminder', defaultMessage: 'Add a reminder' },
   escalation: { id: 'builder.sla.field.escalation', defaultMessage: 'When it is late' },
@@ -34,7 +34,6 @@ const sm = defineMessages({
     id: 'builder.sla.escalate.nextLevelOption',
     defaultMessage: 'Move the task one level up',
   },
-  escalateAfter: { id: 'builder.sla.field.escalateAfter', defaultMessage: 'How long late' },
   escalateTo: { id: 'builder.sla.field.escalateTo', defaultMessage: 'Move it to' },
   amount: { id: 'builder.duration.amount', defaultMessage: 'Amount' },
   unit: { id: 'builder.duration.unit', defaultMessage: 'Unit' },
@@ -44,33 +43,36 @@ const sm = defineMessages({
   iso: { id: 'builder.duration.iso', defaultMessage: 'Duration (ISO 8601, such as P1DT4H)' },
 })
 
-const smv = defineMessages<{ reminderN: { n: number }; removeReminder: { n: number } }>({
-  reminderN: { id: 'builder.sla.reminderN', defaultMessage: 'Reminder {n} after it is due' },
+const smv = defineMessages<{ removeReminder: { n: number } }>({
   removeReminder: { id: 'builder.sla.removeReminder', defaultMessage: 'Remove reminder {n}' },
 })
 
 type Unit = 'D' | 'H' | 'M'
 
-/** `P2D`, `PT4H` or `PT30M` as an amount and a unit; anything else (`P1DT4H`) is shown as written. */
-function split(iso: string): { amount: number; unit: Unit } | undefined {
-  const days = /^P(\d+)D$/.exec(iso)
-  if (days) return { amount: Number(days[1]), unit: 'D' }
-  const time = /^PT(\d+)([HM])$/.exec(iso)
-  return time ? { amount: Number(time[1]), unit: time[2] as Unit } : undefined
-}
-
-function join(amount: number, unit: Unit): string {
-  return unit === 'D' ? `P${String(amount)}D` : `PT${String(amount)}${unit}`
-}
-
-/** A duration as an amount and a unit (days, hours, minutes), or the ISO text when it combines units. */
-function DurationInput({ label, value, onChange }: { label: string; value: string; onChange: (iso: string) => void }) {
+/**
+ * A duration as an amount and a unit (days, hours, minutes), or the ISO text when it combines units. The amount is kept
+ * as typed (owner feedback 2026-12-19: no number is quietly changed or dropped); the problem at [pointer] from the
+ * builder's checks shows under it, with the box red.
+ */
+function DurationInput({
+  label,
+  value,
+  pointer,
+  onChange,
+}: {
+  label: string
+  value: string
+  /** The field's JSON pointer (`/steps/3/sla/due`), for its problem. */
+  pointer: string
+  onChange: (iso: string) => void
+}) {
   const intl = useIntl()
   const id = useId()
-  const parts = split(value)
+  const error = useVersionProblems()[pointer]
+  const parts = splitDuration(value)
   if (!parts) {
     return (
-      <Field label={`${label} · ${intl.formatMessage(sm.iso)}`}>
+      <Field label={`${label} · ${intl.formatMessage(sm.iso)}`} error={error}>
         {(p) => (
           <Input
             {...p}
@@ -84,39 +86,44 @@ function DurationInput({ label, value, onChange }: { label: string; value: strin
       </Field>
     )
   }
+  const errorId = error ? `${id}-error` : undefined
   return (
-    <fieldset className="flex flex-wrap items-end gap-2">
+    <fieldset data-slot="field" data-invalid={error ? '' : undefined} className="flex flex-col gap-1.5">
       <legend className="mb-1 text-sm font-medium">{label}</legend>
-      <label htmlFor={`${id}-amount`} className="sr-only">
-        {intl.formatMessage(sm.amount)}
-      </label>
-      <Input
-        id={`${id}-amount`}
-        type="number"
-        min={1}
-        className="w-24"
-        value={parts.amount}
-        onChange={(e) => {
-          const n = Number.parseInt(e.target.value, 10)
-          if (!Number.isNaN(n) && n > 0) onChange(join(n, parts.unit))
-        }}
-      />
-      <label htmlFor={`${id}-unit`} className="sr-only">
-        {intl.formatMessage(sm.unit)}
-      </label>
-      <SimpleSelect<Unit>
-        id={`${id}-unit`}
-        className="w-32"
-        value={parts.unit}
-        onValueChange={(unit) => {
-          onChange(join(parts.amount, unit))
-        }}
-        options={[
-          { value: 'D', label: intl.formatMessage(sm.unitDays) },
-          { value: 'H', label: intl.formatMessage(sm.unitHours) },
-          { value: 'M', label: intl.formatMessage(sm.unitMinutes) },
-        ]}
-      />
+      <div className="flex flex-wrap items-end gap-2">
+        <label htmlFor={`${id}-amount`} className="sr-only">
+          {intl.formatMessage(sm.amount)}
+        </label>
+        <Input
+          id={`${id}-amount`}
+          type="number"
+          inputMode="numeric"
+          className="w-24"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={errorId}
+          value={parts.amount}
+          onChange={(e) => {
+            onChange(joinDuration(e.target.value.trim(), parts.unit))
+          }}
+        />
+        <label htmlFor={`${id}-unit`} className="sr-only">
+          {intl.formatMessage(sm.unit)}
+        </label>
+        <SimpleSelect<Unit>
+          id={`${id}-unit`}
+          className="w-32"
+          value={parts.unit}
+          onValueChange={(unit) => {
+            onChange(joinDuration(parts.amount, unit))
+          }}
+          options={[
+            { value: 'D', label: intl.formatMessage(sm.unitDays) },
+            { value: 'H', label: intl.formatMessage(sm.unitHours) },
+            { value: 'M', label: intl.formatMessage(sm.unitMinutes) },
+          ]}
+        />
+      </div>
+      <FieldError id={errorId}>{error}</FieldError>
     </fieldset>
   )
 }
@@ -124,15 +131,19 @@ function DurationInput({ label, value, onChange }: { label: string; value: strin
 /**
  * A step's deadline (design E05 §2, E06 §3): due after a duration, in working time unless unticked; a reminder before,
  * up to three after; and what happens when it is late. The server checks the rules (a reminder before shorter than the
- * due time, a target when reassigning).
+ * due time, a target when reassigning). Each duration's own problem (empty, under 1) is the builder's
+ * check (`checks.ts`), shown under it.
  */
 export function SlaEditor({
   step,
+  at,
   labels,
   onLabel,
   onCommand,
 }: {
   step: StepJson
+  /** The step's JSON pointer (`/steps/3`), for its fields' problems. */
+  at: string
   labels: Labels
   onLabel: (id: string, label: string) => void
   onCommand: (command: Command) => void
@@ -163,7 +174,8 @@ export function SlaEditor({
       {sla ? (
         <>
           <DurationInput
-            label={intl.formatMessage(sm.due)}
+            label={intl.formatMessage(checkMessages.due)}
+            pointer={`${at}/sla/due`}
             value={sla.due}
             onChange={(due) => {
               set({ ...sla, due })
@@ -189,7 +201,8 @@ export function SlaEditor({
           </label>
           {sla.remind?.before ? (
             <DurationInput
-              label={intl.formatMessage(sm.before)}
+              label={intl.formatMessage(checkMessages.before)}
+              pointer={`${at}/sla/remind/before`}
               value={sla.remind.before}
               onChange={(before) => {
                 remind(before, after)
@@ -200,7 +213,8 @@ export function SlaEditor({
           {after.map((d, i) => (
             <div key={String(i)} className="flex items-end gap-2">
               <DurationInput
-                label={intl.formatMessage(smv.reminderN, { n: i + 1 })}
+                label={intl.formatMessage(checkValues.reminderN, { n: i + 1 })}
+                pointer={`${at}/sla/remind/after/${String(i)}`}
                 value={d}
                 onChange={(iso) => {
                   remind(
@@ -255,7 +269,8 @@ export function SlaEditor({
           />
           {sla.escalate ? (
             <DurationInput
-              label={intl.formatMessage(sm.escalateAfter)}
+              label={intl.formatMessage(checkMessages.escalateAfter)}
+              pointer={`${at}/sla/escalate/after`}
               value={sla.escalate.after}
               onChange={(iso) => {
                 if (sla.escalate) set({ ...sla, escalate: { ...sla.escalate, after: iso } })

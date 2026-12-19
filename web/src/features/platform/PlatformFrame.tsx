@@ -179,8 +179,8 @@ function OperatorName({ operator }: { operator: PlatformOperator }) {
   const intl = useIntl()
   return (
     <span className="hidden min-w-0 flex-col items-end lg:flex">
-      <span className="max-w-56 truncate text-[0.8125rem] font-medium">{operator.displayName}</span>
-      <span className="max-w-56 truncate text-[0.6875rem] text-(--bar-muted)">
+      <span className="max-w-56 truncate text-meta font-medium">{operator.displayName}</span>
+      <span className="max-w-56 truncate text-xs text-(--bar-muted)">
         {intl.formatMessage(pmv.operatorLine, { email: operator.email })}
       </span>
     </span>

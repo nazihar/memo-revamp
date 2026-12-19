@@ -31,7 +31,7 @@ export function PaperTimeline({
           />
           <span className={cn('flex flex-col', dateAbove && 'gap-0.5', e.next && 'text-muted-foreground')}>
             {dateAbove && e.at ? (
-              <time dateTime={e.at} className="text-[0.8125rem] font-semibold text-foreground">
+              <time dateTime={e.at} className="text-meta font-semibold text-foreground">
                 {intl.formatDate(e.at, { dateStyle: 'medium' })}
               </time>
             ) : null}

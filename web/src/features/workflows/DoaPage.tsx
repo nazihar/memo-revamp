@@ -34,7 +34,7 @@ import { formatIsoDay } from '@/lib/day'
 import { orgToday } from '@/lib/org-today'
 import { usePhone } from '@/lib/use-media-query'
 import { DoaSimulator } from './doa/DoaSimulator'
-import { doaFieldLabel, inForceOf } from './doa/doa-versions'
+import { checkDoaRules, doaFieldLabel, inForceOf } from './doa/doa-versions'
 import { DoaVersionsTable } from './doa/DoaVersionsTable'
 import { dm, dmv } from './doa-messages'
 import { DoaRulesEditor, type DoaHolders } from './DoaRulesEditor'
@@ -227,6 +227,7 @@ function VersionEditor({
       {...(number === inForce ? { stateSuffix: intl.formatMessage(dm.inForceSuffix) } : {})}
       notes={notes}
       dirty={dirty}
+      check={data.state === 'DRAFT' && canManage ? () => checkDoaRules(intl, current) : undefined}
       onSave={() =>
         replaceDoaDraft({
           ...path,
@@ -261,7 +262,7 @@ function VersionEditor({
             <EffectiveDate value={effectiveFrom} onChange={setEffective} />
           </ReadOnlyFieldset>
           <div className="flex flex-col gap-1">
-            <h2 id="doa-rules-title" className="text-sm font-semibold">
+            <h2 id="doa-rules-title" className="text-base font-semibold">
               {intl.formatMessage(dm.rules)}
             </h2>
             <p className="text-sm text-muted-foreground">{intl.formatMessage(dm.rulesLead)}</p>

@@ -13,7 +13,7 @@ import type { DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { required, useAppForm } from '@/components/ui/form'
+import { all, atMost, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
 import { versionStateLabel } from '@/components/admin/version-model'
@@ -257,17 +257,22 @@ function NewTypeDialog({ onClose }: { onClose: () => void }) {
       }}
       onClose={onClose}
     >
-      <form.AppField name="name" validators={{ onDynamic: required }}>
-        {(field) => <field.TextField label={intl.formatMessage(tm.name)} required maxLength={200} />}
+      <form.AppField name="name" validators={{ onDynamic: all(required, atMost(200)) }}>
+        {(field) => <field.TextField label={intl.formatMessage(tm.name)} required />}
       </form.AppField>
-      <form.AppField name="code" validators={{ onDynamic: required }}>
+      <form.AppField
+        name="code"
+        validators={{
+          onDynamic: ({ value }) =>
+            required({ value }) ?? (/^[A-Z0-9][A-Z0-9-]{0,9}$/.test(value) ? undefined : tm.codeFormat),
+        }}
+      >
         {(field) => (
           <field.CustomField label={intl.formatMessage(tm.code)} hint={intl.formatMessage(tm.codeHint)} required>
             {(p) => (
               <Input
                 {...p}
                 name={field.name}
-                maxLength={10}
                 className="w-40 uppercase"
                 value={field.state.value}
                 onBlur={field.handleBlur}

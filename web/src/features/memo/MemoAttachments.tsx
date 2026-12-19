@@ -20,6 +20,7 @@ import { useMyAccess } from '@/features/access/access'
 import { FilePreviewDialog } from './FilePreviewDialog'
 import { fileSize } from './file-size'
 import { tm } from './parts-messages'
+import { useConfirm } from '@/components/ui/confirm'
 
 const m = defineMessages({
   title: { id: 'memo.attachments', defaultMessage: 'Attachments' },
@@ -27,16 +28,23 @@ const m = defineMessages({
   restricted: { id: 'memo.attachments.restricted', defaultMessage: 'Restricted attachment' },
   restrictedHint: { id: 'memo.attachments.restricted.hint', defaultMessage: 'Classified above your clearance.' },
   sameAsMemo: { id: 'memo.attachments.sameAsMemo', defaultMessage: 'Same as the memo' },
+  removeText: {
+    id: 'memo.attachments.remove.text',
+    defaultMessage: 'The file leaves the memo. To have it back, upload it again.',
+  },
+  removeConfirm: { id: 'memo.attachments.remove.confirm', defaultMessage: 'Remove' },
 })
 
 const named = defineMessages<{
   remove: { title: string }
+  removeTitle: { title: string }
   preview: { title: string }
   level: { title: string }
   download: { title: string }
 }>({
   download: { id: 'memo.attachments.downloadNamed', defaultMessage: 'Download {title}' },
   remove: { id: 'memo.attachments.removeNamed', defaultMessage: 'Remove {title}' },
+  removeTitle: { id: 'memo.attachments.remove.title', defaultMessage: 'Remove {title}?' },
   preview: { id: 'memo.attachments.previewNamed', defaultMessage: 'Preview {title}' },
   level: { id: 'memo.attachments.levelNamed', defaultMessage: 'Classification of {title}' },
 })
@@ -92,6 +100,7 @@ export function MemoAttachments({
   const levels = useQuery(listClassificationLevelsOptions())
   const access = useMyAccess()
   const [previewing, setPreviewing] = useState<AttachmentView>()
+  const [confirm, confirmDialog] = useConfirm()
   const editable = memo.allowedActions.includes('UPLOAD_DOCUMENT')
   const clearance = access.data?.clearance.rank ?? 0
   // Stricter than the memo, and no higher than the actor may see.
@@ -137,7 +146,7 @@ export function MemoAttachments({
           <LoadingState rows={2} />
         </div>
       ) : rows.length === 0 ? (
-        <p className="px-4 py-4 text-[0.8125rem] text-muted-foreground">{intl.formatMessage(tm.attachmentsEmpty)}</p>
+        <p className="px-4 py-4 text-meta text-muted-foreground">{intl.formatMessage(tm.attachmentsEmpty)}</p>
       ) : (
         <ul>
           {rows.map((a) =>
@@ -176,7 +185,7 @@ export function MemoAttachments({
                   <span className="text-xs text-muted-foreground">{metaOf(intl, a, memo.submittedAt)}</span>
                 </span>
                 {a.classification && !(editable && stricter.length > 0) ? (
-                  <Badge tone="warn">{a.classification.name}</Badge>
+                  <Badge tone="muted">{a.classification.name}</Badge>
                 ) : null}
                 {editable && stricter.length > 0 ? (
                   // A handful of classification levels: the kit's Select (design §12).
@@ -220,7 +229,15 @@ export function MemoAttachments({
                       variant="ghost"
                       size="icon"
                       aria-label={intl.formatMessage(named.remove, { title: a.title ?? '' })}
-                      onClick={() => void remove(a)}
+                      onClick={() => {
+                        confirm({
+                          title: intl.formatMessage(named.removeTitle, { title: a.title ?? '' }),
+                          description: intl.formatMessage(m.removeText),
+                          confirmLabel: intl.formatMessage(m.removeConfirm),
+                          destructive: true,
+                          onConfirm: () => void remove(a),
+                        })
+                      }}
                     >
                       <Trash2 aria-hidden="true" />
                     </Button>
@@ -256,6 +273,7 @@ export function MemoAttachments({
           }}
         />
       ) : null}
+      {confirmDialog}
     </section>
   )
 }

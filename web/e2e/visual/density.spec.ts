@@ -12,13 +12,18 @@ async function smallTargets(page: import('@playwright/test').Page, min: number):
     for (const el of document.querySelectorAll<HTMLElement>('button, a[href], [role="button"], [role="tab"]')) {
       if (!el.checkVisibility({ visibilityProperty: true })) continue
       const box = el.getBoundingClientRect()
+      // An invisible ::after target (the picker fields’ button on touch screens) counts as the target’s size.
+      const after = getComputedStyle(el, '::after')
+      const inset = (v: string) => (after.position === 'absolute' && v !== 'auto' ? parseFloat(v) : 0)
+      const width = box.width - inset(after.left) - inset(after.right)
+      const height = box.height - inset(after.top) - inset(after.bottom)
       // Visually hidden (sr-only, such as the skip link until it is focused).
       if (box.width <= 1 || box.height <= 1) continue
       // A link inside running text: WCAG 2.5.8 exempts inline targets, whose size the line of text sets.
       if (el instanceof HTMLAnchorElement && getComputedStyle(el).display === 'inline') continue
-      if (box.width < min || box.height < min) {
+      if (width < min || height < min) {
         const name = el.getAttribute('aria-label') ?? el.textContent.trim()
-        found.push(`${name.slice(0, 40)} (${String(Math.round(box.width))}×${String(Math.round(box.height))})`)
+        found.push(`${name.slice(0, 40)} (${String(Math.round(width))}×${String(Math.round(height))})`)
       }
     }
     return found
@@ -76,7 +81,7 @@ test.describe('phone', () => {
 
   test('inputs are 40 px with 16 px text', async ({ app, page }) => {
     await app.visit('/patterns')
-    const filter = page.getByRole('searchbox', { name: 'Filter', exact: true })
+    const filter = page.getByRole('searchbox', { name: 'Search users', exact: true })
     expect((await filter.boundingBox())?.height).toBe(40)
     await expect(filter).toHaveCSS('font-size', '16px')
     // The kit's Input (redesign E02 T1).
@@ -131,7 +136,7 @@ test('desktop controls are compact: buttons and inputs 32 px, tabs 36 px, dialog
   const height = async (locator: import('@playwright/test').Locator) => (await locator.boundingBox())?.height
   expect(await height(page.getByRole('button', { name: 'Invite user' }))).toBe(32)
   expect(await height(page.getByRole('button', { name: 'Export' }))).toBe(32)
-  expect(await height(page.getByRole('searchbox', { name: 'Filter', exact: true }))).toBe(32)
+  expect(await height(page.getByRole('searchbox', { name: 'Search users', exact: true }))).toBe(32)
   expect(await height(page.getByRole('tab', { name: 'Details' }))).toBe(36)
   await page.getByRole('button', { name: 'Open dialog' }).click()
   const dialog = page.getByRole('dialog', { name: 'Rename unit' })
@@ -172,7 +177,7 @@ test('desktop controls are compact: buttons and inputs 32 px, tabs 36 px, dialog
   expect((await target(kit.getByRole('switch', { name: 'Email me when a task arrives' }))).height).toBe(24)
   expect(await target(kit.getByRole('radio', { name: 'Online' }))).toEqual({ width: 24, height: 24 })
   // Choosing (redesign E02 T3): the Select and Combobox triggers 32 px like a field, the code boxes 36 × 40, the date
-  // field and its calendar button 32.
+  // field 32 and the calendar button inside it 32 × 32.
   const choosing = page.getByRole('region', { name: 'Choosing' })
   expect(await height(choosing.getByRole('combobox', { name: 'Priority' }))).toBe(32)
   expect(await height(choosing.getByRole('combobox', { name: 'Unit', exact: true }))).toBe(32)

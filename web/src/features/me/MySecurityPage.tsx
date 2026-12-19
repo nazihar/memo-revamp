@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { MonitorSmartphone } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
 import { getMeQueryKey, listMySessionsOptions, listMySessionsQueryKey } from '@/api/generated/@tanstack/react-query.gen'
@@ -15,12 +16,14 @@ import { lastActiveWhen } from './last-active'
 import { NewAuthenticatorDialog } from './NewAuthenticatorDialog'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
-import { LoadingState } from '@/components/page/States'
+import { RowActions } from '@/components/page/RowActions'
+import { EmptyState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AlertDialog, Dialog } from '@/components/ui/dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { usePhone } from '@/lib/use-media-query'
+import { useConfirm } from '@/components/ui/confirm'
 
 const m = defineMessages<{
   title: NoMessageValues
@@ -33,12 +36,17 @@ const m = defineMessages<{
   mfaOn: NoMessageValues
   mfaOff: NoMessageValues
   newCodes: NoMessageValues
+  newCodesTitle: NoMessageValues
+  newCodesText: NoMessageValues
+  newCodesConfirm: NoMessageValues
   newDevice: NoMessageValues
   codesTitle: NoMessageValues
   codesLead: NoMessageValues
   codesClose: NoMessageValues
   sessions: NoMessageValues
   sessionsLead: NoMessageValues
+  noSessions: NoMessageValues
+  noSessionsLead: NoMessageValues
   device: NoMessageValues
   address: NoMessageValues
   signedIn: NoMessageValues
@@ -57,6 +65,13 @@ const m = defineMessages<{
   cancel: NoMessageValues
 }>({
   title: { id: 'security.title', defaultMessage: 'My security' },
+  newCodesTitle: { id: 'security.mfa.newCodes.title', defaultMessage: 'Make new recovery codes?' },
+  newCodesText: {
+    id: 'security.mfa.newCodes.text',
+    defaultMessage:
+      'Your present recovery codes stop working at once, including any you wrote down or saved. Keep the new ones somewhere safe.',
+  },
+  newCodesConfirm: { id: 'security.mfa.newCodes.confirm', defaultMessage: 'Make new codes' },
   lead: { id: 'security.lead', defaultMessage: 'How you sign in, and where you are signed in.' },
   password: { id: 'security.password', defaultMessage: 'Password' },
   passwordLead: { id: 'security.password.lead', defaultMessage: 'Changing it signs you out on every other device.' },
@@ -78,6 +93,11 @@ const m = defineMessages<{
   codesClose: { id: 'security.codes.close', defaultMessage: 'Done' },
   sessions: { id: 'security.sessions', defaultMessage: 'Signed-in devices' },
   sessionsLead: { id: 'security.sessions.lead', defaultMessage: 'Sign out any device you do not recognise.' },
+  noSessions: { id: 'security.sessions.none', defaultMessage: 'No devices signed in.' },
+  noSessionsLead: {
+    id: 'security.sessions.none.lead',
+    defaultMessage: 'Each device where you are signed in appears here.',
+  },
   device: { id: 'security.sessions.device', defaultMessage: 'Device' },
   address: { id: 'security.sessions.address', defaultMessage: 'Address' },
   signedIn: { id: 'security.sessions.signedIn', defaultMessage: 'Signed in' },
@@ -133,7 +153,7 @@ function Section({
     <section aria-labelledby={id} className="rounded-lg border bg-card p-5 text-card-foreground">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h2 id={id} className="text-lg font-semibold">
+          <h2 id={id} className="text-base font-semibold">
             {title}
           </h2>
           {lead ? <p className="mt-1 text-sm text-muted-foreground">{lead}</p> : null}
@@ -176,6 +196,7 @@ function MfaSection() {
   const me = useMe()
   const [codes, setCodes] = useState<string[]>()
   const [enrolment, setEnrolment] = useState<MfaEnrolment>()
+  const [confirm, confirmDialog] = useConfirm()
   // A cancelled step-up changes nothing and says nothing; anything else says it did not work.
   const failed = (err: unknown) => {
     if (problemType(err) !== PROBLEM.stepUpRequired) toast.show(intl.formatMessage(m.failed), 'error')
@@ -200,13 +221,22 @@ function MfaSection() {
       ) : (
         <>
           <p className="text-sm">{intl.formatMessage(enrolled ? m.mfaOn : m.mfaOff)}</p>
+          {confirmDialog}
           {enrolled ? (
             <div className="mt-4 flex flex-wrap gap-2">
               <Button
                 variant="outline"
                 aria-busy={regenerate.isPending || undefined}
                 onClick={() => {
-                  if (!busy) regenerate.mutate()
+                  if (busy) return
+                  confirm({
+                    title: intl.formatMessage(m.newCodesTitle),
+                    description: intl.formatMessage(m.newCodesText),
+                    confirmLabel: intl.formatMessage(m.newCodesConfirm),
+                    onConfirm: () => {
+                      regenerate.mutate()
+                    },
+                  })
                 }}
               >
                 {intl.formatMessage(m.newCodes)}
@@ -296,7 +326,7 @@ function SessionsSection() {
       cell: ({ row }) => (
         <span className="flex flex-wrap items-center gap-2">
           {device(row.original)}
-          {row.original.current ? <Badge tone="neutral">{intl.formatMessage(m.thisDevice)}</Badge> : null}
+          {row.original.current ? <Badge tone="muted">{intl.formatMessage(m.thisDevice)}</Badge> : null}
         </span>
       ),
     },
@@ -329,18 +359,21 @@ function SessionsSection() {
       id: 'actions',
       phone: 'actions',
       header: () => <span className="sr-only">{intl.formatMessage(m.actions)}</span>,
+      // The row's one action at its end (owner feedback 2026-12-19).
       cell: ({ row }) =>
         row.original.current ? null : (
-          <Button
-            variant="outline"
-            size="sm"
-            aria-busy={(revoke.isPending && revoke.variables === row.original.id) || undefined}
-            onClick={() => {
-              setAsking(row.original)
-            }}
-          >
-            {intl.formatMessage(m.signOut)}
-          </Button>
+          <RowActions>
+            <Button
+              variant="outline"
+              size="sm"
+              aria-busy={(revoke.isPending && revoke.variables === row.original.id) || undefined}
+              onClick={() => {
+                setAsking(row.original)
+              }}
+            >
+              {intl.formatMessage(m.signOut)}
+            </Button>
+          </RowActions>
         ),
     },
   ]
@@ -355,6 +388,13 @@ function SessionsSection() {
         getRowId={(s) => s.id}
         state={sessions.isPending ? 'loading' : sessions.isError ? 'error' : 'ready'}
         error={{ error: sessions.error, onRetry: () => void sessions.refetch() }}
+        empty={
+          <EmptyState
+            icon={MonitorSmartphone}
+            title={intl.formatMessage(m.noSessions)}
+            description={intl.formatMessage(m.noSessionsLead)}
+          />
+        }
       />
       {/* Signing a device out only removes access, so it asks once and needs no step-up. */}
       <AlertDialog

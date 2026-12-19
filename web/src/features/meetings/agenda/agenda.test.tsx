@@ -428,7 +428,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     renderRoute('/meetings/m1/agenda')
 
     expect(
-      await screen.findByRole('group', { name: 'How would you like to start?' }, { timeout: 5000 }),
+      await screen.findByRole('radiogroup', { name: 'How would you like to start?' }, { timeout: 5000 }),
     ).toBeInTheDocument()
     expect(screen.getByText('Opening · Welcome and apologies · For decision')).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: /Copy an earlier meeting/ }))
@@ -450,6 +450,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
       'declarations',
       'minutes',
       'docViewer',
+      'listKit',
       'actions',
       'actionLinks',
       'decisions',
@@ -463,6 +464,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
       'declarations',
       'minutes',
       'docViewer',
+      'listKit',
       'actions',
       'actionLinks',
       'decisions',
@@ -851,8 +853,14 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     await user.click(within(sheet).getByRole('tab', { name: 'Who can see this' }))
     await user.click(within(sheet).getByRole('radio', { name: 'Only these people' }))
     await user.click(within(sheet).getByRole('button', { name: 'Save' }))
-    expect(within(sheet).getByText('Choose at least one person, or let everyone see it.')).toBeInTheDocument()
+    // An empty "Only these people" is "Required." under the list; its boxes are invalid and the first takes the focus.
+    expect(within(sheet).getByText('Required.')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(within(sheet).getByRole('checkbox', { name: 'Chief Financial Officer' })).toHaveFocus()
+    })
+    expect(within(sheet).getByRole('checkbox', { name: 'S. Ali' })).toHaveAttribute('aria-invalid', 'true')
     await user.click(within(sheet).getByRole('checkbox', { name: 'S. Ali' }))
+    expect(within(sheet).queryByText('Required.')).not.toBeInTheDocument()
     await user.click(within(sheet).getByRole('checkbox', { name: 'Chief Financial Officer' }))
     await user.click(within(sheet).getByRole('checkbox', { name: /Hide the title/ }))
     await user.click(within(sheet).getByRole('combobox', { name: 'Classification' }))
@@ -901,7 +909,8 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     expect(within(dialog).getByRole('checkbox', { name: /Tell the members/ })).toBeChecked()
 
     await user.click(within(dialog).getByRole('button', { name: 'Publish' }))
-    expect(within(dialog).getByText('Say in a few words what changed; the members read it.')).toBeInTheDocument()
+    expect(within(dialog).getByText('Required.')).toBeInTheDocument()
+    expect(within(dialog).getByRole('textbox', { name: /Note to members/ })).toHaveFocus()
     expect(calls.filter((c) => c.path.endsWith('/publish'))).toEqual([])
 
     await user.type(within(dialog).getByRole('textbox', { name: /Note to members/ }), 'Updated credit paper')
@@ -1063,7 +1072,15 @@ describe('the chair’s side (flow Q)', () => {
     expect(screen.queryByRole('button', { name: /^Drag to move/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Publish/ })).not.toBeInTheDocument()
 
-    await user.type(screen.getByRole('textbox', { name: /Comment to the secretary/ }), 'Move the credit item up')
+    // The comment is the kit's form: an empty one says "Required." and takes the focus, nothing is sent.
+    const comment = screen.getByRole('textbox', { name: /Comment to the secretary/ })
+    await user.click(screen.getByRole('button', { name: 'Send comments' }))
+    expect(await screen.findByText('Required.')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(comment).toHaveFocus()
+    })
+    expect(calls.filter((c) => c.path.endsWith('/chair-comments'))).toEqual([])
+    await user.type(comment, 'Move the credit item up')
     await user.click(screen.getByRole('button', { name: 'Send comments' }))
     await waitFor(() => {
       expect(last(calls)).toMatchObject({
@@ -1108,7 +1125,7 @@ describe('the chair’s side (flow Q)', () => {
     await user.click(screen.getByRole('button', { name: 'Record the chair’s agreement' }))
     let dialog = await screen.findByRole('dialog', { name: 'Record the chair’s agreement' })
     await user.click(within(dialog).getByRole('button', { name: 'Record the agreement' }))
-    expect(within(dialog).getByText('Say when and how the chair gave it.')).toBeInTheDocument()
+    expect(within(dialog).getByText('Required.')).toBeInTheDocument()
     await user.type(within(dialog).getByRole('textbox', { name: /When and how/ }), 'By email on 4 Dec')
     await user.click(within(dialog).getByRole('button', { name: 'Record the agreement' }))
     await waitFor(() => {

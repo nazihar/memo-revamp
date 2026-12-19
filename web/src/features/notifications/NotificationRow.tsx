@@ -77,7 +77,7 @@ export function NotificationRow({
   const Icon = tile?.icon ?? FileText
   const body = (
     <>
-      <span className={cn('leading-5', phone ? 'text-[15px]' : 'text-sm', item.read ? 'text-text-1' : 'font-semibold')}>
+      <span className={cn('leading-5', phone ? 'text-base' : 'text-sm', item.read ? 'text-text-1' : 'font-semibold')}>
         {item.read ? (
           text
         ) : (

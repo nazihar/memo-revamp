@@ -35,7 +35,7 @@ const LINK = 'w-fit underline underline-offset-4 hover:decoration-2'
 function Row({ label, hint, children }: { label: string; hint?: string | undefined; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[108px_1fr] gap-2.5 py-2.5 first:pt-0 last:pb-0">
-      <dt className="text-[0.8125rem] text-muted-foreground">{label}</dt>
+      <dt className="text-meta text-muted-foreground">{label}</dt>
       <dd className="flex min-w-0 flex-col break-words">
         {children}
         {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
@@ -128,7 +128,7 @@ export function AgendaRevisions({
           onClick={() => {
             onRevision(r.number)
           }}
-          className={`${LINK} mt-1 flex min-h-6 cursor-pointer items-center max-sm:min-h-11 text-start text-[0.8125rem]`}
+          className={`${LINK} mt-1 flex min-h-6 cursor-pointer items-center max-sm:min-h-11 text-start text-meta`}
         >
           {r.number === agenda.latestRevision
             ? intl.formatMessage(lm.revisionLatest, { number: r.number })
@@ -176,8 +176,9 @@ export function MeetingGuests({ meeting: m }: { meeting: MeetingResponse }) {
                 {g.note ? <span className="text-xs text-muted-foreground">{g.note}</span> : null}
               </span>
               {changeable ? (
+                // A row's one action is an outline button, never ghost words (owner feedback 2026-12-19).
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
                   className="max-sm:min-h-11"
                   aria-label={intl.formatMessage(mmv.removeGuest, { name: g.name })}
@@ -364,7 +365,7 @@ export function FromThisMeeting({
                   {item
                     ? intl.formatMessage(lm.numbered, {
                         number: (
-                          <span key="number" className="font-mono text-[0.8125rem]">
+                          <span key="number" className="font-mono text-meta">
                             {d.resolutionNumber}
                           </span>
                         ),
@@ -377,7 +378,7 @@ export function FromThisMeeting({
             {officer ? (
               <button
                 type="button"
-                className={`${LINK} mt-0.5 flex min-h-6 cursor-pointer items-center max-sm:min-h-11 text-start text-[0.8125rem]`}
+                className={`${LINK} mt-0.5 flex min-h-6 cursor-pointer items-center max-sm:min-h-11 text-start text-meta`}
                 onClick={() => {
                   void navigate({ search: (prev) => withTab(prev, 'decisions') })
                 }}

@@ -50,9 +50,9 @@ export function OfflineBar() {
     <div
       role="status"
       data-slot="offline-notice"
-      className="mb-4 flex items-start gap-2.5 rounded-lg border border-status-warn-border bg-status-warn-bg px-3.5 py-2.5 text-[0.8125rem] text-status-warn-fg"
+      className="mb-4 flex items-start gap-2.5 rounded-lg border border-status-warn-border bg-status-warn-bg px-3.5 py-2.5 text-meta text-status-warn-fg"
     >
-      <WifiOff aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      <WifiOff aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
       <span>
         <strong className="me-1 font-semibold">{intl.formatMessage(messages.offlineTitle)}</strong>
         <span>{intl.formatMessage(messages.offlineText)}</span>

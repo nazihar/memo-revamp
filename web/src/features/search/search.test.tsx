@@ -241,7 +241,7 @@ describe('search page', () => {
 
     // Found in is a facet like the others: none ticked looks everywhere.
     expect(within(screen.getByRole('search')).queryByRole('checkbox')).not.toBeInTheDocument()
-    await user.type(filterPanel().getByLabelText('From'), '2026-11-01')
+    await user.type(filterPanel().getByRole('textbox', { name: 'Date' }), '2026-11-01 –')
     await user.click(filterPanel().getByRole('checkbox', { name: 'Details (1)' }))
     await user.click(filterPanel().getByRole('checkbox', { name: 'Notes (1)' }))
     await waitFor(() => {
@@ -292,25 +292,22 @@ describe('search page', () => {
     expect(await screen.findByRole('button', { name: 'Sort: Newest first' })).toBeInTheDocument()
   })
 
-  it('checks dates and amounts at their fields before searching', async () => {
+  it('checks amounts at their fields before searching (a period cannot end before it starts)', async () => {
     const user = userEvent.setup()
     const bodies = searchHandler()
     renderRoute('/search#q=rent')
     await screen.findByRole('heading', { name: '2 results' }, { timeout: 5000 })
-    await user.type(filterPanel().getByLabelText('From'), '2026-11-10')
-    await user.type(filterPanel().getByLabelText('To'), '2026-11-01')
     await user.type(filterPanel().getByLabelText('Minimum'), '500')
     await user.type(filterPanel().getByLabelText('Maximum'), '100')
     // The checks run once the pause after the last change is over.
     await waitFor(
       () => {
-        expect(filterPanel().getByLabelText('To')).toHaveAccessibleDescription('The end date is before the start date.')
+        expect(filterPanel().getByLabelText('Maximum')).toHaveAccessibleDescription('The maximum is below the minimum.')
       },
       { timeout: 3000 },
     )
-    expect(filterPanel().getByLabelText('Maximum')).toHaveAccessibleDescription('The maximum is below the minimum.')
     // A search with a mistake is never sent.
-    expect(bodies.filter((b) => b.to !== undefined || b.amountMax !== undefined)).toEqual([])
+    expect(bodies.filter((b) => b.amountMax !== undefined)).toEqual([])
   })
 
   it('loads more results with the cursor in the body', async () => {
@@ -381,7 +378,9 @@ describe('search page', () => {
       expect(query).toHaveAccessibleDescription('Too many words. Keep the most telling ones.')
     })
     expect(query).toHaveAttribute('aria-invalid', 'true')
-    expect(filterPanel().getByLabelText('To')).toHaveAccessibleDescription('The end date is before the start date.')
+    expect(filterPanel().getByRole('textbox', { name: 'Date' })).toHaveAccessibleDescription(
+      'Must be on or after 10 Nov 2026.',
+    )
     expect(screen.getByText('Check the search words and filters.')).toBeInTheDocument()
   })
 
@@ -624,7 +623,7 @@ describe('filters (design §4.1)', () => {
     await user.click(screen.getByRole('button', { name: 'Filters · 1' }))
     const sheet = await screen.findByRole('dialog', { name: 'Filters' })
     expect(within(sheet).getByRole('group', { name: 'Found in' })).toBeInTheDocument()
-    await user.click(within(sheet).getByRole('button', { name: 'Clear' }))
+    await user.click(within(sheet).getByRole('button', { name: 'Clear filters' }))
     expect(within(sheet).getByRole('checkbox', { name: 'Approved (1)' })).not.toBeChecked()
     await user.click(within(sheet).getByRole('checkbox', { name: 'In review (1)' }))
     await new Promise((resolve) => setTimeout(resolve, 400))
@@ -664,8 +663,8 @@ describe('save this search', () => {
     expect(name).toHaveAccessibleDescription(
       'Only you see your saved searches. Each time you open one, it shows what you may read then.',
     )
-    // The server keeps 100 characters; the field stops there and counts.
-    expect(name).toHaveAttribute('maxlength', '100')
+    // The server keeps 100 characters; the field counts, and says so past them (nothing is cut short).
+    expect(name).not.toHaveAttribute('maxlength')
     expect(within(dialog).getByText('0 / 100')).toBeInTheDocument()
     const what = within(dialog).getByRole('list', { name: 'What is saved' })
     expect(
@@ -675,7 +674,7 @@ describe('save this search', () => {
     ).toEqual(['“rent”', 'Status: In review', 'Found in: Notes', 'Newest first'])
 
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
-    expect(name).toHaveAccessibleDescription(expect.stringContaining('Enter a name.'))
+    expect(name).toHaveAccessibleDescription(expect.stringContaining('Required.'))
     expect(bodies).toHaveLength(0)
 
     await user.type(name, 'Lease')
@@ -755,7 +754,7 @@ describe('saved searches', () => {
     const link = await screen.findByRole('link', { name: 'Credit memos this quarter' }, { timeout: 5000 })
     expect(link.getAttribute('href')).toBe(`/search?status=${json(['IN_REVIEW'])}#q=credit`)
     // The kit table (the Saved boards, 2026-12-17): the name is the row's link; no Open button; Rename and Delete are
-    // icon buttons named for the search.
+    // in the row's ⋯ menu, named for the search (owner feedback 2026-12-19).
     expect(screen.queryByRole('link', { name: /^Open / })).not.toBeInTheDocument()
     const table = screen.getByRole('table', { name: 'Saved searches' })
     expect(
@@ -780,13 +779,18 @@ describe('saved searches', () => {
     // The toolbar's words field is always there.
     expect(
       within(screen.getByRole('search', { name: 'Search saved searches' })).getByRole('searchbox', {
-        name: 'A name or words',
+        name: 'Search saved searches',
       }),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'New search' })).toHaveAttribute('href', '/search')
     await expectNoA11yViolations(container)
 
-    await user.click(screen.getByRole('button', { name: 'Rename Credit memos this quarter' }))
+    expect(screen.getByRole('searchbox', { name: 'Search saved searches' })).toHaveAttribute(
+      'placeholder',
+      'Search name or words…',
+    )
+    await user.click(screen.getByRole('button', { name: 'Actions for Credit memos this quarter' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Rename' }))
     const dialog = await screen.findByRole('dialog', { name: 'Rename saved search' })
     expect(dialog).toHaveAccessibleDescription(expect.stringContaining('Only the name changes'))
     const name = within(dialog).getByLabelText('Name')
@@ -798,7 +802,8 @@ describe('saved searches', () => {
     expect(await screen.findByRole('link', { name: 'Credit in review' })).toBeInTheDocument()
     expect(puts).toEqual([{ ifMatch: '"3"', body: { name: 'Credit in review', criteria: savedSearch.criteria } }])
 
-    await user.click(screen.getByRole('button', { name: 'Delete Credit in review' }))
+    await user.click(screen.getByRole('button', { name: 'Actions for Credit in review' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }))
     const confirm = await screen.findByRole('alertdialog', { name: 'Delete “Credit in review”?' })
     await user.click(within(confirm).getByRole('button', { name: 'Delete' }))
     expect(await screen.findByText('No saved searches yet')).toBeInTheDocument()
@@ -841,7 +846,7 @@ describe('saved searches', () => {
     }))
     server.use(savedHandler(many))
     const { container } = renderRoute('/search/saved')
-    const find = await screen.findByRole('searchbox', { name: 'A name or words' }, { timeout: 5000 })
+    const find = await screen.findByRole('searchbox', { name: 'Search saved searches' }, { timeout: 5000 })
     expect(screen.getByText('12 of 50 saved · newest first')).toBeInTheDocument()
     await user.type(find, 'lease')
     expect(await screen.findByText('3 of 12 match')).toBeInTheDocument()
@@ -857,7 +862,7 @@ describe('saved searches', () => {
     expect(await screen.findByText('12 of 12 match')).toBeInTheDocument()
     await user.type(find, 'zz')
     expect(await screen.findByText('No saved search matches “creditzz”')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Clear' }))
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     await waitFor(() => {
       expect(find).toHaveValue('')
     })
@@ -876,7 +881,6 @@ describe('saved searches', () => {
     const sheet = await screen.findByRole('dialog', { name: 'Actions for Credit memos this quarter' })
     expect(within(sheet).getByRole('button', { name: 'Rename' })).toBeInTheDocument()
     expect(within(sheet).getByRole('button', { name: 'Delete' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Rename Credit memos this quarter' })).not.toBeInTheDocument()
     await user.click(within(sheet).getByRole('button', { name: 'Open' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ status: ['IN_REVIEW'] })

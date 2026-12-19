@@ -5,7 +5,7 @@ import { changeForumMemberRole, endForumMember, renewForumMember, withdrawForumM
 import type { ForumPolicyResponse, ForumResponse, MemberResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { AlertDialog } from '@/components/ui/dialog'
-import { useAppForm, type Refusal } from '@/components/ui/form'
+import { atMost, notBefore, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { useTerms } from '@/features/terms/terms'
@@ -100,21 +100,21 @@ export function RenewDialog({ forum, member, policy, onClose }: Props & { policy
           {intl.formatMessage(fmv.renewBeyond, { n: next, max })}
         </p>
       ) : null}
-      <form.AppField name="termEndsOn">
+      <form.AppField name="termEndsOn" validators={{ onDynamic: notBefore(start) }}>
         {(field) => (
           <field.DateField
             label={intl.formatMessage(fm.renewEnds)}
+            optional
             hint={months ? intl.formatMessage(fmv.termFromType, { months }) : intl.formatMessage(fm.termEndsOpenHint)}
           />
         )}
       </form.AppField>
-      <form.AppField name="authority">
+      <form.AppField name="authority" validators={{ onDynamic: atMost(500) }}>
         {(field) => (
           <field.TextField
             label={intl.formatMessage(fm.authority)}
             hint={intl.formatMessage(fm.authorityHint)}
-            optionalLabel={intl.formatMessage(fm.optional)}
-            maxLength={500}
+            optional
           />
         )}
       </form.AppField>
@@ -170,8 +170,8 @@ export function ChangeRoleDialog({ forum, member, onClose }: Props) {
           />
         )}
       </form.AppField>
-      <form.AppField name="from">
-        {(field) => <field.DateField label={intl.formatMessage(fm.newRoleFrom)} min={earliest} />}
+      <form.AppField name="from" validators={{ onDynamic: notBefore(earliest) }}>
+        {(field) => <field.DateField label={intl.formatMessage(fm.newRoleFrom)} min={earliest} optional />}
       </form.AppField>
       <form.AppField name="voting">
         {(field) => (
@@ -220,8 +220,8 @@ export function EndDialog({ forum, member, onClose }: Props) {
       }
       onClose={onClose}
     >
-      <form.AppField name="endedOn">
-        {(field) => <field.DateField label={intl.formatMessage(fm.lastDay)} min={member.startsOn} />}
+      <form.AppField name="endedOn" validators={{ onDynamic: notBefore(member.startsOn) }}>
+        {(field) => <field.DateField label={intl.formatMessage(fm.lastDay)} min={member.startsOn} optional />}
       </form.AppField>
       <form.AppField name="reason">
         {(field) => (
@@ -236,10 +236,9 @@ export function EndDialog({ forum, member, onClose }: Props) {
         name="note"
         validators={{
           // "Other" needs words (flow K4); with the other reasons the note may stay empty.
-          onDynamic: ({ value, fieldApi }) =>
-            fieldApi.form.getFieldValue('reason') === 'OTHER' && !value.trim()
-              ? intl.formatMessage(fm.required)
-              : undefined,
+          onDynamic: (field) =>
+            (field.fieldApi.form.getFieldValue('reason') === 'OTHER' ? required(field) : undefined) ??
+            atMost(500)(field),
         }}
       >
         {(field) => (
@@ -247,9 +246,8 @@ export function EndDialog({ forum, member, onClose }: Props) {
             label={intl.formatMessage(fm.note)}
             hint={intl.formatMessage(fm.noteHint)}
             required={reason === 'OTHER'}
-            optionalLabel={intl.formatMessage(fm.optional)}
+            optional
             rows={3}
-            maxLength={500}
           />
         )}
       </form.AppField>
@@ -257,7 +255,11 @@ export function EndDialog({ forum, member, onClose }: Props) {
   )
 }
 
-/** Withdraw (row menu of an upcoming row): asks first; the row stays in the history as withdrawn. */
+/**
+ * Withdraw (row menu of an upcoming row): asks first; the row stays in the history as withdrawn. A one-click action, not
+ * a form: its outcome, done or refused, is a toast once the question has closed (owner feedback 2026-12-19 keeps the
+ * toast for such actions).
+ */
 export function WithdrawDialog({ forum, member, onClose }: Props) {
   const intl = useIntl()
   const terms = useTerms()

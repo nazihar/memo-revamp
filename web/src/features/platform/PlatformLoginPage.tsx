@@ -1,14 +1,20 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { platformLogin, platformLogout, verifyPlatformMfa } from '@/api/generated/sdk.gen'
 import type { PlatformSession } from '@/api/generated/types.gen'
 import { problemType, PROBLEM } from '@/api/http'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
-import { FormRefusal, formMessages } from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
+import {
+  all,
+  email as emailAddress,
+  FormRefusal,
+  required,
+  useLightForm,
+  useFormSubmit,
+  type Refusal,
+} from '@/components/ui/form-core'
 import { AuthHeading } from '@/features/auth/AuthLayout'
 import { pm } from './platform-messages'
 import { refreshPlatformSession, usePlatformSession } from './platform-session'
@@ -54,78 +60,53 @@ function StartOver({ onPress }: { onPress: () => void }) {
 
 function PasswordStep({ onDone }: { onDone: (next: PlatformSession) => void }) {
   const intl = useIntl()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [missing, setMissing] = useState<{ email?: boolean; password?: boolean }>({})
-  const [notDone, setNotDone] = useState<string>()
-  const [busy, setBusy] = useState(false)
-  const emailRef = useRef<HTMLInputElement>(null)
-  const passwordRef = useRef<HTMLInputElement>(null)
+  // On the kit's form (owner feedback 2026-12-19): "Required." and "Not an email address." on submit, then as the
+  // person types; the button is never disabled for a mistake; a refusal is "Not done" above the button.
+  const form = useLightForm({ defaultValues: { email: '', password: '' } })
+  const { ref, submit, busy, notDone } = useFormSubmit(form)
 
-  const submit = async (e: SyntheticEvent) => {
-    e.preventDefault()
-    if (busy) return
-    // Never disabled for a mistake (Rules §6): an empty field says "Required." and takes the focus.
-    const empty = { email: email.trim() === '', password: password === '' }
-    setMissing(empty)
-    if (empty.email || empty.password) {
-      ;(empty.email ? emailRef : passwordRef).current?.focus()
-      return
-    }
-    setBusy(true)
-    setNotDone(undefined)
+  const signIn = async ({ email, password }: { email: string; password: string }): Promise<Refusal | undefined> => {
     try {
       const { data } = await platformLogin({ body: { email: email.trim(), password }, throwOnError: true })
       onDone(data)
+      return undefined
     } catch (err) {
+      form.setFieldValue('password', '', { dontValidate: true })
       const type = problemType(err)
-      setNotDone(
-        intl.formatMessage(
-          type === PROBLEM.invalidCredentials ? sm.invalid : type === PROBLEM.rateLimited ? sm.tooMany : pm.failed,
-        ),
+      return intl.formatMessage(
+        type === PROBLEM.invalidCredentials ? sm.invalid : type === PROBLEM.rateLimited ? sm.tooMany : pm.failed,
       )
-      setPassword('')
-    } finally {
-      setBusy(false)
     }
   }
 
-  const required = intl.formatMessage(formMessages.required)
   return (
     <>
       <AuthHeading title={intl.formatMessage(sm.loginTitle)} lead={intl.formatMessage(sm.loginLead)} />
-      <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-        <FormRefusal sentences={notDone ? [notDone] : []} />
-        <Field label={intl.formatMessage(sm.email)} required error={missing.email ? required : undefined}>
-          {(p) => (
-            <Input
-              {...p}
-              ref={emailRef}
-              name="email"
-              type="email"
-              autoComplete="username"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value)
-              }}
-            />
+      <form
+        ref={ref}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          void submit(signIn)
+        }}
+        className="flex flex-col gap-4"
+      >
+        <form.AppField name="email" validators={{ onDynamic: all(required, emailAddress) }}>
+          {(field) => (
+            <field.TextField label={intl.formatMessage(sm.email)} required type="email" autoComplete="username" />
           )}
-        </Field>
-        <Field label={intl.formatMessage(sm.password)} required error={missing.password ? required : undefined}>
-          {(p) => (
-            <Input
-              {...p}
-              ref={passwordRef}
-              name="password"
+        </form.AppField>
+        <form.AppField name="password" validators={{ onDynamic: required }}>
+          {(field) => (
+            <field.TextField
+              label={intl.formatMessage(sm.password)}
+              required
               type="password"
               autoComplete="current-password"
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value)
-              }}
             />
           )}
-        </Field>
+        </form.AppField>
+        <FormRefusal sentences={notDone} />
         <Button type="submit" size="lg" aria-busy={busy || undefined}>
           {intl.formatMessage(sm.signIn)}
         </Button>

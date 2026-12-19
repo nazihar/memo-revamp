@@ -11,9 +11,9 @@ import { setMyNotificationPreferences } from '@/api/generated/sdk.gen'
 import type { PreferenceView } from '@/api/generated/types.gen'
 import { PageHeader } from '@/components/page/PageHeader'
 import { LoadingState, pageStateFor } from '@/components/page/States'
-import { TableScroll } from '@/components/page/TableScroll'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from '@/components/ui/table'
 import { useToast } from '@/components/ui/toast-context'
 import { useMe } from '@/features/auth/session'
 import { usePhone } from '@/lib/use-media-query'
@@ -107,7 +107,11 @@ export function NotificationPreferencesPage() {
           category: categoryLabel(intl, category),
           channel: channelLabel(channel),
         })}
-        aria-describedby={locked ? `pref-${category}-hint` : undefined}
+        aria-describedby={
+          [locked ? `pref-${category}-hint` : undefined, failed[category] ? `pref-${category}-error` : undefined]
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
         checked={pending[key(category, channel)] ?? pref?.enabled ?? true}
         disabled={locked}
         onCheckedChange={(checked) => void change(category, channel, checked)}
@@ -122,7 +126,7 @@ export function NotificationPreferencesPage() {
       <>
         <Tag className="flex items-center gap-1.5 text-sm font-medium">
           {categoryLabel(intl, category)}
-          {mandatory(category) ? <Lock aria-hidden="true" className="size-3.5 text-muted-foreground" /> : null}
+          {mandatory(category) ? <Lock aria-hidden="true" className="size-4 text-muted-foreground" /> : null}
         </Tag>
         {description ? (
           <span className="block text-xs leading-4 text-muted-foreground">{intl.formatMessage(description)}</span>
@@ -133,7 +137,8 @@ export function NotificationPreferencesPage() {
           </span>
         ) : null}
         {failed[category] ? (
-          <span role="alert" className="block text-xs leading-4 text-destructive">
+          // The look of the kit's field error (owner feedback 2026-12-19), named by the category's switches.
+          <span id={`pref-${category}-error`} role="alert" className="block text-xs font-medium text-destructive">
             {intl.formatMessage(nm.saveFailed)}
           </span>
         ) : null}
@@ -141,38 +146,39 @@ export function NotificationPreferencesPage() {
     )
   }
 
+  // The kit's table parts on DataTable's card, no header fill (owner feedback 2026-12-19).
   const table = (
-    <TableScroll className="rounded-[10px] border bg-card">
-      <table className="w-full text-sm">
+    <div className="rounded-lg border bg-card">
+      <Table>
         <caption className="sr-only">{intl.formatMessage(nm.prefsCaption)}</caption>
-        <thead>
-          <tr className="border-b bg-muted/50">
-            <th scope="col" className="px-4 py-2 text-start font-medium">
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead scope="col" className="px-4">
               {intl.formatMessage(nm.colCategory)}
-            </th>
+            </TableHead>
             {CHANNELS.map((channel) => (
-              <th key={channel} scope="col" className="w-40 px-4 py-2 text-center font-medium">
+              <TableHead key={channel} scope="col" className="w-40 px-4 text-center">
                 {channelLabel(channel)}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {categories.map((category) => (
-            <tr key={category} className="border-b last:border-b-0">
-              <th scope="row" className="px-4 py-3 text-start font-normal">
+            <TableRow key={category} className="hover:bg-transparent">
+              <TableRowHead className="px-4 py-3 font-normal">
                 <span className="flex flex-col gap-0.5">{heading(category, 'span')}</span>
-              </th>
+              </TableRowHead>
               {CHANNELS.map((channel) => (
-                <td key={channel} className="px-4 py-3 text-center">
+                <TableCell key={channel} className="px-4 py-3 text-center">
                   {control(category, channel)}
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
-    </TableScroll>
+        </TableBody>
+      </Table>
+    </div>
   )
   const cards = (
     <div className="flex flex-col gap-3">

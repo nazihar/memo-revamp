@@ -1,8 +1,8 @@
 import { cn } from '@/lib/utils'
 import { useId } from 'react'
-import { defineMessages, useIntl } from 'react-intl'
+import { defineMessage, defineMessages, useIntl } from 'react-intl'
 import type { MemoField } from '@/api/generated/types.gen'
-import { Field } from '@/components/ui/field'
+import { Field, FieldError } from '@/components/ui/field'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { DatePicker } from '@/components/ui/date-picker'
@@ -18,8 +18,10 @@ const m = defineMessages({
   noChoices: { id: 'memo.field.noChoices', defaultMessage: 'No choices found.' },
   searchCurrencies: { id: 'memo.field.searchCurrencies', defaultMessage: 'Search currencies' },
   noCurrencies: { id: 'memo.field.noCurrencies', defaultMessage: 'No currencies found.' },
-  optional: { id: 'memo.field.optional', defaultMessage: '(optional)' },
 })
+
+/** The kit's "(optional)" (ui/field), for a group of choices, which names itself with a legend, not a `Field`. */
+const optionalWords = defineMessage({ id: 'form.optional', defaultMessage: '(optional)' })
 
 /** An amount as the API takes it: a decimal string and an ISO 4217 currency. */
 export interface AmountValue {
@@ -91,25 +93,27 @@ export function MetadataControl({
   const groupId = useId()
   const choices = field.rules.choices ?? []
   const text = typeof value === 'string' ? value : ''
-  const optional = field.required ? undefined : intl.formatMessage(m.optional)
 
   if (field.type === 'MULTI_CHOICE' || (field.type === 'CHOICE' && choices.length <= RADIO_LIMIT)) {
     const multiple = field.type === 'MULTI_CHOICE'
     const picked = multiple ? (Array.isArray(value) ? value : []) : [text]
+    // The hint and the error describe each control, which turns red with the error (owner feedback 2026-12-19).
+    const describedBy =
+      [field.help ? `${groupId}-hint` : '', error ? `${groupId}-error` : ''].join(' ').trim() || undefined
+    const invalid = error ? true : undefined
     return (
       <fieldset
-        // Marked as the kit's fields are, so a form moves focus here when the server refuses this field.
+        // Marked as the kit's fields are, so a form moves focus here when this field has an error.
         data-slot="field"
         data-invalid={error ? '' : undefined}
         className="flex flex-col gap-1.5"
-        aria-describedby={
-          [field.help ? `${groupId}-hint` : '', error ? `${groupId}-error` : ''].join(' ').trim() || undefined
-        }
       >
         <legend id={`${groupId}-legend`} className="text-sm font-medium">
           {field.label}
           {/* As every form here: optional fields say so, required ones carry no mark. */}
-          {field.required ? null : <span className="text-muted-foreground"> {optional}</span>}
+          {field.required ? null : (
+            <span className="font-normal text-muted-foreground"> {intl.formatMessage(optionalWords)}</span>
+          )}
         </legend>
         {field.help ? (
           <p id={`${groupId}-hint`} className="text-xs text-muted-foreground">
@@ -120,6 +124,8 @@ export function MetadataControl({
           choices.map((choice) => (
             <label key={choice.key} className="flex items-center gap-2 py-1.5 text-sm">
               <Checkbox
+                aria-describedby={describedBy}
+                aria-invalid={invalid}
                 checked={picked.includes(choice.key)}
                 onCheckedChange={(checked) => {
                   const next = checked ? [...picked, choice.key] : picked.filter((k) => k !== choice.key)
@@ -132,6 +138,8 @@ export function MetadataControl({
         ) : (
           <RadioGroup
             aria-labelledby={`${groupId}-legend`}
+            aria-describedby={describedBy}
+            aria-required={field.required ? true : undefined}
             value={text || null}
             onValueChange={(next) => {
               onChange(String(next))
@@ -142,19 +150,15 @@ export function MetadataControl({
             {choices.map((choice) => (
               <label
                 key={choice.key}
-                className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-sm has-data-checked:border-primary touch:min-h-11"
+                className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-sm has-[[aria-invalid]]:border-destructive has-data-checked:border-primary touch:min-h-11"
               >
-                <RadioGroupItem value={choice.key} />
+                <RadioGroupItem value={choice.key} aria-invalid={invalid} />
                 {choice.label}
               </label>
             ))}
           </RadioGroup>
         )}
-        {error ? (
-          <p id={`${groupId}-error`} className="text-sm text-destructive">
-            {error}
-          </p>
-        ) : null}
+        <FieldError id={`${groupId}-error`}>{error}</FieldError>
       </fieldset>
     )
   }
@@ -165,7 +169,7 @@ export function MetadataControl({
       hint={field.help ?? undefined}
       error={error}
       required={field.required}
-      optionalLabel={optional}
+      optional={!field.required}
       hintAt="label"
     >
       {(p) => {
@@ -175,7 +179,6 @@ export function MetadataControl({
               <Textarea
                 {...p}
                 rows={4}
-                maxLength={field.rules.maxLength ?? 4000}
                 value={text}
                 onChange={(e) => {
                   onChange(e.target.value || undefined)
@@ -239,7 +242,6 @@ export function MetadataControl({
             return (
               <Input
                 {...p}
-                maxLength={field.rules.maxLength ?? 200}
                 value={text}
                 onChange={(e) => {
                   onChange(e.target.value || undefined)

@@ -23,7 +23,10 @@ export const ft = defineMessages({
     id: 'forumTypes.code.hint',
     defaultMessage: 'Up to 10 capital letters, digits or hyphens. It cannot be changed later.',
   },
-  codeFormat: { id: 'forumTypes.code.format', defaultMessage: 'Use 1 to 10 capital letters, digits or hyphens.' },
+  codeFormat: {
+    id: 'forumTypes.code.format',
+    defaultMessage: 'Capital letters, digits and hyphens, starting with a letter or digit; 10 at most.',
+  },
   startFrom: { id: 'forumTypes.startFrom', defaultMessage: 'Start from' },
   startFromHint: {
     id: 'forumTypes.startFrom.hint',
@@ -36,7 +39,6 @@ export const ft = defineMessages({
   MANAGEMENT_COMMITTEE: { id: 'forumTypes.preset.managementCommittee', defaultMessage: 'Management committee' },
   create: { id: 'forumTypes.create', defaultMessage: 'Create draft' },
   cancel: { id: 'forumTypes.cancel', defaultMessage: 'Cancel' },
-  required: { id: 'forumTypes.required', defaultMessage: 'Required.' },
   failed: { id: 'forumTypes.failed', defaultMessage: 'That did not work. Try again.' },
   // Type page
   switchOff: { id: 'forumTypes.switchOff', defaultMessage: 'Switch off' },
@@ -70,9 +72,8 @@ export const ft = defineMessages({
   },
   attributeKeyFormat: {
     id: 'forumTypes.attribute.key.format',
-    defaultMessage: 'Start with a small letter; then letters or digits, 30 at most.',
+    defaultMessage: 'Letters and digits, starting with a small letter; 30 at most.',
   },
-  attributeKeyTaken: { id: 'forumTypes.attribute.key.taken', defaultMessage: 'Another attribute has this key.' },
   keepAttribute: { id: 'forumTypes.attribute.keep', defaultMessage: 'Add' },
   attributesFull: { id: 'forumTypes.attributes.full', defaultMessage: 'A type has at most 8 attributes.' },
   // Quorum: builder
@@ -94,6 +95,10 @@ export const ft = defineMessages({
   thresholdCount: { id: 'forumTypes.quorum.threshold.count', defaultMessage: 'A fixed number' },
   numerator: { id: 'forumTypes.quorum.numerator', defaultMessage: 'Fraction, top number' },
   denominator: { id: 'forumTypes.quorum.denominator', defaultMessage: 'Fraction, bottom number' },
+  fractionOrder: {
+    id: 'forumTypes.quorum.fraction.order',
+    defaultMessage: 'The top number cannot be larger than the bottom number.',
+  },
   roundedUp: { id: 'forumTypes.quorum.roundedUp', defaultMessage: 'rounded up' },
   fixedNumber: { id: 'forumTypes.quorum.fixedNumber', defaultMessage: 'Fixed number of members' },
   minimum: { id: 'forumTypes.quorum.minimum', defaultMessage: 'Never fewer than' },
@@ -508,7 +513,6 @@ type TermMessage =
   | 'lead'
   | 'add'
   | 'caption'
-  | 'codeTaken'
   | 'switchedOffHint'
   | 'appliesTo'
   | 'tabs'
@@ -558,7 +562,6 @@ export const ftt = defineMessages<Record<TermMessage, TermValues>>({
   },
   add: { id: 'forumTypes.add', defaultMessage: 'New {forum} type' },
   caption: { id: 'forumTypes.caption', defaultMessage: '{Forum} types of the organisation' },
-  codeTaken: { id: 'forumTypes.code.taken', defaultMessage: 'Another {forum} type has this code.' },
   switchedOffHint: {
     id: 'forumTypes.switchedOff.hint',
     defaultMessage: 'Switched off: new {forums} cannot use this type. Those that do keep working.',
@@ -618,7 +621,7 @@ export const ftl = defineMessages<
   Record<'show' | 'filter' | 'emptyTitle' | 'emptyDescription' | 'noMatch' | 'switchOffLead', TermValues>
 >({
   show: { id: 'forumTypes.list.show', defaultMessage: '{Forum} types to show' },
-  filter: { id: 'forumTypes.list.filter', defaultMessage: 'Filter {forum} types' },
+  filter: { id: 'forumTypes.list.filter', defaultMessage: 'Search {forum} types' },
   emptyTitle: { id: 'forumTypes.list.emptyTitle', defaultMessage: 'No {forum} types yet' },
   emptyDescription: {
     id: 'forumTypes.list.emptyDescription',
@@ -635,7 +638,7 @@ export const ftl = defineMessages<
 export const ftw = defineMessages({
   tabAll: { id: 'forumTypes.list.all', defaultMessage: 'All' },
   tabInUse: { id: 'forumTypes.list.inUse', defaultMessage: 'In use' },
-  filterPlaceholder: { id: 'forumTypes.list.filterPlaceholder', defaultMessage: 'Filter by name or code…' },
+  filterPlaceholder: { id: 'forumTypes.list.filterPlaceholder', defaultMessage: 'Search name or code…' },
   noMatchHint: { id: 'forumTypes.list.noMatchHint', defaultMessage: 'Try another name or code, or another tab.' },
   colActions: { id: 'forumTypes.col.actions', defaultMessage: 'Actions' },
   open: { id: 'forumTypes.open', defaultMessage: 'Open' },

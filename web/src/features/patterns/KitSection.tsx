@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field } from '@/components/ui/field'
+import { formMessages } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioField } from '@/components/ui/radio-field'
@@ -40,9 +41,7 @@ const m = defineMessages({
   subject: { id: 'patterns.kit.field.subject', defaultMessage: 'Subject' },
   subjectHint: { id: 'patterns.kit.field.subject.hint', defaultMessage: 'Up to 200 characters.' },
   remark: { id: 'patterns.kit.field.remark', defaultMessage: 'Remark' },
-  optional: { id: 'patterns.kit.field.optional', defaultMessage: '(optional)' },
   amount: { id: 'patterns.kit.field.amount', defaultMessage: 'Amount' },
-  required: { id: 'patterns.kit.field.required', defaultMessage: 'Required.' },
   choices: { id: 'patterns.kit.choices', defaultMessage: 'Choices' },
   watch: { id: 'patterns.kit.checkbox.watch', defaultMessage: 'Watch this memo' },
   substitute: { id: 'patterns.kit.checkbox.substitute', defaultMessage: 'Tell my substitute' },
@@ -138,7 +137,7 @@ const MEMOS = [
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="text-base font-semibold">{title}</h3>
+      <h3 className="text-sm font-semibold">{title}</h3>
       {children}
     </div>
   )
@@ -158,7 +157,7 @@ export function KitSection() {
   return (
     <section id="patterns-kit" aria-labelledby="patterns-kit-title" className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 id="patterns-kit-title" className="text-lg font-semibold">
+        <h2 id="patterns-kit-title" className="text-base font-semibold">
           {t(m.title)}
         </h2>
         <p className="text-sm text-muted-foreground">{t(m.lead)}</p>
@@ -199,10 +198,10 @@ export function KitSection() {
           <Field label={t(m.subject)} hint={t(m.subjectHint)} required>
             {(p) => <Input {...p} defaultValue={MEMOS[0]?.subject} />}
           </Field>
-          <Field label={t(m.amount)} error={t(m.required)} required>
+          <Field label={t(m.amount)} error={t(formMessages.required)} required>
             {(p) => <Input {...p} inputMode="numeric" />}
           </Field>
-          <Field label={t(m.remark)} optionalLabel={t(m.optional)} className="sm:col-span-2">
+          <Field label={t(m.remark)} optional className="sm:col-span-2">
             {(p) => <Textarea {...p} rows={3} />}
           </Field>
         </div>

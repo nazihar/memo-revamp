@@ -1,15 +1,17 @@
 import { useSelector } from '@tanstack/react-form'
 import { ArrowDown, ArrowUp, ChevronDown, Plus, X } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import type { MemoView } from '@/api/generated/types.gen'
 import type { Problem } from '@/api/http'
 import { Button } from '@/components/ui/button'
+import { FieldError } from '@/components/ui/field'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { required, useAppForm, type FormError } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { RadioField } from '@/components/ui/radio-field'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
+import { cn } from '@/lib/utils'
 import { drm, drmv } from './draft/draft-messages'
 import { mm, routeProblems } from './memo-messages'
 import { useRouteDraft, type RouteDraft } from './route-draft'
@@ -65,23 +67,45 @@ export function RouteEditor({
   const route = draft ?? own
   const [adding, setAdding] = useState<AddKind>()
   const { entries, errors } = route
+  const ids = useId()
+  const box = useRef<HTMLDivElement>(null)
+  // A refused save moves the focus to the first problem, the whole route's or a row's (owner feedback 2026-12-19).
+  useEffect(() => {
+    if (Object.keys(errors).length > 0) box.current?.querySelector<HTMLElement>('[data-invalid]')?.focus()
+  }, [errors])
+  const routeErrorId = `${ids}-route-error`
 
   return (
-    <div className="flex flex-col gap-3">
-      {errors.route ? (
-        <p role="alert" className="text-sm text-destructive">
-          {errors.route}
-        </p>
-      ) : null}
+    // The list is the field: the kit's box (`data-slot="field"`), its error under it in the kit's look, and each row's
+    // error under the row, which turns red; the row's buttons name it (owner feedback 2026-12-19).
+    <div
+      ref={box}
+      data-slot="field"
+      data-invalid={errors.route ? '' : undefined}
+      tabIndex={errors.route ? -1 : undefined}
+      aria-describedby={errors.route ? routeErrorId : undefined}
+      className="flex flex-col gap-3 outline-none"
+    >
       {entries.length === 0 ? (
         <p className="text-sm text-muted-foreground">{intl.formatMessage(mm.routeEmpty)}</p>
       ) : (
-        <ol className="flex flex-col divide-y rounded-md border">
+        <ol className={cn('flex flex-col divide-y rounded-md border', errors.route && 'border-destructive')}>
           {entries.map((entry, index) => {
             const error = errors[`route[${index}]`]
+            const errorId = `${ids}-row-${String(index)}-error`
+            const describedBy = error ? errorId : undefined
             const { kind, title, sub } = rowLines(intl, entry)
             return (
-              <li key={itemKey(entry)} className="flex items-start gap-3 px-3 py-2.5">
+              <li
+                key={itemKey(entry)}
+                data-invalid={error ? '' : undefined}
+                tabIndex={error ? -1 : undefined}
+                aria-describedby={describedBy}
+                className={cn(
+                  'flex items-start gap-3 px-3 py-2.5 outline-none',
+                  error && 'rounded-md ring-1 ring-destructive ring-inset',
+                )}
+              >
                 <span
                   aria-hidden="true"
                   className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium tabular-nums"
@@ -94,7 +118,7 @@ export function RouteEditor({
                     <span className="text-sm font-medium break-words">{title}</span>
                   </span>
                   {sub ? <span className="text-xs break-words text-muted-foreground">{sub}</span> : null}
-                  {error ? <span className="text-xs text-destructive">{error}</span> : null}
+                  <FieldError id={errorId}>{error}</FieldError>
                 </span>
                 <span className="flex shrink-0 items-center">
                   <Button
@@ -102,6 +126,7 @@ export function RouteEditor({
                     size="icon-sm"
                     disabled={index === 0}
                     aria-label={intl.formatMessage(drmv.moveUp, { name: title })}
+                    aria-describedby={describedBy}
                     onClick={() => {
                       route.move(index, -1)
                     }}
@@ -113,6 +138,7 @@ export function RouteEditor({
                     size="icon-sm"
                     disabled={index === entries.length - 1}
                     aria-label={intl.formatMessage(drmv.moveDown, { name: title })}
+                    aria-describedby={describedBy}
                     onClick={() => {
                       route.move(index, 1)
                     }}
@@ -123,6 +149,7 @@ export function RouteEditor({
                     variant="ghost"
                     size="icon-sm"
                     aria-label={intl.formatMessage(drmv.remove, { name: title })}
+                    aria-describedby={describedBy}
                     onClick={() => {
                       route.remove(index)
                     }}
@@ -135,6 +162,7 @@ export function RouteEditor({
           })}
         </ol>
       )}
+      <FieldError id={routeErrorId}>{errors.route}</FieldError>
       {notice}
       <div className="flex flex-wrap items-center gap-2">
         <DropdownMenu>
@@ -340,7 +368,10 @@ function AddGroupDialog({
                 { value: 'position', label: intl.formatMessage(rm.position) },
               ]}
             />
-            <field.CustomField label={intl.formatMessage(memberKind === 'position' ? rm.positionPicker : rm.member)}>
+            <field.CustomField
+              label={intl.formatMessage(memberKind === 'position' ? rm.positionPicker : rm.member)}
+              required
+            >
               {(p) => (
                 <div className="flex flex-wrap items-start gap-2">
                   <div className="min-w-0 flex-1">
@@ -371,11 +402,10 @@ function AddGroupDialog({
                 </div>
               )}
             </field.CustomField>
-            <div className="flex flex-col gap-2">
-              <span className="text-sm font-medium">{intl.formatMessage(drm.groupMembers)}</span>
-              {members.length === 0 ? (
-                <p className="text-xs text-muted-foreground">{intl.formatMessage(rm.groupNeeds)}</p>
-              ) : (
+            {/* The members chosen so far; with fewer than two the field says "At least two members." on Add. */}
+            {members.length > 0 ? (
+              <div className="flex flex-col gap-2">
+                <span className="text-sm font-medium">{intl.formatMessage(drm.groupMembers)}</span>
                 <ul className="flex flex-wrap gap-2">
                   {members.map((m) => (
                     <li key={`${m.kind}:${m.id}`} className="flex items-center gap-1 rounded-md border ps-2 text-sm">
@@ -394,8 +424,8 @@ function AddGroupDialog({
                     </li>
                   ))}
                 </ul>
-              )}
-            </div>
+              </div>
+            ) : null}
           </div>
         )}
       </form.AppField>

@@ -10,7 +10,7 @@ import { useShowMore } from '@/components/page/use-show-more'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
 import { ResponsiveMenuItem } from '@/components/ui/responsive-menu'
-import { AccountInitial } from '@/features/auth/AccountInitial'
+import { Initials } from '@/components/ui/initials'
 import { referenceOf } from '@/features/memo/memo-fields'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { usePhone } from '@/lib/use-media-query'
@@ -174,7 +174,7 @@ function TeamTable({ units, search, hash, go }: { units: Named[] } & TabProps) {
         }
         return (
           <div className="flex min-w-0 items-center gap-2">
-            <AccountInitial name={holder.name} />
+            <Initials name={holder.name} />
             <div className="flex min-w-0 flex-col">
               <span className="truncate">{holder.name}</span>
               {stepName ? <span className="truncate text-xs text-muted-foreground">{stepName}</span> : null}

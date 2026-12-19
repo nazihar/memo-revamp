@@ -113,28 +113,32 @@ describe('platform audit (redesign E08 T4)', () => {
     await expectNoA11yViolations(container)
   }, 20_000)
 
-  it('says a period that ends before it starts under From and asks nothing; Clear filters goes back', async () => {
+  it('says a period longer than a year under Dates and asks nothing; Clear filters goes back', async () => {
     const user = userEvent.setup()
     const queries = auditHandlers([created])
     renderRoute('/platform/audit')
 
     await screen.findByText('tenant.created', {}, { timeout: 10_000 })
     const asked = queries.length
-    const from = screen.getByRole('textbox', { name: 'From' })
-    const before = (from as HTMLInputElement).value
-    await user.clear(from)
-    await user.type(from, '2030-01-01')
-    await user.tab()
-    expect(await screen.findByText('Choose a day on or before the To day.')).toBeInTheDocument()
-    expect(from).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Dates: / }))
+    const period = await screen.findByRole('textbox', { name: 'Dates' })
+    const before = (period as HTMLInputElement).value
+    await user.clear(period)
+    await user.type(period, '2024-01-01 – 2026-01-01')
+    await user.keyboard('{Enter}')
+    expect(await screen.findByText('At most one year at a time.')).toBeInTheDocument()
+    expect(period).toHaveAttribute('aria-invalid', 'true')
     expect(queries).toHaveLength(asked)
     expect(screen.getByText('tenant.created')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     await waitFor(() => {
-      expect(screen.queryByText('Choose a day on or before the To day.')).not.toBeInTheDocument()
+      expect(screen.queryByText('At most one year at a time.')).not.toBeInTheDocument()
     })
-    expect(screen.getByRole('textbox', { name: 'From' })).toHaveValue(before)
+    await user.click(screen.getByRole('button', { name: /^Dates: / }))
+    expect(await screen.findByRole('textbox', { name: 'Dates' })).toHaveValue(before)
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
   }, 20_000)
 
   it('filters by the action prefix and offers Clear filters when nothing matches', async () => {
@@ -144,8 +148,8 @@ describe('platform audit (redesign E08 T4)', () => {
 
     await screen.findByText('tenant.created', {}, { timeout: 10_000 })
     expect(screen.getByRole('search', { name: 'Filter the entries' })).toBeInTheDocument()
-    const action = screen.getByRole('textbox', { name: 'Action starts with' })
-    expect(action).toHaveAttribute('placeholder', 'for example tenant.')
+    const action = screen.getByRole('searchbox', { name: 'Search actions' })
+    expect(action).toHaveAttribute('placeholder', 'Search actions, for example tenant…')
     await user.type(action, 'platform.')
     expect(await screen.findByText('Nothing in this period.')).toBeInTheDocument()
     expect(screen.getByText('Try a longer period, or clear the filters.')).toBeInTheDocument()
@@ -153,7 +157,7 @@ describe('platform audit (redesign E08 T4)', () => {
     const clear = screen.getAllByRole('button', { name: 'Clear filters' })
     await user.click(clear[clear.length - 1]!)
     expect(await screen.findByText('tenant.created')).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Action starts with' })).toHaveValue('')
+    expect(screen.getByRole('searchbox', { name: 'Search actions' })).toHaveValue('')
   }, 20_000)
 
   it('makes the action each card’s title on phones', async () => {

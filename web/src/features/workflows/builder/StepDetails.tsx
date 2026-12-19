@@ -5,6 +5,7 @@ import { defineMessages, useIntl, type MessageDescriptor } from 'react-intl'
 import { getBuilderCatalogueOptions, listEscalationTargetsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { FieldProblem } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
+import { useVersionProblems } from '@/components/admin/version-problems'
 import { Field } from '@/components/ui/field'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ComboboxSelect } from '@/components/ui/combobox'
@@ -13,6 +14,7 @@ import { Switch } from '@/components/ui/switch'
 import { RadioField } from '@/components/ui/radio-field'
 import { useTerms, type TermValues } from '@/features/terms/terms'
 import { AssigneeEditor } from './AssigneeEditor'
+import { checkMessages } from './checks'
 import { HUMAN_STEPS, type AssigneeJson, type StepJson } from './definition'
 import { isUnknownForum } from './problems'
 import { actionLabels } from './builder-messages'
@@ -36,7 +38,6 @@ const dm = defineMessages({
   modeAll: { id: 'builder.parallel.mode.all', defaultMessage: 'Everyone has approved' },
   modeAny: { id: 'builder.parallel.mode.any', defaultMessage: 'Anyone has approved' },
   modeN: { id: 'builder.parallel.mode.n', defaultMessage: 'A number of them have approved' },
-  n: { id: 'builder.parallel.field.n', defaultMessage: 'How many' },
   addAssignee: { id: 'builder.parallel.add', defaultMessage: 'Add someone' },
   fragment: { id: 'builder.subworkflow.field', defaultMessage: 'Sub-workflow to run' },
   doaHint: {
@@ -201,16 +202,19 @@ function ActionsEditor({ step, onCommand }: { step: StepJson; onCommand: (comman
 
 function ParallelEditor({
   step,
+  at,
   labels,
   onLabel,
   onCommand,
 }: {
   step: StepJson
+  at: string
   labels: Labels
   onLabel: (id: string, label: string) => void
   onCommand: (command: Command) => void
 }) {
   const intl = useIntl()
+  const nError = useVersionProblems()[`${at}/n`]
   const assignees = step.assignees ?? []
   const setAssignees = (next: AssigneeJson[]) => {
     onCommand({ kind: 'set', id: step.id, patch: { assignees: next } })
@@ -238,22 +242,29 @@ function ParallelEditor({
         options={modes.map(([mode, label]) => ({ value: mode, label: intl.formatMessage(label) }))}
       />
       {step.mode === 'n-of-m' ? (
-        <Field label={intl.formatMessage(dm.n)}>
+        <Field label={intl.formatMessage(checkMessages.n)} required error={nError}>
           {(p) => (
             <Input
               {...p}
               type="number"
-              min={1}
-              max={20}
-              value={step.n ?? 1}
+              inputMode="numeric"
+              className="w-24"
+              value={step.n === undefined ? '' : String(step.n)}
               onChange={(e) => {
-                const n = Number.parseInt(e.target.value, 10)
-                onCommand({ kind: 'set', id: step.id, patch: { n: Number.isNaN(n) ? 1 : n } })
+                // Kept as typed (owner feedback 2026-12-19); an empty box is no number, and the check says so.
+                const text = e.target.value.trim()
+                const n = text === '' ? undefined : Number(text)
+                onCommand({
+                  kind: 'set',
+                  id: step.id,
+                  patch: { n: n !== undefined && Number.isNaN(n) ? undefined : n },
+                })
               }}
             />
           )}
         </Field>
       ) : null}
+
       {assignees.map((a, i) => (
         <div key={String(i)} className="flex items-start gap-2">
           <div className="flex-1">
@@ -375,12 +386,15 @@ function NotifyEditor({
  */
 export function StepDetails({
   step,
+  at,
   labels,
   problems = [],
   onLabel,
   onCommand,
 }: {
   step: StepJson
+  /** The step's JSON pointer (`/steps/3`): its fields show the builder's checks by pointer. */
+  at: string
   labels: Labels
   /** The step's own problems, for the fields that show them in place. */
   problems?: FieldProblem[]
@@ -402,7 +416,7 @@ export function StepDetails({
         />
       ) : null}
       {step.type === 'parallel' ? (
-        <ParallelEditor step={step} labels={labels} onLabel={onLabel} onCommand={onCommand} />
+        <ParallelEditor step={step} at={at} labels={labels} onLabel={onLabel} onCommand={onCommand} />
       ) : null}
       {step.type === 'doa' ? <p className="text-sm text-muted-foreground">{intl.formatMessage(dm.doaHint)}</p> : null}
       {step.type === 'route' ? (
@@ -410,7 +424,7 @@ export function StepDetails({
       ) : null}
       {HUMAN_STEPS.has(step.type) && step.type !== 'sign' ? <ActionsEditor step={step} onCommand={onCommand} /> : null}
       {HUMAN_STEPS.has(step.type) && step.type !== 'sign' ? (
-        <SlaEditor step={step} labels={labels} onLabel={onLabel} onCommand={onCommand} />
+        <SlaEditor step={step} at={at} labels={labels} onLabel={onLabel} onCommand={onCommand} />
       ) : null}
       {step.type === 'notify' ? (
         <NotifyEditor step={step} labels={labels} onLabel={onLabel} onCommand={onCommand} />

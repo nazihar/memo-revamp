@@ -6,12 +6,12 @@ import { longPast } from './time'
 
 const TONES: Record<MeetingStatus, Tone> = {
   DRAFT: 'neutral',
-  SCHEDULED: 'ok',
-  IN_PROGRESS: 'warn',
+  SCHEDULED: 'info',
+  IN_PROGRESS: 'info',
   HELD: 'ok',
   MINUTES_APPROVED: 'ok',
   CLOSED: 'neutral',
-  CANCELLED: 'danger',
+  CANCELLED: 'neutral',
 }
 
 /**

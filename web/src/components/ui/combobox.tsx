@@ -66,7 +66,10 @@ function ComboboxContent({
   const layer = useContext(ModalLayer)
   return (
     <ComboboxPrimitive.Portal container={layer ?? undefined}>
-      <ComboboxPrimitive.Backdrop data-slot="combobox-backdrop" className="fixed inset-0 z-50 bg-black/30 sm:hidden" />
+      <ComboboxPrimitive.Backdrop
+        data-slot="combobox-backdrop"
+        className="fixed inset-0 z-50 bg-black/30 supports-[backdrop-filter]:bg-black/10 supports-[backdrop-filter]:backdrop-blur-xs sm:hidden"
+      />
       <ComboboxPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}

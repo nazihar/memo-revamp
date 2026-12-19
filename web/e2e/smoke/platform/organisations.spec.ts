@@ -5,10 +5,10 @@ import { operatorPage } from '../../platform'
 
 /**
  * Organisations' tabs and an organisation on a phone (redesign E08 T3, design §4.2 and §4.4): No administrator lives
- * in the address; a search that finds nothing offers Show all, which clears the tab and the search; at 390 px the
+ * in the address; a search that finds nothing offers Clear filters, which clears the tab and the search; at 390 px the
  * organisations are cards and Rename and Suspend are in the ⋯ sheet named for the organisation, at 44 px.
  */
-test('Organisations: the tabs in the address, Show all, and an organisation on a phone', async ({
+test('Organisations: the tabs in the address, Clear filters, and an organisation on a phone', async ({
   browser,
   browserName,
   baseURL,
@@ -28,10 +28,10 @@ test('Organisations: the tabs in the address, Show all, and an organisation on a
   await expect(table.getByRole('cell', { name: 'Yes', exact: true })).toHaveCount(0)
   await assertNoA11yViolations(operator)
 
-  const search = operator.getByRole('searchbox', { name: 'Search by name or address' })
+  const search = operator.getByRole('searchbox', { name: 'Search organisations' })
   await search.fill('zz-no-such-organisation')
   await expect(operator.getByText('No organisations match.')).toBeVisible()
-  await operator.getByRole('button', { name: 'Show all' }).click()
+  await operator.getByRole('button', { name: 'Clear filters' }).click()
   await expect(operator).not.toHaveURL(/tab=/)
   await expect(search).toHaveValue('')
   await expect(operator.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true')

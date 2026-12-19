@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
+import { Plus, SearchX, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import {
@@ -28,6 +28,8 @@ import { NewForumDialog } from './ForumDialogs'
 import { FORUMS_TABS, type ForumsTab } from './forums-tabs'
 import { fm, fml, fmt, fmv } from './messages'
 import { formatDay } from './shared'
+import { Count } from '@/components/ui/count'
+import { textLink, titleLink } from '@/components/ui/link-styles'
 
 /** A membership with what the other lists know of its committee. */
 interface MineRow {
@@ -50,10 +52,9 @@ const LEAD = { mine: fmt.leadMine, all: fmt.leadAll, former: fmt.leadFormer } as
 const ORDER = { mine: 'next', all: 'name', former: 'ended' } as const
 
 /** The committee's name, always underlined, as on the other lists. */
-const ROW_LINK =
-  'font-medium text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground'
+const ROW_LINK = titleLink
 /** The next meeting's date. */
-const DATE_LINK = 'text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground'
+const DATE_LINK = textLink
 
 /** Whether every word typed is in the committee's name or its code (case aside). */
 function matches(name: string, code: string, words: readonly string[]): boolean {
@@ -129,16 +130,10 @@ export function ForumsPage({ tab, onTab }: { tab: ForumsTab; onTab: (next: Forum
   const noMatch = words.length ? (
     <EmptyState
       title={intl.formatMessage(fml.noMatch, { ...terms, q: find.trim() })}
-      action={
-        <Button
-          variant="outline"
-          onClick={() => {
-            setFind('')
-          }}
-        >
-          {intl.formatMessage(fm.clearWords)}
-        </Button>
-      }
+      icon={SearchX}
+      onClearFilters={() => {
+        setFind('')
+      }}
     />
   ) : undefined
 
@@ -183,14 +178,7 @@ export function ForumsPage({ tab, onTab }: { tab: ForumsTab; onTab: (next: Forum
                   aria-label={count ? intl.formatMessage(fmv.tabCount, { tab: label(t), count }) : undefined}
                 >
                   {label(t)}
-                  {count ? (
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-chip px-[5px] text-[11px] font-medium text-text-2 tabular-nums"
-                    >
-                      {intl.formatNumber(count)}
-                    </span>
-                  ) : null}
+                  {count ? <Count aria-hidden="true">{intl.formatNumber(count)}</Count> : null}
                 </TabsTrigger>
               )
             })}
@@ -202,8 +190,8 @@ export function ForumsPage({ tab, onTab }: { tab: ForumsTab; onTab: (next: Forum
               <ListFilters
                 label={intl.formatMessage(fmt.search, terms)}
                 words={find}
-                wordsLabel={intl.formatMessage(fm.wordsLabel)}
-                placeholder={intl.formatMessage(fm.wordsLabel)}
+                wordsLabel={intl.formatMessage(fmt.search, terms)}
+                placeholder={intl.formatMessage(fm.wordsPlaceholder)}
                 onWords={setFind}
                 filters={[]}
                 showLabel=""
@@ -211,7 +199,7 @@ export function ForumsPage({ tab, onTab }: { tab: ForumsTab; onTab: (next: Forum
                   setFind('')
                 }}
               />
-              <p aria-live="polite" className="text-[0.8125rem] text-muted-foreground">
+              <p aria-live="polite" className="text-meta text-muted-foreground">
                 {words.length
                   ? intl.formatMessage(fml.matchLine, { shown, count: total })
                   : intl.formatMessage(fml.listLine, {
@@ -230,7 +218,12 @@ export function ForumsPage({ tab, onTab }: { tab: ForumsTab; onTab: (next: Forum
               error={mine.error}
               onRetry={() => void mine.refetch()}
               empty={
-                noMatch ?? <EmptyState title={intl.formatMessage(seesAll ? fmt.mineEmptyAll : fmt.mineEmpty, terms)} />
+                noMatch ?? (
+                  <EmptyState
+                    icon={Users}
+                    title={intl.formatMessage(seesAll ? fmt.mineEmptyAll : fmt.mineEmpty, terms)}
+                  />
+                )
               }
             />
           ) : tab === 'all' ? (
@@ -239,7 +232,7 @@ export function ForumsPage({ tab, onTab }: { tab: ForumsTab; onTab: (next: Forum
               state={stateOf(forums)}
               error={forums.error}
               onRetry={() => void forums.refetch()}
-              empty={noMatch ?? <EmptyState title={intl.formatMessage(fmt.emptyAll, terms)} />}
+              empty={noMatch ?? <EmptyState icon={Users} title={intl.formatMessage(fmt.emptyAll, terms)} />}
             />
           ) : (
             <FormerTable
@@ -247,7 +240,7 @@ export function ForumsPage({ tab, onTab }: { tab: ForumsTab; onTab: (next: Forum
               state={stateOf(mine)}
               error={mine.error}
               onRetry={() => void mine.refetch()}
-              empty={noMatch ?? <EmptyState title={intl.formatMessage(fmt.mineEmpty, terms)} />}
+              empty={noMatch ?? <EmptyState icon={Users} title={intl.formatMessage(fmt.mineEmpty, terms)} />}
             />
           )}
         </TabsContent>

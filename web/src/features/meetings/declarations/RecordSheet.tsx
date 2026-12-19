@@ -3,16 +3,15 @@ import { useIntl } from 'react-intl'
 import { declareInterest } from '@/api/generated/sdk.gen'
 import type { DeclarationRequest } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import { useAppForm } from '@/components/ui/form'
+import { all, atMost, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { newIdempotencyKey } from '@/lib/idempotency'
-import { LineField, NoteField } from './fields'
-import { atMost } from './validators'
+import { lineControl, noteControl } from './fields'
 import { dm } from './messages'
 import { om, omv } from './officer-messages'
 import { HOWS, officerRefusal, type How } from './officers'
-import { fieldCode } from './words'
+import { fieldCode, fieldWords } from './words'
 
 const MAX_NATURE = 1_000
 const MAX_NOTE = 200
@@ -78,13 +77,13 @@ export function RecordSheet({
   const fromServer = (problem: unknown): Errors => {
     const found: Errors = {}
     const natureCode = fieldCode(problem, 'nature')
-    if (natureCode)
-      found.nature = intl.formatMessage(natureCode === 'LENGTH' ? dm.natureLength : om.theirInterestRequired)
+    if (natureCode) found.nature = fieldWords(intl, natureCode, MAX_NATURE)
     if (fieldCode(problem, 'onBehalfOf')) found.onBehalfOf = intl.formatMessage(om.NOT_IN_AUDIENCE)
-    if (fieldCode(problem, 'how')) found.how = intl.formatMessage(om.howRequired)
-    if (fieldCode(problem, 'howNote')) found.howNote = intl.formatMessage(om.noteLength)
+    const howCode = fieldCode(problem, 'how')
+    if (howCode) found.how = fieldWords(intl, howCode, 0)
+    if (fieldCode(problem, 'howNote')) found.howNote = fieldWords(intl, 'LENGTH', MAX_NOTE)
     const reasonCode = fieldCode(problem, 'reason')
-    if (reasonCode) found.reason = intl.formatMessage(reasonCode === 'LENGTH' ? dm.reasonLength : om.reasonRequired)
+    if (reasonCode) found.reason = fieldWords(intl, reasonCode, MAX_REASON)
     return found
   }
 
@@ -136,10 +135,7 @@ export function RecordSheet({
           {intl.formatMessage(om.correctionTitle)}
         </p>
       ) : null}
-      <form.AppField
-        name="onBehalfOf"
-        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(om.memberRequired)) }}
-      >
+      <form.AppField name="onBehalfOf" validators={{ onDynamic: required }}>
         {(field) => (
           // The meeting's people, a list that can be long: a Combobox (redesign E02 T6c).
           <field.ComboboxField
@@ -152,10 +148,7 @@ export function RecordSheet({
           />
         )}
       </form.AppField>
-      <form.AppField
-        name="item"
-        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(om.itemRequired)) }}
-      >
+      <form.AppField name="item" validators={{ onDynamic: required }}>
         {(field) => (
           // The agenda's items: a Combobox (redesign E02 T6c).
           <field.ComboboxField
@@ -168,25 +161,21 @@ export function RecordSheet({
           />
         )}
       </form.AppField>
-      <form.AppField
-        name="nature"
-        validators={{
-          onDynamic: ({ value }) =>
-            !value.trim()
-              ? intl.formatMessage(om.theirInterestRequired)
-              : value.trim().length > MAX_NATURE
-                ? intl.formatMessage(dm.natureLength)
-                : undefined,
-        }}
-      >
-        {() => <NoteField label={intl.formatMessage(om.theirInterest)} required rows={3} />}
+      <form.AppField name="nature" validators={{ onDynamic: all(required, atMost(MAX_NATURE)) }}>
+        {(field) => (
+          <field.TextareaField
+            label={intl.formatMessage(om.theirInterest)}
+            required
+            rows={3}
+            dir="auto"
+            controlClassName={noteControl(3)}
+          />
+        )}
       </form.AppField>
-      <form.AppField
-        name="how"
-        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(om.howRequired)) }}
-      >
+      <form.AppField name="how" validators={{ onDynamic: required }}>
         {(field) => (
           <field.RadioField
+            required
             inline
             listClassName="gap-x-4 gap-y-3"
             label={intl.formatMessage(om.how)}
@@ -194,12 +183,14 @@ export function RecordSheet({
           />
         )}
       </form.AppField>
-      <form.AppField name="howNote" validators={{ onDynamic: atMost(MAX_NOTE, intl.formatMessage(om.noteLength)) }}>
-        {() => (
-          <LineField
+      <form.AppField name="howNote" validators={{ onDynamic: atMost(MAX_NOTE) }}>
+        {(field) => (
+          <field.TextField
             label={intl.formatMessage(om.note)}
-            optionalLabel={intl.formatMessage(om.optional)}
+            optional
             hint={intl.formatMessage(om.noteHint)}
+            dir="auto"
+            controlClassName={lineControl}
           />
         )}
       </form.AppField>
@@ -217,18 +208,16 @@ export function RecordSheet({
         )}
       </form.AppField>
       {held ? (
-        <form.AppField
-          name="reason"
-          validators={{
-            onDynamic: ({ value }) =>
-              !value.trim()
-                ? intl.formatMessage(om.reasonRequired)
-                : value.trim().length > MAX_REASON
-                  ? intl.formatMessage(dm.reasonLength)
-                  : undefined,
-          }}
-        >
-          {() => <NoteField label={intl.formatMessage(om.reason)} required />}
+        <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(MAX_REASON)) }}>
+          {(field) => (
+            <field.TextareaField
+              label={intl.formatMessage(om.reason)}
+              required
+              rows={2}
+              dir="auto"
+              controlClassName={noteControl()}
+            />
+          )}
         </form.AppField>
       ) : null}
     </FormDialog>

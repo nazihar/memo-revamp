@@ -10,6 +10,7 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { am, amv } from './aside/access-messages'
 import { AsideCard, PersonLine } from './aside/PersonLine'
+import { useMemoRefusal } from './page/use-memo-view'
 
 /** The most co-authors a draft takes (ADR-0047). */
 const MAX = 10
@@ -114,7 +115,6 @@ export function MemoCoauthors({
             setAdding(false)
             onChanged(saved)
           }}
-          onProblem={onProblem}
         />
       ) : null}
     </AsideCard>
@@ -126,14 +126,13 @@ export function AddCoauthorDialog({
   memo,
   onClose,
   onDone,
-  onProblem,
 }: {
   memo: MemoView
   onClose: () => void
   onDone: (memo: MemoView) => void
-  onProblem: (problem: Problem | undefined) => void
 }) {
   const intl = useIntl()
+  const refuse = useMemoRefusal(memo.id)
   const ids = memo.coauthors.map((c) => c.id)
   const form = useAppForm({ defaultValues: { person: undefined as Picked | undefined } })
   const check = ({ value }: { value: Picked | undefined }): FormError | undefined => {
@@ -153,8 +152,7 @@ export function AddCoauthorDialog({
         const problem = isProblem(error) ? error : undefined
         // The server names the list (`userIds`); here that is the one person being added.
         if (problem?.errors?.length) return { fields: { person: problem.errors.map((e) => e.message).join(' ') } }
-        onProblem(problem)
-        return {}
+        return refuse(problem)
       }}
       onSubmit={async ({ person }) => {
         if (!person) return

@@ -5,12 +5,14 @@ import { declareMemoInterest, removeMemoInterest } from '@/api/generated/sdk.gen
 import type { MemoView } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
 import { Button } from '@/components/ui/button'
-import { required, useAppForm, type Refusal } from '@/components/ui/form'
+import { all, atMost, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { am, amv } from './aside/access-messages'
 import { AsideCard, PersonLine } from './aside/PersonLine'
+import { useMemoRefusal } from './page/use-memo-view'
 import { stepTime } from './aside/steps'
+import { useConfirm } from '@/components/ui/confirm'
 
 const REASON_MAX = 2000
 
@@ -33,6 +35,7 @@ export function MemoInterests({
   onProblem: (problem: Problem | undefined) => void
 }) {
   const intl = useIntl()
+  const [confirm, confirmDialog] = useConfirm()
   const [declaring, setDeclaring] = useState(false)
   const [busy, setBusy] = useState(false)
   const lines = memo.interestDetails
@@ -72,7 +75,15 @@ export function MemoInterests({
                     size="icon-sm"
                     disabled={busy}
                     aria-label={intl.formatMessage(amv.remove, { name: person.name })}
-                    onClick={() => void remove(person.id)}
+                    onClick={() => {
+                      confirm({
+                        title: intl.formatMessage(amv.removeInterestTitle, { name: person.name }),
+                        description: intl.formatMessage(am.removeInterestText),
+                        confirmLabel: intl.formatMessage(am.remove),
+                        destructive: true,
+                        onConfirm: () => void remove(person.id),
+                      })
+                    }}
                   >
                     <X aria-hidden="true" />
                   </Button>
@@ -95,6 +106,7 @@ export function MemoInterests({
           </Button>
         </div>
       ) : null}
+      {confirmDialog}
       {declaring ? (
         <DeclareInterestDialog
           memoId={memo.id}
@@ -105,7 +117,6 @@ export function MemoInterests({
             setDeclaring(false)
             onChanged(saved)
           }}
-          onProblem={onProblem}
         />
       ) : null}
     </AsideCard>
@@ -117,14 +128,13 @@ export function DeclareInterestDialog({
   memoId,
   onClose,
   onDone,
-  onProblem,
 }: {
   memoId: string
   onClose: () => void
   onDone: (memo: MemoView) => void
-  onProblem: (problem: Problem | undefined) => void
 }) {
   const intl = useIntl()
+  const refuse = useMemoRefusal(memoId)
   // Named as the API names them, so its field errors land under them.
   const form = useAppForm({ defaultValues: { userId: undefined as Picked | undefined, reason: '' } })
   return (
@@ -138,8 +148,7 @@ export function DeclareInterestDialog({
         const problem = isProblem(error) ? error : undefined
         if (problem?.errors?.length)
           return { fields: Object.fromEntries(problem.errors.map((e) => [e.field, e.message])) }
-        onProblem(problem)
-        return {}
+        return refuse(problem)
       }}
       onSubmit={async ({ userId, reason }) => {
         if (!userId) return
@@ -171,10 +180,8 @@ export function DeclareInterestDialog({
           </field.CustomField>
         )}
       </form.AppField>
-      <form.AppField name="reason" validators={{ onDynamic: required }}>
-        {(field) => (
-          <field.TextareaField label={intl.formatMessage(am.reason)} required rows={3} maxLength={REASON_MAX} />
-        )}
+      <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(REASON_MAX)) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(am.reason)} required rows={3} />}
       </form.AppField>
     </FormDialog>
   )

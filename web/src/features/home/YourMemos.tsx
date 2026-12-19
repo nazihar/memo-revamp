@@ -65,7 +65,7 @@ export function YourMemos() {
         />
       ) : memos.length === 0 ? (
         <div className={cn(CARD_LIST, 'flex flex-wrap items-center justify-between gap-3 px-4 py-3')}>
-          <p className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(hm.mineEmpty)}</p>
+          <p className="text-meta text-muted-foreground">{intl.formatMessage(hm.mineEmpty)}</p>
           <Button variant="outline" render={<Link to="/memos/new" />}>
             <FilePlus2 aria-hidden="true" />
             {intl.formatMessage(memoTitles.newMemo)}

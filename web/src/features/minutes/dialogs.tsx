@@ -13,12 +13,22 @@ import {
 } from '@/api/generated/sdk.gen'
 import type { MinutesCopySetResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
-import { useAppForm, type Refusal } from '@/components/ui/form'
+import { all, atMost, notAfter, notBefore, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { useMinutesWrite } from './data'
 import { mn, mnv } from './messages'
-import { fieldProblems, ifMatch, itemName, reasonOf, copyLabel, refusal, type Minutes, type MinutesItem } from './words'
+import {
+  fieldProblems,
+  ifMatch,
+  itemName,
+  reasonOf,
+  copyLabel,
+  refusal,
+  MAX_ASKED,
+  type Minutes,
+  type MinutesItem,
+} from './words'
 
 const MAX_NOTE = 1_000
 
@@ -33,12 +43,30 @@ interface StepProps {
   onClose: () => void
 }
 
-/** Tomorrow as `YYYY-MM-DD` in the viewer's calendar (the earliest deadline the server accepts). */
+/** A day as `YYYY-MM-DD` in the viewer's calendar. */
+function isoDay(d: Date): string {
+  return `${String(d.getFullYear())}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** Tomorrow, the earliest deadline the server accepts. */
 function tomorrow(): string {
   const d = new Date()
   d.setDate(d.getDate() + 1)
-  return `${String(d.getFullYear())}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  return isoDay(d)
 }
+
+/** A year from today, the latest deadline the server accepts. */
+function yearAhead(): string {
+  const d = new Date()
+  d.setFullYear(d.getFullYear() + 1)
+  return isoDay(d)
+}
+
+/**
+ * A deadline for comments: from tomorrow to a year ahead, the server's rule, in the kit's words ("Must be on or after
+ * …"; owner feedback 2026-12-19).
+ */
+const deadlineRange = all(notBefore(tomorrow), notAfter(yearAhead))
 
 /** A refused write: the server's field errors under their fields (the rest in the "Not done" alert), else in words. */
 function refused(intl: ReturnType<typeof useIntl>, problem: unknown): Refusal {
@@ -136,6 +164,7 @@ export function SendDialog({ page, onDone, onClose, onNoReviewer }: StepProps & 
       title={intl.formatMessage(mn.sendTitle)}
       description={intl.formatMessage(mn.sendLead)}
       submitLabel={intl.formatMessage(mn.send)}
+      tone="submit"
       cancelLabel={intl.formatMessage(mn.cancel)}
       onClose={onClose}
       onSubmit={async () => {
@@ -174,6 +203,7 @@ export function CirculateDialog({ page, noReviewer, onDone, onClose }: StepProps
       description={intl.formatMessage(noReviewer ? mn.noReviewer : mn.circulateLead)}
       submitLabel={intl.formatMessage(mn.circulate)}
       cancelLabel={intl.formatMessage(mn.cancel)}
+      tone="submit"
       onClose={onClose}
       onSubmit={async ({ commentsUntil, reason }) => {
         try {
@@ -197,26 +227,20 @@ export function CirculateDialog({ page, noReviewer, onDone, onClose }: StepProps
         }
       }}
     >
-      <form.AppField name="commentsUntil">
+      <form.AppField name="commentsUntil" validators={{ onDynamic: deadlineRange }}>
         {(field) => (
           <field.DateField
             label={intl.formatMessage(mn.deadline)}
             hint={intl.formatMessage(mn.deadlineHint)}
-            optionalLabel={intl.formatMessage(mn.optional)}
+            optional
             min={tomorrow()}
+            max={yearAhead()}
           />
         )}
       </form.AppField>
       {noReviewer ? (
-        <form.AppField
-          name="reason"
-          validators={{
-            onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(mn.reasonRequired)),
-          }}
-        >
-          {(field) => (
-            <field.TextareaField label={intl.formatMessage(mn.whyNoReview)} required rows={3} maxLength={MAX_NOTE} />
-          )}
+        <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(MAX_NOTE)) }}>
+          {(field) => <field.TextareaField label={intl.formatMessage(mn.whyNoReview)} required rows={3} />}
         </form.AppField>
       ) : null}
     </FormDialog>
@@ -264,13 +288,12 @@ export function OnBehalfDialog({ page, onDone, onClose }: StepProps) {
           />
         )}
       </form.AppField>
-      <form.AppField name="comment">
+      <form.AppField name="comment" validators={{ onDynamic: atMost(MAX_NOTE) }}>
         {(field) => (
           <field.TextField
             label={intl.formatMessage(mn.agreementNote)}
             hint={intl.formatMessage(mn.agreementNoteHint)}
-            optionalLabel={intl.formatMessage(mn.optional)}
-            maxLength={MAX_NOTE}
+            optional
           />
         )}
       </form.AppField>
@@ -313,13 +336,8 @@ export function ReasonDialog({ page, kind, onDone, onClose }: StepProps & { kind
         }
       }}
     >
-      <form.AppField
-        name="reason"
-        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(mn.reasonRequired)) }}
-      >
-        {(field) => (
-          <field.TextareaField label={intl.formatMessage(mn.reason)} required rows={3} maxLength={MAX_NOTE} />
-        )}
+      <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(MAX_NOTE)) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(mn.reason)} required rows={3} />}
       </form.AppField>
     </FormDialog>
   )
@@ -356,11 +374,10 @@ export function DeadlineDialog({ page, onDone, onClose }: StepProps) {
         }
       }}
     >
-      <form.AppField
-        name="commentsUntil"
-        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(mn.dateRange)) }}
-      >
-        {(field) => <field.DateField label={intl.formatMessage(mn.deadline)} required min={tomorrow()} />}
+      <form.AppField name="commentsUntil" validators={{ onDynamic: all(required, deadlineRange) }}>
+        {(field) => (
+          <field.DateField label={intl.formatMessage(mn.deadline)} required min={tomorrow()} max={yearAhead()} />
+        )}
       </form.AppField>
     </FormDialog>
   )
@@ -406,10 +423,16 @@ export function AskDialog({ page, items, onDone, onClose }: StepProps & { items:
     >
       <form.AppField
         name="userIds"
-        validators={{ onDynamic: ({ value }) => (value.length ? undefined : intl.formatMessage(mn.askNobody)) }}
+        validators={{
+          onDynamic: all(required, ({ value }) =>
+            Array.isArray(value) && value.length > MAX_ASKED
+              ? intl.formatMessage(mnv.askTooMany, { max: MAX_ASKED })
+              : undefined,
+          ),
+        }}
       >
         {(people) => (
-          <people.CustomField label={intl.formatMessage(mn.askPerson)}>
+          <people.CustomField label={intl.formatMessage(mn.askPerson)} required>
             {(p) => (
               <form.Field name="picked">
                 {(picked) => (
@@ -467,10 +490,7 @@ export function AskDialog({ page, items, onDone, onClose }: StepProps & { items:
           </people.CustomField>
         )}
       </form.AppField>
-      <form.AppField
-        name="itemIds"
-        validators={{ onDynamic: ({ value }) => (value.length ? undefined : intl.formatMessage(mn.askNoItem)) }}
-      >
+      <form.AppField name="itemIds" validators={{ onDynamic: required }}>
         {(field) => (
           <field.CheckboxGroupField
             legend={intl.formatMessage(mn.askItems)}

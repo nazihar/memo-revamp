@@ -169,7 +169,7 @@ describe('decision dialogs', () => {
     const remark = await within(dialog).findByRole('textbox', { name: 'Remark' })
     await user.click(within(dialog).getByRole('button', { name: 'Return' }))
 
-    expect(await within(dialog).findByText('A remark is required.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
     await waitFor(() => {
       expect(remark).toHaveFocus()
     })
@@ -304,9 +304,11 @@ describe('decision dialogs', () => {
 
     const dialog = await screen.findByRole('dialog', { name: /^Forward .?M-2026-00042.?[?]$/ })
     await user.click(within(dialog).getByRole('button', { name: 'Forward' }))
-    expect(await within(dialog).findByText('Choose a person.')).toBeInTheDocument()
-    expect(within(dialog).getByText('A remark is required.')).toBeInTheDocument()
+    // The kit's one word for an empty field, under each (owner feedback 2026-12-19).
+    expect(await within(dialog).findAllByText('Required.')).toHaveLength(2)
     const person = within(dialog).getByRole('combobox', { name: /Person/ })
+    expect(person).toHaveAccessibleDescription('Required.')
+    expect(within(dialog).getByRole('textbox', { name: 'Remark' })).toHaveAccessibleDescription('Required.')
     await waitFor(() => {
       expect(person).toHaveFocus()
     })
@@ -314,7 +316,7 @@ describe('decision dialogs', () => {
     await typeInPicker(user, person, 'Carol')
     await user.click(await screen.findByRole('option', { name: /Carol Approver/ }))
     await waitFor(() => {
-      expect(within(dialog).queryByText('Choose a person.')).toBeNull()
+      expect(person).not.toHaveAttribute('aria-invalid')
     })
     await user.type(within(dialog).getByRole('textbox', { name: 'Remark' }), 'Carol holds the budget')
     await user.click(within(dialog).getByRole('button', { name: 'Forward' }))
@@ -333,7 +335,9 @@ describe('decision dialogs', () => {
     const dialog = await screen.findByRole('dialog', { name: /^Ask for opinions on / })
     expect(within(dialog).getByText('0 of 10 chosen.')).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Ask for opinions' }))
-    expect(await within(dialog).findByText('Choose at least one person.')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(within(dialog).getByRole('combobox', { name: /People/ })).toHaveAccessibleDescription(/Required\./)
+    })
 
     await typeInPicker(user, within(dialog).getByRole('combobox', { name: /People/ }), 'Dina')
     await user.click(await screen.findByRole('option', { name: /Dina Director/ }))
@@ -357,7 +361,7 @@ describe('decision dialogs', () => {
     expect(await within(dialog).findByText('Is the October valuation from the panel valuer?')).toBeInTheDocument()
     expect(within(dialog).getByText(/^Farhana Rahman asked · /)).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Answer' }))
-    expect(await within(dialog).findByText('Write your answer.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
     await user.type(within(dialog).getByRole('textbox', { name: 'Your answer' }), 'Yes, the panel valuer.')
     await user.click(within(dialog).getByRole('button', { name: 'Answer' }))
     await waitFor(() => {
@@ -394,7 +398,7 @@ describe('decision dialogs', () => {
     const dialog = await screen.findByRole('dialog', { name: /^Stand aside from / })
     // Standing aside needs a reason, said before anything is sent.
     await user.click(within(dialog).getByRole('button', { name: 'Declare an interest' }))
-    expect(await within(dialog).findByText('A remark is required.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
     expect(sent).toEqual([])
     await user.type(within(dialog).getByRole('textbox', { name: 'Remark' }), 'I am the guarantor')
     await user.click(within(dialog).getByRole('button', { name: 'Declare an interest' }))

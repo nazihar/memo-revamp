@@ -46,36 +46,6 @@ export function refreshMeetings(queryClient: QueryClient): Promise<void> {
   })
 }
 
-/** Field problems of the meeting forms in words, beside their fields (`UNKNOWN_LOCAL_TIME` at the time it is about). */
-export function meetingFieldProblems(intl: IntlShape, terms: TermValues, problem: unknown): Record<string, string> {
-  if (!isProblem(problem) || !problem.errors?.length) return {}
-  const byCode: Record<string, string> = {
-    UNKNOWN_LOCAL_TIME: intl.formatMessage(mm.UNKNOWN_LOCAL_TIME),
-    UNKNOWN_ZONE: intl.formatMessage(mm.UNKNOWN_ZONE),
-    END_BEFORE_START: intl.formatMessage(mm.END_BEFORE_START),
-    TOO_LONG: intl.formatMessage(mm.TOO_LONG),
-    LINK_NOT_HTTPS: intl.formatMessage(mm.linkNotHttps),
-    LINK_CREDENTIALS: intl.formatMessage(mm.linkCredentials),
-    FORMAT: intl.formatMessage(mm.linkFormat),
-    LENGTH: intl.formatMessage(mm.tooLongText),
-    REASON_REQUIRED: intl.formatMessage(mm.REASON_REQUIRED),
-  }
-  const byField: Record<string, string> = {
-    'location:REQUIRED': intl.formatMessage(mm.locationRequired),
-    'joinUrl:REQUIRED': intl.formatMessage(mm.linkRequired),
-    'classificationId:CLASSIFICATION': intl.formatMessage(mmt.CLASSIFICATION, terms),
-    'classificationId:unknown': intl.formatMessage(mm.unknownLevel),
-    'userId:CLASSIFICATION': intl.formatMessage(mm.guestNotCleared),
-    'userId:unknown': intl.formatMessage(mm.unknownPerson),
-  }
-  const found: Record<string, string> = {}
-  for (const e of problem.errors) {
-    // The first problem of a field is the one shown.
-    found[e.field] ??= byField[`${e.field}:${e.code ?? ''}`] ?? byCode[e.code ?? ''] ?? e.message
-  }
-  return found
-}
-
 /** One sentence for a refusal of a whole action: a known reason, a lost race, no right, or a generic failure. */
 export function meetingRefusal(intl: IntlShape, terms: TermValues, problem: unknown): string {
   if (!isProblem(problem)) return intl.formatMessage(mm.failed)

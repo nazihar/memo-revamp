@@ -32,15 +32,15 @@ for (const width of WIDTHS) {
       const signIn = page.getByRole('button', { name: 'Sign in' })
       await expect(signIn).toBeEnabled()
       await signIn.click()
-      await expect(page.getByLabel('Email')).toHaveAccessibleDescription('Enter your email.')
+      await expect(page.getByLabel('Email')).toHaveAccessibleDescription('Required.')
       await expect(page.getByLabel('Email')).toBeFocused()
-      await expect(page.getByLabel('Password')).toHaveAccessibleDescription('Enter your password.')
+      await expect(page.getByLabel('Password')).toHaveAccessibleDescription('Required.')
       await app.checkA11y()
 
       await page.getByLabel('Email').fill(`nobody-${String(Date.now())}@demo.example`)
       await page.getByLabel('Password').fill('not the password at all')
       await signIn.click()
-      await expect(page.getByRole('alert')).toHaveText(SIGN_IN_REFUSED)
+      await expect(page.getByRole('alert')).toContainText(SIGN_IN_REFUSED)
       if (isPhone(width)) expect((await signIn.boundingBox())?.height).toBeGreaterThanOrEqual(44)
       await app.checkA11y()
     })
@@ -50,7 +50,7 @@ for (const width of WIDTHS) {
       await page.getByRole('link', { name: 'Forgot your password?' }).click()
       await expect(page.getByRole('heading', { level: 1, name: 'Reset your password' })).toBeVisible()
       await page.getByRole('button', { name: 'Email me a link' }).click()
-      await expect(page.getByLabel('Email')).toHaveAccessibleDescription('Enter your email.')
+      await expect(page.getByLabel('Email')).toHaveAccessibleDescription('Required.')
       await expect(page.getByLabel('Email')).toBeFocused()
       await app.checkA11y()
     })
@@ -71,7 +71,7 @@ test.describe('a real sign-in', () => {
     await page.getByLabel('Email').fill(DEMO_USERS.user)
     await page.getByLabel('Password').fill('not the demo password')
     await page.getByRole('button', { name: 'Sign in' }).click()
-    await expect(page.getByRole('alert')).toHaveText(SIGN_IN_REFUSED)
+    await expect(page.getByRole('alert')).toContainText(SIGN_IN_REFUSED)
 
     await page.getByLabel('Password').fill(demoSecret('MEMO_DEMO_PASSWORD'))
     await page.getByRole('button', { name: 'Sign in' }).click()
@@ -114,12 +114,12 @@ test.describe('a real sign-in', () => {
       page.getByText(`Use at least ${String(rules.minLength)} characters. A long phrase`, { exact: false }),
     ).toBeVisible()
     await page.getByRole('button', { name: 'Set password' }).click()
-    await expect(page.getByLabel('New password')).toHaveAccessibleDescription('Enter a password.')
-    // Refused before the link is used up (PasswordReset.complete): the demo password stays as it is.
+    await expect(page.getByLabel('New password')).toHaveAccessibleDescription('Required.')
+    // Refused in the browser, before the link is used up: the demo password stays as it is.
     await page.getByLabel('New password').fill('short')
     await page.getByRole('button', { name: 'Set password' }).click()
     await expect(page.getByLabel('New password')).toHaveAccessibleDescription(
-      `Use at least ${String(rules.minLength)} characters.`,
+      `At least ${String(rules.minLength)} characters.`,
     )
     await expect(page.getByLabel('New password')).toBeFocused()
     await app.checkA11y()

@@ -142,8 +142,9 @@ export async function scheduleNowAndPlace(
   await page.goto('/committees')
   await page.getByRole('link', { name: committee }).click()
   await page.getByRole('tab', { name: 'Meetings' }).press('Enter')
-  await page.getByRole('button', { name: 'Schedule a meeting' }).click()
-  const sheet = page.getByRole('dialog', { name: `New meeting of ${committee}` })
+  // A page of its own (owner feedback 2026-12-19); Schedule opens the new meeting's page.
+  await page.getByRole('link', { name: 'Schedule a meeting' }).click()
+  const sheet = page.getByRole('region', { name: `New meeting of ${committee}` })
   await sheet.getByRole('textbox', { name: /^Title/ }).fill(title)
   await sheet.getByLabel(/^Date/).fill(starts.slice(0, 10))
   await sheet.getByLabel(/^From/).fill(starts.slice(11, 16))
@@ -162,7 +163,6 @@ export async function scheduleNowAndPlace(
   await checkPageA11y(page)
   await sheet.getByRole('button', { name: 'Schedule' }).click()
   await expect(page.getByText('Meeting scheduled. The members can see it now.')).toBeVisible()
-  await page.getByRole('link', { name: title }).click()
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   const meetingId = new URL(page.url()).pathname.split('/').pop() ?? ''
   await page.getByRole('link', { name: 'Agenda builder', exact: true }).click()
@@ -351,6 +351,7 @@ export async function minutesByCirculation(
   const chair = await pageAs(browser, 'director')
   await chair.goto(minutes)
   await press(chair.getByRole('region', { name: 'Your review' }).getByRole('button', { name: 'Ready to circulate' }))
+  await press(chair.getByRole('alertdialog').getByRole('button', { name: 'Ready to circulate' }))
   await expect(chair.getByText('You agreed the draft. It is now circulated for comments.')).toBeVisible()
 
   const member = await pageAs(browser, answering)
@@ -382,6 +383,7 @@ export async function minutesByCirculation(
   const approve = chair.getByRole('toolbar', { name: 'Minutes actions' })
   await checkPageA11y(chair)
   await press(approve.getByRole('button', { name: 'Approve the minutes' }))
+  await press(chair.getByRole('alertdialog').getByRole('button', { name: 'Approve the minutes' }))
   await confirmIfAsked(chair, demoSecret('MEMO_DEMO_TOTP_SECRET'), chair.getByText(/^Approved on /))
   await expect(chair.getByText(/^Approved on /)).toBeVisible()
   await chair.context().close()
@@ -395,7 +397,7 @@ export async function findInRegister(page: Page, query: string, expected: string
   await page.goto('/decisions')
   const register = page.getByRole('search', { name: 'Search and filter decisions' })
   // The words search once they rest (2026-12-17: the Inbox's toolbar); the line over the table says what was found.
-  await register.getByRole('searchbox', { name: 'Words, a resolution number or a memo number' }).fill(query)
+  await register.getByRole('searchbox', { name: 'Search decisions' }).fill(query)
   await expect(page.getByText(/^[\d,]+ decisions? · best match first$/)).toBeVisible()
   const row = page.getByRole('row').filter({ has: page.getByRole('link', { name: expected }) })
   await expect(row).toHaveCount(1)

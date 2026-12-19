@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useIntl } from 'react-intl'
 import { startResolutionCounter } from '@/api/generated/sdk.gen'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
-import { useAppForm, type Refusal } from '@/components/ui/form'
+import { all, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
@@ -65,7 +65,7 @@ export function StartNumberDialog({
       onSubmit={submit}
       onClose={onClose}
     >
-      <form.AppField name="period">
+      <form.AppField name="period" validators={{ onDynamic: required }}>
         {(field) => (
           <field.TextField
             label={intl.formatMessage(rsm.startPeriod)}
@@ -78,10 +78,11 @@ export function StartNumberDialog({
       <form.AppField
         name="next"
         validators={{
-          onDynamic: ({ value }) => {
-            const n = Number(value)
-            return value.trim() && Number.isInteger(n) && n >= 1 ? undefined : intl.formatMessage(rsm.RANGE)
-          },
+          // Owner feedback 2026-12-19: empty says "Required.", anything else but a whole number from 1 says so.
+          onDynamic: all(required, ({ value }) => {
+            const n = Number(String(value).trim())
+            return Number.isInteger(n) && n >= 1 ? undefined : intl.formatMessage(rsm.RANGE)
+          }),
         }}
       >
         {(field) => (

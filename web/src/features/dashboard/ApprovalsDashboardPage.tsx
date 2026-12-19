@@ -6,14 +6,13 @@ import { useIntl, type IntlShape, type MessageDescriptor } from 'react-intl'
 import { approvalsDashboardOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { ApprovalsDashboard } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
+import { FilterButton, FilterOptions } from '@/components/page/FilterButton'
 import { PageHeader } from '@/components/page/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { ComboboxSelect } from '@/components/ui/combobox'
 import { SimpleSelect } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { usePhone } from '@/lib/use-media-query'
-import { cn } from '@/lib/utils'
 import { AgeChart, ChartLegend, CycleChart, PersonChart, ThroughputChart } from './charts'
 import { dm, dmv, scopeNamesv } from './dashboard-messages'
 import { DataTableOf, Figure } from './Figure'
@@ -89,27 +88,38 @@ function Dashboard({ scope, search, weeks, go }: { scope: string; search: Dashbo
   }
   const periodLabel = (w: Weeks) => intl.formatMessage(dmv.weeks, { count: w })
 
+  // The scope is a filter (owner feedback 2026-12-19): a filter button, its choices the kit's list (with a field to
+  // find a unit once there are eight). It always has a value; Clear goes back to the page's default (the first unit, or
+  // Me).
+  const scopeName = intl.formatMessage(dm.scope)
   const scopeField = (
-    <div className={cn('flex', phone ? 'min-w-0 flex-col gap-1.5' : 'items-center gap-2')}>
-      <label htmlFor="dashboard-scope" className="text-[0.8125rem] text-muted-foreground">
-        {intl.formatMessage(dm.scope)}
-      </label>
-      {/* Me and the units the viewer may see, a growing list: a Combobox (redesign E02 T3, design §5; E06-D10). */}
-      <ComboboxSelect
-        id="dashboard-scope"
-        className={phone ? 'w-full' : 'min-w-48'}
-        value={scope}
-        onValueChange={(next) => {
-          if (next !== null) go({ scope: next, weeks })
-        }}
-        options={choices}
-        searchLabel={intl.formatMessage(dm.searchScope)}
-        emptyText={intl.formatMessage(dm.noScope)}
-      />
-    </div>
+    <FilterButton
+      label={scopeName}
+      value={choices.find((o) => o.value === scope)?.label}
+      onClear={() => {
+        go({ weeks })
+      }}
+      className="w-72"
+      flush
+    >
+      {(close) => (
+        <FilterOptions
+          label={scopeName}
+          kind="one"
+          options={choices}
+          value={[scope]}
+          onChange={(values) => {
+            const next = values[values.length - 1]
+            if (next) go({ scope: next, weeks })
+            close()
+          }}
+          none={intl.formatMessage(dm.noScope)}
+        />
+      )}
+    </FilterButton>
   )
   const showing = dashboard.data ? (
-    <p className="text-[0.8125rem] text-muted-foreground" aria-live="polite">
+    <p className="text-meta text-muted-foreground" aria-live="polite">
       {intl.formatMessage(dmv.showing, {
         scope: dashboard.data.unit?.name ?? choices.find((o) => o.value === scope)?.label ?? '',
         from: formatDay(intl, dashboard.data.from),
@@ -139,14 +149,14 @@ function Dashboard({ scope, search, weeks, go }: { scope: string; search: Dashbo
     <Figures data={dashboard.data} weeks={weeks} teamUnitIds={new Set(teamUnits.map((u) => u.id))} phone={phone} />
   )
 
-  // Phones: the scope and the period side by side as two fields (DashboardPhone), the Showing line under them.
+  // Phones: the scope's filter button and the period's field side by side (DashboardPhone), the Showing line under them.
   if (phone) {
     return (
       <div className="flex flex-col gap-3">
-        <div className="grid grid-cols-2 gap-2">
+        <div className="flex flex-wrap items-end gap-2">
           {scopeField}
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <label htmlFor="dashboard-period" className="text-[0.8125rem] text-muted-foreground">
+          <div className="flex min-w-40 flex-1 flex-col gap-1.5">
+            <label htmlFor="dashboard-period" className="text-meta text-muted-foreground">
               {intl.formatMessage(dm.period)}
             </label>
             <SimpleSelect
@@ -284,10 +294,8 @@ function Tile({ term, value, sub }: { term: ReactNode; value: number; sub: React
   const intl = useIntl()
   return (
     <div className="flex min-w-0 flex-col gap-0.5 rounded-[10px] border bg-card p-3 sm:gap-1 sm:px-4 sm:py-3.5">
-      <dt className="flex items-center gap-1.5 text-xs text-muted-foreground sm:text-[0.8125rem]">{term}</dt>
-      <dd className="text-2xl leading-[1.875rem] font-semibold tabular-nums sm:text-[1.75rem] sm:leading-[2.125rem]">
-        {intl.formatNumber(value)}
-      </dd>
+      <dt className="flex items-center gap-1.5 text-xs text-muted-foreground sm:text-meta">{term}</dt>
+      <dd className="text-2xl font-semibold tabular-nums sm:text-figure">{intl.formatNumber(value)}</dd>
       <dd className="text-xs text-muted-foreground">{sub}</dd>
     </div>
   )

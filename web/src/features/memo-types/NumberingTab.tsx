@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { previewNumbering } from '@/api/generated/sdk.gen'
 import type { NumberPart, Numbering } from '@/api/generated/types.gen'
@@ -9,12 +9,14 @@ import { useVersionProblems } from '@/components/admin/version-problems'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ComboboxSelect } from '@/components/ui/combobox'
-import { Field } from '@/components/ui/field'
+import { Field, FieldError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { RadioField } from '@/components/ui/radio-field'
 import { SimpleSelect } from '@/components/ui/select'
+import { cn } from '@/lib/utils'
 import { monthName, PART_LABELS } from './labels'
 import { tm, tmv } from './messages'
+import { NumberText } from './NumberText'
 
 const KINDS: NumberPart['kind'][] = ['TYPE_CODE', 'UNIT_CODE', 'YEAR', 'FINANCIAL_YEAR', 'SEQUENCE']
 /** How a year looks with 4 or 2 digits: numbers, the same in every language. */
@@ -44,6 +46,13 @@ export function NumberingTab({
     if (editable) onChange({ ...numbering, ...next })
   }
   const parts = numbering.parts
+  const base = useId()
+  const partsErrorId = `${base}-parts`
+  const partErrors = (i: number) =>
+    Object.entries(errors)
+      .filter(([k]) => k.startsWith(`numbering/parts/${String(i)}/`))
+      .map(([, v]) => v)
+      .join(' ') || undefined
   const setPart = (i: number, part: NumberPart) => {
     set({ parts: parts.map((p, j) => (i === j ? part : p)) })
   }
@@ -84,20 +93,37 @@ export function NumberingTab({
           <CardDescription>{intl.formatMessage(tm.numberingLead)}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          <ol className="flex flex-col gap-2">
+          <ol
+            data-slot="field"
+            data-invalid={errors['numbering/parts'] ? '' : undefined}
+            aria-describedby={errors['numbering/parts'] ? partsErrorId : undefined}
+            className="flex flex-col gap-2"
+          >
             {parts.map((part, i) => {
               const name = intl.formatMessage(PART_LABELS[part.kind])
+              // A part's problems (its text, its digits), under the row in the kit's look, the row red.
+              const rowError = partErrors(i)
+              const rowErrorId = `${base}-part-${String(i)}`
+              const control = {
+                'aria-invalid': rowError ? (true as const) : undefined,
+                'aria-describedby': rowError ? rowErrorId : undefined,
+              }
               return (
                 <li
                   key={`${String(i)}-${part.kind}`}
-                  className="flex flex-wrap items-center gap-2 rounded-md border p-2"
+                  data-slot="field"
+                  data-invalid={rowError ? '' : undefined}
+                  className={cn(
+                    'flex flex-wrap items-center gap-2 rounded-md border p-2',
+                    rowError && 'border-destructive',
+                  )}
                 >
                   <span className="w-32 text-sm font-medium">{name}</span>
                   {part.kind === 'TEXT' ? (
                     <Input
+                      {...control}
                       aria-label={name}
                       className="w-40"
-                      maxLength={20}
                       value={part.text ?? ''}
                       onChange={(e) => {
                         setPart(i, { ...part, text: e.target.value })
@@ -137,12 +163,12 @@ export function NumberingTab({
                   {part.kind === 'SEQUENCE' ? (
                     <label className="flex items-center gap-2 text-sm">
                       {intl.formatMessage(tm.digits)}
-                      <Input
-                        inputMode="numeric"
+                      <NumberText
+                        {...control}
                         className="w-20"
-                        value={String(part.digits ?? 4)}
-                        onChange={(e) => {
-                          setPart(i, { ...part, digits: Number.parseInt(e.target.value, 10) || 1 })
+                        value={part.digits ?? null}
+                        onChange={(digits) => {
+                          setPart(i, { ...part, digits })
                         }}
                       />
                     </label>
@@ -150,8 +176,8 @@ export function NumberingTab({
                   <EditOnly>
                     <span className="ms-auto flex gap-1">
                       <Button
-                        variant="outline"
-                        size="icon"
+                        variant="ghost"
+                        size="icon-sm"
                         disabled={i === 0}
                         aria-label={intl.formatMessage(tmv.moveUp, { name })}
                         onClick={() => {
@@ -161,8 +187,8 @@ export function NumberingTab({
                         <ArrowUp aria-hidden="true" />
                       </Button>
                       <Button
-                        variant="outline"
-                        size="icon"
+                        variant="ghost"
+                        size="icon-sm"
                         disabled={i === parts.length - 1}
                         aria-label={intl.formatMessage(tmv.moveDown, { name })}
                         onClick={() => {
@@ -172,8 +198,8 @@ export function NumberingTab({
                         <ArrowDown aria-hidden="true" />
                       </Button>
                       <Button
-                        variant="outline"
-                        size="icon"
+                        variant="ghost"
+                        size="icon-sm"
                         aria-label={intl.formatMessage(tmv.remove, { name })}
                         onClick={() => {
                           set({ parts: parts.filter((_, j) => j !== i) })
@@ -183,10 +209,16 @@ export function NumberingTab({
                       </Button>
                     </span>
                   </EditOnly>
+                  {rowError ? (
+                    <div className="basis-full">
+                      <FieldError id={rowErrorId}>{rowError}</FieldError>
+                    </div>
+                  ) : null}
                 </li>
               )
             })}
           </ol>
+          <FieldError id={partsErrorId}>{errors['numbering/parts']}</FieldError>
           <EditOnly>
             <div role="group" aria-label={intl.formatMessage(tm.addPart)} className="flex flex-wrap items-center gap-2">
               <span className="text-sm text-muted-foreground">{intl.formatMessage(tm.addPart)}</span>
@@ -220,7 +252,7 @@ export function NumberingTab({
             aria-live="polite"
             className="flex flex-col gap-1 rounded-md border bg-muted/30 p-3"
           >
-            <h3 id="sample-title" className="text-sm font-medium">
+            <h3 id="sample-title" className="text-sm font-semibold">
               {intl.formatMessage(tm.sample)}
             </h3>
             {sample?.samples.length ? (
@@ -230,14 +262,14 @@ export function NumberingTab({
                 ))}
               </ul>
             ) : null}
+            {/* What the example cannot show yet, in plain words: the same problems show under the parts on Save. */}
             {sample?.problems.length ? (
-              <ul className="list-disc ps-5 text-sm text-destructive">
+              <ul className="list-disc ps-5 text-sm text-muted-foreground">
                 {sample.problems.map((p) => (
                   <li key={p}>{p}</li>
                 ))}
               </ul>
             ) : null}
-            {errors['numbering/parts'] ? <p className="text-sm text-destructive">{errors['numbering/parts']}</p> : null}
             <p className="text-xs text-muted-foreground">
               {intl.formatMessage(numbering.reset === 'NEVER' ? tm.sampleNote : tm.sampleNoteRestart)}
             </p>
@@ -255,12 +287,12 @@ export function NumberingTab({
           <Field
             label={intl.formatMessage(tm.series)}
             hint={intl.formatMessage(tm.seriesHint)}
+            required
             error={errors['numbering/series']}
           >
             {(p) => (
               <Input
                 {...p}
-                maxLength={50}
                 value={numbering.series}
                 onChange={(e) => {
                   set({ series: e.target.value.toLowerCase() })
@@ -283,7 +315,7 @@ export function NumberingTab({
             ]}
           />
           {financial ? (
-            <Field label={intl.formatMessage(tm.fyStart)}>
+            <Field label={intl.formatMessage(tm.fyStart)} error={errors['numbering/fyStartMonth']}>
               {(p) => (
                 // Twelve months: a Combobox, so a month can be typed (redesign E02 T6b, design §5).
                 <ComboboxSelect

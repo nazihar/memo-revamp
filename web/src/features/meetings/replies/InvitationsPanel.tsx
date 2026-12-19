@@ -1,13 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
-import { Send } from 'lucide-react'
+import { Send, UserRound } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { getMeetingInvitationsOptions, getMeetingRsvpsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { InviteeResponse, MeetingResponse, ReplyResponse } from '@/api/generated/types.gen'
-import { ErrorState, LoadingState } from '@/components/page/States'
+import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
+import { RowActions } from '@/components/page/RowActions'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from '@/components/ui/table'
 import { useSession } from '@/features/auth/session'
 import { QuorumForecast } from '@/features/meetings/attendance/QuorumForecast'
@@ -93,7 +94,7 @@ function Tile({ label, value, sub, className }: { label: string; value: string; 
       )}
     >
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      <span className="text-xl font-semibold tabular-nums sm:text-2xl">{value}</span>
+      <span className="text-2xl font-semibold tabular-nums sm:text-figure">{value}</span>
       {sub ? <span className="text-xs text-muted-foreground">{sub}</span> : null}
     </div>
   )
@@ -204,7 +205,7 @@ export function InvitationsPanel({ meeting: m }: { meeting: MeetingResponse }) {
         {title}
       </h2>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="flex flex-col gap-0.5 text-[0.8125rem] text-muted-foreground">
+        <div className="flex flex-col gap-0.5 text-meta text-muted-foreground">
           {!data.created ? (
             <p>{intl.formatMessage(rm.notCreated)}</p>
           ) : invitation?.sentAt ? (
@@ -270,14 +271,16 @@ export function InvitationsPanel({ meeting: m }: { meeting: MeetingResponse }) {
       {m.status === 'SCHEDULED' ? <QuorumForecast meeting={m} /> : null}
       {!rows.length ? (
         data.created ? (
-          <p>{intl.formatMessage(rm.nobody)}</p>
+          <div className="rounded-lg border bg-card">
+            <EmptyState icon={UserRound} title={intl.formatMessage(rm.nobody)} />
+          </div>
         ) : null
       ) : phone ? (
         <>
           <h3 id={listId} className="sr-only">
             {title}
           </h3>
-          <ul aria-labelledby={listId} className="flex flex-col rounded-[10px] border bg-card">
+          <ul aria-labelledby={listId} className="flex flex-col rounded-lg border bg-card">
             {rows.map((r) => (
               <li
                 key={r.person.userId}
@@ -289,9 +292,7 @@ export function InvitationsPanel({ meeting: m }: { meeting: MeetingResponse }) {
                       <span className="font-medium">{r.person.name}</span>
                       <span className="text-xs text-muted-foreground">{r.role}</span>
                     </div>
-                    <Badge tone={r.tone} icon={null}>
-                      {r.reply}
-                    </Badge>
+                    <Badge tone={r.tone}>{r.reply}</Badge>
                   </div>
                   {r.note ? <span className="text-xs text-muted-foreground">{r.note}</span> : null}
                   <span className="text-xs text-muted-foreground">
@@ -312,13 +313,14 @@ export function InvitationsPanel({ meeting: m }: { meeting: MeetingResponse }) {
           </ul>
         </>
       ) : (
-        <div className="overflow-hidden rounded-[10px] border bg-card text-card-foreground">
+        // The kit's table on DataTable's card, its header in the kit's own look (owner feedback 2026-12-19).
+        <div className="rounded-lg border bg-card text-card-foreground">
           <Table className="min-w-[45rem]">
             <caption className="sr-only">{title}</caption>
             <TableHeader>
-              <TableRow className="bg-sidebar hover:bg-sidebar">
+              <TableRow className="hover:bg-transparent">
                 {[rm.colName, rm.colReply, rm.colHow, rm.colInvitation].map((col, i) => (
-                  <TableHead key={col.id} scope="col" className={cn('text-xs', i === 0 ? 'ps-4' : 'w-[14rem]')}>
+                  <TableHead key={col.id} scope="col" className={i === 0 ? 'ps-4' : 'w-[14rem]'}>
                     {intl.formatMessage(col)}
                   </TableHead>
                 ))}
@@ -338,9 +340,7 @@ export function InvitationsPanel({ meeting: m }: { meeting: MeetingResponse }) {
                   </TableRowHead>
                   <TableCell className="py-3 align-top">
                     <span className="flex flex-col items-start gap-1">
-                      <Badge tone={r.tone} icon={null}>
-                        {r.reply}
-                      </Badge>
+                      <Badge tone={r.tone}>{r.reply}</Badge>
                       {r.note ? <span className="text-xs text-muted-foreground">{r.note}</span> : null}
                     </span>
                   </TableCell>
@@ -348,7 +348,7 @@ export function InvitationsPanel({ meeting: m }: { meeting: MeetingResponse }) {
                     <span className="block first-letter:uppercase">{r.how ?? intl.formatMessage(rm.none)}</span>
                     {r.recorded ? <span className="block text-xs text-muted-foreground">{r.recorded}</span> : null}
                   </TableCell>
-                  <TableCell className="py-3 align-top text-[0.8125rem] text-text-2">
+                  <TableCell className="py-3 align-top text-meta text-text-2">
                     {r.invitation.failed ? (
                       <span className="flex flex-col items-start gap-1">
                         {notDelivered}
@@ -358,7 +358,9 @@ export function InvitationsPanel({ meeting: m }: { meeting: MeetingResponse }) {
                       r.invitation.text
                     )}
                   </TableCell>
-                  <TableCell className="py-2 pe-2 text-end align-top">{r.menu}</TableCell>
+                  <TableCell className="py-2 pe-2 align-top">
+                    <RowActions>{r.menu}</RowActions>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

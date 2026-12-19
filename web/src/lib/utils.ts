@@ -2,10 +2,11 @@ import { clsx, type ClassValue } from 'clsx'
 import { extendTailwindMerge } from 'tailwind-merge'
 
 /**
- * tailwind-merge with our own font size, `text-room` (index.css, redesign E09 T1): without it, tailwind-merge takes
- * `text-room` for a colour and drops it beside `text-muted-foreground`.
+ * tailwind-merge with our own font sizes (index.css): `text-room` (redesign E09 T1) and the type scale's named steps
+ * `text-meta`, `text-title` and `text-figure`. Without them tailwind-merge takes these for colours and drops one
+ * beside `text-muted-foreground`.
  */
-const twMerge = extendTailwindMerge({ extend: { theme: { text: ['room'] } } })
+const twMerge = extendTailwindMerge({ extend: { theme: { text: ['room', 'meta', 'title', 'figure'] } } })
 
 /** shadcn/ui class helper: conditional classes with Tailwind conflict resolution. */
 export function cn(...inputs: ClassValue[]): string {

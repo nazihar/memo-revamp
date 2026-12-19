@@ -36,25 +36,32 @@ vi.mock('@/components/page/FileUpload', () => ({
     label,
     purpose,
     owner,
+    error,
     onUploaded,
   }: {
     label: string
     purpose: string
     owner?: string
+    // The form's problem with the files, in the upload's status line (owner feedback 2026-12-19).
+    error?: string
     onUploaded: (u: { fileId: string; versionId: string; name: string }) => void
   }) => (
-    <label>
-      {label}
-      <input
-        type="file"
-        data-purpose={purpose}
-        data-owner={owner}
-        onChange={(e) => {
-          const file = e.target.files?.item(0)
-          if (file) onUploaded({ fileId: `f-${file.name}`, versionId: 'v1', name: file.name })
-        }}
-      />
-    </label>
+    <>
+      <label>
+        {label}
+        <input
+          type="file"
+          data-purpose={purpose}
+          data-owner={owner}
+          aria-invalid={error ? true : undefined}
+          onChange={(e) => {
+            const file = e.target.files?.item(0)
+            if (file) onUploaded({ fileId: `f-${file.name}`, versionId: 'v1', name: file.name })
+          }}
+        />
+      </label>
+      {error ? <p role="status">{error}</p> : null}
+    </>
   ),
 }))
 
@@ -642,7 +649,7 @@ describe('Committee actions in the inbox (2026-12-15: like the other tabs)', () 
 
   it('loads the actions part with the inbox, the action page and the report, never in core', () => {
     expect(partsForPath('/inbox')).toEqual(['papers', 'inbox', 'listKit', 'memoPage', 'actions'])
-    expect(partsForPath('/actions/a1')).toEqual(['actions', 'actionsOfficer'])
+    expect(partsForPath('/actions/a1')).toEqual(['listKit', 'actions', 'actionsOfficer'])
     expect(partsForPath('/meetings/m1/action-report')).toEqual(expect.arrayContaining(['actions', 'actionLinks']))
     expect(partsForPath('/memos/m1')).toContain('actionLinks')
     expect(partsForPath('/memos/m1')).not.toContain('actions')
@@ -719,7 +726,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Post the update' }))
     const text = within(dialog).getByRole('textbox', { name: /What has happened\?/ })
     expect(text).toHaveFocus()
-    expect(text).toHaveAccessibleDescription('This is needed.')
+    expect(text).toHaveAccessibleDescription('Required.')
     expect(sent).toHaveLength(0)
 
     await user.type(text, 'Draft plan shared with Treasury Ops.')
@@ -841,9 +848,9 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
       'Plan revised and approved by ALCO.',
     )
     await user.click(within(dialog).getByRole('button', { name: 'Mark as done' }))
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-      'This committee asks for evidence: attach the files.',
-    )
+    // The server's refusal is the evidence field's: "Required." in the upload's status line, the input invalid.
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
+    expect(within(dialog).getByLabelText('Evidence')).toHaveAttribute('aria-invalid', 'true')
     expect(dialog).toBeVisible()
 
     await user.upload(
@@ -875,7 +882,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     ).toBeInTheDocument()
     await user.type(within(dialog).getByRole('textbox', { name: /What was done/ }), 'Plan revised.')
     await user.click(within(dialog).getByRole('button', { name: 'Mark as done' }))
-    expect(await within(dialog).findByText('This committee asks for evidence: attach the files.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
     expect(sent).toHaveLength(0)
     await user.upload(
       within(dialog).getByLabelText('Evidence'),
@@ -1046,7 +1053,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Confirm' }))
     const remark = within(dialog).getByRole('textbox', { name: /Remark/ })
     expect(remark).toHaveFocus()
-    expect(remark).toHaveAccessibleDescription(/Say what is missing to send it back\./)
+    expect(remark).toHaveAccessibleDescription(/Required\./)
     await user.type(remark, 'The valuation report is not attached.')
     await user.click(within(dialog).getByRole('button', { name: 'Confirm' }))
     expect(await screen.findByText('The action went back to its owner.')).toBeInTheDocument()
@@ -1108,7 +1115,7 @@ describe('follow-up memos (Phase 4 E07 T11, flow AP)', () => {
     await press(user, 'Raise a memo')
     const dialog = await screen.findByRole('dialog', { name: 'Raise a memo from BRC A9/2026' })
     expect(within(dialog).getByRole('radio', { name: /General memo/ })).toBeChecked()
-    expect(within(dialog).getByRole('textbox', { name: 'Subject' })).toHaveValue(
+    expect(within(dialog).getByRole('textbox', { name: /^Subject/ })).toHaveValue(
       'Revise the liquidity contingency plan',
     )
     expect(within(dialog).getByText('Confidential (from the action)')).toBeInTheDocument()
@@ -1276,15 +1283,19 @@ describe('refusals in words (design §3)', () => {
         { field: 'fileIds/2', code: 'unknown', message: 'x' },
         { field: 'memoId', code: 'NOT_READABLE', message: 'x' },
         { field: 'classificationId', code: 'LOWER_THAN_ACTION', message: 'x' },
-        { field: 'text', code: 'LENGTH', message: 'x' },
+        { field: 'text', code: 'LENGTH', message: 'At most 4000 characters.' },
+        { field: 'note', code: 'LENGTH', message: 'x' },
+        { field: 'reason', code: 'REQUIRED', message: 'x' },
       ],
     }
-    expect(fieldProblems(intl, terms, problem)).toEqual({
+    expect(fieldProblems(intl, problem)).toEqual({
       newDate: 'The action is due on that date already.',
       fileIds: 'A file is not one you attached to this action. Remove it and attach it again.',
       memoId: 'Choose a memo you can open.',
       classificationId: 'This level is lower than the action’s. Tick the confirmation to use it.',
-      text: 'This is too long: at most 4,000 characters.',
+      text: 'At most 4,000 characters.',
+      note: 'At most 2,000 characters.',
+      reason: 'Required.',
     })
   })
 })

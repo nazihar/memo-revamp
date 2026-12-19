@@ -7,7 +7,7 @@ import type { ForumPolicyResponse, ForumResponse, MemberResponse } from '@/api/g
 import { isProblem } from '@/api/http'
 import { DatePicker } from '@/components/ui/date-picker'
 import type { FieldControlProps } from '@/components/ui/field'
-import { required, useAppForm } from '@/components/ui/form'
+import { atMost, notBefore, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
@@ -182,14 +182,12 @@ export function MemberSheet({
             <form.AppField
               name="userId"
               validators={{
-                onDynamic: ({ value, fieldApi }) =>
-                  fieldApi.form.getFieldValue('kind') === 'PERSON' && !value
-                    ? intl.formatMessage(fm.pickPerson)
-                    : undefined,
+                onDynamic: (field) =>
+                  field.fieldApi.form.getFieldValue('kind') === 'PERSON' ? required(field) : undefined,
               }}
             >
               {(field) => (
-                <field.CustomField label={intl.formatMessage(fm.person)}>
+                <field.CustomField label={intl.formatMessage(fm.person)} required>
                   {(p) => (
                     <FieldPicker
                       control={p}
@@ -208,14 +206,16 @@ export function MemberSheet({
             <form.AppField
               name="positionId"
               validators={{
-                onDynamic: ({ value, fieldApi }) =>
-                  fieldApi.form.getFieldValue('kind') === 'POSITION' && !value
-                    ? intl.formatMessage(fm.pickPosition)
-                    : undefined,
+                onDynamic: (field) =>
+                  field.fieldApi.form.getFieldValue('kind') === 'POSITION' ? required(field) : undefined,
               }}
             >
               {(field) => (
-                <field.CustomField label={intl.formatMessage(fm.position)} hint={intl.formatMessage(fm.positionHint)}>
+                <field.CustomField
+                  label={intl.formatMessage(fm.position)}
+                  hint={intl.formatMessage(fm.positionHint)}
+                  required
+                >
                   {(p) => (
                     <FieldPicker
                       control={p}
@@ -271,7 +271,7 @@ export function MemberSheet({
           <field.CustomField
             label={intl.formatMessage(fm.alternate)}
             hint={intl.formatMessage(fm.alternateHint)}
-            optionalLabel={intl.formatMessage(fm.optional)}
+            optional
           >
             {(p) => (
               <FieldPicker
@@ -302,10 +302,14 @@ export function MemberSheet({
             {(field) => <field.DateField label={intl.formatMessage(fm.from)} required />}
           </form.AppField>
         )}
-        <form.AppField name="termEndsOn">
+        <form.AppField
+          name="termEndsOn"
+          validators={{ onDynamic: notBefore(() => (member ? member.startsOn : form.getFieldValue('startsOn'))) }}
+        >
           {(field) => (
             <field.CustomField
               label={intl.formatMessage(fm.termEnds)}
+              optional
               hint={
                 months && !member
                   ? intl.formatMessage(fmv.termFromType, { months })
@@ -327,13 +331,12 @@ export function MemberSheet({
           )}
         </form.AppField>
       </div>
-      <form.AppField name="authority">
+      <form.AppField name="authority" validators={{ onDynamic: atMost(500) }}>
         {(field) => (
           <field.TextField
             label={intl.formatMessage(fm.authority)}
             hint={intl.formatMessage(fm.authorityHint)}
-            optionalLabel={intl.formatMessage(fm.optional)}
-            maxLength={500}
+            optional
           />
         )}
       </form.AppField>

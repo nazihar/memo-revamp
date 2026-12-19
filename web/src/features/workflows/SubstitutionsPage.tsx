@@ -12,7 +12,7 @@ import type { DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { required, useAppForm, type Refusal } from '@/components/ui/form'
+import { atMost, notBefore, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
@@ -133,7 +133,7 @@ const mv = defineMessages<{
 type Phase = 'inForce' | 'planned' | 'ended'
 type Tab = 'all' | Phase
 
-const TONE = { inForce: 'ok', planned: 'warn', ended: 'neutral' } as const
+const TONE = { inForce: 'ok', planned: 'info', ended: 'neutral' } as const
 
 function phaseOf(row: SubstitutionResponse, today: string): Phase {
   if (row.validFrom > today) return 'planned'
@@ -160,8 +160,9 @@ interface Confirming {
 
 /**
  * `/admin/workflow/substitutions` (redesign E07 T9, design §4.7; board `Substitutions`): who acts for whom between which
- * dates, for holders of `workflow.tasks.reassign` until Phase 1b brings self-service. Tabs All, In force (with its
- * count), Planned and Ended; each row's status; a ⋯ menu by status: Move open tasks (through a step-up) and End today
+ * dates, for holders of `workflow.tasks.reassign` until Phase 1b brings self-service. Tabs All, In force, Planned and
+ * Ended, each with its count (the whole list is loaded); Add substitution always in the header (owner feedback
+ * 2026-12-19); each row's status; a ⋯ menu by status: Move open tasks (through a step-up) and End today
  * for one in force, Cancel it for a planned one, nothing for one that has ended. Each asks first, and a refusal stays in
  * its dialog.
  */
@@ -276,7 +277,7 @@ export function SubstitutionsPage() {
       <PageHeader
         title={<span id="substitutions-title">{intl.formatMessage(m.title)}</span>}
         description={intl.formatMessage(m.lead)}
-        actions={all.length > 0 ? addButton : undefined}
+        actions={addButton}
       />
       <AdminList
         caption={intl.formatMessage(m.caption)}
@@ -293,14 +294,12 @@ export function SubstitutionsPage() {
             setTab(next as Tab)
           },
           items: [
-            { value: 'all', label: intl.formatMessage(m.all) },
-            {
-              value: 'inForce',
-              label: intl.formatMessage(m.inForce),
-              count: list.data ? all.filter((row) => phaseOf(row, today) === 'inForce').length : undefined,
-            },
-            { value: 'planned', label: intl.formatMessage(m.planned) },
-            { value: 'ended', label: intl.formatMessage(m.ended) },
+            { value: 'all', label: intl.formatMessage(m.all), count: list.data ? all.length : undefined },
+            ...(['inForce', 'planned', 'ended'] as const).map((phase) => ({
+              value: phase,
+              label: intl.formatMessage(m[phase]),
+              count: list.data ? all.filter((row) => phaseOf(row, today) === phase).length : undefined,
+            })),
           ],
         }}
         narrowed={all.length > 0}
@@ -444,14 +443,17 @@ function AddDialog({ defaultFrom, onClose }: { defaultFrom: string; onClose: () 
         <form.AppField name="from" validators={{ onDynamic: required }}>
           {(field) => <field.DateField label={intl.formatMessage(m.from)} required />}
         </form.AppField>
-        <form.AppField name="to">
+        <form.AppField
+          name="to"
+          validators={{ onDynamic: ({ value, fieldApi }) => notBefore(fieldApi.form.getFieldValue('from'))({ value }) }}
+        >
           {(field) => (
-            <field.DateField label={intl.formatMessage(m.to)} hint={intl.formatMessage(m.toHint)} min={from} />
+            <field.DateField label={intl.formatMessage(m.to)} hint={intl.formatMessage(m.toHint)} optional min={from} />
           )}
         </form.AppField>
       </div>
-      <form.AppField name="reason">
-        {(field) => <field.TextField label={intl.formatMessage(m.reason)} maxLength={2000} autoComplete="off" />}
+      <form.AppField name="reason" validators={{ onDynamic: atMost(2000) }}>
+        {(field) => <field.TextField label={intl.formatMessage(m.reason)} optional autoComplete="off" />}
       </form.AppField>
     </FormDialog>
   )

@@ -15,7 +15,8 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { formatFormError, required, useAppForm, useFieldContext } from '@/components/ui/form'
+import { FieldError } from '@/components/ui/field'
+import { formatFormError, formMessages, required, useAppForm, useFieldContext } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/toast-context'
@@ -99,11 +100,7 @@ export function RolesPage() {
             >
               {nameOf(row.original)}
             </button>
-            {row.original.builtIn ? (
-              <Badge tone="muted" icon={null}>
-                {intl.formatMessage(am.builtIn)}
-              </Badge>
-            ) : null}
+            {row.original.builtIn ? <Badge tone="muted">{intl.formatMessage(am.builtIn)}</Badge> : null}
           </span>
           {row.original.description ? (
             <span className="block text-xs text-muted-foreground">{row.original.description}</span>
@@ -270,7 +267,7 @@ function RoleDialog({
         {...(view ? {} : { saved: intl.formatMessage(am.saved) })}
         problemMessage={(error) => {
           if (isProblem(error) && error.reason === 'DUPLICATE_NAME') {
-            return { fields: { name: intl.formatMessage(am.DUPLICATE_NAME) } }
+            return { fields: { name: intl.formatMessage(formMessages.taken) } }
           }
           // A 412 or a refusal: read the roles again, so a second try goes with the current version.
           if (isProblem(error)) void queryClient.invalidateQueries()
@@ -287,7 +284,7 @@ function RoleDialog({
               {(field) => <field.TextField label={intl.formatMessage(am.name)} required autoComplete="off" />}
             </form.AppField>
             <form.AppField name="description">
-              {(field) => <field.TextField label={intl.formatMessage(am.description)} autoComplete="off" />}
+              {(field) => <field.TextField label={intl.formatMessage(am.description)} optional autoComplete="off" />}
             </form.AppField>
             {role && role.grants > 0 ? (
               <p className="rounded-md border border-status-warn-border bg-status-warn-bg px-3 py-2 text-sm text-status-warn-fg">
@@ -297,12 +294,7 @@ function RoleDialog({
           </>
         )}
         {/* No disabled fieldset around it: the checkboxes read useEditable, and the read-only list must stay focusable. */}
-        <form.AppField
-          name="permissions"
-          validators={{
-            onDynamic: ({ value }: { value: string[] }) => (value.length === 0 ? am.choosePermission : undefined),
-          }}
-        >
+        <form.AppField name="permissions" validators={{ onDynamic: required }}>
           {() => <PermissionPicker permissions={shown} total={all.length} />}
         </form.AppField>
       </FormDialog>
@@ -324,16 +316,8 @@ function PermissionPicker({ permissions, total }: { permissions: readonly Permis
   const picked = new Set(chosen)
   const tags = (p: PermissionInfo) => (
     <>
-      {p.privileged ? (
-        <Badge tone="muted" icon={null}>
-          {intl.formatMessage(am.tagAdmin)}
-        </Badge>
-      ) : null}
-      {p.scopable ? (
-        <Badge tone="muted" icon={null}>
-          {intl.formatMessage(am.tagPerUnit)}
-        </Badge>
-      ) : null}
+      {p.privileged ? <Badge tone="muted">{intl.formatMessage(am.tagAdmin)}</Badge> : null}
+      {p.scopable ? <Badge tone="muted">{intl.formatMessage(am.tagPerUnit)}</Badge> : null}
     </>
   )
   const picker = (
@@ -348,23 +332,15 @@ function PermissionPicker({ permissions, total }: { permissions: readonly Permis
       </legend>
       <p id={keyId} className="flex flex-col gap-1 text-xs text-muted-foreground">
         <span className="flex items-center gap-2">
-          <Badge tone="muted" icon={null}>
-            {intl.formatMessage(am.tagAdmin)}
-          </Badge>
+          <Badge tone="muted">{intl.formatMessage(am.tagAdmin)}</Badge>
           {intl.formatMessage(am.privileged)}
         </span>
         <span className="flex items-center gap-2">
-          <Badge tone="muted" icon={null}>
-            {intl.formatMessage(am.tagPerUnit)}
-          </Badge>
+          <Badge tone="muted">{intl.formatMessage(am.tagPerUnit)}</Badge>
           {intl.formatMessage(am.scopable)}
         </span>
       </p>
-      {error ? (
-        <p id={errorId} className="text-xs font-medium text-destructive">
-          {error}
-        </p>
-      ) : null}
+      <FieldError id={errorId}>{error}</FieldError>
       {groupPermissions(permissions).map((group) => (
         <fieldset key={group.id} className="m-0 min-w-0 rounded-md border p-0">
           <legend className="ms-3 px-1 text-xs font-medium text-muted-foreground">

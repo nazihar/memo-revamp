@@ -111,9 +111,10 @@ test.describe('replies to an invitation', () => {
     expect(await smallTargets(card)).toEqual([])
     await page.setViewportSize({ width: 320, height: 800 })
     await expect(card).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
-      0,
-    )
+    // No sideways scroll once the page has settled at the new width (a closing surface can still be moving).
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
+      .toBe(0)
     await page.setViewportSize({ width: 1280, height: 720 })
     await checkPageA11y(page)
 

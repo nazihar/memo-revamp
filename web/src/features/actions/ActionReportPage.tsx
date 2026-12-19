@@ -28,6 +28,7 @@ import { CloseAgreedDialog } from './officer/CloseAgreed'
 import { ao } from './officer/messages'
 import { RagBadge, RagKey } from './RagBadge'
 import { cancelWord, dayOf, dueWords } from './words'
+import { PageTitle } from '@/components/page/PageHeader'
 
 type MemoStatus = keyof typeof statusLabels
 
@@ -189,19 +190,15 @@ export function ActionReportPage({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-              <h1 id="report-title" className="text-xl font-semibold tracking-tight">
+              <PageTitle id="report-title">
                 {r.meetingLabel
                   ? intl.formatMessage(am.reportFor, { meeting: r.meetingLabel })
                   : intl.formatMessage(am.reportOfCommittee, { committee: r.committee })}
-              </h1>
+              </PageTitle>
               {earlier ? (
-                <Badge tone="warn" icon={null}>
-                  {intl.formatMessage(am.reportRevisionOld, { n: r.revision })}
-                </Badge>
+                <Badge tone="warn">{intl.formatMessage(am.reportRevisionOld, { n: r.revision })}</Badge>
               ) : (
-                <Badge tone="neutral" icon={null}>
-                  {intl.formatMessage(am.reportRevisionBadge, { n: r.revision })}
-                </Badge>
+                <Badge tone="muted">{intl.formatMessage(am.reportRevisionBadge, { n: r.revision })}</Badge>
               )}
             </div>
             <Meta parts={meta} />
@@ -268,7 +265,7 @@ export function ActionReportPage({
 /** The line under the title; each part carries its dot in front, and the dot that starts a line is clipped. */
 function Meta({ parts }: { parts: ReactNode[] }) {
   return (
-    <p className="overflow-hidden text-[0.8125rem] text-muted-foreground">
+    <p className="overflow-hidden text-meta text-muted-foreground">
       <span className="-ms-5 flex flex-wrap gap-y-1">
         {parts.map((part, i) => (
           <span key={i} className="flex min-w-0">
@@ -363,7 +360,7 @@ function Banner({
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[108px_1fr] gap-2.5 py-2.5 first:pt-0 last:pb-0">
-      <dt className="text-[0.8125rem] text-muted-foreground">{label}</dt>
+      <dt className="text-meta text-muted-foreground">{label}</dt>
       <dd className="flex min-w-0 flex-col break-words">
         {children}
         {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
@@ -425,7 +422,7 @@ function About({
               onClick={() => {
                 onRevision(n === latest ? undefined : n)
               }}
-              className="inline-flex min-h-6 w-fit cursor-pointer items-center text-start text-[0.8125rem] underline underline-offset-4 hover:decoration-2"
+              className="inline-flex min-h-6 w-fit cursor-pointer items-center text-start text-meta underline underline-offset-4 hover:decoration-2"
             >
               {intl.formatMessage(n === latest ? am.reportRevisionLatest : am.reportRevisionN, { n })}
             </button>
@@ -528,7 +525,7 @@ function ReportRow({ row }: { row: ActionReportRowResponse }) {
     <div className="flex flex-col gap-1 py-3">
       <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:justify-between sm:gap-3">
         <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-sm font-medium">
-          <span className="font-mono text-[0.8125rem] text-text-2">{row.reference}</span>
+          <span className="font-mono text-meta text-text-2">{row.reference}</span>
           <Link
             to="/actions/$actionId"
             params={{ actionId: row.actionId }}
@@ -539,7 +536,7 @@ function ReportRow({ row }: { row: ActionReportRowResponse }) {
         </p>
         <RagBadge rag={row.rag} className="shrink-0" />
       </div>
-      <p className="text-[0.8125rem] text-muted-foreground">{facts.join(' · ')}</p>
+      <p className="text-meta text-muted-foreground">{facts.join(' · ')}</p>
       {row.status === 'CANCELLED' && row.cancelReason ? (
         <p dir="auto" className="text-sm">
           {intl.formatMessage(am.quoted, { text: row.cancelReason })}
@@ -572,8 +569,8 @@ function RowMemos({ memos }: { memos: ReportMemoResponse[] }) {
       {memos.map((m) => {
         const known = m.status in statusLabels ? (m.status as MemoStatus) : undefined
         return (
-          <li key={m.memoId} className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
-            <FileText aria-hidden="true" className="size-4 shrink-0 text-text-2" />
+          <li key={m.memoId} className="flex flex-wrap items-center gap-2 text-meta">
+            <FileText aria-hidden="true" className="size-3.5 shrink-0 text-text-2" />
             <Link
               to="/memos/$memoId"
               params={{ memoId: m.memoId }}

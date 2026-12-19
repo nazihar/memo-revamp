@@ -11,6 +11,7 @@ import type {
   Outcome as OutcomeDefinition,
 } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
+import { formatFormError, formMessages } from '@/components/ui/form'
 import { dm, dmv } from './messages'
 
 export type OutcomeKind = DecisionResponse['outcome']
@@ -183,13 +184,18 @@ export function shortfall(problem: Problem): { present: number; needed: number }
   }
 }
 
+/** The longest texts the server takes (design §1.1). */
+export const MAX_TEXT = 4000
+export const MAX_CONDITION = 1000
+export const MAX_REASON = 500
+export const MAX_DISSENT_REASON = 1000
+
+/** The server's codes for an empty field: the kit's "Required." (owner feedback 2026-12-19: one wording). */
+const EMPTY_CODES = ['TEXT_REQUIRED', 'CONDITIONS_REQUIRED', 'TARGET_REQUIRED', 'REASON_REQUIRED', 'TIME_REQUIRED']
+
 const FIELD_CODES = [
   'OUTCOME_NOT_OFFERED',
-  'TEXT_REQUIRED',
-  'CONDITIONS_REQUIRED',
-  'TARGET_REQUIRED',
   'SAME_FORUM',
-  'REASON_REQUIRED',
   'NOT_PRESENT',
   'NOT_VOTING',
   'RECUSED_NAMED',
@@ -197,30 +203,43 @@ const FIELD_CODES = [
   'DUPLICATE',
   'BOTH',
   'VOTE_MODE',
-  'TIME_REQUIRED',
   'TIME_OUT_OF_RANGE',
   'RATIFY_NOT_QUORATE',
   'OUTCOME',
   'RANGE',
-  'LENGTH',
   'unknown',
 ] as const
+
+/** The longest text the server takes at [field] (a 422 path such as `conditions/2`), for its `LENGTH` in words. */
+function longest(field: string): number | undefined {
+  if (field === 'text') return MAX_TEXT
+  if (field.startsWith('conditions')) return MAX_CONDITION
+  if (field === 'referReason' || field === 'reason') return MAX_REASON
+  if (/^dissent\/\d+\/reason$/.test(field)) return MAX_DISSENT_REASON
+  return undefined
+}
 
 /**
  * A 422's problems at their fields, in words: `votes:TOO_MANY_VOTES` names how many may vote ([voterCount]); the
  * people's problems (`dissent/2/userId`, `abstentions/0`) stay under their path so the screen shows them at the person.
+ * An empty field is the kit's "Required." and a long one its "At most 4,000 characters.", as the form says them.
  */
 export function fieldProblems(intl: IntlShape, problem: unknown, voterCount: number): Record<string, string> {
   if (!isProblem(problem) || problem.status !== 422) return {}
   const out: Record<string, string> = {}
   for (const e of problem.errors ?? []) {
     const code = FIELD_CODES.find((c) => c === e.code)
+    const max = e.code === 'LENGTH' ? longest(e.field) : undefined
     out[e.field] =
       e.code === 'TOO_MANY_VOTES'
         ? intl.formatMessage(dmv.tooManyVotes, { count: voterCount })
-        : code
-          ? intl.formatMessage(dm[code])
-          : intl.formatMessage(dm.invalid)
+        : EMPTY_CODES.includes(e.code ?? '')
+          ? intl.formatMessage(formMessages.required)
+          : max !== undefined
+            ? (formatFormError(intl, { ...formMessages.atMost, values: { max } }) ?? '')
+            : code
+              ? intl.formatMessage(dm[code])
+              : intl.formatMessage(dm.invalid)
   }
   return out
 }

@@ -1,5 +1,7 @@
 import { fc, test } from '@fast-check/vitest'
+import { createIntl } from 'react-intl'
 import { describe, expect, it } from 'vitest'
+import { checkDefinition, checkedFieldLabel, joinDuration, splitDuration } from './checks'
 import type { DefinitionBody, StepType } from './definition'
 import {
   apply,
@@ -160,5 +162,39 @@ describe('editing properties', () => {
     expect(new Set(ids).size).toBe(ids.length)
     expect(current.extra).toEqual(body.extra)
     expect(current.schemaVersion).toBe(2)
+  })
+})
+
+describe('the builder’s own checks (owner feedback 2026-12-19)', () => {
+  const intl = createIntl({ locale: 'en', onError: () => undefined })
+
+  it('keeps a duration as typed and says what is wrong with it', () => {
+    expect(splitDuration(joinDuration('', 'D'))).toEqual({ amount: '', unit: 'D' })
+    expect(splitDuration(joinDuration('0', 'H'))).toEqual({ amount: '0', unit: 'H' })
+    const body: DefinitionBody = {
+      schemaVersion: 2,
+      start: 'a',
+      steps: [
+        {
+          id: 'a',
+          type: 'parallel',
+          name: 'Board',
+          mode: 'n-of-m',
+          assignees: [],
+          sla: { due: 'PD', remind: { before: 'PT0H', after: ['P2D'] } },
+          next: 'end',
+        },
+      ],
+    }
+    const problems = checkDefinition(intl, body)
+    expect(problems).toEqual({
+      '/steps/0/n': 'Required.',
+      '/steps/0/sla/due': 'Required.',
+      '/steps/0/sla/remind/before': 'Must be 1 or more.',
+    })
+    expect(checkedFieldLabel(intl, body, '/steps/0/sla/due')).toBe('Board, Due after')
+    expect(checkDefinition(intl, { ...body, steps: [{ ...body.steps[0]!, n: 21, sla: { due: 'P1D' } }] })).toEqual({
+      '/steps/0/n': 'Between 1 and 20.',
+    })
   })
 })

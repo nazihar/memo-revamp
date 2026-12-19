@@ -297,8 +297,32 @@ describe('write a note (redesign E05 T16)', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Write a note' })
     const editor = await within(dialog).findByRole('textbox', { name: 'Note' })
     await user.click(within(dialog).getByRole('button', { name: 'Post note' }))
-    expect(await within(dialog).findByText('Write the note first.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
     expect(editor).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('checks a link’s address in the editor, without a form inside the dialog’s form (owner feedback 2026-12-19)', async () => {
+    const user = userEvent.setup()
+    sheetReads()
+    renderWithProviders(<NoteSheet memoId="m1" onChanged={() => undefined} />)
+    await user.click(await screen.findByRole('button', { name: 'Write a note' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Write a note' })
+    await within(dialog).findByRole('textbox', { name: 'Note' })
+    await user.click(within(dialog).getByRole('button', { name: 'Link' }))
+    const address = within(dialog).getByRole('textbox', { name: 'Web address (https://…)' })
+    expect(dialog.querySelector('form form')).toBeNull()
+    await user.clear(address)
+    await user.type(address, 'http://bank.example{Enter}')
+    expect(address).toHaveAccessibleDescription('Not a web address. Start it with https://.')
+    expect(address).toHaveAttribute('aria-invalid', 'true')
+    // Enter checked the address; it did not post the note.
+    expect(within(dialog).queryByText('Required.')).toBeNull()
+    await user.clear(address)
+    expect(address).toHaveAccessibleDescription('Required.')
+    await user.type(address, 'https://bank.example')
+    expect(address).not.toHaveAttribute('aria-invalid')
+    await user.click(within(dialog).getByRole('button', { name: 'Add link' }))
+    expect(within(dialog).queryByRole('textbox', { name: 'Web address (https://…)' })).toBeNull()
   })
 
   it('keeps the editor’s place while the draft loads, so the buttons do not move (E10 T1)', async () => {
@@ -451,7 +475,7 @@ describe('write a note (redesign E05 T16)', () => {
     const editor = await within(dialog).findByRole('textbox', { name: 'Note' })
     expect(editor).toHaveTextContent('Cover of 1.2×')
     await user.click(within(dialog).getByRole('button', { name: 'Post note' }))
-    expect(await within(dialog).findByText('Give a reason.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
     expect(posted).toBeUndefined()
 
     await user.type(within(dialog).getByRole('textbox', { name: /^Reason/ }), 'Wrong report')

@@ -170,13 +170,10 @@ function TypeChoice({
       {(field) =>
         // Only once the types are known: how many there are decides between choices and a list.
         types ? (
-          <div
-            data-slot="field"
-            data-invalid={field.state.meta.errors.length > 0 ? '' : undefined}
-            className="flex flex-col"
-          >
+          <div className="flex flex-col">
             <MemoTypeChooser
               types={types}
+              required
               value={field.state.value}
               onChange={(next) => {
                 if (next === field.state.value) return
@@ -249,7 +246,7 @@ function ClassificationLine({ form, type }: { form: MemoForm; type: MemoTypeOpti
       <span className="text-sm font-medium">{intl.formatMessage(mm.classification)}</span>
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-sm font-medium">
-          <Lock aria-hidden="true" className="size-3" />
+          <Lock aria-hidden="true" className="size-4" />
           {level}
         </span>
         {named ? (
@@ -287,15 +284,15 @@ function NextOnDraft({ type }: { type: MemoTypeOption }) {
       aria-labelledby="new-memo-next"
       className="flex flex-col gap-2.5 rounded-lg border bg-muted/40 px-4 py-3.5"
     >
-      <h2 id="new-memo-next" className="text-[0.8125rem] font-medium">
+      <h2 id="new-memo-next" className="text-base font-semibold">
         {intl.formatMessage(cm.next)}
       </h2>
-      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[0.8125rem]">
+      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-meta">
         {steps.map((step, i) => (
           <li key={step} className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="inline-flex size-5 items-center justify-center rounded-full border-[1.5px] text-[0.6875rem] font-semibold text-muted-foreground"
+              className="inline-flex size-5 items-center justify-center rounded-full border-[1.5px] text-xs font-semibold text-muted-foreground"
             >
               {intl.formatNumber(i + 1)}
             </span>

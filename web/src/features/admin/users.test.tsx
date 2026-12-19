@@ -82,10 +82,10 @@ describe('users', () => {
     expect(screen.getByText('Kamal Hasan')).toBeInTheDocument()
     expect(asked.at(-1)?.searchParams.get('status')).toBe('LOCKED')
 
-    await user.type(screen.getByRole('searchbox', { name: 'Search by name or email' }), 'zz')
+    await user.type(screen.getByRole('searchbox', { name: 'Search users' }), 'zz')
     expect(await screen.findByText('No users match.')).toBeInTheDocument()
     expect(asked.at(-1)?.searchParams.get('q')).toBe('zz')
-    await user.click(screen.getByRole('button', { name: 'Clear the filter' }))
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(await screen.findByText('Kamal Hasan')).toBeInTheDocument()
   })
 

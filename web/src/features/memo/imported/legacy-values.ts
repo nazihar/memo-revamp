@@ -1,5 +1,6 @@
 import type { IntlShape, MessageDescriptor } from 'react-intl'
 import type { LegacyCorrectionRequest, LegacyMemoView, LegacyPersonView, MemoView } from '@/api/generated/types.gen'
+import { formMessages } from '@/components/ui/form'
 import { lm, lmv } from '../legacy-messages'
 
 /*
@@ -33,14 +34,46 @@ export const fieldLabels: Record<LegacyField, MessageDescriptor> = {
   CLASSIFICATION: lm.fieldCLASSIFICATION,
 }
 
+/** The earliest day a legacy date may be (the server's rule). */
+export const EARLIEST_DAY = '1900-01-01'
+
+/**
+ * The days a corrected legacy date may take (owner feedback 2026-12-19: the kit's `notBefore` and `notAfter`): from 1900
+ * and not before the date before it (raised on, then decided on, then closed on), and not after the date after it or
+ * today. Undefined for a detail that is not a date.
+ */
+export function dayBounds(
+  view: MemoView,
+  legacy: LegacyMemoView,
+  field: LegacyField,
+  today: string,
+): { min: string; max: string } | undefined {
+  if (!DATES.has(field)) return undefined
+  const order: LegacyField[] = ['RAISED_ON', 'DECIDED_ON', 'CLOSED_ON']
+  const at = order.indexOf(field)
+  const before = order
+    .slice(0, at)
+    .map((f) => currentValue(view, legacy, f))
+    .filter(Boolean)
+  const after = order
+    .slice(at + 1)
+    .map((f) => currentValue(view, legacy, f))
+    .filter(Boolean)
+  const min = [EARLIEST_DAY, ...before].reduce((a, b) => (b > a ? b : a))
+  const max = [today, ...after].reduce((a, b) => (b < a ? b : a))
+  return { min, max }
+}
+
+/** The longest value a legacy detail takes (the server's limits). */
+export function valueLimit(field: LegacyField): number {
+  return field === 'SUBJECT' ? 300 : 200
+}
+
+/** The longest reason for a correction or a raised classification. */
+export const REASON_MAX = 500
+
 const errors: Record<string, MessageDescriptor> = {
-  DATE_INVALID: lm.errDATE_INVALID,
-  DATE_FUTURE: lm.errDATE_FUTURE,
-  DATE_ORDER: lm.errDATE_ORDER,
-  VALUE_REQUIRED: lm.errVALUE_REQUIRED,
   UNCHANGED: lm.errUNCHANGED,
-  REQUIRED: lm.errREQUIRED,
-  TOO_LONG: lm.errTOO_LONG,
   USE_RECLASSIFY: lm.errUSE_RECLASSIFY,
   CLASSIFICATION_NOT_HIGHER: lm.errCLASSIFICATION_NOT_HIGHER,
   'above-clearance': lm.errAboveClearance,
@@ -100,7 +133,13 @@ function sameName(a: string, b: string): boolean {
   return a.trim().localeCompare(b.trim(), undefined, { sensitivity: 'accent' }) === 0
 }
 
-export function errorText(intl: IntlShape, code: string | undefined): string {
+/**
+ * A refusal's code in words. An empty value is the kit's "Required." (owner feedback 2026-12-19); the length and date
+ * codes are said by the dialog from the field's own rule (`kitText`), which has the limit or the day to name.
+ */
+export function errorText(intl: IntlShape, code: string | undefined, kitText?: string): string {
+  if (code === 'REQUIRED' || code === 'VALUE_REQUIRED') return intl.formatMessage(formMessages.required)
+  if (kitText && (code === 'TOO_LONG' || code?.startsWith('DATE_'))) return kitText
   const message = code ? errors[code] : undefined
   return message ? intl.formatMessage(message) : intl.formatMessage(lm.errOther)
 }

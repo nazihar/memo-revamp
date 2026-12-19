@@ -33,9 +33,9 @@ for (const [width, height] of [
       await expect(confirm).toBeHidden()
 
       // Nothing matches: the box says so and clears the filter.
-      await page.getByRole('searchbox', { name: 'Filter memo types' }).fill('no such memo type zz')
+      await page.getByRole('searchbox', { name: 'Search memo types' }).fill('no such memo type zz')
       await expect(page.getByText('No memo type matches.')).toBeVisible()
-      await page.getByRole('button', { name: 'Clear the filter' }).click()
+      await page.getByRole('button', { name: 'Clear filters' }).click()
 
       await page.getByRole('link', { name: 'Credit proposal', exact: true }).click()
       await expect(memoTypeVersion(page)).toHaveText(/^Version \d+ · /)

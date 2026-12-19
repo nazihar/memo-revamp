@@ -10,7 +10,7 @@ import type {
   SubmissionResponse,
 } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
-import { initialsOf } from '@/features/auth/account-menu'
+import { Initials } from '@/components/ui/initials'
 import { isOpen } from '@/features/forums/papers'
 import { pmv } from '@/features/forums/papers-messages'
 import { cn } from '@/lib/utils'
@@ -21,6 +21,7 @@ import { edm, edmv } from '../ended/ended-messages'
 import { actionLabels } from '../memo-messages'
 import { prm, prmv } from './progress-messages'
 import type { EarlierRound, Timeline, TimelineStep } from './progress-model'
+import { Badge } from '@/components/ui/badge'
 
 /** The open paper a committee step is placed with, once it is on a meeting. */
 function paperOf(step: StepProgressView, papers: SubmissionResponse[] | undefined): SubmissionResponse | undefined {
@@ -39,15 +40,7 @@ function meetingDay(intl: IntlShape, date: string): string {
 /** Between a step's name and its mode, as the boards write it. */
 const SEP = ' · '
 
-type ChipTone = 'ok' | 'warn' | 'danger' | 'info' | 'neutral'
-
-const CHIP: Record<ChipTone, string> = {
-  ok: 'border-status-ok-border bg-status-ok-bg text-status-ok-fg',
-  warn: 'border-status-warn-border bg-status-warn-bg text-status-warn-fg',
-  danger: 'border-status-danger-border bg-status-danger-bg text-status-danger-fg',
-  info: 'border-info-border bg-info-bg text-info-fg',
-  neutral: 'border-border bg-muted text-text-2',
-}
+type ChipTone = 'ok' | 'warn' | 'danger' | 'info' | 'neutral' | 'muted'
 
 const KIND_TONE: Partial<Record<HistoryAction['kind'], ChipTone>> = {
   APPROVE: 'ok',
@@ -62,19 +55,14 @@ const KIND_TONE: Partial<Record<HistoryAction['kind'], ChipTone>> = {
 }
 
 /**
- * A decision as a coloured chip (Recommended green, Returned amber, Rejected red, Submitted blue). Drawn without the
- * kit Badge's `data-tone`: on the memo page that marks the one status badge in the header, which the journeys find.
+ * A decision as the kit's Badge (Recommended green, Returned amber, Rejected red, Submitted blue), with its icon; a
+ * fact about it (signed with, acting for) as a grey label. Without `data-tone`: on the memo page that marks the one status badge in the header, which the journeys find.
  */
 function DecisionChip({ tone, children }: { tone: ChipTone; children: ReactNode }) {
   return (
-    <span
-      className={cn(
-        'inline-flex min-h-5 w-fit shrink-0 items-center rounded-sm border px-1.5 text-[11px] font-medium',
-        CHIP[tone],
-      )}
-    >
+    <Badge tone={tone} unmarked>
       {children}
-    </span>
+    </Badge>
   )
 }
 
@@ -178,10 +166,8 @@ export function StatusLine({
         <Icon className="size-[18px]" />
       </span>
       <div className="flex min-w-0 flex-[1_1_16rem] flex-col gap-0.5">
-        <p className="text-[0.9375rem] leading-[22px] font-semibold">{title}</p>
-        {line ? (
-          <p className={cn('text-[0.8125rem]', overdue ? 'text-status-warn-fg' : 'text-text-2')}>{line}</p>
-        ) : null}
+        <p className="text-base leading-[22px] font-semibold">{title}</p>
+        {line ? <p className={cn('text-meta', overdue ? 'text-status-warn-fg' : 'text-text-2')}>{line}</p> : null}
       </div>
       {recall ? (
         <div className="flex shrink-0 flex-col items-end gap-1 max-sm:w-full max-sm:items-stretch">
@@ -265,10 +251,10 @@ export function ProgressTimeline({
     <section aria-labelledby="memo-progress" className="rounded-lg border bg-card text-card-foreground">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <h2 id="memo-progress" className="text-sm font-semibold">
+          <h2 id="memo-progress" className="text-base font-semibold">
             {heading?.title ?? intl.formatMessage(prm.progress)}
           </h2>
-          {sub ? <span className="text-[0.8125rem] text-muted-foreground">{sub}</span> : null}
+          {sub ? <span className="text-meta text-muted-foreground">{sub}</span> : null}
           {heading?.mark}
         </div>
         {heading?.end}
@@ -322,7 +308,7 @@ export function ProgressTimeline({
             title={end.title}
             when={end.at ? stepTime(intl, end.at) : undefined}
           >
-            {end.note ? <span className="text-[0.8125rem] text-muted-foreground">{end.note}</span> : null}
+            {end.note ? <span className="text-meta text-muted-foreground">{end.note}</span> : null}
           </Row>
         ) : null}
       </ol>
@@ -386,7 +372,7 @@ function Quote({ children }: { children: ReactNode }) {
   return (
     <p
       dir="auto"
-      className="mt-0.5 rounded-md border border-hover bg-sidebar px-3 py-2 text-[0.8125rem] leading-5 whitespace-pre-line text-text-1"
+      className="mt-0.5 rounded-md border border-hover bg-sidebar px-3 py-2 text-meta leading-5 whitespace-pre-line text-text-1"
     >
       {children}
     </p>
@@ -442,57 +428,52 @@ function StepRow({
       current={step.state === 'CURRENT'}
     >
       {who ? (
-        <span className={cn('text-[0.8125rem]', step.state === 'UPCOMING' ? 'text-muted-foreground' : 'text-text-2')}>
+        <span className={cn('text-meta', step.state === 'UPCOMING' ? 'text-muted-foreground' : 'text-text-2')}>
           {who}
         </span>
       ) : null}
       {step.state === 'CURRENT' && !step.forum ? (
-        <span className={cn('text-[0.8125rem] font-medium', overdue ? 'text-status-warn-fg' : 'text-info-fg')}>
+        <span className={cn('text-meta font-medium', overdue ? 'text-status-warn-fg' : 'text-info-fg')}>
           {holdLine(intl, step, me)}
         </span>
       ) : null}
       {decided && decider && kind ? (
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span
-            aria-hidden="true"
-            className="inline-flex size-[22px] items-center justify-center rounded-full bg-muted text-[10px] font-semibold text-text-2"
-          >
-            {initialsOf(decider.name)}
-          </span>
-          <span className="text-[0.8125rem] font-medium">
+          <Initials name={decider.name} />
+          <span className="text-meta font-medium">
             {decider.id === me ? intl.formatMessage(prmv.you, { name: decider.name }) : decider.name}
           </span>
           <DecisionChip tone={KIND_TONE[kind] ?? 'neutral'}>{intl.formatMessage(actionLabels[kind])}</DecisionChip>
-          {stamp ? <DecisionChip tone="neutral">{intl.formatMessage(factorsOf(stamp))}</DecisionChip> : null}
+          {stamp ? <DecisionChip tone="muted">{intl.formatMessage(factorsOf(stamp))}</DecisionChip> : null}
           {actingFor ? (
-            <DecisionChip tone="neutral">{intl.formatMessage(cmv.actingFor, { name: actingFor.name })}</DecisionChip>
+            <DecisionChip tone="muted">{intl.formatMessage(cmv.actingFor, { name: actingFor.name })}</DecisionChip>
           ) : null}
           {isNew ? (
-            <span className="inline-flex min-h-[18px] items-center rounded-full bg-submit px-1.5 text-[11px] font-semibold text-on-fill">
+            <span className="inline-flex min-h-[18px] items-center rounded-full bg-submit px-1.5 text-xs font-semibold text-on-fill">
               {intl.formatMessage(prm.newMark)}
             </span>
           ) : null}
         </span>
       ) : null}
       {leadNote ? (
-        <span className="text-[0.8125rem] text-muted-foreground">{leadNote}</span>
+        <span className="text-meta text-muted-foreground">{leadNote}</span>
       ) : remark ? (
         <Quote>{remark}</Quote>
       ) : null}
       {step.state === 'STOPPED' ? (
-        <span className="text-[0.8125rem] text-muted-foreground">
+        <span className="text-meta text-muted-foreground">
           {step.since
             ? intl.formatMessage(edmv.wasWaitingSince, { time: stepTime(intl, step.since) })
             : intl.formatMessage(edm.wasWaiting)}
         </span>
       ) : step.state === 'NOT_REACHED' || step.state === 'PLANNED' ? (
-        <span className="text-[0.8125rem] text-muted-foreground">
+        <span className="text-meta text-muted-foreground">
           {intl.formatMessage(step.state === 'PLANNED' ? cm.planned : cm.notReached)}
         </span>
       ) : null}
       {step.forum && step.state === 'CURRENT' ? (
         paper?.meetingDate ? (
-          <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3 py-2.5 text-[0.8125rem]">
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3 py-2.5 text-meta">
             <span className="inline-flex items-center gap-1.5 font-medium">
               <CalendarDays aria-hidden="true" className="size-3.5" />
               {intl.formatMessage(prmv.meetingOn, { time: meetingDay(intl, paper.meetingDate) })}
@@ -508,7 +489,7 @@ function StepRow({
             ) : null}
           </span>
         ) : (
-          <span className="text-[0.8125rem] font-medium text-info-fg">{intl.formatMessage(prm.awaitingMeeting)}</span>
+          <span className="text-meta font-medium text-info-fg">{intl.formatMessage(prm.awaitingMeeting)}</span>
         )
       ) : null}
     </Row>
@@ -580,7 +561,7 @@ function Earlier({ round, me }: { round: EarlierRound; me: string | undefined })
         onClick={() => {
           setOpen(!open)
         }}
-        className="flex min-h-11 w-full items-center gap-2 px-4 py-2.5 text-start text-[0.8125rem] hover:bg-hover"
+        className="flex min-h-11 w-full items-center gap-2 px-4 py-2.5 text-start text-meta hover:bg-hover"
       >
         <ChevronRight
           aria-hidden="true"
@@ -595,7 +576,7 @@ function Earlier({ round, me }: { round: EarlierRound; me: string | undefined })
       {open ? (
         <ol id={id} className="flex flex-col gap-2.5 ps-[2.375rem] pe-4 pb-3">
           {round.actions.map((a) => (
-            <li key={a.seq} className="flex flex-col gap-0.5 text-[0.8125rem]">
+            <li key={a.seq} className="flex flex-col gap-0.5 text-meta">
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="font-medium">
                   {a.actor.id === me ? intl.formatMessage(prmv.you, { name: a.actor.name }) : a.actor.name}

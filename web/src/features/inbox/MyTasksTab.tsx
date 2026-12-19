@@ -12,7 +12,7 @@ import { Badge, type Tone } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 import { Switch } from '@/components/ui/switch'
-import { AccountInitial } from '@/features/auth/AccountInitial'
+import { Initials } from '@/components/ui/initials'
 import { useSession } from '@/features/auth/session'
 import { referenceOf } from '@/features/memo/memo-fields'
 import { usePhone } from '@/lib/use-media-query'
@@ -238,7 +238,7 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
       cell: ({ row }) => {
         const item = row.original
         const note = isReturned(item) ? undefined : noteOf(intl, item, me)
-        const chip: ReactNode = note ? <Badge tone="neutral">{note}</Badge> : undefined
+        const chip: ReactNode = note ? <Badge tone="muted">{note}</Badge> : undefined
         const reference = referenceOf(intl, item.memo.reference)
         return (
           <SubjectCell
@@ -304,7 +304,7 @@ export function MyTasksTab({ search, hash, go }: TabProps) {
         if (phone) return intl.formatMessage(kmv.from, { name: from.name })
         return (
           <div className="flex min-w-0 items-center gap-2">
-            <AccountInitial name={from.name} />
+            <Initials name={from.name} />
             <span className="truncate">{from.name}</span>
           </div>
         )

@@ -138,6 +138,38 @@ describe('delegation of authority', () => {
     expect(screen.getByRole('button', { name: 'Change Rule 1' })).toHaveAttribute('aria-expanded', 'false')
   }, 20_000)
 
+  it('checks the rules on Save: nothing typed is changed, each problem under its field, nothing sent', async () => {
+    const user = userEvent.setup()
+    const bodies: unknown[] = []
+    server.use(
+      ...handlers([draft, published]),
+      http.put(`${API_ORIGIN}/api/v1/admin/workflow/doa/versions/2`, async ({ request }) => {
+        bodies.push(await request.json())
+        return HttpResponse.json<DoaVersionResponse>({ ...draft, revision: 1 })
+      }),
+    )
+    renderRoute('/admin/workflow/doa')
+
+    const name = await screen.findByRole('textbox', { name: /Name/ }, { timeout: 5000 })
+    await user.clear(name)
+    const needed = screen.getByRole('spinbutton', { name: 'Approvals needed' })
+    await user.clear(needed)
+    await user.type(needed, '0')
+    // No error before Save (owner feedback 2026-12-19), and the 0 stays.
+    expect(screen.queryByText('Required.')).not.toBeInTheDocument()
+    expect(needed).toHaveValue(0)
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('Rule 1: Required.')).toBeInTheDocument()
+    expect(name).toHaveAttribute('aria-invalid', 'true')
+    expect(name).toHaveFocus()
+    expect(needed).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByText('Rule 1, group 1: Between 1 and 20.')).toBeInTheDocument()
+    expect(bodies).toHaveLength(0)
+    // Checked again as the rules change.
+    await user.type(name, 'Large credit')
+    expect(name).not.toHaveAttribute('aria-invalid')
+  }, 20_000)
+
   it('scopes a draft rule through its pickers and adds a role to a group', async () => {
     const user = userEvent.setup()
     const bodies: unknown[] = []
@@ -213,6 +245,7 @@ describe('delegation of authority', () => {
     renderRoute('/admin/workflow/doa')
 
     await user.click(await screen.findByRole('button', { name: 'Submit for review' }, { timeout: 5000 }))
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Submit' }))
     expect(await screen.findByText('Rule 1, group 1: At least one member.')).toBeInTheDocument()
   }, 20_000)
 
@@ -282,7 +315,7 @@ describe('delegation of authority', () => {
 
     const simulator = await screen.findByRole('region', { name: 'Who approves this?' }, { timeout: 5000 })
     await user.click(within(simulator).getByRole('button', { name: 'Simulate' }))
-    expect(within(simulator).getByText('Choose the initiator.')).toBeInTheDocument()
+    expect(await within(simulator).findByText('Required.')).toBeInTheDocument()
 
     await typeInPicker(user, within(simulator).getByRole('combobox', { name: /^Initiator/ }), 'Ina')
     await user.click(await screen.findByRole('option', { name: /Ina Initiator/ }))
@@ -312,7 +345,7 @@ describe('substitutions', () => {
     )
     renderRoute('/admin/workflow/substitutions')
 
-    await user.click(await screen.findByRole('button', { name: 'Add substitution' }, { timeout: 5000 }))
+    await user.click((await screen.findAllByRole('button', { name: 'Add substitution' }, { timeout: 5000 }))[0]!)
     const dialog = await screen.findByRole('dialog', { name: 'Add substitution' })
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
     expect(within(dialog).getAllByText('Required.')).toHaveLength(2)

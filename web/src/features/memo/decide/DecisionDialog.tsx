@@ -34,7 +34,7 @@ import {
 import type { MemoView } from '@/api/generated/types.gen'
 import { isProblem, PROBLEM } from '@/api/http'
 import { Button } from '@/components/ui/button'
-import { useAppForm, type AppForm, type Refusal } from '@/components/ui/form'
+import { required, useAppForm, type AppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { ToastContext } from '@/components/ui/toast-context'
 import { useSession } from '@/features/auth/session'
@@ -199,10 +199,7 @@ type Form = AppForm<DecisionValues>
 function StepField({ form, memo }: { form: Form; memo: MemoView }) {
   const intl = useIntl()
   return (
-    <form.AppField
-      name="step"
-      validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(mm.stepRequired)) }}
-    >
+    <form.AppField name="step" validators={{ onDynamic: required }}>
       {(field) => (
         <field.ComboboxField
           label={intl.formatMessage(mm.sendBackTo)}
@@ -223,10 +220,7 @@ function StepField({ form, memo }: { form: Form; memo: MemoView }) {
 function PersonField({ form }: { form: Form }) {
   const intl = useIntl()
   return (
-    <form.AppField
-      name="person"
-      validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(mm.personRequired)) }}
-    >
+    <form.AppField name="person" validators={{ onDynamic: required }}>
       {(field) => (
         <field.CustomField label={intl.formatMessage(mm.handTo)} required>
           {(p) => (
@@ -252,10 +246,7 @@ function PersonField({ form }: { form: Form }) {
 function PeopleField({ form }: { form: Form }) {
   const intl = useIntl()
   return (
-    <form.AppField
-      name="people"
-      validators={{ onDynamic: ({ value }) => (value.length ? undefined : intl.formatMessage(mm.peopleRequired)) }}
-    >
+    <form.AppField name="people" validators={{ onDynamic: required }}>
       {(field) => {
         const people = field.state.value
         const add = (next: Picked | undefined) => {

@@ -1,4 +1,4 @@
-import { defineMessages, type MessageDescriptor } from 'react-intl'
+import { defineMessages, type IntlShape, type MessageDescriptor } from 'react-intl'
 
 /** The Audit page's texts (redesign E07 T11, design §4.9); moved here from `admin-messages.ts`. */
 export const aum = defineMessages({
@@ -8,14 +8,13 @@ export const aum = defineMessages({
     defaultMessage: 'Every change in your organisation, newest first. The record cannot be altered without it showing.',
   },
   filters: { id: 'admin.audit.filters', defaultMessage: 'Filter the entries' },
-  from: { id: 'admin.audit.from', defaultMessage: 'From' },
-  to: { id: 'admin.audit.to', defaultMessage: 'To' },
-  action: { id: 'admin.audit.action', defaultMessage: 'Action starts with' },
-  actionPlaceholder: { id: 'admin.audit.action.placeholder', defaultMessage: 'for example authz.' },
+  period: { id: 'admin.audit.period', defaultMessage: 'Dates' },
+  action: { id: 'admin.audit.action', defaultMessage: 'Search actions' },
+  actionPlaceholder: { id: 'admin.audit.action.placeholder', defaultMessage: 'Search actions, for example authz…' },
   objectType: { id: 'admin.audit.objectType', defaultMessage: 'Object type' },
-  objectTypePlaceholder: { id: 'admin.audit.objectType.placeholder', defaultMessage: 'for example user' },
   clearFilters: { id: 'admin.audit.clearFilters', defaultMessage: 'Clear filters' },
-  afterTo: { id: 'admin.audit.afterTo', defaultMessage: 'Choose a day on or before the To day.' },
+  show: { id: 'admin.audit.show', defaultMessage: 'Show entries' },
+  afterTo: { id: 'admin.audit.afterTo', defaultMessage: 'The From day is after the To day.' },
   tooLong: { id: 'admin.audit.tooLong', defaultMessage: 'At most one year at a time.' },
   caption: { id: 'admin.audit.caption', defaultMessage: 'Audit entries, newest first' },
   colTime: { id: 'admin.audit.col.time', defaultMessage: 'Time' },
@@ -170,4 +169,16 @@ const TYPES: Readonly<Record<string, keyof typeof typeNames>> = {
 export function objectTypeName(type: string): MessageDescriptor | undefined {
   const key = Object.hasOwn(TYPES, type) ? TYPES[type] : undefined
   return key ? typeNames[key] : undefined
+}
+
+/**
+ * The Object type filter's choices (owner feedback 2026-12-19: a filter button in place of a typed field): every type
+ * the modules record, by its name; a name that several types share says the type after it ("User (identity.user)").
+ */
+export function objectTypeChoices(intl: IntlShape): { value: string; label: string }[] {
+  const names = Object.entries(TYPES).map(([type, key]) => ({ type, name: intl.formatMessage(typeNames[key]) }))
+  const shared = (name: string) => names.filter((n) => n.name === name).length > 1
+  return names
+    .map(({ type, name }) => ({ value: type, label: shared(name) ? `${name} (${type})` : name }))
+    .sort((a, b) => a.label.localeCompare(b.label, intl.locale))
 }

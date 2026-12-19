@@ -107,7 +107,6 @@ export const am = defineMessages({
     id: 'meetingAttendance.entry.timeHint',
     defaultMessage: 'On the meeting’s clock, during the meeting.',
   },
-  entryTimeRequired: { id: 'meetingAttendance.entry.timeRequired', defaultMessage: 'Give the time.' },
   entryItem: { id: 'meetingAttendance.entry.item', defaultMessage: 'During item' },
   entryItemThen: { id: 'meetingAttendance.entry.itemThen', defaultMessage: 'The item in progress then' },
   searchItems: { id: 'meetingAttendance.searchItems', defaultMessage: 'Search items' },
@@ -158,17 +157,9 @@ export const am = defineMessages({
     id: 'meetingAttendance.problem.modeRequired',
     defaultMessage: 'Say whether they attend in person or online.',
   },
-  REASON_REQUIRED: {
-    id: 'meetingAttendance.problem.reasonRequired',
-    defaultMessage: 'Say why the register is corrected.',
-  },
   NOT_INVITABLE: {
     id: 'meetingAttendance.problem.notInvitable',
     defaultMessage: 'This person is not among the people this meeting is for.',
-  },
-  LENGTH: {
-    id: 'meetingAttendance.problem.length',
-    defaultMessage: 'Please make this shorter (at most 500 characters).',
   },
   staleRegister: {
     id: 'meetingAttendance.problem.staleRegister',
@@ -179,7 +170,6 @@ export const am = defineMessages({
     id: 'meetingAttendance.problem.forbidden',
     defaultMessage: 'You cannot record attendance for this meeting.',
   },
-  failed: { id: 'meetingAttendance.problem.failed', defaultMessage: 'That did not work. Please try again.' },
   // The live quorum (flow Y1) and the per-item view (Y2)
   quorumLoading: { id: 'meetingAttendance.quorum.loading', defaultMessage: 'Loading the quorum…' },
   quorumUnavailable: {
@@ -244,10 +234,6 @@ export const am = defineMessages({
   // The override (flow Y3)
   overrideTitle: { id: 'meetingAttendance.override.title', defaultMessage: 'Record without quorum' },
   overrideReason: { id: 'meetingAttendance.override.reason', defaultMessage: 'Reason' },
-  overrideReasonRequired: {
-    id: 'meetingAttendance.override.reasonRequired',
-    defaultMessage: 'Give the reason for recording this decision without a quorum.',
-  },
   overrideTold: {
     id: 'meetingAttendance.override.told',
     defaultMessage: 'The chair and the other secretaries will be told.',
@@ -259,7 +245,7 @@ export const am = defineMessages({
   },
   overrideNotQuorate: {
     id: 'meetingAttendance.override.notQuorate',
-    defaultMessage: 'The item is not quorate and no reason reached the server. Please try again.',
+    defaultMessage: 'The item is not quorate and no reason reached the server. Try again.',
   },
   overrideForbidden: {
     id: 'meetingAttendance.override.forbidden',
@@ -348,7 +334,6 @@ export const amv = defineMessages<{
   noDecisionNotQuorate: { present: number; needed: number }
   overrideNotQuorate: { present: number; needed: number }
   overrideReasonHint: { max: number }
-  overrideTooLong: { max: number }
 }>({
   item: { id: 'meetingAttendance.item', defaultMessage: 'item {number}' },
   itemStart: { id: 'meetingAttendance.itemStart', defaultMessage: 'Item {number}' },
@@ -536,10 +521,6 @@ export const amv = defineMessages<{
   overrideReasonHint: {
     id: 'meetingAttendance.override.reasonHint',
     defaultMessage: 'For example “Urgent: the borrower’s facility expires on 15 December”. At most {max} characters.',
-  },
-  overrideTooLong: {
-    id: 'meetingAttendance.override.tooLong',
-    defaultMessage: 'Please keep the reason to {max} characters.',
   },
 })
 

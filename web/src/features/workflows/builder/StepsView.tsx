@@ -105,7 +105,7 @@ function StepItem({
         <h4 id={headingId} className="font-semibold" dir="auto">
           {intl.formatMessage(bmv.stepHeading, { index: index + 1, name: stepName(step) })}
         </h4>
-        <Badge tone="neutral">{describeType(intl, step)}</Badge>
+        <Badge tone="muted">{describeType(intl, step)}</Badge>
         {problems > 0 ? <Badge tone="danger">{intl.formatMessage(bmv.problems, { count: problems })}</Badge> : null}
         {change ? (
           <Badge tone={change === 'added' ? 'ok' : 'warn'}>

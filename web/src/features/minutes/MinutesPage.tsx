@@ -26,12 +26,13 @@ import { mn, mnv } from './messages'
 import { YourComments } from './ReaderCard'
 import { ReviewCard } from './ReviewCard'
 import { day, meetingWords, weekday, type Minutes, type Stage } from './words'
+import { PageTitle } from '@/components/page/PageHeader'
 
 const TONES: Record<Stage, Tone> = {
   DRAFT: 'neutral',
-  CHAIR_REVIEW: 'warn',
-  CIRCULATED: 'warn',
-  AWAITING_CHAIR: 'warn',
+  CHAIR_REVIEW: 'info',
+  CIRCULATED: 'info',
+  AWAITING_CHAIR: 'info',
   APPROVED: 'ok',
 }
 const ICONS: Partial<Record<Stage, LucideIcon>> = {
@@ -177,14 +178,14 @@ function Header({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-            <h1 id="minutes-title" dir="auto" className="text-xl font-semibold tracking-tight">
+            <PageTitle id="minutes-title" dir="auto">
               {label ? intl.formatMessage(mnv.pageTitle, { meeting: label }) : intl.formatMessage(mn.title)}
-            </h1>
+            </PageTitle>
             {badge}
           </div>
           {meta.length ? (
             // Each part carries its dot in front; the dot that starts a line is clipped, so none dangles at a line's end.
-            <p className="overflow-hidden text-[0.8125rem] text-muted-foreground">
+            <p className="overflow-hidden text-meta text-muted-foreground">
               <span className="-ms-5 flex flex-wrap gap-y-1">
                 {meta.map((part, i) => (
                   <span key={i} className="flex min-w-0">
@@ -486,7 +487,7 @@ function Steps({ page }: { page: Minutes }) {
               <span
                 aria-hidden="true"
                 className={cn(
-                  'flex size-5.5 shrink-0 items-center justify-center rounded-full border text-[0.6875rem] font-semibold',
+                  'flex size-5.5 shrink-0 items-center justify-center rounded-full border text-xs font-semibold',
                   done && 'border-status-ok-border bg-status-ok-bg text-status-ok-fg',
                   current && 'border-primary bg-primary text-primary-foreground',
                   !done && !current && 'bg-background',

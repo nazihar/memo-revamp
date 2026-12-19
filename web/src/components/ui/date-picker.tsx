@@ -1,5 +1,6 @@
-// The kit's DatePicker (redesign E02 T3, Rules §1 "Dates: Date picker (Popover + Calendar)"): a text field for typing
-// the day and a calendar button beside it that opens the Calendar in a Popover. It replaces `<input type="date">`.
+// The kit's DatePicker (redesign E02 T3, Rules §1 "Dates: Date picker (Popover + Calendar)"): one box (owner feedback,
+// 2026-12-19) with the typed day and, inside it at its end, the calendar button that opens the Calendar in a Popover.
+// Alt+↓ in the field opens it too. It replaces `<input type="date">`.
 //
 // - The value is the server's form, `YYYY-MM-DD` ("" for none). The field shows it day, month, year in the page's
 //   language ("28 Nov 2026", Rules §7).
@@ -15,15 +16,15 @@
 //
 // Pass a `Field`'s props: the label names the text field, and the hint and error describe it.
 import { CalendarIcon } from 'lucide-react'
-import { lazy, Suspense, useId, useState, type KeyboardEvent } from 'react'
+import { lazy, Suspense, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useIntl } from 'react-intl'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { directionOf } from '@/i18n/locales'
 import { dateOfIsoDay, formatIsoDay, parseTypedDay } from '@/lib/day'
 import { isoDay, orgTodayDate } from '@/lib/org-today'
 import { cn } from '@/lib/utils'
-import { Button } from './button'
 import { Input } from './input'
+import { pickerBoxClassName, pickerButtonClassName, pickerInputClassName } from './picker-field'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
 import { Skeleton } from './skeleton'
 
@@ -100,7 +101,13 @@ export function DatePicker({
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') read()
+    // Alt+↓ opens the calendar, as it opens a native select's list.
+    if (e.key === 'ArrowDown' && e.altKey && !disabled) {
+      e.preventDefault()
+      setOpen(true)
+    }
   }
+  const box = useRef<HTMLDivElement>(null)
 
   const selected = value ? dateOfIsoDay(value) : undefined
   const minDate = min ? dateOfIsoDay(min) : undefined
@@ -110,7 +117,7 @@ export function DatePicker({
 
   return (
     <div data-slot="date-picker" className={cn('flex flex-col gap-1', className)}>
-      <div className="flex items-center gap-1">
+      <div ref={box} className={cn(pickerBoxClassName, 'w-40 group-data-[size=room]/field:w-44')}>
         <Input
           id={id}
           value={text}
@@ -120,7 +127,7 @@ export function DatePicker({
           aria-describedby={[describedBy, bad ? problemId : undefined].filter(Boolean).join(' ') || undefined}
           aria-invalid={bad || invalid === true || invalid === 'true' ? true : undefined}
           aria-required={required}
-          className="w-36"
+          className={pickerInputClassName}
           onChange={(e) => {
             setText(e.target.value)
             const day = parseTypedDay(e.target.value, intl.locale)
@@ -136,10 +143,9 @@ export function DatePicker({
           <PopoverTrigger
             disabled={disabled}
             render={
-              <Button
-                variant="outline"
-                size="icon"
-                className="group-data-[size=room]/field:size-11"
+              <button
+                type="button"
+                className={pickerButtonClassName}
                 aria-label={intl.formatMessage({ id: 'datePicker.open', defaultMessage: 'Choose a date' })}
               />
             }
@@ -147,7 +153,7 @@ export function DatePicker({
             <CalendarIcon aria-hidden="true" />
           </PopoverTrigger>
           {/* The calendar puts focus on the chosen day (or today) itself once it has loaded. */}
-          <PopoverContent align="start" initialFocus={false} className="w-auto p-0">
+          <PopoverContent anchor={box} align="start" initialFocus={false} className="w-auto p-0">
             <Suspense fallback={<Skeleton className="m-2 h-64 w-60" />}>
               <DatePickerCalendar
                 language={intl.locale.split('-')[0] ?? 'en'}

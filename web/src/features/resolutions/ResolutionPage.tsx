@@ -24,6 +24,7 @@ import { newIdempotencyKey } from '@/lib/idempotency'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { rsm, rsmv } from './messages'
+import { PageTitle } from '@/components/page/PageHeader'
 
 /** How often an extract being made is asked about. */
 export const EXTRACT_POLL_MS = 2_000
@@ -150,9 +151,9 @@ function Header({ resolution: r, children }: { resolution: ResolutionResponse; c
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-            <h1 id="resolution-title" dir="auto" className="text-xl font-semibold tracking-tight">
+            <PageTitle id="resolution-title" dir="auto">
               {r.itemTitle ?? intl.formatMessage(rsmv.numberTitle, { number: r.number })}
-            </h1>
+            </PageTitle>
             {r.state === 'IN_FORCE' ? (
               <Badge tone="ok" icon={CircleCheck}>
                 {intl.formatMessage(rsm.inForce)}
@@ -164,7 +165,7 @@ function Header({ resolution: r, children }: { resolution: ResolutionResponse; c
             )}
           </div>
           {/* Each part carries its dot in front; the dot that starts a line is clipped, so none dangles at a line's end. */}
-          <p className="overflow-hidden text-[0.8125rem] text-muted-foreground">
+          <p className="overflow-hidden text-meta text-muted-foreground">
             <span className="-ms-5 flex flex-wrap gap-y-1">
               {meta.map((part, i) => (
                 <span key={i} className="flex min-w-0">
@@ -247,7 +248,7 @@ function TheResolution({ resolution: r }: { resolution: ResolutionResponse }) {
       title={intl.formatMessage(rsm.theResolution)}
       sub={intl.formatMessage(rsm.theResolutionLead)}
     >
-      <div className="flex flex-col gap-3 text-[0.9375rem] leading-[22px]">
+      <div className="flex flex-col gap-3 text-base leading-[22px]">
         <p className="text-lg leading-[26px] font-semibold tracking-[0.02em]">
           {r.outcomeLabel.toLocaleUpperCase(intl.locale)}
         </p>
@@ -278,7 +279,7 @@ function TheResolution({ resolution: r }: { resolution: ResolutionResponse }) {
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[108px_1fr] gap-2.5 py-2.5 first:pt-0 last:pb-0">
-      <dt className="text-[0.8125rem] text-muted-foreground">{label}</dt>
+      <dt className="text-meta text-muted-foreground">{label}</dt>
       <dd className="min-w-0 break-words">{children}</dd>
     </div>
   )
@@ -295,7 +296,7 @@ function About({ resolution: r }: { resolution: ResolutionResponse }) {
     >
       <dl className="flex flex-col divide-y divide-border/60 text-sm">
         <Row label={intl.formatMessage(rsm.number)}>
-          <span dir="ltr" className="font-mono text-[0.8125rem]">
+          <span dir="ltr" className="font-mono text-meta">
             {r.number}
           </span>
         </Row>
@@ -357,7 +358,7 @@ function TheMemo({ resolution: r }: { resolution: ResolutionResponse }) {
       <dl className="flex flex-col divide-y divide-border/60 text-sm">
         <Row label={intl.formatMessage(rsm.number)}>
           {r.memo.reference ? (
-            <span dir="ltr" className="font-mono text-[0.8125rem]">
+            <span dir="ltr" className="font-mono text-meta">
               {r.memo.reference}
             </span>
           ) : (
@@ -447,12 +448,12 @@ function ExtractRow({
             : intl.formatMessage(rsmv.extractSub, { name: e.issuedBy.name, approved })}
         </span>
         {e.sha256 && e.state === 'READY' ? (
-          <span className="font-mono text-[11px] leading-4 break-all text-muted-foreground" dir="ltr">
+          <span className="font-mono text-xs leading-4 break-all text-muted-foreground" dir="ltr">
             {intl.formatMessage(rsmv.fingerprint, { hash: e.sha256 })}
           </span>
         ) : null}
         {e.state === 'FAILED' ? (
-          <span role="alert" className="mt-1 text-[0.8125rem] text-status-danger-fg">
+          <span role="alert" className="mt-1 text-meta text-status-danger-fg">
             {intl.formatMessage(e.error === 'CHANGED' ? rsm.changedExtract : rsm.failedExtract)}
           </span>
         ) : e.state === 'READY' ? null : (

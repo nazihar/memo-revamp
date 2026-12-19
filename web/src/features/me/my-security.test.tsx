@@ -219,15 +219,15 @@ describe('My security (redesign E06 T7)', () => {
 
     // Submitted empty: both fields say what is missing, the first takes the focus; nothing is sent.
     await user.click(within(dialog).getByRole('button', { name: 'Change password' }))
-    expect(current).toHaveAccessibleDescription('Enter your current password.')
-    expect(next).toHaveAccessibleDescription(expect.stringContaining('Enter a password.'))
+    expect(current).toHaveAccessibleDescription('Required.')
+    expect(next).toHaveAccessibleDescription(expect.stringContaining('Required.'))
     expect(current).toHaveFocus()
 
     await user.type(current, 'the old one')
     await user.type(next, 'fourteen chars')
+    // Too short is said in the browser (owner feedback 2026-12-19): nothing is sent.
     await user.click(within(dialog).getByRole('button', { name: 'Change password' }))
-    await confirmItIsYou(user)
-    expect(await within(dialog).findByText('Use at least 15 characters.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('At least 15 characters.')).toBeInTheDocument()
     expect(next).toHaveFocus()
 
     await user.clear(current)
@@ -235,6 +235,7 @@ describe('My security (redesign E06 T7)', () => {
     await user.clear(next)
     await user.type(next, 'violet harbour lantern sixteen')
     await user.click(within(dialog).getByRole('button', { name: 'Change password' }))
+    await confirmItIsYou(user)
     expect(await within(dialog).findByText('The current password is not correct.')).toBeInTheDocument()
 
     await user.clear(current)
@@ -250,7 +251,7 @@ describe('My security (redesign E06 T7)', () => {
       expect(within(table).getAllByRole('row')).toHaveLength(2)
     })
     expect(reads).toBeGreaterThan(readsBefore)
-    expect(sent).toHaveLength(3)
+    expect(sent).toHaveLength(2)
   })
 
   it('asks for step-up before New recovery codes, then shows them with Copy all and Download', async () => {
@@ -272,6 +273,7 @@ describe('My security (redesign E06 T7)', () => {
     )
     renderRoute('/me/security')
     await user.click(await screen.findByRole('button', { name: 'New recovery codes' }))
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Make new codes' }))
     await confirmItIsYou(user)
 
     const dialog = await screen.findByRole('dialog', { name: 'Your new recovery codes' })

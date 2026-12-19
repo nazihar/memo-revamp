@@ -273,15 +273,17 @@ describe('the operator’s link page (redesign E08 T1)', () => {
     expect(field).toHaveAccessibleDescription('Required.')
     await user.type(field, 'too short')
     await user.click(submit)
-    const weak = 'Choose a longer password that is not on a list of breached passwords and does not contain your name.'
-    expect(field).toHaveAccessibleDescription(weak)
+    expect(field).toHaveAccessibleDescription('At least 15 characters.')
+    const weak = 'This password is on a list of breached passwords or contains your name.'
     expect(accepted).toBe(0)
     await user.type(field, ' tahmid tahmid')
     await user.click(submit)
     await waitFor(() => {
       expect(accepted).toBe(1)
     })
-    expect(field).toHaveAccessibleDescription(weak)
+    await waitFor(() => {
+      expect(field).toHaveAccessibleDescription(weak)
+    })
 
     await user.clear(field)
     await user.type(field, 'river lantern copper autumn')

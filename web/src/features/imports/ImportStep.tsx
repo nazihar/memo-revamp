@@ -6,11 +6,13 @@ import { finishImport, resumeImport, startImport, stopImport } from '@/api/gener
 import type { ImportBatchView } from '@/api/generated/types.gen'
 import { isProblem, PROBLEM, type Problem } from '@/api/http'
 import { Button } from '@/components/ui/button'
-import { AlertDialog, Dialog } from '@/components/ui/dialog'
+import { FormRefusal } from '@/components/ui/form'
+import { AlertDialog } from '@/components/ui/dialog'
+import { FormDialog } from '@/components/ui/form-dialog'
 import { useWithStepUp } from '@/features/auth/step-up-context'
-import { answerText } from './codes'
 import { im, imv } from './messages'
 import { ProgressBar } from './ProgressBar'
+import { stepRefusal } from './refusal'
 
 /**
  * Step 5, Import (ux-review N1, N2): the confirmation with the counts and what will not happen, then the step-up; the
@@ -32,13 +34,19 @@ export function ImportStep({
   const [starting, setStarting] = useState(false)
   const [finishing, setFinishing] = useState(false)
   const [busy, setBusy] = useState(false)
+  // The last action's refusal, in the step's "Not done" alert above its buttons.
+  const [notDone, setNotDone] = useState<string[]>([])
 
   const act = async (call: () => Promise<{ data: ImportBatchView }>) => {
     setBusy(true)
+    setNotDone([])
     try {
       onChanged((await call()).data)
     } catch (error) {
-      if (problemOf(error)?.type !== PROBLEM.stepUpRequired) onRefused(error)
+      if (problemOf(error)?.type !== PROBLEM.stepUpRequired) {
+        setNotDone([stepRefusal(intl, error)])
+        onRefused(error)
+      }
     } finally {
       setBusy(false)
     }
@@ -70,6 +78,7 @@ export function ImportStep({
       ) : (
         <Progress batch={batch} />
       )}
+      <FormRefusal sentences={notDone} />
       <div className="flex flex-wrap items-center gap-3">
         {allowed.has('STOP') ? (
           <Button
@@ -173,7 +182,11 @@ function Progress({ batch }: { batch: ImportBatchView }) {
   )
 }
 
-/** The start's confirmation (ux-review N1), then the step-up; `expectedRows` is the READY count shown here. */
+/**
+ * The start's confirmation (ux-review N1), then the step-up; `expectedRows` is the READY count shown here. A refusal is
+ * the "Not done" alert above the buttons, and Confirm stays enabled so the person can try again (owner feedback
+ * 2026-12-19); a cancelled step-up says nothing.
+ */
 function StartDialog({
   batch,
   onClose,
@@ -186,50 +199,33 @@ function StartDialog({
   const intl = useIntl()
   const withStepUp = useWithStepUp()
   const counts = useQuery(listImportProblemsOptions({ path: { id: batch.id }, query: { limit: 1 } }))
-  const [error, setError] = useState<string>()
-  const [busy, setBusy] = useState(false)
   const ready = batch.rows.READY ?? 0
 
-  const start = async () => {
-    setBusy(true)
-    setError(undefined)
-    try {
-      const next = await withStepUp(() =>
-        startImport({
-          path: { id: batch.id },
-          headers: { 'If-Match': `"${String(batch.version)}"` },
-          body: { expectedRows: ready },
-          throwOnError: true,
-        }),
-      )
-      onStarted(next.data)
-    } catch (e) {
-      const problem = problemOf(e)
-      if (problem?.type === PROBLEM.stepUpRequired) return
-      const code = problem?.errors?.[0]?.code ?? problem?.reason
-      setError(problem?.status === 412 ? intl.formatMessage(im.conflict) : answerText(intl, code))
-    } finally {
-      setBusy(false)
-    }
-  }
-
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
+    <FormDialog
       title={intl.formatMessage(imv.startTitle, { count: ready })}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {intl.formatMessage(im.cancel)}
-          </Button>
-          <Button disabled={busy || Boolean(error)} onClick={() => void start()} data-testid="start-confirm">
-            {intl.formatMessage(im.startConfirm)}
-          </Button>
-        </>
-      }
+      submitLabel={intl.formatMessage(im.startConfirm)}
+      cancelLabel={intl.formatMessage(im.cancel)}
+      onSubmit={async () => {
+        try {
+          const next = await withStepUp(() =>
+            startImport({
+              path: { id: batch.id },
+              headers: { 'If-Match': `"${String(batch.version)}"` },
+              body: { expectedRows: ready },
+              throwOnError: true,
+            }),
+          )
+          onStarted(next.data)
+          return undefined
+        } catch (e) {
+          const problem = problemOf(e)
+          // A cancelled step-up: not started, and nothing to say.
+          if (problem?.type === PROBLEM.stepUpRequired) return {}
+          return stepRefusal(intl, e)
+        }
+      }}
+      onClose={onClose}
     >
       <ul className="flex list-disc flex-col gap-2 ps-5 text-sm">
         <li>
@@ -250,11 +246,6 @@ function StartDialog({
         <li>{intl.formatMessage(im.startFinal)}</li>
         <li>{intl.formatMessage(im.startUndo)}</li>
       </ul>
-      {error ? (
-        <p role="alert" className="mt-3 text-sm font-medium text-destructive" data-testid="start-error">
-          {error}
-        </p>
-      ) : null}
-    </Dialog>
+    </FormDialog>
   )
 }

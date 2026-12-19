@@ -229,6 +229,7 @@ test.describe('who a committee type’s draft affects (E11 T8)', () => {
 
     await app.visit(draftUrl)
     await page.getByRole('button', { name: 'Submit for review' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Submit', exact: true }).click()
     await expect(page.getByText('Submitted for review.')).toBeVisible()
 
     // The second administrator opens the version in review on Changes, with the same impact first.
@@ -265,6 +266,7 @@ test.describe('who a committee type’s draft affects (E11 T8)', () => {
     const restored = await saveMinimum(page, published.quorum.minimum)
     expect(restored.committees.find((c) => c.committee.code === 'MCC')?.quorate).toBe(true)
     await page.getByRole('button', { name: 'Submit for review' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Submit', exact: true }).click()
     await expect(page.getByText('Submitted for review.')).toBeVisible()
 
     const again = nextImpact(reviewer)

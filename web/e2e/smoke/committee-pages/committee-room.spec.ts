@@ -54,10 +54,14 @@ for (const width of WIDTHS) {
       const sheet = page.getByRole('dialog', { name: 'Record a declaration' })
       await expect(sheet).toBeVisible()
       if (!isPhone(width)) {
-        // At the end side: the right in English.
-        const box = await sheet.boundingBox()
-        expect((box?.x ?? 0) + (box?.width ?? 0)).toBeCloseTo(width, 0)
-        expect(box?.width).toBeLessThan(width)
+        // At the end side: the right in English, once it has slid in (owner feedback 2026-12-19).
+        await expect
+          .poll(async () => {
+            const box = await sheet.boundingBox()
+            return (box?.x ?? 0) + (box?.width ?? 0)
+          })
+          .toBeCloseTo(width, 0)
+        expect((await sheet.boundingBox())?.width).toBeLessThan(width)
       }
       await app.checkA11y()
       await sheet.getByRole('textbox', { name: /The interest/ }).fill('Director of the borrower’s parent company')

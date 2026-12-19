@@ -16,9 +16,9 @@ export function isOpen(s: Submission): boolean {
 }
 
 export const paperTone: Record<SubmissionStatus, Tone> = {
-  QUEUED: 'warn',
+  QUEUED: 'info',
   ACCEPTED: 'ok',
-  DEFERRED: 'neutral',
+  DEFERRED: 'warn',
   DECIDED: 'ok',
   RETURNED: 'warn',
   DECLINED: 'danger',

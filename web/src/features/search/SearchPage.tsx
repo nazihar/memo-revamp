@@ -1,12 +1,14 @@
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ArrowUpDown, Bookmark, BookmarkPlus, History, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowUpDown, Bookmark, BookmarkPlus, History, Search, SearchX, SlidersHorizontal, X } from 'lucide-react'
 import { Fragment, useEffect, useId, useRef, useState, type SyntheticEvent } from 'react'
-import { useIntl, type IntlShape, type MessageDescriptor } from 'react-intl'
+import { useIntl, type IntlShape } from 'react-intl'
 import { listSavedSearchesOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { search } from '@/api/generated/sdk.gen'
 import type { SearchPageView, SearchResultView, SnippetPart } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
+import { ClearFilters } from '@/components/page/FilterButton'
+import { ListFooter } from '@/components/page/ListFooter'
 import { PageHeader } from '@/components/page/PageHeader'
 import { openRow } from '@/components/page/row-open'
 import { SortButton } from '@/components/page/SortButton'
@@ -15,6 +17,8 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { useListBatch } from '@/components/page/use-show-more'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { FieldError } from '@/components/ui/field'
+import { formatFormError, type FormError } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { useSession } from '@/features/auth/session'
 import { statusIcon, statusTone, type MemoStatus } from '@/features/memo/memo-status'
@@ -96,7 +100,7 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
   })
   const first = results.data?.pages[0]
   const items = results.data?.pages.flatMap((p) => p.results) ?? []
-  const failure = results.isError ? searchFailure(results.error) : undefined
+  const failure = results.isError ? searchFailure(results.error, params.from) : undefined
   const fieldErrors: FieldErrors = failure?.kind === 'invalid' ? failure.fields : {}
 
   // Names of type and unit ids seen in this session's results, so a chip keeps its name when no memo matches.
@@ -201,11 +205,7 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
                   {countLine}
                 </div>
                 <Chips chips={chips} onChange={go} />
-                {chips.length > 0 ? (
-                  <Button variant="ghost" size="sm" onClick={clearFilters}>
-                    {intl.formatMessage(sm.clearFilters)}
-                  </Button>
-                ) : null}
+                {chips.length > 0 ? <ClearFilters onClear={clearFilters} /> : null}
                 <span className="ms-auto">
                   <SortButton<Sort>
                     value={sort}
@@ -235,6 +235,7 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
               onClear={clearFilters}
               more={results.hasNextPage ? () => void results.fetchNextPage() : undefined}
               loadingMore={results.isFetchingNextPage}
+              moreFailed={results.isFetchNextPageError}
             />
           </div>
         </div>
@@ -285,7 +286,7 @@ function QueryBar({
   onSearch,
 }: {
   q: string
-  error?: MessageDescriptor
+  error?: FormError
   onSave?: () => void
   onSearch: (text: string) => void
 }) {
@@ -336,7 +337,7 @@ function QueryBar({
             placeholder={intl.formatMessage(sm.placeholder)}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-error` : undefined}
-            className="h-10 ps-9 sm:text-[0.9375rem]"
+            className="h-10 ps-9 sm:text-base"
             onChange={(e) => {
               const value = e.target.value
               setText(value)
@@ -362,9 +363,9 @@ function QueryBar({
         </Button>
       ) : null}
       {error ? (
-        <p id={`${id}-error`} className="basis-full text-xs font-medium text-destructive">
-          {intl.formatMessage(error)}
-        </p>
+        <div className="basis-full">
+          <FieldError id={`${id}-error`}>{formatFormError(intl, error)}</FieldError>
+        </div>
       ) : null}
     </div>
   )
@@ -385,13 +386,13 @@ function StartView({ userId, phone, onRun }: { userId?: string; phone: boolean; 
     'flex flex-col gap-1 sm:rounded-lg sm:border sm:bg-card sm:p-4 max-sm:-mx-4 max-sm:border-t max-sm:px-4 max-sm:pt-2'
   const head = 'flex min-h-8 items-center justify-between gap-2 sm:mb-1'
   const item =
-    'flex w-full items-center gap-2.5 rounded-md px-2 text-start text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring touch:min-h-11 max-sm:px-0 max-sm:text-[0.9375rem]'
+    'flex w-full items-center gap-2.5 rounded-md px-2 text-start text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring touch:min-h-11 max-sm:px-0 max-sm:text-base'
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 sm:max-w-[61.25rem] sm:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))]">
         <section aria-labelledby={recentId} className={box}>
           <div className={head}>
-            <h2 id={recentId} className="text-sm font-semibold">
+            <h2 id={recentId} className="text-base font-semibold">
               {intl.formatMessage(sm.recentTitle)}
             </h2>
             {recent.length > 0 ? (
@@ -419,12 +420,12 @@ function StartView({ userId, phone, onRun }: { userId?: string; phone: boolean; 
               ))}
             </ul>
           ) : (
-            <p className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(sm.recentEmpty)}</p>
+            <p className="text-meta text-muted-foreground">{intl.formatMessage(sm.recentEmpty)}</p>
           )}
         </section>
         <section aria-labelledby={savedId} className={box}>
           <div className={head}>
-            <h2 id={savedId} className="text-sm font-semibold">
+            <h2 id={savedId} className="text-base font-semibold">
               {intl.formatMessage(sm.savedLink)}
             </h2>
             <Link
@@ -466,11 +467,11 @@ function StartView({ userId, phone, onRun }: { userId?: string; phone: boolean; 
               })}
             </ul>
           ) : saved.isSuccess ? (
-            <p className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(sm.savedEmptyHint)}</p>
+            <p className="text-meta text-muted-foreground">{intl.formatMessage(sm.savedEmptyHint)}</p>
           ) : null}
         </section>
       </div>
-      <p className="text-[0.8125rem] text-muted-foreground max-sm:-mx-4 max-sm:border-t max-sm:px-4 max-sm:pt-3">
+      <p className="text-meta text-muted-foreground max-sm:-mx-4 max-sm:border-t max-sm:px-4 max-sm:pt-3">
         {intl.formatMessage(sm.startHelp)}
       </p>
     </div>
@@ -547,7 +548,7 @@ function Chips({
             }}
             className={cn(
               'inline-flex items-center gap-1 rounded-full border bg-muted ps-2.5 pe-1.5 font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-              nowrap ? 'h-9 text-[0.8125rem]' : 'h-6 text-xs touch:h-11',
+              nowrap ? 'h-9 text-meta' : 'h-6 text-xs touch:h-11',
             )}
           >
             {chip.text}
@@ -571,6 +572,7 @@ function Results({
   onClear,
   more,
   loadingMore,
+  moreFailed,
 }: {
   items: SearchResultView[]
   phone: boolean
@@ -584,6 +586,8 @@ function Results({
   onClear: () => void
   more?: () => void
   loadingMore: boolean
+  /** The last Show more failed: the footer offers Try again. */
+  moreFailed: boolean
 }) {
   const intl = useIntl()
   if (failure === 'rateLimited')
@@ -595,27 +599,21 @@ function Results({
   if (items.length === 0) {
     return (
       <EmptyState
+        icon={SearchX}
         title={intl.formatMessage(sm.emptyTitle)}
         description={intl.formatMessage(sm.emptyHint)}
-        action={
-          filtered ? (
-            <Button variant="outline" onClick={onClear}>
-              {intl.formatMessage(sm.clearFilters)}
-            </Button>
-          ) : undefined
-        }
+        {...(filtered ? { onClearFilters: onClear } : {})}
       />
     )
   }
+  // The results and their foot in one card (owner feedback 2026-12-19: every list ends in ListFooter): the note on
+  // what is found on the left, Show more on the right.
   return (
-    <>
+    <div className="overflow-hidden rounded-lg border bg-card max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0">
       <ul
         aria-label={intl.formatMessage(sm.results)}
         aria-busy={stale || undefined}
-        className={cn(
-          'flex flex-col divide-y overflow-hidden rounded-lg border bg-card max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0',
-          stale && 'opacity-60',
-        )}
+        className={cn('flex flex-col divide-y', stale && 'opacity-60')}
       >
         {items.map((item) => (
           // A mouse shortcut to the result's own link, as a table row is (see openRow); keyboard users use that link.
@@ -624,15 +622,14 @@ function Results({
           </li>
         ))}
       </ul>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">{intl.formatMessage(sm.footnote)}</p>
-        {more ? (
-          <Button variant="outline" size="sm" disabled={loadingMore} onClick={more}>
-            {intl.formatMessage(sm.loadMore)}
-          </Button>
-        ) : null}
-      </div>
-    </>
+      <ListFooter
+        note={intl.formatMessage(sm.footnote)}
+        hasMore={more !== undefined}
+        loading={loadingMore}
+        failed={moreFailed}
+        {...(more ? { onShowMore: more } : {})}
+      />
+    </div>
   )
 }
 
@@ -698,7 +695,7 @@ function ResultRow({ item, phone }: { item: SearchResultView; phone: boolean }) 
   return (
     <article className="flex flex-col gap-1 px-4 py-3">
       <div className={cn('flex gap-x-2.5 gap-y-1', phone ? 'items-start' : 'flex-wrap items-center')}>
-        <h3 data-row-title className={cn('min-w-0 text-[0.9375rem] font-medium', phone && 'flex-1')}>
+        <h3 data-row-title className={cn('min-w-0 text-sm font-semibold', phone && 'flex-1')}>
           <Link
             to="/memos/$memoId"
             params={{ memoId: item.memoId }}
@@ -709,7 +706,7 @@ function ResultRow({ item, phone }: { item: SearchResultView; phone: boolean }) 
           </Link>
         </h3>
         {status}
-        {imported && !phone ? <Badge tone="neutral">{intl.formatMessage(sm.imported)}</Badge> : null}
+        {imported && !phone ? <Badge tone="muted">{intl.formatMessage(sm.imported)}</Badge> : null}
       </div>
       <p className={cn(META, 'text-xs text-muted-foreground')}>
         {item.number ? (
@@ -725,7 +722,7 @@ function ResultRow({ item, phone }: { item: SearchResultView; phone: boolean }) 
         {imported && phone ? <span>{intl.formatMessage(sm.imported)}</span> : null}
       </p>
       {where ? (
-        <p className="line-clamp-2 text-[0.8125rem] leading-5">
+        <p className="line-clamp-2 text-meta leading-5">
           <span className="me-1 text-muted-foreground">{where.label}</span>
           {where.snippet ? <Marked parts={item.snippet} /> : null}
         </p>

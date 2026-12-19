@@ -7,7 +7,7 @@ import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { useDirection } from '@base-ui/react/direction-provider'
 import { X } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useIntl } from 'react-intl'
 import { cn } from '@/lib/utils'
 import { Button } from './button'
@@ -74,7 +74,53 @@ function movedAway(popup: HTMLElement | null): boolean {
 }
 
 /**
+ * Plays the closing animation of a surface the page took away while it was open (most pages unmount a dialog to close
+ * it, which leaves Base UI nothing to animate): a copy of the surface's layer as it was, inert and hidden from assistive
+ * technology, takes the closing style and goes once it has faded. Canvases (a document viewer's pages) keep their pixels.
+ */
+function fadeOut(popup: HTMLElement) {
+  // Only when there is something to play: no transition under reduced motion (index.css) or without the stylesheet.
+  const seconds = Math.max(
+    ...getComputedStyle(popup)
+      .transitionDuration.split(',')
+      .map((d) => parseFloat(d) || 0),
+  )
+  if (seconds < 0.05) return
+  let layer: HTMLElement = popup
+  while (layer.parentElement && layer.parentElement !== document.body) layer = layer.parentElement
+  if (layer.parentElement !== document.body) return
+  const copy = layer.cloneNode(true) as HTMLElement
+  const canvases = layer.querySelectorAll('canvas')
+  copy.querySelectorAll('canvas').forEach((canvas, i) => {
+    const from = canvases[i]
+    if (from && from.width > 0 && from.height > 0) canvas.getContext('2d')?.drawImage(from, 0, 0)
+  })
+  for (const el of [copy, ...copy.querySelectorAll<HTMLElement>('[id]')]) el.removeAttribute('id')
+  copy.inert = true
+  copy.setAttribute('aria-hidden', 'true')
+  copy.style.pointerEvents = 'none'
+  copy.setAttribute('data-closing-copy', '')
+  document.body.append(copy)
+  // Laid out as open first, so the change to the closing style is a transition.
+  copy.getBoundingClientRect()
+  for (const el of copy.querySelectorAll<HTMLElement>('[data-open]')) {
+    el.removeAttribute('data-open')
+    el.setAttribute('data-closed', '')
+    el.setAttribute('data-ending-style', '')
+  }
+  window.setTimeout(
+    () => {
+      copy.remove()
+    },
+    seconds * 1000 + 100,
+  )
+}
+
+/**
  * The state a modal surface keeps around Base UI's own:
+ * - `shown`: what Base UI is told. It opens a frame after the surface mounts, so one mounted already open (most pages
+ *   mount a dialog to open it) still plays the opening animation, which Base UI skips for a popup open from the start.
+ *   A surface the page unmounts while open fades out as a copy (`fadeOut`).
  * - `finalFocus`: where focus goes back on close, the opener recorded as the surface opens (the Safari rule above).
  *   Base UI's default is the element focused at that moment, which in Safari is `<main>` or the body.
  * - `change`: Base UI's `onOpenChange`, which, like the `<dialog>` surfaces before it, also tells the page about a close
@@ -86,6 +132,13 @@ function useModal(open: boolean, onOpenChange: (open: boolean) => void) {
   if (recorded.open !== open) setRecorded({ open, opener: open ? opener() : recorded.opener })
   const returnTo = recorded.opener
 
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the second render is the point: closed, then open
+    setReady(true)
+  }, [])
+  const shown = ready && open
+
   const told = useRef(false)
   const wasOpen = useRef(open)
   useEffect(() => {
@@ -95,7 +148,21 @@ function useModal(open: boolean, onOpenChange: (open: boolean) => void) {
   }, [open, onOpenChange])
 
   const [layer, attach] = useState<HTMLElement | null>(null)
+  // The page took the surface away while it was open: it is still in the document while this runs.
+  const showing = useRef<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    showing.current = shown ? layer : null
+  }, [shown, layer])
+  useLayoutEffect(
+    () => () => {
+      const popup = showing.current
+      if (popup?.isConnected && popup.hasAttribute('data-open')) fadeOut(popup)
+    },
+    [],
+  )
+
   return {
+    shown,
     // Base UI asks as the popup goes and moves focus a moment later, after the page's own effects; a page that then
     // moves focus to a message ("Your update was posted.") would lose it. So focus goes back here, at once, as the
     // <dialog> surfaces did, and Base UI is told to leave it.
@@ -115,8 +182,12 @@ function useModal(open: boolean, onOpenChange: (open: boolean) => void) {
   }
 }
 
+/**
+ * shadcn's backdrop (base-nova): a light dim and a 4 px blur, so the page behind reads as out of focus and its words do
+ * not compete with the dialog's. Where a browser cannot blur, a deeper dim does the work instead.
+ */
 const backdrop =
-  'fixed inset-0 z-50 bg-black/50 transition-opacity duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0'
+  'fixed inset-0 z-50 bg-black/30 supports-[backdrop-filter]:bg-black/10 supports-[backdrop-filter]:backdrop-blur-xs transition-opacity duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0'
 const centred = 'fixed inset-0 z-50 flex items-center justify-center p-4'
 const popupLook =
   'relative flex flex-col rounded-lg border bg-card text-card-foreground shadow-xl outline-none transition-[opacity,scale] duration-150 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0'
@@ -196,13 +267,13 @@ export function Dialog({
   const closeLabel = useIntl().formatMessage({ id: 'dialog.close', defaultMessage: 'Close' })
   const phone = usePhoneSheets()
   const direction = useDirection()
-  const { finalFocus, change, layer, attach } = useModal(open, onOpenChange)
+  const { shown, finalFocus, change, layer, attach } = useModal(open, onOpenChange)
 
   if (phone && size !== 'full') {
     return (
       <Suspense fallback={null}>
         <PhoneDialog
-          open={open}
+          open={shown}
           change={change}
           finalFocus={finalFocus}
           attach={attach}
@@ -264,7 +335,7 @@ export function Dialog({
   )
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={change}>
+    <DialogPrimitive.Root open={shown} onOpenChange={change}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className={backdrop} />
         {sheet ? (
@@ -322,6 +393,7 @@ export function AlertDialog({
   confirmLabel,
   cancelLabel,
   destructive,
+  tone,
   onConfirm,
 }: {
   open: boolean
@@ -332,10 +404,12 @@ export function AlertDialog({
   /** Leave it out for a notice with one way forward: the action alone, focused. */
   cancelLabel?: ReactNode
   destructive?: boolean
+  /** The action in the colour of the status it leads to (Approve green, Submit blue, Return amber). */
+  tone?: 'approve' | 'submit' | 'return'
   onConfirm: () => void
 }) {
   const phone = usePhoneSheets()
-  const { finalFocus, change, attach } = useModal(open, onOpenChange)
+  const { shown, finalFocus, change, attach } = useModal(open, onOpenChange)
   // The initial focus: Cancel, or the action when there is no Cancel.
   const cancel = useRef<HTMLButtonElement>(null)
   const buttons = (
@@ -354,7 +428,7 @@ export function AlertDialog({
       )}
       <Button
         {...(cancelLabel === undefined ? { ref: cancel } : {})}
-        variant={destructive ? 'destructive' : 'default'}
+        variant={destructive ? 'destructive' : (tone ?? 'default')}
         size="lg"
         onClick={() => {
           onConfirm()
@@ -370,7 +444,7 @@ export function AlertDialog({
     return (
       <Suspense fallback={null}>
         <PhoneAlertDialog
-          open={open}
+          open={shown}
           change={change}
           finalFocus={finalFocus}
           attach={attach}
@@ -384,7 +458,7 @@ export function AlertDialog({
   }
 
   return (
-    <AlertDialogPrimitive.Root open={open} onOpenChange={change}>
+    <AlertDialogPrimitive.Root open={shown} onOpenChange={change}>
       <AlertDialogPrimitive.Portal>
         <AlertDialogPrimitive.Backdrop className={backdrop} />
         <AlertDialogPrimitive.Viewport className={centred}>
@@ -425,10 +499,10 @@ export function Sheet({
   children: ReactNode
 }) {
   const direction = useDirection()
-  const { finalFocus, change, layer, attach } = useModal(open, onOpenChange)
+  const { shown, finalFocus, change, layer, attach } = useModal(open, onOpenChange)
   const at = physical(side, direction)
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={change}>
+    <DialogPrimitive.Root open={shown} onOpenChange={change}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className={backdrop} />
         <DialogPrimitive.Popup

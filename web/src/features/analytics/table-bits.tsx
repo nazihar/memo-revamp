@@ -6,10 +6,6 @@ import { am } from './messages'
 export const FIGURE =
   'whitespace-nowrap text-foreground tabular-nums underline decoration-border-strong underline-offset-4 hover:decoration-foreground'
 
-/** The kit table's link to an item (a meeting, a member): its row's title. */
-export const ROW_LINK =
-  'font-medium text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground'
-
 /** Nothing to count: a dash on screen, "None" for screen readers. */
 export function NoValue() {
   const intl = useIntl()

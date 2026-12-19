@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Check, CirclePlus } from 'lucide-react'
+import { CalendarDays, SearchX } from 'lucide-react'
 import { useState } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import type { MeetingSummaryResponse } from '@/api/generated/types.gen'
@@ -7,16 +7,12 @@ import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { useListBatch } from '@/components/page/use-show-more'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { ListFilters, type CustomFilter, type ListFilter } from '@/features/inbox/ListFilters'
+import { ListFilters, type ListFilter, type ListToggle } from '@/features/inbox/ListFilters'
 import { MinutesToRead } from '@/features/minutes/MinutesToRead'
 import { minutesWords } from '@/features/minutes/minutes-to-read-words'
 import { useTerms } from '@/features/terms/terms'
 import { usePhone } from '@/lib/use-media-query'
-import { cn } from '@/lib/utils'
 import { mm, mms, mmt, mmv, mym } from './messages'
 import { useMyMeetings } from './mine'
 import type { MyMeetingsSearch, MyMeetingsTab } from './my-meetings-params'
@@ -25,6 +21,8 @@ import { ScheduleAction } from './ScheduleAction'
 import { fullName } from './shared'
 import { StatusBadge } from './StatusBadge'
 import { cityOf, fold, notEnded, whenIn, yourTimes } from './time'
+import { Count } from '@/components/ui/count'
+import { titleLink } from '@/components/ui/link-styles'
 
 /** Whether the viewer is asked "Will you attend?" for [m] (no answer yet, or one from before the time changed). */
 function waitingFor(m: MeetingSummaryResponse): boolean {
@@ -99,14 +97,7 @@ export function MyMeetingsPage({
                     aria-label={count ? intl.formatMessage(mmv.myTab, { tab: label(t), count }) : undefined}
                   >
                     {label(t)}
-                    {count ? (
-                      <span
-                        aria-hidden="true"
-                        className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-chip px-[5px] text-[11px] font-medium text-text-2 tabular-nums"
-                      >
-                        {intl.formatNumber(count)}
-                      </span>
-                    ) : null}
+                    {count ? <Count aria-hidden="true">{intl.formatNumber(count)}</Count> : null}
                   </TabsTrigger>
                 )
               })}
@@ -168,7 +159,6 @@ function MeetingList({
   const ofCommittee = (m: MeetingSummaryResponse) => !search.committee || m.forumId === search.committee
   const found = meetings.filter((m) => matches(m, wordList))
   const rows = found.filter((m) => ofCommittee(m) && (!waiting || waitingFor(m)))
-  const waitingCount = found.filter((m) => ofCommittee(m) && waitingFor(m)).length
 
   // The committees of the tab, with how many meetings each has there; the one chosen stays even when the tab has none.
   const names = new Map<string, string>()
@@ -195,26 +185,12 @@ function MeetingList({
   const setWaiting = (on: boolean) => {
     onSearch({ ...search, waiting: on ? true : undefined })
   }
-  const waitingWords = intl.formatMessage(mym.myWaiting)
-  const waitingSheet: CustomFilter = {
+  // An on/off filter (owner feedback 2026-12-19): a toggle beside the Committee filter, a checkbox in the phone sheet.
+  const waitingToggle: ListToggle = {
     id: 'waiting',
-    label: waitingWords,
-    value: waiting ? waitingWords : undefined,
-    onClear: () => {
-      setWaiting(false)
-    },
-    bare: true,
-    render: () => (
-      <Label className="min-h-11 font-normal">
-        <Checkbox
-          checked={waiting}
-          onCheckedChange={(checked) => {
-            setWaiting(checked)
-          }}
-        />
-        {waitingWords}
-      </Label>
-    ),
+    label: intl.formatMessage(mym.myWaiting),
+    on: waiting,
+    onChange: setWaiting,
   }
   const clear = () => {
     onSearch({ tab: search.tab })
@@ -228,38 +204,15 @@ function MeetingList({
       <ListFilters
         label={intl.formatMessage(mym.myFilters)}
         words={words}
-        wordsLabel={intl.formatMessage(mym.myWords)}
+        wordsLabel={intl.formatMessage(mym.myWordsLabel)}
         placeholder={intl.formatMessage(mym.myWords)}
         onWords={onWords}
         filters={[committee]}
-        custom={phone && tab === 'coming' ? [waitingSheet] : []}
-        extra={
-          !phone && tab === 'coming'
-            ? {
-                node: (
-                  <Button
-                    variant="outline"
-                    aria-pressed={waiting}
-                    className={cn('border-border-strong', !waiting && 'border-dashed')}
-                    onClick={() => {
-                      setWaiting(!waiting)
-                    }}
-                  >
-                    {waiting ? <Check aria-hidden="true" /> : <CirclePlus aria-hidden="true" />}
-                    {waitingWords}
-                    <span className="text-xs text-muted-foreground tabular-nums">
-                      {intl.formatNumber(waitingCount)}
-                    </span>
-                  </Button>
-                ),
-                active: waiting,
-              }
-            : undefined
-        }
+        toggles={tab === 'coming' ? [waitingToggle] : []}
         showLabel={intl.formatMessage(mmv.myShow, { count: rows.length })}
         onClear={clear}
       />
-      <p aria-live="polite" className="text-[0.8125rem] text-muted-foreground">
+      <p aria-live="polite" className="text-meta text-muted-foreground">
         {intl.formatMessage(mmv.mySummary, { count: rows.length, order })}
       </p>
       <DataTable
@@ -280,10 +233,19 @@ function MeetingList({
           : {})}
         empty={
           <EmptyState
+            icon={filtered ? SearchX : CalendarDays}
             title={intl.formatMessage(
               filtered ? mym.myFilteredEmpty : tab === 'coming' ? mym.myEmpty : mym.myPastEmpty,
             )}
-            onClearFilters={filtered ? clear : undefined}
+            {...(filtered
+              ? {
+                  // The empty list's Clear filters drops the words too, which may be all that hides the meetings.
+                  onClearFilters: () => {
+                    clear()
+                    onWords('')
+                  },
+                }
+              : {})}
           />
         }
       />
@@ -293,8 +255,7 @@ function MeetingList({
 
 type Column = DataTableColumn<MeetingSummaryResponse>
 
-const LINK =
-  'font-medium text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground'
+const LINK = titleLink
 
 /** The meeting's id for its answer buttons' group name. */
 const titleIdOf = (m: MeetingSummaryResponse) => `my-meeting-${m.id}`
@@ -325,7 +286,7 @@ function tableColumns(intl: IntlShape): Column[] {
       header: intl.formatMessage(mm.colMode),
       cell: ({ row }) => (
         <span className="flex w-40 flex-col gap-0.5">
-          <span className="text-[0.8125rem]">{intl.formatMessage(mms[row.original.mode])}</span>
+          <span className="text-meta">{intl.formatMessage(mms[row.original.mode])}</span>
           {row.original.location ? (
             <span className="text-xs text-muted-foreground">{row.original.location}</span>
           ) : null}
@@ -404,7 +365,7 @@ function When({ meeting: m }: { meeting: MeetingSummaryResponse }) {
   return (
     <span className="flex w-52 flex-col gap-0.5">
       <span className="font-medium">{date}</span>
-      <span className="text-[0.8125rem] whitespace-nowrap text-text-2">
+      <span className="text-meta whitespace-nowrap text-text-2">
         {intl.formatMessage(mmv.zoneTimes, { times, city: cityOf(m.timeZone) })}
       </span>
       {mine ? (

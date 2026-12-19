@@ -1,10 +1,11 @@
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, History } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { defineMessages, useIntl, type IntlShape } from 'react-intl'
 import { getOrgHistoryPageInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { OrgHistoryEntry } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { EmptyState } from '@/components/page/States'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -227,7 +228,13 @@ function HistoryTable({
       caption={intl.formatMessage(om.historyCaption)}
       columns={columns}
       getRowId={(e) => `${e.occurredAt}-${e.objectId}-${e.action}`}
-      empty={intl.formatMessage(om.historyEmpty)}
+      empty={
+        <EmptyState
+          icon={History}
+          title={intl.formatMessage(om.historyEmpty)}
+          description={intl.formatMessage(om.historyEmptyLead)}
+        />
+      }
       {...history.table}
     />
   )

@@ -54,9 +54,7 @@ export const sm = defineMessages({
   reasonHint: { id: 'forums.sub.reason.hint', defaultMessage: 'The memo’s author sees this reason.' },
   purpose: { id: 'forums.sub.purpose', defaultMessage: 'Purpose' },
   resolutionSought: { id: 'forums.sub.resolutionSought', defaultMessage: 'Resolution sought' },
-  required: { id: 'forums.sub.required', defaultMessage: 'Give a reason.' },
   choose: { id: 'forums.sub.choose', defaultMessage: 'Choose…' },
-  TARGET_IN_PAST: { id: 'forums.sub.problem.targetInPast', defaultMessage: 'Choose today or a later date.' },
   WRONG_STATE: {
     id: 'forums.sub.problem.wrongState',
     defaultMessage: 'Someone has already dealt with this paper. The list now shows where it stands.',
@@ -148,8 +146,6 @@ export const smt = defineMessages<{
 
 /** Texts with values. */
 export const smv = defineMessages<{
-  tabCount: { count: number }
-  filterCount: { label: string; count: number }
   caption: { name: string }
   age: { days: number }
   triageFor: { memo: string }
@@ -162,8 +158,6 @@ export const smv = defineMessages<{
 }>({
   // The committee's page, at its papers (Rules §7: "Back to" and the page's name).
   back: { id: 'forums.sub.back', defaultMessage: 'Back to {name}' },
-  tabCount: { id: 'forums.sub.tab.count', defaultMessage: 'Papers ({count})' },
-  filterCount: { id: 'forums.sub.filter.count', defaultMessage: '{label} ({count})' },
   caption: { id: 'forums.sub.caption', defaultMessage: 'Papers sent to {name}' },
   age: { id: 'forums.sub.age', defaultMessage: '{days, plural, =0 {Today} one {# day} other {# days}}' },
   triageFor: { id: 'forums.sub.triageFor', defaultMessage: 'Triage {memo}' },

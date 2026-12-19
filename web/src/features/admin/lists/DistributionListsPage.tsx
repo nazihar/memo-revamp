@@ -10,10 +10,10 @@ import { AdminList, RowMenu } from '@/components/admin/AdminList'
 import type { DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
-import { formatFormError, required, useAppForm, type Refusal } from '@/components/ui/form'
+import { all, atMost, formatFormError, formMessages, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
-import { listMessages as m, listValues as mv, memberMessages } from './lists-messages'
+import { listMessages as m, listValues as mv } from './lists-messages'
 import { MemberChips, MembersField, type Member } from './members'
 
 /** A list's members as the editor shows them; a position is Vacant only when holders are known (X8). */
@@ -121,7 +121,7 @@ export function DistributionListsPage() {
       <PageHeader
         title={<span id="lists-title">{intl.formatMessage(m.title)}</span>}
         description={intl.formatMessage(m.lead)}
-        actions={rows.length > 0 ? addButton : undefined}
+        actions={addButton}
       />
       <AdminList
         caption={intl.formatMessage(m.caption)}
@@ -176,7 +176,7 @@ function ListDialog({
 
   const refusal = (problem: unknown): Refusal => {
     const p = isProblem(problem) ? problem : undefined
-    if (p?.reason === 'NAME_TAKEN') return { fields: { name: intl.formatMessage(m.NAME_TAKEN) } }
+    if (p?.reason === 'NAME_TAKEN') return { fields: { name: intl.formatMessage(formMessages.taken) } }
     if (p?.status === 412) return intl.formatMessage(m.conflict)
     if (p?.errors?.length) return { fields: Object.fromEntries(p.errors.map((e) => [e.field, e.message])) }
     return intl.formatMessage(m.failed)
@@ -214,13 +214,10 @@ function ListDialog({
       }}
       onClose={onClose}
     >
-      <form.AppField name="name" validators={{ onDynamic: required }}>
-        {(field) => <field.TextField label={intl.formatMessage(m.name)} required maxLength={200} autoComplete="off" />}
+      <form.AppField name="name" validators={{ onDynamic: all(required, atMost(200)) }}>
+        {(field) => <field.TextField label={intl.formatMessage(m.name)} required autoComplete="off" />}
       </form.AppField>
-      <form.AppField
-        name="members"
-        validators={{ onDynamic: ({ value }) => (value.length ? undefined : memberMessages.required) }}
-      >
+      <form.AppField name="members" validators={{ onDynamic: required }}>
         {(field) => (
           <MembersField
             members={field.state.value}

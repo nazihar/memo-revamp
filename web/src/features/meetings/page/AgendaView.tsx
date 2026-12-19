@@ -10,7 +10,9 @@ import type {
   MemberSectionResponse,
 } from '@/api/generated/types.gen'
 import { Badge } from '@/components/ui/badge'
+import { ListFooter } from '@/components/page/ListFooter'
 import { Button } from '@/components/ui/button'
+import { FormRefusal } from '@/components/ui/form'
 import { countsLine } from '@/features/actions/report-links'
 import { ItemDecisionLine } from '@/features/decisions/MemberDecisions'
 import {
@@ -128,17 +130,11 @@ function Section({
             <h3 id={headingId} className="text-sm font-semibold">
               {section.title}
             </h3>
-            {section.membersOnly ? (
-              <Badge tone="neutral" icon={null}>
-                {intl.formatMessage(pm.membersOnly)}
-              </Badge>
-            ) : null}
+            {section.membersOnly ? <Badge tone="muted">{intl.formatMessage(pm.membersOnly)}</Badge> : null}
           </div>
-          {lead ? <p className="text-[0.8125rem] text-muted-foreground">{lead}</p> : null}
+          {lead ? <p className="text-meta text-muted-foreground">{lead}</p> : null}
         </div>
-        {span ? (
-          <span className="text-[0.8125rem] whitespace-nowrap text-muted-foreground tabular-nums">{span}</span>
-        ) : null}
+        {span ? <span className="text-meta whitespace-nowrap text-muted-foreground tabular-nums">{span}</span> : null}
       </div>
       {items}
     </section>
@@ -203,7 +199,7 @@ function Item({
         )}
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex items-start justify-between gap-3">
-            <h4 className="min-w-0 text-[0.9375rem] leading-[22px] font-semibold">
+            <h4 className="min-w-0 text-base leading-[22px] font-semibold">
               {item.number
                 ? intl.formatMessage(lm.numbered, {
                     number: (
@@ -226,7 +222,7 @@ function Item({
           <Tags item={item} phone={phone} time={time} length={length} />
           {full ? <Details item={item} name={name} latest={latest} agenda={agenda} actions={actions} /> : null}
           {item.access === 'TITLE' && !item.recused ? (
-            <p className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(lm.restrictedHint)}</p>
+            <p className="text-meta text-muted-foreground">{intl.formatMessage(lm.restrictedHint)}</p>
           ) : null}
           {item.access !== 'HIDDEN' ? <ItemDecisionLine itemId={item.id} /> : null}
           <ItemDeclarationNote item={item} />
@@ -271,17 +267,17 @@ function Tags({
       </span>
     ) : null,
     item.purpose && item.kind !== 'BREAK' && visible ? (
-      <Badge key="purpose" tone={item.purpose === 'DECISION' ? 'info' : 'neutral'} icon={null}>
+      <Badge key="purpose" tone="muted">
         {intl.formatMessage(pm[item.purpose])}
       </Badge>
     ) : null,
     visible && item.late !== 'NONE' ? (
-      <Badge key="late" tone="warn" icon={null}>
+      <Badge key="late" tone="warn">
         {intl.formatMessage(pm[item.late])}
       </Badge>
     ) : null,
     ...changes.map((c) => (
-      <Badge key={c} tone="warn" icon={null} className="print:hidden">
+      <Badge key={c} tone="warn" className="print:hidden">
         {c}
       </Badge>
     )),
@@ -291,7 +287,7 @@ function Tags({
       </Badge>
     ) : null,
     item.recused ? (
-      <Badge key="recused" tone="neutral" icon={null}>
+      <Badge key="recused" tone="neutral">
         {intl.formatMessage(item.myDeclaration?.state === 'AWAITING_RULING' ? lm.awaiting : lm.recused)}
       </Badge>
     ) : null,
@@ -305,7 +301,7 @@ function Tags({
     ) : null,
   ].filter(Boolean)
   if (!parts.length) return null
-  return <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[0.8125rem] text-text-2">{parts}</div>
+  return <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-meta text-text-2">{parts}</div>
 }
 
 /** What a reader who sees the item in full reads under its line. */
@@ -385,11 +381,8 @@ function Details({
           ) : null}
         </div>
       ) : null}
-      {refused ? (
-        <p role="alert" className="text-sm text-destructive">
-          {refused}
-        </p>
-      ) : null}
+      {/* Under its item, in the kit's "Not done" alert (owner feedback 2026-12-19). */}
+      <FormRefusal sentences={refused ? [refused] : []} />
     </>
   )
 }
@@ -434,12 +427,9 @@ function PaperList({
   const hidden = all ? 0 : Math.max(0, minutes.length - MINUTES_SHOWN)
   const shownMinutes = hidden ? minutes.slice(0, MINUTES_SHOWN) : minutes
   return (
-    <div className="flex flex-col items-start gap-1.5 print:hidden">
-      <ul
-        ref={list}
-        aria-label={intl.formatMessage(pmv.papersOf, { item: name })}
-        className="flex w-full flex-col rounded-lg border bg-background"
-      >
+    // The list's foot is the kit's (owner feedback 2026-12-19): "Show 9 more" on the right, inside the card.
+    <div className="flex w-full flex-col rounded-lg border bg-background print:hidden">
+      <ul ref={list} aria-label={intl.formatMessage(pmv.papersOf, { item: name })} className="flex w-full flex-col">
         {item.papers.map((paper) => (
           <Paper key={paper.id} paper={paper} item={item} actions={actions} />
         ))}
@@ -462,13 +452,9 @@ function PaperList({
             }
             badges={
               l.at ? null : l.state === 'APPROVED' ? (
-                <Badge tone="ok" icon={null}>
-                  {intl.formatMessage(lm.minutesApproved)}
-                </Badge>
+                <Badge tone="ok">{intl.formatMessage(lm.minutesApproved)}</Badge>
               ) : (
-                <Badge tone="neutral" icon={null}>
-                  {intl.formatMessage(lm.minutesDraft)}
-                </Badge>
+                <Badge tone="neutral">{intl.formatMessage(lm.minutesDraft)}</Badge>
               )
             }
           />
@@ -498,16 +484,13 @@ function PaperList({
         ))}
       </ul>
       {hidden ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="max-sm:min-h-11"
-          onClick={() => {
+        <ListFooter
+          hasMore
+          showMoreLabel={intl.formatMessage(mnv.previousMinutesMore, { count: hidden })}
+          onShowMore={() => {
             setAll(true)
           }}
-        >
-          {intl.formatMessage(mnv.previousMinutesMore, { count: hidden })}
-        </Button>
+        />
       ) : null}
     </div>
   )
@@ -588,13 +571,9 @@ function Paper({
                 {intl.formatMessage(pm.opened)}
               </Badge>
             ) : null}
-            {late ? (
-              <Badge tone="warn" icon={null}>
-                {late}
-              </Badge>
-            ) : null}
+            {late ? <Badge tone="warn">{late}</Badge> : null}
             {changes.map((f) => (
-              <Badge key={f} tone="warn" icon={null} className="print:hidden">
+              <Badge key={f} tone="warn" className="print:hidden">
                 {intl.formatMessage(lm[f])}
               </Badge>
             ))}

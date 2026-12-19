@@ -147,7 +147,10 @@ export function ActionsTab({ search, hash, go }: TabProps) {
           <Link
             to="/actions/$actionId"
             params={{ actionId: a.id }}
-            className={cn(!phone && 'truncate', 'font-medium hover:underline focus-visible:underline')}
+            className={cn(
+              !phone && 'truncate',
+              'font-medium underline-offset-4 hover:underline focus-visible:underline',
+            )}
           >
             {a.title}
           </Link>

@@ -8,7 +8,7 @@ import { Field } from '@/components/ui/field'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import type { DiffSpan } from './version-diff'
 import { useDiff } from './use-diff'
-import { TableScroll } from '@/components/page/TableScroll'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
 const m = defineMessages({
   title: { id: 'memo.compare.title', defaultMessage: 'Compare versions' },
@@ -149,32 +149,33 @@ export function CompareVersions({
           {older?.truncated || newer?.truncated ? (
             <p className="text-sm text-muted-foreground">{intl.formatMessage(m.truncated)}</p>
           ) : null}
-          <TableScroll className="mt-3 rounded-lg border">
-            <table className="w-full table-fixed border-collapse text-sm" aria-label={intl.formatMessage(m.title)}>
-              <thead className="bg-muted/40">
-                <tr>
-                  <th scope="col" className="border-b p-2 text-start font-medium">
+          {/* The kit's Table parts in a card of its own, as every hand-made table (owner feedback 2026-12-19). */}
+          <div className="mt-3 overflow-hidden rounded-lg border bg-card">
+            <Table className="table-fixed" aria-label={intl.formatMessage(m.title)}>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead scope="col" className="whitespace-normal">
                     {label(older)}
-                  </th>
-                  <th scope="col" className="border-b p-2 text-start font-medium">
+                  </TableHead>
+                  <TableHead scope="col" className="whitespace-normal">
                     {label(newer)}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {diff.rows.map((row, i) => (
-                  <tr key={i} className={row.changed ? 'bg-hover/40' : undefined}>
-                    <td className="border-e align-top p-2 leading-6 whitespace-pre-wrap break-words">
+                  <TableRow key={i} className={row.changed ? 'bg-hover/40 hover:bg-hover/40' : 'hover:bg-transparent'}>
+                    <TableCell className="border-e align-top leading-6 break-words whitespace-pre-wrap">
                       <Spans spans={row.left} side="left" />
-                    </td>
-                    <td className="align-top p-2 leading-6 whitespace-pre-wrap break-words">
+                    </TableCell>
+                    <TableCell className="align-top leading-6 break-words whitespace-pre-wrap">
                       <Spans spans={row.right} side="right" />
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </TableScroll>
+              </TableBody>
+            </Table>
+          </div>
         </>
       ) : older?.text != null && newer?.text != null ? (
         <p role="status" className="mt-4 text-sm text-muted-foreground">

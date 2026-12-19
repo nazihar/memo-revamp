@@ -39,13 +39,6 @@ export function displayName(intl: IntlShape, user: Pick<AdminUser, 'displayName'
   return self ? intl.formatMessage(umv.you, { name: user.displayName }) : user.displayName
 }
 
-/** Up to two letters for the avatar: the first of the first and last names. */
-export function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  const letters = parts.length > 1 ? [parts[0], parts[parts.length - 1]] : parts
-  return letters.map((p) => Array.from(p ?? '')[0] ?? '').join('')
-}
-
 /** A refused account action in words, for the dialog's "Not done"; a cancelled step-up says nothing. */
 export function userActionRefusal(intl: IntlShape, error: unknown): Refusal {
   if (problemType(error) === PROBLEM.stepUpRequired) return {}

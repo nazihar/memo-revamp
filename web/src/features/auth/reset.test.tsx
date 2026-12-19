@@ -28,7 +28,7 @@ describe('password reset (redesign E06 T6, the reset, sent, newpw and done scree
     const { container } = renderRoute('/reset-password')
     expect(await screen.findByRole('heading', { level: 1, name: 'Reset your password' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Email me a link' }))
-    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Enter your email.')
+    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Required.')
     expect(screen.getByLabelText('Email')).toHaveFocus()
     await expectNoA11yViolations(container)
 
@@ -53,7 +53,7 @@ describe('password reset (redesign E06 T6, the reset, sent, newpw and done scree
     expect(await screen.findByRole('alert')).toHaveTextContent('Too many requests.')
   })
 
-  it('reads the minimum from the organisation’s rules, and names it when the password is too short', async () => {
+  it('reads the minimum from the organisation’s rules, names it when the password is too short, and shows a refusal at the field', async () => {
     const user = userEvent.setup()
     server.use(
       passwordRulesHandler({ minLength: 15, maxLength: 128 }),
@@ -63,7 +63,7 @@ describe('password reset (redesign E06 T6, the reset, sent, newpw and done scree
             type: 'urn:memo:problem:validation',
             status: 400,
             title: 'x',
-            errors: [{ field: 'newPassword', code: 'TOO_SHORT', message: 'x', minLength: 15 }],
+            errors: [{ field: 'newPassword', code: 'BREACHED', message: 'x' }],
           },
           { status: 400 },
         ),
@@ -77,10 +77,16 @@ describe('password reset (redesign E06 T6, the reset, sent, newpw and done scree
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('button', { name: 'Set password' }))
-    expect(screen.getByLabelText('New password')).toHaveAccessibleDescription('Enter a password.')
+    expect(screen.getByLabelText('New password')).toHaveAccessibleDescription('Required.')
+    // The minimum is checked as the person types once they have submitted (owner feedback 2026-12-19).
     await user.type(screen.getByLabelText('New password'), 'fourteen chars')
+    expect(screen.getByLabelText('New password')).toHaveAccessibleDescription('At least 15 characters.')
+    // The server's refusal goes under the field, with the focus.
+    await user.type(screen.getByLabelText('New password'), '!')
     await user.click(screen.getByRole('button', { name: 'Set password' }))
-    expect(await screen.findByText('Use at least 15 characters.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('This password appears in known data breaches. Choose another one.'),
+    ).toBeInTheDocument()
     expect(screen.getByLabelText('New password')).toHaveFocus()
   })
 

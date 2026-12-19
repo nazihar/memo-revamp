@@ -1,6 +1,7 @@
+import { useSelector } from '@tanstack/react-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { CircleCheck, Clock3, Eye, Lock, Pencil, Send, TriangleAlert, type LucideIcon } from 'lucide-react'
-import { useCallback, useId, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import {
   getAgendaDraftOptions,
@@ -19,7 +20,7 @@ import { ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ComboboxSelect } from '@/components/ui/combobox'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { FormRefusal, required, useAppForm, useFormSubmit, type Refusal } from '@/components/ui/form'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { usePhone } from '@/lib/use-media-query'
@@ -33,7 +34,7 @@ import { duration, timeIn, type Draft } from './draft'
 import { ItemSheet } from './ItemSheet'
 import { ap, apt, apv } from './messages'
 import { PreviewDialog } from './Preview'
-import { agendaRefusal } from './problems'
+import { agendaFieldProblems, agendaRefusal } from './problems'
 import { PublishDialog } from './PublishDialog'
 import { useMove, usePlacing } from './hooks'
 import { Tray } from './Tray'
@@ -45,6 +46,7 @@ import {
   type Person,
   type SheetTab,
 } from './useAgenda'
+import { PageTitle } from '@/components/page/PageHeader'
 
 /**
  * `/meetings/$meetingId/agenda`: the agenda builder (flow O) for the committee's secretaries, read by its chair (flow
@@ -170,12 +172,12 @@ function Header({ children }: { children?: ReactNode }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-            <h1 id="agenda-title" dir="auto" className="text-xl font-semibold tracking-tight">
+            <PageTitle id="agenda-title" dir="auto">
               {intl.formatMessage(apv.pageTitle, { name })}
-            </h1>
+            </PageTitle>
             <Badge tone={state.tone}>{state.label}</Badge>
           </div>
-          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.8125rem] text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-meta text-muted-foreground">
             {meta.map((part, i) => (
               <span key={part} className="contents">
                 {i > 0 ? <span aria-hidden="true" className="before:content-['·']" /> : null}
@@ -190,7 +192,10 @@ function Header({ children }: { children?: ReactNode }) {
   )
 }
 
-/** O1: "How would you like to start?" — the committee's standard agenda, or a copy of an earlier meeting. */
+/**
+ * O1: "How would you like to start?" — the committee's standard agenda, or a copy of an earlier meeting. The kit's form
+ * (owner feedback 2026-12-19): the meeting to copy is required while copying, and a refusal shows in "Not done".
+ */
 function StartChooser() {
   const intl = useIntl()
   const terms = useTerms()
@@ -206,30 +211,32 @@ function StartChooser() {
   const others = (earlier.data?.items ?? [])
     .filter((m) => m.id !== meeting.id)
     .sort((a, b) => b.startsAt.localeCompare(a.startsAt))
-  const howId = useId()
-  const [from, setFrom] = useState<'TEMPLATE' | 'MEETING'>('TEMPLATE')
-  const [source, setSource] = useState('')
-  const [refusal, setRefusal] = useState<string>()
-  const [busy, setBusy] = useState(false)
-  const chosen = (source === '' ? others[0]?.id : source) ?? ''
+  const form = useAppForm<{ from: 'TEMPLATE' | 'MEETING'; meetingId: string }>({
+    defaultValues: { from: 'TEMPLATE', meetingId: '' },
+  })
+  const { ref, submit, busy, notDone } = useFormSubmit(form)
+  const from = useSelector(form.store, (s) => s.values.from)
+  // The latest earlier meeting until another is chosen.
+  const chosen = (value: string) => (value === '' ? others[0]?.id : value) ?? ''
   const standard = (draft.template?.sections ?? []).flatMap((s) => [s.title, ...(s.items ?? []).map((i) => i.title)])
 
-  const start = async () => {
-    setBusy(true)
-    setRefusal(undefined)
+  const start = async (values: { from: 'TEMPLATE' | 'MEETING'; meetingId: string }): Promise<Refusal | undefined> => {
     try {
       const { data } = await startAgenda({
         path: { meetingId: meeting.id },
         headers: { 'Idempotency-Key': newIdempotencyKey() },
-        body: from === 'TEMPLATE' ? { from } : { from, meetingId: chosen },
+        body:
+          values.from === 'TEMPLATE'
+            ? { from: values.from }
+            : { from: values.from, meetingId: chosen(values.meetingId) },
         throwOnError: true,
       })
       queryClient.setQueryData(getAgendaDraftQueryKey({ path: { meetingId: meeting.id } }), data)
+      return undefined
     } catch (problem) {
-      setRefusal(agendaRefusal(intl, terms, problem))
       await queryClient.invalidateQueries({ queryKey: getAgendaDraftQueryKey({ path: { meetingId: meeting.id } }) })
-    } finally {
-      setBusy(false)
+      const fields = agendaFieldProblems(intl, terms, problem)
+      return fields.meetingId ? { fields: { meetingId: fields.meetingId } } : agendaRefusal(intl, terms, problem)
     }
   }
 
@@ -240,77 +247,79 @@ function StartChooser() {
         <p>{intl.formatMessage(ap.notStartedYet)}</p>
       ) : (
         <form
+          ref={ref}
           noValidate
           className="flex max-w-2xl flex-col gap-4 rounded-lg border bg-card p-4"
           onSubmit={(e) => {
             e.preventDefault()
-            void start()
+            void submit(start)
           }}
         >
-          <fieldset className="flex flex-col gap-3">
-            <legend id={howId} className="mb-2 text-[0.9375rem] font-semibold">
-              {intl.formatMessage(ap.howToStart)}
-            </legend>
-            <RadioGroup
-              aria-labelledby={howId}
-              value={from}
-              onValueChange={(next) => {
-                setFrom(String(next) === 'MEETING' ? 'MEETING' : 'TEMPLATE')
-              }}
-              className="gap-3"
-            >
-              <label className="flex items-start gap-3">
-                <RadioGroupItem value="TEMPLATE" className="mt-0.5" />
-                <span className="flex flex-col gap-1">
-                  <span className="font-medium">{intl.formatMessage(apt.fromTemplate, terms)}</span>
-                  {standard.length ? (
-                    <span className="text-sm text-muted-foreground">{standard.join(' · ')}</span>
-                  ) : null}
-                </span>
-              </label>
-              <label className="flex items-start gap-3">
-                <RadioGroupItem value="MEETING" className="mt-0.5" disabled={!others.length} />
-                <span className="flex flex-col gap-1">
-                  <span className="font-medium">{intl.formatMessage(ap.fromMeeting)}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {intl.formatMessage(others.length ? ap.fromMeetingHint : ap.noEarlier)}
-                  </span>
-                </span>
-              </label>
-            </RadioGroup>
-            {from === 'MEETING' ? (
-              <div className="ms-7 flex flex-col gap-1.5">
-                <label htmlFor="agenda-source" className="text-sm font-medium">
-                  {intl.formatMessage(ap.copyFrom)}
-                </label>
-                <ComboboxSelect
-                  id="agenda-source"
-                  className="w-80 max-w-full"
-                  value={chosen || null}
-                  onValueChange={(next) => {
-                    if (next !== null) setSource(next)
-                  }}
-                  options={others.map((m) => ({
-                    value: m.id,
-                    label: intl.formatMessage(apv.meetingOption, {
-                      name: meetingName(m),
-                      date: intl.formatDate(m.startsAt, { dateStyle: 'medium', timeZone: m.timeZone }),
-                    }),
-                  }))}
-                  searchLabel={intl.formatMessage(ap.searchMeetings)}
-                  emptyText={intl.formatMessage(ap.noMeetingsFound)}
-                />
-              </div>
-            ) : null}
-          </fieldset>
-          {refusal ? (
-            <p
-              role="alert"
-              className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive"
-            >
-              {refusal}
-            </p>
-          ) : null}
+          <form.AppField name="from">
+            {(field) => (
+              // Two choices, one always chosen: neither required nor optional.
+              <field.RadioField
+                label={intl.formatMessage(ap.howToStart)}
+                labelClassName="mb-1 text-base font-semibold"
+                listClassName="gap-3"
+                options={[
+                  {
+                    value: 'TEMPLATE',
+                    label: <span className="font-medium">{intl.formatMessage(apt.fromTemplate, terms)}</span>,
+                    detail: standard.length ? standard.join(' · ') : undefined,
+                  },
+                  {
+                    value: 'MEETING',
+                    label: <span className="font-medium">{intl.formatMessage(ap.fromMeeting)}</span>,
+                    detail: intl.formatMessage(others.length ? ap.fromMeetingHint : ap.noEarlier),
+                    disabled: !others.length,
+                  },
+                ]}
+                after={
+                  from === 'MEETING' ? (
+                    <form.AppField
+                      name="meetingId"
+                      validators={{
+                        onDynamic: ({ value, fieldApi }) =>
+                          fieldApi.form.getFieldValue('from') === 'MEETING'
+                            ? required({ value: chosen(value) })
+                            : undefined,
+                      }}
+                    >
+                      {(meetingField) => (
+                        <meetingField.CustomField
+                          label={intl.formatMessage(ap.copyFrom)}
+                          required
+                          className="ms-7 mt-1"
+                        >
+                          {(p) => (
+                            <ComboboxSelect
+                              {...p}
+                              className="w-80 max-w-full"
+                              value={chosen(meetingField.state.value) || null}
+                              onValueChange={(next) => {
+                                if (next !== null) meetingField.handleChange(next)
+                              }}
+                              options={others.map((m) => ({
+                                value: m.id,
+                                label: intl.formatMessage(apv.meetingOption, {
+                                  name: meetingName(m),
+                                  date: intl.formatDate(m.startsAt, { dateStyle: 'medium', timeZone: m.timeZone }),
+                                }),
+                              }))}
+                              searchLabel={intl.formatMessage(ap.searchMeetings)}
+                              emptyText={intl.formatMessage(ap.noMeetingsFound)}
+                            />
+                          )}
+                        </meetingField.CustomField>
+                      )}
+                    </form.AppField>
+                  ) : null
+                }
+              />
+            )}
+          </form.AppField>
+          <FormRefusal sentences={notDone} />
           <div>
             <Button type="submit" disabled={busy}>
               {intl.formatMessage(ap.start)}
@@ -397,14 +406,8 @@ function BuilderBody() {
       <CopyReport />
       <ChairPanel />
       <LatePapers />
-      {refusal ? (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive"
-        >
-          {refusal}
-        </p>
-      ) : null}
+      {/* A refused move or placement (a drag, a menu, "Add to agenda"): the kit's alert (owner feedback 2026-12-19). */}
+      <FormRefusal sentences={refusal ? [refusal] : []} />
       <AgendaDnd draft={draft} onMove={(body) => void move(body)} onPlace={placeDropped}>
         {/* One column on phones and narrow screens, Ready for an agenda first on phones; beside the agenda from 1024 px. */}
         <div
@@ -552,7 +555,7 @@ function Banner() {
           <Icon className="size-[18px] max-sm:size-4" />
         </span>
         <div className="flex min-w-0 flex-[1_1_16rem] flex-col gap-0.5">
-          <p className="text-[0.9375rem] leading-[22px] font-semibold max-sm:text-sm max-sm:leading-5">{model.title}</p>
+          <p className="text-base leading-[22px] font-semibold max-sm:text-sm max-sm:leading-5">{model.title}</p>
           <p className="text-sm text-text-2">{model.line}</p>
         </div>
         {model.record ? (
@@ -623,7 +626,7 @@ function Facts({ edge }: { edge: string }) {
   return (
     <ul
       aria-label={intl.formatMessage(bm.facts)}
-      className={cn('flex flex-wrap gap-x-5 gap-y-1.5 border-t pt-2.5 text-[0.8125rem] text-text-2', edge)}
+      className={cn('flex flex-wrap gap-x-5 gap-y-1.5 border-t pt-2.5 text-meta text-text-2', edge)}
     >
       {facts.map((f) => (
         <li key={f.label}>

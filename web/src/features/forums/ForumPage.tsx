@@ -14,6 +14,7 @@ import { LoadingState, pageStateFor } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
+import { Count } from '@/components/ui/count'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { holds, useMyAccess } from '@/features/access/access'
 import { ao } from '@/features/actions/officer/messages'
@@ -32,11 +33,14 @@ import { ChangeRoleDialog, EndDialog, RenewDialog, WithdrawDialog } from './Memb
 import { MembersTab } from './MembersTab'
 import { MemberSheet } from './MemberSheet'
 import { fm, fmt, fmv } from './messages'
-import { sm, smv } from './submission-messages'
+import { sm } from './submission-messages'
 import { seesPapers } from './submissions'
 import { openPapersOptions } from './papers'
 import { SubmissionsTab } from './SubmissionsTab'
 import { today } from './shared'
+
+/** Between a tab's name and its count, so the tab's name reads "Papers 2" (as the admin list's tabs). */
+const SPACE = ' '
 
 /** What a row menu or the page menu opened. */
 export type MemberAction = 'renew' | 'changeRole' | 'edit' | 'end' | 'withdraw'
@@ -222,7 +226,9 @@ export function ForumPage({
           <TabsTrigger value="meetings">{intl.formatMessage(mm.tab)}</TabsTrigger>
           {officer ? (
             <TabsTrigger value="submissions">
-              {waiting ? intl.formatMessage(smv.tabCount, { count: waiting }) : intl.formatMessage(sm.tab)}
+              {intl.formatMessage(sm.tab)}
+              {waiting ? SPACE : null}
+              {waiting ? <Count>{intl.formatNumber(waiting)}</Count> : null}
             </TabsTrigger>
           ) : null}
           {decisions ? <TabsTrigger value="resolutions">{intl.formatMessage(fm.tabDecisions)}</TabsTrigger> : null}
@@ -243,7 +249,7 @@ export function ForumPage({
           />
         </TabsContent>
         <TabsContent value="meetings" className="pt-4">
-          <MeetingsTab forum={f} policy={policy.data} />
+          <MeetingsTab forum={f} />
         </TabsContent>
         {officer ? (
           <TabsContent value="submissions" className="pt-4">

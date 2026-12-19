@@ -32,10 +32,10 @@ const API = `${API_ORIGIN}/api/v1`
 const BRC = '01900000-0000-7000-8000-00000000b0c1'
 const MCC = '01900000-0000-7000-8000-00000000b0c2'
 
-/** Chooses [option] in the Select or Combobox named [name] (redesign E02 T3): its trigger, then the option. */
+/** Opens the filter button [name] and picks [option] (one choice: the popover closes). */
 async function choose(user: UserEvent, name: string, option: string) {
-  await user.click(screen.getByRole('combobox', { name }))
-  await user.click(await screen.findByRole('option', { name: option }))
+  await user.click(toolbar().getByRole('button', { name }))
+  await user.click(await screen.findByRole('radio', { name: option }))
 }
 
 const scope: RegisterScopeView = {
@@ -236,7 +236,7 @@ const rowsOf = async () =>
 /** The line over the table that says how many were found, in which order (announced as it changes). */
 const summary = (text: string | RegExp) => screen.findByText(text, {}, { timeout: 5000 })
 const toolbar = () => within(screen.getByRole('search', { name: 'Search and filter decisions' }))
-const words = () => screen.getByRole('searchbox', { name: 'Words, a resolution number or a memo number' })
+const words = () => screen.getByRole('searchbox', { name: 'Search decisions' })
 
 const created = vi.fn(() => 'blob:register')
 
@@ -259,7 +259,7 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
     const bodies = searchHandler()
     const { container } = renderRoute('/decisions')
 
-    expect(partsForPath('/decisions')).toEqual(['decisionRegister'])
+    expect(partsForPath('/decisions')).toEqual(['listKit', 'decisionRegister'])
     expect(await screen.findByRole('heading', { level: 1, name: 'Decisions' }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByText('Search decisions and resolutions of the committees you can see.')).toBeInTheDocument()
     // In the menu for a seat in office.
@@ -340,13 +340,9 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
     await summary('1 decision · newest first')
 
     await user.click(toolbar().getByRole('button', { name: 'Date' }))
-    await user.type(await screen.findByLabelText('From'), '2026-01-01{Enter}')
+    await user.type(await screen.findByRole('textbox', { name: 'Date' }), '2026-01-01 – 2026-12-31{Enter}')
     await waitFor(() => {
-      expect(bodies.at(-1)?.from).toBe('2026-01-01')
-    })
-    await user.type(screen.getByLabelText('To'), '2026-12-31{Enter}')
-    await waitFor(() => {
-      expect(bodies.at(-1)?.to).toBe('2026-12-31')
+      expect([bodies.at(-1)?.from, bodies.at(-1)?.to]).toEqual(['2026-01-01', '2026-12-31'])
     })
     await user.keyboard('{Escape}')
     await waitFor(() => {
@@ -360,9 +356,10 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
       expect(toolbar().getByRole('button', { name: 'Resolutions only' })).toHaveAttribute('aria-pressed', 'true')
     })
 
-    await user.click(toolbar().getByRole('button', { name: 'More filters' }))
-    const more = await screen.findByRole('dialog', { name: 'More filters' })
-    await user.click(within(more).getByRole('checkbox', { name: 'With dissent' }))
+    // The other filters are filter buttons of their own (owner feedback 2026-12-19: no More filters popover).
+    await user.click(toolbar().getByRole('button', { name: 'Only those' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'With dissent' }))
+    await user.keyboard('{Escape}')
     await choose(user, 'Memo type', 'Credit proposal')
     await choose(user, 'State', 'Minutes approved')
     await waitFor(() => {
@@ -378,8 +375,9 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
         limit: 50,
       })
     })
-    await user.keyboard('{Escape}')
-    expect(toolbar().getByRole('button', { name: 'More filters (3)' })).toBeInTheDocument()
+    expect(toolbar().getByRole('button', { name: 'Only those: With dissent' })).toBeInTheDocument()
+    expect(toolbar().getByRole('button', { name: 'Memo type: Credit proposal' })).toBeInTheDocument()
+    expect(toolbar().getByRole('button', { name: 'State: Minutes approved' })).toBeInTheDocument()
     expect(router.state.location.search).toMatchObject({ committee: BRC, outcome: 'APPROVED_WITH_CONDITIONS' })
     expect(
       screen.getByText(
@@ -401,26 +399,18 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
     expect(toolbar().getByRole('button', { name: 'Committee' })).toBeInTheDocument()
   })
 
-  it('says an end date before the start at the field, without searching', async () => {
+  it('takes a period typed last day first as the same period', async () => {
     const user = userEvent.setup()
     scopeHandler()
     const bodies = searchHandler()
     renderRoute('/decisions')
     await summary('3 decisions · newest first')
     await user.click(toolbar().getByRole('button', { name: 'Date' }))
-    await user.type(await screen.findByLabelText('From'), '2026-06-01')
+    await user.type(await screen.findByRole('textbox', { name: 'Date' }), '2026-06-01 – 2026-01-01{Enter}')
     await waitFor(() => {
-      expect(bodies.at(-1)).toEqual({ from: '2026-06-01', limit: 50 })
+      expect(bodies.at(-1)).toEqual({ from: '2026-01-01', to: '2026-06-01', limit: 50 })
     })
-    const searched = bodies.length
-    await user.type(screen.getByLabelText('To'), '2026-01-01')
-    await user.tab()
-    await waitFor(() => {
-      expect(screen.getByLabelText('To')).toHaveAccessibleDescription(
-        'The end date must be on or after the start date.',
-      )
-    })
-    expect(bodies).toHaveLength(searched)
+    expect(screen.getByRole('textbox', { name: 'Date' })).not.toHaveAttribute('aria-invalid')
   })
 
   it('finds a resolution by its number, keeping the words in the address fragment only, and checks the numbers', async () => {
@@ -691,8 +681,9 @@ describe('exporting for auditors (flow AT)', () => {
 
     await user.click(within(dialog).getByRole('radio', { name: 'Spreadsheet (.xlsx)' }))
     await user.click(within(dialog).getByRole('button', { name: 'Download' }))
+    // The server's refusal is the kit's "Not done" alert above the buttons (owner feedback 2026-12-19).
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-      /^You have exported 5 times in the last hour\. Please try again at .+\.$/,
+      /^Not done\s*You have exported 5 times in the last hour\. Please try again at .+\.$/,
     )
 
     answer = () =>

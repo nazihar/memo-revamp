@@ -1,16 +1,15 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
 import { acceptInvitation, lookUpInvitation } from '@/api/generated/sdk.gen'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
-import { AuthHeading, FormAlert } from './AuthLayout'
+import { AuthForm, AuthHeading, FormAlert } from './AuthLayout'
 import { takeLinkToken } from './link-token'
-import { passwordHint, passwordMissing, passwordProblemMessage, usePasswordRules } from './password-messages'
+import { newPasswordCheck, passwordHint, passwordProblemMessage, usePasswordRules } from './password-messages'
 import { pathForState, refreshSession } from './session'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { useAppForm, type Refusal } from '@/components/ui/form'
 
 const messages = defineMessages<{
   title: { organisation: string }
@@ -48,12 +47,8 @@ export function InvitationPage() {
   const queryClient = useQueryClient()
   const rules = usePasswordRules()
   const [token] = useState(takeLinkToken)
-  const [password, setPassword] = useState('')
-  const [fieldError, setFieldError] = useState<string>()
-  const [alert, setAlert] = useState<string>()
+  const form = useAppForm({ defaultValues: { password: '' } })
   const [expired, setExpired] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const field = useRef<HTMLInputElement>(null)
   const lookup = useMutation({
     mutationFn: (value: string) => lookUpInvitation({ body: { token: value }, throwOnError: true }).then((r) => r.data),
   })
@@ -66,31 +61,18 @@ export function InvitationPage() {
     lookUpNow(token)
   }, [token, lookUpNow])
 
-  const submit = async (e: SyntheticEvent) => {
-    e.preventDefault()
-    if (!token || busy) return
-    setAlert(undefined)
-    if (password.length === 0) {
-      setFieldError(passwordMissing(intl))
-      field.current?.focus()
-      return
-    }
-    setFieldError(undefined)
-    setBusy(true)
+  const accept = async ({ password }: { password: string }): Promise<Refusal | undefined> => {
     try {
-      const { data } = await acceptInvitation({ body: { token, password }, throwOnError: true })
+      const { data } = await acceptInvitation({ body: { token: token ?? '', password }, throwOnError: true })
       await refreshSession(queryClient, data)
       await navigate({ to: pathForState(data.state) ?? '/login' })
     } catch (err) {
       const fieldProblem = isProblem(err) ? err.errors?.find((f) => f.field === 'password') : undefined
-      if (fieldProblem) {
-        setFieldError(passwordProblemMessage(intl, fieldProblem, rules))
-        field.current?.focus()
-      } else if (problemType(err) === PROBLEM.rateLimited) setAlert(intl.formatMessage(messages.tooMany))
-      else setExpired(true)
-    } finally {
-      setBusy(false)
+      if (fieldProblem) return { fields: { password: passwordProblemMessage(intl, fieldProblem, rules) } }
+      if (problemType(err) === PROBLEM.rateLimited) return intl.formatMessage(messages.tooMany)
+      setExpired(true)
     }
+    return undefined
   }
 
   // Too many lookups is not an invalid link: say so, or people ask for new invitations that would not help.
@@ -124,32 +106,19 @@ export function InvitationPage() {
         title={intl.formatMessage(messages.title, { organisation: invitation.organisation })}
         lead={intl.formatMessage(messages.lead, { name: invitation.displayName, email: invitation.email })}
       />
-      <FormAlert>{alert}</FormAlert>
-      <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-        <Field
-          label={intl.formatMessage(messages.password)}
-          hint={passwordHint(intl, rules)}
-          required
-          error={fieldError}
-        >
-          {(p) => (
-            <Input
-              {...p}
-              ref={field}
-              name="password"
+      <AuthForm form={form} submitLabel={intl.formatMessage(messages.accept)} onSubmit={accept}>
+        <form.AppField name="password" validators={{ onDynamic: newPasswordCheck(rules) }}>
+          {(field) => (
+            <field.TextField
+              label={intl.formatMessage(messages.password)}
+              hint={passwordHint(intl, rules)}
+              required
               type="password"
               autoComplete="new-password"
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value)
-              }}
             />
           )}
-        </Field>
-        <Button type="submit" size="lg" aria-busy={busy || undefined}>
-          {intl.formatMessage(messages.accept)}
-        </Button>
-      </form>
+        </form.AppField>
+      </AuthForm>
     </>
   )
 }

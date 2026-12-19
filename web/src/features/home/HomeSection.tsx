@@ -28,7 +28,7 @@ export function HomeSection({
   return (
     <section aria-labelledby={id} className={cn('flex min-w-0 flex-col gap-2', className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={id} className="text-sm font-semibold">
+        <h2 id={id} className="text-base font-semibold">
           {title}
         </h2>
         {link}
@@ -43,7 +43,7 @@ export function HeaderLink({ children, ...props }: LinkProps & { children: React
   return (
     <Link
       {...props}
-      className="-my-1 inline-flex min-h-6 items-center text-[0.8125rem] font-medium underline-offset-4 hover:underline touch:-my-3 touch:min-h-11"
+      className="-my-1 inline-flex min-h-6 items-center text-meta font-medium underline-offset-4 hover:underline touch:-my-3 touch:min-h-11"
     >
       {children}
     </Link>
@@ -82,5 +82,5 @@ export function CardError({ title, error, onRetry }: { title: string; error: unk
 
 /** A card with nothing in it: one muted line in the card's frame. */
 export function CardEmpty({ children }: { children: ReactNode }) {
-  return <p className={cn(CARD_LIST, 'px-4 py-3 text-[0.8125rem] text-muted-foreground')}>{children}</p>
+  return <p className={cn(CARD_LIST, 'px-4 py-3 text-meta text-muted-foreground')}>{children}</p>
 }

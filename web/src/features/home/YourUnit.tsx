@@ -123,7 +123,7 @@ function Full({ data, name, to }: { data: ApprovalsDashboard; name: string; to: 
           ))}
         </ul>
       </div>
-      <Link {...to} className="-mx-4 border-t border-hover px-4 py-2.5 text-[0.8125rem] hover:bg-accent touch:min-h-11">
+      <Link {...to} className="-mx-4 border-t border-hover px-4 py-2.5 text-meta hover:bg-accent touch:min-h-11">
         {worstLine(intl, f.worst)}
       </Link>
     </div>
@@ -139,7 +139,7 @@ function Compact({ data, to }: { data: ApprovalsDashboard; to: DashboardLink }) 
         {intl.formatMessage(hmv.unitLine, { waiting: f.waiting, overdue: f.overdue, old: f.old })}
       </span>
       <Bar buckets={f.buckets} total={f.waiting} />
-      <span className="text-[0.8125rem] text-text-2">{worstLine(intl, f.worst)}</span>
+      <span className="text-meta text-text-2">{worstLine(intl, f.worst)}</span>
     </Link>
   )
 }
@@ -149,7 +149,7 @@ function Figure({ term, value, danger = false }: { term: string; value: number; 
   return (
     <div className="flex flex-col gap-0.5">
       <dt className="text-xs text-muted-foreground">{term}</dt>
-      <dd className={cn('text-xl leading-6.5 font-semibold tabular-nums', danger && 'text-status-danger-fg')}>
+      <dd className={cn('text-2xl font-semibold tabular-nums', danger && 'text-status-danger-fg')}>
         {intl.formatNumber(value)}
       </dd>
     </div>

@@ -14,6 +14,7 @@ import { INBOX_TABS, inboxSearch, tabOf, type InboxSearch, type InboxTab } from 
 import { useInboxSummary } from './summary'
 import { TABS, type TabProps } from './tabs'
 import { useTeamAccess } from './team-access'
+import { Count } from '@/components/ui/count'
 
 /**
  * `/inbox` (redesign E04 design §4.1; tabs of 2026-12-14): the header, then the tabs in the board's order, segmented (pills that scroll on
@@ -84,14 +85,7 @@ export function InboxPage({ search, hash }: { search: InboxSearch; hash: string 
                 aria-label={count ? intl.formatMessage(fmv.tabCount, { tab: label(t), count }) : undefined}
               >
                 {label(t)}
-                {count ? (
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-chip px-[5px] text-[11px] font-medium text-text-2 tabular-nums"
-                  >
-                    {intl.formatNumber(count)}
-                  </span>
-                ) : null}
+                {count ? <Count aria-hidden="true">{intl.formatNumber(count)}</Count> : null}
               </TabsTrigger>
             )
           })}

@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSelector } from '@tanstack/react-form'
 import { ChevronDown, Plus, X } from 'lucide-react'
-import { useId, useRef, useState, type ReactNode, type SyntheticEvent } from 'react'
-import { useIntl } from 'react-intl'
+import { useId, useRef, useState, type ReactNode } from 'react'
+import { defineMessages, useIntl } from 'react-intl'
 import { listForumMeetingsOptions, listReferTargetsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { recordItemDecision } from '@/api/generated/sdk.gen'
 import type {
@@ -13,15 +14,24 @@ import type {
 } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog } from '@/components/ui/dialog'
-import { ComboboxSelect } from '@/components/ui/combobox'
-import { DatePicker } from '@/components/ui/date-picker'
+import { FieldError } from '@/components/ui/field'
+import {
+  all,
+  atMost,
+  formatFormError,
+  FormRefusal,
+  required,
+  useAppForm,
+  useFieldContext,
+  useFormSubmit,
+  type AppForm,
+  type FormError,
+  type Refusal,
+} from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { TimeInput } from '@/components/ui/time-input'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
+import { RadioField } from '@/components/ui/radio-field'
 import { useToast } from '@/components/ui/toast-context'
 import { localTime } from '@/features/meetings/attendance/words'
 import { NotQuorateNotice, QuorumOverrideDialog } from '@/features/meetings/attendance/QuorumOverrideDialog'
@@ -34,6 +44,10 @@ import {
   decisionRefusal,
   fieldProblems,
   itemShort,
+  MAX_CONDITION,
+  MAX_DISSENT_REASON,
+  MAX_REASON,
+  MAX_TEXT,
   refreshDecisions,
   shortfall,
   voters,
@@ -43,21 +57,25 @@ import {
   type Person,
 } from './shared'
 
-/** The longest texts the server takes (design §1.1). */
-const MAX_TEXT = 4000
-const MAX_CONDITION = 1000
-const MAX_CONDITIONS = 20
-const MAX_REASON = 500
-const MAX_DISSENT_REASON = 1000
+/** The kit's "(optional)" for the two sections that open with a button (they are not fields, so no `optional` prop). */
+const kit = defineMessages({ optional: { id: 'form.optional', defaultMessage: '(optional)' } })
 
-type Named = 'DISSENT' | 'ABSTAIN'
-/** The per-person choice that names nobody: they agreed (a radio needs a value of its own). */
-const AGREED = 'AGREED'
+const MAX_CONDITIONS = 20
+
+/** A person's part in the decision: they agreed (named nowhere), dissented or abstained. */
+type PersonKind = 'AGREED' | 'DISSENT' | 'ABSTAIN'
+const AGREED: PersonKind = 'AGREED'
 const DEFER_MODES = ['next', 'date', 'meeting'] as const
 type DeferMode = (typeof DEFER_MODES)[number]
 
-interface Draft {
-  outcome: OutcomeKind | undefined
+interface Votes {
+  for: string
+  against: string
+  abstain: string
+}
+
+interface Values {
+  outcome: OutcomeKind | ''
   text: string
   conditions: string[]
   validUntil: string
@@ -66,12 +84,9 @@ interface Draft {
   deferMeetingId: string
   referToForumId: string
   referReason: string
-  voteOpen: boolean
-  votesFor: string
-  votesAgainst: string
-  votesAbstain: string
-  peopleOpen: boolean
-  named: Record<string, { kind: Named; reason: string }>
+  votes: Votes
+  /** The people named (or once named), by id; a person who is not here agreed. */
+  people: Record<string, { kind: PersonKind; reason: string }>
   ratifiesDecisionId: string
   time: string
   reason: string
@@ -85,15 +100,23 @@ const count = (text: string): number | null => {
   return Number.isInteger(n) && n >= 0 ? n : null
 }
 
+/** A count typed that is not a whole number of 0 or more. */
+const notCount = (text: string): boolean => text.trim() !== '' && count(text) == null
+
 /** The form filled from [decision] (a correction), or empty with the item's resolution sought (a first record). */
-function draftOf(item: PanelItem, decision: DecisionResponse | undefined, timeZone: string, startedAt?: string): Draft {
-  const named: Draft['named'] = {}
-  for (const d of decision?.dissent ?? []) named[d.person.id] = { kind: 'DISSENT', reason: d.reason ?? '' }
-  for (const a of decision?.abstentions ?? []) named[a.id] = { kind: 'ABSTAIN', reason: '' }
+function valuesOf(
+  item: PanelItem,
+  decision: DecisionResponse | undefined,
+  timeZone: string,
+  startedAt?: string,
+): Values {
+  const people: Values['people'] = {}
+  for (const d of decision?.dissent ?? []) people[d.person.id] = { kind: 'DISSENT', reason: d.reason ?? '' }
+  for (const a of decision?.abstentions ?? []) people[a.id] = { kind: 'ABSTAIN', reason: '' }
   const vote = decision?.vote
   const deferTo = decision?.deferTo
   return {
-    outcome: decision?.outcome,
+    outcome: decision?.outcome ?? '',
     text: decision ? (decision.text ?? '') : (item.resolutionSought ?? ''),
     conditions: decision?.conditions.length ? [...decision.conditions] : [''],
     validUntil: decision?.validUntil ?? '',
@@ -102,12 +125,12 @@ function draftOf(item: PanelItem, decision: DecisionResponse | undefined, timeZo
     deferMeetingId: deferTo?.meetingId ?? '',
     referToForumId: decision?.referToForumId ?? '',
     referReason: decision?.referReason ?? '',
-    voteOpen: vote?.mode === 'VOTE',
-    votesFor: vote?.votesFor != null ? String(vote.votesFor) : '',
-    votesAgainst: vote?.votesAgainst != null ? String(vote.votesAgainst) : '',
-    votesAbstain: vote?.votesAbstain != null ? String(vote.votesAbstain) : '',
-    peopleOpen: Object.keys(named).length > 0,
-    named,
+    votes: {
+      for: vote?.votesFor != null ? String(vote.votesFor) : '',
+      against: vote?.votesAgainst != null ? String(vote.votesAgainst) : '',
+      abstain: vote?.votesAbstain != null ? String(vote.votesAbstain) : '',
+    },
+    people,
     ratifiesDecisionId: decision?.ratifiesDecisionId ?? '',
     time: decision ? localTime(decision.decidedAt, timeZone) : startedAt ? localTime(startedAt, timeZone) : '',
     reason: '',
@@ -121,8 +144,12 @@ function draftOf(item: PanelItem, decision: DecisionResponse | undefined, timeZo
  * present and able to vote"), dissent and abstentions chosen from the people present who may vote (a person who declared
  * an interest is not offered), who took no part, what this decision ratifies, the time the item was taken once the
  * meeting is held, and for a correction its reason. Not quorate ([quorum]): the button gives way to "Record without a
- * quorum…" (E05's dialog). After the memo has moved on the outcome stays as it is ([decision] RELEASED). Refusals are
- * said in words, at the field when they are about one.
+ * quorum" (E05's dialog), which checks the form first. After the memo has moved on the outcome stays as it is
+ * ([decision] RELEASED).
+ *
+ * The kit's form (owner feedback 2026-12-19): checked on submit, then on every change; "Required." and the kit's other
+ * words under each field (the conditions, the vote and the people are groups with their error under them); focus on
+ * the first error; a refusal under its field or in the "Not done" alert above the buttons.
  *
  * A first record sits in the item's panel; a correction ([sheet]) is a side sheet on desktop and a tall bottom sheet on
  * phones (redesign E09 decision 5), with every field as above, its buttons in the sheet's footer and [lead] (the item's
@@ -168,222 +195,178 @@ export function DecisionForm({
   const formId = useId()
   const correcting = decision != null
   const held = meeting.status !== 'IN_PROGRESS'
-  const [draft, setDraft] = useState<Draft>(() => draftOf(item, decision, meeting.timeZone, startedAt))
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [refusal, setRefusal] = useState<string>()
+  const form = useAppForm<Values>({ defaultValues: valuesOf(item, decision, meeting.timeZone, startedAt) })
+  const { ref, submit, busy, notDone } = useFormSubmit(form)
+  const values = useSelector(form.store, (s) => s.values)
+  const [voteOpen, setVoteOpen] = useState(decision?.vote?.mode === 'VOTE')
+  const [peopleOpen, setPeopleOpen] = useState(Object.keys(values.people).length > 0)
   const [notQuorate, setNotQuorate] = useState<{ present: number; needed: number }>()
   const [overriding, setOverriding] = useState(false)
   const [returnToDraft, setReturnToDraft] = useState(minutesInReview)
-  const [busy, setBusy] = useState(false)
   const sent = useRef<{ key: string; request: string } | null>(null)
-  const refusalRef = useRef<HTMLParagraphElement>(null)
-  const formRef = useRef<HTMLFormElement>(null)
+  // The override dialog's own refusals: the form's submit hands them back to it.
+  const overrideRefused = useRef<unknown>(undefined)
 
-  const set = (next: Partial<Draft>) => {
-    setDraft((d) => ({ ...d, ...next }))
-  }
-  const chosen = outcomes.find((o) => o.kind === draft.outcome)
+  const chosen = outcomes.find((o) => o.kind === values.outcome)
   const released = decision?.state === 'RELEASED'
   const { eligible, recused, steppedOut } = voters(quorum)
   const seats = quorum?.seats != null
-  const approval = draft.outcome === 'APPROVED' || draft.outcome === 'APPROVED_WITH_CONDITIONS'
-  const ratifiable = (draft.outcome === 'APPROVED' || draft.outcome === 'NOTED') && toBeRatified.length > 0
+  const approval = values.outcome === 'APPROVED' || values.outcome === 'APPROVED_WITH_CONDITIONS'
+  const ratifiable = (values.outcome === 'APPROVED' || values.outcome === 'NOTED') && toBeRatified.length > 0
   const others = toBeRatified.filter((r) => r.decisionId !== decision?.id)
   // A first record (or one whose time changes) takes the quorum now; a correction keeps the earlier snapshot.
-  const timeChanged = correcting && draft.time !== localTime(decision.decidedAt, meeting.timeZone)
-  const gated = (!correcting || timeChanged || draft.recheck) && quorum != null && !quorum.quorate
+  const timeChanged = correcting && values.time !== localTime(decision.decidedAt, meeting.timeZone)
+  const gated = (!correcting || timeChanged || values.recheck) && quorum != null && !quorum.quorate
   const shortBy = notQuorate ?? (gated ? { present: quorum.present, needed: quorum.needed } : undefined)
+  // The text is required unless the outcome chosen is not a resolution ("What was decided").
+  const textRequired = chosen?.resolution ?? true
 
   const later = useQuery({
     ...listForumMeetingsOptions({ path: { forumId: meeting.forumId }, query: { status: ['DRAFT', 'SCHEDULED'] } }),
-    enabled: draft.outcome === 'DEFERRED',
+    enabled: values.outcome === 'DEFERRED',
   })
   const laterMeetings = (later.data?.items ?? []).filter((m) => m.startsAt > meeting.startsAt && m.id !== meeting.id)
   // The server lists only active committees other than this one, that the caller is cleared for (E09-a).
   const forums = useQuery({
     ...listReferTargetsOptions({ path: { forumId: meeting.forumId } }),
-    enabled: draft.outcome === 'REFERRED',
+    enabled: values.outcome === 'REFERRED',
     retry: false,
   })
   const otherForums = (forums.data ?? []).filter((f) => f.id !== meeting.forumId)
 
-  const totalVotes = [draft.votesFor, draft.votesAgainst, draft.votesAbstain].reduce((a, v) => a + (count(v) ?? 0), 0)
-  const voting = draft.voteOpen && [draft.votesFor, draft.votesAgainst, draft.votesAbstain].some((v) => v.trim())
-  const forNotMore =
-    voting && approval && (count(draft.votesFor) ?? 0) <= (count(draft.votesAgainst) ?? 0) && totalVotes > 0
-
-  /** The people named, in the order they are listed (the server's problems point at these positions). */
-  const dissenters = eligible.filter((p) => draft.named[p.id]?.kind === 'DISSENT')
-  const abstainers = eligible.filter((p) => draft.named[p.id]?.kind === 'ABSTAIN')
   // A correction keeps the people named before even when they are no longer in the item's quorum (the server decides).
-  const keptDissent = (decision?.dissent ?? [])
-    .filter((d) => draft.named[d.person.id]?.kind === 'DISSENT' && !eligible.some((p) => p.id === d.person.id))
-    .map((d) => d.person)
-  const keptAbstain = (decision?.abstentions ?? []).filter(
-    (a) => draft.named[a.id]?.kind === 'ABSTAIN' && !eligible.some((p) => p.id === a.id),
+  const kept: Person[] = [...(decision?.dissent ?? []).map((d) => d.person), ...(decision?.abstentions ?? [])].filter(
+    (p, i, list) => !eligible.some((e) => e.id === p.id) && list.findIndex((q) => q.id === p.id) === i,
   )
-  const dissentList = [...dissenters, ...keptDissent]
-  const abstainList = [...abstainers, ...keptAbstain]
+  const offered = [...eligible, ...kept]
 
-  const validate = (): Record<string, string> => {
-    const out: Record<string, string> = {}
-    if (!chosen) out.outcome = intl.formatMessage(dm.outcomeRequired)
-    if (chosen?.resolution && !draft.text.trim()) out.text = intl.formatMessage(dm.TEXT_REQUIRED)
-    if (draft.text.trim().length > MAX_TEXT) out.text = intl.formatMessage(dm.LENGTH)
-    if (draft.outcome === 'APPROVED_WITH_CONDITIONS' && !draft.conditions.some((c) => c.trim())) {
-      out.conditions = intl.formatMessage(dm.CONDITIONS_REQUIRED)
-    }
-    if (draft.outcome === 'DEFERRED') {
-      if (draft.deferMode === 'date' && !draft.deferDate) out.deferTo = intl.formatMessage(dm.TARGET_REQUIRED)
-      if (draft.deferMode === 'meeting' && !draft.deferMeetingId) out.deferTo = intl.formatMessage(dm.TARGET_REQUIRED)
-    }
-    if (draft.outcome === 'REFERRED') {
-      if (!draft.referToForumId) out.referToForumId = intl.formatMessage(dm.TARGET_REQUIRED)
-      if (!draft.referReason.trim()) out.referReason = intl.formatMessage(dm.REASON_REQUIRED)
-    }
-    if (voting) {
-      if ([draft.votesFor, draft.votesAgainst, draft.votesAbstain].some((v) => v.trim() && count(v) == null)) {
-        out.votes = intl.formatMessage(dm.invalid)
-      } else if (seats && totalVotes > eligible.length) {
-        out.votes = intl.formatMessage(dmv.tooManyVotes, { count: eligible.length })
-      }
-    }
-    if (correcting && !draft.reason.trim()) out.reason = intl.formatMessage(dm.REASON_REQUIRED)
-    if (draft.reason.trim().length > MAX_REASON) out.reason = intl.formatMessage(dm.LENGTH)
-    return out
+  /** The vote's problem: a count that is not a whole number, or more votes than people who may vote. */
+  const voteProblem = (votes: Votes): FormError | undefined => {
+    const typed = [votes.for, votes.against, votes.abstain]
+    if (typed.some(notCount)) return dm.wholeNumber
+    const total = typed.reduce((a, v) => a + (count(v) ?? 0), 0)
+    if (seats && total > eligible.length) return intl.formatMessage(dmv.tooManyVotes, { count: eligible.length })
+    return undefined
   }
 
-  const request = (override?: string): DecisionRequest => {
-    const outcome: OutcomeKind = released ? decision.outcome : (draft.outcome ?? 'NOTED')
+  const request = (v: Values, dissentList: Person[], abstainList: Person[], override?: string): DecisionRequest => {
+    const outcome: OutcomeKind = released ? decision.outcome : v.outcome || 'NOTED'
+    const voting = voteOpen && [v.votes.for, v.votes.against, v.votes.abstain].some((x) => x.trim())
     const time =
-      held && draft.time && (!correcting || timeChanged)
-        ? joinLocal(meeting.localStartsAt.slice(0, 10), draft.time)
-        : undefined
+      held && v.time && (!correcting || timeChanged) ? joinLocal(meeting.localStartsAt.slice(0, 10), v.time) : undefined
     const decidedAt = time ? instantOf(time, meeting.timeZone) : undefined
     return {
       outcome,
-      text: draft.text.trim() || null,
-      conditions: outcome === 'APPROVED_WITH_CONDITIONS' ? draft.conditions.map((c) => c.trim()).filter(Boolean) : [],
+      text: v.text.trim() || null,
+      conditions: outcome === 'APPROVED_WITH_CONDITIONS' ? v.conditions.map((c) => c.trim()).filter(Boolean) : [],
       validUntil:
-        (outcome === 'APPROVED' || outcome === 'APPROVED_WITH_CONDITIONS') && draft.validUntil
-          ? draft.validUntil
-          : null,
+        (outcome === 'APPROVED' || outcome === 'APPROVED_WITH_CONDITIONS') && v.validUntil ? v.validUntil : null,
       deferTo:
         outcome === 'DEFERRED'
-          ? draft.deferMode === 'date'
-            ? { date: draft.deferDate }
-            : draft.deferMode === 'meeting'
-              ? { meetingId: draft.deferMeetingId }
+          ? v.deferMode === 'date'
+            ? { date: v.deferDate }
+            : v.deferMode === 'meeting'
+              ? { meetingId: v.deferMeetingId }
               : { next: true }
           : null,
-      referToForumId: outcome === 'REFERRED' ? draft.referToForumId : null,
-      referReason: outcome === 'REFERRED' ? draft.referReason.trim() : null,
+      referToForumId: outcome === 'REFERRED' ? v.referToForumId : null,
+      referReason: outcome === 'REFERRED' ? v.referReason.trim() : null,
       voteMode: voting ? 'VOTE' : 'CONSENSUS',
-      votesFor: voting ? (count(draft.votesFor) ?? 0) : null,
-      votesAgainst: voting ? (count(draft.votesAgainst) ?? 0) : null,
-      votesAbstain: voting ? (count(draft.votesAbstain) ?? 0) : null,
+      votesFor: voting ? (count(v.votes.for) ?? 0) : null,
+      votesAgainst: voting ? (count(v.votes.against) ?? 0) : null,
+      votesAbstain: voting ? (count(v.votes.abstain) ?? 0) : null,
       dissent: dissentList.map((p) => {
-        const reason = draft.named[p.id]?.reason.trim()
+        const reason = v.people[p.id]?.reason.trim()
         return reason ? { userId: p.id, reason } : { userId: p.id }
       }),
       abstentions: abstainList.map((p) => p.id),
-      ratifiesDecisionId: ratifiable && draft.ratifiesDecisionId ? draft.ratifiesDecisionId : null,
+      ratifiesDecisionId: ratifiable && v.ratifiesDecisionId ? v.ratifiesDecisionId : null,
       ...(decidedAt ? { decidedAt } : {}),
-      ...(correcting ? { reason: draft.reason.trim() } : {}),
-      ...(draft.recheck ? { recheckQuorum: true } : {}),
+      ...(correcting ? { reason: v.reason.trim() } : {}),
+      ...(v.recheck ? { recheckQuorum: true } : {}),
       ...(returnToDraft ? { returnMinutesToDraft: true } : {}),
       ...(override ? { override: { reason: override } } : {}),
     }
   }
 
-  /** The server's 422s at their fields; a person's at the person. */
-  const showFieldProblems = (problem: unknown) => {
-    const found = fieldProblems(intl, problem, eligible.length)
-    const out: Record<string, string> = {}
-    for (const [field, message] of Object.entries(found)) {
-      const dissent = /^dissent\/(\d+)\/(userId|reason)$/.exec(field)
-      const abstain = /^abstentions\/(\d+)$/.exec(field)
+  /** The server's 422s at the form's fields (a person's at the person); a problem the form has no field for, in the alert. */
+  const fieldRefusal = (problem: unknown, v: Values, dissentList: Person[], abstainList: Person[]): Refusal => {
+    const fields: Record<string, string> = {}
+    for (const [path, message] of Object.entries(fieldProblems(intl, problem, eligible.length))) {
+      const dissent = /^dissent\/(\d+)\/(userId|reason)$/.exec(path)
+      const abstain = /^abstentions\/(\d+)$/.exec(path)
       const person = dissent ? dissentList[Number(dissent[1])] : abstain ? abstainList[Number(abstain[1])] : undefined
+      let name: string
       if (person) {
-        out[`person:${person.id}`] = message
-        set({ peopleOpen: true })
-      } else if (field.startsWith('votes')) {
-        out.votes = message
-        set({ voteOpen: true })
-      } else if (field === 'dissent' || field === 'abstentions') {
-        out.people = message
-        set({ peopleOpen: true })
+        name = dissent?.[2] === 'reason' ? `people.${person.id}.reason` : `people.${person.id}`
+        setPeopleOpen(true)
+      } else if (path === 'dissent' || path === 'abstentions') {
+        name = 'people'
+        setPeopleOpen(true)
+      } else if (path.startsWith('votes')) {
+        name = 'votes'
+        setVoteOpen(true)
+      } else if (path.startsWith('conditions')) {
+        name = 'conditions'
+      } else if (path.startsWith('deferTo')) {
+        name = v.deferMode === 'date' ? 'deferDate' : v.deferMode === 'meeting' ? 'deferMeetingId' : 'deferMode'
+      } else if (path === 'decidedAt') {
+        name = 'time'
       } else {
-        out[field.split('/')[0] ?? field] = message
+        name = path.split('/')[0] ?? path
       }
+      fields[name] ??= message
     }
-    setErrors(out)
-    focusFirstError()
+    return { fields }
   }
 
-  const focusFirstError = () => {
-    requestAnimationFrame(() => {
-      formRef.current
-        ?.querySelector<HTMLElement>(
-          ':is([aria-invalid="true"], [data-error="true"] :is(input, [role="radio"], [role="combobox"])):not([aria-hidden="true"])',
-        )
-        ?.focus()
-    })
-  }
-
-  /** Sends the decision; throws the problem when [rethrow] says the caller (the override dialog) words it. */
-  const send = async (override?: string, rethrow?: (problem: unknown) => boolean): Promise<void> => {
-    const local = validate()
-    if (Object.keys(local).length) {
-      setErrors(local)
-      setRefusal(intl.formatMessage(dm.checkForm))
-      focusFirstError()
-      return
-    }
-    setErrors({})
-    setRefusal(undefined)
-    const body = request(override)
-    const text = JSON.stringify(body)
-    if (sent.current?.request !== text) sent.current = { key: newIdempotencyKey(), request: text }
-    setBusy(true)
-    try {
-      const result = await recordItemDecision({
-        path: { meetingId: meeting.id, itemId: item.id },
-        body,
-        headers: {
-          'Idempotency-Key': sent.current.key,
-          ...(decision ? { 'If-Match': `"${String(decision.version)}"` } : {}),
-        },
-        throwOnError: true,
-      })
-      sent.current = null
-      setNotQuorate(undefined)
-      await refreshDecisions(queryClient, meeting.id)
-      // Focus moves to the decision first, and only then does the toast say it is recorded: someone who acts on the toast
-      // at once (opening the meeting's menu, for example) no longer loses that menu to the focus moving under it.
-      onDone(result.data)
-      toast.show(intl.formatMessage(correcting ? dm.corrected : dm.recorded), 'success')
-    } catch (problem) {
-      if (rethrow?.(problem)) throw problem
-      if (!isProblem(problem)) {
-        setRefusal(intl.formatMessage(dm.failed))
-      } else if (problem.status === 422) {
-        showFieldProblems(problem)
-        setRefusal(intl.formatMessage(dm.checkForm))
-      } else if (problem.reason === 'MINUTES_IN_REVIEW') {
-        setReturnToDraft(true)
-        setRefusal(intl.formatMessage(dm.minutesInReview))
-      } else if (problem.reason === 'NOT_QUORATE') {
-        setNotQuorate(shortfall(problem))
-      } else {
+  /** Records the decision (with [override], the reason for recording it without a quorum). */
+  const record =
+    (override?: string) =>
+    async (v: Values): Promise<Refusal | undefined> => {
+      const dissentList = offered.filter((p) => v.people[p.id]?.kind === 'DISSENT')
+      const abstainList = offered.filter((p) => v.people[p.id]?.kind === 'ABSTAIN')
+      const body = request(v, dissentList, abstainList, override)
+      const text = JSON.stringify(body)
+      if (sent.current?.request !== text) sent.current = { key: newIdempotencyKey(), request: text }
+      try {
+        const result = await recordItemDecision({
+          path: { meetingId: meeting.id, itemId: item.id },
+          body,
+          headers: {
+            'Idempotency-Key': sent.current.key,
+            ...(decision ? { 'If-Match': `"${String(decision.version)}"` } : {}),
+          },
+          throwOnError: true,
+        })
+        sent.current = null
+        setNotQuorate(undefined)
+        await refreshDecisions(queryClient, meeting.id)
+        // Focus moves to the decision first, and only then does the toast say it is recorded: someone who acts on the
+        // toast at once (opening the meeting's menu, for example) no longer loses that menu to the focus moving under it.
+        onDone(result.data)
+        toast.show(intl.formatMessage(correcting ? dm.corrected : dm.recorded), 'success')
+        return undefined
+      } catch (problem) {
+        if (override && overrideProblem(problem)) {
+          overrideRefused.current = problem
+          return undefined
+        }
+        if (!isProblem(problem)) return intl.formatMessage(dm.failed)
+        if (problem.status === 422) return fieldRefusal(problem, v, dissentList, abstainList)
+        if (problem.reason === 'MINUTES_IN_REVIEW') {
+          setReturnToDraft(true)
+          return intl.formatMessage(dm.minutesInReview)
+        }
+        if (problem.reason === 'NOT_QUORATE') {
+          // The notice under the fields says it, and the button becomes "Record without a quorum".
+          setNotQuorate(shortfall(problem))
+          return undefined
+        }
         if (problem.status === 412 || problem.status === 409) await refreshDecisions(queryClient, meeting.id)
-        setRefusal(decisionRefusal(intl, problem))
+        return decisionRefusal(intl, problem)
       }
-      requestAnimationFrame(() => refusalRef.current?.focus())
-    } finally {
-      setBusy(false)
     }
-  }
 
   const overrideProblem = (problem: unknown) =>
     isProblem(problem) &&
@@ -392,216 +375,159 @@ export function DecisionForm({
 
   const name = itemShort(intl, item)
 
-  const submit = (e: SyntheticEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    void send()
-  }
   const fields = (
     <>
-      <fieldset className="flex flex-col gap-2" aria-describedby={released ? `${formId}-released` : undefined}>
-        <legend id={`${formId}-outcome`} className="mb-1 text-base font-semibold">
-          {intl.formatMessage(dm.decision)}
-        </legend>
-        <RadioGroup
-          aria-labelledby={`${formId}-outcome`}
-          className="grid gap-2 sm:grid-cols-2"
-          data-error={errors.outcome ? 'true' : undefined}
-          value={draft.outcome ?? null}
-          disabled={released}
-          onValueChange={(value) => {
-            const next = outcomes.find((o) => o.kind === value)
-            if (next) set({ outcome: next.kind })
-          }}
-        >
-          {outcomes.map((o) => (
-            <label
-              key={o.kind}
-              className={cn(
-                'flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-sm',
-                draft.outcome === o.kind && 'border-primary bg-primary/5 font-semibold',
-                released && 'cursor-not-allowed opacity-70',
-              )}
-            >
-              <RadioGroupItem value={o.kind} aria-invalid={errors.outcome ? true : undefined} />
-              {o.label}
-            </label>
-          ))}
-        </RadioGroup>
-        {errors.outcome ? <p className="text-sm text-destructive">{errors.outcome}</p> : null}
-        {released ? (
-          <p id={`${formId}-released`} className="rounded-md bg-muted/50 p-3 text-sm">
-            {intl.formatMessage(dm.RELEASED)} {intl.formatMessage(dm.releasedOutcome)}
-          </p>
-        ) : null}
-      </fieldset>
-
-      <Field
-        label={intl.formatMessage(chosen?.resolution === false ? dm.decisionText : dm.resolutionText)}
-        optionalLabel={intl.formatMessage(dm.optional)}
-        required={chosen?.resolution ?? true}
-        error={errors.text}
-      >
-        {(p) => (
-          <Textarea
-            {...p}
-            dir="auto"
-            rows={4}
-            maxLength={MAX_TEXT}
-            className="field-sizing-content min-h-24 touch:text-base"
-            value={draft.text}
-            onChange={(e) => {
-              set({ text: e.target.value })
-            }}
+      <form.AppField name="outcome" validators={{ onDynamic: required }}>
+        {(field) => (
+          <field.RadioField
+            label={intl.formatMessage(dm.decision)}
+            labelClassName="text-base font-semibold"
+            required
+            look="boxed"
+            disabled={released}
+            options={outcomes.map((o) => ({ value: o.kind, label: o.label }))}
+            listClassName="grid gap-2 sm:grid-cols-2"
+            itemClassName={cn(
+              'items-center py-2.5 text-sm has-[[data-checked]]:bg-primary/5 has-[[data-checked]]:font-semibold',
+              released && 'cursor-not-allowed opacity-70',
+            )}
+            radioClassName="mt-0"
+            describedBy={released ? `${formId}-released` : undefined}
+            after={
+              released ? (
+                <p id={`${formId}-released`} className="rounded-md bg-muted/50 p-3 text-sm">
+                  {intl.formatMessage(dm.RELEASED)} {intl.formatMessage(dm.releasedOutcome)}
+                </p>
+              ) : null
+            }
           />
         )}
-      </Field>
+      </form.AppField>
 
-      {draft.outcome === 'APPROVED_WITH_CONDITIONS' ? (
-        <Conditions
-          conditions={draft.conditions}
-          error={errors.conditions}
-          onChange={(conditions) => {
-            set({ conditions })
+      <form.AppField
+        name="text"
+        validators={{
+          onChangeListenTo: ['outcome'],
+          onDynamic: ({ value, fieldApi }) => {
+            const outcome = outcomes.find((o) => o.kind === fieldApi.form.getFieldValue('outcome'))
+            return all(outcome?.resolution === false ? () => undefined : required, atMost(MAX_TEXT))({ value })
+          },
+        }}
+      >
+        {(field) => (
+          <field.TextareaField
+            label={intl.formatMessage(chosen?.resolution === false ? dm.decisionText : dm.resolutionText)}
+            required={textRequired}
+            optional={!textRequired}
+            dir="auto"
+            rows={4}
+            controlClassName="field-sizing-content min-h-24 touch:text-base"
+          />
+        )}
+      </form.AppField>
+
+      {values.outcome === 'APPROVED_WITH_CONDITIONS' ? (
+        <form.AppField
+          name="conditions"
+          validators={{
+            onDynamic: ({ value }) =>
+              value.some((c) => c.trim())
+                ? value.map((c) => atMost(MAX_CONDITION)({ value: c })).find(Boolean)
+                : required({ value: '' }),
           }}
-        />
+        >
+          {() => <Conditions />}
+        </form.AppField>
       ) : null}
 
       {approval ? (
-        <Field
-          label={intl.formatMessage(dm.validUntil)}
-          optionalLabel={intl.formatMessage(dm.optional)}
-          error={errors.validUntil}
-          className="max-w-xs"
-        >
-          {(p) => (
-            <DatePicker
-              {...p}
-              value={draft.validUntil}
-              onChange={(value) => {
-                set({ validUntil: value })
-              }}
-            />
-          )}
-        </Field>
+        <form.AppField name="validUntil">
+          {(field) => <field.DateField label={intl.formatMessage(dm.validUntil)} optional className="max-w-xs" />}
+        </form.AppField>
       ) : null}
 
-      {draft.outcome === 'DEFERRED' ? (
-        <fieldset className="flex flex-col gap-2" data-error={errors.deferTo ? 'true' : undefined}>
-          <legend id={`${formId}-defer`} className="mb-1 text-sm font-medium">
-            {intl.formatMessage(dm.deferTo)}
-          </legend>
-          <RadioGroup
-            aria-labelledby={`${formId}-defer`}
-            value={draft.deferMode}
-            onValueChange={(value) => {
-              const mode = DEFER_MODES.find((m) => m === value)
-              if (mode) set({ deferMode: mode })
-            }}
-          >
-            {DEFER_MODES.map((mode) => (
-              <label key={mode} className="flex cursor-pointer items-center gap-3 py-1 text-sm">
-                <RadioGroupItem value={mode} />
-                {intl.formatMessage(mode === 'next' ? dm.deferNext : mode === 'date' ? dm.deferDate : dm.deferMeeting)}
-              </label>
-            ))}
-          </RadioGroup>
-          {draft.deferMode === 'date' ? (
-            <Field label={intl.formatMessage(dm.deferDateLabel)} error={errors.deferTo} required className="max-w-xs">
-              {(p) => (
-                <DatePicker
-                  {...p}
-                  value={draft.deferDate}
-                  onChange={(value) => {
-                    set({ deferDate: value })
-                  }}
-                />
-              )}
-            </Field>
-          ) : null}
-          {draft.deferMode === 'meeting' ? (
-            laterMeetings.length ? (
-              <Field label={intl.formatMessage(dm.deferMeetingLabel)} error={errors.deferTo} required>
-                {(p) => (
-                  <ComboboxSelect
-                    {...p}
-                    value={draft.deferMeetingId || null}
-                    onValueChange={(next) => {
-                      set({ deferMeetingId: next ?? '' })
-                    }}
-                    placeholder={intl.formatMessage(dm.chooseCommittee)}
-                    options={laterMeetings.map((m) => ({
-                      value: m.id,
-                      label: [m.label, intl.formatDate(m.startsAt, { dateStyle: 'long', timeZone: m.timeZone })]
-                        .filter(Boolean)
-                        .join(' · '),
-                    }))}
-                    searchLabel={intl.formatMessage(dm.searchMeetings)}
-                    emptyText={intl.formatMessage(dm.noMeetingsFound)}
-                  />
-                )}
-              </Field>
-            ) : (
-              <p className="text-sm text-muted-foreground">{intl.formatMessage(dm.noLaterMeetings)}</p>
-            )
-          ) : null}
-          {errors.deferTo && draft.deferMode === 'next' ? (
-            <p className="text-sm text-destructive">{errors.deferTo}</p>
-          ) : null}
-        </fieldset>
-      ) : null}
-
-      {draft.outcome === 'REFERRED' ? (
+      {values.outcome === 'DEFERRED' ? (
         <div className="flex flex-col gap-3">
-          {otherForums.length || forums.isPending ? (
-            <Field label={intl.formatMessage(dmt.referTo, terms)} error={errors.referToForumId} required>
-              {(p) => (
-                <ComboboxSelect
-                  {...p}
-                  value={draft.referToForumId || null}
-                  onValueChange={(next) => {
-                    set({ referToForumId: next ?? '' })
-                  }}
-                  placeholder={intl.formatMessage(dm.chooseCommittee)}
-                  options={otherForums.map((f) => ({ value: f.id, label: f.name }))}
-                  searchLabel={intl.formatMessage(dmt.searchCommittees, terms)}
-                  emptyText={intl.formatMessage(dmt.noCommitteesFound, terms)}
-                />
-              )}
-            </Field>
-          ) : (
-            <p className="text-sm text-muted-foreground">{intl.formatMessage(dmt.noCommittees, terms)}</p>
-          )}
-          <Field label={intl.formatMessage(dm.referReason)} error={errors.referReason} required>
-            {(p) => (
-              <Textarea
-                {...p}
-                dir="auto"
-                rows={2}
-                maxLength={MAX_REASON}
-                className="field-sizing-content min-h-16 touch:text-base"
-                value={draft.referReason}
-                onChange={(e) => {
-                  set({ referReason: e.target.value })
-                }}
+          <form.AppField name="deferMode">
+            {(field) => (
+              <field.RadioField
+                label={intl.formatMessage(dm.deferTo)}
+                options={DEFER_MODES.map((mode) => ({
+                  value: mode,
+                  label: intl.formatMessage(
+                    mode === 'next' ? dm.deferNext : mode === 'date' ? dm.deferDate : dm.deferMeeting,
+                  ),
+                }))}
               />
             )}
-          </Field>
+          </form.AppField>
+          {values.deferMode === 'date' ? (
+            <form.AppField name="deferDate" validators={{ onDynamic: required }}>
+              {(field) => (
+                <field.DateField label={intl.formatMessage(dm.deferDateLabel)} required className="max-w-xs" />
+              )}
+            </form.AppField>
+          ) : null}
+          {values.deferMode === 'meeting' ? (
+            <form.AppField name="deferMeetingId" validators={{ onDynamic: required }}>
+              {(field) => (
+                <field.ComboboxField
+                  label={intl.formatMessage(dm.deferMeetingLabel)}
+                  required
+                  hint={!later.isPending && !laterMeetings.length ? intl.formatMessage(dm.noLaterMeetings) : undefined}
+                  placeholder={intl.formatMessage(dm.chooseCommittee)}
+                  options={laterMeetings.map((m) => ({
+                    value: m.id,
+                    label: [m.label, intl.formatDate(m.startsAt, { dateStyle: 'long', timeZone: m.timeZone })]
+                      .filter(Boolean)
+                      .join(' · '),
+                  }))}
+                  searchLabel={intl.formatMessage(dm.searchMeetings)}
+                  emptyText={intl.formatMessage(dm.noMeetingsFound)}
+                />
+              )}
+            </form.AppField>
+          ) : null}
+        </div>
+      ) : null}
+
+      {values.outcome === 'REFERRED' ? (
+        <div className="flex flex-col gap-3">
+          <form.AppField name="referToForumId" validators={{ onDynamic: required }}>
+            {(field) => (
+              <field.ComboboxField
+                label={intl.formatMessage(dmt.referTo, terms)}
+                required
+                hint={
+                  !forums.isPending && !otherForums.length ? intl.formatMessage(dmt.noCommittees, terms) : undefined
+                }
+                placeholder={intl.formatMessage(dm.chooseCommittee)}
+                options={otherForums.map((f) => ({ value: f.id, label: f.name }))}
+                searchLabel={intl.formatMessage(dmt.searchCommittees, terms)}
+                emptyText={intl.formatMessage(dmt.noCommitteesFound, terms)}
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="referReason" validators={{ onDynamic: all(required, atMost(MAX_REASON)) }}>
+            {(field) => (
+              <field.TextareaField
+                label={intl.formatMessage(dm.referReason)}
+                required
+                dir="auto"
+                rows={2}
+                controlClassName="field-sizing-content min-h-16 touch:text-base"
+              />
+            )}
+          </form.AppField>
         </div>
       ) : null}
 
       {ratifiable && others.length ? (
-        <Field
-          label={intl.formatMessage(dm.ratifies)}
-          hint={intl.formatMessage(dm.ratifiesHint)}
-          error={errors.ratifiesDecisionId}
-        >
-          {(p) => (
-            <ComboboxSelect
-              {...p}
-              value={draft.ratifiesDecisionId}
-              onValueChange={(next) => {
-                set({ ratifiesDecisionId: next ?? '' })
-              }}
+        <form.AppField name="ratifiesDecisionId">
+          {(field) => (
+            <field.ComboboxField
+              label={intl.formatMessage(dm.ratifies)}
+              hint={intl.formatMessage(dm.ratifiesHint)}
               options={[
                 { value: '', label: intl.formatMessage(dm.ratifiesNone) },
                 ...others.map((r) => ({
@@ -617,122 +543,63 @@ export function DecisionForm({
               emptyText={intl.formatMessage(dm.noDecisionsFound)}
             />
           )}
-        </Field>
+        </form.AppField>
       ) : null}
 
       {held ? (
-        <Field
-          label={intl.formatMessage(dm.whenTaken)}
-          hint={intl.formatMessage(dm.whenTakenHint)}
-          error={errors.decidedAt}
-          className="max-w-xs"
-        >
-          {(p) => (
-            <TimeInput
-              {...p}
-              value={draft.time}
-              onChange={(next) => {
-                set({ time: next })
-              }}
+        <form.AppField name="time">
+          {(field) => (
+            <field.TimeField
+              label={intl.formatMessage(dm.whenTaken)}
+              hint={intl.formatMessage(dm.whenTakenHint)}
+              optional
+              className="max-w-xs"
             />
           )}
-        </Field>
+        </form.AppField>
       ) : null}
 
       <Disclosure
-        label={`${intl.formatMessage(dm.recordVote)} ${intl.formatMessage(dm.optional)}`}
-        open={draft.voteOpen}
+        label={`${intl.formatMessage(dm.recordVote)} ${intl.formatMessage(kit.optional)}`}
+        open={voteOpen}
         onToggle={() => {
-          set({ voteOpen: !draft.voteOpen })
+          setVoteOpen(!voteOpen)
         }}
       >
-        <fieldset className="flex flex-col gap-2" data-error={errors.votes ? 'true' : undefined}>
-          <legend className="sr-only">{intl.formatMessage(dm.recordVote)}</legend>
-          <div className="flex flex-wrap gap-3">
-            {(
-              [
-                ['votesFor', dm.votesFor],
-                ['votesAgainst', dm.votesAgainst],
-                ['votesAbstain', dm.votesAbstain],
-              ] as const
-            ).map(([key, label]) => (
-              <Field key={key} label={intl.formatMessage(label)} className="w-28">
-                {(p) => (
-                  <Input
-                    {...p}
-                    inputMode="numeric"
-                    className="tabular-nums touch:text-base"
-                    aria-invalid={errors.votes ? true : undefined}
-                    value={draft[key]}
-                    onChange={(e) => {
-                      set({ [key]: e.target.value })
-                    }}
-                  />
-                )}
-              </Field>
-            ))}
-          </div>
-          {seats ? (
-            <p className="touch:text-base">{intl.formatMessage(dmv.votersLine, { count: eligible.length })}</p>
-          ) : null}
-          {errors.votes ? (
-            <p role="alert" className="text-sm text-destructive">
-              {errors.votes}
-            </p>
-          ) : forNotMore ? (
-            <p className="text-sm text-status-warn-fg">{intl.formatMessage(dmv.forNotMore, {})}</p>
-          ) : null}
-        </fieldset>
+        <form.AppField name="votes" validators={{ onDynamic: ({ value }) => voteProblem(value) }}>
+          {() => <VotesField eligible={eligible.length} seats={seats} approval={approval} />}
+        </form.AppField>
       </Disclosure>
 
       <Disclosure
-        label={`${intl.formatMessage(dm.people)} ${intl.formatMessage(dm.optional)}`}
-        open={draft.peopleOpen}
+        label={`${intl.formatMessage(dm.people)} ${intl.formatMessage(kit.optional)}`}
+        open={peopleOpen}
         onToggle={() => {
-          set({ peopleOpen: !draft.peopleOpen })
+          setPeopleOpen(!peopleOpen)
         }}
       >
-        <People
-          formId={formId}
-          eligible={eligible}
-          kept={[...keptDissent, ...keptAbstain]}
-          named={draft.named}
-          errors={errors}
-          onChange={(named) => {
-            set({ named })
-          }}
-        />
+        <form.AppField name="people">{() => <People form={form} people={offered} />}</form.AppField>
       </Disclosure>
 
       <TookNoPart decision={decision} recused={recused} steppedOut={steppedOut} />
 
       {correcting ? (
         <>
-          <Field label={intl.formatMessage(dm.correctReason)} error={errors.reason} required>
-            {(p) => (
-              <Textarea
-                {...p}
+          <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(MAX_REASON)) }}>
+            {(field) => (
+              <field.TextareaField
+                label={intl.formatMessage(dm.correctReason)}
+                required
                 dir="auto"
                 rows={2}
-                maxLength={MAX_REASON}
-                className="field-sizing-content min-h-16 touch:text-base"
-                value={draft.reason}
-                onChange={(e) => {
-                  set({ reason: e.target.value })
-                }}
+                controlClassName="field-sizing-content min-h-16 touch:text-base"
               />
             )}
-          </Field>
+          </form.AppField>
           {decision.drifted ? (
-            <label className="flex cursor-pointer items-center gap-3 text-sm">
-              <Checkbox
-                checked={draft.recheck}
-                onCheckedChange={(checked) => {
-                  set({ recheck: checked })
-                }}
-              />
-              {intl.formatMessage(dm.recheck)}
-            </label>
+            <form.AppField name="recheck">
+              {(field) => <field.CheckboxField label={intl.formatMessage(dm.recheck)} />}
+            </form.AppField>
           ) : null}
         </>
       ) : null}
@@ -743,13 +610,8 @@ export function DecisionForm({
         </p>
       ) : null}
 
-      {refusal ? (
-        <p ref={refusalRef} tabIndex={-1} role="alert" className="rounded-md border border-destructive/40 p-3 text-sm">
-          {refusal}
-        </p>
-      ) : null}
-
       {shortBy ? <NotQuorateNotice quorum={shortBy} /> : null}
+      <FormRefusal sentences={notDone} />
     </>
   )
   const buttons = (
@@ -765,14 +627,11 @@ export function DecisionForm({
             type="button"
             disabled={busy}
             onClick={() => {
-              const local = validate()
-              if (Object.keys(local).length) {
-                setErrors(local)
-                setRefusal(intl.formatMessage(dm.checkForm))
-                focusFirstError()
-                return
-              }
-              setOverriding(true)
+              // The form is checked first; the dialog asks only for the reason.
+              void submit(() => {
+                setOverriding(true)
+                return Promise.resolve(undefined)
+              })
             }}
           >
             {intl.formatMessage(dm.recordWithoutQuorum)}
@@ -785,20 +644,26 @@ export function DecisionForm({
       )}
     </>
   )
-  const overrideDialog = (
-    <>
-      {overriding && shortBy ? (
-        <QuorumOverrideDialog
-          quorum={shortBy}
-          allowed={quorumOverride !== 'NEVER'}
-          onRecord={(reason) => send(reason, overrideProblem)}
-          onClose={() => {
-            setOverriding(false)
-          }}
-        />
-      ) : null}
-    </>
-  )
+  const onSubmit = (e: { preventDefault: () => void }) => {
+    e.preventDefault()
+    void submit(record())
+  }
+  const overrideDialog =
+    overriding && shortBy ? (
+      <QuorumOverrideDialog
+        quorum={shortBy}
+        allowed={quorumOverride !== 'NEVER'}
+        onRecord={async (reason) => {
+          overrideRefused.current = undefined
+          await submit(record(reason))
+          // The dialog words its own refusals (an API problem, as it was thrown).
+          if (overrideRefused.current !== undefined) throw overrideRefused.current as Error
+        }}
+        onClose={() => {
+          setOverriding(false)
+        }}
+      />
+    ) : null
 
   if (sheet) {
     return (
@@ -810,7 +675,7 @@ export function DecisionForm({
           }}
           side="end"
           title={intl.formatMessage(dmv.correctTitle, { item: name })}
-          form={{ ref: formRef, onSubmit: submit }}
+          form={{ ref, onSubmit }}
           footer={buttons}
         >
           <div className="flex flex-col gap-5 text-sm">
@@ -826,11 +691,11 @@ export function DecisionForm({
   return (
     <>
       <form
-        ref={formRef}
+        ref={ref}
         noValidate
         aria-labelledby={`${formId}-title`}
         className="flex flex-col gap-5"
-        onSubmit={submit}
+        onSubmit={onSubmit}
       >
         <h3 id={`${formId}-title`} className="sr-only">
           {correcting ? intl.formatMessage(dmv.correctTitle, { item: name }) : intl.formatMessage(dm.decision)}
@@ -843,7 +708,7 @@ export function DecisionForm({
   )
 }
 
-/** A section that opens and closes with a 44 px button ("▸ Record a vote (optional)"). */
+/** A section that opens and closes with a 44 px button ("▸ Record a vote (optional)"); closed, its fields are gone. */
 function Disclosure({
   label,
   open,
@@ -873,33 +738,48 @@ function Disclosure({
         {label}
       </Button>
       <div id={id} hidden={!open} className="px-3 pb-3">
-        {children}
+        {open ? children : null}
       </div>
     </div>
   )
 }
 
-/** The conditions, one line each, with "Add a condition" and a remove button per line. */
-function Conditions({
-  conditions,
-  error,
-  onChange,
-}: {
-  conditions: string[]
-  error?: string
-  onChange: (conditions: string[]) => void
-}) {
+/** The error of the field the part is in, translated, with the id its controls name in `aria-describedby`. */
+function useGroupError(): { error: string | undefined; errorId: string | undefined } {
   const intl = useIntl()
+  const field = useFieldContext<unknown>()
+  const errors = useSelector(field.store, (s): unknown[] => s.meta.errors)
+  const id = useId()
+  const error = formatFormError(intl, errors[0])
+  return { error, errorId: error ? `${id}-error` : undefined }
+}
+
+/**
+ * The conditions, one line each, with "Add a condition" and a remove button per line: one field of the form (a list),
+ * its error under the list and the lines it is about marked invalid.
+ */
+function Conditions() {
+  const intl = useIntl()
+  const field = useFieldContext<string[]>()
+  const conditions = field.state.value
+  const { error, errorId } = useGroupError()
   const listRef = useRef<HTMLOListElement>(null)
+  const blank = !conditions.some((c) => c.trim())
+  const tooLong = (c: string) => c.trim().length > MAX_CONDITION
+  // "Required." marks every line, "At most …" the long ones, a refusal from the server all of them.
+  const invalid = (c: string) => error !== undefined && (blank || tooLong(c) || !conditions.some(tooLong))
+  const change = (next: string[]) => {
+    field.handleChange(next)
+  }
   const add = () => {
-    onChange([...conditions, ''])
+    change([...conditions, ''])
     requestAnimationFrame(() => {
       const inputs = listRef.current?.querySelectorAll('input')
       inputs?.[inputs.length - 1]?.focus()
     })
   }
   return (
-    <fieldset className="flex flex-col gap-2" data-error={error ? 'true' : undefined}>
+    <fieldset data-slot="field" data-invalid={error ? '' : undefined} className="flex flex-col gap-2">
       <legend className="mb-1 text-sm font-medium">{intl.formatMessage(dm.conditions)}</legend>
       <ol ref={listRef} className="flex flex-col gap-2">
         {conditions.map((c, i) => (
@@ -910,12 +790,13 @@ function Conditions({
             <Input
               dir="auto"
               aria-label={intl.formatMessage(dmv.conditionLabel, { number: i + 1 })}
-              aria-invalid={error && !conditions.some((x) => x.trim()) ? true : undefined}
-              maxLength={MAX_CONDITION}
+              aria-describedby={errorId}
+              aria-invalid={invalid(c) ? true : undefined}
+              aria-required={i === 0 ? true : undefined}
               className="flex-1 touch:text-base"
               value={c}
               onChange={(e) => {
-                onChange(conditions.map((x, j) => (j === i ? e.target.value : x)))
+                change(conditions.map((x, j) => (j === i ? e.target.value : x)))
               }}
             />
             <Button
@@ -924,7 +805,7 @@ function Conditions({
               size="icon"
               aria-label={intl.formatMessage(dmv.conditionRemove, { number: i + 1 })}
               onClick={() => {
-                onChange(conditions.length > 1 ? conditions.filter((_, j) => j !== i) : [''])
+                change(conditions.length > 1 ? conditions.filter((_, j) => j !== i) : [''])
               }}
             >
               <X aria-hidden="true" />
@@ -932,7 +813,7 @@ function Conditions({
           </li>
         ))}
       </ol>
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      <FieldError id={errorId}>{error}</FieldError>
       {conditions.length < MAX_CONDITIONS ? (
         <div>
           <Button type="button" variant="outline" onClick={add}>
@@ -946,94 +827,120 @@ function Conditions({
 }
 
 /**
+ * The vote: For, Against and Abstaining, one field of the form, its error under the three ("Not a whole number.", or
+ * more votes than people present who may vote) and the counts it is about marked invalid.
+ */
+function VotesField({ eligible, seats, approval }: { eligible: number; seats: boolean; approval: boolean }) {
+  const intl = useIntl()
+  const field = useFieldContext<Votes>()
+  const votes = field.state.value
+  const { error, errorId } = useGroupError()
+  const id = useId()
+  const typed = [votes.for, votes.against, votes.abstain]
+  const anyBad = typed.some(notCount)
+  const total = typed.reduce((a, v) => a + (count(v) ?? 0), 0)
+  const forNotMore =
+    approval && typed.some((v) => v.trim()) && total > 0 && (count(votes.for) ?? 0) <= (count(votes.against) ?? 0)
+  return (
+    <fieldset data-slot="field" data-invalid={error ? '' : undefined} className="flex flex-col gap-2">
+      <legend className="sr-only">{intl.formatMessage(dm.recordVote)}</legend>
+      <div className="flex flex-wrap gap-3">
+        {(
+          [
+            ['for', dm.votesFor],
+            ['against', dm.votesAgainst],
+            ['abstain', dm.votesAbstain],
+          ] as const
+        ).map(([key, label]) => (
+          <div key={key} className="flex w-28 flex-col gap-1.5">
+            <Label htmlFor={`${id}-${key}`}>{intl.formatMessage(label)}</Label>
+            <Input
+              id={`${id}-${key}`}
+              inputMode="numeric"
+              className="tabular-nums touch:text-base"
+              aria-describedby={errorId}
+              aria-invalid={error !== undefined && (!anyBad || notCount(votes[key])) ? true : undefined}
+              value={votes[key]}
+              onChange={(e) => {
+                field.handleChange({ ...votes, [key]: e.target.value })
+              }}
+            />
+          </div>
+        ))}
+      </div>
+      {seats ? <p className="touch:text-base">{intl.formatMessage(dmv.votersLine, { count: eligible })}</p> : null}
+      <FieldError id={errorId}>{error}</FieldError>
+      {!error && forNotMore ? (
+        <p className="text-sm text-status-warn-fg">{intl.formatMessage(dmv.forNotMore, {})}</p>
+      ) : null}
+    </fieldset>
+  )
+}
+
+/**
  * The people present who may vote, each "Agreed", "Dissented" or "Abstained", with the reason a dissenter asked to be
  * recorded; people a correction named before and who are no longer offered are kept. Nobody who declared an interest is
- * offered (flow AA1).
+ * offered (flow AA1). A problem with the whole list shows under its hint, a person's under their choices.
  */
-function People({
-  formId,
-  eligible,
-  kept,
-  named,
-  errors,
-  onChange,
-}: {
-  formId: string
-  eligible: Person[]
-  kept: Person[]
-  named: Draft['named']
-  errors: Record<string, string>
-  onChange: (named: Draft['named']) => void
-}) {
+function People({ form, people }: { form: AppForm<Values>; people: Person[] }) {
   const intl = useIntl()
-  const people = [...eligible, ...kept]
-  const choose = (id: string, kind: Named | undefined) => {
-    const next = Object.fromEntries(Object.entries(named).filter(([k]) => k !== id))
-    if (kind) next[id] = { kind, reason: named[id]?.reason ?? '' }
-    onChange(next)
-  }
+  const { error, errorId } = useGroupError()
+  const hintId = useId()
   return (
-    <div className="flex flex-col gap-3" data-error={errors.people ? 'true' : undefined}>
-      <p className="text-sm text-muted-foreground">{intl.formatMessage(dm.peopleHint)}</p>
-      {errors.people ? (
-        <p role="alert" className="text-sm text-destructive">
-          {errors.people}
-        </p>
-      ) : null}
+    <div
+      role="group"
+      aria-label={intl.formatMessage(dm.people)}
+      aria-describedby={[hintId, errorId].filter(Boolean).join(' ')}
+      data-slot="field"
+      data-invalid={error ? '' : undefined}
+      className="flex flex-col gap-3"
+    >
+      <p id={hintId} className="text-sm text-muted-foreground">
+        {intl.formatMessage(dm.peopleHint)}
+      </p>
+      <FieldError id={errorId}>{error}</FieldError>
       {people.length === 0 ? <p className="touch:text-base">{intl.formatMessage(dm.noVoters)}</p> : null}
       <ul className="flex flex-col divide-y">
-        {people.map((p) => {
-          const mine = named[p.id]
-          const error = errors[`person:${p.id}`]
-          return (
-            <li key={p.id} className="flex flex-col gap-2 py-2" data-error={error ? 'true' : undefined}>
-              <fieldset>
-                <legend id={`${formId}-person-${p.id}`} className="text-sm font-medium">
-                  {p.name}
-                </legend>
-                <RadioGroup
-                  aria-labelledby={`${formId}-person-${p.id}`}
-                  className="flex flex-wrap gap-x-4 gap-y-1 pt-1"
-                  value={mine?.kind ?? AGREED}
-                  onValueChange={(value) => {
-                    const kind = String(value)
-                    choose(p.id, kind === 'DISSENT' || kind === 'ABSTAIN' ? kind : undefined)
+        {people.map((p) => (
+          <li key={p.id} className="flex flex-col gap-2 py-2">
+            <form.Field name={`people.${p.id}`}>
+              {(field) => (
+                <RadioField<PersonKind>
+                  label={p.name}
+                  inline
+                  name={field.name}
+                  value={(field.state.value as Values['people'][string] | undefined)?.kind ?? AGREED}
+                  onValueChange={(kind) => {
+                    const was = field.state.value as Values['people'][string] | undefined
+                    field.handleChange({ kind, reason: was?.reason ?? '' })
                   }}
-                >
-                  {(
-                    [
-                      [AGREED, dm.agreed],
-                      ['DISSENT', dm.dissented],
-                      ['ABSTAIN', dm.abstained],
-                    ] as const
-                  ).map(([kind, label]) => (
-                    <label key={kind} className="flex cursor-pointer items-center gap-2 py-1 text-sm">
-                      <RadioGroupItem value={kind} aria-invalid={error ? true : undefined} />
-                      {intl.formatMessage(label)}
-                    </label>
-                  ))}
-                </RadioGroup>
-              </fieldset>
-              {error ? <p className="text-sm text-destructive">{error}</p> : null}
-              {mine?.kind === 'DISSENT' ? (
-                <Field label={intl.formatMessage(dm.dissentReason)}>
-                  {(f) => (
-                    <Input
-                      {...f}
-                      dir="auto"
-                      maxLength={MAX_DISSENT_REASON}
-                      className="touch:text-base"
-                      value={mine.reason}
-                      onChange={(e) => {
-                        onChange({ ...named, [p.id]: { kind: 'DISSENT', reason: e.target.value } })
-                      }}
-                    />
-                  )}
-                </Field>
-              ) : null}
-            </li>
-          )
-        })}
+                  error={formatFormError(intl, field.state.meta.errors[0])}
+                  options={[
+                    { value: AGREED, label: intl.formatMessage(dm.agreed) },
+                    { value: 'DISSENT', label: intl.formatMessage(dm.dissented) },
+                    { value: 'ABSTAIN', label: intl.formatMessage(dm.abstained) },
+                  ]}
+                />
+              )}
+            </form.Field>
+            <form.Subscribe selector={(s) => s.values.people[p.id]?.kind}>
+              {(kind) =>
+                kind === 'DISSENT' ? (
+                  <form.AppField name={`people.${p.id}.reason`} validators={{ onDynamic: atMost(MAX_DISSENT_REASON) }}>
+                    {(field) => (
+                      <field.TextField
+                        label={intl.formatMessage(dm.dissentReason)}
+                        optional
+                        dir="auto"
+                        controlClassName="touch:text-base"
+                      />
+                    )}
+                  </form.AppField>
+                ) : null
+              }
+            </form.Subscribe>
+          </li>
+        ))}
       </ul>
     </div>
   )

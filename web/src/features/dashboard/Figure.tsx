@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
-import { TableScroll } from '@/components/page/TableScroll'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { dm } from './dashboard-messages'
@@ -110,7 +110,7 @@ export function Figure({
       </figcaption>
       {controls}
       <div className={cn('grid min-w-0 gap-4', children ? 'xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : undefined)}>
-        {table ? <TableScroll>{table}</TableScroll> : null}
+        {table ? <div className="min-w-0">{table}</div> : null}
         {children ? (
           <div aria-hidden="true" data-figure-chart="" className="min-w-0">
             {children}
@@ -181,7 +181,7 @@ function ChartFirst({
       {controls}
       {body != null ? (
         <div id={`${ids}-body`} className="min-w-0">
-          {body === table ? <TableScroll>{table}</TableScroll> : body}
+          {body}
         </div>
       ) : null}
       <p id={`${ids}-summary`} className="text-xs text-muted-foreground">
@@ -206,35 +206,36 @@ export function DataTableOf({
   captionVisible?: boolean
 }) {
   const intl = useIntl()
+  // The kit's Table parts (owner feedback 2026-12-19): the figure's card is the table's card.
   return (
-    <table className="w-full text-sm">
+    <Table>
       <caption className={captionVisible ? 'mb-1 text-start text-sm font-medium' : 'sr-only'}>{caption}</caption>
-      <thead>
-        <tr className="border-b">
+      <TableHeader>
+        <TableRow className="hover:bg-transparent">
           {columns.map((c, i) => (
-            <th key={c} scope="col" className={cn('px-2 py-1.5 font-medium', i === 0 ? 'text-start' : 'text-end')}>
+            <TableHead key={c} scope="col" className={i === 0 ? undefined : 'text-end'}>
               {c}
-            </th>
+            </TableHead>
           ))}
-        </tr>
-      </thead>
-      <tbody>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
         {rows.map((row) => (
-          <tr key={row.key} className="border-b last:border-b-0">
+          <TableRow key={row.key}>
             {row.cells.map((cell, i) =>
               i === 0 ? (
-                <th key={i} scope="row" className="px-2 py-1.5 text-start font-normal">
+                <TableRowHead key={i} className="font-normal">
                   {cell}
-                </th>
+                </TableRowHead>
               ) : (
-                <td key={i} className="px-2 py-1.5 text-end tabular-nums">
+                <TableCell key={i} className="text-end tabular-nums">
                   {typeof cell === 'number' ? intl.formatNumber(cell) : cell}
-                </td>
+                </TableCell>
               ),
             )}
-          </tr>
+          </TableRow>
         ))}
-      </tbody>
-    </table>
+      </TableBody>
+    </Table>
   )
 }

@@ -6,6 +6,8 @@ import { getItemNotesOptions, getItemNotesQueryKey } from '@/api/generated/@tans
 import { saveItemNotes } from '@/api/generated/sdk.gen'
 import type { ItemNoteResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
+import { FieldError } from '@/components/ui/field'
+import { atMost, formatFormError } from '@/components/ui/form'
 import { Textarea } from '@/components/ui/textarea'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { dm, dmv } from './messages'
@@ -21,6 +23,10 @@ type Status = 'idle' | 'unsaved' | 'saving' | 'saved' | 'failed' | 'conflict' | 
  * 10 seconds into typing and when the box is left, only when the text changed, with If-Match on the version read (`"0"`
  * for none). The state is said in words ("Saved at 10:42"), politely. Another secretary's newer version is shown
  * instead of overwriting it. Nothing is shown to someone who may not read the notes (404).
+ *
+ * No silent limit (owner feedback 2026-12-19): the box takes any length; notes longer than the server's 10,000
+ * characters are not sent, and the kit's "At most 10,000 characters." shows under the box (red, `aria-invalid`) from
+ * the save that was not made until they are short enough again.
  */
 export function NotesBox({
   meetingId,
@@ -41,6 +47,8 @@ export function NotesBox({
   const [text, setText] = useState<string>()
   const [status, setStatus] = useState<Status>('idle')
   const [savedAt, setSavedAt] = useState<string>()
+  // The kit's length message, once a save was held back for it; checked again on every change after.
+  const [tooLong, setTooLong] = useState<string>()
   const saved = useRef<ItemNoteResponse | undefined>(undefined)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const latest = useRef('')
@@ -68,7 +76,9 @@ export function NotesBox({
     }
     const current = saved.current
     const value = latest.current
-    if (!current || inFlight.current || value === current.text) return
+    const long = formatFormError(intl, atMost(MAX_NOTES)({ value }))
+    setTooLong(long)
+    if (long || !current || inFlight.current || value === current.text) return
     inFlight.current = true
     setStatus('saving')
     try {
@@ -124,7 +134,7 @@ export function NotesBox({
   }
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div data-slot="field" data-invalid={tooLong ? '' : undefined} className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <label htmlFor={id} className="text-sm font-medium">
           {intl.formatMessage(dm.notes)}
@@ -143,14 +153,15 @@ export function NotesBox({
         id={id}
         dir="auto"
         rows={4}
-        maxLength={MAX_NOTES}
         readOnly={closed}
-        aria-describedby={`${id}-hint`}
+        aria-describedby={[`${id}-hint`, tooLong ? `${id}-error` : undefined].filter(Boolean).join(' ')}
+        aria-invalid={tooLong ? true : undefined}
         className="field-sizing-content min-h-24 touch:text-base"
         value={value}
         onChange={(e) => {
           setText(e.target.value)
           latest.current = e.target.value
+          if (tooLong) setTooLong(formatFormError(intl, atMost(MAX_NOTES)({ value: e.target.value })))
           setStatus('unsaved')
           timer.current ??= setTimeout(() => {
             timer.current = undefined
@@ -159,6 +170,7 @@ export function NotesBox({
         }}
         onBlur={() => void save()}
       />
+      <FieldError id={`${id}-error`}>{tooLong}</FieldError>
     </div>
   )
 }

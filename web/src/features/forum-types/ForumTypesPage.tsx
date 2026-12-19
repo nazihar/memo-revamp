@@ -17,7 +17,7 @@ import type { DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { required, useAppForm } from '@/components/ui/form'
+import { all, atMost, formMessages, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
 import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
@@ -246,6 +246,12 @@ export function ForumTypesPage() {
   )
 }
 
+/** A type's name, as long as the server takes it (`ForumTypeChecks.MAX_NAME`). */
+const MAX_NAME = 200
+
+/** A type's code as the server takes it (`ForumTypeChecks.CODE`): 1 to 10 capitals, digits or hyphens, not a hyphen first. */
+const CODE = /^[A-Z0-9][A-Z0-9-]{0,9}$/
+
 /** "New committee type" (flow J1): name, code and what to start from; opens the type on its draft version 1. */
 function NewTypeDialog({ onClose }: { onClose: () => void }) {
   const intl = useIntl()
@@ -259,7 +265,7 @@ function NewTypeDialog({ onClose }: { onClose: () => void }) {
 
   const known: Record<string, string> = {
     'code:FORMAT': intl.formatMessage(ft.codeFormat),
-    'code:CODE_TAKEN': intl.formatMessage(ftt.codeTaken, terms),
+    'code:CODE_TAKEN': intl.formatMessage(formMessages.taken),
   }
 
   const choices: { value: Preset | ''; label: string }[] = [
@@ -302,16 +308,22 @@ function NewTypeDialog({ onClose }: { onClose: () => void }) {
       }}
       onClose={onClose}
     >
-      <form.AppField name="name" validators={{ onDynamic: required }}>
-        {(field) => <field.TextField label={intl.formatMessage(ft.name)} required maxLength={200} />}
+      <form.AppField name="name" validators={{ onDynamic: all(required, atMost(MAX_NAME)) }}>
+        {(field) => <field.TextField label={intl.formatMessage(ft.name)} required />}
       </form.AppField>
-      <form.AppField name="code" validators={{ onDynamic: required }}>
+      <form.AppField
+        name="code"
+        validators={{
+          onDynamic: all(required, ({ value }) =>
+            typeof value === 'string' && !CODE.test(value.trim()) ? intl.formatMessage(ft.codeFormat) : undefined,
+          ),
+        }}
+      >
         {(field) => (
           <field.CustomField label={intl.formatMessage(ft.code)} hint={intl.formatMessage(ft.codeHint)} required>
             {(p) => (
               <Input
                 {...p}
-                maxLength={10}
                 dir="ltr"
                 className="w-40 uppercase"
                 value={field.state.value}

@@ -23,7 +23,7 @@ import {
 import { useLocale } from '@/i18n/LocaleProvider'
 import { formattingLocale } from '@/i18n/locales'
 import { ACCOUNT_TRIGGER_CLASS, accountMessages as messages } from './account-menu'
-import { AccountInitial } from './AccountInitial'
+import { Initials } from '@/components/ui/initials'
 import { AccountMenuFace } from './AccountMenuFace'
 import { useSession } from './session'
 
@@ -62,7 +62,7 @@ export default function AccountMenuFull({ defaultOpen }: DeferredMenuProps) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="flex items-center gap-2 font-normal">
-          <AccountInitial name={user.displayName} size="md" />
+          <Initials name={user.displayName} size="md" />
           <span className="flex min-w-0 flex-col">
             <span className="truncate font-medium">{user.displayName}</span>
             <span className="truncate text-xs text-muted-foreground">{user.email}</span>

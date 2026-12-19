@@ -231,7 +231,7 @@ export function PersonChart({
     const y = Number(props.y) - 6
     return (
       <g>
-        <text x={margin.left} y={y} className="fill-foreground text-[0.8125rem]">
+        <text x={margin.left} y={y} className="fill-foreground text-meta">
           {p.name}
         </text>
         <text x={width - margin.right} y={y} textAnchor="end" className="fill-muted-foreground text-xs">
@@ -307,7 +307,7 @@ export function CycleChart({ data, title, name }: { data: CycleRow[]; title: str
         <line x1={x} x2={x + w} y1={cy} y2={cy} strokeWidth={2} className="stroke-border-strong" />
         <circle cx={x} cy={cy} r={5} strokeWidth={2} fill="currentColor" className="series-1 stroke-card" />
         <circle cx={x + w} cy={cy} r={5} strokeWidth={2} fill="currentColor" className="series-2 stroke-card" />
-        <text x={x + w + 10} y={cy} dominantBaseline="central" className="fill-muted-foreground text-[0.6875rem]">
+        <text x={x + w + 10} y={cy} dominantBaseline="central" className="fill-muted-foreground text-xs">
           {p.p90Label}
         </text>
       </g>

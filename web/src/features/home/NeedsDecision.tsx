@@ -133,7 +133,7 @@ function TaskRow({ item, me, soonBefore }: { item: InboxItem; me: string | undef
         <span className="truncate text-xs text-muted-foreground">{second}</span>
       </div>
       {item.dueAt ? (
-        <Badge tone={dueTone(item.dueAt, soonBefore)} icon={null} className="whitespace-nowrap">
+        <Badge tone={dueTone(item.dueAt, soonBefore)} className="whitespace-nowrap">
           {dueWords(intl, item.dueAt)}
         </Badge>
       ) : null}

@@ -4,7 +4,9 @@ import { previewAgendaPublicationOptions } from '@/api/generated/@tanstack/react
 import { publishAgenda } from '@/api/generated/sdk.gen'
 import type { ItemChangeResponse, PublishPreviewResponse } from '@/api/generated/types.gen'
 import { ErrorState, LoadingState } from '@/components/page/States'
-import { useAppForm, type Refusal } from '@/components/ui/form'
+import { ListChecks } from 'lucide-react'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { all, atMost, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { refreshMeetings } from '@/features/meetings/shared'
@@ -50,6 +52,10 @@ function changeLine(intl: ReturnType<typeof useIntl>, c: ItemChangeResponse): st
  * Publish (flow O5): the next revision's number, what changed since the last one (as the publish preview computes it),
  * the note to members (required from revision 2), "Tell the members", what waits for the chair and is left out, and
  * whatever would stop the publication, in words, before the secretary presses Publish.
+ *
+ * What would stop it is a checklist the preview computes before anything is sent, so it is said as one (a plain alert
+ * with "Before you can publish"), not in a refusal's red; pressing Publish while it stands, or a refusal from the
+ * server, shows in the kit's "Not done" alert above the buttons (owner feedback 2026-12-19: refusals in one place).
  */
 export function PublishDialog({ onClose }: { onClose: () => void }) {
   const intl = useIntl()
@@ -94,6 +100,7 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
       title={intl.formatMessage(apv.publishTitle, { revision })}
       description={intl.formatMessage(revision === 1 ? ap.publishFirstLead : ap.publishLead)}
       submitLabel={intl.formatMessage(ap.publish)}
+      tone="approve"
       cancelLabel={intl.formatMessage(ap.cancel)}
       onSubmit={submit}
       onClose={onClose}
@@ -103,11 +110,18 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
       {p ? (
         <>
           {stops.length ? (
-            <ul className="flex flex-col gap-1 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
-              {stops.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
+            // Part of the dialog from the start, not news: a note, not an alert (the kit Alert's default role).
+            <Alert role="note">
+              <ListChecks aria-hidden="true" />
+              <AlertTitle>{intl.formatMessage(ap.publishStops)}</AlertTitle>
+              <AlertDescription className="text-foreground">
+                <ul className="list-disc ps-5">
+                  {stops.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
+              </AlertDescription>
+            </Alert>
           ) : null}
           {p.changes.length ? (
             <section aria-labelledby="publish-changes" className="flex flex-col gap-1">
@@ -127,20 +141,17 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
           ) : null}
           <form.AppField
             name="note"
-            validators={{
-              onDynamic: ({ value }) =>
-                p.noteRequired && !value.trim() ? intl.formatMessage(ap.noteRequired) : undefined,
-            }}
+            // Required from revision 2 (the preview says so), at most 500 characters.
+            validators={{ onDynamic: p.noteRequired ? all(required, atMost(500)) : atMost(500) }}
           >
             {(field) => (
               <field.TextareaField
                 label={intl.formatMessage(ap.note)}
                 required={p.noteRequired}
-                optionalLabel={intl.formatMessage(ap.optional)}
+                optional={!p.noteRequired}
                 hint={intl.formatMessage(ap.noteHint)}
                 dir="auto"
                 rows={2}
-                maxLength={500}
               />
             )}
           </form.AppField>

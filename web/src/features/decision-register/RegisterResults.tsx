@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { LockKeyhole } from 'lucide-react'
+import { Gavel, LockKeyhole, SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import type { DecisionRowView } from '@/api/generated/types.gen'
@@ -13,10 +13,11 @@ import { cn } from '@/lib/utils'
 import { drm } from './messages'
 import type { searchRefusal } from './register-problems'
 import { dayWords, exceptionWords, meetingWords, outcomeTone, outcomeWords, rowFocusId, rowStateWords } from './words'
+import { textLink, titleLink } from '@/components/ui/link-styles'
 
-/** A title or a meeting: underlined, in the text's colour (the Decisions board). */
-const LINK =
-  'text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+/** A meeting beside a decision: a secondary link, underlined (the title is a `titleLink`, underlined on hover). */
+const LINK = cn(textLink, FOCUS)
 /** A memo number under the title, or the meeting on a phone card: muted, underlined, at least 24 px high (WCAG 2.5.8). */
 const SMALL_LINK =
   'inline-flex min-h-6 items-center underline underline-offset-3 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
@@ -117,12 +118,13 @@ export function RegisterResults({
           empty={
             filtered ? (
               <EmptyState
+                icon={SearchX}
                 title={intl.formatMessage(drm.empty)}
                 description={intl.formatMessage(drm.emptyHint)}
                 onClearFilters={onClear}
               />
             ) : (
-              <EmptyState title={emptyAll ?? intl.formatMessage(drm.emptyAll, terms)} />
+              <EmptyState icon={Gavel} title={emptyAll ?? intl.formatMessage(drm.emptyAll, terms)} />
             )
           }
         />
@@ -163,7 +165,7 @@ function tableColumns(parts: Parts, committee: boolean): Column[] {
       header: intl.formatMessage(drm.colMeeting),
       cell: ({ row }) => (
         <span className="flex w-40 flex-col gap-0.5">
-          {meetingLink(parts, row.original, cn(LINK, 'text-[13px] whitespace-nowrap'))}
+          {meetingLink(parts, row.original, cn(LINK, 'text-meta whitespace-nowrap'))}
           <span className={MUTED}>{dayWords(intl, row.original.meetingDate)}</span>
         </span>
       ),
@@ -234,7 +236,7 @@ function title({ intl, onOpen }: Parts, row: DecisionRowView): ReactNode {
       id={rowFocusId(row)}
       to="/resolutions/$resolutionId"
       params={{ resolutionId: row.resolutionId }}
-      className={cn(LINK, 'font-medium')}
+      className={cn(titleLink, FOCUS)}
       onClick={open}
     >
       {titleWords(intl, row)}
@@ -244,7 +246,7 @@ function title({ intl, onOpen }: Parts, row: DecisionRowView): ReactNode {
       id={rowFocusId(row)}
       to="/meetings/$meetingId"
       params={{ meetingId: row.meetingId }}
-      className={cn(LINK, 'font-medium')}
+      className={cn(titleLink, FOCUS)}
       onClick={open}
     >
       {titleWords(intl, row)}
@@ -300,11 +302,7 @@ function DecisionCell({ parts, row, committee }: { parts: Parts; row: DecisionRo
 function outcomeBadge(intl: IntlShape, row: DecisionRowView): ReactNode {
   const words = row.outcomeLabel ?? (row.outcomeKind ? outcomeWords(intl, row.outcomeKind) : undefined)
   if (!words) return null
-  return (
-    <Badge tone={outcomeTone(row.outcomeKind)} icon={null}>
-      {words}
-    </Badge>
-  )
+  return <Badge tone={outcomeTone(row.outcomeKind)}>{words}</Badge>
 }
 
 function outcomeCell({ intl, today }: Parts, row: DecisionRowView): ReactNode {
@@ -323,20 +321,16 @@ function outcomeCell({ intl, today }: Parts, row: DecisionRowView): ReactNode {
 /** The resolution's number, or "No number". */
 function number(intl: IntlShape, row: DecisionRowView): ReactNode {
   return row.resolutionNumber ? (
-    <span className="font-mono text-[13px] text-foreground">{row.resolutionNumber}</span>
+    <span className="font-mono text-meta text-foreground">{row.resolutionNumber}</span>
   ) : (
-    <span className="text-[13px] text-muted-foreground">{intl.formatMessage(drm.noNumber)}</span>
+    <span className="text-meta text-muted-foreground">{intl.formatMessage(drm.noNumber)}</span>
   )
 }
 
 const voided = (row: DecisionRowView) => Boolean(row.resolutionNumber) && row.resolutionState === 'VOID'
 
 function voidBadge(intl: IntlShape): ReactNode {
-  return (
-    <Badge tone="danger" icon={null}>
-      {intl.formatMessage(drm.stateVOID)}
-    </Badge>
-  )
+  return <Badge tone="danger">{intl.formatMessage(drm.stateVOID)}</Badge>
 }
 
 /** The number, and a void number's red badge or where the decision stands ("In force · Sent to the memo"). */

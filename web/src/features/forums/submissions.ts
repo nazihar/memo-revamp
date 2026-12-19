@@ -2,8 +2,10 @@ import type { QueryClient } from '@tanstack/react-query'
 import type { IntlShape } from 'react-intl'
 import type { ForumResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
+import { formatFormError, formMessages } from '@/components/ui/form'
 import type { TermValues } from '@/features/terms/terms'
 import type { Submission, SubmissionStatus } from './papers'
+import { today } from './shared'
 import { sm, smt } from './submission-messages'
 
 /** What a secretary can do to a paper from its row menu or its page (flow M1). */
@@ -59,8 +61,10 @@ export function refreshPapers(queryClient: QueryClient): Promise<void> {
 export function triageFieldProblems(intl: IntlShape, terms: TermValues, problem: unknown): Record<string, string> {
   if (!isProblem(problem) || !problem.errors?.length) return {}
   const known: Record<string, string> = {
-    'reason:REASON_REQUIRED': intl.formatMessage(sm.required),
-    'targetDate:TARGET_IN_PAST': intl.formatMessage(sm.TARGET_IN_PAST),
+    'reason:REASON_REQUIRED': intl.formatMessage(formMessages.required),
+    // The kit's words for a date before today (owner feedback 2026-12-19).
+    'targetDate:TARGET_IN_PAST':
+      formatFormError(intl, { ...formMessages.notBefore, values: { date: { day: today() } } }) ?? '',
     'forumId:unknown': intl.formatMessage(smt.unknownForum, terms),
   }
   return Object.fromEntries(problem.errors.map((e) => [e.field, known[`${e.field}:${e.code ?? ''}`] ?? e.message]))

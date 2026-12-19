@@ -206,7 +206,7 @@ describe('user administration', () => {
     await user.type(within(dialog).getByLabelText('Full name'), 'Omar Haddad')
     await user.click(within(dialog).getByRole('button', { name: 'Send invitation' }))
 
-    expect(await within(dialog).findByText('An account with this email already exists.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Already in use.')).toBeInTheDocument()
     await waitFor(() => {
       expect(keys).toHaveLength(1)
     })
@@ -374,10 +374,15 @@ describe('the sign-in screens (redesign E06 T6, the SignIn boards)', () => {
     // "Forgot your password?" beside the label, after the field in the tab order.
     expect(screen.getByRole('link', { name: 'Forgot your password?' })).toHaveAttribute('href', '/reset-password')
     await user.click(submit)
-    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Enter your email.')
-    expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Enter your password.')
+    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Required.')
+    expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Required.')
     expect(screen.getByLabelText('Email')).toHaveFocus()
     await expectNoA11yViolations(container)
+    // Once submitted, each field is checked again as the person types (owner feedback 2026-12-19).
+    await user.type(screen.getByLabelText('Email'), 'nadia')
+    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Not an email address.')
+    await user.type(screen.getByLabelText('Email'), '@bank.example')
+    expect(screen.getByLabelText('Email')).not.toHaveAttribute('aria-invalid')
   })
 
   it('gives one alert for a wrong password, an unknown address and a locked account', async () => {
@@ -388,7 +393,7 @@ describe('the sign-in screens (redesign E06 T6, the SignIn boards)', () => {
     renderRoute('/login')
     const said: string[] = []
     for (let i = 0; i < 3; i++) {
-      await user.type(await screen.findByLabelText('Email'), 'x')
+      await user.type(await screen.findByLabelText('Email'), 'nadia@bank.example')
       await user.type(screen.getByLabelText('Password'), 'some password')
       await user.click(screen.getByRole('button', { name: 'Sign in' }))
       said.push((await screen.findByRole('alert')).textContent)
@@ -421,7 +426,7 @@ describe('the sign-in screens (redesign E06 T6, the SignIn boards)', () => {
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(field).toHaveAccessibleDescription('Enter one of your recovery codes.')
+    expect(field).toHaveAccessibleDescription('Required.')
     await user.type(field, 'AAAAA-BBBBB')
     await user.click(screen.getByRole('button', { name: 'Continue' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -523,9 +528,8 @@ describe('setting up two-step sign-in (redesign E06 T6, the enrol and codes scre
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('button', { name: 'Turn on two-step sign-in' }))
-    expect(screen.getByLabelText('Code from the app')).toHaveAccessibleDescription(
-      'Enter the 6-digit code from your app.',
-    )
+    expect(screen.getByLabelText('Code from the app')).toHaveAccessibleDescription('Required.')
+    expect(screen.getByLabelText('Code from the app')).toHaveFocus()
     await user.type(screen.getByLabelText('Code from the app'), '123456')
     await user.click(screen.getByRole('button', { name: 'Turn on two-step sign-in' }))
 

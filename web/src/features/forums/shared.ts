@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import type { IntlShape } from 'react-intl'
 import type { ForumPolicyResponse, ForumResponse, MemberResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import type { Refusal } from '@/components/ui/form'
+import { formatFormError, formMessages, type Refusal } from '@/components/ui/form'
 import type { TermValues } from '@/features/terms/terms'
 import { orgToday } from '@/lib/org-today'
 import { fm, fmt } from './messages'
@@ -88,14 +88,26 @@ const REASONS = [
 ] as const
 const TERM_REASONS = ['ONE_CHAIR', 'ALREADY_MEMBER', 'FORUM_DISSOLVED'] as const
 
+/**
+ * An empty field and a long one in the kit's words, "Required." and "At most 500 characters." (owner feedback
+ * 2026-12-19), the limit read from the server's own sentence ("1 to 200 characters.").
+ */
+function kitWords(intl: IntlShape, code: string | undefined, message: string): string | undefined {
+  if (code === 'REQUIRED') return intl.formatMessage(formMessages.required)
+  const max = code === 'LENGTH' ? /(\d[\d,]*) characters/.exec(message)?.[1] : undefined
+  return max
+    ? formatFormError(intl, { ...formMessages.atMost, values: { max: Number(max.replace(/,/g, '')) } })
+    : undefined
+}
+
 /** Field problems the forms show beside their fields, translated where the code is known. */
 export function fieldProblems(intl: IntlShape, terms: TermValues, problem: unknown): Record<string, string> {
   if (!isProblem(problem) || !problem.errors?.length) return {}
   const known: Record<string, string> = {
     'key:FORMAT': intl.formatMessage(fm.keyFormat),
-    'key:KEY_TAKEN': intl.formatMessage(fmt.keyTaken, terms),
+    'key:KEY_TAKEN': intl.formatMessage(formMessages.taken),
     'code:FORMAT': intl.formatMessage(fm.codeFormat),
-    'code:CODE_TAKEN': intl.formatMessage(fmt.codeTaken, terms),
+    'code:CODE_TAKEN': intl.formatMessage(formMessages.taken),
     'typeId:TYPE_INACTIVE': intl.formatMessage(fm.typeInactive),
     'parentId:PARENT_CYCLE': intl.formatMessage(fmt.parentCycle, terms),
     'alternateUserId:SELF': intl.formatMessage(fm.SELF),
@@ -106,7 +118,12 @@ export function fieldProblems(intl: IntlShape, terms: TermValues, problem: unkno
     'endedOn:BEFORE_START': intl.formatMessage(fm.BEFORE_START),
     'attributes:UNKNOWN_ATTRIBUTE': intl.formatMessage(fm.UNKNOWN_ATTRIBUTE),
   }
-  return Object.fromEntries(problem.errors.map((e) => [e.field, known[`${e.field}:${e.code ?? ''}`] ?? e.message]))
+  return Object.fromEntries(
+    problem.errors.map((e) => [
+      e.field,
+      known[`${e.field}:${e.code ?? ''}`] ?? kitWords(intl, e.code, e.message) ?? e.message,
+    ]),
+  )
 }
 
 /** One sentence for a refusal: a known reason, a lost race, or a generic failure. */

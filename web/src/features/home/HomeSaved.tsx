@@ -45,7 +45,7 @@ export function HomeSaved() {
                   to="/search"
                   search={target.search}
                   hash={target.hash}
-                  className="flex min-h-10 items-center gap-2.5 px-3.5 text-[0.8125rem] hover:bg-accent touch:min-h-11"
+                  className="flex min-h-10 items-center gap-2.5 px-3.5 text-meta hover:bg-accent touch:min-h-11"
                 >
                   <Bookmark aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
                   <span dir="auto" className="min-w-0 flex-1 truncate [text-align:match-parent]">

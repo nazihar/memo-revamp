@@ -51,10 +51,18 @@ describe('an invitation (redesign E06 T6, the invite and expired screens)', () =
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('button', { name: 'Set password and continue' }))
-    expect(field).toHaveAccessibleDescription(expect.stringContaining('Enter a password.'))
+    expect(field).toHaveAccessibleDescription(expect.stringContaining('Required.'))
     await user.type(field, 'fourteen chars')
     await user.click(screen.getByRole('button', { name: 'Set password and continue' }))
-    expect(await screen.findByText('Use at least 15 characters.')).toBeInTheDocument()
+    // The organisation's minimum is checked before the server is asked (owner feedback 2026-12-19).
+    expect(field).toHaveAccessibleDescription(expect.stringContaining('At least 15 characters.'))
+    expect(field).toHaveFocus()
+    // The server's own minimum (here the same) says it the same way, at the field.
+    await user.type(field, '!')
+    expect(field).not.toHaveAttribute('aria-invalid')
+    await user.click(screen.getByRole('button', { name: 'Set password and continue' }))
+    expect(await screen.findByText('At least 15 characters.')).toBeInTheDocument()
+    expect(field).toHaveAttribute('aria-invalid', 'true')
   })
 
   it('says an invitation already used is no longer valid, with the way to sign in', async () => {

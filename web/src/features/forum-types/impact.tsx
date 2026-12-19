@@ -132,7 +132,7 @@ export function WhoThisAffects({
       data-impact=""
       className="flex flex-col gap-3"
     >
-      <h3 id={IMPACT_HEADING} ref={headingRef} tabIndex={-1} className="text-base font-semibold outline-none">
+      <h3 id={IMPACT_HEADING} ref={headingRef} tabIndex={-1} className="text-sm font-semibold outline-none">
         {intl.formatMessage(fti.title, terms)}
       </h3>
       {impact.isError ? (

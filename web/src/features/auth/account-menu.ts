@@ -20,10 +20,4 @@ export const accountMessages = defineMessages<{
  */
 export const ACCOUNT_TRIGGER_CLASS = 'gap-2 px-0.5 max-lg:w-8 lg:max-w-60 lg:pe-1.5'
 
-/** Up to two initials of [name] (its first and last words), as the avatar shows them. */
-export function initialsOf(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean)
-  const first = (word: string | undefined) => (word ? (Array.from(word)[0] ?? '') : '')
-  const initials = words.length > 1 ? first(words[0]) + first(words.at(-1)) : first(words[0])
-  return initials.toLocaleUpperCase()
-}
+export { initialsOf } from '@/components/ui/initials'

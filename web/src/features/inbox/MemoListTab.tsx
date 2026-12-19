@@ -7,6 +7,7 @@ import { listMemoTypesOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { unwatchMemo, watchMemo } from '@/api/generated/sdk.gen'
 import type { MyMemoItem, MyMemoPage } from '@/api/generated/types.gen'
 import type { DataTableColumn } from '@/components/page/DataTable'
+import { RowActions } from '@/components/page/RowActions'
 import { EmptyState } from '@/components/page/States'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Badge } from '@/components/ui/badge'
@@ -104,7 +105,8 @@ function whereNow(intl: IntlShape, item: MyMemoItem): string {
 
 /**
  * The bell (2026-12-14: Watch is notifications only, a visible toggle): pressed while the reader gets the memo's
- * updates. Authors always follow, so their rows have none.
+ * updates. Authors always follow, so their rows have none. A toggle, not an action menu: it sits in the row's
+ * `RowActions` at the size of a row's ⋯ (owner feedback 2026-12-19).
  */
 function WatchBell({ item, onChanged }: { item: MyMemoItem; onChanged: () => Promise<unknown> }) {
   const intl = useIntl()
@@ -132,7 +134,7 @@ function WatchBell({ item, onChanged }: { item: MyMemoItem; onChanged: () => Pro
       {(tipId) => (
         <Button
           variant="ghost"
-          size="icon"
+          size="icon-sm"
           aria-pressed={watching}
           aria-label={intl.formatMessage(lmv.watchName, { name })}
           aria-describedby={tipId}
@@ -367,9 +369,9 @@ export function MemoListTab({ tab, search, hash, go }: TabProps & { tab: ListTab
     enableSorting: false,
     header: () => <span className="sr-only">{intl.formatMessage(lm.colUpdates)}</span>,
     cell: ({ row }) => (
-      <div className="flex justify-end">
+      <RowActions>
         <WatchBell item={row.original} onChanged={refresh} />
-      </div>
+      </RowActions>
     ),
   }
   const columns: DataTableColumn<MyMemoItem>[] =

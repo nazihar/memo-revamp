@@ -1,18 +1,20 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
+import { useSelector } from '@tanstack/react-form'
+import { useEffect, useRef, useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import { confirmMfaEnrolment, startMfaEnrolment } from '@/api/generated/sdk.gen'
 import type { MfaEnrolment, Session } from '@/api/generated/types.gen'
 import { problemType, PROBLEM } from '@/api/http'
-import { AuthHeading, FormAlert } from './AuthLayout'
+import { AuthForm, AuthHeading, FormAlert } from './AuthLayout'
 import { RecoveryCodeActions, RecoveryCodeList } from './RecoveryCodeList'
 import { refreshSession, safeNext } from './session'
+import { useRefocus } from './use-refocus'
 import { useWithStepUp } from './step-up-context'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { CopyButton } from '@/components/ui/copy-button'
-import { Field } from '@/components/ui/field'
+import { required, useAppForm } from '@/components/ui/form'
 import { InputOTP } from '@/components/ui/input-otp'
 
 const messages = defineMessages({
@@ -28,7 +30,6 @@ const messages = defineMessages({
   keyCopied: { id: 'signIn.key.copied', defaultMessage: 'Key copied.' },
   copyFailed: { id: 'signIn.key.copyFailed', defaultMessage: 'Could not copy. Select the key and copy it.' },
   code: { id: 'enrol.code', defaultMessage: 'Code from the app' },
-  codeMissing: { id: 'signIn.code.missing', defaultMessage: 'Enter the 6-digit code from your app.' },
   confirm: { id: 'enrol.confirm', defaultMessage: 'Turn on two-step sign-in' },
   loading: { id: 'enrol.loading', defaultMessage: 'Preparing your setup key…' },
   failed: { id: 'enrol.failed', defaultMessage: 'Setup could not start. Sign in again and retry.' },
@@ -200,45 +201,48 @@ function KeyStep({
   onConfirmed: (codes: string[], session: Session) => void
 }) {
   const intl = useIntl()
-  const [code, setCode] = useState('')
-  const [missing, setMissing] = useState(false)
-  const [error, setError] = useState<string>()
-  const [busy, setBusy] = useState(false)
-
-  const submit = async (e: SyntheticEvent) => {
-    e.preventDefault()
-    if (busy) return
-    setMissing(code.trim() === '')
-    if (code.trim() === '') return
-    setBusy(true)
-    setError(undefined)
-    try {
-      const { data } = await confirmMfaEnrolment({ body: { code: code.trim() }, throwOnError: true })
-      onConfirmed(data.recoveryCodes, data.session)
-    } catch (err) {
-      setError(intl.formatMessage(problemType(err) === PROBLEM.rateLimited ? messages.tooMany : messages.codeInvalid))
-      setCode('')
-    } finally {
-      setBusy(false)
-    }
-  }
+  const form = useAppForm({ defaultValues: { code: '' } })
+  const busy = useSelector(form.store, (s) => s.isSubmitting)
+  const box = useRefocus(busy)
 
   return (
     <div className="flex flex-col gap-4">
       <TotpKey qrSvg={enrolment.qrSvg} secret={enrolment.secret} />
-      <FormAlert>{error}</FormAlert>
-      <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-        <Field
-          label={intl.formatMessage(messages.code)}
-          required
-          error={missing ? intl.formatMessage(messages.codeMissing) : undefined}
-        >
-          {(p) => <InputOTP {...p} value={code} onValueChange={setCode} disabled={busy} />}
-        </Field>
-        <Button type="submit" size="lg" aria-busy={busy || undefined}>
-          {intl.formatMessage(messages.confirm)}
-        </Button>
-      </form>
+      <AuthForm
+        form={form}
+        submitLabel={intl.formatMessage(messages.confirm)}
+        onSubmit={async ({ code }) => {
+          try {
+            const { data } = await confirmMfaEnrolment({ body: { code: code.trim() }, throwOnError: true })
+            onConfirmed(data.recoveryCodes, data.session)
+            return undefined
+          } catch (err) {
+            form.setFieldValue('code', '', { dontValidate: true })
+            return intl.formatMessage(
+              problemType(err) === PROBLEM.rateLimited ? messages.tooMany : messages.codeInvalid,
+            )
+          }
+        }}
+      >
+        <div ref={box}>
+          <form.AppField name="code" validators={{ onDynamic: required }}>
+            {(field) => (
+              <field.CustomField label={intl.formatMessage(messages.code)} required>
+                {(p) => (
+                  <InputOTP
+                    {...p}
+                    value={field.state.value}
+                    onValueChange={(next) => {
+                      field.handleChange(next)
+                    }}
+                    disabled={busy}
+                  />
+                )}
+              </field.CustomField>
+            )}
+          </form.AppField>
+        </div>
+      </AuthForm>
     </div>
   )
 }

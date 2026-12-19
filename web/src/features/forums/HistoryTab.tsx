@@ -3,7 +3,9 @@ import { useMemo } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { listForumMembersOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { ForumResponse, MemberResponse } from '@/api/generated/types.gen'
+import { History } from 'lucide-react'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { EmptyState } from '@/components/page/States'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { usePhone } from '@/lib/use-media-query'
 import type { MemberAction } from './ForumPage'
@@ -12,7 +14,7 @@ import { fm, fmv } from './messages'
 import { formatDay } from './shared'
 
 const tones: Record<MemberResponse['state'], Tone> = {
-  UPCOMING: 'neutral',
+  UPCOMING: 'info',
   IN_OFFICE: 'ok',
   TERM_ENDED: 'warn',
   ENDED: 'neutral',
@@ -125,6 +127,13 @@ export function HistoryTab({
         getRowId={(row) => row.id}
         state={rows.isPending ? 'loading' : rows.isError ? 'error' : 'ready'}
         error={{ error: rows.error, onRetry: () => void rows.refetch() }}
+        empty={
+          <EmptyState
+            icon={History}
+            title={intl.formatMessage(fm.historyEmpty)}
+            description={intl.formatMessage(fm.historyEmptyHint)}
+          />
+        }
       />
     </div>
   )

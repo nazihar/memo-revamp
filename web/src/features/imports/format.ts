@@ -20,12 +20,12 @@ export const stateLabels = defineMessages<BatchState>({
 
 export const stateTone: Record<BatchState, Tone> = {
   OPEN: 'neutral',
-  DRY_RUN: 'warn',
+  DRY_RUN: 'info',
   VALIDATED: 'ok',
-  IMPORTING: 'warn',
+  IMPORTING: 'info',
   STOPPING: 'warn',
   STOPPED: 'warn',
-  VERIFYING: 'warn',
+  VERIFYING: 'info',
   COMPLETED: 'ok',
   CLOSED: 'neutral',
   ABANDONED: 'neutral',

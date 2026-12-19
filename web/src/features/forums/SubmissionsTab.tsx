@@ -1,13 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { FileText } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { listForumSubmissionsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { ForumPolicyResponse, ForumResponse } from '@/api/generated/types.gen'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { RowActions } from '@/components/page/RowActions'
 import { EmptyState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Count } from '@/components/ui/count'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useTerms } from '@/features/terms/terms'
@@ -17,6 +20,9 @@ import { pm } from './papers-messages'
 import { sm, smt, smv } from './submission-messages'
 import { actionsFor, ageInDays, triages, waitingTooLong, type TriageAction } from './submissions'
 import { TriageDialog } from './TriageDialogs'
+
+/** Between a tab's name and its count, so the tab's name reads "Waiting 2" (as the admin list's tabs). */
+const SPACE = ' '
 
 type Filter = 'waiting' | 'accepted' | 'deferred' | 'closed'
 const FILTERS: Filter[] = ['waiting', 'accepted', 'deferred', 'closed']
@@ -121,7 +127,7 @@ export function SubmissionsTab({ forum, policy }: { forum: ForumResponse; policy
         phone: 'actions',
         header: () => <span className="sr-only">{intl.formatMessage(sm.colActions)}</span>,
         cell: ({ row }) => (
-          <RowActions
+          <PaperActions
             submission={row.original}
             canTriage={canTriage}
             onAction={(action) => {
@@ -144,12 +150,15 @@ export function SubmissionsTab({ forum, policy }: { forum: ForumResponse; policy
         }}
         className="flex flex-col gap-4"
       >
-        <TabsList look="segmented" activateOnFocus={false} aria-label={intl.formatMessage(sm.show)}>
+        {/* Owner feedback 2026-12-19: pills on phones, and a count is the Count bubble after a space ("Waiting 2"). */}
+        <TabsList look={phone ? 'pills' : 'segmented'} activateOnFocus={false} aria-label={intl.formatMessage(sm.show)}>
           {FILTERS.map((f) => {
             const n = count(f)
             return (
               <TabsTrigger key={f} value={f}>
-                {n ? intl.formatMessage(smv.filterCount, { label: labels[f], count: n }) : labels[f]}
+                {labels[f]}
+                {n ? SPACE : null}
+                {n ? <Count>{intl.formatNumber(n)}</Count> : null}
               </TabsTrigger>
             )
           })}
@@ -162,7 +171,7 @@ export function SubmissionsTab({ forum, policy }: { forum: ForumResponse; policy
             getRowId={(row) => row.id}
             state={query.isPending ? 'loading' : query.isError ? 'error' : 'ready'}
             error={{ error: query.error, onRetry: () => void query.refetch() }}
-            empty={<EmptyState title={empties[filter]} />}
+            empty={<EmptyState icon={FileText} title={empties[filter]} />}
           />
         </TabsContent>
       </Tabs>
@@ -226,7 +235,7 @@ function Flags({ submission }: { submission: Submission }) {
       </Badge>
     ) : null,
     submission.waits ? null : (
-      <Badge key="info" tone="neutral">
+      <Badge key="info" tone="muted">
         {intl.formatMessage(sm.forInformation)}
       </Badge>
     ),
@@ -241,9 +250,10 @@ function Flags({ submission }: { submission: Submission }) {
 
 /**
  * The Triage menu (flow M1) for those who triage: "Triage ▾" named "Triage {reference}", a menu on desktop and a bottom
- * sheet on phones (redesign E09 T4); otherwise a link to the paper.
+ * sheet on phones (redesign E09 T4); otherwise a link to the paper. Either is the row's one outline button at its end
+ * (owner feedback 2026-12-19), and Decline, which ends the paper, is the menu's last item, in red.
  */
-function RowActions({
+function PaperActions({
   submission,
   canTriage,
   onAction,
@@ -259,13 +269,15 @@ function RowActions({
   const params = { forumId: submission.forumId, submissionId: submission.id }
   if (actions.length === 0) {
     return (
-      <Button
-        variant="outline"
-        size="sm"
-        render={<Link to="/committees/$forumId/submissions/$submissionId" params={params} />}
-      >
-        {intl.formatMessage(sm.openPaper)}
-      </Button>
+      <RowActions>
+        <Button
+          variant="outline"
+          size="sm"
+          render={<Link to="/committees/$forumId/submissions/$submissionId" params={params} />}
+        >
+          {intl.formatMessage(sm.openPaper)}
+        </Button>
+      </RowActions>
     )
   }
   const labels: Record<TriageAction, string> = {
@@ -276,30 +288,39 @@ function RowActions({
     refer: intl.formatMessage(smt.refer, terms),
     cover: intl.formatMessage(sm.coverSheet),
   }
-  return (
-    <ResponsiveMenu
-      text={intl.formatMessage(sm.triage)}
-      label={intl.formatMessage(smv.triageFor, { memo: triageName(intl, submission) })}
+  const item = (action: TriageAction) => (
+    <ResponsiveMenuItem
+      key={action}
+      destructive={action === 'decline'}
+      onSelect={() => {
+        onAction(action)
+      }}
     >
-      {actions.map((action) => (
+      {labels[action]}
+    </ResponsiveMenuItem>
+  )
+  return (
+    <RowActions>
+      <ResponsiveMenu
+        text={intl.formatMessage(sm.triage)}
+        label={intl.formatMessage(smv.triageFor, { memo: triageName(intl, submission) })}
+      >
+        {actions.filter((a) => a !== 'decline').map(item)}
+        <ResponsiveMenuSeparator />
         <ResponsiveMenuItem
-          key={action}
-          destructive={action === 'decline'}
           onSelect={() => {
-            onAction(action)
+            void navigate({ to: '/committees/$forumId/submissions/$submissionId', params })
           }}
         >
-          {labels[action]}
+          {intl.formatMessage(sm.openPaper)}
         </ResponsiveMenuItem>
-      ))}
-      <ResponsiveMenuSeparator />
-      <ResponsiveMenuItem
-        onSelect={() => {
-          void navigate({ to: '/committees/$forumId/submissions/$submissionId', params })
-        }}
-      >
-        {intl.formatMessage(sm.openPaper)}
-      </ResponsiveMenuItem>
-    </ResponsiveMenu>
+        {actions.includes('decline') ? (
+          <>
+            <ResponsiveMenuSeparator />
+            {item('decline')}
+          </>
+        ) : null}
+      </ResponsiveMenu>
+    </RowActions>
   )
 }

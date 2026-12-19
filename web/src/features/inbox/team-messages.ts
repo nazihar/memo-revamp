@@ -50,8 +50,6 @@ export const tm = defineMessages({
     id: 'inbox.reassign.reasonHint',
     defaultMessage: 'Both people are told, and the reason goes into the memo’s history.',
   },
-  reassignPersonRequired: { id: 'inbox.reassign.personRequired', defaultMessage: 'Choose the new person.' },
-  reassignReasonRequired: { id: 'inbox.reassign.reasonRequired', defaultMessage: 'A reason is required.' },
   reassignConfirm: { id: 'inbox.reassign.confirm', defaultMessage: 'Reassign' },
 })
 

@@ -145,9 +145,9 @@ describe('a committee’s papers (Phase 4 E02 T4, flow M1)', () => {
     server.use(...handlers())
     const { container } = renderRoute('/committees/f1')
 
-    expect(await screen.findByRole('tab', { name: 'Papers (2)' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('tab', { name: 'Papers 2' }, { timeout: 5000 })).toBeInTheDocument()
     const table = await openQueue(user)
-    expect(screen.getByRole('tab', { name: 'Waiting (2)', selected: true })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Waiting 2', selected: true })).toBeInTheDocument()
     const first = within((await within(table).findByText('R. Khan')).closest('tr') as HTMLElement)
     expect(first.getByText('For decision')).toBeInTheDocument()
     expect(first.getByRole('link', { name: /CR\/2026-27\/0042\s*Term loan, Delta Textiles/ })).toHaveAttribute(
@@ -168,7 +168,7 @@ describe('a committee’s papers (Phase 4 E02 T4, flow M1)', () => {
     expect(within(table).queryByText('Overdraft, Rupali Foods')).toBeNull()
     await expectNoA11yViolations(container)
 
-    await user.click(screen.getByRole('tab', { name: 'Accepted (1)' }))
+    await user.click(screen.getByRole('tab', { name: 'Accepted 1' }))
     expect(await within(table).findByText('Overdraft, Rupali Foods')).toBeInTheDocument()
     expect(partsForPath('/committees/f1')).toContain('papers')
     expect(partsForPath('/memos/m1')).toContain('papers')
@@ -245,7 +245,7 @@ describe('a committee’s papers (Phase 4 E02 T4, flow M1)', () => {
     expect(within(dialog).getByText(/The memo goes back to its author to complete\./)).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Return to the author' }))
     const reason = within(dialog).getByRole('textbox', { name: /Reason/ })
-    expect(reason).toHaveAccessibleDescription(/Give a reason\./)
+    expect(reason).toHaveAccessibleDescription(/Required\./)
     expect(bodies).toEqual([])
 
     await user.type(reason, 'Add the collateral valuation')
@@ -277,7 +277,7 @@ describe('a committee’s papers (Phase 4 E02 T4, flow M1)', () => {
     expect(within(dialog).getByText(/The committee will not take this paper\./)).toBeInTheDocument()
     await user.type(within(dialog).getByRole('textbox', { name: /Reason/ }), '   x')
     await user.click(within(dialog).getByRole('button', { name: 'Decline' }))
-    expect(await within(dialog).findByText('Give a reason.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
   }, 20_000)
 
   it('defers with a reason, and says when someone else got there first', async () => {
@@ -303,7 +303,7 @@ describe('a committee’s papers (Phase 4 E02 T4, flow M1)', () => {
     await openQueue(user)
     const dialog = await triage(user, 'CR/2026-27/0042', 'Defer')
     await user.click(within(dialog).getByRole('button', { name: 'Defer' }))
-    expect(within(dialog).getByRole('textbox', { name: /Reason/ })).toHaveAccessibleDescription(/Give a reason\./)
+    expect(within(dialog).getByRole('textbox', { name: /Reason/ })).toHaveAccessibleDescription(/Required\./)
     await user.type(within(dialog).getByRole('textbox', { name: /Reason/ }), 'Await the valuation')
     await user.click(within(dialog).getByRole('button', { name: 'Defer' }))
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
@@ -413,7 +413,7 @@ describe('a committee’s papers (Phase 4 E02 T4, flow M1)', () => {
     const user = userEvent.setup()
     server.use(...handlers())
     const { container } = renderRoute('/committees/f1?tab=submissions', { locale: 'ar' })
-    expect(await screen.findByRole('tab', { name: 'الأوراق (2)', selected: true }, { timeout: 5000 }))
+    expect(await screen.findByRole('tab', { name: 'الأوراق 2', selected: true }, { timeout: 5000 }))
     expect(document.documentElement.dir).toBe('rtl')
     expect(await screen.findByRole('table', { name: 'الأوراق المرسلة إلى Management Credit Committee' }))
     expect(screen.getByText('مقيّدة')).toBeInTheDocument()
@@ -667,7 +667,7 @@ describe('one paper (the Paper board, 2026-12-16)', () => {
     await vi.waitFor(() => {
       expect(router.state.location.href).toBe('/committees/f1?tab=submissions')
     })
-    expect(await screen.findByRole('tab', { name: 'Papers (2)', selected: true })).toBeInTheDocument()
+    expect(await screen.findByRole('tab', { name: 'Papers 2', selected: true })).toBeInTheDocument()
   }, 30_000)
 
   it('puts triage in a bar at the foot of a phone, Return under ⋯', async () => {

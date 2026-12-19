@@ -36,7 +36,7 @@ export function ChangesTab({
       {impact ? (
         <>
           <WhoThisAffects impact={impact} unsaved={unsaved} {...(impactRef ? { headingRef: impactRef } : {})} />
-          <h3 className="mt-3 text-base font-semibold">{intl.formatMessage(fti.whatChanges, terms)}</h3>
+          <h3 className="mt-3 text-sm font-semibold">{intl.formatMessage(fti.whatChanges, terms)}</h3>
         </>
       ) : null}
       {against === undefined ? null : (

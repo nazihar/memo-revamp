@@ -10,7 +10,6 @@ import {
 } from '@/api/generated/@tanstack/react-query.gen'
 import { abandonImport } from '@/api/generated/sdk.gen'
 import type { ImportBatchView } from '@/api/generated/types.gen'
-import { isProblem, type Problem } from '@/api/http'
 import { ReadOnlyNote, ReadOnlyProvider } from '@/components/admin/read-only'
 import { PageHeader } from '@/components/page/PageHeader'
 import { LoadingState, pageStateFor } from '@/components/page/States'
@@ -18,7 +17,6 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/toast-context'
 import { cn } from '@/lib/utils'
-import { answerText } from './codes'
 import { BUSY, stateLabels, stateTone } from './format'
 import { BatchSettingsDialog } from './ImportsPage'
 import { DryRunStep } from './DryRunStep'
@@ -28,6 +26,7 @@ import { MetadataStep } from './MetadataStep'
 import { im, imv } from './messages'
 import { OriginalsStep } from './OriginalsStep'
 import { ReasonDialog } from './ReasonDialog'
+import { stepRefusal } from './refusal'
 import { ReportStep } from './ReportStep'
 import { STEPS, type StepId } from './batch-params'
 import { defaultStep, stepDone, stepLabels } from './steps'
@@ -67,16 +66,8 @@ export function BatchPage({ batchId, step }: { batchId: string; step?: StepId })
     queryClient.setQueryData(key, next)
     void queryClient.invalidateQueries({ queryKey: listImportBatchesInfiniteQueryKey({ query: { limit: 50 } }) })
   }
-  /** A refusal in words, for a dialog's "Not done". */
-  const refusal = (error: unknown): string => {
-    const problem: Problem | undefined = isProblem(error) ? error : undefined
-    const code = problem?.errors?.[0]?.code ?? problem?.reason
-    if (problem?.status === 412) return intl.formatMessage(im.conflict)
-    return code ? answerText(intl, code) : intl.formatMessage(im.failed)
-  }
-  /** Shows a refusal in words; a stale or moved batch is reloaded. */
-  const refused = (error: unknown) => {
-    toast.show(refusal(error), 'error')
+  /** After a step's refusal (the step says it in its "Not done" alert): a stale or moved batch is reloaded. */
+  const refused = () => {
     void batch.refetch()
   }
 
@@ -149,7 +140,7 @@ export function BatchPage({ batchId, step }: { batchId: string; step?: StepId })
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-semibold tabular-nums',
+                    'inline-flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums',
                     on
                       ? 'bg-primary-foreground/20 text-primary-foreground'
                       : done
@@ -170,7 +161,7 @@ export function BatchPage({ batchId, step }: { batchId: string; step?: StepId })
               </>
             )
             const pill =
-              'inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border ps-1.5 pe-3 text-[0.8125rem] font-medium touch:h-11'
+              'inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border ps-1.5 pe-3 text-meta font-medium touch:h-11'
             return (
               <li key={id} className="shrink-0">
                 {on ? (
@@ -257,7 +248,7 @@ export function BatchPage({ batchId, step }: { batchId: string; step?: StepId })
             } catch (error) {
               // The refusal stays in the dialog (Rules §6), with the reason kept; a stale batch is reloaded.
               void batch.refetch()
-              return refusal(error)
+              return stepRefusal(intl, error)
             }
             return undefined
           }}

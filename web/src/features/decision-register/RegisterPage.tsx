@@ -1,7 +1,7 @@
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { Check, ChevronDown, CirclePlus, FileDown } from 'lucide-react'
-import { useEffect, useEffectEvent, useId, useMemo, useState, type ReactNode } from 'react'
+import { FileDown } from 'lucide-react'
+import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { getDecisionRegisterScopeOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { searchDecisionRegister } from '@/api/generated/sdk.gen'
@@ -11,17 +11,11 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { SortButton } from '@/components/page/SortButton'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { ComboboxSelect } from '@/components/ui/combobox'
-import { DatePicker } from '@/components/ui/date-picker'
+import { DateRangePicker } from '@/components/ui/date-range-picker'
 import { Field } from '@/components/ui/field'
-import { Label } from '@/components/ui/label'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { SimpleSelect } from '@/components/ui/select'
-import { ListFilters, type CustomFilter, type ListFilter } from '@/features/inbox/ListFilters'
+import { formatFormError, notBefore } from '@/components/ui/form'
+import { ListFilters, type CustomFilter, type ListFilter, type ListToggle } from '@/features/inbox/ListFilters'
 import { useTerms, type TermValues } from '@/features/terms/terms'
-import { usePhone } from '@/lib/use-media-query'
-import { cn } from '@/lib/utils'
 import { ExportDialog } from './ExportDialog'
 import { drm } from './messages'
 import { NumberCheck } from './NumberCheck'
@@ -37,7 +31,6 @@ import {
   STATES,
   withoutFilters,
   withValidSort,
-  type Flag,
   type RegisterSearch,
   type RegisterSort,
 } from './register-params'
@@ -78,7 +71,7 @@ const orderWords = {
  * the reader may not see in full are restricted lines that say why; rows above their clearance or outside their scope are
  * neither shown nor counted (the server decides). Export is in the page's header (redesign E09 T11, the Decisions
  * board), for those who may export. 2026-12-17 (the Decisions board, redrawn): the Inbox's toolbar (words, Committee,
- * Outcome and Date, Resolutions only, More filters, the sort), the counts by committee and outcome in their filters'
+ * Outcome, the other filters, Date, Resolutions only, the sort), the counts by committee and outcome in their filters'
  * menus, and the decisions as a table.
  */
 export function RegisterPage({ search, q }: { search: RegisterSearch; q: string }) {
@@ -221,22 +214,20 @@ function Register({
         facets={first?.facets}
         total={first?.total ?? 0}
         sort={
-          <span className="sm:ms-auto">
-            <SortButton<RegisterSort>
-              value={sort}
-              options={sorts.map((s) => ({ value: s, label: intl.formatMessage(sortLabels[s]) }))}
-              onValueChange={(next) => {
-                go({ ...search, sort: next }, q)
-              }}
-            />
-          </span>
+          <SortButton<RegisterSort>
+            value={sort}
+            options={sorts.map((s) => ({ value: s, label: intl.formatMessage(sortLabels[s]) }))}
+            onValueChange={(next) => {
+              go({ ...search, sort: next }, q)
+            }}
+          />
         }
         go={go}
         onClear={clearFilters}
       />
 
       <div className="flex flex-col gap-3">
-        <p aria-live="polite" aria-atomic="true" className="text-[13px] text-muted-foreground">
+        <p aria-live="polite" aria-atomic="true" className="text-meta text-muted-foreground">
           {first
             ? first.capped
               ? intl.formatMessage(drm.summaryCapped, { count: intl.formatNumber(first.total), order })
@@ -303,10 +294,10 @@ function Register({
 }
 
 /**
- * The words and the filters (the Inbox's toolbar, 2026-12-17): the words box, then Committee and Outcome (each choice
- * with how many decisions it finds, while that filter is off), Date, Resolutions only and More filters (committee type,
- * memo type, state and the exceptions), and the sort. Each choice applies at once. On phones every filter is in the
- * Filters sheet.
+ * The words and the filters (the Inbox's toolbar, 2026-12-17; owner feedback 2026-12-19): the words box, then Committee
+ * and Outcome (each choice with how many decisions it finds, while that filter is off), committee type, memo type,
+ * state and the exceptions, Date and Resolutions only, and the sort at the end. Each choice applies at once. On phones
+ * every filter is in the Filters sheet.
  */
 function Toolbar({
   search,
@@ -330,7 +321,6 @@ function Toolbar({
   onClear: () => void
 }) {
   const intl = useIntl()
-  const phone = usePhone()
   const set = (next: RegisterSearch) => {
     go(next, q)
   }
@@ -391,98 +381,75 @@ function Toolbar({
     className: 'w-72',
   }
 
-  if (phone) {
-    // Phones: every filter in the sheet, More filters' as lists of their own.
-    const more: ListFilter[] = [
-      ...(scope.committeeTypes.length > 1
-        ? [
-            {
-              id: 'type',
-              label: intl.formatMessage(drm.committeeType),
-              kind: 'one' as const,
-              options: scope.committeeTypes.map((t) => ({ value: t.id, label: t.name })),
-              value: search.type ? [search.type] : [],
-              onChange: (values: string[]) => {
-                set({ ...search, type: last(values) })
-              },
+  // Every filter is a filter button (owner feedback 2026-12-19: no More filters popover, no selects): committee type,
+  // memo type, state and the exceptions after Committee and Outcome, then Date and Resolutions only. On phones they are
+  // all in the Filters sheet.
+  const more: ListFilter[] = [
+    ...(scope.committeeTypes.length > 1
+      ? [
+          {
+            id: 'type',
+            label: intl.formatMessage(drm.committeeType),
+            kind: 'one' as const,
+            options: scope.committeeTypes.map((t) => ({ value: t.id, label: t.name })),
+            value: search.type ? [search.type] : [],
+            onChange: (values: string[]) => {
+              set({ ...search, type: last(values) })
             },
-          ]
-        : []),
-      {
-        id: 'memoType',
-        label: intl.formatMessage(drm.memoType),
-        kind: 'one',
-        options: [...scope.memoTypes]
-          .sort((a, b) => a.name.localeCompare(b.name, intl.locale))
-          .map((t) => ({ value: t.id, label: t.name })),
-        value: search.memoType ? [search.memoType] : [],
-        onChange: (values) => {
-          set({ ...search, memoType: last(values) })
-        },
-        none: intl.formatMessage(drm.noMemoTypes),
+            className: 'w-72',
+          },
+        ]
+      : []),
+    {
+      id: 'memoType',
+      label: intl.formatMessage(drm.memoType),
+      kind: 'one',
+      options: [...scope.memoTypes]
+        .sort((a, b) => a.name.localeCompare(b.name, intl.locale))
+        .map((t) => ({ value: t.id, label: t.name })),
+      value: search.memoType ? [search.memoType] : [],
+      onChange: (values) => {
+        set({ ...search, memoType: last(values) })
       },
-      {
-        id: 'state',
-        label: intl.formatMessage(drm.state),
-        kind: 'one',
-        options: scope.states.map((s) => ({ value: s, label: stateWords(intl, s) })),
-        value: search.state ? [search.state] : [],
-        onChange: (values) => {
-          set({ ...search, state: STATES.find((s) => s === last(values)) })
-        },
+      none: intl.formatMessage(drm.noMemoTypes),
+      className: 'w-72',
+    },
+    {
+      id: 'state',
+      label: intl.formatMessage(drm.state),
+      kind: 'one',
+      options: scope.states.map((s) => ({ value: s, label: stateWords(intl, s) })),
+      value: search.state ? [search.state] : [],
+      onChange: (values) => {
+        set({ ...search, state: STATES.find((s) => s === last(values)) })
       },
-      {
-        id: 'flag',
-        label: intl.formatMessage(drm.exceptions),
-        kind: 'many',
-        options: scope.flags.map((f) => ({ value: f, label: flagWords(intl, f) })),
-        value: search.flag ?? [],
-        onChange: (values) => {
-          const flags = FLAGS.filter((f) => values.includes(f))
-          set({ ...search, flag: flags.length ? flags : undefined })
-        },
-      },
-    ]
-    const resolutions: CustomFilter = {
-      id: 'resolutions',
-      label: intl.formatMessage(drm.resolutionsOnly),
-      value: search.resolutions ? intl.formatMessage(drm.resolutionsOnly) : undefined,
-      onClear: () => {
-        set({ ...search, resolutions: undefined })
-      },
-      bare: true,
-      render: () => (
-        <Label className="min-h-11 font-normal">
-          <Checkbox
-            checked={search.resolutions ?? false}
-            onCheckedChange={(checked) => {
-              set({ ...search, resolutions: checked ? true : undefined })
-            }}
-          />
-          {intl.formatMessage(drm.resolutionsOnly)}
-        </Label>
-      ),
-    }
-    return (
-      <ListFilters
-        label={intl.formatMessage(drm.toolbar)}
-        words={q}
-        wordsLabel={intl.formatMessage(drm.queryLabel)}
-        placeholder={intl.formatMessage(drm.placeholder)}
-        onWords={(words) => {
-          go(search, words)
-        }}
-        filters={[committee, outcome, ...more]}
-        custom={[dates, resolutions]}
-        sort={sort}
-        showLabel={intl.formatMessage(drm.committeeShow, { count: total })}
-        onClear={onClear}
-      />
-    )
+      className: 'w-64',
+    },
+    ...(scope.flags.length > 0
+      ? [
+          {
+            id: 'flag',
+            label: intl.formatMessage(drm.exceptions),
+            kind: 'many' as const,
+            options: scope.flags.map((f) => ({ value: f, label: flagWords(intl, f) })),
+            value: search.flag ?? [],
+            onChange: (values: string[]) => {
+              const flags = FLAGS.filter((f) => values.includes(f))
+              set({ ...search, flag: flags.length ? flags : undefined })
+            },
+            className: 'w-72',
+          },
+        ]
+      : []),
+  ]
+  const resolutions: ListToggle = {
+    id: 'resolutions',
+    label: intl.formatMessage(drm.resolutionsOnly),
+    on: search.resolutions ?? false,
+    onChange: (on) => {
+      set({ ...search, resolutions: on ? true : undefined })
+    },
   }
-
-  const moreOn = Number(Boolean(search.type)) + Number(Boolean(search.memoType)) + Number(Boolean(search.state))
-  const moreCount = moreOn + (search.flag?.length ?? 0)
   return (
     <ListFilters
       label={intl.formatMessage(drm.toolbar)}
@@ -492,27 +459,9 @@ function Toolbar({
       onWords={(words) => {
         go(search, words)
       }}
-      filters={[committee, outcome]}
+      filters={[committee, outcome, ...more]}
       custom={[dates]}
-      extra={{
-        node: (
-          <>
-            <Button
-              variant="outline"
-              aria-pressed={search.resolutions ?? false}
-              className={cn('border-border-strong', !search.resolutions && 'border-dashed')}
-              onClick={() => {
-                set({ ...search, resolutions: search.resolutions ? undefined : true })
-              }}
-            >
-              {search.resolutions ? <Check aria-hidden="true" /> : <CirclePlus aria-hidden="true" />}
-              {intl.formatMessage(drm.resolutionsOnly)}
-            </Button>
-            <MoreFilters search={search} scope={scope} count={moreCount} set={set} />
-          </>
-        ),
-        active: Boolean(search.resolutions) || moreCount > 0,
-      }}
+      toggles={[resolutions]}
       sort={sort}
       showLabel={intl.formatMessage(drm.committeeShow, { count: total })}
       onClear={onClear}
@@ -531,8 +480,9 @@ function datesWords(intl: ReturnType<typeof useIntl>, search: RegisterSearch): s
 }
 
 /**
- * The meeting's dates: from and to, each a day or none; the list follows each change. An end before the start is said
- * at the field and not searched.
+ * The meeting's dates: from and to, each a day or none; the list follows each change. An end before the start (only
+ * from an address typed by hand: the picker turns a period round) is said at the field in the kit's words ("Must be on
+ * or after 1 Dec 2026.", owner feedback 2026-12-19) and not searched; a live filter, so it shows at once.
  */
 function DateRange({ from, to, onDates }: { from: string; to: string; onDates: (from: string, to: string) => void }) {
   const intl = useIntl()
@@ -561,136 +511,20 @@ function DateRange({ from, to, onDates }: { from: string; to: string; onDates: (
   }, [draft, from, to, wrong])
   return (
     <div className="flex flex-col gap-3">
-      <Field label={intl.formatMessage(drm.from)}>
+      <Field
+        label={intl.formatMessage(drm.dates)}
+        error={wrong ? formatFormError(intl, notBefore(draft.from)({ value: draft.to })) : undefined}
+      >
         {(p) => (
-          <DatePicker
+          <DateRangePicker
             {...p}
-            value={draft.from}
-            onChange={(day) => {
-              setDraft((d) => ({ ...d, from: day }))
+            value={draft}
+            onChange={(range) => {
+              setDraft(range)
             }}
-            {...(draft.to ? { max: draft.to } : {})}
-          />
-        )}
-      </Field>
-      <Field label={intl.formatMessage(drm.to)} error={wrong ? intl.formatMessage(drm.toBeforeFrom) : undefined}>
-        {(p) => (
-          <DatePicker
-            {...p}
-            value={draft.to}
-            onChange={(day) => {
-              setDraft((d) => ({ ...d, to: day }))
-            }}
-            {...(draft.from ? { min: draft.from } : {})}
           />
         )}
       </Field>
     </div>
-  )
-}
-
-/**
- * More filters (desktop): committee type, memo type and state, and "Only those" with conditions, dissent, to be
- * ratified, corrected or with validity passed. Each applies at once; the button counts those on.
- */
-function MoreFilters({
-  search,
-  scope,
-  count,
-  set,
-}: {
-  search: RegisterSearch
-  scope: RegisterScopeView
-  count: number
-  set: (next: RegisterSearch) => void
-}) {
-  const intl = useIntl()
-  const terms = useTerms()
-  const legend = useId()
-  const label = intl.formatMessage(drm.moreFilters)
-  const memoTypes = [...scope.memoTypes].sort((a, b) => a.name.localeCompare(b.name, intl.locale))
-  const flags = search.flag ?? []
-  const setFlag = (flag: Flag, on: boolean) => {
-    const next = FLAGS.filter((f) => (f === flag ? on : flags.includes(f)))
-    set({ ...search, flag: next.length ? next : undefined })
-  }
-  return (
-    <Popover>
-      <PopoverTrigger render={<Button variant="ghost" className="text-text-2" />}>
-        {count > 0 ? intl.formatMessage(drm.moreFiltersCount, { count }) : label}
-        <ChevronDown aria-hidden="true" />
-      </PopoverTrigger>
-      <PopoverContent align="start" aria-label={label} className="flex w-80 flex-col gap-3 p-3.5">
-        {scope.committeeTypes.length > 1 ? (
-          <Field label={intl.formatMessage(drm.committeeType)}>
-            {(p) => (
-              <ComboboxSelect
-                {...p}
-                value={search.type ?? ''}
-                onValueChange={(next) => {
-                  set({ ...search, type: next === '' ? undefined : (next ?? undefined) })
-                }}
-                options={[
-                  { value: '', label: intl.formatMessage(drm.any) },
-                  ...scope.committeeTypes.map((t) => ({ value: t.id, label: t.name })),
-                ]}
-                searchLabel={intl.formatMessage(drm.searchTypes, terms)}
-                emptyText={intl.formatMessage(drm.noTypes, terms)}
-              />
-            )}
-          </Field>
-        ) : null}
-        <Field label={intl.formatMessage(drm.memoType)}>
-          {(p) => (
-            <ComboboxSelect
-              {...p}
-              value={search.memoType ?? ''}
-              onValueChange={(next) => {
-                set({ ...search, memoType: next === '' ? undefined : (next ?? undefined) })
-              }}
-              options={[
-                { value: '', label: intl.formatMessage(drm.any) },
-                ...memoTypes.map((t) => ({ value: t.id, label: t.name })),
-              ]}
-              searchLabel={intl.formatMessage(drm.searchMemoTypes)}
-              emptyText={intl.formatMessage(drm.noMemoTypes)}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(drm.state)}>
-          {(p) => (
-            <SimpleSelect
-              {...p}
-              value={search.state ?? ''}
-              onValueChange={(value) => {
-                set({ ...search, state: STATES.find((s) => s === value) })
-              }}
-              options={[
-                { value: '', label: intl.formatMessage(drm.any) },
-                ...scope.states.map((s) => ({ value: s, label: stateWords(intl, s) })),
-              ]}
-            />
-          )}
-        </Field>
-        {scope.flags.length > 0 ? (
-          <div role="group" aria-labelledby={legend} className="flex flex-col">
-            <span id={legend} className="mb-1 text-sm font-medium">
-              {intl.formatMessage(drm.exceptions)}
-            </span>
-            {scope.flags.map((flag) => (
-              <Label key={flag} className="min-h-8 font-normal touch:min-h-11">
-                <Checkbox
-                  checked={flags.includes(flag)}
-                  onCheckedChange={(checked) => {
-                    setFlag(flag, checked)
-                  }}
-                />
-                {flagWords(intl, flag)}
-              </Label>
-            ))}
-          </div>
-        ) : null}
-      </PopoverContent>
-    </Popover>
   )
 }

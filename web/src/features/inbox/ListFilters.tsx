@@ -1,57 +1,34 @@
-import { Search, SlidersHorizontal } from 'lucide-react'
+import { SlidersHorizontal } from 'lucide-react'
 import { useEffect, useEffectEvent, useId, useState, type ReactNode } from 'react'
 import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
-import { FilterButton } from '@/components/page/FilterButton'
+import {
+  ClearFilters,
+  FilterButton,
+  FilterOptions,
+  FilterToggle,
+  type FilterChoice,
+} from '@/components/page/FilterButton'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { RadioField } from '@/components/ui/radio-field'
+import { SearchField } from '@/components/ui/search-field'
 import { usePhone } from '@/lib/use-media-query'
 import { MAX_WORDS } from './inbox-params'
 
 const messages = defineMessages<{
   filters: NoMessageValues
   filtersCount: { count: number }
-  choiceCount: { label: string; count: number }
   clearFilters: NoMessageValues
 }>({
   filters: { id: 'listKit.filters.title', defaultMessage: 'Filters' },
   filtersCount: { id: 'listKit.filters.count', defaultMessage: 'Filters ({count, number})' },
-  choiceCount: { id: 'listKit.filters.choiceCount', defaultMessage: '{label} ({count, number})' },
   clearFilters: { id: 'listKit.filters.clear', defaultMessage: 'Clear filters' },
 })
 
 /** How long the words rest before the list asks the server (design §4.3). */
 const DEBOUNCE_MS = 300
 
-/** One choice of a filter: its value in the address and its words. */
-export interface FilterChoice {
-  value: string
-  label: string
-  /** How many the choice finds, shown after it in the menu (not on the button): the tracker's totals per colour. */
-  count?: number
-}
-
-/** A choice's words in the menu, with its count at the end when it has one. */
-function ChoiceLabel({ choice }: { choice: FilterChoice }) {
-  const intl = useIntl()
-  if (choice.count === undefined) return <span className="min-w-0 break-words">{choice.label}</span>
-  // Read as "Overdue or off track (3)"; seen as the words with the count at the end.
-  return (
-    <span className="flex min-w-0 flex-1 items-baseline justify-between gap-3">
-      <span className="sr-only">
-        {intl.formatMessage(messages.choiceCount, { label: choice.label, count: choice.count })}
-      </span>
-      <span aria-hidden="true" className="min-w-0 break-words">
-        {choice.label}
-      </span>
-      <span aria-hidden="true" className="text-xs text-muted-foreground tabular-nums">
-        {intl.formatNumber(choice.count)}
-      </span>
-    </span>
-  )
-}
+export type { FilterChoice }
 
 /** One filter of a list's toolbar: a dashed button on desktops, a section of the Filters sheet on phones. */
 export interface ListFilter {
@@ -91,6 +68,14 @@ export interface CustomFilter {
   bare?: boolean
 }
 
+/** A filter that is on or off ("Resolutions only", "Waiting for you"): a toggle on desktops, a checkbox on phones. */
+export interface ListToggle {
+  id: string
+  label: string
+  on: boolean
+  onChange: (on: boolean) => void
+}
+
 export interface ListFiltersProps {
   /** The toolbar's name: "Search and filter ongoing memos". */
   label: string
@@ -106,7 +91,9 @@ export interface ListFiltersProps {
   lead?: ReactNode
   /** Filters with a picker of their own, after the others. */
   custom?: readonly CustomFilter[]
-  /** The sort button, after the filters. */
+  /** Filters that are on or off, after the others. */
+  toggles?: readonly ListToggle[]
+  /** The sort button, at the toolbar's end. */
   sort?: ReactNode
   /** A filter of its own kind (Team's people picker), after the filters, and whether it is on. */
   extra?: { node: ReactNode; active: boolean }
@@ -130,18 +117,18 @@ export function ListFilters({
   filters,
   lead,
   custom = [],
+  toggles = [],
   sort,
   extra,
   showLabel,
   onClear,
 }: ListFiltersProps) {
-  const intl = useIntl()
   const phone = usePhone()
   const field =
     onWords && wordsLabel !== undefined ? (
       <WordsField words={words ?? ''} label={wordsLabel} placeholder={placeholder ?? ''} onWords={onWords} />
     ) : null
-  const customOn = custom.filter((c) => Boolean(c.value)).length
+  const customOn = custom.filter((c) => Boolean(c.value)).length + toggles.filter((t) => t.on).length
   if (phone) {
     const count = filters.filter((f) => f.value.length > 0).length + customOn + (extra?.active ? 1 : 0)
     return (
@@ -149,8 +136,15 @@ export function ListFilters({
         {field}
         <div className="flex flex-wrap items-center gap-2">
           {lead}
-          {filters.length + custom.length > 0 ? (
-            <FilterSheet filters={filters} custom={custom} count={count} showLabel={showLabel} onClear={onClear} />
+          {filters.length + custom.length + toggles.length > 0 ? (
+            <FilterSheet
+              filters={filters}
+              custom={custom}
+              toggles={toggles}
+              count={count}
+              showLabel={showLabel}
+              onClear={onClear}
+            />
           ) : null}
           {extra?.node}
           {sort}
@@ -165,6 +159,7 @@ export function ListFilters({
       {filters.map((filter) => (
         <FilterButton
           key={filter.id}
+          flush
           label={filter.label}
           value={filter.options.filter((o) => filter.value.includes(o.value)).map((o) => o.label)}
           onClear={() => {
@@ -188,13 +183,14 @@ export function ListFilters({
           {c.render}
         </FilterButton>
       ))}
+      {toggles.map((t) => (
+        <FilterToggle key={t.id} label={t.label} pressed={t.on} onPressedChange={t.onChange} />
+      ))}
       {extra?.node}
-      {sort}
       {extra?.active || customOn > 0 || filters.some((f) => f.value.length > 0) ? (
-        <Button variant="ghost" size="sm" onClick={onClear}>
-          {intl.formatMessage(messages.clearFilters)}
-        </Button>
+        <ClearFilters onClear={onClear} />
       ) : null}
+      {sort ? <div className="ms-auto">{sort}</div> : null}
     </div>
   )
 }
@@ -233,29 +229,20 @@ export function WordsField({
       clearTimeout(timer)
     }
   }, [text, words])
-  // The magnifier as the boards draw it, inside the field's start.
   return (
-    <span className="relative w-full sm:w-80">
-      <Search
-        aria-hidden="true"
-        className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-      />
-      <Input
-        type="search"
-        aria-label={label}
-        placeholder={placeholder}
-        maxLength={MAX_WORDS}
-        value={text}
-        onChange={(event) => {
-          setText(event.target.value)
-        }}
-        className="w-full ps-8"
-      />
-    </span>
+    <SearchField
+      aria-label={label}
+      placeholder={placeholder}
+      maxLength={MAX_WORDS}
+      value={text}
+      onChange={(event) => {
+        setText(event.target.value)
+      }}
+    />
   )
 }
 
-/** A filter's choices: checkboxes (`many`) or one choice (`one`); [label] heads them in the phone sheet. */
+/** A filter's choices (FilterOptions); in the phone sheet under the filter's name. */
 function Choices({
   filter,
   onChange,
@@ -265,48 +252,25 @@ function Choices({
   onChange: (values: string[]) => void
   label?: string
 }) {
-  const legend = useId()
-  if (filter.options.length === 0 && filter.none) {
-    return <p className="text-sm text-muted-foreground">{filter.none}</p>
-  }
-  const note = filter.note ? <p className="mt-2 border-t pt-2 text-xs text-muted-foreground">{filter.note}</p> : null
-  if (filter.kind === 'one') {
-    return (
-      <>
-        <RadioField
-          {...(label ? { label } : { 'aria-label': filter.label })}
-          value={filter.value[0] ?? null}
-          onValueChange={(value) => {
-            onChange([value])
-          }}
-          options={filter.options.map((o) => ({ value: o.value, label: <ChoiceLabel choice={o} /> }))}
-        />
-        {note}
-      </>
-    )
-  }
-  const chosen = filter.value
+  const options = (
+    <FilterOptions
+      label={filter.label}
+      kind={filter.kind}
+      options={filter.options}
+      value={filter.value}
+      onChange={onChange}
+      max={filter.max}
+      none={filter.none}
+      note={filter.note}
+    />
+  )
+  if (!label) return options
   return (
-    <div role="group" aria-labelledby={legend} className="flex flex-col">
-      <span id={legend} className={label ? 'mb-1.5 text-sm font-medium' : 'sr-only'}>
-        {label ?? filter.label}
+    <div className="flex flex-col">
+      <span aria-hidden="true" className="mb-0.5 text-sm font-medium">
+        {label}
       </span>
-      {filter.options.map((option) => {
-        const on = chosen.includes(option.value)
-        return (
-          <label key={option.value} className="flex min-h-8 items-center gap-2 text-sm touch:min-h-11">
-            <Checkbox
-              checked={on}
-              disabled={!on && filter.max !== undefined && chosen.length >= filter.max}
-              onCheckedChange={(checked) => {
-                onChange(checked ? [...chosen, option.value] : chosen.filter((v) => v !== option.value))
-              }}
-            />
-            <ChoiceLabel choice={option} />
-          </label>
-        )
-      })}
-      {note}
+      <div className="-mx-1">{options}</div>
     </div>
   )
 }
@@ -315,12 +279,14 @@ function Choices({
 function FilterSheet({
   filters,
   custom,
+  toggles,
   count,
   showLabel,
   onClear,
 }: {
   filters: readonly ListFilter[]
   custom: readonly CustomFilter[]
+  toggles: readonly ListToggle[]
   count: number
   showLabel: string
   onClear: () => void
@@ -363,6 +329,17 @@ function FilterSheet({
           ))}
           {custom.map((c) => (
             <CustomSection key={c.id} filter={c} />
+          ))}
+          {toggles.map((t) => (
+            <label key={t.id} className="flex min-h-11 items-center gap-3 text-sm font-medium">
+              <Checkbox
+                checked={t.on}
+                onCheckedChange={(on) => {
+                  t.onChange(on)
+                }}
+              />
+              {t.label}
+            </label>
           ))}
         </div>
       </Dialog>

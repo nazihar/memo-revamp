@@ -1,6 +1,7 @@
 import { createElement, type ReactNode } from 'react'
 import { defineMessages, type IntlShape, type MessageDescriptor } from 'react-intl'
 import type { ImportProblemView } from '@/api/generated/types.gen'
+import { formMessages } from '@/components/ui/form'
 
 /**
  * Messages of the legacy import's codes (design E06 §9, with the codes added as built in T5 to T8): every problem the
@@ -251,12 +252,12 @@ const answers = defineMessages({
   REPORT_NOT_READY: { id: 'imports.answer.reportNotReady', defaultMessage: 'The report is not ready yet.' },
   SOURCE_CODE_INVALID: {
     id: 'imports.answer.sourceCodeInvalid',
-    defaultMessage: 'Use 1 to 20 capital letters, digits or "-", starting with a letter or digit.',
+    defaultMessage: 'Capital letters, digits and dashes, starting with a letter or digit.',
   },
   TIME_ZONE_INVALID: { id: 'imports.answer.timeZoneInvalid', defaultMessage: 'Choose a time zone from the list.' },
   NUMBER_PREFIX_INVALID: {
     id: 'imports.answer.numberPrefixInvalid',
-    defaultMessage: 'Use up to 20 letters, digits or / . _ -, starting with a letter or digit.',
+    defaultMessage: 'Letters, digits and / . _ -, starting with a letter or digit.',
   },
   MAPPING_INVALID: {
     id: 'imports.answer.mappingInvalid',
@@ -266,8 +267,6 @@ const answers = defineMessages({
     id: 'imports.answer.classificationOrder',
     defaultMessage: 'A stricter marking maps to a lower level than a less strict one.',
   },
-  REQUIRED: { id: 'imports.answer.required', defaultMessage: 'Required.' },
-  TOO_LONG: { id: 'imports.answer.tooLong', defaultMessage: 'Too long.' },
   PATH_INVALID: { id: 'imports.answer.pathInvalid', defaultMessage: 'A path in the folder cannot be used.' },
   PATH_DUPLICATE: { id: 'imports.answer.pathDuplicate', defaultMessage: 'Two files of the folder have the same path.' },
   SIZE_INVALID: { id: 'imports.answer.sizeInvalid', defaultMessage: 'A file’s size could not be read.' },
@@ -302,8 +301,12 @@ export function refusalText(intl: IntlShape, reason: string | null | undefined):
   return intl.formatMessage(descriptor(refusals, reason ?? '', refusals.other))
 }
 
-/** A refusal of an action or a field, in words. */
+/**
+ * A refusal of an action or a field, in words. An empty field is the kit's "Required." (owner feedback 2026-12-19);
+ * "too long" is said by the field's own `atMost`, which the forms check before sending.
+ */
 export function answerText(intl: IntlShape, code: string | null | undefined): string {
+  if (code === 'REQUIRED') return intl.formatMessage(formMessages.required)
   return intl.formatMessage(descriptor(answers, code ?? '', answers.other))
 }
 

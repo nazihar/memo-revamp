@@ -1,17 +1,19 @@
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { CalendarPlus } from 'lucide-react'
+import { CalendarDays, CalendarPlus, CalendarX } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { listForumMeetingsInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { ForumPolicyResponse, ForumResponse, MeetingSummaryResponse } from '@/api/generated/types.gen'
+import type { LucideIcon } from 'lucide-react'
+import type { ForumResponse, MeetingSummaryResponse } from '@/api/generated/types.gen'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { RowActions } from '@/components/page/RowActions'
 import { EmptyState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { usePhone } from '@/lib/use-media-query'
 import { MeetingMenu } from './MeetingDialogs'
 import { mm, mms, mmv } from './messages'
-import { ScheduleSheet } from './ScheduleSheet'
 import { DONE, meetingName, OPEN, type MeetingStatus } from './shared'
 import { StatusBadge } from './StatusBadge'
 import { cityOf, whenIn, yourTimes } from './time'
@@ -31,13 +33,13 @@ function yearsBefore(years: number): string {
 /**
  * The committee page's Meetings tab (flow N1): upcoming, past and cancelled meetings with their date and times in the
  * meeting's zone (and the viewer's when it differs), how they are held and their state. Drafts reach only the officers
- * (the server leaves them out for everyone else). "Schedule a meeting" is for the secretaries and administrators.
+ * (the server leaves them out for everyone else). "Schedule a meeting", for the secretaries and administrators, opens its own page.
  */
-export function MeetingsTab({ forum, policy }: { forum: ForumResponse; policy?: ForumPolicyResponse }) {
+export function MeetingsTab({ forum }: { forum: ForumResponse }) {
   const intl = useIntl()
   const [list, setList] = useState<List>('upcoming')
-  const [scheduling, setScheduling] = useState(false)
   const officer = forum.canManageMembers
+  const phone = usePhone()
   return (
     <div className="flex flex-col gap-4">
       <Tabs
@@ -47,46 +49,47 @@ export function MeetingsTab({ forum, policy }: { forum: ForumResponse; policy?: 
         }}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList look="segmented" aria-label={intl.formatMessage(mm.lists)}>
+          {/* A list's main filter (owner feedback 2026-12-19): pills on phones; each tab opens on Enter or Space. */}
+          <TabsList
+            look={phone ? 'pills' : 'segmented'}
+            activateOnFocus={false}
+            aria-label={intl.formatMessage(mm.lists)}
+          >
             <TabsTrigger value="upcoming">{intl.formatMessage(mm.upcoming)}</TabsTrigger>
             <TabsTrigger value="past">{intl.formatMessage(mm.past)}</TabsTrigger>
             <TabsTrigger value="cancelled">{intl.formatMessage(mm.cancelledList)}</TabsTrigger>
           </TabsList>
           {officer && forum.status === 'ACTIVE' ? (
-            <Button
-              onClick={() => {
-                setScheduling(true)
-              }}
-            >
+            // A page, not a sheet (owner feedback 2026-12-19): the form is long.
+            <Button render={<Link to="/committees/$forumId/meetings/new" params={{ forumId: forum.id }} />}>
               <CalendarPlus aria-hidden="true" />
               {intl.formatMessage(mm.schedule)}
             </Button>
           ) : null}
         </div>
         <TabsContent value="upcoming" className="pt-4">
-          <MeetingList forum={forum} statuses={OPEN} empty={intl.formatMessage(mm.emptyUpcoming)} />
+          <MeetingList forum={forum} statuses={OPEN} empty={intl.formatMessage(mm.emptyUpcoming)} icon={CalendarDays} />
         </TabsContent>
         <TabsContent value="past" className="pt-4">
           <PastList forum={forum} />
         </TabsContent>
         <TabsContent value="cancelled" className="pt-4">
-          <MeetingList forum={forum} statuses={['CANCELLED']} empty={intl.formatMessage(mm.emptyCancelled)} />
+          <MeetingList
+            forum={forum}
+            statuses={['CANCELLED']}
+            empty={intl.formatMessage(mm.emptyCancelled)}
+            icon={CalendarX}
+          />
         </TabsContent>
       </Tabs>
-      {scheduling ? (
-        <ScheduleSheet
-          forum={forum}
-          policy={policy}
-          onClose={() => {
-            setScheduling(false)
-          }}
-        />
-      ) : null}
     </div>
   )
 }
 
-/** Held meetings, the latest first, a year at a time ("Show earlier meetings" reaches a year further back). */
+/**
+ * Held meetings, the latest first, a year at a time: the table's Show more reaches a year further back (owner feedback
+ * 2026-12-19: one footer, not a second button under the card), and so does "Show earlier meetings" in an empty year.
+ */
 function PastList({ forum }: { forum: ForumResponse }) {
   const intl = useIntl()
   const [years, setYears] = useState(1)
@@ -97,6 +100,7 @@ function PastList({ forum }: { forum: ForumResponse }) {
       from={yearsBefore(years)}
       latestFirst
       empty={intl.formatMessage(mm.emptyPast)}
+      icon={CalendarDays}
       earlier={() => {
         setYears(years + 1)
       }}
@@ -110,6 +114,7 @@ function MeetingList({
   from,
   latestFirst = false,
   empty,
+  icon,
   earlier,
 }: {
   forum: ForumResponse
@@ -117,6 +122,8 @@ function MeetingList({
   from?: string
   latestFirst?: boolean
   empty: string
+  icon: LucideIcon
+  /** A year further back (Past): the footer's Show more, and the empty state's action. */
   earlier?: () => void
 }) {
   const intl = useIntl()
@@ -126,12 +133,15 @@ function MeetingList({
     ...listForumMeetingsInfiniteOptions(page),
     initialPageParam: page,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
+    // Past keeps its rows while a year further back loads, so Show more adds to them and the focus moves to the first new
+    // row.
+    ...(earlier ? { placeholderData: keepPreviousData } : {}),
   })
   // The latest first needs the whole window: a year of one committee's meetings is a page or two.
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = meetings
+  const { hasNextPage, isFetchingNextPage, isPlaceholderData, fetchNextPage } = meetings
   useEffect(() => {
-    if (latestFirst && hasNextPage && !isFetchingNextPage) void fetchNextPage()
-  }, [latestFirst, hasNextPage, isFetchingNextPage, fetchNextPage])
+    if (latestFirst && hasNextPage && !isFetchingNextPage && !isPlaceholderData) void fetchNextPage()
+  }, [latestFirst, hasNextPage, isFetchingNextPage, isPlaceholderData, fetchNextPage])
 
   const all = meetings.data ? meetings.data.pages.flatMap((p) => p.items) : []
   if (latestFirst) all.reverse()
@@ -170,30 +180,51 @@ function MeetingList({
             phone: 'actions',
             header: () => <span className="sr-only">{intl.formatMessage(mm.colActions)}</span>,
             cell: ({ row }) => (
-              <div className="text-end">
+              <RowActions>
                 <MeetingMenu
                   meetingId={row.original.id}
                   name={meetingName(row.original)}
                   status={row.original.status}
                 />
-              </div>
+              </RowActions>
             ),
           } satisfies DataTableColumn<MeetingSummaryResponse>,
         ]
       : []),
   ]
+  // The year is loaded whole before the footer offers the next one back.
+  const earlierReady =
+    Boolean(earlier) && !meetings.isPending && !meetings.isError && !isPlaceholderData && !meetings.hasNextPage
   return (
-    <div className="flex flex-col gap-3">
-      <DataTable
-        caption={intl.formatMessage(mmv.caption, { name: forum.name })}
-        columns={columns}
-        rows={rows}
-        getRowId={(row) => row.id}
-        state={meetings.isPending ? 'loading' : meetings.isError ? 'error' : 'ready'}
-        error={{ error: meetings.error, onRetry: () => void meetings.refetch() }}
-        empty={<EmptyState title={empty} />}
-        more={
-          more
+    <DataTable
+      caption={intl.formatMessage(mmv.caption, { name: forum.name })}
+      columns={columns}
+      rows={rows}
+      getRowId={(row) => row.id}
+      state={meetings.isPending ? 'loading' : meetings.isError ? 'error' : 'ready'}
+      error={{ error: meetings.error, onRetry: () => void meetings.refetch() }}
+      empty={
+        <EmptyState
+          icon={icon}
+          title={empty}
+          action={
+            earlier && earlierReady ? (
+              <Button variant="outline" onClick={earlier}>
+                {intl.formatMessage(mm.showEarlier)}
+              </Button>
+            ) : undefined
+          }
+        />
+      }
+      more={
+        earlier
+          ? {
+              hasMore: true,
+              loading: !earlierReady,
+              failed: false,
+              onShowMore: earlier,
+            }
+          : more
             ? {
                 hasMore: true,
                 loading: meetings.isFetchingNextPage,
@@ -204,21 +235,9 @@ function MeetingList({
                 },
               }
             : undefined
-        }
-      />
-      {earlier && !meetings.isPending && !meetings.isError && !meetings.hasNextPage ? (
-        <div>
-          <Button
-            variant="outline"
-            onClick={() => {
-              earlier()
-            }}
-          >
-            {intl.formatMessage(mm.showEarlier)}
-          </Button>
-        </div>
-      ) : null}
-    </div>
+      }
+      showMoreLabel={earlier ? intl.formatMessage(mm.showEarlier) : undefined}
+    />
   )
 }
 

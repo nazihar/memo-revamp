@@ -38,6 +38,7 @@ import { formatDay } from './shared'
 import { sm, smt, smv } from './submission-messages'
 import { actionsFor, ageInDays, seesPapers, triages, waitingTooLong, type TriageAction } from './submissions'
 import { TriageDialog } from './TriageDialogs'
+import { PageTitle } from '@/components/page/PageHeader'
 
 /**
  * `/committees/$forumId/submissions/$submissionId`: one paper, where the committee's notifications and its Papers list
@@ -158,6 +159,8 @@ export function SubmissionPage({ forumId, submissionId }: { forumId: string; sub
           <div role="toolbar" aria-label={intl.formatMessage(ppm.triage)} className="flex shrink-0 flex-wrap gap-2">
             {canAccept ? (
               <Button
+                // Accept green, Return amber: the colours of the states they lead to (owner feedback 2026-12-19).
+                variant="approve"
                 onClick={() => {
                   setOpen('accept')
                 }}
@@ -167,7 +170,7 @@ export function SubmissionPage({ forumId, submissionId }: { forumId: string; sub
             ) : null}
             {actions.includes('return') ? (
               <Button
-                variant="outline"
+                variant="return"
                 onClick={() => {
                   setOpen('return')
                 }}
@@ -226,6 +229,7 @@ export function SubmissionPage({ forumId, submissionId }: { forumId: string; sub
         >
           {canAccept ? (
             <Button
+              variant="approve"
               className="flex-1"
               onClick={() => {
                 setOpen('accept')
@@ -291,15 +295,15 @@ function Header({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-            <h1 id="paper-title" dir="auto" className="text-xl font-semibold tracking-tight">
+            <PageTitle id="paper-title" dir="auto">
               {s.memo?.subject ?? intl.formatMessage(pm.restricted)}
-            </h1>
+            </PageTitle>
             <Badge tone={paperTone[s.status]}>{intl.formatMessage(pm[s.status])}</Badge>
             {late}
             {waitingTooLong(s) ? <Badge tone="warn">{intl.formatMessage(sm.waitingLong)}</Badge> : null}
-            {s.waits ? null : <Badge tone="neutral">{intl.formatMessage(sm.forInformation)}</Badge>}
+            {s.waits ? null : <Badge tone="muted">{intl.formatMessage(sm.forInformation)}</Badge>}
           </div>
-          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.8125rem] text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-meta text-muted-foreground">
             {meta.map((part, i) => (
               <span key={i} className="contents">
                 {i > 0 ? <span aria-hidden="true" className="before:content-['·']" /> : null}
@@ -417,7 +421,7 @@ function Banner({
           <Icon className="size-[18px] max-sm:size-4" />
         </span>
         <div className="flex min-w-0 flex-[1_1_16rem] flex-col gap-0.5">
-          <p className="text-[0.9375rem] leading-[22px] font-semibold max-sm:text-sm max-sm:leading-5">{model.title}</p>
+          <p className="text-base leading-[22px] font-semibold max-sm:text-sm max-sm:leading-5">{model.title}</p>
           {model.lines.length ? <p className="text-sm text-text-2">{model.lines.join(' ')}</p> : null}
         </div>
         {model.link ? (
@@ -449,7 +453,7 @@ function Banner({
         </blockquote>
       ) : null}
       {model.extra ? (
-        <p className="rounded-md border border-status-warn-border bg-card px-3.5 py-2.5 text-[0.8125rem] max-sm:px-3">
+        <p className="rounded-md border border-status-warn-border bg-card px-3.5 py-2.5 text-meta max-sm:px-3">
           {model.extra}
         </p>
       ) : null}
@@ -665,7 +669,7 @@ function Row({ label, narrow = false, children }: { label: string; narrow?: bool
         narrow ? 'grid-cols-[108px_1fr] gap-2.5' : 'sm:grid-cols-[170px_1fr] sm:gap-3',
       )}
     >
-      <dt className="text-[0.8125rem] text-muted-foreground">{label}</dt>
+      <dt className="text-meta text-muted-foreground">{label}</dt>
       <dd className="min-w-0 break-words">{children}</dd>
     </div>
   )
@@ -737,7 +741,7 @@ function Pack({ memo, submission: s, triager }: { memo: MemoView; submission: Su
         </ul>
       )}
       {triager && open && !empty ? (
-        <p className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(ppm.packHint)}</p>
+        <p className="text-meta text-muted-foreground">{intl.formatMessage(ppm.packHint)}</p>
       ) : null}
       {preview?.fileId && preview.versionId ? (
         <FilePreviewDialog
@@ -795,7 +799,7 @@ function MemoCard({ submission: s, memo }: { submission: Submission; memo?: Memo
         <dl className="flex flex-col divide-y divide-border/60 text-sm">
           <Row narrow label={intl.formatMessage(ppm.number)}>
             {s.memo.reference ? (
-              <span dir="ltr" className="font-mono text-[0.8125rem]">
+              <span dir="ltr" className="font-mono text-meta">
                 {s.memo.reference}
               </span>
             ) : (
@@ -808,7 +812,7 @@ function MemoCard({ submission: s, memo }: { submission: Submission; memo?: Memo
                 {memo.type.name}
               </Row>
               <Row narrow label={intl.formatMessage(ppm.classification)}>
-                <Badge tone="neutral">{memo.classification.name}</Badge>
+                <Badge tone="muted">{memo.classification.name}</Badge>
               </Row>
               {memo.initiator ? (
                 <Row narrow label={intl.formatMessage(ppm.from)}>

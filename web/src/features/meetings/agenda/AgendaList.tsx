@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
-import { required, useAppForm, type Refusal } from '@/components/ui/form'
+import { all, atMost, formMessages, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { om } from '@/features/meetings/declarations/officer-messages'
 import { quorumWords } from '@/features/meetings/declarations/officers'
 import { CheckField } from './CheckField'
@@ -37,6 +37,7 @@ import {
 } from './draft'
 import { ap, apv, purposeLabels, STANDING_KINDS, standingLabels } from './messages'
 import { useWhere } from './hooks'
+import { MAX_MINUTES, wholeBetween } from './problems'
 import { focusWhenGone, neighbours } from './focus'
 import { focusRow, menuId, useAgenda } from './useAgenda'
 import { usePhone } from '@/lib/use-media-query'
@@ -132,11 +133,11 @@ function SectionBlock({
   return (
     <section aria-labelledby={headingId} className="flex flex-col">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b px-3 pt-3 pb-2">
-        <h2 id={headingId} dir="auto" className="text-[0.9375rem] font-semibold">
+        <h2 id={headingId} dir="auto" className="text-base font-semibold">
           {section.title}
         </h2>
-        {section.kind === 'CONSENT' ? <Badge tone="neutral">{intl.formatMessage(ap.consent)}</Badge> : null}
-        {section.membersOnly ? <Badge tone="neutral">{intl.formatMessage(ap.membersOnly)}</Badge> : null}
+        {section.kind === 'CONSENT' ? <Badge tone="muted">{intl.formatMessage(ap.consent)}</Badge> : null}
+        {section.membersOnly ? <Badge tone="muted">{intl.formatMessage(ap.membersOnly)}</Badge> : null}
         {section.receivesSubmissions ? (
           <span className="text-sm text-muted-foreground">{intl.formatMessage(ap.landsHere)}</span>
         ) : null}
@@ -338,7 +339,7 @@ function ItemMenu({
   const label = intl.formatMessage(apv.itemActions, { title: item.title })
   return (
     <>
-      <ResponsiveMenu id={menuId(item.id)} size="icon" label={label} className="min-w-64">
+      <ResponsiveMenu id={menuId(item.id)} label={label} className="min-w-64">
         {editable ? (
           <ResponsiveMenuItem
             onSelect={() => {
@@ -569,25 +570,13 @@ function MoveToPositionDialog({
         return Promise.resolve(undefined)
       }}
     >
-      <form.AppField
-        name="position"
-        validators={{
-          onDynamic: ({ value }) => {
-            const n = Number(value)
-            return Number.isInteger(n) && n >= 1 && n <= count
-              ? undefined
-              : intl.formatMessage(apv.positionRange, { count })
-          },
-        }}
-      >
+      <form.AppField name="position" validators={{ onDynamic: all(required, wholeBetween(1, count)) }}>
         {(field) => (
           <field.TextField
             label={intl.formatMessage(ap.position)}
             required
             type="number"
             inputMode="numeric"
-            min={1}
-            max={count}
             className="w-28"
           />
         )}
@@ -660,11 +649,7 @@ function SectionMenu({
   }
   return (
     <>
-      <ResponsiveMenu
-        size="icon"
-        label={intl.formatMessage(apv.sectionActions, { title: section.title })}
-        className="min-w-64"
-      >
+      <ResponsiveMenu label={intl.formatMessage(apv.sectionActions, { title: section.title })} className="min-w-64">
         <ResponsiveMenuItem
           onSelect={() => {
             setDialog('edit')
@@ -836,11 +821,8 @@ function SectionDialog({ section, onClose }: { section?: Section; onClose: () =>
       onClose={onClose}
       onSubmit={submit}
     >
-      <form.AppField
-        name="title"
-        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(ap.required)) }}
-      >
-        {(field) => <field.TextField label={intl.formatMessage(ap.sectionTitle)} required dir="auto" maxLength={200} />}
+      <form.AppField name="title" validators={{ onDynamic: all(required, atMost(200)) }}>
+        {(field) => <field.TextField label={intl.formatMessage(ap.sectionTitle)} required dir="auto" />}
       </form.AppField>
       {check('consent', intl.formatMessage(ap.consentField), intl.formatMessage(ap.consentHint))}
       {check('membersOnly', intl.formatMessage(ap.membersOnlyField), intl.formatMessage(ap.membersOnlyHint))}
@@ -880,10 +862,13 @@ function AddItemDialog({
   const where = useWhere()
   const parent = parentId ? locate(draft, parentId)?.siblings.find((i) => i.id === parentId) : undefined
   const receiving = draft.sections.find((s) => s.receivesSubmissions)
+  const used = new Set(
+    draft.sections.flatMap((s) => s.items.flatMap((i) => [i, ...i.subItems])).map((i) => i.standingKind),
+  )
   const form = useAppForm<AddItemValues>({
     defaultValues: {
       kind: 'ITEM',
-      standingKind: 'AOB',
+      standingKind: STANDING_KINDS.find((k) => !used.has(k)) ?? 'AOB',
       title: '',
       sectionId: sectionId ?? receiving?.id ?? draft.sections[0]?.id ?? '',
       purpose: 'INFORMATION',
@@ -892,9 +877,6 @@ function AddItemDialog({
   })
   const kind = useSelector(form.store, (s) => s.values.kind)
   const kinds: AddKind[] = parent ? ['ITEM'] : ['ITEM', 'BREAK', 'STANDING']
-  const used = new Set(
-    draft.sections.flatMap((s) => s.items.flatMap((i) => [i, ...i.subItems])).map((i) => i.standingKind),
-  )
   /** The title the item gets: the break's own, the one typed, or the standing item's name. */
   const shownTitle = (v: Pick<AddItemValues, 'kind' | 'title' | 'standingKind'>) =>
     v.kind === 'BREAK'
@@ -957,11 +939,16 @@ function AddItemDialog({
         </form.AppField>
       ) : null}
       {kind === 'STANDING' ? (
-        <form.AppField name="standingKind">
+        <form.AppField
+          name="standingKind"
+          validators={{
+            onDynamic: ({ value }) => (used.has(value) ? intl.formatMessage(ap.standingDuplicate) : undefined),
+          }}
+        >
           {(field) => (
+            // Always has a value (the first standing item not yet on the agenda), so neither required nor optional.
             <field.SelectField
               label={intl.formatMessage(ap.standingKind)}
-              required
               options={STANDING_KINDS.map((k) => ({
                 value: k,
                 label: intl.formatMessage(standingLabels[k]),
@@ -976,23 +963,24 @@ function AddItemDialog({
           name="title"
           validators={{
             onDynamic: ({ value, fieldApi }) =>
-              shownTitle({ ...fieldApi.form.state.values, title: value }) ? undefined : intl.formatMessage(ap.required),
+              shownTitle({ ...fieldApi.form.state.values, title: value })
+                ? atMost(300)({ value })
+                : formMessages.required,
           }}
         >
           {(field) => (
             <field.TextField
               label={intl.formatMessage(ap.itemTitle)}
               required={kind !== 'STANDING'}
-              optionalLabel={intl.formatMessage(ap.optional)}
+              optional={kind === 'STANDING'}
               hint={kind === 'STANDING' ? intl.formatMessage(ap.standingTitleHint) : undefined}
               dir="auto"
-              maxLength={300}
             />
           )}
         </form.AppField>
       ) : null}
       {!parent ? (
-        <form.AppField name="sectionId">
+        <form.AppField name="sectionId" validators={{ onDynamic: required }}>
           {(field) => (
             <field.ComboboxField
               label={intl.formatMessage(ap.section)}
@@ -1010,7 +998,6 @@ function AddItemDialog({
           {(field) => (
             <field.RadioField
               label={intl.formatMessage(ap.purpose)}
-              required
               inline
               listClassName="gap-x-6 gap-y-3"
               options={PURPOSES.map((x) => ({ value: x, label: intl.formatMessage(purposeLabels[x]) }))}
@@ -1019,21 +1006,13 @@ function AddItemDialog({
         </form.AppField>
       ) : null}
       {!parent ? (
-        <form.AppField
-          name="minutes"
-          validators={{
-            onDynamic: ({ value }) =>
-              value && (!/^\d+$/.test(value) || Number(value) > 600) ? intl.formatMessage(ap.minutesRange) : undefined,
-          }}
-        >
+        <form.AppField name="minutes" validators={{ onDynamic: wholeBetween(0, MAX_MINUTES) }}>
           {(field) => (
             <field.TextField
               label={intl.formatMessage(ap.minutes)}
-              optionalLabel={intl.formatMessage(ap.optional)}
+              optional
               type="number"
               inputMode="numeric"
-              min={0}
-              max={600}
               className="w-28"
             />
           )}

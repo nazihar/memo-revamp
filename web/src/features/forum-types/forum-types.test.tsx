@@ -749,13 +749,13 @@ describe('committee types on the admin kit (redesign E09 T12)', () => {
     expect(screen.queryByRole('link', { name: 'Board committee' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('tab', { name: 'All 3' }))
 
-    await user.type(screen.getByRole('searchbox', { name: 'Filter committee types' }), 'zz none')
+    await user.type(screen.getByRole('searchbox', { name: 'Search committee types' }), 'zz none')
     expect(screen.getByText('No committee type matches.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Clear the filter' }))
-    await user.type(screen.getByRole('searchbox', { name: 'Filter committee types' }), 'mc')
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    await user.type(screen.getByRole('searchbox', { name: 'Search committee types' }), 'mc')
     expect(screen.getByRole('link', { name: 'Management committee' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Board committee' })).not.toBeInTheDocument()
-    await user.clear(screen.getByRole('searchbox', { name: 'Filter committee types' }))
+    await user.clear(screen.getByRole('searchbox', { name: 'Search committee types' }))
 
     await user.click(screen.getByRole('button', { name: 'Actions for Board committee' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Switch off' }))
@@ -877,7 +877,69 @@ describe('committee types on the admin kit (redesign E09 T12)', () => {
     expect(list).toHaveTextContent('Policy, Member attribute “Non-executive”: Required.')
     expect(list).toHaveTextContent('Minutes, Working days members have to comment: From 1 to 20.')
     expect(list).toHaveTextContent('Outcomes, Approved: Required.')
+    // Each also shows under its field on its tab, named by the control (owner feedback 2026-12-19).
+    await user.click(screen.getByRole('tab', { name: 'Quorum' }))
+    const minimum = screen.getByRole('spinbutton', { name: /Never fewer than/ })
+    expect(minimum).toHaveAttribute('aria-invalid', 'true')
+    expect(minimum).toHaveAccessibleDescription(/Must be at least 1\./)
+    await user.click(screen.getByRole('tab', { name: 'Outcomes' }))
+    const label = screen.getByRole('textbox', { name: 'Label for Approved' })
+    expect(label).toHaveAttribute('aria-invalid', 'true')
+    expect(label).toHaveAccessibleDescription('Required.')
   }, 20_000)
+
+  it('checks the draft on Save before sending it, then on every change (owner feedback 2026-12-19)', async () => {
+    const user = userEvent.setup()
+    const put = vi.fn()
+    server.use(
+      ...handlers([draft, published]),
+      http.put(`${BASE}/t1/versions/3`, () => {
+        put()
+        return HttpResponse.json<ForumTypeVersionResponse>({ ...draft, revision: 6 })
+      }),
+    )
+    renderRoute('/admin/committee-types/t1?version=3')
+
+    await user.click(await screen.findByRole('tab', { name: 'Terms' }, { timeout: 5000 }))
+    const deadline = screen.getByRole('spinbutton', { name: /Papers due/ })
+    expect(deadline).not.toHaveAttribute('min')
+    await user.clear(deadline)
+    expect(deadline).toHaveValue(null)
+    expect(screen.queryByText('Required.')).not.toBeInTheDocument()
+    const save = screen.getByRole('button', { name: 'Save' })
+    await user.click(save)
+    await waitFor(() => {
+      expect(deadline).toHaveFocus()
+    })
+    expect(deadline).toHaveAttribute('aria-invalid', 'true')
+    expect(deadline).toHaveAccessibleDescription(/Required\./)
+    expect(save).toBeEnabled()
+    expect(put).not.toHaveBeenCalled()
+    // Typed on: the message follows what is typed, and the number stays as typed.
+    await user.type(deadline, '40')
+    expect(deadline).toHaveValue(40)
+    expect(deadline).toHaveAccessibleDescription(/Between 0 and 30\./)
+    await user.clear(deadline)
+    await user.type(deadline, '4')
+    expect(deadline).not.toHaveAttribute('aria-invalid')
+
+    // A new attribute checks its own fields on Add, in the kit's words.
+    await user.click(screen.getByRole('tab', { name: 'Policy' }))
+    await user.click(screen.getByRole('button', { name: 'Add attribute' }))
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    const label = screen.getByRole('textbox', { name: 'Label' })
+    await waitFor(() => {
+      expect(label).toHaveFocus()
+    })
+    expect(label).toHaveAccessibleDescription('Required.')
+    const key = screen.getByRole('textbox', { name: 'Key' })
+    expect(key).toHaveAccessibleDescription(/Required\./)
+    await user.type(key, 'independent')
+    expect(key).toHaveAccessibleDescription(/Already in use\./)
+    await user.clear(key)
+    await user.type(key, '9x')
+    expect(key).toHaveAccessibleDescription(/Letters and digits, starting with a small letter; 30 at most\./)
+  }, 30_000)
 })
 
 describe('fieldLabel’s paths (redesign E09 T12)', () => {

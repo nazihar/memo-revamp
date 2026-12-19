@@ -120,7 +120,7 @@ describe('approvals dashboard', () => {
     // No unit to show: Me, and the address stays as it was.
     expect(router.state.location.search).toEqual({})
     expect([queries[0]?.get('scope'), queries[0]?.get('from')]).toEqual(['me', periodStart(12)])
-    expect(screen.getByRole('combobox', { name: 'Scope' })).toHaveTextContent('Me')
+    expect(screen.getByRole('button', { name: 'Scope: Me' })).toBeInTheDocument()
     const period = screen.getByRole('tablist', { name: 'Period' })
     expect(
       within(period)
@@ -233,12 +233,15 @@ describe('approvals dashboard', () => {
     )
     await expectNoA11yViolations(container)
 
-    // A Combobox (redesign E02 T6a): its options are in the popup, the units by name and then Me.
-    await user.click(screen.getByRole('combobox', { name: 'Scope' }))
-    await waitFor(() => {
-      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Credit Division', 'Treasury', 'Me'])
-    })
-    await user.click(screen.getByRole('option', { name: 'Me' }))
+    // A filter button (owner feedback 2026-12-19): its choices in the popover, the units by name and then Me.
+    await user.click(screen.getByRole('button', { name: 'Scope: Credit Division' }))
+    const choices = await screen.findByRole('radiogroup', { name: 'Scope' })
+    expect(
+      within(choices)
+        .getAllByRole('radio')
+        .map((o) => o.closest('label')?.textContent),
+    ).toEqual(['Credit Division', 'Treasury', 'Me'])
+    await user.click(within(choices).getByRole('radio', { name: 'Me' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ scope: 'me' })
     })

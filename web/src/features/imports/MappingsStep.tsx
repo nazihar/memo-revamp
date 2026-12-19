@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useIntl, type MessageDescriptor } from 'react-intl'
 import { listImportMappingsOptions, listImportMappingsQueryKey } from '@/api/generated/@tanstack/react-query.gen'
 import { saveImportMappings } from '@/api/generated/sdk.gen'
@@ -15,15 +15,18 @@ import { isProblem, type Problem } from '@/api/http'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { FieldError } from '@/components/ui/field'
+import { focusFirstError, FormRefusal } from '@/components/ui/form'
 import { ComboboxSelect } from '@/components/ui/combobox'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useToast } from '@/components/ui/toast-context'
 import { statusLabels } from '@/features/memo/memo-messages'
 import { PeoplePicker } from '@/features/org/PeoplePicker'
+import { cn } from '@/lib/utils'
 import { answerText } from './codes'
 import { inLegacyOrder, moved, orderBreak } from './mapping-order'
 import { im, imv } from './messages'
-import { TableScroll } from '@/components/page/TableScroll'
 
 type MappingKind = ImportMappingView['kind']
 const KINDS: MappingKind[] = ['STATUS', 'TYPE', 'UNIT', 'CLASSIFICATION', 'PERSON']
@@ -142,12 +145,24 @@ function KindEditor({
   const server = view.mappings.filter((m) => m.kind === kind)
   const ordered = kind === 'CLASSIFICATION' ? inLegacyOrder(server) : server
   const [rows, setRows] = useState<Draft[]>(() => draftOf(ordered))
-  const [error, setError] = useState<string>()
+  // Save was pressed: from then on the order rule is checked as the rows change (owner feedback 2026-12-19).
+  const [checked, setChecked] = useState(false)
+  // The last save's refusal, in the "Not done" alert by the buttons; the server's order problem goes under the table.
+  const [notDone, setNotDone] = useState<string[]>([])
+  const [serverOrder, setServerOrder] = useState<string>()
+  const [focusRequest, setFocusRequest] = useState(0)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const errorId = useId()
   const [picked, setPicked] = useState<Record<string, string>>({})
   const targets = view.targets.filter((t) => t.kind === kind)
   const byId = new Map(targets.map((t) => [t.id, t]))
   const rankOf = (target: string) => byId.get(target)?.rank ?? undefined
   const broken = kind === 'CLASSIFICATION' ? orderBreak(rows, rankOf) : undefined
+  const orderError = checked && broken ? intl.formatMessage(imv.orderBreak, broken) : serverOrder
+  // After the render that shows the problem: focus the table's first invalid control.
+  useEffect(() => {
+    if (focusRequest && rootRef.current) focusFirstError(rootRef.current)
+  }, [focusRequest])
   const before = new Map(draftOf(ordered).map((d, i) => [d.legacyValue, { ...d, index: i }]))
 
   const changes = (next: Draft[]): ImportMappingRequest[] =>
@@ -162,10 +177,13 @@ function KindEditor({
     })
 
   const save = async (next: Draft[]) => {
-    setError(undefined)
+    setChecked(true)
+    setNotDone([])
+    setServerOrder(undefined)
     const pairBreak = kind === 'CLASSIFICATION' ? orderBreak(next, rankOf) : undefined
     if (pairBreak) {
-      setError(intl.formatMessage(imv.orderBreak, pairBreak))
+      // Said under the table (`orderError`); nothing is sent.
+      setFocusRequest((n) => n + 1)
       return
     }
     const body = changes(next)
@@ -188,25 +206,27 @@ function KindEditor({
     } catch (e) {
       const problem: Problem | undefined = isProblem(e) ? e : undefined
       if (problem?.status === 412) {
-        setError(intl.formatMessage(im.conflict))
+        setNotDone([intl.formatMessage(im.conflict)])
         await queryClient.invalidateQueries({ queryKey: listImportMappingsQueryKey({ path: { id: batch.id } }) })
         onSaved()
       } else {
         const found = problem?.errors?.[0]
-        setError(
-          found?.code === 'CLASSIFICATION_ORDER' && found.message
-            ? found.message
-            : answerText(intl, found?.code ?? problem?.reason),
-        )
+        if (found?.code === 'CLASSIFICATION_ORDER') {
+          setServerOrder(found.message || answerText(intl, found.code))
+          setFocusRequest((n) => n + 1)
+        } else {
+          setNotDone([answerText(intl, found?.code ?? problem?.reason)])
+        }
       }
     } finally {
       setBusy(false)
     }
   }
 
-  /** Any change makes an earlier error stale. */
+  /** Any change makes an earlier refusal stale; the order rule is checked again as the rows change. */
   const change = (next: (current: Draft[]) => Draft[]) => {
-    setError(undefined)
+    setNotDone([])
+    setServerOrder(undefined)
     setRows(next)
   }
   const update = (index: number, patch: Partial<Draft>) => {
@@ -218,7 +238,7 @@ function KindEditor({
     return <p className="text-sm text-muted-foreground">{intl.formatMessage(im.mappingsNone)}</p>
   }
   return (
-    <div className="flex flex-col gap-3">
+    <div ref={rootRef} className="flex flex-col gap-3">
       {kind === 'CLASSIFICATION' ? <p className="text-sm">{intl.formatMessage(im.orderLead)}</p> : null}
       {kind === 'PERSON' ? <p className="text-sm">{intl.formatMessage(im.peopleLead)}</p> : null}
       {editable ? (
@@ -240,116 +260,116 @@ function KindEditor({
           </Button>
         </div>
       ) : null}
-      {error || broken ? (
-        <p role="alert" className="text-sm font-medium text-destructive" data-testid="mapping-error">
-          {error ?? (broken ? intl.formatMessage(imv.orderBreak, broken) : null)}
-        </p>
-      ) : null}
-      <TableScroll>
-        <table className="w-full text-sm">
-          <caption className="sr-only">{intl.formatMessage(kindLabels[kind])}</caption>
-          <thead>
-            <tr>
-              {kind === 'CLASSIFICATION' ? (
-                <th scope="col" className="py-2 pe-3 text-start font-medium">
-                  {intl.formatMessage(im.colOrder)}
-                </th>
-              ) : null}
-              <th scope="col" className="py-2 pe-3 text-start font-medium">
-                {intl.formatMessage(im.colLegacy)}
-              </th>
-              <th scope="col" className="py-2 pe-3 text-end font-medium">
-                {intl.formatMessage(im.colMemos)}
-              </th>
-              <th scope="col" className="py-2 pe-3 text-start font-medium">
-                {intl.formatMessage(im.colOurs)}
-              </th>
-              <th scope="col" className="py-2 text-start font-medium">
-                {intl.formatMessage(im.colConfirmed)}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, i) => (
-              <tr
-                key={row.legacyValue}
-                className="border-t align-top"
-                data-testid={`mapping-${kind}-${row.legacyValue}`}
-              >
+      <FormRefusal sentences={notDone} />
+      {/* The kit's table parts on DataTable's card (owner feedback 2026-12-19); with the order problem under it, red, and
+          the classification choices named invalid (FieldError's wiring). */}
+      <div data-slot="field" data-invalid={orderError ? '' : undefined} className="flex flex-col gap-1.5">
+        <div className={cn('rounded-lg border bg-card', orderError && 'border-destructive')}>
+          <Table>
+            <caption className="sr-only">{intl.formatMessage(kindLabels[kind])}</caption>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
                 {kind === 'CLASSIFICATION' ? (
-                  <td className="py-2 pe-3">
-                    <div className="flex items-center gap-1">
-                      <span className="w-6 tabular-nums">{intl.formatNumber(i + 1)}</span>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        disabled={!editable || i === 0}
-                        aria-label={intl.formatMessage(imv.orderUp, { value: row.legacyValue })}
-                        onClick={() => {
-                          change((current) => moved(current, i, -1))
-                        }}
-                      >
-                        <ArrowUp aria-hidden="true" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        disabled={!editable || i === rows.length - 1}
-                        aria-label={intl.formatMessage(imv.orderDown, { value: row.legacyValue })}
-                        onClick={() => {
-                          change((current) => moved(current, i, 1))
-                        }}
-                      >
-                        <ArrowDown aria-hidden="true" />
-                      </Button>
-                    </div>
-                  </td>
+                  <TableHead scope="col">{intl.formatMessage(im.colOrder)}</TableHead>
                 ) : null}
-                <td className="py-2 pe-3">
-                  <LegacyValue kind={kind} value={row.legacyValue} />
-                </td>
-                <td className="py-2 pe-3 text-end tabular-nums">{intl.formatNumber(row.rowCount)}</td>
-                <td className="py-2 pe-3">
-                  {kind === 'PERSON' ? (
-                    <PersonTarget
-                      row={row}
-                      linked={row.target ? (byId.get(row.target)?.label ?? picked[row.target]) : undefined}
-                      editable={editable}
-                      onChange={(target, label) => {
-                        update(i, { target, proposed: false })
-                        if (target && label) setPicked((p) => ({ ...p, [target]: label }))
-                      }}
-                    />
-                  ) : (
-                    <TargetSelect
-                      kind={kind}
-                      row={row}
-                      targets={targets}
-                      editable={editable}
-                      onChange={(target) => {
-                        update(i, { target })
-                      }}
-                    />
-                  )}
-                  {row.proposed && row.target === before.get(row.legacyValue)?.target && row.target ? (
-                    <span className="mt-1 block text-xs text-muted-foreground">{intl.formatMessage(im.proposed)}</span>
+                <TableHead scope="col">{intl.formatMessage(im.colLegacy)}</TableHead>
+                <TableHead scope="col" className="text-end">
+                  {intl.formatMessage(im.colMemos)}
+                </TableHead>
+                <TableHead scope="col">{intl.formatMessage(im.colOurs)}</TableHead>
+                <TableHead scope="col">{intl.formatMessage(im.colConfirmed)}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row, i) => (
+                <TableRow
+                  key={row.legacyValue}
+                  className="align-top"
+                  data-testid={`mapping-${kind}-${row.legacyValue}`}
+                >
+                  {kind === 'CLASSIFICATION' ? (
+                    <TableCell className="align-top">
+                      <div className="flex items-center gap-1">
+                        <span className="w-6 tabular-nums">{intl.formatNumber(i + 1)}</span>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          disabled={!editable || i === 0}
+                          aria-label={intl.formatMessage(imv.orderUp, { value: row.legacyValue })}
+                          onClick={() => {
+                            change((current) => moved(current, i, -1))
+                          }}
+                        >
+                          <ArrowUp aria-hidden="true" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          disabled={!editable || i === rows.length - 1}
+                          aria-label={intl.formatMessage(imv.orderDown, { value: row.legacyValue })}
+                          onClick={() => {
+                            change((current) => moved(current, i, 1))
+                          }}
+                        >
+                          <ArrowDown aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </TableCell>
                   ) : null}
-                </td>
-                <td className="py-2">
-                  <Checkbox
-                    checked={row.confirmed}
-                    disabled={!editable}
-                    aria-label={intl.formatMessage(imv.confirm, { value: row.legacyValue })}
-                    onCheckedChange={(confirmed) => {
-                      update(i, { confirmed })
-                    }}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableScroll>
+                  <TableCell className="align-top">
+                    <LegacyValue kind={kind} value={row.legacyValue} />
+                  </TableCell>
+                  <TableCell className="text-end align-top tabular-nums">{intl.formatNumber(row.rowCount)}</TableCell>
+                  <TableCell className="align-top">
+                    {kind === 'PERSON' ? (
+                      <PersonTarget
+                        row={row}
+                        linked={row.target ? (byId.get(row.target)?.label ?? picked[row.target]) : undefined}
+                        editable={editable}
+                        onChange={(target, label) => {
+                          update(i, { target, proposed: false })
+                          if (target && label) setPicked((p) => ({ ...p, [target]: label }))
+                        }}
+                      />
+                    ) : (
+                      <TargetSelect
+                        kind={kind}
+                        row={row}
+                        {...(orderError && kind === 'CLASSIFICATION' ? { problem: errorId } : {})}
+                        targets={targets}
+                        editable={editable}
+                        onChange={(target) => {
+                          update(i, { target })
+                        }}
+                      />
+                    )}
+                    {row.proposed && row.target === before.get(row.legacyValue)?.target && row.target ? (
+                      <span className="mt-1 block text-xs text-muted-foreground">
+                        {intl.formatMessage(im.proposed)}
+                      </span>
+                    ) : null}
+                  </TableCell>
+                  <TableCell className="align-top">
+                    <Checkbox
+                      checked={row.confirmed}
+                      disabled={!editable}
+                      aria-label={intl.formatMessage(imv.confirm, { value: row.legacyValue })}
+                      onCheckedChange={(confirmed) => {
+                        update(i, { confirmed })
+                      }}
+                    />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+        {orderError ? (
+          <div data-testid="mapping-error">
+            <FieldError id={errorId}>{orderError}</FieldError>
+          </div>
+        ) : null}
+      </div>
     </div>
   )
 }
@@ -372,12 +392,15 @@ function LegacyValue({ kind, value }: { kind: MappingKind; value: string }) {
 function TargetSelect({
   kind,
   row,
+  problem,
   targets,
   editable,
   onChange,
 }: {
   kind: MappingKind
   row: Draft
+  /** The id of the table's problem, when the order breaks: the choice is then invalid and names it. */
+  problem?: string
   targets: ImportMappingTargetView[]
   editable: boolean
   onChange: (target: string | null) => void
@@ -396,6 +419,7 @@ function TargetSelect({
       className="w-64"
       disabled={!editable}
       aria-label={intl.formatMessage(imv.target, { value: row.legacyValue })}
+      {...(problem ? { 'aria-invalid': true, 'aria-describedby': problem } : {})}
       value={row.target ?? ''}
       onValueChange={(next) => {
         onChange(next === '' ? null : next)

@@ -9,7 +9,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useTerms } from '@/features/terms/terms'
 import { ft, ftt } from './messages'
 import { NumberInput } from './NumberInput'
-import { MAX_REPLY_DAYS, type Meetings, type TypeSettings } from './settings'
+import { type Meetings, type TypeSettings } from './settings'
 
 /**
  * The Meetings tab (Phase 4 E05 T8, flow Z, design E05 §1.8): what calendar invitations are called (the meeting's title
@@ -71,7 +71,6 @@ export function MeetingsTab({
               <Input
                 {...p}
                 dir="auto"
-                maxLength={100}
                 value={policy.neutralTitle}
                 onChange={(e) => {
                   set({ neutralTitle: e.target.value })
@@ -86,13 +85,12 @@ export function MeetingsTab({
         <Field
           label={intl.formatMessage(ft.meetingsDeadline)}
           hint={intl.formatMessage(ft.meetingsDeadlineHint)}
+          required
           error={errors['meetings.replyDeadlineWorkingDays']}
         >
           {(p) => (
             <NumberInput
               {...p}
-              min={0}
-              max={MAX_REPLY_DAYS}
               value={policy.replyDeadlineWorkingDays}
               onChange={(replyDeadlineWorkingDays) => {
                 set({ replyDeadlineWorkingDays })

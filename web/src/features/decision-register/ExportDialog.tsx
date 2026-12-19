@@ -4,6 +4,7 @@ import { useIntl, type IntlShape } from 'react-intl'
 import type { DecisionFacetsView, RegisterScopeView } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
+import { FormRefusal } from '@/components/ui/form'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useToast } from '@/components/ui/toast-context'
 import { useTerms, type TermValues } from '@/features/terms/terms'
@@ -169,11 +170,8 @@ export function ExportDialog({
             {blockedWords}
           </p>
         ) : null}
-        {refusalWords ? (
-          <p role="alert" className="rounded-md border border-destructive/40 p-3 font-medium">
-            {refusalWords}
-          </p>
-        ) : null}
+        {/* The server's refusal in the kit's "Not done" alert above the buttons (owner feedback 2026-12-19). */}
+        <FormRefusal sentences={refusalWords ? [refusalWords] : []} />
       </div>
     </Dialog>
   )

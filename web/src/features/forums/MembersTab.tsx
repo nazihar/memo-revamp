@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
+import { Users } from 'lucide-react'
 import { useMemo } from 'react'
 import { useIntl } from 'react-intl'
 import { listForumMembersOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { ForumPolicyResponse, ForumResponse, MemberResponse } from '@/api/generated/types.gen'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
-import { FilterButton } from '@/components/page/FilterButton'
+import { ClearFilters, FilterButton } from '@/components/page/FilterButton'
 import { EmptyState } from '@/components/page/States'
 import { Field } from '@/components/ui/field'
 import { DatePicker } from '@/components/ui/date-picker'
@@ -114,7 +115,9 @@ export function MembersTab({
     [intl, forum, policy, onAction, phone],
   )
 
-  const isToday = on === today()
+  // Another day than today is the list's one filter: Clear filters after it, and in the empty list (owner feedback
+  // 2026-12-19).
+  const dated = Boolean(on) && on !== today()
   return (
     <Tabs
       value={view}
@@ -123,24 +126,37 @@ export function MembersTab({
       }}
       className="flex flex-col gap-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <TabsList look="segmented" activateOnFocus={false} aria-label={intl.formatMessage(fm.membersView)}>
+      <div className="flex flex-wrap items-center gap-3">
+        <TabsList
+          look={phone ? 'pills' : 'segmented'}
+          activateOnFocus={false}
+          aria-label={intl.formatMessage(fm.membersView)}
+        >
           <TabsTrigger value="inOffice">{intl.formatMessage(fm.inOffice)}</TabsTrigger>
           <TabsTrigger value="every">{intl.formatMessage(fm.everyTerm)}</TabsTrigger>
         </TabsList>
         {view === 'inOffice' ? (
-          <FilterButton
-            label={intl.formatMessage(fm.inOfficeOn)}
-            value={isToday || !on ? undefined : date}
-            onClear={() => {
-              onDate(today())
-            }}
-            className="w-72"
-          >
-            <Field label={intl.formatMessage(fm.inOfficeOnPick)}>
-              {(p) => <DatePicker {...p} value={on} onChange={onDate} />}
-            </Field>
-          </FilterButton>
+          <div className="flex flex-wrap items-center gap-2 sm:ms-auto">
+            <FilterButton
+              label={intl.formatMessage(fm.inOfficeOn)}
+              value={dated ? date : undefined}
+              onClear={() => {
+                onDate(today())
+              }}
+              className="w-72"
+            >
+              <Field label={intl.formatMessage(fm.inOfficeOnPick)}>
+                {(p) => <DatePicker {...p} value={on} onChange={onDate} />}
+              </Field>
+            </FilterButton>
+            {dated ? (
+              <ClearFilters
+                onClear={() => {
+                  onDate(today())
+                }}
+              />
+            ) : null}
+          </div>
         ) : null}
       </div>
       <TabsContent value={view}>
@@ -154,7 +170,21 @@ export function MembersTab({
             getRowId={(row) => row.id}
             state={!on ? 'ready' : members.isPending || policyPending ? 'loading' : members.isError ? 'error' : 'ready'}
             error={{ error: members.error, onRetry: () => void members.refetch() }}
-            empty={on ? <EmptyState title={intl.formatMessage(fmv.noMembersOn, { date })} /> : null}
+            empty={
+              on ? (
+                <EmptyState
+                  icon={Users}
+                  title={intl.formatMessage(fmv.noMembersOn, { date })}
+                  {...(dated
+                    ? {
+                        onClearFilters: () => {
+                          onDate(today())
+                        },
+                      }
+                    : {})}
+                />
+              ) : null
+            }
           />
         )}
       </TabsContent>

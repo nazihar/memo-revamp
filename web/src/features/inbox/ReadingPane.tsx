@@ -8,9 +8,8 @@ import type { InboxItem, MemoView } from '@/api/generated/types.gen'
 import type { ShowMoreState } from '@/components/page/DataTable'
 import { LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { useToast } from '@/components/ui/toast-context'
 import { DecisionBar, DocumentCard, LatestNote, MemoHeader, SinceCard, useMemoView } from '@/features/memo'
-import { mm } from '@/features/memo/memo-messages'
+import { useMemoProblem } from '@/features/memo/page/use-memo-view'
 import { pnm, pnmv } from './pane-messages'
 import { PaneList } from './PaneList'
 import { MY_TASKS_KEY, queueState, useMyTasksQueue, type TaskQueue } from './queue'
@@ -197,9 +196,11 @@ function PaneMemo({
   const intl = useIntl()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const toast = useToast()
   const memoId = item.memo.id
   const { memo } = useMemoView(memoId)
+  // Fill from the template is a one-click action, not a form: its refusal is the memo page's toast, in the page's words
+  // (a conflict reads the memo again). An upload's refusal stays in the upload's own status line.
+  const showProblem = useMemoProblem(() => memo.refetch())
   const full = {
     to: '/memos/$memoId',
     params: { memoId },
@@ -244,7 +245,7 @@ function PaneMemo({
           }}
           onUploaded={() => undefined}
           onProblem={(problem) => {
-            toast.show(problem?.detail ?? intl.formatMessage(mm.failed), 'error')
+            void showProblem(problem)
           }}
         />
         <LatestNote memoId={memoId} onOpen={openNotes} />

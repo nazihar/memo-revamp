@@ -234,7 +234,7 @@ function Code({ forum }: { forum: ForumResponse }) {
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   })
   const next = meetings.data?.pages.flatMap((p) => p.items).find((m) => m.status !== 'DRAFT' && m.label)
-  const mono = 'font-mono text-[0.8125rem]'
+  const mono = 'font-mono text-meta'
   return (
     <Group id="code" title={intl.formatMessage(fm.aboutCode)}>
       <Row label={intl.formatMessage(fm.code)}>
@@ -313,7 +313,7 @@ function Rules({ policy }: { policy: ForumPolicyResponse }) {
                   {label !== meaning ? (
                     <span className="text-muted-foreground">{intl.formatMessage(fmv.countsAs, { meaning })}</span>
                   ) : null}
-                  {o.resolution ? <Badge tone="neutral">{intl.formatMessage(fm.numbered)}</Badge> : null}
+                  {o.resolution ? <Badge tone="muted">{intl.formatMessage(fm.numbered)}</Badge> : null}
                 </li>
               )
             })}

@@ -55,7 +55,6 @@ export const im = defineMessages({
     id: 'imports.field.numberPrefix.hint',
     defaultMessage: 'Added before every legacy number, for example "LEG-", if they clash with ours.',
   },
-  optional: { id: 'imports.optional', defaultMessage: '(optional)' },
   create: { id: 'imports.create', defaultMessage: 'Create' },
   save: { id: 'imports.save', defaultMessage: 'Save' },
   cancel: { id: 'imports.cancel', defaultMessage: 'Cancel' },
@@ -126,7 +125,6 @@ export const im = defineMessages({
   sendingDone: { id: 'imports.originals.done', defaultMessage: 'Every file of the folder was sent.' },
   view: { id: 'imports.view', defaultMessage: 'View' },
   hide: { id: 'imports.hide', defaultMessage: 'Hide' },
-  viewAll: { id: 'imports.viewAll', defaultMessage: 'View all' },
   colPath: { id: 'imports.col.path', defaultMessage: 'Path' },
   colReason: { id: 'imports.col.reason', defaultMessage: 'Reason' },
   refusedCaption: { id: 'imports.originals.refusedCaption', defaultMessage: 'Refused originals' },
@@ -184,10 +182,13 @@ export const im = defineMessages({
   level: { id: 'imports.filter.level', defaultMessage: 'Level' },
   code: { id: 'imports.filter.code', defaultMessage: 'Code' },
   sheet: { id: 'imports.filter.sheet', defaultMessage: 'Sheet' },
-  row: { id: 'imports.filter.row', defaultMessage: 'Row' },
+  rowSearch: { id: 'imports.filter.row', defaultMessage: 'Search row number' },
+  rowPlaceholder: { id: 'imports.filter.row.placeholder', defaultMessage: 'Search row number…' },
+  problemFilters: { id: 'imports.filter.problems', defaultMessage: 'Filter the problems' },
+  rowFilters: { id: 'imports.filter.rows', defaultMessage: 'Filter the rows' },
+  showProblems: { id: 'imports.filter.showProblems', defaultMessage: 'Show problems' },
+  showRows: { id: 'imports.filter.showRows', defaultMessage: 'Show rows' },
   result: { id: 'imports.filter.result', defaultMessage: 'Result' },
-  any: { id: 'imports.filter.any', defaultMessage: 'Any' },
-  searchCodes: { id: 'imports.filter.code.search', defaultMessage: 'Search codes' },
   noCodes: { id: 'imports.filter.code.none', defaultMessage: 'No codes found.' },
   colSheet: { id: 'imports.col.sheet', defaultMessage: 'Sheet' },
   colRow: { id: 'imports.col.row', defaultMessage: 'Row' },
@@ -200,7 +201,17 @@ export const im = defineMessages({
   colCodes: { id: 'imports.col.codes', defaultMessage: 'Problems' },
   restricted: { id: 'imports.restricted', defaultMessage: 'Restricted' },
   noProblems: { id: 'imports.problems.none', defaultMessage: 'No problem matches these filters.' },
+  noProblemsYet: { id: 'imports.problems.empty', defaultMessage: 'No problems found.' },
+  noProblemsLead: {
+    id: 'imports.problems.empty.lead',
+    defaultMessage: 'Each problem the dry run finds in the files appears here.',
+  },
   noRows: { id: 'imports.rows.none', defaultMessage: 'No row matches this filter.' },
+  noRowsYet: { id: 'imports.rows.empty', defaultMessage: 'No rows yet.' },
+  noRowsLead: {
+    id: 'imports.rows.empty.lead',
+    defaultMessage: 'Each row of the Memos sheet appears here with its result.',
+  },
   // Import (N1, N2)
   start: { id: 'imports.start', defaultMessage: 'Import' },
   startConfirm: { id: 'imports.start.confirm', defaultMessage: 'Confirm and verify identity' },
@@ -295,7 +306,6 @@ export const imv = defineMessages<{
   lastRun: { date: string }
   totals: { ready: number; rejected: number; warnings: number; already: number }
   originals: { received: number; unused: number; refused: number }
-  levelCount: { level: string; count: number }
   startTitle: { count: number }
   startRows: { ready: number; received: number; rejected: number }
   startWarnings: { warnings: number; notLinked: number }
@@ -400,7 +410,6 @@ export const imv = defineMessages<{
     defaultMessage:
       '{received, number} originals received · {unused, number} not used by any row · {refused, number} refused',
   },
-  levelCount: { id: 'imports.filter.levelCount', defaultMessage: '{level} ({count, number})' },
   startTitle: {
     id: 'imports.start.title',
     defaultMessage: 'Import {count, plural, one {# memo} other {# memos}}?',

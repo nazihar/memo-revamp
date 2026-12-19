@@ -241,11 +241,15 @@ describe('A committee’s Decisions tab (2026-12-15: the register filtered to th
     // No number yet: said under the field, which takes focus; nothing is sent (redesign E02 T6c, the kit's form).
     await user.click(within(dialog).getByRole('button', { name: 'Confirm with your authenticator' }))
     const next = within(dialog).getByLabelText(/^The next number to give/)
-    expect(within(dialog).getByText('Give a whole number from 1.')).toBeInTheDocument()
+    expect(within(dialog).getByText('Required.')).toBeInTheDocument()
     await waitFor(() => {
       expect(next).toHaveFocus()
     })
     expect(sent).toEqual([])
+    // Re-checked as it is typed: anything but a whole number from 1 says so.
+    await user.type(next, '0')
+    expect(await within(dialog).findByText('Must be a whole number of 1 or more.')).toBeInTheDocument()
+    await user.clear(next)
     const period = within(dialog).getByLabelText(/^Numbering period/)
     await user.clear(period)
     await user.type(period, '2026')

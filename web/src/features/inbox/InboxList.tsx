@@ -5,6 +5,7 @@ import { Children, type ReactNode } from 'react'
 import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
 import { BulkBar } from '@/components/page/BulkBar'
 import { DataTable, type DataTableColumn, type RowState, type ShowMoreState } from '@/components/page/DataTable'
+import { RowActions } from '@/components/page/RowActions'
 import { EmptyState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { ResponsiveMenu } from '@/components/ui/responsive-menu'
@@ -127,11 +128,11 @@ export function InboxList<T extends RowData>({
             const items = menu(row.original, run.perform)
             if (Children.toArray(items).length === 0) return null
             return (
-              <div className="flex justify-end">
+              <RowActions>
                 <ResponsiveMenu label={intl.formatMessage(messages.menu, { name: rowName(row.original) })}>
                   {items}
                 </ResponsiveMenu>
-              </div>
+              </RowActions>
             )
           },
         },
@@ -266,7 +267,7 @@ export function SubjectCell({ memoId, subject, detail, note, unread, restricted,
           // The subject's own direction, so a cut English subject in Arabic keeps its start (aligned as the page).
           dir="auto"
           className={cn(
-            'min-w-0 truncate text-foreground [text-align:match-parent] underline-offset-3 hover:underline',
+            'min-w-0 truncate text-foreground [text-align:match-parent] underline-offset-4 hover:underline',
             unread ? 'font-semibold' : 'font-medium',
           )}
         >

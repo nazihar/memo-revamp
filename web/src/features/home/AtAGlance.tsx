@@ -164,22 +164,20 @@ function TileLink({ tile, phone }: { tile: Tile; phone: boolean }) {
       {phone ? (
         <>
           <span className="text-xs text-muted-foreground">{tile.short ?? tile.label}</span>
-          <span className={cn('text-2xl leading-7.5 font-semibold tabular-nums', tile.tone && TONE_TEXT[tile.tone])}>
-            {figure}
-          </span>
+          <span className={cn('text-2xl font-semibold tabular-nums', tile.tone && TONE_TEXT[tile.tone])}>{figure}</span>
         </>
       ) : (
         <>
-          <span className="flex items-center gap-1.5 text-[0.8125rem] text-muted-foreground">
+          <span className="flex items-center gap-1.5 text-meta text-muted-foreground">
             {Icon ? (
               <Icon aria-hidden="true" className={cn('size-3.5 shrink-0', tile.tone && TONE_TEXT[tile.tone])} />
             ) : null}
             {tile.label}
           </span>
-          <span className="text-[1.75rem] leading-8.5 font-semibold tabular-nums">{figure}</span>
+          <span className="text-figure font-semibold tabular-nums">{figure}</span>
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
             {tile.sub}
-            <ChevronRight aria-hidden="true" className="size-3 shrink-0 rtl:rotate-180" />
+            <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 rtl:rotate-180" />
           </span>
         </>
       )}

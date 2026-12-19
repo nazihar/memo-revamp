@@ -30,12 +30,12 @@ export function MyMeetingsCard() {
   return (
     <section aria-labelledby="home-meetings" className="flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="home-meetings" className="text-sm font-semibold">
+        <h2 id="home-meetings" className="text-base font-semibold">
           {intl.formatMessage(mym.myTitle)}
         </h2>
         <Link
           to="/me/meetings"
-          className="inline-flex items-center text-[0.8125rem] font-medium underline-offset-4 hover:underline touch:-my-3 touch:min-h-11"
+          className="inline-flex items-center text-meta font-medium underline-offset-4 hover:underline touch:-my-3 touch:min-h-11"
         >
           {intl.formatMessage(mym.myAll)}
         </Link>
@@ -65,7 +65,7 @@ function HomeMeetingRow({ meeting: m }: { meeting: MeetingSummaryResponse }) {
         aria-hidden="true"
         className="flex h-13 w-12 shrink-0 flex-col items-center justify-center rounded-lg border bg-muted"
       >
-        <span className="text-[0.625rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+        <span className="text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">
           {intl.formatDate(m.startsAt, { month: 'short', timeZone: m.timeZone })}
         </span>
         <span className="text-lg leading-5.5 font-semibold">
@@ -80,7 +80,7 @@ function HomeMeetingRow({ meeting: m }: { meeting: MeetingSummaryResponse }) {
           ) : null}
           {m.status !== 'SCHEDULED' ? <StatusBadge meeting={m} officer={m.relation === 'OFFICER'} /> : null}
         </h3>
-        <p className="text-[0.8125rem] text-text-2">
+        <p className="text-meta text-text-2">
           {intl.formatMessage(mmv.dot, { first: when, second: how })}
           {mine ? <> {intl.formatMessage(mmv.yourTimes, { times: mine })}</> : null}
         </p>
@@ -88,9 +88,7 @@ function HomeMeetingRow({ meeting: m }: { meeting: MeetingSummaryResponse }) {
           {m.agendaRevision ? (
             <Badge tone="ok">{intl.formatMessage(mym.cardAgenda)}</Badge>
           ) : (
-            <Badge tone="neutral" icon={null}>
-              {intl.formatMessage(mym.agendaNotYet)}
-            </Badge>
+            <Badge tone="neutral">{intl.formatMessage(mym.agendaNotYet)}</Badge>
           )}
           {m.agendaRevision && m.changesSinceSeen ? (
             <span>{intl.formatMessage(mmv.cardChanges, { count: m.changesSinceSeen })}</span>

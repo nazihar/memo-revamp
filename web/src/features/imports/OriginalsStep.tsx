@@ -9,6 +9,7 @@ import {
 import type { ImportBatchView, IntakeEntryView } from '@/api/generated/types.gen'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { Button } from '@/components/ui/button'
+import { FormRefusal } from '@/components/ui/form'
 import { answerText, refusalText } from './codes'
 import { PARALLEL, selectFolder } from './folder'
 import { bytesText } from './format'
@@ -161,9 +162,9 @@ function SessionView({ session }: { session: IntakeSession }) {
         </p>
       ) : null}
       {session.stage === 'failed' ? (
-        <p role="alert" className="font-medium text-destructive">
-          {intl.formatMessage(imv.registerFailed, { reason: answerText(intl, session.error) })}
-        </p>
+        <FormRefusal
+          sentences={[intl.formatMessage(imv.registerFailed, { reason: answerText(intl, session.error) })]}
+        />
       ) : null}
       {session.queue && snapshot ? (
         <QueueView
@@ -250,11 +251,7 @@ function QueueView({
                   : null}
         </p>
       </div>
-      {snapshot.failed.length > 0 ? (
-        <p role="alert" className="font-medium text-destructive">
-          {intl.formatMessage(im.failedSend)}
-        </p>
-      ) : null}
+      {snapshot.failed.length > 0 ? <FormRefusal sentences={[intl.formatMessage(im.failedSend)]} /> : null}
     </div>
   )
 }
@@ -300,16 +297,6 @@ function RefusedList({
         <h3 id={`refused-${batchId}`} className="text-sm font-semibold">
           {intl.formatMessage(imv.refused, { count: Math.max(count, entries.length) })}
         </h3>
-        {!all && entries.length > REFUSED_SHOWN ? (
-          <Button
-            variant="link"
-            onClick={() => {
-              setAll(true)
-            }}
-          >
-            {intl.formatMessage(im.viewAll)}
-          </Button>
-        ) : null}
       </div>
       <DataTable
         caption={intl.formatMessage(im.refusedCaption)}
@@ -318,17 +305,24 @@ function RefusedList({
         rows={shown}
         state={refused.isPending ? 'loading' : refused.isError && !refused.data ? 'error' : 'ready'}
         error={{ error: refused.error, onRetry: () => void refused.refetch() }}
-        // The first ten, then every refused file in batches once the reader asks for them all.
-        {...(all
-          ? {
-              more: {
+        // The first ten, then every refused file in batches, through the table's own Show more (owner feedback
+        // 2026-12-19: one footer, no "View all" link over the table).
+        more={
+          all
+            ? {
                 hasMore: refused.hasNextPage,
                 loading: refused.isFetchingNextPage,
                 failed: refused.isFetchNextPageError,
                 onShowMore: () => void refused.fetchNextPage(),
-              },
-            }
-          : {})}
+              }
+            : {
+                hasMore: entries.length > REFUSED_SHOWN || refused.hasNextPage,
+                loading: false,
+                onShowMore: () => {
+                  setAll(true)
+                },
+              }
+        }
       />
     </section>
   )

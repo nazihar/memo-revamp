@@ -6,7 +6,7 @@ import { useIntl } from 'react-intl'
 import { listActionDefinitionsOptions, listForumTypePresetsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { ActionsPolicy, ForumTypePresetResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
+import { Field, FieldError } from '@/components/ui/field'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { Label } from '@/components/ui/label'
@@ -16,6 +16,7 @@ import { useTerms } from '@/features/terms/terms'
 import { fam } from './actions-messages'
 import { ft } from './messages'
 import { NumberInput } from './NumberInput'
+import { shownNumber, typedNumber } from './settings'
 
 const DUE_CHANGES: ActionsPolicy['dueChange'][] = ['SECRETARY_AGREES', 'CHAIR_AGREES', 'OWNER_WITH_REASON']
 const VERIFIERS: ActionsPolicy['verifiedBy'][] = ['SECRETARY', 'CHAIR']
@@ -51,6 +52,11 @@ export function ActionsTab({
   const err = (field: string) => errors[`actions/${field}`]
   const off = !onChange
   const defaultDueId = useId()
+  const staleId = useId()
+  const updatesId = useId()
+  // A rule switched off has no box: a problem with it (the server's) shows under its checkbox.
+  const staleOffError = actions.staleWorkingDays === 0 ? err('staleWorkingDays') : undefined
+  const updatesOffError = actions.updateRequestWorkingDays === 0 ? err('updateRequestWorkingDays') : undefined
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
@@ -96,16 +102,15 @@ export function ActionsTab({
           label={intl.formatMessage(fam.amber)}
           hint={intl.formatMessage(fam.amberHint)}
           error={err('amberWorkingDays')}
+          required
         >
           {(p) => (
             <span className="flex items-center gap-2">
               <NumberInput
                 {...p}
-                min={1}
-                max={60}
-                value={actions.amberWorkingDays}
+                value={shownNumber(actions.amberWorkingDays)}
                 onChange={(v) => {
-                  set({ amberWorkingDays: v ?? 0 })
+                  set({ amberWorkingDays: typedNumber(v) })
                 }}
               />
               <span aria-hidden="true">{intl.formatMessage(fam.workingDays)}</span>
@@ -113,12 +118,18 @@ export function ActionsTab({
           )}
         </Field>
 
-        <fieldset className="flex flex-col gap-2 border-t pt-4">
+        <fieldset
+          className="flex flex-col gap-2 border-t pt-4"
+          data-slot="field"
+          data-invalid={staleOffError ? '' : undefined}
+        >
           <legend className="text-base font-semibold">{intl.formatMessage(fam.stale)}</legend>
           <Label className="font-normal">
             <Checkbox
               disabled={off}
-              checked={actions.staleWorkingDays > 0}
+              aria-invalid={staleOffError ? true : undefined}
+              aria-describedby={staleOffError ? `${staleId}-error` : undefined}
+              checked={actions.staleWorkingDays !== 0}
               onCheckedChange={(checked) => {
                 if (checked) set({ staleWorkingDays: lastStale })
                 else {
@@ -129,27 +140,26 @@ export function ActionsTab({
             />
             {intl.formatMessage(fam.staleUse)}
           </Label>
-          {actions.staleWorkingDays > 0 ? (
+          {actions.staleWorkingDays !== 0 ? (
             <Field
               label={intl.formatMessage(fam.stale)}
               hint={intl.formatMessage(fam.staleHint)}
               error={err('staleWorkingDays')}
+              required
             >
               {(p) => (
                 <NumberInput
                   {...p}
-                  min={5}
-                  max={120}
-                  value={actions.staleWorkingDays}
+                  value={shownNumber(actions.staleWorkingDays)}
                   onChange={(v) => {
-                    set({ staleWorkingDays: v ?? -1 })
+                    set({ staleWorkingDays: typedNumber(v) })
                   }}
                 />
               )}
             </Field>
-          ) : err('staleWorkingDays') ? (
-            <p className="text-xs font-medium text-destructive">{err('staleWorkingDays')}</p>
-          ) : null}
+          ) : (
+            <FieldError id={`${staleId}-error`}>{staleOffError}</FieldError>
+          )}
         </fieldset>
 
         <Choices
@@ -212,27 +222,32 @@ export function ActionsTab({
             label={intl.formatMessage(fam.defaultDays)}
             hint={intl.formatMessage(fam.defaultDaysHint)}
             error={err('defaultDueWorkingDays')}
+            required
           >
             {(p) => (
               <NumberInput
                 {...p}
-                min={1}
-                max={120}
-                value={actions.defaultDueWorkingDays}
+                value={shownNumber(actions.defaultDueWorkingDays)}
                 onChange={(v) => {
-                  set({ defaultDueWorkingDays: v ?? 0 })
+                  set({ defaultDueWorkingDays: typedNumber(v) })
                 }}
               />
             )}
           </Field>
         </fieldset>
 
-        <fieldset className="flex flex-col gap-2 border-t pt-4">
+        <fieldset
+          className="flex flex-col gap-2 border-t pt-4"
+          data-slot="field"
+          data-invalid={updatesOffError ? '' : undefined}
+        >
           <legend className="text-base font-semibold">{intl.formatMessage(fam.updates)}</legend>
           <Label className="font-normal">
             <Checkbox
               disabled={off}
-              checked={actions.updateRequestWorkingDays > 0}
+              aria-invalid={updatesOffError ? true : undefined}
+              aria-describedby={updatesOffError ? `${updatesId}-error` : undefined}
+              checked={actions.updateRequestWorkingDays !== 0}
               onCheckedChange={(checked) => {
                 if (checked) set({ updateRequestWorkingDays: lastUpdates })
                 else {
@@ -243,27 +258,26 @@ export function ActionsTab({
             />
             {intl.formatMessage(fam.updatesUse)}
           </Label>
-          {actions.updateRequestWorkingDays > 0 ? (
+          {actions.updateRequestWorkingDays !== 0 ? (
             <Field
               label={intl.formatMessage(fam.updatesDays)}
               hint={intl.formatMessage(fam.updatesHint)}
               error={err('updateRequestWorkingDays')}
+              required
             >
               {(p) => (
                 <NumberInput
                   {...p}
-                  min={1}
-                  max={20}
-                  value={actions.updateRequestWorkingDays}
+                  value={shownNumber(actions.updateRequestWorkingDays)}
                   onChange={(v) => {
-                    set({ updateRequestWorkingDays: v ?? -1 })
+                    set({ updateRequestWorkingDays: typedNumber(v) })
                   }}
                 />
               )}
             </Field>
-          ) : err('updateRequestWorkingDays') ? (
-            <p className="text-xs font-medium text-destructive">{err('updateRequestWorkingDays')}</p>
-          ) : null}
+          ) : (
+            <FieldError id={`${updatesId}-error`}>{updatesOffError}</FieldError>
+          )}
         </fieldset>
 
         <div className="flex flex-wrap items-end gap-3 border-t pt-4">
@@ -334,14 +348,14 @@ function Choices<T extends string>({
 }) {
   const id = useId()
   return (
-    <fieldset className="flex flex-col gap-1 border-t pt-4">
+    <fieldset className="flex flex-col gap-1 border-t pt-4" data-slot="field" data-invalid={error ? '' : undefined}>
       <legend id={`${id}-legend`} className="text-base font-semibold">
         {legend}
       </legend>
       <RadioGroup
         name={name}
         aria-labelledby={`${id}-legend`}
-        aria-describedby={`${id}-hint`}
+        aria-describedby={error ? `${id}-hint ${id}-error` : `${id}-hint`}
         disabled={disabled}
         value={value}
         onValueChange={(next) => {
@@ -352,7 +366,7 @@ function Choices<T extends string>({
       >
         {choices.map((c) => (
           <Label key={c.value} className="font-normal">
-            <RadioGroupItem value={c.value} />
+            <RadioGroupItem value={c.value} aria-invalid={error ? true : undefined} />
             {c.label}
           </Label>
         ))}
@@ -360,7 +374,7 @@ function Choices<T extends string>({
       <p id={`${id}-hint`} className="text-xs text-muted-foreground">
         {hint}
       </p>
-      {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
+      <FieldError id={`${id}-error`}>{error}</FieldError>
     </fieldset>
   )
 }

@@ -22,7 +22,6 @@ export const dm = defineMessages({
       'How approvals are moving: what is waiting and for how long, how long decisions take, and the flow per week.',
   },
   scope: { id: 'dashboard.scope', defaultMessage: 'Scope' },
-  searchScope: { id: 'dashboard.scope.search', defaultMessage: 'Search units' },
   noScope: { id: 'dashboard.scope.none', defaultMessage: 'No units found.' },
   period: { id: 'dashboard.period', defaultMessage: 'Period' },
   forbidden: {

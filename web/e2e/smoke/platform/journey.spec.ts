@@ -143,6 +143,7 @@ test('an operator creates an organisation; its first admin joins, manages sessio
   await admin.waitForTimeout(65_000)
   await admin.goto('/me/security')
   await admin.getByRole('button', { name: 'New recovery codes' }).click()
+  await admin.getByRole('alertdialog').getByRole('button', { name: 'Make new codes' }).click()
   const confirm = admin.getByRole('dialog', { name: 'Confirm it is you' })
   await expect(confirm).toBeVisible()
   // In the dialog: the page has other fields whose labels contain "Code".

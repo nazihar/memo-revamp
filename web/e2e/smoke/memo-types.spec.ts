@@ -65,6 +65,7 @@ test.describe('as a tenant admin', () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page.getByText('Saved.')).toBeVisible()
     await page.getByRole('button', { name: 'Submit for review' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Submit', exact: true }).click()
     await expect(memoTypeVersion(page)).toHaveText(/Version 1 · In review/)
 
     // The second administrator sees the changes and publishes it (maker-checker, ADR-0043).

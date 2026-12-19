@@ -80,6 +80,8 @@ async function meetingWithDecision(page: Page, browser: Browser, title: string):
 /** A short form: a centred dialog on desktop (clear of both edges), a bottom sheet on phones. */
 async function expectShortForm(dialog: Locator, width: number, wide: number) {
   await expect(dialog).toBeVisible()
+  // Measured once it has come to rest: it opens with a zoom (owner feedback 2026-12-19).
+  await expect.poll(async () => (await dialog.boundingBox())?.width).toBeCloseTo(isPhone(width) ? width : wide, 0)
   const box = await dialog.boundingBox()
   if (isPhone(width)) {
     expect(box?.width).toBeCloseTo(width, 0)

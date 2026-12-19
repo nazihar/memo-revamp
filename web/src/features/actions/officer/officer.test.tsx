@@ -1146,7 +1146,11 @@ describe('The committee’s action tracker (flow AN)', () => {
     let region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' }, { timeout: 8000 })
     await user.click(within(region).getByRole('button', { name: 'Ask owners for an update' }))
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Ask' }))
-    expect(await within(region).findByText('4 owners were asked for an update.')).toHaveFocus()
+    // The words render first and take the focus in an effect a moment later (the asking button has gone by then).
+    const asked = await within(region).findByText('4 owners were asked for an update.')
+    await waitFor(() => {
+      expect(asked).toHaveFocus()
+    })
     // Once a day: the button gives way to the words.
     expect(within(region).queryByRole('button', { name: 'Ask owners for an update' })).not.toBeInTheDocument()
     expect(

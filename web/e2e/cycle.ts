@@ -351,6 +351,7 @@ export async function minutesByCirculation(
   const chair = await pageAs(browser, 'director')
   await chair.goto(minutes)
   await press(chair.getByRole('region', { name: 'Your review' }).getByRole('button', { name: 'Ready to circulate' }))
+  await press(chair.getByRole('alertdialog').getByRole('button', { name: 'Ready to circulate' }))
   await expect(chair.getByText('You agreed the draft. It is now circulated for comments.')).toBeVisible()
 
   const member = await pageAs(browser, answering)
@@ -382,6 +383,7 @@ export async function minutesByCirculation(
   const approve = chair.getByRole('toolbar', { name: 'Minutes actions' })
   await checkPageA11y(chair)
   await press(approve.getByRole('button', { name: 'Approve the minutes' }))
+  await press(chair.getByRole('alertdialog').getByRole('button', { name: 'Approve the minutes' }))
   await confirmIfAsked(chair, demoSecret('MEMO_DEMO_TOTP_SECRET'), chair.getByText(/^Approved on /))
   await expect(chair.getByText(/^Approved on /)).toBeVisible()
   await chair.context().close()

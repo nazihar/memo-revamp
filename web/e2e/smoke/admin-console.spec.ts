@@ -28,11 +28,12 @@ test.describe('as a tenant admin', () => {
     // sits in the Dates filter button, which then says the days.
     await page.getByRole('button', { name: /^Dates: / }).click()
     const period = page.getByRole('textbox', { name: 'Dates' })
-    await period.fill('2026-01-01 – 2026-06-30')
+    // Up to today: a fresh stack’s entries are all from today.
+    await period.fill(`2026-01-01 – ${new Date().toISOString().slice(0, 10)}`)
     await period.press('Enter')
-    await expect(period).toHaveValue('1 Jan 2026 – 30 Jun 2026')
+    await expect(period).toHaveValue(/^1 Jan 2026 – \d{1,2} \w+ \d{4}$/)
     await page.keyboard.press('Escape')
-    await expect(page.getByRole('button', { name: 'Dates: 1 Jan 2026 – 30 Jun 2026' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Dates: 1 Jan 2026 – / })).toBeVisible()
     await expect(page.getByRole('table', { name: 'Audit entries, newest first' })).toBeVisible()
     await app.checkA11y()
 

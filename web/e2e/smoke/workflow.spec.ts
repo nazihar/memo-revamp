@@ -135,7 +135,7 @@ test.describe('as a tenant admin', () => {
     await first.fill(day)
     await first.press('Tab')
     await expect(first).not.toHaveValue(day)
-    await dialog.getByLabel('Note', { exact: true }).fill(note)
+    await dialog.getByLabel('Note (optional)', { exact: true }).fill(note)
     await dialog.getByRole('button', { name: 'Add', exact: true }).click()
     await expect(dialog).toHaveCount(0)
     const line = page.getByRole('row').filter({ hasText: note })
@@ -148,6 +148,7 @@ test.describe('as a tenant admin', () => {
     })
     await app.checkA11y()
     await line.getByRole('button', { name: /^Remove / }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Remove', exact: true }).click()
     await expect(line).toHaveCount(0)
 
     await page.getByRole('button', { name: 'Calculate' }).click()

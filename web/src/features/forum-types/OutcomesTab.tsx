@@ -13,6 +13,9 @@ import { TableScroll } from '@/components/page/TableScroll'
 
 type Outcomes = TypeSettings['outcomes']
 
+/** On phones the headers wrap, so the four columns fit the width without a sideways scroll. */
+const phoneWrap = 'max-sm:h-auto max-sm:py-2 max-sm:whitespace-normal'
+
 /** Kinds numbered as resolutions when switched on, as the presets do (ADR-0056). */
 const NUMBERED_BY_DEFAULT: OutcomeKind[] = ['APPROVED', 'APPROVED_WITH_CONDITIONS', 'REJECTED']
 
@@ -78,12 +81,18 @@ export function OutcomesTab({
             <caption className="sr-only">{intl.formatMessage(ft.outcomesCaption)}</caption>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className="w-16">
+                <TableHead scope="col" className={`w-16 ${phoneWrap}`}>
                   {intl.formatMessage(ft.colOn)}
                 </TableHead>
-                <TableHead scope="col">{intl.formatMessage(ft.colMeaning)}</TableHead>
-                <TableHead scope="col">{intl.formatMessage(ft.colLabel)}</TableHead>
-                <TableHead scope="col">{intl.formatMessage(ft.colResolution)}</TableHead>
+                <TableHead scope="col" className={phoneWrap}>
+                  {intl.formatMessage(ft.colMeaning)}
+                </TableHead>
+                <TableHead scope="col" className={phoneWrap}>
+                  {intl.formatMessage(ft.colLabel)}
+                </TableHead>
+                <TableHead scope="col" className={phoneWrap}>
+                  {intl.formatMessage(ft.colResolution)}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

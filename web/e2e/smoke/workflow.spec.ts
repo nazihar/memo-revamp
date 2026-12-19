@@ -138,7 +138,7 @@ test.describe('as a tenant admin', () => {
     await dialog.getByLabel('Note', { exact: true }).fill(note)
     await dialog.getByRole('button', { name: 'Add', exact: true }).click()
     await expect(dialog).toHaveCount(0)
-    const line = page.getByRole('listitem').filter({ hasText: note })
+    const line = page.getByRole('row').filter({ hasText: note })
     await expect(line).toContainText('Closed')
     // Clicking the month's buttons scrolled the page; axe counts a week row's time input partly under the sticky top
     // bar as too small a target, so the check runs from the top of the page (redesign E07 T9). The dialog itself is

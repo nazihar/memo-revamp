@@ -1,7 +1,12 @@
 import { useContext, useId, type ReactNode } from 'react'
+import { defineMessages, useIntl } from 'react-intl'
 import { cn } from '@/lib/utils'
 import { FieldSizeContext, type FieldSize } from './field-size'
 import { Label } from './label'
+
+const messages = defineMessages({
+  optional: { id: 'form.optional', defaultMessage: '(optional)' },
+})
 
 /** Props a control receives from [Field]: its id and the accessibility wiring for hint and error. */
 export interface FieldControlProps {
@@ -25,6 +30,7 @@ export function Field({
   hint,
   error,
   required,
+  optional = false,
   optionalLabel,
   size,
   hintAt = 'control',
@@ -35,7 +41,9 @@ export function Field({
   hint?: ReactNode
   error?: ReactNode
   required?: boolean
-  /** Shown after the label of an optional field, e.g. "(optional)". */
+  /** An optional field: "(optional)" after its label (owner feedback 2026-12-19: one wording for every form). */
+  optional?: boolean
+  /** Words after the label of an optional field in place of "(optional)"; prefer `optional`. */
   optionalLabel?: ReactNode
   size?: FieldSize
   /** Where the hint goes: under the control (the kit's default) or under the label. */
@@ -43,7 +51,9 @@ export function Field({
   className?: string
   children: (control: FieldControlProps) => ReactNode
 }) {
+  const intl = useIntl()
   const inherited = useContext(FieldSizeContext)
+  const optionalWords = optionalLabel ?? (optional ? intl.formatMessage(messages.optional) : undefined)
   const room = (size ?? inherited) === 'room'
   const id = useId()
   const hintId = hint ? `${id}-hint` : undefined
@@ -59,10 +69,10 @@ export function Field({
     >
       <Label htmlFor={id} className={cn('block', room && 'text-base')}>
         {label}
-        {!required && optionalLabel ? (
+        {!required && optionalWords ? (
           <>
             {' '}
-            <span className="font-normal text-muted-foreground">{optionalLabel}</span>
+            <span className="font-normal text-muted-foreground">{optionalWords}</span>
           </>
         ) : null}
       </Label>
@@ -88,5 +98,20 @@ export function Field({
         </p>
       ) : null}
     </div>
+  )
+}
+
+/**
+ * An error that belongs to no single control (a list of rows, a group the page draws itself), in `Field`'s look: put it
+ * under the group, give it an `id` the group's controls name in `aria-describedby`, mark them `aria-invalid`, and put
+ * `data-slot="field"` with `data-invalid` on the group's box, so a form's submit moves focus there. Prefer `Field` (or
+ * the form's `CustomField`) whenever there is one control to wire.
+ */
+export function FieldError({ id, room = false, children }: { id?: string; room?: boolean; children: ReactNode }) {
+  if (children === undefined || children === null || children === false || children === '') return null
+  return (
+    <p id={id} data-slot="field-error" className={cn('text-xs font-medium text-destructive', room && 'text-sm')}>
+      {children}
+    </p>
   )
 }

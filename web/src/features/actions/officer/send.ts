@@ -38,7 +38,7 @@ export function useActionSend({
       return undefined
     } catch (problem) {
       if (staleRefusal(problem)) onStale?.()
-      const words = fieldWords ?? ((p: unknown) => officerFieldProblems(intl, terms, p))
+      const words = fieldWords ?? ((p: unknown) => officerFieldProblems(intl, p))
       const fields = Object.fromEntries(Object.entries(words(problem)).filter(([field]) => shown.includes(field)))
       if (Object.keys(fields).length) return { fields }
       return refusalWords ? refusalWords(problem) : officerRefusal(intl, terms, problem)

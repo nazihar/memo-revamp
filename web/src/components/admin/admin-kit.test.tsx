@@ -223,32 +223,32 @@ describe('admin list', () => {
     await expectNoA11yViolations(container)
   })
 
-  it('says "No … matches." with Clear the filter when the filter leaves nothing', async () => {
+  it('says "No … matches." with Clear filters when the filter leaves nothing', async () => {
     const user = userEvent.setup()
     renderKit(<List />)
     const filter = await screen.findByRole('searchbox', { name: 'Filter by name or code' })
     await user.type(filter, 'zzz')
     expect(screen.getByText('No memo type matches.')).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Clear the filter' }))
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(filter).toHaveValue('')
     expect(screen.getByRole('table', { name: 'Memo types' })).toBeInTheDocument()
   })
 
-  it('a tab with nothing says so without Clear the filter', async () => {
+  it('a tab with nothing says so without Clear filters', async () => {
     const user = userEvent.setup()
     renderKit(<List rows={ROWS.filter((r) => r.active)} />)
     await user.click(await screen.findByRole('tab', { name: 'Switched off' }))
     expect(screen.getByText('No memo type matches.')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Clear the filter' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
   })
 
-  it('a no-match action of its own replaces Clear the filter (redesign E08 T3)', async () => {
+  it('a no-match action of its own replaces Clear filters (redesign E08 T3)', async () => {
     const user = userEvent.setup()
     renderKit(<List rows={ROWS.filter((r) => r.active)} showAll />)
     await user.click(await screen.findByRole('tab', { name: 'Switched off' }))
     await user.type(screen.getByRole('searchbox', { name: 'Filter by name or code' }), 'zzz')
-    expect(screen.queryByRole('button', { name: 'Clear the filter' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Show all' }))
     expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('searchbox', { name: 'Filter by name or code' })).toHaveValue('')
@@ -481,7 +481,7 @@ describe('versioned editor', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Send version 5 back?' })
     const button = within(dialog).getByRole('button', { name: 'Send back' })
     await user.click(button)
-    expect(await within(dialog).findByText('Say what needs to change.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
     expect(within(dialog).getByRole('textbox', { name: /Remark/ })).toHaveFocus()
     expect(button).toBeEnabled()
     expect(onSendBack).not.toHaveBeenCalled()

@@ -33,7 +33,6 @@ export const listMessages = defineMessages({
     id: 'admin.lists.member.hint',
     defaultMessage: 'A position reaches whoever holds it when a copy is sent.',
   },
-  NAME_TAKEN: { id: 'admin.lists.refused.nameTaken', defaultMessage: 'Another list in use has this name.' },
   conflict: { id: 'admin.lists.conflict', defaultMessage: 'Someone changed this list meanwhile. Open it again.' },
   failed: { id: 'admin.lists.failed', defaultMessage: 'That did not work. Try again.' },
   cancel: { id: 'admin.lists.cancel', defaultMessage: 'Cancel' },
@@ -74,7 +73,6 @@ export const listValues = defineMessages<{
 export const memberMessages = defineMessages({
   members: { id: 'admin.members.legend', defaultMessage: 'Members' },
   none: { id: 'admin.members.none', defaultMessage: 'No members yet.' },
-  required: { id: 'admin.members.required', defaultMessage: 'Add at least one member.' },
   kind: { id: 'admin.members.kind', defaultMessage: 'Add a' },
   person: { id: 'admin.members.person', defaultMessage: 'Person' },
   position: { id: 'admin.members.position', defaultMessage: 'Position' },

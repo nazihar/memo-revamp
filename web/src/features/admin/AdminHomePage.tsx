@@ -229,7 +229,7 @@ export function AdminHomePage() {
           aria-labelledby="admin-waiting"
           className="flex flex-col gap-2 rounded-lg border border-status-warn-border bg-status-warn-bg px-4 py-3"
         >
-          <h2 id="admin-waiting" className="text-sm font-semibold text-status-warn-fg">
+          <h2 id="admin-waiting" className="text-base font-semibold text-status-warn-fg">
             {intl.formatMessage(om.waitingTitle)}
           </h2>
           <ul className="flex flex-col gap-1.5">
@@ -252,7 +252,7 @@ export function AdminHomePage() {
         </section>
       ) : waiting.settled ? (
         <section aria-labelledby="admin-waiting" className="rounded-lg border bg-card px-4 py-3">
-          <h2 id="admin-waiting" className="text-sm font-semibold">
+          <h2 id="admin-waiting" className="text-base font-semibold">
             {intl.formatMessage(om.waitingTitle)}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">{intl.formatMessage(om.nothingWaiting)}</p>
@@ -268,7 +268,7 @@ export function AdminHomePage() {
               aria-labelledby={headingId}
               className="flex flex-col rounded-lg border bg-card p-2 text-card-foreground"
             >
-              <h2 id={headingId} className="flex items-center gap-2 px-2.5 pt-2 pb-1.5 text-sm font-semibold">
+              <h2 id={headingId} className="flex items-center gap-2 px-2.5 pt-2 pb-1.5 text-base font-semibold">
                 {Icon ? <Icon aria-hidden="true" className="size-4 text-muted-foreground" /> : null}
                 {intl.formatMessage(sectionLabels[group.id], terms)}
               </h2>

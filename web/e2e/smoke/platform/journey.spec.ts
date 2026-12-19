@@ -189,7 +189,7 @@ test('an operator creates an organisation; its first admin joins, manages sessio
   const typed = suspend.getByLabel(`Type its address to confirm (${slug})`)
   await typed.fill('not-the-address')
   await suspend.getByRole('button', { name: 'Suspend' }).click()
-  await expect(suspend.getByText(`Type the address exactly: ${slug}.`)).toBeVisible()
+  await expect(suspend.getByText(`Does not match ${slug}.`)).toBeVisible()
   await assertNoA11yViolations(operator)
   await typed.fill(slug)
   await suspend.getByRole('button', { name: 'Suspend' }).click()

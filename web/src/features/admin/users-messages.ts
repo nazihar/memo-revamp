@@ -9,8 +9,8 @@ export const um = defineMessages({
   lead: { id: 'users.lead', defaultMessage: 'Everyone who can sign in to your organisation.' },
   invite: { id: 'users.invite', defaultMessage: 'Invite user' },
   tabs: { id: 'users.tabs', defaultMessage: 'Show users' },
-  search: { id: 'users.search', defaultMessage: 'Search by name or email' },
-  searchPlaceholder: { id: 'users.search.placeholder', defaultMessage: 'Search by name or email…' },
+  search: { id: 'users.search', defaultMessage: 'Search users' },
+  searchPlaceholder: { id: 'users.search.placeholder', defaultMessage: 'Search name or email…' },
   all: { id: 'users.status.all', defaultMessage: 'All' },
   caption: { id: 'users.caption', defaultMessage: 'Users of the organisation' },
   colUser: { id: 'users.col.user', defaultMessage: 'User' },
@@ -78,7 +78,6 @@ export const um = defineMessages({
     defaultMessage: 'Can manage users, memo types, workflows and settings.',
   },
   send: { id: 'users.send', defaultMessage: 'Send invitation' },
-  taken: { id: 'users.taken', defaultMessage: 'An account with this email already exists.' },
 })
 
 /** The Users words with values, typed so every placeholder gets one. */

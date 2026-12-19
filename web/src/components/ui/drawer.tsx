@@ -1,6 +1,6 @@
 // From the shadcn CLI (shadcn@4.23.1 add drawer, style base-nova, Base UI); ours to edit (E01 T1, ADR-0071). The phone
 // bottom sheet (Rules §5–§6): `Dialog` and `AlertDialog` (ui/dialog) and `ResponsiveMenu` (ui/responsive-menu) render it
-// below 640 px. Moved into the kit at redesign E02 T2: the backdrop is the dialogs' (black at 50 %, no blur), the header
+// below 640 px. Moved into the kit at redesign E02 T2: the backdrop is the dialogs' (a light dim and a 4 px blur, shadcn's), the header
 // reads from the start edge like the dialogs' and the footer clears the phone's home indicator.
 import * as React from 'react'
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
@@ -70,7 +70,7 @@ function DrawerOverlay({ className, ...props }: DrawerPrimitive.Backdrop.Props) 
     <DrawerPrimitive.Backdrop
       data-slot="drawer-overlay"
       className={cn(
-        'fixed inset-0 z-50 min-h-dvh bg-black/50 opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-450 ease-[cubic-bezier(0.32,0.72,0,1)] select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 supports-[-webkit-touch-callout:none]:absolute',
+        'fixed inset-0 z-50 min-h-dvh bg-black/30 supports-[backdrop-filter]:bg-black/10 supports-[backdrop-filter]:backdrop-blur-xs opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-450 ease-[cubic-bezier(0.32,0.72,0,1)] select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 supports-[-webkit-touch-callout:none]:absolute',
         className,
       )}
       {...props}
@@ -179,7 +179,7 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"
-      className={cn('text-base font-medium text-foreground', className)}
+      className={cn('text-lg font-semibold text-foreground', className)}
       {...props}
     />
   )

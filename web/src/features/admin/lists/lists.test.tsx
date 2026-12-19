@@ -99,11 +99,10 @@ describe('distribution lists (redesign E07 T6)', () => {
     renderRoute('/admin/distribution-lists')
 
     expect(await screen.findByText('No distribution lists yet.', {}, { timeout: 10_000 })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Add list' }))
+    await user.click(screen.getAllByRole('button', { name: 'Add list' })[0]!)
     const dialog = await screen.findByRole('dialog', { name: 'Add list' })
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
-    expect(within(dialog).getByText('Required.')).toBeInTheDocument()
-    expect(within(dialog).getByText('Add at least one member.')).toBeInTheDocument()
+    expect(within(dialog).getAllByText('Required.')).toHaveLength(2)
     expect(bodies).toHaveLength(0)
 
     await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'Audit')
@@ -112,7 +111,7 @@ describe('distribution lists (redesign E07 T6)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Add member' }))
     expect(within(dialog).getByText('Person · audit@bank.example')).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
-    expect(await within(dialog).findByText('Another list in use has this name.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Already in use.')).toBeInTheDocument()
     expect(within(dialog).getByRole('textbox', { name: /^Name/ })).toHaveAttribute('aria-invalid', 'true')
 
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))

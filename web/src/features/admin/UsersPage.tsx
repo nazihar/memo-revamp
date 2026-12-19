@@ -13,7 +13,7 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { required, useAppForm } from '@/components/ui/form'
+import { all, email as emailAddress, formMessages, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { useSession } from '@/features/auth/session'
@@ -21,7 +21,6 @@ import { useWithStepUp } from '@/features/auth/step-up-context'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import {
   displayName,
-  initialsOf,
   isEnding,
   USER_STATUSES,
   userActionLabel,
@@ -32,6 +31,7 @@ import {
 import { UserActionDialog, UserStatusBadge } from './user-actions'
 import { useUserCounts, type UserCounts } from './user-counts'
 import { um, umv } from './users-messages'
+import { Initials } from '@/components/ui/initials'
 
 type Tab = 'all' | UserStatus
 
@@ -110,12 +110,7 @@ export function UsersPage() {
         const user = row.original
         return (
           <span className="flex min-w-0 items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-text-2 max-sm:hidden"
-            >
-              {initialsOf(user.displayName)}
-            </span>
+            <Initials name={user.displayName} size="md" className="max-sm:hidden" />
             <span className="min-w-0">
               <span className="flex flex-wrap items-center gap-2 font-medium">
                 <Link
@@ -125,11 +120,7 @@ export function UsersPage() {
                 >
                   {displayName(intl, user, user.id === me)}
                 </Link>
-                {user.tenantAdmin ? (
-                  <Badge tone="muted" icon={null}>
-                    {intl.formatMessage(um.admin)}
-                  </Badge>
-                ) : null}
+                {user.tenantAdmin ? <Badge tone="muted">{intl.formatMessage(um.admin)}</Badge> : null}
               </span>
               <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
             </span>
@@ -259,7 +250,7 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
         problemType(err) === PROBLEM.stepUpRequired
           ? {}
           : isProblem(err) && err.errors?.some((f) => f.field === 'email')
-            ? { fields: { email: intl.formatMessage(um.taken) } }
+            ? { fields: { email: intl.formatMessage(formMessages.taken) } }
             : intl.formatMessage(um.failed)
       }
       onSubmit={async (value) => {
@@ -277,7 +268,7 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
       }}
       onClose={onClose}
     >
-      <form.AppField name="email" validators={{ onDynamic: required }}>
+      <form.AppField name="email" validators={{ onDynamic: all(required, emailAddress) }}>
         {(field) => <field.TextField label={intl.formatMessage(um.email)} required type="email" autoComplete="off" />}
       </form.AppField>
       <form.AppField name="displayName" validators={{ onDynamic: required }}>

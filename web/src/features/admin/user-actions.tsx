@@ -13,7 +13,7 @@ import { useWithStepUp } from '@/features/auth/step-up-context'
 import { isEnding, userActionLabel, userActionRefusal, type UserAction, type UserStatus } from './user-action-rules'
 import { um, umv } from './users-messages'
 
-const statusTone: Record<UserStatus, Tone> = { INVITED: 'warn', ACTIVE: 'ok', LOCKED: 'danger', DEACTIVATED: 'neutral' }
+const statusTone: Record<UserStatus, Tone> = { INVITED: 'info', ACTIVE: 'ok', LOCKED: 'danger', DEACTIVATED: 'neutral' }
 
 export function UserStatusBadge({ status }: { status: UserStatus }) {
   const intl = useIntl()

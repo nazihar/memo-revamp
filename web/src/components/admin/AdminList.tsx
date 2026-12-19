@@ -1,5 +1,5 @@
-// The admin list (redesign E07 T1, Rules §9 "Admin lists" and "Empty states"): segmented tabs for the main filter, a
-// 240 px filter field, the table on a card (the kit's DataTable, with its phone cards, footer and Show more), a ⋯ menu
+// The admin list (redesign E07 T1, Rules §9 "Admin lists" and "Empty states"): segmented tabs for the main filter, the
+// search field, the table on a card (the kit's DataTable, with its phone cards, footer and Show more), a ⋯ menu
 // per row with the destructive item last and in red, and the two empty states: a dashed box that says what to do and
 // offers the action, and "No … matches." with Clear the filter. On phones the tabs are pills and the ⋯ menu a bottom
 // sheet (ResponsiveMenu). Tabs and filter are optional: Roles, Queues and Distribution lists have neither.
@@ -7,9 +7,12 @@ import type { RowData } from '@tanstack/react-table'
 import type { ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { DataTable, type DataTableProps } from '@/components/page/DataTable'
+import { ClearFilters } from '@/components/page/FilterButton'
+import { RowActions } from '@/components/page/RowActions'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Count } from '@/components/ui/count'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
+import { SearchField } from '@/components/ui/search-field'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 import { adminKitMessages as m, adminKitValues as mv } from './admin-kit-messages'
@@ -25,11 +28,7 @@ const SPACE = ' '
  */
 export function TabCount({ count }: { count: number }) {
   const intl = useIntl()
-  return (
-    <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-chip px-1.5 text-[11px] font-medium text-text-2 tabular-nums">
-      {intl.formatNumber(count)}
-    </span>
-  )
+  return <Count>{intl.formatNumber(count)}</Count>
 }
 
 /** The dashed box of an empty admin list (Rules §9): what happened, what to do, and the one action that fixes it. */
@@ -68,7 +67,7 @@ export interface RowAction {
   destructive?: boolean
 }
 
-/** A row's ⋯ menu, named "Actions for {name}": a menu on desktop, a bottom sheet on phones. Nothing when empty. */
+/** A row's ⋯ menu at the row's end, named "Actions for {name}": a menu on desktop, a bottom sheet on phones. Nothing when empty. */
 export function RowMenu({ name, actions }: { name: string; actions: readonly RowAction[] }) {
   const intl = useIntl()
   if (actions.length === 0) return null
@@ -87,11 +86,13 @@ export function RowMenu({ name, actions }: { name: string; actions: readonly Row
     </ResponsiveMenuItem>
   )
   return (
-    <ResponsiveMenu label={intl.formatMessage(mv.rowMenu, { name })}>
-      {plain.map(item)}
-      {plain.length > 0 && ending.length > 0 ? <ResponsiveMenuSeparator /> : null}
-      {ending.map(item)}
-    </ResponsiveMenu>
+    <RowActions>
+      <ResponsiveMenu label={intl.formatMessage(mv.rowMenu, { name })}>
+        {plain.map(item)}
+        {plain.length > 0 && ending.length > 0 ? <ResponsiveMenuSeparator /> : null}
+        {ending.map(item)}
+      </ResponsiveMenu>
+    </RowActions>
   )
 }
 
@@ -110,7 +111,7 @@ export interface AdminListProps<T extends RowData> extends Omit<DataTableProps<T
     value: string
     onValueChange: (value: string) => void
   }
-  /** The 240 px filter field: `label` names it, `placeholder` ends with "…" ("Filter by name or code…"). */
+  /** The search field: `label` names it, `placeholder` says what it searches and ends with "…" ("Search name or code…"). */
   filter?: {
     label: string
     placeholder: string
@@ -119,6 +120,8 @@ export interface AdminListProps<T extends RowData> extends Omit<DataTableProps<T
   }
   /** More controls at the end of the toolbar (a facet filter). */
   toolbar?: ReactNode
+  /** The toolbar's filters are on: "Clear filters" after them, which [onClear]s them (and the words). */
+  clear?: { active: boolean; onClear: () => void }
   /** The list has nothing yet: the dashed box with the action that fills it. */
   empty: { title: ReactNode; description?: ReactNode; action?: ReactNode }
   /**
@@ -138,6 +141,7 @@ export function AdminList<T extends RowData>({
   tabs,
   filter,
   toolbar,
+  clear,
   empty,
   noMatch,
   narrowed,
@@ -158,11 +162,12 @@ export function AdminList<T extends RowData>({
         description={noMatch.description}
         action={
           noMatch.action ??
-          (filter?.value.trim() ? (
+          (filter?.value.trim() || clear?.active ? (
             <Button
               variant="outline"
               onClick={() => {
-                filter.onValueChange('')
+                filter?.onValueChange('')
+                clear?.onClear()
               }}
             >
               {intl.formatMessage(m.clearFilter)}
@@ -178,16 +183,13 @@ export function AdminList<T extends RowData>({
   )
 
   const filterField = filter ? (
-    <Input
-      type="search"
+    <SearchField
       aria-label={filter.label}
       placeholder={filter.placeholder}
-      autoComplete="off"
       value={filter.value}
       onChange={(e) => {
         filter.onValueChange(e.target.value)
       }}
-      className="w-60 max-sm:w-full"
     />
   ) : null
 
@@ -209,6 +211,7 @@ export function AdminList<T extends RowData>({
           <div className="flex flex-wrap items-center gap-2 sm:ms-auto max-sm:w-full">
             {filterField}
             {toolbar}
+            {clear?.active ? <ClearFilters onClear={clear.onClear} /> : null}
           </div>
         ) : null}
       </div>

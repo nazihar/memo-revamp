@@ -14,7 +14,7 @@ import { am, amv } from './messages'
 import { PeriodButton } from './PeriodButton'
 import { formatDay } from './period'
 import { Loaded } from './shared'
-import { ROW_LINK } from './table-bits'
+import { titleLink } from '@/components/ui/link-styles'
 import { nameOf, rateWords, roleWords, searchOf, useCommitteeDetail } from './words'
 
 const SEAT_TONE = { IN_PERSON: 'ok', REMOTE: 'ok', APOLOGIES: 'neutral', ABSENT: 'danger' } as const
@@ -90,7 +90,7 @@ export function MemberPage({ forumId, userId, search }: { forumId: string; userI
               </p>
               {meetings.length > 0 ? (
                 <>
-                  <p aria-live="polite" className="text-[0.8125rem] text-muted-foreground">
+                  <p aria-live="polite" className="text-meta text-muted-foreground">
                     {intl.formatMessage(amv.memberLine, {
                       count: meetings.length,
                       from: formatDay(intl, data.from),
@@ -153,7 +153,7 @@ function columns(
   name: (m: MemberMeetingResponse) => string,
 ): DataTableColumn<MemberMeetingResponse>[] {
   const link = (m: MemberMeetingResponse) => (
-    <Link to="/meetings/$meetingId" params={{ meetingId: m.meetingId }} className={ROW_LINK}>
+    <Link to="/meetings/$meetingId" params={{ meetingId: m.meetingId }} className={titleLink}>
       {name(m)}
     </Link>
   )

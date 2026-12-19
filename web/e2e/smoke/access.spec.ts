@@ -16,7 +16,7 @@ test.describe('as a tenant admin', () => {
   test('gives a member of staff the auditor role, then revokes it', async ({ app, page }) => {
     const secret = demoSecret('MEMO_DEMO_TOTP_SECRET')
     await app.visit('/admin/users')
-    await page.getByRole('searchbox', { name: 'Search by name or email' }).fill(PERSON)
+    await page.getByRole('searchbox', { name: 'Search users' }).fill(PERSON)
     await page.getByRole('link', { name: PERSON }).click()
     await expect(page.getByRole('heading', { level: 1, name: PERSON })).toBeVisible()
 

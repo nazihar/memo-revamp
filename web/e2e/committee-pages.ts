@@ -54,13 +54,13 @@ export function at(width: number): { viewport: { width: number; height: number }
 /** A long form: a side sheet at the end on desktop (the right in English), a tall bottom sheet on phones. */
 export async function expectLongForm(sheet: Locator, width: number) {
   await expect(sheet).toBeVisible()
-  const box = await sheet.boundingBox()
-  if (isPhone(width)) {
-    expect(box?.width).toBeCloseTo(width, 0)
-  } else {
-    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeCloseTo(width, 0)
-    expect(box?.width).toBeLessThan(width)
+  // The sheet slides in from the side (owner feedback 2026-12-19): measure it once it has come to rest.
+  const edge = async () => {
+    const box = await sheet.boundingBox()
+    return isPhone(width) ? (box?.width ?? 0) : (box?.x ?? 0) + (box?.width ?? 0)
   }
+  await expect.poll(edge).toBeCloseTo(width, 0)
+  if (!isPhone(width)) expect((await sheet.boundingBox())?.width).toBeLessThan(width)
 }
 
 /**

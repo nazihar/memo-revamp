@@ -30,7 +30,7 @@ export const sm = defineMessages({
   lockMinutes: { id: 'admin.security.lockMinutes', defaultMessage: 'Lock lasts (minutes)' },
   lockAfterThrottle: {
     id: 'admin.security.lockAfterThrottle',
-    defaultMessage: 'Lock after more wrong passwords than the waiting starts.',
+    defaultMessage: 'Must be more than the wrong passwords before each attempt has to wait.',
   },
   noticeTitle: { id: 'admin.security.notice.title', defaultMessage: 'What people will notice' },
   noticeMfaAll: {
@@ -85,15 +85,15 @@ export const sm = defineMessages({
   colourHint: { id: 'admin.branding.colour.hint', defaultMessage: 'As #rrggbb. Leave empty for the default.' },
   colourFormat: {
     id: 'admin.branding.colour.format',
-    defaultMessage: 'Write # and six digits or letters from a to f, such as #1f4e8c.',
+    defaultMessage: '# and six digits or letters from a to f, such as #1f4e8c.',
   },
   colourLowLight: {
     id: 'admin.branding.colour.lowLight',
-    defaultMessage: 'Too little contrast. Choose a darker colour.',
+    defaultMessage: 'Too little contrast. A darker colour is needed.',
   },
   colourLowDark: {
     id: 'admin.branding.colour.lowDark',
-    defaultMessage: 'Too little contrast. Choose a lighter colour.',
+    defaultMessage: 'Too little contrast. A lighter colour is needed.',
   },
   contrastOk: { id: 'admin.branding.contrast.ok', defaultMessage: 'Readable' },
   contrastLow: { id: 'admin.branding.contrast.low', defaultMessage: 'Too little contrast' },
@@ -153,7 +153,6 @@ export const sm = defineMessages({
   leaveTermsLead: { id: 'admin.terms.leave.lead', defaultMessage: 'Your changes to these terms will be lost.' },
   leaveTermsConfirm: { id: 'admin.terms.leave.confirm', defaultMessage: 'Discard changes' },
   leaveTermsCancel: { id: 'admin.terms.leave.cancel', defaultMessage: 'Keep editing' },
-  invalid: { id: 'admin.terms.invalid', defaultMessage: 'Check the terms marked in red.' },
 
   // Email (design §4.8, D4).
   ownTitle: { id: 'mail.own.title', defaultMessage: 'Your own mail server' },

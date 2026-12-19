@@ -16,13 +16,20 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 /**
- * - `neutral`: Draft, Withdrawn, Discarded, Cancelled, Closed.
- * - `info`: In review: with someone, nothing wrong (2026-12-13: the blue of the Submit button).
- * - `warn`: Returned, Due soon.
- * - `ok`: Approved.
- * - `danger`: Rejected.
+ * One colour per meaning, on every page (owner feedback 2026-12-19); an action button takes the colour of the status it
+ * leads to (`button.tsx`'s outcome variants):
+ * - `neutral`: not started, or ended with no verdict: Draft, Closed, Withdrawn, Discarded, Cancelled, Retired,
+ *   Inactive, Dissolved, Deactivated, Ended.
+ * - `info`: under way or with someone, nothing wrong: In review, Scheduled, In progress, Waiting for triage,
+ *   Circulated, Awaiting the chair, Invited, Starts later, Planned, Importing, Queued (the blue of the Submit button).
+ * - `warn`: needs attention: Returned, Deferred, Due soon, Late, Awaiting a ruling, Not marked as held, Vacant.
+ * - `ok`: a good outcome, or in force: Approved, Accepted, Decided, Held, Published, Active, In office, Sent.
+ * - `danger`: a bad outcome or a failure: Rejected, Declined, Locked, Suspended, Failed, Void, Not delivered.
  * - `overdue`: solid red, kept for overdue only — the one thing that needs action now.
- * - `muted`: note actions, classification; smaller, no icon.
+ * - `muted`: a label, not a status (For noting, Built-in, a classification, a step type): grey, smaller, no icon.
+ *
+ * A status always shows its tone's icon (the owner's rule, 2026-12-19); a label is always `muted`, so a badge with
+ * no icon reads as a label at a glance.
  */
 export type Tone = 'neutral' | 'info' | 'warn' | 'ok' | 'danger' | 'overdue' | 'muted'
 
@@ -33,7 +40,7 @@ const tones: Record<Tone, { className: string; icon: LucideIcon | null }> = {
   ok: { className: 'border-status-ok-border bg-status-ok-bg text-status-ok-fg', icon: CircleCheck },
   danger: { className: 'border-status-danger-border bg-status-danger-bg text-status-danger-fg', icon: CircleX },
   overdue: { className: 'border-destructive bg-destructive text-destructive-foreground', icon: TriangleAlert },
-  muted: { className: 'min-h-5 border-transparent bg-muted px-1.5 text-[11px] text-foreground', icon: null },
+  muted: { className: 'min-h-5 border-transparent bg-muted px-1.5 text-xs text-foreground', icon: null },
 }
 
 /**
@@ -42,11 +49,14 @@ const tones: Record<Tone, { className: string; icon: LucideIcon | null }> = {
 export function Badge({
   tone,
   icon,
+  unmarked = false,
   children,
   className,
 }: {
   tone: Tone
   icon?: LucideIcon | null
+  /** Leaves out `data-tone`: on the memo page that marks the one status badge in the header, which the journeys find. */
+  unmarked?: boolean
   children: ReactNode
   className?: string
 }) {
@@ -55,7 +65,7 @@ export function Badge({
   return (
     <span
       data-slot="badge"
-      data-tone={tone}
+      data-tone={unmarked ? undefined : tone}
       className={cn(
         'inline-flex min-h-[22px] w-fit shrink-0 items-center gap-1 rounded-sm border px-2 text-xs leading-4 font-medium',
         look.className,

@@ -13,7 +13,7 @@ import {
   reopenAction,
 } from '@/api/generated/sdk.gen'
 import type { ActionResponse } from '@/api/generated/types.gen'
-import { useAppForm } from '@/components/ui/form'
+import { all, atMost, formMessages, notBefore, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { confidenceWord, day, ownerWords, type CancelKind, type Confidence, type How } from '../words'
 import { ActionForm } from './ActionForm'
@@ -87,11 +87,8 @@ interface DialogProps {
   onStale: () => void
 }
 
-/** The officers' form checks (design §3 words): a blank text, or no choice, says [message]. */
-function needs(message: string) {
-  return ({ value }: { value: unknown }) =>
-    value === undefined || value === null || (typeof value === 'string' && value.trim() === '') ? message : undefined
-}
+/** A reason: required and at most 500 characters, in the kit's words like every form's (owner feedback 2026-12-19). */
+const reasonCheck = all(required, atMost(REASON_MAX))
 
 /** Send a draft to its owner: it gets its reference; the owner is told by email, without its title. */
 function IssueDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
@@ -145,15 +142,8 @@ function DiscardDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
         })
       }
     >
-      <form.AppField name="reason">
-        {(field) => (
-          <field.TextareaField
-            label={intl.formatMessage(ao.discardWhy)}
-            optionalLabel={intl.formatMessage(ao.optional)}
-            rows={3}
-            maxLength={REASON_MAX}
-          />
-        )}
+      <form.AppField name="reason" validators={{ onDynamic: atMost(REASON_MAX) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(ao.discardWhy)} optional rows={3} />}
       </form.AppField>
     </FormDialog>
   )
@@ -166,6 +156,7 @@ function DecideDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
   const form = useAppForm<{ decision: 'AGREE' | 'DECLINE'; note: string }>({
     defaultValues: { decision: 'AGREE', note: '' },
   })
+  const decision = useSelector(form.store, (state) => state.values.decision)
   const request = a.pendingRequest
   if (!request) return null
   return (
@@ -173,6 +164,8 @@ function DecideDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
       form={form}
       title={intl.formatMessage(ao.decideTitle)}
       submitLabel={intl.formatMessage(ao.decideSend)}
+      // Agreeing green; declining keeps things as they are, so the plain button (owner feedback 2026-12-19).
+      {...(decision === 'AGREE' ? { tone: 'approve' as const } : {})}
       onClose={onClose}
       onSubmit={(value) =>
         s.run(['decision', 'note'], async (headers) => {
@@ -207,15 +200,8 @@ function DecideDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
           />
         )}
       </form.AppField>
-      <form.AppField name="note">
-        {(field) => (
-          <field.TextareaField
-            label={intl.formatMessage(ao.decideNote)}
-            optionalLabel={intl.formatMessage(ao.optional)}
-            rows={3}
-            maxLength={REASON_MAX}
-          />
-        )}
+      <form.AppField name="note" validators={{ onDynamic: atMost(REASON_MAX) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(ao.decideNote)} optional rows={3} />}
       </form.AppField>
     </FormDialog>
   )
@@ -251,7 +237,7 @@ function OwnerDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
       <form.AppField
         name="owner"
         validators={{
-          onDynamic: ({ value }) => (value.picked ? undefined : intl.formatMessage(ao.fieldRequiredOwner)),
+          onDynamic: ({ value }) => (value.picked ? undefined : formMessages.required),
         }}
       >
         {(field) => (
@@ -265,10 +251,8 @@ function OwnerDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
           />
         )}
       </form.AppField>
-      <form.AppField name="reason" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredReason)) }}>
-        {(field) => (
-          <field.TextareaField label={intl.formatMessage(ao.reason)} required rows={3} maxLength={REASON_MAX} />
-        )}
+      <form.AppField name="reason" validators={{ onDynamic: reasonCheck }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(ao.reason)} required rows={3} />}
       </form.AppField>
     </FormDialog>
   )
@@ -308,9 +292,10 @@ function ColourDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
         })
       }
     >
-      <form.AppField name="rag" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredRag)) }}>
+      <form.AppField name="rag" validators={{ onDynamic: required }}>
         {(field) => (
           <field.RadioField
+            required
             look="boxed"
             label={intl.formatMessage(ao.colourChoice)}
             options={(['RED', 'AMBER', 'GREEN'] as const).map((c) => ({
@@ -320,17 +305,15 @@ function ColourDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
           />
         )}
       </form.AppField>
-      <form.AppField name="reason" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredReason)) }}>
-        {(field) => (
-          <field.TextareaField label={intl.formatMessage(ao.reason)} required rows={3} maxLength={REASON_MAX} />
-        )}
+      <form.AppField name="reason" validators={{ onDynamic: reasonCheck }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(ao.reason)} required rows={3} />}
       </form.AppField>
-      <form.AppField name="until">
+      <form.AppField name="until" validators={{ onDynamic: notBefore(todayIso) }}>
         {(field) => (
           <field.DateField
             label={intl.formatMessage(ao.colourUntil)}
             hint={intl.formatMessage(ao.colourUntilHint)}
-            optionalLabel={intl.formatMessage(ao.optional)}
+            optional
             min={todayIso()}
           />
         )}
@@ -392,9 +375,10 @@ function CancelDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
         })
       }
     >
-      <form.AppField name="kind" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredKind)) }}>
+      <form.AppField name="kind" validators={{ onDynamic: required }}>
         {(field) => (
           <field.RadioField
+            required
             look="boxed"
             label={intl.formatMessage(ao.cancelWhy)}
             options={KINDS.map((k) => ({ value: k, label: intl.formatMessage(ao[`cancel${k}`]) }))}
@@ -402,7 +386,7 @@ function CancelDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
         )}
       </form.AppField>
       {kind === 'SUPERSEDED' ? (
-        <form.AppField name="supersededBy" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldSupersededBy)) }}>
+        <form.AppField name="supersededBy" validators={{ onDynamic: required }}>
           {(field) => (
             // The committee's actions, a growing list: a Combobox (redesign E02 T6c, design §5).
             <field.ComboboxField
@@ -420,9 +404,10 @@ function CancelDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
         </form.AppField>
       ) : null}
       {forChair ? (
-        <form.AppField name="how" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredHowChair)) }}>
+        <form.AppField name="how" validators={{ onDynamic: required }}>
           {(field) => (
             <field.RadioField
+              required
               look="boxed"
               label={intl.formatMessage(ao.cancelHowChair)}
               before={<p className="text-sm text-muted-foreground">{intl.formatMessage(ao.cancelRiskForChair)}</p>}
@@ -431,10 +416,8 @@ function CancelDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
           )}
         </form.AppField>
       ) : null}
-      <form.AppField name="reason" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredReason)) }}>
-        {(field) => (
-          <field.TextareaField label={intl.formatMessage(ao.cancelReason)} required rows={3} maxLength={REASON_MAX} />
-        )}
+      <form.AppField name="reason" validators={{ onDynamic: reasonCheck }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(ao.cancelReason)} required rows={3} />}
       </form.AppField>
     </FormDialog>
   )
@@ -451,6 +434,8 @@ function ReopenDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
       title={intl.formatMessage(ao.reopenTitle)}
       description={intl.formatMessage(ao.reopenExplain)}
       submitLabel={intl.formatMessage(ao.reopenSend)}
+      // Reopened work needs attention again: amber (owner feedback 2026-12-19).
+      tone="return"
       onClose={onClose}
       onSubmit={(value) =>
         s.run(['reason', 'dueDate'], async (headers) => {
@@ -464,12 +449,10 @@ function ReopenDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
         })
       }
     >
-      <form.AppField name="reason" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredReason)) }}>
-        {(field) => (
-          <field.TextareaField label={intl.formatMessage(ao.reopenWhy)} required rows={3} maxLength={REASON_MAX} />
-        )}
+      <form.AppField name="reason" validators={{ onDynamic: reasonCheck }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(ao.reopenWhy)} required rows={3} />}
       </form.AppField>
-      <form.AppField name="dueDate" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredDue)) }}>
+      <form.AppField name="dueDate" validators={{ onDynamic: all(required, notBefore(todayIso)) }}>
         {(field) => <field.DateField label={intl.formatMessage(ao.reopenDue)} required min={todayIso()} />}
       </form.AppField>
     </FormDialog>
@@ -501,10 +484,8 @@ function HoldDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
         })
       }
     >
-      <form.AppField name="reason" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredReason)) }}>
-        {(field) => (
-          <field.TextareaField label={intl.formatMessage(ao.holdWhy)} required rows={3} maxLength={REASON_MAX} />
-        )}
+      <form.AppField name="reason" validators={{ onDynamic: reasonCheck }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(ao.holdWhy)} required rows={3} />}
       </form.AppField>
     </FormDialog>
   )
@@ -546,14 +527,13 @@ function BehalfDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
         })
       }
     >
-      <form.AppField name="text" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredReason)) }}>
-        {(field) => (
-          <field.TextareaField label={intl.formatMessage(ao.behalfText)} required rows={5} maxLength={TEXT_MAX} />
-        )}
+      <form.AppField name="text" validators={{ onDynamic: all(required, atMost(TEXT_MAX)) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(ao.behalfText)} required rows={5} />}
       </form.AppField>
-      <form.AppField name="how" validators={{ onDynamic: needs(intl.formatMessage(ao.fieldRequiredHow)) }}>
+      <form.AppField name="how" validators={{ onDynamic: required }}>
         {(field) => (
           <field.RadioField
+            required
             look="boxed"
             label={intl.formatMessage(ao.behalfHow)}
             options={HOWS.map((h) => ({ value: h, label: intl.formatMessage(ao[`behalfHow${h}`]) }))}

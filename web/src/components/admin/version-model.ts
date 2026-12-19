@@ -31,7 +31,7 @@ export interface VersionInfo {
 /** Draft grey, In review amber, Published green, Retired grey (Rules §9). */
 export const versionTones: Record<VersionState, Tone> = {
   DRAFT: 'neutral',
-  IN_REVIEW: 'warn',
+  IN_REVIEW: 'info',
   PUBLISHED: 'ok',
   RETIRED: 'neutral',
 }

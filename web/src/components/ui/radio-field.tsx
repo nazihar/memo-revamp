@@ -140,7 +140,7 @@ export function RadioField<V extends string = string>({
               (o.detail !== undefined || look === 'boxed') && 'items-start',
               room && 'text-base',
               look === 'boxed' &&
-                'cursor-pointer gap-3 rounded-md border px-3 py-2 has-[[data-checked]]:border-primary',
+                'cursor-pointer gap-3 rounded-md border px-3 py-2 has-[[data-checked]]:border-primary has-[[aria-invalid]]:border-destructive',
               itemClassName,
             )}
           >

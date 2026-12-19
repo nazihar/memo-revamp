@@ -12,12 +12,12 @@ const messages = defineMessages({
   choose: { id: 'upload.choose', defaultMessage: 'Choose a file' },
   uploading: { id: 'upload.uploading', defaultMessage: 'Uploading and checking…' },
   rejected: { id: 'upload.rejected', defaultMessage: 'This file was refused.' },
-  tooLarge: { id: 'upload.tooLarge', defaultMessage: 'This file is too large.' },
   failed: { id: 'upload.failed', defaultMessage: 'The upload did not work. Try again.' },
 })
 
-const progressMessages = defineMessages<{ progress: { percent: number } }>({
+const progressMessages = defineMessages<{ progress: { percent: number }; tooLarge: { size: string } }>({
   progress: { id: 'upload.progress', defaultMessage: 'Uploading · {percent, number}%' },
+  tooLarge: { id: 'upload.tooLarge', defaultMessage: 'Too large. At most {size}.' },
 })
 
 interface Answer {
@@ -86,6 +86,7 @@ export function FileUpload({
   version,
   progress = false,
   look = 'area',
+  error: formError,
   onUploaded,
 }: {
   label: string
@@ -105,6 +106,11 @@ export function FileUpload({
    * but focusable), as the `Returned` board's "Upload a new version" beside the document's other actions.
    */
   look?: 'area' | 'card' | 'button'
+  /**
+   * The form's problem with this file ("Required.", from its validator): said under the area as the upload's own are,
+   * with the area's border red and the input `aria-invalid` (owner feedback 2026-12-19: one look for every error).
+   */
+  error?: string | undefined
   onUploaded: (uploaded: Uploaded) => void
 }) {
   const intl = useIntl()
@@ -117,7 +123,15 @@ export function FileUpload({
   const send = async (file: File) => {
     setError(undefined)
     if (file.size > maxBytes) {
-      setError(intl.formatMessage(messages.tooLarge))
+      setError(
+        intl.formatMessage(progressMessages.tooLarge, {
+          size: intl.formatNumber(maxBytes / (1024 * 1024), {
+            style: 'unit',
+            unit: 'megabyte',
+            maximumFractionDigits: 1,
+          }),
+        }),
+      )
       return
     }
     setBusy(true)
@@ -160,17 +174,19 @@ export function FileUpload({
     if (file) void send(file)
   }
 
+  // The upload's own problem first (it is the newer), else the form's.
+  const problem = error ?? formError
   const status = (
     <p
       id={`${id}-status`}
       role="status"
-      className={cn('text-sm', error ? 'text-destructive' : 'text-muted-foreground')}
+      className={cn(!busy && problem ? 'text-xs font-medium text-destructive' : 'text-sm text-muted-foreground')}
     >
       {busy
         ? percent !== undefined && percent < 100
           ? intl.formatMessage(progressMessages.progress, { percent })
           : intl.formatMessage(messages.uploading)
-        : error}
+        : problem}
     </p>
   )
   const input = (className: string) => (
@@ -180,6 +196,7 @@ export function FileUpload({
       accept={accept}
       disabled={busy}
       aria-describedby={`${id}-hint ${id}-status`}
+      aria-invalid={!busy && problem ? true : undefined}
       className={className}
       onChange={(e) => {
         const file = e.target.files?.item(0)
@@ -222,7 +239,7 @@ export function FileUpload({
         onDrop={onDrop}
         className={cn(
           'flex min-w-0 flex-col items-start gap-2 rounded-lg border border-dashed p-4',
-          dragging ? 'border-primary bg-accent' : 'border-input',
+          dragging ? 'border-primary bg-accent' : problem ? 'border-destructive' : 'border-input',
         )}
       >
         <span aria-hidden="true" className="inline-flex size-9 items-center justify-center rounded-md bg-muted">
@@ -270,7 +287,7 @@ export function FileUpload({
         onDrop={onDrop}
         className={cn(
           'flex flex-col items-start gap-2 rounded-md border border-dashed p-4',
-          dragging ? 'border-primary bg-accent' : 'border-input',
+          dragging ? 'border-primary bg-accent' : problem ? 'border-destructive' : 'border-input',
         )}
       >
         <span className="flex items-center gap-2 text-sm text-muted-foreground">

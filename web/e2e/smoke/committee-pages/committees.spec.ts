@@ -124,7 +124,7 @@ for (const width of WIDTHS) {
         await page.getByRole('tab', { name: 'Meetings' }).click()
         const lists = page.getByRole('tablist', { name: 'Which meetings' })
         await expect(lists.getByRole('tab')).toHaveText(['Upcoming', 'Past', 'Cancelled'])
-        await expect(page.getByRole('button', { name: 'Schedule a meeting' })).toBeVisible()
+        await expect(page.getByRole('link', { name: 'Schedule a meeting' })).toBeVisible()
         await app.checkA11y()
       })
     })
@@ -149,7 +149,7 @@ for (const width of WIDTHS) {
         await app.checkA11y()
 
         // The words field (2026-12-17): the code finds the committee, and the line says how many match.
-        await page.getByRole('searchbox', { name: 'A name or code' }).fill('mcc')
+        await page.getByRole('searchbox', { name: 'Search committees' }).fill('mcc')
         await expect(page.getByText(/^1 of \d+ match$/)).toBeVisible()
         await expect(mine).toHaveCount(isPhone(width) ? 1 : 2)
         await expect(row).toBeVisible()

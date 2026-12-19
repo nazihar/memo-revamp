@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { FileSpreadsheet } from 'lucide-react'
+import { FileSpreadsheet, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { exportCommitteeAttendance } from '@/api/generated/sdk.gen'
@@ -17,7 +17,8 @@ import { DataBar } from './bars'
 import { am, amt, amv } from './messages'
 import { formatDay, periodQuery } from './period'
 import type { Detail } from './shared'
-import { End, ROW_LINK } from './table-bits'
+import { titleLink } from '@/components/ui/link-styles'
+import { End } from './table-bits'
 import { nameOf, rateWords, roleWords, sortMembers } from './words'
 
 type Sort = 'name' | 'rate'
@@ -58,7 +59,7 @@ export function AttendanceTab({
       to="/analytics/committees/$forumId/attendance/$userId"
       params={{ forumId: data.forumId, userId: r.userId }}
       search={period}
-      className={ROW_LINK}
+      className={titleLink}
     >
       {nameOf(intl, r)}
     </Link>
@@ -67,7 +68,9 @@ export function AttendanceTab({
   return (
     <>
       {rows.length > 1 || exportable ? (
-        <div className="flex flex-wrap items-center gap-2">
+        // Export, then the sort at the toolbar's end (owner feedback 2026-12-19).
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {exportable ? <ExportButton forumId={data.forumId} period={period} /> : null}
           {rows.length > 1 ? (
             <SortButton<Sort>
               value={sort ?? 'name'}
@@ -76,11 +79,6 @@ export function AttendanceTab({
                 onSort(value === 'rate' ? 'rate' : undefined)
               }}
             />
-          ) : null}
-          {exportable ? (
-            <span className="ms-auto">
-              <ExportButton forumId={data.forumId} period={period} />
-            </span>
           ) : null}
         </div>
       ) : null}
@@ -103,11 +101,11 @@ export function AttendanceTab({
         </p>
       ) : rows.length === 0 ? (
         a.ownRowOnly ? null : (
-          <EmptyState title={intl.formatMessage(am.noRows)} />
+          <EmptyState icon={Users} title={intl.formatMessage(am.noRows)} />
         )
       ) : (
         <>
-          <p className="text-[0.8125rem] text-muted-foreground">
+          <p className="text-meta text-muted-foreground">
             {intl.formatMessage(amv.membersLine, {
               count: rows.length,
               order: intl.formatMessage(sort === 'rate' ? am.orderRateLine : am.orderNameLine),

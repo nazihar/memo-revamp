@@ -1,4 +1,5 @@
-// The list kit (redesign E04 T4): FilterButton, SortButton and the dark BulkBar.
+// The list kit (redesign E04 T4): FilterButton, SortButton, the dark BulkBar, and the toolbar parts of owner feedback
+// 2026-12-19 (SearchField, FilterToggle, ListFilters' toggles, ListFooter, RowActions).
 import { CSPProvider } from '@base-ui/react/csp-provider'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -9,7 +10,11 @@ import { CatalogueGate } from '@/i18n/CatalogueGate'
 import { PHONE_QUERY } from '@/lib/use-media-query'
 import { expectNoA11yViolations, renderWithProviders } from '@/test/render'
 import { BulkBar, BulkBarAction } from './BulkBar'
-import { FilterButton } from './FilterButton'
+import { SearchField } from '@/components/ui/search-field'
+import { ListFilters } from '@/features/inbox/ListFilters'
+import { FilterButton, FilterOptions, FilterToggle } from './FilterButton'
+import { ListFooter } from './ListFooter'
+import { RowActions } from './RowActions'
 import { SortButton } from './SortButton'
 
 function renderKit(ui: ReactElement, options: { locale?: 'en' | 'ar' } = {}) {
@@ -80,8 +85,13 @@ describe('FilterButton', () => {
     )
     expect(screen.getByRole('button', { name: 'Status' })).toHaveClass('border-dashed')
     expect(screen.getByRole('button', { name: 'Memo type: Credit proposal' })).toBeInTheDocument()
-    // Two values, then how many more.
-    expect(screen.getByRole('button', { name: 'Unit: Credit Risk, Finance +2' })).toBeInTheDocument()
+    // Up to two values as chips; from three, one chip says how many. The name says them all.
+    expect(screen.getByRole('button', { name: 'Memo type: Credit proposal' })).toHaveTextContent(
+      'Memo typeCredit proposal',
+    )
+    const unit = screen.getByRole('button', { name: 'Unit: Credit Risk, Finance, Legal, Treasury' })
+    expect(unit).toHaveTextContent('Unit4 selected')
+    expect(unit).not.toHaveClass('border-dashed')
   })
 
   it('opens a popover named by the filter holding the picker; choosing closes it and focus goes back', async () => {
@@ -134,7 +144,48 @@ describe('FilterButton', () => {
       </CatalogueGate>,
       { locale: 'ar' },
     )
-    expect(await screen.findByRole('button', { name: 'نوع المذكرة: أ وب +1' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'نوع المذكرة: أ، وب، وج' })).toBeInTheDocument()
+  })
+})
+
+describe('FilterOptions', () => {
+  function Many({ count = 3, max }: { count?: number; max?: number }) {
+    const [value, setValue] = useState<string[]>([])
+    const options = Array.from({ length: count }, (_, i) => ({ value: `u${i}`, label: `Unit ${i + 1}`, count: i }))
+    return <FilterOptions label="Unit" kind="many" options={options} value={value} onChange={setValue} max={max} />
+  }
+
+  it('ticks a choice by its whole row and says its count with it', async () => {
+    const user = userEvent.setup()
+    renderKit(<Many />)
+    const group = screen.getByRole('group', { name: 'Unit' })
+    await user.click(within(group).getByText('Unit 2'))
+    expect(within(group).getByRole('checkbox', { name: 'Unit 2 (1)' })).toBeChecked()
+  })
+
+  it('stops at the most allowed', async () => {
+    const user = userEvent.setup()
+    renderKit(<Many max={1} />)
+    await user.click(screen.getByRole('checkbox', { name: 'Unit 1 (0)' }))
+    expect(screen.getByRole('checkbox', { name: 'Unit 2 (1)' })).toHaveAttribute('data-disabled')
+  })
+
+  it('finds a choice by its words from eight of them', async () => {
+    const user = userEvent.setup()
+    renderKit(
+      <>
+        <Many count={7} />
+        <Many count={9} />
+      </>,
+    )
+    const fields = screen.getAllByRole('searchbox', { name: 'Find a unit' })
+    expect(fields).toHaveLength(1)
+    await user.type(fields[0]!, 'Unit 9')
+    const groups = screen.getAllByRole('group', { name: 'Unit' })
+    expect(within(groups[1]!).getAllByRole('checkbox')).toHaveLength(1)
+    await user.clear(fields[0]!)
+    await user.type(fields[0]!, 'Treasury')
+    expect(within(groups[1]!).getByText('Nothing matches.')).toBeInTheDocument()
   })
 })
 
@@ -264,5 +315,101 @@ describe('BulkBar', () => {
       { locale: 'ar' },
     )
     expect(await screen.findByRole('toolbar', { name: 'إجراءات جماعية' })).toHaveTextContent('3 عناصر محددة')
+  })
+})
+
+describe('the toolbar parts (owner feedback 2026-12-19)', () => {
+  it('SearchField keeps the magnifier inside the field and passes its name on', () => {
+    renderKit(<SearchField aria-label="Search committees" placeholder="Search name or code…" />)
+    const field = screen.getByRole('searchbox', { name: 'Search committees' })
+    expect(field).toHaveAttribute('placeholder', 'Search name or code…')
+    expect(field.closest('[data-slot="search-field"]')?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('FilterToggle is dashed while off and pressed once on', async () => {
+    const user = userEvent.setup()
+    function Toggle() {
+      const [on, setOn] = useState(false)
+      return <FilterToggle label="Resolutions only" pressed={on} onPressedChange={setOn} />
+    }
+    renderKit(<Toggle />)
+    const toggle = screen.getByRole('button', { name: 'Resolutions only' })
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    expect(toggle).toHaveClass('border-dashed')
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    expect(toggle).not.toHaveClass('border-dashed')
+  })
+
+  it('ListFilters puts toggles with the filters, Clear filters while one is on, and the sort at the end', async () => {
+    const user = userEvent.setup()
+    const onClear = vi.fn()
+    function Bar() {
+      const [on, setOn] = useState(false)
+      return (
+        <ListFilters
+          label="Filter decisions"
+          filters={[]}
+          toggles={[{ id: 'r', label: 'Resolutions only', on, onChange: setOn }]}
+          sort={<button type="button">Sort</button>}
+          showLabel="Show"
+          onClear={onClear}
+        />
+      )
+    }
+    renderKit(<Bar />)
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Resolutions only' }))
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(onClear).toHaveBeenCalledOnce()
+    expect(screen.getByRole('button', { name: 'Sort' }).parentElement).toHaveClass('ms-auto')
+  })
+
+  it('ListFilters puts a toggle in the phone sheet as a checkbox', async () => {
+    asPhone()
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    renderKit(
+      <ListFilters
+        label="Filter decisions"
+        filters={[]}
+        toggles={[{ id: 'r', label: 'Resolutions only', on: true, onChange }]}
+        showLabel="Show"
+        onClear={vi.fn()}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Filters (1)' }))
+    const box = await screen.findByRole('checkbox', { name: 'Resolutions only' })
+    await user.click(box)
+    expect(onChange).toHaveBeenCalledWith(false)
+  })
+
+  it('ListFooter says the count and shows more', async () => {
+    const user = userEvent.setup()
+    const more = vi.fn()
+    renderKit(<ListFooter note="25 of 140 shown" hasMore onShowMore={more} />)
+    expect(screen.getByText('25 of 140 shown')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(more).toHaveBeenCalledOnce()
+  })
+
+  it('ListFooter says when the next rows failed and offers Try again', () => {
+    renderKit(<ListFooter note="25 of 140 shown" failed onShowMore={vi.fn()} />)
+    expect(screen.getByRole('alert')).toHaveTextContent('The next rows could not be loaded.')
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+  })
+
+  it('ListFooter has no button when there is no more', () => {
+    renderKit(<ListFooter note="3 shown" onShowMore={vi.fn()} />)
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('RowActions puts its content at the row’s end', () => {
+    renderKit(
+      <RowActions>
+        <button type="button">Sign out</button>
+      </RowActions>,
+    )
+    expect(screen.getByRole('button', { name: 'Sign out' }).parentElement).toHaveClass('justify-end')
   })
 })

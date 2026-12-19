@@ -256,6 +256,7 @@ function BrandingForm({ view }: { view: Branding }) {
               {(field) => (
                 <field.TextField
                   label={intl.formatMessage(sm.colourLight)}
+                  optional
                   hint={intl.formatMessage(sm.colourHint)}
                   placeholder={EXAMPLE.light}
                   spellCheck={false}
@@ -272,6 +273,7 @@ function BrandingForm({ view }: { view: Branding }) {
               {(field) => (
                 <field.TextField
                   label={intl.formatMessage(sm.colourDark)}
+                  optional
                   hint={intl.formatMessage(sm.colourHint)}
                   placeholder={EXAMPLE.dark}
                   spellCheck={false}

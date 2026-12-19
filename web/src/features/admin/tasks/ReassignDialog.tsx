@@ -9,7 +9,7 @@ import { checkReassignCandidates, reassignTask } from '@/api/generated/sdk.gen'
 import type { AdminTaskResponse, ReassignCandidate } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { Input } from '@/components/ui/input'
-import { required, useAppForm } from '@/components/ui/form'
+import { all, atMost, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
@@ -220,14 +220,13 @@ export function ReassignDialog({
           />
         )}
       </form.AppField>
-      <form.AppField name="reason" validators={{ onDynamic: required }}>
+      <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(4000)) }}>
         {(field) => (
           <field.TextareaField
             label={intl.formatMessage(tm.reason)}
             hint={intl.formatMessage(tm.reasonHint)}
             required
             rows={2}
-            maxLength={4000}
           />
         )}
       </form.AppField>

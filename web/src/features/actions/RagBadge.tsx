@@ -66,7 +66,7 @@ export function RagKey({ amberWorkingDays, look = 'line' }: { amberWorkingDays?:
   if (look === 'card') {
     return (
       <CardFrame id="rag-key" title={intl.formatMessage(am.keyTitle)}>
-        <ul className="flex flex-col gap-2 text-[0.8125rem]">
+        <ul className="flex flex-col gap-2 text-meta">
           {rows.map((r) => {
             const { icon: Icon, className } = pillLooks[TONES[r.colour]]
             return (
@@ -90,7 +90,7 @@ export function RagKey({ amberWorkingDays, look = 'line' }: { amberWorkingDays?:
   }
   return (
     <section className="mt-4 text-sm text-muted-foreground">
-      <h2 className="mb-1 font-medium text-foreground">{intl.formatMessage(am.keyTitle)}</h2>
+      <h2 className="mb-1 font-semibold text-foreground">{intl.formatMessage(am.keyTitle)}</h2>
       <ul className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:gap-x-6">
         {rows.map((r) => {
           const { icon: Icon, className } = pillLooks[TONES[r.colour]]

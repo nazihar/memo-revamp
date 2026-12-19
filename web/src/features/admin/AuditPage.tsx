@@ -8,21 +8,21 @@ import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { AdminEmpty } from '@/components/admin/AdminList'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
-import { TableScroll } from '@/components/page/TableScroll'
+import { RowActions } from '@/components/page/RowActions'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Button } from '@/components/ui/button'
-import { DatePicker } from '@/components/ui/date-picker'
-import { Field } from '@/components/ui/field'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { Input } from '@/components/ui/input'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from '@/components/ui/table'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
+import { ListFilters } from '@/features/inbox/ListFilters'
 import { instant, lastSevenDays, period, periodProblem } from '@/lib/audit-period'
 import { browserTimeZone } from '@/lib/time-zones'
 import { cn } from '@/lib/utils'
 import { am } from './admin-messages'
 import { auditChanges, type AuditChange } from './audit-changes'
-import { aum, auv, objectTypeName } from './audit-messages'
+import { AuditDates } from './AuditDates'
+import { aum, auv, objectTypeChoices, objectTypeName } from './audit-messages'
 
 interface Filters {
   from: string
@@ -55,10 +55,15 @@ function objectText(intl: IntlShape, event: AuditEvent): string {
   return event.objectLabel ? intl.formatMessage(auv.object, { type, label: event.objectLabel }) : type
 }
 
-/** `/admin/audit` (ADR-0033, redesign E07 T11): filter, read newest first, and download the verifiable export. */
+/**
+ * `/admin/audit` (ADR-0033, redesign E07 T11): filter, read newest first, and download the verifiable export. The
+ * filters are the list kit's (owner feedback 2026-12-19): the action's first words in the search field, Object type and
+ * Dates as filter buttons, and Clear filters while one of them is on.
+ */
 export function AuditPage() {
   const intl = useIntl()
-  const [values, setValues] = useState(defaults)
+  const [start] = useState(defaults)
+  const [values, setValues] = useState(start)
   const [open, setOpen] = useState<number | null>(null)
   const [exporting, setExporting] = useState(false)
   const current: Filters = { ...values, action: values.action.trim(), objectType: values.objectType.trim() }
@@ -80,11 +85,15 @@ export function AuditPage() {
       }),
     (page) => ({ items: page.items, next: page.nextCursor }),
   )
-  const set = (key: keyof Filters) => (value: string) => {
-    setValues((v) => ({ ...v, [key]: value }))
+  const periodOn = values.from !== start.from || values.to !== start.to
+  const narrowed = periodOn || current.action !== '' || current.objectType !== ''
+  /** Clear filters in the toolbar: the filters go back, the words stay (as every list's). */
+  const clearFilters = () => {
+    setValues((v) => ({ ...start, action: v.action }))
   }
+  /** Clear filters in the empty list: everything goes back. */
   const clear = () => {
-    setValues(defaults())
+    setValues(start)
   }
 
   const actor = (e: AuditEvent) => {
@@ -153,17 +162,19 @@ export function AuditPage() {
         if (auditChanges(row.original.before, row.original.after).length === 0) return null
         const shown = open === seq
         return (
-          <Button
-            variant="outline"
-            size="sm"
-            aria-expanded={shown}
-            aria-controls={shown ? `audit-change-${String(seq)}` : undefined}
-            onClick={() => {
-              setOpen(shown ? null : seq)
-            }}
-          >
-            {intl.formatMessage(shown ? aum.hide : aum.details)}
-          </Button>
+          <RowActions>
+            <Button
+              variant="outline"
+              size="sm"
+              aria-expanded={shown}
+              aria-controls={shown ? `audit-change-${String(seq)}` : undefined}
+              onClick={() => {
+                setOpen(shown ? null : seq)
+              }}
+            >
+              {intl.formatMessage(shown ? aum.hide : aum.details)}
+            </Button>
+          </RowActions>
         )
       },
     },
@@ -188,66 +199,55 @@ export function AuditPage() {
           </Button>
         }
       />
-      <form
-        role="search"
-        aria-label={intl.formatMessage(aum.filters)}
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault()
+      <ListFilters
+        label={intl.formatMessage(aum.filters)}
+        words={current.action}
+        wordsLabel={intl.formatMessage(aum.action)}
+        placeholder={intl.formatMessage(aum.actionPlaceholder)}
+        onWords={(action) => {
+          setValues((v) => ({ ...v, action }))
         }}
-        className="flex flex-wrap items-start gap-2.5"
-      >
-        <Field
-          label={intl.formatMessage(aum.from)}
-          error={problem ? intl.formatMessage(problem === 'afterTo' ? aum.afterTo : aum.tooLong) : undefined}
-          className="w-40 max-sm:w-[calc(50%-0.3125rem)]"
-        >
-          {(p) => <DatePicker {...p} value={values.from} onChange={set('from')} />}
-        </Field>
-        <Field label={intl.formatMessage(aum.to)} className="w-40 max-sm:w-[calc(50%-0.3125rem)]">
-          {(p) => <DatePicker {...p} value={values.to} onChange={set('to')} />}
-        </Field>
-        <Field label={intl.formatMessage(aum.action)} className="w-52 max-sm:w-full">
-          {(p) => (
-            <Input
-              {...p}
-              dir="ltr"
-              autoComplete="off"
-              placeholder={intl.formatMessage(aum.actionPlaceholder)}
-              value={values.action}
-              onChange={(e) => {
-                set('action')(e.target.value)
+        filters={[
+          {
+            id: 'objectType',
+            label: intl.formatMessage(aum.objectType),
+            kind: 'one',
+            options: objectTypeChoices(intl),
+            value: values.objectType ? [values.objectType] : [],
+            onChange: (chosen) => {
+              setValues((v) => ({ ...v, objectType: chosen.at(-1) ?? '' }))
+            },
+          },
+        ]}
+        extra={{
+          node: (
+            <AuditDates
+              label={intl.formatMessage(aum.period)}
+              value={{ from: values.from, to: values.to }}
+              onChange={(range) => {
+                setValues((v) => ({ ...v, ...range }))
               }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(aum.objectType)} className="w-44 max-sm:w-full">
-          {(p) => (
-            <Input
-              {...p}
-              dir="ltr"
-              autoComplete="off"
-              placeholder={intl.formatMessage(aum.objectTypePlaceholder)}
-              value={values.objectType}
-              onChange={(e) => {
-                set('objectType')(e.target.value)
+              onClear={() => {
+                setValues((v) => ({ ...v, from: start.from, to: start.to }))
               }}
+              error={problem ? intl.formatMessage(problem === 'afterTo' ? aum.afterTo : aum.tooLong) : undefined}
             />
-          )}
-        </Field>
-        {/* The label's height above it, so the button lines up with the fields. */}
-        <Button type="button" variant="ghost" onClick={clear} className="mt-6 max-sm:mt-0">
-          {intl.formatMessage(aum.clearFilters)}
-        </Button>
-      </form>
+          ),
+          active: periodOn,
+        }}
+        showLabel={intl.formatMessage(aum.show)}
+        onClear={clearFilters}
+      />
       {nothing ? (
         <AdminEmpty
           title={intl.formatMessage(aum.empty)}
           description={intl.formatMessage(aum.emptyText)}
           action={
-            <Button variant="outline" onClick={clear}>
-              {intl.formatMessage(aum.clearFilters)}
-            </Button>
+            narrowed ? (
+              <Button variant="outline" onClick={clear}>
+                {intl.formatMessage(aum.clearFilters)}
+              </Button>
+            ) : undefined
           }
         />
       ) : (
@@ -288,41 +288,35 @@ function ChangeCell({
     <span className="flex min-w-0 flex-col gap-2">
       <span>{summary(changes)}</span>
       {open && changes.length > 0 ? (
-        <TableScroll className="rounded-md">
-          <table
+        <div className="rounded-md border bg-card">
+          <Table
             id={`audit-change-${String(event.seq)}`}
             aria-labelledby={caption}
-            className="w-full min-w-56 table-fixed rounded-md bg-muted/60 text-xs"
+            className="min-w-56 table-fixed text-xs"
           >
             <caption id={caption} className="sr-only">
               {intl.formatMessage(aum.diffCaption)}
             </caption>
-            <thead>
-              <tr className="text-muted-foreground">
-                <th scope="col" className="px-3 pt-2 text-start font-medium">
-                  {intl.formatMessage(aum.field)}
-                </th>
-                <th scope="col" className="px-3 pt-2 text-start font-medium">
-                  {intl.formatMessage(aum.before)}
-                </th>
-                <th scope="col" className="px-3 pt-2 text-start font-medium">
-                  {intl.formatMessage(aum.after)}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="h-8">{intl.formatMessage(aum.field)}</TableHead>
+                <TableHead className="h-8">{intl.formatMessage(aum.before)}</TableHead>
+                <TableHead className="h-8">{intl.formatMessage(aum.after)}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {changes.map((c) => (
-                <tr key={c.field} className="align-top">
-                  <th scope="row" className="break-words px-3 py-1 text-start font-mono font-normal">
+                <TableRow key={c.field} className="align-top">
+                  <TableRowHead className="py-1 font-mono font-normal break-words whitespace-normal">
                     <bdi>{c.field}</bdi>
-                  </th>
-                  <td className="break-words px-3 py-1 text-status-danger-fg">{c.before}</td>
-                  <td className="break-words px-3 py-1 text-status-ok-fg">{c.after}</td>
-                </tr>
+                  </TableRowHead>
+                  <TableCell className="py-1 break-words whitespace-normal text-status-danger-fg">{c.before}</TableCell>
+                  <TableCell className="py-1 break-words whitespace-normal text-status-ok-fg">{c.after}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </TableScroll>
+            </TableBody>
+          </Table>
+        </div>
       ) : null}
     </span>
   )

@@ -13,7 +13,17 @@ import { Button } from '@/components/ui/button'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Dialog } from '@/components/ui/dialog'
-import { FormRefusal, useAppForm, useFormSubmit, type Refusal } from '@/components/ui/form'
+import {
+  all,
+  atMost,
+  FormRefusal,
+  formMessages,
+  notBefore,
+  required,
+  useAppForm,
+  useFormSubmit,
+  type Refusal,
+} from '@/components/ui/form'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { day, ownerWords } from '../words'
@@ -175,10 +185,10 @@ export function ActionForm({
   const save =
     (send: boolean) =>
     async (v: Values): Promise<Refusal | undefined> => {
-      // Sending to the owner also needs an owner and a date (a draft does not).
+      // Sending to the owner also needs an owner and a date (a draft does not): "Required." under each.
       const missing: Record<string, string> = {}
-      if (send && !v.owner.picked) missing.owner = intl.formatMessage(ao.fieldRequiredOwner)
-      if (send && !dueOf(v.dueDate)) missing.dueDate = intl.formatMessage(ao.fieldRequiredDue)
+      if (send && !v.owner.picked) missing.owner = intl.formatMessage(formMessages.required)
+      if (send && !dueOf(v.dueDate)) missing.dueDate = intl.formatMessage(formMessages.required)
       if (Object.keys(missing).length) return { fields: missing }
       const out: { saved?: ActionResponse } = {}
       const refusal = await s.run(shown, async (headers) => {
@@ -236,7 +246,7 @@ export function ActionForm({
         return undefined
       } catch (problem) {
         await refreshActions(queryClient, draft.id)
-        const byField = officerFieldProblems(intl, terms, problem)
+        const byField = officerFieldProblems(intl, problem)
         return {
           fields: Object.fromEntries(Object.entries(byField).filter(([f]) => shown.includes(f))),
           message: intl.formatMessage(ao.savedSentNot, { why: officerRefusal(intl, terms, problem) }),
@@ -288,43 +298,29 @@ export function ActionForm({
         {!canSend && !issued && from && from.kind !== 'DIRECT' ? (
           <p className="text-sm text-muted-foreground">{intl.formatMessage(ao.inMeeting)}</p>
         ) : null}
-        <form.AppField
-          name="title"
-          validators={{
-            onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(ao.fieldRequiredTitle)),
-          }}
-        >
-          {(field) => <field.TextField label={intl.formatMessage(ao.title)} required maxLength={TITLE_MAX} />}
+        <form.AppField name="title" validators={{ onDynamic: all(required, atMost(TITLE_MAX)) }}>
+          {(field) => <field.TextField label={intl.formatMessage(ao.title)} required />}
         </form.AppField>
-        <form.AppField name="description">
-          {(field) => (
-            <field.TextareaField
-              label={intl.formatMessage(ao.description)}
-              optionalLabel={intl.formatMessage(ao.optional)}
-              rows={3}
-              maxLength={DESCRIPTION_MAX}
-            />
-          )}
+        <form.AppField name="description" validators={{ onDynamic: atMost(DESCRIPTION_MAX) }}>
+          {(field) => <field.TextareaField label={intl.formatMessage(ao.description)} optional rows={3} />}
         </form.AppField>
-        <form.AppField name="context">
+        <form.AppField name="context" validators={{ onDynamic: atMost(CONTEXT_MAX) }}>
           {(field) => (
             <field.TextareaField
               label={intl.formatMessage(ao.context)}
               hint={intl.formatMessage(ao.contextHint)}
-              optionalLabel={intl.formatMessage(ao.optional)}
+              optional
               rows={3}
-              maxLength={CONTEXT_MAX}
             />
           )}
         </form.AppField>
         {direct && !issued ? (
-          <form.AppField name="sourceNote">
+          <form.AppField name="sourceNote" validators={{ onDynamic: atMost(NOTE_MAX) }}>
             {(field) => (
               <field.TextField
                 label={intl.formatMessage(ao.sourceNote)}
                 hint={intl.formatMessage(ao.sourceNoteHint)}
-                optionalLabel={intl.formatMessage(ao.optional)}
-                maxLength={NOTE_MAX}
+                optional
               />
             )}
           </form.AppField>
@@ -358,7 +354,10 @@ export function ActionForm({
           )}
         </form.AppField>
         {issued ? null : (
-          <form.AppField name="dueDate">
+          <form.AppField
+            name="dueDate"
+            validators={{ onDynamic: (field) => (mode === 'date' ? notBefore(todayIso)(field) : undefined) }}
+          >
             {(field) => {
               const error = problemOf(intl, field.state.meta.errors)
               return (
@@ -485,19 +484,13 @@ export function ActionForm({
           )}
         </form.AppField>
         {issued ? (
-          <form.AppField
-            name="reason"
-            validators={{
-              onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(ao.fieldRequiredReason)),
-            }}
-          >
+          <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(REASON_MAX)) }}>
             {(field) => (
               <field.TextareaField
                 label={intl.formatMessage(ao.reason)}
                 hint={intl.formatMessage(ao.reasonHint)}
                 required
                 rows={2}
-                maxLength={REASON_MAX}
               />
             )}
           </form.AppField>

@@ -6,7 +6,8 @@ import { BriefcaseBusiness, UserRound, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
+import { Count } from '@/components/ui/count'
+import { Field, FieldError } from '@/components/ui/field'
 import { RadioField } from '@/components/ui/radio-field'
 import { cn } from '@/lib/utils'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
@@ -86,9 +87,7 @@ export function MembersField({
     >
       <legend className="mb-1.5 flex items-center gap-2 text-sm font-medium">
         {intl.formatMessage(m.members)}
-        <span className="rounded-full bg-chip px-1.5 text-xs font-normal tabular-nums text-text-2">
-          {intl.formatMessage(mv.count, { count: members.length })}
-        </span>
+        <Count>{intl.formatMessage(mv.count, { count: members.length })}</Count>
       </legend>
       {members.length > 0 ? (
         <ul className="flex flex-col rounded-md border">
@@ -124,11 +123,7 @@ export function MembersField({
           {intl.formatMessage(m.none)}
         </p>
       )}
-      {error ? (
-        <p id={errorId} className="text-xs font-medium text-destructive">
-          {error}
-        </p>
-      ) : null}
+      <FieldError id={errorId}>{error}</FieldError>
       <div className="flex flex-wrap items-end gap-2">
         <RadioField<Member['kind']>
           label={intl.formatMessage(m.kind)}
@@ -149,7 +144,7 @@ export function MembersField({
             <PeoplePicker
               key={kind}
               id={p.id}
-              describedBy={p['aria-describedby']}
+              describedBy={[p['aria-describedby'], error ? errorId : undefined].filter(Boolean).join(' ') || undefined}
               invalid={Boolean(error)}
               kind={kind === 'person' ? 'user' : 'position'}
               value={picked}

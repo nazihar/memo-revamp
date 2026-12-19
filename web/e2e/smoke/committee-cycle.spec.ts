@@ -155,10 +155,10 @@ test.describe('the committee cycle', () => {
     await decision.getByRole('textbox', { name: 'Against', exact: true }).fill('1')
     await press(decision.getByRole('button', { name: /^Dissent and abstentions/ }))
     await decision
-      .getByRole('group', { name: 'Demo Head of Finance' })
+      .getByRole('radiogroup', { name: 'Demo Head of Finance' })
       .getByRole('radio', { name: 'Dissented' })
       .check()
-    await decision.getByLabel('Reason they asked to be recorded (optional)').fill('The mill’s leverage has risen.')
+    await decision.getByLabel(/^Reason they asked to be recorded/).fill('The mill’s leverage has risen.')
     await checkPageA11y(page)
     await press(decision.getByRole('button', { name: 'Record the decision' }))
     await expect(page.getByText('The decision is recorded.')).toBeVisible()
@@ -289,7 +289,7 @@ test.describe('the committee cycle', () => {
 
     // 15. Export: the committee's register as a spreadsheet.
     const register = page.getByRole('search', { name: 'Search and filter decisions' })
-    await register.getByRole('searchbox', { name: 'Words, a resolution number or a memo number' }).fill('')
+    await register.getByRole('searchbox', { name: 'Search decisions' }).fill('')
     await register.getByRole('button', { name: 'Committee', exact: true }).click()
     // Each committee with how many decisions it has: "Management Credit Committee (12)".
     await page.getByRole('radio', { name: new RegExp(`^${committee} \\(`) }).click()

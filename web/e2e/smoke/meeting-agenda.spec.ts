@@ -61,8 +61,8 @@ test.describe('as the company secretary', () => {
 
     // Schedule a meeting four weeks ahead, well before its paper deadline.
     await page.getByRole('tab', { name: 'Meetings' }).press('Enter')
-    await page.getByRole('button', { name: 'Schedule a meeting' }).click()
-    const sheet = page.getByRole('dialog', { name: 'New meeting of Management Credit Committee' })
+    await page.getByRole('link', { name: 'Schedule a meeting' }).click()
+    const sheet = page.getByRole('region', { name: 'New meeting of Management Credit Committee' })
     await sheet.getByRole('textbox', { name: /^Title/ }).fill(meetingTitle)
     await sheet.getByLabel(/^Date/).fill(dayFromNow(28))
     await sheet.getByLabel(/^From/).fill('14:00')
@@ -72,6 +72,9 @@ test.describe('as the company secretary', () => {
     await app.checkA11y()
     await sheet.getByRole('button', { name: 'Schedule' }).click()
     await expect(page.getByText('Meeting scheduled. The members can see it now.')).toBeVisible()
+    // The new meeting's page opens; its Back returns to the committee's Meetings tab.
+    await expect(page.getByRole('heading', { level: 1, name: meetingTitle })).toBeVisible()
+    await page.getByRole('link', { name: 'Back to Management Credit Committee' }).click()
 
     // The tab is in the address. At 400 % zoom (320 CSS pixels wide) the meetings list is cards, not a table (the
     // DataTable's phone mode, redesign E02 T5), and the page does not scroll sideways (WCAG 1.4.10).

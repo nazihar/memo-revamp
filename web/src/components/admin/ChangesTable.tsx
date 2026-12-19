@@ -1,8 +1,11 @@
 // What a version changes (redesign E07 T1, Rules §9: "Changes list before → after"): a table of What, the kind of
 // change, the value before (in the version it is compared with) and in this version; on phones, one card per change.
-// The page works out the changes (each editor knows its settings); the shell only shows them.
+// The page works out the changes (each editor knows its settings); the shell only shows them. With nothing to list it is
+// the empty state's icon panel (owner feedback 2026-12-19).
+import { FilePlus2, GitCompareArrows } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useIntl } from 'react-intl'
+import { defineMessages, useIntl } from 'react-intl'
+import { EmptyState } from '@/components/page/States'
 import { TableScroll } from '@/components/page/TableScroll'
 import { Badge, type Tone } from '@/components/ui/badge'
 import {
@@ -29,7 +32,15 @@ export interface VersionChange {
   after?: ReactNode
 }
 
-const kindTones: Record<ChangeKind, Tone> = { added: 'ok', removed: 'danger', changed: 'neutral' }
+/** The empty list's second line (owner feedback 2026-12-19: every empty list says what will appear there). */
+const own = defineMessages({
+  noneLead: {
+    id: 'adminKit.changes.none.lead',
+    defaultMessage: 'Each change from the version it is compared with appears here.',
+  },
+})
+
+const kindTones: Record<ChangeKind, Tone> = { added: 'ok', removed: 'danger', changed: 'warn' }
 const kindLabels = { added: m.changeAdded, removed: m.changeRemoved, changed: m.changeChanged } as const
 
 /**
@@ -51,7 +62,7 @@ export function ChangesTable({
 }) {
   const intl = useIntl()
   const phone = usePhone()
-  if (against === undefined) return <p className="text-sm">{first ?? intl.formatMessage(m.changesFirst)}</p>
+  if (against === undefined) return <EmptyState icon={FilePlus2} title={first ?? intl.formatMessage(m.changesFirst)} />
   const none = <span className="text-muted-foreground">{intl.formatMessage(m.nothing)}</span>
   const badge = (kind: ChangeKind) => <Badge tone={kindTones[kind]}>{intl.formatMessage(kindLabels[kind])}</Badge>
   const beforeLabel = intl.formatMessage(mv.before, { number: against })
@@ -61,7 +72,11 @@ export function ChangesTable({
     <div className="flex flex-col gap-3">
       {aside}
       {changes.length === 0 ? (
-        <p className="text-sm">{intl.formatMessage(m.changesNone)}</p>
+        <EmptyState
+          icon={GitCompareArrows}
+          title={intl.formatMessage(m.changesNone)}
+          description={intl.formatMessage(own.noneLead)}
+        />
       ) : phone ? (
         <ul aria-label={intl.formatMessage(m.changesCaption)} className="flex flex-col gap-2">
           {changes.map((c) => (

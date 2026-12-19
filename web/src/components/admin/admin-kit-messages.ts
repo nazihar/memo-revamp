@@ -6,7 +6,7 @@ import { defineMessages } from 'react-intl'
  */
 export const adminKitMessages = defineMessages({
   // Admin lists (Rules §9).
-  clearFilter: { id: 'adminKit.list.clearFilter', defaultMessage: 'Clear the filter' },
+  clearFilter: { id: 'adminKit.list.clearFilter', defaultMessage: 'Clear filters' },
 
   // Versions and review (Rules §9).
   stateDraft: { id: 'adminKit.version.state.draft', defaultMessage: 'Draft' },
@@ -53,12 +53,17 @@ export const adminKitMessages = defineMessages({
   saveFirst: { id: 'adminKit.version.saveFirst', defaultMessage: 'Save the changes before submitting.' },
   save: { id: 'adminKit.version.save', defaultMessage: 'Save' },
   submit: { id: 'adminKit.version.submit', defaultMessage: 'Submit for review' },
+  submitTitle: { id: 'adminKit.version.submit.title', defaultMessage: 'Submit the draft for review?' },
+  submitText: {
+    id: 'adminKit.version.submit.text',
+    defaultMessage:
+      'It can no longer be edited while it is in review. A second administrator publishes it or sends it back to you.',
+  },
+  submitConfirm: { id: 'adminKit.version.submit.confirm', defaultMessage: 'Submit' },
   sendBack: { id: 'adminKit.version.sendBack', defaultMessage: 'Send back' },
   approve: { id: 'adminKit.version.approve', defaultMessage: 'Approve and publish' },
   newDraft: { id: 'adminKit.version.newDraft', defaultMessage: 'New draft' },
   remark: { id: 'adminKit.version.remark', defaultMessage: 'Remark' },
-  remarkOptional: { id: 'adminKit.version.remarkOptional', defaultMessage: '(optional)' },
-  sendBackRequired: { id: 'adminKit.version.sendBackRequired', defaultMessage: 'Say what needs to change.' },
   sendBackLead: {
     id: 'adminKit.version.sendBackLead',
     defaultMessage: 'The author gets it back as a draft with your remark.',

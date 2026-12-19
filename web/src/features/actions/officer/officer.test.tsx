@@ -503,12 +503,12 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
     // Nothing to do yet: the title is asked for, in words, at its field.
     await user.click(within(form).getByRole('button', { name: 'Save as draft' }))
     const title = within(form).getByRole('textbox', { name: 'What is to be done' })
-    expect(await within(form).findByText('Say what is to be done.')).toBeInTheDocument()
+    expect(await within(form).findByText('Required.')).toBeInTheDocument()
     expect(title).toHaveFocus()
     expect(sent).toHaveLength(0)
     await user.type(title, 'Board training on climate risk')
     await user.click(within(form).getByRole('button', { name: 'Save as draft' }))
-    expect(await within(form).findByText(/^Please enter a date on or after today, for example/)).toBeInTheDocument()
+    expect(await within(form).findByText(/^Must be on or after /)).toBeInTheDocument()
     await user.click(within(form).getByRole('button', { name: 'Save as draft' }))
     // In the kit's "Not done" alert above the buttons (redesign E02 T6c).
     expect(
@@ -580,9 +580,10 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
     expect(within(section).getAllByText('Draft')).toHaveLength(2)
     await expectNoA11yViolations(container)
     await user.click(within(section).getByRole('button', { name: 'Send the 2 drafts to their owners' }))
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Send' }))
     const said = await within(section).findByText(/^1 sent\. 1 draft was not sent:/)
     expect(said).toHaveFocus()
-    expect(said).toHaveTextContent('Board training on climate risk: Choose who owns the action. Choose when it is due.')
+    expect(said).toHaveTextContent('Board training on climate risk: It has no owner or no due date.')
     expect(sent.filter((s) => s.path === '/meetings/m1/actions/issue')).toHaveLength(1)
   }, 40_000)
 
@@ -756,8 +757,9 @@ describe('The officers’ actions on the action page (flow AN; one toolbar on th
     const dialog = await screen.findByRole('dialog', { name: 'Change the owner' })
     expect(within(dialog).getByText('Now: Head of Treasury (A. Karim)')).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Change the owner' }))
-    expect(await within(dialog).findByText('Choose who owns the action.')).toBeInTheDocument()
-    expect(within(dialog).getByText('Give a reason.')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(within(dialog).getAllByText('Required.')).toHaveLength(2)
+    })
     await user.click(within(dialog).getByRole('radio', { name: 'A person' }))
     await typeInPicker(user, within(dialog).getByRole('combobox', { name: 'Who' }), 'A. R')
     await user.click(await screen.findByRole('option', { name: /A\. Rahman/ }))
@@ -787,7 +789,7 @@ describe('The officers’ actions on the action page (flow AN; one toolbar on th
     ).toBeInTheDocument()
     await user.type(within(dialog).getByRole('textbox', { name: 'Reason' }), 'Superseded by the new risk appetite.')
     await user.click(within(dialog).getByRole('button', { name: 'Cancel the action' }))
-    expect(await within(dialog).findByText('Say how the chair told you they accept the risk.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
     expect(sent).toHaveLength(0)
     await user.click(within(dialog).getByRole('radio', { name: 'By phone' }))
     await user.click(within(dialog).getByRole('button', { name: 'Cancel the action' }))
@@ -879,7 +881,7 @@ describe('The officers’ actions on the action page (flow AN; one toolbar on th
     expect(dialog).toHaveAttribute('data-side', 'right')
     await user.type(within(dialog).getByRole('textbox', { name: 'What has happened?' }), 'Draft with Treasury Ops.')
     await user.click(within(dialog).getByRole('button', { name: 'Record the update' }))
-    expect(await within(dialog).findByText('Say how you heard from the owner.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
     await user.click(within(dialog).getByRole('radio', { name: 'By phone' }))
     await user.click(within(dialog).getByRole('radio', { name: 'At risk' }))
     await user.click(within(dialog).getByRole('button', { name: 'Record the update' }))
@@ -1143,6 +1145,7 @@ describe('The committee’s action tracker (flow AN)', () => {
     const { unmount } = renderRoute('/committees/f1?tab=actions')
     let region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' }, { timeout: 8000 })
     await user.click(within(region).getByRole('button', { name: 'Ask owners for an update' }))
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Ask' }))
     expect(await within(region).findByText('4 owners were asked for an update.')).toHaveFocus()
     // Once a day: the button gives way to the words.
     expect(within(region).queryByRole('button', { name: 'Ask owners for an update' })).not.toBeInTheDocument()
@@ -1154,6 +1157,7 @@ describe('The committee’s action tracker (flow AN)', () => {
     renderRoute('/committees/f1?tab=actions')
     region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' }, { timeout: 8000 })
     await user.click(within(region).getByRole('button', { name: 'Ask owners for an update' }))
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Ask' }))
     expect(
       await within(region).findByText('The owners were asked today already. You can ask again tomorrow.'),
     ).toHaveFocus()
@@ -1354,15 +1358,17 @@ describe('Closing at the meeting (flow AM2)', () => {
     await user.click(screen.getByRole('button', { name: 'Close what the committee agreed' }))
     const region = await screen.findByRole('dialog', { name: 'Close what the committee agreed' })
     await user.click(within(region).getByRole('button', { name: 'Close the actions the committee agreed (0)' }))
-    expect(within(region).getByText('Tick at least one action.')).toBeInTheDocument()
-    expect(within(region).getByRole('checkbox', { name: 'Agreed to close BRC A9/2026' })).toHaveFocus()
+    expect(within(region).getByText('Required.')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(within(region).getByRole('checkbox', { name: 'Agreed to close BRC A9/2026' })).toHaveFocus()
+    })
     await user.click(within(region).getByRole('checkbox', { name: 'Agreed to close BRC A9/2026' }))
     await user.click(within(region).getByRole('checkbox', { name: 'Agreed to close BRC A10/2026' }))
     await expectNoA11yViolations(container)
     await user.click(within(region).getByRole('button', { name: 'Close the actions the committee agreed (2)' }))
     // A refusal stays in the dialog, in words, with the one not closed still ticked.
     const said = await within(region).findByRole('alert')
-    expect(said).toHaveTextContent(/^1 closed\. 1 was not closed:/)
+    expect(said).toHaveTextContent(/Not done1 closed\. 1 was not closed:/)
     expect(said).toHaveTextContent('BRC A10/2026: you are its owner or involved in it, so another officer closes it')
     expect(within(region).getByRole('checkbox', { name: 'Agreed to close BRC A9/2026' })).not.toBeChecked()
     expect(within(region).getByRole('checkbox', { name: 'Agreed to close BRC A10/2026' })).toBeChecked()
@@ -1555,7 +1561,10 @@ describe('The committee type’s Actions tab (flow AQ)', () => {
 
     await user.clear(amber)
     await user.click(screen.getByRole('button', { name: 'Save' }))
-    expect(await screen.findByText('Between 1 and 60 working days.', { selector: '.text-xs' })).toBeInTheDocument()
+    expect(await screen.findByText('Required.', { selector: '.text-xs' })).toBeInTheDocument()
+    await user.type(amber, '0')
+    expect(await screen.findByText('Between 1 and 60.', { selector: '.text-xs' })).toBeInTheDocument()
+    await user.clear(amber)
     await user.type(amber, '5')
     await user.click(screen.getByRole('checkbox', { name: 'Use the “no recent update” rule' }))
     await user.click(screen.getByRole('radio', { name: 'The chair' }))
@@ -1578,8 +1587,10 @@ describe('The committee type’s Actions tab (flow AQ)', () => {
         .map((cell) => cell.textContent),
     ).toEqual(['Changed', 'No', 'Yes'])
     await user.click(screen.getByRole('button', { name: 'Save' }))
+    // The empty amber never left the browser (owner feedback 2026-12-19: the page checks before it saves), so this is the
+    // only save.
     await waitFor(() => {
-      expect(sent.filter((s) => s.path === 'save')).toHaveLength(2)
+      expect(sent.filter((s) => s.path === 'save')).toHaveLength(1)
     })
     const saved = sent.at(-1)
     expect(saved?.ifMatch).toBe('"5"')
@@ -1614,7 +1625,7 @@ describe('Catalogue parts and refusal words', () => {
   it('loads the officer part with the meeting, committee and action pages, the Actions tab’s with the type pages', () => {
     expect(partsForPath('/meetings/m1')).toEqual(expect.arrayContaining(['actions', 'actionsOfficer', 'decisions']))
     expect(partsForPath('/committees/f1')).toEqual(expect.arrayContaining(['actions', 'actionsOfficer']))
-    expect(partsForPath('/actions/a1')).toEqual(['actions', 'actionsOfficer'])
+    expect(partsForPath('/actions/a1')).toEqual(['listKit', 'actions', 'actionsOfficer'])
     expect(partsForPath('/admin/committee-types/t1')).toContain('forumActions')
     expect(partsForPath('/inbox')).toEqual(['papers', 'inbox', 'listKit', 'memoPage', 'actions'])
   })
@@ -1635,7 +1646,7 @@ describe('Catalogue parts and refusal words', () => {
     expect(refusal('TOO_LATE')).toBe('It is too late for this. Raise a new action instead.')
     expect(refusal('PENDING_REQUEST')).toBe('A new date was asked for already. Wait for the answer.')
     expect(refusal('NOT_VERIFIER', 403)).toBe('You are not the one to verify this action.')
-    const field = (f: string, code: string) => officerFieldText(intl, terms, f, code)
+    const field = (f: string, code: string) => officerFieldText(intl, f, code)
     expect(field('owner/userId', 'OWNER_NOT_CLEARED')).toBe(
       'This person is not cleared for the action’s level, or is not active, and cannot own it.',
     )
@@ -1649,10 +1660,10 @@ describe('Catalogue parts and refusal words', () => {
     )
     expect(field('conditionIndex', 'CONDITION')).toBe('The decision has no such condition.')
     expect(field('dueDate', 'NOT_EDITABLE')).toBe('Once the action is sent, this changes with its own button.')
-    expect(field('supersededBy', 'SUPERSEDED_BY')).toBe('Choose the issued action of this committee that replaces it.')
-    expect(field('dueDate', 'DUE_IN_PAST')).toMatch(
-      /^Please enter a date on or after today, for example \d\d\/\d\d\/\d{4}\.$/,
-    )
+    expect(field('supersededBy', 'SUPERSEDED_BY')).toBe('Must be an issued action of this committee.')
+    expect(field('dueDate', 'DUE_IN_PAST')).toMatch(/^Must be on or after .+\.$/)
+    expect(field('title', 'REQUIRED')).toBe('Required.')
+    expect(field('reason', 'LENGTH')).toBe('At most 500 characters.')
     expect(reasonWords(intl, terms, 'NOT_VERIFIER')).toBe(
       'you are its owner or involved in it, so another officer closes it',
     )

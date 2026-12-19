@@ -20,9 +20,9 @@ for (const width of WIDTHS) {
     }) => {
       await app.visit('/notifications')
       await expect(page.getByRole('heading', { level: 1, name: 'Notifications' })).toBeVisible()
-      const kinds = page.getByRole('group', { name: 'Kind' })
-      await expect(kinds.getByRole('button')).toHaveCount(6)
-      await expect(kinds.getByRole('button', { name: 'All kinds' })).toHaveAttribute('aria-pressed', 'true')
+      // Kind is a filter of the list kit (owner feedback 2026-12-19): a dashed button, or in the Filters sheet on a phone.
+      const toolbar = page.getByRole('search', { name: 'Filter notifications' })
+      await expect(toolbar.getByRole('button', { name: isPhone(width) ? 'Filters' : 'Kind' })).toBeVisible()
       if (isPhone(width)) {
         await expect(page.getByRole('link', { name: 'Notification settings' })).toHaveAttribute(
           'href',
@@ -40,11 +40,21 @@ for (const width of WIDTHS) {
       await app.checkA11y()
 
       await page.getByRole('tab', { name: /^Unread/ }).click()
-      await kinds.getByRole('button', { name: 'Meeting invitations' }).click()
+      if (isPhone(width)) {
+        await toolbar.getByRole('button', { name: 'Filters' }).click()
+        const sheet = page.getByRole('dialog', { name: 'Filters' })
+        await sheet.getByRole('radio', { name: 'Meeting invitations' }).click()
+        await sheet.getByRole('button', { name: 'Show notifications' }).click()
+      } else {
+        await toolbar.getByRole('button', { name: 'Kind' }).click()
+        await page.getByRole('radio', { name: 'Meeting invitations' }).click()
+      }
       await expect(page).toHaveURL(/\/notifications\?(?=.*show=unread)(?=.*category=CALENDAR)/)
       await page.reload()
       await expect(page.getByRole('tab', { name: /^Unread/ })).toHaveAttribute('aria-selected', 'true')
-      await expect(kinds.getByRole('button', { name: 'Meeting invitations' })).toHaveAttribute('aria-pressed', 'true')
+      await expect(
+        toolbar.getByRole('button', { name: isPhone(width) ? 'Filters (1)' : 'Kind: Meeting invitations' }),
+      ).toBeVisible()
       // Only unread invitations, or the sentence for none.
       await expect(
         page

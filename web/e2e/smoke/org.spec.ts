@@ -8,10 +8,10 @@ import { pickInDirectory } from '../picker'
  */
 
 async function openUnit(page: Page, name: string, code: string) {
-  await page.getByRole('searchbox', { name: 'Find a unit' }).fill(name)
+  await page.getByRole('searchbox', { name: 'Search units' }).fill(name)
   await page.getByRole('button', { name: `${name} (${code})` }).click()
   await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
-  await page.getByRole('searchbox', { name: 'Find a unit' }).fill('')
+  await page.getByRole('searchbox', { name: 'Search units' }).fill('')
 }
 
 test.describe('as the org administrator', () => {
@@ -54,10 +54,12 @@ test.describe('as the org administrator', () => {
     await expect(holders.getByRole('row', { name: /Sohel Rana/ })).toContainText('Current')
 
     // Recorded by mistake: cancelling keeps the record (and frees the new joiner for the next run).
+    // The row's actions are one ⋯ menu (owner feedback 2026-12-19).
     await holders
       .getByRole('row', { name: /Sohel Rana/ })
-      .getByRole('button', { name: 'Cancel record' })
+      .getByRole('button', { name: 'Actions for Sohel Rana' })
       .click()
+    await page.getByRole('menuitem', { name: 'Cancel record' }).click()
     await page
       .getByRole('dialog', { name: 'Cancel Sohel Rana’s record?' })
       .getByRole('button', { name: 'Cancel record' })

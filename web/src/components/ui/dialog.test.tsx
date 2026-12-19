@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { expectNoA11yViolations, renderWithProviders } from '@/test/render'
 import { media } from '@/test/setup'
 import { Button } from './button'
+import { useConfirm } from './confirm'
 import { AlertDialog, Dialog, Sheet, type DialogSize } from './dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './dropdown-menu'
 import { focusLost } from './modal-layer'
@@ -663,5 +664,50 @@ describe('Dialog as a document viewer (redesign E09 T3)', () => {
       expect(screen.queryByRole('dialog')).toBeNull()
     })
     expect(opener).toHaveFocus()
+  })
+})
+
+describe('useConfirm (owner feedback 2026-12-19)', () => {
+  function Remover({ onRemove }: { onRemove: () => void }) {
+    const [confirm, confirmDialog] = useConfirm()
+    return (
+      <>
+        <Button
+          onClick={() => {
+            confirm({
+              title: 'Remove the file?',
+              description: 'To have it back, upload it again.',
+              confirmLabel: 'Remove',
+              destructive: true,
+              onConfirm: onRemove,
+            })
+          }}
+        >
+          Remove report.pdf
+        </Button>
+        {confirmDialog}
+      </>
+    )
+  }
+
+  it('asks first, with Cancel focused; the action runs only once confirmed, and focus goes back', async () => {
+    const user = userEvent.setup()
+    const onRemove = vi.fn()
+    renderWithProviders(<Remover onRemove={onRemove} />)
+    const opener = screen.getByRole('button', { name: 'Remove report.pdf' })
+    await user.click(opener)
+    const dialog = await screen.findByRole('alertdialog', { name: 'Remove the file?' })
+    expect(dialog).toHaveAccessibleDescription('To have it back, upload it again.')
+    await waitFor(() => {
+      expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus()
+    })
+    await user.keyboard('{Enter}')
+    expect(onRemove).not.toHaveBeenCalled()
+    await waitFor(() => {
+      expect(opener).toHaveFocus()
+    })
+    await user.click(opener)
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Remove' }))
+    expect(onRemove).toHaveBeenCalledTimes(1)
   })
 })

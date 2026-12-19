@@ -16,7 +16,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
-import { formatFormError, useAppForm } from '@/components/ui/form'
+import { atMost, formatFormError, FormRefusal, formMessages, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
 import { useMyAccess } from '@/features/access/access'
@@ -32,6 +32,9 @@ import type { Done } from './ActionDialogs'
 import { referenceWords } from './words'
 
 type MemoStatus = keyof typeof statusLabels
+
+/** The longest memo subject (the memo's own limit, as the field had). */
+const SUBJECT_MAX = 300
 
 const isMemoStatus = (s: string | null | undefined): s is MemoStatus => !!s && s in statusLabels
 
@@ -99,9 +102,7 @@ function MemoRow({ memo: m }: { memo: ActionMemoResponse }) {
           >
             {intl.formatMessage(am.memoLine, {
               reference: (
-                <span className="font-mono text-[0.8125rem]">
-                  {m.reference ?? intl.formatMessage(am.memoUnnumbered)}
-                </span>
+                <span className="font-mono text-meta">{m.reference ?? intl.formatMessage(am.memoUnnumbered)}</span>
               ),
               subject: m.subject ?? '',
             })}
@@ -191,7 +192,7 @@ export function RaiseMemoDialog({ action, onClose }: { action: ActionResponse; o
       onClose={onClose}
       onSubmit={async (value) => {
         const type = value.typeId !== '' ? value.typeId : first
-        if (!type) return { fields: { typeId: intl.formatMessage(am.fieldTypeUnknown) } }
+        if (!type) return { fields: { typeId: intl.formatMessage(formMessages.required) } }
         if (lower && !value.confirmLowerLevel) {
           return { fields: { classificationId: intl.formatMessage(am.fieldLowerLevel) } }
         }
@@ -216,7 +217,7 @@ export function RaiseMemoDialog({ action, onClose }: { action: ActionResponse; o
           return undefined
         } catch (problem) {
           const fields = Object.fromEntries(
-            Object.entries(fieldProblems(intl, terms, problem)).filter(([f]) =>
+            Object.entries(fieldProblems(intl, problem)).filter(([f]) =>
               ['typeId', 'subject', 'classificationId'].includes(f),
             ),
           )
@@ -227,9 +228,16 @@ export function RaiseMemoDialog({ action, onClose }: { action: ActionResponse; o
       {types.data?.length === 0 ? (
         <p role="alert">{intl.formatMessage(am.raiseNoTypes)}</p>
       ) : types.data ? (
-        <form.AppField name="typeId">
+        <form.AppField
+          name="typeId"
+          validators={{
+            // The first type stands chosen until another is: "Required." only when there is none.
+            onDynamic: ({ value }) => (value || first ? undefined : formMessages.required),
+          }}
+        >
           {(field) => (
             <MemoTypeChooser
+              required
               types={types.data}
               value={chosenType}
               onChange={(next) => {
@@ -240,8 +248,8 @@ export function RaiseMemoDialog({ action, onClose }: { action: ActionResponse; o
           )}
         </form.AppField>
       ) : null}
-      <form.AppField name="subject">
-        {(field) => <field.TextField label={intl.formatMessage(am.raiseSubject)} maxLength={300} />}
+      <form.AppField name="subject" validators={{ onDynamic: atMost(SUBJECT_MAX) }}>
+        {(field) => <field.TextField label={intl.formatMessage(am.raiseSubject)} optional />}
       </form.AppField>
       {changing ? (
         <form.AppField name="classificationId">
@@ -326,7 +334,7 @@ export function LinkMemoDialog({
   const term = useSettled(q.trim())
   const [busy, setBusy] = useState<string>()
   const [refusal, setRefusal] = useState<string>()
-  const refusalRef = useRef<HTMLParagraphElement>(null)
+  const refusalRef = useRef<HTMLDivElement>(null)
   const found = useQuery({
     queryKey: ['actions', 'link-suggest', term],
     queryFn: async ({ signal }) => (await suggestSearch({ body: { q: term }, signal, throwOnError: true })).data,
@@ -347,7 +355,7 @@ export function LinkMemoDialog({
       })
       onDone(next.data, intl.formatMessage(am.linkChosen))
     } catch (problem) {
-      const fields = fieldProblems(intl, terms, problem)
+      const fields = fieldProblems(intl, problem)
       setRefusal(fields.memoId ?? fields.memos ?? actionRefusal(intl, terms, problem))
       if (staleRefusal(problem)) onStale()
       refusalRef.current?.focus()
@@ -420,9 +428,9 @@ export function LinkMemoDialog({
           )}
         </div>
         {refusal ? (
-          <p ref={refusalRef} tabIndex={-1} role="alert" className="text-sm font-medium text-destructive">
-            {refusal}
-          </p>
+          <div ref={refusalRef} tabIndex={-1} className="outline-none">
+            <FormRefusal sentences={[refusal]} />
+          </div>
         ) : null}
       </div>
     </Dialog>

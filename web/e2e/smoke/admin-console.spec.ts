@@ -24,11 +24,15 @@ test.describe('as a tenant admin', () => {
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
     }
     await expect(page.getByRole('table', { name: 'Audit entries, newest first' })).toBeVisible()
-    // The kit's date picker (redesign E02 T6b): a typed day is read on Enter and shown day first.
-    const from = page.getByLabel('From', { exact: true })
-    await from.fill('2026-01-01')
-    await from.press('Enter')
-    await expect(from).toHaveValue('1 Jan 2026')
+    // The kit's date range field (owner feedback 2026-12-19): a typed period is read on Enter and shown day first; it
+    // sits in the Dates filter button, which then says the days.
+    await page.getByRole('button', { name: /^Dates: / }).click()
+    const period = page.getByRole('textbox', { name: 'Dates' })
+    await period.fill('2026-01-01 – 2026-06-30')
+    await period.press('Enter')
+    await expect(period).toHaveValue('1 Jan 2026 – 30 Jun 2026')
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('button', { name: 'Dates: 1 Jan 2026 – 30 Jun 2026' })).toBeVisible()
     await expect(page.getByRole('table', { name: 'Audit entries, newest first' })).toBeVisible()
     await app.checkA11y()
 

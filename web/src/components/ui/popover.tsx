@@ -24,10 +24,11 @@ function PopoverContent({
   alignOffset = 0,
   side = 'bottom',
   sideOffset = 4,
+  anchor,
   ...props
 }: Omit<PopoverPrimitive.Popup.Props, 'className'> & { className?: string } & Pick<
     PopoverPrimitive.Positioner.Props,
-    'align' | 'alignOffset' | 'side' | 'sideOffset'
+    'align' | 'alignOffset' | 'side' | 'sideOffset' | 'anchor'
   >) {
   const layer = useContext(ModalLayer)
   return (
@@ -37,6 +38,7 @@ function PopoverContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
+        {...(anchor ? { anchor } : {})}
         className="isolate z-50"
       >
         <PopoverPrimitive.Popup

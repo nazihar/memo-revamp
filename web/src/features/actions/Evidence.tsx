@@ -4,6 +4,7 @@ import { useIntl } from 'react-intl'
 import type { EvidenceFile } from '@/api/generated/types.gen'
 import { FileUpload } from '@/components/page/FileUpload'
 import { Button } from '@/components/ui/button'
+import { FieldError } from '@/components/ui/field'
 import { am } from './messages'
 
 /** What evidence an action takes (ADR-0029, design §1.6): the types `action.evidence` allows, 25 MiB each, 10 at most. */
@@ -37,7 +38,8 @@ export interface Attached {
 
 /**
  * Files attached to an update or to "Mark as done": each uploaded at once (scanned and checked by the server), listed with
- * a 44 px "Remove", and announced as it is added or removed.
+ * a 44 px "Remove", and announced as it is added or removed. The form's problem with the files ([error]) shows in the
+ * upload's status line, red and `aria-invalid` (owner feedback 2026-12-19); with no upload left (10 files), under the list.
  */
 export function EvidenceFiles({
   actionId,
@@ -86,6 +88,7 @@ export function EvidenceFiles({
           owner={actionId}
           accept={EVIDENCE_TYPES}
           maxBytes={EVIDENCE_MAX_BYTES}
+          error={error}
           onUploaded={(u) => {
             const name = (u as { name?: string }).name ?? ''
             onChange([...files, { fileId: u.fileId, name }])
@@ -95,11 +98,7 @@ export function EvidenceFiles({
       ) : (
         <p className="text-sm text-muted-foreground">{intl.formatMessage(am.tooManyFiles)}</p>
       )}
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-destructive">
-          {error}
-        </p>
-      ) : null}
+      {files.length >= EVIDENCE_MAX_FILES ? <FieldError>{error}</FieldError> : null}
       <p role="status" className="sr-only">
         {said}
       </p>

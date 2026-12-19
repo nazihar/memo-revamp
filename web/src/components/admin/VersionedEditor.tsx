@@ -8,6 +8,10 @@
 //   Published, New draft (and the page's own, such as Export and Retire);
 // - the refusals: "Not done" in the bar, field problems under their fields (`useVersionProblems`), a concurrent change
 //   reloaded (or kept, for the builder), a cancelled step-up saying nothing;
+// - the page's own checks (`check`, owner feedback 2026-12-19): run on Save before anything is sent, then again on every
+//   change once Save was pressed, their problems under their fields like the server's; Save moves focus to the first
+//   field with a problem on the shown tab, and the "Fix these before saving:" list names them all (some may be on other
+//   tabs);
 // - the unsaved-changes guard, and `ReadOnlyProvider` around the page's tabs.
 import { CircleAlert, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
@@ -16,7 +20,8 @@ import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { UnsavedChangesGuard } from '@/components/page/FormPage'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { formMessages, useAppForm } from '@/components/ui/form'
+import { useConfirm } from '@/components/ui/confirm'
+import { all, atMost, focusFirstError, formMessages, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
@@ -96,6 +101,11 @@ export interface VersionedEditorProps {
   conflictActions?: ReactNode
   /** The page's own refusals by reason ("LAST_ACTIVE": "Keep at least one memo type in use."). */
   reasons?: Readonly<Record<string, string>>
+  /**
+   * The page's own checks of the shown draft (owner feedback 2026-12-19), by field name as `useVersionProblems` gives
+   * them: run on Save before anything is sent (a problem stops the save), then on every change once Save was pressed.
+   */
+  check?: () => VersionProblems
   /** A field's label for "Fix these before saving:" ("Code"); the field's name when absent. */
   fieldLabel?: (field: string) => string | undefined
   /** The approve dialog's sentence, when the page knows more ("It takes effect on 1 Dec 2026…"). */
@@ -134,6 +144,7 @@ export function VersionedEditor({
   conflict = 'reload',
   conflictActions,
   reasons,
+  check,
   fieldLabel,
   approveLead,
   draftActions,
@@ -147,13 +158,31 @@ export function VersionedEditor({
   const [busy, setBusy] = useState(false)
   const [alert, setAlert] = useState<{ text: string; conflict?: boolean }>()
   const [problems, setProblems] = useState<VersionProblems>({})
+  // Save was pressed on this version: the page's checks run on every change from then on.
+  const [checked, setChecked] = useState(false)
+  const [focusRequest, setFocusRequest] = useState(0)
+  const sectionRef = useRef<HTMLElement>(null)
   const [dialog, setDialog] = useState<Dialog>()
+  const [confirm, confirmDialog] = useConfirm()
   const barRef = useRef<HTMLDivElement>(null)
 
   const { state } = version
   const editable = versionEditable(state, canManage, Boolean(locked))
   const ownSubmission = state === 'IN_REVIEW' && me !== undefined && version.submittedBy?.id === me
   const open = openVersionOf(versions)
+
+  // Another version shown: its problems are not this one's.
+  const [shownVersion, setShownVersion] = useState(version.number)
+  if (shownVersion !== version.number) {
+    setShownVersion(version.number)
+    setProblems({})
+    setChecked(false)
+  }
+
+  // After the render that shows the problems: focus the first field with one on the shown tab.
+  useEffect(() => {
+    if (focusRequest && sectionRef.current) focusFirstError(sectionRef.current)
+  }, [focusRequest])
 
   /** A thrown error in words: the bar's alert, the problems by field, or nothing for a cancelled step-up. */
   const refusal = (error: unknown): { text?: string; fields?: VersionProblems; conflict?: boolean } => {
@@ -187,7 +216,10 @@ export function VersionedEditor({
       return true
     } catch (error) {
       const r = refusal(error)
-      if (r.fields) setProblems(r.fields)
+      if (r.fields) {
+        setProblems(r.fields)
+        setFocusRequest((n) => n + 1)
+      }
       if (r.text) setAlert({ text: r.text, ...(r.conflict ? { conflict: true } : {}) })
       if (r.conflict) {
         if (conflict === 'reload') onReset?.()
@@ -199,7 +231,19 @@ export function VersionedEditor({
     }
   }
 
-  const save = onSave ? () => void run(onSave, intl.formatMessage(m.saved)) : undefined
+  const save = onSave
+    ? () => {
+        setChecked(true)
+        const found = check?.() ?? {}
+        if (Object.keys(found).length > 0) {
+          // Nothing is sent; the problems show under their fields and in the list.
+          setAlert(undefined)
+          setFocusRequest((n) => n + 1)
+          return
+        }
+        void run(onSave, intl.formatMessage(m.saved))
+      }
+    : undefined
   const submit = onSubmit
     ? () => {
         if (dirty) {
@@ -207,7 +251,13 @@ export function VersionedEditor({
           setAlert({ text: intl.formatMessage(m.saveFirst) })
           return
         }
-        void run(onSubmit, intl.formatMessage(m.submitted))
+        confirm({
+          title: intl.formatMessage(m.submitTitle),
+          description: intl.formatMessage(m.submitText),
+          confirmLabel: intl.formatMessage(m.submitConfirm),
+          tone: 'submit',
+          onConfirm: () => void run(onSubmit, intl.formatMessage(m.submitted)),
+        })
       }
     : undefined
   const newDraft = onNewDraft ? () => void run(onNewDraft, intl.formatMessage(m.done)) : undefined
@@ -247,7 +297,10 @@ export function VersionedEditor({
     return intl.formatMessage(m.readOnlyNoPermission)
   })()
 
-  const problemList = Object.entries(problems)
+  // The page's own problems first (re-checked as the draft changes), then the server's for fields the page does not check.
+  const own = checked && check ? check() : {}
+  const shownProblems: VersionProblems = { ...problems, ...own }
+  const problemList = Object.entries(shownProblems)
 
   // The bar: a note on the start side, the actions on the end side.
   const bar = (() => {
@@ -264,7 +317,7 @@ export function VersionedEditor({
               </Button>
             ) : null}
             {submit ? (
-              <Button disabled={busy} onClick={submit}>
+              <Button variant="submit" disabled={busy} onClick={submit}>
                 {intl.formatMessage(m.submit)}
               </Button>
             ) : null}
@@ -279,7 +332,9 @@ export function VersionedEditor({
           <>
             {onSendBack ? (
               <Button
-                variant="outline"
+                // Each in the colour of the state it leads to (owner feedback 2026-12-19): Send back amber, Approve
+                // and publish green.
+                variant="return"
                 disabled={busy}
                 onClick={() => {
                   setDialog('sendBack')
@@ -290,6 +345,7 @@ export function VersionedEditor({
             ) : null}
             {onApprove ? (
               <Button
+                variant="approve"
                 disabled={busy}
                 onClick={() => {
                   setDialog('approve')
@@ -340,6 +396,7 @@ export function VersionedEditor({
 
   return (
     <section
+      ref={sectionRef}
       aria-label={intl.formatMessage(m.versionPanel)}
       data-slot="versioned-editor"
       className={cn('flex flex-col gap-4', className)}
@@ -384,7 +441,7 @@ export function VersionedEditor({
         </Alert>
       ) : null}
 
-      <ProblemsContext.Provider value={problems}>
+      <ProblemsContext.Provider value={shownProblems}>
         <ReadOnlyProvider editable={editable}>{children}</ReadOnlyProvider>
       </ProblemsContext.Provider>
 
@@ -421,6 +478,7 @@ export function VersionedEditor({
 
       <UnsavedChangesGuard when={dirty && !busy} />
 
+      {confirmDialog}
       {dialog === 'approve' && onApprove ? (
         <ReviewDialog
           kind="approve"
@@ -492,6 +550,7 @@ function ReviewDialog({
       title={intl.formatMessage(sendBack ? mv.sendBackTitle : mv.approveTitle, { number })}
       description={lead}
       submitLabel={intl.formatMessage(sendBack ? m.sendBack : m.approve)}
+      tone={sendBack ? 'return' : 'approve'}
       onSubmit={async ({ remark }) => {
         try {
           await onSubmit(remark.trim())
@@ -506,21 +565,9 @@ function ReviewDialog({
       }}
       onClose={onClose}
     >
-      <form.AppField
-        name="remark"
-        validators={{
-          onDynamic: ({ value }: { value: string }) =>
-            sendBack && !value.trim() ? intl.formatMessage(m.sendBackRequired) : undefined,
-        }}
-      >
+      <form.AppField name="remark" validators={{ onDynamic: sendBack ? all(required, atMost(4000)) : atMost(4000) }}>
         {(field) => (
-          <field.TextareaField
-            label={intl.formatMessage(m.remark)}
-            required={sendBack}
-            {...(sendBack ? {} : { optionalLabel: intl.formatMessage(m.remarkOptional) })}
-            rows={3}
-            maxLength={4000}
-          />
+          <field.TextareaField label={intl.formatMessage(m.remark)} required={sendBack} optional={!sendBack} rows={3} />
         )}
       </form.AppField>
     </FormDialog>

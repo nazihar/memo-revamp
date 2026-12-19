@@ -4,6 +4,7 @@ import { defineMessages, useIntl } from 'react-intl'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { useSession } from '@/features/auth/session'
 import { ToastProvider } from '@/components/ui/toast'
+import { PageTitle } from '@/components/page/PageHeader'
 
 const messages = defineMessages({
   suspendedTitle: { id: 'tenant.suspended.title', defaultMessage: 'This organisation is suspended' },
@@ -25,7 +26,7 @@ export function TenantGate({ children }: { children: ReactNode }) {
       <ToastProvider>
         <main id="main" className="flex min-h-dvh items-center justify-center bg-background px-4">
           <div className="max-w-md rounded-lg border bg-card p-6 text-card-foreground shadow-sm">
-            <h1 className="text-xl font-semibold">{intl.formatMessage(messages.suspendedTitle)}</h1>
+            <PageTitle>{intl.formatMessage(messages.suspendedTitle)}</PageTitle>
             <p className="mt-2 text-sm text-muted-foreground">{intl.formatMessage(messages.suspendedLead)}</p>
           </div>
         </main>

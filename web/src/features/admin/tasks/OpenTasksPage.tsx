@@ -9,11 +9,13 @@ import type { AdminTaskResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { AdminList, RowMenu } from '@/components/admin/AdminList'
 import type { DataTableColumn } from '@/components/page/DataTable'
+import { FilterButton } from '@/components/page/FilterButton'
 import { PageHeader } from '@/components/page/PageHeader'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { FormDialog } from '@/components/ui/form-dialog'
+import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { dueLabel, isOverdue } from '@/features/memo/due'
@@ -32,8 +34,9 @@ const ACTION_ITEM = 'action-item'
 
 /**
  * `/admin/workflow/tasks` (redesign E07 T3, design §4.1, the Tasks boards): every open task, blocked first, on the
- * admin list: tabs with the server's counts (X1), the memo's type (X2), a filter by approver, and each row's menu with
- * Reassign (eligibility per candidate, X3) and Release (a step claimed from a queue).
+ * admin list: tabs with the server's counts (X1), the memo's type (X2), a filter by approver (a filter button holding the
+ * people picker, with Clear filters while it is on; owner feedback 2026-12-19), and each row's menu with Reassign
+ * (eligibility per candidate, X3) and Release (a step claimed from a queue).
  */
 export function OpenTasksPage() {
   const intl = useIntl()
@@ -68,11 +71,21 @@ export function OpenTasksPage() {
               {s.restricted ? (
                 title
               ) : s.type === MEMO ? (
-                <Link to="/memos/$memoId" params={{ memoId: s.id }} className="hover:underline" dir="auto">
+                <Link
+                  to="/memos/$memoId"
+                  params={{ memoId: s.id }}
+                  className="underline-offset-4 hover:underline"
+                  dir="auto"
+                >
                   {title}
                 </Link>
               ) : s.type === ACTION_ITEM ? (
-                <Link to="/actions/$actionId" params={{ actionId: s.id }} className="hover:underline" dir="auto">
+                <Link
+                  to="/actions/$actionId"
+                  params={{ actionId: s.id }}
+                  className="underline-offset-4 hover:underline"
+                  dir="auto"
+                >
                   {title}
                 </Link>
               ) : (
@@ -120,7 +133,7 @@ export function OpenTasksPage() {
       header: intl.formatMessage(tm.colDue),
       cell: ({ row }) =>
         row.original.dueAt ? (
-          <Badge tone={isOverdue(row.original.dueAt) ? 'danger' : 'neutral'}>
+          <Badge tone={isOverdue(row.original.dueAt) ? 'overdue' : 'neutral'}>
             {dueLabel(intl, row.original.dueAt)}
           </Badge>
         ) : (
@@ -166,7 +179,7 @@ export function OpenTasksPage() {
         title={<span id="workflow-tasks-title">{intl.formatMessage(tm.title)}</span>}
         description={intl.formatMessage(tm.lead)}
         actions={
-          <Button variant="ghost" render={<Link to="/admin/workflow/substitutions" />}>
+          <Button variant="outline" render={<Link to="/admin/workflow/substitutions" />}>
             {intl.formatMessage(tm.substitutions)}
           </Button>
         }
@@ -181,15 +194,36 @@ export function OpenTasksPage() {
           },
         }}
         toolbar={
-          <div className="flex items-center gap-2 max-sm:w-full">
-            <label htmlFor={`${ids}-approver`} className="text-sm font-medium">
-              {intl.formatMessage(tm.approverFilter)}
-            </label>
-            <div className="w-60 max-sm:min-w-0 max-sm:flex-1">
-              <PeoplePicker id={`${ids}-approver`} kind="user" value={approver} onChange={setApprover} />
-            </div>
-          </div>
+          <FilterButton
+            label={intl.formatMessage(tm.approverFilter)}
+            value={approver?.label}
+            onClear={() => {
+              setApprover(undefined)
+            }}
+            className="w-80"
+          >
+            {(close) => (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={`${ids}-approver`}>{intl.formatMessage(tm.approverFilter)}</Label>
+                <PeoplePicker
+                  id={`${ids}-approver`}
+                  kind="user"
+                  value={approver}
+                  onChange={(next) => {
+                    setApprover(next)
+                    close()
+                  }}
+                />
+              </div>
+            )}
+          </FilterButton>
         }
+        clear={{
+          active: approver !== undefined,
+          onClear: () => {
+            setApprover(undefined)
+          },
+        }}
         narrowed={tab !== 'open' || approver !== undefined}
         empty={{ title: intl.formatMessage(tm.emptyTitle), description: intl.formatMessage(tm.emptyLead) }}
         noMatch={{

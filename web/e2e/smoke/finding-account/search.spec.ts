@@ -33,7 +33,7 @@ for (const width of WIDTHS) {
         await expect(page.getByRole('complementary', { name: 'Filters' })).toHaveCount(0)
         await page.getByRole('button', { name: /^Filters/ }).click()
         const sheet = page.getByRole('dialog', { name: 'Filters' })
-        await expect(sheet.getByRole('button', { name: 'Clear' })).toBeVisible()
+        await expect(sheet.getByRole('button', { name: 'Clear filters' })).toBeVisible()
         await expect(sheet.getByRole('group', { name: 'Date' })).toBeVisible()
         await app.checkA11y()
         await sheet.getByRole('group', { name: 'Status' }).getByRole('checkbox').first().click()
@@ -76,8 +76,9 @@ for (const width of WIDTHS) {
       await page.getByRole('button', { name: 'View saved searches' }).click()
 
       await expect(page.getByRole('heading', { level: 1, name: 'Saved searches' })).toBeVisible()
-      // The list kit (the Saved boards, 2026-12-17): a table on desktop, its name the row's link, Rename and Delete as
-      // icon buttons; one card per search on a phone, its actions under ⋯. The words, then what differs, in the row.
+      // The list kit (the Saved boards, 2026-12-17): a table on desktop, its name the row's link; one card per search on a
+      // phone. Rename and Delete are under the row's ⋯ (owner feedback 2026-12-19), Open too on a phone. The words, then
+      // what differs, in the row.
       const row = page
         .getByRole('main')
         .getByRole(isPhone(width) ? 'listitem' : 'row')
@@ -91,9 +92,11 @@ for (const width of WIDTHS) {
         await app.checkA11y()
         await actions.getByRole('button', { name: 'Delete' }).click()
       } else {
-        await expect(row.getByRole('button', { name: `Rename ${name}` })).toBeVisible()
+        await row.getByRole('button', { name: `Actions for ${name}` }).click()
+        const menu = page.getByRole('menu', { name: `Actions for ${name}` })
+        await expect(menu.getByRole('menuitem', { name: 'Rename' })).toBeVisible()
         await app.checkA11y()
-        await row.getByRole('button', { name: `Delete ${name}` }).click()
+        await menu.getByRole('menuitem', { name: 'Delete' }).click()
       }
       const confirm = page.getByRole('alertdialog', { name: `Delete “${name}”?` })
       await confirm.getByRole('button', { name: 'Delete' }).click()

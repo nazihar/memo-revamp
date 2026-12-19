@@ -35,13 +35,13 @@ export function Timeline({ action }: { action: ActionResponse }) {
               key={e.seq}
               className="flex flex-col gap-0.5 border-t border-hover py-2.5 sm:grid sm:grid-cols-[96px_1fr] sm:gap-3"
             >
-              <time dateTime={e.at} className="text-[0.8125rem] text-muted-foreground tabular-nums">
+              <time dateTime={e.at} className="text-meta text-muted-foreground tabular-nums">
                 {intl.formatDate(e.at, { day: 'numeric', month: 'short', year: 'numeric' })}
               </time>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <p className="text-sm font-medium">{headlineOf(intl, terms, e, action)}</p>
                 {e.corrects ? (
-                  <p className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(am.correction)}</p>
+                  <p className="text-meta text-muted-foreground">{intl.formatMessage(am.correction)}</p>
                 ) : null}
                 {e.text ? (
                   <p dir="auto" className="text-sm whitespace-pre-line">

@@ -308,12 +308,12 @@ export function SectionError({
     <div
       role="alert"
       className={cn(
-        'flex flex-wrap items-center gap-2.5 rounded-lg border border-status-danger-border bg-status-danger-bg px-3.5 py-3 text-[0.8125rem] text-status-danger-fg',
+        'flex flex-wrap items-center gap-2.5 rounded-lg border border-status-danger-border bg-status-danger-bg px-3.5 py-3 text-meta text-status-danger-fg',
         className,
       )}
     >
       <span className="flex min-w-0 flex-1 items-start gap-2.5">
-        <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
         <span className="flex flex-col gap-0.5">
           <strong className="font-semibold">{title}</strong>
           <span>

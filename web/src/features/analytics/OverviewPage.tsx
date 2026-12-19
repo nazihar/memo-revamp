@@ -16,7 +16,8 @@ import { am, amt, amv } from './messages'
 import { PeriodButton } from './PeriodButton'
 import { formatDay, formatPercent, periodQuery } from './period'
 import { Loaded } from './shared'
-import { FIGURE, NoValue, ROW_LINK } from './table-bits'
+import { titleLink } from '@/components/ui/link-styles'
+import { FIGURE, NoValue } from './table-bits'
 
 /**
  * `/analytics/committees` (Phase 4 E08 T7, flow AU; the CommitteeAnalytics boards, 2026-12-17): the period as a solid
@@ -75,7 +76,7 @@ export function OverviewPage({ search }: { search: OverviewSearch }) {
       <Loaded query={summary}>
         {(data) => (
           <>
-            <p aria-live="polite" className="text-[0.8125rem] text-muted-foreground">
+            <p aria-live="polite" className="text-meta text-muted-foreground">
               {intl.formatMessage(amv.overviewLine, {
                 ...words,
                 count: shown.length,
@@ -139,7 +140,7 @@ function Name({ committee: c, period }: { committee: CommitteeSummaryResponse; p
   const intl = useIntl()
   return (
     <span className="flex flex-col gap-0.5">
-      <Link to="/analytics/committees/$forumId" params={{ forumId: c.forumId }} search={period} className={ROW_LINK}>
+      <Link to="/analytics/committees/$forumId" params={{ forumId: c.forumId }} search={period} className={titleLink}>
         {c.name}
       </Link>
       <span className="text-xs text-muted-foreground">
@@ -274,7 +275,7 @@ function phoneColumns(intl: IntlShape, period: PeriodSearch): Column[] {
           to="/analytics/committees/$forumId"
           params={{ forumId: row.original.forumId }}
           search={period}
-          className={ROW_LINK}
+          className={titleLink}
         >
           {row.original.name}
         </Link>

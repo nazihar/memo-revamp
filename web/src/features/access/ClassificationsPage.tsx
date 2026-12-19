@@ -129,9 +129,7 @@ export function ClassificationsPage() {
           <span className="flex flex-wrap items-center gap-2 font-medium">
             {row.original.name}
             {row.index === 0 || row.index === rows.length - 1 ? (
-              <Badge tone="muted" icon={null}>
-                {intl.formatMessage(row.index === 0 ? am.leastSensitive : am.mostSensitive)}
-              </Badge>
+              <Badge tone="muted">{intl.formatMessage(row.index === 0 ? am.leastSensitive : am.mostSensitive)}</Badge>
             ) : null}
           </span>
           {row.original.description ? (
@@ -262,7 +260,7 @@ function LevelDialog({ level, onClose }: { level?: ClassificationLevel; onClose:
       saved={intl.formatMessage(am.saved)}
       problemMessage={(error) =>
         isProblem(error) && error.reason === 'DUPLICATE_NAME'
-          ? { fields: { name: intl.formatMessage(am.DUPLICATE_NAME) } }
+          ? { fields: { name: intl.formatMessage(formMessages.taken) } }
           : accessRefusal(intl, error)
       }
       onSubmit={save}
@@ -275,6 +273,7 @@ function LevelDialog({ level, onClose }: { level?: ClassificationLevel; onClose:
         {(field) => (
           <field.TextField
             label={intl.formatMessage(am.description)}
+            optional
             hint={intl.formatMessage(am.levelDescriptionHint)}
             autoComplete="off"
           />

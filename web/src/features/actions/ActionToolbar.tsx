@@ -18,6 +18,16 @@ interface Act {
   danger?: boolean
 }
 
+/**
+ * As a button, the colour of the state it leads to (owner feedback 2026-12-19): Mark as done the blue of Marked done,
+ * Verify green, Reopen amber.
+ */
+const TONES: Partial<Record<ActionKey, 'approve' | 'submit' | 'return'>> = {
+  done: 'submit',
+  verify: 'approve',
+  reopen: 'return',
+}
+
 /** At most this many outline buttons beside the main one; the rest go under ⋯. */
 const OUTLINES = 2
 
@@ -79,7 +89,7 @@ export function ActionToolbar({
   const button = (b: Act, variant: 'default' | 'outline') => (
     <Button
       key={b.key}
-      variant={variant}
+      variant={TONES[b.key] ?? variant}
       size={phone ? 'room' : 'default'}
       className={phone ? 'flex-1' : undefined}
       disabled={busy}

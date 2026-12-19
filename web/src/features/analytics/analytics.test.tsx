@@ -332,8 +332,11 @@ describe('committee analytics overview (flow AU)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Period: Last 2 years' }))
     await user.click(await screen.findByRole('radio', { name: 'Choose dates' }))
-    await user.type(screen.getByLabelText('From'), '2026-01-01')
-    await user.type(screen.getByLabelText('To'), '2026-12-31')
+    // Show with no date says so under the dates (owner feedback 2026-12-19), and the period stays as it was.
+    await user.click(screen.getByRole('button', { name: 'Show' }))
+    expect(await screen.findByText('Required.')).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ period: '2y', committee: MCC })
+    await user.type(screen.getByLabelText('Dates'), '2026-01-01 – 2026-12-31')
     await user.click(screen.getByRole('button', { name: 'Show' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ from: '2026-01-01', to: '2026-12-31', committee: MCC })

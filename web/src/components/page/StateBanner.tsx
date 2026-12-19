@@ -50,7 +50,7 @@ export function StateBanner({
           <p
             ref={titleRef}
             tabIndex={titleRef ? -1 : undefined}
-            className="text-[0.9375rem] leading-[22px] font-semibold outline-none max-sm:text-sm max-sm:leading-5"
+            className="text-base leading-[22px] font-semibold outline-none max-sm:text-sm max-sm:leading-5"
           >
             {title}
           </p>

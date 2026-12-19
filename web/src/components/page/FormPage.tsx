@@ -80,7 +80,8 @@ export function FormActions({ children }: { children: ReactNode }) {
  * takes the saved values as its new starting point, so it is no longer "unsaved".
  *
  * The buttons are `actions` (other buttons, first), Discard (puts back the starting values; `discard={false}` hides
- * it) and the submit button, which is never disabled for a mistake. While the form has unsaved changes, leaving the
+ * it), `secondary` (a second way to submit, outline, such as "Save as draft": it checks the fields as the submit does)
+ * and the submit button, which is never disabled for a mistake. While the form has unsaved changes, leaving the
  * page asks first (`guard={false}` turns that off).
  */
 export function FormPage<TValues>({
@@ -89,6 +90,8 @@ export function FormPage<TValues>({
   submitLabel,
   discard = true,
   actions,
+  secondary,
+  tone,
   problemMessage,
   guard = true,
   className,
@@ -99,6 +102,9 @@ export function FormPage<TValues>({
   submitLabel: string
   discard?: boolean
   actions?: ReactNode
+  secondary?: { label: string; onSubmit: SubmitAction<TValues> }
+  /** The submit button in the colour of the state it leads to: Approve green, Submit blue, Return amber. */
+  tone?: 'approve' | 'submit' | 'return'
   problemMessage?: (error: unknown) => Refusal
   guard?: boolean
   className?: string
@@ -107,6 +113,11 @@ export function FormPage<TValues>({
   const intl = useIntl()
   const { ref, submit, busy, notDone } = useFormSubmit(form, problemMessage)
   const dirty = useSelector(form.store, (s) => s.isDirty)
+  const run = (action: SubmitAction<TValues>) => {
+    void submit(action).then((done) => {
+      if (done) form.reset(form.state.values)
+    })
+  }
   return (
     <form
       ref={ref}
@@ -114,9 +125,7 @@ export function FormPage<TValues>({
       className={className}
       onSubmit={(e) => {
         e.preventDefault()
-        void submit(onSubmit).then((done) => {
-          if (done) form.reset(form.state.values)
-        })
+        run(onSubmit)
       }}
     >
       {children}
@@ -140,7 +149,19 @@ export function FormPage<TValues>({
             {intl.formatMessage(formMessages.discard)}
           </Button>
         ) : null}
-        <Button type="submit" disabled={busy}>
+        {secondary ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={() => {
+              run(secondary.onSubmit)
+            }}
+          >
+            {secondary.label}
+          </Button>
+        ) : null}
+        <Button type="submit" variant={tone ?? 'default'} disabled={busy}>
           {submitLabel}
         </Button>
       </FormActions>

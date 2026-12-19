@@ -2,7 +2,12 @@
 // our field parts, shared by `ui/form-dialog` (FormDialog) and `page/FormPage` (FormPage).
 //
 // - Validation runs on submit, then on every change once the person has submitted (`revalidateLogic`), so a message
-//   goes as soon as the field is fixed. Validators are `onDynamic`; `required` and `between` give our short messages.
+//   goes as soon as the field is fixed. Validators are `onDynamic`.
+// - One wording for every form (owner feedback 2026-12-19): an empty field says "Required." (the label says what);
+//   every other problem is a short statement with a full stop and no "Please": `between`, `atMost`, `atLeast`,
+//   `email`, `webAddress`, `notBefore`, `notAfter`, and `formMessages.taken` for a server's "already in use".
+//   Text fields carry no `maxLength`: a limit is `atMost`, so nothing is cut short without a word.
+// - An optional field says "(optional)" after its label (`optional`); a required one has no marker but `required`.
 // - A submit that fails validation leaves the button enabled and moves focus to the first field with an error.
 // - A refusal from the server (`Refusal`) puts its field errors under their fields and the rest in the "Not done"
 //   alert above the buttons; what the person typed stays.
@@ -13,6 +18,7 @@ import { TriangleAlert } from 'lucide-react'
 import { useCallback, useContext, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { defineMessages, useIntl, type IntlShape, type MessageDescriptor } from 'react-intl'
 import { isProblem } from '@/api/http'
+import { formatIsoDay } from '@/lib/day'
 import { cn } from '@/lib/utils'
 import { Alert, AlertDescription, AlertTitle } from './alert'
 import { Checkbox } from './checkbox'
@@ -29,7 +35,20 @@ import { TimeInput } from './time-input'
 
 const messages = defineMessages({
   required: { id: 'form.required', defaultMessage: 'Required.' },
-  between: { id: 'form.between', defaultMessage: 'Between {min} and {max}.' },
+  between: { id: 'form.between', defaultMessage: 'Between {min, number} and {max, number}.' },
+  atMost: {
+    id: 'form.atMost',
+    defaultMessage: '{max, plural, one {At most # character.} other {At most # characters.}}',
+  },
+  atLeast: {
+    id: 'form.atLeast',
+    defaultMessage: '{min, plural, one {At least # character.} other {At least # characters.}}',
+  },
+  email: { id: 'form.email', defaultMessage: 'Not an email address.' },
+  webAddress: { id: 'form.webAddress', defaultMessage: 'Not a web address. Start it with https://.' },
+  notBefore: { id: 'form.notBefore', defaultMessage: 'Must be on or after {date}.' },
+  notAfter: { id: 'form.notAfter', defaultMessage: 'Must be on or before {date}.' },
+  taken: { id: 'form.taken', defaultMessage: 'Already in use.' },
   notDone: { id: 'form.notDone', defaultMessage: 'Not done' },
   failed: { id: 'form.failed', defaultMessage: 'That did not work. Try again.' },
   cancel: { id: 'form.cancel', defaultMessage: 'Cancel' },
@@ -43,7 +62,7 @@ export { messages as formMessages }
  * What a validator returns for a field with a problem: our own sentence (already translated), or a message the kit
  * translates (what `required` and `between` return). `undefined` when the value is fine.
  */
-export type FormError = string | (MessageDescriptor & { values?: Record<string, string | number> })
+export type FormError = string | (MessageDescriptor & { values?: Record<string, string | number | { day: string }> })
 
 function missing(value: unknown): boolean {
   if (value === undefined || value === null || value === false) return true
@@ -66,12 +85,83 @@ export function between(min: number, max: number) {
   }
 }
 
+/** "At most 500 characters.": a text longer than [max]. An empty value passes. */
+export function atMost(max: number) {
+  return ({ value }: { value: unknown }): FormError | undefined =>
+    typeof value === 'string' && value.trim().length > max ? { ...messages.atMost, values: { max } } : undefined
+}
+
+/** "At least 12 characters.": a text shorter than [min]. An empty value passes (that is `required`'s). */
+export function atLeast(min: number) {
+  return ({ value }: { value: unknown }): FormError | undefined =>
+    typeof value === 'string' && !missing(value) && value.trim().length < min
+      ? { ...messages.atLeast, values: { min } }
+      : undefined
+}
+
+/** One "@" with something on each side and a dot after it, no spaces. The server has the last word. */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/** "Not an email address.". An empty value passes. */
+export function email({ value }: { value: unknown }): FormError | undefined {
+  return typeof value === 'string' && !missing(value) && !EMAIL.test(value.trim()) ? messages.email : undefined
+}
+
+/** "Not a web address. Start it with https://.": anything but an https address. An empty value passes. */
+export function webAddress({ value }: { value: unknown }): FormError | undefined {
+  if (typeof value !== 'string' || missing(value)) return undefined
+  try {
+    const url = new URL(value.trim())
+    return url.protocol === 'https:' && url.hostname.includes('.') ? undefined : messages.webAddress
+  } catch {
+    return messages.webAddress
+  }
+}
+
+/**
+ * "Must be on or after 1 Dec 2026.": a day (`YYYY-MM-DD`) before [earliest] (a day, or one read when the check runs,
+ * such as the start date's field). An empty value, or no earliest day, passes.
+ */
+export function notBefore(earliest: string | (() => string | undefined)) {
+  return ({ value }: { value: unknown }): FormError | undefined => {
+    const min = typeof earliest === 'function' ? earliest() : earliest
+    if (typeof value !== 'string' || missing(value) || !min) return undefined
+    return value < min ? { ...messages.notBefore, values: { date: { day: min } } } : undefined
+  }
+}
+
+/** "Must be on or before 31 Dec 2026.": a day after [latest]. An empty value, or no latest day, passes. */
+export function notAfter(latest: string | (() => string | undefined)) {
+  return ({ value }: { value: unknown }): FormError | undefined => {
+    const max = typeof latest === 'function' ? latest() : latest
+    if (typeof value !== 'string' || missing(value) || !max) return undefined
+    return value > max ? { ...messages.notAfter, values: { date: { day: max } } } : undefined
+  }
+}
+
+/** The first problem of [checks] (`[required, atMost(200)]`), for one `onDynamic` validator. */
+export function all(...checks: ((field: { value: unknown }) => FormError | undefined)[]) {
+  return (field: { value: unknown }): FormError | undefined => {
+    for (const check of checks) {
+      const problem = check(field)
+      if (problem) return problem
+    }
+    return undefined
+  }
+}
+
 export function formatFormError(intl: IntlShape, error: unknown): string | undefined {
   if (error === undefined || error === null || error === false || error === '') return undefined
   if (typeof error === 'string') return error
   if (typeof error === 'object' && 'id' in error) {
     const e = error as FormError & object
-    return intl.formatMessage(e, e.values)
+    // A day (`{ day: 'YYYY-MM-DD' }`) in the pages' own way: "1 Dec 2026".
+    const values = e.values
+      ? Object.fromEntries(
+          Object.entries(e.values).map(([k, v]) => [k, typeof v === 'object' ? formatIsoDay(intl.locale, v.day) : v]),
+        )
+      : undefined
+    return intl.formatMessage(e, values)
   }
   return typeof error === 'number' ? String(error) : JSON.stringify(error)
 }
@@ -97,7 +187,9 @@ export interface FieldLook {
   hint?: ReactNode
   /** Says the field is required (`aria-required`, no "(optional)"). The rule itself is the validator, `required`. */
   required?: boolean
-  /** Shown after the label of an optional field, e.g. "(optional)". */
+  /** An optional field: "(optional)" after its label. */
+  optional?: boolean
+  /** Words after the label of an optional field in place of "(optional)"; prefer `optional`. */
   optionalLabel?: ReactNode
   /** On the field's box, e.g. `md:col-span-2` in a `FormGrid`. */
   className?: string
@@ -111,13 +203,14 @@ type InputProps = Omit<
 >
 
 /**
- * A text field (the kit's `Input`) for a string value. Other input props (`autoComplete`, `maxLength`, `dir`) pass
+ * A text field (the kit's `Input`) for a string value. Other input props (`autoComplete`, `dir`) pass
  * through to the control; `controlClassName` styles the control, `className` the field's box.
  */
 function TextField({
   label,
   hint,
   required,
+  optional,
   optionalLabel,
   className,
   size,
@@ -128,7 +221,7 @@ function TextField({
   const field = useFieldContext<string>()
   const error = useFieldError()
   return (
-    <Field {...{ label, hint, required, optionalLabel, className, size, error }}>
+    <Field {...{ label, hint, required, optional, optionalLabel, className, size, error }}>
       {(p) => (
         <Input
           {...input}
@@ -159,6 +252,7 @@ function TextareaField({
   label,
   hint,
   required,
+  optional,
   optionalLabel,
   className,
   size,
@@ -169,7 +263,7 @@ function TextareaField({
   const field = useFieldContext<string>()
   const error = useFieldError()
   return (
-    <Field {...{ label, hint, required, optionalLabel, className, size, error }}>
+    <Field {...{ label, hint, required, optional, optionalLabel, className, size, error }}>
       {(p) => (
         <Textarea
           {...area}
@@ -356,7 +450,7 @@ function CheckboxField({
   className,
   size,
   disabled,
-}: Omit<FieldLook, 'optionalLabel'> & { disabled?: boolean }) {
+}: Omit<FieldLook, 'optional' | 'optionalLabel'> & { disabled?: boolean }) {
   const field = useFieldContext<boolean>()
   const error = useFieldError()
   const room = useRoom(size)
@@ -399,7 +493,7 @@ function CheckboxGroupField({
   hint,
   className,
   size,
-}: Omit<FieldLook, 'label' | 'optionalLabel' | 'required'> & {
+}: Omit<FieldLook, 'label' | 'optional' | 'optionalLabel' | 'required'> & {
   legend: ReactNode
   options: readonly CheckboxChoice[]
 }) {

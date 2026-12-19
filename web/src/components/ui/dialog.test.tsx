@@ -408,7 +408,10 @@ describe('Dialog on a phone (below 640 px, Rules §6)', () => {
       expect(within(sheet).getByRole('button', { name: 'Cancel' })).toHaveFocus()
     })
     await user.click(within(sheet).getByRole('button', { name: 'Deactivate' }))
-    expect(onConfirm).toHaveBeenCalledOnce()
+    // Once the dialog has gone, so the page can move focus.
+    await waitFor(() => {
+      expect(onConfirm).toHaveBeenCalledOnce()
+    })
     await expectGone('alertdialog')
   })
 })
@@ -435,7 +438,10 @@ describe('AlertDialog', () => {
     renderWithProviders(<ConfirmHarness onConfirm={onConfirm} />)
     await user.click(screen.getByRole('button', { name: 'open-confirm' }))
     await user.click(screen.getByRole('button', { name: 'Deactivate' }))
-    expect(onConfirm).toHaveBeenCalledOnce()
+    // Once the dialog has gone, so the page can move focus.
+    await waitFor(() => {
+      expect(onConfirm).toHaveBeenCalledOnce()
+    })
     await expectGone('alertdialog')
   })
 
@@ -708,6 +714,8 @@ describe('useConfirm (owner feedback 2026-12-19)', () => {
     })
     await user.click(opener)
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Remove' }))
-    expect(onRemove).toHaveBeenCalledTimes(1)
+    await waitFor(() => {
+      expect(onRemove).toHaveBeenCalledTimes(1)
+    })
   })
 })

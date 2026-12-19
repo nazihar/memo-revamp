@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
@@ -182,6 +182,8 @@ describe('the builder views (read-only)', () => {
     const dialog = await screen.findByRole('alertdialog', { name: 'Remove “By classification”?' })
     expect(onCommand).not.toHaveBeenCalled()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Remove' }))
-    expect(onCommand).toHaveBeenCalledWith({ kind: 'remove', id: 'size' })
+    await waitFor(() => {
+      expect(onCommand).toHaveBeenCalledWith({ kind: 'remove', id: 'size' })
+    })
   })
 })

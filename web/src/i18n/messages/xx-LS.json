@@ -176,7 +176,7 @@
   "access.description": [
     {
       "type": 0,
-      "value": "Description (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "DescriptionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.edit": [
@@ -753,12 +753,6 @@
       "value": "PermissionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "access.permissions.choose": [
-    {
-      "type": 0,
-      "value": "Choose at least one permission.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "access.positions": [
     {
       "type": 0,
@@ -775,6 +769,12 @@
     {
       "type": 0,
       "value": "No positions.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.positions.none.lead": [
+    {
+      "type": 0,
+      "value": "The positions this person holds appear here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.privileged": [
@@ -999,6 +999,12 @@
     {
       "type": 0,
       "value": "Only the basic user role, which everyone has.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.roles.none.title": [
+    {
+      "type": 0,
+      "value": "No roles given.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.roles.note": [
@@ -2348,26 +2354,6 @@
       "value": "This memo was discarded. Choose another.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "actions.field.dueInPast": [
-    {
-      "type": 0,
-      "value": "Choose today or a later date.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.field.evidenceRequired": [
-    {
-      "type": 0,
-      "value": "This "
-    },
-    {
-      "type": 1,
-      "value": "forum"
-    },
-    {
-      "type": 0,
-      "value": " asks for evidence: attach the files.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "actions.field.fileUnknown": [
     {
       "type": 0,
@@ -2398,40 +2384,10 @@
       "value": "Choose a memo you can open.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "actions.field.noteLength": [
-    {
-      "type": 0,
-      "value": "This is too long: at most 2,000 characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.field.reasonLength": [
-    {
-      "type": 0,
-      "value": "This is too long: at most 500 characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.field.remarkRequired": [
-    {
-      "type": 0,
-      "value": "Say what is missing to send it back.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.field.required": [
-    {
-      "type": 0,
-      "value": "This is needed.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "actions.field.sameDate": [
     {
       "type": 0,
       "value": "The action is due on that date already.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.field.textLength": [
-    {
-      "type": 0,
-      "value": "This is too long: at most 4,000 characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.field.typeNotAllowed": [
@@ -3149,12 +3105,6 @@
     {
       "type": 0,
       "value": "The actions given to you are under My actions.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.optional": [
-    {
-      "type": 0,
-      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.outcome.approved": [
@@ -5367,12 +5317,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "actionsOfficer.close.chooseOne": [
-    {
-      "type": 0,
-      "value": "Tick at least one action.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "actionsOfficer.close.hint": [
     {
       "type": 0,
@@ -5661,6 +5605,24 @@
       "value": "Take away the colour set by handSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "actionsOfficer.do.clearColour.confirm": [
+    {
+      "type": 0,
+      "value": "Take it awaySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actionsOfficer.do.clearColour.text": [
+    {
+      "type": 0,
+      "value": "The action goes back to the colour worked out from its dates and updates. The reason and the end date you gave are not kept.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actionsOfficer.do.clearColour.title": [
+    {
+      "type": 0,
+      "value": "Take away the colour set by hand?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "actionsOfficer.do.discard": [
     {
       "type": 0,
@@ -5741,60 +5703,10 @@
       "value": "At most five people besides the owner.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "actionsOfficer.field.decision.required": [
-    {
-      "type": 0,
-      "value": "Agree or decline.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actionsOfficer.field.dueDate.required": [
-    {
-      "type": 0,
-      "value": "Choose when it is due.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actionsOfficer.field.dueInPast": [
-    {
-      "type": 0,
-      "value": "Please enter a date on or after today, for example "
-    },
-    {
-      "type": 1,
-      "value": "example"
-    },
-    {
-      "type": 0,
-      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "actionsOfficer.field.duplicate": [
     {
       "type": 0,
       "value": "Name each person once.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actionsOfficer.field.how.chair": [
-    {
-      "type": 0,
-      "value": "Say how the chair told you they accept the risk.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actionsOfficer.field.how.required": [
-    {
-      "type": 0,
-      "value": "Say how you heard from the owner.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actionsOfficer.field.kind.required": [
-    {
-      "type": 0,
-      "value": "Say why the action is cancelled.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actionsOfficer.field.length": [
-    {
-      "type": 0,
-      "value": "This is too long.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actionsOfficer.field.notCleared": [
@@ -5809,28 +5721,10 @@
       "value": "Once the action is sent, this changes with its own button.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "actionsOfficer.field.owner.required": [
-    {
-      "type": 0,
-      "value": "Choose who owns the action.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "actionsOfficer.field.ownerNotCleared": [
     {
       "type": 0,
       "value": "This person is not cleared for the action’s level, or is not active, and cannot own it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actionsOfficer.field.rag.required": [
-    {
-      "type": 0,
-      "value": "Choose red, amber or green.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actionsOfficer.field.reason.required": [
-    {
-      "type": 0,
-      "value": "Give a reason.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actionsOfficer.field.recusedNamed": [
@@ -5854,13 +5748,7 @@
   "actionsOfficer.field.supersededBy": [
     {
       "type": 0,
-      "value": "Choose the issued action of this committee that replaces it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actionsOfficer.field.title.required": [
-    {
-      "type": 0,
-      "value": "Say what is to be done.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Must be an issued action of this committee.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actionsOfficer.field.unknownPerson": [
@@ -6762,6 +6650,59 @@
       "value": " to their ownersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "actionsOfficer.meeting.send.confirm": [
+    {
+      "type": 0,
+      "value": "SendSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actionsOfficer.meeting.send.text": [
+    {
+      "type": 0,
+      "value": "Each owner is told about their action and its due date. Once sent, an action can be changed or cancelled but not called back.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actionsOfficer.meeting.send.title": [
+    {
+      "type": 0,
+      "value": "Send "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "the draft"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "the "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " drafts"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " to their owners?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "actionsOfficer.meeting.sendLater": [
     {
       "type": 0,
@@ -6917,12 +6858,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "actionsOfficer.optional": [
-    {
-      "type": 0,
-      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "actionsOfficer.owner.done": [
     {
       "type": 0,
@@ -7069,6 +7004,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "actionsOfficer.send.incomplete": [
+    {
+      "type": 0,
+      "value": "It has no owner or no due date.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "actionsOfficer.someone": [
     {
       "type": 0,
@@ -7079,6 +7020,24 @@
     {
       "type": 0,
       "value": "Ask owners for an updateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actionsOfficer.tracker.ask.confirm": [
+    {
+      "type": 0,
+      "value": "AskSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actionsOfficer.tracker.ask.text": [
+    {
+      "type": 0,
+      "value": "The owners of the open actions are each sent a request. You can ask once a day.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actionsOfficer.tracker.ask.title": [
+    {
+      "type": 0,
+      "value": "Ask every owner for an update?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actionsOfficer.tracker.asked": [
@@ -7129,12 +7088,6 @@
     {
       "type": 0,
       "value": "Owners were asked for an update today. You can ask again tomorrow.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actionsOfficer.tracker.clearFilters": [
-    {
-      "type": 0,
-      "value": "Clear filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actionsOfficer.tracker.col.action": [
@@ -7424,6 +7377,12 @@
       "value": "Search actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "actionsOfficer.tracker.searchPlaceholder": [
+    {
+      "type": 0,
+      "value": "Search title or reference…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "actionsOfficer.tracker.sort.due": [
     {
       "type": 0,
@@ -7581,13 +7540,13 @@
   "admin.audit.action": [
     {
       "type": 0,
-      "value": "Action starts withSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.action.placeholder": [
     {
       "type": 0,
-      "value": "for example authz.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search actions, for example authz…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.after": [
@@ -7599,7 +7558,7 @@
   "admin.audit.afterTo": [
     {
       "type": 0,
-      "value": "Choose a day on or before the To day.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The From day is after the To day.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.anonymous": [
@@ -7866,12 +7825,6 @@
       "value": "Filter the entriesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.audit.from": [
-    {
-      "type": 0,
-      "value": "FromSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "admin.audit.hide": [
     {
       "type": 0,
@@ -7908,16 +7861,22 @@
       "value": "Object typeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.audit.objectType.placeholder": [
+  "admin.audit.period": [
     {
       "type": 0,
-      "value": "for example userSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "DatesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.platform": [
     {
       "type": 0,
       "value": "Platform operatorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.show": [
+    {
+      "type": 0,
+      "value": "Show entriesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.system": [
@@ -7944,12 +7903,6 @@
     {
       "type": 0,
       "value": "AuditSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "admin.audit.to": [
-    {
-      "type": 0,
-      "value": "ToSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.tooLong": [
@@ -8207,7 +8160,7 @@
   "admin.branding.colour.format": [
     {
       "type": 0,
-      "value": "Write # and six digits or letters from a to f, such as #1f4e8c.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "# and six digits or letters from a to f, such as #1f4e8c.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.branding.colour.hint": [
@@ -8219,13 +8172,13 @@
   "admin.branding.colour.lowDark": [
     {
       "type": 0,
-      "value": "Too little contrast. Choose a lighter colour.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Too little contrast. A lighter colour is needed.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.branding.colour.lowLight": [
     {
       "type": 0,
-      "value": "Too little contrast. Choose a darker colour.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Too little contrast. A darker colour is needed.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.branding.colours": [
@@ -8850,12 +8803,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.lists.refused.nameTaken": [
-    {
-      "type": 0,
-      "value": "Another list in use has this name.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "admin.lists.save": [
     {
       "type": 0,
@@ -9044,12 +8991,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "admin.members.required": [
-    {
-      "type": 0,
-      "value": "Add at least one member.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.members.vacant": [
@@ -9392,7 +9333,7 @@
   "admin.security.lockAfterThrottle": [
     {
       "type": 0,
-      "value": "Lock after more wrong passwords than the waiting starts.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Must be more than the wrong passwords before each attempt has to wait.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.security.lockMinutes": [
@@ -9675,12 +9616,6 @@
       "value": "Committee (board, forum)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.terms.invalid": [
-    {
-      "type": 0,
-      "value": "Check the terms marked in red.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "admin.terms.language": [
     {
       "type": 0,
@@ -9815,6 +9750,12 @@
       "value": "No changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "adminKit.changes.none.lead": [
+    {
+      "type": 0,
+      "value": "Each change from the version it is compared with appears here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "adminKit.changes.nothing": [
     {
       "type": 0,
@@ -9836,7 +9777,7 @@
   "adminKit.list.clearFilter": [
     {
       "type": 0,
-      "value": "Clear the filterSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Clear filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "adminKit.list.rowMenu": [
@@ -10155,12 +10096,6 @@
       "value": "RemarkSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "adminKit.version.remarkOptional": [
-    {
-      "type": 0,
-      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "adminKit.version.reviewNote": [
     {
       "type": 0,
@@ -10213,12 +10148,6 @@
     {
       "type": 0,
       "value": "The author gets it back as a draft with your remark.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "adminKit.version.sendBackRequired": [
-    {
-      "type": 0,
-      "value": "Say what needs to change.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "adminKit.version.sendBackTitle": [
@@ -10325,6 +10254,24 @@
     {
       "type": 0,
       "value": "Submit for reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.submit.confirm": [
+    {
+      "type": 0,
+      "value": "SubmitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.submit.text": [
+    {
+      "type": 0,
+      "value": "It can no longer be edited while it is in review. A second administrator publishes it or sends it back to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.submit.title": [
+    {
+      "type": 0,
+      "value": "Submit the draft for review?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "adminKit.version.submitted": [
@@ -10635,12 +10582,6 @@
     {
       "type": 0,
       "value": "For example “By email on 4 Dec”.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.chair.howGivenRequired": [
-    {
-      "type": 0,
-      "value": "Say when and how the chair gave it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.chair.notYet": [
@@ -11141,12 +11082,6 @@
       "value": "The secretary has not started the agenda yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.optional": [
-    {
-      "type": 0,
-      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.papers.accessLead": [
     {
       "type": 0,
@@ -11345,12 +11280,6 @@
       "value": "The chair agrees the agenda before it is first published. Ask the chair, or record their agreement.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.problem.commentLength": [
-    {
-      "type": 0,
-      "value": "A comment has at most 2,000 characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.problem.conflict": [
     {
       "type": 0,
@@ -11403,12 +11332,6 @@
     {
       "type": 0,
       "value": "Choose a level no lower than the meeting’s and no higher than your own clearance.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.problem.minutesRange": [
-    {
-      "type": 0,
-      "value": "Give a number of minutes from 0 to 600.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.problem.minutesSubItem": [
@@ -11483,22 +11406,10 @@
       "value": "You declared an interest in this item, so another secretary or an administrator handles it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.problem.required": [
-    {
-      "type": 0,
-      "value": "Fill this in.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.problem.restrictionAudience": [
     {
       "type": 0,
       "value": "Only people attending the meeting can be chosen.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.problem.restrictionEmpty": [
-    {
-      "type": 0,
-      "value": "Choose at least one person, or let everyone see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.problem.sectionFirst": [
@@ -11529,12 +11440,6 @@
     {
       "type": 0,
       "value": "This paper is no longer ready for an agenda: it was returned, declined, withdrawn or decided. The list shows the latest.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.problem.tooLong": [
-    {
-      "type": 0,
-      "value": "This is too long.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.problem.tooMany": [
@@ -11597,12 +11502,6 @@
       "value": "One line on what changed, for example “Updated credit paper”.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.publish.noteRequired": [
-    {
-      "type": 0,
-      "value": "Say in a few words what changed; the members read it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.publish.notify": [
     {
       "type": 0,
@@ -11613,6 +11512,12 @@
     {
       "type": 0,
       "value": "Turn it off for a minor correction.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.publish.stops": [
+    {
+      "type": 0,
+      "value": "Before you can publishSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.publish.submit": [
@@ -13465,20 +13370,6 @@
     {
       "type": 1,
       "value": "where"
-    },
-    {
-      "type": 0,
-      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.v.positionRange": [
-    {
-      "type": 0,
-      "value": "Give a number from 1 to "
-    },
-    {
-      "type": 1,
-      "value": "count"
     },
     {
       "type": 0,
@@ -16195,6 +16086,12 @@
       "value": "Choose datesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "analytics.period.custom.dates": [
+    {
+      "type": 0,
+      "value": "DatesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "analytics.period.dates": [
     {
       "type": 1,
@@ -16211,12 +16108,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "analytics.period.from": [
-    {
-      "type": 0,
-      "value": "FromSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.period.lastYear": [
@@ -16255,12 +16146,6 @@
     {
       "type": 0,
       "value": "This year so farSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "analytics.period.to": [
-    {
-      "type": 0,
-      "value": "ToSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.period.tooLong": [
@@ -17396,6 +17281,24 @@
       "value": "The workflow as a wholeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "builder.check.inStep": [
+    {
+      "type": 1,
+      "value": "step"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "field"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "builder.checked": [
     {
       "type": 6,
@@ -17654,6 +17557,12 @@
     {
       "type": 0,
       "value": "AmountSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.duration.atLeastOne": [
+    {
+      "type": 0,
+      "value": "Must be 1 or more.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.duration.days": [
@@ -18760,12 +18669,6 @@
     {
       "type": 0,
       "value": "Memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "builder.sim.needInitiator": [
-    {
-      "type": 0,
-      "value": "Choose who starts it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.sim.noClearance": [
@@ -19950,12 +19853,6 @@
       "value": "No units found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "dashboard.scope.search": [
-    {
-      "type": 0,
-      "value": "Search unitsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "dashboard.scope.unit": [
     {
       "type": 0,
@@ -20397,6 +20294,36 @@
       "value": "dd/mm/yyyySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "dateRange.notARange": [
+    {
+      "type": 0,
+      "value": "Not a period. Type it like 1/12/2026 – 19/12/2026, or choose it in the calendar.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dateRange.open": [
+    {
+      "type": 0,
+      "value": "Choose the datesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dateRange.pickEnd": [
+    {
+      "type": 0,
+      "value": "Now choose the last day.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dateRange.pickStart": [
+    {
+      "type": 0,
+      "value": "Choose the first day, then the last.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dateRange.placeholder": [
+    {
+      "type": 0,
+      "value": "dd/mm/yyyy – dd/mm/yyyySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "decisionRegister.allCommittees": [
     {
       "type": 0,
@@ -20409,12 +20336,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "decisionRegister.any": [
-    {
-      "type": 0,
-      "value": "AnySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisionRegister.check": [
@@ -21346,27 +21267,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "decisionRegister.moreFilters": [
-    {
-      "type": 0,
-      "value": "More filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "decisionRegister.moreFiltersCount": [
-    {
-      "type": 0,
-      "value": "More filters ("
-    },
-    {
-      "type": 2,
-      "value": "count",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "decisionRegister.noCommittees": [
     {
       "type": 0,
@@ -21433,20 +21333,6 @@
     {
       "type": 0,
       "value": " members, officers and oversight.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "decisionRegister.noTypes": [
-    {
-      "type": 0,
-      "value": "No "
-    },
-    {
-      "type": 1,
-      "value": "forum"
-    },
-    {
-      "type": 0,
-      "value": " types found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisionRegister.order.newest": [
@@ -21536,7 +21422,7 @@
   "decisionRegister.placeholder": [
     {
       "type": 0,
-      "value": "Words, a resolution or memo numberSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search words or numbers…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisionRegister.problem.cursor": [
@@ -21640,7 +21526,7 @@
   "decisionRegister.query": [
     {
       "type": 0,
-      "value": "Words, a resolution number or a memo numberSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search decisionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisionRegister.ratified": [
@@ -21703,26 +21589,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "decisionRegister.searchMemoTypes": [
-    {
-      "type": 0,
-      "value": "Search memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "decisionRegister.searchTypes": [
-    {
-      "type": 0,
-      "value": "Search "
-    },
-    {
-      "type": 1,
-      "value": "forum"
-    },
-    {
-      "type": 0,
-      "value": " typesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisionRegister.searching": [
@@ -21923,12 +21789,6 @@
       "value": "to be ratifiedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "decisionRegister.toBeforeFrom": [
-    {
-      "type": 0,
-      "value": "The end date must be on or after the start date.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "decisionRegister.toolbar": [
     {
       "type": 0,
@@ -22043,12 +21903,6 @@
     {
       "type": 0,
       "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "decisions.checkForm": [
-    {
-      "type": 0,
-      "value": "Some answers need your attention.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisions.chooseCommittee": [
@@ -22406,7 +22260,7 @@
   "decisions.dissentReason": [
     {
       "type": 0,
-      "value": "Reason they asked to be recorded (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Reason they asked to be recordedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisions.dissentReasonLine": [
@@ -23037,12 +22891,6 @@
       "value": "Open the resolutionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "decisions.optional": [
-    {
-      "type": 0,
-      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "decisions.outcomeCaps": [
     {
       "type": 1,
@@ -23069,12 +22917,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "decisions.outcomeRequired": [
-    {
-      "type": 0,
-      "value": "Choose the decision.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisions.people": [
@@ -23113,12 +22955,6 @@
       "value": "Nobody can both dissent and abstain.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "decisions.problem.conditionsRequired": [
-    {
-      "type": 0,
-      "value": "Add at least one condition.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "decisions.problem.duplicate": [
     {
       "type": 0,
@@ -23128,13 +22964,7 @@
   "decisions.problem.invalid": [
     {
       "type": 0,
-      "value": "Check this answer.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "decisions.problem.length": [
-    {
-      "type": 0,
-      "value": "This is too long.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "This answer was not accepted.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisions.problem.notPresent": [
@@ -23158,7 +22988,7 @@
   "decisions.problem.outcomeNotOffered": [
     {
       "type": 0,
-      "value": "Choose one of the outcomes offered.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Not one of the outcomes offered.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisions.problem.range": [
@@ -23173,12 +23003,6 @@
       "value": "Only a decision taken with a quorum ratifies another.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "decisions.problem.reasonRequired": [
-    {
-      "type": 0,
-      "value": "Give a reason.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "decisions.problem.recusedNamed": [
     {
       "type": 0,
@@ -23188,31 +23012,13 @@
   "decisions.problem.sameForum": [
     {
       "type": 0,
-      "value": "Choose another committee.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "decisions.problem.targetRequired": [
-    {
-      "type": 0,
-      "value": "Say where it goes.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "decisions.problem.textRequired": [
-    {
-      "type": 0,
-      "value": "Write the resolution as it will be minuted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Must be another committee.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisions.problem.timeOutOfRange": [
     {
       "type": 0,
-      "value": "Give a time during the meeting, not in the future.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "decisions.problem.timeRequired": [
-    {
-      "type": 0,
-      "value": "Say when this item was taken.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Must be a time during the meeting, not in the future.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisions.problem.tooManyNamed": [
@@ -23224,13 +23030,19 @@
   "decisions.problem.unknown": [
     {
       "type": 0,
-      "value": "This is no longer available. Choose again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "No longer available.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisions.problem.voteMode": [
     {
       "type": 0,
-      "value": "Give the counts only with a vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Counts are given only with a vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.problem.wholeNumber": [
+    {
+      "type": 0,
+      "value": "Not a whole number.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisions.purpose.decision": [
@@ -23352,7 +23164,7 @@
   "decisions.ratifies": [
     {
       "type": 0,
-      "value": "This decision ratifies (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "This decision ratifiesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisions.ratifies.none": [
@@ -23943,18 +23755,6 @@
       "value": "Only the secretaries, the chair and auditors see this.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "declarations.declare.natureLength": [
-    {
-      "type": 0,
-      "value": "Please shorten this to 1,000 characters or fewer.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "declarations.declare.natureRequired": [
-    {
-      "type": 0,
-      "value": "Please say what your interest is.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "declarations.declare.recommended": [
     {
       "type": 0,
@@ -24066,7 +23866,7 @@
   "declarations.late.failed": [
     {
       "type": 0,
-      "value": "Your decision could not be saved. Please try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Your decision could not be saved. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.late.forbidden": [
@@ -25517,12 +25317,6 @@
       "value": "By phoneSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "declarations.record.howRequired": [
-    {
-      "type": 0,
-      "value": "Please say how it was made.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "declarations.record.intent": [
     {
       "type": 0,
@@ -25533,12 +25327,6 @@
     {
       "type": 0,
       "value": "ItemSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "declarations.record.itemRequired": [
-    {
-      "type": 0,
-      "value": "Please choose the item.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.record.leave": [
@@ -25553,22 +25341,10 @@
       "value": "MemberSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "declarations.record.memberRequired": [
-    {
-      "type": 0,
-      "value": "Please choose who made the declaration.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "declarations.record.nature": [
     {
       "type": 0,
       "value": "Their interestSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "declarations.record.natureRequired": [
-    {
-      "type": 0,
-      "value": "Please say what their interest is.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.record.noItems": [
@@ -25601,34 +25377,16 @@
       "value": "For example: email of 8 December.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "declarations.record.noteLength": [
-    {
-      "type": 0,
-      "value": "Please shorten the note to 200 characters or fewer.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "declarations.record.oneOpen": [
     {
       "type": 0,
       "value": "This person already has a declaration on this item. Find it in the list to change or withdraw it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "declarations.record.optional": [
-    {
-      "type": 0,
-      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "declarations.record.reason": [
     {
       "type": 0,
       "value": "Why the record is being correctedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "declarations.record.reasonRequired": [
-    {
-      "type": 0,
-      "value": "Please say why the record is being corrected.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.record.searchItems": [
@@ -25785,12 +25543,6 @@
       "value": "This register is for auditors and administrators, and for the secretaries and chairs of each committee.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "declarations.register.from": [
-    {
-      "type": 0,
-      "value": "FromSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "declarations.register.lead": [
     {
       "type": 0,
@@ -25877,12 +25629,6 @@
     {
       "type": 0,
       "value": "Register of declarations of interestSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "declarations.register.to": [
-    {
-      "type": 0,
-      "value": "ToSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.register.tooMany": [
@@ -26045,12 +25791,6 @@
       "value": "The decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "declarations.ruling.decisionRequired": [
-    {
-      "type": 0,
-      "value": "Please choose the decision.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "declarations.ruling.declaredOn": [
     {
       "type": 0,
@@ -26107,12 +25847,6 @@
       "value": "How it was givenSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "declarations.ruling.howRequired": [
-    {
-      "type": 0,
-      "value": "Please say how it was given.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "declarations.ruling.leave": [
     {
       "type": 0,
@@ -26129,12 +25863,6 @@
     {
       "type": 0,
       "value": "NoteSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "declarations.ruling.noteLength": [
-    {
-      "type": 0,
-      "value": "Please shorten the note to 500 characters or fewer.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.ruling.recordExplain": [
@@ -26341,18 +26069,6 @@
     {
       "type": 0,
       "value": "Why are you withdrawing it?SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "declarations.withdraw.reasonLength": [
-    {
-      "type": 0,
-      "value": "Please shorten this to 500 characters or fewer.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "declarations.withdraw.reasonRequired": [
-    {
-      "type": 0,
-      "value": "Please say why you are withdrawing it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.withdraw.submit": [
@@ -26787,22 +26503,112 @@
       "value": "you were mentionedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "form.atLeast": [
+    {
+      "type": 6,
+      "value": "min",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "At least "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " character."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "At least "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " characters."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.atMost": [
+    {
+      "type": 6,
+      "value": "max",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "At most "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " character."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "At most "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " characters."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "form.between": [
     {
       "type": 0,
       "value": "Between "
     },
     {
-      "type": 1,
-      "value": "min"
+      "type": 2,
+      "value": "min",
+      "style": null
     },
     {
       "type": 0,
       "value": " and "
     },
     {
-      "type": 1,
-      "value": "max"
+      "type": 2,
+      "value": "max",
+      "style": null
     },
     {
       "type": 0,
@@ -26819,6 +26625,12 @@
     {
       "type": 0,
       "value": "Discard changesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.email": [
+    {
+      "type": 0,
+      "value": "Not an email address.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "form.failed": [
@@ -26851,10 +26663,44 @@
       "value": "Leave without saving?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "form.notAfter": [
+    {
+      "type": 0,
+      "value": "Must be on or before "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.notBefore": [
+    {
+      "type": 0,
+      "value": "Must be on or after "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "form.notDone": [
     {
       "type": 0,
       "value": "Not doneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.optional": [
+    {
+      "type": 0,
+      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "form.required": [
@@ -26863,10 +26709,22 @@
       "value": "Required.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "form.taken": [
+    {
+      "type": 0,
+      "value": "Already in use.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "form.unsaved": [
     {
       "type": 0,
       "value": "You have unsaved changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.webAddress": [
+    {
+      "type": 0,
+      "value": "Not a web address. Start it with https://.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumActions.amber": [
@@ -27763,19 +27621,13 @@
   "forumTypes.attribute.key.format": [
     {
       "type": 0,
-      "value": "Start with a small letter; then letters or digits, 30 at most.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Letters and digits, starting with a small letter; 30 at most.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.attribute.key.hint": [
     {
       "type": 0,
       "value": "A small letter, then letters or digits (for example nonExecutive). Quorum rules use it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.attribute.key.taken": [
-    {
-      "type": 0,
-      "value": "Another attribute has this key.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.attribute.keyShown": [
@@ -28566,27 +28418,13 @@
   "forumTypes.code.format": [
     {
       "type": 0,
-      "value": "Use 1 to 10 capital letters, digits or hyphens.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Capital letters, digits and hyphens, starting with a letter or digit; 10 at most.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.code.hint": [
     {
       "type": 0,
       "value": "Up to 10 capital letters, digits or hyphens. It cannot be changed later.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.code.taken": [
-    {
-      "type": 0,
-      "value": "Another "
-    },
-    {
-      "type": 1,
-      "value": "forum"
-    },
-    {
-      "type": 0,
-      "value": " type has this code.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.col.actions": [
@@ -29471,7 +29309,7 @@
   "forumTypes.list.filter": [
     {
       "type": 0,
-      "value": "Filter "
+      "value": "Search "
     },
     {
       "type": 1,
@@ -29485,7 +29323,7 @@
   "forumTypes.list.filterPlaceholder": [
     {
       "type": 0,
-      "value": "Filter by name or code…SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search name or code…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.list.inUse": [
@@ -30372,6 +30210,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forumTypes.quorum.fraction.order": [
+    {
+      "type": 0,
+      "value": "The top number cannot be larger than the bottom number.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forumTypes.quorum.fractionBar": [
     {
       "type": 0,
@@ -30708,12 +30552,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.required": [
-    {
-      "type": 0,
-      "value": "Required.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.retention": [
@@ -31821,27 +31659,13 @@
   "forums.code.format": [
     {
       "type": 0,
-      "value": "Use 1 to 10 capital letters, digits or hyphens.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Capital letters, digits and hyphens, starting with a letter or digit; 10 at most.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.code.hint": [
     {
       "type": 0,
       "value": "Up to 10 capital letters, digits or hyphens. Meeting and resolution numbers use it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forums.code.taken": [
-    {
-      "type": 0,
-      "value": "Another "
-    },
-    {
-      "type": 1,
-      "value": "forum"
-    },
-    {
-      "type": 0,
-      "value": " has this code.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.col.actions": [
@@ -32128,6 +31952,18 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forums.history.empty": [
+    {
+      "type": 0,
+      "value": "No terms of office yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.history.emptyHint": [
+    {
+      "type": 0,
+      "value": "Each member’s terms of office will appear here, including those that have ended.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forums.history.lead": [
     {
       "type": 0,
@@ -32161,7 +31997,7 @@
   "forums.key.format": [
     {
       "type": 0,
-      "value": "Start with a small letter; then small letters, digits or hyphens.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Lower-case letters, digits and hyphens, starting with a letter.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.key.hint": [
@@ -32176,20 +32012,6 @@
     {
       "type": 0,
       "value": " by this key. It is suggested from the name and never changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forums.key.taken": [
-    {
-      "type": 0,
-      "value": "Another "
-    },
-    {
-      "type": 1,
-      "value": "forum"
-    },
-    {
-      "type": 0,
-      "value": " has this key.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.lead.all": [
@@ -32228,12 +32050,6 @@
     {
       "type": 0,
       "value": " you sit on or are about to join, with your role, your term and the next meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forums.list.clear": [
-    {
-      "type": 0,
-      "value": "ClearSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.list.line": [
@@ -32373,7 +32189,7 @@
   "forums.list.words": [
     {
       "type": 0,
-      "value": "A name or codeSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search name or code…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.member.actions": [
@@ -32578,18 +32394,6 @@
     {
       "type": 0,
       "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forums.member.pickPerson": [
-    {
-      "type": 0,
-      "value": "Choose a person from the list.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forums.member.pickPosition": [
-    {
-      "type": 0,
-      "value": "Choose a position from the list.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.member.position": [
@@ -33120,12 +32924,6 @@
       "value": "No end dateSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "forums.optional": [
-    {
-      "type": 0,
-      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "forums.parent.cycle": [
     {
       "type": 5,
@@ -33450,12 +33248,6 @@
     {
       "type": 0,
       "value": "No oneSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forums.required": [
-    {
-      "type": 0,
-      "value": "Required.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.role.chair": [
@@ -33984,24 +33776,6 @@
       "value": "ClosedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "forums.sub.filter.count": [
-    {
-      "type": 1,
-      "value": "label"
-    },
-    {
-      "type": 0,
-      "value": " ("
-    },
-    {
-      "type": 1,
-      "value": "count"
-    },
-    {
-      "type": 0,
-      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "forums.sub.filter.deferred": [
     {
       "type": 0,
@@ -34134,12 +33908,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forums.sub.problem.targetInPast": [
-    {
-      "type": 0,
-      "value": "Choose today or a later date.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.sub.problem.unknownForum": [
@@ -34286,12 +34054,6 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "forums.sub.required": [
-    {
-      "type": 0,
-      "value": "Give a reason.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "forums.sub.resolutionSought": [
     {
       "type": 0,
@@ -34364,20 +34126,6 @@
     {
       "type": 0,
       "value": "PapersSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forums.sub.tab.count": [
-    {
-      "type": 0,
-      "value": "Papers ("
-    },
-    {
-      "type": 1,
-      "value": "count"
-    },
-    {
-      "type": 0,
-      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.sub.targetDate": [
@@ -36635,7 +36383,7 @@
   "imports.answer.numberPrefixInvalid": [
     {
       "type": 0,
-      "value": "Use up to 20 letters, digits or / . _ -, starting with a letter or digit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Letters, digits and / . _ -, starting with a letter or digit.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.answer.other": [
@@ -36662,12 +36410,6 @@
       "value": "The report is not ready yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "imports.answer.required": [
-    {
-      "type": 0,
-      "value": "Required.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "imports.answer.rowsChanged": [
     {
       "type": 0,
@@ -36683,7 +36425,7 @@
   "imports.answer.sourceCodeInvalid": [
     {
       "type": 0,
-      "value": "Use 1 to 20 capital letters, digits or \"-\", starting with a letter or digit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Capital letters, digits and dashes, starting with a letter or digit.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.answer.sourceMissing": [
@@ -36696,12 +36438,6 @@
     {
       "type": 0,
       "value": "Choose a time zone from the list.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "imports.answer.tooLong": [
-    {
-      "type": 0,
-      "value": "Too long.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.answer.tooManyBatches": [
@@ -37903,12 +37639,6 @@
       "value": "Search time zonesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "imports.filter.any": [
-    {
-      "type": 0,
-      "value": "AnySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "imports.filter.code": [
     {
       "type": 0,
@@ -37921,35 +37651,16 @@
       "value": "No codes found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "imports.filter.code.search": [
-    {
-      "type": 0,
-      "value": "Search codesSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "imports.filter.level": [
     {
       "type": 0,
       "value": "LevelSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "imports.filter.levelCount": [
-    {
-      "type": 1,
-      "value": "level"
-    },
+  "imports.filter.problems": [
     {
       "type": 0,
-      "value": " ("
-    },
-    {
-      "type": 2,
-      "value": "count",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Filter the problemsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.filter.result": [
@@ -37961,13 +37672,37 @@
   "imports.filter.row": [
     {
       "type": 0,
-      "value": "RowSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search row numberSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "imports.filter.row.placeholder": [
+    {
+      "type": 0,
+      "value": "Search row number…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "imports.filter.rows": [
+    {
+      "type": 0,
+      "value": "Filter the rowsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.filter.sheet": [
     {
       "type": 0,
       "value": "SheetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "imports.filter.showProblems": [
+    {
+      "type": 0,
+      "value": "Show problemsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "imports.filter.showRows": [
+    {
+      "type": 0,
+      "value": "Show rowsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.finish": [
@@ -38400,12 +38135,6 @@
     {
       "type": 0,
       "value": "Nothing has been imported yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "imports.optional": [
-    {
-      "type": 0,
-      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.originals.alreadyHere": [
@@ -38911,6 +38640,18 @@
     {
       "type": 0,
       "value": "Problems found, by level and codeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "imports.problems.empty": [
+    {
+      "type": 0,
+      "value": "No problems found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "imports.problems.empty.lead": [
+    {
+      "type": 0,
+      "value": "Each problem the dry run finds in the files appears here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.problems.none": [
@@ -39572,6 +39313,18 @@
       "value": "Memos rows and their resultsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "imports.rows.empty": [
+    {
+      "type": 0,
+      "value": "No rows yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "imports.rows.empty.lead": [
+    {
+      "type": 0,
+      "value": "Each row of the Memos sheet appears here with its result.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "imports.rows.none": [
     {
       "type": 0,
@@ -40032,12 +39785,6 @@
     {
       "type": 0,
       "value": "ViewSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "imports.viewAll": [
-    {
-      "type": 0,
-      "value": "View allSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.bulk.count.changed": [
@@ -41271,12 +41018,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "inbox.pane.showMore": [
-    {
-      "type": 0,
-      "value": "Show moreSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "inbox.pane.toggle": [
     {
       "type": 0,
@@ -41332,12 +41073,6 @@
       "value": " to the person you choose. You confirm it is you before it is done.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "inbox.reassign.personRequired": [
-    {
-      "type": 0,
-      "value": "Choose the new person.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "inbox.reassign.reason": [
     {
       "type": 0,
@@ -41348,12 +41083,6 @@
     {
       "type": 0,
       "value": "Both people are told, and the reason goes into the memo’s history.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "inbox.reassign.reasonRequired": [
-    {
-      "type": 0,
-      "value": "A reason is required.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.reassign.title": [
@@ -42481,6 +42210,12 @@
       "value": "Too many attempts. Wait a while and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "kit.confirm.cancel": [
+    {
+      "type": 0,
+      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "legacy.annex": [
     {
       "type": 0,
@@ -42710,24 +42445,6 @@
       "value": "You are not cleared to that level.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "legacy.error.dateFuture": [
-    {
-      "type": 0,
-      "value": "The date cannot be in the future.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "legacy.error.dateInvalid": [
-    {
-      "type": 0,
-      "value": "Enter a date (yyyy-mm-dd) after 1900.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "legacy.error.dateOrder": [
-    {
-      "type": 0,
-      "value": "The dates must stay in order: raised on, then decided on, then closed on.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "legacy.error.notHigher": [
     {
       "type": 0,
@@ -42746,18 +42463,6 @@
       "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "legacy.error.required": [
-    {
-      "type": 0,
-      "value": "Required.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "legacy.error.tooLong": [
-    {
-      "type": 0,
-      "value": "Too long.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "legacy.error.unchanged": [
     {
       "type": 0,
@@ -42768,12 +42473,6 @@
     {
       "type": 0,
       "value": "Use Raise classification.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "legacy.error.valueRequired": [
-    {
-      "type": 0,
-      "value": "This detail cannot be empty.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "legacy.field": [
@@ -43313,15 +43012,27 @@
       "value": "ClearSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "listKit.filter.more": [
+  "listKit.filter.find": [
+    {
+      "type": 0,
+      "value": "Find a "
+    },
     {
       "type": 1,
-      "value": "values"
+      "value": "label"
     },
     {
       "type": 0,
-      "value": " +"
-    },
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "listKit.filter.nothingFound": [
+    {
+      "type": 0,
+      "value": "Nothing matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "listKit.filter.selected": [
     {
       "type": 2,
       "value": "count",
@@ -43329,7 +43040,7 @@
     },
     {
       "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " selectedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "listKit.filters.choiceCount": [
@@ -43740,12 +43451,6 @@
     {
       "type": 0,
       "value": "QueuedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "mail.optional": [
-    {
-      "type": 0,
-      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.own.lead": [
@@ -45134,12 +44839,6 @@
       "value": "On the meeting’s clock, during the meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "meetingAttendance.entry.timeRequired": [
-    {
-      "type": 0,
-      "value": "Give the time.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "meetingAttendance.event.absent": [
     {
       "type": 0,
@@ -45979,7 +45678,7 @@
   "meetingAttendance.override.notQuorate": [
     {
       "type": 0,
-      "value": "The item is not quorate and no reason reached the server. Please try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The item is not quorate and no reason reached the server. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingAttendance.override.reason": [
@@ -46000,12 +45699,6 @@
     {
       "type": 0,
       "value": " characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetingAttendance.override.reasonRequired": [
-    {
-      "type": 0,
-      "value": "Give the reason for recording this decision without a quorum.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingAttendance.override.recused": [
@@ -46044,20 +45737,6 @@
     {
       "type": 0,
       "value": "The chair and the other secretaries will be told.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetingAttendance.override.tooLong": [
-    {
-      "type": 0,
-      "value": "Please keep the reason to "
-    },
-    {
-      "type": 1,
-      "value": "max"
-    },
-    {
-      "type": 0,
-      "value": " characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingAttendance.phrase.chair": [
@@ -46112,12 +45791,6 @@
       "value": " is already counted at this meeting, as a member or for another seat.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "meetingAttendance.problem.failed": [
-    {
-      "type": 0,
-      "value": "That did not work. Please try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "meetingAttendance.problem.forbidden": [
     {
       "type": 0,
@@ -46136,12 +45809,6 @@
       "value": "Choose an item of the published agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "meetingAttendance.problem.length": [
-    {
-      "type": 0,
-      "value": "Please make this shorter (at most 500 characters).SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "meetingAttendance.problem.modeRequired": [
     {
       "type": 0,
@@ -46152,12 +45819,6 @@
     {
       "type": 0,
       "value": "This person is not among the people this meeting is for.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetingAttendance.problem.reasonRequired": [
-    {
-      "type": 0,
-      "value": "Say why the register is corrected.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingAttendance.problem.stale": [
@@ -49001,12 +48662,6 @@
       "value": "Your note is saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "meetingReplies.optional": [
-    {
-      "type": 0,
-      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "meetingReplies.panel.cancelled": [
     {
       "type": 0,
@@ -49136,7 +48791,7 @@
   "meetingReplies.problem.failed": [
     {
       "type": 0,
-      "value": "That did not work. Please try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingReplies.problem.forbidden": [
@@ -49145,16 +48800,48 @@
       "value": "You cannot do this for this meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "meetingReplies.problem.howRequired": [
-    {
-      "type": 0,
-      "value": "Say how they told you: by email, by phone, in person or otherwise.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "meetingReplies.problem.length": [
     {
+      "type": 6,
+      "value": "max",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "At most "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " character."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "At most "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " characters."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
       "type": 0,
-      "value": "Please make this shorter.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingReplies.problem.modeNotOffered": [
@@ -49172,7 +48859,7 @@
   "meetingReplies.problem.rateLimited": [
     {
       "type": 0,
-      "value": "Invitations for this meeting were resent many times this hour. Please try again later.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Invitations for this meeting were resent many times this hour. Try again later.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingReplies.problem.resendTooSoon": [
@@ -49281,12 +48968,6 @@
     {
       "type": 0,
       "value": "AnswerSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetingReplies.record.answerRequired": [
-    {
-      "type": 0,
-      "value": "Choose the answer.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingReplies.record.done": [
@@ -50363,12 +50044,6 @@
       "value": "For example “Board Room, Level 12, Head Office”.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "meetings.form.optional": [
-    {
-      "type": 0,
-      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "meetings.form.otherDay": [
     {
       "type": 0,
@@ -50895,7 +50570,13 @@
   "meetings.mine.words": [
     {
       "type": 0,
-      "value": "Words, a meeting number or a placeSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search committee, number or place…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.mine.wordsLabel": [
+    {
+      "type": 0,
+      "value": "Search meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.mode.hybrid": [
@@ -51041,7 +50722,7 @@
   "meetings.place.hint": [
     {
       "type": 0,
-      "value": "Optional. The paper is accepted and put at the end of the section where new items land.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The paper is accepted and put at the end of the section where new items land.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.place.lateAllow": [
@@ -51234,52 +50915,10 @@
       "value": "This person is not cleared for the meeting’s classification.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "meetings.problem.length": [
-    {
-      "type": 0,
-      "value": "This is too long.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "meetings.problem.linkCredentials": [
     {
       "type": 0,
       "value": "Leave the user name and password out of the link. Put how to join in the joining instructions.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.problem.linkFormat": [
-    {
-      "type": 0,
-      "value": "This is not a web address. Paste the whole link, starting with https://.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.problem.linkNotHttps": [
-    {
-      "type": 0,
-      "value": "Use a secure link that starts with https://.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.problem.linkRequired": [
-    {
-      "type": 0,
-      "value": "Give the link to join online.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.problem.locationRequired": [
-    {
-      "type": 0,
-      "value": "Say where the meeting is held.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.problem.reasonRequired": [
-    {
-      "type": 0,
-      "value": "Give a reason.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.problem.required": [
-    {
-      "type": 0,
-      "value": "Fill this in.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.problem.tooLong": [
@@ -51382,6 +51021,36 @@
     {
       "type": 0,
       "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.schedulePage.access": [
+    {
+      "type": 0,
+      "value": "Who can see itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.schedulePage.backToMeetings": [
+    {
+      "type": 0,
+      "value": "Back to MeetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.schedulePage.meeting": [
+    {
+      "type": 0,
+      "value": "The meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.schedulePage.when": [
+    {
+      "type": 0,
+      "value": "WhenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.schedulePage.where": [
+    {
+      "type": 0,
+      "value": "WhereSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.searchClassifications": [
@@ -51748,6 +51417,32 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.attachments.remove.confirm": [
+    {
+      "type": 0,
+      "value": "RemoveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.attachments.remove.text": [
+    {
+      "type": 0,
+      "value": "The file leaves the memo. To have it back, upload it again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.attachments.remove.title": [
+    {
+      "type": 0,
+      "value": "Remove "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.attachments.removeNamed": [
@@ -52550,12 +52245,6 @@
       "value": "No currencies found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.field.optional": [
-    {
-      "type": 0,
-      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.field.searchChoices": [
     {
       "type": 0,
@@ -52604,12 +52293,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.handOn.personRequired": [
-    {
-      "type": 0,
-      "value": "Choose a person.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.handOn.to": [
@@ -52864,12 +52547,6 @@
       "value": "The number of a memo you can open.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.links.number.required": [
-    {
-      "type": 0,
-      "value": "Enter a memo number.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.links.remove": [
     {
       "type": 0,
@@ -52996,12 +52673,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.notes.dialog.empty": [
-    {
-      "type": 0,
-      "value": "Write the note first.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.notes.dialog.failed": [
     {
       "type": 0,
@@ -53097,21 +52768,6 @@
     {
       "type": 0,
       "value": "Write a noteSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.notes.dialog.tooLong": [
-    {
-      "type": 0,
-      "value": "The note is longer than "
-    },
-    {
-      "type": 2,
-      "value": "max",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": " characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.notes.for": [
@@ -53800,12 +53456,6 @@
       "value": "Valid PDF/ASSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.refer.peopleRequired": [
-    {
-      "type": 0,
-      "value": "Choose at least one person.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.refer.to": [
     {
       "type": 0,
@@ -53852,18 +53502,6 @@
     {
       "type": 0,
       "value": "RemarkSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.remark.optional": [
-    {
-      "type": 0,
-      "value": "Remark (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.remark.required": [
-    {
-      "type": 0,
-      "value": "A remark is required.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.restricted": [
@@ -53968,12 +53606,6 @@
       "value": "The group decides whenSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.route.group.needs": [
-    {
-      "type": 0,
-      "value": "A group needs at least two members.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.route.group.removeMember": [
     {
       "type": 0,
@@ -54049,7 +53681,7 @@
   "memo.route.problem.empty": [
     {
       "type": 0,
-      "value": "Add at least one approver.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "At least one approver.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.route.problem.inactive": [
@@ -54142,12 +53774,6 @@
     {
       "type": 0,
       "value": "Search stepsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.sendBack.stepRequired": [
-    {
-      "type": 0,
-      "value": "Choose a step.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.sendBack.target": [
@@ -54404,6 +54030,12 @@
       "value": "No numbers given yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoNumbering.none.lead": [
+    {
+      "type": 0,
+      "value": "Each period’s counter appears here once the first number is given.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoNumbering.number": [
     {
       "type": 0,
@@ -54432,6 +54064,18 @@
     {
       "type": 0,
       "value": "This counter has given numbers already; its first number cannot be set.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoNumbering.register.none": [
+    {
+      "type": 0,
+      "value": "No numbers in this register yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoNumbering.register.none.lead": [
+    {
+      "type": 0,
+      "value": "Each number given in this period appears here, in order.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoNumbering.registerCaption": [
@@ -54631,7 +54275,7 @@
   "memoNumbering.wholeNumber": [
     {
       "type": 0,
-      "value": "A whole number, 1 or more.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Must be a whole number, 1 or more.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.access.afterApproval": [
@@ -54908,10 +54552,56 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.access.removeConfirm": [
+    {
+      "type": 0,
+      "value": "RemoveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.removeInterest.text": [
+    {
+      "type": 0,
+      "value": "The declared interest and its reason are taken off the memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.removeInterest.title": [
+    {
+      "type": 0,
+      "value": "Remove "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "’s declared interest?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.access.revoke": [
     {
       "type": 0,
       "value": "RevokeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.revoke.text": [
+    {
+      "type": 0,
+      "value": "They can no longer open the memo, and the reason it was shared goes with it. You can share it again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.access.revoke.title": [
+    {
+      "type": 0,
+      "value": "Take away "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "’s access?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.access.revokeName": [
@@ -55641,12 +55331,6 @@
       "value": "Add a positionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.copy.addSomeone": [
-    {
-      "type": 0,
-      "value": "Add a person, a position or a list.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.copy.chooseList": [
     {
       "type": 0,
@@ -55893,12 +55577,6 @@
       "value": "TemplateSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.decide.answer.required": [
-    {
-      "type": 0,
-      "value": "Write your answer.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.decide.asked": [
     {
       "type": 1,
@@ -55935,10 +55613,10 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.decide.closingRemark.optional": [
+  "memoPage.decide.closingRemark": [
     {
       "type": 0,
-      "value": "Closing remark (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Closing remarkSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.decide.conflict": [
@@ -55947,22 +55625,16 @@
       "value": "This memo changed meanwhile. It has been reloaded; check it and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.decide.coveringNote.optional": [
+  "memoPage.decide.coveringNote": [
     {
       "type": 0,
-      "value": "Covering note (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Covering noteSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.decide.discard.keep": [
     {
       "type": 0,
       "value": "Keep itSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.decide.opinion.required": [
-    {
-      "type": 0,
-      "value": "Write your opinion.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.decide.placeholder.answer": [
@@ -56031,10 +55703,10 @@
       "value": "Why it needs another look…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.decide.reason.optional": [
+  "memoPage.decide.reason": [
     {
       "type": 0,
-      "value": "Reason (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "ReasonSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.decide.refer.chosen": [
@@ -56081,21 +55753,6 @@
     {
       "type": 0,
       "value": "Goes on the note sheet with your name and position.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.decide.remark.tooLong": [
-    {
-      "type": 0,
-      "value": "At most "
-    },
-    {
-      "type": 2,
-      "value": "max",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": " characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.decide.stepUpCancelled": [
@@ -56696,12 +56353,6 @@
       "value": "Needed before you submitSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.draft.details.notGiven": [
-    {
-      "type": 0,
-      "value": "Not given (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.draft.details.title": [
     {
       "type": 1,
@@ -56954,12 +56605,6 @@
     {
       "type": 0,
       "value": "Notes are kept with the memo and cannot be edited.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.draft.optional": [
-    {
-      "type": 0,
-      "value": "OptionalSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.draft.ready.approvers": [
@@ -58950,12 +58595,6 @@
       "value": "Nothing was changed. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.notes.correct.empty": [
-    {
-      "type": 0,
-      "value": "Write the corrected note.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.notes.correct.final": [
     {
       "type": 0,
@@ -58978,12 +58617,6 @@
     {
       "type": 0,
       "value": "ReasonSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.notes.correct.reason.empty": [
-    {
-      "type": 0,
-      "value": "Give a reason.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.notes.correct.reason.lead": [
@@ -59670,10 +59303,28 @@
       "value": "The receipts could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.receipts.none": [
+  "memoPage.receipts.noApprovers": [
     {
       "type": 0,
-      "value": "Nobody yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "No approvers yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.receipts.noApproversText": [
+    {
+      "type": 0,
+      "value": "Each approver shows here, with when they first opened the memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.receipts.noCopies": [
+    {
+      "type": 0,
+      "value": "No copies sent yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.receipts.noCopiesText": [
+    {
+      "type": 0,
+      "value": "Each person a copy goes to shows here, with when they first opened the memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.receipts.openedAt": [
@@ -60696,7 +60347,7 @@
   "memoPage.route.group.needs": [
     {
       "type": 0,
-      "value": "Add at least two members.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "At least two members.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.route.hasItDue": [
@@ -61439,10 +61090,16 @@
       "value": "Share this memoSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.share.until": [
+  "memoPage.share.until.hint": [
     {
       "type": 0,
-      "value": "Until (optional, at most a year)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "At most a year from today.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.share.untilDate": [
+    {
+      "type": 0,
+      "value": "UntilSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.since.asked": [
@@ -62693,6 +62350,12 @@
       "value": "CodeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoTypes.code.format": [
+    {
+      "type": 0,
+      "value": "Capital letters, digits and hyphens, starting with a letter or digit; 10 at most.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoTypes.code.hint": [
     {
       "type": 0,
@@ -62751,20 +62414,6 @@
     {
       "type": 0,
       "value": "Saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoTypes.editNamed": [
-    {
-      "type": 0,
-      "value": "Edit "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.failed": [
@@ -62839,6 +62488,12 @@
       "value": "KeySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoTypes.field.key.format": [
+    {
+      "type": 0,
+      "value": "Letters and digits, starting with a small letter; 40 at most.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoTypes.field.key.hint": [
     {
       "type": 0,
@@ -62867,6 +62522,12 @@
     {
       "type": 0,
       "value": "Smallest valueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.field.minAboveMax": [
+    {
+      "type": 0,
+      "value": "The smallest value is above the largest.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.field.required": [
@@ -63042,13 +62703,13 @@
   "memoTypes.list.filter": [
     {
       "type": 0,
-      "value": "Filter memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.list.filterPlaceholder": [
     {
       "type": 0,
-      "value": "Filter by name or code…SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search name or code…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.list.noMatch": [
@@ -63283,10 +62944,22 @@
       "value": "SeriesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoTypes.numbering.series.format": [
+    {
+      "type": 0,
+      "value": "Lower-case letters, digits and hyphens, starting with a letter.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoTypes.numbering.series.hint": [
     {
       "type": 0,
       "value": "Lower-case letters, digits and hyphens.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.numbering.text.format": [
+    {
+      "type": 0,
+      "value": "Only letters, digits, spaces and / . _ ( ) -.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.open": [
@@ -63811,6 +63484,18 @@
       "value": "RemoveSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoTypes.template.remove.text": [
+    {
+      "type": 0,
+      "value": "New memos of this type start without a document once this version is in force. To have it back, upload it again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.template.remove.title": [
+    {
+      "type": 0,
+      "value": "Remove the template?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoTypes.template.replace": [
     {
       "type": 0,
@@ -63990,6 +63675,18 @@
       "value": "Approve the minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "minutes.approve.confirm.text": [
+    {
+      "type": 0,
+      "value": "They become the meeting’s record. After that, they change only through a correction.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutes.approve.confirm.title": [
+    {
+      "type": 0,
+      "value": "Approve the minutes?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "minutes.approve.done": [
     {
       "type": 0,
@@ -64050,18 +63747,6 @@
       "value": "For example the head of a department on the items they know. Their copy shows the items you name and nothing else.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "minutes.ask.noItem": [
-    {
-      "type": 0,
-      "value": "Choose at least one item.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "minutes.ask.nobody": [
-    {
-      "type": 0,
-      "value": "Add at least one person.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "minutes.ask.notCleared": [
     {
       "type": 0,
@@ -64090,6 +63775,50 @@
     {
       "type": 0,
       "value": "Ask someone else for commentsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutes.ask.tooMany": [
+    {
+      "type": 6,
+      "value": "max",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "At most "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person at a time."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "At most "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people at a time."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "minutes.backToMeeting": [
@@ -64362,6 +64091,18 @@
       "value": "Approve the correctionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "minutes.corrections.approve.text": [
+    {
+      "type": 0,
+      "value": "The approved minutes change as the correction says. The change is kept in their history.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutes.corrections.approve.title": [
+    {
+      "type": 0,
+      "value": "Approve the correction?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "minutes.corrections.approved": [
     {
       "type": 0,
@@ -64426,12 +64167,6 @@
     {
       "type": 0,
       "value": "Why it is neededSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "minutes.corrections.required": [
-    {
-      "type": 0,
-      "value": "Write the correction.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "minutes.corrections.send": [
@@ -64836,12 +64571,6 @@
       "value": "Open in the editorSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "minutes.optional": [
-    {
-      "type": 0,
-      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "minutes.previousMeeting": [
     {
       "type": 0,
@@ -64863,7 +64592,7 @@
   "minutes.problem.dateRange": [
     {
       "type": 0,
-      "value": "Choose a day from tomorrow to a year ahead.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Must be from tomorrow to a year from today.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "minutes.problem.decided": [
@@ -64950,12 +64679,6 @@
       "value": "Someone changed the minutes meanwhile. The page now shows the latest: try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "minutes.problem.tooLong": [
-    {
-      "type": 0,
-      "value": "This is too long.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "minutes.problem.tooManyCopies": [
     {
       "type": 0,
@@ -64990,12 +64713,6 @@
     {
       "type": 0,
       "value": "ReasonSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "minutes.reason.required": [
-    {
-      "type": 0,
-      "value": "Say why.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "minutes.record.current": [
@@ -65112,6 +64829,18 @@
       "value": "Ready to circulateSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "minutes.review.agree.text": [
+    {
+      "type": 0,
+      "value": "The draft goes to the members for their comments, or first back to the secretary if you suggested changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutes.review.agree.title": [
+    {
+      "type": 0,
+      "value": "Agree the draft?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "minutes.review.agreedChanges": [
     {
       "type": 0,
@@ -65130,6 +64859,12 @@
       "value": "Comments to the secretarySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "minutes.review.comments.hint": [
+    {
+      "type": 0,
+      "value": "Needed to send the draft back; optional when it is ready to circulate.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "minutes.review.read": [
     {
       "type": 0,
@@ -65140,12 +64875,6 @@
     {
       "type": 0,
       "value": "Ready for your reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "minutes.review.sayWhat": [
-    {
-      "type": 0,
-      "value": "Say what should change.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "minutes.review.sendBack": [
@@ -65440,12 +65169,6 @@
     {
       "type": 0,
       "value": "Which part?SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "minutes.suggest.required": [
-    {
-      "type": 0,
-      "value": "Write your suggestion.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "minutes.suggest.searchItems": [
@@ -67433,6 +67156,12 @@
     {
       "type": 0,
       "value": "Saved searchesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "nav.scheduleMeeting": [
+    {
+      "type": 0,
+      "value": "Schedule a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "nav.search": [
@@ -70149,12 +69878,6 @@
       "value": "What happened to your account and your work.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "notifications.loadMore": [
-    {
-      "type": 0,
-      "value": "Show moreSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "notifications.markAll": [
     {
       "type": 0,
@@ -70305,12 +70028,6 @@
     {
       "type": 0,
       "value": "AllSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "notificationsPage.allKinds": [
-    {
-      "type": 0,
-      "value": "All kindsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notificationsPage.context.checkDevices": [
@@ -70493,6 +70210,12 @@
       "value": "Nothing unread.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "notificationsPage.filters": [
+    {
+      "type": 0,
+      "value": "Filter notificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "notificationsPage.group.older": [
     {
       "type": 0,
@@ -70565,6 +70288,12 @@
     {
       "type": 0,
       "value": "ShowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationsPage.showNotifications": [
+    {
+      "type": 0,
+      "value": "Show notificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notificationsPage.unread": [
@@ -70988,11 +70717,11 @@
   "org.filter": [
     {
       "type": 0,
-      "value": "Find a "
+      "value": "Search "
     },
     {
       "type": 1,
-      "value": "unit"
+      "value": "units"
     },
     {
       "type": 0,
@@ -71025,6 +70754,12 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.filter.placeholder": [
+    {
+      "type": 0,
+      "value": "Search name or code…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "org.fromDate": [
@@ -71187,6 +70922,12 @@
     {
       "type": 0,
       "value": "No changes recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.history.empty.lead": [
+    {
+      "type": 0,
+      "value": "Every change appears here, with who made it and when.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "org.history.lineCancelled": [
@@ -71403,6 +71144,12 @@
       "value": "Nobody has held this position yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "org.holders.none.lead": [
+    {
+      "type": 0,
+      "value": "Everyone who holds it, now and before, appears here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "org.keep": [
     {
       "type": 0,
@@ -71603,12 +71350,6 @@
       "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "org.positionCode": [
-    {
-      "type": 0,
-      "value": "Code (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "org.positionTitle": [
     {
       "type": 0,
@@ -71677,6 +71418,16 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "org.positions.none.lead": [
+    {
+      "type": 1,
+      "value": "Positions"
+    },
+    {
+      "type": 0,
+      "value": " and who holds them appear here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "org.refused.cancelled": [
@@ -73285,7 +73036,7 @@
   "password.containsIdentity": [
     {
       "type": 0,
-      "value": "Do not use your name or email in the password.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "This password contains your name or email address.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "password.hint": [
@@ -73328,56 +73079,22 @@
       "value": " characters. A long phrase is easier to remember than a complex word.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "password.missing": [
-    {
-      "type": 0,
-      "value": "Enter a password.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "password.other": [
     {
       "type": 0,
-      "value": "Choose another password.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "password.tooLong": [
-    {
-      "type": 0,
-      "value": "Use at most "
-    },
-    {
-      "type": 1,
-      "value": "max"
-    },
-    {
-      "type": 0,
-      "value": " characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "This password cannot be used.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "password.tooLong.any": [
     {
       "type": 0,
-      "value": "Use a shorter password.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "password.tooShort": [
-    {
-      "type": 0,
-      "value": "Use at least "
-    },
-    {
-      "type": 1,
-      "value": "min"
-    },
-    {
-      "type": 0,
-      "value": " characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "This password is too long.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "password.tooShort.any": [
     {
       "type": 0,
-      "value": "Use a longer password.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "This password is too short.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.adminKit": [
@@ -73479,13 +73196,13 @@
   "patterns.adminKit.filter": [
     {
       "type": 0,
-      "value": "Filter by name or codeSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.adminKit.filter.placeholder": [
     {
       "type": 0,
-      "value": "Filter by name or code…SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search name or code…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.adminKit.footer": [
@@ -73832,12 +73549,6 @@
       "value": "Search unitsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "patterns.code.taken": [
-    {
-      "type": 0,
-      "value": "This code is already used by another unit.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "patterns.col.name": [
     {
       "type": 0,
@@ -73976,6 +73687,12 @@
       "value": "Discard changesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "patterns.empty.description": [
+    {
+      "type": 0,
+      "value": "Users whose name or email has the words show here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "patterns.empty.title": [
     {
       "type": 0,
@@ -73986,18 +73703,6 @@
     {
       "type": 0,
       "value": "ExportSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.filter": [
-    {
-      "type": 0,
-      "value": "FilterSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.filter.hint": [
-    {
-      "type": 0,
-      "value": "Name or emailSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.form": [
@@ -74204,22 +73909,10 @@
       "value": "AmountSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "patterns.kit.field.optional": [
-    {
-      "type": 0,
-      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "patterns.kit.field.remark": [
     {
       "type": 0,
       "value": "RemarkSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.kit.field.required": [
-    {
-      "type": 0,
-      "value": "Required.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.kit.field.subject": [
@@ -74568,30 +74261,22 @@
       "value": "Due soonSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "patterns.lists.hideClosed": [
+    {
+      "type": 0,
+      "value": "Hide closedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "patterns.lists.lead": [
     {
       "type": 0,
-      "value": "Filters are dashed buttons that show their value; the sort names its order. Rows selected show the dark bulk bar; on phones, Select shows the checkboxes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The toolbar: the search box, filters as dashed buttons that show their value, on/off filters, Clear filters while one is on, and the sort at the end. Rows selected show the dark bulk bar; on phones, Select shows the checkboxes. A row ends in its ⋯ menu.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.lists.memoType": [
     {
       "type": 0,
       "value": "Memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.lists.menu": [
-    {
-      "type": 0,
-      "value": "More actions for "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.lists.noMatch": [
@@ -74618,10 +74303,60 @@
       "value": "tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "patterns.lists.open": [
+    {
+      "type": 0,
+      "value": "OpenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.openName": [
+    {
+      "type": 0,
+      "value": "Open "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.own.caption": [
+    {
+      "type": 0,
+      "value": "Memos to readSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.own.lead": [
+    {
+      "type": 0,
+      "value": "Each row ends in its actions: here one outline button, the row’s own action. The foot says how many are shown, with Show more.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.own.title": [
+    {
+      "type": 0,
+      "value": "A list that is not a tableSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "patterns.lists.release": [
     {
       "type": 0,
       "value": "ReleaseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.search": [
+    {
+      "type": 0,
+      "value": "Search tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.lists.search.placeholder": [
+    {
+      "type": 0,
+      "value": "Search subject or reference…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.lists.select": [
@@ -74670,6 +74405,12 @@
       "value": "Oldest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "patterns.lists.toolbar": [
+    {
+      "type": 0,
+      "value": "Search and filter tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "patterns.lists.watch": [
     {
       "type": 0,
@@ -74680,12 +74421,6 @@
     {
       "type": 0,
       "value": "The unit is locked while its review is open.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.optional": [
-    {
-      "type": 0,
-      "value": "(optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.overlays": [
@@ -75464,6 +75199,18 @@
       "value": "Changes savedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "patterns.search": [
+    {
+      "type": 0,
+      "value": "Search usersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "patterns.search.placeholder": [
+    {
+      "type": 0,
+      "value": "Search name or email…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "patterns.selected": [
     {
       "type": 0,
@@ -75601,7 +75348,7 @@
   "platform.audit.afterTo": [
     {
       "type": 0,
-      "value": "Choose a day on or before the To day.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The From day is after the To day.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.audit.anonymous": [
@@ -75661,13 +75408,13 @@
   "platform.audit.filter": [
     {
       "type": 0,
-      "value": "Action starts withSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.audit.filter.placeholder": [
     {
       "type": 0,
-      "value": "for example tenant.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search actions, for example tenant…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.audit.filters": [
@@ -75680,12 +75427,6 @@
     {
       "type": 0,
       "value": "An operator no longer hereSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "platform.audit.from": [
-    {
-      "type": 0,
-      "value": "FromSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.audit.lead": [
@@ -75724,6 +75465,18 @@
       "value": "OrganisationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "platform.audit.period": [
+    {
+      "type": 0,
+      "value": "DatesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "platform.audit.show": [
+    {
+      "type": 0,
+      "value": "Show entriesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "platform.audit.system": [
     {
       "type": 0,
@@ -75748,12 +75501,6 @@
     {
       "type": 0,
       "value": "Platform auditSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "platform.audit.to": [
-    {
-      "type": 0,
-      "value": "ToSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.audit.tooLong": [
@@ -75989,7 +75736,7 @@
   "platform.link.weak": [
     {
       "type": 0,
-      "value": "Choose a longer password that is not on a list of breached passwords and does not contain your name.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "This password is on a list of breached passwords or contains your name.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.login.email": [
@@ -76121,7 +75868,7 @@
   "platform.new.slug.format": [
     {
       "type": 0,
-      "value": "Use 3 to 63 lower-case letters, digits and hyphens, not starting or ending with a hyphen.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "3 to 63 lower-case letters, digits and hyphens, not starting or ending with a hyphen.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.new.slug.hint": [
@@ -76503,7 +76250,7 @@
   "platform.tenant.suspend.typeExactly": [
     {
       "type": 0,
-      "value": "Type the address exactly: "
+      "value": "Does not match "
     },
     {
       "type": 1,
@@ -76593,25 +76340,19 @@
   "platform.tenants.noMatch.lead": [
     {
       "type": 0,
-      "value": "Try another name or address, or show all.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Try another name or address, or clear the filters.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.tenants.search": [
     {
       "type": 0,
-      "value": "Search by name or addressSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search organisationsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.tenants.search.placeholder": [
     {
       "type": 0,
-      "value": "Search by name or address…SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "platform.tenants.showAll": [
-    {
-      "type": 0,
-      "value": "Show allSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search name or address…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.tenants.tab.active": [
@@ -77373,7 +77114,7 @@
   "resolutions.refusal.range": [
     {
       "type": 0,
-      "value": "Give a whole number from 1.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Must be a whole number of 1 or more.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "resolutions.refusal.recused": [
@@ -77631,28 +77372,10 @@
       "value": "Too many values in one filter. Choose fewer.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "search.error.in.required": [
-    {
-      "type": 0,
-      "value": "Choose at least one place to search.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "search.error.limit": [
     {
       "type": 0,
       "value": "You have as many saved searches as you can keep. Delete one on the Saved searches page first.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "search.error.name.required": [
-    {
-      "type": 0,
-      "value": "Enter a name.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "search.error.name.tooLong": [
-    {
-      "type": 0,
-      "value": "Use at most 100 characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.error.q.required": [
@@ -77671,12 +77394,6 @@
     {
       "type": 0,
       "value": "Too many words. Keep the most telling ones.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "search.error.to.beforeFrom": [
-    {
-      "type": 0,
-      "value": "The end date is before the start date.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.facet.source": [
@@ -77795,12 +77512,6 @@
     {
       "type": 0,
       "value": "Check the search words and filters.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "search.loadMore": [
-    {
-      "type": 0,
-      "value": "Show moreSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.origin": [
@@ -77992,20 +77703,6 @@
       "value": "Saved searchesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "search.savedPage.actionsFor": [
-    {
-      "type": 0,
-      "value": "Actions for "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "search.savedPage.colActions": [
     {
       "type": 0,
@@ -78028,20 +77725,6 @@
     {
       "type": 0,
       "value": "DeleteSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "search.savedPage.deleteFor": [
-    {
-      "type": 0,
-      "value": "Delete "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.savedPage.deleteLead": [
@@ -78184,20 +77867,6 @@
       "value": "RenameSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "search.savedPage.renameFor": [
-    {
-      "type": 0,
-      "value": "Rename "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "search.savedPage.renameLead": [
     {
       "type": 0,
@@ -78265,7 +77934,13 @@
   "search.savedPage.wordsLabel": [
     {
       "type": 0,
-      "value": "A name or wordsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search saved searchesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "search.savedPage.wordsPlaceholder": [
+    {
+      "type": 0,
+      "value": "Search name or words…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.searching": [
@@ -78606,6 +78281,24 @@
       "value": "New recovery codesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "security.mfa.newCodes.confirm": [
+    {
+      "type": 0,
+      "value": "Make new codesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "security.mfa.newCodes.text": [
+    {
+      "type": 0,
+      "value": "Your present recovery codes stop working at once, including any you wrote down or saved. Keep the new ones somewhere safe.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "security.mfa.newCodes.title": [
+    {
+      "type": 0,
+      "value": "Make new recovery codes?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "security.mfa.newDevice": [
     {
       "type": 0,
@@ -78646,12 +78339,6 @@
     {
       "type": 0,
       "value": "Current passwordSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "security.password.current.missing": [
-    {
-      "type": 0,
-      "value": "Enter your current password.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "security.password.lead": [
@@ -78726,6 +78413,18 @@
     {
       "type": 0,
       "value": "Sign out any device you do not recognise.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "security.sessions.none": [
+    {
+      "type": 0,
+      "value": "No devices signed in.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "security.sessions.none.lead": [
+    {
+      "type": 0,
+      "value": "Each device where you are signed in appears here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "security.sessions.notRecorded": [
@@ -78926,18 +78625,6 @@
       "value": "Toggle navigationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "signIn.code.missing": [
-    {
-      "type": 0,
-      "value": "Enter the 6-digit code from your app.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "signIn.email.missing": [
-    {
-      "type": 0,
-      "value": "Enter your email.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "signIn.key.copied": [
     {
       "type": 0,
@@ -78956,22 +78643,10 @@
       "value": "Could not copy. Select the key and copy it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "signIn.password.missing": [
-    {
-      "type": 0,
-      "value": "Enter your password.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "signIn.recovery.invalid": [
     {
       "type": 0,
       "value": "That recovery code is not valid, or it was used already. Check it and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "signIn.recovery.missing": [
-    {
-      "type": 0,
-      "value": "Enter one of your recovery codes.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "state.empty.clearFilters": [
@@ -79296,6 +78971,26 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "table.shownOf": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 2,
+      "value": "total",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " shownSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "table.sortBy": [
     {
       "type": 0,
@@ -79432,10 +79127,22 @@
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "timeInput.list": [
+    {
+      "type": 0,
+      "value": "TimesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "timeInput.notATime": [
     {
       "type": 0,
-      "value": "Not a time. Type it like 14:30.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Not a time. Type it like 14:30, or choose it in the list.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "timeInput.open": [
+    {
+      "type": 0,
+      "value": "Choose a timeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "timeInput.placeholder": [
@@ -79492,7 +79199,15 @@
   "upload.tooLarge": [
     {
       "type": 0,
-      "value": "This file is too large.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Too large. At most "
+    },
+    {
+      "type": 1,
+      "value": "size"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "upload.uploading": [
@@ -79820,13 +79535,13 @@
   "users.search": [
     {
       "type": 0,
-      "value": "Search by name or emailSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search usersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.search.placeholder": [
     {
       "type": 0,
-      "value": "Search by name or email…SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search name or email…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.selfNote": [
@@ -79889,12 +79604,6 @@
     {
       "type": 0,
       "value": "Show usersSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "users.taken": [
-    {
-      "type": 0,
-      "value": "An account with this email already exists.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.title": [
@@ -80461,6 +80170,24 @@
       "value": "ClosedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.calendar.col.actions": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.calendar.col.day": [
+    {
+      "type": 0,
+      "value": "DaySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.calendar.col.hours": [
+    {
+      "type": 0,
+      "value": "HoursSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.calendar.conflict": [
     {
       "type": 0,
@@ -80552,7 +80279,7 @@
   "workflows.calendar.lastDay": [
     {
       "type": 0,
-      "value": "Last day (for a range)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Last day of a rangeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.calendar.lead": [
@@ -80583,6 +80310,12 @@
     {
       "type": 0,
       "value": "No special days this month.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.calendar.noDays.lead": [
+    {
+      "type": 0,
+      "value": "Holidays and days with other hours in this month appear here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.calendar.noWorkingTime": [
@@ -80665,6 +80398,32 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.calendar.removeDay.confirm": [
+    {
+      "type": 0,
+      "value": "RemoveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.calendar.removeDay.text": [
+    {
+      "type": 0,
+      "value": "The day goes back to the usual working hours, for every due date counted from now. Its hours and note are not kept.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.calendar.removeDay.title": [
+    {
+      "type": 0,
+      "value": "Remove "
+    },
+    {
+      "type": 1,
+      "value": "day"
+    },
+    {
+      "type": 0,
+      "value": " from the calendar?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.calendar.removePeriod": [
@@ -81459,12 +81218,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.doa.sim.chooseInitiator": [
-    {
-      "type": 0,
-      "value": "Choose the initiator.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.doa.sim.groupNeeds": [
     {
       "type": 0,
@@ -81555,6 +81308,12 @@
     {
       "type": 0,
       "value": "Classification rankSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.sim.rankWhole": [
+    {
+      "type": 0,
+      "value": "Must be a whole number, 0 or more.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.sim.result": [
@@ -81659,6 +81418,18 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.doa.versions.none": [
+    {
+      "type": 0,
+      "value": "No versions yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.versions.none.lead": [
+    {
+      "type": 0,
+      "value": "Each version of the delegation of authority appears here once it is saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.doa.wasInForce": [
     {
       "type": 0,
@@ -81688,7 +81459,7 @@
   "workflows.field.description": [
     {
       "type": 0,
-      "value": "Description (optional)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "DescriptionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.field.fragment": [
@@ -81727,10 +81498,10 @@
       "value": "Go to WorkflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.keyTaken": [
+  "workflows.key.format": [
     {
       "type": 0,
-      "value": "A workflow with this key exists.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Lower-case letters, digits and dashes, starting with a letter.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.lead": [
@@ -81754,13 +81525,13 @@
   "workflows.list.filter": [
     {
       "type": 0,
-      "value": "Filter by name or keySSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search workflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.list.filter.placeholder": [
     {
       "type": 0,
-      "value": "Filter by name or key…SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search name or key…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.list.footer": [
@@ -81877,6 +81648,18 @@
       "value": "Move selectedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.migration.migrate.text": [
+    {
+      "type": 0,
+      "value": "They carry on under this version from the step they are at. This cannot be undone.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.migration.migrate.title": [
+    {
+      "type": 0,
+      "value": "Move the selected memos?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.migration.migrated": [
     {
       "type": 6,
@@ -81923,6 +81706,12 @@
     {
       "type": 0,
       "value": "No memos run on other versions.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.migration.none.lead": [
+    {
+      "type": 0,
+      "value": "Running memos on older versions of this workflow appear here, to move to this one.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.migration.preview": [
@@ -82115,12 +81904,6 @@
       "value": "It cannot change.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.queues.key.format": [
-    {
-      "type": 0,
-      "value": "Lower case letters, digits and dashes, starting with a letter.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.queues.key.hint": [
     {
       "type": 0,
@@ -82143,12 +81926,6 @@
     {
       "type": 0,
       "value": "No queues match.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.queues.refused.keyTaken": [
-    {
-      "type": 0,
-      "value": "A queue with this key exists.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.queues.save": [

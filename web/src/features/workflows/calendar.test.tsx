@@ -80,7 +80,7 @@ describe('business calendar (redesign E07 T9)', () => {
 
     expect(await screen.findByText('Time zone: Asia/Dhaka', {}, { timeout: 10_000 })).toBeInTheDocument()
     expect(screen.getAllByText('Not worked')).toHaveLength(5)
-    const special = (await screen.findByText('Victory Day')).closest('li') as HTMLElement
+    const special = (await screen.findByText('Victory Day')).closest('tr') as HTMLElement
     expect(special).toHaveTextContent('Closed')
     const grid = screen.getByRole('table', { name: /\d{4}/ })
     expect(within(grid).getByRole('button', { name: /, closed$/ })).toHaveTextContent('15')
@@ -146,7 +146,7 @@ describe('business calendar (redesign E07 T9)', () => {
       ),
     )
     await user.type(
-      screen.getByRole('textbox', { name: 'Last day (for a range)' }),
+      screen.getByRole('textbox', { name: /^Last day of a range/ }),
       `26/${thisMonth(26).slice(5, 7)}/${thisMonth(26).slice(0, 4)}`,
     )
     await user.tab()

@@ -1,11 +1,12 @@
-import { useId, type ReactNode } from 'react'
+import { createContext, useContext, useId, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import type { FacetView, SearchFacetsView } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { DatePicker } from '@/components/ui/date-picker'
+import { DateRangePicker } from '@/components/ui/date-range-picker'
 import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
+import { Field, FieldError } from '@/components/ui/field'
+import { formatFormError } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { FACETS, facetLabels, originLabels, sourceLabels, statusLabel, type NameOf } from './search-chips'
@@ -40,17 +41,12 @@ export function FilterFields({
   const { draft, change } = filter
   const descriptor = messageOf(filter, server)
   const message = (field: keyof FieldErrors) => {
-    const m = descriptor(field)
-    return m ? intl.formatMessage(m) : undefined
+    return formatFormError(intl, descriptor(field))
   }
-  const filters = descriptor('filters')
   return (
     <div className="flex flex-col gap-5">
-      {filters ? (
-        <p role="alert" className="text-xs font-medium text-destructive">
-          {intl.formatMessage(filters)}
-        </p>
-      ) : null}
+      {/* A problem with the filters as a whole (too many values), in the kit's look above them. */}
+      <FieldError>{message('filters')}</FieldError>
       {(() => {
         const options = facetOptions(facets?.source ?? [], draft.in).filter((o) => isSource(o.value))
         if (options.length < 2 && draft.in.length === 0 && !message('in')) return null
@@ -106,30 +102,17 @@ export function FilterFields({
           </Group>
         )
       })}
-      <Group legend={intl.formatMessage(sm.date)}>
-        <Field label={intl.formatMessage(sm.from)} error={message('from')}>
-          {(p) => (
-            <DatePicker
-              {...p}
-              value={draft.from}
-              onChange={(from) => {
-                change({ from })
-              }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(sm.to)} error={message('to')}>
-          {(p) => (
-            <DatePicker
-              {...p}
-              value={draft.to}
-              onChange={(to) => {
-                change({ to })
-              }}
-            />
-          )}
-        </Field>
-      </Group>
+      <Field label={intl.formatMessage(sm.date)} error={message('from') ?? message('to')}>
+        {(p) => (
+          <DateRangePicker
+            {...p}
+            value={{ from: draft.from, to: draft.to }}
+            onChange={(range) => {
+              change(range)
+            }}
+          />
+        )}
+      </Field>
       <Group legend={intl.formatMessage(sm.amount)}>
         <div className="grid grid-cols-2 gap-2">
           <Field label={intl.formatMessage(sm.amountMin)} error={message('amountMin')}>
@@ -188,8 +171,8 @@ export function FilterFields({
 }
 
 /**
- * The filters below 1024 px (design §4.1, E06-D2): a sheet (a tall bottom sheet on phones) with Clear and Show results.
- * Nothing searches until Show results; closing it otherwise keeps the search as it was.
+ * The filters below 1024 px (design §4.1, E06-D2): a sheet (a tall bottom sheet on phones) with Clear filters and Show
+ * results. Nothing searches until Show results; closing it otherwise keeps the search as it was.
  */
 export function FilterSheet({
   params,
@@ -219,7 +202,7 @@ export function FilterSheet({
       footer={
         <>
           <Button variant="outline" onClick={filter.clear}>
-            {intl.formatMessage(sm.clear)}
+            {intl.formatMessage(sm.clearFilters)}
           </Button>
           <Button
             onClick={() => {
@@ -246,20 +229,28 @@ function facetOptions(values: FacetView[], chosen: string[]): { value: string; l
   return [...values, ...chosen.filter((c) => !listed.has(c)).map((value) => ({ value }))]
 }
 
+/**
+ * A group of filters under its legend; its error in the kit's look under it (owner feedback 2026-12-19), which each box
+ * in it names (`aria-describedby`) and turns red with (`aria-invalid`, through [GroupError]).
+ */
 function Group({ legend, error, children }: { legend: string; error?: string; children: ReactNode }) {
   const id = useId()
   return (
-    <fieldset aria-describedby={error ? id : undefined} className="flex min-w-0 flex-col gap-1">
-      <legend className="mb-1.5 text-[0.8125rem] font-semibold">{legend}</legend>
-      {children}
-      {error ? (
-        <p id={id} className="text-xs font-medium text-destructive">
-          {error}
-        </p>
-      ) : null}
+    <fieldset
+      data-slot="field"
+      data-invalid={error ? '' : undefined}
+      aria-describedby={error ? id : undefined}
+      className="flex min-w-0 flex-col gap-1"
+    >
+      <legend className="mb-1.5 text-meta font-semibold">{legend}</legend>
+      <GroupError.Provider value={error ? id : undefined}>{children}</GroupError.Provider>
+      <FieldError id={id}>{error}</FieldError>
     </fieldset>
   )
 }
+
+/** The id of the error of the [Group] around a box, while it has one. */
+const GroupError = createContext<string | undefined>(undefined)
 
 /** A checkbox row: the value, and its count at the end (read as "In review (3)"). */
 function CheckRow({
@@ -275,9 +266,16 @@ function CheckRow({
   onChange: (checked: boolean) => void
   children: ReactNode
 }) {
+  const errorId = useContext(GroupError)
   return (
-    <label className="-mx-1.5 flex min-h-[1.875rem] cursor-pointer items-center gap-2 rounded-md px-1.5 text-[0.8125rem] hover:bg-accent touch:min-h-11">
-      <Checkbox checked={checked} onCheckedChange={onChange} aria-label={name} />
+    <label className="-mx-1.5 flex min-h-[1.875rem] cursor-pointer items-center gap-2 rounded-md px-1.5 text-meta hover:bg-accent touch:min-h-11">
+      <Checkbox
+        checked={checked}
+        onCheckedChange={onChange}
+        aria-label={name}
+        aria-describedby={errorId}
+        aria-invalid={errorId ? true : undefined}
+      />
       <span className="min-w-0 flex-1 break-words">{children}</span>
       {count === undefined ? null : (
         <span aria-hidden="true" className="text-xs text-muted-foreground tabular-nums">

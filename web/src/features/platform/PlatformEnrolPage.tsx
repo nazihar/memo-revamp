@@ -1,15 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useRef, useState, type SyntheticEvent } from 'react'
+import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { acceptPlatformEnrolment, lookUpPlatformEnrolment } from '@/api/generated/sdk.gen'
 import type { PlatformEnrolment, PlatformSession } from '@/api/generated/types.gen'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
-import { FormRefusal, formMessages } from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
+import { all, atLeast, FormRefusal, required, useAppForm, useFormSubmit, type Refusal } from '@/components/ui/form'
 import { AuthHeading } from '@/features/auth/AuthLayout'
 import { takeLinkToken } from '@/features/auth/link-token'
 import { pm } from './platform-messages'
@@ -78,41 +76,25 @@ function PasswordStep({
   onExpired: () => void
 }) {
   const intl = useIntl()
-  const [password, setPassword] = useState('')
-  const [fieldError, setFieldError] = useState<string>()
-  const [notDone, setNotDone] = useState<string>()
-  const [busy, setBusy] = useState(false)
-  const field = useRef<HTMLInputElement>(null)
+  // On the kit's form (owner feedback 2026-12-19): "Required." or "At least 15 characters." on submit, then as the
+  // person types; a password the server refuses says why under the field; other refusals are "Not done".
+  const form = useAppForm({ defaultValues: { password: '' } })
+  const { ref, submit, busy, notDone } = useFormSubmit(form)
 
-  const submit = async (e: SyntheticEvent) => {
-    e.preventDefault()
-    if (busy) return
-    setNotDone(undefined)
-    const problem =
-      password === ''
-        ? intl.formatMessage(formMessages.required)
-        : password.length < MIN_PASSWORD
-          ? intl.formatMessage(sm.linkWeak)
-          : undefined
-    setFieldError(problem)
-    if (problem) {
-      field.current?.focus()
-      return
-    }
-    setBusy(true)
+  const accept = async ({ password }: { password: string }): Promise<Refusal | undefined> => {
     try {
       const { data } = await acceptPlatformEnrolment({ body: { token, password }, throwOnError: true })
       onAccepted(data)
+      return undefined
     } catch (err) {
       const fields = isProblem(err) ? (err.errors ?? []).map((p) => p.field) : []
-      if (fields.includes('token')) onExpired()
-      else if (fields.includes('password')) {
-        // The link stays valid until a password is accepted.
-        setFieldError(intl.formatMessage(sm.linkWeak))
-        field.current?.focus()
-      } else setNotDone(intl.formatMessage(problemType(err) === PROBLEM.rateLimited ? sm.tooMany : pm.failed))
-    } finally {
-      setBusy(false)
+      if (fields.includes('token')) {
+        onExpired()
+        return {}
+      }
+      // The link stays valid until a password is accepted.
+      if (fields.includes('password')) return { fields: { password: intl.formatMessage(sm.linkWeak) } }
+      return intl.formatMessage(problemType(err) === PROBLEM.rateLimited ? sm.tooMany : pm.failed)
     }
   }
 
@@ -122,23 +104,26 @@ function PasswordStep({
         title={intl.formatMessage(sm.linkTitle)}
         lead={intl.formatMessage(smv.linkLead, { name: enrolment.displayName, email: enrolment.email })}
       />
-      <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-        <FormRefusal sentences={notDone ? [notDone] : []} />
-        <Field label={intl.formatMessage(sm.linkPassword)} required error={fieldError}>
-          {(p) => (
-            <Input
-              {...p}
-              ref={field}
-              name="new-password"
+      <form
+        ref={ref}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          void submit(accept)
+        }}
+        className="flex flex-col gap-4"
+      >
+        <form.AppField name="password" validators={{ onDynamic: all(required, atLeast(MIN_PASSWORD)) }}>
+          {(field) => (
+            <field.TextField
+              label={intl.formatMessage(sm.linkPassword)}
+              required
               type="password"
               autoComplete="new-password"
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value)
-              }}
             />
           )}
-        </Field>
+        </form.AppField>
+        <FormRefusal sentences={notDone} />
         <Button type="submit" size="lg" aria-busy={busy || undefined}>
           {intl.formatMessage(sm.linkSubmit)}
         </Button>

@@ -22,7 +22,7 @@ export function MinutesToRead({ meetings }: { meetings: MeetingSummaryResponse[]
   if (!due.length) return null
   return (
     <section aria-labelledby="my-minutes" className="flex flex-col gap-2">
-      <h2 id="my-minutes" className="flex items-center gap-2 text-[0.9375rem] font-semibold">
+      <h2 id="my-minutes" className="flex items-center gap-2 text-base font-semibold">
         <FileText aria-hidden="true" className="size-4" />
         {intl.formatMessage(tm.title)}
       </h2>

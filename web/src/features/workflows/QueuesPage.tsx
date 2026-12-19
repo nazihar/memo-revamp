@@ -10,11 +10,12 @@ import { AdminList, RowMenu } from '@/components/admin/AdminList'
 import type { DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
-import { formatFormError, required, useAppForm, type Refusal } from '@/components/ui/form'
+import { all, atMost, formatFormError, formMessages, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
 import { memberValues } from '@/features/admin/lists/lists-messages'
 import { MemberChips, MembersField, type Member } from '@/features/admin/lists/members'
+import { wm } from './workflow-messages'
 
 const m = defineMessages({
   title: { id: 'workflows.queues.title', defaultMessage: 'Queues' },
@@ -46,11 +47,6 @@ const m = defineMessages({
   },
   keyFixed: { id: 'workflows.queues.key.fixed', defaultMessage: 'It cannot change.' },
   name: { id: 'workflows.queues.name', defaultMessage: 'Name' },
-  keyFormat: {
-    id: 'workflows.queues.key.format',
-    defaultMessage: 'Lower case letters, digits and dashes, starting with a letter.',
-  },
-  KEY_TAKEN: { id: 'workflows.queues.refused.keyTaken', defaultMessage: 'A queue with this key exists.' },
   failed: { id: 'workflows.queues.failed', defaultMessage: 'That did not work. Try again.' },
   conflict: { id: 'workflows.queues.conflict', defaultMessage: 'Someone changed this queue meanwhile. Open it again.' },
   cancel: { id: 'workflows.queues.cancel', defaultMessage: 'Cancel' },
@@ -172,7 +168,7 @@ export function QueuesPage() {
       <PageHeader
         title={<span id="queues-title">{intl.formatMessage(m.title)}</span>}
         description={intl.formatMessage(m.lead)}
-        actions={rows.length > 0 ? addButton : undefined}
+        actions={addButton}
       />
       <AdminList
         caption={intl.formatMessage(m.caption)}
@@ -242,7 +238,7 @@ function QueueDialog({
 
   const refusal = (problem: unknown): Refusal => {
     const p = isProblem(problem) ? problem : undefined
-    if (p?.reason === 'KEY_TAKEN') return { fields: { key: intl.formatMessage(m.KEY_TAKEN) } }
+    if (p?.reason === 'KEY_TAKEN') return { fields: { key: intl.formatMessage(formMessages.taken) } }
     if (p?.status === 412 || p?.status === 409) return intl.formatMessage(m.conflict)
     if (p?.errors?.length) return { fields: Object.fromEntries(p.errors.map((e) => [e.field, e.message])) }
     return intl.formatMessage(m.failed)
@@ -261,8 +257,8 @@ function QueueDialog({
       onSubmit={save}
       onClose={onClose}
     >
-      <form.AppField name="name" validators={{ onDynamic: required }}>
-        {(field) => <field.TextField label={intl.formatMessage(m.name)} required maxLength={200} autoComplete="off" />}
+      <form.AppField name="name" validators={{ onDynamic: all(required, atMost(200)) }}>
+        {(field) => <field.TextField label={intl.formatMessage(m.name)} required autoComplete="off" />}
       </form.AppField>
       {queue ? (
         <div className="flex flex-col gap-0.5 text-sm">
@@ -274,7 +270,7 @@ function QueueDialog({
         <form.AppField
           name="key"
           validators={{
-            onDynamic: ({ value }) => required({ value }) ?? (KEY.test(value) ? undefined : m.keyFormat),
+            onDynamic: all(required, atMost(100), ({ value }) => (KEY.test(String(value)) ? undefined : wm.keyFormat)),
           }}
         >
           {(field) => (
@@ -282,7 +278,6 @@ function QueueDialog({
               label={intl.formatMessage(m.key)}
               hint={intl.formatMessage(m.keyHint)}
               required
-              maxLength={100}
               autoComplete="off"
               dir="ltr"
             />

@@ -7,21 +7,18 @@ import { listSavedSearchesQueryKey } from '@/api/generated/@tanstack/react-query
 import { createSavedSearch } from '@/api/generated/sdk.gen'
 import { isProblem } from '@/api/http'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { type Refusal, useAppForm } from '@/components/ui/form'
+import { all, atMost, formatFormError, required, type Refusal, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { cn } from '@/lib/utils'
 import { summaryOf, type NameOf, type SummaryPart } from './search-chips'
 import { sm, smv } from './search-messages'
 import { criteriaOf, type SearchParams } from './search-params'
-import { saveProblem } from './search-problems'
-
-/** The longest name the server keeps (research Q8): the field stops there and counts up to it. */
-const NAME_MAX = 100
+import { NAME_MAX, saveProblem } from './search-problems'
 
 /**
- * A dialog that asks for a saved search's name (the kit's FormDialog): the name with its "n / 100" counter, then
- * whatever the caller adds. Refusals (a bad name, a change elsewhere) show at the field; [onSave] may answer a refusal
+ * A dialog that asks for a saved search's name (the kit's FormDialog): the name with its "n / 100" counter (the limit is
+ * the kit's "At most 100 characters.", nothing is cut short), then whatever the caller adds. Refusals (a bad name, a change elsewhere) show at the field; [onSave] may answer a refusal
  * of its own to keep the dialog open.
  */
 export function NameDialog({
@@ -52,7 +49,7 @@ export function NameDialog({
       description={description}
       submitLabel={submitLabel}
       cancelLabel={intl.formatMessage(sm.cancel)}
-      problemMessage={(problem) => ({ fields: { name: intl.formatMessage(saveProblem(problem)) } })}
+      problemMessage={(problem) => ({ fields: { name: formatFormError(intl, saveProblem(problem)) ?? '' } })}
       onSubmit={async ({ name }) => {
         const refusal = await onSave(name.trim())
         if (refusal !== undefined) return refusal
@@ -60,19 +57,10 @@ export function NameDialog({
       }}
       onClose={onClose}
     >
-      <form.AppField
-        name="name"
-        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(sm.nameRequired)) }}
-      >
+      <form.AppField name="name" validators={{ onDynamic: all(required, atMost(NAME_MAX)) }}>
         {(field) => (
           <div className="flex flex-col gap-1">
-            <field.TextField
-              label={intl.formatMessage(sm.name)}
-              required
-              hint={hint}
-              maxLength={NAME_MAX}
-              autoComplete="off"
-            />
+            <field.TextField label={intl.formatMessage(sm.name)} required hint={hint} autoComplete="off" />
             <p className="text-end text-xs text-muted-foreground tabular-nums">
               {intl.formatMessage(smv.counter, { count: field.state.value.length, max: NAME_MAX })}
             </p>

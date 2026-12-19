@@ -11,11 +11,15 @@ import type {
   MinutesResponse,
 } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
+import { formatFormError, formMessages } from '@/components/ui/form'
 import { fullName } from '@/features/meetings/shared'
 import { mn, mnv } from './messages'
 
 export type Minutes = MinutesResponse
 export type Stage = MinutesResponse['state']
+
+/** The most people asked for comments at a time (the server's `MinutesSteps.MAX_ASKED`). */
+export const MAX_ASKED = 20
 
 /** The stages in which readers have a copy to read (the server's `mayReadCopy`, as a set). */
 export const READ_STAGES: Stage[] = ['CIRCULATED', 'AWAITING_CHAIR', 'APPROVED']
@@ -153,21 +157,31 @@ export function refusal(intl: IntlShape, problem: unknown): string {
   if (isProblem(problem) && problem.status === 412) return intl.formatMessage(mn.stale)
   if (isProblem(problem) && problem.status === 403) return intl.formatMessage(mn.forbidden)
   if (isProblem(problem) && problem.status === 422 && problem.errors?.length) {
-    return problem.errors.map((e) => fieldWords(intl, e.code)).join(' ')
+    return problem.errors.map((e) => fieldWords(intl, e.code, e.message, e.field)).join(' ')
   }
   return intl.formatMessage(mn.failed)
 }
 
-/** A field problem's code in words. */
-export function fieldWords(intl: IntlShape, code: string | undefined): string {
+/**
+ * A field problem's code in the kit's words (owner feedback 2026-12-19): an empty field "Required.", a long one "At most
+ * 1,000 characters." with the limit read from the server's own sentence ([message]: "At most 1000 characters."). The
+ * forms check the same rules first, so these are rarely seen.
+ */
+export function fieldWords(intl: IntlShape, code: string | undefined, message?: string, field?: string): string {
   switch (code) {
-    case 'LENGTH':
-      return intl.formatMessage(mn.tooLong)
+    case 'LENGTH': {
+      const max = /(\d[\d,]*) characters/.exec(message ?? '')?.[1]
+      return max
+        ? (formatFormError(intl, { ...formMessages.atMost, values: { max: Number(max.replace(/,/g, '')) } }) ?? '')
+        : intl.formatMessage(mn.failed)
+    }
     case 'REASON_REQUIRED':
-      return intl.formatMessage(mn.reasonRequired)
     case 'TEXT_REQUIRED':
-      return intl.formatMessage(mn.writeSuggestion)
+      return intl.formatMessage(formMessages.required)
     case 'RANGE':
+      // "Ask 1 to 20 people", "Name at least one item": the forms check both first.
+      if (field === 'userIds') return intl.formatMessage(mnv.askTooMany, { max: MAX_ASKED })
+      if (field === 'itemIds') return intl.formatMessage(formMessages.required)
       return intl.formatMessage(mn.dateRange)
     case 'NOT_CLEARED':
       return intl.formatMessage(mn.askNotCleared)
@@ -179,7 +193,7 @@ export function fieldWords(intl: IntlShape, code: string | undefined): string {
 /** Field problems of a 422 by field, in words (empty for any other problem). */
 export function fieldProblems(intl: IntlShape, problem: unknown): Record<string, string> {
   if (!isProblem(problem) || problem.status !== 422 || !problem.errors?.length) return {}
-  return Object.fromEntries(problem.errors.map((e) => [e.field, fieldWords(intl, e.code)]))
+  return Object.fromEntries(problem.errors.map((e) => [e.field, fieldWords(intl, e.code, e.message, e.field)]))
 }
 
 /** The work's failure code in words. */

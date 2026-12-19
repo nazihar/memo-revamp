@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient, type InfiniteData, type Query } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { CheckCheck, Settings } from 'lucide-react'
+import { Bell, CheckCheck, Settings } from 'lucide-react'
 import { useIntl } from 'react-intl'
 import {
   getMyUnreadCountOptions,
@@ -9,17 +9,21 @@ import {
 } from '@/api/generated/@tanstack/react-query.gen'
 import { markAllNotificationsRead, markNotificationRead } from '@/api/generated/sdk.gen'
 import type { NotificationPage, NotificationView } from '@/api/generated/types.gen'
+import { ListFooter } from '@/components/page/ListFooter'
+import { useShownNote } from '@/components/page/list-footer-messages'
 import { PageHeader } from '@/components/page/PageHeader'
 import { EmptyState, LoadingState, pageStateFor } from '@/components/page/States'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { ListFilters } from '@/features/inbox/ListFilters'
 import { groupByDay } from '@/lib/day-groups'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { categoryLabel, nm, np, npv } from './notification-messages'
 import { NotificationRow } from './NotificationRow'
-import { CATEGORIES, type Category, type NotificationsSearch } from './notifications-search'
+import { CATEGORIES, type NotificationsSearch } from './notifications-search'
+import { Count } from '@/components/ui/count'
 
 const GROUP_TITLE = { today: np.today, yesterday: np.yesterday, thisWeek: np.thisWeek, older: np.older } as const
 
@@ -38,16 +42,18 @@ function isOtherList(query: Query): boolean {
 }
 
 /**
- * `/notifications` (redesign E06 §4.2): my notifications, newest first, in day groups. All and Unread are tabs and the
- * categories chips, combined, both in the address (`?show=unread&category=…`); the server filters (E06-a). Each row
- * has its second line from the server's context (E06-b) and Mark as read; Show more by cursor, 50 at a time (25 on
- * phones). On phones the tabs are pills and the categories one scrolling row of pills.
+ * `/notifications` (redesign E06 §4.2): my notifications, newest first, in day groups. All and Unread are tabs and Kind
+ * a filter of the list kit (owner feedback 2026-12-19: `ListFilters`, so phones get the Filters sheet), combined, both
+ * in the address (`?show=unread&category=…`); the server filters (E06-a). Each row has its second line from the
+ * server's context (E06-b) and Mark as read; the last group ends in the list's foot (`ListFooter`) with Show more by
+ * cursor, 50 at a time (25 on phones). On phones the tabs are pills.
  */
 export function NotificationsPage({ search }: { search: NotificationsSearch }) {
   const intl = useIntl()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const phone = usePhone()
+  const shownNote = useShownNote()
   const unreadOnly = search.show === 'unread'
   const category = search.category
   const list = useShowMore(
@@ -109,45 +115,32 @@ export function NotificationsPage({ search }: { search: NotificationsSearch }) {
         {unreadCount > 0 ? (
           <>
             {' '}
-            <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-chip px-1.5 text-[11px] font-medium text-text-2">
-              {intl.formatNumber(unreadCount)}
-            </span>
+            <Count>{intl.formatNumber(unreadCount)}</Count>
           </>
         ) : null}
       </TabsTrigger>
     </TabsList>
   )
-  const chip = (value: Category | undefined) => {
-    const on = category === value
-    return (
-      <button
-        key={value ?? 'all'}
-        type="button"
-        aria-pressed={on}
-        onClick={() => {
-          go({ ...search, category: value })
-        }}
-        className={cn(
-          'inline-flex shrink-0 items-center rounded-full border font-medium whitespace-nowrap touch:min-h-11',
-          phone ? 'h-9 px-3.5 text-[13px]' : 'h-7 px-2.5 text-xs',
-          on
-            ? 'border-primary bg-primary text-primary-foreground'
-            : 'border-border bg-background text-text-2 hover:bg-hover',
-        )}
-      >
-        {value ? categoryLabel(intl, value) : intl.formatMessage(np.allKinds)}
-      </button>
-    )
-  }
   const kinds = (
-    <div
-      role="group"
-      aria-label={intl.formatMessage(np.kind)}
-      className={cn('flex gap-1.5', phone ? 'no-scrollbar max-w-full overflow-x-auto' : 'flex-wrap')}
-    >
-      {chip(undefined)}
-      {CATEGORIES.map((c) => chip(c))}
-    </div>
+    <ListFilters
+      label={intl.formatMessage(np.filtersLabel)}
+      filters={[
+        {
+          id: 'kind',
+          label: intl.formatMessage(np.kind),
+          kind: 'one',
+          options: CATEGORIES.map((c) => ({ value: c, label: categoryLabel(intl, c) })),
+          value: category ? [category] : [],
+          onChange: (values) => {
+            go({ ...search, category: CATEGORIES.find((c) => c === values[values.length - 1]) })
+          },
+        },
+      ]}
+      showLabel={intl.formatMessage(np.showNotifications)}
+      onClear={() => {
+        go({ ...search, category: undefined })
+      }}
+    />
   )
 
   const emptyTitle = category
@@ -159,43 +152,54 @@ export function NotificationsPage({ search }: { search: NotificationsSearch }) {
     ) : list.table.state === 'error' ? (
       pageStateFor(list.query.error, { onRetry: () => void list.query.refetch() })
     ) : items.length === 0 ? (
-      <EmptyState title={emptyTitle} description={intl.formatMessage(np.emptyLead)} />
+      <EmptyState
+        icon={Bell}
+        title={emptyTitle}
+        description={intl.formatMessage(np.emptyLead)}
+        {...(category
+          ? {
+              onClearFilters: () => {
+                go({ ...search, category: undefined })
+              },
+            }
+          : {})}
+      />
     ) : (
       <div className="flex flex-col gap-4">
-        {groups.map(({ group, items: rows }) => {
+        {groups.map(({ group, items: rows }, index) => {
           const headingId = `notifications-${group}`
           return (
             <section key={group} aria-labelledby={headingId} className="flex flex-col gap-1.5">
               <h2 id={headingId} className="px-1 text-xs font-medium text-muted-foreground">
                 {intl.formatMessage(GROUP_TITLE[group])}
               </h2>
-              <ul className="flex flex-col divide-y divide-hover overflow-hidden rounded-[10px] border bg-card">
-                {rows.map((item) => (
-                  <li key={item.id}>
-                    <NotificationRow
-                      item={item}
-                      group={group}
-                      phone={phone}
-                      onOpen={() => void markOne(item)}
-                      onMarkRead={() => void markOne(item)}
-                    />
-                  </li>
-                ))}
-              </ul>
+              <div className="overflow-hidden rounded-[10px] border bg-card">
+                <ul className="flex flex-col divide-y divide-hover">
+                  {rows.map((item) => (
+                    <li key={item.id}>
+                      <NotificationRow
+                        item={item}
+                        group={group}
+                        phone={phone}
+                        onOpen={() => void markOne(item)}
+                        onMarkRead={() => void markOne(item)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+                {index === groups.length - 1 ? (
+                  <ListFooter
+                    note={shownNote(items.length)}
+                    hasMore={list.table.more.hasMore}
+                    loading={list.table.more.loading}
+                    failed={list.table.more.failed ?? false}
+                    onShowMore={list.table.more.onShowMore}
+                  />
+                ) : null}
+              </div>
             </section>
           )
         })}
-        {list.table.more.hasMore ? (
-          <div className="flex justify-center">
-            <Button
-              variant="outline"
-              aria-busy={list.table.more.loading || undefined}
-              onClick={list.table.more.onShowMore}
-            >
-              {intl.formatMessage(nm.loadMore)}
-            </Button>
-          </div>
-        ) : null}
       </div>
     )
 
@@ -235,7 +239,7 @@ export function NotificationsPage({ search }: { search: NotificationsSearch }) {
         }}
         className="gap-4"
       >
-        <div className={cn('flex gap-2', phone ? 'flex-col' : 'flex-wrap items-center justify-between')}>
+        <div className={cn('flex gap-2', phone ? 'flex-col items-start' : 'flex-wrap items-center')}>
           {views}
           {kinds}
         </div>

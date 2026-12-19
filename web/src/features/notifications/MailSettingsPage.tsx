@@ -19,7 +19,7 @@ import { useShowMore } from '@/components/page/use-show-more'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { formMessages, required, useAppForm, type Refusal } from '@/components/ui/form'
+import { all, between, email, formMessages, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { sm, smv } from '@/features/admin/settings-messages'
@@ -155,7 +155,7 @@ function ServerCard({ current }: { current: MailSettingsView | undefined }) {
         <dl className="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex min-w-0 flex-col gap-0.5">
             <dt className="text-xs font-medium text-muted-foreground">{intl.formatMessage(sm.serverLabel)}</dt>
-            <dd dir="ltr" className="m-0 truncate text-start font-mono text-[0.8125rem]">
+            <dd dir="ltr" className="m-0 truncate text-start font-mono text-meta">
               {address}
             </dd>
           </div>
@@ -173,7 +173,7 @@ function ServerCard({ current }: { current: MailSettingsView | undefined }) {
           {current.username ? (
             <div className="flex min-w-0 flex-col gap-0.5">
               <dt className="text-xs font-medium text-muted-foreground">{intl.formatMessage(sm.userLabel)}</dt>
-              <dd dir="ltr" className="m-0 truncate text-start font-mono text-[0.8125rem]">
+              <dd dir="ltr" className="m-0 truncate text-start font-mono text-meta">
                 {current.username}
               </dd>
             </div>
@@ -297,7 +297,7 @@ function ServerDialog({ current, onClose }: { current: MailSettingsView | undefi
         <form.AppField name="host" validators={{ onDynamic: required }}>
           {(field) => <field.TextField label={intl.formatMessage(nm.mailHost)} required autoComplete="off" dir="ltr" />}
         </form.AppField>
-        <form.AppField name="port" validators={{ onDynamic: required }}>
+        <form.AppField name="port" validators={{ onDynamic: all(required, between(1, 65535)) }}>
           {(field) => (
             <field.TextField label={intl.formatMessage(nm.mailPort)} required inputMode="numeric" dir="ltr" />
           )}
@@ -308,37 +308,26 @@ function ServerDialog({ current, onClose }: { current: MailSettingsView | undefi
         {(field) => (
           <field.RadioField
             label={intl.formatMessage(nm.mailTls)}
-            required
             options={TLS_MODES.map(([value, label]) => ({ value, label: intl.formatMessage(label) }))}
           />
         )}
       </form.AppField>
-      <form.AppField name="fromAddress" validators={{ onDynamic: required }}>
+      <form.AppField name="fromAddress" validators={{ onDynamic: all(required, email) }}>
         {(field) => <field.TextField label={intl.formatMessage(nm.mailFromAddress)} required type="email" dir="ltr" />}
       </form.AppField>
       <form.AppField name="fromName">
-        {(field) => (
-          <field.TextField
-            label={intl.formatMessage(nm.mailFromName)}
-            optionalLabel={intl.formatMessage(nm.optional)}
-          />
-        )}
+        {(field) => <field.TextField label={intl.formatMessage(nm.mailFromName)} optional />}
       </form.AppField>
       <form.AppField name="username">
         {(field) => (
-          <field.TextField
-            label={intl.formatMessage(nm.mailUsername)}
-            optionalLabel={intl.formatMessage(nm.optional)}
-            autoComplete="off"
-            dir="ltr"
-          />
+          <field.TextField label={intl.formatMessage(nm.mailUsername)} optional autoComplete="off" dir="ltr" />
         )}
       </form.AppField>
       <form.AppField name="password">
         {(field) => (
           <field.TextField
             label={intl.formatMessage(nm.mailPassword)}
-            optionalLabel={intl.formatMessage(nm.optional)}
+            optional
             hint={current?.passwordSet ? intl.formatMessage(nm.mailPasswordKeep) : undefined}
             type="password"
             autoComplete="new-password"
@@ -383,7 +372,12 @@ function MailLog() {
     (limit) => getMailLogInfiniteOptions({ query: { limit, status } }),
     (page) => ({ items: page.entries, next: page.nextCursor }),
   )
-  // The Failed tab's count: the first page's total of the failed emails (E07-c).
+  // The tabs' counts: the first page's total of all the emails and of the failed ones (E07-c; owner feedback
+  // 2026-12-19: every tab or none).
+  const total = useQuery({
+    ...getMailLogOptions({ query: { limit: 1 } }),
+    select: (page) => page.total ?? undefined,
+  })
   const failed = useQuery({
     ...getMailLogOptions({ query: { limit: 1, status: 'FAILED' } }),
     select: (page) => page.total ?? undefined,
@@ -394,7 +388,7 @@ function MailLog() {
       phone: 'title',
       header: intl.formatMessage(nm.colTo),
       cell: ({ row }) => (
-        <span dir="ltr" className="font-mono text-[0.8125rem]">
+        <span dir="ltr" className="font-mono text-meta">
           {row.original.to}
         </span>
       ),
@@ -411,7 +405,7 @@ function MailLog() {
       header: intl.formatMessage(nm.colStatus),
       cell: ({ row }) => (
         <span className="flex flex-wrap items-center gap-2">
-          <Badge tone={row.original.status === 'SENT' ? 'ok' : row.original.status === 'FAILED' ? 'danger' : 'neutral'}>
+          <Badge tone={row.original.status === 'SENT' ? 'ok' : row.original.status === 'FAILED' ? 'danger' : 'info'}>
             {statusLabel(intl, row.original.status)}
           </Badge>
           {row.original.smtpCode ? (
@@ -446,7 +440,7 @@ function MailLog() {
             setTab(value as LogTab)
           },
           items: [
-            { value: 'all', label: intl.formatMessage(sm.tabAll) },
+            { value: 'all', label: intl.formatMessage(sm.tabAll), count: total.data },
             { value: 'failed', label: intl.formatMessage(sm.tabFailed), count: failed.data },
           ],
         }}

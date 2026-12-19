@@ -40,8 +40,8 @@ const m = defineMessages({
   tabInUse: { id: 'patterns.adminKit.tab.inUse', defaultMessage: 'In use' },
   tabOff: { id: 'patterns.adminKit.tab.off', defaultMessage: 'Switched off' },
   show: { id: 'patterns.adminKit.show', defaultMessage: 'Show' },
-  filter: { id: 'patterns.adminKit.filter', defaultMessage: 'Filter by name or code' },
-  filterPlaceholder: { id: 'patterns.adminKit.filter.placeholder', defaultMessage: 'Filter by name or code…' },
+  filter: { id: 'patterns.adminKit.filter', defaultMessage: 'Search memo types' },
+  filterPlaceholder: { id: 'patterns.adminKit.filter.placeholder', defaultMessage: 'Search name or code…' },
   colName: { id: 'patterns.adminKit.col.name', defaultMessage: 'Name' },
   colCode: { id: 'patterns.adminKit.col.code', defaultMessage: 'Code' },
   colStatus: { id: 'patterns.adminKit.col.status', defaultMessage: 'Status' },
@@ -182,7 +182,7 @@ function DemoList() {
   ]
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="text-base font-semibold">{intl.formatMessage(m.list)}</h3>
+      <h3 className="text-sm font-semibold">{intl.formatMessage(m.list)}</h3>
       <label className="flex items-center gap-2 text-sm">
         <Switch checked={nothing} onCheckedChange={setNothing} />
         {intl.formatMessage(m.emptyList)}
@@ -290,7 +290,7 @@ function DemoEditor() {
   ]
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="text-base font-semibold">{intl.formatMessage(m.editor)}</h3>
+      <h3 className="text-sm font-semibold">{intl.formatMessage(m.editor)}</h3>
       <div className="flex flex-wrap items-center gap-4">
         <Tabs
           value={state}
@@ -386,13 +386,13 @@ export function AdminKitSection() {
   return (
     <section aria-labelledby="patterns-admin-kit" className="flex flex-col gap-6">
       <div>
-        <h2 id="patterns-admin-kit" className="text-lg font-semibold">
+        <h2 id="patterns-admin-kit" className="text-base font-semibold">
           {intl.formatMessage(m.title)}
         </h2>
         <p className="text-sm text-muted-foreground">{intl.formatMessage(m.lead)}</p>
       </div>
       <div className="flex flex-col gap-3">
-        <h3 className="text-base font-semibold">{intl.formatMessage(m.links)}</h3>
+        <h3 className="text-sm font-semibold">{intl.formatMessage(m.links)}</h3>
         <SectionLinksNav
           label={intl.formatMessage(m.people)}
           links={[

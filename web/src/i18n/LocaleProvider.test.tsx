@@ -103,18 +103,18 @@ describe('catalogue parts (redesign E06 T1)', () => {
     expect(partsForPath('/login/enrol-mfa')).toEqual(['signIn'])
     expect(partsForPath('/reset-password')).toEqual(['signIn'])
     expect(partsForPath('/invitation')).toEqual(['signIn'])
-    expect(partsForPath('/me/security')).toEqual(['mySecurity', 'signIn'])
-    expect(partsForPath('/org')).toEqual(['org'])
-    expect(partsForPath('/org/positions/p1')).toEqual(['org'])
+    expect(partsForPath('/me/security')).toEqual(['mySecurity', 'listKit', 'signIn'])
+    expect(partsForPath('/org')).toEqual(['listKit', 'org'])
+    expect(partsForPath('/org/positions/p1')).toEqual(['listKit', 'org'])
     // The status page left the app for the operator console (ADR-0016 amendment 2026-12-12), its words with it.
     expect(partsForPath('/status')).toEqual([])
     expect(partsForPath('/platform/status')).toContain('platform')
-    expect(partsForPath('/notifications')).toEqual(['notificationKinds'])
-    expect(partsForPath('/me/notifications')).toEqual(['notificationSettings'])
-    // No other page asks for them.
+    expect(partsForPath('/notifications')).toEqual(['notificationKinds', 'listKit'])
+    expect(partsForPath('/me/notifications')).toEqual(['listKit', 'notificationSettings'])
+    // Every page with a list loads the list kit's words (owner feedback 2026-12-19). No other page asks for these.
     expect(partsForPath('/')).toEqual(['meetings', 'meetingReplies', 'home'])
     expect(partsForPath('/memos/m1')).not.toContain('signIn')
-    expect(partsForPath('/me/meetings')).toEqual(['meetings', 'meetingReplies', 'minutesToRead'])
+    expect(partsForPath('/me/meetings')).toEqual(['meetings', 'meetingReplies', 'minutesToRead', 'listKit'])
     expect(partsForPath('/organisation')).toEqual([])
     // The gallery shows the recovery code list.
     expect(partsForPath('/patterns')).toContain('signIn')

@@ -44,6 +44,7 @@ import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { bm, bmv } from './builder/builder-messages'
 import { ChangesView } from './builder/ChangesView'
+import { checkDefinition, checkedFieldLabel } from './builder/checks'
 import { asDefinition } from './builder/definition'
 import { DefinitionDiagram } from './builder/DefinitionDiagram'
 import { stepName } from './builder/describe'
@@ -56,6 +57,7 @@ import { useBuilder, useLiveValidation } from './builder/useBuilder'
 import { DefinitionMigration } from './DefinitionMigration'
 import { exportUrl } from './export-url'
 import { wm, wmv } from './workflow-messages'
+import { Count } from '@/components/ui/count'
 
 type View = 'diagram' | 'steps' | 'json' | 'changes'
 
@@ -429,6 +431,8 @@ function VersionEditor({
       notes={runningNote}
       dirty={editable && dirty}
       onSave={save}
+      check={editable ? () => checkDefinition(intl, drawable) : undefined}
+      fieldLabel={(field) => checkedFieldLabel(intl, drawable, field)}
       onSubmit={submit}
       onApprove={(remark) => approveWorkflowDefinition({ path, body: { remark }, throwOnError: true })}
       onSendBack={(remark) => sendBackWorkflowDefinition({ path, body: { remark }, throwOnError: true })}
@@ -515,9 +519,7 @@ function VersionEditor({
                 {marks && marks.count > 0 ? (
                   <>
                     {' '}
-                    <span className="rounded-full bg-chip px-1.5 text-xs tabular-nums">
-                      {intl.formatNumber(marks.count)}
-                    </span>
+                    <Count>{intl.formatNumber(marks.count)}</Count>
                   </>
                 ) : null}
               </TabsTrigger>
@@ -677,7 +679,7 @@ function VersionEditor({
         />
       ) : null}
       <section aria-labelledby="problems-title">
-        <h2 id="problems-title" className="mb-1 text-sm font-semibold">
+        <h2 id="problems-title" className="mb-1 text-base font-semibold">
           {intl.formatMessage(wm.problems)}
         </h2>
         {problems.length === 0 ? (

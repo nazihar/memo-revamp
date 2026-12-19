@@ -117,19 +117,19 @@ describe('workflow definitions', () => {
     renderRoute('/admin/workflows')
 
     await screen.findByRole('link', { name: 'Purchase approval' }, { timeout: 5000 })
-    await user.click(screen.getByRole('tab', { name: 'Sub-workflows' }))
+    await user.click(screen.getByRole('tab', { name: /^Sub-workflows \d+$/ }))
     expect(screen.getByRole('link', { name: 'Legal opinion' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Purchase approval' })).toBeNull()
     await user.click(screen.getByRole('tab', { name: 'Changes in progress 1' }))
     expect(screen.getByRole('link', { name: 'Purchase approval' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Legal opinion' })).toBeNull()
-    await user.click(screen.getByRole('tab', { name: 'All' }))
-    await user.type(screen.getByRole('searchbox', { name: 'Filter by name or key' }), 'SIMPLE')
+    await user.click(screen.getByRole('tab', { name: /^All \d+$/ }))
+    await user.type(screen.getByRole('searchbox', { name: 'Search workflows' }), 'SIMPLE')
     expect(screen.getByRole('link', { name: 'Simple approval' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Purchase approval' })).toBeNull()
-    await user.type(screen.getByRole('searchbox', { name: 'Filter by name or key' }), 'x')
+    await user.type(screen.getByRole('searchbox', { name: 'Search workflows' }), 'x')
     expect(screen.getByText('No workflow matches.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Clear the filter' }))
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(screen.getByRole('link', { name: 'Purchase approval' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Actions for Purchase approval' }))
@@ -173,7 +173,7 @@ describe('workflow definitions', () => {
     await user.click(screen.getByRole('button', { name: 'Send back' }))
     const dialog = await screen.findByRole('dialog', { name: 'Send version 2 back?' })
     await user.click(within(dialog).getByRole('button', { name: 'Send back' }))
-    expect(within(dialog).getByText('Say what needs to change.')).toBeInTheDocument()
+    expect(within(dialog).getByText('Required.')).toBeInTheDocument()
     await user.type(within(dialog).getByRole('textbox', { name: /Remark/ }), 'Name the steps')
     await user.click(within(dialog).getByRole('button', { name: 'Send back' }))
     // The refusal is said inside the dialog, which stays open with the remark (redesign E02 T6b, Rules §6).
@@ -339,7 +339,7 @@ describe('workflow definitions', () => {
     await user.click(await screen.findByRole('button', { name: 'Simulate' }, { timeout: 5000 }))
     const panel = screen.getByRole('region', { name: 'Simulate' })
     await user.click(within(panel).getByRole('button', { name: 'Simulate' }))
-    expect(within(panel).getByText('Choose who starts it.')).toBeInTheDocument()
+    expect(await within(panel).findByText('Required.')).toBeInTheDocument()
     await typeInPicker(user, within(panel).getByRole('combobox', { name: /Started by/ }), 'Am')
     await user.click(await screen.findByRole('option', { name: /Amina Initiator/ }))
     await user.type(within(panel).getByLabelText('Classification rank'), '2')
@@ -453,8 +453,14 @@ describe('workflow definitions', () => {
     renderRoute('/admin/workflows/purchase?version=2', { locale: 'ar' })
     expect(await screen.findByRole('tab', { name: 'المخطط' }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'المحاكاة' })).toHaveAttribute('aria-pressed', 'false')
-    expect(partsForPath('/admin/workflows/purchase')).toEqual(['admin', 'workflowAdmin', 'builder', 'adminKit'])
+    expect(partsForPath('/admin/workflows/purchase')).toEqual([
+      'admin',
+      'workflowAdmin',
+      'builder',
+      'listKit',
+      'adminKit',
+    ])
     await expectNoA11yViolations(document.body)
-    expect(partsForPath('/admin/users')).toEqual(['admin', 'adminKit'])
+    expect(partsForPath('/admin/users')).toEqual(['admin', 'listKit', 'adminKit'])
   })
 })

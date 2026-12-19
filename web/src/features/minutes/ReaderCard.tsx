@@ -8,7 +8,7 @@ import type { MinutesCommentResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { ComboboxSelect } from '@/components/ui/combobox'
-import { useAppForm } from '@/components/ui/form'
+import { all, atMost, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { CardFrame } from '@/features/memo/aside/state-card'
 import { CopyViewer } from './CopyViewer'
@@ -171,7 +171,7 @@ export function MyComment({
       <p dir="auto" className="whitespace-pre-line">
         {c.text}
       </p>
-      <p className={plain ? 'text-[0.8125rem] text-muted-foreground' : 'text-sm'}>
+      <p className={plain ? 'text-meta text-muted-foreground' : 'text-sm'}>
         {c.response && c.respondedBy
           ? c.responseNote
             ? intl.formatMessage(mnv.responseLineNote, {
@@ -292,13 +292,8 @@ export function SuggestDialog({
           </field.CustomField>
         )}
       </form.AppField>
-      <form.AppField
-        name="text"
-        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(mn.writeSuggestion)) }}
-      >
-        {(field) => (
-          <field.TextareaField label={intl.formatMessage(mn.suggestion)} required rows={5} maxLength={MAX_SUGGESTION} />
-        )}
+      <form.AppField name="text" validators={{ onDynamic: all(required, atMost(MAX_SUGGESTION)) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(mn.suggestion)} required rows={5} />}
       </form.AppField>
     </FormDialog>
   )

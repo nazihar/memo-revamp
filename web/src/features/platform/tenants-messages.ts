@@ -19,8 +19,8 @@ export const tm = defineMessages({
   tabActive: { id: 'platform.tenants.tab.active', defaultMessage: 'Active' },
   tabSuspended: { id: 'platform.tenants.tab.suspended', defaultMessage: 'Suspended' },
   tabNoAdmin: { id: 'platform.tenants.tab.noAdmin', defaultMessage: 'No administrator' },
-  search: { id: 'platform.tenants.search', defaultMessage: 'Search by name or address' },
-  searchPlaceholder: { id: 'platform.tenants.search.placeholder', defaultMessage: 'Search by name or address…' },
+  search: { id: 'platform.tenants.search', defaultMessage: 'Search organisations' },
+  searchPlaceholder: { id: 'platform.tenants.search.placeholder', defaultMessage: 'Search name or address…' },
   caption: { id: 'platform.tenants.caption', defaultMessage: 'Organisations, by address' },
   emptyTitle: { id: 'platform.tenants.empty.title', defaultMessage: 'No organisations yet.' },
   emptyLead: {
@@ -28,8 +28,10 @@ export const tm = defineMessages({
     defaultMessage: 'Create the first one. Its administrator gets an invitation by email and sets everything else up.',
   },
   noMatch: { id: 'platform.tenants.noMatch', defaultMessage: 'No organisations match.' },
-  noMatchLead: { id: 'platform.tenants.noMatch.lead', defaultMessage: 'Try another name or address, or show all.' },
-  showAll: { id: 'platform.tenants.showAll', defaultMessage: 'Show all' },
+  noMatchLead: {
+    id: 'platform.tenants.noMatch.lead',
+    defaultMessage: 'Try another name or address, or clear the filters.',
+  },
   colName: { id: 'platform.col.name', defaultMessage: 'Name' },
   colAddress: { id: 'platform.col.slug', defaultMessage: 'Address' },
   colStatus: { id: 'platform.col.status', defaultMessage: 'Status' },
@@ -47,7 +49,7 @@ export const tm = defineMessages({
   slug: { id: 'platform.new.slug', defaultMessage: 'Address' },
   slugFormat: {
     id: 'platform.new.slug.format',
-    defaultMessage: 'Use 3 to 63 lower-case letters, digits and hyphens, not starting or ending with a hyphen.',
+    defaultMessage: '3 to 63 lower-case letters, digits and hyphens, not starting or ending with a hyphen.',
   },
   locale: { id: 'platform.new.locale', defaultMessage: 'Default language' },
   timeZone: { id: 'platform.new.timeZone', defaultMessage: 'Time zone' },
@@ -162,7 +164,7 @@ export const tmv = defineMessages<{
       'Suspended since {date}. Nobody can sign in. Its background work waits until you resume it. Its data stays as it is.',
   },
   typeAddress: { id: 'platform.tenant.suspend.type', defaultMessage: 'Type its address to confirm ({slug})' },
-  typeExactly: { id: 'platform.tenant.suspend.typeExactly', defaultMessage: 'Type the address exactly: {slug}.' },
+  typeExactly: { id: 'platform.tenant.suspend.typeExactly', defaultMessage: 'Does not match {slug}.' },
   actions: { id: 'platform.tenant.actions', defaultMessage: 'Actions for {name}' },
 })
 

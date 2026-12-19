@@ -6,9 +6,7 @@ import { useIntl } from 'react-intl'
 import { simulateDoa } from '@/api/generated/sdk.gen'
 import type { DoaSimulationMember, DoaSimulationResponse, DoaVersionResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
-import { ComboboxSelect } from '@/components/ui/combobox'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { all, FormRefusal, required, useAppForm, useFormSubmit, type FormError } from '@/components/ui/form'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { formatIsoDay } from '@/lib/day'
 import { cn } from '@/lib/utils'
@@ -32,42 +30,45 @@ function holderLine(intl: ReturnType<typeof useIntl>, member: DoaSimulationMembe
   return member.kind === 'POSITION' ? intl.formatMessage(dm.vacant) : undefined
 }
 
+/** A classification rank: a whole number, 0 or more (ranks count from 0). An empty value is `required`'s. */
+function wholeRank({ value }: { value: unknown }): FormError | undefined {
+  const text = typeof value === 'string' ? value.trim() : ''
+  return text === '' || /^\d+$/.test(text) ? undefined : dm.rankWhole
+}
+
+/**
+ * The simulator's form (owner feedback 2026-12-19: the kit's rhythm): checked when Simulate is pressed, then as the
+ * fields change; a run that fails says "Not done" above the button and keeps the answers.
+ */
 export function DoaSimulator({ versions, className }: { versions: readonly DoaVersionResponse[]; className?: string }) {
   const intl = useIntl()
   const names = useDoaNames({})
-  const [initiator, setInitiator] = useState<Picked>()
-  const [memoType, setMemoType] = useState('')
-  const [rank, setRank] = useState('0')
-  const [version, setVersion] = useState('')
+  const form = useAppForm({
+    defaultValues: { memoType: '', initiator: null as Picked | null, rank: '0', version: '' },
+  })
+  const { ref, submit, busy, notDone } = useFormSubmit(form)
   const [result, setResult] = useState<DoaSimulationResponse>()
-  const [error, setError] = useState<string>()
-  const [failed, setFailed] = useState(false)
-  const [busy, setBusy] = useState(false)
 
-  const simulate = async () => {
-    if (!initiator) {
-      setError(intl.formatMessage(dm.chooseInitiator))
-      return
-    }
-    setBusy(true)
-    setError(undefined)
-    setFailed(false)
+  const simulate = async (values: typeof form.state.values): Promise<string | undefined> => {
+    if (!values.initiator) return undefined
     try {
       const answer = await simulateDoa({
         body: {
           subjectType: 'memo',
-          initiatorId: initiator.id,
-          version: version ? Number(version) : undefined,
-          attributes: { ...(memoType ? { memoTypeId: memoType } : {}), classificationRank: Number(rank) || 0 },
+          initiatorId: values.initiator.id,
+          version: values.version ? Number(values.version) : undefined,
+          attributes: {
+            ...(values.memoType ? { memoTypeId: values.memoType } : {}),
+            classificationRank: Number(values.rank),
+          },
         },
         throwOnError: true,
       })
       setResult(answer.data)
+      return undefined
     } catch {
       setResult(undefined)
-      setFailed(true)
-    } finally {
-      setBusy(false)
+      return intl.formatMessage(dm.failed)
     }
   }
 
@@ -82,82 +83,86 @@ export function DoaSimulator({ versions, className }: { versions: readonly DoaVe
         </h2>
         <p className="text-sm text-muted-foreground">{intl.formatMessage(dm.simulatorLead)}</p>
       </div>
-      <Field label={intl.formatMessage(dm.memoType)}>
-        {(p) => (
-          // The organisation's memo types, a growing list: a Combobox (redesign E02 T6b, design §5).
-          <ComboboxSelect
-            {...p}
-            value={memoType}
-            onValueChange={(next) => {
-              setMemoType(next ?? '')
-            }}
-            options={[
-              { value: '', label: intl.formatMessage(dm.anyMemoType) },
-              ...names.types.map((t) => ({ value: t.id, label: t.name })),
-            ]}
-            searchLabel={intl.formatMessage(dm.searchMemoTypes)}
-            emptyText={intl.formatMessage(dm.noMemoTypes)}
-          />
-        )}
-      </Field>
-      <Field label={intl.formatMessage(dm.initiator)} required error={error}>
-        {(p) => (
-          <PeoplePicker
-            id={p.id}
-            describedBy={p['aria-describedby']}
-            invalid={p['aria-invalid']}
-            kind="user"
-            value={initiator}
-            onChange={(next) => {
-              setInitiator(next)
-              if (next) setError(undefined)
-            }}
-          />
-        )}
-      </Field>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-        <Field label={intl.formatMessage(dm.classificationRank)}>
-          {(p) => (
-            <Input
-              {...p}
-              type="number"
-              min={0}
-              value={rank}
-              onChange={(e) => {
-                setRank(e.target.value)
-              }}
-            />
-          )}
-        </Field>
-        <Field label={intl.formatMessage(dm.version)}>
-          {(p) => (
-            // Versions grow with every revision: a Combobox (redesign E02 T6b, design §5).
-            <ComboboxSelect
-              {...p}
-              value={version}
-              onValueChange={(next) => {
-                setVersion(next ?? '')
-              }}
+      <form
+        ref={ref}
+        noValidate
+        className="flex flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault()
+          void submit(simulate)
+        }}
+      >
+        <form.AppField name="memoType">
+          {(field) => (
+            // The organisation's memo types, a growing list: a Combobox (redesign E02 T6b, design §5).
+            <field.ComboboxField
+              label={intl.formatMessage(dm.memoType)}
               options={[
-                { value: '', label: intl.formatMessage(dm.inForce) },
-                ...versions.map((v) => ({
-                  value: String(v.number),
-                  label: intl.formatMessage(dmv.version, { number: v.number }),
-                })),
+                { value: '', label: intl.formatMessage(dm.anyMemoType) },
+                ...names.types.map((t) => ({ value: t.id, label: t.name })),
               ]}
-              searchLabel={intl.formatMessage(dm.searchVersions)}
-              emptyText={intl.formatMessage(dm.noVersions)}
+              searchLabel={intl.formatMessage(dm.searchMemoTypes)}
+              emptyText={intl.formatMessage(dm.noMemoTypes)}
             />
           )}
-        </Field>
-      </div>
-      <div>
-        <Button variant="outline" disabled={busy} onClick={() => void simulate()}>
-          {intl.formatMessage(dm.simulate)}
-        </Button>
-      </div>
+        </form.AppField>
+        <form.AppField name="initiator" validators={{ onDynamic: required }}>
+          {(field) => (
+            <field.CustomField label={intl.formatMessage(dm.initiator)} required>
+              {(p) => (
+                <PeoplePicker
+                  id={p.id}
+                  {...(p['aria-describedby'] ? { describedBy: p['aria-describedby'] } : {})}
+                  {...(p['aria-invalid'] ? { invalid: true } : {})}
+                  kind="user"
+                  {...(field.state.value ? { value: field.state.value } : {})}
+                  onChange={(next) => {
+                    field.handleChange(next ?? null)
+                    field.handleBlur()
+                  }}
+                />
+              )}
+            </field.CustomField>
+          )}
+        </form.AppField>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          <form.AppField name="rank" validators={{ onDynamic: all(required, wholeRank) }}>
+            {(field) => (
+              <field.TextField
+                label={intl.formatMessage(dm.classificationRank)}
+                required
+                type="number"
+                inputMode="numeric"
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="version">
+            {(field) => (
+              // Versions grow with every revision: a Combobox (redesign E02 T6b, design §5).
+              <field.ComboboxField
+                label={intl.formatMessage(dm.version)}
+                options={[
+                  { value: '', label: intl.formatMessage(dm.inForce) },
+                  ...versions.map((v) => ({
+                    value: String(v.number),
+                    label: intl.formatMessage(dmv.version, { number: v.number }),
+                  })),
+                ]}
+                searchLabel={intl.formatMessage(dm.searchVersions)}
+                emptyText={intl.formatMessage(dm.noVersions)}
+              />
+            )}
+          </form.AppField>
+        </div>
+        <FormRefusal sentences={notDone} />
+        <div>
+          <Button type="submit" variant="outline" disabled={busy}>
+            {intl.formatMessage(dm.simulate)}
+          </Button>
+        </div>
+      </form>
+
       <div role="status" className="flex flex-col gap-2 text-sm empty:hidden">
-        {failed ? <p className="text-destructive">{intl.formatMessage(dm.failed)}</p> : null}
         {result ? (
           <>
             {result.reason === 'NO_DOA' ? <p>{intl.formatMessage(dm.noDoa)}</p> : null}

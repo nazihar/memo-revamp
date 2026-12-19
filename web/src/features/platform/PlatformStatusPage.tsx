@@ -159,7 +159,7 @@ export function PlatformStatusPage() {
           query.isPending ? undefined : (
             <>
               {health ? (
-                <span className="text-[0.8125rem] text-muted-foreground">
+                <span className="text-meta text-muted-foreground">
                   <time dateTime={health.checkedAt}>
                     {intl.formatMessage(messages.checkedAt, {
                       time: intl.formatTime(health.checkedAt, { timeStyle: 'medium' }),
@@ -244,7 +244,7 @@ function Banner({ health }: { health: PlatformHealth }) {
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
         <strong className="text-base font-semibold">{intl.formatMessage(banner.title)}</strong>
-        <span className="text-[0.8125rem]">{text}</span>
+        <span className="text-meta">{text}</span>
       </span>
     </div>
   )
@@ -269,7 +269,7 @@ function HealthDetails({ health }: { health: PlatformHealth }) {
     <>
       <Banner health={health} />
       <section aria-labelledby="health-services" className="flex flex-col gap-2">
-        <h2 id="health-services" className="text-sm font-semibold">
+        <h2 id="health-services" className="text-base font-semibold">
           {intl.formatMessage(messages.services)}
         </h2>
         {/* A list of terms: each service's name, what it does, its state in words and what stops. */}
@@ -297,7 +297,7 @@ function HealthDetails({ health }: { health: PlatformHealth }) {
                   <Badge tone={state.tone}>{intl.formatMessage(state.label)}</Badge>
                 </dd>
                 {stops ? (
-                  <dd className="col-start-1 row-start-3 text-[0.8125rem] text-text-1">{intl.formatMessage(stops)}</dd>
+                  <dd className="col-start-1 row-start-3 text-meta text-text-1">{intl.formatMessage(stops)}</dd>
                 ) : null}
               </div>
             )

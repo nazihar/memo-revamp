@@ -9,10 +9,11 @@ import { useIntl, type IntlShape } from 'react-intl'
 import type { DoaMember, DoaRule, DoaRuleGroup, Person } from '@/api/generated/types.gen'
 import { EditOnly } from '@/components/admin/read-only'
 import { useEditable } from '@/components/admin/read-only-context'
+import { useVersionProblems } from '@/components/admin/version-problems'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ComboboxSelect } from '@/components/ui/combobox'
-import { Field } from '@/components/ui/field'
+import { Field, FieldError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { RadioField } from '@/components/ui/radio-field'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
@@ -47,6 +48,9 @@ export function DoaRulesEditor({
   const [titles, setTitles] = useState(positions)
   const names = useDoaNames(titles)
   const [open, setOpen] = useState<number | undefined>(editable && rules.length > 0 ? 0 : undefined)
+  const problems = useVersionProblems()
+  /** A rule with a problem from the checks or the server: its card is red, open or closed. */
+  const flawed = (index: number) => Object.keys(problems).some((field) => field.startsWith(`rules/${String(index)}/`))
 
   const change = (next: DoaRule[]) => {
     onChange?.(next)
@@ -80,6 +84,7 @@ export function DoaRulesEditor({
               className={cn(
                 'flex flex-col gap-3 rounded-lg border p-3.5 sm:px-4',
                 isOpen ? 'border-border-strong bg-card' : 'bg-muted/40',
+                flawed(index) && 'border-destructive',
               )}
             >
               <div className="flex flex-wrap items-center gap-2">
@@ -91,7 +96,7 @@ export function DoaRulesEditor({
                     <span className="flex items-center gap-0.5">
                       <Button
                         variant="ghost"
-                        size="icon"
+                        size="icon-sm"
                         disabled={index === 0}
                         aria-label={intl.formatMessage(dmv.moveUp, { rule: ruleLabel })}
                         onClick={() => {
@@ -102,7 +107,7 @@ export function DoaRulesEditor({
                       </Button>
                       <Button
                         variant="ghost"
-                        size="icon"
+                        size="icon-sm"
                         disabled={index === rules.length - 1}
                         aria-label={intl.formatMessage(dmv.moveDown, { rule: ruleLabel })}
                         onClick={() => {
@@ -113,7 +118,7 @@ export function DoaRulesEditor({
                       </Button>
                       <Button
                         variant="ghost"
-                        size="icon"
+                        size="icon-sm"
                         aria-label={intl.formatMessage(dmv.removeRule, { rule: ruleLabel })}
                         onClick={() => {
                           remove(index)
@@ -138,6 +143,7 @@ export function DoaRulesEditor({
               </div>
               {isOpen ? (
                 <RuleForm
+                  at={`rules/${String(index)}`}
                   rule={rule}
                   names={names}
                   holders={holders}
@@ -269,12 +275,15 @@ function RuleSummary({ rule, names, holders }: { rule: DoaRule; names: DoaNames;
 
 /** An open rule in a draft: its name and scope, and its groups with their members. */
 function RuleForm({
+  at,
   rule,
   names,
   holders,
   onChange,
   onTitle,
 }: {
+  /** The rule's field names' start (`rules/2`), for its problems. */
+  at: string
   rule: DoaRule
   names: DoaNames
   holders: DoaHolders
@@ -282,6 +291,7 @@ function RuleForm({
   onTitle: (id: string, title: string) => void
 }) {
   const intl = useIntl()
+  const problems = useVersionProblems()
   const groups = rule.groups ?? []
   const setGroup = (index: number, group: DoaRuleGroup) => {
     onChange({ ...rule, groups: groups.map((g, i) => (i === index ? group : g)) })
@@ -290,11 +300,10 @@ function RuleForm({
   return (
     <div className="flex flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={intl.formatMessage(dm.ruleName)} required>
+        <Field label={intl.formatMessage(dm.ruleName)} required error={problems[`${at}/name`]}>
           {(p) => (
             <Input
               {...p}
-              maxLength={200}
               value={rule.name ?? ''}
               onChange={(e) => {
                 onChange({ ...rule, name: e.target.value })
@@ -349,13 +358,17 @@ function RuleForm({
           </label>
         ) : null}
       </div>
-      <Field label={intl.formatMessage(dm.condition)} hint={intl.formatMessage(dm.conditionHint)}>
+      <Field
+        label={intl.formatMessage(dm.condition)}
+        hint={intl.formatMessage(dm.conditionHint)}
+        optional
+        error={problems[`${at}/condition`]}
+      >
         {(p) => (
           <Input
             {...p}
             dir="ltr"
             className="font-mono"
-            maxLength={1000}
             value={rule.condition ?? ''}
             onChange={(e) => {
               onChange({ ...rule, condition: e.target.value || null })
@@ -368,6 +381,7 @@ function RuleForm({
         {groups.map((group, index) => (
           <li key={index} className="rounded-md border border-dashed p-3">
             <GroupEditor
+              at={`${at}/groups/${String(index)}`}
               index={index}
               group={group}
               names={names}
@@ -402,6 +416,7 @@ function RuleForm({
 }
 
 function GroupEditor({
+  at,
   index,
   group,
   names,
@@ -410,6 +425,8 @@ function GroupEditor({
   onRemove,
   onTitle,
 }: {
+  /** The group's field names' start (`rules/2/groups/0`), for its problems. */
+  at: string
   index: number
   group: DoaRuleGroup
   names: DoaNames
@@ -424,6 +441,10 @@ function GroupEditor({
   const [picked, setPicked] = useState<Picked>()
   const [role, setRole] = useState('')
   const members = group.of ?? []
+  const problems = useVersionProblems()
+  const neededError = problems[`${at}/needed`]
+  const membersError = problems[`${at}/of`]
+  const membersErrorId = membersError ? `${ids}-members-error` : undefined
 
   const add = () => {
     const member: DoaMember | undefined =
@@ -445,17 +466,19 @@ function GroupEditor({
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-end gap-3">
         <span className="flex-1 text-sm font-medium">{intl.formatMessage(dmv.group, { number: index + 1 })}</span>
-        <Field label={intl.formatMessage(dm.needed)}>
+        <Field label={intl.formatMessage(dm.needed)} required error={neededError}>
           {(p) => (
             <Input
               {...p}
               type="number"
-              min={1}
-              max={20}
+              inputMode="numeric"
               className="w-24"
-              value={group.needed ?? 1}
+              value={group.needed === undefined ? '' : String(group.needed)}
               onChange={(e) => {
-                onChange({ ...group, needed: Number(e.target.value) || 1 })
+                // Kept as typed (owner feedback 2026-12-19); the rules' check says what is wrong with it.
+                const text = e.target.value.trim()
+                const needed = text === '' ? Number.NaN : Number(text)
+                onChange({ ...group, needed: Number.isNaN(needed) ? undefined : needed })
               }}
             />
           )}
@@ -466,72 +489,93 @@ function GroupEditor({
           </Button>
         ) : null}
       </div>
-      {members.length === 0 ? (
-        <p className="text-xs text-muted-foreground">{intl.formatMessage(dm.noMembers)}</p>
-      ) : (
-        <ul className="flex flex-wrap gap-1.5">
-          {members.map((m, i) => {
-            const label = memberLabel(intl, names, m)
-            return (
-              <MemberChip
-                key={i}
-                label={label}
-                holder={holderOf(intl, holders, m)}
-                action={
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={intl.formatMessage(dmv.removeMember, { name: label })}
-                    onClick={() => {
-                      onChange({ ...group, of: members.filter((_, j) => j !== i) })
-                    }}
-                  >
-                    <X aria-hidden="true" />
-                  </Button>
-                }
-              />
-            )
-          })}
-        </ul>
-      )}
-      <div className="flex flex-wrap items-end gap-2">
-        <RadioField<'position' | 'role'>
-          label={intl.formatMessage(dm.memberKind)}
-          value={kind}
-          onValueChange={setKind}
-          options={[
-            { value: 'position', label: intl.formatMessage(dm.position) },
-            { value: 'role', label: intl.formatMessage(dm.role) },
-          ]}
-          inline
-          className="pb-2"
-        />
-        {kind === 'position' ? (
-          <div className="flex min-w-56 flex-1 flex-col gap-1.5">
-            <label htmlFor={`${ids}-position`} className="text-sm font-medium">
-              {intl.formatMessage(dm.position)}
-            </label>
-            <PeoplePicker id={`${ids}-position`} kind="position" value={picked} onChange={setPicked} />
-          </div>
+      {/* The members and the row that adds one: the group's "no members" problem is under it, and focus goes to the picker. */}
+      <div data-slot="field" data-invalid={membersError ? '' : undefined} className="flex flex-col gap-2">
+        {members.length === 0 ? (
+          <p className="text-xs text-muted-foreground">{intl.formatMessage(dm.noMembers)}</p>
         ) : (
-          <Field label={intl.formatMessage(dm.role)} hint={intl.formatMessage(dm.roleHint)} className="min-w-56 flex-1">
-            {(p) => (
-              <ComboboxSelect
-                {...p}
-                value={role || null}
-                onValueChange={(next) => {
-                  setRole(next ?? '')
-                }}
-                options={names.roles.map((r) => ({ value: r.id, label: r.name }))}
-                searchLabel={intl.formatMessage(dm.searchRoles)}
-                emptyText={intl.formatMessage(dm.noRoles)}
-              />
-            )}
-          </Field>
+          <ul className="flex flex-wrap gap-1.5">
+            {members.map((m, i) => {
+              const label = memberLabel(intl, names, m)
+              return (
+                <MemberChip
+                  key={i}
+                  label={label}
+                  holder={holderOf(intl, holders, m)}
+                  action={
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={intl.formatMessage(dmv.removeMember, { name: label })}
+                      onClick={() => {
+                        onChange({ ...group, of: members.filter((_, j) => j !== i) })
+                      }}
+                    >
+                      <X aria-hidden="true" />
+                    </Button>
+                  }
+                />
+              )
+            })}
+          </ul>
         )}
-        <Button variant="outline" disabled={kind === 'position' ? !picked : !role} onClick={add}>
-          {intl.formatMessage(dm.addMember)}
-        </Button>
+        <div className="flex flex-wrap items-end gap-2">
+          <RadioField<'position' | 'role'>
+            label={intl.formatMessage(dm.memberKind)}
+            value={kind}
+            onValueChange={setKind}
+            options={[
+              { value: 'position', label: intl.formatMessage(dm.position) },
+              { value: 'role', label: intl.formatMessage(dm.role) },
+            ]}
+            inline
+            className="pb-2"
+          />
+          {kind === 'position' ? (
+            <div className="flex min-w-56 flex-1 flex-col gap-1.5">
+              <label htmlFor={`${ids}-position`} className="text-sm font-medium">
+                {intl.formatMessage(dm.position)}
+              </label>
+              <PeoplePicker
+                id={`${ids}-position`}
+                kind="position"
+                value={picked}
+                onChange={setPicked}
+                {...(membersError ? { invalid: true } : {})}
+                {...(membersErrorId ? { describedBy: membersErrorId } : {})}
+              />
+            </div>
+          ) : (
+            <Field
+              label={intl.formatMessage(dm.role)}
+              hint={intl.formatMessage(dm.roleHint)}
+              className="min-w-56 flex-1"
+            >
+              {(p) => (
+                <ComboboxSelect
+                  {...p}
+                  {...(membersError
+                    ? {
+                        'aria-invalid': true,
+                        'aria-describedby': [p['aria-describedby'], membersErrorId].filter(Boolean).join(' '),
+                      }
+                    : {})}
+                  value={role || null}
+                  onValueChange={(next) => {
+                    setRole(next ?? '')
+                  }}
+                  options={names.roles.map((r) => ({ value: r.id, label: r.name }))}
+                  searchLabel={intl.formatMessage(dm.searchRoles)}
+                  emptyText={intl.formatMessage(dm.noRoles)}
+                />
+              )}
+            </Field>
+          )}
+          <Button variant="outline" disabled={kind === 'position' ? !picked : !role} onClick={add}>
+            {intl.formatMessage(dm.addMember)}
+          </Button>
+        </div>
+        <FieldError id={membersErrorId}>{membersError}</FieldError>
       </div>
     </div>
   )

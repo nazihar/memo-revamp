@@ -2,6 +2,8 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Fragment, useEffect, useRef, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
+import { AlertDialog } from '@/components/ui/dialog'
+import { FormRefusal } from '@/components/ui/form'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { cn } from '@/lib/utils'
 import { CopyViewer } from './CopyViewer'
@@ -16,7 +18,6 @@ import {
   RemakeDialog,
   SendDialog,
 } from './dialogs'
-import { REFUSAL } from './look'
 import { mn, mnv } from './messages'
 import { NoCommentsDialog, SuggestDialog } from './ReaderCard'
 import type { Desk } from './use-desk'
@@ -40,11 +41,7 @@ export function DeskStatus({ desk }: { desk: Desk }) {
       >
         {desk.status.text}
       </p>
-      {desk.refused ? (
-        <p role="alert" className={cn(REFUSAL, 'text-sm')}>
-          {desk.refused}
-        </p>
-      ) : null}
+      {desk.refused ? <FormRefusal sentences={[desk.refused]} /> : null}
     </>
   )
 }
@@ -59,6 +56,11 @@ interface Act {
   describedBy?: string
   /** After a separator, at the menu's end. */
   last?: boolean
+  /**
+   * As a button, the colour of the stage it leads to (owner feedback 2026-12-19): Send to the chair and Circulate the
+   * blue of Chair review and Circulated, Approve the minutes the green of Approved.
+   */
+  tone?: 'approve' | 'submit'
 }
 
 /**
@@ -123,6 +125,7 @@ export function MinutesToolbar({
       ? {
           key: 'circulate',
           label: intl.formatMessage(mn.circulate),
+          tone: 'submit',
           ...waiting,
           run: () => {
             desk.show({ kind: 'circulate', noReviewer: !page.agreed })
@@ -134,6 +137,7 @@ export function MinutesToolbar({
       outline.push({
         key: 'send',
         label: intl.formatMessage(mn.sendToChair),
+        tone: 'submit',
         ...waiting,
         run: () => {
           desk.show({ kind: 'send' })
@@ -189,8 +193,11 @@ export function MinutesToolbar({
     primary.push({
       key: 'approve',
       label: intl.formatMessage(mn.approve),
+      tone: 'approve',
       disabled: desk.busy,
-      run: () => void desk.approve(page),
+      run: () => {
+        desk.show({ kind: 'approve' })
+      },
     })
     if (page.mayReadCopy) outline.push({ key: 'read', label: intl.formatMessage(mn.readFinal), run: read(draftTitle) })
   } else {
@@ -219,7 +226,7 @@ export function MinutesToolbar({
   const button = (a: Act, variant: 'default' | 'outline') => {
     const props = {
       key: a.key,
-      variant,
+      variant: a.tone ?? variant,
       size: phone ? ('room' as const) : ('default' as const),
       className: phone ? 'flex-1' : undefined,
       disabled: a.disabled,
@@ -312,6 +319,21 @@ export function DeskDialogs({ desk, page, items }: { desk: Desk; page: Minutes; 
     case 'withdraw':
     case 'end':
       return <ReasonDialog page={page} kind={open.kind} onDone={done} onClose={close} />
+    case 'approve':
+      return (
+        <AlertDialog
+          open
+          onOpenChange={(next) => {
+            if (!next) close()
+          }}
+          title={intl.formatMessage(mn.approveConfirmTitle)}
+          description={intl.formatMessage(mn.approveConfirmText)}
+          confirmLabel={intl.formatMessage(mn.approve)}
+          cancelLabel={intl.formatMessage(mn.cancel)}
+          tone="approve"
+          onConfirm={() => void desk.approve(page)}
+        />
+      )
     case 'deadline':
       return <DeadlineDialog page={page} onDone={done} onClose={close} />
     case 'ask':

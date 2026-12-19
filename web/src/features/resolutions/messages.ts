@@ -32,7 +32,7 @@ export const rsm = defineMessages({
     id: 'resolutions.refusal.format',
     defaultMessage: 'This is not a period of the committee type’s numbering. Check how its numbers start again.',
   },
-  RANGE: { id: 'resolutions.refusal.range', defaultMessage: 'Give a whole number from 1.' },
+  RANGE: { id: 'resolutions.refusal.range', defaultMessage: 'Must be a whole number of 1 or more.' },
   stepUpCancelled: {
     id: 'resolutions.refusal.stepUp',
     defaultMessage: 'Nothing was done: the authenticator code was not confirmed.',

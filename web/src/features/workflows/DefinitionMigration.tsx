@@ -1,15 +1,18 @@
+import { GitBranch } from 'lucide-react'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { migrateWorkflowInstances, previewWorkflowMigration } from '@/api/generated/sdk.gen'
 import type { MigrationItem, MigrationResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { EmptyState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { migrationReasons, wm, wmv } from './workflow-messages'
+import { useConfirm } from '@/components/ui/confirm'
 
 const MAX_BATCH = 100
 
@@ -26,6 +29,7 @@ export function DefinitionMigration({ definitionKey }: { definitionKey: string }
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [key, setKey] = useState(() => newIdempotencyKey())
   const [busy, setBusy] = useState(false)
+  const [confirm, confirmDialog] = useConfirm()
   const path = { key: definitionKey }
 
   const preview = async () => {
@@ -134,14 +138,29 @@ export function DefinitionMigration({ definitionKey }: { definitionKey: string }
           {intl.formatMessage(wm.preview)}
         </Button>
         {plan ? (
-          <Button disabled={busy || selected.size === 0} onClick={() => void migrate()}>
+          <Button
+            disabled={busy || selected.size === 0}
+            onClick={() => {
+              confirm({
+                title: intl.formatMessage(wm.migrateTitle),
+                description: intl.formatMessage(wm.migrateText),
+                confirmLabel: intl.formatMessage(wm.migrate),
+                onConfirm: () => void migrate(),
+              })
+            }}
+          >
             {intl.formatMessage(wm.migrate)}
           </Button>
         ) : null}
       </div>
+      {confirmDialog}
       {plan ? (
         plan.items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{intl.formatMessage(wm.nothingToMove)}</p>
+          <EmptyState
+            icon={GitBranch}
+            title={intl.formatMessage(wm.nothingToMove)}
+            description={intl.formatMessage(wm.nothingToMoveLead)}
+          />
         ) : (
           <DataTable
             caption={intl.formatMessage(wm.migrationCaption)}

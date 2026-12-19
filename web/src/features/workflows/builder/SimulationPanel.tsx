@@ -9,6 +9,7 @@ import { isProblem } from '@/api/http'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
+import { FormRefusal, required, useAppForm, useFormSubmit } from '@/components/ui/form'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
 import { RadioField } from '@/components/ui/radio-field'
@@ -28,7 +29,6 @@ const sm = defineMessages({
   addApprover: { id: 'builder.sim.addApprover', defaultMessage: 'Add an approver' },
   run: { id: 'builder.sim.run', defaultMessage: 'Simulate' },
   running: { id: 'builder.sim.running', defaultMessage: 'Simulating…' },
-  needInitiator: { id: 'builder.sim.needInitiator', defaultMessage: 'Choose who starts it.' },
   invalid: {
     id: 'builder.sim.invalid',
     defaultMessage: 'The workflow has problems. Fix them, then simulate again.',
@@ -199,19 +199,15 @@ export function SimulationPanel({
 }) {
   const intl = useIntl()
   const [values, setValues] = useState<Record<string, unknown>>({})
-  const [initiator, setInitiator] = useState<Picked>()
+  // Who starts it is the form's one rule (owner feedback 2026-12-19: the kit's rhythm, "Not done" for a run that fails);
+  // the sample values and the approvers are free.
+  const form = useAppForm({ defaultValues: { initiator: null as Picked | null } })
+  const { ref, submit, busy, notDone } = useFormSubmit(form)
   const [route, setRoute] = useState<(Picked | undefined)[]>([undefined])
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string>()
   const routed = body.steps.some((s) => s.type === 'route')
 
-  const run = async () => {
-    if (!initiator) {
-      setError(intl.formatMessage(sm.needInitiator))
-      return
-    }
-    setBusy(true)
-    setError(undefined)
+  const run = async ({ initiator }: { initiator: Picked | null }): Promise<string | undefined> => {
+    if (!initiator) return undefined
     try {
       const attributes = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined))
       const entries = routed ? route.filter((p): p is Picked => p !== undefined).map((p) => ({ userId: p.id })) : []
@@ -221,35 +217,47 @@ export function SimulationPanel({
         throwOnError: true,
       })
       onResult(response.data)
+      return undefined
     } catch (problem) {
       const p = isProblem(problem) ? problem : undefined
       onResult(undefined)
-      setError(
-        intl.formatMessage(
-          p?.reason === 'DEFINITION_INVALID' ? sm.invalid : p?.status === 429 ? sm.limited : sm.failed,
-        ),
+      return intl.formatMessage(
+        p?.reason === 'DEFINITION_INVALID' ? sm.invalid : p?.status === 429 ? sm.limited : sm.failed,
       )
-    } finally {
-      setBusy(false)
     }
   }
 
   const summary = result?.ended === 'APPROVED' ? sm.approved : result?.ended === 'BLOCKED' ? sm.blocked : sm.limit
   const content = (
-    <>
+    <form
+      ref={ref}
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault()
+        void submit(run)
+      }}
+    >
       <p className="mb-3 text-sm text-muted-foreground">{intl.formatMessage(sm.lead)}</p>
       <div className={embedded ? 'grid gap-3' : 'grid gap-3 sm:grid-cols-2'}>
-        <Field label={intl.formatMessage(sm.initiator)} required>
-          {(p) => (
-            <PeoplePicker
-              id={p.id}
-              kind="user"
-              {...(initiator ? { value: initiator } : {})}
-              {...(p['aria-describedby'] ? { describedBy: p['aria-describedby'] } : {})}
-              onChange={setInitiator}
-            />
+        <form.AppField name="initiator" validators={{ onDynamic: required }}>
+          {(field) => (
+            <field.CustomField label={intl.formatMessage(sm.initiator)} required>
+              {(p) => (
+                <PeoplePicker
+                  id={p.id}
+                  kind="user"
+                  {...(field.state.value ? { value: field.state.value } : {})}
+                  {...(p['aria-describedby'] ? { describedBy: p['aria-describedby'] } : {})}
+                  {...(p['aria-invalid'] ? { invalid: true } : {})}
+                  onChange={(next) => {
+                    field.handleChange(next ?? null)
+                    field.handleBlur()
+                  }}
+                />
+              )}
+            </field.CustomField>
           )}
-        </Field>
+        </form.AppField>
         {(body.attributes ?? []).map((a) => (
           <AttributeInput
             key={a.name}
@@ -307,14 +315,18 @@ export function SimulationPanel({
           </div>
         </fieldset>
       ) : null}
+      {notDone.length > 0 ? (
+        <div className="mt-3">
+          <FormRefusal sentences={notDone} />
+        </div>
+      ) : null}
       <div className="mt-3">
-        <Button disabled={busy} onClick={() => void run()}>
+        <Button type="submit" disabled={busy}>
           <Play aria-hidden="true" />
           {intl.formatMessage(busy ? sm.running : sm.run)}
         </Button>
       </div>
       <div role="status" className="mt-3 text-sm">
-        {error ? <p className="text-destructive">{error}</p> : null}
         {result ? <p className="font-medium">{intl.formatMessage(summary)}</p> : null}
       </div>
       {result ? (
@@ -324,12 +336,12 @@ export function SimulationPanel({
           ))}
         </ol>
       ) : null}
-    </>
+    </form>
   )
   if (embedded) return <div>{content}</div>
   return (
     <section aria-labelledby="simulation-title" className="rounded-md border p-4">
-      <h3 id="simulation-title" className="text-base font-semibold">
+      <h3 id="simulation-title" className="text-sm font-semibold">
         {intl.formatMessage(sm.title)}
       </h3>
       {content}

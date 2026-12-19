@@ -103,7 +103,7 @@ export function ChoosingSection() {
 
   return (
     <section aria-labelledby="patterns-choosing" className="flex flex-col gap-3">
-      <h2 id="patterns-choosing" className="text-lg font-semibold">
+      <h2 id="patterns-choosing" className="text-base font-semibold">
         {t(m.title)}
       </h2>
       <p className="text-sm text-muted-foreground">{t(m.lead)}</p>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { sm } from './search-messages'
 import { sameParams, SOURCES, type Origin, type SearchParams, type Source } from './search-params'
-import type { FieldErrors } from './search-problems'
+import { notBeforeStart, type FieldErrors } from './search-problems'
 
 /**
  * How long the filters wait after a change before they search (redesign E06 decision 6): the same pause as typing, so
@@ -45,7 +45,7 @@ function amountOf(value: string): number | undefined {
 /** The same checks the server makes, so a plain mistake is shown at its field without a round trip. */
 export function checkDraft(draft: Draft): FieldErrors {
   const errors: FieldErrors = {}
-  if (draft.from && draft.to && draft.to < draft.from) errors.to = sm.toBeforeFrom
+  if (draft.from && draft.to && draft.to < draft.from) errors.to = notBeforeStart(draft.from)
   if (draft.amountMin.trim() && amountOf(draft.amountMin) === undefined) errors.amountMin = sm.badFilter
   if (draft.amountMax.trim() && amountOf(draft.amountMax) === undefined) errors.amountMax = sm.badFilter
   const min = amountOf(draft.amountMin)

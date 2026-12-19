@@ -109,8 +109,26 @@
     "prefixes": ["inbox"]
   },
   "listKit": {
-    "$comment": "The list kit's words (redesign E04 T4): FilterButton, SortButton, the bulk bar and DataTable's Select mode and selected count. The Arabic core had no room for them; a page that uses one of these parts adds its route here.",
-    "routes": ["/inbox", "/patterns", "/committees"],
+    "$comment": "The list kit's words (redesign E04 T4): FilterButton, SortButton, the bulk bar and DataTable's Select mode and selected count. The Arabic core had no room for them. Since owner feedback 2026-12-19 every list toolbar uses them, so they load on every page with a list.",
+    "routes": [
+      "/inbox",
+      "/patterns",
+      "/committees",
+      "/admin",
+      "/platform",
+      "/org",
+      "/me",
+      "/meetings",
+      "/declarations",
+      "/decisions",
+      "/analytics",
+      "/dashboards",
+      "/search",
+      "/notifications",
+      "/actions",
+      "/resolutions",
+      "/memos"
+    ],
     "prefixes": ["listKit"]
   },
   "dashboard": {

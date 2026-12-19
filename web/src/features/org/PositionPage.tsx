@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Users } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
@@ -16,10 +17,11 @@ import type { OrgAssignment, OrgPositionDetail } from '@/api/generated/types.gen
 import { BackLink } from '@/components/page/BackLink'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
-import { LoadingState, pageStateFor } from '@/components/page/States'
+import { RowActions } from '@/components/page/RowActions'
+import { EmptyState, LoadingState, pageStateFor } from '@/components/page/States'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
+import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { holds, PERMISSION, useMyAccess } from '@/features/access/access'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { usePhone } from '@/lib/use-media-query'
@@ -38,7 +40,7 @@ type Pending =
 
 function phase(a: OrgAssignment, on: string): { label: 'cancelled' | 'upcoming' | 'past' | 'current'; tone: Tone } {
   if (a.status === 'CANCELLED') return { label: 'cancelled', tone: 'neutral' }
-  if (a.validFrom > on) return { label: 'upcoming', tone: 'warn' }
+  if (a.validFrom > on) return { label: 'upcoming', tone: 'info' }
   if (a.validTo && a.validTo <= on) return { label: 'past', tone: 'neutral' }
   return { label: 'current', tone: 'ok' }
 }
@@ -58,7 +60,7 @@ function holding(detail: OrgPositionDetail) {
 function Fact({ term, children }: { term: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1 border-b px-4 py-3 last:border-b-0 sm:flex-row sm:items-start sm:gap-4">
-      <dt className="text-[0.8125rem] font-medium text-muted-foreground sm:w-28 sm:shrink-0 sm:pt-0.5">{term}</dt>
+      <dt className="text-meta font-medium text-muted-foreground sm:w-28 sm:shrink-0 sm:pt-0.5">{term}</dt>
       <dd className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-sm">{children}</dd>
     </div>
   )
@@ -106,6 +108,7 @@ export function PositionPage({ positionId }: { positionId: string }) {
         : []),
       {
         label: intl.formatMessage(om.cancelAssignment),
+        destructive: true,
         run: () => {
           setPending({ kind: 'cancel', assignment: a })
         },
@@ -145,25 +148,25 @@ export function PositionPage({ positionId }: { positionId: string }) {
       id: 'actions',
       phone: 'actions',
       header: () => <span className="sr-only">{intl.formatMessage(om.colActions)}</span>,
+      // One ⋯ menu at the row's end on every screen, Cancel last and in red (owner feedback 2026-12-19).
       cell: ({ row }) => {
         const actions = rowActions(row.original)
         if (actions.length === 0) return null
-        return phone ? (
-          <ResponsiveMenu label={intl.formatMessage(omv.rowActions, { name: row.original.person.displayName })}>
-            {actions.map((a) => (
-              <ResponsiveMenuItem key={a.label} onSelect={a.run}>
-                {a.label}
-              </ResponsiveMenuItem>
-            ))}
-          </ResponsiveMenu>
-        ) : (
-          <span className="flex flex-wrap justify-end gap-1">
-            {actions.map((a) => (
-              <Button key={a.label} variant="ghost" size="sm" onClick={a.run}>
-                {a.label}
-              </Button>
-            ))}
-          </span>
+        const plain = actions.filter((a) => !a.destructive)
+        const ending = actions.filter((a) => a.destructive)
+        const item = (a: (typeof actions)[number]) => (
+          <ResponsiveMenuItem key={a.label} destructive={a.destructive ?? false} onSelect={a.run}>
+            {a.label}
+          </ResponsiveMenuItem>
+        )
+        return (
+          <RowActions>
+            <ResponsiveMenu label={intl.formatMessage(omv.rowActions, { name: row.original.person.displayName })}>
+              {plain.map(item)}
+              {plain.length > 0 && ending.length > 0 ? <ResponsiveMenuSeparator /> : null}
+              {ending.map(item)}
+            </ResponsiveMenu>
+          </RowActions>
         )
       },
     },
@@ -229,7 +232,7 @@ export function PositionPage({ positionId }: { positionId: string }) {
         title={<span id="position-title">{position.title}</span>}
         status={
           <>
-            {position.head ? <Badge tone="neutral">{intl.formatMessage(om.head)}</Badge> : null}
+            {position.head ? <Badge tone="muted">{intl.formatMessage(om.head)}</Badge> : null}
             {open ? null : <Badge tone="neutral">{intl.formatMessage(om.closed)}</Badge>}
           </>
         }
@@ -250,7 +253,7 @@ export function PositionPage({ positionId }: { positionId: string }) {
           ) : current ? (
             <>
               <span className="font-medium">{current.person.displayName}</span>
-              <span className="text-[0.8125rem] text-muted-foreground">
+              <span className="text-meta text-muted-foreground">
                 {intl.formatMessage(omv.since, { date: day(current.validFrom) })}
               </span>
             </>
@@ -258,7 +261,7 @@ export function PositionPage({ positionId }: { positionId: string }) {
             <>
               <Badge tone="warn">{intl.formatMessage(om.vacant)}</Badge>
               {vacantSince ? (
-                <span className="text-[0.8125rem] text-muted-foreground">
+                <span className="text-meta text-muted-foreground">
                   {intl.formatMessage(omv.vacantSince, { date: day(vacantSince) })}
                 </span>
               ) : null}
@@ -271,11 +274,11 @@ export function PositionPage({ positionId }: { positionId: string }) {
               <Link
                 to="/org/positions/$positionId"
                 params={{ positionId: currentLine.reportsTo.id }}
-                className="font-medium underline-offset-2 hover:underline"
+                className="font-medium underline-offset-4 hover:underline"
               >
                 {currentLine.reportsTo.title}
               </Link>
-              <span className="text-[0.8125rem] text-muted-foreground">
+              <span className="text-meta text-muted-foreground">
                 {intl.formatMessage(omv.since, { date: day(currentLine.validFrom) })}
               </span>
             </>
@@ -296,11 +299,11 @@ export function PositionPage({ positionId }: { positionId: string }) {
           ) : null}
         </Fact>
         <Fact term={intl.formatMessage(om.unit)}>
-          <Link to="/org" search={{ unit: unit.id }} className="font-medium underline-offset-2 hover:underline">
+          <Link to="/org" search={{ unit: unit.id }} className="font-medium underline-offset-4 hover:underline">
             {unit.name}
           </Link>
           {unitPath.length > 0 ? (
-            <span className="text-[0.8125rem] text-muted-foreground">
+            <span className="text-meta text-muted-foreground">
               {[...unitPath.map((u) => u.name), unit.name].join(' › ')}
             </span>
           ) : null}
@@ -317,7 +320,13 @@ export function PositionPage({ positionId }: { positionId: string }) {
           rows={assignments}
           getRowId={(a) => a.id}
           state="ready"
-          empty={intl.formatMessage(om.noHolders)}
+          empty={
+            <EmptyState
+              icon={Users}
+              title={intl.formatMessage(om.noHolders)}
+              description={intl.formatMessage(om.noHoldersLead)}
+            />
+          }
         />
       </section>
 

@@ -129,7 +129,7 @@ describe('Organisations', () => {
     expect(screen.queryByText('No organisations match.')).not.toBeInTheDocument()
   })
 
-  it('a search that finds nothing offers Show all, which clears the tab and the search', async () => {
+  it('a search that finds nothing offers Clear filters, which clears the tab and the search', async () => {
     const user = userEvent.setup()
     signedIn(
       http.get(`${API_ORIGIN}/api/v1/platform/tenants`, ({ request }) => {
@@ -139,13 +139,13 @@ describe('Organisations', () => {
     )
     const { router } = renderRoute('/platform?tab=active')
 
-    const search = await screen.findByRole('searchbox', { name: 'Search by name or address' }, { timeout: 5000 })
+    const search = await screen.findByRole('searchbox', { name: 'Search organisations' }, { timeout: 5000 })
     await user.type(search, 'zzz')
     expect(await screen.findByText('No organisations match.')).toBeInTheDocument()
-    expect(screen.getByText('Try another name or address, or show all.')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Clear the filter' })).not.toBeInTheDocument()
+    expect(screen.getByText('Try another name or address, or clear the filters.')).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Clear filters' })).toHaveLength(1)
 
-    await user.click(screen.getByRole('button', { name: 'Show all' }))
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(search).toHaveValue('')
     await waitFor(() => {
       expect(router.state.location.search).toEqual({})
@@ -355,7 +355,7 @@ describe('the organisation’s page', () => {
     await user.type(typed, 'acne')
     const suspend = within(dialog).getByRole('button', { name: 'Suspend' })
     await user.click(suspend)
-    expect(within(dialog).getByText('Type the address exactly: acme.')).toBeInTheDocument()
+    expect(within(dialog).getByText('Does not match acme.')).toBeInTheDocument()
     expect(suspend).toBeEnabled()
     expect(suspends).toBe(0)
     await expectNoA11yViolations(container)

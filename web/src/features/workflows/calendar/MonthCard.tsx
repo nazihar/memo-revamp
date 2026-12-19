@@ -1,20 +1,22 @@
 import { useSelector } from '@tanstack/react-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight, Plus, TriangleAlert, X } from 'lucide-react'
+import { CalendarX2, ChevronLeft, ChevronRight, Plus, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { listWorkflowCalendarDaysOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { removeWorkflowCalendarDay, setWorkflowCalendarDays } from '@/api/generated/sdk.gen'
 import type { CalendarDayResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import { ErrorState, LoadingState } from '@/components/page/States'
+import { RowActions } from '@/components/page/RowActions'
+import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { TableScroll } from '@/components/page/TableScroll'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { required, useAppForm } from '@/components/ui/form'
+import { atMost, notBefore, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from '@/components/ui/table'
 import { orgToday } from '@/lib/org-today'
 import { cn } from '@/lib/utils'
 import { calendarMessages as m, calendarValues as mv } from './calendar-messages'
@@ -29,6 +31,7 @@ import {
   type DayKind,
   type Week,
 } from './month'
+import { useConfirm } from '@/components/ui/confirm'
 
 /** Every month's special days, after a change that may touch several months. */
 const ALL_DAYS = [{ _id: 'listWorkflowCalendarDays' }]
@@ -68,6 +71,7 @@ export function MonthCard({ week }: { week: Week }) {
   const [month, setMonth] = useState(() => monthOf(today))
   const [adding, setAdding] = useState<{ first: string }>()
   const [alert, setAlert] = useState<string>()
+  const [confirm, confirmDialog] = useConfirm()
   const range = monthRange(month)
   const days = useQuery(listWorkflowCalendarDaysOptions({ query: range }))
   const special = new Map((days.data ?? []).map((d) => [d.day, d]))
@@ -109,7 +113,6 @@ export function MonthCard({ week }: { week: Week }) {
         </CardTitle>
         <CardAction>
           <Button
-            variant="outline"
             onClick={() => {
               setAdding({ first: today })
             }}
@@ -230,37 +233,68 @@ export function MonthCard({ week }: { week: Week }) {
         {days.isPending ? (
           <LoadingState />
         ) : days.isError ? null : days.data.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{intl.formatMessage(m.noDays)}</p>
+          <EmptyState
+            icon={CalendarX2}
+            title={intl.formatMessage(m.noDays)}
+            description={intl.formatMessage(m.noDaysLead)}
+          />
         ) : (
-          <ul className="flex flex-col rounded-md border">
-            {days.data.map((d) => (
-              <li key={d.day} className="flex items-center gap-3 border-t py-1.5 ps-4 pe-1 text-sm first:border-t-0">
-                <span className="w-24 shrink-0 font-medium">{dayText(intl, d.day)}</span>
-                <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                  {d.periods.length === 0 ? (
-                    <Badge tone="danger" icon={null}>
-                      {intl.formatMessage(m.closed)}
-                    </Badge>
-                  ) : (
-                    <Badge tone="warn" icon={null}>
-                      <span dir="ltr">{hoursOf(d)}</span>
-                    </Badge>
-                  )}
-                  {d.note ? <span className="text-muted-foreground">{d.note}</span> : null}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={intl.formatMessage(mv.removeDay, { day: dayText(intl, d.day, true) })}
-                  onClick={() => void remove(d.day)}
-                >
-                  <X aria-hidden="true" />
-                </Button>
-              </li>
-            ))}
-          </ul>
+          // The month's special days on the kit's table parts, Remove at each row's end (owner feedback 2026-12-19).
+          <div className="rounded-lg border">
+            <Table>
+              <caption className="sr-only">{intl.formatMessage(m.days)}</caption>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead scope="col">{intl.formatMessage(m.colDay)}</TableHead>
+                  <TableHead scope="col">{intl.formatMessage(m.colHours)}</TableHead>
+                  <TableHead scope="col">{intl.formatMessage(m.note)}</TableHead>
+                  <TableHead scope="col">
+                    <span className="sr-only">{intl.formatMessage(m.colActions)}</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {days.data.map((d) => (
+                  <TableRow key={d.day}>
+                    <TableRowHead className="whitespace-nowrap">{dayText(intl, d.day)}</TableRowHead>
+                    <TableCell>
+                      {d.periods.length === 0 ? (
+                        <Badge tone="neutral">{intl.formatMessage(m.closed)}</Badge>
+                      ) : (
+                        <Badge tone="warn">
+                          <span dir="ltr">{hoursOf(d)}</span>
+                        </Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">{d.note}</TableCell>
+                    <TableCell>
+                      <RowActions>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          aria-label={intl.formatMessage(mv.removeDay, { day: dayText(intl, d.day, true) })}
+                          onClick={() => {
+                            confirm({
+                              title: intl.formatMessage(mv.removeDayTitle, { day: dayText(intl, d.day, true) }),
+                              description: intl.formatMessage(m.removeDayText),
+                              confirmLabel: intl.formatMessage(m.removeDayConfirm),
+                              destructive: true,
+                              onConfirm: () => void remove(d.day),
+                            })
+                          }}
+                        >
+                          {intl.formatMessage(m.removeDayConfirm)}
+                        </Button>
+                      </RowActions>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         )}
       </CardContent>
+      {confirmDialog}
       {adding ? (
         <DayDialog
           first={adding.first}
@@ -321,8 +355,13 @@ function DayDialog({
         <form.AppField name="first" validators={{ onDynamic: required }}>
           {(field) => <field.DateField label={intl.formatMessage(m.firstDay)} required />}
         </form.AppField>
-        <form.AppField name="last">
-          {(field) => <field.DateField label={intl.formatMessage(m.lastDay)} min={from} />}
+        <form.AppField
+          name="last"
+          validators={{
+            onDynamic: ({ value, fieldApi }) => notBefore(fieldApi.form.getFieldValue('first'))({ value }),
+          }}
+        >
+          {(field) => <field.DateField label={intl.formatMessage(m.lastDay)} optional min={from} />}
         </form.AppField>
       </div>
       <form.AppField name="kind">
@@ -346,8 +385,8 @@ function DayDialog({
           </form.AppField>
         </div>
       ) : null}
-      <form.AppField name="note">
-        {(field) => <field.TextField label={intl.formatMessage(m.note)} maxLength={200} autoComplete="off" />}
+      <form.AppField name="note" validators={{ onDynamic: atMost(200) }}>
+        {(field) => <field.TextField label={intl.formatMessage(m.note)} optional autoComplete="off" />}
       </form.AppField>
     </FormDialog>
   )

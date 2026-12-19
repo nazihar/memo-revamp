@@ -49,8 +49,7 @@ export const sm = defineMessages({
   linkSubmit: { id: 'platform.link.submit', defaultMessage: 'Set password' },
   linkWeak: {
     id: 'platform.link.weak',
-    defaultMessage:
-      'Choose a longer password that is not on a list of breached passwords and does not contain your name.',
+    defaultMessage: 'This password is on a list of breached passwords or contains your name.',
   },
   expiredTitle: { id: 'platform.link.expired.title', defaultMessage: 'This link no longer works' },
   linkInvalid: {

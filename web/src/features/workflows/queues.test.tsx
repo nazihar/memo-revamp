@@ -83,13 +83,13 @@ describe('queues (redesign E07 T9)', () => {
     renderRoute('/admin/workflow/queues')
 
     expect(await screen.findByText('No queues yet.', {}, { timeout: 10_000 })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Add queue' }))
+    await user.click(screen.getAllByRole('button', { name: 'Add queue' })[0]!)
     const dialog = await screen.findByRole('dialog', { name: 'Add queue' })
     await user.type(within(dialog).getByRole('textbox', { name: /^Key/ }), 'Legal Team')
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
     expect(within(dialog).getByText('Required.')).toBeInTheDocument()
     expect(
-      within(dialog).getByText('Lower case letters, digits and dashes, starting with a letter.'),
+      within(dialog).getByText('Lower-case letters, digits and dashes, starting with a letter.'),
     ).toBeInTheDocument()
     expect(within(dialog).getByRole('textbox', { name: /^Name/ })).toHaveFocus()
 
@@ -97,7 +97,7 @@ describe('queues (redesign E07 T9)', () => {
     await user.clear(within(dialog).getByRole('textbox', { name: /^Key/ }))
     await user.type(within(dialog).getByRole('textbox', { name: /^Key/ }), 'legal-team')
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
-    expect(await within(dialog).findByText('A queue with this key exists.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Already in use.')).toBeInTheDocument()
     expect(within(dialog).getByRole('textbox', { name: /^Key/ })).toHaveAttribute('aria-invalid', 'true')
 
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
@@ -153,7 +153,7 @@ describe('substitutions (redesign E07 T9)', () => {
     ]
   }
 
-  it('shows tabs with the count in force and a status per row', async () => {
+  it('shows tabs with their counts and a status per row', async () => {
     const user = userEvent.setup()
     server.use(...handlers())
     const { container } = renderRoute('/admin/workflow/substitutions')
@@ -164,7 +164,7 @@ describe('substitutions (redesign E07 T9)', () => {
       within(tabs)
         .getAllByRole('tab')
         .map((t) => t.textContent),
-    ).toEqual(['All', 'In force 1', 'Planned', 'Ended'])
+    ).toEqual(['All 3', 'In force 1', 'Planned 1', 'Ended 1'])
     expect(screen.getAllByRole('rowheader')).toHaveLength(3)
     const now = screen.getByRole('rowheader', { name: 'Farhana Rahman substituted by Nusrat Jahan' }).closest('tr')
     expect(now).toHaveTextContent('In force')

@@ -22,7 +22,7 @@ import { hashOf, locationOf } from './search-params'
  * it would bring the whole Select and its positioning into this chunk (about 20 KB gzip).
  */
 const optionLook =
-  "relative flex min-h-8 w-full cursor-default items-center gap-2 rounded-md px-2 py-1 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground touch:min-h-11 touch:text-base [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+  "relative flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground touch:min-h-11 touch:text-base [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
 
 /** Suggestions start once the word being typed has this many characters (design E05 §3). */
 const MIN_PREFIX = 3

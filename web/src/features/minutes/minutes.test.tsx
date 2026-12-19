@@ -399,7 +399,7 @@ describe('Drafting the minutes (flow AD)', () => {
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Send' }))
     const circulate = await screen.findByRole('dialog', { name: 'Circulate without a review?' })
     await user.click(within(circulate).getByRole('button', { name: 'Circulate for comments' }))
-    expect(within(circulate).getByText('Say why.')).toBeInTheDocument()
+    expect(within(circulate).getByText('Required.')).toBeInTheDocument()
     expect(calls.posts).toHaveLength(0)
     await user.type(
       within(circulate).getByRole('textbox', { name: /Why is nobody reviewing/ }),
@@ -483,8 +483,10 @@ describe('The chair’s review (flow AE)', () => {
     )
     expect(within(tools).getByRole('button', { name: 'Read the draft' })).toBeInTheDocument()
     await user.click(within(card).getByRole('button', { name: 'Send back with comments' }))
-    expect(within(card).getByText('Say what should change.')).toBeInTheDocument()
-    expect(within(card).getByRole('textbox', { name: /Comments to the secretary/ })).toHaveFocus()
+    expect(within(card).getByText('Required.')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(within(card).getByRole('textbox', { name: /Comments to the secretary/ })).toHaveFocus()
+    })
     expect(calls.posts).toHaveLength(0)
 
     await user.type(within(card).getByRole('textbox', { name: /Comments to the secretary/ }), 'Add the sector outlook')
@@ -611,7 +613,7 @@ describe('Circulation (flow AF)', () => {
     const suggest = await screen.findByRole('dialog', { name: 'Suggest a correction' })
     expect(suggest).toHaveAccessibleDescription('The secretary and the chair will see this; other members will not.')
     await user.click(within(suggest).getByRole('button', { name: 'Send' }))
-    expect(within(suggest).getByText('Write your suggestion.')).toBeInTheDocument()
+    expect(within(suggest).getByText('Required.')).toBeInTheDocument()
     await waitFor(() => {
       expect(within(suggest).getByRole('textbox', { name: /Your suggestion/ })).toHaveFocus()
     })
@@ -752,6 +754,9 @@ describe('Approval (flow AG)', () => {
     const card = screen.getByRole('toolbar', { name: 'Minutes actions' })
     expect(within(card).getByRole('button', { name: 'Read the final minutes' })).toBeInTheDocument()
     await user.click(within(card).getByRole('button', { name: 'Approve the minutes' }))
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Approve the minutes' }),
+    )
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
     await user.type(await within(stepUp).findByLabelText('Code'), '123456')
     await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))
@@ -763,6 +768,9 @@ describe('Approval (flow AG)', () => {
 
     refuse = true
     await user.click(within(card).getByRole('button', { name: 'Approve the minutes' }))
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Approve the minutes' }),
+    )
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Only the chair approves these minutes (the vice-chair when the chair declared an interest).',
     )
@@ -874,8 +882,7 @@ describe('Approval (flow AG)', () => {
     await user.click(screen.getByRole('button', { name: 'Propose a correction' }))
     const propose = await screen.findByRole('dialog', { name: 'Propose a correction' })
     await user.click(within(propose).getByRole('button', { name: 'Send to the chair' }))
-    expect(within(propose).getByText('Write the correction.')).toBeInTheDocument()
-    expect(within(propose).getByText('Say why.')).toBeInTheDocument()
+    expect(within(propose).getAllByText('Required.')).toHaveLength(2)
     await user.click(within(propose).getByRole('combobox', { name: 'Which part?' }))
     await user.click(await within(propose).findByRole('option', { name: 'Item 6 — Restricted item' }))
     await user.type(within(propose).getByRole('textbox', { name: /The correction/ }), 'The vote was 5 to 1')
@@ -890,6 +897,9 @@ describe('Approval (flow AG)', () => {
     expect(await screen.findByText('The vote was 5 to 1')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Approve the correction' }))
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Approve the correction' }),
+    )
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
     await user.type(await within(stepUp).findByLabelText('Code'), '123456')
     await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))

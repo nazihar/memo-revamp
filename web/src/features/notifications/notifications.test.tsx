@@ -304,7 +304,11 @@ describe('notifications page', () => {
     )
     expect(screen.getByRole('region', { name: 'Older' })).toHaveTextContent('For Credit Risk')
     expect(screen.getByRole('tab', { name: 'Unread 2' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'All kinds' })).toHaveAttribute('aria-pressed', 'true')
+    // Kind is a filter of the list kit (owner feedback 2026-12-19), off; the last group ends in the list's foot.
+    expect(
+      within(screen.getByRole('search', { name: 'Filter notifications' })).getByRole('button', { name: 'Kind' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('5 shown')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/me/notifications')
     await expectNoA11yViolations(container)
 
@@ -320,7 +324,8 @@ describe('notifications page', () => {
     const { router } = renderRoute('/notifications')
 
     await user.click(await screen.findByRole('tab', { name: /^Unread/ }, { timeout: 5000 }))
-    await user.click(screen.getByRole('button', { name: 'Meeting invitations' }))
+    await user.click(screen.getByRole('button', { name: 'Kind' }))
+    await user.click(await screen.findByRole('radio', { name: 'Meeting invitations' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ show: 'unread', category: 'CALENDAR' })
     })
@@ -330,18 +335,27 @@ describe('notifications page', () => {
       expect(last?.getAll('category')).toEqual(['CALENDAR'])
     })
     expect(screen.getByRole('tab', { name: /^Unread/ })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('button', { name: 'Meeting invitations' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Kind: Meeting invitations' })).toBeInTheDocument()
   })
 
   it('reads an address with a category and drops words it does not know', async () => {
+    const user = userEvent.setup()
     pageHandlers()
     server.use(
       http.get(`${API_ORIGIN}/api/v1/me/notifications`, () => HttpResponse.json<NotificationPage>({ items: [] })),
     )
-    renderRoute('/notifications?show=everything&category=SECURITY')
+    const { router } = renderRoute('/notifications?show=everything&category=SECURITY')
     expect(await screen.findByText('No Security notifications.', {}, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('button', { name: 'Security' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Kind: Security' })).toBeInTheDocument()
+    // Nothing of that kind: the empty state offers Clear filters, as does the toolbar.
+    const clear = screen.getAllByRole('button', { name: 'Clear filters' })
+    expect(clear).toHaveLength(2)
+    await user.click(clear[1]!)
+    await waitFor(() => {
+      expect(router.state.location.search).not.toHaveProperty('category')
+    })
+    expect(await screen.findByRole('button', { name: 'Kind' })).toBeInTheDocument()
   })
 
   it('says Nothing unread. on Unread with nothing left', async () => {
@@ -390,7 +404,7 @@ describe('notifications page', () => {
     expect(calls.read).toEqual(['t1'])
   })
 
-  it('on phones has pill tabs, a row of category pills, 25 a batch and the category and time under each row', async () => {
+  it('on phones has pill tabs, Kind in the Filters sheet, 25 a batch and the category and time under each row', async () => {
     media.phone = true
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(now)
@@ -401,7 +415,8 @@ describe('notifications page', () => {
     expect(task).toHaveTextContent(/Memo approvals · \d\d:\d\d/)
     expect(calls.queries[0]?.get('limit')).toBe('25')
     expect(screen.getByRole('tablist', { name: 'Show' })).toHaveAttribute('data-look', 'pills')
-    expect(within(screen.getByRole('group', { name: 'Kind' })).getAllByRole('button')).toHaveLength(6)
+    expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Kind' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Notification settings' })).toHaveAttribute('href', '/me/notifications')
     await expectNoA11yViolations(container)
   })

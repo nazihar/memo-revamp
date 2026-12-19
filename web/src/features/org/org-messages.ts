@@ -1,6 +1,7 @@
 import { defineMessages, type IntlShape, type NoMessageValues } from 'react-intl'
 import type { TermValues } from '@/features/terms/terms'
 import { isProblem } from '@/api/http'
+import { formMessages } from '@/components/ui/form'
 import { orgToday } from '@/lib/org-today'
 
 /** Strings shared by the org screens (design E04 §13). */
@@ -8,6 +9,7 @@ export const om = defineMessages({
   title: { id: 'org.title', defaultMessage: 'Organisation' },
   unitPath: { id: 'org.unitPath', defaultMessage: 'Unit path' },
   emptyLead: { id: 'org.empty.lead', defaultMessage: 'Start with your legal entity and its top unit.' },
+  filterPlaceholder: { id: 'org.filter.placeholder', defaultMessage: 'Search name or code…' },
   code: { id: 'org.code', defaultMessage: 'Code' },
   name: { id: 'org.name', defaultMessage: 'Name' },
   colPosition: { id: 'org.col.position', defaultMessage: 'Position' },
@@ -32,12 +34,15 @@ export const om = defineMessages({
   },
   closeDate: { id: 'org.closeDate', defaultMessage: 'Closes on' },
   positionTitle: { id: 'org.positionTitle', defaultMessage: 'Title' },
-  positionCode: { id: 'org.positionCode', defaultMessage: 'Code (optional)' },
   headOfUnit: { id: 'org.headOfUnit', defaultMessage: 'Head of the unit' },
   editPosition: { id: 'org.editPosition', defaultMessage: 'Edit position' },
   holders: { id: 'org.holders', defaultMessage: 'Held by, over time' },
   holdersCaption: { id: 'org.holders.caption', defaultMessage: 'Who held this position' },
   noHolders: { id: 'org.holders.none', defaultMessage: 'Nobody has held this position yet.' },
+  noHoldersLead: {
+    id: 'org.holders.none.lead',
+    defaultMessage: 'Everyone who holds it, now and before, appears here.',
+  },
   colPerson: { id: 'org.col.person', defaultMessage: 'Person' },
   colFrom: { id: 'org.col.from', defaultMessage: 'From' },
   colUntil: { id: 'org.col.until', defaultMessage: 'Until' },
@@ -66,6 +71,10 @@ export const om = defineMessages({
   history: { id: 'org.history', defaultMessage: 'Change history' },
   historyCaption: { id: 'org.history.caption', defaultMessage: 'Changes, newest first' },
   historyEmpty: { id: 'org.history.empty', defaultMessage: 'No changes recorded.' },
+  historyEmptyLead: {
+    id: 'org.history.empty.lead',
+    defaultMessage: 'Every change appears here, with who made it and when.',
+  },
   system: { id: 'org.history.system', defaultMessage: 'System' },
   colWhen: { id: 'org.col.when', defaultMessage: 'When' },
   colChange: { id: 'org.col.change', defaultMessage: 'Change' },
@@ -229,7 +238,9 @@ export function orgRefusal(
   const message = orgProblemMessage(intl, error)
   const reason = isProblem(error) ? REASONS.find((r) => r === error.reason) : undefined
   const field = reason ? fields[reason] : undefined
-  return field ? { fields: { [field]: message } } : message
+  if (!field) return message
+  // Under the code field a taken code is the kit's "Already in use." (owner feedback 2026-12-19: one wording).
+  return { fields: { [field]: reason === 'DUPLICATE_CODE' ? intl.formatMessage(formMessages.taken) : message } }
 }
 
 /** True for a lost race (412): the page reloads what it shows before it says so. */
@@ -256,6 +267,7 @@ type OrgTermMessage =
   | 'positions'
   | 'positionsCaption'
   | 'noPositions'
+  | 'noPositionsLead'
   | 'addUnit'
   | 'addRoot'
   | 'addPosition'
@@ -266,7 +278,7 @@ type OrgTermMessage =
 export const omt = defineMessages<Record<OrgTermMessage, TermValues>>({
   lead: { id: 'org.lead', defaultMessage: '{Units}, {positions} and who holds them.' },
   treeLabel: { id: 'org.tree', defaultMessage: '{Units}' },
-  filter: { id: 'org.filter', defaultMessage: 'Find a {unit}' },
+  filter: { id: 'org.filter', defaultMessage: 'Search {units}' },
   noMatch: { id: 'org.filter.none', defaultMessage: '{unitGender, select, other {No {unit} matches.}}' },
   empty: { id: 'org.empty', defaultMessage: 'No {units} yet.' },
   positions: { id: 'org.positions', defaultMessage: '{Positions}' },
@@ -275,6 +287,7 @@ export const omt = defineMessages<Record<OrgTermMessage, TermValues>>({
     id: 'org.positions.none',
     defaultMessage: '{unitGender, select, other {No {positions} in this {unit}.}}',
   },
+  noPositionsLead: { id: 'org.positions.none.lead', defaultMessage: '{Positions} and who holds them appear here.' },
   addUnit: { id: 'org.addUnit', defaultMessage: '{unitGender, select, other {Add sub-{unit}}}' },
   addRoot: { id: 'org.addRoot', defaultMessage: '{unitGender, select, other {Add top {unit}}}' },
   addPosition: { id: 'org.addPosition', defaultMessage: 'Add {position}' },

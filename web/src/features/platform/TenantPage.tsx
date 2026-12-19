@@ -16,7 +16,7 @@ import { PageHeader } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState, NotFoundState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { CopyButton } from '@/components/ui/copy-button'
-import { defaultRefusal, required, useAppForm } from '@/components/ui/form'
+import { all, defaultRefusal, email as emailAddress, required, useAppForm } from '@/components/ui/form'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
@@ -155,7 +155,7 @@ function TenantDetail({ tenant }: { tenant: PlatformTenant }) {
 
         <dl className="rounded-lg border bg-card px-5">
           <Fact term={intl.formatMessage(tm.address)}>
-            <span dir="ltr" className="font-mono text-[0.8125rem] break-all">
+            <span dir="ltr" className="font-mono text-meta break-all">
               {hostOf(address)}
             </span>
             <CopyButton
@@ -257,7 +257,7 @@ function FirstAdminForm({
           <form.AppField name="displayName" validators={{ onDynamic: required }}>
             {(field) => <field.TextField label={intl.formatMessage(tm.adminName)} required autoComplete="off" />}
           </form.AppField>
-          <form.AppField name="email" validators={{ onDynamic: required }}>
+          <form.AppField name="email" validators={{ onDynamic: all(required, emailAddress) }}>
             {(field) => (
               <field.TextField label={intl.formatMessage(tm.adminEmail)} required type="email" autoComplete="off" />
             )}

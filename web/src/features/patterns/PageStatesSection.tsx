@@ -103,7 +103,7 @@ function Example({
     <figure className={wide ? 'm-0 flex flex-col gap-2 md:col-span-2' : 'm-0 flex flex-col gap-2'}>
       <figcaption className="flex flex-col gap-0.5">
         <span className="text-sm font-semibold">{title}</span>
-        <span className="text-[0.8125rem] text-muted-foreground">{lead}</span>
+        <span className="text-meta text-muted-foreground">{lead}</span>
       </figcaption>
       <div className="rounded-xl border bg-card p-5">{children}</div>
     </figure>
@@ -124,7 +124,7 @@ export function PageStatesSection() {
   }
   return (
     <section aria-labelledby="patterns-states" className="flex flex-col gap-3">
-      <h2 id="patterns-states" className="text-lg font-semibold">
+      <h2 id="patterns-states" className="text-base font-semibold">
         {t(m.title)}
       </h2>
       <p className="text-sm text-muted-foreground">{t(m.lead)}</p>

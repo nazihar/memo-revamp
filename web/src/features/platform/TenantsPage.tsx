@@ -5,6 +5,7 @@ import { useIntl } from 'react-intl'
 import { listPlatformTenantsInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { ListPlatformTenantsData, PlatformTenant } from '@/api/generated/types.gen'
 import { AdminList, type AdminListTab } from '@/components/admin/AdminList'
+import { adminKitMessages as akm } from '@/components/admin/admin-kit-messages'
 import type { DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { useShowMore } from '@/components/page/use-show-more'
@@ -31,7 +32,7 @@ const TAB_LABEL = {
 
 export function TenantStatusBadge({ status }: { status: PlatformTenant['status'] }) {
   const intl = useIntl()
-  return <Badge tone={status === 'ACTIVE' ? 'ok' : 'warn'}>{intl.formatMessage(statusMessage(status))}</Badge>
+  return <Badge tone={status === 'ACTIVE' ? 'ok' : 'danger'}>{intl.formatMessage(statusMessage(status))}</Badge>
 }
 
 /** "Yes", or "No administrator yet" in the warning text colour (design §4.2). */
@@ -93,7 +94,7 @@ export function TenantsPage({ tab, onTab }: { tab: TenantTab; onTab: (tab: Tenan
         <Link
           to="/platform/tenants/$tenantId"
           params={{ tenantId: row.original.id }}
-          className="font-medium text-primary underline-offset-4 hover:underline"
+          className="font-medium underline-offset-4 hover:underline"
         >
           {row.original.name}
         </Link>
@@ -104,7 +105,7 @@ export function TenantsPage({ tab, onTab }: { tab: TenantTab; onTab: (tab: Tenan
       phone: 'meta',
       header: intl.formatMessage(tm.colAddress),
       cell: ({ row }) => (
-        <span dir="ltr" className="font-mono text-[0.8125rem]">
+        <span dir="ltr" className="font-mono text-meta">
           {hostOf(row.original.address ?? row.original.slug)}
         </span>
       ),
@@ -175,7 +176,7 @@ export function TenantsPage({ tab, onTab }: { tab: TenantTab; onTab: (tab: Tenan
                 onTab('all')
               }}
             >
-              {intl.formatMessage(tm.showAll)}
+              {intl.formatMessage(akm.clearFilter)}
             </Button>
           ),
         }}

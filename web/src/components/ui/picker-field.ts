@@ -10,7 +10,8 @@ export const pickerInputClassName = 'pe-8 touch:pe-10 group-data-[size=room]/fie
 
 /**
  * The button inside the box, at its end: the field's height, 32 px wide (40 on touch screens, 44 in the committee room's
- * size), so it is as easy to hit as the kit's icon buttons. Its focus outline sits inside the box.
+ * size), so it is as easy to hit as the kit's icon buttons. On touch screens an invisible ::after makes it a 44 px
+ * target, as the kit's checkbox does, while the field stays 40 px tall. Its focus outline sits inside the box.
  */
 export const pickerButtonClassName =
-  'absolute inset-y-0 end-0 flex w-8 items-center justify-center rounded-e-md text-muted-foreground hover:text-foreground focus-visible:outline-offset-[-2px] disabled:pointer-events-none disabled:opacity-60 touch:w-10 group-data-[size=room]/field:w-11 [&_svg]:size-4 group-data-[size=room]/field:[&_svg]:size-5'
+  'absolute inset-y-0 end-0 flex w-8 items-center justify-center rounded-e-md text-muted-foreground hover:text-foreground focus-visible:outline-offset-[-2px] disabled:pointer-events-none disabled:opacity-60 touch:w-10 touch:after:absolute touch:after:-inset-0.5 group-data-[size=room]/field:w-11 [&_svg]:size-4 group-data-[size=room]/field:[&_svg]:size-5'

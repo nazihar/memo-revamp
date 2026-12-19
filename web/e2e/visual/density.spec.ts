@@ -12,13 +12,18 @@ async function smallTargets(page: import('@playwright/test').Page, min: number):
     for (const el of document.querySelectorAll<HTMLElement>('button, a[href], [role="button"], [role="tab"]')) {
       if (!el.checkVisibility({ visibilityProperty: true })) continue
       const box = el.getBoundingClientRect()
+      // An invisible ::after target (the picker fields’ button on touch screens) counts as the target’s size.
+      const after = getComputedStyle(el, '::after')
+      const inset = (v: string) => (after.position === 'absolute' && v !== 'auto' ? parseFloat(v) : 0)
+      const width = box.width - inset(after.left) - inset(after.right)
+      const height = box.height - inset(after.top) - inset(after.bottom)
       // Visually hidden (sr-only, such as the skip link until it is focused).
       if (box.width <= 1 || box.height <= 1) continue
       // A link inside running text: WCAG 2.5.8 exempts inline targets, whose size the line of text sets.
       if (el instanceof HTMLAnchorElement && getComputedStyle(el).display === 'inline') continue
-      if (box.width < min || box.height < min) {
+      if (width < min || height < min) {
         const name = el.getAttribute('aria-label') ?? el.textContent.trim()
-        found.push(`${name.slice(0, 40)} (${String(Math.round(box.width))}×${String(Math.round(box.height))})`)
+        found.push(`${name.slice(0, 40)} (${String(Math.round(width))}×${String(Math.round(height))})`)
       }
     }
     return found

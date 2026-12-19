@@ -149,7 +149,7 @@ test.describe('as a tenant admin', () => {
     await expect(step(/^4\. Director$/).getByText(/^Due in 2 working days/)).toBeVisible()
     // The versioned-editor shell's bar (redesign E07 T7): Save, Submit for review.
     await page.getByRole('button', { name: 'Save', exact: true }).click()
-    await expect(page.getByText('Saved.')).toBeVisible()
+    await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
     await page.getByRole('tab', { name: 'Diagram' }).click()
     await expect(
       page.getByRole('group', { name: 'Workflow diagram' }).getByLabel(/^Step 1 of 4, Review, Credit review\./),
@@ -202,7 +202,7 @@ test.describe('as a tenant admin', () => {
     await chooseOption(page.getByRole('combobox', { name: 'Workflow', exact: true }), name)
     await page.getByRole('radio', { name: 'The workflow names every step' }).check()
     await page.getByRole('button', { name: 'Save', exact: true }).click()
-    await expect(page.getByText('Saved.')).toBeVisible()
+    await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Submit for review' }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Submit', exact: true }).click()
     await expect(memoTypeVersion(page)).toHaveText(/Version 1 · In review/)

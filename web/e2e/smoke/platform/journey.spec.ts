@@ -139,7 +139,7 @@ test('an operator creates an organisation; its first admin joins, manages sessio
   const stepUp = admin.getByLabel('A confirmation lasts (minutes)')
   await stepUp.fill('1')
   await admin.getByRole('button', { name: 'Save' }).click()
-  await expect(admin.getByText('Saved.')).toBeVisible()
+  await expect(admin.getByText('Saved.', { exact: true })).toBeVisible()
   await admin.waitForTimeout(65_000)
   await admin.goto('/me/security')
   await admin.getByRole('button', { name: 'New recovery codes' }).click()

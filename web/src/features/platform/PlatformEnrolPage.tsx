@@ -7,7 +7,15 @@ import type { PlatformEnrolment, PlatformSession } from '@/api/generated/types.g
 import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { all, atLeast, FormRefusal, required, useAppForm, useFormSubmit, type Refusal } from '@/components/ui/form'
+import {
+  all,
+  atLeast,
+  FormRefusal,
+  required,
+  useLightForm,
+  useFormSubmit,
+  type Refusal,
+} from '@/components/ui/form-core'
 import { AuthHeading } from '@/features/auth/AuthLayout'
 import { takeLinkToken } from '@/features/auth/link-token'
 import { pm } from './platform-messages'
@@ -78,7 +86,7 @@ function PasswordStep({
   const intl = useIntl()
   // On the kit's form (owner feedback 2026-12-19): "Required." or "At least 15 characters." on submit, then as the
   // person types; a password the server refuses says why under the field; other refusals are "Not done".
-  const form = useAppForm({ defaultValues: { password: '' } })
+  const form = useLightForm({ defaultValues: { password: '' } })
   const { ref, submit, busy, notDone } = useFormSubmit(form)
 
   const accept = async ({ password }: { password: string }): Promise<Refusal | undefined> => {

@@ -11,10 +11,10 @@ import {
   email as emailAddress,
   FormRefusal,
   required,
-  useAppForm,
+  useLightForm,
   useFormSubmit,
   type Refusal,
-} from '@/components/ui/form'
+} from '@/components/ui/form-core'
 import { AuthHeading } from '@/features/auth/AuthLayout'
 import { pm } from './platform-messages'
 import { refreshPlatformSession, usePlatformSession } from './platform-session'
@@ -62,7 +62,7 @@ function PasswordStep({ onDone }: { onDone: (next: PlatformSession) => void }) {
   const intl = useIntl()
   // On the kit's form (owner feedback 2026-12-19): "Required." and "Not an email address." on submit, then as the
   // person types; the button is never disabled for a mistake; a refusal is "Not done" above the button.
-  const form = useAppForm({ defaultValues: { email: '', password: '' } })
+  const form = useLightForm({ defaultValues: { email: '', password: '' } })
   const { ref, submit, busy, notDone } = useFormSubmit(form)
 
   const signIn = async ({ email, password }: { email: string; password: string }): Promise<Refusal | undefined> => {

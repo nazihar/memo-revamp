@@ -10,7 +10,13 @@ import { ThemeMenu } from '@/components/shell/ThemeMenu'
 import { ToastProvider } from '@/components/ui/toast'
 import { PageTitle } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
-import { FormRefusal, useFormSubmit, type AppForm, type Refusal, type SubmitAction } from '@/components/ui/form'
+import {
+  FormRefusal,
+  useFormSubmit,
+  type SubmittableForm,
+  type Refusal,
+  type SubmitAction,
+} from '@/components/ui/form-core'
 
 const messages = defineMessages({
   product: { id: 'app.name', defaultMessage: 'Memo & Meetings' },
@@ -118,7 +124,7 @@ export function AuthHeading({ title, lead }: { title: ReactNode; lead?: ReactNod
 
 /**
  * The sign-in pages' form (owner feedback 2026-12-19: one timing and one place for refusals): the kit's form
- * (`useAppForm` and `useFormSubmit`), so it checks on submit, re-checks as the person types once they have submitted,
+ * (`useLightForm` and `useFormSubmit`), so it checks on submit, re-checks as the person types once they have submitted,
  * moves the focus to the first field with an error, and shows a refusal in the kit's "Not done" alert above the
  * button, which is never disabled for a mistake. [after] goes under the button ("Back to sign in", other ways).
  */
@@ -130,7 +136,7 @@ export function AuthForm<TValues>({
   after,
   children,
 }: {
-  form: AppForm<TValues>
+  form: SubmittableForm<TValues>
   onSubmit: SubmitAction<TValues>
   submitLabel: string
   problemMessage?: (error: unknown) => Refusal

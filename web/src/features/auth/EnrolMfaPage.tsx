@@ -14,7 +14,7 @@ import { useWithStepUp } from './step-up-context'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { CopyButton } from '@/components/ui/copy-button'
-import { required, useAppForm } from '@/components/ui/form'
+import { required, useLightForm } from '@/components/ui/form-core'
 import { InputOTP } from '@/components/ui/input-otp'
 
 const messages = defineMessages({
@@ -201,7 +201,7 @@ function KeyStep({
   onConfirmed: (codes: string[], session: Session) => void
 }) {
   const intl = useIntl()
-  const form = useAppForm({ defaultValues: { code: '' } })
+  const form = useLightForm({ defaultValues: { code: '' } })
   const busy = useSelector(form.store, (s) => s.isSubmitting)
   const box = useRefocus(busy)
 

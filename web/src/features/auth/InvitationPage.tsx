@@ -9,7 +9,7 @@ import { takeLinkToken } from './link-token'
 import { newPasswordCheck, passwordHint, passwordProblemMessage, usePasswordRules } from './password-messages'
 import { pathForState, refreshSession } from './session'
 import { Button } from '@/components/ui/button'
-import { useAppForm, type Refusal } from '@/components/ui/form'
+import { useLightForm, type Refusal } from '@/components/ui/form-core'
 
 const messages = defineMessages<{
   title: { organisation: string }
@@ -47,7 +47,7 @@ export function InvitationPage() {
   const queryClient = useQueryClient()
   const rules = usePasswordRules()
   const [token] = useState(takeLinkToken)
-  const form = useAppForm({ defaultValues: { password: '' } })
+  const form = useLightForm({ defaultValues: { password: '' } })
   const [expired, setExpired] = useState(false)
   const lookup = useMutation({
     mutationFn: (value: string) => lookUpInvitation({ body: { token: value }, throwOnError: true }).then((r) => r.data),

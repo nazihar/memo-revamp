@@ -9,7 +9,7 @@ import type { MfaEnrolment, PlatformSession } from '@/api/generated/types.gen'
 import { problemType, PROBLEM } from '@/api/http'
 import { LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { FormRefusal, required, useAppForm, useFormSubmit, type Refusal } from '@/components/ui/form'
+import { FormRefusal, required, useLightForm, useFormSubmit, type Refusal } from '@/components/ui/form-core'
 import { InputOTP } from '@/components/ui/input-otp'
 import { AuthHeading } from '@/features/auth/AuthLayout'
 import { TotpKey } from '@/features/auth/EnrolMfaPage'
@@ -34,7 +34,7 @@ export function CodeForm({
   autoFocus?: boolean
 }) {
   const intl = useIntl()
-  const form = useAppForm({ defaultValues: { code: '' } })
+  const form = useLightForm({ defaultValues: { code: '' } })
   const { ref, submit, busy, notDone } = useFormSubmit(form)
 
   const verify = async ({ code }: { code: string }): Promise<Refusal | undefined> => {

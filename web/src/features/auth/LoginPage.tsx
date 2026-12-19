@@ -1,56 +1,16 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useSelector } from '@tanstack/react-form'
-import { useEffect, useRef, useState } from 'react'
-import { defineMessages, useIntl } from 'react-intl'
-import { login, logout, verifyMfa } from '@/api/generated/sdk.gen'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { useIntl } from 'react-intl'
+import { loginMessages as messages } from './login-messages'
+import { login } from '@/api/generated/sdk.gen'
 import type { Session } from '@/api/generated/types.gen'
 import { problemType, PROBLEM } from '@/api/http'
 import { AuthForm, AuthHeading } from './AuthLayout'
 import { pathForState, refreshSession, safeNext, useSession } from './session'
-import { useRefocus } from './use-refocus'
-import { Button } from '@/components/ui/button'
-import { all, email as emailAddress, required, useAppForm } from '@/components/ui/form'
-import { InputOTP } from '@/components/ui/input-otp'
+import { all, email as emailAddress, required, useLightForm } from '@/components/ui/form-core'
 
-const messages = defineMessages({
-  title: { id: 'login.title', defaultMessage: 'Sign in' },
-  lead: { id: 'login.lead', defaultMessage: 'Use your work email and password.' },
-  email: { id: 'login.email', defaultMessage: 'Email' },
-  password: { id: 'login.password', defaultMessage: 'Password' },
-  submit: { id: 'login.submit', defaultMessage: 'Sign in' },
-  forgot: { id: 'login.forgot', defaultMessage: 'Forgot your password?' },
-  invalid: {
-    id: 'login.invalid',
-    defaultMessage:
-      'The email or password is incorrect, or the account is temporarily locked. Try again or reset your password.',
-  },
-  tooMany: { id: 'login.tooMany', defaultMessage: 'Too many attempts. Wait a few minutes and try again.' },
-  failed: { id: 'login.failed', defaultMessage: 'Signing in did not work. Try again.' },
-  codeTitle: { id: 'login.code.title', defaultMessage: 'Enter your code' },
-  codeLead: {
-    id: 'login.code.lead',
-    defaultMessage: 'Open your authenticator app and enter the 6-digit code for memo.',
-  },
-  recoveryLead: {
-    id: 'login.recovery.lead',
-    defaultMessage: 'Enter one of the recovery codes you saved when you set up two-step sign-in. Each code works once.',
-  },
-  code: { id: 'login.code', defaultMessage: 'Code' },
-  recoveryCode: { id: 'login.recoveryCode', defaultMessage: 'Recovery code' },
-  verify: { id: 'login.verify', defaultMessage: 'Continue' },
-  useRecovery: { id: 'login.useRecovery', defaultMessage: 'Use a recovery code instead' },
-  useCode: { id: 'login.useCode', defaultMessage: 'Use the code from my app' },
-  codeInvalid: {
-    id: 'login.code.invalid',
-    defaultMessage: 'That code is not valid. Check the time on your phone and try again.',
-  },
-  recoveryInvalid: {
-    id: 'signIn.recovery.invalid',
-    defaultMessage: 'That recovery code is not valid, or it was used already. Check it and try again.',
-  },
-  startOver: { id: 'login.startOver', defaultMessage: 'Sign in as someone else' },
-})
+const LoginCodeSteps = lazy(() => import('./LoginCodeSteps'))
 
 /**
  * Sign-in (redesign E06 T6, the SignIn boards' signin, code and recovery screens): the password, then the code from
@@ -85,26 +45,25 @@ export function LoginPage({ next }: { next?: string }) {
   }, [state])
 
   if (state !== 'MFA_REQUIRED') return <PasswordStep onDone={(result) => void proceed(result)} />
-  return recovery ? (
-    <RecoveryStep
-      onDone={(result) => void proceed(result)}
-      onUseCode={() => {
-        setRecovery(false)
-      }}
-    />
-  ) : (
-    <CodeStep
-      onDone={(result) => void proceed(result)}
-      onUseRecovery={() => {
-        setRecovery(true)
-      }}
-    />
+  return (
+    <Suspense fallback={null}>
+      <LoginCodeSteps
+        recovery={recovery}
+        onDone={(result) => void proceed(result)}
+        onUseCode={() => {
+          setRecovery(false)
+        }}
+        onUseRecovery={() => {
+          setRecovery(true)
+        }}
+      />
+    </Suspense>
   )
 }
 
 function PasswordStep({ onDone }: { onDone: (result: Session) => void }) {
   const intl = useIntl()
-  const form = useAppForm({ defaultValues: { email: '', password: '' } })
+  const form = useLightForm({ defaultValues: { email: '', password: '' } })
   return (
     <>
       <AuthHeading title={intl.formatMessage(messages.title)} lead={intl.formatMessage(messages.lead)} />
@@ -154,122 +113,6 @@ function PasswordStep({ onDone }: { onDone: (result: Session) => void }) {
           >
             {intl.formatMessage(messages.forgot)}
           </Link>
-        </div>
-      </AuthForm>
-    </>
-  )
-}
-
-/** "Use a … instead" and "Sign in as someone else", under the code and recovery screens. */
-function OtherWays({ switchLabel, onSwitch }: { switchLabel: string; onSwitch: () => void }) {
-  const intl = useIntl()
-  const queryClient = useQueryClient()
-  const startOver = async () => {
-    await logout({ throwOnError: false })
-    await refreshSession(queryClient)
-  }
-  return (
-    <div className="flex flex-wrap justify-between gap-2">
-      <Button variant="link" type="button" onClick={onSwitch}>
-        {switchLabel}
-      </Button>
-      <Button variant="link" type="button" onClick={() => void startOver()}>
-        {intl.formatMessage(messages.startOver)}
-      </Button>
-    </div>
-  )
-}
-
-/**
- * A code form on the kit (owner feedback 2026-12-19): "Required." when empty, the server's answer in "Not done" ([wrong]
- * for a refusal), the code cleared after a refusal so the next one is typed afresh.
- */
-function useCodeForm(onDone: (result: Session) => void, wrong: string) {
-  const intl = useIntl()
-  const form = useAppForm({ defaultValues: { code: '' } })
-  const busy = useSelector(form.store, (s) => s.isSubmitting)
-  const onSubmit = async ({ code }: { code: string }) => {
-    try {
-      const { data } = await verifyMfa({ body: { code: code.trim() }, throwOnError: true })
-      onDone(data)
-      return undefined
-    } catch (err) {
-      form.setFieldValue('code', '', { dontValidate: true })
-      return problemType(err) === PROBLEM.rateLimited ? intl.formatMessage(messages.tooMany) : wrong
-    }
-  }
-  return { form, busy, onSubmit }
-}
-
-function CodeStep({ onDone, onUseRecovery }: { onDone: (result: Session) => void; onUseRecovery: () => void }) {
-  const intl = useIntl()
-  const { form, busy, onSubmit } = useCodeForm(onDone, intl.formatMessage(messages.codeInvalid))
-  const box = useRefocus(busy)
-  return (
-    <>
-      <AuthHeading title={intl.formatMessage(messages.codeTitle)} lead={intl.formatMessage(messages.codeLead)} />
-      <AuthForm
-        form={form}
-        submitLabel={intl.formatMessage(messages.verify)}
-        onSubmit={onSubmit}
-        after={<OtherWays switchLabel={intl.formatMessage(messages.useRecovery)} onSwitch={onUseRecovery} />}
-      >
-        <div ref={box}>
-          <form.AppField name="code" validators={{ onDynamic: required }}>
-            {(field) => (
-              <field.CustomField label={intl.formatMessage(messages.code)} required>
-                {(p) => (
-                  <InputOTP
-                    {...p}
-                    autoFocus
-                    value={field.state.value}
-                    onValueChange={(next) => {
-                      field.handleChange(next)
-                    }}
-                    disabled={busy}
-                  />
-                )}
-              </field.CustomField>
-            )}
-          </form.AppField>
-        </div>
-      </AuthForm>
-    </>
-  )
-}
-
-/** The recovery screen (E06-D14): one field for a code written `XXXXX-XXXXX`, left to right in every language. */
-function RecoveryStep({ onDone, onUseCode }: { onDone: (result: Session) => void; onUseCode: () => void }) {
-  const intl = useIntl()
-  const { form, onSubmit } = useCodeForm(onDone, intl.formatMessage(messages.recoveryInvalid))
-  const box = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    box.current?.querySelector('input')?.focus()
-  }, [])
-  return (
-    <>
-      <AuthHeading title={intl.formatMessage(messages.codeTitle)} lead={intl.formatMessage(messages.recoveryLead)} />
-      <AuthForm
-        form={form}
-        submitLabel={intl.formatMessage(messages.verify)}
-        onSubmit={onSubmit}
-        after={<OtherWays switchLabel={intl.formatMessage(messages.useCode)} onSwitch={onUseCode} />}
-      >
-        <div ref={box}>
-          <form.AppField name="code" validators={{ onDynamic: required }}>
-            {(field) => (
-              <field.TextField
-                label={intl.formatMessage(messages.recoveryCode)}
-                required
-                dir="ltr"
-                autoComplete="one-time-code"
-                autoCapitalize="characters"
-                spellCheck={false}
-                placeholder="XXXXX-XXXXX"
-                controlClassName="font-mono tracking-wider"
-              />
-            )}
-          </form.AppField>
         </div>
       </AuthForm>
     </>

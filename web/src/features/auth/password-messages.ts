@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { defineMessages, type IntlShape } from 'react-intl'
 import { getPasswordRulesOptions } from '@/api/generated/@tanstack/react-query.gen'
-import { all, atLeast, formatFormError, formMessages, required, type FormError } from '@/components/ui/form'
+import { all, atLeast, formatFormError, formMessages, required, type FormError } from '@/components/ui/form-core'
 import type { PasswordRules } from '@/api/generated/types.gen'
 
 const counted = defineMessages<{

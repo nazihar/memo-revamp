@@ -395,6 +395,9 @@ const START_GROUPS = [
 const FRAMEWORK =
   /node_modules[\\/]((react|react-dom|scheduler|use-sync-external-store|@tanstack[\\/](react-router|router-core|history|store|react-store|query-core|react-query)|react-intl|@formatjs[\\/][^\\/]+|intl-messageformat|tailwind-merge|clsx|class-variance-authority)[\\/]|lucide-react[\\/]dist[\\/]esm[\\/]((createLucideIcon|Icon|context|defaultAttributes)\.mjs|shared[\\/]))/
 
+/** One lucide icon's module, as `lucideIcons` imports it. */
+const LUCIDE_ICON = /lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/]/
+
 function firstPageChunks() {
   const entry = new Set<string>()
   const reach = new Map<string, Set<string>>(START_GROUPS.map((group) => [group.name, new Set<string>()]))
@@ -436,7 +439,10 @@ function firstPageChunks() {
   const groups = [
     {
       name: 'framework',
-      test: (id: string) => FRAMEWORK.test(id) || (own(id) && (started(id) || both(id))),
+      // An icon both the sign-in page and the signed-in pages draw (the "Not done" alert's) goes here too: in either
+      // group, the other page would load that group's whole chunk for it.
+      test: (id: string) =>
+        FRAMEWORK.test(id) || (own(id) && (started(id) || both(id))) || (LUCIDE_ICON.test(id) && both(id)),
       priority: 20,
     },
     ...START_GROUPS.map((group, i) => ({

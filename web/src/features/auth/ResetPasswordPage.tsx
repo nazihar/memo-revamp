@@ -7,7 +7,7 @@ import { AuthForm, AuthHeading, FormAlert } from './AuthLayout'
 import { takeLinkToken } from './link-token'
 import { newPasswordCheck, passwordLead, passwordProblemMessage, usePasswordRules } from './password-messages'
 import { Button } from '@/components/ui/button'
-import { all, email as emailAddress, required, useAppForm, type Refusal } from '@/components/ui/form'
+import { all, email as emailAddress, required, useLightForm, type Refusal } from '@/components/ui/form-core'
 
 const messages = defineMessages({
   requestTitle: { id: 'reset.request.title', defaultMessage: 'Reset your password' },
@@ -49,7 +49,7 @@ export function ResetPasswordPage() {
 
 function RequestLink({ notice }: { notice?: string }) {
   const intl = useIntl()
-  const form = useAppForm({ defaultValues: { email: '' } })
+  const form = useLightForm({ defaultValues: { email: '' } })
   const [sent, setSent] = useState(false)
 
   if (sent) {
@@ -91,7 +91,7 @@ function RequestLink({ notice }: { notice?: string }) {
 function NewPassword({ token }: { token: string }) {
   const intl = useIntl()
   const rules = usePasswordRules()
-  const form = useAppForm({ defaultValues: { newPassword: '' } })
+  const form = useLightForm({ defaultValues: { newPassword: '' } })
   const [linkInvalid, setLinkInvalid] = useState(false)
   const [done, setDone] = useState(false)
 

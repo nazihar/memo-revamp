@@ -63,7 +63,7 @@ test.describe('as a tenant admin', () => {
     await app.checkA11y()
 
     await page.getByRole('button', { name: 'Save', exact: true }).click()
-    await expect(page.getByText('Saved.')).toBeVisible()
+    await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Submit for review' }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Submit', exact: true }).click()
     await expect(memoTypeVersion(page)).toHaveText(/Version 1 · In review/)

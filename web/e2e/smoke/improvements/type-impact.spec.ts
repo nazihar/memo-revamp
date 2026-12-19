@@ -115,7 +115,7 @@ async function saveMinimum(page: Page, minimum: number): Promise<Impact> {
   await page.getByRole('spinbutton', { name: 'Never fewer than' }).fill(String(minimum))
   const impact = nextImpact(page)
   await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await expect(page.getByText('Saved.')).toBeVisible()
+  await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
   return (await (await impact).json()) as Impact
 }
 

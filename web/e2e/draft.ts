@@ -49,7 +49,13 @@ export async function uploadWordFile(page: Page, text: string, name = 'memo.docx
   const add = step.getByRole('button', { name: 'Add the document' })
   const again = step.getByRole('button', { name: 'Upload a new version' })
   await own.or(add).or(again).first().waitFor({ state: 'attached' })
-  if (await add.isVisible()) await add.click()
+  // The page can open the step itself as the draft settles, which takes "Add the document" away mid-click: try again
+  // until the step is open, whoever opened it.
+  await expect(async () => {
+    if ((await own.count()) > 0 || (await again.isVisible())) return
+    await add.click({ timeout: 2_000 })
+    expect(await own.count()).toBeGreaterThan(0)
+  }).toPass({ timeout: 30_000 })
   let input = own
   if (await again.isVisible()) {
     if ((await again.getAttribute('aria-expanded')) !== 'true') await again.click()
@@ -69,7 +75,12 @@ export async function startFromTemplate(page: Page): Promise<void> {
   const add = step.getByRole('button', { name: 'Add the document' })
   const fill = step.getByRole('button', { name: /^Start from the template/ })
   await fill.or(add).first().waitFor()
-  if (await add.isVisible()) await add.click()
+  // As in [uploadWordFile]: the step may open itself mid-click.
+  await expect(async () => {
+    if (await fill.isVisible()) return
+    await add.click({ timeout: 2_000 })
+    await expect(fill).toBeVisible({ timeout: 2_000 })
+  }).toPass({ timeout: 30_000 })
   await fill.click()
   await expect(step.getByText(/^Version 1 ·/)).toBeVisible()
 }

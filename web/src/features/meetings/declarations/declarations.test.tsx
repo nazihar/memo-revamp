@@ -253,6 +253,7 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
       'declarations',
       'minutes',
       'docViewer',
+      'listKit',
       'actions',
       'actionLinks',
       'decisions',
@@ -275,7 +276,7 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
     // Nothing said: the field says what to do, and nothing is sent.
     await user.click(within(sheet).getByRole('button', { name: 'Declare' }))
     const nature = within(sheet).getByRole('textbox', { name: 'What is your interest?' })
-    expect(nature).toHaveAccessibleDescription(/Please say what your interest is\./)
+    expect(nature).toHaveAccessibleDescription(/Required\./)
     expect(nature).toHaveFocus()
     expect(calls.bodies).toEqual([])
 
@@ -389,7 +390,7 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
     await user.type(nature, 'A long story.')
     await user.click(within(sheet).getByRole('button', { name: 'Declare' }))
     await waitFor(() => {
-      expect(nature).toHaveAccessibleDescription(/Please shorten this to 1,000 characters or fewer\./)
+      expect(nature).toHaveAccessibleDescription(/At most 1,000 characters\./)
     })
     expect(nature).toHaveAttribute('aria-invalid', 'true')
 
@@ -493,7 +494,7 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
     )
     await user.click(within(confirm).getByRole('button', { name: 'Withdraw' }))
     const reason = within(confirm).getByRole('textbox', { name: 'Why are you withdrawing it?' })
-    expect(reason).toHaveAccessibleDescription(/Please say why you are withdrawing it\./)
+    expect(reason).toHaveAccessibleDescription(/Required\./)
     expect(calls.bodies).toHaveLength(1)
     await user.type(reason, 'The loan is to a different Delta company.')
     frozen = true

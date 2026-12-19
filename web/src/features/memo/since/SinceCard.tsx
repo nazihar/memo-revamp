@@ -78,7 +78,7 @@ function FirstTime({ memoId }: { memoId: string }) {
   const memo = useQuery(getMemoOptions({ path: { id: memoId } }))
   const step = memo.data?.myTask?.stepName
   return (
-    <p className="rounded-lg border bg-muted/40 px-3 py-2.5 text-[0.8125rem] text-text-1">
+    <p className="rounded-lg border bg-muted/40 px-3 py-2.5 text-meta text-text-1">
       {intl.formatMessage(sm.firstTime)}
       {memo.data && step ? <> {intl.formatMessage(smv.step, { step, verb: verbOf(memo.data) })}</> : null}
     </p>
@@ -106,7 +106,7 @@ function Line({
         <Icon className="size-3.5" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-px">
-        <span className="text-[0.8125rem] font-medium">{title}</span>
+        <span className="text-meta font-medium">{title}</span>
         {detail ? <span className="text-xs text-muted-foreground">{detail}</span> : null}
       </span>
       {action ? <span className="shrink-0">{action}</span> : null}
@@ -174,13 +174,13 @@ function Changes({
       className="flex flex-col gap-2 rounded-lg border border-border-strong bg-card px-4 py-3.5 text-card-foreground shadow-xs"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-        <h2 id={`since-${memoId}`} className="text-sm font-semibold">
+        <h2 id={`since-${memoId}`} className="text-base font-semibold">
           {intl.formatMessage(sm.title)}
         </h2>
         <span className="text-xs text-muted-foreground">{header}</span>
       </div>
       {mine?.remark ? (
-        <p className="rounded-md bg-muted/60 px-2.5 py-2 text-[0.8125rem] text-text-1">
+        <p className="rounded-md bg-muted/60 px-2.5 py-2 text-meta text-text-1">
           {intl.formatMessage(smv.asked, { remark: isolated(mine.remark) })}
         </p>
       ) : null}

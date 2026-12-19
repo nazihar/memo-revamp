@@ -263,7 +263,7 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
             {intl.formatMessage(pm.agenda)}
           </h2>
           {revision != null ? (
-            <p className="text-[0.8125rem] text-muted-foreground tabular-nums">
+            <p className="text-meta text-muted-foreground tabular-nums">
               {[
                 intl.formatMessage(lm.revisionN, { number: revision }),
                 intl.formatMessage(lm.itemCount, { count: countItems(data) }),

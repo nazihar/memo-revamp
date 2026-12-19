@@ -462,9 +462,10 @@ describe('managing declarations (Phase 4 E04 T7, flow T)', () => {
     // Nothing filled in: each field says what to do, and the first gets the focus.
     await user.click(within(sheet).getByRole('button', { name: 'Record' }))
     const member = within(sheet).getByRole('combobox', { name: 'Member' })
-    expect(member).toHaveAccessibleDescription('Please choose who made the declaration.')
+    expect(member).toHaveAccessibleDescription('Required.')
     expect(member).toHaveFocus()
-    expect(sheet).toHaveTextContent('Please say how it was made.')
+    // Member, item, their interest and how it was made.
+    expect(within(sheet).getAllByText('Required.')).toHaveLength(4)
     expect(sent).toEqual([])
 
     // The items: the draft's items and submissions the secretary is not recused from, not a break.
@@ -567,8 +568,8 @@ describe('managing declarations (Phase 4 E04 T7, flow T)', () => {
     expect(dialog).toHaveAttribute('data-size', 'list')
     expect(dialog).not.toHaveAttribute('data-side')
     await user.click(within(dialog).getByRole('button', { name: 'Record' }))
-    expect(dialog).toHaveTextContent('Please choose the decision.')
-    expect(dialog).toHaveTextContent('Please say how it was given.')
+    // The decision and how it was given.
+    expect(within(dialog).getAllByText('Required.')).toHaveLength(2)
     await user.click(within(dialog).getByRole('radio', { name: 'They may take part' }))
     await user.click(within(dialog).getByRole('radio', { name: 'By phone' }))
     await user.click(within(dialog).getByRole('button', { name: 'Record' }))
@@ -608,7 +609,7 @@ describe('managing declarations (Phase 4 E04 T7, flow T)', () => {
     )
     await user.click(within(dialog).getByRole('button', { name: 'Withdraw' }))
     const reason = within(dialog).getByRole('textbox', { name: 'Why is it being withdrawn?' })
-    expect(reason).toHaveAccessibleDescription('Please say why you are withdrawing it.')
+    expect(reason).toHaveAccessibleDescription('Required.')
     await user.type(reason, 'Entered for the wrong item.')
     await user.click(within(dialog).getByRole('button', { name: 'Withdraw' }))
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(

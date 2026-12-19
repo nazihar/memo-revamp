@@ -22,7 +22,8 @@ const ApologiesDialog = lazy(async () => ({ default: (await loadApologies()).Apo
  * "Reply again: the time changed") with the answers its mode offers as small buttons, "Apologies" last ([titleId] names
  * the meeting for them). A yes is saved at once; Apologies opens its dialog with the alternate (flow V3). Changing an
  * answer is on the meeting page. Under a "Your answer" column ([column]) the answer alone ("Yes, in person"); on a
- * phone ([phone]) each button keeps its words on one line, and whole buttons wrap.
+ * phone ([phone]) each button keeps its words on one line, and whole buttons wrap. A one-click answer is not a form: its
+ * outcome is a toast, saved or refused (owner feedback 2026-12-19: no red lines in the row).
  */
 export function CardReply({
   meeting: m,
@@ -42,7 +43,6 @@ export function CardReply({
   const loadMine = useMyAnswer(m.id)
   const questionId = useId()
   const [busy, setBusy] = useState(false)
-  const [refusal, setRefusal] = useState<string>()
   const [apologizing, setApologizing] = useState<MyRsvpResponse>()
   const r = m.rsvp
   if (!r || m.status === 'DRAFT' || m.status === 'CANCELLED') return null
@@ -63,7 +63,6 @@ export function CardReply({
 
   const choose = async (choice: Answer) => {
     setBusy(true)
-    setRefusal(undefined)
     try {
       if (choice === 'APOLOGIES') {
         const [mine] = await Promise.all([loadMine(), loadApologies()])
@@ -71,10 +70,10 @@ export function CardReply({
         return
       }
       const result = await answer({ answer: choice })
-      if (result.refusal !== undefined) setRefusal(result.refusal)
+      if (result.refusal !== undefined) toast.show(result.refusal, 'error')
       else toast.show(intl.formatMessage(rm.saved), 'success')
     } catch (problem) {
-      setRefusal(answerRefusal(intl, terms, problem))
+      toast.show(answerRefusal(intl, terms, problem), 'error')
     } finally {
       setBusy(false)
     }
@@ -84,9 +83,7 @@ export function CardReply({
     <div className="flex flex-col items-start gap-1.5">
       <p
         id={questionId}
-        className={
-          asking ? 'text-xs font-semibold text-status-warn-fg' : cn('text-[0.8125rem]', !column && 'text-text-2')
-        }
+        className={asking ? 'text-xs font-semibold text-status-warn-fg' : cn('text-meta', !column && 'text-text-2')}
       >
         {line}
       </p>
@@ -105,11 +102,6 @@ export function CardReply({
             </Button>
           ))}
         </div>
-      ) : null}
-      {refusal ? (
-        <p role="alert" className="text-sm text-destructive">
-          {refusal}
-        </p>
       ) : null}
       {apologizing ? (
         <Suspense fallback={null}>

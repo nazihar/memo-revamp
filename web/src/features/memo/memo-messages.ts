@@ -84,9 +84,6 @@ export const mm = defineMessages({
   noSteps: { id: 'memo.sendBack.none', defaultMessage: 'No steps found.' },
   handTo: { id: 'memo.handOn.to', defaultMessage: 'Person' },
   referTo: { id: 'memo.refer.to', defaultMessage: 'People (up to 10)' },
-  personRequired: { id: 'memo.handOn.personRequired', defaultMessage: 'Choose a person.' },
-  peopleRequired: { id: 'memo.refer.peopleRequired', defaultMessage: 'Choose at least one person.' },
-  stepRequired: { id: 'memo.sendBack.stepRequired', defaultMessage: 'Choose a step.' },
   answerText: { id: 'memo.answer.text', defaultMessage: 'Your answer' },
   opinionText: { id: 'memo.opinion.text', defaultMessage: 'Your opinion' },
   waitingForAnswer: {
@@ -97,8 +94,6 @@ export const mm = defineMessages({
   roleClarify: { id: 'memo.task.role.clarify', defaultMessage: 'A question for you' },
 
   remark: { id: 'memo.remark', defaultMessage: 'Remark' },
-  remarkOptional: { id: 'memo.remark.optional', defaultMessage: 'Remark (optional)' },
-  remarkRequired: { id: 'memo.remark.required', defaultMessage: 'A remark is required.' },
   done: { id: 'memo.done', defaultMessage: 'Done.' },
   conflict: { id: 'memo.conflict', defaultMessage: 'Someone acted on this memo meanwhile. It was reloaded.' },
   failed: { id: 'memo.failed', defaultMessage: 'That did not work. Try again.' },
@@ -116,7 +111,7 @@ export const routeProblems = defineMessages({
     defaultMessage: 'Not cleared for this classification.',
   },
   'too-long': { id: 'memo.route.problem.tooLong', defaultMessage: 'Too many approvers.' },
-  empty: { id: 'memo.route.problem.empty', defaultMessage: 'Add at least one approver.' },
+  empty: { id: 'memo.route.problem.empty', defaultMessage: 'At least one approver.' },
   invalid: {
     id: 'memo.route.problem.invalid',
     defaultMessage: 'An entry is one person, one position, or a group of two or more.',

@@ -2,15 +2,14 @@ import { useIntl } from 'react-intl'
 import { ruleOnDeclaration, withdrawDeclaration } from '@/api/generated/sdk.gen'
 import type { DeclarationResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import { useAppForm, type Refusal } from '@/components/ui/form'
+import { all, atMost, formMessages, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
-import { NoteField } from './fields'
-import { atMost } from './validators'
+import { noteControl } from './fields'
 import { dm, dmv } from './messages'
 import { om, omv } from './officer-messages'
 import { HOWS, officerRefusal, when, type How } from './officers'
-import { fieldCode } from './words'
+import { fieldCode, fieldWords } from './words'
 
 const MAX_NOTE = 500
 const MAX_REASON = 500
@@ -76,7 +75,7 @@ export function RulingDialog({
     chosen: Outcome | '' | undefined,
     value: { how: How | ''; note: string },
   ): Promise<Refusal | undefined> => {
-    if (!chosen) return { fields: { outcome: intl.formatMessage(om.decisionRequired) } }
+    if (!chosen) return { fields: { outcome: intl.formatMessage(formMessages.required) } }
     const note = value.note.trim()
     try {
       await ruleOnDeclaration({
@@ -94,8 +93,9 @@ export function RulingDialog({
       onDone()
       return undefined
     } catch (problem) {
-      if (fieldCode(problem, 'note')) return { fields: { note: intl.formatMessage(om.rulingNoteLength) } }
-      if (fieldCode(problem, 'how')) return { fields: { how: intl.formatMessage(om.givenHowRequired) } }
+      if (fieldCode(problem, 'note')) return { fields: { note: fieldWords(intl, 'LENGTH', MAX_NOTE) } }
+      const howCode = fieldCode(problem, 'how')
+      if (howCode) return { fields: { how: fieldWords(intl, howCode, 0) } }
       if (refreshing(problem)) await refresh()
       return officerRefusal(intl, problem)
     }
@@ -116,8 +116,16 @@ export function RulingDialog({
     </div>
   )
   const noteField = (
-    <form.AppField name="note" validators={{ onDynamic: atMost(MAX_NOTE, intl.formatMessage(om.rulingNoteLength)) }}>
-      {() => <NoteField label={intl.formatMessage(om.rulingNote)} optionalLabel={intl.formatMessage(om.optional)} />}
+    <form.AppField name="note" validators={{ onDynamic: atMost(MAX_NOTE) }}>
+      {(field) => (
+        <field.TextareaField
+          label={intl.formatMessage(om.rulingNote)}
+          optional
+          rows={2}
+          dir="auto"
+          controlClassName={noteControl()}
+        />
+      )}
     </form.AppField>
   )
   const label = (o: Outcome) => intl.formatMessage(o === 'LEAVE' ? om.ruleLeave : om.ruleTakePart)
@@ -135,12 +143,10 @@ export function RulingDialog({
         onClose={onClose}
       >
         {facts}
-        <form.AppField
-          name="outcome"
-          validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(om.decisionRequired)) }}
-        >
+        <form.AppField name="outcome" validators={{ onDynamic: required }}>
           {(field) => (
             <field.RadioField
+              required
               inline
               listClassName="gap-x-4 gap-y-3"
               label={intl.formatMessage(om.decisionLegend)}
@@ -148,12 +154,10 @@ export function RulingDialog({
             />
           )}
         </form.AppField>
-        <form.AppField
-          name="how"
-          validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(om.givenHowRequired)) }}
-        >
+        <form.AppField name="how" validators={{ onDynamic: required }}>
           {(field) => (
             <field.RadioField
+              required
               inline
               listClassName="gap-x-4 gap-y-3"
               label={intl.formatMessage(om.givenHow)}
@@ -238,9 +242,7 @@ export function WithdrawForDialog({
         } catch (problem) {
           const code = fieldCode(problem, 'reason')
           if (code) {
-            return {
-              fields: { reason: intl.formatMessage(code === 'LENGTH' ? dm.reasonLength : dm.reasonRequired) },
-            }
+            return { fields: { reason: fieldWords(intl, code, MAX_REASON) } }
           }
           if (refreshing(problem)) await refresh()
           return officerRefusal(intl, problem)
@@ -248,18 +250,16 @@ export function WithdrawForDialog({
       }}
       onClose={onClose}
     >
-      <form.AppField
-        name="reason"
-        validators={{
-          onDynamic: ({ value }) =>
-            !value.trim()
-              ? intl.formatMessage(dm.reasonRequired)
-              : value.trim().length > MAX_REASON
-                ? intl.formatMessage(dm.reasonLength)
-                : undefined,
-        }}
-      >
-        {() => <NoteField label={intl.formatMessage(om.withdrawReason)} required rows={3} />}
+      <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(MAX_REASON)) }}>
+        {(field) => (
+          <field.TextareaField
+            label={intl.formatMessage(om.withdrawReason)}
+            required
+            rows={3}
+            dir="auto"
+            controlClassName={noteControl(3)}
+          />
+        )}
       </form.AppField>
     </FormDialog>
   )

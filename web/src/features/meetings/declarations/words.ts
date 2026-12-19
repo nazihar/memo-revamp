@@ -6,6 +6,7 @@ import type {
   ReviewItemResponse,
 } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
+import { formatFormError, formMessages } from '@/components/ui/form'
 import { pm, pmv } from '../page/messages'
 import { dm, dmv } from './messages'
 
@@ -114,4 +115,14 @@ export function refusal(intl: IntlShape, problem: unknown): string {
 export function fieldCode(problem: unknown, field: string): string | undefined {
   if (!isProblem(problem) || problem.status !== 422) return undefined
   return problem.errors?.find((e) => e.field === field)?.code
+}
+
+/**
+ * A field the server refused, in the kit's words (owner feedback 2026-12-19): "At most {max} characters." for `LENGTH`,
+ * "Required." for anything missing.
+ */
+export function fieldWords(intl: IntlShape, code: string, max: number): string {
+  return code === 'LENGTH'
+    ? (formatFormError(intl, { ...formMessages.atMost, values: { max } }) ?? '')
+    : intl.formatMessage(formMessages.required)
 }

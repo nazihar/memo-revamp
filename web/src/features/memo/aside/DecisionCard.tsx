@@ -49,7 +49,7 @@ export function DecisionCard({
       {inReview ? null : <TaskLines task={task} allowed={view.allowedActions} />}
       {bar ? null : <DecisionBar view={view} onDecided={onDecided} nextTask={nextTask} />}
       {next && !bar ? (
-        <p className="flex items-start gap-2 rounded-md border border-hover bg-sidebar px-3 py-2.5 text-[0.8125rem] leading-[19px] text-text-2">
+        <p className="flex items-start gap-2 rounded-md border border-hover bg-sidebar px-3 py-2.5 text-meta leading-[19px] text-text-2">
           <ArrowRight aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-muted-foreground rtl:rotate-180" />
           <span>{next.long}</span>
         </p>

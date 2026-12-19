@@ -22,7 +22,7 @@ const LEADS: Record<Exclude<Stage, 'APPROVED'>, keyof typeof mn> = {
 export function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[108px_1fr] gap-2.5 py-2.5 first:pt-0 last:pb-0">
-      <dt className="text-[0.8125rem] text-muted-foreground">{label}</dt>
+      <dt className="text-meta text-muted-foreground">{label}</dt>
       <dd className="min-w-0 break-words">{children}</dd>
     </div>
   )
@@ -103,7 +103,7 @@ export function DraftCard({
         </p>
       ) : null}
       {page.state === 'CIRCULATED' && page.mayEdit ? (
-        <p className="border-t pt-3 text-[0.8125rem] text-muted-foreground">{intl.formatMessage(mn.editsUpdate)}</p>
+        <p className="border-t pt-3 text-meta text-muted-foreground">{intl.formatMessage(mn.editsUpdate)}</p>
       ) : null}
       {page.state === 'DRAFT' && draft && page.mayGenerate ? <FillItems items={items} desk={desk} /> : null}
     </CardFrame>
@@ -182,7 +182,7 @@ function FillItems({ items, desk }: { items: MinutesItem[]; desk: Desk }) {
           <h3 id="minutes-fill" className="text-sm font-semibold">
             {intl.formatMessage(mn.itemsTitle)}
           </h3>
-          <p className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(mn.itemsLead)}</p>
+          <p className="text-meta text-muted-foreground">{intl.formatMessage(mn.itemsLead)}</p>
         </div>
         <Button
           variant="outline"

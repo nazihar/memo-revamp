@@ -2,8 +2,8 @@ import { Paperclip, Plus, Send, Undo2 } from 'lucide-react'
 import { useId } from 'react'
 import { useIntl } from 'react-intl'
 import type { MemoView } from '@/api/generated/types.gen'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
 import { cmv } from '../aside/aside-messages'
 import { edm, edmv } from '../ended/ended-messages'
 import { actionButtons } from '../memo-messages'
@@ -14,20 +14,15 @@ import { firstHolder, nothingChanged } from './since-return'
 import type { SinceReturn } from '../aside/steps'
 
 /**
- * Changed (green) or Not changed (grey) beside a part's heading (the `Returned` board). Drawn without the kit Badge's
+ * Changed (green) or Not changed (grey) beside a part's heading (the `Returned` board), as the kit's Badge without its
  * `data-tone`: on the memo page that marks the one status badge in the header, which the journeys find.
  */
 export function ChangeMark({ changed, yet = false }: { changed: boolean; yet?: boolean }) {
   const intl = useIntl()
   return (
-    <span
-      className={cn(
-        'inline-flex min-h-5 w-fit shrink-0 items-center rounded-sm border px-1.5 text-[11px] font-medium',
-        changed ? 'border-status-ok-border bg-status-ok-bg text-status-ok-fg' : 'border-border bg-muted text-text-2',
-      )}
-    >
+    <Badge tone={changed ? 'ok' : 'neutral'} unmarked>
       {intl.formatMessage(changed ? rtm.changed : yet ? rtm.notChangedYet : rtm.notChanged)}
-    </span>
+    </Badge>
   )
 }
 
@@ -62,14 +57,14 @@ export function WhyItCameBack({ ending }: { ending: Ending | undefined }) {
           <Undo2 className="size-[18px]" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <p className="text-[0.9375rem] leading-[22px] font-semibold">{title}</p>
-          <p className="text-[0.8125rem] text-status-warn-fg">{line}</p>
+          <p className="text-base leading-[22px] font-semibold">{title}</p>
+          <p className="text-meta text-status-warn-fg">{line}</p>
         </div>
       </div>
       {action.remark ? (
         <blockquote
           dir="auto"
-          className="rounded-md border border-status-warn-border bg-card px-3.5 py-2.5 text-[0.9375rem] leading-6 whitespace-pre-line text-foreground"
+          className="rounded-md border border-status-warn-border bg-card px-3.5 py-2.5 text-base leading-6 whitespace-pre-line text-foreground"
         >
           {action.remark}
         </blockquote>
@@ -112,7 +107,7 @@ export function AttachmentsRow({
       </span>
       <div className="flex min-w-0 flex-[1_1_12rem] flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-2">
-          <h2 id={id} className="text-sm font-semibold">
+          <h2 id={id} className="text-base font-semibold">
             {intl.formatMessage(rtm.attachments)}
           </h2>
           {since ? <ChangeMark changed={added > 0} /> : null}

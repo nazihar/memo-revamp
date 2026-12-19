@@ -29,7 +29,6 @@ export const rm = defineMessages({
   // The note
   noteLabel: { id: 'meetingReplies.note.label', defaultMessage: 'A note for the secretary' },
   addNote: { id: 'meetingReplies.note.add', defaultMessage: 'Add a note for the secretary' },
-  optional: { id: 'meetingReplies.optional', defaultMessage: '(optional)' },
   noteHint: {
     id: 'meetingReplies.note.hint',
     defaultMessage: 'For example “I will join after 11:00”. At most 300 characters.',
@@ -67,13 +66,12 @@ export const rm = defineMessages({
     id: 'meetingReplies.problem.alternateWithApologies',
     defaultMessage: 'An alternate attends only in place of a member who sends apologies.',
   },
-  LENGTH: { id: 'meetingReplies.problem.length', defaultMessage: 'Please make this shorter.' },
   stale: {
     id: 'meetingReplies.problem.stale',
     defaultMessage: 'This answer was changed meanwhile, perhaps by the secretary. It is shown as it is now: try again.',
   },
   forbidden: { id: 'meetingReplies.problem.forbidden', defaultMessage: 'You cannot do this for this meeting.' },
-  failed: { id: 'meetingReplies.problem.failed', defaultMessage: 'That did not work. Please try again.' },
+  failed: { id: 'meetingReplies.problem.failed', defaultMessage: 'That did not work. Try again.' },
   // The officers' tab (flow W)
   tabAgenda: { id: 'meetingReplies.tab.agenda', defaultMessage: 'Agenda' },
   tabReplies: { id: 'meetingReplies.tab.replies', defaultMessage: 'Invitations and replies' },
@@ -151,11 +149,6 @@ export const rm = defineMessages({
   recordNote: { id: 'meetingReplies.record.note', defaultMessage: 'Note' },
   recordNoteHint: { id: 'meetingReplies.record.noteHint', defaultMessage: 'For example “called on 9 December”.' },
   recordSubmit: { id: 'meetingReplies.record.submit', defaultMessage: 'Record the answer' },
-  recordAnswerRequired: { id: 'meetingReplies.record.answerRequired', defaultMessage: 'Choose the answer.' },
-  HOW_REQUIRED: {
-    id: 'meetingReplies.problem.howRequired',
-    defaultMessage: 'Say how they told you: by email, by phone, in person or otherwise.',
-  },
   NOT_INVITABLE: {
     id: 'meetingReplies.problem.notInvitable',
     defaultMessage: 'This person does not answer this meeting. Your own answer is given on the meeting page.',
@@ -180,7 +173,7 @@ export const rm = defineMessages({
   },
   rateLimited: {
     id: 'meetingReplies.problem.rateLimited',
-    defaultMessage: 'Invitations for this meeting were resent many times this hour. Please try again later.',
+    defaultMessage: 'Invitations for this meeting were resent many times this hour. Try again later.',
   },
 })
 
@@ -223,7 +216,12 @@ export const rmv = defineMessages<{
   tooSoonMany: { count: number; at: string }
   ALTERNATE_BUSY: { name: string }
   alternateNoneFor: { name: string }
+  atMost: { max: number }
 }>({
+  atMost: {
+    id: 'meetingReplies.problem.length',
+    defaultMessage: '{max, plural, one {At most # character.} other {At most # characters.}}',
+  },
   youSaid: { id: 'meetingReplies.youSaid', defaultMessage: 'You said: {answer}' },
   replyBy: { id: 'meetingReplies.replyBy', defaultMessage: 'Please reply by {date}' },
   staleWas: {

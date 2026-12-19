@@ -15,6 +15,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { AllowedApproversEditor } from '@/features/memo/AllowedApproversEditor'
 import { PeoplePicker } from '@/features/org/PeoplePicker'
 import { policyLabels } from './labels'
+import { NumberText } from './NumberText'
 import { tm, tmv } from './messages'
 import type { TypeSettings } from './settings'
 
@@ -75,7 +76,6 @@ export function SettingsTab({
             {(p) => (
               <Input
                 {...p}
-                maxLength={200}
                 value={settings.name}
                 onChange={(e) => {
                   set({ name: e.target.value })
@@ -92,7 +92,6 @@ export function SettingsTab({
             {(p) => (
               <Input
                 {...p}
-                maxLength={10}
                 className="w-40 uppercase"
                 value={settings.code}
                 onChange={(e) => {
@@ -266,17 +265,15 @@ export function SettingsTab({
           <legend className="text-sm font-medium">{intl.formatMessage(tm.retention)}</legend>
           <p className="text-xs text-muted-foreground">{intl.formatMessage(tm.retentionHint)}</p>
           <div className="flex flex-wrap items-end gap-3">
-            <Field label={intl.formatMessage(tm.years)} error={errors['retention/years']}>
+            <Field label={intl.formatMessage(tm.years)} optional error={errors['retention/years']}>
               {(p) => (
-                <Input
+                <NumberText
                   {...p}
-                  inputMode="numeric"
                   className="w-24"
                   placeholder={intl.formatMessage(tm.retentionNone)}
-                  value={retention ? String(retention.years) : ''}
-                  onChange={(e) => {
-                    const years = Number.parseInt(e.target.value, 10)
-                    set({ retention: Number.isFinite(years) ? { years, from: retention?.from ?? 'CLOSURE' } : null })
+                  value={retention ? retention.years : null}
+                  onChange={(years) => {
+                    set({ retention: years === null ? null : { years, from: retention?.from ?? 'CLOSURE' } })
                   }}
                 />
               )}
@@ -300,17 +297,16 @@ export function SettingsTab({
         <Field
           label={intl.formatMessage(tm.autoClose)}
           hint={intl.formatMessage(tm.autoCloseHint)}
+          optional
           error={errors.autoCloseDays}
         >
           {(p) => (
-            <Input
+            <NumberText
               {...p}
-              inputMode="numeric"
               className="w-24"
-              value={settings.autoCloseDays == null ? '' : String(settings.autoCloseDays)}
-              onChange={(e) => {
-                const days = Number.parseInt(e.target.value, 10)
-                set({ autoCloseDays: Number.isFinite(days) ? days : null })
+              value={settings.autoCloseDays ?? null}
+              onChange={(days) => {
+                set({ autoCloseDays: days })
               }}
             />
           )}
@@ -335,25 +331,31 @@ export function SettingsTab({
           </label>
           {rules.required ? (
             <div className="flex flex-wrap items-end gap-3 ps-6">
-              <Field label={intl.formatMessage(tm.attachmentsMin)} error={errors['attachmentRules/min']}>
+              <Field label={intl.formatMessage(tm.attachmentsMin)} required error={errors['attachmentRules/min']}>
                 {(p) => (
-                  <Input
+                  <NumberText
                     {...p}
-                    inputMode="numeric"
                     className="w-20"
-                    value={String(rules.min)}
-                    onChange={(e) => {
-                      set({ attachmentRules: { ...rules, min: Number.parseInt(e.target.value, 10) || 0 } })
+                    value={rules.min}
+                    onChange={(min) => {
+                      // An empty box stays empty and says "Required." (null in the draft, which the editor's check stops
+                      // before anything is sent).
+                      // eslint-disable-next-line @typescript-eslint/non-nullable-type-assertion-style -- null is kept on purpose
+                      set({ attachmentRules: { ...rules, min: min as number } })
                     }}
                   />
                 )}
               </Field>
-              <Field label={intl.formatMessage(tm.attachmentsNote)} className="min-w-64 flex-1">
+              <Field
+                label={intl.formatMessage(tm.attachmentsNote)}
+                optional
+                error={errors['attachmentRules/note']}
+                className="min-w-64 flex-1"
+              >
                 {(p) => (
                   <Textarea
                     {...p}
                     rows={2}
-                    maxLength={300}
                     value={rules.note ?? ''}
                     onChange={(e) => {
                       set({ attachmentRules: { ...rules, note: e.target.value || null } })

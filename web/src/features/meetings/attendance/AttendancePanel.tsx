@@ -21,6 +21,8 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { FormDialog } from '@/components/ui/form-dialog'
+import { FormRefusal } from '@/components/ui/form'
+import { RowActions } from '@/components/page/RowActions'
 import { Table, TableBody, TableHead, TableHeader, TableRow, TableRowHead, TableCell } from '@/components/ui/table'
 import { meetingName } from '@/features/meetings/shared'
 import { usePhone } from '@/lib/use-media-query'
@@ -214,14 +216,8 @@ export function AttendancePanel({ meeting: m }: { meeting: MeetingResponse }) {
           })}
         </p>
       </div>
-      {refusal ? (
-        <p
-          role="alert"
-          className="rounded-lg border border-status-danger-border bg-status-danger-bg px-3 py-2.5 text-sm text-status-danger-fg"
-        >
-          {refusal}
-        </p>
-      ) : null}
+      {/* A refused one-click entry in the kit's "Not done" alert (owner feedback 2026-12-19). */}
+      <FormRefusal sentences={refusal ? [refusal] : []} />
       <p role="status" className="sr-only">
         {done}
       </p>
@@ -421,7 +417,7 @@ function Group({ title, rows, phone, ...rest }: { title: string; rows: Person[];
   const parts = rows.map((p) => ({ person: p, ...personParts(intl, p, rest) }))
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h3 id={id} className="text-[0.9375rem] font-semibold">
+      <h3 id={id} className="text-base font-semibold">
         {title}
       </h3>
       {!rows.length ? (
@@ -444,20 +440,19 @@ function Group({ title, rows, phone, ...rest }: { title: string; rows: Person[];
           ))}
         </ul>
       ) : (
-        <div className="overflow-hidden rounded-[10px] border bg-card text-card-foreground">
+        // The kit's table on DataTable's card (owner feedback 2026-12-19).
+        <div className="rounded-lg border bg-card text-card-foreground">
           <Table className="min-w-[40rem]">
             <caption className="sr-only">{title}</caption>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className="ps-4 text-[0.8125rem]">
+                <TableHead scope="col" className="ps-4">
                   {intl.formatMessage(am.colName)}
                 </TableHead>
-                <TableHead scope="col" className="w-48 text-[0.8125rem]">
+                <TableHead scope="col" className="w-48">
                   {intl.formatMessage(am.colRole)}
                 </TableHead>
-                <TableHead scope="col" className="text-[0.8125rem]">
-                  {intl.formatMessage(am.colAttendance)}
-                </TableHead>
+                <TableHead scope="col">{intl.formatMessage(am.colAttendance)}</TableHead>
                 <TableHead scope="col" className="text-end">
                   <span className="sr-only">{intl.formatMessage(am.colActions)}</span>
                 </TableHead>
@@ -474,10 +469,10 @@ function Group({ title, rows, phone, ...rest }: { title: string; rows: Person[];
                     <StateLines person={part.person} state={part.state} lines={part.lines} />
                   </TableCell>
                   <TableCell className="py-2.5 align-top">
-                    <div className="flex flex-wrap items-center justify-end gap-1.5">
+                    <RowActions className="flex-wrap gap-1.5">
                       {part.quick}
                       <RowMenu person={part.person} menu={part.menu} busy={rest.busy} />
-                    </div>
+                    </RowActions>
                   </TableCell>
                 </TableRow>
               ))}
@@ -815,7 +810,7 @@ function History({
                   ) : (
                     <span>{line}</span>
                   )}
-                  <span className="text-[0.8125rem] text-muted-foreground">
+                  <span className="text-meta text-muted-foreground">
                     {intl.formatMessage(amv.recordedByAt, {
                       name: e.recordedBy?.name ?? intl.formatMessage(am.theSystem),
                       at: clock(intl, e.recordedAt, ctx.timeZone),
@@ -825,7 +820,7 @@ function History({
                     ) : null}
                   </span>
                   {voided ? (
-                    <span className="text-[0.8125rem]">
+                    <span className="text-meta">
                       {intl.formatMessage(amv.voidedBy, {
                         name: voided.recordedBy?.name ?? '',
                         at: clock(intl, voided.recordedAt, ctx.timeZone),

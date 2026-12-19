@@ -205,12 +205,18 @@ describe('the draft page (redesign E05 T18, the Draft board of 2026-12-13)', () 
     expect(submit).toBeEnabled()
     expect(submit).toHaveAccessibleDescription('Pressing it takes you to the next step to finish.')
     await user.click(submit)
-    expect(await within(details).findByRole('textbox', { name: /Tenor/ })).toBeInTheDocument()
+    // The details say what is missing under each field, in the kit's look, and the first takes the focus (owner
+    // feedback 2026-12-19); saving with gaps still works.
+    const tenor = await within(details).findByRole('textbox', { name: /Tenor/ })
+    expect(tenor).toHaveAccessibleDescription('Required.')
+    expect(tenor).toHaveAttribute('aria-invalid', 'true')
     await waitFor(() => {
-      expect(details).toHaveFocus()
+      expect(tenor).toHaveFocus()
     })
     expect(scrollIntoView.mock.contexts).toEqual([details])
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await user.type(tenor, '12 months')
+    expect(tenor).not.toHaveAttribute('aria-invalid')
   }, 20_000)
 
   it('the details step: Save and continue sends the details with the version, then the template fills the document', async () => {
@@ -418,7 +424,7 @@ describe('the draft page (redesign E05 T18, the Draft board of 2026-12-13)', () 
     await user.click(await screen.findByRole('menuitem', { name: /^A group/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Add a group' })
     await user.click(within(dialog).getByRole('button', { name: 'Add' }))
-    expect(await within(dialog).findByText('Add at least two members.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('At least two members.')).toBeInTheDocument()
   })
 
   it('positions and groups on the route are rows with their kind and who holds them; saving sends them as entries', async () => {

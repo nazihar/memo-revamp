@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
+import { Send, UserCheck } from 'lucide-react'
 import { useIntl } from 'react-intl'
 import { listMemoReceiptsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { CopyView, ReceiptView } from '@/api/generated/types.gen'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { EmptyState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { am, amv } from './access-messages'
@@ -10,8 +12,9 @@ import { am, amv } from './access-messages'
 /**
  * Copies and receipts (design §12, the `MemoParts` board): who each copy went to, through which list or position,
  * when it was sent and when they first opened the memo (and which version), or why it was not sent; then the
- * approvers' first opens. Two `DataTable`s in a `list` dialog. The server says who may see it (the initiator,
- * co-authors and `audit.read`); a refusal shows as the table's error.
+ * approvers' first opens. Two `DataTable`s in a `list` dialog, each with the kit's `EmptyState` (owner feedback
+ * 2026-12-19: every list has one, in a dialog too). The server says who may see it (the initiator, co-authors and
+ * `audit.read`); a refusal shows as the table's error.
  */
 export function ReceiptsDialog({
   memoId,
@@ -69,7 +72,6 @@ export function ReceiptsDialog({
   ]
   const state = receipts.isPending ? 'loading' : receipts.isError ? 'error' : 'ready'
   const error = { title: intl.formatMessage(am.receiptsFailed), onRetry: () => void receipts.refetch() }
-  const empty = <p className="px-4 py-3 text-sm text-muted-foreground">{intl.formatMessage(am.noReceipts)}</p>
   const rowId = (r: ReceiptView) => `${r.person.id}-${r.via ?? ''}`
 
   return (
@@ -88,7 +90,7 @@ export function ReceiptsDialog({
     >
       <div className="flex flex-col gap-4 text-sm">
         <section className="flex flex-col gap-1">
-          <h3 className="font-medium">{intl.formatMessage(am.receiptsCaption)}</h3>
+          <h3 className="text-sm font-semibold">{intl.formatMessage(am.receiptsCaption)}</h3>
           <DataTable
             caption={intl.formatMessage(am.receiptsCaption)}
             columns={copyColumns}
@@ -96,18 +98,30 @@ export function ReceiptsDialog({
             getRowId={rowId}
             state={state}
             error={error}
-            empty={empty}
+            empty={
+              <EmptyState
+                icon={Send}
+                title={intl.formatMessage(am.noCopyReceipts)}
+                description={intl.formatMessage(am.noCopyReceiptsText)}
+              />
+            }
           />
         </section>
         {state === 'ready' ? (
           <section className="flex flex-col gap-1">
-            <h3 className="font-medium">{intl.formatMessage(am.approversCaption)}</h3>
+            <h3 className="text-sm font-semibold">{intl.formatMessage(am.approversCaption)}</h3>
             <DataTable
               caption={intl.formatMessage(am.approversCaption)}
               columns={approverColumns}
               rows={receipts.data?.approvers ?? []}
               getRowId={rowId}
-              empty={empty}
+              empty={
+                <EmptyState
+                  icon={UserCheck}
+                  title={intl.formatMessage(am.noApproverReceipts)}
+                  description={intl.formatMessage(am.noApproverReceiptsText)}
+                />
+              }
             />
           </section>
         ) : null}

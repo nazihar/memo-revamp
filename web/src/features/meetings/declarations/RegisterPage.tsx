@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Clock3, Download, Lock, LogOut, Undo2, type LucideIcon } from 'lucide-react'
+import { Clock3, Download, Lock, LogOut, SearchX, ShieldCheck, Undo2, type LucideIcon } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
@@ -17,7 +17,7 @@ import { EmptyState } from '@/components/page/States'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { DatePicker } from '@/components/ui/date-picker'
+import { DateRangePicker } from '@/components/ui/date-range-picker'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/toast-context'
 import { holds, useMyAccess } from '@/features/access/access'
@@ -371,7 +371,7 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
         <p>{intl.formatMessage(gm.exportNote)}</p>
       </div>
       {refused === 404 ? (
-        <p role="alert" className="rounded-md border p-4 text-lg">
+        <p role="alert" className="rounded-md border p-4 text-base">
           {intl.formatMessage(gm.notFound)}
         </p>
       ) : (
@@ -381,7 +381,11 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
           getRowId={(r) => r.id}
           {...register.table}
           empty={
-            <EmptyState title={intl.formatMessage(gm.empty)} {...(filtered ? { onClearFilters: clearFilters } : {})} />
+            <EmptyState
+              icon={filtered ? SearchX : ShieldCheck}
+              title={intl.formatMessage(gm.empty)}
+              {...(filtered ? { onClearFilters: clearFilters } : {})}
+            />
           }
         />
       )}
@@ -389,7 +393,7 @@ export function RegisterPage({ forumId: initialForum }: { forumId?: string | und
   )
 }
 
-/** The meeting's dates: from and to, each a day or none; the list follows each change. */
+/** The meeting's dates: one period, each end a day or none; the list follows each change. */
 function DateRange({
   from,
   to,
@@ -402,18 +406,18 @@ function DateRange({
   onTo: (day: string) => void
 }) {
   const intl = useIntl()
-  const fromId = useId()
-  const toId = useId()
+  const id = useId()
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={fromId}>{intl.formatMessage(gm.from)}</Label>
-        <DatePicker id={fromId} value={from} onChange={onFrom} {...(to ? { max: to } : {})} />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={toId}>{intl.formatMessage(gm.to)}</Label>
-        <DatePicker id={toId} value={to} onChange={onTo} {...(from ? { min: from } : {})} />
-      </div>
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={id}>{intl.formatMessage(gm.meetingDate)}</Label>
+      <DateRangePicker
+        id={id}
+        value={{ from, to }}
+        onChange={(range) => {
+          onFrom(range.from)
+          onTo(range.to)
+        }}
+      />
     </div>
   )
 }

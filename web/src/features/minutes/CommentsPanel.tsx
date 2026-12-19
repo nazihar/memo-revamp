@@ -1,18 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { listMinutesCommentsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { respondToMinutesComment } from '@/api/generated/sdk.gen'
 import type { MinutesCommentResponse } from '@/api/generated/types.gen'
 import { LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { atMost, FormRefusal, useAppForm, useFormSubmit, type Refusal } from '@/components/ui/form'
 import { CardFrame } from '@/features/memo/aside/state-card'
 import { useMinutesWrite } from './data'
-import { REFUSAL } from './look'
 import { mn, mnv } from './messages'
-import { moment, refusal, type Minutes } from './words'
+import { fieldProblems, moment, refusal, type Minutes } from './words'
 
 const MAX_NOTE = 1_000
 
@@ -47,7 +44,7 @@ export function CommentsPanel({ page, respond, timeZone }: { page: Minutes; resp
         </ul>
       ) : null}
       {none.length ? (
-        <p className="border-t pt-3 text-[0.8125rem] text-muted-foreground">
+        <p className="border-t pt-3 text-meta text-muted-foreground">
           {intl.formatMessage(mnv.noCommentsFrom, {
             names: intl.formatList(
               none.map((c) => c.by.name),
@@ -73,29 +70,30 @@ function Suggestion({
 }) {
   const intl = useIntl()
   const write = useMinutesWrite()
-  const [note, setNote] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [refused, setRefused] = useState<string>()
+  // The note and its answer are the kit's form (owner feedback 2026-12-19): "At most 1,000 characters." under the note,
+  // a refusal in "Not done".
+  const form = useAppForm({ defaultValues: { note: '' } })
+  const { ref, submit, busy, notDone } = useFormSubmit(form)
   const part = c.itemNumber ? intl.formatMessage(mnv.item, { number: c.itemNumber }) : intl.formatMessage(mn.inGeneral)
-  const answer = async (response: 'ADOPTED' | 'NOT_ADOPTED') => {
-    setBusy(true)
-    setRefused(undefined)
-    try {
-      const body = { response, ...(note.trim() ? { note: note.trim() } : {}) }
-      await write([c.id, body], (key) =>
-        respondToMinutesComment({
-          path: { meetingId: page.meetingId, commentId: c.id },
-          headers: { 'Idempotency-Key': key },
-          body,
-          throwOnError: true,
-        }),
-      )
-    } catch (problem) {
-      setRefused(refusal(intl, problem))
-    } finally {
-      setBusy(false)
+  const answer =
+    (response: 'ADOPTED' | 'NOT_ADOPTED') =>
+    async ({ note }: { note: string }): Promise<Refusal | undefined> => {
+      try {
+        const body = { response, ...(note.trim() ? { note: note.trim() } : {}) }
+        await write([c.id, body], (key) =>
+          respondToMinutesComment({
+            path: { meetingId: page.meetingId, commentId: c.id },
+            headers: { 'Idempotency-Key': key },
+            body,
+            throwOnError: true,
+          }),
+        )
+        return undefined
+      } catch (problem) {
+        const fields = fieldProblems(intl, problem)
+        return fields.note ? { fields: { note: fields.note } } : refusal(intl, problem)
+      }
     }
-  }
   return (
     <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
       <p className="text-xs text-muted-foreground">
@@ -105,7 +103,7 @@ function Suggestion({
         {c.text}
       </p>
       {c.response && c.respondedBy ? (
-        <p className="text-[0.8125rem] text-text-2">
+        <p className="text-meta text-text-2">
           {c.responseNote
             ? intl.formatMessage(mnv.responseLineNote, {
                 response: intl.formatMessage(mn[c.response]),
@@ -118,23 +116,18 @@ function Suggestion({
               })}
         </p>
       ) : respond ? (
-        <div className="flex flex-col gap-2">
-          <Field
-            className="min-w-48"
-            label={intl.formatMessage(mn.responseNote)}
-            optionalLabel={intl.formatMessage(mn.optional)}
-          >
-            {(p) => (
-              <Input
-                {...p}
-                maxLength={MAX_NOTE}
-                value={note}
-                onChange={(e) => {
-                  setNote(e.target.value)
-                }}
-              />
-            )}
-          </Field>
+        <form
+          ref={ref}
+          noValidate
+          className="flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+          }}
+        >
+          <form.AppField name="note" validators={{ onDynamic: atMost(MAX_NOTE) }}>
+            {(field) => <field.TextField className="min-w-48" label={intl.formatMessage(mn.responseNote)} optional />}
+          </form.AppField>
+          <FormRefusal sentences={notDone} />
           <div className="flex flex-wrap justify-end gap-2">
             <Button
               variant="outline"
@@ -145,7 +138,7 @@ function Suggestion({
                 name: c.by.name,
                 part,
               })}
-              onClick={() => void answer('NOT_ADOPTED')}
+              onClick={() => void submit(answer('NOT_ADOPTED'))}
             >
               {intl.formatMessage(mn.notAdopt)}
             </Button>
@@ -157,20 +150,15 @@ function Suggestion({
                 name: c.by.name,
                 part,
               })}
-              onClick={() => void answer('ADOPTED')}
+              onClick={() => void submit(answer('ADOPTED'))}
             >
               {intl.formatMessage(mn.adopt)}
             </Button>
           </div>
-        </div>
+        </form>
       ) : (
-        <p className="text-[0.8125rem] text-muted-foreground">{intl.formatMessage(mn.awaitingReply)}</p>
+        <p className="text-meta text-muted-foreground">{intl.formatMessage(mn.awaitingReply)}</p>
       )}
-      {refused ? (
-        <p role="alert" className={`${REFUSAL} text-sm`}>
-          {refused}
-        </p>
-      ) : null}
     </li>
   )
 }

@@ -34,6 +34,7 @@ import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
 import { useSession } from '@/features/auth/session'
 import { addedFields, againstVersion, typeChanges } from './changes'
 import { ChangesTab } from './ChangesTab'
+import { typeProblems } from './checks'
 import { numberingLabels, settingLabels } from './labels'
 import { FormTab } from './FormTab'
 import { tm, tmv } from './messages'
@@ -247,6 +248,7 @@ function MemoTypeEditor({
         TEMPLATE_PROBLEMS: intl.formatMessage(tm.TEMPLATE_PROBLEMS),
       }}
       fieldLabel={fieldLabel}
+      check={() => typeProblems(intl, settings)}
     >
       <Tabs
         value={shownTab}

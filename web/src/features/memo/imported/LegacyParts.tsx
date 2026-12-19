@@ -42,10 +42,10 @@ export function LegacyCard({
   return (
     <section aria-labelledby={id} className={cn('flex flex-col gap-3 rounded-lg border bg-card p-4', className)}>
       <div className="flex flex-col gap-0.5">
-        <h2 id={id} className="text-sm font-semibold">
+        <h2 id={id} className="text-base font-semibold">
           {title}
         </h2>
-        {lead ? <p className="text-[0.8125rem] text-muted-foreground">{lead}</p> : null}
+        {lead ? <p className="text-meta text-muted-foreground">{lead}</p> : null}
       </div>
       {children}
     </section>
@@ -172,9 +172,7 @@ export function LegacyDetails({ view, legacy }: { view: MemoView; legacy: Legacy
             <dd className="flex flex-wrap items-center gap-2 break-words">
               <span>{value}</span>
               {field && isCorrected(legacy, field) ? (
-                <Badge tone="warn" icon={null}>
-                  {intl.formatMessage(lm.correctedMark)}
-                </Badge>
+                <Badge tone="warn">{intl.formatMessage(lm.correctedMark)}</Badge>
               ) : null}
             </dd>
           </div>
@@ -250,7 +248,7 @@ function OriginalRow({ original, onOpen }: { original: LegacyOriginalView; onOpe
           <Lock aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
           {intl.formatMessage(lm.restricted)}
         </span>
-        {original.classification ? <Badge tone="warn">{original.classification.name}</Badge> : null}
+        {original.classification ? <Badge tone="muted">{original.classification.name}</Badge> : null}
       </li>
     )
   }
@@ -264,7 +262,7 @@ function OriginalRow({ original, onOpen }: { original: LegacyOriginalView; onOpe
         </span>
         <span className="text-xs text-muted-foreground">{size(intl, original.sizeBytes)}</span>
       </span>
-      {original.classification ? <Badge tone="warn">{original.classification.name}</Badge> : null}
+      {original.classification ? <Badge tone="muted">{original.classification.name}</Badge> : null}
       <span className="flex items-center gap-1">
         {previewable(original) ? (
           <Button
@@ -302,7 +300,7 @@ export function LegacyApprovals({ legacy }: { legacy: LegacyMemoView }) {
               <li key={a.ordinal} className="flex gap-2.5 text-sm">
                 <span
                   aria-hidden="true"
-                  className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[0.6875rem] font-semibold tabular-nums"
+                  className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold tabular-nums"
                 >
                   {intl.formatNumber(a.ordinal)}
                 </span>
@@ -313,7 +311,7 @@ export function LegacyApprovals({ legacy }: { legacy: LegacyMemoView }) {
                   <span className="text-xs text-muted-foreground">
                     {a.position ? intl.formatMessage(lmv.approvalWhere, { position: a.position, date }) : date}
                   </span>
-                  {a.remark ? <q className="whitespace-pre-line text-[0.8125rem]">{a.remark}</q> : null}
+                  {a.remark ? <q className="whitespace-pre-line text-meta">{a.remark}</q> : null}
                 </div>
               </li>
             )

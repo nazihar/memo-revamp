@@ -5,12 +5,12 @@ import type { DeclarationResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
-import { useAppForm } from '@/components/ui/form'
+import { all, atMost, FormRefusal, required, useAppForm } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { NoteField } from './fields'
+import { noteControl } from './fields'
 import { dm, dmv } from './messages'
-import { fieldCode, isOpen, refusal } from './words'
+import { fieldCode, fieldWords, isOpen, refusal } from './words'
 
 const MAX_REASON = 500
 
@@ -154,11 +154,8 @@ export function MyDeclarationSheet({
             </p>
           ) : null}
           {!live ? <p className="text-muted-foreground">{intl.formatMessage(dm.closed)}</p> : null}
-          {problem ? (
-            <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-destructive">
-              {problem}
-            </p>
-          ) : null}
+          {/* A refused change of intent in the kit's "Not done" alert (owner feedback 2026-12-19). */}
+          <FormRefusal sentences={problem ? [problem] : []} />
         </div>
       </Dialog>
       {withdrawing ? (
@@ -218,7 +215,7 @@ function WithdrawDialog({
         } catch (refused) {
           const code = fieldCode(refused, 'reason')
           if (code) {
-            return { fields: { reason: intl.formatMessage(code === 'LENGTH' ? dm.reasonLength : dm.reasonRequired) } }
+            return { fields: { reason: fieldWords(intl, code, MAX_REASON) } }
           }
           if (isProblem(refused) && (refused.status === 409 || refused.status === 412 || refused.status === 404)) {
             await refresh()
@@ -228,18 +225,16 @@ function WithdrawDialog({
       }}
       onClose={onClose}
     >
-      <form.AppField
-        name="reason"
-        validators={{
-          onDynamic: ({ value }) =>
-            !value.trim()
-              ? intl.formatMessage(dm.reasonRequired)
-              : value.trim().length > MAX_REASON
-                ? intl.formatMessage(dm.reasonLength)
-                : undefined,
-        }}
-      >
-        {() => <NoteField label={intl.formatMessage(dm.reasonLabel)} required rows={3} />}
+      <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(MAX_REASON)) }}>
+        {(field) => (
+          <field.TextareaField
+            label={intl.formatMessage(dm.reasonLabel)}
+            required
+            rows={3}
+            dir="auto"
+            controlClassName={noteControl(3)}
+          />
+        )}
       </form.AppField>
     </FormDialog>
   )

@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { usePhone } from '@/lib/use-media-query'
 import type { MemoTab, PageModel } from './memo-page-state'
 import { pm } from './page-messages'
+import { Count } from '@/components/ui/count'
 
 const LABELS: Record<MemoTab, MessageDescriptor> = {
   overview: pm.tabOverview,
@@ -70,10 +71,7 @@ export function MemoTabs({
     const count = counts[t] ?? 0
     return count > 0 ? (
       <>
-        {name(t)}{' '}
-        <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-chip px-1.5 text-[11px] font-medium text-text-2 tabular-nums">
-          {intl.formatNumber(count)}
-        </span>
+        {name(t)} <Count>{intl.formatNumber(count)}</Count>
       </>
     ) : (
       name(t)

@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react'
-import { initialsOf } from '@/features/auth/account-menu'
+import { Initials } from '@/components/ui/initials'
 import { cn } from '@/lib/utils'
 
 /**
@@ -36,7 +36,7 @@ export function OverviewCard({
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
         <span className="flex flex-wrap items-center gap-2">
-          <h2 id={id} className="text-sm font-semibold">
+          <h2 id={id} className="text-base font-semibold">
             {title}
           </h2>
           {mark}
@@ -52,13 +52,8 @@ export function OverviewCard({
 /** The initials in a circle, the name, and a quieter line: who wrote a remark, with their position and when. */
 export function AuthorLine({ name, detail }: { name: string; detail?: string }) {
   return (
-    <p className="flex flex-wrap items-center gap-1.5 text-[0.8125rem]">
-      <span
-        aria-hidden="true"
-        className="inline-flex size-[22px] items-center justify-center rounded-full bg-muted text-[10px] font-semibold text-text-2"
-      >
-        {initialsOf(name)}
-      </span>
+    <p className="flex flex-wrap items-center gap-1.5 text-meta">
+      <Initials name={name} />
       <span className="font-medium">{name}</span>
       {detail ? <span className="text-muted-foreground">{detail}</span> : null}
     </p>
@@ -73,7 +68,7 @@ export function Remark({ children }: { children: ReactNode }) {
   return (
     <blockquote
       dir="auto"
-      className="border-s-2 border-border-strong ps-3 text-[0.9375rem] leading-6 whitespace-pre-line text-foreground"
+      className="border-s-2 border-border-strong ps-3 text-base leading-6 whitespace-pre-line text-foreground"
     >
       {children}
     </blockquote>
@@ -86,7 +81,7 @@ export function Remark({ children }: { children: ReactNode }) {
  */
 export function ActionChip({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex min-h-5 items-center rounded-md bg-muted px-1.5 text-[11px] font-medium text-foreground">
+    <span className="inline-flex min-h-5 items-center rounded-md bg-muted px-1.5 text-xs font-medium text-foreground">
       {children}
     </span>
   )

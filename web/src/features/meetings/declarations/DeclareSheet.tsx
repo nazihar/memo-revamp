@@ -3,13 +3,13 @@ import { useIntl } from 'react-intl'
 import { declareInterest } from '@/api/generated/sdk.gen'
 import type { DeclarationResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import { useAppForm } from '@/components/ui/form'
+import { all, atMost, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { newIdempotencyKey } from '@/lib/idempotency'
-import { NoteField } from './fields'
+import { noteControl } from './fields'
 import { dm, dmv } from './messages'
-import { fieldCode, refusal } from './words'
+import { fieldCode, fieldWords, refusal } from './words'
 
 const MAX_NATURE = 1_000
 
@@ -67,7 +67,7 @@ export function DeclareSheet({
         } catch (problem) {
           const code = fieldCode(problem, 'nature')
           if (code) {
-            return { fields: { nature: intl.formatMessage(code === 'LENGTH' ? dm.natureLength : dm.natureRequired) } }
+            return { fields: { nature: fieldWords(intl, code, MAX_NATURE) } }
           }
           if (isProblem(problem) && (problem.status === 409 || problem.status === 404)) await refresh()
           return refusal(intl, problem)
@@ -75,23 +75,15 @@ export function DeclareSheet({
       }}
       onClose={onClose}
     >
-      <form.AppField
-        name="nature"
-        validators={{
-          onDynamic: ({ value }) =>
-            !value.trim()
-              ? intl.formatMessage(dm.natureRequired)
-              : value.trim().length > MAX_NATURE
-                ? intl.formatMessage(dm.natureLength)
-                : undefined,
-        }}
-      >
-        {() => (
-          <NoteField
+      <form.AppField name="nature" validators={{ onDynamic: all(required, atMost(MAX_NATURE)) }}>
+        {(field) => (
+          <field.TextareaField
             label={intl.formatMessage(dm.natureLabel)}
             hint={intl.formatMessage(dm.natureHint)}
             required
             rows={4}
+            dir="auto"
+            controlClassName={noteControl(4)}
           />
         )}
       </form.AppField>

@@ -26,6 +26,7 @@ import { sm as sinceMessages } from '../since/since-messages'
 import { NoteRender } from './NoteRender'
 import { roundsOf, type Item } from './note-rounds'
 import type { NoteDoc } from './note-doc'
+import { Initials } from '@/components/ui/initials'
 
 const WriteNoteDialog = lazy(() => import('./WriteNoteDialog'))
 
@@ -170,9 +171,7 @@ export function NoteSheet({ memoId, onChanged, stage = 'live', newSince }: NoteS
   return (
     <section aria-label={intl.formatMessage(m.title)} className="rounded-lg border bg-card text-card-foreground">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5">
-        <p className="text-[0.8125rem] text-muted-foreground">
-          {intl.formatMessage(stage === 'ended' ? sm.ended : sm.live)}
-        </p>
+        <p className="text-meta text-muted-foreground">{intl.formatMessage(stage === 'ended' ? sm.ended : sm.live)}</p>
         {canWrite ? (
           <Button
             variant="outline"
@@ -265,28 +264,6 @@ function keyOf(item: Item): string {
   return `e-${String(item.action.seq)}`
 }
 
-/** "Tanvir Ahmed" → "TA": the row's avatar, beside the name it repeats (so hidden from screen readers). */
-function initialsOf(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter((p) => p.length > 0)
-    .map((p) => p[0] ?? '')
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
-}
-
-function Avatar({ name }: { name: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-semibold text-text-2"
-    >
-      {initialsOf(name)}
-    </span>
-  )
-}
-
 /** The row's first line: name, position, for whom, the action's chip, any marks (Correction, Corrected ↓), the time. */
 function Byline({
   name,
@@ -305,7 +282,7 @@ function Byline({
 }) {
   const intl = useIntl()
   return (
-    <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.8125rem]">
+    <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-meta">
       <span className="font-medium text-foreground">{name}</span>
       {position ? <span className="text-muted-foreground">{position}</span> : null}
       {actingFor ? (
@@ -341,7 +318,7 @@ function noteLabel(intl: IntlShape, note: NoteEntryView): string {
 function NewTag() {
   const intl = useIntl()
   return (
-    <span className="inline-flex min-h-[18px] items-center rounded-sm bg-info-bg px-1.5 text-[11px] font-semibold text-info-fg">
+    <span className="inline-flex min-h-[18px] items-center rounded-sm bg-info-bg px-1.5 text-xs font-semibold text-info-fg">
       {intl.formatMessage(sinceMessages.newTag)}
     </span>
   )
@@ -357,7 +334,7 @@ function NoteItem({ note, isNew, onCorrect }: { note: NoteEntryView; isNew: bool
       id={`note-${note.id}`}
       aria-label={intl.formatMessage(mv.stampLabel, { name: note.author.name, decision: noteLabel(intl, note) })}
     >
-      <Avatar name={note.author.name} />
+      <Initials name={note.author.name} size="md" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Byline
           name={note.author.name}
@@ -374,9 +351,7 @@ function NoteItem({ note, isNew, onCorrect }: { note: NoteEntryView; isNew: bool
                   href={`#note-${note.correctedBy[note.correctedBy.length - 1] ?? ''}`}
                   className="rounded-sm no-underline"
                 >
-                  <Badge tone="warn" icon={null}>
-                    {intl.formatMessage(m.corrected)}
-                  </Badge>
+                  <Badge tone="warn">{intl.formatMessage(m.corrected)}</Badge>
                 </a>
               ) : null}
             </>
@@ -449,7 +424,7 @@ function Stamp({
       className="flex gap-2.5"
       aria-label={intl.formatMessage(mv.stampLabel, { name: stamp.person.name, decision: label })}
     >
-      <Avatar name={stamp.person.name} />
+      <Initials name={stamp.person.name} size="md" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Byline
           name={stamp.person.name}

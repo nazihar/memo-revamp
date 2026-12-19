@@ -123,7 +123,7 @@ export function EndedApprovers({
         approved ? (
           <div className="flex items-start gap-2 rounded-b-lg border-t bg-sidebar px-4 py-3">
             <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <p className="min-w-0 flex-1 text-[0.8125rem] text-text-2">{intl.formatMessage(cm.approvalsFootnote)}</p>
+            <p className="min-w-0 flex-1 text-meta text-text-2">{intl.formatMessage(cm.approvalsFootnote)}</p>
           </div>
         ) : undefined
       }

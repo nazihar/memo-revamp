@@ -1,6 +1,7 @@
+import { useId } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import type { MemoTypeOption } from '@/api/generated/types.gen'
-import { Field } from '@/components/ui/field'
+import { Field, FieldError } from '@/components/ui/field'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { cm } from './create/create-messages'
@@ -23,13 +24,17 @@ export function MemoTypeChooser({
   value,
   onChange,
   error,
+  required = false,
 }: {
   types: MemoTypeOption[]
   value: string
   onChange: (typeId: string) => void
   error?: string
+  /** Says the choice is required (`aria-required`); the rule is the form's validator. */
+  required?: boolean
 }) {
   const intl = useIntl()
+  const id = useId()
   // What a type does, as the board's chips: its document, whether it asks for details, its numbering.
   const factsOf = (t: MemoTypeOption) =>
     [
@@ -42,7 +47,7 @@ export function MemoTypeChooser({
     return (
       <Field
         label={intl.formatMessage(mm.type)}
-        required
+        required={required}
         error={error}
         {...(chosen ? { hint: factsOf(chosen).join(' · ') } : {})}
       >
@@ -62,13 +67,19 @@ export function MemoTypeChooser({
       </Field>
     )
   }
+  const legendId = `${id}-legend`
+  const errorId = `${id}-error`
+  // The kit's field box (owner feedback 2026-12-19): `data-invalid` lets a form's submit move the focus here, the cards
+  // turn red with their radios' `aria-invalid`, and the error sits under them in the kit's look.
   return (
-    <fieldset className="flex flex-col gap-2" aria-describedby={error ? 'memo-type-error' : undefined}>
-      <legend id="memo-type-legend" className="mb-2 text-sm font-semibold">
+    <fieldset data-slot="field" data-invalid={error ? '' : undefined} className="flex flex-col gap-2">
+      <legend id={legendId} className="mb-2 text-sm font-semibold">
         {intl.formatMessage(cm.typeQuestion)}
       </legend>
       <RadioGroup
-        aria-labelledby="memo-type-legend"
+        aria-labelledby={legendId}
+        aria-describedby={error ? errorId : undefined}
+        aria-required={required ? true : undefined}
         name="typeId"
         value={value || null}
         onValueChange={(next) => {
@@ -81,9 +92,9 @@ export function MemoTypeChooser({
           return (
             <label
               key={t.id}
-              className="flex cursor-pointer items-start gap-3 rounded-lg border bg-card p-3.5 has-[[data-checked]]:border-primary has-[[data-checked]]:ring-1 has-[[data-checked]]:ring-primary"
+              className="flex cursor-pointer items-start gap-3 rounded-lg border bg-card p-3.5 has-[[aria-invalid]]:border-destructive has-[[data-checked]]:border-primary has-[[data-checked]]:ring-1 has-[[data-checked]]:ring-primary"
             >
-              <RadioGroupItem value={t.id} className="mt-0.5" />
+              <RadioGroupItem value={t.id} aria-invalid={error ? true : undefined} className="mt-0.5" />
               <span className="flex min-w-0 flex-col gap-1.5">
                 <span className="text-sm font-medium">{t.name}</span>
                 <span className="flex flex-wrap gap-1">
@@ -98,11 +109,7 @@ export function MemoTypeChooser({
           )
         })}
       </RadioGroup>
-      {error ? (
-        <p id="memo-type-error" className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
+      <FieldError id={errorId}>{error}</FieldError>
     </fieldset>
   )
 }

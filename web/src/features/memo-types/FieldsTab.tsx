@@ -1,6 +1,6 @@
 import { useSelector } from '@tanstack/react-form'
-import { ArrowDown, ArrowUp, Pencil, Plus, X } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowDown, ArrowUp, Plus } from 'lucide-react'
+import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import type { MemoField } from '@/api/generated/types.gen'
 import { RowMenu, type RowAction } from '@/components/admin/AdminList'
@@ -9,11 +9,13 @@ import { useEditable } from '@/components/admin/read-only-context'
 import { useVersionProblems } from '@/components/admin/version-problems'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { required, useAppForm } from '@/components/ui/form'
+import { FieldError } from '@/components/ui/field'
+import { all, atMost, between, formMessages, required, useAppForm, type FormError } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { Input } from '@/components/ui/input'
 import { useToast } from '@/components/ui/toast-context'
 import { usePhone } from '@/lib/use-media-query'
+import { cn } from '@/lib/utils'
 import { tm, tmv } from './messages'
 
 const TYPES: MemoField['type'][] = [
@@ -62,6 +64,8 @@ export function FieldsTab({
   const remove = (i: number) => {
     onChange(fields.filter((_, j) => j !== i))
   }
+  const base = useId()
+  const listErrorId = `${base}-fields`
   const fieldErrors = fields.map((_, i) =>
     Object.entries(errors)
       .filter(([k]) => k.startsWith(`fields/${String(i)}/`))
@@ -70,9 +74,14 @@ export function FieldsTab({
 
   return (
     <div className="flex flex-col gap-3">
-      {errors.fields ? <p className="text-sm text-destructive">{errors.fields}</p> : null}
       {fields.length === 0 ? <p className="text-sm text-muted-foreground">{intl.formatMessage(tm.noFields)}</p> : null}
-      <ol className="flex flex-col gap-2">
+      {/* The list's own problem ("1 to 40 fields."), in the kit's look under the list (owner feedback 2026-12-19). */}
+      <ol
+        data-slot="field"
+        data-invalid={errors.fields ? '' : undefined}
+        aria-describedby={errors.fields ? listErrorId : undefined}
+        className="flex flex-col gap-2"
+      >
         {fields.map((field, i) => {
           const actions: RowAction[] = [
             ...(i > 0
@@ -109,8 +118,17 @@ export function FieldsTab({
               },
             },
           ]
+          const rowError = fieldErrors[i]?.length ? fieldErrors[i].join(' ') : undefined
+          const rowErrorId = `${base}-row-${String(i)}`
           return (
-            <li key={field.key} className="flex items-start gap-2 rounded-md border bg-card p-2.5">
+            // A row with a problem from the server: red, its problem under it, and a stop for Save's focus.
+            <li
+              key={field.key}
+              data-slot="field"
+              data-invalid={rowError ? '' : undefined}
+              aria-describedby={rowError ? rowErrorId : undefined}
+              className={cn('flex items-start gap-2 rounded-md border bg-card p-2.5', rowError && 'border-destructive')}
+            >
               <span className="w-6 shrink-0 pt-0.5 text-center text-sm text-muted-foreground tabular-nums">
                 {i + 1}
               </span>
@@ -122,22 +140,22 @@ export function FieldsTab({
                 <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                   <span>{intl.formatMessage(tm[field.type])}</span>
                   <code className="font-mono">{field.key}</code>
-                  {field.required ? <Badge tone="neutral">{intl.formatMessage(tm.fieldRequired)}</Badge> : null}
-                  {field.attribute ? <Badge tone="neutral">{intl.formatMessage(tm.tagRules)}</Badge> : null}
-                  {field.inbox ? <Badge tone="neutral">{intl.formatMessage(tm.tagInbox)}</Badge> : null}
+                  {field.required ? <Badge tone="muted">{intl.formatMessage(tm.fieldRequired)}</Badge> : null}
+                  {field.attribute ? <Badge tone="muted">{intl.formatMessage(tm.tagRules)}</Badge> : null}
+                  {field.inbox ? <Badge tone="muted">{intl.formatMessage(tm.tagInbox)}</Badge> : null}
                 </span>
-                {fieldErrors[i]?.length ? (
-                  <span className="text-xs text-destructive">{fieldErrors[i].join(' ')}</span>
-                ) : null}
+                <FieldError id={rowErrorId}>{rowError}</FieldError>
               </span>
               {editable ? (
                 phone ? (
                   <RowMenu name={field.label} actions={actions} />
                 ) : (
-                  <span className="flex shrink-0 gap-1">
+                  // The arrows, then one ⋯ menu for Edit and Remove (owner feedback 2026-12-19: no pencil or cross
+                  // buttons on a row).
+                  <span className="flex shrink-0 items-center gap-1">
                     <Button
-                      variant="outline"
-                      size="icon"
+                      variant="ghost"
+                      size="icon-sm"
                       disabled={i === 0}
                       aria-label={intl.formatMessage(tmv.moveUp, { name: field.label })}
                       onClick={() => {
@@ -147,8 +165,8 @@ export function FieldsTab({
                       <ArrowUp aria-hidden="true" />
                     </Button>
                     <Button
-                      variant="outline"
-                      size="icon"
+                      variant="ghost"
+                      size="icon-sm"
                       disabled={i === fields.length - 1}
                       aria-label={intl.formatMessage(tmv.moveDown, { name: field.label })}
                       onClick={() => {
@@ -157,26 +175,7 @@ export function FieldsTab({
                     >
                       <ArrowDown aria-hidden="true" />
                     </Button>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      aria-label={intl.formatMessage(tmv.edit, { name: field.label })}
-                      onClick={() => {
-                        setEditing(i)
-                      }}
-                    >
-                      <Pencil aria-hidden="true" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      aria-label={intl.formatMessage(tmv.remove, { name: field.label })}
-                      onClick={() => {
-                        remove(i)
-                      }}
-                    >
-                      <X aria-hidden="true" />
-                    </Button>
+                    <RowMenu name={field.label} actions={actions.slice(-2)} />
                   </span>
                 )
               ) : null}
@@ -184,6 +183,7 @@ export function FieldsTab({
           )
         })}
       </ol>
+      <FieldError id={listErrorId}>{errors.fields}</FieldError>
       <EditOnly>
         <Button
           variant="outline"
@@ -231,6 +231,26 @@ function parseChoices(text: string) {
         ? { key: line.toLowerCase(), label: line }
         : { key: line.slice(0, at).trim(), label: line.slice(at + 1).trim() }
     })
+}
+
+// The server's limits for a field (MemoTypeFieldModel), checked in the dialog so nothing is cut short or dropped
+// without a word (owner feedback 2026-12-19).
+const MAX_LABEL = 100
+const MAX_HELP = 300
+const MAX_TEXT = 1000
+const MAX_LONG_TEXT = 10000
+const MAX_DECIMALS = 6
+/** Values and limits stay below 10^15 (ADR-0043). */
+const LIMIT = 999_999_999_999_999
+const KEY = /^[a-z][a-zA-Z0-9]{0,39}$/
+
+/** A whole number from [min] to [max] typed as text: "Between 0 and 6." for anything else. An empty value passes. */
+function wholeBetween(min: number, max: number) {
+  const inRange = between(min, max)
+  return ({ value }: { value: unknown }): FormError | undefined =>
+    typeof value === 'string' && value.trim() !== '' && !/^\d+$/.test(value.trim())
+      ? inRange({ value: Number.NaN })
+      : inRange({ value })
 }
 
 function decimalOrNull(text: string): number | null {
@@ -316,14 +336,13 @@ function FieldDialog({
       }}
       onClose={onClose}
     >
-      <form.AppField name="label" validators={{ onDynamic: required }}>
+      <form.AppField name="label" validators={{ onDynamic: all(required, atMost(MAX_LABEL)) }}>
         {(f) => (
           <f.CustomField label={intl.formatMessage(tm.fieldLabel)} required>
             {(p) => (
               <Input
                 {...p}
                 name={f.name}
-                maxLength={100}
                 value={f.state.value}
                 onBlur={f.handleBlur}
                 onChange={(e) => {
@@ -341,10 +360,12 @@ function FieldDialog({
       <form.AppField
         name="key"
         validators={{
-          onDynamic: ({ value }) =>
-            !keyLocked && (!/^[a-z][a-zA-Z0-9]{0,39}$/.test(value) || taken.includes(value))
-              ? intl.formatMessage(tm.fieldKeyHint)
-              : undefined,
+          onDynamic: ({ value }) => {
+            if (keyLocked) return undefined
+            if (!value) return required({ value })
+            if (!KEY.test(value)) return intl.formatMessage(tm.fieldKeyFormat)
+            return taken.includes(value) ? intl.formatMessage(formMessages.taken) : undefined
+          },
         }}
       >
         {(f) => (
@@ -352,7 +373,6 @@ function FieldDialog({
             label={intl.formatMessage(tm.fieldKey)}
             hint={intl.formatMessage(tm.fieldKeyHint)}
             required
-            maxLength={40}
             disabled={keyLocked}
             className="font-mono"
           />
@@ -366,40 +386,63 @@ function FieldDialog({
           />
         )}
       </form.AppField>
-      <form.AppField name="help">
-        {(f) => <f.TextField label={intl.formatMessage(tm.fieldHelp)} maxLength={300} />}
+      <form.AppField name="help" validators={{ onDynamic: atMost(MAX_HELP) }}>
+        {(f) => <f.TextField label={intl.formatMessage(tm.fieldHelp)} optional />}
       </form.AppField>
       {text ? (
-        <form.AppField name="maxLength">
-          {(f) => <f.TextField label={intl.formatMessage(tm.maxLength)} inputMode="numeric" className="w-28" />}
+        <form.AppField
+          name="maxLength"
+          validators={{ onDynamic: wholeBetween(1, type === 'LONG_TEXT' ? MAX_LONG_TEXT : MAX_TEXT) }}
+        >
+          {(f) => (
+            <f.TextField label={intl.formatMessage(tm.maxLength)} optional inputMode="numeric" className="w-28" />
+          )}
         </form.AppField>
       ) : null}
       {numeric ? (
         <div className="flex flex-wrap gap-3">
-          <form.AppField name="min">
-            {(f) => <f.TextField label={intl.formatMessage(tm.min)} inputMode="decimal" className="w-32" />}
+          <form.AppField
+            name="min"
+            validators={{
+              onDynamic: ({ value, fieldApi }) => {
+                const problem = between(-LIMIT, LIMIT)({ value })
+                if (problem) return problem
+                const max = decimalOrNull(fieldApi.form.getFieldValue('max'))
+                const min = decimalOrNull(value)
+                return min !== null && max !== null && min > max ? intl.formatMessage(tm.minAboveMax) : undefined
+              },
+            }}
+          >
+            {(f) => <f.TextField label={intl.formatMessage(tm.min)} optional inputMode="decimal" className="w-32" />}
           </form.AppField>
-          <form.AppField name="max">
-            {(f) => <f.TextField label={intl.formatMessage(tm.max)} inputMode="decimal" className="w-32" />}
+          <form.AppField name="max" validators={{ onDynamic: between(-LIMIT, LIMIT) }}>
+            {(f) => <f.TextField label={intl.formatMessage(tm.max)} optional inputMode="decimal" className="w-32" />}
           </form.AppField>
-          <form.AppField name="decimals">
-            {(f) => <f.TextField label={intl.formatMessage(tm.decimals)} inputMode="decimal" className="w-32" />}
+          <form.AppField name="decimals" validators={{ onDynamic: wholeBetween(0, MAX_DECIMALS) }}>
+            {(f) => (
+              <f.TextField label={intl.formatMessage(tm.decimals)} optional inputMode="numeric" className="w-32" />
+            )}
           </form.AppField>
         </div>
       ) : null}
       {type === 'AMOUNT' ? (
-        <form.AppField name="currencies">
+        <form.AppField name="currencies" validators={{ onDynamic: required }}>
           {(f) => (
-            <f.TextField label={intl.formatMessage(tm.currencies)} hint={intl.formatMessage(tm.currenciesHint)} />
+            <f.TextField
+              label={intl.formatMessage(tm.currencies)}
+              hint={intl.formatMessage(tm.currenciesHint)}
+              required
+            />
           )}
         </form.AppField>
       ) : null}
       {chosen ? (
-        <form.AppField name="choices">
+        <form.AppField name="choices" validators={{ onDynamic: required }}>
           {(f) => (
             <f.TextareaField
               label={intl.formatMessage(tm.choices)}
               hint={intl.formatMessage(tm.choicesHint)}
+              required
               rows={5}
             />
           )}

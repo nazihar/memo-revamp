@@ -246,7 +246,7 @@ function Marker({ step }: { step: StepProgressView }) {
         <span
           className={cn(
             ring,
-            'border-[1.5px] border-status-warn-border bg-status-warn-bg text-[11px] font-semibold text-status-warn-fg',
+            'border-[1.5px] border-status-warn-border bg-status-warn-bg text-xs font-semibold text-status-warn-fg',
           )}
         >
           {step.ordinal}
@@ -257,7 +257,7 @@ function Marker({ step }: { step: StepProgressView }) {
       return <span className={cn(ring, 'border-[1.5px] border-dashed border-border-strong')} />
     case 'UPCOMING':
       return (
-        <span className={cn(ring, 'border-[1.5px] border-border-strong text-[11px] font-semibold text-text-3')}>
+        <span className={cn(ring, 'border-[1.5px] border-border-strong text-xs font-semibold text-text-3')}>
           {step.ordinal}
         </span>
       )

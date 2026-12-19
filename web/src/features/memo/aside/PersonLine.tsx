@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { initialsOf } from '@/features/auth/account-menu'
+import { Initials } from '@/components/ui/initials'
 import { cn } from '@/lib/utils'
 
 /**
@@ -25,12 +25,7 @@ export function PersonLine({
 }) {
   return (
     <li className={cn('flex min-h-10 items-center gap-2.5 py-1.5 text-sm', className)}>
-      <span
-        aria-hidden="true"
-        className="flex size-6 shrink-0 items-center justify-center self-start rounded-full bg-muted text-[10px] font-semibold text-text-2"
-      >
-        {initialsOf(initialsFrom ?? (typeof name === 'string' ? name : ''))}
-      </span>
+      <Initials name={initialsFrom ?? (typeof name === 'string' ? name : '')} className="self-start" />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-medium break-words">{name}</span>
         {detail ? <span className="text-xs text-muted-foreground">{detail}</span> : null}

@@ -18,7 +18,7 @@ function DetailList({ details, compact = false }: { details: MemoDetailView[]; c
     // One column for the right column (the `Sent` board): the label at the start, the value at the end; long values
     // go under their label.
     return (
-      <dl className="flex flex-col text-[0.8125rem]">
+      <dl className="flex flex-col text-meta">
         {details.map((d) => {
           const text = detailText(intl, d)
           const long = wide(d, text)
@@ -83,7 +83,7 @@ export function MemoDetails({
     <section aria-labelledby="memo-details" className="rounded-lg border bg-card px-4 py-3.5 text-card-foreground">
       <div className="mb-2.5 flex items-center justify-between gap-2">
         <span className="flex flex-wrap items-center gap-2">
-          <h2 id="memo-details" className="text-sm font-semibold">
+          <h2 id="memo-details" className="text-base font-semibold">
             {intl.formatMessage(dm.details)}
           </h2>
           {mark}
@@ -100,7 +100,7 @@ export function MemoDetails({
         </p>
       ) : null}
       {empty ? (
-        <p className="text-[0.8125rem] text-muted-foreground">
+        <p className="text-meta text-muted-foreground">
           {intl.formatMessage(rtmv.detailsNone, { classification: memo.classification.name })}
         </p>
       ) : (

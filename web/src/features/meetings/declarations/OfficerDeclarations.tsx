@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Clock3, Info, Plus, TriangleAlert } from 'lucide-react'
+import { Clock3, Info, Plus, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { useCallback, useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
@@ -20,9 +20,10 @@ import type {
   RegisterItemResponse,
 } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import { ErrorState, LoadingState } from '@/components/page/States'
+import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { FormRefusal } from '@/components/ui/form'
 import { useSession } from '@/features/auth/session'
 import { cn } from '@/lib/utils'
 import { ROOM_HEADING } from '../page/room'
@@ -62,8 +63,8 @@ function restoreFocus(opener: HTMLElement | null): void {
 }
 
 const tones: Record<DeclarationResponse['state'], Tone> = {
-  RECUSED: 'warn',
-  AWAITING_RULING: 'danger',
+  RECUSED: 'neutral',
+  AWAITING_RULING: 'warn',
   TAKING_PART: 'ok',
   WITHDRAWN: 'neutral',
 }
@@ -186,7 +187,7 @@ export function OfficerDeclarations({ meeting }: { meeting: MeetingResponse }) {
             {intl.formatMessage(dm.panelTitle)}
           </h2>
           {data.latestRevision > 0 ? (
-            <span className="text-[0.8125rem] text-muted-foreground">
+            <span className="text-meta text-muted-foreground">
               {intl.formatMessage(omv.revision, { revision: data.latestRevision })}
             </span>
           ) : null}
@@ -195,7 +196,7 @@ export function OfficerDeclarations({ meeting }: { meeting: MeetingResponse }) {
           <Link
             to="/declarations"
             search={{ forumId: meeting.forumId }}
-            className="inline-flex min-h-6 items-center text-[0.8125rem] underline decoration-border-strong underline-offset-4 hover:decoration-foreground max-sm:min-h-11"
+            className="inline-flex min-h-6 items-center text-meta underline decoration-border-strong underline-offset-4 hover:decoration-foreground max-sm:min-h-11"
           >
             {intl.formatMessage(om.registerLink)}
           </Link>
@@ -214,9 +215,10 @@ export function OfficerDeclarations({ meeting }: { meeting: MeetingResponse }) {
       </div>
       <Reviews data={data} reminding={reminding} onRemind={() => void remind()} status={status} />
       {data.items.length === 0 ? (
-        <p className="rounded-[10px] border bg-card px-4 py-6 text-center text-muted-foreground">
-          {intl.formatMessage(om.none)}
-        </p>
+        // Every list has the kit's empty state (owner feedback 2026-12-19), on a card as the items are.
+        <div className="rounded-lg border bg-card">
+          <EmptyState icon={ShieldCheck} title={intl.formatMessage(om.none)} />
+        </div>
       ) : null}
       {data.items.map((item) => (
         <ItemDeclarations
@@ -287,8 +289,11 @@ function Reviews({
 }) {
   const intl = useIntl()
   const titleId = useId()
-  const said = status ? (
-    <p role={status.problem ? 'alert' : 'status'} className={status.problem ? 'text-destructive' : 'text-status-ok-fg'}>
+  // A refused reminder in the kit's "Not done" alert; the done one as a polite status (owner feedback 2026-12-19).
+  const said = status?.problem ? (
+    <FormRefusal sentences={[status.text]} />
+  ) : status ? (
+    <p role="status" className="text-status-ok-fg">
       {status.text}
     </p>
   ) : null
@@ -327,7 +332,7 @@ function Reviews({
         />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <p className="min-w-0 text-[0.8125rem] text-text-2">
+        <p className="min-w-0 text-meta text-text-2">
           {waiting.length
             ? intl.formatMessage(omv.notYet, {
                 names: intl.formatList(
@@ -433,9 +438,7 @@ function ItemDeclarations({
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="font-medium">{d.user.name}</span>
-                      <Badge tone={tones[d.state]} icon={null}>
-                        {stateWords(intl, d.state)}
-                      </Badge>
+                      <Badge tone={tones[d.state]}>{stateWords(intl, d.state)}</Badge>
                     </p>
                     <p className="text-xs text-muted-foreground">{originWords(intl, d, meeting.timeZone)}</p>
                   </div>
@@ -461,15 +464,15 @@ function ItemDeclarations({
                   {intl.formatMessage(dmv.nature, { nature: d.nature })}
                 </blockquote>
                 {d.ruling && !awaiting ? (
-                  <p className="text-[0.8125rem] text-text-2">
+                  <p className="text-meta text-text-2">
                     {rulingWords(intl, d.ruling, meeting.timeZone)}
                     {d.ruling.note ? <> {intl.formatMessage(omv.rulingNote, { note: d.ruling.note })}</> : null}
                   </p>
                 ) : null}
                 {awaiting ? (
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border border-status-warn-border bg-status-warn-bg py-2 ps-3 pe-2">
-                    <p className="flex items-center gap-2 text-[0.8125rem]">
-                      <Clock3 aria-hidden="true" className="size-4 shrink-0 text-status-warn-fg" />
+                    <p className="flex items-center gap-2 text-meta">
+                      <Clock3 aria-hidden="true" className="size-3.5 shrink-0 text-status-warn-fg" />
                       {ruler === undefined
                         ? intl.formatMessage(om.noRuler)
                         : ruler === me

@@ -43,7 +43,7 @@ export const DraftStep = forwardRef<
           <span
             aria-hidden="true"
             className={cn(
-              'inline-flex size-7 shrink-0 items-center justify-center rounded-full text-[0.8125rem] font-semibold',
+              'inline-flex size-7 shrink-0 items-center justify-center rounded-full text-meta font-semibold',
               done
                 ? 'bg-primary text-primary-foreground'
                 : open

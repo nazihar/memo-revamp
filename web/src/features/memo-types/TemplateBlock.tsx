@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import { formMessages } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { FilePreviewDialog } from '@/features/memo/FilePreviewDialog'
+import { useConfirm } from '@/components/ui/confirm'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx'
 const MAX_BYTES = 10 * 1024 * 1024
@@ -33,6 +34,12 @@ const m = defineMessages({
   preview: { id: 'memoTypes.template.preview', defaultMessage: 'Preview as PDF' },
   previewTitle: { id: 'memoTypes.template.previewTitle', defaultMessage: 'Template preview with sample values' },
   remove: { id: 'memoTypes.template.remove', defaultMessage: 'Remove' },
+  removeTitle: { id: 'memoTypes.template.remove.title', defaultMessage: 'Remove the template?' },
+  removeText: {
+    id: 'memoTypes.template.remove.text',
+    defaultMessage:
+      'New memos of this type start without a document once this version is in force. To have it back, upload it again.',
+  },
   previewed: { id: 'memoTypes.template.previewed', defaultMessage: 'Previewed' },
   notPreviewed: { id: 'memoTypes.template.notPreviewed', defaultMessage: 'Preview it before submitting the version' },
   problems: { id: 'memoTypes.template.problems', defaultMessage: 'Problems to fix in Word' },
@@ -93,6 +100,7 @@ export function TemplateBlock({
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string>()
   const [preview, setPreview] = useState<{ fileId: string; versionId: string }>()
+  const [confirm, confirmDialog] = useConfirm()
 
   const refresh = () =>
     Promise.all([
@@ -158,7 +166,19 @@ export function TemplateBlock({
               >
                 {intl.formatMessage(m.preview)}
               </Button>
-              <Button variant="ghost" disabled={busy} onClick={() => void remove()}>
+              <Button
+                variant="ghost"
+                disabled={busy}
+                onClick={() => {
+                  confirm({
+                    title: intl.formatMessage(m.removeTitle),
+                    description: intl.formatMessage(m.removeText),
+                    confirmLabel: intl.formatMessage(m.remove),
+                    destructive: true,
+                    onConfirm: () => void remove(),
+                  })
+                }}
+              >
                 {intl.formatMessage(m.remove)}
               </Button>
             </>
@@ -167,6 +187,7 @@ export function TemplateBlock({
       ) : (
         <p className="text-sm text-muted-foreground">{intl.formatMessage(m.none)}</p>
       )}
+      {confirmDialog}
       {failure ? (
         <Alert variant="destructive">
           <TriangleAlert aria-hidden="true" />
@@ -175,14 +196,18 @@ export function TemplateBlock({
         </Alert>
       ) : null}
       {template && template.problems.length > 0 ? (
-        <div role="alert" className="rounded-md border border-destructive p-3 text-sm">
-          <p className="font-medium text-destructive">{intl.formatMessage(m.problems)}</p>
-          <ul className="mt-1 flex list-disc flex-col gap-1 ps-5">
-            {template.problems.map((p, i) => (
-              <ProblemItem key={`${p.part}-${String(p.paragraph)}-${String(i)}`} problem={p} />
-            ))}
-          </ul>
-        </div>
+        // The stored template's problems: a report on the file, in the kit's alert (owner feedback 2026-12-19).
+        <Alert variant="destructive">
+          <TriangleAlert aria-hidden="true" />
+          <AlertTitle>{intl.formatMessage(m.problems)}</AlertTitle>
+          <AlertDescription>
+            <ul className="flex list-disc flex-col gap-1 ps-5">
+              {template.problems.map((p, i) => (
+                <ProblemItem key={`${p.part}-${String(p.paragraph)}-${String(i)}`} problem={p} />
+              ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
       ) : null}
       {draft ? (
         <FileUpload

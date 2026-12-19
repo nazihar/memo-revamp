@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { cn } from '@/lib/utils'
-import { am } from '../aside/access-messages'
+import { am, amv } from '../aside/access-messages'
 import { CopyToDialog } from '../aside/CopyToDialog'
 import { ShareDialog } from '../aside/PeopleWithAccess'
 import { AddCoauthorDialog } from '../MemoCoauthors'
@@ -28,6 +28,7 @@ import { referenceOf } from '../memo-fields'
 import { mm } from '../memo-messages'
 import { NoteSheet } from '../notes/NoteSheet'
 import { drm, drmv } from './draft-messages'
+import { useConfirm } from '@/components/ui/confirm'
 
 /** The most co-authors a draft takes (ADR-0047). */
 const MAX_COAUTHORS = 10
@@ -69,6 +70,7 @@ export function MoreOptions({
   footer?: ReactNode
 }) {
   const intl = useIntl()
+  const [confirm, confirmDialog] = useConfirm()
   const toast = useToast()
   const id = useId()
   const queryClient = useQueryClient()
@@ -205,11 +207,19 @@ export function MoreOptions({
         ? shareList.map((s) => ({
             key: s.id,
             name: s.person.name,
-            onRemove: () =>
-              void run(async () => {
-                await revokeMemoShare({ path: { id: view.id, shareId: s.id }, throwOnError: true })
-                await refreshAccess()
-              }),
+            onRemove: () => {
+              confirm({
+                title: intl.formatMessage(amv.revokeTitle, { name: s.person.name }),
+                description: intl.formatMessage(am.revokeText),
+                confirmLabel: intl.formatMessage(am.revoke),
+                destructive: true,
+                onConfirm: () =>
+                  void run(async () => {
+                    await revokeMemoShare({ path: { id: view.id, shareId: s.id }, throwOnError: true })
+                    await refreshAccess()
+                  }),
+              })
+            },
           }))
         : [],
       actions: [
@@ -226,12 +236,21 @@ export function MoreOptions({
         name: person.name,
         ...(allowed.has('EDIT')
           ? {
-              onRemove: () =>
-                void run(async () => {
-                  onChanged(
-                    (await removeMemoInterest({ path: { id: view.id, userId: person.id }, throwOnError: true })).data,
-                  )
-                }),
+              onRemove: () => {
+                confirm({
+                  title: intl.formatMessage(amv.removeInterestTitle, { name: person.name }),
+                  description: intl.formatMessage(am.removeInterestText),
+                  confirmLabel: intl.formatMessage(am.remove),
+                  destructive: true,
+                  onConfirm: () =>
+                    void run(async () => {
+                      onChanged(
+                        (await removeMemoInterest({ path: { id: view.id, userId: person.id }, throwOnError: true }))
+                          .data,
+                      )
+                    }),
+                })
+              },
             }
           : {}),
       })),
@@ -400,9 +419,7 @@ export function MoreOptions({
           />
         </Dialog>
       ) : null}
-      {open === 'coauthor' ? (
-        <AddCoauthorDialog memo={view} onClose={close} onDone={changed} onProblem={onProblem} />
-      ) : null}
+      {open === 'coauthor' ? <AddCoauthorDialog memo={view} onClose={close} onDone={changed} /> : null}
       {open === 'copy' && copies.data ? (
         <CopyToDialog
           memoId={view.id}
@@ -414,7 +431,6 @@ export function MoreOptions({
             close()
             void refreshAccess()
           }}
-          onProblem={onProblem}
         />
       ) : null}
       {open === 'share' ? (
@@ -425,12 +441,10 @@ export function MoreOptions({
             close()
             void refreshAccess()
           }}
-          onProblem={onProblem}
         />
       ) : null}
-      {open === 'interest' ? (
-        <DeclareInterestDialog memoId={view.id} onClose={close} onDone={changed} onProblem={onProblem} />
-      ) : null}
+      {open === 'interest' ? <DeclareInterestDialog memoId={view.id} onClose={close} onDone={changed} /> : null}
+      {confirmDialog}
     </section>
   )
 }

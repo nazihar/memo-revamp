@@ -35,7 +35,7 @@ export const placeMessages = defineMessages({
   notNow: { id: 'meetings.place.notNow', defaultMessage: 'Not now: keep it in Ready for an agenda' },
   hint: {
     id: 'meetings.place.hint',
-    defaultMessage: 'Optional. The paper is accepted and put at the end of the section where new items land.',
+    defaultMessage: 'The paper is accepted and put at the end of the section where new items land.',
   },
   notStarted: {
     id: 'meetings.place.notStarted',

@@ -1,5 +1,10 @@
+import type { IntlShape } from 'react-intl'
 import type { MeetingResponse } from '@/api/generated/types.gen'
+import { isProblem } from '@/api/http'
+import { formatFormError, formMessages } from '@/components/ui/form'
 import type { Picked } from '@/features/org/PeoplePicker'
+import type { TermValues } from '@/features/terms/terms'
+import { mm, mmt } from './messages'
 import type { MeetingMode } from './shared'
 import { joinLocal, ORGANISATION_ZONE, splitLocal } from './time'
 
@@ -119,4 +124,48 @@ export function onMeetingFields(found: Record<string, string>, otherDay: boolean
   const out: Record<string, string> = {}
   for (const [field, message] of Object.entries(found)) out[names[field] ?? field] ??= message
   return out
+}
+
+/** The server's length limits of the meeting forms' texts (`MeetingFields` in MeetingRules.kt), by field. */
+const MEETING_LIMITS: Record<string, number> = {
+  title: 200,
+  location: 500,
+  joinUrl: 2000,
+  joinDetails: 1000,
+  reason: 500,
+  note: 200,
+}
+
+/** Field problems of the meeting forms in words, beside their fields (`UNKNOWN_LOCAL_TIME` at the time it is about). */
+export function meetingFieldProblems(intl: IntlShape, terms: TermValues, problem: unknown): Record<string, string> {
+  if (!isProblem(problem) || !problem.errors?.length) return {}
+  const byCode: Record<string, string> = {
+    UNKNOWN_LOCAL_TIME: intl.formatMessage(mm.UNKNOWN_LOCAL_TIME),
+    UNKNOWN_ZONE: intl.formatMessage(mm.UNKNOWN_ZONE),
+    END_BEFORE_START: intl.formatMessage(mm.END_BEFORE_START),
+    TOO_LONG: intl.formatMessage(mm.TOO_LONG),
+    LINK_NOT_HTTPS: intl.formatMessage(formMessages.webAddress),
+    LINK_CREDENTIALS: intl.formatMessage(mm.linkCredentials),
+    FORMAT: intl.formatMessage(formMessages.webAddress),
+    REQUIRED: intl.formatMessage(formMessages.required),
+    REASON_REQUIRED: intl.formatMessage(formMessages.required),
+  }
+  const byField: Record<string, string> = {
+    ...Object.fromEntries(
+      Object.entries(MEETING_LIMITS).map(([field, max]) => [
+        `${field}:LENGTH`,
+        formatFormError(intl, { ...formMessages.atMost, values: { max } }) ?? '',
+      ]),
+    ),
+    'classificationId:CLASSIFICATION': intl.formatMessage(mmt.CLASSIFICATION, terms),
+    'classificationId:unknown': intl.formatMessage(mm.unknownLevel),
+    'userId:CLASSIFICATION': intl.formatMessage(mm.guestNotCleared),
+    'userId:unknown': intl.formatMessage(mm.unknownPerson),
+  }
+  const found: Record<string, string> = {}
+  for (const e of problem.errors) {
+    // The first problem of a field is the one shown.
+    found[e.field] ??= byField[`${e.field}:${e.code ?? ''}`] ?? byCode[e.code ?? ''] ?? e.message
+  }
+  return found
 }

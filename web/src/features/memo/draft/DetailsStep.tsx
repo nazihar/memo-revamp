@@ -20,7 +20,8 @@ import { missingFields } from './readiness'
 /**
  * Step 1 of the draft (the `Draft` board, 2026-12-13): the type's details. Closed, one line sums them up ("Meghna Agro
  * Ltd. · BDT 250,000,000 · …") or names the fields still needed; open, the type's fields in place with "Save and
- * continue", which saves with gaps (submitting checks the required ones). It sends `If-Match` with the memo's version,
+ * continue", which saves with gaps: there are no required-field rules while drafting. Submit for approval checks them:
+ * pressed with details missing, it opens this step with "Required." under each (owner feedback 2026-12-19). It sends `If-Match` with the memo's version,
  * as Edit details does. The template is filled from these details, so they come before the document.
  */
 export const DetailsStep = forwardRef<
@@ -30,10 +31,12 @@ export const DetailsStep = forwardRef<
     view: MemoView
     fields: readonly MemoField[] | undefined
     open: boolean
+    /** Submit for approval was pressed with required details missing: each says "Required." under it. */
+    checked?: boolean
     onToggle: () => void
     onSaved: (memo: MemoView) => void
   }
->(function DetailsStep({ n, view, fields, open, onToggle, onSaved }, ref) {
+>(function DetailsStep({ n, view, fields, open, checked = false, onToggle, onSaved }, ref) {
   const intl = useIntl()
   const editable = view.allowedActions.includes('EDIT')
   const missing = missingFields(view, fields)
@@ -91,7 +94,9 @@ export const DetailsStep = forwardRef<
           </dl>
         </>
       ) : null}
-      {open && editable && fields ? <DetailsForm view={view} fields={fields} onSaved={onSaved} /> : null}
+      {open && editable && fields ? (
+        <DetailsForm view={view} fields={fields} checked={checked} onSaved={onSaved} />
+      ) : null}
     </DraftStep>
   )
 })
@@ -99,10 +104,12 @@ export const DetailsStep = forwardRef<
 function DetailsForm({
   view,
   fields,
+  checked,
   onSaved,
 }: {
   view: MemoView
   fields: readonly MemoField[]
+  checked: boolean
   onSaved: (memo: MemoView) => void
 }) {
   const intl = useIntl()
@@ -141,7 +148,7 @@ function DetailsForm({
       }}
     >
       <div className="max-w-xl">
-        <TypeDetailsFields form={form} fields={fields} />
+        <TypeDetailsFields form={form} fields={fields} requireNow={checked} />
       </div>
       <FormRefusal sentences={notDone} />
       <UnsavedChangesGuard when={dirty && !busy} />

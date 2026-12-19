@@ -57,7 +57,7 @@ export function DeclarationsPanel() {
                 <span>{standingLine(intl, d.state, name)}</span>
                 <button
                   type="button"
-                  className="flex min-h-6 cursor-pointer items-center text-[0.8125rem] max-sm:min-h-11 underline underline-offset-4 hover:decoration-2"
+                  className="flex min-h-6 cursor-pointer items-center text-meta max-sm:min-h-11 underline underline-offset-4 hover:decoration-2"
                   aria-label={intl.formatMessage(dmv.mineNamed, { item: name })}
                   onClick={(e) => {
                     context.show(d, name, e.currentTarget)

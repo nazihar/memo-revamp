@@ -48,7 +48,7 @@ export const lm = defineMessages({
     id: 'declarations.late.rateLimited',
     defaultMessage: 'Too many changes at once. Wait a minute and try again.',
   },
-  failed: { id: 'declarations.late.failed', defaultMessage: 'Your decision could not be saved. Please try again.' },
+  failed: { id: 'declarations.late.failed', defaultMessage: 'Your decision could not be saved. Try again.' },
 })
 
 /** Texts with values. */

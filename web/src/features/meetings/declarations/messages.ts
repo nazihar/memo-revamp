@@ -41,11 +41,6 @@ export const dm = defineMessages({
     id: 'declarations.declare.natureHint',
     defaultMessage: 'Only the secretaries, the chair and auditors see this.',
   },
-  natureRequired: { id: 'declarations.declare.natureRequired', defaultMessage: 'Please say what your interest is.' },
-  natureLength: {
-    id: 'declarations.declare.natureLength',
-    defaultMessage: 'Please shorten this to 1,000 characters or fewer.',
-  },
   intentLegend: { id: 'declarations.declare.intent', defaultMessage: 'What would you like to do?' },
   leave: { id: 'declarations.declare.leave', defaultMessage: 'I will leave the room for this item.' },
   recommended: { id: 'declarations.declare.recommended', defaultMessage: '(recommended)' },
@@ -127,14 +122,6 @@ export const dm = defineMessages({
     defaultMessage: 'The secretary and the chair will be told, and the withdrawal will be in the minutes.',
   },
   reasonLabel: { id: 'declarations.withdraw.reason', defaultMessage: 'Why are you withdrawing it?' },
-  reasonRequired: {
-    id: 'declarations.withdraw.reasonRequired',
-    defaultMessage: 'Please say why you are withdrawing it.',
-  },
-  reasonLength: {
-    id: 'declarations.withdraw.reasonLength',
-    defaultMessage: 'Please shorten this to 500 characters or fewer.',
-  },
   withdrawSubmit: { id: 'declarations.withdraw.submit', defaultMessage: 'Withdraw' },
   withdrawn: {
     id: 'declarations.withdraw.done',

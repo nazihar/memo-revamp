@@ -21,6 +21,9 @@ export const am = defineMessages<{
   copyTo: NoMessageValues
   receipts: NoMessageValues
   revoke: NoMessageValues
+  revokeText: NoMessageValues
+  removeInterestText: NoMessageValues
+  remove: NoMessageValues
   sent: NoMessageValues
   notSent: NoMessageValues
   atSubmit: NoMessageValues
@@ -32,7 +35,8 @@ export const am = defineMessages<{
   shareTitle: NoMessageValues
   person: NoMessageValues
   reason: NoMessageValues
-  until: NoMessageValues
+  untilLabel: NoMessageValues
+  untilHint: NoMessageValues
   shareHint: NoMessageValues
   copyTitle: NoMessageValues
   copyLead: NoMessageValues
@@ -42,7 +46,6 @@ export const am = defineMessages<{
   chooseList: NoMessageValues
   searchLists: NoMessageValues
   noLists: NoMessageValues
-  addSomeone: NoMessageValues
   noCopiesYet: NoMessageValues
   save: NoMessageValues
   receiptsCaption: NoMessageValues
@@ -52,7 +55,10 @@ export const am = defineMessages<{
   colSent: NoMessageValues
   colOpened: NoMessageValues
   unread: NoMessageValues
-  noReceipts: NoMessageValues
+  noCopyReceipts: NoMessageValues
+  noCopyReceiptsText: NoMessageValues
+  noApproverReceipts: NoMessageValues
+  noApproverReceiptsText: NoMessageValues
   receiptsFailed: NoMessageValues
   close: NoMessageValues
   coauthors: NoMessageValues
@@ -97,6 +103,16 @@ export const am = defineMessages<{
   copyTo: { id: 'memoPage.access.copyTo', defaultMessage: 'Copy to' },
   receipts: { id: 'memoPage.access.receipts', defaultMessage: 'Copies and receipts' },
   revoke: { id: 'memoPage.access.revoke', defaultMessage: 'Revoke' },
+  revokeText: {
+    id: 'memoPage.access.revoke.text',
+    defaultMessage:
+      'They can no longer open the memo, and the reason it was shared goes with it. You can share it again.',
+  },
+  removeInterestText: {
+    id: 'memoPage.access.removeInterest.text',
+    defaultMessage: 'The declared interest and its reason are taken off the memo.',
+  },
+  remove: { id: 'memoPage.access.removeConfirm', defaultMessage: 'Remove' },
   sent: { id: 'memoPage.access.sent', defaultMessage: 'Sent' },
   notSent: { id: 'memoPage.access.notSent', defaultMessage: 'Not sent' },
   atSubmit: { id: 'memoPage.access.atSubmit', defaultMessage: 'At submit' },
@@ -108,7 +124,8 @@ export const am = defineMessages<{
   shareTitle: { id: 'memoPage.share.title', defaultMessage: 'Share this memo' },
   person: { id: 'memoPage.access.person', defaultMessage: 'Person' },
   reason: { id: 'memoPage.access.reason', defaultMessage: 'Reason' },
-  until: { id: 'memoPage.share.until', defaultMessage: 'Until (optional, at most a year)' },
+  untilLabel: { id: 'memoPage.share.untilDate', defaultMessage: 'Until' },
+  untilHint: { id: 'memoPage.share.until.hint', defaultMessage: 'At most a year from today.' },
   shareHint: {
     id: 'memoPage.share.hint',
     defaultMessage: 'Only people cleared for the memo’s classification can be chosen.',
@@ -124,7 +141,6 @@ export const am = defineMessages<{
   chooseList: { id: 'memoPage.copy.chooseList', defaultMessage: 'Choose a list' },
   searchLists: { id: 'memoPage.copy.searchLists', defaultMessage: 'Search lists' },
   noLists: { id: 'memoPage.copy.noLists', defaultMessage: 'No lists found.' },
-  addSomeone: { id: 'memoPage.copy.addSomeone', defaultMessage: 'Add a person, a position or a list.' },
   noCopiesYet: { id: 'memoPage.copy.none', defaultMessage: 'No copies yet.' },
   save: { id: 'memoPage.copy.save', defaultMessage: 'Save' },
   receiptsCaption: { id: 'memoPage.receipts.caption', defaultMessage: 'Copies' },
@@ -134,7 +150,16 @@ export const am = defineMessages<{
   colSent: { id: 'memoPage.receipts.col.sent', defaultMessage: 'Sent' },
   colOpened: { id: 'memoPage.receipts.col.opened', defaultMessage: 'Opened' },
   unread: { id: 'memoPage.receipts.unread', defaultMessage: 'Not opened yet' },
-  noReceipts: { id: 'memoPage.receipts.none', defaultMessage: 'Nobody yet.' },
+  noCopyReceipts: { id: 'memoPage.receipts.noCopies', defaultMessage: 'No copies sent yet' },
+  noCopyReceiptsText: {
+    id: 'memoPage.receipts.noCopiesText',
+    defaultMessage: 'Each person a copy goes to shows here, with when they first opened the memo.',
+  },
+  noApproverReceipts: { id: 'memoPage.receipts.noApprovers', defaultMessage: 'No approvers yet' },
+  noApproverReceiptsText: {
+    id: 'memoPage.receipts.noApproversText',
+    defaultMessage: 'Each approver shows here, with when they first opened the memo.',
+  },
   receiptsFailed: { id: 'memoPage.receipts.failed', defaultMessage: 'The receipts could not be loaded.' },
   close: { id: 'memoPage.receipts.close', defaultMessage: 'Close' },
   coauthors: { id: 'memoPage.coauthors.title', defaultMessage: 'Co-authors' },
@@ -176,6 +201,8 @@ export const amv = defineMessages<{
   sharedBy: { name: string }
   sharedByUntil: { name: string; date: string }
   revoke: { name: string }
+  revokeTitle: { name: string }
+  removeInterestTitle: { name: string }
   remove: { name: string }
   sendWhen: { name: string }
   outcome: { outcome: string }
@@ -198,6 +225,11 @@ export const amv = defineMessages<{
   sharedBy: { id: 'memoPage.access.sharedBy', defaultMessage: 'by {name}' },
   sharedByUntil: { id: 'memoPage.access.sharedByUntil', defaultMessage: 'by {name} · until {date}' },
   revoke: { id: 'memoPage.access.revokeName', defaultMessage: 'Revoke {name}' },
+  revokeTitle: { id: 'memoPage.access.revoke.title', defaultMessage: 'Take away {name}’s access?' },
+  removeInterestTitle: {
+    id: 'memoPage.access.removeInterest.title',
+    defaultMessage: 'Remove {name}’s declared interest?',
+  },
   remove: { id: 'memoPage.access.remove', defaultMessage: 'Remove {name}' },
   sendWhen: { id: 'memoPage.copy.sendWhen', defaultMessage: 'When to send to {name}' },
   outcome: {

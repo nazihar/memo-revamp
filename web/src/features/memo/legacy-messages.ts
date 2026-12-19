@@ -61,16 +61,7 @@ export const lm = defineMessages({
   fieldLEGACY_UNIT: { id: 'legacy.field.legacyUnit', defaultMessage: 'Legacy unit' },
   fieldLEGACY_TYPE: { id: 'legacy.field.legacyType', defaultMessage: 'Legacy type' },
   fieldCLASSIFICATION: { id: 'legacy.field.classification', defaultMessage: 'Classification' },
-  errDATE_INVALID: { id: 'legacy.error.dateInvalid', defaultMessage: 'Enter a date (yyyy-mm-dd) after 1900.' },
-  errDATE_FUTURE: { id: 'legacy.error.dateFuture', defaultMessage: 'The date cannot be in the future.' },
-  errDATE_ORDER: {
-    id: 'legacy.error.dateOrder',
-    defaultMessage: 'The dates must stay in order: raised on, then decided on, then closed on.',
-  },
-  errVALUE_REQUIRED: { id: 'legacy.error.valueRequired', defaultMessage: 'This detail cannot be empty.' },
   errUNCHANGED: { id: 'legacy.error.unchanged', defaultMessage: 'That is already the value.' },
-  errREQUIRED: { id: 'legacy.error.required', defaultMessage: 'Required.' },
-  errTOO_LONG: { id: 'legacy.error.tooLong', defaultMessage: 'Too long.' },
   errUSE_RECLASSIFY: { id: 'legacy.error.useReclassify', defaultMessage: 'Use Raise classification.' },
   errCLASSIFICATION_NOT_HIGHER: {
     id: 'legacy.error.notHigher',

@@ -11,6 +11,7 @@ import type { LateRequestResponse, MeetingResponse } from '@/api/generated/types
 import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
+import { FormRefusal } from '@/components/ui/form'
 import { pm } from '../page/messages'
 import { cn } from '@/lib/utils'
 import { ROOM_CARD } from '../page/room'
@@ -105,11 +106,10 @@ export function LateRequests({ meeting }: { meeting: MeetingResponse }) {
       <h2 id={TITLE_ID} tabIndex={-1} className="text-base font-semibold outline-none">
         {intl.formatMessage(lm.title)}
       </h2>
-      {status ? (
-        <p
-          role={status.problem ? 'alert' : 'status'}
-          className={status.problem ? 'text-destructive' : 'text-status-ok-fg'}
-        >
+      {/* A refused answer in the kit's "Not done" alert; the done one as a polite status (owner feedback 2026-12-19). */}
+      {status?.problem ? <FormRefusal sentences={[status.text]} /> : null}
+      {status && !status.problem ? (
+        <p role="status" className="text-status-ok-fg">
           {status.text}
         </p>
       ) : null}
@@ -138,8 +138,9 @@ export function LateRequests({ meeting }: { meeting: MeetingResponse }) {
                     <p className="text-sm text-muted-foreground">{intl.formatMessage(pm[r.purpose])}</p>
                   ) : null}
                   <div className="flex flex-wrap gap-2">
+                    {/* Decline red, Agree to include it green (owner feedback 2026-12-19). */}
                     <Button
-                      variant="outline"
+                      variant="reject"
                       className={button}
                       disabled={busy}
                       aria-label={intl.formatMessage(lmv.declineNamed, { name })}
@@ -150,6 +151,7 @@ export function LateRequests({ meeting }: { meeting: MeetingResponse }) {
                       {intl.formatMessage(lm.decline)}
                     </Button>
                     <Button
+                      variant="approve"
                       className={button}
                       disabled={busy}
                       aria-label={intl.formatMessage(lmv.includeNamed, { name })}

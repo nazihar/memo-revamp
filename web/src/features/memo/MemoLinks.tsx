@@ -7,7 +7,7 @@ import type { LinkRequest, MemoLinkView, MemoView } from '@/api/generated/types.
 import { isProblem, type Problem } from '@/api/http'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { useAppForm, type Refusal } from '@/components/ui/form'
+import { all, atMost, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { referenceOf } from './memo-fields'
@@ -25,7 +25,6 @@ const lm = defineMessages({
   numberHint: { id: 'memo.links.number.hint', defaultMessage: 'The number of a memo you can open.' },
   kind: { id: 'memo.links.kind', defaultMessage: 'How it relates' },
   add: { id: 'memo.links.add', defaultMessage: 'Link' },
-  numberRequired: { id: 'memo.links.number.required', defaultMessage: 'Enter a memo number.' },
   added: { id: 'memo.links.added', defaultMessage: 'Linked.' },
   removed: { id: 'memo.links.removed', defaultMessage: 'Link removed.' },
 })
@@ -42,6 +41,9 @@ const removeLabel = defineMessages<{ remove: { reference: string } }>({
 })
 
 const KINDS: LinkKind[] = ['REFERS_TO', 'SUPERSEDES', 'FOLLOWS_UP']
+
+/** The longest memo number the server reads (owner feedback 2026-12-19: a limit is said, not a silent cut). */
+const REFERENCE_MAX = 100
 
 /**
  * The Linked memos tab (ADR-0044 §links; redesign E05 T17, design §12, the `MemoParts` board): the memos this one
@@ -84,9 +86,7 @@ export function MemoLinks({
       aria-label={intl.formatMessage(lm.links)}
       className="flex flex-col rounded-lg border bg-card text-card-foreground"
     >
-      {empty ? (
-        <p className="px-4 py-4 text-[0.8125rem] text-muted-foreground">{intl.formatMessage(tm.linksEmpty)}</p>
-      ) : null}
+      {empty ? <p className="px-4 py-4 text-meta text-muted-foreground">{intl.formatMessage(tm.linksEmpty)}</p> : null}
       {links.length > 0 ? (
         <LinkList
           links={links}
@@ -173,19 +173,13 @@ function LinkDialog({
       }}
       onClose={onClose}
     >
-      <form.AppField
-        name="reference"
-        validators={{
-          onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(lm.numberRequired)),
-        }}
-      >
+      <form.AppField name="reference" validators={{ onDynamic: all(required, atMost(REFERENCE_MAX)) }}>
         {(field) => (
           <field.TextField
             label={intl.formatMessage(lm.number)}
             hint={intl.formatMessage(lm.numberHint)}
             required
             dir="ltr"
-            maxLength={100}
             autoComplete="off"
           />
         )}

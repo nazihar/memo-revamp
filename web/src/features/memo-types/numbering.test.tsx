@@ -155,7 +155,7 @@ describe('memo numbering (redesign E07 T6)', () => {
     await user.type(within(dialog).getByRole('textbox', { name: /^Period/ }), '2027')
     await user.type(within(dialog).getByRole('textbox', { name: /^First number/ }), '0')
     await user.click(within(dialog).getByRole('button', { name: 'Set' }))
-    expect(within(dialog).getByText('A whole number, 1 or more.')).toBeInTheDocument()
+    expect(within(dialog).getByText('Must be a whole number, 1 or more.')).toBeInTheDocument()
     await user.clear(within(dialog).getByRole('textbox', { name: /^First number/ }))
     await user.type(within(dialog).getByRole('textbox', { name: /^First number/ }), '100')
     await user.click(within(dialog).getByRole('button', { name: 'Set' }))

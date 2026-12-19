@@ -332,6 +332,7 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
       'declarations',
       'minutes',
       'docViewer',
+      'listKit',
       'actions',
       'actionLinks',
       'decisions',
@@ -361,8 +362,11 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
     expect(itemNamed('1 Welcome and apologies')).toHaveTextContent('For noting')
     const loan = itemNamed('5 Term loan, Delta Textiles')
     expect(plain(loan)).toContain('10:25 AM')
-    expect(within(loan).getByText('For decision')).toHaveAttribute('data-tone', 'info')
+    // The purpose is a label (grey, no icon); being late is a status, with its icon (owner feedback 2026-12-19).
+    expect(within(loan).getByText('For decision')).toHaveAttribute('data-tone', 'muted')
+    expect(within(loan).getByText('For decision').querySelector('svg')).toBeNull()
     expect(within(loan).getByText('Late paper')).toHaveAttribute('data-tone', 'warn')
+    expect(within(loan).getByText('Late paper').querySelector('svg')).not.toBeNull()
     expect(within(loan).getByText('Paper replaced')).toHaveAttribute('data-tone', 'warn')
     expect(loan).toHaveTextContent('Presenter: Head of Credit')
     expect(loan).toHaveTextContent(

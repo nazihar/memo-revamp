@@ -1,9 +1,8 @@
 import { useIntl } from 'react-intl'
 import type { MyRsvpResponse } from '@/api/generated/types.gen'
-import { useAppForm } from '@/components/ui/form'
+import { atMost, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { NoteField } from '@/features/meetings/declarations/fields'
-import { atMost } from '@/features/meetings/declarations/validators'
+import { noteControl } from '@/features/meetings/declarations/fields'
 import { rm, rmv } from './messages'
 
 export const MAX_NOTE = 300
@@ -56,13 +55,15 @@ export function ApologiesDialog({
           )}
         </form.AppField>
       ) : null}
-      <form.AppField name="note" validators={{ onDynamic: atMost(MAX_NOTE, intl.formatMessage(rm.noteHint)) }}>
+      <form.AppField name="note" validators={{ onDynamic: atMost(MAX_NOTE) }}>
         {(field) => (
-          <NoteField
+          <field.TextareaField
             label={intl.formatMessage(rm.noteLabel)}
-            optionalLabel={intl.formatMessage(rm.optional)}
-            // The hint is the rule; once broken it is the error instead, said once.
-            hint={field.state.meta.errors.length ? undefined : intl.formatMessage(rm.noteHint)}
+            optional
+            hint={intl.formatMessage(rm.noteHint)}
+            rows={2}
+            dir="auto"
+            controlClassName={noteControl()}
           />
         )}
       </form.AppField>

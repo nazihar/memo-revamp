@@ -571,9 +571,7 @@ describe('Invitations and replies (Phase 4 E05 T7, flow W)', () => {
     await user.click(within(dialog).getByRole('radio', { name: 'Apologies' }))
     // "How" is required: nothing is sent without it.
     await user.click(within(dialog).getByRole('button', { name: 'Record the answer' }))
-    expect(
-      await within(dialog).findByText('Say how they told you: by email, by phone, in person or otherwise.'),
-    ).toBeInTheDocument()
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
     expect(within(dialog).getByRole('radio', { name: 'Email' })).toHaveFocus()
     expect(calls.records).toHaveLength(0)
 

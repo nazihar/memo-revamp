@@ -9,9 +9,8 @@ import { StateBanner } from '@/components/page/StateBanner'
 import { STATE_EDGE, type StateTone } from '@/components/page/state-tones'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { useAppForm, useFormSubmit } from '@/components/ui/form'
-import { NoteField } from '@/features/meetings/declarations/fields'
-import { atMost } from '@/features/meetings/declarations/validators'
+import { atMost, FormRefusal, useAppForm, useFormSubmit } from '@/components/ui/form'
+import { noteControl } from '@/features/meetings/declarations/fields'
 import { cn } from '@/lib/utils'
 import { sm, smv } from '../page/messages'
 import { ApologiesDialog, MAX_NOTE } from './ApologiesDialog'
@@ -287,14 +286,8 @@ function Question({
           </div>
         )
       ) : null}
-      {refusal ? (
-        <p
-          role="alert"
-          className="rounded-lg border border-status-danger-border bg-status-danger-bg px-3 py-2.5 text-sm text-status-danger-fg"
-        >
-          {refusal}
-        </p>
-      ) : null}
+      {/* A refused answer in the kit's "Not done" alert (owner feedback 2026-12-19). */}
+      <FormRefusal sentences={refusal ? [refusal] : []} />
       <p role="status" className="text-sm text-status-ok-fg empty:hidden">
         {done}
       </p>
@@ -320,7 +313,7 @@ function Question({
 
 /**
  * "A note for the secretary (optional)", saved with the answer as it is: the kit's form (redesign E02 T6c), with the
- * length rule and a refusal said under the note.
+ * length rule under the note and a refusal in the "Not done" alert under it.
  */
 function NoteForm({
   mine,
@@ -338,7 +331,7 @@ function NoteForm({
     if (focusOnMount) box.current?.querySelector('textarea')?.focus()
   }, [focusOnMount])
   const form = useAppForm({ defaultValues: { note: mine.note ?? '' } })
-  const { ref, submit, busy } = useFormSubmit(form)
+  const { ref, submit, busy, notDone } = useFormSubmit(form)
   const note = useSelector(form.store, (st) => st.values.note)
   const changed = note.trim() !== (mine.note ?? '')
   return (
@@ -349,23 +342,25 @@ function NoteForm({
       onSubmit={(e) => {
         e.preventDefault()
         void submit(async (value) => {
-          const refused = await onSave(value.note.trim() || null)
-          return refused ? { fields: { note: refused } } : undefined
+          return await onSave(value.note.trim() || null)
         })
       }}
     >
       <div ref={box}>
-        <form.AppField name="note" validators={{ onDynamic: atMost(MAX_NOTE, intl.formatMessage(rm.noteHint)) }}>
+        <form.AppField name="note" validators={{ onDynamic: atMost(MAX_NOTE) }}>
           {(field) => (
-            <NoteField
+            <field.TextareaField
               label={intl.formatMessage(rm.noteLabel)}
-              optionalLabel={intl.formatMessage(rm.optional)}
-              // The hint is the rule; once broken it is the error instead, said once.
-              hint={field.state.meta.errors.length ? undefined : intl.formatMessage(rm.noteHint)}
+              optional
+              hint={intl.formatMessage(rm.noteHint)}
+              rows={2}
+              dir="auto"
+              controlClassName={noteControl()}
             />
           )}
         </form.AppField>
       </div>
+      <FormRefusal sentences={notDone} />
       {changed ? (
         <div>
           <Button type="submit" variant="outline" disabled={busy}>

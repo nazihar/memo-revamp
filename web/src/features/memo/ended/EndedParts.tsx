@@ -20,10 +20,10 @@ function NextCard({ title, text, children }: { title: string; text: string; chil
       className="flex flex-col gap-2.5 rounded-lg border bg-card px-4 py-3.5 text-card-foreground"
     >
       <div className="flex flex-col gap-0.5">
-        <h2 id={id} className="text-[0.9375rem] font-semibold">
+        <h2 id={id} className="text-base font-semibold">
           {title}
         </h2>
-        <p className="text-[0.8125rem] leading-[19px] text-muted-foreground">{text}</p>
+        <p className="text-meta leading-[19px] text-muted-foreground">{text}</p>
       </div>
       {children}
     </section>

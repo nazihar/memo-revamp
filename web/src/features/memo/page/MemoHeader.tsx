@@ -23,6 +23,7 @@ import { backTargetOf, type MemoFrom } from './memo-search'
 import { prm } from '../progress/progress-messages'
 import { rtm } from '../returned/returned-messages'
 import { pm } from './page-messages'
+import { PageTitle } from '@/components/page/PageHeader'
 
 /** What the header's page actions do; each shows only when the memo allows it and the page passes its handler. */
 export interface MemoHeaderActions {
@@ -177,9 +178,7 @@ export function MemoHeader({
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex min-w-0 flex-[1_1_16rem] flex-col gap-1">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 id="memo-title" className="text-[1.375rem] leading-tight font-semibold">
-              {view.subject}
-            </h1>
+            <PageTitle id="memo-title">{view.subject}</PageTitle>
             {status}
             {draft?.onRename && allowed.has('EDIT') ? (
               <Button

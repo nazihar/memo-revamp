@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
-import { useAppForm } from '@/components/ui/form'
+import { all, atMost, FormRefusal, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { CardFrame } from '@/features/memo/aside/state-card'
 import { CopyViewer } from './CopyViewer'
@@ -41,6 +41,7 @@ import {
   type Minutes,
   type MinutesItem,
 } from './words'
+import { useConfirm } from '@/components/ui/confirm'
 
 const MAX_TEXT = 4_000
 const MAX_REASON = 500
@@ -163,7 +164,7 @@ export function ApprovedPanel({
           </dl>
         ) : null}
         {current?.redacted.length ? (
-          <p className="border-t pt-3 text-[0.8125rem] text-muted-foreground">
+          <p className="border-t pt-3 text-meta text-muted-foreground">
             {intl.formatMessage(mnv.yourCopyLeavesOut, { items: redactedWords(intl, current.redacted) })}
           </p>
         ) : null}
@@ -258,11 +259,7 @@ function RetryRecord({ meetingId }: { meetingId: string }) {
           {intl.formatMessage(mn.retryRecord)}
         </Button>
       </div>
-      {refused ? (
-        <p role="alert" className={cn(REFUSAL, 'text-sm')}>
-          {refused}
-        </p>
-      ) : null}
+      {refused ? <FormRefusal sentences={[refused]} /> : null}
     </div>
   )
 }
@@ -366,6 +363,7 @@ function Correction({
   const withStepUp = useWithStepUp()
   const toast = useToast()
   const [declining, setDeclining] = useState(false)
+  const [confirm, confirmDialog] = useConfirm()
   const [refused, setRefused] = useState<string>()
   const [busy, setBusy] = useState(false)
   const part = c.itemNumber ? intl.formatMessage(mnv.item, { number: c.itemNumber }) : intl.formatMessage(mn.inGeneral)
@@ -394,7 +392,7 @@ function Correction({
   return (
     <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
       <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <Badge tone={c.state === 'APPROVED' ? 'ok' : c.state === 'DECLINED' ? 'neutral' : 'warn'}>{state}</Badge>
+        <Badge tone={c.state === 'APPROVED' ? 'ok' : c.state === 'DECLINED' ? 'danger' : 'info'}>{state}</Badge>
         {intl.formatMessage(mnv.correctionLine, {
           part,
           name: c.proposedBy.name,
@@ -431,8 +429,9 @@ function Correction({
       ) : null}
       {mayDecide && c.state === 'PROPOSED' ? (
         <div className="flex flex-wrap justify-end gap-2">
+          {/* Decline red, Approve the correction green: the colours of their states (owner feedback 2026-12-19). */}
           <Button
-            variant="outline"
+            variant="reject"
             size="sm"
             disabled={busy}
             onClick={() => {
@@ -442,14 +441,23 @@ function Correction({
             {intl.formatMessage(mn.declineCorrection)}
           </Button>
           <Button
+            variant="approve"
             size="sm"
             disabled={busy}
             onClick={() => {
-              setBusy(true)
-              setRefused(undefined)
-              void decide('APPROVE').then((r) => {
-                setRefused(r)
-                setBusy(false)
+              confirm({
+                title: intl.formatMessage(mn.approveCorrectionTitle),
+                description: intl.formatMessage(mn.approveCorrectionText),
+                confirmLabel: intl.formatMessage(mn.approveCorrection),
+                tone: 'approve',
+                onConfirm: () => {
+                  setBusy(true)
+                  setRefused(undefined)
+                  void decide('APPROVE').then((r) => {
+                    setRefused(r)
+                    setBusy(false)
+                  })
+                },
               })
             }}
           >
@@ -457,11 +465,8 @@ function Correction({
           </Button>
         </div>
       ) : null}
-      {refused ? (
-        <p role="alert" className={REFUSAL}>
-          {refused}
-        </p>
-      ) : null}
+      {refused ? <FormRefusal sentences={[refused]} /> : null}
+      {confirmDialog}
       {declining ? (
         <DeclineDialog
           onSubmit={(note) => decide('DECLINE', note)}
@@ -494,15 +499,8 @@ function DeclineDialog({
       onClose={onClose}
       onSubmit={({ note }) => onSubmit(note.trim() || undefined)}
     >
-      <form.AppField name="note">
-        {(field) => (
-          <field.TextareaField
-            label={intl.formatMessage(mn.declineNote)}
-            optionalLabel={intl.formatMessage(mn.optional)}
-            rows={3}
-            maxLength={MAX_NOTE}
-          />
-        )}
+      <form.AppField name="note" validators={{ onDynamic: atMost(MAX_NOTE) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(mn.declineNote)} optional rows={3} />}
       </form.AppField>
     </FormDialog>
   )
@@ -574,28 +572,11 @@ function ProposeDialog({
           </field.CustomField>
         )}
       </form.AppField>
-      <form.AppField
-        name="text"
-        validators={{
-          onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(mn.correctionRequired)),
-        }}
-      >
-        {(field) => (
-          <field.TextareaField label={intl.formatMessage(mn.correctionText)} required rows={5} maxLength={MAX_TEXT} />
-        )}
+      <form.AppField name="text" validators={{ onDynamic: all(required, atMost(MAX_TEXT)) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(mn.correctionText)} required rows={5} />}
       </form.AppField>
-      <form.AppField
-        name="reason"
-        validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : intl.formatMessage(mn.reasonRequired)) }}
-      >
-        {(field) => (
-          <field.TextareaField
-            label={intl.formatMessage(mn.correctionReason)}
-            required
-            rows={2}
-            maxLength={MAX_REASON}
-          />
-        )}
+      <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(MAX_REASON)) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(mn.correctionReason)} required rows={2} />}
       </form.AppField>
     </FormDialog>
   )

@@ -150,6 +150,7 @@ describe('people with access', () => {
     expect(within(box).getByRole('button', { name: 'Copy to' })).toBeInTheDocument()
     expect(within(box).getByRole('button', { name: 'Copies and receipts' })).toBeInTheDocument()
     await user.click(within(shared).getByRole('button', { name: 'Revoke Demo Legal Counsel' }))
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Revoke' }))
     await vi.waitFor(() => {
       expect(revoked).toBe(true)
     })
@@ -298,7 +299,7 @@ describe('people with access', () => {
     await user.click(await screen.findByRole('button', { name: 'Copy to' }))
     const dialog = await screen.findByRole('dialog', { name: 'Copy to' })
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
-    expect(within(dialog).getByText('Add a person, a position or a list.')).toBeInTheDocument()
+    expect(within(dialog).getByText('Required.')).toBeInTheDocument()
     const person = within(dialog).getByRole('combobox', { name: 'Add a person' })
     expect(person).toHaveAttribute('aria-invalid', 'true')
     await typeInPicker(user, person, 'Head of Fin')
@@ -481,6 +482,7 @@ describe('declared interests', () => {
     expect(changed).toHaveBeenCalledWith(after)
 
     await user.click(screen.getByRole('button', { name: 'Remove Demo Risk Officer' }))
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Remove' }))
     await vi.waitFor(() => {
       expect(removed).toBe(true)
     })
@@ -578,6 +580,7 @@ describe('memo-type template', () => {
     )
     renderWithProviders(<TemplateBlock typeId="t1" number={2} revision={3} draft />)
     await user.click(await screen.findByRole('button', { name: 'Remove' }))
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Remove' }))
     await vi.waitFor(() => {
       expect(ifMatch).toBe('"3"')
     })

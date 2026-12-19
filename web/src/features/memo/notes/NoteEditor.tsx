@@ -6,6 +6,10 @@ import { Bold, Italic, Link2, List, ListOrdered, AtSign } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import { searchDirectory } from '@/api/generated/sdk.gen'
+import { Button } from '@/components/ui/button'
+import { FieldError } from '@/components/ui/field'
+import { all, formatFormError, required, webAddress } from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { MAX_TEXT, plainText, toNoteDoc, type NoteDoc } from './note-doc'
 
@@ -135,7 +139,7 @@ export default function NoteEditor({
         ...(control?.required ? { 'aria-required': 'true' } : {}),
         ...(placeholder ? { 'aria-placeholder': placeholder } : {}),
         class:
-          'ProseMirror min-h-28 rounded-md border px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-ring',
+          'ProseMirror min-h-28 rounded-md border px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-ring aria-invalid:border-destructive',
       },
     },
     onUpdate: ({ editor: e }) => {
@@ -182,28 +186,13 @@ export default function NoteEditor({
         }}
       />
       {linking !== undefined ? (
-        <form
-          noValidate
-          className="flex gap-2"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (linking.startsWith('https://'))
-              editor.chain().focus().extendMarkRange('link').setLink({ href: linking }).run()
+        <LinkEntry
+          initial={linking}
+          onApply={(href) => {
+            editor.chain().focus().extendMarkRange('link').setLink({ href }).run()
             setLinking(undefined)
           }}
-        >
-          <input
-            aria-label={intl.formatMessage(m.linkPrompt)}
-            className="flex-1 rounded-md border px-2 py-1 text-sm"
-            value={linking}
-            onChange={(e) => {
-              setLinking(e.target.value)
-            }}
-          />
-          <button type="submit" className="rounded-md border px-2 text-sm">
-            {intl.formatMessage(m.linkApply)}
-          </button>
-        </form>
+        />
       ) : null}
       <div className="relative">
         <EditorContent
@@ -247,12 +236,68 @@ export default function NoteEditor({
           </ul>
         ) : null}
       </div>
-      <p
-        className={cn('text-end text-xs text-muted-foreground', count > MAX_TEXT && 'text-destructive')}
-        aria-live="polite"
-      >
+      {/* A plain count: the limit is the form's rule, said under the field on submit (owner feedback 2026-12-19). */}
+      <p className="text-end text-xs text-muted-foreground" aria-live="polite">
         {intl.formatMessage(mv.count, { count, max: MAX_TEXT })}
       </p>
+    </div>
+  )
+}
+
+/** The link's address: an https web address, or "Required." (the kit's `webAddress`, owner feedback 2026-12-19). */
+const checkLink = all(required, webAddress)
+
+/**
+ * The web address of a link (ADR-0049: `https:` only). Not a <form>: the editor sits inside a dialog's form, and a form
+ * in a form is not valid HTML. Enter or "Add link" checks it like a form (the kit's words, re-checked as the person
+ * types once tried); a valid address becomes the link.
+ */
+function LinkEntry({ initial, onApply }: { initial: string; onApply: (href: string) => void }) {
+  const intl = useIntl()
+  const errorId = useId()
+  const input = useRef<HTMLInputElement>(null)
+  const [value, setValue] = useState(initial)
+  const [tried, setTried] = useState(false)
+  useEffect(() => {
+    input.current?.focus()
+  }, [])
+  const problem = tried ? formatFormError(intl, checkLink({ value })) : undefined
+  const apply = () => {
+    setTried(true)
+    if (checkLink({ value })) {
+      input.current?.focus()
+      return
+    }
+    onApply(value.trim())
+  }
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex gap-2">
+        <Input
+          ref={input}
+          aria-label={intl.formatMessage(m.linkPrompt)}
+          aria-invalid={problem ? true : undefined}
+          aria-describedby={problem ? errorId : undefined}
+          className="flex-1"
+          inputMode="url"
+          dir="ltr"
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value)
+          }}
+          onKeyDown={(e) => {
+            // Enter adds the link here; it must not submit the dialog's form around the editor.
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              apply()
+            }
+          }}
+        />
+        <Button type="button" variant="outline" onClick={apply}>
+          {intl.formatMessage(m.linkApply)}
+        </Button>
+      </div>
+      <FieldError id={errorId}>{problem}</FieldError>
     </div>
   )
 }

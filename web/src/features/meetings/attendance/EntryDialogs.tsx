@@ -2,11 +2,10 @@ import { useSelector } from '@tanstack/react-form'
 import { useRef } from 'react'
 import { useIntl } from 'react-intl'
 import type { MeetingResponse } from '@/api/generated/types.gen'
-import { Checkbox } from '@/components/ui/checkbox'
-import { useAppForm, type AppForm } from '@/components/ui/form'
+import { all, atMost, formMessages, required, useAppForm, type AppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { Label } from '@/components/ui/label'
-import { NoteField } from '@/features/meetings/declarations/fields'
+import { noteControl } from '@/features/meetings/declarations/fields'
+import { mm } from '@/features/meetings/messages'
 import { instantOf, joinLocal, splitLocal } from '@/features/meetings/time'
 import { am, amv } from './messages'
 import type { Entry } from './writes'
@@ -16,6 +15,7 @@ import {
   itemTitle,
   localTime,
   modesFor,
+  reasonRefusal,
   type AgendaItem,
   type AttendanceEvent,
   type Kind,
@@ -138,14 +138,20 @@ function EntryFields({
           <form.AppField
             name="time"
             validators={{
-              onDynamic: ({ value, fieldApi }) =>
-                entryOf(m, draftOf({ ...fieldApi.form.state.values, time: value }))
+              // Required, and a time the meeting's day has (not one the clocks skip).
+              onDynamic: all(required, ({ value }) =>
+                entryOf(m, draftOf({ ...form.state.values, time: String(value) }))
                   ? undefined
-                  : intl.formatMessage(am.entryTimeRequired),
+                  : intl.formatMessage(mm.UNKNOWN_LOCAL_TIME),
+              ),
             }}
           >
             {(field) => (
-              <field.TimeField label={intl.formatMessage(am.entryTime)} hint={intl.formatMessage(am.entryTimeHint)} />
+              <field.TimeField
+                label={intl.formatMessage(am.entryTime)}
+                hint={intl.formatMessage(am.entryTimeHint)}
+                required
+              />
             )}
           </form.AppField>
           {items.length ? (
@@ -160,6 +166,7 @@ function EntryFields({
                   searchLabel={intl.formatMessage(am.searchItems)}
                   emptyText={intl.formatMessage(am.noItemsFound)}
                   clearable
+                  optional
                 />
               )}
             </form.AppField>
@@ -170,15 +177,8 @@ function EntryFields({
   )
 }
 
-/** The reason: required with [required], at most 500 characters. */
-function reasonCheck(intl: ReturnType<typeof useIntl>, required: () => boolean) {
-  return ({ value }: { value: string }) =>
-    required() && !value.trim()
-      ? intl.formatMessage(am.REASON_REQUIRED)
-      : value.trim().length > MAX_REASON
-        ? intl.formatMessage(am.LENGTH)
-        : undefined
-}
+/** The reason of a correction: required, at most 500 characters. */
+const reasonCheck = all(required, atMost(MAX_REASON))
 
 /**
  * An entry at another time (flow X1's "at another time…"), or, once the meeting is held, a correction with its reason
@@ -227,7 +227,7 @@ export function EntryDialog({
       cancelLabel={intl.formatMessage(am.cancel)}
       onSubmit={async (value) => {
         const entry = entryOf(m, draftOf(value))
-        if (!entry) return { fields: { time: intl.formatMessage(am.entryTimeRequired) } }
+        if (!entry) return { fields: { time: intl.formatMessage(formMessages.required) } }
         const text = value.reason.trim()
         try {
           await record(person, { ...entry, ...(text ? { reason: text } : {}) })
@@ -235,15 +235,23 @@ export function EntryDialog({
           onClose()
           return undefined
         } catch (problem) {
-          return attendanceRefusal(intl, problem, person.name)
+          return reasonRefusal(intl, problem) ?? attendanceRefusal(intl, problem, person.name)
         }
       }}
       onClose={onClose}
     >
       <EntryFields meeting={m} kinds={kinds} items={items} form={form} />
       {correcting ? (
-        <form.AppField name="reason" validators={{ onDynamic: reasonCheck(intl, () => true) }}>
-          {() => <NoteField label={intl.formatMessage(am.correctionReason)} required />}
+        <form.AppField name="reason" validators={{ onDynamic: reasonCheck }}>
+          {(field) => (
+            <field.TextareaField
+              label={intl.formatMessage(am.correctionReason)}
+              required
+              rows={2}
+              dir="auto"
+              controlClassName={noteControl()}
+            />
+          )}
         </form.AppField>
       ) : null}
     </FormDialog>
@@ -301,19 +309,19 @@ export function CorrectDialog({
       description={intl.formatMessage(am.correctHint)}
       submitLabel={intl.formatMessage(am.correctSubmit)}
       cancelLabel={intl.formatMessage(am.cancel)}
-      onSubmit={async (value) => {
+      onSubmit={async (value): Promise<Refusal | undefined> => {
         const chosen = events.find((e) => e.id === value.eventId)
         const text = value.reason.trim()
         const entry = value.again ? entryOf(m, draftOf(value)) : undefined
-        if (value.again && !entry) return { fields: { time: intl.formatMessage(am.entryTimeRequired) } }
-        if (!chosen) return undefined
+        if (value.again && !entry) return { fields: { time: intl.formatMessage(formMessages.required) } }
+        if (!chosen) return { fields: { eventId: intl.formatMessage(formMessages.required) } }
         let version = voided.current?.eventId === chosen.id ? voided.current.version : undefined
         if (voided.current?.eventId !== chosen.id) {
           try {
             version = (await voidEntry(person, chosen.id, text)).person.version
             voided.current = { eventId: chosen.id, version }
           } catch (problem) {
-            return attendanceRefusal(intl, problem, person.name)
+            return reasonRefusal(intl, problem) ?? attendanceRefusal(intl, problem, person.name)
           }
         }
         if (entry) {
@@ -329,7 +337,7 @@ export function CorrectDialog({
       }}
       onClose={onClose}
     >
-      <form.AppField name="eventId">
+      <form.AppField name="eventId" validators={{ onDynamic: required }}>
         {(field) => (
           // The person's entries, a list that grows through the meeting: a Combobox (redesign E02 T6c).
           <field.ComboboxField
@@ -337,6 +345,7 @@ export function CorrectDialog({
             options={events.map((e) => ({ value: e.id, label: eventWords(intl, e, ctx) }))}
             searchLabel={intl.formatMessage(am.searchEntries)}
             emptyText={intl.formatMessage(am.noEntries)}
+            required
             onChoose={(option) => {
               const right = rightOf(events.find((x) => x.id === option?.value))
               form.setFieldValue('kind', right.kind)
@@ -347,27 +356,20 @@ export function CorrectDialog({
           />
         )}
       </form.AppField>
-      <form.AppField name="reason" validators={{ onDynamic: reasonCheck(intl, () => true) }}>
-        {() => (
-          <NoteField
+      <form.AppField name="reason" validators={{ onDynamic: reasonCheck }}>
+        {(field) => (
+          <field.TextareaField
             label={intl.formatMessage(am.correctWhat)}
             hint={intl.formatMessage(amv.correctWhatHint, { name: person.name })}
             required
+            rows={2}
+            dir="auto"
+            controlClassName={noteControl()}
           />
         )}
       </form.AppField>
       <form.AppField name="again">
-        {(field) => (
-          <Label className="cursor-pointer gap-3 text-sm font-normal">
-            <Checkbox
-              checked={field.state.value}
-              onCheckedChange={(checked) => {
-                field.handleChange(checked)
-              }}
-            />
-            {intl.formatMessage(am.correctAgain)}
-          </Label>
-        )}
+        {(field) => <field.CheckboxField label={intl.formatMessage(am.correctAgain)} />}
       </form.AppField>
       {again ? <EntryFields meeting={m} kinds={RIGHT_KINDS} items={items} form={form} /> : null}
     </FormDialog>

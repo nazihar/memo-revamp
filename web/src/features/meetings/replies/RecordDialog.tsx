@@ -5,16 +5,13 @@ import { useIntl } from 'react-intl'
 import { recordMeetingRsvp } from '@/api/generated/sdk.gen'
 import type { MeetingResponse, RecordRsvpRequest, ReplyResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import { Checkbox } from '@/components/ui/checkbox'
-import { useAppForm, type Refusal } from '@/components/ui/form'
+import { atMost, formMessages, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/toast-context'
-import { atMost } from '@/features/meetings/declarations/validators'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { rm, rmv } from './messages'
-import { answerRefusal, ifMatchVersion, offeredFor, refreshReplies, type Answer, type How } from './words'
+import { answerRefusal, ifMatchVersion, lengthWords, offeredFor, refreshReplies, type Answer, type How } from './words'
 
 const MAX_HOW_NOTE = 200
 
@@ -99,8 +96,8 @@ export function RecordDialog({
         } catch (problem) {
           if (isProblem(problem) && problem.status === 422) {
             const code = problem.errors?.[0]?.code
-            if (code === 'HOW_REQUIRED') return { fields: { how: intl.formatMessage(rm.HOW_REQUIRED) } }
-            if (code === 'LENGTH') return { fields: { howNote: intl.formatMessage(rm.LENGTH) } }
+            if (code === 'HOW_REQUIRED') return { fields: { how: intl.formatMessage(formMessages.required) } }
+            if (code === 'LENGTH') return { fields: { howNote: lengthWords(intl, 'howNote') } }
           }
           if (isProblem(problem) && (problem.status === 409 || problem.status === 412 || problem.status === 428)) {
             await refreshReplies(queryClient, false)
@@ -110,12 +107,10 @@ export function RecordDialog({
       }}
       onClose={onClose}
     >
-      <form.AppField
-        name="answer"
-        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(rm.recordAnswerRequired)) }}
-      >
+      <form.AppField name="answer" validators={{ onDynamic: required }}>
         {(field) => (
           <field.RadioField
+            required
             inline
             listClassName="gap-x-4 gap-y-3"
             label={intl.formatMessage(rm.recordAnswer)}
@@ -125,25 +120,13 @@ export function RecordDialog({
       </form.AppField>
       {member && answer === 'APOLOGIES' ? (
         <form.AppField name="alternate">
-          {(field) => (
-            <Label className="cursor-pointer gap-3 text-sm font-normal">
-              <Checkbox
-                checked={field.state.value}
-                onCheckedChange={(checked) => {
-                  field.handleChange(checked)
-                }}
-              />
-              {intl.formatMessage(rm.recordAlternate)}
-            </Label>
-          )}
+          {(field) => <field.CheckboxField label={intl.formatMessage(rm.recordAlternate)} />}
         </form.AppField>
       ) : null}
-      <form.AppField
-        name="how"
-        validators={{ onDynamic: ({ value }) => (value ? undefined : intl.formatMessage(rm.HOW_REQUIRED)) }}
-      >
+      <form.AppField name="how" validators={{ onDynamic: required }}>
         {(field) => (
           <field.RadioField
+            required
             inline
             listClassName="gap-x-4 gap-y-3"
             label={intl.formatMessage(rm.recordHow)}
@@ -151,11 +134,11 @@ export function RecordDialog({
           />
         )}
       </form.AppField>
-      <form.AppField name="howNote" validators={{ onDynamic: atMost(MAX_HOW_NOTE, intl.formatMessage(rm.LENGTH)) }}>
+      <form.AppField name="howNote" validators={{ onDynamic: atMost(MAX_HOW_NOTE) }}>
         {(field) => (
           <field.TextareaField
             label={intl.formatMessage(rm.recordNote)}
-            optionalLabel={intl.formatMessage(rm.optional)}
+            optional
             hint={intl.formatMessage(rm.recordNoteHint)}
             dir="auto"
             rows={2}

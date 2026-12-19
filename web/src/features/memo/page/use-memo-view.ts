@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useIntl } from 'react-intl'
+import { useIntl, type IntlShape } from 'react-intl'
 import {
   getMemoHistoryQueryKey,
   getMemoOptions,
@@ -48,30 +48,41 @@ export function useReplaceMemo(memoId: string) {
   }
 }
 
+/** A refused change in words: the sentence the page's toast and a dialog's "Not done" alert both say. */
+export function memoProblemText(intl: IntlShape, problem: Problem | undefined): string {
+  if (problem?.reason === 'DOCUMENT_BEING_EDITED') return intl.formatMessage(mm.beingEdited)
+  if (problem?.type === PROBLEM.conflict || problem?.status === 412) return intl.formatMessage(mm.conflict)
+  if (problem?.errors?.some((e) => e.field === 'document')) return intl.formatMessage(mm.documentRequired)
+  const doa = problem?.errors?.find((e) => e.code === 'doa-missing')
+  if (doa) return doa.message
+  if (problem?.errors?.some((e) => e.field.startsWith('route'))) return intl.formatMessage(mm.routeRequired)
+  return problem?.detail ?? intl.formatMessage(mm.failed)
+}
+
 /**
- * A refused change in words, as a toast, as the page has done since Phase 1. T8 moves the decisions' refusals into
- * their dialog (design §7); the page's other parts keep this until their tasks rebuild them.
+ * A memo dialog's refusal for its "Not done" alert (owner feedback 2026-12-19: a form's refusal is never a toast): the
+ * page's sentence for it; a conflict also reads the memo again, as the page does.
+ */
+export function useMemoRefusal(memoId: string) {
+  const intl = useIntl()
+  const queryClient = useQueryClient()
+  return (problem: Problem | undefined): string => {
+    if (problem?.type === PROBLEM.conflict || problem?.status === 412) {
+      void queryClient.invalidateQueries({ queryKey: getMemoQueryKey({ path: { id: memoId } }) })
+    }
+    return memoProblemText(intl, problem)
+  }
+}
+
+/**
+ * A refused change in words, as a toast, as the page has done since Phase 1: for one-click actions (Remove, Revoke)
+ * that are not forms. A dialog's refusal goes to its "Not done" alert ([useMemoRefusal]).
  */
 export function useMemoProblem(refetch: () => Promise<unknown>) {
   const intl = useIntl()
   const toast = useToast()
   return async (problem: Problem | undefined) => {
-    if (problem?.reason === 'DOCUMENT_BEING_EDITED') {
-      toast.show(intl.formatMessage(mm.beingEdited), 'error')
-    } else if (problem?.type === PROBLEM.conflict || problem?.status === 412) {
-      toast.show(intl.formatMessage(mm.conflict), 'error')
-      await refetch()
-    } else if (problem?.errors?.some((e) => e.field === 'document')) {
-      toast.show(intl.formatMessage(mm.documentRequired), 'error')
-    } else if (problem?.errors?.some((e) => e.code === 'doa-missing')) {
-      toast.show(
-        problem.errors.find((e) => e.code === 'doa-missing')?.message ?? intl.formatMessage(mm.failed),
-        'error',
-      )
-    } else if (problem?.errors?.some((e) => e.field.startsWith('route'))) {
-      toast.show(intl.formatMessage(mm.routeRequired), 'error')
-    } else {
-      toast.show(problem?.detail ?? intl.formatMessage(mm.failed), 'error')
-    }
+    toast.show(memoProblemText(intl, problem), 'error')
+    if (problem?.type === PROBLEM.conflict || problem?.status === 412) await refetch()
   }
 }

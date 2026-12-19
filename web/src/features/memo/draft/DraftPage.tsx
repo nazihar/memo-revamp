@@ -4,6 +4,7 @@ import { useIntl } from 'react-intl'
 import { getMemoTypeFormOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { MemoView } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
+import { focusFirstError } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { MemoOrigins } from '@/features/actions/ActionLinks'
 import { usePhone } from '@/lib/use-media-query'
@@ -42,6 +43,8 @@ export function DraftPage({ view, search, api }: { view: MemoView; search: MemoS
   const [previewing, setPreviewing] = useState(false)
   /** The step the author opened; undefined: the first still to do; null: none. */
   const [chosen, setChosen] = useState<StepKey | null>()
+  /** Submit was pressed while required details were missing: the details step says so under each field. */
+  const [detailsChecked, setDetailsChecked] = useState(false)
   const allowed = new Set(view.allowedActions)
   // "Who approves this?" is the initiator's (the API answers 404 to anyone else); the submit is theirs too.
   const initiator = allowed.has('SUBMIT')
@@ -68,12 +71,15 @@ export function DraftPage({ view, search, api }: { view: MemoView; search: MemoS
     setChosen(after.find((l) => !l.done && !l.advisory)?.key ?? null)
   }
   const number = (key: StepKey) => lines.findIndex((l) => l.key === key) + 1
-  /** Submit pressed early: the step it opened gets the focus once it shows. */
+  /**
+   * Submit pressed early: the step it opened gets the focus once it shows; the details step's first field with
+   * "Required." under it, when there is one (the kit's focus to the first error).
+   */
   const focusOn = (key: StepKey) => {
     requestAnimationFrame(() => {
       const el = document.querySelector<HTMLElement>(`[data-step="${key}"]`)
       el?.scrollIntoView({ block: 'start', behavior: 'smooth' })
-      el?.focus({ preventScroll: true })
+      if (!el || !focusFirstError(el)) el?.focus({ preventScroll: true })
     })
   }
 
@@ -89,6 +95,7 @@ export function DraftPage({ view, search, api }: { view: MemoView; search: MemoS
           api.openDialog('submit')
         },
         onUnfinished: (l: ReadinessLine) => {
+          if (l.key === 'details') setDetailsChecked(true)
           setChosen(l.key)
           focusOn(l.key)
         },
@@ -121,6 +128,7 @@ export function DraftPage({ view, search, api }: { view: MemoView; search: MemoS
                 view={view}
                 fields={fields}
                 open={open === 'details'}
+                checked={detailsChecked}
                 onToggle={toggle('details')}
                 onSaved={(saved) => {
                   api.replace(saved)

@@ -1,10 +1,21 @@
 import type { IntlShape } from 'react-intl'
-import type { MemoDetailView } from '@/api/generated/types.gen'
+import type { MemoDetailView, MemoField } from '@/api/generated/types.gen'
 import type { MetadataState, MetadataValue } from './MetadataFields'
 
 import { memoTitles } from './memo-messages'
 
 export const SUBJECT_MAX = 300
+
+/** The longest text a text field takes when its type sets no limit (the server's defaults). */
+export const TEXT_MAX = 200
+export const LONG_TEXT_MAX = 4000
+
+/** The most a text detail takes: its type's limit, else the server's default; undefined for other kinds. */
+export function textLimit(field: MemoField): number | undefined {
+  if (field.type === 'LONG_TEXT') return field.rules.maxLength ?? LONG_TEXT_MAX
+  if (field.type === 'TEXT') return field.rules.maxLength ?? TEXT_MAX
+  return undefined
+}
 
 const FSI = String.fromCodePoint(0x2068)
 const PDI = String.fromCodePoint(0x2069)

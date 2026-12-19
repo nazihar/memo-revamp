@@ -50,7 +50,7 @@ export const drm = defineMessages({
   add: { id: 'memoPage.route.add.confirm', defaultMessage: 'Add' },
   person: { id: 'memoPage.route.person', defaultMessage: 'Person' },
   groupMembers: { id: 'memoPage.route.group.members', defaultMessage: 'Members' },
-  groupNeeds: { id: 'memoPage.route.group.needs', defaultMessage: 'Add at least two members.' },
+  groupNeeds: { id: 'memoPage.route.group.needs', defaultMessage: 'At least two members.' },
   unsaved: { id: 'memoPage.route.unsaved', defaultMessage: 'Unsaved changes' },
   undo: { id: 'memoPage.route.undo', defaultMessage: 'Undo' },
 
@@ -59,10 +59,8 @@ export const drm = defineMessages({
   editLabel: { id: 'memoPage.draft.details.edit.label', defaultMessage: 'Edit the details' },
   needed: { id: 'memoPage.draft.details.needed', defaultMessage: 'Needed before you submit' },
   addValue: { id: 'memoPage.draft.details.add', defaultMessage: 'Add' },
-  notGiven: { id: 'memoPage.draft.details.notGiven', defaultMessage: 'Not given (optional)' },
 
-  // Optional parts
-  optional: { id: 'memoPage.draft.optional', defaultMessage: 'Optional' },
+  // Attachments and links
   attachments: { id: 'memoPage.draft.attachments', defaultMessage: 'Attachments' },
   attachmentsNone: {
     id: 'memoPage.draft.attachments.none',

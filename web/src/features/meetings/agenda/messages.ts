@@ -136,7 +136,6 @@ export const ap = defineMessages({
     id: 'agendaBuilder.add.tabledHint',
     defaultMessage: 'The meeting is in progress: the item is marked “Tabled at the meeting”.',
   },
-  optional: { id: 'agendaBuilder.optional', defaultMessage: '(optional)' },
   // Item sheet
   sheetTabs: { id: 'agendaBuilder.sheet.tabs', defaultMessage: 'Parts of the item' },
   tabDetails: { id: 'agendaBuilder.sheet.details', defaultMessage: 'Details' },
@@ -237,10 +236,7 @@ export const ap = defineMessages({
     id: 'agendaBuilder.publish.noteHint',
     defaultMessage: 'One line on what changed, for example “Updated credit paper”.',
   },
-  noteRequired: {
-    id: 'agendaBuilder.publish.noteRequired',
-    defaultMessage: 'Say in a few words what changed; the members read it.',
-  },
+  publishStops: { id: 'agendaBuilder.publish.stops', defaultMessage: 'Before you can publish' },
   notify: { id: 'agendaBuilder.publish.notify', defaultMessage: 'Tell the members' },
   notifyHint: { id: 'agendaBuilder.publish.notifyHint', defaultMessage: 'Turn it off for a minor correction.' },
   // Chair
@@ -254,7 +250,6 @@ export const ap = defineMessages({
   recordAgreementSubmit: { id: 'agendaBuilder.chair.recordSubmit', defaultMessage: 'Record the agreement' },
   howGivenField: { id: 'agendaBuilder.chair.howGiven', defaultMessage: 'When and how it was given' },
   howGivenHint: { id: 'agendaBuilder.chair.howGivenHint', defaultMessage: 'For example “By email on 4 Dec”.' },
-  howGiven: { id: 'agendaBuilder.chair.howGivenRequired', defaultMessage: 'Say when and how the chair gave it.' },
   agreementRecorded: { id: 'agendaBuilder.chair.recorded', defaultMessage: 'The chair’s agreement is recorded.' },
   chairWaiting: {
     id: 'agendaBuilder.chair.waiting',
@@ -374,20 +369,9 @@ export const ap = defineMessages({
     defaultMessage: 'Too many changes in a short time. Wait a moment and try again.',
   },
   failed: { id: 'agendaBuilder.problem.failed', defaultMessage: 'That did not work. Try again.' },
-  required: { id: 'agendaBuilder.problem.required', defaultMessage: 'Fill this in.' },
-  tooLong: { id: 'agendaBuilder.problem.tooLong', defaultMessage: 'This is too long.' },
   range: { id: 'agendaBuilder.problem.range', defaultMessage: 'This number is out of range.' },
   tooMany: { id: 'agendaBuilder.problem.tooMany', defaultMessage: 'This is more than an agenda holds.' },
-  minutesRange: { id: 'agendaBuilder.problem.minutesRange', defaultMessage: 'Give a number of minutes from 0 to 600.' },
   minutesSubItem: { id: 'agendaBuilder.problem.minutesSubItem', defaultMessage: 'A sub-item has no time of its own.' },
-  commentLength: {
-    id: 'agendaBuilder.problem.commentLength',
-    defaultMessage: 'A comment has at most 2,000 characters.',
-  },
-  restrictionEmpty: {
-    id: 'agendaBuilder.problem.restrictionEmpty',
-    defaultMessage: 'Choose at least one person, or let everyone see it.',
-  },
   restrictionAudience: {
     id: 'agendaBuilder.problem.restrictionAudience',
     defaultMessage: 'Only people attending the meeting can be chosen.',
@@ -467,7 +451,6 @@ export const apv = defineMessages<{
   moveToSectionTitle: { title: string | number }
   moveToPositionTitle: { title: string | number }
   positionLead: { count: string | number; where: string | number }
-  positionRange: { count: string | number }
   underItem: { title: string | number }
   removeTitle: { title: string | number }
   removeSectionTitle: { title: string | number }
@@ -570,7 +553,6 @@ export const apv = defineMessages<{
     id: 'agendaBuilder.v.positionLead',
     defaultMessage: 'A position from 1 to {count} in {where}.',
   },
-  positionRange: { id: 'agendaBuilder.v.positionRange', defaultMessage: 'Give a number from 1 to {count}.' },
   underItem: { id: 'agendaBuilder.v.underItem', defaultMessage: 'the sub-items of {title}' },
   removeTitle: { id: 'agendaBuilder.v.removeTitle', defaultMessage: 'Remove {title} from the agenda?' },
   removeSectionTitle: { id: 'agendaBuilder.v.removeSectionTitle', defaultMessage: 'Remove the section {title}?' },

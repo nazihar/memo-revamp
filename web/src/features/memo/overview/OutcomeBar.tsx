@@ -39,10 +39,10 @@ export function OutcomeBar({
     <Alert
       role="status"
       data-outcome={model.tone}
-      className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1 border-status-warn-border bg-status-warn-bg px-4 py-3 text-[0.8125rem] text-status-warn-fg"
+      className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1 border-status-warn-border bg-status-warn-bg px-4 py-3 text-meta text-status-warn-fg"
     >
       <span className="inline-flex items-center gap-2 font-semibold">
-        <Undo2 aria-hidden="true" className="size-4 shrink-0" />
+        <Undo2 aria-hidden="true" className="size-3.5 shrink-0" />
         {intl.formatMessage(model.toYou ? om.returnedToYou : om.returnedToAuthor, { date })}
       </span>
       {by ? <span>{by}</span> : null}

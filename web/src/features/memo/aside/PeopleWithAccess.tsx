@@ -12,7 +12,7 @@ import type { CopyView, MemoView } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { required, useAppForm, type Refusal } from '@/components/ui/form'
+import { all, atMost, notAfter, notBefore, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { holds, PERMISSION, useMyAccess } from '@/features/access/access'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
@@ -21,6 +21,12 @@ import { CopyToDialog } from './CopyToDialog'
 import { ENDED } from '../page/memo-page-state'
 import { AsideCard, PersonLine } from './PersonLine'
 import { ReceiptsDialog } from './ReceiptsDialog'
+import { useConfirm } from '@/components/ui/confirm'
+import { isoDay, orgToday, orgTodayDate } from '@/lib/org-today'
+import { useMemoRefusal } from '../page/use-memo-view'
+
+/** The most a sharing reason takes (the server's limit). */
+const REASON_MAX = 500
 
 /** Ended without an approval: copies due after approval never go. */
 const UNAPPROVED = new Set<MemoView['status']>(['REJECTED', 'WITHDRAWN', 'CANCELLED', 'DISCARDED'])
@@ -42,6 +48,7 @@ export function PeopleWithAccess({
   onProblem: (problem: Problem | undefined) => void
 }) {
   const intl = useIntl()
+  const [confirm, confirmDialog] = useConfirm()
   const queryClient = useQueryClient()
   const copies = useQuery(listMemoCopiesOptions({ path: { id: memo.id } }))
   const shares = useQuery(listMemoSharesOptions({ path: { id: memo.id } }))
@@ -147,7 +154,15 @@ export function PeopleWithAccess({
                     variant="ghost"
                     size="sm"
                     aria-label={intl.formatMessage(amv.revoke, { name: s.person.name })}
-                    onClick={() => void revoke(s.id)}
+                    onClick={() => {
+                      confirm({
+                        title: intl.formatMessage(amv.revokeTitle, { name: s.person.name }),
+                        description: intl.formatMessage(am.revokeText),
+                        confirmLabel: intl.formatMessage(am.revoke),
+                        destructive: true,
+                        onConfirm: () => void revoke(s.id),
+                      })
+                    }}
                   >
                     {intl.formatMessage(am.revoke)}
                   </Button>
@@ -206,7 +221,7 @@ export function PeopleWithAccess({
           ) : null}
         </div>
       ) : null}
-      {dialog === 'share' ? <ShareDialog memoId={memo.id} onClose={close} onDone={done} onProblem={onProblem} /> : null}
+      {dialog === 'share' ? <ShareDialog memoId={memo.id} onClose={close} onDone={done} /> : null}
       {dialog === 'copy' && copies.data ? (
         <CopyToDialog
           memoId={memo.id}
@@ -216,9 +231,9 @@ export function PeopleWithAccess({
           copies={copyList}
           onClose={close}
           onDone={done}
-          onProblem={onProblem}
         />
       ) : null}
+      {confirmDialog}
       {dialog === 'receipts' ? <ReceiptsDialog memoId={memo.id} copies={copyList} onClose={close} /> : null}
     </AsideCard>
   )
@@ -254,20 +269,16 @@ function CopyState({ copy, unapproved }: { copy: CopyView; unapproved: boolean }
   )
 }
 
-export function ShareDialog({
-  memoId,
-  onClose,
-  onDone,
-  onProblem,
-}: {
-  memoId: string
-  onClose: () => void
-  onDone: () => void
-  onProblem: (problem: Problem | undefined) => void
-}) {
+export function ShareDialog({ memoId, onClose, onDone }: { memoId: string; onClose: () => void; onDone: () => void }) {
   const intl = useIntl()
+  const refuse = useMemoRefusal(memoId)
+  // A share ends on a day from today to a year ahead (the server's rule).
+  const today = orgToday()
+  const end = orgTodayDate()
+  end.setFullYear(end.getFullYear() + 1)
+  const lastDay = isoDay(end)
   // The fields are named as the API names them, so its field errors land under them; any other refusal goes to the
-  // page.
+  // "Not done" alert.
   const form = useAppForm({ defaultValues: { userId: undefined as Picked | undefined, reason: '', expiresAt: '' } })
   return (
     <FormDialog
@@ -280,8 +291,7 @@ export function ShareDialog({
         const problem = isProblem(error) ? error : undefined
         if (problem?.errors?.length)
           return { fields: Object.fromEntries(problem.errors.map((e) => [e.field, e.message])) }
-        onProblem(problem)
-        return {}
+        return refuse(problem)
       }}
       onSubmit={async ({ userId, reason, expiresAt }) => {
         if (!userId) return
@@ -317,11 +327,20 @@ export function ShareDialog({
           </field.CustomField>
         )}
       </form.AppField>
-      <form.AppField name="reason" validators={{ onDynamic: required }}>
-        {(field) => <field.TextareaField label={intl.formatMessage(am.reason)} required rows={2} maxLength={500} />}
+      <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(REASON_MAX)) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(am.reason)} required rows={2} />}
       </form.AppField>
-      <form.AppField name="expiresAt">
-        {(field) => <field.DateField label={intl.formatMessage(am.until)} />}
+      {/* From today to a year ahead, said as the kit says dates (owner feedback 2026-12-19); empty: no end. */}
+      <form.AppField name="expiresAt" validators={{ onDynamic: all(notBefore(today), notAfter(lastDay)) }}>
+        {(field) => (
+          <field.DateField
+            label={intl.formatMessage(am.untilLabel)}
+            hint={intl.formatMessage(am.untilHint)}
+            optional
+            min={today}
+            max={lastDay}
+          />
+        )}
       </form.AppField>
     </FormDialog>
   )

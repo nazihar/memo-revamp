@@ -1,5 +1,6 @@
 import type { IntlShape } from 'react-intl'
 import { isProblem } from '@/api/http'
+import { between, formatFormError, formMessages, type FormError } from '@/components/ui/form'
 import type { TermValues } from '@/features/terms/terms'
 import { allItems, type Draft } from './draft'
 import { ap, apt, apv } from './messages'
@@ -58,11 +59,8 @@ function fieldText(
   fallback: string,
 ): string {
   const byField: Record<string, string | undefined> = {
-    'minutes:RANGE': intl.formatMessage(ap.minutesRange),
+    'minutes:RANGE': formatFormError(intl, { ...formMessages.between, values: { min: 0, max: MAX_MINUTES } }),
     'minutes:ONE_LEVEL': intl.formatMessage(ap.minutesSubItem),
-    'note:NOTE_REQUIRED': intl.formatMessage(ap.noteRequired),
-    'text:LENGTH': intl.formatMessage(ap.commentLength),
-    'restrictedTo:REQUIRED': intl.formatMessage(ap.restrictionEmpty),
     'restrictedTo:RESTRICTION_AUDIENCE': intl.formatMessage(ap.restrictionAudience),
     'restrictedTo:CLASSIFICATION': intl.formatMessage(ap.notCleared),
     'attendees:CLASSIFICATION': intl.formatMessage(ap.notCleared),
@@ -80,14 +78,40 @@ function fieldText(
     'as:NOT_IN_AUDIENCE': intl.formatMessage(apt.notInAudience, terms),
   }
   const byCode: Record<string, string | undefined> = {
-    REQUIRED: intl.formatMessage(ap.required),
-    LENGTH: intl.formatMessage(ap.tooLong),
+    REQUIRED: intl.formatMessage(formMessages.required),
+    LENGTH: tooLong(intl, fallback),
     RANGE: intl.formatMessage(ap.range),
     TOO_MANY: intl.formatMessage(ap.tooMany),
-    NOTE_REQUIRED: intl.formatMessage(ap.noteRequired),
+    NOTE_REQUIRED: intl.formatMessage(formMessages.required),
     CLASSIFICATION: intl.formatMessage(ap.notCleared),
   }
   return byField[`${field}:${code ?? ''}`] ?? byCode[code ?? ''] ?? fallback
+}
+
+/**
+ * The server's "LENGTH" in the kit's words ("At most 300 characters."), its limit read from the server's own sentence
+ * ("1 to 300 characters."); the client checks the same limits first, so this is rarely seen.
+ */
+function tooLong(intl: IntlShape, fallback: string): string {
+  const max = /(\d[\d,]*) characters/.exec(fallback)?.[1]
+  return max
+    ? (formatFormError(intl, { ...formMessages.atMost, values: { max: Number(max.replace(/,/g, '')) } }) ?? fallback)
+    : fallback
+}
+
+/** The longest an item may take, in minutes (the server's `AgendaLimits.MAX_MINUTES`). */
+export const MAX_MINUTES = 600
+
+/**
+ * A whole number from [min] to [max] typed as text, for the minutes and position fields: "Between 0 and 600." for
+ * anything else (a fraction too), as the server takes whole numbers only. An empty value passes (that is `required`'s).
+ */
+export function wholeBetween(min: number, max: number) {
+  const inRange = between(min, max)
+  return ({ value }: { value: unknown }): FormError | undefined => {
+    const text = typeof value === 'string' ? value.trim() : typeof value === 'number' ? String(value) : ''
+    return text !== '' && !/^\d+$/.test(text) ? inRange({ value: Number.NaN }) : inRange({ value: text })
+  }
 }
 
 /** Field problems in words, by field, for the forms (the first problem of a field is the one shown). */

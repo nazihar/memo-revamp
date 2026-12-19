@@ -10,23 +10,23 @@ import { mm } from '../memo-messages'
 import type { OutcomeFacts } from '../overview/outcome-facts'
 import { rvm, rvmv } from './review-messages'
 
-type Tone = 'info' | 'warn' | 'neutral'
+type Tone = 'info' | 'danger' | 'neutral'
 
 const BOX: Record<Tone, string> = {
   info: 'border-info-border bg-info-bg',
-  warn: 'border-status-warn-border bg-status-warn-bg',
+  danger: 'border-status-danger-border bg-status-danger-bg',
   neutral: 'border-border bg-sidebar',
 }
-const TEXT: Record<Tone, string> = { info: 'text-info-fg', warn: 'text-status-warn-fg', neutral: 'text-text-2' }
+const TEXT: Record<Tone, string> = { info: 'text-info-fg', danger: 'text-status-danger-fg', neutral: 'text-text-2' }
 const EDGE: Record<Tone, string> = {
   info: 'border-info-border',
-  warn: 'border-status-warn-border',
+  danger: 'border-status-danger-border',
   neutral: 'border-border',
 }
 
 /**
  * **Waiting for your decision** (the `Memo` board, 2026-12-14): above the tabs of a reader with a task while the memo
- * is in review, what is asked of them. A decider sees their step, since when they have it and when it is due (amber
+ * is in review, what is asked of them. A decider sees their step, since when they have it and when it is due (red
  * once overdue), with the task's state under it: shared (with Claim or Release), blocked, or held by the question they
  * asked. A reader asked for an opinion or a question sees who asked, and the question quoted. A reader with no task
  * sees **Where it is now** instead (`progress/StatusLine`).
@@ -80,7 +80,7 @@ export function TaskBanner({
   }
   const extra = taskLineWords(intl, task, allowed, false)
   const claim = allowed.includes('CLAIM') ? 'claim' : allowed.includes('RELEASE') ? 'release' : undefined
-  const tone: Tone = task.blocked ? 'neutral' : overdue ? 'warn' : 'info'
+  const tone: Tone = task.blocked ? 'neutral' : overdue ? 'danger' : 'info'
 
   return (
     <section
@@ -98,8 +98,8 @@ export function TaskBanner({
           <Icon className="size-[18px] max-sm:size-4" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <p className="text-[0.9375rem] leading-[22px] font-semibold max-sm:text-sm max-sm:leading-5">{title}</p>
-          {line ? <p className={cn('text-[0.8125rem]', TEXT[tone])}>{line}</p> : null}
+          <p className="text-base leading-[22px] font-semibold max-sm:text-sm max-sm:leading-5">{title}</p>
+          {line ? <p className={cn('text-meta', TEXT[tone])}>{line}</p> : null}
         </div>
       </div>
       {quote ? (
@@ -121,7 +121,7 @@ export function TaskBanner({
             EDGE[tone],
           )}
         >
-          <div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-0.5 text-[0.8125rem] text-text-1">
+          <div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-0.5 text-meta text-text-1">
             {extra.map((words) => (
               <p key={words}>{words}</p>
             ))}

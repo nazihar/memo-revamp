@@ -587,7 +587,7 @@ describe('The attendance register (Phase 4 E05 T8, flow X)', () => {
     // The reason is required: nothing is sent without it, and focus goes to it.
     await user.click(within(dialog).getByRole('button', { name: 'Record the correction' }))
     const what = within(dialog).getByRole('textbox', { name: /What is wrong\?/ })
-    expect(await within(dialog).findByText('Say why the register is corrected.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
     expect(what).toHaveFocus()
     expect(sent).toHaveLength(0)
 
@@ -597,7 +597,7 @@ describe('The attendance register (Phase 4 E05 T8, flow X)', () => {
     await user.clear(time)
     await user.type(time, '10:20')
     // The item is a Combobox (redesign E02 T6c): open it, then choose.
-    await user.click(within(dialog).getByRole('combobox', { name: 'During item' }))
+    await user.click(within(dialog).getByRole('combobox', { name: /^During item/ }))
     await user.click(await within(dialog).findByRole('option', { name: '1 Welcome and apologies' }))
     await user.click(within(dialog).getByRole('button', { name: 'Record the correction' }))
     await waitFor(() => {
@@ -651,7 +651,7 @@ describe('The attendance register (Phase 4 E05 T8, flow X)', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Record a missed entry for M. Hossain' })
     await user.click(within(dialog).getByRole('radio', { name: 'Apologies' }))
     await user.click(within(dialog).getByRole('button', { name: 'Record' }))
-    expect(await within(dialog).findByText('Say why the register is corrected.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
     expect(sent).toHaveLength(0)
     await user.type(within(dialog).getByRole('textbox', { name: /Why the register is corrected/ }), 'Emailed on 11 Dec')
     await user.click(within(dialog).getByRole('button', { name: 'Record' }))
@@ -1117,9 +1117,7 @@ describe('Recording a decision without quorum (Phase 4 E05 T8, flow Y3, for E06)
     expect(dialog).toHaveTextContent('The chair and the other secretaries will be told.')
     await user.click(within(dialog).getByRole('button', { name: 'Record without quorum' }))
     const reason = within(dialog).getByRole('textbox', { name: /Reason/ })
-    expect(
-      await within(dialog).findByText('Give the reason for recording this decision without a quorum.'),
-    ).toBeInTheDocument()
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
     expect(reason).toHaveFocus()
     expect(onRecord).not.toHaveBeenCalled()
     await expectNoA11yViolations(container)
@@ -1161,8 +1159,6 @@ describe('Recording a decision without quorum (Phase 4 E05 T8, flow Y3, for E06)
     const dialog = await screen.findByRole('dialog', { name: 'Record without quorum' })
     await user.type(within(dialog).getByRole('textbox', { name: /Reason/ }), '   x')
     await user.click(within(dialog).getByRole('button', { name: 'Record without quorum' }))
-    expect(
-      await within(dialog).findByText('Give the reason for recording this decision without a quorum.'),
-    ).toBeInTheDocument()
+    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
   }, 20_000)
 })

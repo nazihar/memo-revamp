@@ -34,8 +34,8 @@ export const tm = defineMessages({
   // The list's tabs, filter and empty states (Rules §9).
   show: { id: 'memoTypes.list.show', defaultMessage: 'Memo types to show' },
   tabAll: { id: 'memoTypes.list.all', defaultMessage: 'All' },
-  filter: { id: 'memoTypes.list.filter', defaultMessage: 'Filter memo types' },
-  filterPlaceholder: { id: 'memoTypes.list.filterPlaceholder', defaultMessage: 'Filter by name or code…' },
+  filter: { id: 'memoTypes.list.filter', defaultMessage: 'Search memo types' },
+  filterPlaceholder: { id: 'memoTypes.list.filterPlaceholder', defaultMessage: 'Search name or code…' },
   emptyTitle: { id: 'memoTypes.list.emptyTitle', defaultMessage: 'No memo types yet' },
   emptyDescription: {
     id: 'memoTypes.list.emptyDescription',
@@ -57,6 +57,10 @@ export const tm = defineMessages({
   codeHint: {
     id: 'memoTypes.code.hint',
     defaultMessage: 'Up to 10 capital letters, digits or hyphens; used in memo numbers.',
+  },
+  codeFormat: {
+    id: 'memoTypes.code.format',
+    defaultMessage: 'Capital letters, digits and hyphens, starting with a letter or digit; 10 at most.',
   },
   create: { id: 'memoTypes.create', defaultMessage: 'Create draft' },
   cancel: { id: 'memoTypes.cancel', defaultMessage: 'Cancel' },
@@ -148,6 +152,10 @@ export const tm = defineMessages({
     defaultMessage:
       'A letter, then letters or digits (for example amount). Rules use it; do not change it once published.',
   },
+  fieldKeyFormat: {
+    id: 'memoTypes.field.key.format',
+    defaultMessage: 'Letters and digits, starting with a small letter; 40 at most.',
+  },
   fieldHelp: { id: 'memoTypes.field.help', defaultMessage: 'Help text' },
   fieldType: { id: 'memoTypes.field.type', defaultMessage: 'Type' },
   fieldRequired: { id: 'memoTypes.field.required', defaultMessage: 'Required' },
@@ -163,6 +171,7 @@ export const tm = defineMessages({
   min: { id: 'memoTypes.field.min', defaultMessage: 'Smallest value' },
   max: { id: 'memoTypes.field.max', defaultMessage: 'Largest value' },
   decimals: { id: 'memoTypes.field.decimals', defaultMessage: 'Decimals' },
+  minAboveMax: { id: 'memoTypes.field.minAboveMax', defaultMessage: 'The smallest value is above the largest.' },
   currencies: { id: 'memoTypes.field.currencies', defaultMessage: 'Currencies' },
   currenciesHint: {
     id: 'memoTypes.field.currencies.hint',
@@ -194,6 +203,14 @@ export const tm = defineMessages({
   howItCounts: { id: 'memoTypes.numbering.howItCounts', defaultMessage: 'How it counts' },
   series: { id: 'memoTypes.numbering.series', defaultMessage: 'Series' },
   seriesHint: { id: 'memoTypes.numbering.series.hint', defaultMessage: 'Lower-case letters, digits and hyphens.' },
+  seriesFormat: {
+    id: 'memoTypes.numbering.series.format',
+    defaultMessage: 'Lower-case letters, digits and hyphens, starting with a letter.',
+  },
+  partTextFormat: {
+    id: 'memoTypes.numbering.text.format',
+    defaultMessage: 'Only letters, digits, spaces and / . _ ( ) -.',
+  },
   reset: { id: 'memoTypes.numbering.reset', defaultMessage: 'Start again at 1' },
   resetNever: { id: 'memoTypes.numbering.reset.never', defaultMessage: 'Never' },
   resetYearly: { id: 'memoTypes.numbering.reset.yearly', defaultMessage: 'Every year' },
@@ -251,7 +268,6 @@ export const tmv = defineMessages<{
   moveUp: { name: string }
   moveDown: { name: string }
   remove: { name: string }
-  edit: { name: string }
   changesLead: { number: number; against: number }
   days: { count: number }
   retention: { count: number; from: string }
@@ -277,7 +293,6 @@ export const tmv = defineMessages<{
   moveUp: { id: 'memoTypes.moveUpNamed', defaultMessage: 'Move {name} up' },
   moveDown: { id: 'memoTypes.moveDownNamed', defaultMessage: 'Move {name} down' },
   remove: { id: 'memoTypes.removeNamed', defaultMessage: 'Remove {name}' },
-  edit: { id: 'memoTypes.editNamed', defaultMessage: 'Edit {name}' },
   changesLead: {
     id: 'memoTypes.changes.leadVersions',
     defaultMessage: 'What version {number} changes compared with version {against}.',

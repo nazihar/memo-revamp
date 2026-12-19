@@ -380,6 +380,24 @@ export function Dialog({
 }
 
 /**
+ * Runs a confirmed [action] once the confirmation has gone (at most half a second, its closing animation). An action
+ * that answers fast and then moves focus (to a notice, or to the line that replaces a removed row) would otherwise do so
+ * while the closing dialog still held the focus, which then went with it (owner feedback 2026-12-19: the animation).
+ */
+function afterClose(popup: HTMLElement | null, action: () => void) {
+  if (!popup) {
+    action()
+    return
+  }
+  const until = performance.now() + 500
+  const wait = () => {
+    if (!popup.isConnected || performance.now() > until) action()
+    else requestAnimationFrame(wait)
+  }
+  requestAnimationFrame(wait)
+}
+
+/**
  * Confirmation for consequential actions. Cancel has the initial focus, so Enter never confirms a destructive action by
  * accident; on phones the action is still drawn first, above Cancel. Without [cancelLabel] it is a notice with one way
  * forward ("You were signed out", redesign E03 T6): the action alone, with the focus; the page decides whether Escape
@@ -409,7 +427,7 @@ export function AlertDialog({
   onConfirm: () => void
 }) {
   const phone = usePhoneSheets()
-  const { shown, finalFocus, change, attach } = useModal(open, onOpenChange)
+  const { shown, finalFocus, change, attach, layer } = useModal(open, onOpenChange)
   // The initial focus: Cancel, or the action when there is no Cancel.
   const cancel = useRef<HTMLButtonElement>(null)
   const buttons = (
@@ -431,8 +449,8 @@ export function AlertDialog({
         variant={destructive ? 'destructive' : (tone ?? 'default')}
         size="lg"
         onClick={() => {
-          onConfirm()
           change(false)
+          afterClose(layer, onConfirm)
         }}
       >
         {confirmLabel}

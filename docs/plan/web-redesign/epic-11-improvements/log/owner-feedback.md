@@ -48,6 +48,12 @@ change and no migration.
 - e2e: the changed smoke specs passed against the local stack when they were built. The PR runs them all.
 - The visual baselines were re-rendered. The render found that the picker fields' button was a 40 px touch target on
   phones. An invisible `::after` now makes it 44 px, as for the kit's checkbox, and `density.spec` counts it.
+- The PR's CI found what local runs had not:
+  - about 20 smoke specs needed to confirm the new confirmations, or to measure sheets and dialogs once they had
+    opened;
+  - the sign-in page was over the first page's script budget (312 KB against 256 KB), because the form kit brought
+    every picker with it. The kit's light part is now `ui/form-core` (`useLightForm`), which the sign-in and platform
+    pages use; the code steps load after the password; `/login` is 218 KB.
 - Rendering locally needs the preview with no backend behind it (`MEMO_API_ORIGIN=http://localhost:9`). Otherwise
   the gallery's session call reaches the local backend, which answers 404 for `host.docker.internal`, and the app
   shows the operator console.

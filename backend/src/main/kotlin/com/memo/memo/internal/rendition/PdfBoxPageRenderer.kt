@@ -97,7 +97,12 @@ class PdfBoxPageRenderer : PageRenderer {
                 pdf.addPage(page)
                 PDPageContentStream(pdf, page).use { stream ->
                     val canvas = Canvas(stream)
-                    val count = if (document.pagesInWords) "Page ${index + 1} of ${pages.size}" else "${index + 1} / ${pages.size}"
+                    val count =
+                        when {
+                            !document.numbered -> ""
+                            document.pagesInWords -> "Page ${index + 1} of ${pages.size}"
+                            else -> "${index + 1} / ${pages.size}"
+                        }
                     frameOf(canvas, fonts, size, header, footer, count)
                     draws.forEach { it(canvas) }
                 }

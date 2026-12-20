@@ -66,7 +66,8 @@ sealed interface Block {
 
 /**
  * Generated pages: their blocks, the running header (the memo's number and subject) and the footer text. [landscape] turns
- * the A4 page on its side (wide tables); [pagesInWords] numbers the pages "Page n of N" instead of "n / N".
+ * the A4 page on its side (wide tables); [pagesInWords] numbers the pages "Page n of N" instead of "n / N"; [numbered]
+ * false draws no count (the caller numbers a larger file, such as a board book).
  */
 data class PageDocument(
     val header: String,
@@ -74,6 +75,7 @@ data class PageDocument(
     val blocks: List<Block>,
     val landscape: Boolean = false,
     val pagesInWords: Boolean = false,
+    val numbered: Boolean = true,
 )
 
 /** How rendering went: the pages written, and the characters drawn as U+FFFD because the font lacks them. */

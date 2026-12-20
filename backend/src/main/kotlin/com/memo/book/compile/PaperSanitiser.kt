@@ -1,0 +1,337 @@
+package com.memo.book.compile
+
+import org.apache.pdfbox.Loader
+import org.apache.pdfbox.cos.COSDictionary
+import org.apache.pdfbox.cos.COSName
+import org.apache.pdfbox.io.IOUtils
+import org.apache.pdfbox.pdfwriter.compress.CompressParameters
+import org.apache.pdfbox.pdmodel.PDDocument
+import org.apache.pdfbox.pdmodel.PDDocumentInformation
+import org.apache.pdfbox.pdmodel.PDPage
+import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException
+import org.apache.pdfbox.pdmodel.interactive.action.PDActionGoTo
+import org.apache.pdfbox.pdmodel.interactive.action.PDActionURI
+import org.apache.pdfbox.pdmodel.interactive.annotation.PDAnnotation
+import org.apache.pdfbox.pdmodel.interactive.annotation.PDAnnotationLink
+import org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination.PDDestination
+import org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination.PDNamedDestination
+import org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPageDestination
+import org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPageFitWidthDestination
+import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDDocumentOutline
+import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem
+import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineNode
+import java.io.IOException
+import java.net.URI
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.IdentityHashMap
+
+/** A paper ready for books: its sanitised file and pages, or why an "Unavailable" page stands in for it. */
+sealed interface PreparedPaper {
+    data class Ready(
+        val file: Path,
+        val pages: Int,
+    ) : PreparedPaper
+
+    data class Unavailable(
+        val reason: UnavailableReason,
+    ) : PreparedPaper
+}
+
+/** Why a paper could not be included; the book then shows "could not be included" and counts it. */
+enum class UnavailableReason {
+    /** No PDF to include: the rendition FAILED, was NOT_POSSIBLE, or was not ready in time. */
+    MISSING,
+
+    /** The file is encrypted. */
+    ENCRYPTED,
+
+    /** The file cannot be read (truncated, malformed, no pages). */
+    UNREADABLE,
+
+    /** The file's page count differs from the plan's: it is not the version that was planned. */
+    PAGES_DIFFER,
+
+    /** Opening and sanitising took longer than the paper's time limit. */
+    TIME_LIMIT,
+}
+
+/**
+ * Makes a paper safe to bind into a book (design §3.3, threat model T1), once per file version and run: the catalog keeps
+ * only its pages and a rebuilt outline (no OpenAction, AA, JavaScript, embedded files, forms or XFA); pages keep only the
+ * keys that draw them; annotations keep links to http, https or mailto, links within the paper (named destinations
+ * resolved), and markup; every other annotation and action goes. The paper's own bookmarks are rebuilt from their titles
+ * and pages alone, within [BookLimits.outlineDepth] and [BookLimits.outlinePerPaper]. The result is written to a spool
+ * file, read again by each book that holds it. Encrypted, unreadable or over-time papers become [PreparedPaper.Unavailable].
+ */
+class PaperSanitiser(
+    private val limits: BookLimits = BookLimits(),
+    private val ticker: () -> Long = System::nanoTime,
+) {
+    /** [source] sanitised into [target]; [expectedPages] is the plan's count (0 when unknown). */
+    @Suppress("TooGenericExceptionCaught")
+    fun prepare(
+        source: Path,
+        target: Path,
+        expectedPages: Int,
+    ): PreparedPaper {
+        val deadline = Deadline(limits.paperTime, ticker)
+        val outcome =
+            try {
+                Loader.loadPDF(source.toFile(), IOUtils.createTempFileOnlyStreamCache()).use { doc ->
+                    check(doc, expectedPages) ?: sanitise(doc, target, deadline)
+                }
+            } catch (_: InvalidPasswordException) {
+                PreparedPaper.Unavailable(UnavailableReason.ENCRYPTED)
+            } catch (_: BookLimitExceeded) {
+                PreparedPaper.Unavailable(UnavailableReason.TIME_LIMIT)
+            } catch (_: IOException) {
+                PreparedPaper.Unavailable(UnavailableReason.UNREADABLE)
+            } catch (_: RuntimeException) {
+                // A hostile or broken file can make the parser fail in any way: it is unreadable, not a failed book.
+                PreparedPaper.Unavailable(UnavailableReason.UNREADABLE)
+            }
+        if (outcome is PreparedPaper.Unavailable) Files.deleteIfExists(target)
+        return outcome
+    }
+
+    private fun check(
+        doc: PDDocument,
+        expectedPages: Int,
+    ): PreparedPaper.Unavailable? =
+        when {
+            doc.isEncrypted -> PreparedPaper.Unavailable(UnavailableReason.ENCRYPTED)
+            doc.numberOfPages < 1 -> PreparedPaper.Unavailable(UnavailableReason.UNREADABLE)
+            expectedPages > 0 && doc.numberOfPages != expectedPages -> PreparedPaper.Unavailable(UnavailableReason.PAGES_DIFFER)
+            else -> null
+        }
+
+    private fun sanitise(
+        doc: PDDocument,
+        target: Path,
+        deadline: Deadline,
+    ): PreparedPaper {
+        // Named destinations are resolved (outline, then links) before the catalog loses its name trees.
+        val targets = PageTargets(doc)
+        val outline = runCatching { OutlineRebuild(targets, limits).from(doc.documentCatalog.documentOutline) }.getOrNull()
+        doc.pages.forEach { page ->
+            deadline.check()
+            page(page, targets)
+        }
+        catalog(doc.documentCatalog.cosObject)
+        doc.documentCatalog.documentOutline = outline
+        doc.documentInformation = PDDocumentInformation()
+        deadline.check()
+        doc.save(target.toFile(), CompressParameters.NO_COMPRESSION)
+        return PreparedPaper.Ready(target, doc.numberOfPages)
+    }
+
+    /** Only the page tree stays (the outline is set again by the caller). */
+    private fun catalog(catalog: COSDictionary) {
+        catalog
+            .keySet()
+            .toList()
+            .filter { it !in CATALOG_KEYS }
+            .forEach(catalog::removeItem)
+    }
+
+    private fun page(
+        page: PDPage,
+        targets: PageTargets,
+    ) {
+        val dictionary = page.cosObject
+        dictionary
+            .keySet()
+            .toList()
+            .filter { it !in PAGE_KEYS }
+            .forEach(dictionary::removeItem)
+        if (!dictionary.containsKey(COSName.ANNOTS)) return
+        val kept =
+            page.annotations
+                .asSequence()
+                .filter { keep(it, targets) }
+                .take(limits.annotationsPerPage)
+                .toList()
+        if (kept.isEmpty()) dictionary.removeItem(COSName.ANNOTS) else page.annotations = kept
+    }
+
+    /** Links to the web or mail, or within the paper; markup. Kept ones lose their actions and links to other objects. */
+    private fun keep(
+        annotation: PDAnnotation,
+        targets: PageTargets,
+    ): Boolean {
+        val dictionary = annotation.cosObject
+        val kept =
+            when {
+                annotation is PDAnnotationLink -> link(annotation, targets)
+                annotation.subtype in MARKUP -> true.also { dictionary.removeItem(COSName.A) }
+                else -> false
+            }
+        if (kept) DROPPED_ANNOTATION_KEYS.forEach(dictionary::removeItem)
+        return kept
+    }
+
+    /** Rewrites a kept link to a fresh URI action or an explicit page destination; false to drop it. */
+    private fun link(
+        link: PDAnnotationLink,
+        targets: PageTargets,
+    ): Boolean {
+        val dictionary = link.cosObject
+        val action = if (dictionary.containsKey(COSName.A)) link.action else null
+        // An action PDFBox does not know (null above) is never kept.
+        val known = action != null || !dictionary.containsKey(COSName.A)
+        val uri = (action as? PDActionURI)?.uri?.takeIf(::safe)
+        val page =
+            if (known && (action == null || action is PDActionGoTo)) {
+                targets.page(runCatching { action?.destination ?: link.destination }.getOrNull())
+            } else {
+                null
+            }
+        when {
+            uri != null -> {
+                dictionary.removeItem(COSName.DEST)
+                link.action = PDActionURI().apply { this.uri = uri }
+            }
+
+            page != null -> {
+                dictionary.removeItem(COSName.A)
+                link.destination = PDPageFitWidthDestination().apply { this.page = page }
+            }
+        }
+        return uri != null || page != null
+    }
+
+    private fun safe(uri: String): Boolean = runCatching { URI(uri.trim()).scheme?.lowercase() in SCHEMES }.getOrDefault(false)
+
+    private companion object {
+        val SCHEMES = setOf("http", "https", "mailto")
+        val CATALOG_KEYS: Set<COSName> = setOf(COSName.TYPE, COSName.PAGES, COSName.VERSION, COSName.LANG)
+        val PAGE_KEYS: Set<COSName> =
+            setOf(
+                COSName.TYPE,
+                COSName.PARENT,
+                COSName.RESOURCES,
+                COSName.MEDIA_BOX,
+                COSName.CROP_BOX,
+                COSName.BLEED_BOX,
+                COSName.TRIM_BOX,
+                COSName.ART_BOX,
+                COSName.ROTATE,
+                COSName.CONTENTS,
+                COSName.ANNOTS,
+                COSName.GROUP,
+                COSName.getPDFName("UserUnit"),
+            )
+
+        /** Markup annotations that only draw (no attachments, sounds or media). */
+        val MARKUP: Set<String> =
+            setOf(
+                "Text",
+                "FreeText",
+                "Line",
+                "Square",
+                "Circle",
+                "Polygon",
+                "PolyLine",
+                "Highlight",
+                "Underline",
+                "Squiggly",
+                "StrikeOut",
+                "Stamp",
+                "Caret",
+                "Ink",
+            )
+
+        /** Actions, links to the source page and structure, and popups (which are not kept). */
+        val DROPPED_ANNOTATION_KEYS: List<COSName> =
+            listOf(
+                COSName.AA,
+                COSName.P,
+                COSName.POPUP,
+                COSName.getPDFName("IRT"),
+                COSName.STRUCT_PARENT,
+                COSName.getPDFName("PA"),
+            )
+    }
+}
+
+/** The paper's pages by their dictionaries, and destinations (explicit or named) resolved to one of them. */
+internal class PageTargets(
+    private val doc: PDDocument,
+) {
+    private val pages = IdentityHashMap<COSDictionary, PDPage>().apply { doc.pages.forEach { put(it.cosObject, it) } }
+    private val list = doc.pages.toList()
+
+    fun page(destination: PDDestination?): PDPage? {
+        val explicit =
+            when (destination) {
+                is PDPageDestination -> destination
+                is PDNamedDestination -> runCatching { doc.documentCatalog.findNamedDestinationPage(destination) }.getOrNull()
+                else -> null
+            }
+        val target = explicit?.page
+        return when {
+            explicit == null -> null
+            target != null -> pages[target.cosObject]
+            else -> list.getOrNull(explicit.pageNumber)
+        }
+    }
+}
+
+/**
+ * The paper's own bookmarks rebuilt from titles and pages only: an item that resolves to no page of the paper takes its
+ * first kept child's page, or goes. Cycles and depth are bounded by the walk itself.
+ */
+private class OutlineRebuild(
+    private val targets: PageTargets,
+    private val limits: BookLimits,
+) {
+    private var count = 0
+    private val seen = IdentityHashMap<COSDictionary, Boolean>()
+
+    fun from(outline: PDDocumentOutline?): PDDocumentOutline? {
+        val rebuilt = PDDocumentOutline()
+        outline?.let { children(it, rebuilt, 1) }
+        return rebuilt.takeIf { it.hasChildren() }
+    }
+
+    private fun children(
+        source: PDOutlineNode,
+        target: PDOutlineNode,
+        depth: Int,
+    ) {
+        var item: PDOutlineItem? = source.firstChild
+        while (item != null && count < limits.outlinePerPaper && seen.put(item.cosObject, true) == null) {
+            copy(item, depth)?.let(target::addLast)
+            item = item.nextSibling
+        }
+    }
+
+    private fun copy(
+        source: PDOutlineItem,
+        depth: Int,
+    ): PDOutlineItem? {
+        count++
+        val copy = PDOutlineItem().apply { title = clean(source.title) }
+        if (depth < limits.outlineDepth) children(source, copy, depth + 1)
+        val destination =
+            runCatching { source.destination ?: (source.action as? PDActionGoTo)?.destination }.getOrNull()
+        val page =
+            targets.page(destination)
+                ?: (copy.firstChild?.destination as? PDPageDestination)?.page
+                ?: return null
+        copy.destination = PDPageFitWidthDestination().apply { this.page = page }
+        return copy
+    }
+
+    private fun clean(title: String?): String =
+        title
+            .orEmpty()
+            .filterNot { Character.isISOControl(it) }
+            .take(TITLE_CHARS)
+            .ifBlank { BookWords.UNTITLED }
+
+    private companion object {
+        const val TITLE_CHARS = 200
+    }
+}

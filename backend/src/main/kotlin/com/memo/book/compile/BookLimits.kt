@@ -1,0 +1,62 @@
+package com.memo.book.compile
+
+import java.time.Duration
+
+/**
+ * The hostile-file and size limits of one compile (design §3.3, threat model D1). [maxPages] is the tenant's page cap
+ * (500 to 5,000, 3,000 by default); [paperTime] bounds opening and sanitising one paper, [bookTime] the whole book with its
+ * text. A paper keeps at most [outlinePerPaper] of its own bookmarks, [outlineDepth] levels deep, and at most
+ * [annotationsPerPage] annotations on a page.
+ */
+data class BookLimits(
+    val maxPages: Int = DEFAULT_MAX_PAGES,
+    val paperTime: Duration = Duration.ofSeconds(PAPER_SECONDS),
+    val bookTime: Duration = Duration.ofMinutes(BOOK_MINUTES),
+    val outlinePerPaper: Int = OUTLINE_PER_PAPER,
+    val outlineDepth: Int = OUTLINE_DEPTH,
+    val annotationsPerPage: Int = ANNOTATIONS_PER_PAGE,
+) {
+    init {
+        require(maxPages in MIN_MAX_PAGES..MAX_MAX_PAGES) { "the page cap is between $MIN_MAX_PAGES and $MAX_MAX_PAGES" }
+    }
+
+    companion object {
+        const val DEFAULT_MAX_PAGES = 3_000
+        const val MIN_MAX_PAGES = 500
+        const val MAX_MAX_PAGES = 5_000
+        private const val PAPER_SECONDS = 30L
+        private const val BOOK_MINUTES = 15L
+        private const val OUTLINE_PER_PAPER = 200
+        private const val OUTLINE_DEPTH = 2
+        private const val ANNOTATIONS_PER_PAGE = 500
+    }
+}
+
+/** Why a book could not be made at all (the book is FAILED with this code). */
+enum class BookFailure {
+    /** The book would be longer than the tenant's page cap. */
+    TOO_MANY_PAGES,
+
+    /** The book took longer than its time limit. */
+    TIME_LIMIT,
+}
+
+/** A limit of the whole book was passed; the caller marks the book FAILED with [failure]. */
+class BookLimitExceeded(
+    val failure: BookFailure,
+) : RuntimeException("book limit exceeded: $failure")
+
+/** A time limit counted from its creation, on a monotonic clock ([ticker], nanoseconds). */
+class Deadline(
+    limit: Duration,
+    private val ticker: () -> Long = System::nanoTime,
+) {
+    private val end = ticker() + limit.toNanos()
+
+    val expired: Boolean get() = ticker() - end > 0
+
+    /** Throws [BookLimitExceeded] with [BookFailure.TIME_LIMIT] once the time is up. */
+    fun check() {
+        if (expired) throw BookLimitExceeded(BookFailure.TIME_LIMIT)
+    }
+}

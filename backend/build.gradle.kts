@@ -126,6 +126,7 @@ dependencies {
     testImplementation(libs.testcontainers.postgresql)
     testImplementation(libs.mockk)
     testImplementation(libs.jqwik)
+    testImplementation(libs.kotest.property)
     // Fuzz targets (TESTING_STRATEGY §3.6): regression inputs in the PR stage, time-boxed fuzzing in the nightly.
     testImplementation(libs.jazzer.junit)
     // A second, independent iCalendar parser for the invitation tests only (ADR-0063); never on the runtime classpath.

@@ -31,7 +31,14 @@ class ReportPagesRenderer(
                     blocks += Block.Table(table.columns.map { Block.Column(it.name, it.weight) }, table.rows)
                 }
             }
-            return PageDocument(document.header, document.footer, blocks, document.landscape, document.pagesInWords)
+            return PageDocument(
+                document.header,
+                document.footer,
+                blocks,
+                document.landscape,
+                document.pagesInWords,
+                document.numbered,
+            )
         }
     }
 }

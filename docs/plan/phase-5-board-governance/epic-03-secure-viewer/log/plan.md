@@ -57,3 +57,11 @@ Written 2026-12-21 on `phase5/book`, after E02 closed (`log/T05.md` of E02). The
 - **Raster printing of large ranges is slow on weak machines.** Mitigated by the 300-page cap, progress and Cancel.
 - **Firefox before 140 and Safari before 17.2 lack the Custom Highlight API.** Search still moves to the page; the words are simply not marked.
 - **The idle close depends on the client.** The session limits stay the boundary (ADR-0023).
+
+## Lead's decisions (2026-12-21, under the delegated gate)
+- **Q1:** the viewer ADR is **ADR-0080**. T7 moves the draft into `docs/adr/0080-…` and adds the index row.
+- **Q2:** upgrade pdfjs-dist from 6.4.299 to 6.5.438 in T5, as recommended.
+- **Q3–Q6:** as recommended: print draws pages to images (300 at a time, recorded first); the policy follows the pinned committee type version; the notice opens the meeting page with `?copy=mine`; the idle limit is in the book policy (default 15 min, 5–60, never longer than the session's).
+- **Q7, order:** T2 waits until the voting lane's E05 backend is on master; the book lane then merges master and renumbers its migration. Until then: T1 (boards), T3, T4.
+- **Q8:** draw the E03 boards now; E04 is planned meanwhile. If E04's boards are ready by then, the owner reviews both together; E03's review does not wait for them.
+- The planner's own choices (search by POST, print and download only on one's own current copy, a failed copy shows as "being prepared", audit only, `?copy=mine&item=`/`&page=` for E07/E08) are accepted.

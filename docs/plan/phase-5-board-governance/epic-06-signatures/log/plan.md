@@ -64,3 +64,6 @@ The plan was written by the planner session for the **signatures** lane (`phase5
 - `AGENTS.md §2`'s signatures row still says "internal CA (step-ca or EJBCA Community — decide by ADR)". The overview §7 expects it to read that the CA is decided when the CA work starts and may be the client's own.
 - `docs/dependencies.md` gains the DSS rows and the Bouncy Castle 1.87 change in T1. This file is shared with the other lanes.
 - No Flyway collision: the new migration is `db/migration/signature/V1__signatures.sql`, the module's own folder. `MinutesPolicy.signing` needs no forum migration.
+
+## The lead's decisions (2026-12-20, delegated gate)
+All five open questions are decided as recommended: Q1 (a) the workflow `sign` step stays refused, with the new message; Q2 (a) the issuing secretary signs extracts by default, the chair as an option on the committee type; Q3 (a) the in-code test-certificate generator; Q4 (a) invisible signatures in Phase 5; Q5 `MEMO_SIGNING_PROVIDER=software` on the dev VM when the lane merges (the lead does it at merge). The lead rewords the `AGENTS.md §2` signatures row in this commit.

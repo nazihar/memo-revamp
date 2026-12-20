@@ -339,6 +339,11 @@ All screens are at the meeting page's 44 px targets and 17 px text, in English a
   - corrections allow only the text, conditions, valid-until and dissent reasons.
 - **The members' decisions list, the register and the minutes:** "By electronic vote" or "By circulation (C3/2026)". The minutes template gains `vote` tags and the `circulars` block.
 
+**B7. Declarations: "stays but does not vote" (T2's controls; the lead, 2026-12-20).** T2 built the states and shows them wherever declarations are listed; the controls to choose and rule them are drawn here and built with the boards.
+- **The member's declare sheet and "my declaration" (T9):** a third choice beside "I will leave the room" and "Ask the chair": "Ask to stay for the discussion without voting", with a line saying the chair decides and the papers wait until then.
+- **The chair's ruling dialog (T8):** a third outcome, "Stays for the discussion, does not vote", for a declaration awaiting a ruling, taking part or recused.
+- **The secretary's record sheet (T8):** the same intent when recording a declaration on someone's behalf.
+
 ## 10. Not in E05
 - Live push (E07).
 - Director-mode screens (E08).

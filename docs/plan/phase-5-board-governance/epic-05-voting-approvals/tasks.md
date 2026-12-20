@@ -1,6 +1,6 @@
 # E05 Voting and approvals — tasks
 
-> Step 5 of `AGENTS.md §5`. Lane **voting** (`phase5/voting`, worktree `E:/memo-p5-voting`). Tasks run one after another; E07 follows on the same branch. Per Phase 5 working rules: no PR per task, one PR for the lane; each task commits, pushes the branch and writes `log/TNN.md`. **Backend first (T1–T7, buildable now). T8–T9 wait for the owner's review of boards B1–B6** (design §9; overview Q1). Screen tasks never change the contract.
+> Step 5 of `AGENTS.md §5`. Lane **voting** (`phase5/voting`, worktree `E:/memo-p5-voting`). Tasks run one after another; E07 follows on the same branch. Per Phase 5 working rules: no PR per task, one PR for the lane; each task commits, pushes the branch and writes `log/TNN.md`. **Backend first (T1–T7, buildable now). T8–T9 wait for the owner's review of boards B1–B7** (design §9; overview Q1). Screen tasks never change the contract.
 
 | Task | What | Size | Needs |
 |---|---|---|---|
@@ -12,8 +12,8 @@
 | T5 | Secret ballot | L | T4 |
 | T6 | Circulations: the meeting side | L | T4 |
 | T7 | Circulation votes, forms, the sweep | L | T5, T6 |
-| T8 | Web: secretary and administrator screens (B1, B2, B5, B6) | L | T7; **owner's board review** |
-| T9 | Web: member screens (B3, B4) | L | T7, T8; **owner's board review** |
+| T8 | Web: secretary and administrator screens (B1, B2, B5, B6; B7 for the chair and secretary) | L | T7; **owner's board review** |
+| T9 | Web: member screens (B3, B4; B7 for the member) | L | T7, T8; **owner's board review** |
 | T10 | Close: volumes, seed, journeys, runbook, ASVS, ADR accepted | M | all |
 
 ---
@@ -189,7 +189,7 @@
   - matrix rows; leak probes for `/me/votes` and notifications.
 
 ### T8 — Web: secretary and administrator screens (L) — after the owner's board review
-- **Goal:** boards B1, B2, B5 and B6 as approved.
+- **Goal:** boards B1, B2, B5 and B6 as approved, and B7's ruling and recording controls.
 - **Files:**
   - `web/src/features/voting/*` (vote panel, circulation create and track);
   - the committee type's Voting tab in `features/forum-types`;
@@ -203,7 +203,7 @@
   - visual baselines.
 
 ### T9 — Web: member screens (L) — after the owner's board review
-- **Goal:** boards B3 and B4.
+- **Goal:** boards B3 and B4, and B7's declare sheet.
 - **Files:**
   - the vote card on the meeting page;
   - "Votes waiting for you" on Home and My meetings;

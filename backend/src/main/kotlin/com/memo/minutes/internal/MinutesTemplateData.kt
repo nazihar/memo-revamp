@@ -19,6 +19,7 @@ import com.memo.meeting.MeetingMode
 import com.memo.meeting.MeetingRef
 import com.memo.meeting.QuorumChangeKind
 import com.memo.meeting.QuorumSnapshot
+import com.memo.minutes.CastingVote
 import com.memo.minutes.MinutesActionLine
 import com.memo.templating.ControlMark
 import com.memo.templating.TemplateData
@@ -397,6 +398,8 @@ internal class ItemValues(
             "item.conditions" to entry.conditions.mapIndexed { i, c -> "${i + 1}. $c" }.joinToString("\n"),
             "item.validUntil" to entry.validUntil?.let(words::day).orEmpty(),
             "item.vote" to vote(entry),
+            "item.vote.method" to voteMethod(entry),
+            "item.vote.casting" to casting(entry),
             "item.dissent" to entry.dissent.joinToString("\n") { dissent(it) },
             "item.abstentions" to if (entry.abstentions.isEmpty()) "" else "${words.names(entry.abstentions)} abstained.",
             "item.tookNoPart" to tookNoPart(itemId, entry.tookNoPart),
@@ -428,7 +431,7 @@ internal class ItemValues(
             }
 
     private fun vote(entry: EntryRow): String =
-        if (entry.voteMode != VoteMode.VOTE) {
+        if (entry.voteMode == VoteMode.CONSENSUS) {
             ""
         } else {
             listOfNotNull(
@@ -505,6 +508,8 @@ internal class ItemValues(
                 "item.conditions",
                 "item.validUntil",
                 "item.vote",
+                "item.vote.method",
+                "item.vote.casting",
                 "item.dissent",
                 "item.abstentions",
                 "item.tookNoPart",
@@ -530,3 +535,19 @@ private fun notVoting(
             .distinct()
     return if (people.isEmpty()) "" else "${words.names(people)}: present for the discussion; did not vote."
 }
+
+/** How an electronic vote was taken (Phase 5 E05): empty for a decision recorded by hand. */
+private fun voteMethod(entry: EntryRow): String =
+    when {
+        entry.voteMode != VoteMode.ELECTRONIC -> ""
+        entry.secretBallot -> "Decided by electronic vote, by secret ballot."
+        else -> "Decided by electronic vote."
+    }
+
+/** The chair's casting vote on a tie (Phase 5 E05): empty when none was given. */
+private fun casting(entry: EntryRow): String =
+    when (entry.casting) {
+        CastingVote.FOR -> "The votes being equal, the chair gave a casting vote for the motion."
+        CastingVote.AGAINST -> "The votes being equal, the chair gave a casting vote against the motion."
+        null -> ""
+    }

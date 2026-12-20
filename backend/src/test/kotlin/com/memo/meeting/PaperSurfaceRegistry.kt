@@ -104,9 +104,10 @@ object PaperSurfaceRegistry {
                 "\"Restricted item\", the number check without the reason of a void the viewer may not see in full",
         ),
         VOTES(
-            "Votes in the meeting (Phase 5 E05 T3): one vote, a meeting's votes and the votes waiting for me, and casting a " +
-                "ballot: only on an item the viewer sees in full and is not recused from (404 otherwise, the vote's existence " +
-                "included); progress names for officers only, nobody's choice before close; the motion is the item's content",
+            "Votes in the meeting (Phase 5 E05 T3, T4): one vote, a meeting's votes, the votes waiting for me, casting a ballot " +
+                "and the chair's casting vote: only on an item the viewer sees in full and is not recused from (404 otherwise, " +
+                "the vote's existence included); progress names for officers only, nobody's choice before close; the motion is the " +
+                "item's content",
         ),
     }
 
@@ -202,6 +203,8 @@ object PaperSurfaceRegistry {
             "GET /api/v1/meetings/{meetingId}/votes" to Surface.VOTES,
             "GET /api/v1/me/votes" to Surface.VOTES,
             "POST /api/v1/votes/{voteId}/ballots" to Surface.VOTES,
+            // T4: the chair's casting vote on a tie, by the same rule as a ballot.
+            "POST /api/v1/votes/{voteId}/casting" to Surface.VOTES,
         )
 
     /**

@@ -57,3 +57,7 @@ Design §9 describes boards B1–B6. T8 and T9 wait for that review. L2 shows up
 ## The owner's answers (2026-12-20)
 - **L2 (a):** a ballot is final once cast (append-only, the same for secret ballots, with a confirmation step). T3 builds that.
 - **L7 (a), with Kotest:** property tests move from jqwik to Kotest's property testing (`io.kotest:kotest-property`, Apache-2.0), run from JUnit 5. T1 adds the dependency and writes `PassRulesProperties` with it; the existing 28 jqwik files are converted in T1b, and jqwik is removed after that.
+
+## The lead's decisions on T3 (2026-12-20)
+- **Ending a meeting with a vote still open is refused** with 409 `VOTE_OPEN`, the same answer a decision by hand gets. T4 builds it, with a test.
+- T3's other deviations stand as built: the `NOT_ELIGIBLE` reasons `NO_SEAT` and `SEAT_TAKEN`; a member not voting reads the vote; a cast takes a share lock on the vote row.

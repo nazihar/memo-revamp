@@ -16,6 +16,7 @@ import com.memo.identity.session.MemoAuthentication
 import com.memo.identity.session.SessionFactor
 import com.memo.identity.session.SessionPrincipal
 import com.memo.minutes.DecisionFixture
+import com.memo.minutes.internal.CurrentDecision
 import com.memo.testsupport.AppRoleJdbc
 import com.memo.testsupport.AppRoleJdbc.long
 import com.memo.testsupport.TestTenant
@@ -26,6 +27,8 @@ import com.memo.voting.internal.BallotRow
 import com.memo.voting.internal.BallotStore
 import com.memo.voting.internal.Ballots
 import com.memo.voting.internal.BallotsController
+import com.memo.voting.internal.CastingVotes
+import com.memo.voting.internal.CloseInput
 import com.memo.voting.internal.MotionInput
 import com.memo.voting.internal.NotEligibleException
 import com.memo.voting.internal.VoteClosing
@@ -62,6 +65,8 @@ abstract class VotingFixture : DecisionFixture() {
 
     @Autowired lateinit var ballotsApi: BallotsController
 
+    @Autowired lateinit var castingVotes: CastingVotes
+
     fun motion(text: String = MOTION) = MotionInput(text, OutcomeKind.APPROVED)
 
     /** A vote prepared on [item] by the secretary. */
@@ -75,7 +80,8 @@ abstract class VotingFixture : DecisionFixture() {
     fun opened(
         meetingId: UUID,
         item: UUID,
-    ): VoteRow = prepared(meetingId, item).let { asUser(secretary) { votes.open(it.id, it.version).vote } }
+        input: MotionInput = motion(),
+    ): VoteRow = prepared(meetingId, item, input).let { asUser(secretary) { votes.open(it.id, it.version).vote } }
 
     /** [account]'s ballot with a second factor proven [proven] ago. */
     fun cast(
@@ -148,6 +154,22 @@ abstract class VotingFixture : DecisionFixture() {
             is IdempotencyKeyReusedException -> "422 Idempotency-Key reused"
             else -> if (e.javaClass.simpleName == "MeetingNotFoundException") "404" else throw AssertionError("unexpected", e)
         }
+
+    /** [members] cast [choices] on [voteId], in turn. */
+    fun castAll(
+        voteId: UUID,
+        members: List<UserAccount>,
+        choices: List<BallotChoice>,
+    ) = members.zip(choices).forEach { (member, choice) -> cast(member, voteId, choice) }
+
+    /** The secretary closes [voteId] at its current version. */
+    fun closeVote(
+        voteId: UUID,
+        input: CloseInput = CloseInput(),
+    ): VoteRow = asUser(secretary) { closing.close(voteId, voteRow(voteId).version, input) }
+
+    /** [item]'s decision as stored now; null when it has none. */
+    fun decisionOn(item: UUID): CurrentDecision? = transactions.readInTenant(tenant.id) { decisionReads.current(item) }
 
     /** The ballots stored on [voteId]. */
     fun ballotsOn(voteId: UUID): List<BallotRow> = transactions.readInTenant(tenant.id) { ballotStore.ofVote(voteId) }

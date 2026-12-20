@@ -23,15 +23,17 @@ import tools.jackson.databind.json.JsonMapper
 import java.util.UUID
 
 /**
- * The secretary's side of a vote in the meeting (ADR-0076, design §3): prepare a motion on an item, change it while
- * prepared, open, close and cancel it. Every write needs an `Idempotency-Key`; writes on a vote take `If-Match` with its
- * version (the `version` of the vote as read). They share the agenda's per-person rate limit.
+ * The officers' side of a vote in the meeting (ADR-0076, design §3): prepare a motion on an item, change it while
+ * prepared, open, close and cancel it, and the chair's casting vote on a tie (T4). Every write needs an `Idempotency-Key`;
+ * writes on a vote take `If-Match` with its version (the `version` of the vote as read). They share the agenda's per-person
+ * rate limit.
  */
 @RestController
 @Tag(name = "voting")
 class VotesController(
     private val votes: Votes,
     private val closing: VoteClosing,
+    private val castingVotes: CastingVotes,
     private val reads: VoteReads,
     private val transactions: TenantTransactions,
     private val idempotency: Idempotency,
@@ -89,14 +91,37 @@ class VotesController(
 
     @PostMapping("/api/v1/votes/{voteId}/close")
     @SignedIn
-    @Operation(operationId = "closeVote", summary = "Close an open vote and take its result (secretaries)")
+    @Operation(
+        operationId = "closeVote",
+        summary = "Close an open vote: its result is written into the item's decision, or a tie waits for the chair (secretaries)",
+    )
     fun close(
         @PathVariable voteId: UUID,
         @RequestHeader("Idempotency-Key") key: String,
         @RequestHeader("If-Match", required = false) ifMatch: String?,
+        @RequestBody(required = false) body: VoteCloseRequest?,
     ): ResponseEntity<VoteResponse> {
         val version = ifMatchVersion(ifMatch)
-        return changed(write("voting.vote.close", key, "$voteId\n$version") { closing.close(voteId, version).id.toString() })
+        val input = body ?: VoteCloseRequest()
+        val request = "$voteId\n$version\n${json.writeValueAsString(input)}"
+        return changed(write("voting.vote.close", key, request) { closing.close(voteId, version, input.input()).id.toString() })
+    }
+
+    @PostMapping("/api/v1/votes/{voteId}/casting")
+    @SignedIn
+    @Operation(
+        operationId = "castCastingVote",
+        summary = "Give the chair's casting vote on a tie, with a fresh second factor (the chair presiding, eligible for the item)",
+    )
+    fun casting(
+        @PathVariable voteId: UUID,
+        @RequestHeader("Idempotency-Key") key: String,
+        @RequestHeader("If-Match", required = false) ifMatch: String?,
+        @RequestBody body: CastingRequest,
+    ): ResponseEntity<VoteResponse> {
+        val version = ifMatchVersion(ifMatch)
+        val request = "$voteId\n$version\n${json.writeValueAsString(body)}"
+        return changed(write("voting.vote.casting", key, request) { castingVotes.cast(voteId, version, body.choice).id.toString() })
     }
 
     @PostMapping("/api/v1/votes/{voteId}/cancel")

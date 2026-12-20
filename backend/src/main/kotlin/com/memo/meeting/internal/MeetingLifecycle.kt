@@ -10,13 +10,16 @@ import com.memo.forum.ForumPolicies
 import com.memo.forum.ForumRef
 import com.memo.forum.ForumStatus
 import com.memo.forum.SubmissionPlacements
+import com.memo.meeting.ItemVotes
 import com.memo.meeting.MeetingChange
 import com.memo.meeting.MeetingChanged
 import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
+import com.memo.meeting.NoItemVotes
 import com.memo.meeting.internal.attendance.Attendance
 import com.memo.meeting.internal.invite.MeetingInvitations
 import com.memo.org.OrgDirectory
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
@@ -59,6 +62,7 @@ class MeetingLifecycle(
     private val events: ApplicationEventPublisher,
     private val invitations: MeetingInvitations,
     private val attendance: Attendance,
+    private val votes: ObjectProvider<ItemVotes>,
 ) {
     fun create(
         forumId: UUID,
@@ -183,6 +187,11 @@ class MeetingLifecycle(
         version: Long,
     ): MeetingRow {
         val before = guard.requireManaged(id)
+        // Phase 5 E05 (the lead's decision on T3): a vote still open, or waiting for the chair's casting vote, is closed or
+        // cancelled first, as a decision by hand is refused while it is open.
+        refuseIf(votes.getIfAvailable { NoItemVotes }.openIn(id).isNotEmpty(), "VOTE_OPEN") {
+            "A vote is open at this meeting: close it or cancel it before the meeting ends."
+        }
         return save("meeting.ended", before, before.copy(status = MeetingAction.END.next(before.status)), version)
     }
 

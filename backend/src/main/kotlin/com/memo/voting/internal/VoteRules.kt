@@ -98,7 +98,7 @@ object VoteRules {
                     .takeIf { outcome != null && outcome.kind !in CARRIED },
                 FieldProblem("motionText", "LENGTH", "At most $MAX_TEXT characters.").takeIf { text != null && text.length > MAX_TEXT },
                 FieldProblem("motionText", "TEXT_REQUIRED", "Write the motion as it will be minuted.")
-                    .takeIf { outcome?.resolution == true && text == null },
+                    .takeIf { text == null && (outcome?.resolution == true || rejects(input, outcomes)) },
                 FieldProblem("validUntil", "RANGE", "Not before the meeting's date.").takeIf {
                     input.validUntil?.isBefore(meetingDate) ==
                         true
@@ -111,6 +111,12 @@ object VoteRules {
         if (outcome == null || problems.isNotEmpty()) return null to problems
         return Motion(text, outcome.kind, conditions, input.validUntil, input.notCarried, input.secret) to emptyList()
     }
+
+    /** T4: a motion that writes REJECTED when not carried, where the type numbers rejections, needs its wording too. */
+    private fun rejects(
+        input: MotionInput,
+        outcomes: List<Outcome>,
+    ): Boolean = input.notCarried == NotCarried.REJECT && outcomes.any { it.kind == OutcomeKind.REJECTED && it.resolution }
 
     private fun conditionProblems(
         outcome: Outcome?,

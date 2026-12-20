@@ -82,15 +82,21 @@ class ItemVoters(
 }
 
 /**
- * The E05 hook in the agenda builder (design E05 §2): an item with a vote being prepared, open or waiting for the chair's
- * casting vote is not removed. The voting module implements it; without it no item has a vote.
+ * The E05 hooks in the meeting module (design E05 §2): an item with a vote being prepared, open or waiting for the chair's
+ * casting vote is not removed from the agenda, and a meeting with a vote open or waiting is not ended (409 `VOTE_OPEN`, the
+ * lead's decision on T3). The voting module implements it; without it no item has a vote.
  */
 interface ItemVotes {
     /** Those of [itemIds] with an active vote. */
     fun activeOn(itemIds: Collection<UUID>): Set<UUID>
+
+    /** The items of [meetingId] with a vote open or waiting for the chair's casting vote. */
+    fun openIn(meetingId: UUID): Set<UUID>
 }
 
 /** No item has a vote: the rule before E05. Not a bean; the meeting module falls back on it when no module provides one. */
 object NoItemVotes : ItemVotes {
     override fun activeOn(itemIds: Collection<UUID>): Set<UUID> = emptySet()
+
+    override fun openIn(meetingId: UUID): Set<UUID> = emptySet()
 }

@@ -248,6 +248,16 @@ enum class NotificationKind(
     // item or was ruled not to vote (ADR-0076), to the committee's secretaries not recused from it, in the app only.
     // Parameters `committee`, `date`, `organisation`, `link` (the meeting). Never the item or the motion.
     VOTE_CANCELLED_BY_RECUSAL(NotificationCategory.WORKFLOW, null),
+
+    // Phase 5 E05 T4 (design E05 §8): a vote at a meeting closed with its result, to the committee's seats in office not
+    // recused from the item (but the officer who closed it), in the app only. Parameters `committee`, `date`, `organisation`,
+    // `link` (the meeting). Never the item, the motion or the result.
+    VOTE_RESULT(NotificationCategory.WORKFLOW, null),
+
+    // Phase 5 E05 T4 (threats S1, S2): the secretary recorded a member's ballot on their behalf (a show of hands, phone, email
+    // or paper), to that member at once, by email too. Parameters `committee`, `date`, `how`, `organisation`, `link`. Never
+    // the choice.
+    BALLOT_RECORDED_FOR_YOU(NotificationCategory.WORKFLOW, MailTemplate.BALLOT_RECORDED_FOR_YOU),
 }
 
 /** Who receives a notification; the producer already holds the user, so `notification` never looks people up. */

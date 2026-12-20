@@ -137,6 +137,18 @@ open class MinutesDecisionEntryRecord private constructor() : UpdatableRecordImp
         set(value): Unit = set(28, value)
         get(): OffsetDateTime = get(28) as OffsetDateTime
 
+    open var voteId: UUID?
+        set(value): Unit = set(29, value)
+        get(): UUID? = get(29) as UUID?
+
+    open var secretBallot: Boolean?
+        set(value): Unit = set(30, value)
+        get(): Boolean? = get(30) as Boolean?
+
+    open var casting: String?
+        set(value): Unit = set(31, value)
+        get(): String? = get(31) as String?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -146,7 +158,7 @@ open class MinutesDecisionEntryRecord private constructor() : UpdatableRecordImp
     /**
      * Create a detached, initialised MinutesDecisionEntryRecord
      */
-    constructor(tenantId: UUID, decisionId: UUID, seq: Int, outcomeKind: String, outcomeLabel: String, resolution: Boolean, text: String? = null, conditions: JSONB? = null, validUntil: LocalDate? = null, deferTo: JSONB? = null, referToForumId: UUID? = null, referReason: String? = null, voteMode: String, votesFor: Int? = null, votesAgainst: Int? = null, votesAbstain: Int? = null, dissent: JSONB? = null, abstentions: Array<UUID?>? = null, tookNoPart: Array<UUID?>? = null, snapshotId: UUID, ratificationRequired: Boolean, ratifiesDecisionId: UUID? = null, approvesMinutesIds: Array<UUID?>? = null, decidedAt: OffsetDateTime, consentBatchId: UUID? = null, correction: Boolean, reason: String? = null, recordedBy: UUID, recordedAt: OffsetDateTime): this() {
+    constructor(tenantId: UUID, decisionId: UUID, seq: Int, outcomeKind: String, outcomeLabel: String, resolution: Boolean, text: String? = null, conditions: JSONB? = null, validUntil: LocalDate? = null, deferTo: JSONB? = null, referToForumId: UUID? = null, referReason: String? = null, voteMode: String, votesFor: Int? = null, votesAgainst: Int? = null, votesAbstain: Int? = null, dissent: JSONB? = null, abstentions: Array<UUID?>? = null, tookNoPart: Array<UUID?>? = null, snapshotId: UUID, ratificationRequired: Boolean, ratifiesDecisionId: UUID? = null, approvesMinutesIds: Array<UUID?>? = null, decidedAt: OffsetDateTime, consentBatchId: UUID? = null, correction: Boolean, reason: String? = null, recordedBy: UUID, recordedAt: OffsetDateTime, voteId: UUID? = null, secretBallot: Boolean? = null, casting: String? = null): this() {
         this.tenantId = tenantId
         this.decisionId = decisionId
         this.seq = seq
@@ -176,6 +188,9 @@ open class MinutesDecisionEntryRecord private constructor() : UpdatableRecordImp
         this.reason = reason
         this.recordedBy = recordedBy
         this.recordedAt = recordedAt
+        this.voteId = voteId
+        this.secretBallot = secretBallot
+        this.casting = casting
         resetTouchedOnNotNull()
     }
 }

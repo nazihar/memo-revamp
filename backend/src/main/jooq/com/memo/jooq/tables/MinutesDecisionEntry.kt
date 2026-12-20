@@ -6,6 +6,7 @@ package com.memo.jooq.tables
 
 import com.memo.jooq.Memo
 import com.memo.jooq.indexes.MINUTES_DECISION_ENTRY_RATIFIES_IDX
+import com.memo.jooq.indexes.MINUTES_DECISION_ENTRY_VOTE_IDX
 import com.memo.jooq.keys.MINUTES_DECISION_ENTRY_PKEY
 import com.memo.jooq.keys.MINUTES_DECISION_ENTRY__MINUTES_DECISION_ENTRY_TENANT_ID_DECISION_ID_FKEY
 import com.memo.jooq.tables.MinutesDecision.MinutesDecisionPath
@@ -227,6 +228,21 @@ open class MinutesDecisionEntry(
      */
     val RECORDED_AT: TableField<MinutesDecisionEntryRecord, OffsetDateTime?> = createField(DSL.name("recorded_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6).nullable(false), this, "")
 
+    /**
+     * The column <code>memo.minutes_decision_entry.vote_id</code>.
+     */
+    val VOTE_ID: TableField<MinutesDecisionEntryRecord, UUID?> = createField(DSL.name("vote_id"), SQLDataType.UUID, this, "")
+
+    /**
+     * The column <code>memo.minutes_decision_entry.secret_ballot</code>.
+     */
+    val SECRET_BALLOT: TableField<MinutesDecisionEntryRecord, Boolean?> = createField(DSL.name("secret_ballot"), SQLDataType.BOOLEAN.nullable(false).defaultValue(DSL.field(DSL.raw("false"), SQLDataType.BOOLEAN)), this, "")
+
+    /**
+     * The column <code>memo.minutes_decision_entry.casting</code>.
+     */
+    val CASTING: TableField<MinutesDecisionEntryRecord, String?> = createField(DSL.name("casting"), SQLDataType.CLOB, this, "")
+
     private constructor(alias: Name, aliased: Table<MinutesDecisionEntryRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<MinutesDecisionEntryRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<MinutesDecisionEntryRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -261,7 +277,7 @@ open class MinutesDecisionEntry(
         override fun `as`(alias: Table<*>): MinutesDecisionEntryPath = MinutesDecisionEntryPath(alias.qualifiedName, this)
     }
     override fun getSchema(): Schema? = if (aliased()) null else Memo.MEMO
-    override fun getIndexes(): List<Index> = listOf(MINUTES_DECISION_ENTRY_RATIFIES_IDX)
+    override fun getIndexes(): List<Index> = listOf(MINUTES_DECISION_ENTRY_RATIFIES_IDX, MINUTES_DECISION_ENTRY_VOTE_IDX)
     override fun getPrimaryKey(): UniqueKey<MinutesDecisionEntryRecord> = MINUTES_DECISION_ENTRY_PKEY
     override fun getReferences(): List<ForeignKey<MinutesDecisionEntryRecord, *>> = listOf(MINUTES_DECISION_ENTRY__MINUTES_DECISION_ENTRY_TENANT_ID_DECISION_ID_FKEY)
 
@@ -272,23 +288,27 @@ open class MinutesDecisionEntry(
     fun minutesDecision(): MinutesDecisionPath = minutesDecision
     val minutesDecision: MinutesDecisionPath by lazy { MinutesDecisionPath(this, MINUTES_DECISION_ENTRY__MINUTES_DECISION_ENTRY_TENANT_ID_DECISION_ID_FKEY, null) }
     override fun getChecks(): List<Check<MinutesDecisionEntryRecord>> = listOf(
+        Internal.createCheck(this, DSL.name("minutes_decision_entry_casting_check"), "((casting = ANY (ARRAY['FOR'::text, 'AGAINST'::text])))", true),
+        Internal.createCheck(this, DSL.name("minutes_decision_entry_casting_vote_check"), "(((casting IS NULL) OR (vote_id IS NOT NULL)))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_check"), "((correction = (seq > 1)))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_check1"), "(((NOT correction) OR (reason IS NOT NULL)))", true),
-        Internal.createCheck(this, DSL.name("minutes_decision_entry_check2"), "(((vote_mode = 'VOTE'::text) OR ((votes_for IS NULL) AND (votes_against IS NULL) AND (votes_abstain IS NULL))))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_check3"), "(((refer_to_forum_id IS NULL) = (outcome_kind <> 'REFERRED'::text)))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_check4"), "(((defer_to IS NULL) OR (outcome_kind = 'DEFERRED'::text)))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_check5"), "(((ratifies_decision_id IS NULL) OR (NOT ratification_required)))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_check6"), "(((cardinality(abstentions) <= 100) AND (cardinality(took_no_part) <= 200)))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_conditions_check"), "(((jsonb_typeof(conditions) = 'array'::text) AND (jsonb_array_length(conditions) <= 20) AND (octet_length((conditions)::text) <= 90000)))", true),
+        Internal.createCheck(this, DSL.name("minutes_decision_entry_counts_check"), "(((vote_mode <> 'CONSENSUS'::text) OR ((votes_for IS NULL) AND (votes_against IS NULL) AND (votes_abstain IS NULL))))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_defer_to_check"), "(((defer_to IS NULL) OR ((jsonb_typeof(defer_to) = 'object'::text) AND (octet_length((defer_to)::text) <= 256))))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_dissent_check"), "(((jsonb_typeof(dissent) = 'array'::text) AND (octet_length((dissent)::text) <= 120000)))", true),
+        Internal.createCheck(this, DSL.name("minutes_decision_entry_electronic_check"), "((((vote_mode = 'ELECTRONIC'::text) = (vote_id IS NOT NULL)) AND ((vote_mode <> 'ELECTRONIC'::text) OR ((votes_for IS NOT NULL) AND (votes_against IS NOT NULL) AND (votes_abstain IS NOT NULL)))))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_outcome_kind_check"), "((outcome_kind = ANY (ARRAY['APPROVED'::text, 'APPROVED_WITH_CONDITIONS'::text, 'REJECTED'::text, 'DEFERRED'::text, 'RETURNED'::text, 'REFERRED'::text, 'NOTED'::text, 'WITHDRAWN'::text])))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_outcome_label_check"), "(((char_length(outcome_label) >= 1) AND (char_length(outcome_label) <= 200)))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_reason_check"), "(((char_length(reason) >= 1) AND (char_length(reason) <= 500)))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_refer_reason_check"), "(((char_length(refer_reason) >= 1) AND (char_length(refer_reason) <= 500)))", true),
+        Internal.createCheck(this, DSL.name("minutes_decision_entry_secret_check"), "(((NOT secret_ballot) OR ((vote_id IS NOT NULL) AND (dissent = '[]'::jsonb) AND (cardinality(abstentions) = 0))))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_seq_check"), "((seq >= 1))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_text_check"), "(((char_length(text) >= 1) AND (char_length(text) <= 4000)))", true),
-        Internal.createCheck(this, DSL.name("minutes_decision_entry_vote_mode_check"), "((vote_mode = ANY (ARRAY['CONSENSUS'::text, 'VOTE'::text])))", true),
+        Internal.createCheck(this, DSL.name("minutes_decision_entry_vote_mode_check"), "((vote_mode = ANY (ARRAY['CONSENSUS'::text, 'VOTE'::text, 'ELECTRONIC'::text])))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_votes_abstain_check"), "((votes_abstain >= 0))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_votes_against_check"), "((votes_against >= 0))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_votes_for_check"), "((votes_for >= 0))", true)

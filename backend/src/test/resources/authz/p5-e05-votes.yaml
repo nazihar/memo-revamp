@@ -37,6 +37,11 @@ endpoints:
     rule: signedIn
     headers: { Idempotency-Key: "{random}", If-Match: "\"0\"" }
     recusal: { recused: 404, awaiting: 404, recusedSecretary: 403, recusedChair: 404 }
+  - endpoint: "POST /api/v1/votes/{voteId}/casting"
+    rule: signedIn
+    body: { choice: "FOR" }
+    headers: { Idempotency-Key: "{random}", If-Match: "\"0\"" }
+    recusal: { recused: 404, awaiting: 404, recusedSecretary: 404, recusedChair: 404 }
   - endpoint: "POST /api/v1/votes/{voteId}/cancel"
     rule: signedIn
     body: { reason: "The motion was worded wrongly" }

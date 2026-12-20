@@ -36,6 +36,7 @@ class Ballots(
     private val store: BallotStore,
     private val voters: ItemVoters,
     private val audit: VoteAudit,
+    private val notifier: VoteNotifier,
     private val stepUp: StepUpCheck,
     private val security: SecuritySettings,
     private val clock: Clock,
@@ -66,7 +67,7 @@ class Ballots(
     /**
      * A ballot the secretary records for [input]'s member (a show of hands, by phone, email or paper; design §3): open ballots
      * only (409 `SECRET_BALLOT`), where the type allows it (409 `ON_BEHALF_NOT_ALLOWED`), for an eligible member who has not
-     * voted, with the recorder's fresh step-up.
+     * voted, with the recorder's fresh step-up. The member is told at once (BALLOT_RECORDED_FOR_YOU, by email too).
      */
     fun onBehalf(
         voteId: UUID,
@@ -95,7 +96,7 @@ class Ballots(
         stepUp.require(window())
         val row =
             BallotRow(voteId, seat, input.userId, standing.forUserId, input.choice, now(), input.how, recorder, note, stepUp.provenAt())
-        return insert(vote, row)
+        return insert(vote, row).also { notifier.recordedFor(vote, it) }
     }
 
     private fun insert(

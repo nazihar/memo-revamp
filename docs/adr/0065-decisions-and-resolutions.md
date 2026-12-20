@@ -124,4 +124,4 @@ Chosen options A1, B2 and C1.
   - they are numbered and released when the circulation ends, and are final at once;
   - `MEETING_NUMBER` renders as `C{n}`.
 
-Migration `minutes/V9__electronic_votes.sql` (expand).
+Migration `minutes/V9__electronic_votes.sql` (expand). As built for meetings (E05 T4): the entry also keeps the chair's casting vote (`casting`), beside the counts and never in them; a database trigger refuses a correction that changes the vote's fields; the circulations' nullable `snapshot_id` waits for them (T6, T7).

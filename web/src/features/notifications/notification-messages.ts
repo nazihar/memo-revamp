@@ -282,6 +282,8 @@ const kindsWithValues = defineMessages<{
   actionSentBack: { committee: string; reference: string; date: string }
   actionUpdateRequested: { committee: string; reference: string; deadline: string; when: string }
   voteCancelledByRecusal: { committee: string; date: string }
+  voteResult: { committee: string; date: string }
+  ballotRecordedForYou: { committee: string; date: string }
 }>({
   signInAlert: { id: 'notificationKinds.signInAlert', defaultMessage: 'New sign-in to your account from {device}' },
   roleGranted: { id: 'notificationKinds.roleGranted', defaultMessage: 'You were given the role {role}' },
@@ -598,6 +600,15 @@ const kindsWithValues = defineMessages<{
     defaultMessage:
       'A vote at the meeting of {committee} on {date} was cancelled: someone who had voted declared an interest. Open the vote again',
   },
+  voteResult: {
+    id: 'notificationKinds.voteResult',
+    defaultMessage: 'A vote at the meeting of {committee} on {date} has closed. See the result',
+  },
+  ballotRecordedForYou: {
+    id: 'notificationKinds.ballotRecordedForYou',
+    defaultMessage:
+      'The secretary recorded your vote at the meeting of {committee} on {date}. If you did not give it, tell the secretary at once',
+  },
 })
 
 const kinds = defineMessages({
@@ -892,6 +903,10 @@ export function notificationText(intl: IntlShape, kind: string, params: Record<s
       })
     case 'VOTE_CANCELLED_BY_RECUSAL':
       return intl.formatMessage(kindsWithValues.voteCancelledByRecusal, meetingValues(params))
+    case 'VOTE_RESULT':
+      return intl.formatMessage(kindsWithValues.voteResult, meetingValues(params))
+    case 'BALLOT_RECORDED_FOR_YOU':
+      return intl.formatMessage(kindsWithValues.ballotRecordedForYou, meetingValues(params))
     case 'PASSWORD_CHANGED':
       return intl.formatMessage(kinds.passwordChanged)
     case 'MFA_RESET':

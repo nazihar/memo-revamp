@@ -154,7 +154,7 @@ const decision: DecisionResponse = {
   ratificationRequired: false,
   viewerRecused: false,
   version: 3,
-  vote: { mode: 'CONSENSUS' },
+  vote: { mode: 'CONSENSUS', secretBallot: false },
   dissent: [],
   abstentions: [],
   tookNoPart: [],

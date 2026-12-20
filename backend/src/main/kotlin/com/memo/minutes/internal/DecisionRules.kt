@@ -276,7 +276,7 @@ object DecisionChecks {
                 namedProblems(dissent, abstentions)
         if (outcome == null || problems.isNotEmpty()) return null to problems
         val kind = outcome.kind
-        val vote = input.voteMode == VoteMode.VOTE
+        val vote = input.voteMode != VoteMode.CONSENSUS
         return DecisionContent(
             outcome = outcome,
             text = text,

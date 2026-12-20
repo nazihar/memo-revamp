@@ -1,0 +1,109 @@
+package com.memo.voting.internal
+
+import com.memo.forum.ForumRole
+import com.memo.forum.OutcomeKind
+import com.memo.forum.PassOutcome
+import com.memo.forum.PassResult
+import com.memo.forum.PassRule
+import com.memo.forum.PassRules
+import com.memo.forum.Tally
+import com.memo.meeting.ItemElectorate
+import com.memo.meeting.QuorumSnapshot
+import com.memo.minutes.CastingVote
+import com.memo.minutes.VoteDecision
+import java.util.UUID
+
+/**
+ * From ballots to a result and from a result to the decision (ADR-0076; ADR-0065 amended), pure:
+ *  - the tally: the ballots counted under the rule copied at open, over the base of design §1.2;
+ *  - who gives the chair's casting vote on a tie: the chair, or the vice-chair presiding, eligible for the item now;
+ *  - what the result decides: the motion's outcome if carried; REJECTED if not carried and the motion says REJECT; nothing
+ *    otherwise (NO_DECISION, so another motion may follow);
+ *  - the decision's people: for an open ballot, who voted against (named as dissenting) and who abstained; a secret ballot
+ *    names nobody.
+ */
+object VoteOutcomes {
+    /** [cast] counted under [rule] over the base of [electorate] (the seats eligible now, or in office, plus every seat that voted). */
+    fun tally(
+        rule: PassRule,
+        cast: List<BallotRow>,
+        electorate: ItemElectorate,
+    ): Pair<VoteTally, PassResult> {
+        val eligible = Eligibility.base(rule.base, electorate, cast.map { it.seatMemberId }.toSet())
+        val counts =
+            Tally(
+                votesFor = cast.count { it.choice == BallotChoice.FOR },
+                votesAgainst = cast.count { it.choice == BallotChoice.AGAINST },
+                votesAbstain = cast.count { it.choice == BallotChoice.ABSTAIN },
+            )
+        val passed = PassRules.evaluate(rule, counts, eligible.size)
+        val tally =
+            VoteTally(
+                votesFor = counts.votesFor,
+                votesAgainst = counts.votesAgainst,
+                votesAbstain = counts.votesAbstain,
+                base = passed.base,
+                needed = passed.needed,
+                tie = passed.tie,
+                eligible = eligible.sortedBy { it.toString() },
+            )
+        return tally to passed
+    }
+
+    /**
+     * Who gives the casting vote on the item now (model articles art 13; design §3): the chair if they may vote on it (present,
+     * not stepped out, neither recused nor staying without a vote), else the vice-chair presiding in their place on the same
+     * terms; null when neither may.
+     */
+    fun presiding(electorate: ItemElectorate): UUID? =
+        listOf(ForumRole.CHAIR, ForumRole.VICE_CHAIR)
+            .mapNotNull { role -> electorate.roster.firstOrNull { it.role == role }?.holderId }
+            .firstOrNull { Eligibility.of(it, electorate).eligible }
+
+    /** What [outcome] decides under [motion]: its outcome if carried, REJECTED for a motion saying REJECT, else nothing. */
+    fun decides(
+        motion: Motion,
+        outcome: PassOutcome,
+    ): OutcomeKind? =
+        when {
+            outcome == PassOutcome.CARRIED -> motion.carriedOutcome
+            outcome == PassOutcome.NOT_CARRIED && motion.notCarried == NotCarried.REJECT -> OutcomeKind.REJECTED
+            else -> null
+        }
+
+    /**
+     * The decision [vote]'s [result] writes as [kind] with [cast] and the item's [snapshot]: the motion's wording, and its
+     * conditions and validity when it was carried; the counts; for an open ballot the people voting against and abstaining.
+     */
+    fun decision(
+        vote: VoteRow,
+        kind: OutcomeKind,
+        result: VoteResult,
+        cast: List<BallotRow>,
+        snapshot: QuorumSnapshot,
+        returnMinutesToDraft: Boolean,
+    ): VoteDecision {
+        val carried = result.outcome == PassOutcome.CARRIED
+        val named = { choice: BallotChoice ->
+            if (vote.motion.secret) emptyList() else cast.filter { it.choice == choice }.map { it.userId }
+        }
+        return VoteDecision(
+            voteId = vote.id,
+            itemId = vote.itemId,
+            outcome = kind,
+            text = vote.motion.text,
+            conditions = if (carried) vote.motion.conditions else emptyList(),
+            validUntil = vote.motion.validUntil.takeIf { carried },
+            votesFor = result.votesFor,
+            votesAgainst = result.votesAgainst,
+            votesAbstain = result.votesAbstain,
+            against = named(BallotChoice.AGAINST),
+            abstaining = named(BallotChoice.ABSTAIN),
+            voters = cast.map { it.userId }.toSet(),
+            secret = vote.motion.secret,
+            casting = result.casting?.let { CastingVote.valueOf(it.name) },
+            snapshot = snapshot,
+            returnMinutesToDraft = returnMinutesToDraft,
+        )
+    }
+}

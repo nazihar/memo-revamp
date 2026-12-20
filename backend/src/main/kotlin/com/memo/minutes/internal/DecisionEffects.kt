@@ -35,6 +35,11 @@ class DecisionEffects(
                 "quorate" to snapshot.quorate,
                 "override" to (snapshot.override != null),
                 "voteMode" to entry.voteMode.name,
+                // Phase 5 E05: written by an electronic vote (its counts and names are the vote's), or by hand.
+                "source" to if (entry.voteId == null) "HAND" else "VOTE",
+                "voteId" to entry.voteId?.toString(),
+                "secretBallot" to entry.secretBallot,
+                "casting" to entry.casting?.name,
                 "votes" to mapOf("for" to entry.votesFor, "against" to entry.votesAgainst, "abstain" to entry.votesAbstain),
                 "dissent" to entry.dissent.map { it.userId.toString() },
                 "abstentions" to entry.abstentions.map { it.toString() },

@@ -883,6 +883,10 @@ export type CancelRequest = {
     reason?: string | null;
 };
 
+export type CastingRequest = {
+    choice: 'FOR' | 'AGAINST' | 'ABSTAIN';
+};
+
 export type CatalogueAttribute = {
     name: string;
     type: string;
@@ -1291,7 +1295,7 @@ export type DecisionRequest = {
     returnMinutesToDraft?: boolean;
     text?: string | null;
     validUntil?: string | null;
-    voteMode?: 'CONSENSUS' | 'VOTE';
+    voteMode?: 'CONSENSUS' | 'VOTE' | 'ELECTRONIC';
     votesAbstain?: number | null;
     votesAgainst?: number | null;
     votesFor?: number | null;
@@ -1392,7 +1396,10 @@ export type DecisionSearchView = {
 };
 
 export type DecisionVoteResponse = {
-    mode: 'CONSENSUS' | 'VOTE';
+    casting?: 'FOR' | 'AGAINST';
+    mode: 'CONSENSUS' | 'VOTE' | 'ELECTRONIC';
+    secretBallot: boolean;
+    voteId?: string | null;
     votesAbstain?: number | null;
     votesAgainst?: number | null;
     votesFor?: number | null;
@@ -6064,8 +6071,14 @@ export type VoteCancelResponse = {
     reason?: string | null;
 };
 
+export type VoteCloseRequest = {
+    overrideReason?: string | null;
+    returnMinutesToDraft?: boolean;
+};
+
 export type VoteMeResponse = {
     ballot?: MyBallotResponse | null;
+    casting: boolean;
     eligible: boolean;
     reason?: 'RECUSED' | 'NOT_VOTING' | 'NOT_PRESENT' | 'STEPPED_OUT' | 'NON_VOTING_SEAT' | 'NO_SEAT' | 'SEAT_TAKEN';
     seatVoted: boolean;
@@ -6107,6 +6120,7 @@ export type VoteResponse = {
     rule?: PassRule | null;
     secret: boolean;
     state: 'PREPARED' | 'OPEN' | 'AWAITING_CASTING_VOTE' | 'CLOSED' | 'CANCELLED';
+    tie?: VoteTieResponse | null;
     validUntil?: string | null;
     version: number;
     warnings: Array<string>;
@@ -6115,11 +6129,22 @@ export type VoteResponse = {
 export type VoteResultResponse = {
     ballots?: Array<ResultBallotResponse> | null;
     base: number;
+    casting?: 'FOR' | 'AGAINST' | 'ABSTAIN';
     closedAt: string;
+    decisionId?: string | null;
     eligible: number;
     needed: number;
     outcome: 'CARRIED' | 'NOT_CARRIED' | 'NO_QUORUM';
     tie: boolean;
+    votesAbstain: number;
+    votesAgainst: number;
+    votesFor: number;
+};
+
+export type VoteTieResponse = {
+    base: number;
+    chairId?: string | null;
+    needed: number;
     votesAbstain: number;
     votesAgainst: number;
     votesFor: number;
@@ -15849,8 +15874,30 @@ export type CancelVoteResponses = {
 
 export type CancelVoteResponse = CancelVoteResponses[keyof CancelVoteResponses];
 
+export type CastCastingVoteData = {
+    body: CastingRequest;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        voteId: string;
+    };
+    query?: never;
+    url: '/api/v1/votes/{voteId}/casting';
+};
+
+export type CastCastingVoteResponses = {
+    /**
+     * OK
+     */
+    200: VoteResponse;
+};
+
+export type CastCastingVoteResponse = CastCastingVoteResponses[keyof CastCastingVoteResponses];
+
 export type CloseVoteData = {
-    body?: never;
+    body?: VoteCloseRequest;
     headers: {
         'Idempotency-Key': string;
         'If-Match'?: string;

@@ -1,12 +1,13 @@
 package com.memo.voting.internal
 
-import com.memo.forum.PassRules
-import com.memo.forum.Tally
+import com.memo.forum.TieRule
 import com.memo.meeting.DeclarationChanged
 import com.memo.meeting.ItemVoters
 import com.memo.meeting.MeetingChange
 import com.memo.meeting.MeetingChanged
 import com.memo.meeting.MeetingItems
+import com.memo.meeting.Meetings
+import com.memo.meeting.QuorumSnapshots
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
 import java.time.Clock
@@ -17,8 +18,8 @@ import java.util.UUID
 /**
  * How a vote ends (design §1.4):
  *  - the secretary closes an open vote: its ballots are counted under the rule copied at open, over the seats eligible now
- *    plus every seat that voted (design §1.2), and the result is set once (T4 writes the decision and adds the chair's
- *    casting vote on a tie);
+ *    plus every seat that voted (design §1.2), and the result is set once and written into the decision; a tie the chair
+ *    may decide waits for their casting vote ([CastingVotes]);
  *  - someone who had voted (or whose alternate voted for their seat) declares an interest in the item or its parent, or is
  *    ruled not to vote on it: the vote is cancelled in the declaring transaction and the secretaries are told (ADR-0076: the
  *    only safe answer for a secret ballot too);
@@ -33,46 +34,47 @@ class VoteClosing(
     private val ballots: BallotStore,
     private val voters: ItemVoters,
     private val items: MeetingItems,
+    private val meetings: Meetings,
+    private val snapshots: QuorumSnapshots,
+    private val results: VoteResults,
     private val audit: VoteAudit,
     private val notifier: VoteNotifier,
     private val clock: Clock,
 ) {
-    /** Closes an open vote with its result (409 `VOTE_NOT_OPEN` otherwise). */
+    /**
+     * Closes an open vote (409 `VOTE_NOT_OPEN` otherwise): its ballots are counted under the rule copied at open over the base
+     * of design §1.2. A tie where the type gives the chair a casting vote, and the chair (or the vice-chair presiding) may
+     * vote on the item, waits for it (AWAITING_CASTING_VOTE) with the item's quorum snapshot taken now; any other result is
+     * set once and written into the decision ([VoteResults]). [input]'s override reason records a decision on an item not
+     * quorate where the type allows it (to be ratified). The meeting row is locked before the vote row, as a cancelled
+     * meeting's are.
+     */
     fun close(
         voteId: UUID,
         version: Long,
+        input: CloseInput = CloseInput(),
     ): VoteRow {
-        val scene = scenes.managed(voteId, VoteLock.UPDATE)
-        val vote = scene.vote
+        val seen = scenes.managed(voteId)
+        meetings.locked(seen.vote.meetingId)
+        val vote = store.find(voteId, VoteLock.UPDATE) ?: throw VoteNotFoundException()
+        val scene = seen.copy(vote = vote)
         VoteRules.next(vote.state, VoteAction.CLOSE)
         requireVersion(vote, version)
+        val (reason, problem) = VoteRules.text("overrideReason", input.overrideReason, required = false)
+        requireNoProblems(listOfNotNull(problem))
         val rule = checkNotNull(vote.rule) { "an open vote has its rule" }
         val cast = ballots.ofVote(voteId)
         val electorate = voters.of(vote)
-        val eligible = Eligibility.base(rule.base, electorate, cast.map { it.seatMemberId }.toSet())
-        val tally =
-            Tally(
-                votesFor = cast.count { it.choice == BallotChoice.FOR },
-                votesAgainst = cast.count { it.choice == BallotChoice.AGAINST },
-                votesAbstain = cast.count { it.choice == BallotChoice.ABSTAIN },
-            )
-        val passed = PassRules.evaluate(rule, tally, eligible.size)
-        val result =
-            VoteResult(
-                outcome = passed.outcome,
-                votesFor = tally.votesFor,
-                votesAgainst = tally.votesAgainst,
-                votesAbstain = tally.votesAbstain,
-                base = passed.base,
-                needed = passed.needed,
-                tie = passed.tie,
-                eligible = eligible.sortedBy { it.toString() },
-                closedBy = actor(),
-                closedAt = now(),
-            )
-        requireUpdated(store.close(voteId, version, result), voteId, version)
-        audit.closed(vote, result)
-        return checkNotNull(store.find(voteId))
+        val (tally, passed) = VoteOutcomes.tally(rule, cast, electorate)
+        if (passed.tie && rule.tie == TieRule.CHAIR_CASTING && VoteOutcomes.presiding(electorate) != null) {
+            VoteRules.next(vote.state, VoteAction.CLOSE_TIED)
+            val snapshot = snapshots.take(vote.meetingId, vote.itemId, null, reason)
+            requireUpdated(store.tie(voteId, version, tally, snapshot.id), voteId, version)
+            audit.tied(vote, tally)
+            return checkNotNull(store.find(voteId))
+        }
+        val result = VoteResult.of(passed.outcome, tally, actor(), now())
+        return results.close(scene, result, cast, null, reason, input.returnMinutesToDraft)
     }
 
     /**

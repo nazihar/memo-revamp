@@ -207,7 +207,7 @@ const decision = (itemId: string, extra: Partial<DecisionResponse> = {}): Decisi
   ratificationRequired: false,
   viewerRecused: false,
   version: 3,
-  vote: { mode: 'VOTE', votesFor: 3, votesAgainst: 1, votesAbstain: 0 },
+  vote: { mode: 'VOTE', votesFor: 3, votesAgainst: 1, votesAbstain: 0, secretBallot: false },
   dissent: [{ person: { id: 'u4', name: 'S. Ali' }, reason: 'Sector outlook' }],
   abstentions: [],
   tookNoPart: [{ id: 'u2', name: 'Demo Director' }],

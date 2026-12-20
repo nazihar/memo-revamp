@@ -132,25 +132,38 @@ class VoteStore(
                 .set(VOTING_VOTE.OPENED_AT, utc(at))
         }
 
-    /** Closes an open vote with its [result], once. */
+    /**
+     * Closes a vote open (or waiting for the chair's casting vote, [from]) with its [result], once, and the quorum snapshot
+     * and decision it was taken with (T4).
+     */
     fun close(
         id: UUID,
         version: Long,
         result: VoteResult,
+        from: VoteState = VoteState.OPEN,
+        snapshotId: UUID? = null,
+        decisionId: UUID? = null,
     ): Boolean =
-        update(id, version, VoteState.OPEN) {
-            it
-                .set(VOTING_VOTE.STATE, VoteState.CLOSED.name)
+        update(id, version, from) {
+            tallied(it.set(VOTING_VOTE.STATE, VoteState.CLOSED.name), result.tally)
                 .set(VOTING_VOTE.RESULT, result.outcome.name)
-                .set(VOTING_VOTE.VOTES_FOR, result.votesFor)
-                .set(VOTING_VOTE.VOTES_AGAINST, result.votesAgainst)
-                .set(VOTING_VOTE.VOTES_ABSTAIN, result.votesAbstain)
-                .set(VOTING_VOTE.BASE, result.base)
-                .set(VOTING_VOTE.NEEDED, result.needed)
-                .set(VOTING_VOTE.TIE, result.tie)
-                .set(VOTING_VOTE.ELIGIBLE, result.eligible.toTypedArray<UUID?>())
+                .set(VOTING_VOTE.CASTING, result.casting?.name)
                 .set(VOTING_VOTE.CLOSED_BY, result.closedBy)
                 .set(VOTING_VOTE.CLOSED_AT, utc(result.closedAt))
+                .set(VOTING_VOTE.SNAPSHOT_ID, snapshotId)
+                .set(VOTING_VOTE.DECISION_ID, decisionId)
+        }
+
+    /** An open vote tied: it waits for the chair's casting vote with its [tally] and the item's quorum [snapshotId] (T4). */
+    fun tie(
+        id: UUID,
+        version: Long,
+        tally: VoteTally,
+        snapshotId: UUID,
+    ): Boolean =
+        update(id, version, VoteState.OPEN) {
+            tallied(it.set(VOTING_VOTE.STATE, VoteState.AWAITING_CASTING_VOTE.name), tally)
+                .set(VOTING_VOTE.SNAPSHOT_ID, snapshotId)
         }
 
     /** Cancels a vote in [from] (an active state). */
@@ -181,52 +194,83 @@ class VoteStore(
             .where(VOTING_VOTE.ID.eq(id), VOTING_VOTE.VERSION.eq(version), VOTING_VOTE.STATE.eq(state.name))
             .execute() == 1
 
-    private fun VotingVoteRecord.row() =
-        VoteRow(
-            id = id,
-            kind = VoteKind.valueOf(kind),
-            form = VoteForm.valueOf(form),
-            forumId = forumId,
-            meetingId = meetingId,
-            itemId = itemId,
-            state = VoteState.valueOf(state),
-            motion =
-                Motion(
-                    text = motionText,
-                    carriedOutcome = OutcomeKind.valueOf(carriedOutcome),
-                    conditions = conditions.orEmpty().filterNotNull(),
-                    validUntil = validUntil,
-                    notCarried = NotCarried.valueOf(notCarried),
-                    secret = secret == true,
-                ),
-            rule = rule?.let { json.readValue(it.data(), PassRule::class.java) },
-            deadlineAt = deadlineAt?.toInstant(),
-            result = result?.let { result(PassOutcome.valueOf(it)) },
-            preparedBy = preparedBy,
-            preparedAt = preparedAt.toInstant(),
-            openedBy = openedBy,
-            openedAt = openedAt?.toInstant(),
-            cancel =
-                cancelKind?.let {
-                    VoteCancel(CancelKind.valueOf(it), cancelReason, cancelledFor, cancelledBy, checkNotNull(cancelledAt).toInstant())
-                },
-            version = checkNotNull(version),
-        )
-
-    /** The result columns, set together (the table's check). */
-    private fun VotingVoteRecord.result(outcome: PassOutcome) =
-        VoteResult(
-            outcome = outcome,
-            votesFor = checkNotNull(votesFor),
-            votesAgainst = checkNotNull(votesAgainst),
-            votesAbstain = checkNotNull(votesAbstain),
-            base = checkNotNull(base),
-            needed = checkNotNull(needed),
-            tie = tie == true,
-            eligible = eligible.orEmpty().filterNotNull(),
-            closedBy = closedBy,
-            closedAt = checkNotNull(closedAt).toInstant(),
-        )
+    private fun VotingVoteRecord.row() = voteRow(this, rule?.let { json.readValue(it.data(), PassRule::class.java) })
 }
 
 private fun utc(at: Instant): OffsetDateTime = at.atOffset(ZoneOffset.UTC)
+
+private fun tallied(
+    step: org.jooq.UpdateSetMoreStep<VotingVoteRecord>,
+    tally: VoteTally,
+): org.jooq.UpdateSetMoreStep<VotingVoteRecord> =
+    step
+        .set(VOTING_VOTE.VOTES_FOR, tally.votesFor)
+        .set(VOTING_VOTE.VOTES_AGAINST, tally.votesAgainst)
+        .set(VOTING_VOTE.VOTES_ABSTAIN, tally.votesAbstain)
+        .set(VOTING_VOTE.BASE, tally.base)
+        .set(VOTING_VOTE.NEEDED, tally.needed)
+        .set(VOTING_VOTE.TIE, tally.tie)
+        .set(VOTING_VOTE.ELIGIBLE, tally.eligible.toTypedArray<UUID?>())
+
+private fun voteRow(
+    r: VotingVoteRecord,
+    rule: PassRule?,
+): VoteRow {
+    val tally = tally(r)
+    return VoteRow(
+        id = r.id,
+        kind = VoteKind.valueOf(r.kind),
+        form = VoteForm.valueOf(r.form),
+        forumId = r.forumId,
+        meetingId = r.meetingId,
+        itemId = r.itemId,
+        state = VoteState.valueOf(r.state),
+        motion =
+            Motion(
+                text = r.motionText,
+                carriedOutcome = OutcomeKind.valueOf(r.carriedOutcome),
+                conditions = r.conditions.orEmpty().filterNotNull(),
+                validUntil = r.validUntil,
+                notCarried = NotCarried.valueOf(r.notCarried),
+                secret = r.secret == true,
+            ),
+        rule = rule,
+        deadlineAt = r.deadlineAt?.toInstant(),
+        result =
+            r.result?.let {
+                VoteResult.of(
+                    PassOutcome.valueOf(it),
+                    checkNotNull(tally) { "a closed vote has its tally (the table's check)" },
+                    r.closedBy,
+                    checkNotNull(r.closedAt).toInstant(),
+                    r.casting?.let(BallotChoice::valueOf),
+                )
+            },
+        preparedBy = r.preparedBy,
+        preparedAt = r.preparedAt.toInstant(),
+        openedBy = r.openedBy,
+        openedAt = r.openedAt?.toInstant(),
+        cancel =
+            r.cancelKind?.let {
+                VoteCancel(CancelKind.valueOf(it), r.cancelReason, r.cancelledFor, r.cancelledBy, checkNotNull(r.cancelledAt).toInstant())
+            },
+        version = checkNotNull(r.version),
+        tally = tally,
+        snapshotId = r.snapshotId,
+        decisionId = r.decisionId,
+    )
+}
+
+/** The tally's columns, set together (the table's check): on a tie waiting for the chair, and at close. */
+private fun tally(r: VotingVoteRecord): VoteTally? =
+    r.votesFor?.let {
+        VoteTally(
+            votesFor = it,
+            votesAgainst = checkNotNull(r.votesAgainst),
+            votesAbstain = checkNotNull(r.votesAbstain),
+            base = checkNotNull(r.base),
+            needed = checkNotNull(r.needed),
+            tie = r.tie == true,
+            eligible = r.eligible.orEmpty().filterNotNull(),
+        )
+    }

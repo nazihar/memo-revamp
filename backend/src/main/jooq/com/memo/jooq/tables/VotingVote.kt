@@ -216,6 +216,11 @@ open class VotingVote(
     val DECISION_ID: TableField<VotingVoteRecord, UUID?> = createField(DSL.name("decision_id"), SQLDataType.UUID, this, "")
 
     /**
+     * The column <code>memo.voting_vote.snapshot_id</code>.
+     */
+    val SNAPSHOT_ID: TableField<VotingVoteRecord, UUID?> = createField(DSL.name("snapshot_id"), SQLDataType.UUID, this, "")
+
+    /**
      * The column <code>memo.voting_vote.wrapped_key</code>.
      */
     val WRAPPED_KEY: TableField<VotingVoteRecord, ByteArray?> = createField(DSL.name("wrapped_key"), SQLDataType.BLOB, this, "")
@@ -359,17 +364,22 @@ open class VotingVote(
         Internal.createCheck(this, DSL.name("voting_vote_casting_check"), "((casting = ANY (ARRAY['FOR'::text, 'AGAINST'::text])))", true),
         Internal.createCheck(this, DSL.name("voting_vote_check"), "(((kind = 'MEETING'::text) = (form = 'MOTION'::text)))", true),
         Internal.createCheck(this, DSL.name("voting_vote_check1"), "(((kind = 'CIRCULATION'::text) OR (deadline_at IS NULL)))", true),
-        Internal.createCheck(this, DSL.name("voting_vote_check10"), "(((decision_id IS NULL) OR (state = 'CLOSED'::text)))", true),
-        Internal.createCheck(this, DSL.name("voting_vote_check11"), "(((wrapped_key IS NULL) OR (secret AND (state = ANY (ARRAY['OPEN'::text, 'AWAITING_CASTING_VOTE'::text])))))", true),
-        Internal.createCheck(this, DSL.name("voting_vote_check12"), "(((wrapped_key IS NULL) = (kek_id IS NULL)))", true),
+        Internal.createCheck(this, DSL.name("voting_vote_check10"), "(((snapshot_id IS NULL) OR (votes_for IS NOT NULL)))", true),
+        Internal.createCheck(this, DSL.name("voting_vote_check11"), "((((state = 'CANCELLED'::text) = (cancel_kind IS NOT NULL)) AND ((cancel_kind IS NULL) = (cancelled_at IS NULL))))", true),
+        Internal.createCheck(this, DSL.name("voting_vote_check12"), "(((cancel_kind = 'BY_OFFICER'::text) = (cancel_reason IS NOT NULL)))", true),
+        Internal.createCheck(this, DSL.name("voting_vote_check13"), "(((cancel_kind = 'VOTER_DECLARED'::text) = (cancelled_for IS NOT NULL)))", true),
+        Internal.createCheck(this, DSL.name("voting_vote_check14"), "(((casting IS NULL) OR (state = 'CLOSED'::text)))", true),
+        Internal.createCheck(this, DSL.name("voting_vote_check15"), "(((decision_id IS NULL) OR (state = 'CLOSED'::text)))", true),
+        Internal.createCheck(this, DSL.name("voting_vote_check16"), "(((wrapped_key IS NULL) OR (secret AND (state = ANY (ARRAY['OPEN'::text, 'AWAITING_CASTING_VOTE'::text])))))", true),
+        Internal.createCheck(this, DSL.name("voting_vote_check17"), "(((wrapped_key IS NULL) = (kek_id IS NULL)))", true),
         Internal.createCheck(this, DSL.name("voting_vote_check2"), "(((state = ANY (ARRAY['OPEN'::text, 'AWAITING_CASTING_VOTE'::text, 'CLOSED'::text])) <= ((opened_at IS NOT NULL) AND (rule IS NOT NULL))))", true),
         Internal.createCheck(this, DSL.name("voting_vote_check3"), "((((opened_at IS NULL) = (opened_by IS NULL)) OR (kind = 'CIRCULATION'::text)))", true),
         Internal.createCheck(this, DSL.name("voting_vote_check4"), "(((state = 'CLOSED'::text) = (result IS NOT NULL)))", true),
-        Internal.createCheck(this, DSL.name("voting_vote_check5"), "((((result IS NULL) = (votes_for IS NULL)) AND ((result IS NULL) = (votes_against IS NULL)) AND ((result IS NULL) = (votes_abstain IS NULL)) AND ((result IS NULL) = (base IS NULL)) AND ((result IS NULL) = (needed IS NULL)) AND ((result IS NULL) = (tie IS NULL)) AND ((result IS NULL) = (eligible IS NULL)) AND ((result IS NULL) = (closed_at IS NULL))))", true),
-        Internal.createCheck(this, DSL.name("voting_vote_check6"), "((((state = 'CANCELLED'::text) = (cancel_kind IS NOT NULL)) AND ((cancel_kind IS NULL) = (cancelled_at IS NULL))))", true),
-        Internal.createCheck(this, DSL.name("voting_vote_check7"), "(((cancel_kind = 'BY_OFFICER'::text) = (cancel_reason IS NOT NULL)))", true),
-        Internal.createCheck(this, DSL.name("voting_vote_check8"), "(((cancel_kind = 'VOTER_DECLARED'::text) = (cancelled_for IS NOT NULL)))", true),
-        Internal.createCheck(this, DSL.name("voting_vote_check9"), "(((casting IS NULL) OR (state = 'CLOSED'::text)))", true),
+        Internal.createCheck(this, DSL.name("voting_vote_check5"), "(((result IS NULL) = (closed_at IS NULL)))", true),
+        Internal.createCheck(this, DSL.name("voting_vote_check6"), "((((votes_for IS NULL) = (votes_against IS NULL)) AND ((votes_for IS NULL) = (votes_abstain IS NULL)) AND ((votes_for IS NULL) = (base IS NULL)) AND ((votes_for IS NULL) = (needed IS NULL)) AND ((votes_for IS NULL) = (tie IS NULL)) AND ((votes_for IS NULL) = (eligible IS NULL))))", true),
+        Internal.createCheck(this, DSL.name("voting_vote_check7"), "(((result IS NULL) OR (votes_for IS NOT NULL)))", true),
+        Internal.createCheck(this, DSL.name("voting_vote_check8"), "(((state <> ALL (ARRAY['PREPARED'::text, 'OPEN'::text])) OR (votes_for IS NULL)))", true),
+        Internal.createCheck(this, DSL.name("voting_vote_check9"), "(((state <> 'AWAITING_CASTING_VOTE'::text) OR (tie IS TRUE)))", true),
         Internal.createCheck(this, DSL.name("voting_vote_conditions_check"), "((cardinality(conditions) <= 20))", true),
         Internal.createCheck(this, DSL.name("voting_vote_eligible_check"), "((cardinality(eligible) <= 500))", true),
         Internal.createCheck(this, DSL.name("voting_vote_form_check"), "((form = ANY (ARRAY['MOTION'::text, 'CIRCULAR_RESOLUTION'::text, 'APPROVAL'::text, 'WRITTEN_CONSENT'::text])))", true),

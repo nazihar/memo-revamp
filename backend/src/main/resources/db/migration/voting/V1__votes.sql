@@ -35,7 +35,10 @@ CREATE TABLE voting_vote (
     eligible        uuid[]      CHECK (cardinality(eligible) <= 500),
     casting         text        CHECK (casting IN ('FOR', 'AGAINST')),
     decision_id     uuid,
-    wrapped_key     bytea       CHECK (octet_length(wrapped_key) <= 512),
+    -- The item's quorum snapshot (ADR-0064) taken when the vote closed for a decision, or tied for the chair's casting
+    -- vote: the decision is taken with it (T4).
+    snapshot_id     uuid,
+    wrapped_key    bytea       CHECK (octet_length(wrapped_key) <= 512),
     kek_id          text        CHECK (char_length(kek_id) BETWEEN 1 AND 200),
     prepared_by     uuid        NOT NULL,
     prepared_at     timestamptz NOT NULL,
@@ -53,14 +56,20 @@ CREATE TABLE voting_vote (
     -- A meeting's votes are motions without a deadline; a circulation's take theirs when circulated (T6, T7).
     CHECK ((kind = 'MEETING') = (form = 'MOTION')),
     CHECK (kind = 'CIRCULATION' OR deadline_at IS NULL),
-    -- Opened: the rule and who opened it; closed: the result, its counts and the eligible seats, once.
+    -- Opened: the rule and who opened it; closed: the result, once.
     CHECK ((state IN ('OPEN', 'AWAITING_CASTING_VOTE', 'CLOSED')) <= (opened_at IS NOT NULL AND rule IS NOT NULL)),
     CHECK ((opened_at IS NULL) = (opened_by IS NULL) OR kind = 'CIRCULATION'),
     CHECK ((state = 'CLOSED') = (result IS NOT NULL)),
-    CHECK ((result IS NULL) = (votes_for IS NULL) AND (result IS NULL) = (votes_against IS NULL)
-           AND (result IS NULL) = (votes_abstain IS NULL) AND (result IS NULL) = (base IS NULL)
-           AND (result IS NULL) = (needed IS NULL) AND (result IS NULL) = (tie IS NULL)
-           AND (result IS NULL) = (eligible IS NULL) AND (result IS NULL) = (closed_at IS NULL)),
+    CHECK ((result IS NULL) = (closed_at IS NULL)),
+    -- The tally (the counts, base, needed, tie and the eligible seats) is set together and once: when the vote closes, or
+    -- when it ties and waits for the chair's casting vote (T4). A prepared or open vote has none; a closed one has one.
+    CHECK ((votes_for IS NULL) = (votes_against IS NULL) AND (votes_for IS NULL) = (votes_abstain IS NULL)
+           AND (votes_for IS NULL) = (base IS NULL) AND (votes_for IS NULL) = (needed IS NULL)
+           AND (votes_for IS NULL) = (tie IS NULL) AND (votes_for IS NULL) = (eligible IS NULL)),
+    CHECK (result IS NULL OR votes_for IS NOT NULL),
+    CHECK (state NOT IN ('PREPARED', 'OPEN') OR votes_for IS NULL),
+    CHECK (state <> 'AWAITING_CASTING_VOTE' OR tie IS TRUE),
+    CHECK (snapshot_id IS NULL OR votes_for IS NOT NULL),
     CHECK ((state = 'CANCELLED') = (cancel_kind IS NOT NULL) AND (cancel_kind IS NULL) = (cancelled_at IS NULL)),
     CHECK ((cancel_kind = 'BY_OFFICER') = (cancel_reason IS NOT NULL)),
     CHECK ((cancel_kind = 'VOTER_DECLARED') = (cancelled_for IS NOT NULL)),
@@ -137,8 +146,9 @@ CREATE POLICY tenant_isolation ON voting_reminder FOR ALL
     WITH CHECK (tenant_id = (select nullif(current_setting('app.tenant_id', true), '')::uuid));
 
 -- The second line of defence behind the guarded updates (design §6): a vote keeps its place and who prepared it; its state
--- only moves forward (§1.4); the motion changes only while prepared; the rule is set once, at open; the result once, at
--- close; a secret ballot's key is set at open and only cleared after; the version moves by one.
+-- only moves forward (§1.4); the motion changes only while prepared; the rule is set once, at open; the tally once, at
+-- close or on a tie, and the result at close; a secret ballot's key is set at open and only cleared after; the version
+-- moves by one.
 CREATE FUNCTION voting_vote_guard() RETURNS trigger
     LANGUAGE plpgsql SECURITY INVOKER
 AS $$
@@ -165,11 +175,15 @@ BEGIN
         OR (OLD.deadline_at IS NOT NULL AND NEW.deadline_at IS DISTINCT FROM OLD.deadline_at) THEN
         RAISE EXCEPTION 'vote %: the rule, the opening and the deadline are set once', OLD.id USING ERRCODE = 'check_violation';
     END IF;
-    IF OLD.result IS NOT NULL AND (NEW.result IS DISTINCT FROM OLD.result OR NEW.votes_for IS DISTINCT FROM OLD.votes_for
+    IF OLD.votes_for IS NOT NULL AND (NEW.votes_for IS DISTINCT FROM OLD.votes_for
             OR NEW.votes_against IS DISTINCT FROM OLD.votes_against OR NEW.votes_abstain IS DISTINCT FROM OLD.votes_abstain
             OR NEW.base IS DISTINCT FROM OLD.base OR NEW.needed IS DISTINCT FROM OLD.needed OR NEW.tie IS DISTINCT FROM OLD.tie
-            OR NEW.eligible IS DISTINCT FROM OLD.eligible OR NEW.casting IS DISTINCT FROM OLD.casting
-            OR NEW.closed_at IS DISTINCT FROM OLD.closed_at OR NEW.closed_by IS DISTINCT FROM OLD.closed_by) THEN
+            OR NEW.eligible IS DISTINCT FROM OLD.eligible) THEN
+        RAISE EXCEPTION 'vote %: the tally is set once', OLD.id USING ERRCODE = 'check_violation';
+    END IF;
+    IF (OLD.result IS NOT NULL AND (NEW.result IS DISTINCT FROM OLD.result OR NEW.casting IS DISTINCT FROM OLD.casting
+            OR NEW.closed_at IS DISTINCT FROM OLD.closed_at OR NEW.closed_by IS DISTINCT FROM OLD.closed_by))
+        OR (OLD.snapshot_id IS NOT NULL AND NEW.snapshot_id IS DISTINCT FROM OLD.snapshot_id) THEN
         RAISE EXCEPTION 'vote %: the result is set once', OLD.id USING ERRCODE = 'check_violation';
     END IF;
     IF OLD.cancel_kind IS NOT NULL THEN
@@ -210,6 +224,7 @@ CREATE TRIGGER voting_ballot_guard BEFORE UPDATE ON voting_ballot FOR EACH ROW E
 REVOKE UPDATE, DELETE, TRUNCATE ON voting_vote, voting_ballot, voting_reminder FROM memo_app;
 GRANT UPDATE (sealed_choice) ON voting_ballot TO memo_app;
 GRANT UPDATE (state, motion_text, carried_outcome, conditions, valid_until, not_carried, secret, rule, result, votes_for,
-              votes_against, votes_abstain, base, needed, tie, eligible, casting, decision_id, wrapped_key, kek_id, opened_by,
-              opened_at, closed_by, closed_at, cancelled_by, cancelled_at, cancel_kind, cancel_reason, cancelled_for, version)
+              votes_against, votes_abstain, base, needed, tie, eligible, casting, decision_id, snapshot_id, wrapped_key, kek_id,
+              opened_by, opened_at, closed_by, closed_at, cancelled_by, cancelled_at, cancel_kind, cancel_reason, cancelled_for,
+              version)
     ON voting_vote TO memo_app;

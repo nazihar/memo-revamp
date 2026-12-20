@@ -118253,6 +118253,36 @@
       "value": "]"
     }
   ],
+  "notificationKinds.ballotRecordedForYou": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ řḗḗƈǿǿřḓḗḗḓ ẏǿǿŭŭř ṽǿǿŧḗḗ ȧȧŧ ŧħḗḗ ḿḗḗḗḗŧīƞɠ ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ". Īƒ ẏǿǿŭŭ ḓīḓ ƞǿǿŧ ɠīṽḗḗ īŧ, ŧḗḗŀŀ ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ ȧȧŧ ǿǿƞƈḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "notificationKinds.decisionsReleaseFailed": [
     {
       "type": 0,
@@ -120549,6 +120579,36 @@
     {
       "type": 0,
       "value": " ẇȧȧş ƈȧȧƞƈḗḗŀŀḗḗḓ: şǿǿḿḗḗǿǿƞḗḗ ẇħǿǿ ħȧȧḓ ṽǿǿŧḗḗḓ ḓḗḗƈŀȧȧřḗḗḓ ȧȧƞ īƞŧḗḗřḗḗşŧ. Ǿƥḗḗƞ ŧħḗḗ ṽǿǿŧḗḗ ȧȧɠȧȧīƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "notificationKinds.voteResult": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧ ṽǿǿŧḗḗ ȧȧŧ ŧħḗḗ ḿḗḗḗḗŧīƞɠ ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " ħȧȧş ƈŀǿǿşḗḗḓ. Şḗḗḗḗ ŧħḗḗ řḗḗşŭŭŀŧ"
     },
     {
       "type": 0,

@@ -2790,6 +2790,16 @@
         },
         "type" : "object"
       },
+      "CastingRequest" : {
+        "properties" : {
+          "choice" : {
+            "enum" : [ "FOR", "AGAINST", "ABSTAIN" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "choice" ],
+        "type" : "object"
+      },
       "CatalogueAttribute" : {
         "properties" : {
           "name" : {
@@ -4009,7 +4019,7 @@
             "type" : [ "string", "null" ]
           },
           "voteMode" : {
-            "enum" : [ "CONSENSUS", "VOTE" ],
+            "enum" : [ "CONSENSUS", "VOTE", "ELECTRONIC" ],
             "type" : "string"
           },
           "votesAbstain" : {
@@ -4387,9 +4397,20 @@
       },
       "DecisionVoteResponse" : {
         "properties" : {
+          "casting" : {
+            "enum" : [ "FOR", "AGAINST" ],
+            "type" : [ "string", "null" ]
+          },
           "mode" : {
-            "enum" : [ "CONSENSUS", "VOTE" ],
+            "enum" : [ "CONSENSUS", "VOTE", "ELECTRONIC" ],
             "type" : "string"
+          },
+          "secretBallot" : {
+            "type" : "boolean"
+          },
+          "voteId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
           },
           "votesAbstain" : {
             "format" : "int32",
@@ -4404,7 +4425,7 @@
             "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "mode" ],
+        "required" : [ "mode", "secretBallot" ],
         "type" : "object"
       },
       "DeclarationLineResponse" : {
@@ -18270,6 +18291,17 @@
         "required" : [ "at", "kind" ],
         "type" : "object"
       },
+      "VoteCloseRequest" : {
+        "properties" : {
+          "overrideReason" : {
+            "type" : [ "string", "null" ]
+          },
+          "returnMinutesToDraft" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
       "VoteMeResponse" : {
         "properties" : {
           "ballot" : {
@@ -18278,6 +18310,9 @@
             }, {
               "type" : "null"
             } ]
+          },
+          "casting" : {
+            "type" : "boolean"
           },
           "eligible" : {
             "type" : "boolean"
@@ -18290,7 +18325,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "eligible", "seatVoted" ],
+        "required" : [ "casting", "eligible", "seatVoted" ],
         "type" : "object"
       },
       "VoteProgressResponse" : {
@@ -18438,6 +18473,13 @@
             "enum" : [ "PREPARED", "OPEN", "AWAITING_CASTING_VOTE", "CLOSED", "CANCELLED" ],
             "type" : "string"
           },
+          "tie" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/VoteTieResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "validUntil" : {
             "format" : "date",
             "type" : [ "string", "null" ]
@@ -18468,9 +18510,17 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "casting" : {
+            "enum" : [ "FOR", "AGAINST", "ABSTAIN" ],
+            "type" : [ "string", "null" ]
+          },
           "closedAt" : {
             "format" : "date-time",
             "type" : "string"
+          },
+          "decisionId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
           },
           "eligible" : {
             "format" : "int32",
@@ -18501,6 +18551,36 @@
           }
         },
         "required" : [ "base", "closedAt", "eligible", "needed", "outcome", "tie", "votesAbstain", "votesAgainst", "votesFor" ],
+        "type" : "object"
+      },
+      "VoteTieResponse" : {
+        "properties" : {
+          "base" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "chairId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "needed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "votesAbstain" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "votesAgainst" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "votesFor" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "base", "needed", "votesAbstain", "votesAgainst", "votesFor" ],
         "type" : "object"
       },
       "VoterResponse" : {
@@ -37039,6 +37119,58 @@
         "tags" : [ "voting" ]
       }
     },
+    "/api/v1/votes/{voteId}/casting" : {
+      "post" : {
+        "operationId" : "castCastingVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CastingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Give the chair's casting vote on a tie, with a fresh second factor (the chair presiding, eligible for the item)",
+        "tags" : [ "voting" ]
+      }
+    },
     "/api/v1/votes/{voteId}/close" : {
       "post" : {
         "operationId" : "closeVote",
@@ -37065,6 +37197,15 @@
             "type" : "string"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VoteCloseRequest"
+              }
+            }
+          }
+        },
         "responses" : {
           "200" : {
             "content" : {
@@ -37077,7 +37218,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Close an open vote and take its result (secretaries)",
+        "summary" : "Close an open vote: its result is written into the item's decision, or a tie waits for the chair (secretaries)",
         "tags" : [ "voting" ]
       }
     },

@@ -68341,6 +68341,28 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "notificationKinds.ballotRecordedForYou": [
+    {
+      "type": 0,
+      "value": "The secretary recorded your vote at the meeting of "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ". If you did not give it, tell the secretary at onceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "notificationKinds.decisionsReleaseFailed": [
     {
       "type": 6,
@@ -70181,6 +70203,28 @@
     {
       "type": 0,
       "value": " was cancelled: someone who had voted declared an interest. Open the vote againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.voteResult": [
+    {
+      "type": 0,
+      "value": "A vote at the meeting of "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " has closed. See the resultSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notificationSettings.byKind": [

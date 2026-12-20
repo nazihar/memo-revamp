@@ -83,6 +83,8 @@ class DecisionRecorder(
             if (version == null) throw PreconditionRequiredException()
             if (version != existing.version) throw ConcurrentModificationException("decision ${existing.id}", version)
         }
+        // Phase 5 E05: a decision written by a vote keeps its result (409 `VOTE_RESULT`); ELECTRONIC is never recorded by hand.
+        val locked = VoteDecisionRules.locked(current?.entry, input)
         // E03's lock order: the decision row, the submission's, then the meeting's (here, so its status is current: a meeting
         // marked as held meanwhile numbers and releases this decision at once; the snapshot takes the same lock).
         release.lockSubmissions(listOfNotNull(scene.submissionId))
@@ -103,7 +105,8 @@ class DecisionRecorder(
         val checked = checkNotNull(content)
         DecisionRules.released(existing, current?.entry, checked.outcome.kind)
         val snapshot = snapshot(scene, current, input, checkNotNull(decidedAt))
-        requireNoProblems(DecisionRules.people(checked, snapshot.inputs) + ratifies(scene, input, snapshot, existing?.id))
+        val people = if (locked) emptyList() else DecisionRules.people(checked, snapshot.inputs)
+        requireNoProblems(people + ratifies(scene, input, snapshot, existing?.id))
         val entry =
             entry(
                 decisionId = existing?.id ?: ids.next(),
@@ -117,7 +120,7 @@ class DecisionRecorder(
                 ratifiesDecisionId = input.ratifiesDecisionId,
                 // A "Minutes of the previous meeting" item approving: the minutes linked to it (T6).
                 approvesMinutesIds = previous.approvedBy(meetingId, scene.item, checked.outcome.kind),
-            )
+            ).let { VoteDecisionRules.carry(it, current?.entry) }
         write(scene, existing, entry)
         if (sendBack) stages.returnToDraft(meetingId, itemId)
         val recorded = checkNotNull(reads.current(itemId))
@@ -239,7 +242,7 @@ class DecisionRecorder(
         return ours && target.entry.ratificationRequired && others.isEmpty()
     }
 
-    private fun write(
+    fun write(
         scene: DecisionScene,
         existing: DecisionRow?,
         entry: EntryRow,

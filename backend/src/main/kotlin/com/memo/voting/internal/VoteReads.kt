@@ -34,6 +34,7 @@ class VoteReads(
         val cast = ballots.ofVote(voteId)
         val electorate = if (vote.state.active) voters.now(vote.meetingId, vote.itemId) else null
         val officer = scene.view.officer
+        val chair = electorate?.takeIf { vote.state == VoteState.AWAITING_CASTING_VOTE }?.let(VoteOutcomes::presiding)
         return VoteResponse(
             id = vote.id,
             meetingId = vote.meetingId,
@@ -53,6 +54,10 @@ class VoteReads(
             openedAt = vote.openedAt,
             progress = electorate?.let { progress(vote, cast, it, officer) },
             result = result(vote, cast),
+            tie =
+                vote.tally?.takeIf { vote.state == VoteState.AWAITING_CASTING_VOTE }?.let {
+                    VoteTieResponse(it.votesFor, it.votesAgainst, it.votesAbstain, it.base, it.needed, chair)
+                },
             cancelled =
                 vote.cancel?.let {
                     VoteCancelResponse(
@@ -62,7 +67,7 @@ class VoteReads(
                         it.declarant.takeIf { officer },
                     )
                 },
-            me = me(scene.view.userId, vote, cast, electorate),
+            me = me(scene.view.userId, vote, cast, electorate).copy(casting = chair != null && chair == scene.view.userId),
             warnings = warnings,
             version = vote.version,
         )
@@ -199,6 +204,8 @@ class VoteReads(
                     .takeIf { !vote.motion.secret }
                     ?.mapNotNull { ballot -> ballot.choice?.let { ResultBallotResponse(ballot.userId, ballot.forUserId, it) } },
             closedAt = result.closedAt,
+            casting = result.casting,
+            decisionId = vote.decisionId,
         )
     }
 }

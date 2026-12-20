@@ -118253,6 +118253,36 @@
       "value": "‬"
     }
   ],
+  "notificationKinds.ballotRecordedForYou": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ sǝɔɹǝʇɐɹʎ ɹǝɔoɹpǝp ʎonɹ ʌoʇǝ ɐʇ ʇɥǝ ɯǝǝʇıuƃ oɟ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ou "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ". Iɟ ʎon pıp uoʇ ƃıʌǝ ıʇ, ʇǝʅʅ ʇɥǝ sǝɔɹǝʇɐɹʎ ɐʇ ouɔǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "notificationKinds.decisionsReleaseFailed": [
     {
       "type": 0,
@@ -120549,6 +120579,36 @@
     {
       "type": 0,
       "value": " ʍɐs ɔɐuɔǝʅʅǝp: soɯǝouǝ ʍɥo ɥɐp ʌoʇǝp pǝɔʅɐɹǝp ɐu ıuʇǝɹǝsʇ. Odǝu ʇɥǝ ʌoʇǝ ɐƃɐıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notificationKinds.voteResult": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ ʌoʇǝ ɐʇ ʇɥǝ ɯǝǝʇıuƃ oɟ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ou "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " ɥɐs ɔʅosǝp. Sǝǝ ʇɥǝ ɹǝsnʅʇ"
     },
     {
       "type": 0,

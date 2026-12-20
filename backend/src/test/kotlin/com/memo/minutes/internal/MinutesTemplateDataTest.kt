@@ -33,6 +33,7 @@ import com.memo.meeting.QuorumSnapshot
 import com.memo.meeting.QuorumSnapshotInputs
 import com.memo.meeting.QuorumSnapshotPresence
 import com.memo.meeting.QuorumSnapshotSeat
+import com.memo.minutes.CastingVote
 import com.memo.minutes.MinutesActionLine
 import com.memo.templating.internal.PoiDocxControls
 import com.memo.templating.internal.PoiTlFiller
@@ -106,6 +107,7 @@ class MinutesTemplateDataTest {
         assertThat(first["item.outcome"]).isEqualTo("APPROVED WITH CONDITIONS")
         assertThat(first["item.conditions"]).isEqualTo("1. Security perfected.\n2. Quarterly report.")
         assertThat(first["item.vote"]).isEqualTo("For 2, against 1, abstaining 0")
+        assertThat(first["item.vote.method"] to first["item.vote.casting"]).isEqualTo("" to "")
         assertThat(first["item.dissent"]).isEqualTo("Ms S. Karim asked that their dissent be recorded: the tenor is too long.")
         assertThat(first["item.notes"]).isEqualTo("Members challenged the outlook.")
         assertThat(first["item.actionCount"]).isEqualTo("1")
@@ -120,6 +122,44 @@ class MinutesTemplateDataTest {
         val second = items.last().values
         assertThat(listOf("item.outcome", "item.vote", "item.tookNoPart", "item.actionCount").map { second[it] }).containsOnly("")
         assertThat(second["item.purpose"]).isEqualTo("For noting")
+    }
+
+    @Test
+    fun `an electronic vote says so, and a casting vote stands beside the counts`() {
+        val base = source()
+        val voted =
+            base.copy(
+                decisions =
+                    base.decisions.mapValues { (_, d) ->
+                        d.copy(entry = d.entry.copy(voteMode = VoteMode.ELECTRONIC, voteId = UUID.randomUUID(), casting = CastingVote.FOR))
+                    },
+            )
+        val first =
+            MinutesTemplateData
+                .of(voted)
+                .blocks
+                .getValue(MinutesTemplateTags.ITEMS)
+                .first()
+                .values
+        assertThat(first["item.vote.method"]).isEqualTo("Decided by electronic vote.")
+        assertThat(first["item.vote"]).isEqualTo("For 2, against 1, abstaining 0")
+        assertThat(first["item.vote.casting"]).isEqualTo("The votes being equal, the chair gave a casting vote for the motion.")
+        val secret =
+            voted.copy(
+                decisions =
+                    voted.decisions.mapValues { (_, d) ->
+                        d.copy(entry = d.entry.copy(secretBallot = true, dissent = emptyList()))
+                    },
+            )
+        val second =
+            MinutesTemplateData
+                .of(secret)
+                .blocks
+                .getValue(MinutesTemplateTags.ITEMS)
+                .first()
+                .values
+        assertThat(second["item.vote.method"]).isEqualTo("Decided by electronic vote, by secret ballot.")
+        assertThat(second["item.dissent"]).isEmpty()
     }
 
     @Test

@@ -204,10 +204,7 @@ object MinutesDefaultTemplates {
                 p("{{item.conditions}}")
             }
             section("item.validUntil") { p(w.validUntil) }
-            listOf("item.vote", "item.dissent", "item.abstentions", "item.tookNoPart", "item.notVoting", "item.ratification", "item.quorum")
-                .forEach {
-                    section(it) { p("{{$it}}") }
-                }
+            VOTE_SECTIONS.forEach { section(it) { p("{{$it}}") } }
             // E07's actions on the item (design E07 §11), shown only when there are some.
             section("item.actionCount") {
                 p(w.itemActions)
@@ -290,4 +287,18 @@ object MinutesDefaultTemplates {
 
     private const val TITLE = 16
     private const val HEADING = 13
+
+    // The decision lines under each item, in order: how it was decided, the count, the casting vote, then the people.
+    private val VOTE_SECTIONS =
+        listOf(
+            "item.vote.method",
+            "item.vote",
+            "item.vote.casting",
+            "item.dissent",
+            "item.abstentions",
+            "item.tookNoPart",
+            "item.notVoting",
+            "item.ratification",
+            "item.quorum",
+        )
 }

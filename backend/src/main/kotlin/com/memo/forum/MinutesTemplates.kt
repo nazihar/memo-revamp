@@ -76,6 +76,8 @@ object MinutesTemplateTags {
             "item.conditions" to "Conditions (numbered lines)",
             "item.validUntil" to "Valid until",
             "item.vote" to "Vote (empty when decided by consensus)",
+            "item.vote.method" to "How an electronic vote was taken (empty when recorded by hand)",
+            "item.vote.casting" to "The chair's casting vote on a tie (empty when none)",
             "item.dissent" to "Dissent recorded",
             "item.abstentions" to "Abstentions",
             "item.tookNoPart" to "Members who took no part",

@@ -47,33 +47,36 @@ class VoteAudit(
         events.publishEvent(VoteOpened(tenant(), vote.id, vote.meetingId, vote.itemId))
     }
 
+    /** `vote.closed`: the result, the counts, the base, needed, the hash of the eligible set, and the decision it wrote. */
     fun closed(
         vote: VoteRow,
         result: VoteResult,
+        decisionId: UUID? = null,
     ) {
-        record(
-            "vote.closed",
-            vote,
-            motion(vote) +
-                mapOf(
-                    "result" to result.outcome.name,
-                    "votesFor" to result.votesFor,
-                    "votesAgainst" to result.votesAgainst,
-                    "votesAbstain" to result.votesAbstain,
-                    "base" to result.base,
-                    "needed" to result.needed,
-                    "tie" to result.tie,
-                    "eligibleSha256" to
-                        sha256(
-                            result.eligible
-                                .map { it.toString() }
-                                .sorted()
-                                .joinToString(","),
-                        ),
-                ),
-        )
+        val details =
+            mapOf(
+                "result" to result.outcome.name,
+                "casting" to result.casting?.name,
+                "decisionId" to decisionId?.toString(),
+            )
+        record("vote.closed", vote, motion(vote) + tally(result.tally) + details)
         events.publishEvent(VoteClosed(tenant(), vote.id, vote.meetingId, vote.itemId))
     }
+
+    /** `vote.awaiting_casting_vote` (T4): the vote tied where the chair has a casting vote; the counts, never a ballot. */
+    fun tied(
+        vote: VoteRow,
+        tally: VoteTally,
+    ) = record("vote.awaiting_casting_vote", vote, motion(vote) + tally(tally))
+
+    /**
+     * `vote.casting_cast` (design §5, threat S3): the chair's casting vote, which the minutes state, unlike a ballot's
+     * choice. The chair is the entry's actor.
+     */
+    fun casting(
+        vote: VoteRow,
+        choice: BallotChoice,
+    ) = record("vote.casting_cast", vote, mapOf("casting" to choice.name))
 
     fun cancelled(
         vote: VoteRow,
@@ -134,10 +137,6 @@ class VoteAudit(
             "secret" to vote.motion.secret,
         )
 
-    private fun hash(vote: VoteRow): String? = vote.motion.text?.let(::sha256)
-
-    private fun tenant(): UUID = TenantContext.current().value
-
     companion object {
         const val OBJECT_TYPE = "voting.vote"
 
@@ -145,3 +144,25 @@ class VoteAudit(
             HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8)))
     }
 }
+
+private fun hash(vote: VoteRow): String? = vote.motion.text?.let(VoteAudit::sha256)
+
+private fun tenant(): UUID = TenantContext.current().value
+
+/** A tally's audit details: the counts, base, needed, tie and the SHA-256 of the eligible seats (never who voted how). */
+private fun tally(t: VoteTally): Map<String, Any?> =
+    mapOf(
+        "votesFor" to t.votesFor,
+        "votesAgainst" to t.votesAgainst,
+        "votesAbstain" to t.votesAbstain,
+        "base" to t.base,
+        "needed" to t.needed,
+        "tie" to t.tie,
+        "eligibleSha256" to
+            VoteAudit.sha256(
+                t.eligible
+                    .map { it.toString() }
+                    .sorted()
+                    .joinToString(","),
+            ),
+    )

@@ -14,11 +14,17 @@ class StoredOpenVotes(
         store.onItems(itemIds, listOf(VoteState.OPEN, VoteState.AWAITING_CASTING_VOTE)).map { it.itemId }.toSet()
 }
 
-/** The meeting module's [ItemVotes] port (design §2): an item with an active vote is not removed from the agenda. */
+/**
+ * The meeting module's [ItemVotes] port (design §2): an item with an active vote is not removed from the agenda, and a
+ * meeting with an open vote is not ended (T4).
+ */
 @Component
 class StoredItemVotes(
     private val store: VoteStore,
 ) : ItemVotes {
     override fun activeOn(itemIds: Collection<UUID>): Set<UUID> =
         store.onItems(itemIds, VoteState.entries.filter { it.active }).map { it.itemId }.toSet()
+
+    override fun openIn(meetingId: UUID): Set<UUID> =
+        store.ofMeetings(listOf(meetingId), listOf(VoteState.OPEN, VoteState.AWAITING_CASTING_VOTE)).map { it.itemId }.toSet()
 }

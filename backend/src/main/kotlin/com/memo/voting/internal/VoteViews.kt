@@ -25,6 +25,23 @@ data class VoteRequest(
     fun input() = MotionInput(motionText, carriedOutcome, conditions, validUntil, notCarried, secret)
 }
 
+/**
+ * How the secretary closes the vote (design §3): an override reason (1 to 500 characters) records the decision on an item
+ * not quorate where the committee type allows it (to be ratified); `returnMinutesToDraft` confirms sending minutes out of
+ * the draft back to it.
+ */
+data class VoteCloseRequest(
+    val overrideReason: String? = null,
+    val returnMinutesToDraft: Boolean = false,
+) {
+    fun input() = CloseInput(overrideReason, returnMinutesToDraft)
+}
+
+/** The chair's casting vote on a tie: FOR (carried) or AGAINST (not carried). */
+data class CastingRequest(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val choice: BallotChoice,
+)
+
 /** Why the vote is cancelled: 1 to 500 characters. */
 data class VoteCancelRequest(
     val reason: String? = null,
@@ -97,6 +114,24 @@ data class VoteResultResponse(
     /** Open ballots only: the names per choice. */
     val ballots: List<ResultBallotResponse>?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val closedAt: Instant,
+    /** The chair's casting vote that decided a tie (FOR or AGAINST). */
+    val casting: BallotChoice? = null,
+    /** The decision the result wrote; null when it decided nothing (not carried, no decision). */
+    val decisionId: UUID? = null,
+)
+
+/**
+ * A tie waiting for the chair's casting vote (T4, board B2 "3–3. The chair has a casting vote"): the counts are shown once no
+ * more ballots can be cast, and who gives the casting vote now.
+ */
+data class VoteTieResponse(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val votesFor: Int,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val votesAgainst: Int,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val votesAbstain: Int,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val base: Int,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val needed: Int,
+    /** The chair, or the vice-chair presiding, who may give it now; null when nobody may (the vote can be cancelled). */
+    val chairId: UUID?,
 )
 
 data class VoteCancelResponse(
@@ -115,6 +150,8 @@ data class VoteMeResponse(
     /** A ballot was cast for the seat they fill now (by them, or their alternate before they arrived). */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val seatVoted: Boolean,
     val ballot: MyBallotResponse?,
+    /** The vote tied and waits for the viewer's casting vote: they are the chair presiding, eligible for the item (T4). */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val casting: Boolean = false,
 )
 
 data class MyBallotResponse(
@@ -149,6 +186,8 @@ data class VoteResponse(
     /** Before close: how many have voted (officers: who). */
     val progress: VoteProgressResponse?,
     val result: VoteResultResponse?,
+    /** AWAITING_CASTING_VOTE only: the tie and who gives the casting vote. */
+    val tie: VoteTieResponse? = null,
     val cancelled: VoteCancelResponse?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val me: VoteMeResponse,
     /** What the officer opening it should know: NOT_QUORATE (opened under the type's override). */

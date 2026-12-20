@@ -125,61 +125,65 @@ open class VotingVoteRecord private constructor() : UpdatableRecordImpl<VotingVo
         set(value): Unit = set(25, value)
         get(): UUID? = get(25) as UUID?
 
-    open var wrappedKey: ByteArray?
+    open var snapshotId: UUID?
         set(value): Unit = set(26, value)
-        get(): ByteArray? = get(26) as ByteArray?
+        get(): UUID? = get(26) as UUID?
+
+    open var wrappedKey: ByteArray?
+        set(value): Unit = set(27, value)
+        get(): ByteArray? = get(27) as ByteArray?
 
     open var kekId: String?
-        set(value): Unit = set(27, value)
-        get(): String? = get(27) as String?
+        set(value): Unit = set(28, value)
+        get(): String? = get(28) as String?
 
     open var preparedBy: UUID
-        set(value): Unit = set(28, value)
-        get(): UUID = get(28) as UUID
+        set(value): Unit = set(29, value)
+        get(): UUID = get(29) as UUID
 
     open var preparedAt: OffsetDateTime
-        set(value): Unit = set(29, value)
-        get(): OffsetDateTime = get(29) as OffsetDateTime
+        set(value): Unit = set(30, value)
+        get(): OffsetDateTime = get(30) as OffsetDateTime
 
     open var openedBy: UUID?
-        set(value): Unit = set(30, value)
-        get(): UUID? = get(30) as UUID?
+        set(value): Unit = set(31, value)
+        get(): UUID? = get(31) as UUID?
 
     open var openedAt: OffsetDateTime?
-        set(value): Unit = set(31, value)
-        get(): OffsetDateTime? = get(31) as OffsetDateTime?
+        set(value): Unit = set(32, value)
+        get(): OffsetDateTime? = get(32) as OffsetDateTime?
 
     open var closedBy: UUID?
-        set(value): Unit = set(32, value)
-        get(): UUID? = get(32) as UUID?
+        set(value): Unit = set(33, value)
+        get(): UUID? = get(33) as UUID?
 
     open var closedAt: OffsetDateTime?
-        set(value): Unit = set(33, value)
-        get(): OffsetDateTime? = get(33) as OffsetDateTime?
+        set(value): Unit = set(34, value)
+        get(): OffsetDateTime? = get(34) as OffsetDateTime?
 
     open var cancelledBy: UUID?
-        set(value): Unit = set(34, value)
-        get(): UUID? = get(34) as UUID?
+        set(value): Unit = set(35, value)
+        get(): UUID? = get(35) as UUID?
 
     open var cancelledAt: OffsetDateTime?
-        set(value): Unit = set(35, value)
-        get(): OffsetDateTime? = get(35) as OffsetDateTime?
+        set(value): Unit = set(36, value)
+        get(): OffsetDateTime? = get(36) as OffsetDateTime?
 
     open var cancelKind: String?
-        set(value): Unit = set(36, value)
-        get(): String? = get(36) as String?
-
-    open var cancelReason: String?
         set(value): Unit = set(37, value)
         get(): String? = get(37) as String?
 
-    open var cancelledFor: UUID?
+    open var cancelReason: String?
         set(value): Unit = set(38, value)
-        get(): UUID? = get(38) as UUID?
+        get(): String? = get(38) as String?
+
+    open var cancelledFor: UUID?
+        set(value): Unit = set(39, value)
+        get(): UUID? = get(39) as UUID?
 
     open var version: Long?
-        set(value): Unit = set(39, value)
-        get(): Long? = get(39) as Long?
+        set(value): Unit = set(40, value)
+        get(): Long? = get(40) as Long?
 
     // -------------------------------------------------------------------------
     // Primary key information
@@ -190,7 +194,7 @@ open class VotingVoteRecord private constructor() : UpdatableRecordImpl<VotingVo
     /**
      * Create a detached, initialised VotingVoteRecord
      */
-    constructor(id: UUID, tenantId: UUID, kind: String, form: String, forumId: UUID, meetingId: UUID, itemId: UUID, state: String, motionText: String? = null, carriedOutcome: String, conditions: Array<String?>? = null, validUntil: LocalDate? = null, notCarried: String, secret: Boolean? = null, rule: JSONB? = null, deadlineAt: OffsetDateTime? = null, result: String? = null, votesFor: Int? = null, votesAgainst: Int? = null, votesAbstain: Int? = null, base: Int? = null, needed: Int? = null, tie: Boolean? = null, eligible: Array<UUID?>? = null, casting: String? = null, decisionId: UUID? = null, wrappedKey: ByteArray? = null, kekId: String? = null, preparedBy: UUID, preparedAt: OffsetDateTime, openedBy: UUID? = null, openedAt: OffsetDateTime? = null, closedBy: UUID? = null, closedAt: OffsetDateTime? = null, cancelledBy: UUID? = null, cancelledAt: OffsetDateTime? = null, cancelKind: String? = null, cancelReason: String? = null, cancelledFor: UUID? = null, version: Long? = null): this() {
+    constructor(id: UUID, tenantId: UUID, kind: String, form: String, forumId: UUID, meetingId: UUID, itemId: UUID, state: String, motionText: String? = null, carriedOutcome: String, conditions: Array<String?>? = null, validUntil: LocalDate? = null, notCarried: String, secret: Boolean? = null, rule: JSONB? = null, deadlineAt: OffsetDateTime? = null, result: String? = null, votesFor: Int? = null, votesAgainst: Int? = null, votesAbstain: Int? = null, base: Int? = null, needed: Int? = null, tie: Boolean? = null, eligible: Array<UUID?>? = null, casting: String? = null, decisionId: UUID? = null, snapshotId: UUID? = null, wrappedKey: ByteArray? = null, kekId: String? = null, preparedBy: UUID, preparedAt: OffsetDateTime, openedBy: UUID? = null, openedAt: OffsetDateTime? = null, closedBy: UUID? = null, closedAt: OffsetDateTime? = null, cancelledBy: UUID? = null, cancelledAt: OffsetDateTime? = null, cancelKind: String? = null, cancelReason: String? = null, cancelledFor: UUID? = null, version: Long? = null): this() {
         this.id = id
         this.tenantId = tenantId
         this.kind = kind
@@ -217,6 +221,7 @@ open class VotingVoteRecord private constructor() : UpdatableRecordImpl<VotingVo
         this.eligible = eligible
         this.casting = casting
         this.decisionId = decisionId
+        this.snapshotId = snapshotId
         this.wrappedKey = wrappedKey
         this.kekId = kekId
         this.preparedBy = preparedBy

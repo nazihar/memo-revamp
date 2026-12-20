@@ -26,7 +26,8 @@ abstract class RecusalVotesFixture : RecusalActionsFixture() {
 
     /**
      * The VOTES surface: the vote prepared on the item, which the control reads with its motion, answers 404 to every
-     * recused viewer, to read or to cast a ballot, and is in neither their meeting's votes nor the votes waiting for them.
+     * recused viewer, to read, to cast a ballot or to give the casting vote (T4), and is in neither their meeting's votes
+     * nor the votes waiting for them.
      */
     protected fun votesProbe(
         p: Planted,
@@ -40,6 +41,17 @@ abstract class RecusalVotesFixture : RecusalActionsFixture() {
         val ballot = send(HttpMethod.POST, "/api/v1/votes/$vote/ballots", person, """{"choice":"FOR"}""")
         assertThat(ballot).hasStatus(HttpStatus.NOT_FOUND)
         clean(person, ballot, statusBelow = 500)
+        // T4: the chair's casting vote answers the same (the vote is not found before its state or the chair is looked at).
+        val casting =
+            send(
+                HttpMethod.POST,
+                "/api/v1/votes/$vote/casting",
+                person,
+                """{"choice":"FOR"}""",
+                mapOf("Idempotency-Key" to UUID.randomUUID().toString(), "If-Match" to "\"0\""),
+            )
+        assertThat(casting).hasStatus(HttpStatus.NOT_FOUND)
+        clean(person, casting, statusBelow = 500)
         listOf("/api/v1/meetings/${p.meeting.id}/votes", "/api/v1/me/votes").forEach { uri ->
             val list = read(uri, person.session)
             clean(person, list)

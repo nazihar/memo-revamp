@@ -84,6 +84,18 @@ data class Motion(
     val secret: Boolean,
 )
 
+/** The ballots counted under the vote's rule (design §1.1), set once: when it closes, or ties and waits for the chair (T4). */
+data class VoteTally(
+    val votesFor: Int,
+    val votesAgainst: Int,
+    val votesAbstain: Int,
+    val base: Int,
+    val needed: Int,
+    val tie: Boolean,
+    /** The seats eligible at close plus every seat that voted. */
+    val eligible: List<UUID>,
+)
+
 /** A closed vote's result, set once (design §1.1). */
 data class VoteResult(
     val outcome: PassOutcome,
@@ -97,7 +109,33 @@ data class VoteResult(
     val eligible: List<UUID>,
     val closedBy: UUID?,
     val closedAt: Instant,
-)
+    /** The chair's casting vote that decided a tie (T4): FOR or AGAINST. */
+    val casting: BallotChoice? = null,
+) {
+    val tally: VoteTally get() = VoteTally(votesFor, votesAgainst, votesAbstain, base, needed, tie, eligible)
+
+    companion object {
+        fun of(
+            outcome: PassOutcome,
+            tally: VoteTally,
+            closedBy: UUID?,
+            closedAt: Instant,
+            casting: BallotChoice? = null,
+        ) = VoteResult(
+            outcome,
+            tally.votesFor,
+            tally.votesAgainst,
+            tally.votesAbstain,
+            tally.base,
+            tally.needed,
+            tally.tie,
+            tally.eligible,
+            closedBy,
+            closedAt,
+            casting,
+        )
+    }
+}
 
 /** How a vote was cancelled. */
 data class VoteCancel(
@@ -130,6 +168,12 @@ data class VoteRow(
     val openedAt: Instant?,
     val cancel: VoteCancel?,
     val version: Long,
+    /** The counts on a tie waiting for the chair's casting vote, or at close (T4). */
+    val tally: VoteTally? = null,
+    /** The item's quorum snapshot taken at close or on the tie (T4). */
+    val snapshotId: UUID? = null,
+    /** The decision the result wrote (T4); null when nothing was decided (not carried with NO_DECISION). */
+    val decisionId: UUID? = null,
 )
 
 /** A ballot as stored: one per seat, final once cast. */
@@ -147,4 +191,13 @@ data class BallotRow(
     val recordedBy: UUID?,
     val note: String?,
     val stepUpAt: Instant?,
+)
+
+/**
+ * How the secretary closes a vote (design §3): [overrideReason] records the decision on an item not quorate where the type
+ * allows it (to be ratified); [returnMinutesToDraft] confirms that it sends minutes out of the draft back to it.
+ */
+data class CloseInput(
+    val overrideReason: String? = null,
+    val returnMinutesToDraft: Boolean = false,
 )

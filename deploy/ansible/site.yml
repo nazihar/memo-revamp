@@ -30,6 +30,7 @@
       - MEMO_CLAMAV_HOST
       - MEMO_DOCSERVER_URL
       - MEMO_TIKA_URL
+      - MEMO_SIGNING_PROVIDER
     memo_mailpit_ports:
       dev: 8025
       staging: 8125
@@ -146,6 +147,8 @@
           MEMO_DOCSERVER_URL: "{{ 'http://onlyoffice' if item.0 == 'dev' else '' }}"
           # Text of documents (Phase 3 E02, ADR-0045), with the documents profile.
           MEMO_TIKA_URL: "{{ 'http://tika:9998' if item.0 == 'dev' else '' }}"
+          # Signing with test certificates on dev only (Phase 5 E06, ADR-0077); staging stays off.
+          MEMO_SIGNING_PROVIDER: "{{ 'software' if item.0 == 'dev' else 'none' }}"
           MEMO_CLAMAV_HOST: clamav
           MEMO_SMTP_HOST: mailpit
           MEMO_SMTP_PORT: "1025"

@@ -137,3 +137,28 @@ signature module, all fixed or filtered with a reason:
 - `detekt`, `ktlintCheck`, `spotbugsMain`: pass.
 - Web: `tsc -b` clean; `vitest run src/features/signatures` 14 passed (the new case fails without the change); `pnpm lint`
   (the whole web, the new heap) and `prettier --check` on the feature clean.
+
+## CI run 50685257336 (fd8e9902): causes and fixes
+The runner of a private repository has 2 CPUs, 8 GB of memory and 14 GB of disk (GitHub's runner reference).
+- **SeaweedFS out of volumes (master too, since 2026-12-20).** `-volume.max=0` gives about one volume slot per GiB free,
+  and the master grows 7 volumes at once for a bucket's first write; on the runner's small disk the first bucket took
+  the slots and the other got none, so its PUTs answered S3 500 ("No writable volumes and no free volumes left",
+  reproduced on a 3 GiB disk). Behind master's and this PR's e2e failures (minutes template preview 500, legacy import's
+  metadata step, templates, minutes approval, committee cycle, search) and the backend's `ObjectStoreIT`, `DocEditIT`
+  (no file from the upload) and `DefinitionLifecycleIT:162` (submit 422: the document upload had failed). Fixed in
+  `deploy/seaweedfs/start.sh`: one volume per growth (`WEED_MASTER_VOLUME_GROWTH_COPY_1=1`, overridable).
+- **`sign-minutes.spec.ts:58` never passed on a fresh stack.** `DemoSigningSeedOnStartup` signed at start-up, before the
+  demo meetings (seeded on the demo memos' thread) and the record and extract jobs; "the next start signs it" never came
+  on CI. Now the signers are seeded at start-up and the documents on a `demo-signing` thread, asked again every 10 s
+  (up to 15 min) until both exist.
+- **Runner shutdowns in backend shards (both runs of #404, not master's).** No OOM or disk message before them; most
+  likely memory: the test JVM (3 GiB heap, ~2.8 GB resident here), the Gradle daemon and the Kotlin daemon (~1 GB kept
+  after compiling) beside PostgreSQL, SeaweedFS and clamd on 8 GB. The job now compiles, stops both daemons, then tests;
+  `ci/resource-trace.sh` logs memory and disk once a minute in the backend and e2e test steps, so a next shutdown shows
+  which one ran out.
+- **`AccessAdminIT` (two admins revoking each other): a flake, fixed.** When the two revokes do not overlap, the second
+  actor is no longer an administrator and gets Forbidden rather than LAST_ADMIN; both leave one administrator. The test
+  now accepts either refusal and checks that one administrator's grant is left.
+- **`list-kit.spec.ts:23` (light, Arabic): a flake, not fixed.** axe saw Base UI's focus guards beside the sort trigger
+  (aria-hidden, tabindex 0) while the menu opened; the test and the components are unchanged from master, one of four
+  variants, first seen here. Look again if it recurs.

@@ -32,8 +32,9 @@ import java.util.UUID
  *    else has no certificate, which is the "no certificate" case.
  *  - T4: signed documents ([signDocuments]): the MCC's held "Monthly credit review" minutes' current record signed by the
  *    company secretary, its chair (Demo Director) still to sign; and the certified extract of its Meghna Foods resolution
- *    signed by the secretary who issued it. Fills gaps only, once the record and the extract are made (their jobs run after
- *    the minutes seed, so a first start may leave them for the next).
+ *    signed by the secretary who issued it. Fills gaps only, once the record and the extract are made: the minutes are
+ *    seeded on the demo memos' thread and their files by jobs after that, so [DemoSigningSeedOnStartup] asks again until
+ *    both exist (a fresh stack, as on CI, has neither at start-up).
  */
 @Component
 class DemoSigningSeeder(
@@ -64,20 +65,22 @@ class DemoSigningSeeder(
         return issued
     }
 
-    /** The demo's signed documents (see the class); how many signatures were applied now. */
-    fun signDocuments(): Int {
+    /**
+     * The demo's signed documents (see the class), those that are made; whether both were there to sign (signed now or
+     * before), so that nothing is left to wait for. Without the secretary there is nothing to sign, so also true.
+     */
+    fun signDocuments(): Boolean {
         val secretary =
             ActorContext.asSystem("demo-signing") {
                 transactions.inTenant(DemoTenant.ID) { accounts.findByEmail(DemoForumSeeder.SECRETARY)?.id?.value }
-            } ?: return 0
+            } ?: return true
         val subjects = subjects(secretary)
         val signed =
             ActorContext.asSystem("demo-signing") {
                 TenantContext.call(DemoTenant.ID) { subjects.count { signing.signForDemo(it, secretary) } }
             }
-        if (subjects.size < 2) log.info("Demo signed documents: the record or the extract is not made yet; the next start signs it")
         if (signed > 0) log.info("Demo signed documents: {} signatures applied", signed)
-        return signed
+        return subjects.size == 2
     }
 
     /** The MCC held meeting's current record and its Meghna Foods extract, those that are made. */
@@ -122,7 +125,11 @@ class DemoSigningSeeder(
     }
 }
 
-/** After the demo tenant and its users, when signing is on (`memo.signing.provider=software`). */
+/**
+ * After the demo tenant and its users, when signing is on (`memo.signing.provider=software`): the signers at start-up, then
+ * on a background thread the signed documents, asked for until the record and the extract are made (see
+ * [DemoSigningSeeder]). The app never waits for them.
+ */
 @Component
 @Order(Ordered.LOWEST_PRECEDENCE)
 @ConditionalOnProperty("memo.demo.seed", havingValue = "true")
@@ -138,9 +145,30 @@ class DemoSigningSeedOnStartup(
         if (!credentials.enabled) return
         try {
             seeder.seed()
-            seeder.signDocuments()
         } catch (e: RuntimeException) {
             log.warn("Demo signers not seeded", e)
+            return
         }
+        Thread.ofVirtual().name("demo-signing").start(::signWhenMade)
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private fun signWhenMade() {
+        repeat(ATTEMPTS) {
+            try {
+                if (seeder.signDocuments()) return
+            } catch (e: RuntimeException) {
+                log.warn("Demo signed documents not seeded", e)
+                return
+            }
+            Thread.sleep(WAIT_MILLIS)
+        }
+        log.warn("Demo signed documents not seeded: the minutes record or the extract was not made in time")
+    }
+
+    private companion object {
+        // As the demo memos wait for the scanner (DemoMemoSeedOnStartup): up to 15 minutes, asked every 10 seconds.
+        const val ATTEMPTS = 90
+        const val WAIT_MILLIS = 10_000L
     }
 }

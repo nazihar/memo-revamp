@@ -1661,6 +1661,120 @@
       "title": "Voting: stays for the discussion, does not vote (B7) — Phone",
       "is_interactive": true,
       "page": "committees"
+    },
+    "BookCard.dc.html": {
+      "x": 0,
+      "y": 48400,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book: your board book on the meeting page (B1) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookCardPhone.dc.html": {
+      "x": 1520,
+      "y": 48400,
+      "w": 390,
+      "h": 844,
+      "title": "Board book: your board book on the meeting page (B1) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookViewer.dc.html": {
+      "x": 0,
+      "y": 49660,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book: the viewer, versions, bookmarks, what changed (B2) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookViewerPhone.dc.html": {
+      "x": 1520,
+      "y": 49660,
+      "w": 390,
+      "h": 844,
+      "title": "Board book: the viewer, versions, bookmarks, what changed (B2) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookSearch.dc.html": {
+      "x": 0,
+      "y": 50920,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book: search in the viewer (B3) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookSearchPhone.dc.html": {
+      "x": 1520,
+      "y": 50920,
+      "w": 390,
+      "h": 844,
+      "title": "Board book: search in the viewer (B3) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookPrint.dc.html": {
+      "x": 0,
+      "y": 52180,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book: print and download (B4) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookPrintPhone.dc.html": {
+      "x": 1520,
+      "y": 52180,
+      "w": 390,
+      "h": 844,
+      "title": "Board book: print and download (B4) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookStates.dc.html": {
+      "x": 0,
+      "y": 53440,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book: the viewer’s states (B5) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookStatesPhone.dc.html": {
+      "x": 1520,
+      "y": 53440,
+      "w": 390,
+      "h": 844,
+      "title": "Board book: the viewer’s states (B5) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookPolicy.dc.html": {
+      "x": 0,
+      "y": 54700,
+      "w": 1440,
+      "h": 1200,
+      "title": "Board book: the committee type’s Board book section (B6) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookPolicyPhone.dc.html": {
+      "x": 1520,
+      "y": 54700,
+      "w": 390,
+      "h": 844,
+      "title": "Board book: the committee type’s Board book section (B6) — Phone",
+      "is_interactive": true,
+      "page": "committees"
     }
   },
   "createdOnFiles": {
@@ -1807,7 +1921,14 @@
     "vtCircTitle",
     "vtDecisionTitle",
     "vtStayTitle",
-    "votingNote"
+    "votingNote",
+    "bkCardTitle",
+    "bkViewerTitle",
+    "bkSearchTitle",
+    "bkPrintTitle",
+    "bkStatesTitle",
+    "bkPolicyTitle",
+    "bookViewerNote"
   ],
   "notes": {
     "InboxActionsTitle": {
@@ -2975,6 +3096,63 @@
       "size": 24,
       "fill": "blue",
       "text": "Voting (Phase 5 E05) and the live meeting (E07): what is designed here, for the owner’s review before it is built\n\n• B1 VotingPolicy: the committee type’s new Voting tab (Management committee, draft version 5): in meetings (rule, abstentions, tie, second factor, recording for someone), between meetings (forms, rule, responses needed, deadline, reminder), written consent (fixed rule), secret ballot; “In words”, an example and “Try it”. Tweaks: `viewer`, `version` (draft, review, published), `tab` (voting, changes), `unsaved`, `problems`.\n• B2 VotePanel: item 5 of MCC 12/2026 on the Decisions tab. Tweaks: `state` (none, prepared, open, tied, closed, cancelled), `secret`, `outcome` (carried, declined, noDecision, casting), `cancelKind` (officer, declared), `quorum`, `fewVoters`; dialogs prepare, close, onBehalf, cancel, stepUp.\n• B3 VoteMember: the item’s card. Tweaks: `viewer` (member, alternate, chair and each reason a person may not vote: notVoting, steppedOut, notPresent, observer, guest, seatTaken; recused sees no card), `state`, `ballot` (notYet, inApp, onBehalf), `secret`, `fresh` (no step-up), `outcome`. For → “You are voting For” → the authenticator → done.\n• B8 LiveMeeting (Phase 5 E07, beside B2/B3): the presenter strip (Previous item, Next item, Make this the current item) for the secretaries and the presiding chair; Now, Follow the meeting and the “Go to it” chip for members; the stale-move notice (409 PROGRESS_MOVED); Live or “Updates every 15 seconds”. Tweaks: `viewer` (secretary, chair, member, recused), `live` (live, polling), `stale`, `follow` (following, paused).\n• B4 VotesWaiting: the card on Meetings (and Home). Tweak `empty`.\n• B4/B5 Circulation: MCC C3/2026. Tweaks: `viewer` (member, secretary), `stage` (draft, out, ended, withdrawn), `form` (circular, approval, consent), `secret`, `ballot`, `recused`, `noMotion`; dialogs create, motion, circulate, remind, withdraw, confirm, stepUp.\n• B6 VoteDecision: the locked vote block, Correct (what may change) and where the decision shows. Tweaks: `viewer`, `kind` (open, secret, casting, circulation).\n• B7 StayNoVote: the third choice in Declare an interest, My declaration, the chair’s ruling, the secretary’s sheets. Tweaks: `viewer` (member, chair, secretary), `mine`, `ruled`, `dialog`.\n• Questions for the owner are in NOTES.md, “Voting (Phase 5 E05)”. API: as built in E05 T1–T7; one gap noted (a check before circulating)."
+    },
+    "bookViewerNote": {
+      "page": "committees",
+      "x": 2030,
+      "y": 48400,
+      "w": 620,
+      "size": 24,
+      "fill": "blue",
+      "text": "Board book (Phase 5 E03), the secure book viewer: what is designed here, for the owner’s review before E03 T5 and T6 are built\n\n• B1 BookCard: “Your board book” above the agenda for members (revision, pages, issued; what changed; Open the book; earlier versions; the policy line), and the officers’ panel as built. Tweaks: `viewer` (member, secretary), `book` (none, preparing, ready, changed), `policy`.\n• B2 BookViewer: the viewer on the member’s own copy: Back to the meeting, “Board book · MCC 12/2026 · revision 2”, the versions menu, Bookmarks, What changed, Search, page n of m, zoom, Print and Download by policy, About this copy. Phones: one sheet per panel, the rest in ⋯. Tweaks: `state`, `panel` (none, bookmarks, changes, search, info), `policy` (readOnly, print, download), `searchState`, `dialog`, `error`.\n• B3 BookSearch: the same viewer with Search open: “12 results”, “Showing the first 100 results”, “No results for …”; choosing one moves to its page and marks the words.\n• B4 BookPrint: Print (this item, pages from–to, the whole book; at most 300 pages; “Your name is printed on every page. Printing is recorded.”), the progress with Cancel, and “This book cannot be printed” (Ctrl+P when printing is off). Download by policy.\n• B5 BookStates: opening, being prepared, a newer version (never swapped under the reader), an earlier version, closed after 15 minutes without use, no longer available, signed out.\n• B6 BookPolicy: the committee type’s Meetings tab gains a Board book section (Read only, Print, Print and download; close the book after n minutes) and its Changes lines. Tweaks: `viewer`, `version`, `tab`, `unsaved`, `problems`.\n• Print and download are deterrence and a record, not prevention: the name on every page, the copy code and the audit. Questions for the owner are in NOTES.md, “Book viewer (Phase 5 E03)”."
+    },
+    "bkCardTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 48140,
+      "text": "Board book: your board book on the meeting page (B1)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkViewerTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 49400,
+      "text": "Board book: the viewer, versions, bookmarks, what changed (B2)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkSearchTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 50660,
+      "text": "Board book: search in the viewer (B3)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkPrintTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 51920,
+      "text": "Board book: print and download (B4)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkStatesTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 53180,
+      "text": "Board book: the viewer’s states (B5)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkPolicyTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 54440,
+      "text": "Board book: the committee type’s Board book section (B6)",
+      "kind": "title1",
+      "maxW": 1910
     }
   },
   "order": [
@@ -3159,7 +3337,19 @@
     "VoteDecision.dc.html",
     "VoteDecisionPhone.dc.html",
     "StayNoVote.dc.html",
-    "StayNoVotePhone.dc.html"
+    "StayNoVotePhone.dc.html",
+    "BookCard.dc.html",
+    "BookCardPhone.dc.html",
+    "BookViewer.dc.html",
+    "BookViewerPhone.dc.html",
+    "BookSearch.dc.html",
+    "BookSearchPhone.dc.html",
+    "BookPrint.dc.html",
+    "BookPrintPhone.dc.html",
+    "BookStates.dc.html",
+    "BookStatesPhone.dc.html",
+    "BookPolicy.dc.html",
+    "BookPolicyPhone.dc.html"
   ],
   "pages": [
     {

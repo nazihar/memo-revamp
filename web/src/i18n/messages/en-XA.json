@@ -120525,6 +120525,36 @@
       "value": "]"
     }
   ],
+  "notificationKinds.voteCancelledByRecusal": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧ ṽǿǿŧḗḗ ȧȧŧ ŧħḗḗ ḿḗḗḗḗŧīƞɠ ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " ẇȧȧş ƈȧȧƞƈḗḗŀŀḗḗḓ: şǿǿḿḗḗǿǿƞḗḗ ẇħǿǿ ħȧȧḓ ṽǿǿŧḗḗḓ ḓḗḗƈŀȧȧřḗḗḓ ȧȧƞ īƞŧḗḗřḗḗşŧ. Ǿƥḗḗƞ ŧħḗḗ ṽǿǿŧḗḗ ȧȧɠȧȧīƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "notificationSettings.byKind": [
     {
       "type": 0,

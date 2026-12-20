@@ -6756,6 +6756,7 @@
   "notificationKinds.taskReassigned": "The approval of memo {reference} was reassigned",
   "notificationKinds.taskReminder": "Reminder: memo {reference} is waiting for your decision",
   "notificationKinds.unknown": "Something changed in your account",
+  "notificationKinds.voteCancelledByRecusal": "A vote at the meeting of {committee} on {date} was cancelled: someone who had voted declared an interest. Open the vote again",
   "notificationSettings.byKind": "By kind",
   "notificationSettings.desc.administration": "Roles given to you, and your committee seats and terms of office",
   "notificationSettings.desc.calendar": "Invitations to committee meetings and changes to them; the email carries a calendar entry",

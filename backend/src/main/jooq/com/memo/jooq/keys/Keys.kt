@@ -148,6 +148,9 @@ import com.memo.jooq.tables.SystemInfo
 import com.memo.jooq.tables.TenancySetting
 import com.memo.jooq.tables.TenancyTenant
 import com.memo.jooq.tables.TenancyTerm
+import com.memo.jooq.tables.VotingBallot
+import com.memo.jooq.tables.VotingReminder
+import com.memo.jooq.tables.VotingVote
 import com.memo.jooq.tables.WorkflowAction
 import com.memo.jooq.tables.WorkflowCalendar
 import com.memo.jooq.tables.WorkflowCalendarDay
@@ -308,6 +311,9 @@ import com.memo.jooq.tables.records.SystemInfoRecord
 import com.memo.jooq.tables.records.TenancySettingRecord
 import com.memo.jooq.tables.records.TenancyTenantRecord
 import com.memo.jooq.tables.records.TenancyTermRecord
+import com.memo.jooq.tables.records.VotingBallotRecord
+import com.memo.jooq.tables.records.VotingReminderRecord
+import com.memo.jooq.tables.records.VotingVoteRecord
 import com.memo.jooq.tables.records.WorkflowActionRecord
 import com.memo.jooq.tables.records.WorkflowCalendarDayRecord
 import com.memo.jooq.tables.records.WorkflowCalendarRecord
@@ -558,6 +564,10 @@ val TENANCY_SETTING_PKEY: UniqueKey<TenancySettingRecord> = Internal.createUniqu
 val TENANCY_TENANT_PKEY: UniqueKey<TenancyTenantRecord> = Internal.createUniqueKey(TenancyTenant.TENANCY_TENANT, DSL.name("tenancy_tenant_pkey"), arrayOf(TenancyTenant.TENANCY_TENANT.ID), true)
 val TENANCY_TENANT_SLUG_KEY: UniqueKey<TenancyTenantRecord> = Internal.createUniqueKey(TenancyTenant.TENANCY_TENANT, DSL.name("tenancy_tenant_slug_key"), arrayOf(TenancyTenant.TENANCY_TENANT.SLUG), true)
 val TENANCY_TERM_PKEY: UniqueKey<TenancyTermRecord> = Internal.createUniqueKey(TenancyTerm.TENANCY_TERM, DSL.name("tenancy_term_pkey"), arrayOf(TenancyTerm.TENANCY_TERM.ID), true)
+val VOTING_BALLOT_PKEY: UniqueKey<VotingBallotRecord> = Internal.createUniqueKey(VotingBallot.VOTING_BALLOT, DSL.name("voting_ballot_pkey"), arrayOf(VotingBallot.VOTING_BALLOT.TENANT_ID, VotingBallot.VOTING_BALLOT.VOTE_ID, VotingBallot.VOTING_BALLOT.SEAT_MEMBER_ID), true)
+val VOTING_BALLOT_USER_UK: UniqueKey<VotingBallotRecord> = Internal.createUniqueKey(VotingBallot.VOTING_BALLOT, DSL.name("voting_ballot_user_uk"), arrayOf(VotingBallot.VOTING_BALLOT.TENANT_ID, VotingBallot.VOTING_BALLOT.VOTE_ID, VotingBallot.VOTING_BALLOT.USER_ID), true)
+val VOTING_REMINDER_PKEY: UniqueKey<VotingReminderRecord> = Internal.createUniqueKey(VotingReminder.VOTING_REMINDER, DSL.name("voting_reminder_pkey"), arrayOf(VotingReminder.VOTING_REMINDER.TENANT_ID, VotingReminder.VOTING_REMINDER.VOTE_ID, VotingReminder.VOTING_REMINDER.USER_ID, VotingReminder.VOTING_REMINDER.KIND), true)
+val VOTING_VOTE_PKEY: UniqueKey<VotingVoteRecord> = Internal.createUniqueKey(VotingVote.VOTING_VOTE, DSL.name("voting_vote_pkey"), arrayOf(VotingVote.VOTING_VOTE.TENANT_ID, VotingVote.VOTING_VOTE.ID), true)
 val WORKFLOW_ACTION_PKEY: UniqueKey<WorkflowActionRecord> = Internal.createUniqueKey(WorkflowAction.WORKFLOW_ACTION, DSL.name("workflow_action_pkey"), arrayOf(WorkflowAction.WORKFLOW_ACTION.ID), true)
 val WORKFLOW_ACTION_TENANT_ID_ID_KEY: UniqueKey<WorkflowActionRecord> = Internal.createUniqueKey(WorkflowAction.WORKFLOW_ACTION, DSL.name("workflow_action_tenant_id_id_key"), arrayOf(WorkflowAction.WORKFLOW_ACTION.TENANT_ID, WorkflowAction.WORKFLOW_ACTION.ID), true)
 val WORKFLOW_ACTION_TENANT_ID_INSTANCE_ID_SEQ_KEY: UniqueKey<WorkflowActionRecord> = Internal.createUniqueKey(WorkflowAction.WORKFLOW_ACTION, DSL.name("workflow_action_tenant_id_instance_id_seq_key"), arrayOf(WorkflowAction.WORKFLOW_ACTION.TENANT_ID, WorkflowAction.WORKFLOW_ACTION.INSTANCE_ID, WorkflowAction.WORKFLOW_ACTION.SEQ), true)
@@ -738,6 +748,8 @@ val ORG_UNIT__ORG_UNIT_TENANT_ID_LEGAL_ENTITY_ID_FKEY: ForeignKey<OrgUnitRecord,
 val ORG_UNIT__ORG_UNIT_TENANT_ID_PARENT_ID_FKEY: ForeignKey<OrgUnitRecord, OrgUnitRecord> = Internal.createForeignKey(OrgUnit.ORG_UNIT, DSL.name("org_unit_tenant_id_parent_id_fkey"), arrayOf(OrgUnit.ORG_UNIT.TENANT_ID, OrgUnit.ORG_UNIT.PARENT_ID), com.memo.jooq.keys.ORG_UNIT_TENANT_ID_ID_KEY, arrayOf(OrgUnit.ORG_UNIT.TENANT_ID, OrgUnit.ORG_UNIT.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val TENANCY_SETTING__TENANCY_SETTING_TENANT_ID_FKEY: ForeignKey<TenancySettingRecord, TenancyTenantRecord> = Internal.createForeignKey(TenancySetting.TENANCY_SETTING, DSL.name("tenancy_setting_tenant_id_fkey"), arrayOf(TenancySetting.TENANCY_SETTING.TENANT_ID), com.memo.jooq.keys.TENANCY_TENANT_PKEY, arrayOf(TenancyTenant.TENANCY_TENANT.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val TENANCY_TERM__TENANCY_TERM_TENANT_ID_FKEY: ForeignKey<TenancyTermRecord, TenancyTenantRecord> = Internal.createForeignKey(TenancyTerm.TENANCY_TERM, DSL.name("tenancy_term_tenant_id_fkey"), arrayOf(TenancyTerm.TENANCY_TERM.TENANT_ID), com.memo.jooq.keys.TENANCY_TENANT_PKEY, arrayOf(TenancyTenant.TENANCY_TENANT.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val VOTING_BALLOT__VOTING_BALLOT_TENANT_ID_VOTE_ID_FKEY: ForeignKey<VotingBallotRecord, VotingVoteRecord> = Internal.createForeignKey(VotingBallot.VOTING_BALLOT, DSL.name("voting_ballot_tenant_id_vote_id_fkey"), arrayOf(VotingBallot.VOTING_BALLOT.TENANT_ID, VotingBallot.VOTING_BALLOT.VOTE_ID), com.memo.jooq.keys.VOTING_VOTE_PKEY, arrayOf(VotingVote.VOTING_VOTE.TENANT_ID, VotingVote.VOTING_VOTE.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val VOTING_REMINDER__VOTING_REMINDER_TENANT_ID_VOTE_ID_FKEY: ForeignKey<VotingReminderRecord, VotingVoteRecord> = Internal.createForeignKey(VotingReminder.VOTING_REMINDER, DSL.name("voting_reminder_tenant_id_vote_id_fkey"), arrayOf(VotingReminder.VOTING_REMINDER.TENANT_ID, VotingReminder.VOTING_REMINDER.VOTE_ID), com.memo.jooq.keys.VOTING_VOTE_PKEY, arrayOf(VotingVote.VOTING_VOTE.TENANT_ID, VotingVote.VOTING_VOTE.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val WORKFLOW_ACTION__WORKFLOW_ACTION_TENANT_ID_INSTANCE_ID_FKEY: ForeignKey<WorkflowActionRecord, WorkflowInstanceRecord> = Internal.createForeignKey(WorkflowAction.WORKFLOW_ACTION, DSL.name("workflow_action_tenant_id_instance_id_fkey"), arrayOf(WorkflowAction.WORKFLOW_ACTION.TENANT_ID, WorkflowAction.WORKFLOW_ACTION.INSTANCE_ID), com.memo.jooq.keys.WORKFLOW_INSTANCE_TENANT_ID_ID_KEY, arrayOf(WorkflowInstance.WORKFLOW_INSTANCE.TENANT_ID, WorkflowInstance.WORKFLOW_INSTANCE.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val WORKFLOW_DEFINITION_VERSION__WORKFLOW_DEFINITION_VERSION_TENANT_ID_DEFINITION_ID_FKEY: ForeignKey<WorkflowDefinitionVersionRecord, WorkflowDefinitionRecord> = Internal.createForeignKey(WorkflowDefinitionVersion.WORKFLOW_DEFINITION_VERSION, DSL.name("workflow_definition_version_tenant_id_definition_id_fkey"), arrayOf(WorkflowDefinitionVersion.WORKFLOW_DEFINITION_VERSION.TENANT_ID, WorkflowDefinitionVersion.WORKFLOW_DEFINITION_VERSION.DEFINITION_ID), com.memo.jooq.keys.WORKFLOW_DEFINITION_TENANT_ID_ID_KEY, arrayOf(WorkflowDefinition.WORKFLOW_DEFINITION.TENANT_ID, WorkflowDefinition.WORKFLOW_DEFINITION.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val WORKFLOW_DOA_RULE__WORKFLOW_DOA_RULE_TENANT_ID_VERSION_ID_FKEY: ForeignKey<WorkflowDoaRuleRecord, WorkflowDoaVersionRecord> = Internal.createForeignKey(WorkflowDoaRule.WORKFLOW_DOA_RULE, DSL.name("workflow_doa_rule_tenant_id_version_id_fkey"), arrayOf(WorkflowDoaRule.WORKFLOW_DOA_RULE.TENANT_ID, WorkflowDoaRule.WORKFLOW_DOA_RULE.VERSION_ID), com.memo.jooq.keys.WORKFLOW_DOA_VERSION_TENANT_ID_ID_KEY, arrayOf(WorkflowDoaVersion.WORKFLOW_DOA_VERSION.TENANT_ID, WorkflowDoaVersion.WORKFLOW_DOA_VERSION.ID), true, ForeignKeyRule.CASCADE, ForeignKeyRule.NO_ACTION)

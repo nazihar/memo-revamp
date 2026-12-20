@@ -1,0 +1,126 @@
+package com.memo.voting.internal
+
+import com.memo.common.authz.StepUpCheck
+import com.memo.common.web.FieldProblem
+import com.memo.common.web.RefusedException
+import com.memo.common.web.refuseIf
+import com.memo.identity.SecurityLimit
+import com.memo.identity.SecuritySettings
+import com.memo.meeting.ItemElectorate
+import com.memo.meeting.ItemVoters
+import org.springframework.stereotype.Service
+import java.time.Clock
+import java.time.Duration
+import java.time.temporal.ChronoUnit
+import java.util.UUID
+
+/** A ballot recorded for a member by the secretary (design §3): open ballots only. */
+data class OnBehalfInput(
+    val userId: UUID,
+    val choice: BallotChoice,
+    val how: BallotHow,
+    val note: String? = null,
+)
+
+/**
+ * Casting ballots (ADR-0076, design §1.2, §3): one per seat and one per person, **final once cast** (the owner's L2: no
+ * change and no withdrawal), in the meeting while the vote is open. Eligibility is decided in the inserting transaction from
+ * the live register and the recusals ([Eligibility]); the vote row is held with a share lock, so ballots do not wait for one
+ * another but a close waits for them. A fresh second factor within the approval window (ADR-0036) when the committee type
+ * asks for it (`stepUpToVote`, on by default), and always for a secretary recording a ballot for someone. Inside a tenant
+ * transaction; the controller's `Idempotency-Key` replays a repeat.
+ */
+@Service
+class Ballots(
+    private val scenes: VoteScenes,
+    private val store: BallotStore,
+    private val voters: ItemVoters,
+    private val audit: VoteAudit,
+    private val stepUp: StepUpCheck,
+    private val security: SecuritySettings,
+    private val clock: Clock,
+) {
+    /**
+     * The actor's ballot on [voteId]: 404 for anyone who may not read the vote (the recused included), 409 `VOTE_NOT_OPEN`,
+     * 409 `ALREADY_VOTED` (they, or someone for their seat, voted), 403 `NOT_ELIGIBLE` with the reason, then the step-up.
+     */
+    fun cast(
+        voteId: UUID,
+        choice: BallotChoice,
+    ): BallotRow {
+        val scene = scenes.readable(voteId, VoteLock.SHARE)
+        val vote = scene.vote
+        VoteRules.next(vote.state, VoteAction.CAST)
+        val me = actor()
+        val cast = store.ofVote(voteId)
+        refuseIf(cast.any { it.userId == me }, ALREADY_VOTED) { "You have voted on this motion. A vote cannot be changed." }
+        val standing = standing(me, electorate(vote))
+        // A recused person never learns of the vote (threat I7); the scene already answers 404 to those it knows of.
+        if (standing.reason == Ineligible.RECUSED) throw VoteNotFoundException()
+        val seat = standing.seat ?: throw NotEligibleException(checkNotNull(standing.reason))
+        refuseIf(cast.any { it.seatMemberId == seat }, ALREADY_VOTED) { "A vote was cast for your seat." }
+        if (scene.policy.voting.stepUpToVote) stepUp.require(window())
+        return insert(vote, BallotRow(voteId, seat, me, standing.forUserId, choice, now(), BallotHow.IN_APP, null, null, stepUp.provenAt()))
+    }
+
+    /**
+     * A ballot the secretary records for [input]'s member (a show of hands, by phone, email or paper; design §3): open ballots
+     * only (409 `SECRET_BALLOT`), where the type allows it (409 `ON_BEHALF_NOT_ALLOWED`), for an eligible member who has not
+     * voted, with the recorder's fresh step-up.
+     */
+    fun onBehalf(
+        voteId: UUID,
+        input: OnBehalfInput,
+    ): BallotRow {
+        val scene = scenes.managed(voteId, VoteLock.SHARE)
+        val vote = scene.vote
+        VoteRules.next(vote.state, VoteAction.CAST)
+        refuseIf(vote.motion.secret, "SECRET_BALLOT") { "Nobody records a secret ballot for someone else." }
+        refuseIf(!scene.policy.voting.onBehalf, "ON_BEHALF_NOT_ALLOWED") { "This committee does not record votes on a member's behalf." }
+        val recorder = actor()
+        val (note, noteProblem) = VoteRules.text("note", input.note, required = false)
+        requireNoProblems(
+            listOfNotNull(
+                noteProblem,
+                FieldProblem("how", "FORMAT", "Say how the member voted: by a show of hands, phone, email or paper.")
+                    .takeIf { !input.how.recorded },
+                FieldProblem("userId", "SELF", "Cast your own vote yourself.").takeIf { input.userId == recorder },
+            ),
+        )
+        val cast = store.ofVote(voteId)
+        refuseIf(cast.any { it.userId == input.userId }, ALREADY_VOTED) { "This member has voted on this motion." }
+        val standing = standing(input.userId, electorate(vote))
+        val seat = standing.seat ?: throw NotEligibleException(checkNotNull(standing.reason))
+        refuseIf(cast.any { it.seatMemberId == seat }, ALREADY_VOTED) { "A vote was cast for this member's seat." }
+        stepUp.require(window())
+        val row =
+            BallotRow(voteId, seat, input.userId, standing.forUserId, input.choice, now(), input.how, recorder, note, stepUp.provenAt())
+        return insert(vote, row)
+    }
+
+    private fun insert(
+        vote: VoteRow,
+        row: BallotRow,
+    ): BallotRow {
+        // The keys decide a race: another ballot for the seat or by the person committed meanwhile.
+        if (!store.insert(row)) throw RefusedException(ALREADY_VOTED, "A vote was cast for this seat.")
+        audit.ballot(vote, row)
+        return row
+    }
+
+    private fun electorate(vote: VoteRow): ItemElectorate = voters.of(vote)
+
+    private fun standing(
+        person: UUID,
+        electorate: ItemElectorate,
+    ): Standing = Eligibility.of(person, electorate)
+
+    /** ADR-0036's approval window (the tenant's setting, 30 minutes by default). */
+    private fun window(): Duration = Duration.ofMinutes(security.int(SecurityLimit.APPROVAL_STEP_UP_MINUTES).toLong())
+
+    private fun now() = clock.instant().truncatedTo(ChronoUnit.MICROS)
+
+    private companion object {
+        const val ALREADY_VOTED = "ALREADY_VOTED"
+    }
+}

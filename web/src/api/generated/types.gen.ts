@@ -747,6 +747,16 @@ export type AwaitingChairResponse = {
     title: string;
 };
 
+export type BallotRequest = {
+    choice: 'FOR' | 'AGAINST' | 'ABSTAIN';
+};
+
+export type BallotResponse = {
+    cast: boolean;
+    castAt: string;
+    choice?: 'FOR' | 'AGAINST' | 'ABSTAIN';
+};
+
 export type BoxItem = {
     holders: Array<Named>;
     id: string;
@@ -1744,6 +1754,11 @@ export type EvidenceFile = {
     mediaType: string;
     name: string;
     sizeBytes: number;
+};
+
+export type ExcludedResponse = {
+    reason: 'RECUSED' | 'NOT_VOTING' | 'NOT_PRESENT' | 'STEPPED_OUT' | 'NON_VOTING_SEAT' | 'NO_SEAT' | 'SEAT_TAKEN';
+    userId: string;
 };
 
 export type FacetView = {
@@ -2872,6 +2887,19 @@ export type MeetingSummaryResponse = {
     title?: string | null;
 };
 
+export type MeetingVoteLine = {
+    id: string;
+    itemId: string;
+    result?: 'CARRIED' | 'NOT_CARRIED' | 'NO_QUORUM';
+    state: 'PREPARED' | 'OPEN' | 'AWAITING_CASTING_VOTE' | 'CLOSED' | 'CANCELLED';
+    version: number;
+    voted?: number | null;
+};
+
+export type MeetingVotesResponse = {
+    votes: Array<MeetingVoteLine>;
+};
+
 export type MemberAgendaResponse = {
     endsAt: string;
     lastSeenRevision?: number | null;
@@ -3672,6 +3700,14 @@ export type MyActionsResponse = {
     total: number;
 };
 
+export type MyBallotResponse = {
+    castAt: string;
+    choice?: 'FOR' | 'AGAINST' | 'ABSTAIN';
+    forUserId?: string | null;
+    how: 'IN_APP' | 'SHOW_OF_HANDS' | 'PHONE' | 'EMAIL' | 'PAPER';
+    recordedBy?: string | null;
+};
+
 export type MyClearance = {
     name: string;
     rank: number;
@@ -3780,6 +3816,22 @@ export type MySession = {
     lastActiveAt: string;
     signedInAt?: string | null;
     userAgent?: string | null;
+};
+
+export type MyVoteLine = {
+    deadlineAt?: string | null;
+    form: 'MOTION' | 'CIRCULAR_RESOLUTION' | 'APPROVAL' | 'WRITTEN_CONSENT';
+    forumId: string;
+    itemId: string;
+    kind: 'MEETING' | 'CIRCULATION';
+    meetingId: string;
+    openedAt: string;
+    voteId: string;
+};
+
+export type MyVotesResponse = {
+    items: Array<MyVoteLine>;
+    nextCursor?: string | null;
 };
 
 export type Named = {
@@ -3976,6 +4028,13 @@ export type NumberingPreviewRequest = {
     numbering: Numbering;
     typeCode: string;
     unitCode?: string | null;
+};
+
+export type OnBehalfRequest = {
+    choice: 'FOR' | 'AGAINST' | 'ABSTAIN';
+    how: 'IN_APP' | 'SHOW_OF_HANDS' | 'PHONE' | 'EMAIL' | 'PAPER';
+    note?: string | null;
+    userId: string;
 };
 
 export type OpenEditorRequest = {
@@ -5100,6 +5159,12 @@ export type ResolutionResponse = {
     voidedAt?: string | null;
 };
 
+export type ResultBallotResponse = {
+    choice: 'FOR' | 'AGAINST' | 'ABSTAIN';
+    forUserId?: string | null;
+    userId: string;
+};
+
 export type Retention = {
     from: 'APPROVAL' | 'CLOSURE';
     years: number;
@@ -5986,6 +6051,85 @@ export type VersionText = {
 
 export type VoidAttendanceRequest = {
     reason?: string | null;
+};
+
+export type VoteCancelRequest = {
+    reason?: string | null;
+};
+
+export type VoteCancelResponse = {
+    at: string;
+    declarant?: string | null;
+    kind: 'BY_OFFICER' | 'VOTER_DECLARED' | 'MEETING_CANCELLED';
+    reason?: string | null;
+};
+
+export type VoteMeResponse = {
+    ballot?: MyBallotResponse | null;
+    eligible: boolean;
+    reason?: 'RECUSED' | 'NOT_VOTING' | 'NOT_PRESENT' | 'STEPPED_OUT' | 'NON_VOTING_SEAT' | 'NO_SEAT' | 'SEAT_TAKEN';
+    seatVoted: boolean;
+};
+
+export type VoteProgressResponse = {
+    excluded?: Array<ExcludedResponse> | null;
+    of: number;
+    voted: number;
+    voters?: Array<VoterResponse> | null;
+};
+
+export type VoteRequest = {
+    carriedOutcome: 'APPROVED' | 'APPROVED_WITH_CONDITIONS' | 'REJECTED' | 'DEFERRED' | 'RETURNED' | 'REFERRED' | 'NOTED' | 'WITHDRAWN';
+    conditions?: Array<string>;
+    motionText?: string | null;
+    notCarried?: 'REJECT' | 'NO_DECISION';
+    secret?: boolean;
+    validUntil?: string | null;
+};
+
+export type VoteResponse = {
+    cancelled?: VoteCancelResponse | null;
+    carriedOutcome: 'APPROVED' | 'APPROVED_WITH_CONDITIONS' | 'REJECTED' | 'DEFERRED' | 'RETURNED' | 'REFERRED' | 'NOTED' | 'WITHDRAWN';
+    conditions: Array<string>;
+    form: 'MOTION' | 'CIRCULAR_RESOLUTION' | 'APPROVAL' | 'WRITTEN_CONSENT';
+    forumId: string;
+    id: string;
+    itemId: string;
+    kind: 'MEETING' | 'CIRCULATION';
+    me: VoteMeResponse;
+    meetingId: string;
+    motionText?: string | null;
+    notCarried: 'REJECT' | 'NO_DECISION';
+    openedAt?: string | null;
+    preparedAt: string;
+    progress?: VoteProgressResponse | null;
+    result?: VoteResultResponse | null;
+    rule?: PassRule | null;
+    secret: boolean;
+    state: 'PREPARED' | 'OPEN' | 'AWAITING_CASTING_VOTE' | 'CLOSED' | 'CANCELLED';
+    validUntil?: string | null;
+    version: number;
+    warnings: Array<string>;
+};
+
+export type VoteResultResponse = {
+    ballots?: Array<ResultBallotResponse> | null;
+    base: number;
+    closedAt: string;
+    eligible: number;
+    needed: number;
+    outcome: 'CARRIED' | 'NOT_CARRIED' | 'NO_QUORUM';
+    tie: boolean;
+    votesAbstain: number;
+    votesAgainst: number;
+    votesFor: number;
+};
+
+export type VoterResponse = {
+    castAt?: string | null;
+    forUserId?: string | null;
+    userId: string;
+    voted: boolean;
 };
 
 export type VotingPolicy = {
@@ -11171,6 +11315,25 @@ export type RevokeMySessionResponses = {
 
 export type RevokeMySessionResponse = RevokeMySessionResponses[keyof RevokeMySessionResponses];
 
+export type GetMyVotesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        cursor?: string;
+        limit?: number;
+    };
+    url: '/api/v1/me/votes';
+};
+
+export type GetMyVotesResponses = {
+    /**
+     * OK
+     */
+    200: MyVotesResponse;
+};
+
+export type GetMyVotesResponse = GetMyVotesResponses[keyof GetMyVotesResponses];
+
 export type GetWatchSettingsData = {
     body?: never;
     path?: never;
@@ -12368,6 +12531,28 @@ export type SaveItemNotesResponses = {
 
 export type SaveItemNotesResponse = SaveItemNotesResponses[keyof SaveItemNotesResponses];
 
+export type PrepareVoteData = {
+    body: VoteRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/items/{itemId}/votes';
+};
+
+export type PrepareVoteResponses = {
+    /**
+     * OK
+     */
+    200: VoteResponse;
+};
+
+export type PrepareVoteResponse = PrepareVoteResponses[keyof PrepareVoteResponses];
+
 export type GetMinutesData = {
     body?: never;
     path: {
@@ -13171,6 +13356,24 @@ export type StartMeetingResponses = {
 };
 
 export type StartMeetingResponse = StartMeetingResponses[keyof StartMeetingResponses];
+
+export type GetMeetingVotesData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/votes';
+};
+
+export type GetMeetingVotesResponses = {
+    /**
+     * OK
+     */
+    200: MeetingVotesResponse;
+};
+
+export type GetMeetingVotesResponse = GetMeetingVotesResponses[keyof GetMeetingVotesResponses];
 
 export type ListMemoTypesData = {
     body?: never;
@@ -15538,3 +15741,154 @@ export type GetTermsResponses = {
 };
 
 export type GetTermsResponse = GetTermsResponses[keyof GetTermsResponses];
+
+export type GetVoteData = {
+    body?: never;
+    headers?: {
+        'If-None-Match'?: string;
+    };
+    path: {
+        voteId: string;
+    };
+    query?: never;
+    url: '/api/v1/votes/{voteId}';
+};
+
+export type GetVoteResponses = {
+    /**
+     * OK
+     */
+    200: VoteResponse;
+};
+
+export type GetVoteResponse = GetVoteResponses[keyof GetVoteResponses];
+
+export type EditVoteData = {
+    body: VoteRequest;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        voteId: string;
+    };
+    query?: never;
+    url: '/api/v1/votes/{voteId}';
+};
+
+export type EditVoteResponses = {
+    /**
+     * OK
+     */
+    200: VoteResponse;
+};
+
+export type EditVoteResponse = EditVoteResponses[keyof EditVoteResponses];
+
+export type CastBallotData = {
+    body: BallotRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        voteId: string;
+    };
+    query?: never;
+    url: '/api/v1/votes/{voteId}/ballots';
+};
+
+export type CastBallotResponses = {
+    /**
+     * OK
+     */
+    200: BallotResponse;
+};
+
+export type CastBallotResponse = CastBallotResponses[keyof CastBallotResponses];
+
+export type RecordBallotOnBehalfData = {
+    body: OnBehalfRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        voteId: string;
+    };
+    query?: never;
+    url: '/api/v1/votes/{voteId}/ballots/on-behalf';
+};
+
+export type RecordBallotOnBehalfResponses = {
+    /**
+     * OK
+     */
+    200: BallotResponse;
+};
+
+export type RecordBallotOnBehalfResponse = RecordBallotOnBehalfResponses[keyof RecordBallotOnBehalfResponses];
+
+export type CancelVoteData = {
+    body: VoteCancelRequest;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        voteId: string;
+    };
+    query?: never;
+    url: '/api/v1/votes/{voteId}/cancel';
+};
+
+export type CancelVoteResponses = {
+    /**
+     * OK
+     */
+    200: VoteResponse;
+};
+
+export type CancelVoteResponse = CancelVoteResponses[keyof CancelVoteResponses];
+
+export type CloseVoteData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        voteId: string;
+    };
+    query?: never;
+    url: '/api/v1/votes/{voteId}/close';
+};
+
+export type CloseVoteResponses = {
+    /**
+     * OK
+     */
+    200: VoteResponse;
+};
+
+export type CloseVoteResponse = CloseVoteResponses[keyof CloseVoteResponses];
+
+export type OpenVoteData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        voteId: string;
+    };
+    query?: never;
+    url: '/api/v1/votes/{voteId}/open';
+};
+
+export type OpenVoteResponses = {
+    /**
+     * OK
+     */
+    200: VoteResponse;
+};
+
+export type OpenVoteResponse = OpenVoteResponses[keyof OpenVoteResponses];

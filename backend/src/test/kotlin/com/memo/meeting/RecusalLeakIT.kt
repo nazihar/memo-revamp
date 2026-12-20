@@ -60,7 +60,7 @@ import java.util.zip.ZipInputStream
  * surface or channel without its probe here, an item or paper endpoint without recusal columns, an officer endpoint without
  * columns or an officer probe, and a placeholder of a later epic ([PaperSurfaceRegistry.pending]) whose endpoints exist.
  */
-class RecusalLeakIT : RecusalActionsFixture() {
+class RecusalLeakIT : RecusalVotesFixture() {
     @Autowired
     @Qualifier("requestMappingHandlerMapping")
     lateinit var mapping: RequestMappingHandlerMapping
@@ -228,6 +228,8 @@ class RecusalLeakIT : RecusalActionsFixture() {
             Surface.MINUTES_COPIES to { p, v -> minutesCopyCalls(p, v.person()).forEach { clean(v.person(), it, statusBelow = 500) } },
             // E06 T8: the certified extracts of a resolution (none of the planted ones is issued), and one extract.
             Surface.EXTRACTS to { _, v -> extractReads(v.person()).forEach { clean(v.person(), it, statusBelow = 500) } },
+            // Phase 5 E05 T3: the vote on the item (its motion a canary) does not exist for anyone recused from it.
+            Surface.VOTES to { p, v -> votesProbe(p, v.person()) },
         )
 
     /** The generic files endpoints for every version of a paper's [file]: 403 or 404, naming nothing. */
@@ -544,6 +546,7 @@ class RecusalLeakIT : RecusalActionsFixture() {
                 .replace("{declarationId}", p.observed.id.toString())
                 .replace("{forumId}", brc.toString())
                 .let { if ("{actionId}" in it) it.replace("{actionId}", actionsOf(p).draft.toString()) else it }
+                .let { if ("{voteId}" in it) it.replace("{voteId}", voteOf(p).toString()) else it }
                 .replace("{requestId}", UUID.randomUUID().toString())
         val query = row.query?.let { "?" + substituted(p, it) }.orEmpty()
         if (row.method == "GET") return read(path + query, viewer.person().session)

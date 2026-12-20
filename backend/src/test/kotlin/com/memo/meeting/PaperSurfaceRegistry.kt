@@ -28,7 +28,10 @@ package com.memo.meeting
  * officer probe). E07 T7 added the action taken report (ACTION_REPORT: on screen and as a PDF), holding an action
  * back from it (recusal columns) and "Ask owners for an update" (an officer probe). The E07 follow-up added the follow-up
  * memos to ACTION_REPORT's rows (joined per reader by the memo's read rule; [PaperLeakIT] plants one nobody probed reads)
- * and the suggested due date (an officer probe).
+ * and the suggested due date (an officer probe). Phase 5 E05 T3 added the votes (VOTES: one vote, a meeting's votes, the
+ * votes waiting for me and casting a ballot), preparing a vote on an item (recusal columns), and changing, opening, closing
+ * and cancelling one and recording a ballot on a member's behalf (recusal columns on a vote planted on the item); its
+ * module is `com.memo.voting`.
  */
 object PaperSurfaceRegistry {
     enum class Surface(
@@ -99,6 +102,11 @@ object PaperSurfaceRegistry {
                 "outcome, memo type or exception filter matches and no outcome facet counts; nothing above clearance or outside scope. " +
                 "Its export (E08 T3): the same rows as XLSX or PDF for officers and oversight (members 403), lines as " +
                 "\"Restricted item\", the number check without the reason of a void the viewer may not see in full",
+        ),
+        VOTES(
+            "Votes in the meeting (Phase 5 E05 T3): one vote, a meeting's votes and the votes waiting for me, and casting a " +
+                "ballot: only on an item the viewer sees in full and is not recused from (404 otherwise, the vote's existence " +
+                "included); progress names for officers only, nobody's choice before close; the motion is the item's content",
         ),
     }
 
@@ -188,6 +196,12 @@ object PaperSurfaceRegistry {
             "GET /api/v1/analytics/committees" to Surface.ANALYTICS,
             "GET /api/v1/analytics/committees/{forumId}" to Surface.ANALYTICS,
             "GET /api/v1/analytics/committees/{forumId}/attendance/export" to Surface.ANALYTICS,
+            // Phase 5 E05 T3: votes by the meeting's one rule (VoteScenes): 404 to anyone who does not see the item in full or is
+            // recused from it; a ballot is the reader's own.
+            "GET /api/v1/votes/{voteId}" to Surface.VOTES,
+            "GET /api/v1/meetings/{meetingId}/votes" to Surface.VOTES,
+            "GET /api/v1/me/votes" to Surface.VOTES,
+            "POST /api/v1/votes/{voteId}/ballots" to Surface.VOTES,
         )
 
     /**
@@ -330,11 +344,30 @@ object PaperSurfaceRegistry {
                 "POST /api/v1/meetings/{meetingId}/minutes/record/retry" to
                     "making a failed record again (the fix after E08 T10): secretaries not recused from any item; answered " +
                     "with the record's versions as the secretary reads them (officer probe)",
-            )
+                "POST /api/v1/meetings/{meetingId}/items/{itemId}/votes" to
+                    "preparing a vote on an item (Phase 5 E05 T3): secretaries not recused from it (recusal columns)",
+            ) +
+            listOf(
+                "PUT /api/v1/votes/{voteId}",
+                "POST /api/v1/votes/{voteId}/open",
+                "POST /api/v1/votes/{voteId}/close",
+                "POST /api/v1/votes/{voteId}/cancel",
+                "POST /api/v1/votes/{voteId}/ballots/on-behalf",
+            ).associateWith {
+                "running a vote (Phase 5 E05 T3): secretaries not recused from its item, answered with the vote (recusal columns)"
+            }
 
     /** The modules whose controllers must all be registered here (test plan E04, "Meta-test"); later epics add theirs. */
     val modules: List<String> =
-        listOf("com.memo.meeting", "com.memo.forum", "com.memo.minutes", "com.memo.actions", "com.memo.search", "com.memo.analytics")
+        listOf(
+            "com.memo.meeting",
+            "com.memo.forum",
+            "com.memo.minutes",
+            "com.memo.actions",
+            "com.memo.search",
+            "com.memo.analytics",
+            "com.memo.voting",
+        )
 
     /**
      * The search module's memo search endpoints and why none of them is an item surface: `search_memo` holds memos, their

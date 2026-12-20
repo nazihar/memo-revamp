@@ -29,6 +29,8 @@ import com.memo.testsupport.AppRoleJdbc
 import com.memo.testsupport.MailOutbox
 import com.memo.testsupport.Person
 import com.memo.testsupport.query
+import com.memo.voting.VotePlanting
+import com.memo.voting.internal.VoteStore
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.text.PDFTextStripper
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
@@ -60,7 +62,8 @@ import java.util.UUID
  * register, the quorum per meeting and per item, the forecast and a snapshot whose override reason is a canary). E06 T3
  * adds the decisions: each planted item carries one whose text is its canary, the recused item's with a dissent reason
  * that is a canary for everyone (d1 included) and notes that nobody probed may read. E07 T3 adds the actions: each planted
- * item carries an issued action whose title is the item's canary, which only those who see the item in full read.
+ * item carries an issued action whose title is the item's canary, which only those who see the item in full read. Phase
+ * 5 E05 T3 adds the votes: each planted item carries a prepared vote whose motion is the item's canary.
  */
 class PaperLeakIT : RecusalFixture() {
     @Autowired
@@ -92,6 +95,8 @@ class PaperLeakIT : RecusalFixture() {
     @Autowired lateinit var numbers: ResolutionNumbers
 
     @Autowired lateinit var decisionIndex: DecisionIndex
+
+    @Autowired lateinit var voteStore: VoteStore
 
     /** d1's alternate, standing in for them at the planted meeting. */
     lateinit var alt: Person
@@ -143,6 +148,9 @@ class PaperLeakIT : RecusalFixture() {
 
         /** E08 T2: each planted decision, by item (in the register). */
         val decisions = linkedMapOf<UUID, UUID>()
+
+        /** Phase 5 E05 T3: a vote prepared on each planted item, its motion the item's canary, by item. */
+        val votes = linkedMapOf<UUID, UUID>()
 
         /** E07 follow-up: the follow-up memo of the restricted and in-camera items' actions, read by its initiator only. */
         val followUpMemo: UUID
@@ -242,6 +250,15 @@ class PaperLeakIT : RecusalFixture() {
             transactions.inTenant(tenant.id) { decided.values.forEach { check(decisionIndex.put(it)) } }
             decisions.putAll(decided)
             planting.note(tenant.id, meeting.id, recused, secretary.id, CANARY_RECUSED_PAPER)
+            val votePlanting = VotePlanting(transactions, voteStore)
+            listOf(
+                restricted to CANARY_DESCRIPTION,
+                hidden to CANARY_HIDDEN,
+                camera to CANARY_CAMERA,
+                confidential to CANARY_CONFIDENTIAL,
+                recused to CANARY_RECUSED_DESCRIPTION,
+                recusedHidden to CANARY_RECUSED_HIDDEN,
+            ).forEach { (item, motion) -> votes[item] = votePlanting.prepared(tenant.id, meeting.id, brc, item, secretary.id, motion) }
             val agenda = transactions.readInTenant(tenant.id) { meetingItems.agenda(meeting.id) }
             val actionPlanting = ActionPlanting(transactions, actionStore, tenantDsl)
             listOf(
@@ -779,6 +796,21 @@ class PaperLeakIT : RecusalFixture() {
             // E06 T8: the certified extracts of each planted resolution: forum.read reads the list of a resolution it sees (none
             // issued), members, the guest and the alternate are refused (403 for one they see, 404 otherwise); nobody reads an
             // extract that is not there, and no answer names a canary.
+            // Phase 5 E05 T3: a vote is read only by those who see its item in full and are not recused from it (404 otherwise,
+            // its motion included); a meeting's votes and the votes waiting for them answer no canary.
+            Surface.VOTES to { p, person ->
+                listOf("/api/v1/meetings/${p.meeting.id}/votes", "/api/v1/me/votes").forEach { clean(p, person, read(it, person.session)) }
+                val unseen = listOf(p.recused, p.recusedHidden) + if (person == d1) emptyList() else listOf(p.restricted, p.hidden)
+                p.votes.forEach { (item, vote) ->
+                    val one = read("/api/v1/votes/$vote", person.session)
+                    assertThat(one.response.status).describedAs("the vote on $item").isIn(200, 404)
+                    if (item in unseen) assertThat(one).hasStatus(HttpStatus.NOT_FOUND)
+                    p
+                        .canaries(
+                            person,
+                        ).forEach { assertThat(one.response.contentAsString).describedAs("the vote on $item").doesNotContain(it) }
+                }
+            },
             Surface.EXTRACTS to { p, person ->
                 p.resolutions.forEach { (item, resolution) ->
                     val list = read("/api/v1/resolutions/$resolution/extracts", person.session)
@@ -888,6 +920,13 @@ class PaperLeakIT : RecusalFixture() {
 
         /** The modules whose endpoints are all in [PaperSurfaceRegistry.endpoints] or [PaperSurfaceRegistry.officersOnly]. */
         val MODULES =
-            listOf("com.memo.meeting", "com.memo.minutes", "com.memo.actions", "com.memo.search.internal.decision", "com.memo.analytics")
+            listOf(
+                "com.memo.meeting",
+                "com.memo.minutes",
+                "com.memo.actions",
+                "com.memo.search.internal.decision",
+                "com.memo.analytics",
+                "com.memo.voting",
+            )
     }
 }

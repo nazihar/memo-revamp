@@ -70161,6 +70161,28 @@
       "value": "Something changed in your accountSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "notificationKinds.voteCancelledByRecusal": [
+    {
+      "type": 0,
+      "value": "A vote at the meeting of "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " was cancelled: someone who had voted declared an interest. Open the vote againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "notificationSettings.byKind": [
     {
       "type": 0,

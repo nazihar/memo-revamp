@@ -281,6 +281,7 @@ const kindsWithValues = defineMessages<{
   actionEscalated: { committee: string; reference: string; date: string; holder: string }
   actionSentBack: { committee: string; reference: string; date: string }
   actionUpdateRequested: { committee: string; reference: string; deadline: string; when: string }
+  voteCancelledByRecusal: { committee: string; date: string }
 }>({
   signInAlert: { id: 'notificationKinds.signInAlert', defaultMessage: 'New sign-in to your account from {device}' },
   roleGranted: { id: 'notificationKinds.roleGranted', defaultMessage: 'You were given the role {role}' },
@@ -592,6 +593,11 @@ const kindsWithValues = defineMessages<{
     id: 'notificationKinds.actionSentBack',
     defaultMessage: 'Action {reference} of {committee}, due {date}, was sent back to you',
   },
+  voteCancelledByRecusal: {
+    id: 'notificationKinds.voteCancelledByRecusal',
+    defaultMessage:
+      'A vote at the meeting of {committee} on {date} was cancelled: someone who had voted declared an interest. Open the vote again',
+  },
 })
 
 const kinds = defineMessages({
@@ -884,6 +890,8 @@ export function notificationText(intl: IntlShape, kind: string, params: Record<s
         deadline: params.deadline ?? '',
         when: params.when ?? '',
       })
+    case 'VOTE_CANCELLED_BY_RECUSAL':
+      return intl.formatMessage(kindsWithValues.voteCancelledByRecusal, meetingValues(params))
     case 'PASSWORD_CHANGED':
       return intl.formatMessage(kinds.passwordChanged)
     case 'MFA_RESET':

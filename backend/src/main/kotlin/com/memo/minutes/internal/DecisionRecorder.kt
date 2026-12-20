@@ -6,6 +6,7 @@ import com.memo.common.concurrency.ConcurrentModificationException
 import com.memo.common.id.IdGenerator
 import com.memo.common.web.FieldProblem
 import com.memo.common.web.PreconditionRequiredException
+import com.memo.common.web.refuseIf
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumPolicies
 import com.memo.forum.ForumStatus
@@ -20,6 +21,9 @@ import com.memo.meeting.MeetingViewers
 import com.memo.meeting.Meetings
 import com.memo.meeting.QuorumSnapshot
 import com.memo.meeting.QuorumSnapshots
+import com.memo.minutes.NoOpenVotes
+import com.memo.minutes.OpenVotes
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.stereotype.Service
 import java.time.Clock
 import java.time.Instant
@@ -62,6 +66,7 @@ class DecisionRecorder(
     private val previous: PreviousMinutes,
     private val ids: IdGenerator,
     private val clock: Clock,
+    private val openVotes: ObjectProvider<OpenVotes>,
 ) {
     /** Records or corrects the decision on [itemId]; [version] is the decision's (If-Match), required once it exists. */
     fun record(
@@ -71,6 +76,7 @@ class DecisionRecorder(
         version: Long?,
     ): CurrentDecision {
         val scene = scene(meetingId, itemId)
+        requireNoOpenVote(listOf(itemId))
         val existing = store.lock(itemId)
         val current = existing?.let { reads.current(itemId) }
         if (existing != null) {
@@ -148,6 +154,13 @@ class DecisionRecorder(
             throw ForbiddenException(null, "RECUSED", "You declared an interest in this item: another officer records its decision.")
         }
         if (!view.seesItem(item.id)) throw MinutesNotFoundException("item")
+    }
+
+    /** E05: an item whose electronic vote is open is decided by the vote, not by hand (409 `VOTE_OPEN`). */
+    fun requireNoOpenVote(itemIds: Collection<UUID>) {
+        refuseIf(openVotes.getIfAvailable { NoOpenVotes }.openOn(itemIds).isNotEmpty(), "VOTE_OPEN") {
+            "A vote on this item is open: it records the decision when it closes, or cancel it first."
+        }
     }
 
     /** When [itemId] was last started ("Now: item n", design E05 §1.6); null when it never was. */

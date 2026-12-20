@@ -2427,6 +2427,33 @@
         "required" : [ "itemId", "title" ],
         "type" : "object"
       },
+      "BallotRequest" : {
+        "properties" : {
+          "choice" : {
+            "enum" : [ "FOR", "AGAINST", "ABSTAIN" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "choice" ],
+        "type" : "object"
+      },
+      "BallotResponse" : {
+        "properties" : {
+          "cast" : {
+            "type" : "boolean"
+          },
+          "castAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "choice" : {
+            "enum" : [ "FOR", "AGAINST", "ABSTAIN" ],
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "cast", "castAt" ],
+        "type" : "object"
+      },
       "BoxItem" : {
         "properties" : {
           "holders" : {
@@ -5460,6 +5487,20 @@
           }
         },
         "required" : [ "id", "mediaType", "name", "sizeBytes" ],
+        "type" : "object"
+      },
+      "ExcludedResponse" : {
+        "properties" : {
+          "reason" : {
+            "enum" : [ "RECUSED", "NOT_VOTING", "NOT_PRESENT", "STEPPED_OUT", "NON_VOTING_SEAT", "NO_SEAT", "SEAT_TAKEN" ],
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason", "userId" ],
         "type" : "object"
       },
       "FacetView" : {
@@ -8923,6 +8964,48 @@
         "required" : [ "endsAt", "forumCode", "forumId", "forumName", "id", "kind", "localEndsAt", "localStartsAt", "mode", "relation", "startsAt", "status", "timeZone" ],
         "type" : "object"
       },
+      "MeetingVoteLine" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "result" : {
+            "enum" : [ "CARRIED", "NOT_CARRIED", "NO_QUORUM" ],
+            "type" : [ "string", "null" ]
+          },
+          "state" : {
+            "enum" : [ "PREPARED", "OPEN", "AWAITING_CASTING_VOTE", "CLOSED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "voted" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "id", "itemId", "state", "version" ],
+        "type" : "object"
+      },
+      "MeetingVotesResponse" : {
+        "properties" : {
+          "votes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MeetingVoteLine"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "votes" ],
+        "type" : "object"
+      },
       "MemberAgendaResponse" : {
         "properties" : {
           "endsAt" : {
@@ -11524,6 +11607,32 @@
         "required" : [ "counts", "items", "keys", "markedDone", "parts", "tab", "total" ],
         "type" : "object"
       },
+      "MyBallotResponse" : {
+        "properties" : {
+          "castAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "choice" : {
+            "enum" : [ "FOR", "AGAINST", "ABSTAIN" ],
+            "type" : [ "string", "null" ]
+          },
+          "forUserId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "how" : {
+            "enum" : [ "IN_APP", "SHOW_OF_HANDS", "PHONE", "EMAIL", "PAPER" ],
+            "type" : "string"
+          },
+          "recordedBy" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "castAt", "how" ],
+        "type" : "object"
+      },
       "MyClearance" : {
         "properties" : {
           "name" : {
@@ -11877,6 +11986,59 @@
           }
         },
         "required" : [ "current", "id", "lastActiveAt" ],
+        "type" : "object"
+      },
+      "MyVoteLine" : {
+        "properties" : {
+          "deadlineAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "form" : {
+            "enum" : [ "MOTION", "CIRCULAR_RESOLUTION", "APPROVAL", "WRITTEN_CONSENT" ],
+            "type" : "string"
+          },
+          "forumId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "MEETING", "CIRCULATION" ],
+            "type" : "string"
+          },
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "openedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "voteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "form", "forumId", "itemId", "kind", "meetingId", "openedAt", "voteId" ],
+        "type" : "object"
+      },
+      "MyVotesResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MyVoteLine"
+            },
+            "type" : "array"
+          },
+          "nextCursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
         "type" : "object"
       },
       "Named" : {
@@ -12387,6 +12549,27 @@
           }
         },
         "required" : [ "numbering", "typeCode" ],
+        "type" : "object"
+      },
+      "OnBehalfRequest" : {
+        "properties" : {
+          "choice" : {
+            "enum" : [ "FOR", "AGAINST", "ABSTAIN" ],
+            "type" : "string"
+          },
+          "how" : {
+            "enum" : [ "IN_APP", "SHOW_OF_HANDS", "PHONE", "EMAIL", "PAPER" ],
+            "type" : "string"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "choice", "how", "userId" ],
         "type" : "object"
       },
       "OpenEditorRequest" : {
@@ -15481,6 +15664,24 @@
         "required" : [ "conditions", "decisionId", "forumId", "forumName", "full", "id", "mayIssueExtract", "meetingDate", "meetingId", "number", "numberedAt", "outcome", "outcomeLabel", "state", "viewerRecused" ],
         "type" : "object"
       },
+      "ResultBallotResponse" : {
+        "properties" : {
+          "choice" : {
+            "enum" : [ "FOR", "AGAINST", "ABSTAIN" ],
+            "type" : "string"
+          },
+          "forUserId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "choice", "userId" ],
+        "type" : "object"
+      },
       "Retention" : {
         "properties" : {
           "from" : {
@@ -18038,6 +18239,289 @@
             "type" : [ "string", "null" ]
           }
         },
+        "type" : "object"
+      },
+      "VoteCancelRequest" : {
+        "properties" : {
+          "reason" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "VoteCancelResponse" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "declarant" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "kind" : {
+            "enum" : [ "BY_OFFICER", "VOTER_DECLARED", "MEETING_CANCELLED" ],
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "at", "kind" ],
+        "type" : "object"
+      },
+      "VoteMeResponse" : {
+        "properties" : {
+          "ballot" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MyBallotResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "eligible" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "enum" : [ "RECUSED", "NOT_VOTING", "NOT_PRESENT", "STEPPED_OUT", "NON_VOTING_SEAT", "NO_SEAT", "SEAT_TAKEN" ],
+            "type" : [ "string", "null" ]
+          },
+          "seatVoted" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "eligible", "seatVoted" ],
+        "type" : "object"
+      },
+      "VoteProgressResponse" : {
+        "properties" : {
+          "excluded" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExcludedResponse"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "of" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "voted" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "voters" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VoterResponse"
+            },
+            "type" : [ "array", "null" ]
+          }
+        },
+        "required" : [ "of", "voted" ],
+        "type" : "object"
+      },
+      "VoteRequest" : {
+        "properties" : {
+          "carriedOutcome" : {
+            "enum" : [ "APPROVED", "APPROVED_WITH_CONDITIONS", "REJECTED", "DEFERRED", "RETURNED", "REFERRED", "NOTED", "WITHDRAWN" ],
+            "type" : "string"
+          },
+          "conditions" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "motionText" : {
+            "type" : [ "string", "null" ]
+          },
+          "notCarried" : {
+            "enum" : [ "REJECT", "NO_DECISION" ],
+            "type" : "string"
+          },
+          "secret" : {
+            "type" : "boolean"
+          },
+          "validUntil" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "carriedOutcome" ],
+        "type" : "object"
+      },
+      "VoteResponse" : {
+        "properties" : {
+          "cancelled" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/VoteCancelResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "carriedOutcome" : {
+            "enum" : [ "APPROVED", "APPROVED_WITH_CONDITIONS", "REJECTED", "DEFERRED", "RETURNED", "REFERRED", "NOTED", "WITHDRAWN" ],
+            "type" : "string"
+          },
+          "conditions" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "form" : {
+            "enum" : [ "MOTION", "CIRCULAR_RESOLUTION", "APPROVAL", "WRITTEN_CONSENT" ],
+            "type" : "string"
+          },
+          "forumId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "MEETING", "CIRCULATION" ],
+            "type" : "string"
+          },
+          "me" : {
+            "$ref" : "#/components/schemas/VoteMeResponse"
+          },
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "motionText" : {
+            "type" : [ "string", "null" ]
+          },
+          "notCarried" : {
+            "enum" : [ "REJECT", "NO_DECISION" ],
+            "type" : "string"
+          },
+          "openedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "preparedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "progress" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/VoteProgressResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "result" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/VoteResultResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "rule" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PassRule"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "secret" : {
+            "type" : "boolean"
+          },
+          "state" : {
+            "enum" : [ "PREPARED", "OPEN", "AWAITING_CASTING_VOTE", "CLOSED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "validUntil" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "warnings" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "carriedOutcome", "conditions", "form", "forumId", "id", "itemId", "kind", "me", "meetingId", "notCarried", "preparedAt", "secret", "state", "version", "warnings" ],
+        "type" : "object"
+      },
+      "VoteResultResponse" : {
+        "properties" : {
+          "ballots" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ResultBallotResponse"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "base" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "closedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "eligible" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "needed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "outcome" : {
+            "enum" : [ "CARRIED", "NOT_CARRIED", "NO_QUORUM" ],
+            "type" : "string"
+          },
+          "tie" : {
+            "type" : "boolean"
+          },
+          "votesAbstain" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "votesAgainst" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "votesFor" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "base", "closedAt", "eligible", "needed", "outcome", "tie", "votesAbstain", "votesAgainst", "votesFor" ],
+        "type" : "object"
+      },
+      "VoterResponse" : {
+        "properties" : {
+          "castAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "forUserId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "voted" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "userId", "voted" ],
         "type" : "object"
       },
       "VotingPolicy" : {
@@ -27841,6 +28325,42 @@
         "tags" : [ "me" ]
       }
     },
+    "/api/v1/me/votes" : {
+      "get" : {
+        "operationId" : "getMyVotes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyVotesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The open votes I may cast now",
+        "tags" : [ "voting" ]
+      }
+    },
     "/api/v1/me/watch-settings" : {
       "get" : {
         "operationId" : "getWatchSettings",
@@ -30273,6 +30793,59 @@
         "tags" : [ "minutes" ]
       }
     },
+    "/api/v1/meetings/{meetingId}/items/{itemId}/votes" : {
+      "post" : {
+        "operationId" : "prepareVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Prepare a vote on an item's motion (secretaries)",
+        "tags" : [ "voting" ]
+      }
+    },
     "/api/v1/meetings/{meetingId}/minutes" : {
       "get" : {
         "operationId" : "getMinutes",
@@ -31877,6 +32450,34 @@
         },
         "summary" : "Mark a scheduled meeting as in progress",
         "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/votes" : {
+      "get" : {
+        "operationId" : "getMeetingVotes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeetingVotesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A meeting's votes on the items I may read",
+        "tags" : [ "voting" ]
       }
     },
     "/api/v1/memo-types" : {
@@ -36209,6 +36810,317 @@
         },
         "summary" : "The organisation's own words for a language (overrides only)",
         "tags" : [ "terms" ]
+      }
+    },
+    "/api/v1/votes/{voteId}" : {
+      "get" : {
+        "operationId" : "getVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-None-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A vote with my standing, its progress while open and its result after close",
+        "tags" : [ "voting" ]
+      },
+      "put" : {
+        "operationId" : "editVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a prepared vote's motion (secretaries)",
+        "tags" : [ "voting" ]
+      }
+    },
+    "/api/v1/votes/{voteId}/ballots" : {
+      "post" : {
+        "operationId" : "castBallot",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BallotRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BallotResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cast my ballot on an open vote: final once cast",
+        "tags" : [ "voting" ]
+      }
+    },
+    "/api/v1/votes/{voteId}/ballots/on-behalf" : {
+      "post" : {
+        "operationId" : "recordBallotOnBehalf",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OnBehalfRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BallotResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Record a member's ballot given by a show of hands, phone, email or paper (secretaries)",
+        "tags" : [ "voting" ]
+      }
+    },
+    "/api/v1/votes/{voteId}/cancel" : {
+      "post" : {
+        "operationId" : "cancelVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VoteCancelRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cancel a vote with a reason (secretaries); its ballots count for nothing",
+        "tags" : [ "voting" ]
+      }
+    },
+    "/api/v1/votes/{voteId}/close" : {
+      "post" : {
+        "operationId" : "closeVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Close an open vote and take its result (secretaries)",
+        "tags" : [ "voting" ]
+      }
+    },
+    "/api/v1/votes/{voteId}/open" : {
+      "post" : {
+        "operationId" : "openVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Open a prepared vote while the meeting is in progress (secretaries)",
+        "tags" : [ "voting" ]
       }
     }
   },

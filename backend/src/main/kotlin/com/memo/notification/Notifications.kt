@@ -243,6 +243,11 @@ enum class NotificationKind(
     // update". Parameters `committee`, `reference`, `organisation`, `link`, `date` (the due date, ISO), `when` (DEADLINE or
     // NEXT) and `deadline` (the agenda deadline, ISO, when there is one).
     ACTION_UPDATE_REQUESTED(NotificationCategory.WORKFLOW, MailTemplate.ACTION_UPDATE_REQUESTED),
+
+    // Votes (Phase 5 E05 T3, design E05 §8): a vote cancelled because someone who had voted then declared an interest in its
+    // item or was ruled not to vote (ADR-0076), to the committee's secretaries not recused from it, in the app only.
+    // Parameters `committee`, `date`, `organisation`, `link` (the meeting). Never the item or the motion.
+    VOTE_CANCELLED_BY_RECUSAL(NotificationCategory.WORKFLOW, null),
 }
 
 /** Who receives a notification; the producer already holds the user, so `notification` never looks people up. */

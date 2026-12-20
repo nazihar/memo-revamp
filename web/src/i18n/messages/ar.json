@@ -6756,6 +6756,7 @@
   "notificationKinds.taskReassigned": "أُعيد إسناد الموافقة على المذكرة {reference}",
   "notificationKinds.taskReminder": "تذكير: المذكرة {reference} بانتظار قرارك",
   "notificationKinds.unknown": "حدث تغيير في حسابك",
+  "notificationKinds.voteCancelledByRecusal": "أُلغي تصويت في اجتماع {committee} المقرر في {date}: أفصح أحد من صوّتوا عن تعارض في المصالح. افتح التصويت من جديد",
   "notificationSettings.byKind": "حسب النوع",
   "notificationSettings.desc.administration": "الأدوار الممنوحة لك، ومقاعدك في اللجان ومدد عضويتك",
   "notificationSettings.desc.calendar": "الدعوات إلى اجتماعات اللجان والتغييرات عليها؛ ويحمل البريد الإلكتروني موعدًا للتقويم",

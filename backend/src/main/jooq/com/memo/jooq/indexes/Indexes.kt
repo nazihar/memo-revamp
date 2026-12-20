@@ -109,6 +109,8 @@ import com.memo.jooq.tables.SearchSaved
 import com.memo.jooq.tables.SystemIdempotencyKey
 import com.memo.jooq.tables.TenancySetting
 import com.memo.jooq.tables.TenancyTerm
+import com.memo.jooq.tables.VotingBallot
+import com.memo.jooq.tables.VotingVote
 import com.memo.jooq.tables.WorkflowAction
 import com.memo.jooq.tables.WorkflowDefinitionVersion
 import com.memo.jooq.tables.WorkflowDoaVersion
@@ -355,6 +357,10 @@ val SEARCH_SAVED_OWNER_IDX: Index = Internal.createIndex(DSL.name("search_saved_
 val SYSTEM_IDEMPOTENCY_KEY_TENANT_CREATED_IDX: Index = Internal.createIndex(DSL.name("system_idempotency_key_tenant_created_idx"), SystemIdempotencyKey.SYSTEM_IDEMPOTENCY_KEY, arrayOf(SystemIdempotencyKey.SYSTEM_IDEMPOTENCY_KEY.TENANT_ID, SystemIdempotencyKey.SYSTEM_IDEMPOTENCY_KEY.CREATED_AT), false)
 val TENANCY_SETTING_TENANT_KEY_UK: Index = Internal.createIndex(DSL.name("tenancy_setting_tenant_key_uk"), TenancySetting.TENANCY_SETTING, arrayOf(TenancySetting.TENANCY_SETTING.TENANT_ID, TenancySetting.TENANCY_SETTING.KEY), true)
 val TENANCY_TERM_TENANT_TERM_LOCALE_UK: Index = Internal.createIndex(DSL.name("tenancy_term_tenant_term_locale_uk"), TenancyTerm.TENANCY_TERM, arrayOf(TenancyTerm.TENANCY_TERM.TENANT_ID, TenancyTerm.TENANCY_TERM.TERM, TenancyTerm.TENANCY_TERM.LOCALE), true)
+val VOTING_BALLOT_USER_IDX: Index = Internal.createIndex(DSL.name("voting_ballot_user_idx"), VotingBallot.VOTING_BALLOT, arrayOf(VotingBallot.VOTING_BALLOT.TENANT_ID, VotingBallot.VOTING_BALLOT.USER_ID), false)
+val VOTING_VOTE_ACTIVE_UK: Index = Internal.createIndex(DSL.name("voting_vote_active_uk"), VotingVote.VOTING_VOTE, arrayOf(VotingVote.VOTING_VOTE.TENANT_ID, VotingVote.VOTING_VOTE.ITEM_ID), true)
+val VOTING_VOTE_MEETING_IDX: Index = Internal.createIndex(DSL.name("voting_vote_meeting_idx"), VotingVote.VOTING_VOTE, arrayOf(VotingVote.VOTING_VOTE.TENANT_ID, VotingVote.VOTING_VOTE.MEETING_ID, VotingVote.VOTING_VOTE.ITEM_ID), false)
+val VOTING_VOTE_OPEN_IDX: Index = Internal.createIndex(DSL.name("voting_vote_open_idx"), VotingVote.VOTING_VOTE, arrayOf(VotingVote.VOTING_VOTE.TENANT_ID, VotingVote.VOTING_VOTE.STATE, VotingVote.VOTING_VOTE.DEADLINE_AT), false)
 val WORKFLOW_ACTION_TASK_IDX: Index = Internal.createIndex(DSL.name("workflow_action_task_idx"), WorkflowAction.WORKFLOW_ACTION, arrayOf(WorkflowAction.WORKFLOW_ACTION.TENANT_ID, WorkflowAction.WORKFLOW_ACTION.TASK_ID), false)
 val WORKFLOW_DEFINITION_VERSION_ONE_PUBLISHED_IDX: Index = Internal.createIndex(DSL.name("workflow_definition_version_one_published_idx"), WorkflowDefinitionVersion.WORKFLOW_DEFINITION_VERSION, arrayOf(WorkflowDefinitionVersion.WORKFLOW_DEFINITION_VERSION.TENANT_ID, WorkflowDefinitionVersion.WORKFLOW_DEFINITION_VERSION.DEFINITION_ID), true)
 val WORKFLOW_DEFINITION_VERSION_OPEN_IDX: Index = Internal.createIndex(DSL.name("workflow_definition_version_open_idx"), WorkflowDefinitionVersion.WORKFLOW_DEFINITION_VERSION, arrayOf(WorkflowDefinitionVersion.WORKFLOW_DEFINITION_VERSION.TENANT_ID, WorkflowDefinitionVersion.WORKFLOW_DEFINITION_VERSION.DEFINITION_ID), true)

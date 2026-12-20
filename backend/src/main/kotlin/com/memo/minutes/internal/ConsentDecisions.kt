@@ -55,6 +55,7 @@ class ConsentDecisions(
         val section = section(view, sectionId)
         val decided = store.lockAll(section.map { it.id }).map { it.itemId }.toSet()
         val remaining = section.filter { !it.lifted && it.id !in decided }
+        recorder.requireNoOpenVote(remaining.map { it.id })
         // E03's lock order: the decision rows, the submissions', then the meeting's (its status current, as when recording).
         release.lockSubmissions(remaining.filter { it.kind == AgendaItemKind.SUBMISSION }.mapNotNull { it.submissionId })
         val status = meetings.locked(meetingId)?.status ?: view.meeting.status

@@ -482,17 +482,19 @@ class BookCompileIT : BookFixture() {
     }
 
     @Test
-    fun `with the jobs on, a published agenda's books are planned and compiled, and the backfill reaches meetings without books`() {
+    fun `with the planning job on, a published agenda's books are planned, and the backfill reaches meetings without books`() {
         // Published while the jobs were off: no plan, as for meetings published before E01.
         val earlier = Brc3()
         assertThat(transactions.inTenant(tenant.id) { bookStore.meeting(earlier.meeting.id) }).isNull()
+        // Only the planning job goes through the scheduler. Test contexts share its table, so another context may run a
+        // task: planning needs the database only, while a compile needs this context's object storage and its own `jobs`
+        // switch, so the compile runs by hand. The nightly BookVolumeIT compiles through the scheduler, in a JVM of its own.
         planScheduler.jobs = true
-        compileScheduler.jobs = true
 
         val later = Brc3()
-        await().atMost(Duration.ofMinutes(2)).until {
-            rows(later.meeting).let { books -> books.size == 3 && books.all { it.state == BookState.READY.name } }
-        }
+        await().atMost(Duration.ofMinutes(2)).until { planned(later.meeting) }
+        assertThat(compile(later.meeting)).isNull()
+        assertThat(rows(later.meeting).map { it.state }).containsOnly(BookState.READY.name)
         assertThat(BookEventsRecorder.READY.count { it.meetingId == later.meeting.id }).isEqualTo(3)
 
         val asked =
@@ -500,10 +502,14 @@ class BookCompileIT : BookFixture() {
                 ActorContext.asSystem("book-backfill") { transactions.inTenant(tenant.id) { backfill.backfill() } }
             }
         assertThat(asked).isGreaterThanOrEqualTo(1)
-        await().atMost(Duration.ofMinutes(2)).until {
-            rows(earlier.meeting).let { books -> books.size == 3 && books.all { it.state == BookState.READY.name } }
-        }
+        await().atMost(Duration.ofMinutes(2)).until { planned(earlier.meeting) }
+        assertThat(compile(earlier.meeting)).isNull()
+        assertThat(rows(earlier.meeting).map { it.state }).containsOnly(BookState.READY.name)
     }
+
+    /** [meeting]'s three books are planned (PENDING). */
+    private fun planned(meeting: MeetingRow): Boolean =
+        rows(meeting).let { books -> books.size == 3 && books.all { it.state == BookState.PENDING.name } }
 
     private companion object {
         /** In titles and paper text; never in a log line or an audit entry. */

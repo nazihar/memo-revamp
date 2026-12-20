@@ -115,3 +115,8 @@ The decision stands. What the build settled or changed (details in E01's `design
 - PDF.js loading: https://raw.githubusercontent.com/mozilla/pdf.js/master/src/core/xref.js (accessed 2026-12-20).
 - MuPDF on linearisation: https://artifex.com/blog/mupdf-removes-linearisation (accessed 2026-12-20).
 - Related: ADR-0029 (amended), ADR-0045, ADR-0052, ADR-0060, ADR-0061 (amended), ADR-0062 (amended), ADR-0066.
+
+## Amendment (2026-12-20): copies and older versions (ADR-0078, proposed with it)
+- Invariant 3 ("a person is served a book only if its key equals the key of their view now") becomes: a person is served their **current copy**, the copy of the book their key gives now. An **older copy** is served to them only while its book lies within their view now (`BookAccess.within`). After a late declaration, an older copy holding that item is never served.
+- `BookReady` and every plan issue watermarked copies (ADR-0078). Members whose key did not move get no copy and no notice.
+- Books and copies are kept under the forum's retention (Phase 7 acts on it). The orphan versions of a crash are still not purged.

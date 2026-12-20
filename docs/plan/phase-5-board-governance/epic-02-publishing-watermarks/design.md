@@ -1,0 +1,251 @@
+# E02 Book publishing and watermarked copies — design
+
+> Step 3 of `AGENTS.md §5`. Decision: ADR-0078 (proposed). Research: `research.md`. This builds on E01 as built (`epic-01-book-compiler/design.md`, ADR-0075): books keyed by plan, shared by members with the same view, `BookReady`, `BookPlanner.readers`/`keyOf`, `GeneratedFiles`, and the compile job's lease, spool, gate and retries.
+
+**Out of scope:**
+- **Members opening books or copies.** The member's viewer and endpoints are E03, whose boards the owner reviews first. Every E02 endpoint is for officers; members get 404 as in E01.
+- Print and download (E03, by policy, overview §9 Q3).
+- "What changed" marks in the viewer (E03, from the data E02 stores).
+- Offline download (6b).
+- Deleting anything: retention is acted on in Phase 7.
+
+**For E03's boards** (member-facing screens E02 needs but does not build):
+- "Your board book" on the meeting page: the current version, "unchanged since revision n", and "being prepared";
+- the list of the member's older versions;
+- the "what changed" summary in the member's words;
+- where the notice's link lands.
+
+## 1. Domain model
+
+### 1.1 Terms
+- **Book version** (what people see): the revision a book was first built for, as its cover says (`book.built_for_revision`). The meeting's versions are its published revisions. A person's versions are the books they were issued.
+- **Copy:** one person's watermarked file of one READY book. It is made once, in the background, and is immutable once READY. One per `(user, book)`.
+- **Issue:** making a copy for someone whose current key points to a READY book they have no copy of. Triggers:
+  - a publication;
+  - a late change;
+  - a declaration, membership or clearance change after publication;
+  - someone newly in the audience.
+- **Change:** what differs between two books' plans, `from` (the person's previous copy's book, null for a first copy) → `to`. It is computed once per pair and shared by everyone who made that move.
+- **Watermark** (ADR-0078), on every page of a copy:
+  - a header line: "{name} · {committee label} · Revision {n} · {issue date} · Copy {code}";
+  - the name across the page body at 15 % grey.
+  - Both are drawn as text into the page's single content stream.
+  - The first page of each changed item (from the change) gets a tag "Changed in this version" or "New in this version". The cover gets a line "Changed since your previous version: items 3, 5, 9" (numbers only).
+  - The copy's id is in the trailer `/ID`.
+  - No page is added or moved, so a copy's pages are its book's pages (entries, text and E04's anchors hold).
+
+### 1.2 Invariants
+1. **A copy is its book plus marks.** Same page count and boxes; the book's page content unchanged inside `q … Q`. (Checked by a property test: same pages, and every page's text is the book's text plus the mark's lines.)
+2. **The watermark is right:** every page carries the copy owner's name, the book's revision, the issue date and the copy code (the overview's special test: every page, every member).
+3. **At most one copy per `(tenant, user, book)`.** A READY copy's file, hash, code and change never change (trigger). No DELETE grant.
+4. **A copy is made only for a person whose key now is the book's key** (checked again in the run, just before stamping; otherwise the copy is SKIPPED).
+5. **A change's texts come only from the `to` plan.** From the `from` plan only counts and old item numbers are used. So a summary never shows more than the reader's current view (ADR-0061, ADR-0062).
+6. **Serving rule** (for officers now and E03 later; amends ADR-0075 invariant 3): a person's current copy is the copy of the book their key gives now. An older copy is served to them only if its book is within their view now (`BookAccess.within`). After a late declaration, an older copy holding that item is never served.
+7. Ids, counts, hashes and codes only in logs, task payloads and audit details. **Never the name** (the copy row has the user id; the name is drawn, not stored).
+
+### 1.3 Copy states
+
+```mermaid
+stateDiagram-v2
+  [*] --> PENDING: issued (key → READY book, no copy)
+  PENDING --> MAKING: a run takes it (guarded update)
+  MAKING --> READY: stored; change, code and hash written
+  MAKING --> PENDING: transient (storage, lease lost); attempts + 1
+  MAKING --> FAILED: permanent (TIME_LIMIT, SPOOL_FULL) or attempts > 5 (GAVE_UP)
+  FAILED --> PENDING: an officer asks again (Compile again)
+  PENDING --> SKIPPED: no longer wanted (key moved on, left the audience, meeting cancelled)
+  FAILED --> SKIPPED
+  SKIPPED --> PENDING: wanted again
+  READY --> [*]
+```
+
+- **Forbidden:** READY to anything; MAKING to SKIPPED; PENDING to READY. Each move is a guarded update on `(id, state, version)`, as E01.
+
+### 1.4 ERD
+
+```mermaid
+erDiagram
+  book ||--o{ book_copy : "copies"
+  book_change ||--o{ book_copy : "explains"
+  book ||--o{ book_change : "to"
+  book_meeting ||--o{ book_copy : ""
+  book_copy {
+    uuid id PK
+    uuid tenant_id
+    uuid meeting_id
+    uuid book_id
+    uuid user_id
+    uuid change_id "null for a first copy"
+    int issued_for_revision "latest revision when issued"
+    text state
+    int attempts
+    text error
+    text code "8 chars, unique per tenant"
+    uuid file_id
+    uuid file_version_id
+    text sha256
+    bigint bytes
+    timestamptz issued_at
+    timestamptz made_at
+    timestamptz notified_at
+    bigint version
+  }
+  book_change {
+    uuid id PK
+    uuid tenant_id
+    uuid meeting_id
+    uuid from_book_id "null: first version"
+    uuid to_book_id
+    jsonb summary "items: number, flags; removed count"
+    int items_changed
+  }
+```
+
+- **`book_meeting` gains** `copy_seq`, `copy_lease_until` and `copy_lease_holder`. These are a second lease, so copies and compiles of one meeting run side by side.
+- **`summary`** has one entry per changed line of the `to` plan: `{itemId, number, flags[]}`. The flags are ADDED, NOW_IN_BOOK, NOW_PLACEHOLDER, RETITLED, MOVED (`oldNumber`), PAPER_ADDED, PAPER_REPLACED and PAPER_REMOVED (a count). The summary also has `removed` (a count of lines gone) and `details` (true when the cover's date, time or place changed). Titles are read from the `to` plan when shown, never stored twice.
+
+## 2. Modules and events
+- **All in `book`.** New packages: `copy` (`CopyStamper`, `BookDiff`, `CopyPlanner`, `CopyRuns`, `CopyBuilder`, `CopyFilePurposes`) and `notice`.
+- **Depends on** E01's modules plus:
+  - `common.context.ActorNames`, for the names to draw;
+  - `notification`, for the notice;
+  - `forum`, which it already depends on through `meeting`; nothing new there.
+- **Consumed:**
+  - `BookReady` (its own): issue copies for the readers of that key.
+  - **After every plan** (`book-plan` job): issue and skip. This catches moves to an existing READY book, such as a withdrawn declaration or a new member with everyone's view, where no `BookReady` fires.
+- **Published:** `BookCopyReady(tenantId, meetingId, copyId, userId, bookId)`, in the READY transaction. The notice listens, and later 6b's sync.
+- **New file purpose** `book.copy`: generated, PDF, 2 GiB, 5,000 pages, `mayRead = false`, ORDINARY, reads audited, stored through `GeneratedFiles` with the idempotency key `book-copy:{copyId}:a{attempts}`.
+- **Task payloads:** `book-copy(tenantId, meetingId, copySeq)`, ids only.
+
+## 3. Issuing and making copies
+
+### 3.1 `CopyPlanner.issue(meetingId)`, in the tenant transaction of the plan job or the `BookReady` listener
+1. Lock `book_meeting`, as the planner does.
+2. Read `BookPlanner.readers(meetingId)` (key → users) and the READY books by key.
+3. For each reader whose key has a READY book, with no copy of it:
+   - insert a PENDING copy (`ON CONFLICT DO NOTHING`), or revive their SKIPPED one;
+   - `from` is the book of their latest READY copy in this meeting;
+   - find or insert the `book_change(from, to)` (diff of the two stored plans, §3.3).
+4. Mark PENDING and FAILED copies whose `(user, book)` is no longer wanted as SKIPPED.
+5. If anything changed, bump `copy_seq`, schedule `book-copy` (`{meetingId}:{copySeq}`) and audit `book.copies.issued` (copies new, revived, skipped).
+- A cancelled meeting skips every unmade copy.
+- `memo.book.copying=false` turns scheduling off, as E01's switches do (`IntegrationTest`).
+
+### 3.2 `book-copy(meetingId, copySeq)`: E01's run pattern
+- **Lease and recovery:** take the copy lease (5 min, renewed after each copy), or come back in 30 s. An older `copySeq` ends at once. Copies left MAKING by a dead run go back to PENDING with attempts + 1.
+- **Order:** the officers' copies first (the secretary checks one), then by book.
+- **Fetch once:** each book's file is fetched once per run into the run's spool (`BookSpool`; 2 GiB cap, deleted at the end).
+- **Two workers** take copies from one queue, under a per-node copy gate of 2 (separate from compile's, about 35 MB of heap each).
+- **Per copy:**
+  1. check that the copy is still wanted (invariant 4);
+  2. names from `ActorNames` (cleaned to Noto Sans, as `PageStamper`; a missing glyph shows as "?");
+  3. stamp the copy (§3.4);
+  4. store it (`GeneratedFiles`);
+  5. in one transaction: the guarded MAKING → READY with the code, hash and bytes, `BookCopyReady`, and the audit `book.copy.made`.
+- **Limits:** 5 min per copy (`TIME_LIMIT`), the spool cap (`SPOOL_FULL`).
+- **Retries:** transient errors back off 1, 2, 4, 8 and 16 min; after five retries the copy is FAILED `GAVE_UP` (E01's policy, shared code where it fits).
+- **Copy code:** 8 Crockford base32 characters from a random value, unique per tenant (retry on a clash). It is printed, audited and indexed, to find a leaked copy.
+
+### 3.3 `BookDiff(from: BookPlan?, to: BookPlan)` (pure)
+- Lines are matched by `itemId`, papers by `paperId`:
+  - a paper whose `fileVersionId` differs → PAPER_REPLACED;
+  - a line that was a placeholder and is now an item → NOW_IN_BOOK, and the reverse → NOW_PLACEHOLDER;
+  - a number that differs → MOVED;
+  - a title that differs → RETITLED (only when both titles are visible);
+  - the cover's `startsAt`, `endsAt`, `zone`, `mode` or `place` differ → `details`.
+- `from` null: no flags (a first version).
+- Lines only in `from` count in `removed`, never named.
+
+### 3.4 `CopyStamper` (one pass per page)
+- Wrap the page's content in `q … Q`, append the marks and write one Flate stream (spike A′).
+- The font is subset once per copy. The marks are upright on rotated pages (E01's `foot` matrix, at the head).
+- The tags go on the `firstPage` of each changed line's entries; the cover line goes on page 1.
+- Trailer `/ID` = SHA-256(copy id); info title = the book's label; no name in the metadata.
+- Saved with object streams.
+
+## 4. API (officers only; members 404 as in E01)
+Base `/api/v1/meetings/{meetingId}/book`. The officer and ⊆-own-view rules are E01's `BookAccess`.
+
+| Endpoint | Who | Answer |
+|---|---|---|
+| `GET …/book` (extended) | As E01 | Adds `copies {wanted, ready, making, pending, failed}` overall and per book; `copiesState` (NONE, MAKING, READY, PARTLY_FAILED); `waitingPapers` (count); `unavailable[] {paperId, title?}` (title only when the officer may read the paper); `pageCap`; `myCopyId`. Still < 150 ms |
+| `GET …/book/changes?revision=n` | Officers | `{revision, newVersionFor (people), unchanged (people), groups[] {toBookId, fromBookId?, readers, items[] {number, title?, flags}, removed, details}}`. Titles only when the `to` book is within the caller's view (`mayOpen`); otherwise numbers and counts. A recused officer gets counts only. 404 for an unknown revision. < 150 ms |
+| `GET …/book/as/{userId}` (extended) | As E01 | Adds `copy {copyId, state, code}` (their current copy) and `versions[] {copyId, revision, issuedAt}` (older copies within the caller's view) |
+| `GET …/book/copies/{copyId}/content` | Officers. Their own copy when within their view; someone's only when the caller is not recused and the copy's book is within their view | The PDF through `FileServing` (ranges). Audit `book.copy.opened` (copy, owner) once per session. 404 otherwise |
+| `POST …/book/compile` (extended) | As E01 | Also puts FAILED wanted copies back to PENDING. `NOTHING_TO_COMPILE` only when neither books nor copies were reset |
+
+- Opening in the panel: "Open the book" opens the officer's own copy once READY, otherwise E01's book. "See someone's book" opens their copy once READY, otherwise their book with "Their copy is being made".
+- Contract regenerated (`updateContract`, `generate:api`).
+
+### 4.1 Authorisation matrix (new and changed cells)
+| Caller | status (copies) | changes | as (copy, versions) | copy content: own | copy content: someone's | compile (copies) |
+|---|---|---|---|---|---|---|
+| Secretary in office | ✓ | ✓ titles within view | ✓ | ✓ | ✓ if ⊆ own view | ✓ |
+| Secretary recused from an item | ✓ (no `readerIds`) | counts only | 403 `RECUSED` | ✓ if ⊆ own view | 404 | ✓ |
+| Chair (vice-chair without a chair) | ✓ | ✓ | ✓ | ✓ | ✓ if ⊆ own view | 403 |
+| `forums.manage` | ✓ | ✓ | ✓ | (none of their own unless a reader) | ✓ if ⊆ own view | ✓ |
+| Member, guest, item attendee, `forum.read`, outsider, another tenant | 404 | 404 | 404 | 404 | 404 | 404 |
+
+### 4.2 Audit events (ids, counts, hashes, codes)
+- `book.copies.issued`: meeting, copy sequence, new, revived, skipped.
+- `book.copy.made`: copy, book, user id, code, pages, bytes, SHA-256, ms, attempts.
+- `book.copy.failed`: copy, code (error), attempts.
+- `book.copy.opened`: the document-open, with copy, owner, code and the `file.opened` context.
+- `book.compile.requested`: gains `copiesReset`.
+
+### 4.3 Notices
+- **Kind `MEETING_BOOK_READY`** (category WORKFLOW): in the app and by email.
+  - Parameters `committee`, `date`, `organisation`, `link`, and `revision` in the app. Never a title (ADR-0030).
+  - Mail template "Your board book is ready", with the same rule.
+- **Sent once per copy** to its owner on `BookCopyReady`, claimed by `notified_at` (a retried job tells nobody twice).
+- **Not sent:**
+  - for a copy SKIPPED before it was made;
+  - to the publisher;
+  - to someone no longer in the audience;
+  - **while `memo.book.copy-notices` is false, the default until E03** (members cannot open a book before E03's viewer; `log/plan.md` Q2).
+- Members whose book did not change get no copy and no notice. The agenda's own notices (ADR-0060) are unchanged.
+
+### 4.4 RLS and migrations
+- **`book/V2__book_copies.sql`** (per-module Flyway; expand only):
+  - `book_copy` and `book_change`, each with `tenant_id` first, composite foreign keys, and RLS ENABLE + FORCE with E01's policy;
+  - the three `book_meeting` columns, with their UPDATE grant.
+- **Grants:**
+  - `book_copy`: UPDATE only on `state`, `attempts`, `error`, `code`, `file_*`, `sha256`, `bytes`, `made_at`, `notified_at` and `version`; trigger `book_copy_guard` (§1.3, READY frozen except `notified_at` once);
+  - `book_change`: insert-only;
+  - no DELETE anywhere.
+- **Indexes:**
+  - `book_copy (tenant_id, user_id, book_id)` unique;
+  - `(tenant_id, meeting_id, state)`;
+  - `(tenant_id, code)` unique;
+  - `(tenant_id, book_id)`;
+  - `book_change (tenant_id, meeting_id, from_book_id, to_book_id)` unique with `NULLS NOT DISTINCT`;
+  - a foreign-key index each.
+
+## 5. Performance budgets
+| What | Budget | How |
+|---|---|---|
+| `issue` for 60 readers | < 150 ms | Reuses `readers` (E01: p95 130 ms for a re-plan at 60 views), then one set-based insert |
+| One copy, 1,500 pages | < 15 s (spike: ≈ 5 s) | Stamped from the spool, file-backed, heap < 128 MiB (`CopyVolumeTest`, forked `-Xmx384m`) |
+| 15 copies of one 1,500-page view READY after `BookReady` | < 120 s (spike: 28 s without storage) | `BookVolumeIT` with SeaweedFS, nightly |
+| Storage per copy | ≤ 1.1 × its book | Recorded in `book.copy.made`; metric `memo.book.copy.bytes` |
+| `GET …/book` with copies | < 150 ms | One grouped count over `book_copy (tenant_id, meeting_id, state)` |
+| `GET …/book/changes` | < 150 ms | The revision's copies joined to their changes; the `to` plans read once |
+| Copy content, first byte | < 100 ms | As E01 |
+
+## 6. Screens (officers; delegated, no owner board)
+All on E01's "Board book" panel (`BookPanel.tsx`); no new route. Keep it small:
+- **Copies line** under the book's state, once a book is READY:
+  - while making: "Making copies… 9 of 15" with a progress bar (polling 2 s, as compiling);
+  - when done: "15 copies made, each marked with its reader's name";
+  - on failure: "1 copy could not be made", with Compile again for those who may.
+- **"What changed in revision n"** for revision > 1: a disclosure in the panel.
+  - "New version for 4 people · 11 unchanged";
+  - per group, its readers' count and the changed lines ("Item 5 · Paper replaced", "Item 9 · New"), with titles where the status allows, and "2 items no longer in the book".
+- **E01's missing words:**
+  - "Waiting for 2 papers to finish converting";
+  - "1 paper could not be included: {title}" (or the count alone);
+  - "The book is longer than the organisation's limit of 3,000 pages".
+- **Opening:**
+  - "Open the book" and "See someone's book" open the copy when READY (§4);
+  - the viewer's title bar says "Copy for {name}" when previewing someone's copy.
+- en and ar messages; polite announcements; 44 px targets on phones; the nightly visual and pseudo specs extended.

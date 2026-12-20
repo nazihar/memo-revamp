@@ -80,3 +80,9 @@ Chosen option 3.
 - A declaration made after publication changes the declarant's view, and so their book's content key. Their earlier book is never served to them again, and their new book is compiled after `DeclarationChanged`. Until it is ready they have none (fail-closed).
 - A recused officer may preview only books whose items and papers lie within their own view. They see the counts of books, not who shares which book.
 - `RecusalLeakIT` and `PaperLeakIT` probe the BOOK surface.
+
+## Amendment (2026-12-20): copies and "what changed" follow declarations too (ADR-0078, proposed with it)
+- A declaration after publication moves the declarant's key, so their unmade copies of the old book are skipped. A copy of their new book is issued once it is READY, and their older copies holding the item are no longer served (ADR-0075 amendment).
+- A "what changed" summary takes its texts from the newer book's plan only. A line that left someone's book is counted, never named.
+- A recused officer sees the officers' "what changed" as counts only, and opens no one else's copy.
+- `RecusalLeakIT` and `PaperLeakIT` probe the COPY surface: copy content, the copies in the status, "as", "what changed" and the `book.copy.*` audit details.

@@ -125,7 +125,6 @@ dependencies {
     testImplementation(libs.testcontainers.junit)
     testImplementation(libs.testcontainers.postgresql)
     testImplementation(libs.mockk)
-    testImplementation(libs.jqwik)
     // Property tests (owner, 2026-12-20, E05 L7): Kotest's generators and checkAll, run from JUnit 5 tests.
     testImplementation(libs.kotest.property)
     // Fuzz targets (TESTING_STRATEGY §3.6): regression inputs in the PR stage, time-boxed fuzzing in the nightly.

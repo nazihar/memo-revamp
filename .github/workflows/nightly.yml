@@ -33,10 +33,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
         with:
           cache-read-only: true
-      # Long property runs (TESTING_STRATEGY §2): jqwik properties without an explicit `tries` use 1000 instead of the
-      # default; Kotest property tests run 100,000 iterations instead of 1,000.
+      # Long property runs (TESTING_STRATEGY §2): Kotest property tests without an explicit count run 100,000 iterations
+      # instead of 1,000.
       - if: ${{ github.event_name != 'workflow_dispatch' || inputs.backend-tests }}
-        run: ./gradlew :backend:bootJar :backend:test -PjqwikTries=1000 -PpropertyIterations=100000 -PauditVolume=200000 --console=plain
+        run: ./gradlew :backend:bootJar :backend:test -PpropertyIterations=100000 -PauditVolume=200000 --console=plain
       - if: ${{ github.event_name == 'workflow_dispatch' && !inputs.backend-tests }}
         run: ./gradlew :backend:bootJar --console=plain
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

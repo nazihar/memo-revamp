@@ -101,7 +101,7 @@ class SignatureValidation(
 /**
  * Checking a request's signatures (design E06 §3 `POST …/check`, §5): a reader of the document asks (10 a minute each, the
  * controller's rate limit), the `signature-check` job validates the head and keeps the check, and the request view shows
- * it as `lastCheck`.
+ * it as `lastCheck`. Asks while a check of the same head waits join it ([SignatureJobs.check]).
  */
 @Service
 class SignatureChecks(
@@ -109,14 +109,13 @@ class SignatureChecks(
     private val documents: SignableRegistry,
     private val validation: SignatureValidation,
     private val jobs: SignatureJobs,
-    private val ids: IdGenerator,
     private val transactions: TenantTransactions,
 ) {
-    /** The actor asks for a check of [id]: 404 unless they read its document. Inside a tenant transaction. */
+    /** The actor asks for a check of [id]'s head: 404 unless they read its document. Inside a tenant transaction. */
     fun ask(id: UUID) {
         val row = store.find(id) ?: throw SignatureNotFoundException()
         if (!documents.of(row.subject.kind).access(row.subject).read) throw SignatureNotFoundException()
-        jobs.check(id, actorOrNull(), ids.next())
+        jobs.check(id, row.headRevision, actorOrNull())
     }
 
     /** The `signature-check` job: the head as it is now, validated and kept. Outside a transaction. */

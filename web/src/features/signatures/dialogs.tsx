@@ -35,6 +35,12 @@ import { documentUrl, roleWords, signedWhen } from './words'
 
 const MAX_REASON = 500
 
+/**
+ * Refusals that mean the view is out of date, so the card reads it again: 409 (the slot or request moved on), 412 (a newer
+ * version), and 403 (`CANNOT_READ` or `NOT_A_SIGNER`: the signer's access or slot changed since the view was read).
+ */
+const STALE = new Set<number | undefined>([403, 409, 412])
+
 /** A slot's state as a badge: Signed with its time, Waiting, Signing…, Signing failed, Not needed. */
 export function SlotState({ slot }: { slot: SignatureSlotView }) {
   const intl = useIntl()
@@ -184,7 +190,7 @@ export function SignDialog({
           onSigned()
           return undefined
         } catch (problem) {
-          if (isProblem(problem) && (problem.status === 409 || problem.status === 412)) onRefused()
+          if (isProblem(problem) && STALE.has(problem.status)) onRefused()
           return refusalWords(intl, problem)
         }
       }}
@@ -338,7 +344,7 @@ export function CancelDialog({
           onCancelled()
           return undefined
         } catch (problem) {
-          if (isProblem(problem) && (problem.status === 409 || problem.status === 412)) onRefused()
+          if (isProblem(problem) && STALE.has(problem.status)) onRefused()
           return refusalWords(intl, problem)
         }
       }}

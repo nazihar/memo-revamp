@@ -72,7 +72,7 @@ abstract class SigningFixture : IntegrationTest() {
     @Autowired lateinit var keys: SigningKeys
 
     /** The `software` provider over this context's beans, as `memo.signing.provider=software` would make it. */
-    val software: SoftwareCredentials by lazy { SoftwareCredentials(credentials, keys, tenantDsl) }
+    val software: SoftwareCredentials by lazy { SoftwareCredentials(credentials, keys, tenantDsl, transactions) }
 
     /** A tenant whose users sign in with a password alone. */
     fun aTenant(label: String = "sign"): TestTenant = registry.aTestTenant(transactions, settings, label, mfaRequired = false)

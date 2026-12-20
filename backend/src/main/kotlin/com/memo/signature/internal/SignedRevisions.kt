@@ -10,9 +10,11 @@ import com.memo.files.StorageClass
 import com.memo.memo.FixityRecord
 import com.memo.memo.RecordFixitySource
 import org.springframework.stereotype.Component
+import java.sql.Connection
 import java.time.Clock
 import java.time.Duration
 import java.util.UUID
+import java.util.concurrent.Semaphore
 import javax.sql.DataSource
 
 /**
@@ -89,33 +91,62 @@ class SignatureFixity(
 
 /**
  * Serialises the signing job per request across nodes (design E06 §1.3: two signers at once both end up in the document,
- * one revision after the other): a PostgreSQL advisory lock held on a connection of its own while the job reads the head,
- * signs it, stores the new revision (through the files pipeline, which runs outside a transaction) and moves the head.
- * Released when the work ends, or by the server when the connection dies.
+ * one revision after the other), without waiting: a try takes the request's PostgreSQL advisory lock with
+ * `pg_try_advisory_lock`, on a connection of its own, held while the job reads the head, signs it, stores the new revision
+ * (through the files pipeline, which runs outside a transaction) and moves the head; released when the work ends, or by the
+ * server when the connection dies. When another try of the request holds it, or [AT_ONCE] signings already run on this
+ * node, the try is busy and does nothing, and the scheduler runs it again [BUSY_RETRY] later (PR #404 review: a try that
+ * waited for the lock held a pooled connection, and a few of them used up the pool). So at most [AT_ONCE] pooled
+ * connections per node are held for these locks, however many sign at once.
  */
 @Component
 class SigningLocks(
     private val dataSource: DataSource,
 ) {
-    fun <T> holding(
+    private val running = Semaphore(AT_ONCE)
+
+    /** Runs [work] under the lock of [tenant]'s request [requestId]; false, having done nothing, when it is busy. */
+    fun tryHolding(
         tenant: TenantId,
         requestId: UUID,
-        work: () -> T,
-    ): T {
-        val key = "signature.apply:$tenant:$requestId"
-        dataSource.connection.use { connection ->
-            connection.prepareStatement("select pg_advisory_lock(hashtextextended(?, 0))").use {
-                it.setString(1, key)
-                it.executeQuery().close()
-            }
-            try {
-                return work()
-            } finally {
-                connection.prepareStatement("select pg_advisory_unlock(hashtextextended(?, 0))").use {
-                    it.setString(1, key)
-                    it.executeQuery().close()
-                }
-            }
+        work: () -> Unit,
+    ): Boolean {
+        if (!running.tryAcquire()) return false
+        try {
+            return dataSource.connection.use { holdingOn(it, "signature.apply:$tenant:$requestId", work) }
+        } finally {
+            running.release()
         }
+    }
+
+    private fun holdingOn(
+        connection: Connection,
+        key: String,
+        work: () -> Unit,
+    ): Boolean {
+        if (!connection.answer("select pg_try_advisory_lock(hashtextextended(?, 0))", key)) return false
+        try {
+            work()
+        } finally {
+            connection.answer("select pg_advisory_unlock(hashtextextended(?, 0))", key)
+        }
+        return true
+    }
+
+    private fun Connection.answer(
+        sql: String,
+        key: String,
+    ): Boolean =
+        prepareStatement(sql).use { statement ->
+            statement.setString(1, key)
+            statement.executeQuery().use { it.next() && it.getBoolean(1) }
+        }
+
+    companion object {
+        /** Signings at once on one node: each holds a pooled connection for its lock (the pool has 10). */
+        const val AT_ONCE = 3
+
+        /** How soon a busy try runs again. */
+        val BUSY_RETRY: Duration = Duration.ofSeconds(5)
     }
 }

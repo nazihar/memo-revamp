@@ -12,6 +12,7 @@ import com.memo.identity.SecuritySettings
 import com.memo.signature.SignableDocuments
 import com.memo.signature.SignerCredential
 import com.memo.signature.SignerCredentials
+import org.springframework.stereotype.Component
 import org.springframework.stereotype.Service
 import java.security.cert.CertificateException
 import java.time.Clock
@@ -28,9 +29,10 @@ import java.util.UUID
  * 409 `SIGNING_OFF`; 404 for an unknown slot; 412 when the request moved on; the slot rules (403 `NOT_A_SIGNER`, 409
  * `NOT_OPEN`, `ALREADY_SIGNED`, `BUSY`, `ALREADY_SIGNER`); 403 `CANNOT_READ` when the signer cannot read the document in full
  * now (a late declaration changes it: checked at every sign, not only when the request opened); 409 `HEAD_CHANGED` unless
- * they saw the head; the step-up in the approval window (401); 409 `NO_CERTIFICATE`, `CERTIFICATE_NOT_VALID` (not valid now,
- * no nonRepudiation, or not chaining to an active anchor). Then the slot is APPLYING with ADR-0051's evidence, audited
- * `signature.sign.authorised`, and the `signature-apply` job scheduled.
+ * they saw the head; 409 `NO_CERTIFICATE`, `CERTIFICATE_NOT_VALID` ([SigningCertificateCheck]: not valid now, no
+ * nonRepudiation, or not chaining to an active anchor), before the step-up, so nobody confirms it is them for a signature
+ * that cannot be made (PR #404 review); the step-up in the approval window (401). Then the slot is APPLYING with
+ * ADR-0051's evidence, audited `signature.sign.authorised`, and the `signature-apply` job scheduled.
  *
  * **Name** (`POST …/slots/{slotId}/signer`): a manager names someone for an open slot (one nobody eligible is left for), or
  * names someone else for a waiting slot whose signer can no longer read the document (a late declaration; the lead, E06 T5):
@@ -44,7 +46,7 @@ class SignatureSigning(
     private val signing: SigningStore,
     private val documents: SignableRegistry,
     private val credentials: SignerCredentials,
-    private val anchors: TrustAnchors,
+    private val certificates: SigningCertificateCheck,
     private val evidence: SigningEvidence,
     private val stepUp: StepUpCheck,
     private val security: SecuritySettings,
@@ -75,9 +77,9 @@ class SignatureSigning(
             expectedHead.lowercase() != row.headSha256,
             HEAD_CHANGED,
         ) { "The document has changed since you opened it. Read it again." }
-        stepUp.require(Duration.ofMinutes(security.int(SecurityLimit.APPROVAL_STEP_UP_MINUTES).toLong()))
         val credential = credentials.credentialFor(actor) ?: refused(NO_CERTIFICATE, "You have no signing certificate.")
-        refuseIf(!usable(credential), CERTIFICATE_NOT_VALID) { "Your signing certificate cannot be used now." }
+        refuseIf(!certificates.usable(credential), CERTIFICATE_NOT_VALID) { "Your signing certificate cannot be used now." }
+        stepUp.require(Duration.ofMinutes(security.int(SecurityLimit.APPROVAL_STEP_UP_MINUTES).toLong()))
         authorise(row, slot, actor, credential)
         return slot.id
     }
@@ -133,7 +135,7 @@ class SignatureSigning(
                     it.id == slotId && it.state in setOf(SignatureSlotState.WAITING, SignatureSlotState.FAILED)
                 }
             }
-        val credential = slot?.let { credentials.credentialFor(signerId)?.takeIf(::usable) }
+        val credential = slot?.let { credentials.credentialFor(signerId)?.takeIf(certificates::usable) }
         if (row == null || slot == null || credential == null) return false
         authorise(row, slot, signerId, credential, schedule = false)
         return true
@@ -153,17 +155,6 @@ class SignatureSigning(
             SignatureRequestRules.NOT_A_SIGNER -> throw ForbiddenException(null, refusal, "This signature is not yours to give.")
             else -> throw RefusedException(refusal, REFUSALS[refusal] ?: "This signature cannot be given now.")
         }
-    }
-
-    /** Valid now, with nonRepudiation, chaining to one of the tenant's active anchors (design E06 §1.3). */
-    private fun usable(credential: SignerCredential): Boolean {
-        val certificate = credential.chain.first()
-        val valid =
-            runCatching { certificate.checkValidity(Date.from(clock.instant())) }
-                .onFailure { if (it !is CertificateException) throw it }
-                .isSuccess
-        val active = anchors.active().map { it.sha256 }.toSet()
-        return valid && Certificates.nonRepudiation(certificate) && credential.chain.any { Certificates.sha256(it) in active }
     }
 
     /** [slot] APPLYING for [actor] with [credential] and their evidence now; audited; the job scheduled. */
@@ -240,3 +231,33 @@ private fun refused(
     code: String,
     message: String,
 ): Nothing = throw RefusedException(code, message)
+
+/**
+ * Whether a signer's certificate can sign now (design E06 §1.3): valid now, with nonRepudiation, chaining to one of the
+ * tenant's active anchors. One rule for signing and for the request view's `mine` (PR #404 review), so `canSign` is true
+ * only when signing would accept the certificate. Inside a tenant transaction.
+ */
+@Component
+class SigningCertificateCheck(
+    private val anchors: TrustAnchors,
+    private val clock: Clock,
+) {
+    fun usable(credential: SignerCredential): Boolean {
+        val certificate = credential.chain.first()
+        val valid =
+            runCatching { certificate.checkValidity(Date.from(clock.instant())) }
+                .onFailure { if (it !is CertificateException) throw it }
+                .isSuccess
+        if (!valid || !Certificates.nonRepudiation(certificate)) return false
+        val active = anchors.active().map { it.sha256 }.toSet()
+        return credential.chain.any { Certificates.sha256(it) in active }
+    }
+
+    /** `NO_CERTIFICATE` without [credential], `CERTIFICATE_NOT_VALID` when it is not [usable], else null. */
+    fun refusal(credential: SignerCredential?): String? =
+        when {
+            credential == null -> SignatureViews.NO_CERTIFICATE
+            !usable(credential) -> SignatureViews.CERTIFICATE_NOT_VALID
+            else -> null
+        }
+}

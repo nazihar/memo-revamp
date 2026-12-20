@@ -1,6 +1,7 @@
 package com.memo.signature
 
 import com.memo.common.tenant.TenantDsl
+import com.memo.common.tenant.TenantTransactions
 import com.memo.signature.internal.CredentialStore
 import com.memo.signature.internal.NoCredentials
 import com.memo.signature.internal.SigningKeys
@@ -23,6 +24,7 @@ class SigningProviderStartupTest {
             .withBean(CredentialStore::class.java, { mockk<CredentialStore>() })
             .withBean(SigningKeys::class.java, { mockk<SigningKeys>() })
             .withBean(TenantDsl::class.java, { mockk<TenantDsl>() })
+            .withBean(TenantTransactions::class.java, { mockk<TenantTransactions>() })
 
     @Test
     fun `none is the default, and signing is off`() {

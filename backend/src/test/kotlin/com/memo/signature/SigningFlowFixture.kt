@@ -8,6 +8,7 @@ import com.memo.signature.internal.SignatureChecks
 import com.memo.signature.internal.SignatureJobs
 import com.memo.signature.internal.SignedPdfPurpose
 import com.memo.signature.internal.SigningEvidence
+import com.memo.signature.internal.SigningLocks
 import com.memo.signature.internal.SigningStore
 import com.memo.signature.internal.SlotRow
 import com.memo.testsupport.OwnerJdbc
@@ -24,6 +25,9 @@ import tools.jackson.databind.JsonNode
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /**
  * Signing (Phase 5 E06 T4) on [SignatureRequestsFixture]'s minutes and extracts: the signature jobs run by hand (test
@@ -88,15 +92,16 @@ abstract class SigningFlowFixture : SignatureRequestsFixture() {
         ago: Duration = Duration.ofMinutes(1),
     ) = ageSessionFactors(by.session, issuedAt = Instant.now().minus(ago))
 
-    /** The `signature-apply` job for [slot] of [request], as the scheduler runs it. */
+    /** One try of the `signature-apply` job for [slot] of [request], as the scheduler runs it; false when it was busy. */
     fun apply(
         request: String,
         slot: String,
         last: Boolean = true,
         with: SignatureApplier = applier,
-    ) = TenantContext.call(tenant.id) {
-        ActorContext.asSystem(SignedPdfPurpose.JOB) { with.apply(UUID.fromString(request), UUID.fromString(slot), last) }
-    }
+    ): Boolean =
+        TenantContext.call(tenant.id) {
+            ActorContext.asSystem(SignedPdfPurpose.JOB) { with.apply(UUID.fromString(request), UUID.fromString(slot), last) }
+        }
 
     /** The `signature-check` job for [request], as asked by [by]. */
     fun runCheck(
@@ -114,7 +119,7 @@ abstract class SigningFlowFixture : SignatureRequestsFixture() {
         val slot = slotOf(view(request, secretary), role)
         val answer = sign(request, slot, by)
         assertThat(answer).describedAs(answer.response.contentAsString).hasStatus(org.springframework.http.HttpStatus.ACCEPTED)
-        apply(request, slot)
+        assertThat(apply(request, slot)).describedAs("the job was busy").isTrue()
     }
 
     fun view(
@@ -175,6 +180,31 @@ abstract class SigningFlowFixture : SignatureRequestsFixture() {
     }
 
     @Autowired lateinit var requestStore: com.memo.signature.internal.SignatureRequestStore
+
+    @Autowired lateinit var signingLocks: SigningLocks
+
+    /** Runs [block] while other threads hold the signing locks of [requests] (tries of those requests in progress). */
+    fun holding(
+        requests: List<UUID>,
+        block: () -> Unit,
+    ) {
+        val pool = Executors.newFixedThreadPool(requests.size)
+        val held = CountDownLatch(requests.size)
+        val release = CountDownLatch(1)
+        try {
+            val holders =
+                requests.map { request ->
+                    pool.submit<Boolean> { signingLocks.tryHolding(tenant.id, request) { held.countDown().also { release.await() } } }
+                }
+            assertThat(held.await(1, TimeUnit.MINUTES)).isTrue()
+            block()
+            release.countDown()
+            holders.forEach { assertThat(it.get(1, TimeUnit.MINUTES)).isTrue() }
+        } finally {
+            release.countDown()
+            pool.shutdownNow()
+        }
+    }
 
     /** A record version and its request. */
     data class Signable(

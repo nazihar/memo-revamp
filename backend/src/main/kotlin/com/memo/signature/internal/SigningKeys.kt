@@ -23,8 +23,9 @@ class WrappedKey(
 /**
  * Wraps and unwraps signers' private keys with the KEK of ADR-0028's [KeyProvider] (its amendment for ADR-0077): each
  * PKCS#8 key is encrypted with the KEK's AEAD under associated data `memo/signing-key/v1/<tenantId>/<credentialId>`, so a
- * wrapped key copied to another tenant's or credential's row does not decrypt. Plain key bytes are zeroed once used; a key
- * is never cached, logged or returned.
+ * wrapped key copied to another tenant's or credential's row does not decrypt. The decrypted PKCS#8 bytes are zeroed once
+ * used; the `PrivateKey` parsed from them cannot be wiped (the JCA keeps its own copy) and stays on the heap until the
+ * garbage collector takes it. A key is never cached, logged or returned.
  */
 @Component
 class SigningKeys(

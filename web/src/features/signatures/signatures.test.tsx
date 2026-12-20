@@ -388,6 +388,37 @@ describe('signing the minutes (Phase 5 E06 T5, flow S1)', () => {
     expect(within(dialog).queryByRole('region', { name: /Your signing certificate/ })).not.toBeInTheDocument()
   }, 30_000)
 
+  it('a refusal for access lost since the view was read (403) reads the signatures again', async () => {
+    const user = userEvent.setup()
+    let lost = false
+    const reads = minutesPage(() => [
+      lost ? forChair({ mine: { slotId: 's1', canSign: false, reason: 'CANNOT_READ' } }) : forChair(),
+    ])
+    server.use(
+      http.post(`${API}/signatures/requests/q1/sign`, () => {
+        lost = true
+        return HttpResponse.json(
+          { type: 'urn:memo:problem:forbidden', status: 403, reason: 'CANNOT_READ' },
+          { status: 403 },
+        )
+      }),
+    )
+    renderRoute('/meetings/m1/minutes')
+    const card = await screen.findByRole('region', { name: 'Signatures' }, { timeout: 8000 })
+    await user.click(within(card).getByRole('button', { name: 'Sign the minutes' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Sign the minutes record' })
+    const before = reads.requests
+    await user.click(within(dialog).getByRole('button', { name: 'Sign' }))
+    const words = 'You cannot read all of this document, so you cannot sign it. The secretary can name someone else.'
+    expect(await within(dialog).findByText(words)).toBeInTheDocument()
+    await waitFor(() => {
+      expect(reads.requests).toBeGreaterThan(before)
+    })
+    // The card, read again, says why and offers no Sign.
+    expect(await within(card).findByText(words)).toBeInTheDocument()
+    expect(within(card).queryByRole('button', { name: 'Sign the minutes' })).not.toBeInTheDocument()
+  }, 30_000)
+
   it('is absent when signing is off; a redacted copy says the full record is signed and the copy is not', async () => {
     minutesPage(() => [forChair()], { status: { enabled: false, provider: 'NONE', level: 'PADES_B_B', anchors: [] } })
     const first = renderRoute('/meetings/m1/minutes')

@@ -7,10 +7,13 @@ import com.memo.notification.NotificationKind
 import com.memo.notification.NotificationRef
 import com.memo.signature.internal.SignatureNotificationContexts
 import com.memo.testsupport.Person
+import com.memo.testsupport.sendJson
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
+import org.springframework.test.web.servlet.assertj.MvcTestResult
 import java.util.UUID
 
 /**
@@ -18,7 +21,7 @@ import java.util.UUID
  * `PaperSurfaceRegistry.signatures`): the request view, a document's requests, "my signatures", the signature notices'
  * second line, and (T4) the signed document and its check. A secretary and a member recused from the loan read
  * neither the full record nor the loan's extract: every surface is 404 (the same as for nothing) or empty for them, with no
- * canary of the loan anywhere; asking for, cancelling or checking signatures is 404 too.
+ * canary of the loan anywhere; asking for, cancelling, signing, naming a signer or checking is 404 too.
  */
 class SignatureLeakIT : SignatureRequestsFixture() {
     @Autowired lateinit var contexts: SignatureNotificationContexts
@@ -48,6 +51,8 @@ class SignatureLeakIT : SignatureRequestsFixture() {
                 assertThat(read("/api/v1/signatures/requests/$request/document", recused.session)).hasStatus(HttpStatus.NOT_FOUND)
                 assertThat(head("/api/v1/signatures/requests/$request/document", recused)).hasStatus(HttpStatus.NOT_FOUND)
                 assertThat(post("/api/v1/signatures/requests/$request/check", recused.session)).hasStatus(HttpStatus.NOT_FOUND)
+                assertThat(signAs(request, recused)).hasStatus(HttpStatus.NOT_FOUND)
+                assertThat(nameAs(request, recused)).hasStatus(HttpStatus.NOT_FOUND)
                 assertThat(secondLine(recused, request)).describedAs("the notices' second line").isEmpty()
             }
             val mine = read("/api/v1/me/signatures", recused.session)
@@ -78,6 +83,31 @@ class SignatureLeakIT : SignatureRequestsFixture() {
         .with(com.memo.testsupport.onHost(tenant.slug))
         .cookie(by.session)
         .exchange()
+
+    /** `POST …/sign` by [by] for the request's first slot, at its version and head as the chair reads them. */
+    private fun signAs(
+        request: String,
+        by: Person,
+    ): MvcTestResult {
+        val seen = read("/api/v1/signatures/requests/$request", chair.session).json()
+        return mvc.sendJson(
+            HttpMethod.POST,
+            tenant,
+            "/api/v1/signatures/requests/$request/sign",
+            by.session,
+            """{"slotId":"${seen["slots"][0]["id"].asString()}","expectedHeadSha256":"${seen["head"]["sha256"].asString()}"}""",
+            mapOf("Idempotency-Key" to UUID.randomUUID().toString(), "If-Match" to "\"${seen["version"].asLong()}\""),
+        )
+    }
+
+    /** `POST …/slots/{slotId}/signer` by [by], naming themself for the request's first slot. */
+    private fun nameAs(
+        request: String,
+        by: Person,
+    ): MvcTestResult {
+        val slot = read("/api/v1/signatures/requests/$request", chair.session).json()["slots"][0]["id"].asString()
+        return post("/api/v1/signatures/requests/$request/slots/$slot/signer", by.session, """{"userId":"${by.id}"}""")
+    }
 
     /** The second line [person] would read on a signature notice of [request] (as if they had been told). */
     private fun secondLine(

@@ -12,10 +12,7 @@ import com.memo.signature.SignatureSubjectKind
 import com.memo.signature.SignerCredentials
 import io.swagger.v3.oas.annotations.media.Schema
 import org.springframework.stereotype.Component
-import java.security.cert.CertificateException
-import java.time.Clock
 import java.time.Instant
-import java.util.Date
 import java.util.UUID
 
 /** A request as its readers and signers see it (design E06 §3 `GET /signatures/requests/{id}`). */
@@ -34,7 +31,7 @@ data class SignatureRequestView(
     val lastCheck: SignatureCheckView?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val openedAt: Instant,
     val closedAt: Instant?,
-    /** Why a secretary cancelled it (CANCELLED only). */
+    /** Why a secretary cancelled it (CANCELLED only); never shown to a signer who can no longer read the document. */
     val cancelReason: String?,
     /** The request for the newer record version (SUPERSEDED only, when one opened). */
     val supersededBy: UUID?,
@@ -130,7 +127,7 @@ class SignatureViews(
     private val credentials: SignerCredentials,
     private val credentialStore: CredentialStore,
     private val users: UserSummaries,
-    private val clock: Clock,
+    private val certificates: SigningCertificateCheck,
 ) {
     /** Request [id] for a reader of its subject or one of its signers; 404 otherwise. */
     fun view(id: UUID): SignatureRequestView {
@@ -235,7 +232,7 @@ class SignatureViews(
             lastCheck = check?.let { c -> SignatureCheckView(c.checkedAt, c.revision, c.results.map { it.status }) },
             openedAt = row.openedAt,
             closedAt = row.closedAt,
-            cancelReason = row.cancelReason,
+            cancelReason = row.cancelReason.takeIf { reads },
             supersededBy = row.supersededBy,
         )
     }
@@ -268,20 +265,10 @@ class SignatureViews(
 
                 else -> {
                     SignatureRequestRules.refusal(row.state, facts.single { it.id == open.id }, actor, true, facts)
-                        ?: if (reads) certificate(actor) else SignatureSigning.CANNOT_READ
+                        ?: if (reads) certificates.refusal(credentials.credentialFor(actor)) else SignatureSigning.CANNOT_READ
                 }
             }
         return MySignatureView(open?.id, reason == null, reason)
-    }
-
-    /** `NO_CERTIFICATE` or `CERTIFICATE_NOT_VALID` for [actor] now, or null when their certificate is good. */
-    private fun certificate(actor: UUID): String? {
-        val credential = credentials.credentialFor(actor) ?: return NO_CERTIFICATE
-        val valid =
-            runCatching { credential.chain.first().checkValidity(Date.from(clock.instant())) }
-                .onFailure { if (it !is CertificateException) throw it }
-                .isSuccess
-        return if (valid) null else CERTIFICATE_NOT_VALID
     }
 
     companion object {

@@ -204,6 +204,19 @@ class SigningStore(
             .limit(limit)
             .fetch(::toSlotRow)
 
+    /** At most [limit] slots still APPLYING that were authorised before [before], the oldest first (the stale sweep). */
+    fun applyingBefore(
+        before: Instant,
+        limit: Int,
+    ): List<SlotRow> =
+        tenantDsl
+            .current()
+            .selectFrom(SIGNATURE)
+            .where(SIGNATURE.STATE.eq(SignatureSlotState.APPLYING.name), SIGNATURE.AUTHORISED_AT.lt(utc(before)))
+            .orderBy(SIGNATURE.AUTHORISED_AT, SIGNATURE.ID)
+            .limit(limit)
+            .fetch(::toSlotRow)
+
     /** One slot by its id. */
     fun slot(id: UUID): SlotRow? =
         tenantDsl

@@ -125,4 +125,22 @@ class SignatureReadingIT : SigningFlowFixture() {
         signed(id, "CHAIR", second)
         assertThat(slotNode(view(id, second), "CHAIR")["state"].asString()).isEqualTo("SIGNED")
     }
+
+    @Test
+    fun `a signer who can no longer read the document still sees its signatures cancelled, but not why`() {
+        signingOn()
+        certified(chair)
+        val r = minutes(SigningPolicy(extracts = listOf(SigningRole.ISSUER, SigningRole.CHAIR)), director, approve = false)
+        val loan = r.items.first().item
+        val id = requestOf(RESOLUTION_EXTRACT, extract(loan))["id"].asString()
+        assertThat(slotNode(view(id, chair), "CHAIR")["signer"]["id"].asString()).isEqualTo(chair.id.toString())
+        record(secretary, r.meeting, loan, chair, reason = "Declared in the room, not entered")
+
+        assertThat(cancel(id, secretary, view(id, secretary)["version"].asLong())).hasStatusOk()
+        assertThat(view(id, secretary)["cancelReason"].asString()).isEqualTo(REASON)
+        val theirs = view(id, chair)
+        assertThat(theirs["state"].asString()).isEqualTo("CANCELLED")
+        assertThat(theirs["cancelReason"]?.takeUnless { it.isNull }).isNull()
+        assertThat(theirs.toString()).doesNotContain(REASON)
+    }
 }

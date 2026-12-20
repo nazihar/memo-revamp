@@ -1,7 +1,9 @@
 package com.memo.signature.internal
 
+import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantDsl
 import com.memo.common.tenant.TenantId
+import com.memo.common.tenant.TenantTransactions
 import com.memo.signature.AnchorKind
 import com.memo.signature.SignerCredential
 import com.memo.signature.SignerCredentials
@@ -25,12 +27,16 @@ object NoCredentials : SignerCredentials {
 /**
  * `memo.signing.provider=software` (ADR-0077): keys imported into `signature_credential`, wrapped by the KEK (ADR-0028
  * amendment). For dev and tests only, with test certificates: [SigningProviderChoice] refuses it under `prod` and without
- * the demo seed. A credential's key is unwrapped only inside [SignerCredential.sign], for the one signature, and dropped.
+ * the demo seed. A credential's key is unwrapped only inside [SignerCredential.sign], for the one signature: its wrapped
+ * form is read in a short transaction of the credential's tenant (so the signing job signs outside one, PR #404 review),
+ * the decrypted PKCS#8 bytes are zeroed after use, and the parsed `PrivateKey` is dropped (the JCA cannot wipe it: it stays
+ * on the heap until the garbage collector takes it).
  */
 class SoftwareCredentials(
     private val store: CredentialStore,
     private val keys: SigningKeys,
     private val tenantDsl: TenantDsl,
+    private val transactions: TenantTransactions,
 ) : SignerCredentials {
     override val provider = SigningProvider.TEST
 
@@ -46,10 +52,10 @@ class SoftwareCredentials(
         private val certificate = row.chain.first()
         override val algorithm: SigningAlgorithm = SigningAlgorithm.forKey(certificate.publicKey)
 
-        /** Inside a tenant transaction of [tenant]: the job that applies the signature (design §1.3). */
+        /** In [tenant]'s context, inside its transaction or outside any (the job that applies the signature, design §1.3). */
         override fun sign(toBeSigned: ByteArray): ByteArray {
-            check(tenantDsl.tenant() == tenant) { "a credential signs in its own tenant only" }
-            val wrapped = checkNotNull(store.wrappedKey(id)) { "credential $id has no key" }
+            check(TenantContext.currentOrNull() == tenant) { "a credential signs in its own tenant only" }
+            val wrapped = checkNotNull(transactions.readInTenant(tenant) { store.wrappedKey(id) }) { "credential $id has no key" }
             return keys.withKey(tenant, id, wrapped, certificate.publicKey.algorithm) { key ->
                 algorithm.newSignature().run {
                     initSign(key)
@@ -106,9 +112,10 @@ class SigningProviderConfiguration {
         store: CredentialStore,
         keys: SigningKeys,
         tenantDsl: TenantDsl,
+        transactions: TenantTransactions,
     ): SignerCredentials =
         when (SigningProviderChoice.choose(value, environment)) {
             SigningProvider.NONE -> NoCredentials
-            SigningProvider.TEST -> SoftwareCredentials(store, keys, tenantDsl)
+            SigningProvider.TEST -> SoftwareCredentials(store, keys, tenantDsl, transactions)
         }
 }

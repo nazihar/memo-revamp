@@ -49,7 +49,7 @@ abstract class SignatureRequestsFixture : MinutesFixture() {
     @Autowired lateinit var extracts: ExtractMaker
 
     /** Signing on: the `software` provider over this context's beans. */
-    fun signingOn() = switchable.use(SoftwareCredentials(credentialStore, signingKeys, tenantDsl))
+    fun signingOn() = switchable.use(SoftwareCredentials(credentialStore, signingKeys, tenantDsl, transactions))
 
     @AfterEach
     fun signingBack() = switchable.reset()

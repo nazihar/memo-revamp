@@ -398,6 +398,7 @@ object PaperSurfaceRegistry {
             "POST /api/v1/forums/{forumId}/members/{memberId}/change-role",
             "POST /api/v1/forums/{forumId}/members/{memberId}/withdraw",
             "POST /api/v1/forums/quorum-preview",
+            "POST /api/v1/forums/voting-preview",
         ).associateWith { "committees and their members: no meeting or item content" } +
             mapOf(
                 "GET /api/v1/forums/{forumId}/refer-targets" to

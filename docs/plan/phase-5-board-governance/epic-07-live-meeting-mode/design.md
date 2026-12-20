@@ -1,0 +1,233 @@
+# E07 Live meeting mode — design
+
+> Step 3 of `AGENTS.md §5`. Decisions: ADR-0079, which amends ADR-0020, 0030 and 0064. Builds on Phase 4 E05 (attendance, quorum and "Now: item n"), E06 (the secretary's notes per item) and Phase 5 E05 (votes and their events).
+>
+> **The transport and the server come first (T1–T5).** The live-mode screens (T6) come after E05 T8/T9 and build on boards B2/B3.
+
+## 1. Domain model
+
+### 1.1 What is new, and what is not
+- **No new tables and no migration.** The item in progress (`meeting_item_progress`, append-only, ADR-0064), the notes per item (`minutes` `NoteStore`, E06) and votes (ADR-0076) exist already. E07 adds:
+  - **the live channel:** streams, topics and messages, all in memory per node and never stored;
+  - **the presenter rule:** who may move the item in progress, and `If-Match` on a move.
+- **Topic** `(tenantId, name)`:
+  - `user:<userId>`;
+  - `meeting:<meetingId>`;
+  - `officers:<meetingId>`.
+- **Message** `(tenantId, topic, kind, id?, n?)`:
+  - `id` is a meeting or an item id;
+  - `n` is a sequence, version or revision;
+  - **never a user id, a vote id, text, a count or a choice.**
+- **Stream:** one per tab, on one node. It has:
+  - the user and the session's primary id (for closing it when the session ends);
+  - its topics, fixed at open;
+  - a bounded queue (64);
+  - its open time, and a deadline (5 min ± 30 s).
+
+### 1.2 Messages and who gets them
+| Event (module, published in the changing transaction) | Kind | Topic | Body |
+|---|---|---|---|
+| `NotificationsChanged` (new; `notification`: notify, notifyAll, mark read, mark all read) | `user.notifications` | `user:<u>` | — |
+| `MeetingChanged` (STARTED, ENDED, CANCELLED, RESCHEDULED, CIRCULATED, CLOSED…) | `meeting.state` | `meeting:<m>` | `{meetingId}` |
+| `AgendaPublished` | `meeting.agenda` | `meeting:<m>` | `{meetingId, revision}` |
+| `AttendanceChanged` | `meeting.attendance` | `meeting:<m>` | `{meetingId}` |
+| `ItemProgressed` (new; `meeting`, from `Attendance.progress`) | `meeting.progress` | `meeting:<m>` | `{meetingId, itemId, seq}` |
+| `DeclarationChanged` | `meeting.declarations` | `meeting:<m>` | `{meetingId}`: never the user, the item or `recused` |
+| `VoteOpened`, `BallotCast`, `VoteClosed`, `VoteCancelled` | `meeting.votes` | `meeting:<m>` | `{meetingId}`: never the vote, the item or the seat |
+| `DecisionRecorded` | `meeting.decisions` | `meeting:<m>` | `{meetingId}` |
+| `ItemNotesSaved` (new; `minutes`, from `ItemNotes.save`) | `meeting.notes` | `officers:<m>` | `{meetingId, itemId, seq}` |
+| `SessionEnded` (new; `identity`: sign-out, ended from My security or by an administrator, password change, suspension) | — (closes the streams; never sent to a browser) | internal `session:<hash>`, across nodes | the SHA-256 of the session's primary id |
+| the listener reconnects, or a stream's queue overflows | `resync` | that node's streams, or that stream | — |
+
+- **The current item's id is sent** to the whole audience, the recused included. They keep the item's number and title (ADR-0062), and need to know when to leave and come back.
+- **`BallotCast`** gains `meetingId`, an additive change to a published event. `seatId` stays inside the server.
+- **The stream's protocol states** (server side):
+
+```mermaid
+stateDiagram-v2
+  [*] --> Opening: GET /api/v1/live
+  Opening --> Refused: 401 / 404 meeting / 429 / 503 cap
+  Opening --> Open: padding, hello
+  Open --> Open: message, heartbeat (20 s)
+  Open --> Closed: bye LIFETIME (≈5 min) / bye SHUTDOWN / bye SESSION_ENDED / bye REPLACED (11th stream of the user)
+  Open --> Closed: write failed or blocked 10 s (client gone)
+  Refused --> [*]
+  Closed --> [*]
+```
+
+- **The client's live state** (web):
+
+```mermaid
+stateDiagram-v2
+  [*] --> Connecting: signed in, tab visible
+  Connecting --> Live: hello within 10 s
+  Connecting --> Polling: timeout / 3 failures in 2 min / 404 (live off)
+  Live --> Connecting: bye, error (jittered retry); then resync of live queries
+  Live --> Polling: no heartbeat for 50 s
+  Polling --> Connecting: after 10 min (not when live is off)
+  Live --> Idle: tab hidden for 2 min (stream closed)
+  Polling --> Idle: tab hidden
+  Idle --> Connecting: tab visible (and resync)
+```
+
+### 1.3 The presenter (ADR-0064 amended)
+- **Who moves the item in progress** (`POST /meetings/{m}/progress`):
+  - the meeting's secretaries and `forums.manage` (as today);
+  - the **presiding chair**: the chair, or the vice-chair when the chair is not recorded PRESENT. They must themselves be recorded PRESENT.
+- **Who does not:** anyone else gets 403 `NOT_PRESENTER`.
+- **Not limited by recusal:** the recused keep the item's title.
+- **The meeting must be IN_PROGRESS** (409 `WRONG_STATE`, as today).
+- **`If-Match: "<seq>"`** is optional for old clients and sent by every new screen. `seq` is the number of progress rows. A stale one gets 409 `PROGRESS_MOVED` with the current item and `seq`.
+- **Invariants:**
+  - progress rows stay append-only;
+  - the current item is the last row;
+  - `seq` grows by exactly 1 per move.
+- Moving to the item already in progress is a no-op that answers the current row: no row, no audit and no message.
+
+### 1.4 ERD (existing tables E07 reads; nothing new)
+
+```mermaid
+erDiagram
+  meeting ||--o{ meeting_item_progress : "items in progress (seq = count)"
+  meeting ||--o{ meeting_attendance_event : register
+  meeting ||--o{ meeting_item : agenda
+  meeting_item ||--o{ minutes_item_note : "notes (seq per item)"
+  meeting_item ||--o{ voting_vote : votes
+  identity_http_session ||--o{ live_stream : "in memory only"
+```
+
+## 2. Modules and events
+- **`live` (new Spring Modulith module, `com.memo.live`)** holds:
+  - `LiveHub`: a registry by `(tenant, topic)`, with a queue and a writer on a virtual thread per stream;
+  - `LiveController`: `GET /api/v1/live`;
+  - `LivePublisher`: queues after commit and flushes every 50 ms;
+  - `LiveEvents`: synchronous `@EventListener`s that map domain events to messages with `afterCommit`. **They are not `@TransactionalEventListener`,** which would write a Modulith publication row for every hint.
+- **It depends on** the events of `meeting`, `voting`, `minutes`, `notification` and `identity`, plus `MeetingViewers` (the topic check at open). Nothing depends on `live`.
+- **`common.cache.PgNotificationListener`** becomes a listener for both channels: `memo_cache` goes to the caches and `memo_live` to `LiveHub`, through a handler interface in `common`, so `common` does not depend on `live`. A reconnect calls every handler's `reconnected()`.
+- **New events, ids only (`TenantScopedEvent`):**
+  - `NotificationsChanged(userId)`;
+  - `ItemProgressed(meetingId, itemId, seq)`;
+  - `ItemNotesSaved(meetingId, itemId, seq)`;
+  - `SessionEnded(sessionHash)`. It is a `PlatformEvent` for the operator console's sessions, a tenant event otherwise.
+- **The book (E01–E04 lane)** reads the same `meeting.progress` message, through the web hook `useCurrentItem(meetingId)`, once that lane has landed (`log/plan.md` L4).
+
+## 3. API sketch
+| Method and path | Request, response | Who | Errors |
+|---|---|---|---|
+| `GET /api/v1/live` | Query `meeting?`. Response `text/event-stream`: `: pad…`, `event: hello` `{streamId, topics, heartbeatMs, lifetimeMs}`, then the messages of §1.2, `event: resync`, `event: bye {reason, retryMs}`. Headers `Cache-Control: no-store`, `X-Accel-Buffering: no` | signed in (full session, MFA done). The meeting topic if the viewer may read the meeting (`MeetingViewers`); officers if they manage it | 401 (`session-ended` as usual); 404 meeting (the same as its own 404); 429 open rate; 503 node cap, with `Retry-After`; 404 when `memo.live.enabled=false` |
+| `POST /api/v1/meetings/{m}/progress` (existing) | `{itemId}`, `If-Match: "<seq>"` (new, optional), `Idempotency-Key` → `{itemId, startedAt, seq}` (adds `seq`) | secretaries, `forums.manage`, **the presiding chair** (new) | 403 `NOT_PRESENTER`; 409 `WRONG_STATE`, `PROGRESS_MOVED` |
+| `GET /api/v1/meetings/{m}/attendance` (existing) | `itemInProgress` gains `seq` and `by` (`{name, role}`: "Moved by the chair") | as today | — |
+
+- **The stream is in the OpenAPI** (`text/event-stream`, with the event names in its description). The web does not use the generated client for it: `EventSource` is its own fetch.
+- **Every other live read is an existing endpoint.** Recusal, RLS, ETags and rate limits are unchanged.
+- **Gotchas for builders:**
+  - Spring Security on `ASYNC` dispatch. An emitter that times out must complete with no error body, because the response is already committed.
+  - The emitter's timeout is the stream's lifetime plus a margin.
+  - Tomcat holds no thread while waiting.
+  - nginx: a new exact `location = /api/v1/live` with `proxy_buffering off`, `proxy_read_timeout 75s` and `gzip off`.
+  - Caddy: `/api/v1/live` joins the `@files` matcher's exclusion from `encode`.
+  - Vite's dev proxy passes the stream as it is.
+  - Helm: the ingress annotations for buffering and the read timeout are in the values and the runbook.
+
+## 4. Authorisation matrix
+| Action | Secretary | Presiding chair | Chair not presiding / vice-chair while the chair is present | Member, alternate | Recused from the current item | Observer, guest | `forums.manage` | Outsider, other tenant |
+|---|---|---|---|---|---|---|---|---|
+| Open the stream (user topic) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | own only |
+| Meeting topic | ✓ | ✓ | ✓ | ✓ | ✓ (ids only) | ✓ if in the audience | ✓ | 404 |
+| Officers topic (notes) | ✓ | — (not opened) | — | — | — | — | ✓ | 404 |
+| Move the item in progress | ✓ | ✓ if PRESENT | 403 `NOT_PRESENTER` | 403 | as their role | 403 | ✓ | 404 |
+| Read what a message points at | the existing endpoints' rules, unchanged ||||||||
+
+- **Matrix files:**
+  - `p5-e07-live.yaml`: topics × roles, the meeting and officers topics refused with 404;
+  - `p5-e07-presenter.yaml`: the move.
+- **The recusal leak suite** adds the stream as a surface. A recused member's meeting stream, over a whole scripted meeting (declaration, recusal, a vote opened, cast and closed, a decision, notes), carries:
+  - only the kinds and fields of §1.2, with no canary and no id other than the meeting and the current item;
+  - and nothing at all on the officers topic, which they cannot open.
+
+## 5. Audit events
+- **`meeting.item.progressed` (existing) gains `role`:** SECRETARY, MANAGER, CHAIR or VICE_CHAIR. A no-op move is not audited.
+- **No audit is written for opening or closing a stream.** It reads no content, so it is not a sensitive read under AGENTS §3.3. Metrics and structured logs record it instead: tenant, user id, stream id, node, and the close reason. No payloads are logged.
+- **A caught spoofed or malformed `memo_live` payload** gets a warning log with the reason and a counter. The payload itself is not logged.
+
+## 6. Tenancy, RLS and migrations
+- **No new table, no migration.** Nothing to expand or contract. `BallotCast` and `AttendanceResponse` change additively, and old clients ignore `seq`.
+- **The tenant on the stream** comes from the session's host (ADR-0022), like every request.
+  - Topics are keyed by `(tenant, topic)` in the registry.
+  - The listener drops any message whose tenant has no subscriber, and never routes by topic name alone.
+  - A cross-tenant test publishes the same meeting id under tenant B and sees nothing reach tenant A.
+- **The publisher's flush runs outside any tenant context** (`pg_notify` touches no table), as `CacheInvalidation` already does without a transaction.
+- **Stream writers do no database work,** so they need no tenant context.
+- **The topic check at open** runs in one `readInTenant` transaction and then lets the connection go.
+
+## 7. Performance budgets
+| What | Budget | How |
+|---|---|---|
+| `GET /api/v1/live` to `hello` | p95 100 ms | session load plus one `MeetingViewers` read, then no connection held |
+| Commit → event in another node's browser | p95 1 s, p99 2 s | 50 ms flush, `NOTIFY`, dispatch to queues, an immediate write |
+| Streams per node | 2,000 (default cap) within +300 MB heap and < 5 % of a core idle (100 heartbeat writes a second) | measured in T5; the cap is a setting |
+| `NOTIFY` transactions | ≤ 20 a second per node, a batch ≤ 500 messages, each ≤ 256 bytes | the publisher folds identical keys |
+| Reconnect after a node restarts (1,000 streams) | everyone live again within 30 s; no 5xx but 503 at a cap; refetches ≤ 4 per client | `bye` with a random 1–20 s retry; refetch only the active queries |
+| A meeting of 15 members and 50 observers, one secretary action a second | refetch p95 within the endpoints' own budgets (attendance 80 ms, votes 50 ms) | ETag/304 where it exists; debounce 250 ms per key on the client |
+| Database | +0 pooled connections; listeners stay at 1 per node | the shared listener connection |
+
+## 8. Background work
+- **There is no db-scheduler job.** The work is:
+  - **the publisher thread per node:** flush every 50 ms;
+    - a failed flush is logged and counted, then dropped, never retried: hints are idempotent and the clients' safety refetch covers them;
+    - the queue is bounded at 10,000, and above that the oldest messages are dropped and counted;
+  - **the listener's dispatch:** decode, check, enqueue; it never blocks on a socket;
+  - **a writer per stream:** messages and the heartbeat.
+- **Idempotency:** messages are hints, and a duplicate only refetches. Moves keep their `Idempotency-Key`.
+- **Shutdown** (`SmartLifecycle`, in this order):
+  1. stop accepting streams, which answer 503 and `Retry-After`;
+  2. send `bye SHUTDOWN` with a random retry to every stream and complete it;
+  3. flush the publisher;
+  4. stop the listener.
+
+## 9. UX — wireframe level (T6, after E05 T8/T9; on boards B2 and B3)
+**Nothing visual changes in T1–T5.** T4 only swaps polling for the channel, behind the same screens.
+
+**L1. The presenter strip** (secretary and presiding chair; the meeting page, IN_PROGRESS):
+- A bar above the agenda: "Now: item 5 — Credit facility, ABC Ltd", with **Previous item** and **Next item**.
+- Every item's card has **Make this the current item**.
+- A move is one press: no dialog and no step-up.
+- After a 409, a notice: "The chair moved to item 6", and the strip shows item 6.
+- "Moved by the chair, 10:42" under the title.
+
+**L2. Following, for members** (the meeting page, IN_PROGRESS):
+- The current item's card has a "Now" badge.
+- **Follow the meeting** is on by default: when the item moves, the page scrolls to the new item and a polite live region says "Now: item 6, …". Focus never moves.
+- **Following pauses** when the member scrolls or opens a paper. A sticky chip then says "Now: item 6 · Go to it", and "Go to it" resumes following.
+- The member's own recusal note on the item ("You declared an interest: please leave the room") shows when that item becomes current. ADR-0062's wording is used.
+
+**L3. The secretary's notes beside the current item:**
+- The existing notes editor (E06) opens on the current item in a side panel. Its autosave is unchanged.
+- When another officer saves, "Updated by S. Ali just now" and the text refresh if this editor has no unsaved change. Otherwise: "S. Ali saved newer notes: Show theirs or Keep mine". Keep mine saves on top with the new `seq`.
+
+**L4. Votes, attendance and quorum:**
+- B2 and B3 update as soon as the message arrives:
+  - the member's vote card appears when the vote opens;
+  - "4 of 6 have voted" counts up;
+  - the result shows at close.
+- The quorum banner and the register update as soon as the message arrives.
+
+**L5. The live status:**
+- A small line in the meeting header: "Live" (a dot and the word), or "Updates every 15 seconds" when polling.
+- No status anywhere else: the bell just updates.
+- No modal and no toast for connection changes.
+
+All of this is at 44 px targets and 17 px text, in English and Arabic (RTL). The axe checks cover the live region and the chip.
+
+## 10. Not in E07
+- **The book following the current item.** It waits for the book lane (L4).
+- Pushing content or counts.
+- Push to mobile (Phase 6a).
+- Presence ("who is online").
+- Chat.
+- A shared pointer or page sync inside a paper.
+- Video.
+- Any user as presenter.
+- Live editing of the minutes (ONLYOFFICE has its own co-editing).
+- A replay log.
+- Cross-tab stream sharing (BroadcastChannel), until the HTTP/1.1 limit shows up in practice.

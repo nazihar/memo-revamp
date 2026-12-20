@@ -1509,6 +1509,158 @@
       "w": 390,
       "x": 1520,
       "y": 12700
+    },
+    "VotingPolicy.dc.html": {
+      "x": 0,
+      "y": 35320,
+      "w": 1440,
+      "h": 2200,
+      "title": "Voting: the committee type’s Voting tab (B1) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VotingPolicyPhone.dc.html": {
+      "x": 1520,
+      "y": 35320,
+      "w": 390,
+      "h": 844,
+      "title": "Voting: the committee type’s Voting tab (B1) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VotePanel.dc.html": {
+      "x": 0,
+      "y": 37880,
+      "w": 1440,
+      "h": 1300,
+      "title": "Voting: the secretary’s vote panel in the meeting (B2) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VotePanelPhone.dc.html": {
+      "x": 1520,
+      "y": 37880,
+      "w": 390,
+      "h": 844,
+      "title": "Voting: the secretary’s vote panel in the meeting (B2) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VoteMember.dc.html": {
+      "x": 0,
+      "y": 39540,
+      "w": 1440,
+      "h": 1200,
+      "title": "Voting: a member votes in the meeting (B3) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VoteMemberPhone.dc.html": {
+      "x": 1520,
+      "y": 39540,
+      "w": 390,
+      "h": 844,
+      "title": "Voting: a member votes in the meeting (B3) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "LiveMeeting.dc.html": {
+      "x": 0,
+      "y": 41100,
+      "w": 1440,
+      "h": 1100,
+      "title": "Live meeting: the item in progress, moved and followed (E07, B8) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "LiveMeetingPhone.dc.html": {
+      "x": 1520,
+      "y": 41100,
+      "w": 390,
+      "h": 844,
+      "title": "Live meeting: the item in progress, moved and followed (E07, B8) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VotesWaiting.dc.html": {
+      "x": 0,
+      "y": 42560,
+      "w": 1440,
+      "h": 900,
+      "title": "Voting: votes waiting for you (B4) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VotesWaitingPhone.dc.html": {
+      "x": 1520,
+      "y": 42560,
+      "w": 390,
+      "h": 844,
+      "title": "Voting: votes waiting for you (B4) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "Circulation.dc.html": {
+      "x": 0,
+      "y": 43820,
+      "w": 1440,
+      "h": 1300,
+      "title": "Voting: a circulation, for a member and the secretary (B4, B5) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "CirculationPhone.dc.html": {
+      "x": 1520,
+      "y": 43820,
+      "w": 390,
+      "h": 844,
+      "title": "Voting: a circulation, for a member and the secretary (B4, B5) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VoteDecision.dc.html": {
+      "x": 0,
+      "y": 45480,
+      "w": 1440,
+      "h": 1200,
+      "title": "Voting: the result in the decision (B6) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VoteDecisionPhone.dc.html": {
+      "x": 1520,
+      "y": 45480,
+      "w": 390,
+      "h": 844,
+      "title": "Voting: the result in the decision (B6) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "StayNoVote.dc.html": {
+      "x": 0,
+      "y": 47040,
+      "w": 1440,
+      "h": 1000,
+      "title": "Voting: stays for the discussion, does not vote (B7) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "StayNoVotePhone.dc.html": {
+      "x": 1520,
+      "y": 47040,
+      "w": 390,
+      "h": 844,
+      "title": "Voting: stays for the discussion, does not vote (B7) — Phone",
+      "is_interactive": true,
+      "page": "committees"
     }
   },
   "createdOnFiles": {
@@ -1646,7 +1798,16 @@
     "savedRedrawn",
     "committeesRedrawn",
     "orgRedrawn",
-    "homeRedrawn"
+    "homeRedrawn",
+    "vtPolicyTitle",
+    "vtPanelTitle",
+    "vtMemberTitle",
+    "vtLiveTitle",
+    "vtWaitingTitle",
+    "vtCircTitle",
+    "vtDecisionTitle",
+    "vtStayTitle",
+    "votingNote"
   ],
   "notes": {
     "InboxActionsTitle": {
@@ -2741,6 +2902,79 @@
       "x": 2000,
       "y": -1600,
       "text": "Proposed (2026-12-17), not built (the owner, 2026-12-18: no): Home beside the pages reviewed before (the owner: review Home)\n\n• Before: memo subjects, committee names, saved searches and the cards’ links (Open Inbox, See all) underlined only on hover; chevrons on the tiles, on each committee-work line and on Your committees; a meeting as its committee with the number in code type, an Open meeting button, and the time and place run together; Your committees one link, its “·” left at the line’s end when the names wrap.\n• Every link underlined: memo subjects, the cards’ links, the tiles’ last line, the committee’s name and each work line, saved searches, Most overdue.\n• No chevrons.\n• A meeting named as on Meetings (“Management Credit Committee — MCC 12/2026”), underlined, the link to it; its time, then how and where; no Open meeting button. The date tile, the agenda and Will you attend? stay.\n• Your committees: each committee a link to its page, the names in a sentence.\n• Phones: a subject wraps to two lines, not cut; the subject is not 44 px tall on its own.\n• The board says what the page says: Ongoing, Open Inbox, All my meetings, times as on Meetings."
+    },
+    "vtPolicyTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 35060,
+      "text": "Voting: the committee type’s Voting tab (B1)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "vtPanelTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 37620,
+      "text": "Voting: the secretary’s vote panel in the meeting (B2)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "vtMemberTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 39280,
+      "text": "Voting: a member votes in the meeting (B3)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "vtLiveTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 40840,
+      "text": "Live meeting: the item in progress, moved and followed (E07, B8)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "vtWaitingTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 42300,
+      "text": "Voting: votes waiting for you (B4)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "vtCircTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 43560,
+      "text": "Voting: a circulation, for a member and the secretary (B4, B5)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "vtDecisionTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 45220,
+      "text": "Voting: the result in the decision (B6)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "vtStayTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 46780,
+      "text": "Voting: stays for the discussion, does not vote (B7)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "votingNote": {
+      "page": "committees",
+      "x": 2030,
+      "y": 35320,
+      "w": 620,
+      "size": 24,
+      "fill": "blue",
+      "text": "Voting (Phase 5 E05) and the live meeting (E07): what is designed here, for the owner’s review before it is built\n\n• B1 VotingPolicy: the committee type’s new Voting tab (Management committee, draft version 5): in meetings (rule, abstentions, tie, second factor, recording for someone), between meetings (forms, rule, responses needed, deadline, reminder), written consent (fixed rule), secret ballot; “In words”, an example and “Try it”. Tweaks: `viewer`, `version` (draft, review, published), `tab` (voting, changes), `unsaved`, `problems`.\n• B2 VotePanel: item 5 of MCC 12/2026 on the Decisions tab. Tweaks: `state` (none, prepared, open, tied, closed, cancelled), `secret`, `outcome` (carried, declined, noDecision, casting), `cancelKind` (officer, declared), `quorum`, `fewVoters`; dialogs prepare, close, onBehalf, cancel, stepUp.\n• B3 VoteMember: the item’s card. Tweaks: `viewer` (member, alternate, chair and each reason a person may not vote: notVoting, steppedOut, notPresent, observer, guest, seatTaken; recused sees no card), `state`, `ballot` (notYet, inApp, onBehalf), `secret`, `fresh` (no step-up), `outcome`. For → “You are voting For” → the authenticator → done.\n• B8 LiveMeeting (Phase 5 E07, beside B2/B3): the presenter strip (Previous item, Next item, Make this the current item) for the secretaries and the presiding chair; Now, Follow the meeting and the “Go to it” chip for members; the stale-move notice (409 PROGRESS_MOVED); Live or “Updates every 15 seconds”. Tweaks: `viewer` (secretary, chair, member, recused), `live` (live, polling), `stale`, `follow` (following, paused).\n• B4 VotesWaiting: the card on Meetings (and Home). Tweak `empty`.\n• B4/B5 Circulation: MCC C3/2026. Tweaks: `viewer` (member, secretary), `stage` (draft, out, ended, withdrawn), `form` (circular, approval, consent), `secret`, `ballot`, `recused`, `noMotion`; dialogs create, motion, circulate, remind, withdraw, confirm, stepUp.\n• B6 VoteDecision: the locked vote block, Correct (what may change) and where the decision shows. Tweaks: `viewer`, `kind` (open, secret, casting, circulation).\n• B7 StayNoVote: the third choice in Declare an interest, My declaration, the chair’s ruling, the secretary’s sheets. Tweaks: `viewer` (member, chair, secretary), `mine`, `ruled`, `dialog`.\n• Questions for the owner are in NOTES.md, “Voting (Phase 5 E05)”. API: as built in E05 T1–T7; one gap noted (a check before circulating)."
     }
   },
   "order": [
@@ -2909,7 +3143,23 @@
     "CommitteeType.dc.html",
     "CommitteeTypePhone.dc.html",
     "DocViewer.dc.html",
-    "DocViewerPhone.dc.html"
+    "DocViewerPhone.dc.html",
+    "VotingPolicy.dc.html",
+    "VotingPolicyPhone.dc.html",
+    "VotePanel.dc.html",
+    "VotePanelPhone.dc.html",
+    "VoteMember.dc.html",
+    "VoteMemberPhone.dc.html",
+    "LiveMeeting.dc.html",
+    "LiveMeetingPhone.dc.html",
+    "VotesWaiting.dc.html",
+    "VotesWaitingPhone.dc.html",
+    "Circulation.dc.html",
+    "CirculationPhone.dc.html",
+    "VoteDecision.dc.html",
+    "VoteDecisionPhone.dc.html",
+    "StayNoVote.dc.html",
+    "StayNoVotePhone.dc.html"
   ],
   "pages": [
     {

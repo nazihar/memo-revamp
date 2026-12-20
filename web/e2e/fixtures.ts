@@ -41,6 +41,17 @@ interface Fixtures {
  */
 export const LEAVING = '[data-ending-style]'
 
+/**
+ * Base UI's focus guards: empty, aria-hidden spans with tabindex 0 beside an open popup's trigger and around the popup,
+ * which pass focus on as they get it (they close the popup or move into it), so focus never rests on one. axe accepts an
+ * aria-hidden tabbable element only when it sees a DOM `onfocus` property (React's handlers are not one) or a modal open,
+ * and it finds the modal by sampling five points of the viewport for a large fixed element: an open menu's backdrop has
+ * a hole cut around its trigger, and when the page is scrolled so that the trigger sits on a sample point, axe sees no
+ * modal and reports the guards as aria-hidden-focus (list-kit, PR #404: the sort trigger at (1120, 90) of 1280 × 720,
+ * the top-right sample point, in two runs). Left out of every check; they hold no content.
+ */
+export const FOCUS_GUARDS = '[data-base-ui-focus-guard]'
+
 /** What axe leaves out besides leaving elements: a selector, or a frame's selector followed by one inside it. */
 export type LeaveOut = Parameters<AxeBuilder['exclude']>[0]
 
@@ -80,9 +91,12 @@ const AXE_SOURCE = `${readFileSync(
 )}
 ;(${readExponents.toString()})();`
 
-/** axe on [page] as every check runs it: WCAG 2.2 AA, leaving elements left out, and [leaveOut] if given. */
+/** axe on [page] as every check runs it: WCAG 2.2 AA, leaving elements and focus guards left out, and [leaveOut]. */
 export function axeOn(page: Page, leaveOut: LeaveOut[] = []): AxeBuilder {
-  const builder = new AxeBuilder({ page, axeSource: AXE_SOURCE }).withTags(AXE_TAGS).exclude(LEAVING)
+  const builder = new AxeBuilder({ page, axeSource: AXE_SOURCE })
+    .withTags(AXE_TAGS)
+    .exclude(LEAVING)
+    .exclude(FOCUS_GUARDS)
   for (const selector of leaveOut) builder.exclude(selector)
   return builder
 }

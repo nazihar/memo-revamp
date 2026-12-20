@@ -159,6 +159,21 @@ The runner of a private repository has 2 CPUs, 8 GB of memory and 14 GB of disk 
 - **`AccessAdminIT` (two admins revoking each other): a flake, fixed.** When the two revokes do not overlap, the second
   actor is no longer an administrator and gets Forbidden rather than LAST_ADMIN; both leave one administrator. The test
   now accepts either refusal and checks that one administrator's grant is left.
-- **`list-kit.spec.ts:23` (light, Arabic): a flake, not fixed.** axe saw Base UI's focus guards beside the sort trigger
-  (aria-hidden, tabindex 0) while the menu opened; the test and the components are unchanged from master, one of four
-  variants, first seen here. Look again if it recurs.
+- **`list-kit.spec.ts:23`: a false positive of axe's, fixed in the fixture.** Base UI's focus guards (aria-hidden,
+  tabindex 0, passing focus on) are accepted by axe only when it finds a modal open, which it does by sampling five
+  viewport points for a large fixed element; the menu's backdrop has a hole around its trigger, and when the scroll put
+  the sort trigger on the top-right sample point (1120, 90 of 1280 × 720, seen in the failure's screenshot) axe saw no
+  modal. Failed once in each of the two runs (light Arabic, then light English). `e2e/fixtures.ts` leaves
+  `[data-base-ui-focus-guard]` out of axe (`FOCUS_GUARDS`); the page behind a modal is still checked (`primitives.spec`).
+
+## CI run 50691421647 (14182f94)
+- Backend: all four shards green; the trace showed 7.9 GB in all and down to 0.8 GB available at the shards' start.
+- SeaweedFS: no S3 500 left; memo-gaps and legacy-import passed.
+- `sign-minutes` still failed: the minutes page said "The record could not be made". The record is the minutes' Word
+  document converted by the document server (`NO_CONVERTER` otherwise), and the PR stage's smoke stack has none (as
+  `minutes-approval.spec` already allows). The three tests that need the record now skip when it is FAILED and run in
+  the nightly (ONLYOFFICE, `E2E_DOCUMENTS=1`) and on the local stack.
+- The same log showed "Demo notes, access and templates not seeded: definitionKey:unknown": the demo memos' thread was
+  started by a runner of the same order as the workflow seeder and raced it; issuing the test certificates on the main
+  thread (7 s) made it lose. `DemoMemoSeedOnStartup` now starts on `ApplicationReadyEvent` (after every runner), and
+  `DemoSigningSeedOnStartup` issues the certificates on its own thread too.

@@ -126,9 +126,9 @@ class DemoSigningSeeder(
 }
 
 /**
- * After the demo tenant and its users, when signing is on (`memo.signing.provider=software`): the signers at start-up, then
- * on a background thread the signed documents, asked for until the record and the extract are made (see
- * [DemoSigningSeeder]). The app never waits for them.
+ * After the demo tenant and its users, when signing is on (`memo.signing.provider=software`), on a background thread: the
+ * signers, then the signed documents, asked for until the record and the extract are made (see [DemoSigningSeeder]). The
+ * app never waits for them.
  */
 @Component
 @Order(Ordered.LOWEST_PRECEDENCE)
@@ -139,18 +139,26 @@ class DemoSigningSeedOnStartup(
 ) : ApplicationRunner {
     private val log = LoggerFactory.getLogger(javaClass)
 
-    /** A demo that cannot be seeded never stops the app from starting. */
-    @Suppress("TooGenericExceptionCaught")
+    /**
+     * Off the main thread: issuing the test certificates takes seconds, and the other start-up runners would wait for it.
+     * A demo that cannot be seeded never stops the app from starting.
+     */
     override fun run(args: ApplicationArguments) {
         if (!credentials.enabled) return
+        Thread.ofVirtual().name("demo-signing").start {
+            if (seedSigners()) signWhenMade()
+        }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private fun seedSigners(): Boolean =
         try {
             seeder.seed()
+            true
         } catch (e: RuntimeException) {
             log.warn("Demo signers not seeded", e)
-            return
+            false
         }
-        Thread.ofVirtual().name("demo-signing").start(::signWhenMade)
-    }
 
     @Suppress("TooGenericExceptionCaught")
     private fun signWhenMade() {

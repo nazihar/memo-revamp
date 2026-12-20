@@ -12,6 +12,9 @@ import { committeeId, MeetingApi } from '../../meetings'
  * shows both signed and the minutes fully signed; the details say "Valid, test certificate"; the signed PDF opens in
  * the viewer. Then the card and an extract's line at 1440 and 390 px in English and Arabic under axe, with the keyboard.
  * One worker, in order: the first test signs. On a stack where the chair has signed already, it checks the result.
+ * The record is made from the minutes' Word document by the document server: the PR stage's smoke stack has none, so
+ * its record fails ("could not be made") and there is nothing to sign; the tests that need it skip there and run in the
+ * nightly, whose stack has ONLYOFFICE (`E2E_DOCUMENTS=1`), and on the local stack.
  */
 test.describe.configure({ mode: 'serial' })
 
@@ -19,6 +22,22 @@ const TOTP = demoSecret('MEMO_DEMO_TOTP_SECRET')
 
 async function minutesOf(page: Page): Promise<string> {
   return `/meetings/${await heldMeetingOfMcc(new MeetingApi(page))}/minutes`
+}
+
+/** Skips the test when the held meeting's record could not be made (no document server, see above). */
+async function skipWithoutRecord(page: Page): Promise<void> {
+  const api = new MeetingApi(page)
+  const meeting = await heldMeetingOfMcc(api)
+  const states = () =>
+    api.get<{ state: string }[]>(`/meetings/${meeting}/minutes/records`).then((records) => records.map((r) => r.state))
+  // A record still being made ends READY or FAILED within seconds.
+  await expect
+    .poll(async () => (await states()).some((state) => state === 'READY' || state === 'FAILED'), { timeout: 60_000 })
+    .toBe(true)
+  test.skip(
+    !(await states()).includes('READY'),
+    'no document server on this stack: the minutes record could not be made',
+  )
 }
 
 interface Register {
@@ -60,6 +79,7 @@ test.describe('the chair signs the minutes', () => {
     page,
   }) => {
     test.setTimeout(180_000)
+    await skipWithoutRecord(page)
     await app.visit(await minutesOf(page))
     const card = page.getByRole('region', { name: 'Signatures' })
     await expect(card).toBeVisible({ timeout: 20_000 })
@@ -127,6 +147,7 @@ for (const look of [
         page,
       }) => {
         test.setTimeout(120_000)
+        await skipWithoutRecord(page)
         await lookOf(page, 'light', look.locale)
         await app.visit(await minutesOf(page))
         const card = page.getByRole('region', { name: look.card })
@@ -150,6 +171,7 @@ for (const look of [
 
       test('the keyboard reaches the card’s actions, each named, outlined and in view', async ({ app, page }) => {
         test.setTimeout(120_000)
+        await skipWithoutRecord(page)
         await lookOf(page, 'light', look.locale)
         await app.visit(await minutesOf(page))
         await expect(page.getByRole('region', { name: look.card })).toBeVisible({ timeout: 20_000 })

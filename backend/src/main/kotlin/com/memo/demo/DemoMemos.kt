@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.ApplicationArguments
 import org.springframework.boot.ApplicationRunner
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
+import org.springframework.boot.context.event.ApplicationReadyEvent
+import org.springframework.context.event.EventListener
 import org.springframework.core.Ordered
 import org.springframework.core.annotation.Order
 import org.springframework.stereotype.Component
@@ -172,9 +174,11 @@ class DemoMemoSeeder(
  * After the demo tenant itself (its users and their passwords), on a background thread: the documents need the malware
  * scanner, which may still be loading its signatures when the app starts. The app never waits for it or fails because
  * of it; the demo memos simply appear once the scanner answers (or not at all, with a warning, if it never does).
+ * Started once the app is ready, after every start-up runner: the templates need the credit workflow and the meetings
+ * the committees ([DemoWorkflowSeedOnStartup], [DemoForumSeedOnStartup]). Started from a runner of the same order, it
+ * raced them, and lost when another runner came first and took a while (PR #404: "definitionKey:unknown").
  */
 @Component
-@Order(Ordered.LOWEST_PRECEDENCE)
 @ConditionalOnProperty("memo.demo.seed", havingValue = "true")
 class DemoMemoSeedOnStartup(
     private val seeder: DemoMemoSeeder,
@@ -184,10 +188,11 @@ class DemoMemoSeedOnStartup(
     private val meetings: DemoMeetingSeeder,
     private val history: DemoHistorySeeder,
     private val uploads: FileUploads,
-) : ApplicationRunner {
+) {
     private val log = LoggerFactory.getLogger(javaClass)
 
-    override fun run(args: ApplicationArguments) {
+    @EventListener(ApplicationReadyEvent::class)
+    fun start() {
         Thread.ofVirtual().name("demo-memos").start(::seedWhenReady)
     }
 

@@ -50,10 +50,23 @@ data class VoteCancelRequest(
     val reason: String? = null,
 )
 
-/** A ballot: final once cast. */
+/**
+ * A ballot: final once cast. [pad] is ignored: the client fills it so that every ballot body has one length whatever the
+ * choice (a secret ballot's request size on the wire or in a proxy's log then tells nothing); the server never stores,
+ * hashes or logs it. At most [MAX_PAD] characters.
+ */
 data class BallotRequest(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val choice: BallotChoice,
-)
+    @field:Schema(maxLength = MAX_PAD, description = "Ignored: padding, so that every ballot body has the same length.")
+    val pad: String? = null,
+) {
+    /** Neither the choice nor the pad, should a request ever be logged. */
+    override fun toString(): String = "BallotRequest"
+
+    companion object {
+        const val MAX_PAD = 16
+    }
+}
 
 /** A ballot the secretary records for a member, and how the member gave it; a note of up to 500 characters. */
 data class OnBehalfRequest(

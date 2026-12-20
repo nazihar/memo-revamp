@@ -38,7 +38,8 @@ import java.util.UUID
  *  - **during the vote,** no answer to any role (the secretary, the chair, each voter before and after voting, a reader,
  *    the meeting's votes, the votes waiting for each), no stored row of the tenant in any table but as a sealed choice,
  *    no `Idempotency-Key` row (its hash is not one of the 3 × 6 a reader could compute), no published event and no log
- *    line holds a choice; every seal has one length, and a ballot's answer is the same whatever the choice;
+ *    line holds a choice; every seal has one length, and a ballot's answer is the same whatever the choice, and as long;
+ *    the request's pad (one body length for every choice) is never stored or logged;
  *  - **after close,** the counts are right and only the counts are shown; no row of any table of the tenant (the voting,
  *    minutes, audit, system and notification modules included) holds a choice, every sealed choice and the key are gone,
  *    the decision names nobody, and the ballots, cleared in one statement, share one transaction id (`xmin`), so not even
@@ -82,14 +83,16 @@ class SecretBallotPrivacyIT : VotingFixture() {
         val cast =
             ballots.map { (voter, choice) ->
                 val key = key()
-                val first = castApi(voter, voteId, choice, key)
+                val first = castApi(voter, voteId, choice, key, pad = pad(choice))
                 answer(first)
-                answer(castApi(voter, voteId, choice, key))
+                answer(castApi(voter, voteId, choice, key, pad = pad(choice)))
                 viewAll(viewers, d.meeting.id, voteId)
                 first
             }
-        // Whatever the choice, the answer is the same but for the time.
+        // Whatever the choice, the answer is the same but for the time, and as long; so is the padded request.
         assertThat(cast.map { it.copy(castAt = cast[0].castAt) }.distinct()).containsExactly(BallotResponse(true, null, cast[0].castAt))
+        assertThat(cast.map { json.writeValueAsString(it).length }.distinct()).describedAs("the answers' lengths").hasSize(1)
+        assertThat(BallotChoice.entries.map { json.writeValueAsString(BallotRequest(it, pad(it))).length }.distinct()).hasSize(1)
 
         assertNoChoiceStored("during the vote")
         assertThat(sealed(voteId).map { it.size }).describedAs("every seal has one length").hasSize(6).containsOnly(29)
@@ -119,9 +122,11 @@ class SecretBallotPrivacyIT : VotingFixture() {
         events.stream().forEach { assertThat(it.toString()).describedAs("an event").doesNotContainPattern(CHOICE_FIELD.toPattern()) }
         assertThat(events.stream(BallotCast::class.java).count()).isEqualTo(6)
         output.all.lines().forEach { line ->
-            assertThat(
-                line,
-            ).describedAs("a log line").doesNotContainPattern(CHOICE.toPattern()).doesNotContainPattern(CHOICE_FIELD.toPattern())
+            assertThat(line)
+                .describedAs("a log line")
+                .doesNotContainPattern(CHOICE.toPattern())
+                .doesNotContainPattern(CHOICE_FIELD.toPattern())
+                .doesNotContain(PAD_MARK)
         }
     }
 
@@ -200,7 +205,7 @@ class SecretBallotPrivacyIT : VotingFixture() {
                                         rs
                                             .getString(
                                                 1,
-                                            ).takeIf { CHOICE.containsMatchIn(it) }
+                                            ).takeIf { CHOICE.containsMatchIn(it) || PAD_MARK in it }
                                             ?.let { add("$table: $it") }
                                     }
                                 }
@@ -232,9 +237,11 @@ class SecretBallotPrivacyIT : VotingFixture() {
         rows.forEach { (_, result) -> assertThat(result).doesNotContainPattern(CHOICE_WORD.toPattern()) }
         val guesses =
             voters.flatMap { voter ->
-                BallotChoice.entries.map { choice ->
-                    val request = "${voter.id.value}\n$voteId\n${json.writeValueAsString(BallotRequest(choice))}"
-                    MessageDigest.getInstance("SHA-256").digest(request.toByteArray(Charsets.UTF_8)).toList()
+                BallotChoice.entries.flatMap { choice ->
+                    listOf(BallotRequest(choice), BallotRequest(choice, pad(choice)), mapOf("choice" to choice.name)).map { body ->
+                        val request = "${voter.id.value}\n$voteId\n${json.writeValueAsString(body)}"
+                        MessageDigest.getInstance("SHA-256").digest(request.toByteArray(Charsets.UTF_8)).toList()
+                    }
                 }
             }
         assertThat(rows.map { it.first }.intersect(guesses.toSet())).describedAs("request hashes a reader could guess").isEmpty()
@@ -253,7 +260,13 @@ class SecretBallotPrivacyIT : VotingFixture() {
         id: UUID,
     ): Long = AppRoleJdbc.inTransaction(tenant.id) { c -> c.long(sql, id) }
 
+    /** The pad T9's client sends: every body as long as AGAINST's and ABSTAIN's, and marked, to look for it anywhere. */
+    private fun pad(choice: BallotChoice) = PAD_MARK + "#".repeat("ABSTAIN".length - choice.name.length)
+
     private companion object {
+        /** Never stored, hashed or logged. */
+        const val PAD_MARK = "PADMARK"
+
         /** A choice as a value: quoted, in any case (JSON, a row, a header). */
         val CHOICE = Regex("\"(?i:for|against|abstain)\"")
 

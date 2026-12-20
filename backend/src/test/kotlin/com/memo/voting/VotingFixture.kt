@@ -113,7 +113,10 @@ abstract class VotingFixture : DecisionFixture() {
         proven: Duration = Duration.ZERO,
     ): BallotRow = signedIn(account, proven) { asUser(account) { ballots.cast(voteId, choice) } }
 
-    /** The ballot endpoint as [account]'s client calls it, with [key] (no surrounding transaction, as a request). */
+    /**
+     * The ballot endpoint as [account]'s client calls it, with [key] and the body's [pad] (no surrounding transaction, as a
+     * request).
+     */
     fun castApi(
         account: UserAccount,
         voteId: UUID,
@@ -121,10 +124,11 @@ abstract class VotingFixture : DecisionFixture() {
         key: String,
         proven: Duration? = Duration.ZERO,
         on: TestTenant = tenant,
+        pad: String? = null,
     ): BallotResponse =
         signedIn(account, proven, on) {
             ActorContext.call(ActorScope(Actor.User(account.id.value), null)) {
-                TenantContext.call(on.id) { checkNotNull(ballotsApi.cast(voteId, key, BallotRequest(choice)).body) }
+                TenantContext.call(on.id) { checkNotNull(ballotsApi.cast(voteId, key, BallotRequest(choice, pad)).body) }
             }
         }
 

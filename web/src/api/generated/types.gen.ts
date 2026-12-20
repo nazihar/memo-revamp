@@ -749,6 +749,10 @@ export type AwaitingChairResponse = {
 
 export type BallotRequest = {
     choice: 'FOR' | 'AGAINST' | 'ABSTAIN';
+    /**
+     * Ignored: padding, so that every ballot body has the same length.
+     */
+    pad?: string | null;
 };
 
 export type BallotResponse = {

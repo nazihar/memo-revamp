@@ -64,3 +64,8 @@ Design §9 describes boards B1–B6. T8 and T9 wait for that review. L2 shows up
 
 ## The lead's decision on T4 (2026-12-20)
 - **A vote still PREPARED when its meeting ends is cancelled,** as when the meeting is cancelled: the reason (`cancel_kind`) is MEETING_ENDED ("meeting ended"), it is audited (`vote.cancelled`), and it is tested (`VoteDecisionIT`). T5 builds it first.
+
+## The lead's decision on T5 (2026-12-21)
+- **The ballot body's length (option (a)):** `BallotRequest` gains an optional `pad`, a string the server ignores and never stores, hashes or logs, at most 16 characters (longer: 422 `pad` `LENGTH`). T9's client pads every ballot body to the same length.
+- **Every ballot response for a secret vote has the same length whatever the choice** (checked by a test).
+- The contract and the client are regenerated; both are tested. T6 builds it first.

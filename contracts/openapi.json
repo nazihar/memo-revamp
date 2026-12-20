@@ -2432,6 +2432,11 @@
           "choice" : {
             "enum" : [ "FOR", "AGAINST", "ABSTAIN" ],
             "type" : "string"
+          },
+          "pad" : {
+            "description" : "Ignored: padding, so that every ballot body has the same length.",
+            "maxLength" : 16,
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "choice" ],

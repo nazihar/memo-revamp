@@ -80,6 +80,9 @@ class SecretBallotIT : VotingFixture() {
         // The same key replays "cast" whatever the body says: the key row knows no choice to compare.
         assertThat(castApi(others[0], vote.id, BallotChoice.FOR, key)).isEqualTo(first)
         assertThat(answer { castApi(others[0], vote.id, BallotChoice.FOR, UUID.randomUUID().toString()) }).isEqualTo("409 ALREADY_VOTED")
+        // The pad that gives every body one length: at most 16 characters, ignored.
+        assertThat(answer { castApi(chair, vote.id, BallotChoice.FOR, UUID.randomUUID().toString(), pad = "x".repeat(17)) })
+            .isEqualTo("422 pad:LENGTH")
         castAll(vote.id, listOf(chair, director2), listOf(BallotChoice.FOR, BallotChoice.ABSTAIN))
 
         assertThat(ballotsOn(vote.id).map { it.choice }).containsOnlyNulls().hasSize(3)

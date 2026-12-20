@@ -194,7 +194,7 @@ stateDiagram-v2
 - **A seal that does not open** (changed, copied to another seat or vote, missing): the close fails with 409 `BALLOT_SEAL_BROKEN`, rolls back (the vote stays OPEN with its seals), and the controller raises the security event after the rollback: an error log line, the counter `memo.voting.ballot_seal.broken`, and the audit entry `vote.ballot_seal_broken` (`failed`, `ballots`; never a seat) in a transaction of its own. The officer cancels and votes again.
 - **Open:** the warning `FEW_VOTERS` when fewer than three may vote on a secret ballot (threat I5). On behalf: 409 `SECRET_BALLOT` (T3). The policy gate: `secretBallot` ALLOWED on the pinned type version, else 422 `secret` `SECRET_NOT_ALLOWED`; NEVER by default (the owner's Q4).
 - **What is shown:** counts only, during and after (no `result.ballots`, no `me.ballot.choice`); the decision names nobody (`secret_ballot`, no dissent or abstentions).
-- **Side channels:** closed and open ones are listed in `log/T05.md`.
+- **Side channels:** closed and open ones are listed in `log/T05.md`. As built (T6, the lead's decision on T5): the request carries an ignored `pad` (at most 16 characters, never stored, hashed or logged) so T9's client sends one body length for every choice, and a secret ballot's answer has one length whatever the choice (its time to the second).
 
 ## 2. Modules and events
 - **`voting` (new):** votes, ballots, the secret-ballot sealer, the circulation sweep, controllers. It depends on:

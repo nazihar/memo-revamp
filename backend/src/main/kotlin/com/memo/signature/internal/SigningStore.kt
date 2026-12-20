@@ -87,7 +87,7 @@ class SigningStore(
             .execute() == 1
     }
 
-    /** An open WAITING [slot] named for [signerId] by a manager (E06 T4). */
+    /** A WAITING [slot] named for [signerId] by a manager (E06 T4), or named again when its signer no longer reads (T5). */
     fun name(
         slot: SlotRow,
         signerId: UUID,
@@ -98,8 +98,12 @@ class SigningStore(
             .update(s)
             .set(s.SIGNER_ID, signerId)
             .set(s.VERSION, slot.version + 1)
-            .where(s.ID.eq(slot.id), s.VERSION.eq(slot.version), s.SIGNER_ID.isNull, s.STATE.eq(SignatureSlotState.WAITING.name))
-            .execute() == 1
+            .where(
+                s.ID.eq(slot.id),
+                s.VERSION.eq(slot.version),
+                s.SIGNER_ID.isNotDistinctFrom(slot.signerId),
+                s.STATE.eq(SignatureSlotState.WAITING.name),
+            ).execute() == 1
     }
 
     /** [slot] APPLYING → SIGNED as [r], its evidence hash now chained to the previous revision's ([previous]). */

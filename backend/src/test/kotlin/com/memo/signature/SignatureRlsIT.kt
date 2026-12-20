@@ -194,30 +194,32 @@ class SignatureRlsIT : SigningFixture() {
         ).isEqualTo(CHECK_VIOLATION)
         // Its role and place never change (not granted).
         assertThat(refused(tenant, "update signature set role = 'ISSUER' where id = ?", waiting)).isEqualTo(PERMISSION_DENIED)
-        // Named, then the signer is set once.
+        // Named; named again while it waits (E06 T5), but never un-named, and never changed as it moves on.
         assertThat(refused(tenant, "update signature set signer_id = ?, version = 1 where id = ?", bob.id.value, waiting)).isNull()
         AppRoleJdbc.inTransaction(tenant.id) { c ->
             c.update("update signature set signer_id = ?, version = 1 where id = ?", bob.id.value, waiting)
-            val renamed =
-                try {
-                    c.update("update signature set signer_id = ?, version = 2 where id = ?", alice.id.value, waiting)
-                    null
-                } catch (e: SQLException) {
-                    e.sqlState
-                }
-            assertThat(renamed).isEqualTo(CHECK_VIOLATION)
+            assertThat(c.update("update signature set signer_id = ?, version = 2 where id = ?", alice.id.value, waiting)).isEqualTo(1)
+            val unnamed = sqlStateOf { c.update("update signature set signer_id = null, version = 3 where id = ?", waiting) }
+            assertThat(unnamed).isEqualTo(CHECK_VIOLATION)
+        }
+        val swapped =
+            "update signature set state = 'APPLYING', signer_id = '${bob.id.value}', credential_id = '${credential.id}', " +
+                "certificate_sha256 = '${credential.sha256}', authorised_at = now(), evidence = '{}'::jsonb, " +
+                "evidence_sha256 = '$SHA_B', version = 2 where id = ?"
+        AppRoleJdbc.inTransaction(tenant.id) { c ->
+            c.update("update signature set signer_id = ?, version = 1 where id = ?", alice.id.value, waiting)
+            val moved = sqlStateOf { c.update(swapped, waiting) }
+            assertThat(moved).isEqualTo(CHECK_VIOLATION)
+        }
+        AppRoleJdbc.inTransaction(tenant.id) { c ->
+            c.update("update signature set signer_id = ?, version = 1 where id = ?", alice.id.value, waiting)
+            assertThat(c.update(swapped.replace(bob.id.value.toString(), alice.id.value.toString()), waiting)).isEqualTo(1)
         }
         // One person, one slot of a request.
         val first = slot(tenant, request, 1)
         AppRoleJdbc.inTransaction(tenant.id) { c ->
             c.update("update signature set signer_id = ?, version = 1 where id = ?", bob.id.value, waiting)
-            val twice =
-                try {
-                    c.update("update signature set signer_id = ?, version = 1 where id = ?", bob.id.value, first)
-                    null
-                } catch (e: SQLException) {
-                    e.sqlState
-                }
+            val twice = sqlStateOf { c.update("update signature set signer_id = ?, version = 1 where id = ?", bob.id.value, first) }
             assertThat(twice).isEqualTo(UNIQUE_VIOLATION)
         }
     }
@@ -272,3 +274,12 @@ class SignatureRlsIT : SigningFixture() {
         const val UNIQUE_VIOLATION = "23505"
     }
 }
+
+/** The SQL state a statement fails with, or null when it succeeds. */
+private fun sqlStateOf(block: () -> Unit): String? =
+    try {
+        block()
+        null
+    } catch (e: SQLException) {
+        e.sqlState
+    }

@@ -11,7 +11,8 @@ import java.util.UUID
 /**
  * A signer reads the exact document they sign (the lead's rule on T3's question, design E06 §1.2): a chair recused from any
  * item leaves the record's chair slot to the vice-chair; with nobody eligible left the slot stays open and a secretary names
- * someone who reads it; and readability is checked again when signing, since a late declaration can take it away.
+ * someone who reads it; and readability is checked again when signing, since a late declaration can take it away (and then
+ * the secretary names someone else for the waiting slot, E06 T5).
  */
 class SignatureReadingIT : SigningFlowFixture() {
     @Test
@@ -33,9 +34,10 @@ class SignatureReadingIT : SigningFlowFixture() {
     }
 
     @Test
-    fun `a late declaration stops the named chair signing, and the secretary cancels and asks again for the vice-chair`() {
+    fun `a late declaration stops the named chair signing, and the secretary names the vice-chair instead`() {
         signingOn()
         certified(chair)
+        certified(vice)
         val r = minutes(SigningPolicy(extracts = listOf(SigningRole.ISSUER, SigningRole.CHAIR)), director, approve = false)
         val loan = r.items.first().item
         val extract = extract(loan)
@@ -43,6 +45,12 @@ class SignatureReadingIT : SigningFlowFixture() {
         val chairSlot = slotOf(view(id, chair), "CHAIR")
         assertThat(view(id, chair)["mine"]["canSign"].asBoolean()).isTrue()
         steppedUp(chair)
+
+        fun rename(who: UUID) = post("/api/v1/signatures/requests/$id/slots/$chairSlot/signer", secretary.session, """{"userId":"$who"}""")
+
+        // While the chair still reads the extract, the slot stays theirs.
+        assertThat(reason(rename(vice.id))).isEqualTo("SLOT_TAKEN")
+        assertThat(audited("signature.slot.named", id)).isEmpty()
 
         // The secretary records, as a correction, that the chair declared an interest in the loan in the room.
         record(secretary, r.meeting, loan, chair, reason = "Declared in the room, not entered")
@@ -55,11 +63,21 @@ class SignatureReadingIT : SigningFlowFixture() {
         assertThat(read("/api/v1/signatures/requests/$id/document", chair.session)).hasStatus(HttpStatus.NOT_FOUND)
         assertThat(audited("signature.sign.authorised", id)).isEmpty()
 
-        // The named slot cannot be renamed: the secretary cancels and asks again; the chair slot is the vice-chair's now.
-        assertThat(cancel(id, secretary, view(id, secretary)["version"].asLong())).hasStatusOk()
-        val again = openByHand(RESOLUTION_EXTRACT, extract, secretary)
-        assertThat(again).describedAs(again.response.contentAsString).hasStatus(HttpStatus.CREATED)
-        assertThat(slotNode(again.json(), "CHAIR")["signer"]["id"].asString()).isEqualTo(vice.id.toString())
+        // The secretary names the vice-chair for the slot (the chair is no longer eligible), audited with both signers.
+        assertThat(rename(chair.id)).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
+        val renamed = rename(vice.id)
+        assertThat(renamed).describedAs(renamed.response.contentAsString).hasStatusOk()
+        assertThat(slotNode(renamed.json(), "CHAIR")["signer"]["id"].asString()).isEqualTo(vice.id.toString())
+        val entry = audited("signature.slot.named", id).single()
+        assertThat(entry.canonical).contains(chair.id.toString()).contains(vice.id.toString())
+        assertThat(notices(vice, "SIGNATURE_REQUESTED")).hasSize(1)
+        assertThat(sign(id, chairSlot, chair)).hasStatus(HttpStatus.NOT_FOUND)
+
+        // The vice-chair signs; a SIGNED slot is never named again.
+        signed(id, "CHAIR", vice)
+        assertThat(slotNode(view(id, vice), "CHAIR")["state"].asString()).isEqualTo("SIGNED")
+        assertThat(reason(rename(director.id))).isEqualTo("SLOT_TAKEN")
+        assertThat(audited("signature.slot.named", id)).hasSize(1)
     }
 
     @Test

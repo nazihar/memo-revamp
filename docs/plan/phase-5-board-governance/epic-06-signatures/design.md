@@ -76,14 +76,14 @@ stateDiagram-v2
 | SIGNED → anything | Refused by the trigger |
 | Opening a second OPEN or COMPLETE request for a subject | 409 `ALREADY_OPEN` (unique index) |
 | Signing a document the signer cannot read in full now (T4) | 403 `CANNOT_READ` |
-| Naming the signer of a named or taken slot (T4) | 409 `SLOT_TAKEN` |
+| Naming the signer of a slot under way or signed, or of one named for someone who still reads the document (T4, T5) | 409 `SLOT_TAKEN` |
 
 T4 checks the slot moves in code too (`SignatureRequestRules.slotMove`, `SignatureSlotStateTest`) before the store writes them; the trigger stays the last word.
 
 **A signer reads the exact document they sign** (the lead's decision on T3's open question, 2026-12-20; built in T4):
 - **The chair slot of a full record** goes to the first of the version's approver, the chair in office and the vice-chairs who reads the full record now (an empty redaction set). A chair recused from any minuted item cannot sign it, so the slot goes to the vice-chair, as for extracts. An extract's CHAIR slot is the chair, else the first vice-chair, who reads its item; its ISSUER slot is named only when the issuer still reads it.
 - **Nobody eligible left:** the slot opens unnamed (WAITING, no signer). A subject manager names someone with `POST …/slots/{slotId}/signer` (§3): a person of the committee in office who reads the whole document (for an extract: one of its officers, the chair, a vice-chair or a secretary, who reads it; a member who reads the extract through its memo does not sign it). Anyone else is 422 `NOT_ELIGIBLE`; a person who already holds a slot is 409 `ALREADY_SIGNER`. The named signer is told (`SIGNATURE_REQUESTED`), and `signature.slot.named` is audited.
-- **Checked again at sign time,** not only at request time: a late declaration (a secretary's correction on a held meeting) can take the reading away. The view then says `mine.reason = CANNOT_READ`, the sign call is 403 `CANNOT_READ`, and the document is 404 for that person. A named slot cannot be renamed (the trigger sets `signer_id` once), so the way out is to cancel the request and ask again: the new request names the next eligible person (`SignatureReadingIT`).
+- **Checked again at sign time,** not only at request time: a late declaration (a secretary's correction on a held meeting) can take the reading away. The view then says `mine.reason = CANNOT_READ`, the sign call is 403 `CANNOT_READ`, and the document is 404 for that person. **Re-naming (the lead, with T5):** a secretary may name someone else for a named slot that is still WAITING once its signer can no longer read the document, through the same `POST …/slots/{slotId}/signer` (no contract change). It is audited `signature.slot.named` with the earlier signer as `before` and the new one as `after`. While the named signer still reads it, or once the slot is under way or SIGNED, the answer is 409 `SLOT_TAKEN`; a SIGNED slot never changes. Cancelling and asking again still works too (`SignatureReadingIT`).
 
 ### 1.3 Signing (the `signature-apply` job)
 1. **The sign call** checks, in one transaction:
@@ -178,7 +178,7 @@ interface SignerCredential {
 | `GET /signatures/requests?subjectKind&subjectId` | subject readers | Requests for the subject, newest first (history across record versions) |
 | `GET /signatures/requests/{id}` | subject readers, the request's signers | `{id, version, state, level, subject{kind, id, label}, head{revision, sha256, pages, bytes}, slots[{id, role, signer{id, name}?, state, signedAt?, certificate{subject, issuer, serial, notAfter, sha256, test}?, status?}], mine{slotId?, canSign, reason?}, lastCheck{at, statuses}}` |
 | `POST /signatures/requests/{id}/sign` `{slotId, expectedHeadSha256}` | the slot's eligible signer; step-up | 202 with the view. Errors: 401 `step-up-required`; 403 `NOT_A_SIGNER`, `CANNOT_READ`; 404; 409 `SIGNING_OFF`, `NO_CERTIFICATE`, `CERTIFICATE_NOT_VALID`, `NOT_OPEN`, `BUSY`, `ALREADY_SIGNED`, `ALREADY_SIGNER`, `HEAD_CHANGED`; 412 |
-| `POST /signatures/requests/{id}/slots/{slotId}/signer` `{userId}` (T4) | subject managers | 200 with the view. Names the signer of an open slot (§1.2). Errors: 404; 403 `NOT_A_MANAGER`; 409 `NOT_OPEN`, `SLOT_TAKEN`, `ALREADY_SIGNER`; 422 `userId` `NOT_ELIGIBLE` |
+| `POST /signatures/requests/{id}/slots/{slotId}/signer` `{userId}` (T4) | subject managers | 200 with the view. Names the signer of an open slot, or names someone else for a waiting slot whose signer can no longer read the document (§1.2, T5). Errors: 404; 403 `NOT_A_MANAGER`; 409 `NOT_OPEN`, `SLOT_TAKEN`, `ALREADY_SIGNER`; 422 `userId` `NOT_ELIGIBLE` |
 | `POST /signatures/requests/{id}/check` | subject readers | 202. 10 a minute per user (Bucket4j, `SIGNATURE_CHECK_PER_USER`; 429), counted before the read check; the `signature-check` job validates the head and keeps the result, which arrives as `lastCheck` |
 | `GET` (and `HEAD`) `/signatures/requests/{id}/document` | subject readers | The head revision streamed with ranges (ADR-0029), `inline` PDF, `signature.document.opened` once per session and revision |
 | `POST /signatures/requests` `{subjectKind, subjectId}` | subject managers | 201. For a record or extract made before signing was switched on, or after a cancel. Errors: 404 (not a reader); 403 `NOT_A_MANAGER`; 409 `SIGNING_OFF`, `ALREADY_OPEN`, `NOTHING_TO_SIGN` (the policy lists no roles), `NOT_READY` (not made, or an earlier record version) |
@@ -190,7 +190,7 @@ interface SignerCredential {
   - for a record: those who may read the minutes' record itself, that is, an empty redaction set (ADR-0066);
   - for an extract: its readers.
 - **Subject managers:** the committee's secretaries not recused from any minuted item (an extract: from its item), and `forums.manage`.
-- **A reader with a redaction set:** 404 on the request, its document and its check. The record's versions (`GET /meetings/{id}/minutes/records`) gain `fullRecordSigned: true|false` for every reader (T3): the only thing a redacted reader learns of the signatures.
+- **A reader with a redaction set:** 404 on the request, its document and its check. The record's versions (`GET /meetings/{id}/minutes/records`) gain `fullRecordSigned: true|false` for every reader (T3): the only thing a redacted reader learns of the signatures. T5 adds the record version's `id` (additive) to each, the requests' `subjectId`, so the minutes page can find a version's requests.
 
 ## 4. Authorisation, audit, data
 
@@ -225,7 +225,7 @@ Roles across: Chair (the confirmer), Vice-chair, Secretary, **recused Secretary*
   - UPDATE is granted per column: anchors and credentials only `state`, `retired_at`, `version`; requests only their state, head, closing and `superseded_by`; slots only what signing moves (not request, ordinal, role or creation);
   - `signature_retirable_guard` on anchors and credentials: nothing but the retirement changes, ACTIVE → RETIRED once, version +1;
   - `signature_request_guard`: subject, source, level, pages, lock date and opening never change; only an OPEN request changes; the head changes only with a new revision, exactly one forward; version +1;
-  - `signature_guard`: request, ordinal, role and creation never change; `signer_id` is set once; the moves are WAITING → WAITING (named), APPLYING or VOID; APPLYING → APPLYING (tried again), SIGNED or FAILED; FAILED → APPLYING or VOID; SIGNED and VOID never change; version +1;
+  - `signature_guard`: request, ordinal, role and creation never change; `signer_id`, once set, is never cleared and changes only while the slot stays WAITING (re-naming, T5); the moves are WAITING → WAITING (named), APPLYING or VOID; APPLYING → APPLYING (tried again), SIGNED or FAILED; FAILED → APPLYING or VOID; SIGNED and VOID never change; version +1;
   - checks: FAILED ⇔ an error code; APPLYING, SIGNED and FAILED carry the signer, credential, certificate hash, claimed time and evidence; SIGNED ⇔ revision, field name, output file and hash; a request's head at revision 0 is its source; OPEN ⇔ no `closed_at`; CANCELLED ⇔ a reason.
 - **Columns T3 and T4 get from T2:** the request keeps `source_file_id`, `pages`, `lock_until` (the source's lock date, for the signed revision), `head_file_id`, `head_size_bytes`, `opened_by`/`closed_by` (null for the system), `cancel_reason` and `superseded_by`; the slot keeps `error`, `previous_evidence_sha256`, `file_id`; the check keeps `revision`, `head_sha256`, `results` (a JSON array: slot, field, status, indication, sub-indication) and `document_timestamps`. A later task adds columns in a `V2` (expand only) if it needs more.
 - **Indexes:**
@@ -267,14 +267,14 @@ The status endpoint drives every surface: **when signing is off, none of this ap
   1. The notification "Minutes of <committee> are ready for your signature" opens the minutes page (APPROVED).
   2. The new **Signatures** card under the record shows one row per slot: role, name, then "Signed 12 Dec 2026, 14:05" (the claimed time), "Waiting", "Signing…" or "Signing failed".
   3. A test install shows a line: "Signed with test certificates. Not valid outside this demo."
-  4. **Sign the minutes** opens a dialog: "You are signing version 1 of the minutes record (24 pages, fingerprint 3fa9 c21b). Your certificate: <subject>, issued by <issuer>, valid until <date>." It has a link **Read the record** and the buttons **Sign** and **Cancel**.
+  4. **Sign the minutes** opens a dialog: "You are signing version 1 of the minutes record (24 pages, fingerprint 3fa9 c21b).", then how signing works and, on a test install, the test line. It has a link **Read the record** (it closes the dialog and opens the document viewer) and the buttons **Sign** and **Cancel**. As built (T5), the dialog does not show the signer's own certificate: no endpoint gives it to the signer, and the details sheet shows each signed slot's certificate.
   5. Then the step-up dialog if needed, the row turns to "Signing…" (the view is polled every 2 s for up to 60 s), then "Signed".
   6. **Errors:** "You have no signing certificate. Ask your administrator." The document changed: "The record has changed since you opened it. Read it again." A failure: **Try again**.
-- **S2 — The secretary:** signs the same way. They also get **Request signatures** (shown when a READY record or extract has no request), and **Cancel signatures** with a reason (a confirmation dialog).
+- **S2 — The secretary:** signs the same way. They also get **Request signatures** (shown when a READY record or extract has no request), and **Cancel signatures** with a reason (a confirmation dialog). An unnamed WAITING slot offers **Name a signer**; a named WAITING slot offers **Change signer** (the server answers `SLOT_TAKEN` while the named signer can still read, design §1.2). The picker lists the committee's members in office (officers only for an extract); the server decides who is eligible (422 `NOT_ELIGIBLE`).
 - **S3 — Signature details** (a sheet from a row, or from "Details" on the card):
   - per signature: signer, role, claimed time, the certificate's subject, issuer chain and short fingerprint, the level "PAdES B-B (no timestamp)", revocation "Not checked", and the status in words (VALID_TEST: "Valid, test certificate"; CHANGED: "The document was changed after this signature");
   - **Check signatures**, which shows "Checked just now";
-  - **Open the signed PDF** in the existing doc viewer;
+  - **Open the signed PDF** in the existing doc viewer (an extract opens with the viewer's own `extract` use, "Back to the resolution"), and **Download the signed PDF** (a plain download link to `…/document`);
   - "How to check in Adobe Acrobat", a short help text with **Download the test root** when the anchor is TEST.
 - **S4 — Extracts:** on the resolution page, each extract row gains its signature state ("Signed by the secretary", "Waiting for your signature") and **Sign**. Details open the S3 sheet.
 - **S5 — A reader with a redacted copy** sees under the copy: "The full record is signed. Your copy leaves out items you may not read and is not signed."

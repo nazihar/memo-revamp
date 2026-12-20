@@ -32,9 +32,11 @@ import java.util.UUID
  * no nonRepudiation, or not chaining to an active anchor). Then the slot is APPLYING with ADR-0051's evidence, audited
  * `signature.sign.authorised`, and the `signature-apply` job scheduled.
  *
- * **Name** (`POST …/slots/{slotId}/signer`): a manager names someone for an open slot (one nobody eligible is left for):
+ * **Name** (`POST …/slots/{slotId}/signer`): a manager names someone for an open slot (one nobody eligible is left for), or
+ * names someone else for a waiting slot whose signer can no longer read the document (a late declaration; the lead, E06 T5):
  * someone of the committee in office who reads the document in full (422 `userId` `NOT_ELIGIBLE`) and holds no other slot
- * (409 `ALREADY_SIGNER`); 409 `SLOT_TAKEN` for a slot named or under way. Audited `signature.slot.named`; the person told.
+ * (409 `ALREADY_SIGNER`); 409 `SLOT_TAKEN` for a slot under way or signed, or named for someone who still reads it. Audited
+ * `signature.slot.named` (the earlier signer as `before`); the person told.
  */
 @Service
 class SignatureSigning(
@@ -94,9 +96,9 @@ class SignatureSigning(
         SignatureRequestRules.requireOpen(row.state)
         val slots = store.slots(listOf(id))
         val slot = slots.firstOrNull { it.id == slotId } ?: notFound()
-        refuseIf(slot.signerId != null || slot.state != SignatureSlotState.WAITING, SLOT_TAKEN) {
-            "This signature is already someone's."
-        }
+        val named = slot.signerId
+        val stillReads = named != null && named in docs.readers(row.subject, setOf(named))
+        refuseIf(slot.state != SignatureSlotState.WAITING || stillReads, SLOT_TAKEN) { "This signature is already someone's." }
         if (userId !in docs.nameable(row.subject)) {
             throw SignatureRejectedException(
                 listOf(FieldProblem("userId", "NOT_ELIGIBLE", "Choose someone who can read the whole document.")),
@@ -108,6 +110,7 @@ class SignatureSigning(
             "signature.slot.named",
             SignatureRequestService.OBJECT_TYPE,
             id.toString(),
+            before = named?.let { mapOf("slotId" to slotId.toString(), "signerId" to it.toString()) },
             after = mapOf("slotId" to slotId.toString(), "role" to slot.role.name, "signerId" to userId.toString()),
         )
         docs.source(row.subject)?.let { notifier.requested(row, listOf(slot.copy(signerId = userId)), it, except = actorOrNull()) }

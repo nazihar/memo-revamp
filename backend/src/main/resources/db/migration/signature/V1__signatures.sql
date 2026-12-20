@@ -252,7 +252,8 @@ END $$;
 REVOKE EXECUTE ON FUNCTION signature_request_guard() FROM PUBLIC, memo_app;
 CREATE TRIGGER signature_request_guard BEFORE UPDATE ON signature_request FOR EACH ROW EXECUTE FUNCTION signature_request_guard();
 
--- A slot keeps its request, place, role and creation; its signer is set once; it moves only as design §1.2 draws
+-- A slot keeps its request, place, role and creation; once named it keeps a signer, who changes only while the slot waits
+-- (a secretary names someone else when the signer can no longer read the document; E06 T5); it moves only as design §1.2 draws
 -- (WAITING → APPLYING or VOID, APPLYING → SIGNED or FAILED, FAILED → APPLYING or VOID; WAITING and APPLYING may stay, to be
 -- named or tried again); a SIGNED or VOID slot never changes; the version moves by one.
 CREATE FUNCTION signature_guard() RETURNS trigger
@@ -263,8 +264,9 @@ BEGIN
         OR NEW.role <> OLD.role OR NEW.created_at <> OLD.created_at THEN
         RAISE EXCEPTION 'signature %: its request, place and role never change', OLD.id USING ERRCODE = 'check_violation';
     END IF;
-    IF OLD.signer_id IS NOT NULL AND NEW.signer_id IS DISTINCT FROM OLD.signer_id THEN
-        RAISE EXCEPTION 'signature %: its signer is set once', OLD.id USING ERRCODE = 'check_violation';
+    IF OLD.signer_id IS NOT NULL AND NEW.signer_id IS DISTINCT FROM OLD.signer_id
+        AND NOT (OLD.state = 'WAITING' AND NEW.state = 'WAITING' AND NEW.signer_id IS NOT NULL) THEN
+        RAISE EXCEPTION 'signature %: its signer changes only while it waits', OLD.id USING ERRCODE = 'check_violation';
     END IF;
     IF NOT ((OLD.state = 'WAITING' AND NEW.state IN ('WAITING', 'APPLYING', 'VOID'))
         OR (OLD.state = 'APPLYING' AND NEW.state IN ('APPLYING', 'SIGNED', 'FAILED'))

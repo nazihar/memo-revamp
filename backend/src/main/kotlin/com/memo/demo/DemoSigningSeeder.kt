@@ -1,9 +1,18 @@
 package com.memo.demo
 
+import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
+import com.memo.common.context.ActorScope
+import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
+import com.memo.forum.ForumDirectory
 import com.memo.identity.UserAccounts
+import com.memo.meeting.DeclarationSeeding
+import com.memo.meeting.MeetingSeeding
+import com.memo.minutes.DecisionSeeding
 import com.memo.signature.SeedSigner
+import com.memo.signature.SignatureSubject
+import com.memo.signature.SignatureSubjectKind
 import com.memo.signature.SignerCredentials
 import com.memo.signature.SigningSeeding
 import org.slf4j.LoggerFactory
@@ -13,17 +22,27 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.core.Ordered
 import org.springframework.core.annotation.Order
 import org.springframework.stereotype.Component
+import java.util.UUID
 
 /**
- * Phase 5 E06 T2 (ADR-0077, test plan "Seed data"): test certificates for the people who sign the demo's minutes and
- * extracts, the chairs, vice-chairs and secretaries of the Board Risk Committee and the Management Credit Committee
- * ([DemoForumSeeder]). One test PKI run gives them their credentials and the tenant its two TEST anchors; fills gaps only
- * (see [SigningSeeding.ensureTestSigners]). Everyone else has no certificate, which is the "no certificate" case.
+ * Phase 5 E06 (ADR-0077, test plan "Seed data"):
+ *  - T2: test certificates for the people who sign the demo's minutes and extracts, the chairs, vice-chairs and secretaries
+ *    of the Board Risk Committee and the Management Credit Committee ([DemoForumSeeder]). One test PKI run gives them their
+ *    credentials and the tenant its two TEST anchors; fills gaps only (see [SigningSeeding.ensureTestSigners]). Everyone
+ *    else has no certificate, which is the "no certificate" case.
+ *  - T4: signed documents ([signDocuments]): the MCC's held "Monthly credit review" minutes' current record signed by the
+ *    company secretary, its chair (Demo Director) still to sign; and the certified extract of its Meghna Foods resolution
+ *    signed by the secretary who issued it. Fills gaps only, once the record and the extract are made (their jobs run after
+ *    the minutes seed, so a first start may leave them for the next).
  */
 @Component
 class DemoSigningSeeder(
     private val signing: SigningSeeding,
     private val accounts: UserAccounts,
+    private val directory: ForumDirectory,
+    private val meetings: MeetingSeeding,
+    private val declarations: DeclarationSeeding,
+    private val decisions: DecisionSeeding,
     private val transactions: TenantTransactions,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
@@ -44,6 +63,49 @@ class DemoSigningSeeder(
         if (issued > 0) log.info("Demo signers seeded: {} test certificates issued", issued)
         return issued
     }
+
+    /** The demo's signed documents (see the class); how many signatures were applied now. */
+    fun signDocuments(): Int {
+        val secretary =
+            ActorContext.asSystem("demo-signing") {
+                transactions.inTenant(DemoTenant.ID) { accounts.findByEmail(DemoForumSeeder.SECRETARY)?.id?.value }
+            } ?: return 0
+        val subjects = subjects(secretary)
+        val signed =
+            ActorContext.asSystem("demo-signing") {
+                TenantContext.call(DemoTenant.ID) { subjects.count { signing.signForDemo(it, secretary) } }
+            }
+        if (subjects.size < 2) log.info("Demo signed documents: the record or the extract is not made yet; the next start signs it")
+        if (signed > 0) log.info("Demo signed documents: {} signatures applied", signed)
+        return signed
+    }
+
+    /** The MCC held meeting's current record and its Meghna Foods extract, those that are made. */
+    private fun subjects(secretary: UUID): List<SignatureSubject> {
+        val meeting =
+            asUser(secretary) {
+                transactions
+                    .inTenant(DemoTenant.ID) { directory.forumByKey(DemoForumSeeder.CREDIT) }
+                    ?.let { meetings.find(it.id, DemoMeetingSeeder.HELD_TITLE) }
+            } ?: return emptyList()
+        val record = asUser(secretary) { decisions.currentRecord(meeting) }
+        val extract =
+            asUser(secretary) {
+                declarations
+                    .item(meeting, DemoMeetingSeeder.MEGHNA)
+                    ?.let(decisions::resolution)
+                    ?.let { decisions.readyExtracts(it.second).firstOrNull() }
+            }
+        return listOfNotNull(
+            record?.let { SignatureSubject(SignatureSubjectKind.MINUTES_RECORD, it) },
+            extract?.let { SignatureSubject(SignatureSubjectKind.RESOLUTION_EXTRACT, it) },
+        )
+    }
+
+    private fun <T> asUser(
+        user: UUID,
+        block: () -> T,
+    ): T = ActorContext.call(ActorScope(Actor.User(user), null)) { TenantContext.call(DemoTenant.ID, block) }
 
     companion object {
         /**
@@ -76,6 +138,7 @@ class DemoSigningSeedOnStartup(
         if (!credentials.enabled) return
         try {
             seeder.seed()
+            seeder.signDocuments()
         } catch (e: RuntimeException) {
             log.warn("Demo signers not seeded", e)
         }

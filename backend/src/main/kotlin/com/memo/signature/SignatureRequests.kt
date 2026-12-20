@@ -62,6 +62,8 @@ data class SignableFile(
     val pages: Int,
     val sizeBytes: Long,
     val lockUntil: Instant?,
+    /** veraPDF found it PDF/A-2u when it was made: each signed revision must stay so (signing cannot mend one that was not). */
+    val compliant: Boolean = true,
 )
 
 /** One slot to open: its role, and the person named for it (null: open to [SignableDocuments.eligible]). */
@@ -98,11 +100,26 @@ interface SignableDocuments {
     /** The actor's access to [subject] now. */
     fun access(subject: SignatureSubject): SubjectAccess
 
-    /** Who may take an open slot of [role] on [subject] now (and is told of it): in office, not recused. */
+    /**
+     * Who may take an open slot of [role] on [subject] now (and is told of it): in office, not recused, and reading the
+     * document in full (the lead's rule, E06 T4: a signer must be able to read the exact document they sign).
+     */
     fun eligible(
         subject: SignatureSubject,
         role: SignatureRole,
     ): Set<UUID>
+
+    /** Which of [candidates] read [subject] in full now, by its own rule (a recused or restricted reader does not). */
+    fun readers(
+        subject: SignatureSubject,
+        candidates: Set<UUID>,
+    ): Set<UUID>
+
+    /**
+     * Whom a manager may name for an open slot (E06 T4: one nobody eligible is left for): the committee's people in office
+     * who read [subject] in full now.
+     */
+    fun nameable(subject: SignatureSubject): Set<UUID>
 }
 
 /**
@@ -131,6 +148,16 @@ interface SignatureRequests {
 data class SignatureRequestOpened(
     override val tenantId: UUID,
     val requestId: UUID,
+    val subjectKind: SignatureSubjectKind,
+    val subjectId: UUID,
+) : TenantScopedEvent
+
+/** A signature was applied: [revision] of the request's document is stored (design E06 §2; the signing job). Ids only. */
+data class DocumentSigned(
+    override val tenantId: UUID,
+    val requestId: UUID,
+    val slotId: UUID,
+    val revision: Int,
     val subjectKind: SignatureSubjectKind,
     val subjectId: UUID,
 ) : TenantScopedEvent

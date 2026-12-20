@@ -88,7 +88,7 @@ data class SignatureCertificateView(
 
 /**
  * The viewer's part: [slotId] their slot (or an open one they may take), [canSign] whether they can sign it now, else
- * [reason]: `SIGNING_OFF`, `NOT_A_SIGNER`, `NOT_OPEN`, `ALREADY_SIGNED`, `BUSY`, `ALREADY_SIGNER`, `NO_CERTIFICATE`,
+ * [reason]: `SIGNING_OFF`, `NOT_A_SIGNER`, `NOT_OPEN`, `ALREADY_SIGNED`, `BUSY`, `ALREADY_SIGNER`, `CANNOT_READ`, `NO_CERTIFICATE`,
  * `CERTIFICATE_NOT_VALID`.
  */
 data class MySignatureView(
@@ -139,8 +139,9 @@ class SignatureViews(
         val docs = documents.of(row.subject.kind)
         val actor = actorOrNull()
         val signer = actor != null && slots.any { it.signerId == actor }
-        if (!signer && !docs.access(row.subject).read) throw SignatureNotFoundException()
-        return build(row, slots, docs)
+        val reads = docs.access(row.subject).read
+        if (!signer && !reads) throw SignatureNotFoundException()
+        return build(row, slots, docs, reads)
     }
 
     /** [subject]'s requests, the newest first, for its readers; 404 otherwise. */
@@ -183,6 +184,7 @@ class SignatureViews(
         row: RequestRow,
         slots: List<SlotRow>,
         docs: SignableDocuments,
+        reads: Boolean = true,
     ): SignatureRequestView {
         val source = docs.source(row.subject)
         val check = store.latestCheck(row.id)
@@ -229,7 +231,7 @@ class SignatureViews(
                                 }?.status,
                     )
                 },
-            mine = mine(row, slots, docs),
+            mine = mine(row, slots, docs, reads),
             lastCheck = check?.let { c -> SignatureCheckView(c.checkedAt, c.revision, c.results.map { it.status }) },
             openedAt = row.openedAt,
             closedAt = row.closedAt,
@@ -243,6 +245,7 @@ class SignatureViews(
         row: RequestRow,
         slots: List<SlotRow>,
         docs: SignableDocuments,
+        reads: Boolean,
     ): MySignatureView {
         val actor = actorOrNull() ?: return MySignatureView(null, false, SignatureRequestRules.NOT_A_SIGNER)
         val facts = slots.map { SlotFacts(it.id, it.signerId, it.state) }
@@ -265,7 +268,7 @@ class SignatureViews(
 
                 else -> {
                     SignatureRequestRules.refusal(row.state, facts.single { it.id == open.id }, actor, true, facts)
-                        ?: certificate(actor)
+                        ?: if (reads) certificate(actor) else SignatureSigning.CANNOT_READ
                 }
             }
         return MySignatureView(open?.id, reason == null, reason)

@@ -11974,6 +11974,16 @@
         "required" : [ "items" ],
         "type" : "object"
       },
+      "NameSignerRequest" : {
+        "properties" : {
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "userId" ],
+        "type" : "object"
+      },
       "Named" : {
         "properties" : {
           "id" : {
@@ -16443,6 +16453,19 @@
           }
         },
         "required" : [ "canRevoke", "grantedAt", "grantedBy", "id", "person", "reason" ],
+        "type" : "object"
+      },
+      "SignSlotRequest" : {
+        "properties" : {
+          "expectedHeadSha256" : {
+            "type" : "string"
+          },
+          "slotId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "expectedHeadSha256", "slotId" ],
         "type" : "object"
       },
       "SignatureCertificateView" : {
@@ -35996,6 +36019,160 @@
           }
         },
         "summary" : "Cancel open signatures with a reason (the subject's managers; If-Match): 409 NOT_OPEN, BUSY; 412 when it moved on",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests/{id}/check" : {
+      "post" : {
+        "operationId" : "checkSignatureRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignatureRequestView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Check the document's signatures again (its readers; 10 a minute): 202, the result arrives as lastCheck; 429",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests/{id}/document" : {
+      "get" : {
+        "operationId" : "getSignatureDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "The newest signed revision of the document (PDF, supports Range and HEAD), for its readers",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests/{id}/sign" : {
+      "post" : {
+        "operationId" : "signSignatureRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SignSlotRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignatureRequestView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sign a slot (its signer; step-up in the approval window; If-Match): 202, the job applies it. 403 NOT_A_SIGNER, CANNOT_READ; 409 SIGNING_OFF, NO_CERTIFICATE, CERTIFICATE_NOT_VALID, NOT_OPEN, BUSY, ALREADY_SIGNED, ALREADY_SIGNER, HEAD_CHANGED; 412",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests/{id}/slots/{slotId}/signer" : {
+      "post" : {
+        "operationId" : "nameSignatureSigner",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "slotId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NameSignerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignatureRequestView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Name a signer for an open slot (the subject's managers): someone of the committee who reads the whole document; 409 NOT_OPEN, SLOT_TAKEN, ALREADY_SIGNER; 422 userId NOT_ELIGIBLE",
         "tags" : [ "signature" ]
       }
     },

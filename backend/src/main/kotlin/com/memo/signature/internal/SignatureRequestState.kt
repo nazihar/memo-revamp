@@ -108,6 +108,23 @@ object SignatureRequestRules {
             else -> null
         }
 
+    /**
+     * Whether a slot may move from [from] to [to] (design E06 §1.2; the guard trigger refuses the rest): WAITING → APPLYING
+     * (authorised) or VOID (closed); APPLYING → SIGNED or FAILED (the job); FAILED → APPLYING (tried again) or VOID. SIGNED and
+     * VOID are final.
+     */
+    fun slotMove(
+        from: SignatureSlotState,
+        to: SignatureSlotState,
+    ): Boolean = to in SLOT_MOVES[from].orEmpty()
+
+    private val SLOT_MOVES =
+        mapOf(
+            SignatureSlotState.WAITING to setOf(SignatureSlotState.APPLYING, SignatureSlotState.VOID),
+            SignatureSlotState.APPLYING to setOf(SignatureSlotState.SIGNED, SignatureSlotState.FAILED),
+            SignatureSlotState.FAILED to setOf(SignatureSlotState.APPLYING, SignatureSlotState.VOID),
+        )
+
     const val NOT_OPEN = "NOT_OPEN"
     const val BUSY = "BUSY"
     const val ALREADY_SIGNED = "ALREADY_SIGNED"

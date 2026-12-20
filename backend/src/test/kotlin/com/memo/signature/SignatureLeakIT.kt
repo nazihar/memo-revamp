@@ -15,10 +15,10 @@ import java.util.UUID
 
 /**
  * The recusal leak suite's signature surfaces (ADR-0062, ADR-0077; test plan T3 "Leak suite"; registered in
- * `PaperSurfaceRegistry.signatures`): the request view, a document's requests, "my signatures" and the signature notices'
- * second line. A secretary and a member recused from the loan read neither the full record nor the loan's extract: every
- * surface is 404 (the same as for nothing) or empty for them, with no canary of the loan anywhere; asking for or cancelling
- * signatures is 404 too.
+ * `PaperSurfaceRegistry.signatures`): the request view, a document's requests, "my signatures", the signature notices'
+ * second line, and (T4) the signed document and its check. A secretary and a member recused from the loan read
+ * neither the full record nor the loan's extract: every surface is 404 (the same as for nothing) or empty for them, with no
+ * canary of the loan anywhere; asking for, cancelling or checking signatures is 404 too.
  */
 class SignatureLeakIT : SignatureRequestsFixture() {
     @Autowired lateinit var contexts: SignatureNotificationContexts
@@ -36,6 +36,7 @@ class SignatureLeakIT : SignatureRequestsFixture() {
         // Those who may read them see the requests (the probes below are not empty by accident).
         subjects.forEach { (kind, id) -> assertThat(requestsOf(kind, id, chair)).hasStatusOk() }
         assertThat(notices(chair, "SIGNATURE_REQUESTED")).isNotEmpty()
+        requests.forEach { assertThat(head("/api/v1/signatures/requests/$it/document", chair)).hasStatusOk() }
 
         listOf(second, director).forEach { recused ->
             subjects.zip(requests).forEach { (subject, request) ->
@@ -44,6 +45,9 @@ class SignatureLeakIT : SignatureRequestsFixture() {
                 assertThat(requestsOf(kind, id, recused)).hasStatus(HttpStatus.NOT_FOUND)
                 assertThat(openByHand(kind, id, recused)).hasStatus(HttpStatus.NOT_FOUND)
                 assertThat(cancel(request, recused, 0)).hasStatus(HttpStatus.NOT_FOUND)
+                assertThat(read("/api/v1/signatures/requests/$request/document", recused.session)).hasStatus(HttpStatus.NOT_FOUND)
+                assertThat(head("/api/v1/signatures/requests/$request/document", recused)).hasStatus(HttpStatus.NOT_FOUND)
+                assertThat(post("/api/v1/signatures/requests/$request/check", recused.session)).hasStatus(HttpStatus.NOT_FOUND)
                 assertThat(secondLine(recused, request)).describedAs("the notices' second line").isEmpty()
             }
             val mine = read("/api/v1/me/signatures", recused.session)
@@ -64,6 +68,16 @@ class SignatureLeakIT : SignatureRequestsFixture() {
             assertThat(read("/api/v1/me/notifications", signer.session).response.contentAsString).doesNotContain(*CANARIES.toTypedArray())
         }
     }
+
+    private fun head(
+        uri: String,
+        by: Person,
+    ) = mvc
+        .head()
+        .uri(uri)
+        .with(com.memo.testsupport.onHost(tenant.slug))
+        .cookie(by.session)
+        .exchange()
 
     /** The second line [person] would read on a signature notice of [request] (as if they had been told). */
     private fun secondLine(

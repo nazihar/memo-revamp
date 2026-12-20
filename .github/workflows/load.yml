@@ -6,7 +6,8 @@ name: load
 # (Phase 3 E05 T8); search at volume V1 (E05 T8), the legacy import at 10,000 memos (Phase 3 E06 T10) and meetings at
 # 3,600 meetings, 180,000 items and 600,000 papers (Phase 4 E03 T5), with their decisions, resolutions and minutes (E06 T9),
 # action items at 29,000 actions over those meetings (Phase 4 E07 T9), and the decision register at 54,000 and 108,000
-# decisions with meeting analytics and the committee load simulation at 50 people (Phase 4 E08 T5).
+# decisions with meeting analytics and the committee load simulation at 50 people (Phase 4 E08 T5), and signing a
+# 500-page record (Phase 5 E06 T4).
 on:
   schedule:
     - cron: '0 3 * * 0'
@@ -372,4 +373,32 @@ jobs:
           path: |
             perf/build/reports/gatling/
             backend/build/test-results/test/TEST-com.memo.analytics.CommitteeLoadHostIT.xml
+          retention-days: 30
+
+  signing-timing:
+    # Digital signatures (Phase 5 E06 T4, design E06 §5): the signature-apply job end to end (download, sign, prefix check,
+    # veraPDF, DSS's check, storage, the transaction) over a ~2 MB 40-page record within 5 s and a 500-page record within
+    # 30 s, and the request view and "my signatures" with 10,000 slots in the tenant within 150 ms. The 500-page case runs
+    # only here (SIGNING_TIMING); the others run in the normal suite too. The values and the plan are in the test report.
+    name: Signing timing (SigningTimingIT)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          cache-read-only: true
+      - name: SigningTimingIT at 40 and 500 pages
+        env:
+          SIGNING_TIMING: 'true'
+        run: ./gradlew :backend:test --tests com.memo.signature.SigningTimingIT --rerun --console=plain
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signing-timing-report
+          path: backend/build/test-results/test/TEST-com.memo.signature.SigningTimingIT.xml
           retention-days: 30

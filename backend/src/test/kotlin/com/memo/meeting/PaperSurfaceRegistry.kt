@@ -362,8 +362,9 @@ object PaperSurfaceRegistry {
             ).associateWith { "saved memo searches: their owner's criteria only, no result is stored" }
 
     /**
-     * The signature module's endpoints (Phase 5 E06 T3, ADR-0077): the request surfaces are probed for a recused secretary
-     * and a recused member, with canaries, in [com.memo.signature.SignatureLeakIT]; the status endpoints carry no item.
+     * The signature module's endpoints (Phase 5 E06 T3 and T4, ADR-0077): the request surfaces, the signed document and its
+     * check are probed for a recused secretary and a recused member, with canaries, in
+     * [com.memo.signature.SignatureLeakIT]; the status endpoints carry no item.
      */
     val signatures: Map<String, String> =
         listOf(
@@ -372,6 +373,10 @@ object PaperSurfaceRegistry {
             "GET /api/v1/me/signatures",
             "POST /api/v1/signatures/requests",
             "POST /api/v1/signatures/requests/{id}/cancel",
+            "POST /api/v1/signatures/requests/{id}/sign",
+            "POST /api/v1/signatures/requests/{id}/slots/{slotId}/signer",
+            "POST /api/v1/signatures/requests/{id}/check",
+            "GET /api/v1/signatures/requests/{id}/document",
         ).associateWith { "signature requests: the document's own read rule, 404 to the recused (SignatureLeakIT)" } +
             listOf(
                 "GET /api/v1/signatures/status",

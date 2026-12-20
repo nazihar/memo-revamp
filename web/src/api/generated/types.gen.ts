@@ -3815,6 +3815,10 @@ export type MySignaturesPage = {
     nextCursor?: string | null;
 };
 
+export type NameSignerRequest = {
+    userId: string;
+};
+
 export type Named = {
     id: string;
     name: string;
@@ -5436,6 +5440,11 @@ export type ShareView = {
     id: string;
     person: Named;
     reason: string;
+};
+
+export type SignSlotRequest = {
+    expectedHeadSha256: string;
+    slotId: string;
 };
 
 export type SignatureCertificateView = {
@@ -15408,6 +15417,84 @@ export type CancelSignatureRequestResponses = {
 };
 
 export type CancelSignatureRequestResponse = CancelSignatureRequestResponses[keyof CancelSignatureRequestResponses];
+
+export type CheckSignatureRequestData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/signatures/requests/{id}/check';
+};
+
+export type CheckSignatureRequestResponses = {
+    /**
+     * OK
+     */
+    200: SignatureRequestView;
+};
+
+export type CheckSignatureRequestResponse = CheckSignatureRequestResponses[keyof CheckSignatureRequestResponses];
+
+export type GetSignatureDocumentData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/signatures/requests/{id}/document';
+};
+
+export type GetSignatureDocumentResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type SignSignatureRequestData = {
+    body: SignSlotRequest;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/signatures/requests/{id}/sign';
+};
+
+export type SignSignatureRequestResponses = {
+    /**
+     * OK
+     */
+    200: SignatureRequestView;
+};
+
+export type SignSignatureRequestResponse = SignSignatureRequestResponses[keyof SignSignatureRequestResponses];
+
+export type NameSignatureSignerData = {
+    body: NameSignerRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        id: string;
+        slotId: string;
+    };
+    query?: never;
+    url: '/api/v1/signatures/requests/{id}/slots/{slotId}/signer';
+};
+
+export type NameSignatureSignerResponses = {
+    /**
+     * OK
+     */
+    200: SignatureRequestView;
+};
+
+export type NameSignatureSignerResponse = NameSignatureSignerResponses[keyof NameSignatureSignerResponses];
 
 export type SigningStatusData = {
     body?: never;

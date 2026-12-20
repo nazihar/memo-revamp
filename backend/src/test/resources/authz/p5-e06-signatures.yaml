@@ -5,7 +5,7 @@
 # T3: signature requests. Their subjects and ids are random here, so every caller allowed through is answered 404 (the
 # same as for a document they may not read) before any role check. Who may do what on real minutes and extracts (the
 # secretary, a recused secretary, the chair, the vice-chair, a member, a recused member, someone outside, another
-# tenant) is SignatureRequestsIT and SignatureLeakIT. T4 adds signing, the document and the checks.
+# tenant) is SignatureRequestsIT and SignatureLeakIT; for T4, SignatureApplyIT, SignatureReadingIT and SignatureLeakIT.
 epic: P5-E06
 endpoints:
   - { endpoint: "GET /api/v1/signatures/status", rule: signedIn }
@@ -26,3 +26,17 @@ endpoints:
     headers: { Idempotency-Key: "{random}", If-Match: "\"0\"" }
   # My slots of open requests: every signed-in user, their own only.
   - { endpoint: "GET /api/v1/me/signatures", rule: signedIn }
+  # T4: a slot's signer signs (step-up in the approval window); a manager names the signer of an open slot; a reader asks
+  # for a check (rate-limited) and reads the document. Random ids: 404 to everyone allowed through.
+  - endpoint: "POST /api/v1/signatures/requests/{id}/sign"
+    rule: signedIn
+    body: { slotId: "{random}", expectedHeadSha256: "0000000000000000000000000000000000000000000000000000000000000000" }
+    headers: { Idempotency-Key: "{random}", If-Match: "\"0\"" }
+  - endpoint: "POST /api/v1/signatures/requests/{id}/slots/{slotId}/signer"
+    rule: signedIn
+    body: { userId: "{random}" }
+    headers: { Idempotency-Key: "{random}" }
+  - endpoint: "POST /api/v1/signatures/requests/{id}/check"
+    rule: signedIn
+    headers: { Idempotency-Key: "{random}" }
+  - { endpoint: "GET /api/v1/signatures/requests/{id}/document", rule: signedIn }

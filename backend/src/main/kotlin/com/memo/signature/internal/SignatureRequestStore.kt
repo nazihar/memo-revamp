@@ -62,6 +62,12 @@ data class SlotRow(
     val signedAt: Instant?,
     val createdAt: Instant,
     val version: Long,
+    val evidenceSha256: String? = null,
+    val previousEvidenceSha256: String? = null,
+    val fileId: UUID? = null,
+    val fileVersionId: UUID? = null,
+    val sha256: String? = null,
+    val sizeBytes: Long? = null,
 )
 
 /** One signature's line of a check (design E06 §1.4). */
@@ -143,7 +149,7 @@ class SignatureRequestStore(
             .current()
             .selectFrom(SIGNATURE_REQUEST)
             .where(SIGNATURE_REQUEST.ID.eq(id))
-            .fetchOne(::request)
+            .fetchOne(::toRequestRow)
 
     /** [id], locked to the end of the transaction. */
     fun lock(id: UUID): RequestRow? =
@@ -152,7 +158,7 @@ class SignatureRequestStore(
             .selectFrom(SIGNATURE_REQUEST)
             .where(SIGNATURE_REQUEST.ID.eq(id))
             .forUpdate()
-            .fetchOne(::request)
+            .fetchOne(::toRequestRow)
 
     /** [subject]'s requests, the newest first (the history across cancels and record versions is one per subject). */
     fun ofSubject(subject: SignatureSubject): List<RequestRow> =
@@ -161,7 +167,7 @@ class SignatureRequestStore(
             .selectFrom(SIGNATURE_REQUEST)
             .where(SIGNATURE_REQUEST.SUBJECT_KIND.eq(subject.kind.name), SIGNATURE_REQUEST.SUBJECT_ID.eq(subject.id))
             .orderBy(SIGNATURE_REQUEST.OPENED_AT.desc(), SIGNATURE_REQUEST.ID.desc())
-            .fetch(::request)
+            .fetch(::toRequestRow)
 
     /** [subject]'s OPEN request, locked; null when it has none. */
     fun lockOpen(subject: SignatureSubject): RequestRow? =
@@ -173,7 +179,7 @@ class SignatureRequestStore(
                 SIGNATURE_REQUEST.SUBJECT_ID.eq(subject.id),
                 SIGNATURE_REQUEST.STATE.eq(SignatureRequestState.OPEN.name),
             ).forUpdate()
-            .fetchOne(::request)
+            .fetchOne(::toRequestRow)
 
     /** The slots of [requestIds], in order. */
     fun slots(requestIds: Collection<UUID>): List<SlotRow> =
@@ -185,7 +191,7 @@ class SignatureRequestStore(
                 .selectFrom(SIGNATURE)
                 .where(SIGNATURE.REQUEST_ID.`in`(requestIds))
                 .orderBy(SIGNATURE.REQUEST_ID, SIGNATURE.ORDINAL)
-                .fetch(::slot)
+                .fetch(::toSlotRow)
         }
 
     /** Closes [row] as [state] (version + 1); false when it moved on since it was read. */
@@ -247,7 +253,7 @@ class SignatureRequestStore(
             .where(s.SIGNER_ID.eq(signerId), s.STATE.eq(state.name), r.STATE.eq(SignatureRequestState.OPEN.name), position)
             .orderBy(s.CREATED_AT, s.ID)
             .limit(limit)
-            .fetch { WaitingSlot(slot(it.into(s)), request(it.into(r))) }
+            .fetch { WaitingSlot(toSlotRow(it.into(s)), toRequestRow(it.into(r))) }
     }
 
     /** [requestId]'s latest check, or null before the first. */
@@ -271,7 +277,7 @@ class SignatureRequestStore(
             }
 }
 
-private fun request(r: SignatureRequestRecord): RequestRow =
+internal fun toRequestRow(r: SignatureRequestRecord): RequestRow =
     RequestRow(
         id = checkNotNull(r.id),
         subject = SignatureSubject(SignatureSubjectKind.valueOf(checkNotNull(r.subjectKind)), checkNotNull(r.subjectId)),
@@ -297,7 +303,7 @@ private fun request(r: SignatureRequestRecord): RequestRow =
         version = checkNotNull(r.version),
     )
 
-private fun slot(s: SignatureRecord): SlotRow =
+internal fun toSlotRow(s: SignatureRecord): SlotRow =
     SlotRow(
         id = checkNotNull(s.id),
         requestId = checkNotNull(s.requestId),
@@ -314,6 +320,12 @@ private fun slot(s: SignatureRecord): SlotRow =
         signedAt = s.signedAt?.toInstant(),
         createdAt = checkNotNull(s.createdAt).toInstant(),
         version = checkNotNull(s.version),
+        evidenceSha256 = s.evidenceSha256,
+        previousEvidenceSha256 = s.previousEvidenceSha256,
+        fileId = s.fileId,
+        fileVersionId = s.fileVersionId,
+        sha256 = s.sha256,
+        sizeBytes = s.sizeBytes,
     )
 
-private fun utc(at: Instant): OffsetDateTime = at.atOffset(ZoneOffset.UTC)
+internal fun utc(at: Instant): OffsetDateTime = at.atOffset(ZoneOffset.UTC)

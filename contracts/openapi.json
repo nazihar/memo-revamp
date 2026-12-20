@@ -28002,6 +28002,38 @@
         "tags" : [ "memo" ]
       }
     },
+    "/api/v1/live" : {
+      "get" : {
+        "description" : "Opens with a padding comment, `retry:` and `event: hello` `{streamId, topics, heartbeatMs, lifetimeMs}`. Then `event: heartbeat` every heartbeatMs; the hints `user.notifications`, `meeting.state`, `meeting.agenda`, `meeting.attendance`, `meeting.progress`, `meeting.declarations`, `meeting.votes`, `meeting.decisions` and `meeting.notes`, each a small JSON body of ids; `event: resync` `{}` (refetch every live query); and at the end `event: bye` `{reason, retryMs}` with reason LIFETIME, SHUTDOWN, SESSION_ENDED or REPLACED. On a hint the client refetches through the normal endpoints. Not for the generated client: browsers open it with EventSource.",
+        "operationId" : "openLiveStream",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/event-stream" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "The event stream"
+          },
+          "404" : {
+            "description" : "Live updates are switched off on this server: poll instead"
+          },
+          "406" : {
+            "description" : "The request does not accept text/event-stream"
+          },
+          "429" : {
+            "description" : "Too many streams opened (30 a minute); see Retry-After"
+          },
+          "503" : {
+            "description" : "This server holds all the streams it can; see Retry-After"
+          }
+        },
+        "summary" : "The tab's live updates: a server-sent event stream of hints that carry ids only (ADR-0079)",
+        "tags" : [ "live" ]
+      }
+    },
     "/api/v1/me" : {
       "get" : {
         "operationId" : "getMe",

@@ -34,6 +34,17 @@
     "shared" : false,
     "type" : "closed"
   },
+  "live" : {
+    "basePackage" : "com.memo.live",
+    "dependencies" : [ {
+      "target" : "common",
+      "types" : [ "USES_COMPONENT" ]
+    } ],
+    "displayName" : "Live",
+    "nested" : [ ],
+    "shared" : false,
+    "type" : "closed"
+  },
   "system" : {
     "basePackage" : "com.memo.system",
     "dependencies" : [ {

@@ -1,0 +1,10 @@
+# Phase 5 E07 T1: the live channel (design E07 §3, §4; ADR-0079). Rules: rules.yaml.
+# The stream is the signed-in user's own (the user topic); anyone else gets 401 before any byte of it. The cells ask for
+# JSON, so an allowed subject is answered 406 (the stream wants `Accept: text/event-stream`) instead of a stream that
+# would hold the request open for its lifetime. What a stream carries, across tenants and users, is LiveStreamIT and
+# LiveTwoNodesIT; T2 adds the meeting and officers topics (`?meeting=`) and their rows here.
+epic: P5-E07
+endpoints:
+  - endpoint: GET /api/v1/live
+    rule: signedIn
+    headers: { Accept: application/json }

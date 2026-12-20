@@ -11049,6 +11049,41 @@ export type ListWatchingResponses = {
 
 export type ListWatchingResponse = ListWatchingResponses[keyof ListWatchingResponses];
 
+export type OpenLiveStreamData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/live';
+};
+
+export type OpenLiveStreamErrors = {
+    /**
+     * Live updates are switched off on this server: poll instead
+     */
+    404: unknown;
+    /**
+     * The request does not accept text/event-stream
+     */
+    406: unknown;
+    /**
+     * Too many streams opened (30 a minute); see Retry-After
+     */
+    429: unknown;
+    /**
+     * This server holds all the streams it can; see Retry-After
+     */
+    503: unknown;
+};
+
+export type OpenLiveStreamResponses = {
+    /**
+     * The event stream
+     */
+    200: string;
+};
+
+export type OpenLiveStreamResponse = OpenLiveStreamResponses[keyof OpenLiveStreamResponses];
+
 export type GetMeData = {
     body?: never;
     path?: never;

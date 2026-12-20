@@ -75,6 +75,10 @@ enum class RateLimit(
     // My tasks filtered by words (redesign E04 design §9.2, threat model D1): a search over the person's own tasks while
     // they type, at the search suggestions' rate. Requests without words are not limited.
     INBOX_FILTER_PER_USER(30, Duration.ofMinutes(1)),
+
+    // Live streams opened by one person (ADR-0079, threat model D1): a tab reconnects about every 5 minutes, and at once
+    // after a deploy or a network change; a script opening streams in a loop is refused from the 31st in a minute.
+    LIVE_OPEN_PER_USER(30, Duration.ofMinutes(1)),
     ;
 
     internal val configuration: BucketConfiguration by lazy {

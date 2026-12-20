@@ -1,0 +1,200 @@
+package com.memo.live.internal
+
+import com.memo.live.LiveMessage
+import com.memo.live.LiveTopic
+import io.micrometer.core.instrument.Counter
+import io.micrometer.core.instrument.MeterRegistry
+import org.slf4j.LoggerFactory
+import org.springframework.context.SmartLifecycle
+import org.springframework.stereotype.Component
+import java.io.IOException
+import java.time.Duration
+import java.util.UUID
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+
+/** The node takes no more streams (its cap, or it is shutting down): 503 with `Retry-After`. */
+internal class LiveFullException(
+    val retryAfterSeconds: Long,
+) : RuntimeException("live streams full")
+
+/**
+ * This node's live streams (design E07 §2, §8): opens them within the caps, hands each message to the streams on its
+ * `(tenant, topic)`, and ends them. Never touches the database: messages come from [LiveChannel], already decoded.
+ *
+ * It stops first among the live parts (the highest phase): new streams get 503, every stream gets `bye SHUTDOWN` with a
+ * random retry of 1–20 s, so the clients come back spread out; then the publisher flushes and the listener closes.
+ */
+@Component
+internal class LiveHub(
+    private val properties: LiveProperties,
+    meters: MeterRegistry,
+) : SmartLifecycle {
+    private val log = LoggerFactory.getLogger(javaClass)
+    private val registry = LiveRegistry()
+    private val jitter = LiveJitter()
+    private val count = AtomicInteger()
+    private val metrics = LiveHubMetrics(meters, registry)
+
+    @Volatile private var running = false
+
+    @Volatile private var watchdog: Thread? = null
+
+    /** The servlet's async timeout: past any stream's lifetime, so the stream always ends first and cleanly. */
+    val asyncTimeoutMs: Long get() =
+        properties.lifetime
+            .plus(properties.lifetimeJitter)
+            .plus(ASYNC_MARGIN)
+            .toMillis()
+
+    val size: Int get() = registry.size
+
+    /**
+     * Opens a stream for [owner] on [topics]: within the caps, it takes the sink from [sink] (which starts the response),
+     * registers the stream, writes the opening and starts the writer. The owner's oldest streams beyond their cap get
+     * `bye REPLACED`.
+     */
+    fun open(
+        owner: LiveOwner,
+        topics: List<LiveTopic>,
+        sink: () -> LiveSink,
+    ): LiveStream {
+        if (!running) refuse()
+        if (count.incrementAndGet() > properties.maxStreams) {
+            count.decrementAndGet()
+            refuse()
+        }
+        val stream =
+            runCatching { newStream(owner, topics, sink()) }.getOrElse {
+                count.decrementAndGet()
+                throw it
+            }
+        registry.add(stream, properties.maxStreamsPerUser).forEach { it.close(ByeReason.REPLACED, jitter.soonRetryMs()) }
+        try {
+            stream.open(properties.lifetime.toMillis(), jitter.reconnectMs())
+        } catch (_: IOException) {
+            stream.abandon()
+        }
+        metrics.opened.increment()
+        log
+            .atDebug()
+            .addKeyValue("tenant.id", owner.tenant)
+            .addKeyValue("user.id", owner.userId)
+            .addKeyValue("live.stream", stream.id)
+            .log("Live stream opened")
+        Thread.ofVirtual().name("live-${stream.id}").start { finished(stream, stream.run()) }
+        return stream
+    }
+
+    /** Hands [message] to the streams of its tenant and topic; returns how many took it. */
+    fun dispatch(message: LiveMessage): Int {
+        val streams = registry.subscribers(message.tenant, message.topic)
+        streams.forEach { metrics.offered(it.deliver(message)) }
+        return streams.size
+    }
+
+    /** Every stream on this node refetches everything (the listener reconnected: notifications may have been lost). */
+    fun resyncAll() {
+        registry.all().forEach { it.resync() }
+        metrics.resyncs.increment()
+    }
+
+    override fun start() {
+        if (running) return
+        running = true
+        watchdog = Thread.ofVirtual().name("live-watchdog").start { watch() }
+    }
+
+    override fun stop() {
+        running = false
+        watchdog?.interrupt()
+        registry.all().forEach { it.close(ByeReason.SHUTDOWN, jitter.shutdownRetryMs()) }
+        val until = System.nanoTime() + STOP_WAIT.toNanos()
+        while (registry.size > 0 && System.nanoTime() < until) Thread.sleep(STOP_POLL.toMillis())
+    }
+
+    override fun isRunning(): Boolean = running
+
+    /** Stops before the publisher and the listener, and before the web server waits for open requests. */
+    override fun getPhase(): Int = SmartLifecycle.DEFAULT_PHASE
+
+    private fun refuse(): Nothing {
+        metrics.refused.increment()
+        throw LiveFullException(jitter.retryAfterSeconds())
+    }
+
+    private fun newStream(
+        owner: LiveOwner,
+        topics: List<LiveTopic>,
+        sink: LiveSink,
+    ): LiveStream {
+        val lifetimeMs = jitter.lifetimeMs(properties.lifetime.toMillis(), properties.lifetimeJitter.toMillis())
+        return LiveStream(
+            UUID.randomUUID(),
+            owner,
+            topics,
+            sink,
+            properties.heartbeat.toNanos(),
+            System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(lifetimeMs),
+            jitter,
+        )
+    }
+
+    private fun finished(
+        stream: LiveStream,
+        cause: String,
+    ) {
+        if (!registry.remove(stream)) return
+        count.decrementAndGet()
+        metrics.closed(cause)
+        log
+            .atDebug()
+            .addKeyValue("tenant.id", stream.owner.tenant)
+            .addKeyValue("live.stream", stream.id)
+            .addKeyValue("live.close", cause)
+            .log("Live stream closed")
+    }
+
+    /** A write blocked past the write timeout means the client is stuck: the stream leaves the hub at once (threat D3). */
+    private fun watch() {
+        val timeout = properties.writeTimeout.toNanos()
+        try {
+            while (running) {
+                Thread.sleep(WATCH_EVERY.toMillis())
+                val now = System.nanoTime()
+                registry.all().filter { it.writingSince != 0L && now - it.writingSince > timeout }.forEach { stream ->
+                    stream.abandon()
+                    finished(stream, BLOCKED)
+                }
+            }
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+        }
+    }
+
+    private companion object {
+        const val BLOCKED = "BLOCKED"
+        val ASYNC_MARGIN: Duration = Duration.ofSeconds(30)
+        val STOP_WAIT: Duration = Duration.ofSeconds(2)
+        val STOP_POLL: Duration = Duration.ofMillis(20)
+        val WATCH_EVERY: Duration = Duration.ofSeconds(1)
+    }
+}
+
+/** The hub's meters (design E07 §7; alerts in T5's runbook). Counts and reasons only, never a payload. */
+internal class LiveHubMetrics(
+    private val meters: MeterRegistry,
+    registry: LiveRegistry,
+) {
+    val opened: Counter = meters.counter("memo.live.streams.opened")
+    val refused: Counter = meters.counter("memo.live.streams.refused")
+    val resyncs: Counter = meters.counter("memo.live.resyncs", "cause", "listener")
+
+    init {
+        meters.gauge("memo.live.streams", registry) { it.size.toDouble() }
+    }
+
+    fun offered(offer: LiveQueue.Offer) = meters.counter("memo.live.messages", "outcome", offer.name.lowercase()).increment()
+
+    fun closed(cause: String) = meters.counter("memo.live.streams.closed", "cause", cause.lowercase()).increment()
+}

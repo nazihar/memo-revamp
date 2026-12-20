@@ -32,6 +32,9 @@ data class BookLimits(
         private const val OUTLINE_DEPTH = 2
         private const val ANNOTATIONS_PER_PAGE = 500
         private const val FORM_FIELDS = 2_000
+
+        /** The page cap a tenant setting's [value] gives: 500 to 5,000; [DEFAULT_MAX_PAGES] when unset or out of range. */
+        fun capOf(value: String?): Int = value?.toIntOrNull()?.takeIf { it in MIN_MAX_PAGES..MAX_MAX_PAGES } ?: DEFAULT_MAX_PAGES
     }
 }
 

@@ -243,6 +243,11 @@ enum class NotificationKind(
     // update". Parameters `committee`, `reference`, `organisation`, `link`, `date` (the due date, ISO), `when` (DEADLINE or
     // NEXT) and `deadline` (the agenda deadline, ISO, when there is one).
     ACTION_UPDATE_REQUESTED(NotificationCategory.WORKFLOW, MailTemplate.ACTION_UPDATE_REQUESTED),
+
+    // A reader's watermarked copy of the board book is ready (Phase 5 E02, design E02 §4.3), in the app and by email, once per
+    // copy (a member whose book did not change gets none). Parameters `committee`, `date` (the meeting's), `organisation`,
+    // `link` and, in the app, `revision` (the book's). Never a title. Off (`memo.book.copy-notices`) until E03.
+    MEETING_BOOK_READY(NotificationCategory.WORKFLOW, MailTemplate.BOOK_READY),
 }
 
 /** Who receives a notification; the producer already holds the user, so `notification` never looks people up. */

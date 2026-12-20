@@ -2435,6 +2435,14 @@
             "format" : "uuid",
             "type" : [ "string", "null" ]
           },
+          "copy" : {
+            "description" : "Their copy of that book, once issued (E02)",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CopyResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "state" : {
             "enum" : [ "PLANNING", "PENDING", "WAITING", "COMPILING", "READY", "FAILED" ],
             "type" : "string"
@@ -2442,6 +2450,87 @@
           "userId" : {
             "format" : "uuid",
             "type" : "string"
+          },
+          "versions" : {
+            "description" : "Their older copies still within their view and the caller's, newest first (E02)",
+            "items" : {
+              "$ref" : "#/components/schemas/CopyVersionResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "BookChangeGroupResponse" : {
+        "description" : "Readers who moved from one book to another in a revision, and what changed for them",
+        "properties" : {
+          "details" : {
+            "description" : "The meeting's date, time, place or mode changed",
+            "type" : "boolean"
+          },
+          "fromBookId" : {
+            "description" : "Their previous book; absent for a first copy",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "items" : {
+            "description" : "The changed lines; absent for an officer recused from an item (counts only)",
+            "items" : {
+              "$ref" : "#/components/schemas/ChangedItemResponse"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "itemsChanged" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "readers" : {
+            "description" : "How many readers made this move",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "removed" : {
+            "description" : "Lines no longer in the book (counted, never named)",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "toBookId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BookChangesResponse" : {
+        "description" : "What changed in a revision (E02 design §4): who got a new version of their book, and the lines that changed",
+        "properties" : {
+          "countsOnly" : {
+            "description" : "Counts only: the caller is recused from an item of the meeting",
+            "type" : "boolean"
+          },
+          "groups" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BookChangeGroupResponse"
+            },
+            "type" : "array"
+          },
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "newVersionFor" : {
+            "description" : "People issued a new version of their book in this revision",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "revision" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "unchanged" : {
+            "description" : "Readers now whose book did not change in this revision",
+            "format" : "int32",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -2457,6 +2546,14 @@
           },
           "checkedAt" : {
             "format" : "date-time",
+            "type" : "string"
+          },
+          "copies" : {
+            "$ref" : "#/components/schemas/CopyCountsResponse",
+            "description" : "The readers' copies of the READY books, together (E02)"
+          },
+          "copiesState" : {
+            "enum" : [ "NONE", "MAKING", "READY", "PARTLY_FAILED" ],
             "type" : "string"
           },
           "mayCompile" : {
@@ -2475,6 +2572,16 @@
             "description" : "The caller's own book, when they read the meeting",
             "format" : "uuid",
             "type" : [ "string", "null" ]
+          },
+          "myCopyId" : {
+            "description" : "The caller's own copy of their book now, once it is READY: \"Open the book\" opens it",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "pageCap" : {
+            "description" : "The organisation's page cap per book (TOO_MANY_PAGES)",
+            "format" : "int32",
+            "type" : "integer"
           },
           "pagesDone" : {
             "description" : "Pages done over the wanted books",
@@ -2498,6 +2605,23 @@
           "state" : {
             "enum" : [ "NONE", "PLANNING", "WAITING", "COMPILING", "READY", "PARTLY_FAILED", "FAILED" ],
             "type" : "string"
+          },
+          "unavailable" : {
+            "description" : "Those of them the caller may read, with their titles (the others are only counted)",
+            "items" : {
+              "$ref" : "#/components/schemas/UnavailablePaperResponse"
+            },
+            "type" : "array"
+          },
+          "unavailablePapers" : {
+            "description" : "Papers the READY books show as \"could not be included\", counted once each",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "waitingPapers" : {
+            "description" : "Papers of WAITING books still waiting for their PDF rendition",
+            "format" : "int32",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -2513,6 +2637,14 @@
             "description" : "The revision the book was first built for: kept across revisions that leave its plan unchanged",
             "format" : "int32",
             "type" : "integer"
+          },
+          "copies" : {
+            "description" : "Its readers' copies, once the book is READY (E02)",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CopyCountsResponse"
+            }, {
+              "type" : "null"
+            } ]
           },
           "error" : {
             "description" : "Why the book FAILED: TOO_MANY_PAGES, TIME_LIMIT, SPOOL_FULL, GAVE_UP",
@@ -3610,6 +3742,34 @@
         "required" : [ "canAdd", "canEdit", "copies", "memoVersion" ],
         "type" : "object"
       },
+      "CopyCountsResponse" : {
+        "description" : "The copies wanted of READY books (E02 design §4): one per reader of the book, marked with their name",
+        "properties" : {
+          "failed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "making" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pending" : {
+            "description" : "Waiting to be made, including copies not issued yet",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "ready" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "wanted" : {
+            "description" : "Readers of READY books: each should have a copy",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "CopyRecipient" : {
         "properties" : {
           "id" : {
@@ -3643,6 +3803,43 @@
           }
         },
         "required" : [ "dropped", "skipped" ],
+        "type" : "object"
+      },
+      "CopyResponse" : {
+        "description" : "Someone's copy of their book now: its state and, once made, the code printed on it",
+        "properties" : {
+          "code" : {
+            "description" : "The 8-character code printed on every page, once the copy is made",
+            "type" : [ "string", "null" ]
+          },
+          "copyId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "state" : {
+            "description" : "PENDING, MAKING, READY, FAILED or SKIPPED",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CopyVersionResponse" : {
+        "description" : "An older copy of someone's book, still within their view and the caller's: it opens",
+        "properties" : {
+          "copyId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "issuedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "revision" : {
+            "description" : "The revision its book was first built for, as printed on it",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
         "type" : "object"
       },
       "CopyView" : {
@@ -17766,6 +17963,19 @@
         "required" : [ "committees", "restricted" ],
         "type" : "object"
       },
+      "UnavailablePaperResponse" : {
+        "description" : "A paper a book shows as \"could not be included\" that the caller may read, with its title",
+        "properties" : {
+          "paperId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "UnmetCondition" : {
         "properties" : {
           "actual" : {
@@ -29483,6 +29693,42 @@
         "tags" : [ "book" ]
       }
     },
+    "/api/v1/meetings/{meetingId}/book/changes" : {
+      "get" : {
+        "operationId" : "getBookChanges",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "revision",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookChangesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What changed in a revision (E02): who got a new version of their book and the lines that changed, titles only when the new book is within what the caller sees, counts only for an officer recused from an item; 404 for a revision not published",
+        "tags" : [ "book" ]
+      }
+    },
     "/api/v1/meetings/{meetingId}/book/compile" : {
       "post" : {
         "operationId" : "compileBook",
@@ -29514,7 +29760,36 @@
             "description" : "OK"
           }
         },
-        "summary" : "Compile again (secretaries and forums.manage): plans the meeting again and puts its failed books back in line; 202 with the status, 409 NOTHING_TO_COMPILE when every book is ready or on its way; 10 an hour per person",
+        "summary" : "Compile again (secretaries and forums.manage): plans the meeting again and puts its failed books and copies back in line; 202 with the status, 409 NOTHING_TO_COMPILE when every book and copy is ready or on its way; 10 an hour per person",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/copies/{copyId}/content" : {
+      "get" : {
+        "operationId" : "getBookCopyContent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "copyId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "A reader's watermarked copy (supports Range, E02) for an officer: their own, or someone's for an officer recused from no item; only while its book is within what both its owner and the caller see now",
         "tags" : [ "book" ]
       }
     },

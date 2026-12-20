@@ -67,6 +67,25 @@ class BookAccess(
         const val RECUSED = "RECUSED"
 
         /**
+         * The serving rule for copies (E02 invariant 6, amending ADR-0075 invariant 3): a copy of a book of [plan] is served
+         * only while that book is within its owner's view now ([ownerView]; so an older copy holding an item they declared
+         * on since is never served again), and within the caller's own view ([callerView]); someone else's copy ([own]
+         * false) only to a caller recused from no item ([callerRecused]).
+         */
+        fun servesCopy(
+            plan: BookPlan,
+            ownerView: Visibility?,
+            callerView: Visibility?,
+            callerRecused: Boolean,
+            own: Boolean,
+        ): Boolean =
+            (own || !callerRecused) &&
+                ownerView != null &&
+                within(plan, ownerView) &&
+                callerView != null &&
+                within(plan, callerView)
+
+        /**
          * Whether a book of [plan] is within [own] (the ⊆-own-view rule, design E01 §4.1): every item it carries in full is
          * one [own] sees in full and is not recused from, with only papers [own] may read; every placeholder is a line
          * [own] sees, with its title only when [own] reads the title too.

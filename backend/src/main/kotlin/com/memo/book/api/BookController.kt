@@ -53,21 +53,45 @@ class BookStreams(
         if (outcome != ServeOutcome.SERVED) throw BookNotFoundException("book")
     }
 
+    /**
+     * Streams a reader's watermarked copy (E02 design §4), the open audited once (`book.copy.opened`: the copy, its book,
+     * its owner and its code).
+     */
+    fun stream(
+        copy: ServedCopy,
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+    ) {
+        val details =
+            mapOf(
+                "meetingId" to copy.meetingId.toString(),
+                "bookId" to copy.bookId.toString(),
+                "ownerId" to copy.ownerId.toString(),
+                "code" to copy.code,
+            )
+        val audit = OpenAudit("book.copy.opened", COPY_TYPE, copy.copyId.toString(), details)
+        val outcome = serving.serve(copy.fileVersionId, ServedContent.ORIGINAL, request, response, audit)
+        if (outcome != ServeOutcome.SERVED) throw BookNotFoundException("copy")
+    }
+
     companion object {
         const val OBJECT_TYPE = "book"
+        const val COPY_TYPE = "book_copy"
     }
 }
 
 /**
  * The officers' board book (design E01 §4): the status and progress of a meeting's books, someone's book now (the preview
- * "as"), a book's PDF, and "Compile again". Every check is server-side ([BookAccess]); 404 for everyone but the meeting's
- * officers.
+ * "as"), a book's PDF, and "Compile again"; with E02 (design §4) the readers' copies, what changed in a revision, and a
+ * copy's PDF. Every check is server-side ([BookAccess]); 404 for everyone but the meeting's officers.
  */
 @RestController
 @Tag(name = "book")
 class BookController(
     private val access: BookAccess,
     private val reads: BookStatusReads,
+    private val changeReads: BookChangeReads,
+    private val copyViews: CopyViews,
     private val compiles: BookCompileRequests,
     private val streams: BookStreams,
     private val idempotency: Idempotency,
@@ -118,13 +142,46 @@ class BookController(
         streams.stream(book, request, response)
     }
 
+    @GetMapping("/api/v1/meetings/{meetingId}/book/changes")
+    @SignedIn
+    @Operation(
+        operationId = "getBookChanges",
+        summary =
+            "What changed in a revision (E02): who got a new version of their book and the lines that changed, titles only " +
+                "when the new book is within what the caller sees, counts only for an officer recused from an item; 404 for " +
+                "a revision not published",
+    )
+    fun changes(
+        @PathVariable meetingId: UUID,
+        @RequestParam revision: Int,
+    ): ResponseEntity<BookChangesResponse> = fresh(read { changeReads.changes(meetingId, access.officer(meetingId), revision) })
+
+    @GetMapping("/api/v1/meetings/{meetingId}/book/copies/{copyId}/content")
+    @SignedIn
+    @Operation(
+        operationId = "getBookCopyContent",
+        summary =
+            "A reader's watermarked copy (supports Range, E02) for an officer: their own, or someone's for an officer recused " +
+                "from no item; only while its book is within what both its owner and the caller see now",
+    )
+    fun copyContent(
+        @PathVariable meetingId: UUID,
+        @PathVariable copyId: UUID,
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+    ) {
+        val copy = read { copyViews.servable(meetingId, access.officer(meetingId), copyId) }
+        streams.stream(copy, request, response)
+    }
+
     @PostMapping("/api/v1/meetings/{meetingId}/book/compile")
     @SignedIn
     @Operation(
         operationId = "compileBook",
         summary =
-            "Compile again (secretaries and forums.manage): plans the meeting again and puts its failed books back in line; " +
-                "202 with the status, 409 NOTHING_TO_COMPILE when every book is ready or on its way; 10 an hour per person",
+            "Compile again (secretaries and forums.manage): plans the meeting again and puts its failed books and copies " +
+                "back in line; 202 with the status, 409 NOTHING_TO_COMPILE when every book and copy is ready or on its way; " +
+                "10 an hour per person",
     )
     fun compile(
         @PathVariable meetingId: UUID,

@@ -10,6 +10,7 @@ import com.memo.common.crypto.DataKeys
 import com.memo.common.tenant.TenantContext
 import com.memo.forum.internal.ForumMemberStore
 import com.memo.forum.internal.MemberEdit
+import com.memo.jooq.tables.records.BookCopyRecord
 import com.memo.meeting.PaperSurfaceRegistry.Surface
 import com.memo.meeting.internal.ItemChange
 import com.memo.meeting.internal.MeetingRow
@@ -149,6 +150,13 @@ class PaperLeakIT : RecusalFixture() {
             bookLeaks.books(tenant.id, meeting.id)
         }
 
+        /** Phase 5 E02 T3: every copy, revision 1's made before d1 declared, then the latest revision's (the COPY probe). */
+        val copies: List<BookCopyRecord> by lazy {
+            check(books.isNotEmpty())
+            bookLeaks.copies(tenant.id, meeting.id)
+            bookLeaks.copyRows(tenant.id, meeting.id)
+        }
+
         /** E06 T4: each planted decision's resolution number, by item. */
         val resolutions = linkedMapOf<UUID, UUID>()
 
@@ -197,6 +205,9 @@ class PaperLeakIT : RecusalFixture() {
                 assertThat(send(HttpMethod.POST, "/api/v1/meetings/${meeting.id}/seen", person, """{"revision":1}""", emptyMap()))
                     .hasStatus(HttpStatus.NO_CONTENT)
             }
+            // Phase 5 E02 T3: revision 1's books and every reader's copy, before anyone declares (the COPY probe).
+            bookLeaks.compile(tenant.id, meeting.id)
+            bookLeaks.copies(tenant.id, meeting.id)
             // d1 declares on both (after reading revision 1): from now on, every revision withholds them.
             declare(d1, meeting, recused)
             declare(d1, meeting, recusedHidden, DeclarationIntent.ASK_CHAIR)
@@ -828,6 +839,44 @@ class PaperLeakIT : RecusalFixture() {
                     assertThat(it.canonical).doesNotContain("CANARY")
                 }
             },
+            // Phase 5 E02 T3: the readers' copies. Each probed reader's copy of the latest revision holds no canary of theirs
+            // (d1's first copy, made before they declared, holds the recused papers: never listed or opened again); what
+            // changed and every copy are 404 to everyone probed here; the stored summaries and every book.copy.* audit entry
+            // carry no canary.
+            Surface.COPY to { p, person ->
+                val base = "/api/v1/meetings/${p.meeting.id}/book"
+                val copies = p.copies.filter { it.state == "READY" }
+                val answers =
+                    listOf(1, 2).map { read("$base/changes?revision=$it", person.session) } +
+                        copies.map { read("$base/copies/${it.id}/content", person.session) }
+                answers.forEach { answer ->
+                    assertThat(answer).describedAs(answer.mvcResult.request.requestURI).hasStatus(HttpStatus.NOT_FOUND)
+                    p.canaries(person).forEach { assertThat(answer.response.contentAsString).doesNotContain(it) }
+                }
+                val book = bookLeaks.bookOf(tenant.id, p.meeting.id, person.id)
+                copies.singleOrNull { it.userId == person.id && it.bookId == book }?.let { copy ->
+                    val text = bookLeaks.copyText(tenant.id, copy)
+                    p.canaries(person).forEach { assertThat(text).describedAs("a canary in their copy").doesNotContain(it) }
+                }
+                // An officer recused from nothing lists and opens only the older copies still within the person's view.
+                val versions = read("$base/as/${person.id}", secretary2.session)
+                if (versions.response.status == HttpStatus.OK.value()) {
+                    versions.json()["versions"].list().forEach { version ->
+                        val copy = copies.single { it.id.toString() == version["copyId"].asString() }
+                        val text = bookLeaks.copyText(tenant.id, copy)
+                        p.canaries(person).forEach { assertThat(text).describedAs("a canary in a listed version").doesNotContain(it) }
+                    }
+                }
+                copies.filter { it.userId == person.id && it.bookId != book }.forEach { older ->
+                    val withheld = p.canaries(person).any { it in bookLeaks.copyText(tenant.id, older) }
+                    val opened = read("$base/copies/${older.id}/content", secretary2.session)
+                    if (withheld) assertThat(opened).describedAs("an older copy holding a canary").hasStatus(HttpStatus.NOT_FOUND)
+                }
+                assertThat(bookLeaks.summaries(tenant.id, p.meeting.id)).allSatisfy { assertThat(it).doesNotContain("CANARY") }
+                assertThat(Audit.entries(tenant.id).filter { it.action.startsWith("book.copy") }).allSatisfy {
+                    assertThat(it.canonical).doesNotContain("CANARY")
+                }
+            },
             Surface.EXTRACTS to { p, person ->
                 p.resolutions.forEach { (item, resolution) ->
                     val list = read("/api/v1/resolutions/$resolution/extracts", person.session)
@@ -872,6 +921,9 @@ class PaperLeakIT : RecusalFixture() {
         assertThat(planted.books).hasSizeGreaterThan(1)
         val ofD1Book = bookLeaks.everything(tenant.id, checkNotNull(bookLeaks.bookOf(tenant.id, planted.meeting.id, d1.id)))
         assertThat(ofD1Book).contains("$CANARY_PAPER, revised", CANARY_HIDDEN)
+        // Phase 5 E02 T3: d1's first copy, made before they declared, holds a recused paper (the COPY probe's control).
+        val firstOfD1 = planted.copies.filter { it.userId == d1.id && it.state == "READY" }.minBy { checkNotNull(it.madeAt) }
+        assertThat(bookLeaks.copyText(tenant.id, firstOfD1)).contains(CANARY_RECUSED_PAPER)
         for (person in probed()) {
             for ((surface, probe) in probes) {
                 runCatching { probe(planted, person) }.onFailure { throw AssertionError("surface $surface leaks to ${person.id}", it) }

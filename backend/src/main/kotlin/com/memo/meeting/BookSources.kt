@@ -176,6 +176,12 @@ class BookSources(
         return headOf?.let { (m, head) -> viewers.actor(m)?.let { paperAccess.revision(it, head.id) } }
     }
 
+    /**
+     * [meetingId]'s published revisions, by number, with who published each (null for the system): the officers' "what
+     * changed" and the book-ready notice (E02 design §4, §4.3). One statement, no revision body read.
+     */
+    fun publications(meetingId: UUID): Map<Int, UUID?> = revisions.heads(meetingId).associate { it.number to it.publishedBy }
+
     /** The forum's meetings whose audience still follows its roster (not held, cancelled or later). */
     fun openMeetings(forumId: UUID): List<UUID> = meetings.openOfForum(forumId).map { it.id }
 

@@ -141,15 +141,7 @@ class BookRuns(
         row.startedAt?.takeIf { row.attempts > 0 && row.state == BookState.PENDING }?.plus(BookBuilder.backoff(row.attempts))
 
     /** The tenant's limits: its page cap (`book.pages.max`, 500 to 5,000; 3,000 when unset or out of range). */
-    private fun limits(): BookLimits =
-        BookLimits(
-            maxPages =
-                settings
-                    .get(PAGES_SETTING)
-                    ?.value
-                    ?.toIntOrNull()
-                    ?.takeIf { it in BookLimits.MIN_MAX_PAGES..BookLimits.MAX_MAX_PAGES } ?: BookLimits.DEFAULT_MAX_PAGES,
-        )
+    private fun limits(): BookLimits = BookLimits(maxPages = BookLimits.capOf(settings.get(PAGES_SETTING)?.value))
 
     private fun <T> inTenant(block: () -> T): T = transactions.inTenant(TenantContext.current(), block)
 

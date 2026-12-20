@@ -75541,6 +75541,20 @@
       "value": "]"
     }
   ],
+  "mail.template.bookReady": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɓǿǿȧȧřḓ ƀǿǿǿǿķ řḗḗȧȧḓẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "mail.template.forumMembershipChanged": [
     {
       "type": 0,
@@ -118766,6 +118780,44 @@
     {
       "type": 0,
       "value": " īƞ ŧħḗḗīř ƥŀȧȧƈḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "notificationKinds.meetingBookReady": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ƀǿǿȧȧřḓ ƀǿǿǿǿķ ƒǿǿř "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " īş řḗḗȧȧḓẏ, řḗḗṽīşīǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ", ḿȧȧřķḗḗḓ ẇīŧħ ẏǿǿŭŭř ƞȧȧḿḗḗ"
     },
     {
       "type": 0,

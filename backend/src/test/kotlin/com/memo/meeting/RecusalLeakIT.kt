@@ -79,7 +79,7 @@ class RecusalLeakIT : RecusalActionsFixture() {
 
     @Test
     fun `no surface or channel answers a recused or awaiting member, a recused secretary or a recused chair any canary`() {
-        val p = Planted(content = true)
+        val p = Planted(content = true, firstCopies = true)
         controlsReadTheCanaries(p)
         for (viewer in Viewer.entries) {
             for ((surface, probe) in surfaceProbes) {
@@ -230,6 +230,8 @@ class RecusalLeakIT : RecusalActionsFixture() {
             Surface.EXTRACTS to { _, v -> extractReads(v.person()).forEach { clean(v.person(), it, statusBelow = 500) } },
             // Phase 5 E01 T4: the board book (bookProbe).
             Surface.BOOK to { p, v -> bookProbe(p, v) },
+            // Phase 5 E02 T3: the readers' copies (copyProbe), the first ones made before the declarations.
+            Surface.COPY to { p, v -> copyProbe(p, v) },
         )
 
     /** The generic files endpoints for every version of a paper's [file]: 403 or 404, naming nothing. */
@@ -680,6 +682,8 @@ class RecusalLeakIT : RecusalActionsFixture() {
             *minutesOfficerProbes().toList().toTypedArray(),
             // The board book (Phase 5 E01 T4): the status without readerIds, no preview, the control's book 404, compile again.
             *bookOfficerProbes().toList().toTypedArray(),
+            // The readers' copies (Phase 5 E02 T3): what changed as counts only, the control's copy 404.
+            *copyOfficerProbes().toList().toTypedArray(),
             "POST /api/v1/meetings/{meetingId}/end" to
                 { p -> send(HttpMethod.POST, "${base(p)}/end", secretary, "{}", versioned(meetingVersion(p))) },
             "POST /api/v1/meetings/{meetingId}/cancel" to

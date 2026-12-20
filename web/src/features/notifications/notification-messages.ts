@@ -281,6 +281,7 @@ const kindsWithValues = defineMessages<{
   actionEscalated: { committee: string; reference: string; date: string; holder: string }
   actionSentBack: { committee: string; reference: string; date: string }
   actionUpdateRequested: { committee: string; reference: string; deadline: string; when: string }
+  meetingBookReady: { committee: string; date: string; revision: string }
 }>({
   signInAlert: { id: 'notificationKinds.signInAlert', defaultMessage: 'New sign-in to your account from {device}' },
   roleGranted: { id: 'notificationKinds.roleGranted', defaultMessage: 'You were given the role {role}' },
@@ -592,6 +593,10 @@ const kindsWithValues = defineMessages<{
     id: 'notificationKinds.actionSentBack',
     defaultMessage: 'Action {reference} of {committee}, due {date}, was sent back to you',
   },
+  meetingBookReady: {
+    id: 'notificationKinds.meetingBookReady',
+    defaultMessage: 'Your board book for {committee} on {date} is ready, revision {revision}, marked with your name',
+  },
 })
 
 const kinds = defineMessages({
@@ -884,6 +889,11 @@ export function notificationText(intl: IntlShape, kind: string, params: Record<s
         deadline: params.deadline ?? '',
         when: params.when ?? '',
       })
+    case 'MEETING_BOOK_READY':
+      return intl.formatMessage(kindsWithValues.meetingBookReady, {
+        ...meetingValues(params),
+        revision: params.revision ?? '',
+      })
     case 'PASSWORD_CHANGED':
       return intl.formatMessage(kinds.passwordChanged)
     case 'MFA_RESET':
@@ -1012,6 +1022,7 @@ const mailTemplates = defineMessages({
     id: 'mail.template.actionUpdateRequested',
     defaultMessage: 'Committee action update asked for',
   },
+  BOOK_READY: { id: 'mail.template.bookReady', defaultMessage: 'Board book ready' },
 })
 
 const templateMessages: Record<string, MessageDescriptor | undefined> = mailTemplates

@@ -30,7 +30,9 @@ package com.memo.meeting
  * memos to ACTION_REPORT's rows (joined per reader by the memo's read rule; [PaperLeakIT] plants one nobody probed reads)
  * and the suggested due date (an officer probe). Phase 5 E01 T4 added the board book (BOOK): its endpoints are the
  * officers' (officer probes; `com.memo.book` in [modules]), and both suites read every compiled book of their planted
- * meeting for the canaries of the people it is for.
+ * meeting for the canaries of the people it is for. Phase 5 E02 T3 added the readers' copies (COPY): the copies' progress,
+ * what changed, someone's copy and older versions, a copy's PDF (officer probes); both suites make copies of revision 1
+ * before the planted declarations and changes, then of the latest revision, and read every copy and change for canaries.
  */
 object PaperSurfaceRegistry {
     enum class Surface(
@@ -107,6 +109,13 @@ object PaperSurfaceRegistry {
                 "again; 404 to everyone else); a book carries nothing its readers' views withhold, in its pages, outline, " +
                 "metadata or text file, and the status and audit details hold ids and counts only; a recused officer gets no " +
                 "readerIds, no preview and only books within their own view",
+        ),
+        COPY(
+            "The readers' watermarked copies (Phase 5 E02 T3): officers only in E02 (the copies' progress in the status, " +
+                "someone's copy and older versions in the preview \"as\", what changed in a revision, a copy's PDF; 404 to " +
+                "everyone else); a copy carries nothing its owner's view withholds, an older one is served only while its book " +
+                "is within its owner's view now, a change names no line that left a book, and the stored summaries and the " +
+                "book.copy.* audit details hold ids, numbers, codes and counts only; a recused officer gets counts only",
         ),
     }
 
@@ -349,7 +358,13 @@ object PaperSurfaceRegistry {
                     "a board book's PDF (Phase 5 E01 T4): officers, a book within their own view only (BOOK surface, officer probe)",
                 "POST /api/v1/meetings/{meetingId}/book/compile" to
                     "compile the board book again (Phase 5 E01 T4): secretaries and forums.manage; answered with the status " +
-                    "(officer probe)",
+                    "(officer probe); E02 T3 also puts failed copies back in line",
+                "GET /api/v1/meetings/{meetingId}/book/changes" to
+                    "what changed in a revision (Phase 5 E02 T3): officers; titles only from the new book and only when it is " +
+                    "within their own view, counts only for an officer recused from an item (COPY surface, officer probe)",
+                "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/content" to
+                    "a reader's watermarked copy (Phase 5 E02 T3): officers, their own or (recused from no item) someone's, only " +
+                    "while its book is within the owner's view now and their own (COPY surface, officer probe)",
             )
 
     /** The modules whose controllers must all be registered here (test plan E04, "Meta-test"); later epics add theirs. */

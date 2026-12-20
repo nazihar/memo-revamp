@@ -43645,6 +43645,12 @@
       "value": "Daily digest of committee actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "mail.template.bookReady": [
+    {
+      "type": 0,
+      "value": "Board book readySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "mail.template.forumMembershipChanged": [
     {
       "type": 0,
@@ -68630,6 +68636,36 @@
     {
       "type": 0,
       "value": " in their placeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.meetingBookReady": [
+    {
+      "type": 0,
+      "value": "Your board book for "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " is ready, revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ", marked with your nameSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notificationKinds.meetingCancelled": [

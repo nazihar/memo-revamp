@@ -231,9 +231,10 @@ class BookApiIT : BookFixture() {
 
         /**
          * The status: the caller as an officer and their own view, every reader's key (the planner's statements, two more
-         * per 50 readers), the book rows and their plans in one statement each; not one more per book.
+         * per 50 readers), the book rows and their plans in one statement each; with E02 T3 the meeting's copies, and the
+         * entries of papers not included when a book has any (one statement each); not one more per book.
          */
-        const val MAX_STATUS_STATEMENTS = 36
+        const val MAX_STATUS_STATEMENTS = 38
     }
 
     @Test

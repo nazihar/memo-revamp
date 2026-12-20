@@ -295,3 +295,15 @@ describe('the second line (redesign E06 §4.2, ADR-0074)', () => {
     expect(isUrgent('TASK_ASSIGNED')).toBe(false)
   })
 })
+
+describe('the board book (Phase 5 E02, design E02 §4.3)', () => {
+  it('tells a reader their copy is ready, with the revision and never a title', () => {
+    expect(notificationText(english, 'MEETING_BOOK_READY', { ...meeting, revision: '2' })).toBe(
+      'Your board book for Board Risk Committee on 2026-12-28 is ready, revision 2, marked with your name',
+    )
+    expect(templateLabel(english, 'BOOK_READY')).toBe('Board book ready')
+    expect(notificationText(arabic, 'MEETING_BOOK_READY', { ...meeting, revision: '2' })).toContain(
+      'Board Risk Committee',
+    )
+  })
+})

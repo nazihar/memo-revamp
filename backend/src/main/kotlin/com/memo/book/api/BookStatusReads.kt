@@ -34,6 +34,8 @@ class BookStatusReads(
     private val store: BookStore,
     private val reads: BookReads,
     private val access: BookAccess,
+    private val copyViews: CopyViews,
+    private val gaps: BookGaps,
     private val clock: Clock,
 ) {
     fun status(
@@ -45,12 +47,18 @@ class BookStatusReads(
         val rows = reads.of(meetingId).filter { it.state != BookState.SKIPPED }.associateBy { it.contentKey }
         val wanted = readers?.byKey.orEmpty()
         val mine = readers?.keyOf(officer.userId)
-        val plans = reads.plans(rows.values.filter { it.state == BookState.READY }.map { it.id })
+        val wantedRows = wanted.keys.mapNotNull { rows[it] }
+        val plans = reads.plans(wantedRows.filter { it.state == BookState.READY || it.state == BookState.WAITING }.map { it.id })
+        val ready = wantedRows.filter { it.state == BookState.READY }
+        val copies = copyViews.progress(meetingId, readers, ready.associate { it.contentKey to it.id }, officer.userId)
         val books =
             wanted
-                .mapNotNull { (key, users) -> rows[key]?.let { version(it, users, officer, key == mine, plans[it.id]) } }
-                .sortedWith(compareByDescending<BookVersionResponse> { it.mine }.thenByDescending { it.readers })
+                .mapNotNull { (key, users) ->
+                    rows[key]?.let { version(it, users, officer, key == mine, plans[it.id], copies.byBook[it.id]) }
+                }.sortedWith(compareByDescending<BookVersionResponse> { it.mine }.thenByDescending { it.readers })
         val planning = wanted.keys.any { it !in rows }
+        val unavailable =
+            gaps.unavailable(ready.filter { it.unavailablePapers > 0 }.associate { it.id to plans.getValue(it.id) }, officer)
         return BookStatusResponse(
             meetingId = meetingId,
             revision = readers?.revision,
@@ -62,6 +70,13 @@ class BookStatusReads(
             planError = planError,
             mayCompile = officer.manages,
             mayPreview = !officer.recused,
+            copies = copies.overall,
+            copiesState = copies.state,
+            myCopyId = copies.mine,
+            waitingPapers = gaps.waitingPapers(wantedRows.filter { it.state == BookState.WAITING }.mapNotNull { plans[it.id] }),
+            unavailablePapers = unavailable.count,
+            unavailable = unavailable.readable,
+            pageCap = gaps.pageCap(),
             checkedAt = clock.instant(),
         )
     }
@@ -75,7 +90,8 @@ class BookStatusReads(
         access.requireUnrecused(officer)
         val key = keyOfReader(meetingId, userId) ?: throw notInAudience()
         val row = reads.of(meetingId).firstOrNull { it.contentKey == key && it.state != BookState.SKIPPED }
-        return BookAsResponse(userId, row?.id, row?.let { stateOf(it.state) } ?: BookStateView.PLANNING)
+        val (copy, versions) = copyViews.of(meetingId, officer, userId, row?.id)
+        return BookAsResponse(userId, row?.id, row?.let { stateOf(it.state) } ?: BookStateView.PLANNING, copy, versions)
     }
 
     /**
@@ -108,6 +124,7 @@ class BookStatusReads(
         officer: BookOfficer,
         mine: Boolean,
         plan: BookPlan?,
+        copies: CopyCountsResponse?,
     ): BookVersionResponse {
         val ready = row.state == BookState.READY
         return BookVersionResponse(
@@ -122,6 +139,7 @@ class BookStatusReads(
             error = row.error,
             mayOpen = ready && plan != null && officer.mayOpen(plan),
             mine = mine,
+            copies = copies?.takeIf { ready },
         )
     }
 

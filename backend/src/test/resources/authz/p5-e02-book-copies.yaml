@@ -1,0 +1,12 @@
+# Phase 5 E02 T3 the officers' copies and what changed (design E02 §4, §4.1; ADR-0078). Meeting, copy and user ids are
+# random here, so every subject allowed through is answered 404 before any role check. Every cell of design §4.1 on a real
+# meeting (the secretary, a recused secretary, the chair, the vice-chair without a chair, forums.manage, a member, a guest,
+# an item attendee, forum.read, an outsider) is BookCopyApiIT, with another tenant; a recused member, a recused secretary
+# and a recused chair the leak suites (COPY surface, officer probes). The status, the preview "as" and compile again keep
+# their E01 rows (p5-e01-book.yaml): E02 adds the copies to their answers. No endpoint here names an item in its path.
+epic: P5-E02
+endpoints:
+  # What changed in a revision: officers, titles within their own view, counts only for a recused officer; everyone else 404.
+  - { endpoint: "GET /api/v1/meetings/{meetingId}/book/changes", rule: signedIn, query: "revision=2" }
+  # A reader's copy: officers, their own or (recused from no item) someone's, while within the owner's view and their own.
+  - { endpoint: "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/content", rule: signedIn }

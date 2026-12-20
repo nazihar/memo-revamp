@@ -755,8 +755,65 @@ export type BookAsResponse = {
      * Their book; absent while it is not planned yet
      */
     bookId?: string | null;
+    /**
+     * Their copy of that book, once issued (E02)
+     */
+    copy?: CopyResponse | null;
     state?: 'PLANNING' | 'PENDING' | 'WAITING' | 'COMPILING' | 'READY' | 'FAILED';
     userId?: string;
+    /**
+     * Their older copies still within their view and the caller's, newest first (E02)
+     */
+    versions?: Array<CopyVersionResponse>;
+};
+
+/**
+ * Readers who moved from one book to another in a revision, and what changed for them
+ */
+export type BookChangeGroupResponse = {
+    /**
+     * The meeting's date, time, place or mode changed
+     */
+    details?: boolean;
+    /**
+     * Their previous book; absent for a first copy
+     */
+    fromBookId?: string | null;
+    /**
+     * The changed lines; absent for an officer recused from an item (counts only)
+     */
+    items?: Array<ChangedItemResponse> | null;
+    itemsChanged?: number;
+    /**
+     * How many readers made this move
+     */
+    readers?: number;
+    /**
+     * Lines no longer in the book (counted, never named)
+     */
+    removed?: number;
+    toBookId?: string;
+};
+
+/**
+ * What changed in a revision (E02 design §4): who got a new version of their book, and the lines that changed
+ */
+export type BookChangesResponse = {
+    /**
+     * Counts only: the caller is recused from an item of the meeting
+     */
+    countsOnly?: boolean;
+    groups?: Array<BookChangeGroupResponse>;
+    meetingId?: string;
+    /**
+     * People issued a new version of their book in this revision
+     */
+    newVersionFor?: number;
+    revision?: number;
+    /**
+     * Readers now whose book did not change in this revision
+     */
+    unchanged?: number;
 };
 
 /**
@@ -765,6 +822,11 @@ export type BookAsResponse = {
 export type BookStatusResponse = {
     books?: Array<BookVersionResponse>;
     checkedAt?: string;
+    /**
+     * The readers' copies of the READY books, together (E02)
+     */
+    copies?: CopyCountsResponse;
+    copiesState?: 'NONE' | 'MAKING' | 'READY' | 'PARTLY_FAILED';
     /**
      * The caller may ask for a compile again (secretaries and forums.manage)
      */
@@ -778,6 +840,14 @@ export type BookStatusResponse = {
      * The caller's own book, when they read the meeting
      */
     myBookId?: string | null;
+    /**
+     * The caller's own copy of their book now, once it is READY: "Open the book" opens it
+     */
+    myCopyId?: string | null;
+    /**
+     * The organisation's page cap per book (TOO_MANY_PAGES)
+     */
+    pageCap?: number;
     /**
      * Pages done over the wanted books
      */
@@ -795,6 +865,18 @@ export type BookStatusResponse = {
      */
     revision?: number | null;
     state?: 'NONE' | 'PLANNING' | 'WAITING' | 'COMPILING' | 'READY' | 'PARTLY_FAILED' | 'FAILED';
+    /**
+     * Those of them the caller may read, with their titles (the others are only counted)
+     */
+    unavailable?: Array<UnavailablePaperResponse>;
+    /**
+     * Papers the READY books show as "could not be included", counted once each
+     */
+    unavailablePapers?: number;
+    /**
+     * Papers of WAITING books still waiting for their PDF rendition
+     */
+    waitingPapers?: number;
 };
 
 /**
@@ -806,6 +888,10 @@ export type BookVersionResponse = {
      * The revision the book was first built for: kept across revisions that leave its plan unchanged
      */
     builtForRevision?: number;
+    /**
+     * Its readers' copies, once the book is READY (E02)
+     */
+    copies?: CopyCountsResponse | null;
     /**
      * Why the book FAILED: TOO_MANY_PAGES, TIME_LIMIT, SPOOL_FULL, GAVE_UP
      */
@@ -1221,6 +1307,23 @@ export type CopiesView = {
     memoVersion: number;
 };
 
+/**
+ * The copies wanted of READY books (E02 design §4): one per reader of the book, marked with their name
+ */
+export type CopyCountsResponse = {
+    failed?: number;
+    making?: number;
+    /**
+     * Waiting to be made, including copies not issued yet
+     */
+    pending?: number;
+    ready?: number;
+    /**
+     * Readers of READY books: each should have a copy
+     */
+    wanted?: number;
+};
+
 export type CopyRecipient = {
     id?: string;
     kind?: 'USER' | 'POSITION' | 'LIST';
@@ -1230,6 +1333,33 @@ export type CopyRecipient = {
 export type CopyReportResponse = {
     dropped: Array<PersonResponse>;
     skipped: Array<string>;
+};
+
+/**
+ * Someone's copy of their book now: its state and, once made, the code printed on it
+ */
+export type CopyResponse = {
+    /**
+     * The 8-character code printed on every page, once the copy is made
+     */
+    code?: string | null;
+    copyId?: string;
+    /**
+     * PENDING, MAKING, READY, FAILED or SKIPPED
+     */
+    state?: string;
+};
+
+/**
+ * An older copy of someone's book, still within their view and the caller's: it opens
+ */
+export type CopyVersionResponse = {
+    copyId?: string;
+    issuedAt?: string;
+    /**
+     * The revision its book was first built for, as printed on it
+     */
+    revision?: number;
 };
 
 export type CopyView = {
@@ -5940,6 +6070,14 @@ export type TypeCommitteeRef = {
 export type TypeCommitteesView = {
     committees: Array<TypeCommitteeRef>;
     restricted: number;
+};
+
+/**
+ * A paper a book shows as "could not be included" that the caller may read, with its title
+ */
+export type UnavailablePaperResponse = {
+    paperId?: string;
+    title?: string;
 };
 
 export type UnmetCondition = {
@@ -12043,6 +12181,26 @@ export type GetBookContentResponses = {
     200: unknown;
 };
 
+export type GetBookChangesData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query: {
+        revision: number;
+    };
+    url: '/api/v1/meetings/{meetingId}/book/changes';
+};
+
+export type GetBookChangesResponses = {
+    /**
+     * OK
+     */
+    200: BookChangesResponse;
+};
+
+export type GetBookChangesResponse = GetBookChangesResponses[keyof GetBookChangesResponses];
+
 export type CompileBookData = {
     body?: never;
     headers: {
@@ -12063,6 +12221,23 @@ export type CompileBookResponses = {
 };
 
 export type CompileBookResponse = CompileBookResponses[keyof CompileBookResponses];
+
+export type GetBookCopyContentData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        copyId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/content';
+};
+
+export type GetBookCopyContentResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
 
 export type GetMeetingCalendarFileData = {
     body?: never;

@@ -5,12 +5,14 @@ import com.memo.files.FileRenditions
 import com.memo.files.RenditionKind
 import com.memo.files.RenditionState
 import com.memo.files.internal.RenditionWorker
+import com.memo.jooq.tables.records.BookCopyRecord
 import com.memo.meeting.internal.DeclarationRow
 import com.memo.meeting.internal.DeclareInput
 import com.memo.meeting.internal.ItemChange
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.invite.InvitationScheduler
 import com.memo.testsupport.AppRoleJdbc
+import com.memo.testsupport.Audit
 import com.memo.testsupport.BookLeaks
 import com.memo.testsupport.Person
 import com.memo.testsupport.query
@@ -89,11 +91,14 @@ abstract class RecusalLeakFixture : RecusalFixture() {
      * sought, papers whose titles, file names, content and extracted text are canaries) and the four viewers and an observer
      * declare on them after revision 1; revision 2 then changes their papers and text. Without it (the twin) they are bare
      * lines and nobody declares. Both: another item's paper is replaced and an item added in revision 2, the notices of
-     * both revisions are sent, and the control asks to discuss [item].
+     * both revisions are sent, and the control asks to discuss [item]. With [firstCopies] (Phase 5 E02 T3) the books of
+     * revision 1 are compiled and every reader's copy made before anyone declares: the viewers' first copies hold the
+     * canaries, and must never be served again.
      */
     inner class Planted(
         val content: Boolean,
         days: Long = DAYS_AHEAD,
+        val firstCopies: Boolean = false,
     ) {
         val meeting: MeetingRow = meeting(days = days)
         val other = addItem(meeting, "Liquidity report")
@@ -122,6 +127,10 @@ abstract class RecusalLeakFixture : RecusalFixture() {
             publish(meeting)
             send(meeting, 1)
             (Viewer.entries.map { it.person() } + control).forEach { seen(it, 1) }
+            if (content && firstCopies) {
+                bookLeaks.compile(tenant.id, meeting.id)
+                bookLeaks.copies(tenant.id, meeting.id)
+            }
             if (content) declareAndRevise()
             replaceAs(secretary2, otherFile)
             addItem(meeting, "Capital plan")
@@ -157,6 +166,13 @@ abstract class RecusalLeakFixture : RecusalFixture() {
         val books: List<UUID> by lazy {
             bookLeaks.compile(tenant.id, meeting.id)
             bookLeaks.books(tenant.id, meeting.id)
+        }
+
+        /** Phase 5 E02 T3: the copies of the latest revision's books, made once after [books] (the COPY probes); every copy. */
+        val copies: List<BookCopyRecord> by lazy {
+            check(books.isNotEmpty())
+            bookLeaks.copies(tenant.id, meeting.id)
+            bookLeaks.copyRows(tenant.id, meeting.id)
         }
 
         val section: UUID get() = section(meeting, "Consent items")
@@ -441,6 +457,80 @@ abstract class RecusalLeakFixture : RecusalFixture() {
                 read("${base(p)}/books/$book/content", secretary.session).also { assertThat(it).hasStatus(HttpStatus.NOT_FOUND) }
             },
             "POST /api/v1/meetings/{meetingId}/book/compile" to { p -> send(HttpMethod.POST, "${base(p)}/compile", secretary) },
+        )
+    }
+
+    /**
+     * Phase 5 E02 T3, the readers' copies (COPY): nobody's copy of the latest revision holds a canary of theirs; their first
+     * copy (made before they declared, [Planted.firstCopies]) holds them, so no officer lists or opens it (the serving rule);
+     * a recused member gets 404 from what changed and every copy; a recused officer reads what changed as counts only and
+     * opens their own copy of the latest revision, never their first nor the control's; the stored summaries and the
+     * `book.copy.*` audit details hold no canary.
+     */
+    protected fun copyProbe(
+        p: Planted,
+        v: Viewer,
+    ) {
+        val person = v.person()
+        val base = "/api/v1/meetings/${p.meeting.id}/book"
+        val copies = p.copies.filter { it.state == "READY" }
+        val book = checkNotNull(bookLeaks.bookOf(tenant.id, p.meeting.id, person.id)) { "no book for $v" }
+        val current = copies.single { it.userId == person.id && it.bookId == book }
+        val text = bookLeaks.copyText(tenant.id, current)
+        canaries(person).forEach { assertThat(text).describedAs("a canary in $v's copy").doesNotContain(it) }
+        val first = copies.filter { it.userId == person.id && it.id != current.id }
+        if (p.firstCopies) assertThat(first).describedAs("$v's first copy").isNotEmpty()
+        val listed = read("$base/as/${person.id}", secretary2.session).json()["versions"].list().map { it["copyId"].asString() }
+        first.forEach { copy ->
+            assertThat(bookLeaks.copyText(tenant.id, copy)).describedAs("the control: $v's first copy").contains(CANARY_CONTENT)
+            assertThat(listed).describedAs("$v's first copy listed").doesNotContain(copy.id.toString())
+            assertThat(read("$base/copies/${copy.id}/content", secretary2.session)).hasStatus(HttpStatus.NOT_FOUND)
+        }
+        val changes = listOf(1, 2).map { read("$base/changes?revision=$it", person.session) }
+        if (v.officer) {
+            changes.forEach { answer ->
+                clean(person, answer)
+                assertThat(answer.json()["countsOnly"].asBoolean()).isTrue()
+                assertThat(answer.json()["groups"].list()).allSatisfy { assertThat(it.absent("items")).isTrue() }
+            }
+            assertThat(read("$base/copies/${current.id}/content", person.session)).hasStatusOk()
+            val ofControl = copies.single { it.userId == control.id && it.bookId == bookLeaks.bookOf(tenant.id, p.meeting.id, control.id) }
+            (first + ofControl).forEach { copy ->
+                val answer = read("$base/copies/${copy.id}/content", person.session)
+                assertThat(answer).describedAs("copy ${copy.id} to $v").hasStatus(HttpStatus.NOT_FOUND)
+                clean(person, answer, statusBelow = 500)
+            }
+        } else {
+            (changes + copies.map { read("$base/copies/${it.id}/content", person.session) }).forEach { answer ->
+                assertThat(answer).describedAs(answer.mvcResult.request.requestURI).hasStatus(HttpStatus.NOT_FOUND)
+                clean(person, answer, statusBelow = 500)
+            }
+        }
+        assertThat(bookLeaks.summaries(tenant.id, p.meeting.id)).allSatisfy { assertThat(it).doesNotContain("CANARY") }
+        assertThat(Audit.entries(tenant.id).filter { it.action.startsWith("book.copy") }).allSatisfy {
+            assertThat(it.canonical).doesNotContain("CANARY")
+        }
+    }
+
+    /**
+     * Phase 5 E02 T3, the copies' officer probes: the recused secretary reads what changed as counts only and finds the
+     * control's copy 404.
+     */
+    protected fun copyOfficerProbes(): Map<String, (Planted) -> MvcTestResult> {
+        val base = { p: Planted -> "/api/v1/meetings/${p.meeting.id}/book" }
+        return mapOf(
+            "GET /api/v1/meetings/{meetingId}/book/changes" to { p ->
+                check(p.copies.isNotEmpty())
+                read("${base(p)}/changes?revision=2", secretary.session).also {
+                    assertThat(it).hasStatusOk()
+                    assertThat(it.json()["countsOnly"].asBoolean()).isTrue()
+                }
+            },
+            "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/content" to { p ->
+                val book = bookLeaks.bookOf(tenant.id, p.meeting.id, control.id)
+                val copy = p.copies.single { it.userId == control.id && it.bookId == book && it.state == "READY" }
+                read("${base(p)}/copies/${copy.id}/content", secretary.session).also { assertThat(it).hasStatus(HttpStatus.NOT_FOUND) }
+            },
         )
     }
 

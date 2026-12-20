@@ -131,6 +131,36 @@ erDiagram
 
 The tables of other modules are referred to by id only (ADR-0006/0007).
 
+**Declarations: "stays but does not vote" (T2, as built; ADR-0062 and ADR-0064 amended):**
+
+```mermaid
+stateDiagram-v2
+  [*] --> RECUSED: declare LEAVE
+  [*] --> AWAITING_RULING: declare ASK_CHAIR or STAY_NO_VOTE
+  RECUSED --> AWAITING_RULING: intent ASK_CHAIR or STAY_NO_VOTE
+  AWAITING_RULING --> RECUSED: intent LEAVE / ruling LEAVE
+  AWAITING_RULING --> TAKING_PART: ruling TAKE_PART
+  AWAITING_RULING --> NOT_VOTING: ruling STAY_NO_VOTE
+  TAKING_PART --> NOT_VOTING: intent STAY_NO_VOTE (no ruling: it only narrows) / ruling STAY_NO_VOTE
+  TAKING_PART --> RECUSED: intent LEAVE / ruling LEAVE
+  NOT_VOTING --> RECUSED: intent LEAVE / ruling LEAVE
+  NOT_VOTING --> TAKING_PART: ruling TAKE_PART
+  RECUSED --> TAKING_PART: ruling TAKE_PART
+  RECUSED --> NOT_VOTING: ruling STAY_NO_VOTE
+  RECUSED --> WITHDRAWN: withdraw
+  AWAITING_RULING --> WITHDRAWN: withdraw
+  TAKING_PART --> WITHDRAWN: withdraw
+  NOT_VOTING --> WITHDRAWN: withdraw
+```
+
+- **Anything else is 409 `WRONG_STATE`:** a ruling to the state the declaration is in, any change to WITHDRAWN, and an intent that does not move it (ASK_CHAIR or STAY_NO_VOTE while AWAITING_RULING, ASK_CHAIR from TAKING_PART or NOT_VOTING). To change "ask the chair" into "stay without a vote" while waiting, the declarant leaves and asks again, or the chair rules it. The database guard (`meeting_declaration_guard`, V11) allows exactly these pairs; `DeclarationStayNoVoteIT` checks every pair against `DeclarationRules`.
+- **Papers:** NOT_VOTING is not effective (`DeclarationState.effective` is still RECUSED or AWAITING_RULING), so the papers are as for TAKING_PART. Awaiting the ruling they are withheld, as for ASK_CHAIR.
+- **`Recusals.notVoting(item)`:** the NOT_VOTING declarants on the item or its parent and the alternates standing in for them, minus anyone recused from it (recusal wins). `notVotingOfMeeting` gives it per item for the forecast.
+- **Quorum:** `QuorumPresence.notVoting` counts exactly as `recused` does: only with the rule's `recusedCount`. The live builder does not let an alternate stand in for a not-voting holder on that item. The forecast's `declared` counts recused and not-voting people together. Live and snapshot seats carry `notVoting` in the API. `QuorumSnapshotPresence.notVoting` is in the canonical form only when true, so Phase 4 snapshots re-hash unchanged (`QuorumSnapshotHashCompatIT`, golden rows in `golden/quorum/phase4-snapshots.json`).
+- **Carry-over to a later meeting:** a NOT_VOTING declaration carries as intent STAY_NO_VOTE, so it waits for that meeting's chair (AWAITING_RULING), as a TAKING_PART one does with ASK_CHAIR.
+- **Decisions and minutes:** `DecisionRules.voters` leaves NOT_VOTING seats out of the counts; naming one as dissenting or abstaining is 422 `NOT_VOTING_NAMED`. The declarations sentence reads "… and stayed for the discussion but did not vote."; the item tag `item.notVoting` reads "Ms S. Ali: present for the discussion; did not vote." from the decision's snapshot. `DeclarationChanged` gains `notVoting` (for T3's vote cancellation).
+- **Web (T2):** the new states and outcomes are shown wherever declarations are listed (register, officers' list, member line, notifications), with their Arabic. The controls to choose STAY_NO_VOTE or to rule it wait for the board screens (T8, T9); the ruling dialog offers LEAVE and TAKE_PART for a NOT_VOTING declaration.
+
 ## 2. Modules and events
 - **`voting` (new):** votes, ballots, the secret-ballot sealer, the circulation sweep, controllers. It depends on:
   - `forum`: `ForumPolicies.voting`, `PassRules`, `Quorum`, `ForumDirectory`;

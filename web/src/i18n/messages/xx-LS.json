@@ -46757,6 +46757,295 @@
       "value": " to be discussed separately?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingPage.book.changes.countsOnly": [
+    {
+      "type": 0,
+      "value": "You declared an interest in an item of this meeting, so only the numbers are shown.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.changes.details": [
+    {
+      "type": 0,
+      "value": "The meeting’s date, time, place or mode changed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.changes.failed": [
+    {
+      "type": 0,
+      "value": "What changed could not be read.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.changes.first": [
+    {
+      "type": 6,
+      "value": "readers",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ": their first copySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.changes.group": [
+    {
+      "type": 6,
+      "value": "readers",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 6,
+      "value": "items",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "no item changed"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " item changed"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " items changed"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.changes.line": [
+    {
+      "type": 0,
+      "value": "Item "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "changes"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.changes.lineTitled": [
+    {
+      "type": 0,
+      "value": "Item "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "changes"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.changes.reading": [
+    {
+      "type": 0,
+      "value": "Reading what changed…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.changes.removed": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " item no longer in the book"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " items no longer in the book"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.changes.title": [
+    {
+      "type": 0,
+      "value": "What changed in revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.changes.who": [
+    {
+      "type": 0,
+      "value": "New version for "
+    },
+    {
+      "type": 6,
+      "value": "changed",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 2,
+      "value": "unchanged",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " unchangedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingPage.book.compileAgain": [
     {
       "type": 0,
@@ -46812,10 +47101,220 @@
       "value": " doneSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingPage.book.copies.bar": [
+    {
+      "type": 0,
+      "value": "Copies madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.copies.failed": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " copy could not be made."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " copies could not be made."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.copies.making": [
+    {
+      "type": 0,
+      "value": "Making copies… "
+    },
+    {
+      "type": 1,
+      "value": "ready"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "wanted"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.copies.makingSaid": [
+    {
+      "type": 0,
+      "value": "Making the readers’ copies: "
+    },
+    {
+      "type": 2,
+      "value": "done",
+      "style": "percent"
+    },
+    {
+      "type": 0,
+      "value": " doneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.copies.mineMaking": [
+    {
+      "type": 0,
+      "value": "Your copy is being made. Until it is, Open the book opens the book without your name.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.copies.ready": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " copy made"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " copies made"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ", each marked with its reader’s nameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingPage.book.failed": [
     {
       "type": 0,
       "value": "The book could not be compiled.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.flag.added": [
+    {
+      "type": 0,
+      "value": "newSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.flag.moved": [
+    {
+      "type": 0,
+      "value": "moved from item "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.flag.nowInBook": [
+    {
+      "type": 0,
+      "value": "now in full, no longer a placeholderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.flag.nowPlaceholder": [
+    {
+      "type": 0,
+      "value": "now a placeholderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.flag.other": [
+    {
+      "type": 0,
+      "value": "changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.flag.paperAdded": [
+    {
+      "type": 0,
+      "value": "paper addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.flag.paperRemoved": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "a paper removed"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " papers removed"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.flag.paperReplaced": [
+    {
+      "type": 0,
+      "value": "paper replacedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.flag.retitled": [
+    {
+      "type": 0,
+      "value": "retitledSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingPage.book.none": [
@@ -46965,6 +47464,21 @@
       "value": "The book is longer than the organisation’s page limit.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingPage.book.reason.tooManyPagesCap": [
+    {
+      "type": 0,
+      "value": "The book is longer than the organisation’s limit of "
+    },
+    {
+      "type": 2,
+      "value": "cap",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " pages.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingPage.book.reason.tooManyViews": [
     {
       "type": 0,
@@ -47077,6 +47591,110 @@
     {
       "type": 0,
       "value": ": the book shows a page in its place.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.unavailableNamed": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " paper could not be included: "
+            },
+            {
+              "type": 1,
+              "value": "titles"
+            },
+            {
+              "type": 0,
+              "value": ". The book shows a page in its place."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " papers could not be included: "
+            },
+            {
+              "type": 1,
+              "value": "titles"
+            },
+            {
+              "type": 0,
+              "value": ". The book shows a page in their place."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.unavailableSome": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " paper could not be included, among them "
+            },
+            {
+              "type": 1,
+              "value": "titles"
+            },
+            {
+              "type": 0,
+              "value": ". The book shows a page in its place."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " papers could not be included, among them "
+            },
+            {
+              "type": 1,
+              "value": "titles"
+            },
+            {
+              "type": 0,
+              "value": ". The book shows a page in their place."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingPage.book.unchangedSince": [
@@ -47196,10 +47814,122 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingPage.book.viewerTitleAsPlain": [
+    {
+      "type": 0,
+      "value": "Board book · "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": " · as "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · their copy is not made yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.viewerTitleCopy": [
+    {
+      "type": 0,
+      "value": "Board book · "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": " · your copySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.viewerTitleCopyFor": [
+    {
+      "type": 0,
+      "value": "Copy for "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.viewerTitlePlain": [
+    {
+      "type": 0,
+      "value": "Board book · "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": " · not marked with a nameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingPage.book.waiting": [
     {
       "type": 0,
       "value": "Waiting for papers to finish converting. The book is compiled as soon as they are ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.waitingFor": [
+    {
+      "type": 0,
+      "value": "Waiting for "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " paper"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " papers"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " to finish converting. The book is compiled as soon as they are ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingPage.book.yours": [

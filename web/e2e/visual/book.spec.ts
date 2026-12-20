@@ -6,17 +6,20 @@ import { expect, test } from '../fixtures'
  * Visual regression (nightly) of the officers' "Board book" panel (Phase 5 E01 T5, design §6; taken in T6): the
  * Management Credit Committee's held "Monthly credit review" on its Agenda tab, for its secretary, with the book
  * compiling, ready (three versions for seven people, a paper that could not be included) and partly
- * failed (the reasons in words and Compile again); light/dark × LTR/RTL, and ready on a phone. The meeting's answers are
- * the committee pages' capture (`committees.json`); the book's status is fixed here; any other call answers 404.
+ * failed (the reasons in words and Compile again); with the readers' copies being made, and in revision 2 with "What
+ * changed" open (E02 T4); light/dark × LTR/RTL, and ready and what changed on a phone. The meeting's answers are the
+ * committee pages' capture (`committees.json`); the book's status and changes are fixed here; any other call answers 404.
  * Baselines are rendered on Linux in the Playwright container (web/e2e/README.md).
  */
 const MEETING = '01a22831-50a9-7353-b486-0bdbed836b0e'
 
+const EN = { title: 'Board book', changes: 'What changed in revision 2' }
+const AR = { title: 'كتاب المجلس', changes: 'ما الذي تغيّر في النسخة 2' }
 const variants = [
-  { name: 'light-ltr', theme: 'light', locale: 'en', title: 'Board book' },
-  { name: 'dark-ltr', theme: 'dark', locale: 'en', title: 'Board book' },
-  { name: 'light-rtl', theme: 'light', locale: 'ar', title: 'كتاب المجلس' },
-  { name: 'dark-rtl', theme: 'dark', locale: 'ar', title: 'كتاب المجلس' },
+  { name: 'light-ltr', theme: 'light', locale: 'en', ...EN },
+  { name: 'dark-ltr', theme: 'dark', locale: 'en', ...EN },
+  { name: 'light-rtl', theme: 'light', locale: 'ar', ...AR },
+  { name: 'dark-rtl', theme: 'dark', locale: 'ar', ...AR },
 ] as const
 
 interface Captured {
@@ -49,6 +52,44 @@ const base = {
   checkedAt: '2026-12-06T09:20:00Z',
 }
 
+const copies = (ready: number, wanted: number) => ({
+  wanted,
+  ready,
+  making: ready < wanted ? 1 : 0,
+  pending: Math.max(wanted - ready - 1, 0),
+  failed: 0,
+})
+
+const readyBooks = [
+  version({ mine: true }),
+  version({ bookId: 'b2', pages: 380, pagesDone: 380, pagesTotal: 380, readers: 2 }),
+  version({ bookId: 'b3', pages: 308, pagesDone: 308, pagesTotal: 308, readers: 1 }),
+]
+
+/** What changed in revision 2 (E02 T4): the paper of item 5 replaced for two readers, one new reader's first copy. */
+const changes = {
+  meetingId: MEETING,
+  revision: 2,
+  newVersionFor: 3,
+  unchanged: 4,
+  countsOnly: false,
+  groups: [
+    {
+      toBookId: 'b4',
+      fromBookId: 'b2',
+      readers: 2,
+      itemsChanged: 2,
+      items: [
+        { number: '5', title: 'Term loan, Delta Textiles', flags: ['PAPER_REPLACED'], papersRemoved: 0 },
+        { number: '9', title: null, flags: ['ADDED'], papersRemoved: 0 },
+      ],
+      removed: 1,
+      details: false,
+    },
+    { toBookId: 'b4', fromBookId: null, readers: 1, itemsChanged: 0, items: [], removed: 0, details: false },
+  ],
+}
+
 /** The book's status in each state shown. */
 const states = {
   compiling: {
@@ -79,6 +120,29 @@ const states = {
       version({ bookId: 'b2', state: 'FAILED', error: 'TOO_MANY_PAGES', pages: 308, pagesDone: 0, mayOpen: false }),
     ],
   },
+  // E02 T4: the readers' copies being made, the secretary's own not yet.
+  copies: {
+    ...base,
+    state: 'READY',
+    pagesDone: 1100,
+    pagesTotal: 1100,
+    books: readyBooks,
+    copiesState: 'MAKING',
+    copies: copies(4, 7),
+    myCopyId: null,
+  },
+  // E02 T4: revision 2, every copy made, "What changed" open.
+  changes: {
+    ...base,
+    revision: 2,
+    state: 'READY',
+    pagesDone: 1100,
+    pagesTotal: 1100,
+    books: readyBooks,
+    copiesState: 'READY',
+    copies: copies(7, 7),
+    myCopyId: 'c1',
+  },
 } as const
 
 async function setUp(page: Page, theme: string, locale: string, book: unknown) {
@@ -94,17 +158,27 @@ async function setUp(page: Page, theme: string, locale: string, book: unknown) {
   await page.route('**/api/v1/**', (route) => {
     const url = new URL(route.request().url())
     const path = url.pathname.replace(/^\/api\/v1/, '')
-    const json = path === `/meetings/${MEETING}/book` ? book : answers[path + url.search]
+    const json =
+      path === `/meetings/${MEETING}/book`
+        ? book
+        : path === `/meetings/${MEETING}/book/changes`
+          ? changes
+          : answers[path + url.search]
     return json === undefined
       ? route.fulfill({ status: 404, json: { status: 404, title: 'Not Found' } })
       : route.fulfill({ json })
   })
 }
 
-async function panelOf(page: Page, title: string) {
+async function panelOf(page: Page, title: string, changesTitle?: string) {
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
   const panel = page.getByRole('region', { name: title, exact: true })
   await expect(panel).toBeVisible()
+  if (changesTitle) {
+    // "What changed" open, its lines read.
+    await panel.getByText(changesTitle).click()
+    await expect(panel.getByRole('listitem').first()).toBeVisible()
+  }
   await page.waitForLoadState('networkidle')
   return panel
 }
@@ -114,7 +188,7 @@ for (const [state, book] of Object.entries(states)) {
     test(`the board book ${state} — ${variant.name}`, async ({ app, page }) => {
       await setUp(page, variant.theme, variant.locale, book)
       await app.visit(`/meetings/${MEETING}?tab=agenda`)
-      const panel = await panelOf(page, variant.title)
+      const panel = await panelOf(page, variant.title, state === 'changes' ? variant.changes : undefined)
       await expect(panel).toHaveScreenshot(`book-${state}-${variant.name}.png`)
     })
   }
@@ -128,5 +202,12 @@ test.describe('phone', () => {
     await app.visit(`/meetings/${MEETING}?tab=agenda`)
     const panel = await panelOf(page, 'Board book')
     await expect(panel).toHaveScreenshot('phone-book-ready.png')
+  })
+
+  test('what changed in the board book on a phone', async ({ app, page }) => {
+    await setUp(page, 'light', 'en', states.changes)
+    await app.visit(`/meetings/${MEETING}?tab=agenda`)
+    const panel = await panelOf(page, EN.title, EN.changes)
+    await expect(panel).toHaveScreenshot('phone-book-changes.png')
   })
 })

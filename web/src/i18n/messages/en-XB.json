@@ -80917,6 +80917,363 @@
       "value": "‬"
     }
   ],
+  "meetingPage.book.changes.countsOnly": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on pǝɔʅɐɹǝp ɐu ıuʇǝɹǝsʇ ıu ɐu ıʇǝɯ oɟ ʇɥıs ɯǝǝʇıuƃ, so ouʅʎ ʇɥǝ unɯqǝɹs ɐɹǝ sɥoʍu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.changes.details": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɯǝǝʇıuƃ’s pɐʇǝ, ʇıɯǝ, dʅɐɔǝ oɹ ɯopǝ ɔɥɐuƃǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.changes.failed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥɐʇ ɔɥɐuƃǝp ɔonʅp uoʇ qǝ ɹǝɐp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.changes.first": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "readers",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dǝɹsou"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dǝodʅǝ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ": ʇɥǝıɹ ɟıɹsʇ ɔodʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.changes.group": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "readers",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dǝɹsou"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dǝodʅǝ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 6,
+      "value": "items",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "uo ıʇǝɯ ɔɥɐuƃǝp"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ıʇǝɯ ɔɥɐuƃǝp"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ıʇǝɯs ɔɥɐuƃǝp"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.changes.line": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iʇǝɯ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "changes"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.changes.lineTitled": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iʇǝɯ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "changes"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.changes.reading": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɐpıuƃ ʍɥɐʇ ɔɥɐuƃǝp…"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.changes.removed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ıʇǝɯ uo ʅouƃǝɹ ıu ʇɥǝ qooʞ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ıʇǝɯs uo ʅouƃǝɹ ıu ʇɥǝ qooʞ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.changes.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥɐʇ ɔɥɐuƃǝp ıu ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.changes.who": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nǝʍ ʌǝɹsıou ɟoɹ "
+    },
+    {
+      "type": 6,
+      "value": "changed",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dǝɹsou"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dǝodʅǝ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 2,
+      "value": "unchanged",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " nuɔɥɐuƃǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "meetingPage.book.compileAgain": [
     {
       "type": 0,
@@ -81012,6 +81369,167 @@
       "value": "‬"
     }
   ],
+  "meetingPage.book.copies.bar": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodıǝs ɯɐpǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.copies.failed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɔodʎ ɔonʅp uoʇ qǝ ɯɐpǝ."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɔodıǝs ɔonʅp uoʇ qǝ ɯɐpǝ."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.copies.making": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐʞıuƃ ɔodıǝs… "
+    },
+    {
+      "type": 1,
+      "value": "ready"
+    },
+    {
+      "type": 0,
+      "value": " oɟ "
+    },
+    {
+      "type": 1,
+      "value": "wanted"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.copies.makingSaid": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐʞıuƃ ʇɥǝ ɹǝɐpǝɹs’ ɔodıǝs: "
+    },
+    {
+      "type": 2,
+      "value": "done",
+      "style": "percent"
+    },
+    {
+      "type": 0,
+      "value": " pouǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.copies.mineMaking": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ ɔodʎ ıs qǝıuƃ ɯɐpǝ. ∩uʇıʅ ıʇ ıs, Odǝu ʇɥǝ qooʞ odǝus ʇɥǝ qooʞ ʍıʇɥonʇ ʎonɹ uɐɯǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.copies.ready": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɔodʎ ɯɐpǝ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɔodıǝs ɯɐpǝ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ", ǝɐɔɥ ɯɐɹʞǝp ʍıʇɥ ıʇs ɹǝɐpǝɹ’s uɐɯǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "meetingPage.book.failed": [
     {
       "type": 0,
@@ -81020,6 +81538,159 @@
     {
       "type": 0,
       "value": "⊥ɥǝ qooʞ ɔonʅp uoʇ qǝ ɔoɯdıʅǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.flag.added": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "uǝʍ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.flag.moved": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ɯoʌǝp ɟɹoɯ ıʇǝɯ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.flag.nowInBook": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "uoʍ ıu ɟnʅʅ, uo ʅouƃǝɹ ɐ dʅɐɔǝɥoʅpǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.flag.nowPlaceholder": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "uoʍ ɐ dʅɐɔǝɥoʅpǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.flag.other": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ɔɥɐuƃǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.flag.paperAdded": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "dɐdǝɹ ɐppǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.flag.paperRemoved": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ɐ dɐdǝɹ ɹǝɯoʌǝp"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dɐdǝɹs ɹǝɯoʌǝp"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.flag.paperReplaced": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "dɐdǝɹ ɹǝdʅɐɔǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.flag.retitled": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ɹǝʇıʇʅǝp"
     },
     {
       "type": 0,
@@ -81273,6 +81944,29 @@
       "value": "‬"
     }
   ],
+  "meetingPage.book.reason.tooManyPagesCap": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ qooʞ ıs ʅouƃǝɹ ʇɥɐu ʇɥǝ oɹƃɐuısɐʇıou’s ʅıɯıʇ oɟ "
+    },
+    {
+      "type": 2,
+      "value": "cap",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " dɐƃǝs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "meetingPage.book.reason.tooManyViews": [
     {
       "type": 0,
@@ -81499,6 +82193,118 @@
       "value": "‬"
     }
   ],
+  "meetingPage.book.unavailableNamed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dɐdǝɹ ɔonʅp uoʇ qǝ ıuɔʅnpǝp: "
+            },
+            {
+              "type": 1,
+              "value": "titles"
+            },
+            {
+              "type": 0,
+              "value": ". ⊥ɥǝ qooʞ sɥoʍs ɐ dɐƃǝ ıu ıʇs dʅɐɔǝ."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dɐdǝɹs ɔonʅp uoʇ qǝ ıuɔʅnpǝp: "
+            },
+            {
+              "type": 1,
+              "value": "titles"
+            },
+            {
+              "type": 0,
+              "value": ". ⊥ɥǝ qooʞ sɥoʍs ɐ dɐƃǝ ıu ʇɥǝıɹ dʅɐɔǝ."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.unavailableSome": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dɐdǝɹ ɔonʅp uoʇ qǝ ıuɔʅnpǝp, ɐɯouƃ ʇɥǝɯ "
+            },
+            {
+              "type": 1,
+              "value": "titles"
+            },
+            {
+              "type": 0,
+              "value": ". ⊥ɥǝ qooʞ sɥoʍs ɐ dɐƃǝ ıu ıʇs dʅɐɔǝ."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dɐdǝɹs ɔonʅp uoʇ qǝ ıuɔʅnpǝp, ɐɯouƃ ʇɥǝɯ "
+            },
+            {
+              "type": 1,
+              "value": "titles"
+            },
+            {
+              "type": 0,
+              "value": ". ⊥ɥǝ qooʞ sɥoʍs ɐ dɐƃǝ ıu ʇɥǝıɹ dʅɐɔǝ."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "meetingPage.book.unchangedSince": [
     {
       "type": 0,
@@ -81632,6 +82438,106 @@
       "value": "‬"
     }
   ],
+  "meetingPage.book.viewerTitleAsPlain": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑoɐɹp qooʞ · "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": " · ɐs "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · ʇɥǝıɹ ɔodʎ ıs uoʇ ɯɐpǝ ʎǝʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.viewerTitleCopy": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑoɐɹp qooʞ · "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": " · ʎonɹ ɔodʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.viewerTitleCopyFor": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodʎ ɟoɹ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.viewerTitlePlain": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑoɐɹp qooʞ · "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": " · uoʇ ɯɐɹʞǝp ʍıʇɥ ɐ uɐɯǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "meetingPage.book.waiting": [
     {
       "type": 0,
@@ -81640,6 +82546,54 @@
     {
       "type": 0,
       "value": "Mɐıʇıuƃ ɟoɹ dɐdǝɹs ʇo ɟıuısɥ ɔouʌǝɹʇıuƃ. ⊥ɥǝ qooʞ ıs ɔoɯdıʅǝp ɐs soou ɐs ʇɥǝʎ ɐɹǝ ɹǝɐpʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.waitingFor": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɐıʇıuƃ ɟoɹ "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dɐdǝɹ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dɐdǝɹs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ʇo ɟıuısɥ ɔouʌǝɹʇıuƃ. ⊥ɥǝ qooʞ ıs ɔoɯdıʅǝp ɐs soou ɐs ʇɥǝʎ ɐɹǝ ɹǝɐpʎ."
     },
     {
       "type": 0,

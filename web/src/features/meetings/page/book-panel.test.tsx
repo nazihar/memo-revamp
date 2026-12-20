@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
+  BookChangesResponse,
   BookStatusResponse,
   BookVersionResponse,
   MeetingResponse,
@@ -162,15 +163,29 @@ const failed: BookStatusResponse = {
   books: [version({ bookId: 'b1', mine: true, state: 'FAILED', error: 'TOO_MANY_PAGES', mayOpen: false })],
 }
 
+const copiesOf = (ready: number, wanted: number, failed = 0) => ({
+  wanted,
+  ready,
+  making: wanted - ready - failed > 0 ? 1 : 0,
+  pending: Math.max(wanted - ready - failed - 1, 0),
+  failed,
+})
+
 interface Calls {
   book: number
   compiled: { key: string | null }[]
   as: string[]
+  changes?: string[]
 }
 
 function handlers(
   answers: BookStatusResponse[] | null,
-  options: { meeting?: MeetingResponse; calls?: Calls; compile?: () => Response } = {},
+  options: {
+    meeting?: MeetingResponse
+    calls?: Calls
+    compile?: () => Response
+    changes?: BookChangesResponse
+  } = {},
 ) {
   const calls = options.calls ?? { book: 0, compiled: [], as: [] }
   return [
@@ -203,13 +218,21 @@ function handlers(
       if (!answers) return HttpResponse.json({ status: 404, title: 'Not Found' }, { status: 404 })
       return HttpResponse.json<BookStatusResponse>(answers[Math.min(calls.book - 1, answers.length - 1)] ?? ready)
     }),
+    http.get(`${API}/meetings/m1/book/changes`, ({ request }) => {
+      calls.changes?.push(new URL(request.url).searchParams.get('revision') ?? '')
+      return options.changes
+        ? HttpResponse.json<BookChangesResponse>(options.changes)
+        : HttpResponse.json({ status: 404, title: 'Not Found' }, { status: 404 })
+    }),
     http.get(`${API}/meetings/m1/book/as/:userId`, ({ params }) => {
       const userId = String(params.userId)
       calls.as.push(userId)
       if (userId === 'u3') {
         return HttpResponse.json({ status: 403, title: 'Forbidden', reason: 'RECUSED' }, { status: 403 })
       }
-      return HttpResponse.json({ userId, bookId: 'b2', state: 'READY' })
+      // N. Hossain's copy is made (E02); A. Director's is not yet.
+      const copy = userId === 'u5' ? { copyId: 'c5', state: 'READY', code: '7F3KQ2QD' } : null
+      return HttpResponse.json({ userId, bookId: 'b2', state: 'READY', copy, versions: [] })
     }),
     http.post(`${API}/meetings/m1/book/compile`, ({ request }) => {
       calls.compiled.push({ key: request.headers.get('Idempotency-Key') })
@@ -369,14 +392,15 @@ describe('the Board book panel (Phase 5 E01 T5)', () => {
 
   it('opens the book in the viewer with its outline, moves to an entry, and Back returns to the meeting', async () => {
     const user = userEvent.setup()
-    server.use(...handlers([ready]))
+    server.use(...handlers([{ ...ready, copiesState: 'READY', copies: copiesOf(15, 15), myCopyId: 'c1' }]))
     const { container } = renderRoute('/meetings/m1')
 
+    // The officer's own copy, their name on every page (E02 T4).
     const open = within(await panel()).getByRole('button', { name: 'Open the book' })
     await user.click(open)
-    const viewer = await screen.findByRole('dialog', { name: 'Board book · BRC 3/2026' })
+    const viewer = await screen.findByRole('dialog', { name: 'Board book · BRC 3/2026 · your copy' })
     expect(await within(viewer).findByText('1 / 40')).toBeInTheDocument()
-    expect(pdf.urls).toEqual(['/api/v1/meetings/m1/book/books/b1/content'])
+    expect(pdf.urls).toEqual(['/api/v1/meetings/m1/book/copies/c1/content'])
     // The outline beside the pages, open on desktop.
     const contents = await within(viewer).findByRole('navigation', { name: 'Bookmarks' })
     expect(within(viewer).getByRole('button', { name: 'Bookmarks' })).toHaveAttribute('aria-expanded', 'true')
@@ -411,7 +435,9 @@ describe('the Board book panel (Phase 5 E01 T5)', () => {
     renderRoute('/meetings/m1')
 
     await user.click(within(await panel()).getByRole('button', { name: 'Open the book' }))
-    const viewer = await screen.findByRole('dialog', { name: 'Board book · BRC 3/2026' })
+    // No copy of their own yet: the book without a name, said so (E02 T4).
+    const viewer = await screen.findByRole('dialog', { name: 'Board book · BRC 3/2026 · not marked with a name' })
+    expect(pdf.urls).toEqual(['/api/v1/meetings/m1/book/books/b1/content'])
     const toggle = await within(viewer).findByRole('button', { name: 'Bookmarks' })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(within(viewer).queryByRole('navigation', { name: 'Bookmarks' })).toBeNull()
@@ -444,13 +470,220 @@ describe('the Board book panel (Phase 5 E01 T5)', () => {
     await user.click(within(dialog).getByRole('combobox', { name: /Person/ }))
     await user.click(await screen.findByRole('option', { name: 'N. Hossain' }))
     await user.click(within(dialog).getByRole('button', { name: 'Open their book' }))
-    const viewer = await screen.findByRole('dialog', { name: 'Board book · BRC 3/2026 · as N. Hossain' })
+    // Their copy is made: it opens, "Copy for" them (E02 T4).
+    const viewer = await screen.findByRole('dialog', { name: 'Copy for N. Hossain · BRC 3/2026' })
     expect(await within(viewer).findByText('1 / 40')).toBeInTheDocument()
-    expect(pdf.urls).toEqual(['/api/v1/meetings/m1/book/books/b2/content?as=u5'])
+    expect(pdf.urls).toEqual(['/api/v1/meetings/m1/book/copies/c5/content'])
     expect(calls.as).toEqual(['u3', 'u5', 'u5'])
     await user.keyboard('{Escape}')
     await waitFor(() => {
       expect(see).toHaveFocus()
     })
+
+    // Their copy is not made yet: their book as them, said so.
+    await user.click(see)
+    dialog = await screen.findByRole('dialog', { name: 'See someone’s book' })
+    await user.click(within(dialog).getByRole('combobox', { name: /Person/ }))
+    await user.click(await screen.findByRole('option', { name: 'A. Director' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Open their book' }))
+    const plain = await screen.findByRole('dialog', {
+      name: 'Board book · BRC 3/2026 · as A. Director · their copy is not made yet',
+    })
+    expect(await within(plain).findByText('1 / 40')).toBeInTheDocument()
+    expect(pdf.urls.at(-1)).toBe('/api/v1/meetings/m1/book/books/b2/content?as=u2')
+    await expectNoA11yViolations(container.ownerDocument.body)
+  }, 20_000)
+})
+
+/**
+ * E02 T4 (design §6): the readers' copies on the panel, what changed in a revision, and E01's missing words (the
+ * waiting papers' count, the titles of papers that could not be included, the page cap's number).
+ */
+describe('the Board book panel’s copies and what changed (Phase 5 E02 T4)', () => {
+  const making: BookStatusResponse = { ...ready, copiesState: 'MAKING', copies: copiesOf(9, 15), myCopyId: null }
+  const made: BookStatusResponse = { ...ready, copiesState: 'READY', copies: copiesOf(15, 15), myCopyId: 'c1' }
+
+  it('asks again every 2 s while copies are made, and not once they are', () => {
+    expect(pollEvery('READY', 'MAKING')).toBe(POLL_BUSY_MS)
+    expect(pollEvery('PARTLY_FAILED', 'MAKING')).toBe(POLL_BUSY_MS)
+    for (const copies of ['NONE', 'READY', 'PARTLY_FAILED', undefined] as const) {
+      expect(pollEvery('READY', copies)).toBe(false)
+    }
+  })
+
+  it('shows the copies being made, announced, and turns to every copy made without a reload', async () => {
+    const calls: Calls = { book: 0, compiled: [], as: [] }
+    server.use(...handlers([making, made], { calls }))
+    const { container } = renderRoute('/meetings/m1')
+
+    const card = await panel()
+    expect(card).toHaveTextContent('Making copies… 9 of 15')
+    const bar = within(card).getByRole('progressbar', { name: 'Copies made' })
+    expect(bar).toHaveAttribute('aria-valuenow', '9')
+    expect(bar).toHaveAttribute('aria-valuemax', '15')
+    expect(within(card).getByText('Making the readers’ copies: 50% done')).toHaveAttribute('role', 'status')
+    // Until their own copy is made, Open the book opens the book without their name.
+    expect(card).toHaveTextContent(
+      'Your copy is being made. Until it is, Open the book opens the book without your name.',
+    )
+    await expectNoA11yViolations(container)
+
+    await waitFor(
+      () => {
+        expect(card).toHaveTextContent('15 copies made, each marked with its reader’s name')
+      },
+      { timeout: 8000 },
+    )
+    expect(within(card).queryByRole('progressbar')).toBeNull()
+    expect(card).not.toHaveTextContent('Your copy is being made')
+    await expectNoA11yViolations(container)
+    const asked = calls.book
+    await act(() => new Promise((resolve) => setTimeout(resolve, 2500)))
+    expect(calls.book).toBe(asked)
+  }, 20_000)
+
+  it('says the copies that could not be made, with Compile again for a secretary', async () => {
+    const user = userEvent.setup()
+    const calls: Calls = { book: 0, compiled: [], as: [] }
+    server.use(
+      ...handlers([{ ...made, copiesState: 'PARTLY_FAILED', copies: copiesOf(14, 15, 1) }], {
+        calls,
+        compile: () => HttpResponse.json<BookStatusResponse>(making, { status: 202 }),
+      }),
+    )
+    const { container } = renderRoute('/meetings/m1')
+
+    const card = await panel()
+    expect(card).toHaveTextContent('14 copies made, each marked with its reader’s name')
+    expect(card).toHaveTextContent('1 copy could not be made.')
+    expect(card).not.toHaveTextContent('could not be compiled')
+    await expectNoA11yViolations(container)
+    await user.click(within(card).getByRole('button', { name: 'Compile again' }))
+    expect(await within(card).findByText('Making copies… 9 of 15')).toBeInTheDocument()
+    expect(calls.compiled).toHaveLength(1)
+  }, 20_000)
+
+  it('says how many papers it waits for, names the papers that could not be included, and gives the page cap', async () => {
+    const cases: [BookStatusResponse, string][] = [
+      [
+        { ...ready, state: 'WAITING', waitingPapers: 2, books: [version({ state: 'WAITING', mayOpen: false })] },
+        'Waiting for 2 papers to finish converting. The book is compiled as soon as they are ready.',
+      ],
+      [
+        {
+          ...ready,
+          unavailablePapers: 1,
+          unavailable: [{ paperId: 'p1', title: 'Credit memo CR/2026/0142' }],
+        },
+        '1 paper could not be included: Credit memo CR/2026/0142. The book shows a page in its place.',
+      ],
+      [
+        {
+          ...ready,
+          unavailablePapers: 3,
+          unavailable: [
+            { paperId: 'p1', title: 'Credit memo' },
+            { paperId: 'p2', title: 'Site visit' },
+          ],
+        },
+        '3 papers could not be included, among them Credit memo and Site visit. The book shows a page in their place.',
+      ],
+      // A paper the officer may not read is counted, not named.
+      [{ ...ready, unavailablePapers: 2, unavailable: [] }, '2 papers could not be included: the book shows a page'],
+      [{ ...failed, pageCap: 3000 }, 'The book is longer than the organisation’s limit of 3,000 pages.'],
+    ]
+    for (const [status, words] of cases) {
+      server.use(...handlers([status]))
+      const view = renderRoute('/meetings/m1')
+      expect((await panel()).textContent.replace(/\s+/g, ' ')).toContain(words)
+      await expectNoA11yViolations(view.container)
+      view.unmount()
+    }
+  }, 40_000)
+
+  it('shows what changed in revision 2 once opened, with titles, and the numbers only to a recused officer', async () => {
+    const user = userEvent.setup()
+    const calls: Calls = { book: 0, compiled: [], as: [], changes: [] }
+    const changes: BookChangesResponse = {
+      meetingId: 'm1',
+      revision: 2,
+      newVersionFor: 4,
+      unchanged: 11,
+      countsOnly: false,
+      groups: [
+        {
+          toBookId: 'b4',
+          fromBookId: 'b2',
+          readers: 2,
+          itemsChanged: 3,
+          items: [
+            { number: '5', title: 'Term loan, Delta Textiles', flags: ['PAPER_REPLACED'], papersRemoved: 0 },
+            { number: '9', title: null, flags: ['ADDED'], papersRemoved: 0 },
+            { number: '7', oldNumber: '6', title: null, flags: ['MOVED', 'PAPER_REMOVED'], papersRemoved: 2 },
+          ],
+          removed: 1,
+          details: true,
+        },
+        { toBookId: 'b5', fromBookId: null, readers: 2, itemsChanged: 0, items: [], removed: 0, details: false },
+      ],
+    }
+    const revision2: BookStatusResponse = { ...made, revision: 2 }
+    server.use(...handlers([revision2], { calls, changes }))
+    const { container } = renderRoute('/meetings/m1')
+
+    const card = await panel()
+    const summary = within(card).getByText('What changed in revision 2')
+    // Read only once opened.
+    expect(calls.changes).toEqual([])
+    await user.click(summary)
+    expect(await within(card).findByText('New version for 4 people · 11 unchanged')).toBeInTheDocument()
+    expect(calls.changes).toEqual(['2'])
+    const groups = within(card)
+      .getAllByRole('listitem')
+      .map((li) => li.textContent)
+    expect(groups).toEqual(
+      expect.arrayContaining([
+        'Item 5 · Term loan, Delta Textiles: paper replaced',
+        'Item 9: new',
+        'Item 7: moved from item 6 and 2 papers removed',
+        '1 item no longer in the book',
+        'The meeting’s date, time, place or mode changed.',
+        '2 people: their first copy',
+      ]),
+    )
+    expect(card).toHaveTextContent('2 people: 3 items changed')
+    await expectNoA11yViolations(container)
+  }, 20_000)
+
+  it('gives a recused officer what changed as numbers only', async () => {
+    const user = userEvent.setup()
+    const changes: BookChangesResponse = {
+      meetingId: 'm1',
+      revision: 2,
+      newVersionFor: 2,
+      unchanged: 13,
+      countsOnly: true,
+      groups: [
+        { toBookId: 'b4', fromBookId: 'b2', readers: 2, itemsChanged: 1, items: null, removed: 0, details: false },
+      ],
+    }
+    server.use(...handlers([{ ...made, revision: 2, mayPreview: false }], { changes }))
+    renderRoute('/meetings/m1')
+    const card = await panel()
+    await user.click(within(card).getByText('What changed in revision 2'))
+    expect(await within(card).findByText('New version for 2 people · 13 unchanged')).toBeInTheDocument()
+    expect(card).toHaveTextContent(
+      'You declared an interest in an item of this meeting, so only the numbers are shown.',
+    )
+    expect(card).toHaveTextContent('2 people: 1 item changed')
+    expect(card).not.toHaveTextContent('Item ')
+  }, 20_000)
+
+  it('has no What changed for the first revision', async () => {
+    server.use(...handlers([made]))
+    renderRoute('/meetings/m1')
+    const card = await panel()
+    expect(card).toHaveTextContent('15 copies made')
+    expect(within(card).queryByText(/What changed/)).toBeNull()
   }, 20_000)
 })

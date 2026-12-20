@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
-import { BookOpen, RotateCcw, Users } from 'lucide-react'
+import { BookOpen, ChevronDown, RotateCcw, Users } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import {
@@ -9,7 +9,12 @@ import {
   listForumMembersOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
 import { compileBook, getBookAs } from '@/api/generated/sdk.gen'
-import type { BookStatusResponse, MeetingResponse } from '@/api/generated/types.gen'
+import type {
+  BookChangedItemResponse,
+  BookChangesResponse,
+  BookStatusResponse,
+  MeetingResponse,
+} from '@/api/generated/types.gen'
 import { isProblem, PROBLEM } from '@/api/http'
 import { DocViewer, type Opening } from '@/components/doc-viewer/DocViewer'
 import { SectionError } from '@/components/page/States'
@@ -23,7 +28,19 @@ import { newIdempotencyKey } from '@/lib/idempotency'
 import { audienceOf } from '../agenda/audience'
 import { meetingName } from '../shared'
 import { bk, bkv } from './book-messages'
-import { bookUrl, described, notFound, openable, openAs, useBookStatus, type BookState } from './book'
+import {
+  bookUrl,
+  copyUrl,
+  described,
+  notFound,
+  openable,
+  openAs,
+  useBookChanges,
+  useBookStatus,
+  type BookState,
+  type CopiesState,
+  type OpenedAs,
+} from './book'
 import { keepTab } from './search'
 
 const BUTTON = 'max-sm:min-h-11'
@@ -40,6 +57,9 @@ function reasons(intl: IntlShape, status: BookStatusResponse): string[] {
   const said = (code: string) => {
     switch (code) {
       case 'TOO_MANY_PAGES':
+        return status.pageCap
+          ? intl.formatMessage(bkv.tooManyPages, { cap: status.pageCap })
+          : intl.formatMessage(bk[code])
       case 'TIME_LIMIT':
       case 'SPOOL_FULL':
       case 'GAVE_UP':
@@ -105,6 +125,9 @@ export default function BookPanel({ meeting }: { meeting: MeetingResponse }) {
   const ready = state === 'READY' || state === 'PARTLY_FAILED'
   const people = (s.books ?? []).reduce((sum, b) => sum + (b.readers ?? 0), 0)
   const line = stateLine(intl, s, state, book?.pages ?? 0)
+  const copies = ready ? (s.copiesState ?? 'NONE') : 'NONE'
+  const copiesFailed = copies === 'PARTLY_FAILED' ? (s.copies?.failed ?? 0) : 0
+  const unavailable = unavailableLine(intl, s, book?.unavailablePapers ?? 0)
   return (
     <>
       <CardFrame
@@ -126,12 +149,19 @@ export default function BookPanel({ meeting }: { meeting: MeetingResponse }) {
               <p>{intl.formatMessage(bkv.unchangedSince, { revision: book.builtForRevision })}</p>
             ) : null}
             <p>{intl.formatMessage(bkv.versions, { books: s.books?.length ?? 0, people })}</p>
-            {book?.unavailablePapers ? (
-              <p>{intl.formatMessage(bkv.unavailable, { count: book.unavailablePapers })}</p>
-            ) : null}
+            {unavailable ? <p>{unavailable}</p> : null}
           </div>
         ) : null}
-        {FAILED.has(state) ? <Failure status={s} state={state} meetingId={meeting.id} /> : null}
+        {copies === 'NONE' ? null : <Copies status={s} state={copies} />}
+        {copies === 'MAKING' && s.myBookId && !s.myCopyId ? (
+          <p className="text-text-2">{intl.formatMessage(bk.myCopyMaking)}</p>
+        ) : null}
+        {FAILED.has(state) || copiesFailed ? (
+          <Failure status={s} state={state} copiesFailed={copiesFailed} meetingId={meeting.id} />
+        ) : null}
+        {ready && (s.revision ?? 0) > 1 ? (
+          <BookChanges key={s.revision} meetingId={meeting.id} revision={s.revision ?? 0} />
+        ) : null}
         {toOpen?.bookId || (ready && s.mayPreview) ? (
           <div className="flex flex-wrap gap-2">
             {toOpen?.bookId ? (
@@ -140,7 +170,8 @@ export default function BookPanel({ meeting }: { meeting: MeetingResponse }) {
                 variant="outline"
                 className={BUTTON}
                 onClick={() => {
-                  if (toOpen.bookId) viewer.open({ book: toOpen.bookId })
+                  if (s.myCopyId) viewer.open({ copy: s.myCopyId })
+                  else if (toOpen.bookId) viewer.open({ book: toOpen.bookId })
                 }}
               >
                 <BookOpen aria-hidden="true" />
@@ -190,7 +221,9 @@ function stateLine(intl: IntlShape, s: BookStatusResponse, state: BookState, pag
     case 'COMPILING':
       return intl.formatMessage(bkv.compiling, { done: s.pagesDone ?? 0, total: s.pagesTotal ?? 0 })
     case 'WAITING':
-      return intl.formatMessage(bk.waiting)
+      return s.waitingPapers
+        ? intl.formatMessage(bkv.waitingFor, { count: s.waitingPapers })
+        : intl.formatMessage(bk.waiting)
     case 'FAILED':
       return intl.formatMessage(bk.failed)
     case 'READY':
@@ -199,22 +232,55 @@ function stateLine(intl: IntlShape, s: BookStatusResponse, state: BookState, pag
   }
 }
 
+/**
+ * The papers that could not be included (E02 T4): their titles when the officer may read them (the server names only
+ * those), else the count; [fallback] is the described version's count when the status has none.
+ */
+function unavailableLine(intl: IntlShape, s: BookStatusResponse, fallback: number): string | undefined {
+  const count = s.unavailablePapers ?? fallback
+  if (!count) return undefined
+  const titles = (s.unavailable ?? []).map((p) => p.title).filter((t): t is string => Boolean(t))
+  if (!titles.length) return intl.formatMessage(bkv.unavailable, { count })
+  const list = intl.formatList(titles, { type: 'conjunction' })
+  return intl.formatMessage(titles.length >= count ? bkv.unavailableNamed : bkv.unavailableSome, {
+    count,
+    titles: list,
+  })
+}
+
 /** What screen readers hear: the state line, with the progress by quarters while compiling (not every 2 s). */
 function said(intl: IntlShape, s: BookStatusResponse, state: BookState, line: string): string {
   if (state !== 'COMPILING') return line
-  const total = s.pagesTotal ?? 0
-  const quarter = total > 0 ? Math.floor(((s.pagesDone ?? 0) / total) * 4) / 4 : 0
-  return intl.formatMessage(bkv.compilingSaid, { done: quarter })
+  return intl.formatMessage(bkv.compilingSaid, { done: quarterOf(s.pagesDone ?? 0, s.pagesTotal ?? 0) })
 }
 
-/** The compile's progress over every wanted version, named by the panel's title. */
-function Progress({ labelledBy, done, total }: { labelledBy: string; done: number; total: number }) {
+/** A quarter of the way, for what screen readers hear (not every 2 s). */
+function quarterOf(done: number, total: number): number {
+  return total > 0 ? Math.floor((Math.min(Math.max(done, 0), total) / total) * 4) / 4 : 0
+}
+
+/**
+ * A progress bar: the compile's over every wanted version, named by the panel's title ([labelledBy]), or the copies'
+ * ([label]).
+ */
+function Progress({
+  labelledBy,
+  label,
+  done,
+  total,
+}: {
+  labelledBy?: string
+  label?: string
+  done: number
+  total: number
+}) {
   const max = Math.max(total, 1)
   const now = Math.min(Math.max(done, 0), max)
   return (
     <div
       role="progressbar"
       aria-labelledby={labelledBy}
+      aria-label={label}
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={now}
@@ -225,8 +291,47 @@ function Progress({ labelledBy, done, total }: { labelledBy: string; done: numbe
   )
 }
 
-/** The failure in words and, for secretaries, Compile again; a refusal is said here, never in a toast. */
-function Failure({ status: s, state, meetingId }: { status: BookStatusResponse; state: BookState; meetingId: string }) {
+/**
+ * The readers' copies of the READY books (E02 T4, design §6): "Making copies… 9 of 15" with a progress bar while they
+ * are made (screen readers hear it by quarters), then "15 copies made, each marked with its reader's name". The copies
+ * that could not be made are said by [Failure], with Compile again.
+ */
+function Copies({ status: s, state }: { status: BookStatusResponse; state: CopiesState }) {
+  const intl = useIntl()
+  const ready = s.copies?.ready ?? 0
+  const wanted = s.copies?.wanted ?? 0
+  const making = state === 'MAKING'
+  const line = making
+    ? intl.formatMessage(bkv.copiesMaking, { ready, wanted })
+    : ready
+      ? intl.formatMessage(bkv.copiesReady, { count: ready })
+      : undefined
+  return (
+    <div className="flex flex-col gap-1.5">
+      {line ? <p className="text-text-2">{line}</p> : null}
+      {making ? <Progress label={intl.formatMessage(bk.copiesBar)} done={ready} total={wanted} /> : null}
+      <p role="status" className="sr-only">
+        {making ? intl.formatMessage(bkv.copiesMakingSaid, { done: quarterOf(ready, wanted) }) : line}
+      </p>
+    </div>
+  )
+}
+
+/**
+ * The failure in words and, for secretaries, Compile again (which also makes again the [copiesFailed] copies that could
+ * not be made); a refusal is said here, never in a toast.
+ */
+function Failure({
+  status: s,
+  state,
+  copiesFailed,
+  meetingId,
+}: {
+  status: BookStatusResponse
+  state: BookState
+  copiesFailed: number
+  meetingId: string
+}) {
   const intl = useIntl()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -255,11 +360,16 @@ function Failure({ status: s, state, meetingId }: { status: BookStatusResponse; 
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-0.5">
         {state === 'PARTLY_FAILED' ? <p>{intl.formatMessage(bkv.partlyFailed, { failed })}</p> : null}
-        {reasons(intl, s).map((r) => (
-          <p key={r} className="text-status-danger-fg">
-            {r}
-          </p>
-        ))}
+        {FAILED.has(state)
+          ? reasons(intl, s).map((r) => (
+              <p key={r} className="text-status-danger-fg">
+                {r}
+              </p>
+            ))
+          : null}
+        {copiesFailed ? (
+          <p className="text-status-danger-fg">{intl.formatMessage(bkv.copiesFailed, { count: copiesFailed })}</p>
+        ) : null}
       </div>
       {s.mayCompile ? (
         <Button variant="outline" className={`${BUTTON} w-fit`} disabled={busy} onClick={() => void compile()}>
@@ -273,6 +383,132 @@ function Failure({ status: s, state, meetingId }: { status: BookStatusResponse; 
         </p>
       ) : null}
     </div>
+  )
+}
+
+/** A changed line's flags in words: "paper replaced, moved from item 4". */
+function flagWords(intl: IntlShape, item: BookChangedItemResponse): string {
+  const words = (item.flags ?? []).map((flag) => {
+    switch (flag) {
+      case 'ADDED':
+        return intl.formatMessage(bk.flagAdded)
+      case 'NOW_IN_BOOK':
+        return intl.formatMessage(bk.flagNowInBook)
+      case 'NOW_PLACEHOLDER':
+        return intl.formatMessage(bk.flagNowPlaceholder)
+      case 'RETITLED':
+        return intl.formatMessage(bk.flagRetitled)
+      case 'MOVED':
+        return item.oldNumber
+          ? intl.formatMessage(bkv.flagMoved, { number: item.oldNumber })
+          : intl.formatMessage(bk.flagOther)
+      case 'PAPER_ADDED':
+        return intl.formatMessage(bk.flagPaperAdded)
+      case 'PAPER_REPLACED':
+        return intl.formatMessage(bk.flagPaperReplaced)
+      case 'PAPER_REMOVED':
+        return intl.formatMessage(bkv.flagPaperRemoved, { count: Math.max(item.papersRemoved ?? 1, 1) })
+      default:
+        return intl.formatMessage(bk.flagOther)
+    }
+  })
+  const said = [...new Set(words)]
+  return intl.formatList(said.length ? said : [intl.formatMessage(bk.flagOther)], { type: 'conjunction' })
+}
+
+/**
+ * "What changed in revision n" (E02 T4, design §6), a disclosure read once it is opened: who got a new version of their
+ * book and how many did not, then each group of readers who moved to the same book with its changed lines ("Item 5 ·
+ * Term loan: paper replaced"; titles only where the server gives them), the lines gone (counted) and a change of the
+ * meeting's details. An officer recused from an item gets the numbers only.
+ */
+function BookChanges({ meetingId, revision }: { meetingId: string; revision: number }) {
+  const intl = useIntl()
+  const [open, setOpen] = useState(false)
+  const changes = useBookChanges(meetingId, revision, open)
+  return (
+    <details
+      className="group text-sm"
+      onToggle={(event) => {
+        setOpen(event.currentTarget.open)
+      }}
+    >
+      <summary className={`${BUTTON} flex w-fit cursor-pointer items-center gap-1.5 py-1 font-medium`}>
+        {intl.formatMessage(bkv.changesTitle, { revision })}
+        <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="mt-1 flex flex-col gap-2">
+        {changes.isPending ? (
+          <p role="status" className="text-muted-foreground">
+            {intl.formatMessage(bk.changesReading)}
+          </p>
+        ) : changes.isError ? (
+          <SectionError
+            title={intl.formatMessage(bk.changesFailed)}
+            error={changes.error}
+            onRetry={() => void changes.refetch()}
+          />
+        ) : (
+          <ChangesOf changes={changes.data} />
+        )}
+      </div>
+    </details>
+  )
+}
+
+/** The changes of a revision, as [BookChanges] says them. */
+function ChangesOf({ changes }: { changes: BookChangesResponse }) {
+  const intl = useIntl()
+  const groups = changes.groups ?? []
+  return (
+    <>
+      <p>
+        {intl.formatMessage(bkv.changesWho, {
+          changed: changes.newVersionFor ?? 0,
+          unchanged: changes.unchanged ?? 0,
+        })}
+      </p>
+      {changes.countsOnly ? <p className="text-muted-foreground">{intl.formatMessage(bk.changesCountsOnly)}</p> : null}
+      {groups.length ? (
+        <ul className="flex flex-col gap-2">
+          {groups.map((group) => {
+            const items = group.items ?? []
+            return (
+              <li key={`${group.fromBookId ?? 'first'}-${group.toBookId ?? ''}`} className="flex flex-col gap-0.5">
+                <p className="font-medium">
+                  {group.fromBookId
+                    ? intl.formatMessage(bkv.changesGroup, {
+                        readers: group.readers ?? 0,
+                        items: group.itemsChanged ?? 0,
+                      })
+                    : intl.formatMessage(bkv.changesFirst, { readers: group.readers ?? 0 })}
+                </p>
+                {items.length || group.removed || group.details ? (
+                  <ul className="flex list-disc flex-col gap-0.5 ps-6 text-text-2">
+                    {items.map((item, index) => (
+                      <li key={`${item.number ?? ''}-${String(index)}`}>
+                        {item.title
+                          ? intl.formatMessage(bkv.changeLineTitled, {
+                              number: item.number ?? '',
+                              title: item.title,
+                              changes: flagWords(intl, item),
+                            })
+                          : intl.formatMessage(bkv.changeLine, {
+                              number: item.number ?? '',
+                              changes: flagWords(intl, item),
+                            })}
+                      </li>
+                    ))}
+                    {group.removed ? <li>{intl.formatMessage(bkv.changesRemoved, { count: group.removed })}</li> : null}
+                    {group.details ? <li>{intl.formatMessage(bk.changesDetails)}</li> : null}
+                  </ul>
+                ) : null}
+              </li>
+            )
+          })}
+        </ul>
+      ) : null}
+    </>
   )
 }
 
@@ -341,9 +577,11 @@ function useAudience(meeting: MeetingResponse, enabled = true) {
 }
 
 /**
- * The book open in the viewer, from the address: `?book=` a version by its id, `?as=` someone's book now. Opening
- * pushes the address (so Back closes it) and closing goes back; a book opened from a link or a reload closes by
- * replacing the address. Focus then returns to the button that opens that kind of book.
+ * The book open in the viewer, from the address: `?copy=` the officer's own copy (E02 T4: their name on every page),
+ * `?book=` a version by its id (the book without a reader's name, said in the title: what Open the book opens while the
+ * officer's copy is being made, or for an officer who reads no book), `?as=` someone's book now (their copy once it is
+ * made, "Copy for {name}"). Opening pushes the address (so Back closes it) and closing goes back; a book opened from a
+ * link or a reload closes by replacing the address. Focus then returns to the button that opens that kind of book.
  */
 function useBookViewer(
   meeting: MeetingResponse,
@@ -356,7 +594,7 @@ function useBookViewer(
   const search = useSearch({ from: '/_shell/_signedIn/meetings/$meetingId' })
   const pushed = useRef(false)
   const last = useRef<'book' | 'as' | undefined>(undefined)
-  const shown = search.book ? 'book' : search.as ? 'as' : undefined
+  const shown = search.book || search.copy ? 'book' : search.as ? 'as' : undefined
   useEffect(() => {
     if (shown) {
       last.current = shown
@@ -370,7 +608,9 @@ function useBookViewer(
 
   const people = useAudience(meeting, Boolean(search.as))
   const audience = search.as ? people.find((p) => p.id === search.as)?.name : undefined
-  const open = (to: { book: string } | { as: string }) => {
+  // What was opened as someone (their copy, or their book while it is not made), for the title.
+  const [openedAs, setOpenedAs] = useState<{ as: string; what: OpenedAs }>()
+  const open = (to: { book: string } | { copy: string } | { as: string }) => {
     pushed.current = true
     void navigate({ search: { ...keepTab(search), ...to } })
   }
@@ -388,18 +628,32 @@ function useBookViewer(
       const url = bookUrl(meeting.id, search.book)
       return () => Promise.resolve<Opening>({ state: 'ready', url })
     }
-    if (search.as) return openAs(meeting.id, search.as)
+    if (search.copy) {
+      const url = copyUrl(meeting.id, search.copy)
+      return () => Promise.resolve<Opening>({ state: 'ready', url })
+    }
+    const as = search.as
+    if (as) {
+      return openAs(meeting.id, as, (what) => {
+        setOpenedAs({ as, what })
+      })
+    }
     return undefined
-  }, [meeting.id, search.book, search.as])
+  }, [meeting.id, search.book, search.copy, search.as])
+  const title = () => {
+    if (search.copy) return intl.formatMessage(bkv.viewerTitleCopy, { meeting: name })
+    if (search.book) return intl.formatMessage(bkv.viewerTitlePlain, { meeting: name })
+    if (!search.as || !audience) return intl.formatMessage(bkv.viewerTitle, { meeting: name })
+    const what = openedAs?.as === search.as ? openedAs.what : undefined
+    if (what === 'copy') return intl.formatMessage(bkv.viewerTitleCopyFor, { meeting: name, name: audience })
+    if (what === 'book') return intl.formatMessage(bkv.viewerTitleAsPlain, { meeting: name, name: audience })
+    return intl.formatMessage(bkv.viewerTitleAs, { meeting: name, name: audience })
+  }
   const element = opening ? (
     <DocViewer
-      key={search.book ?? `as:${search.as ?? ''}`}
+      key={search.book ?? (search.copy ? `copy:${search.copy}` : `as:${search.as ?? ''}`)}
       use="book"
-      title={
-        search.as && audience
-          ? intl.formatMessage(bkv.viewerTitleAs, { meeting: name, name: audience })
-          : intl.formatMessage(bkv.viewerTitle, { meeting: name })
-      }
+      title={title()}
       open={opening}
       onClose={close}
     />

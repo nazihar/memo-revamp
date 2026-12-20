@@ -1,8 +1,8 @@
-import type { Page } from '@playwright/test'
-import { at, bigPdf, isPhone } from '../../committee-pages'
+import { BOOK_ITEM as ITEM, meetingWithPaper, readyPanel } from '../../books'
+import { at, isPhone } from '../../committee-pages'
 import { assertNoA11yViolations, expect, test } from '../../fixtures'
 import { lookOf, sideways } from '../../focus'
-import { committeeId, dayFromNow, MeetingApi, type Draft } from '../../meetings'
+import { MeetingApi } from '../../meetings'
 import { pageAs } from '../../roles'
 
 /**
@@ -13,56 +13,6 @@ import { pageAs } from '../../roles'
  * Back), See someone's book, and a member (Demo Director sits on the committee) sees no panel. At 1440 px in English
  * and 390 px in Arabic, under axe and the CSP fixture, by keyboard where it matters.
  */
-
-/** The item's bookmark: its number, then its title (the book's own words, `BookWords.line`). */
-const ITEM = /^[\d.]+\. Liquidity plan$/
-
-/** A scheduled Board Risk Committee meeting with "Liquidity plan" and its 12-page paper, agreed by the chair. */
-async function meetingWithPaper(api: MeetingApi, title: string): Promise<{ id: string; draft: Draft }> {
-  const brc = await committeeId(api, 'BRC')
-  const day = dayFromNow(35)
-  const meeting = await api.send<{ id: string }>(`/forums/${brc}/meetings`, {
-    kind: 'ORDINARY',
-    title,
-    startsAt: `${day}T10:00:00`,
-    endsAt: `${day}T12:00:00`,
-    timeZone: 'Asia/Dhaka',
-    mode: 'IN_PERSON',
-    location: 'Board Room, Level 12',
-  })
-  let draft = await api.send<Draft>(`/meetings/${meeting.id}/agenda`, { from: 'TEMPLATE' })
-  const section = draft.sections.find((s) => s.title === 'For decision')
-  if (!section) throw new Error('no For decision section')
-  draft = await api.send<Draft>(
-    `/meetings/${meeting.id}/agenda/items`,
-    { kind: 'ITEM', sectionId: section.id, title: 'Liquidity plan', purpose: 'DECISION', minutes: 30 },
-    { version: draft.version },
-  )
-  const item = draft.sections.flatMap((s) => s.items).find((i) => i.title === 'Liquidity plan')
-  if (!item) throw new Error('no item')
-  const file = await api.upload(meeting.id, 'liquidity-plan.pdf', bigPdf(12, 2_000))
-  draft = await api.send<Draft>(
-    `/meetings/${meeting.id}/agenda/items/${item.id}/papers`,
-    { fileId: file },
-    { version: draft.version },
-  )
-  draft = await api.send<Draft>(
-    `/meetings/${meeting.id}/agenda/chair-agreement`,
-    { onBehalf: true, note: 'By email' },
-    { version: draft.version },
-  )
-  const current = await api.get<{ version: number }>(`/meetings/${meeting.id}`)
-  await api.send(`/meetings/${meeting.id}/schedule`, {}, { version: current.version })
-  return { id: meeting.id, draft }
-}
-
-/** The panel once the book is ready: planned at publication, then compiled by the jobs, asked again every 2 s. */
-async function readyPanel(page: Page, name: string, ready: RegExp) {
-  const panel = page.getByRole('region', { name })
-  await expect(panel).toBeVisible({ timeout: 20_000 })
-  await expect(panel).toContainText(ready, { timeout: 150_000 })
-  return panel
-}
 
 test.describe('the Board book panel at 1440 px (E01 T5)', () => {
   test.use({ ...at(1440), role: 'secretary' })
@@ -93,7 +43,8 @@ test.describe('the Board book panel at 1440 px (E01 T5)', () => {
     })
     await readyPanel(page, 'Board book', /Revision 1 · \d+ pages/)
     await expect(panel).toContainText(/versions? for \d+ (people|person)/)
-    await expect(panel.getByRole('status')).toContainText(/Revision 1 · \d+ pages/)
+    // The book's state, said politely (the copies' progress has a live region of its own, E02 T4).
+    await expect(panel.getByRole('status').first()).toContainText(/Revision 1 · \d+ pages/)
     const agenda = page.getByRole('region', { name: 'Agenda', exact: true })
     expect((await panel.boundingBox())?.y ?? 0).toBeLessThan((await agenda.boundingBox())?.y ?? 0)
     await app.checkA11y()
@@ -107,7 +58,8 @@ test.describe('the Board book panel at 1440 px (E01 T5)', () => {
       timeout: 30_000,
     })
     await expect(viewer.getByText(/^1 \/ \d+$/)).toBeVisible()
-    await expect(page).toHaveURL(/[?&]book=/)
+    // The book, or the secretary's own copy once it is made (E02 T4).
+    await expect(page).toHaveURL(/[?&](book|copy)=/)
     const bookmarks = viewer.getByRole('navigation', { name: 'Bookmarks' })
     await expect(bookmarks).toBeVisible()
     await expect(viewer.getByRole('button', { name: 'Bookmarks' })).toHaveAttribute('aria-expanded', 'true')
@@ -125,7 +77,7 @@ test.describe('the Board book panel at 1440 px (E01 T5)', () => {
     await page.keyboard.press('Escape')
     await expect(viewer).toBeHidden()
     await expect(open).toBeFocused()
-    await expect(page).not.toHaveURL(/[?&]book=/)
+    await expect(page).not.toHaveURL(/[?&](book|copy)=/)
     // The browser's Back closes it too.
     await open.press('Enter')
     await expect(viewer).toBeVisible()
@@ -143,7 +95,8 @@ test.describe('the Board book panel at 1440 px (E01 T5)', () => {
       .first()
       .click()
     await picker.getByRole('button', { name: 'Open their book' }).click()
-    const theirs = page.getByRole('dialog', { name: /^Board book · .* · as / })
+    // Their book as them, or their copy once it is made (E02 T4).
+    const theirs = page.getByRole('dialog', { name: /^Board book · .* · as |^Copy for / })
     await expect(theirs.getByRole('group', { name: /^Page 1 of \d+$/ }).locator('canvas')).toBeVisible({
       timeout: 30_000,
     })

@@ -1,12 +1,17 @@
 package com.memo.meeting.internal.invite
 
-import net.jqwik.api.Arbitraries
-import net.jqwik.api.Arbitrary
-import net.jqwik.api.ForAll
-import net.jqwik.api.Property
-import net.jqwik.api.Provide
-import net.jqwik.api.Tuple
+import com.memo.testsupport.PropertyRuns
+import com.memo.testsupport.subsetOf
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.choose
+import io.kotest.property.arbitrary.constant
+import io.kotest.property.arbitrary.int
+import io.kotest.property.arbitrary.list
+import io.kotest.property.arbitrary.map
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import java.util.UUID
 
 /**
@@ -92,78 +97,72 @@ class InvitationSequenceProperties {
         }
     }
 
-    @Property
-    fun sequencesNeverGoBackAndEveryoneEndsHoldingTheMeeting(
-        @ForAll("initial") initial: Set<Int>,
-        @ForAll("ops") ops: List<Op>,
-    ) {
-        val run = Run(initial.map { people[it] }.toSet())
-        run.send()
-        ops.forEach(run::apply)
-        run.send()
+    @Test
+    fun sequencesNeverGoBackAndEveryoneEndsHoldingTheMeeting() =
+        runBlocking<Unit> {
+            checkAll(PropertyRuns.iterations, initial, ops) { start, script ->
+                val run = Run(start.map { people[it] }.toSet())
+                run.send()
+                script.forEach(run::apply)
+                run.send()
 
-        run.log.forEach { (user, messages) ->
-            messages.zipWithNext().forEach { (before, after) ->
-                assertThat(before.kind).describedAs("nothing after a CANCEL for $user").isNotEqualTo(InvitationMessageKind.CANCEL)
-                if (after.kind == InvitationMessageKind.RESEND) {
-                    assertThat(after.sequence).describedAs("a resend repeats the last").isEqualTo(before.sequence)
+                run.log.forEach { (user, messages) ->
+                    messages.zipWithNext().forEach { (before, after) ->
+                        assertThat(before.kind).describedAs("nothing after a CANCEL for $user").isNotEqualTo(InvitationMessageKind.CANCEL)
+                        if (after.kind == InvitationMessageKind.RESEND) {
+                            assertThat(after.sequence).describedAs("a resend repeats the last").isEqualTo(before.sequence)
+                        } else {
+                            assertThat(after.sequence).describedAs("a new message rises").isGreaterThan(before.sequence)
+                        }
+                    }
+                    assertThat(messages.first().kind).describedAs("the first message invites").isEqualTo(InvitationMessageKind.INVITATION)
+                }
+                if (run.cancelled) {
+                    assertThat(run.holdings.values.map { it.state }).doesNotContain(InviteeState.INVITED)
                 } else {
-                    assertThat(after.sequence).describedAs("a new message rises").isGreaterThan(before.sequence)
+                    val holding = run.holdings.values.filter { it.state == InviteeState.INVITED }
+                    assertThat(holding.map { it.userId }.toSet()).isEqualTo(run.invitable)
+                    assertThat(holding.map { it.heldSequence }.toSet()).allMatch { it == run.sequence }
+                }
+                // A last send changes nothing: the reconciler is idempotent.
+                assertThat(InvitationPlan.reconcile(run.sequence, run.cancelled, run.invitable, run.holdings)).isEmpty()
+            }
+        }
+
+    @Test
+    fun changesBetweenTwoSendsRaiseTheSequenceOnce() =
+        runBlocking<Unit> {
+            checkAll(PropertyRuns.iterations, changes) { count ->
+                val run = Run(people.toSet())
+                run.send()
+                repeat(count) { run.apply(Change) }
+                run.send()
+                assertThat(run.sequence).isEqualTo(1)
+                run.log.values.forEach { messages ->
+                    assertThat(messages.map { it.kind to it.sequence }).containsExactly(
+                        InvitationMessageKind.INVITATION to 0,
+                        InvitationMessageKind.UPDATE to 1,
+                    )
                 }
             }
-            assertThat(messages.first().kind).describedAs("the first message invites").isEqualTo(InvitationMessageKind.INVITATION)
         }
-        if (run.cancelled) {
-            assertThat(run.holdings.values.map { it.state }).doesNotContain(InviteeState.INVITED)
-        } else {
-            val holding = run.holdings.values.filter { it.state == InviteeState.INVITED }
-            assertThat(holding.map { it.userId }.toSet()).isEqualTo(run.invitable)
-            assertThat(holding.map { it.heldSequence }.toSet()).allMatch { it == run.sequence }
+
+    private val changes: Arb<Int> = Arb.int(1..6)
+
+    private val initial: Arb<Set<Int>> = Arb.subsetOf(people.indices.toList())
+
+    private val ops: Arb<List<Op>> =
+        run {
+            val user = Arb.int(0..people.size - 1)
+            val op: Arb<Op> =
+                Arb.choose(
+                    3 to Arb.constant<Op>(Change),
+                    2 to user.map<Int, Op> { Join(it) },
+                    2 to user.map<Int, Op> { Leave(it) },
+                    1 to user.map<Int, Op> { Resend(it) },
+                    3 to Arb.constant<Op>(Send),
+                    1 to Arb.constant<Op>(Cancel),
+                )
+            Arb.list(op, 0..30)
         }
-        // A last send changes nothing: the reconciler is idempotent.
-        assertThat(InvitationPlan.reconcile(run.sequence, run.cancelled, run.invitable, run.holdings)).isEmpty()
-    }
-
-    @Property
-    fun changesBetweenTwoSendsRaiseTheSequenceOnce(
-        @ForAll("changes") changes: Int,
-    ) {
-        val run = Run(people.toSet())
-        run.send()
-        repeat(changes) { run.apply(Change) }
-        run.send()
-        assertThat(run.sequence).isEqualTo(1)
-        run.log.values.forEach { messages ->
-            assertThat(messages.map { it.kind to it.sequence }).containsExactly(
-                InvitationMessageKind.INVITATION to 0,
-                InvitationMessageKind.UPDATE to 1,
-            )
-        }
-    }
-
-    @Provide
-    fun changes(): Arbitrary<Int> = Arbitraries.integers().between(1, 6)
-
-    @Provide
-    fun initial(): Arbitrary<Set<Int>> =
-        Arbitraries
-            .integers()
-            .between(0, people.size - 1)
-            .set()
-            .ofMaxSize(people.size)
-
-    @Provide
-    fun ops(): Arbitrary<List<Op>> {
-        val user = Arbitraries.integers().between(0, people.size - 1)
-        val op: Arbitrary<Op> =
-            Arbitraries.frequencyOf(
-                Tuple.of(3, Arbitraries.just<Op>(Change)),
-                Tuple.of(2, user.map<Op> { Join(it) }),
-                Tuple.of(2, user.map<Op> { Leave(it) }),
-                Tuple.of(1, user.map<Op> { Resend(it) }),
-                Tuple.of(3, Arbitraries.just<Op>(Send)),
-                Tuple.of(1, Arbitraries.just<Op>(Cancel)),
-            )
-        return op.list().ofMaxSize(30)
-    }
 }

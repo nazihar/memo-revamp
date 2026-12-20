@@ -7,12 +7,18 @@ import com.memo.forum.QuorumRule
 import com.memo.meeting.QuorumSnapshotInputs
 import com.memo.meeting.QuorumSnapshotPresence
 import com.memo.meeting.QuorumSnapshotSeat
-import net.jqwik.api.Arbitraries
-import net.jqwik.api.Arbitrary
-import net.jqwik.api.ForAll
-import net.jqwik.api.Property
-import net.jqwik.api.Provide
+import com.memo.testsupport.subsetOf
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.flatMap
+import io.kotest.property.arbitrary.int
+import io.kotest.property.arbitrary.list
+import io.kotest.property.arbitrary.map
+import io.kotest.property.arbitrary.of
+import io.kotest.property.arbitrary.orNull
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import java.time.Instant
 import java.util.UUID
 
@@ -31,59 +37,57 @@ class DecisionPeopleProperties {
         val votes: Triple<Int?, Int?, Int?>,
     )
 
-    @Property(tries = 500)
-    fun anAcceptedDecisionNamesOnlyVotersAndCountsNoMoreThanThem(
-        @ForAll("cases") case: Case,
-    ) {
-        val content =
-            DecisionContent(
-                Outcome(OutcomeKind.APPROVED, "Approved", true),
-                "Resolved",
-                emptyList(),
-                null,
-                null,
-                null,
-                null,
-                VoteMode.VOTE,
-                case.votes.first,
-                case.votes.second,
-                case.votes.third,
-                case.dissent.map { Dissent(it) },
-                case.abstentions,
-            )
-        val voters = DecisionRules.voters(case.inputs)
-        val excluded = case.inputs.recused.toSet() + case.inputs.steppedOut
-        assertThat(voters.intersect(excluded)).isEmpty()
-        assertThat(DecisionRules.tookNoPart(case.inputs).intersect(voters)).isEmpty()
-        if (DecisionRules.people(content, case.inputs).isEmpty()) {
-            assertThat(case.dissent + case.abstentions).allMatch { it in voters }
-            assertThat(listOfNotNull(case.votes.first, case.votes.second, case.votes.third).sum()).isLessThanOrEqualTo(voters.size)
-        } else {
-            val named = case.dissent + case.abstentions
-            val counted = listOfNotNull(case.votes.first, case.votes.second, case.votes.third).sum()
-            val tooMany =
-                case.votes.second?.let { case.dissent.size > it } == true || case.votes.third?.let { case.abstentions.size > it } == true
-            assertThat(named.any { it !in voters } || counted > voters.size || tooMany).isTrue()
+    @Test
+    fun anAcceptedDecisionNamesOnlyVotersAndCountsNoMoreThanThem() =
+        runBlocking<Unit> {
+            checkAll(500, cases) { case ->
+                val content =
+                    DecisionContent(
+                        Outcome(OutcomeKind.APPROVED, "Approved", true),
+                        "Resolved",
+                        emptyList(),
+                        null,
+                        null,
+                        null,
+                        null,
+                        VoteMode.VOTE,
+                        case.votes.first,
+                        case.votes.second,
+                        case.votes.third,
+                        case.dissent.map { Dissent(it) },
+                        case.abstentions,
+                    )
+                val voters = DecisionRules.voters(case.inputs)
+                val excluded = case.inputs.recused.toSet() + case.inputs.steppedOut
+                assertThat(voters.intersect(excluded)).isEmpty()
+                assertThat(DecisionRules.tookNoPart(case.inputs).intersect(voters)).isEmpty()
+                if (DecisionRules.people(content, case.inputs).isEmpty()) {
+                    assertThat(case.dissent + case.abstentions).allMatch { it in voters }
+                    assertThat(listOfNotNull(case.votes.first, case.votes.second, case.votes.third).sum()).isLessThanOrEqualTo(voters.size)
+                } else {
+                    val named = case.dissent + case.abstentions
+                    val counted = listOfNotNull(case.votes.first, case.votes.second, case.votes.third).sum()
+                    val tooMany =
+                        case.votes.second?.let { case.dissent.size > it } == true ||
+                            case.votes.third?.let { case.abstentions.size > it } == true
+                    assertThat(named.any { it !in voters } || counted > voters.size || tooMany).isTrue()
+                }
+            }
         }
-    }
 
-    @Provide
-    fun cases(): Arbitrary<Case> =
-        Arbitraries.integers().between(1, 12).flatMap { size ->
-            Arbitraries.integers().between(0, STATES - 1).list().ofSize(size).flatMap { states ->
+    private val cases: Arb<Case> =
+        Arb.int(1..12).flatMap { size ->
+            Arb.list(Arb.int(0..STATES - 1), size..size).flatMap { states ->
                 val people = (0 until size).map { UUID.randomUUID() }
                 val seats = people.map { UUID.randomUUID() }
                 val inputs = inputs(people, seats, states)
-                val pick =
-                    Arbitraries
-                        .of(people + UUID.randomUUID())
-                        .set()
-                        .ofMaxSize(4)
-                        .map { it.toList() }
-                val count = Arbitraries.integers().between(0, size + 1).injectNull(0.3)
+                val candidates = people + UUID.randomUUID()
+                // At most 4, and never more than there are distinct people to pick.
+                val pick = Arb.subsetOf(candidates, 0..minOf(4, candidates.size)).map { it.toList() }
+                val count = Arb.int(0..size + 1).orNull(0.3)
                 pick.flatMap { dissent ->
                     pick.map { it - dissent.toSet() }.flatMap { abstentions ->
-                        count.list().ofSize(3).map { c -> Case(inputs, people, dissent, abstentions, Triple(c[0], c[1], c[2])) }
+                        Arb.list(count, 3..3).map { c -> Case(inputs, people, dissent, abstentions, Triple(c[0], c[1], c[2])) }
                     }
                 }
             }

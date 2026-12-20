@@ -1,12 +1,18 @@
 package com.memo.workflow.definition
 
+import com.memo.testsupport.PropertyRuns
 import com.memo.workflow.AttributeType
-import net.jqwik.api.Arbitraries
-import net.jqwik.api.Arbitrary
-import net.jqwik.api.ForAll
-import net.jqwik.api.Property
-import net.jqwik.api.Provide
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.flatMap
+import io.kotest.property.arbitrary.int
+import io.kotest.property.arbitrary.list
+import io.kotest.property.arbitrary.long
+import io.kotest.property.arbitrary.map
+import io.kotest.property.arbitrary.of
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import java.util.UUID
 
 /**
@@ -16,45 +22,47 @@ import java.util.UUID
 class DefinitionRoundTripProperties {
     private val validator = DefinitionValidator(null) { null }
 
-    @Suppress("ktlint:standard:function-naming")
-    @Property(tries = 300)
-    fun `valid definitions round-trip and validate`(
-        @ForAll("definitions") definition: Definition,
-    ) {
-        val printed = DefinitionJson.print(definition)
-        assertThat(DefinitionJson.parse(printed)).isEqualTo(definition)
-        val result = validator.validate(printed)
-        assertThat(result.problems).isEmpty()
-        assertThat(result.definition).isEqualTo(definition)
-    }
+    @Test
+    fun `valid definitions round-trip and validate`() =
+        runBlocking<Unit> {
+            checkAll(300, definitions) { definition ->
+                val printed = DefinitionJson.print(definition)
+                assertThat(DefinitionJson.parse(printed)).isEqualTo(definition)
+                val result = validator.validate(printed)
+                assertThat(result.problems).isEmpty()
+                assertThat(result.definition).isEqualTo(definition)
+            }
+        }
 
-    @Suppress("ktlint:standard:function-naming")
-    @Property(tries = 300)
-    fun `a link back to an earlier step is always refused as a cycle`(
-        @ForAll("definitions") definition: Definition,
-    ) {
-        val linear = definition.steps.filter { it.next != null }
-        if (linear.size < 2) return
-        val last = linear.last()
-        val looped = definition.copy(steps = definition.steps.map { if (it.id == last.id) it.copy(next = linear.first().id) else it })
-        assertThat(validator.validate(DefinitionJson.print(looped)).problems.map { it.code }).contains("CYCLE")
-    }
+    @Test
+    fun `a link back to an earlier step is always refused as a cycle`() =
+        runBlocking<Unit> {
+            checkAll(300, definitions) { definition ->
+                val linear = definition.steps.filter { it.next != null }
+                if (linear.size < 2) return@checkAll
+                val last = linear.last()
+                val looped =
+                    definition.copy(steps = definition.steps.map { if (it.id == last.id) it.copy(next = linear.first().id) else it })
+                assertThat(validator.validate(DefinitionJson.print(looped)).problems.map { it.code }).contains("CYCLE")
+            }
+        }
 
     /** A chain of 1–12 steps of random runnable types, each linking to the next; branches may also skip ahead or end. */
-    @Provide
-    fun definitions(): Arbitrary<Definition> =
-        Arbitraries.integers().between(1, 12).flatMap { size ->
-            Arbitraries
-                .of(StepType.REVIEW, StepType.APPROVE, StepType.PARALLEL, StepType.BRANCH, StepType.NOTIFY, StepType.ESCALATE_TO_FORUM)
-                .list()
-                .ofSize(size)
-                .flatMap { types ->
-                    Arbitraries
-                        .longs()
-                        .between(1, 50)
-                        .list()
-                        .ofSize(size * 3)
-                        .map { seeds -> build(types, seeds) }
+    private val definitions: Arb<Definition> =
+        Arb.int(1..12).flatMap { size ->
+            Arb
+                .list(
+                    Arb.of(
+                        StepType.REVIEW,
+                        StepType.APPROVE,
+                        StepType.PARALLEL,
+                        StepType.BRANCH,
+                        StepType.NOTIFY,
+                        StepType.ESCALATE_TO_FORUM,
+                    ),
+                    size..size,
+                ).flatMap { types ->
+                    Arb.list(Arb.long(1L..50L), size * 3..size * 3).map { seeds -> build(types, seeds) }
                 }
         }
 

@@ -32,11 +32,13 @@ import com.memo.minutes.MinutesActionLine
 import com.memo.templating.internal.PoiDocxControls
 import com.memo.templating.internal.PoiTlFiller
 import com.memo.testsupport.Docx
-import net.jqwik.api.Arbitraries
-import net.jqwik.api.Arbitrary
-import net.jqwik.api.ForAll
-import net.jqwik.api.Property
-import net.jqwik.api.Provide
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.char
+import io.kotest.property.arbitrary.list
+import io.kotest.property.arbitrary.map
+import io.kotest.property.arbitrary.of
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.apache.poi.xwpf.usermodel.XWPFDocument
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -48,9 +50,9 @@ import java.util.UUID
  * The draft's data (design E06 §1.7; test plan T5): the meeting's values in its zone, the attendance tables, one block per
  * minuted item in agenda order with its control, the declaration and "took no part" sentences (with the alternate standing
  * in for the recused member), the decision's vote, dissent, conditions and number, the notes, and E07's actions. The
- * property (the test plan's fuzz target, run as jqwik here) fills the built-in template with names, titles, notes and text
- * carrying XML metacharacters, control characters and 10,000-character notes: the document parses, has one control per
- * item and nothing injected.
+ * property (the test plan's fuzz target, run as a Kotest property here) fills the built-in template with names, titles,
+ * notes and text carrying XML metacharacters, control characters and 10,000-character notes: the document parses, has one
+ * control per item and nothing injected.
  */
 class MinutesTemplateDataTest {
     private val zone = ZoneId.of("Asia/Dhaka")
@@ -121,38 +123,28 @@ class MinutesTemplateDataTest {
         assertThat(MinutesTemplateData.clean("<w:p>{{item.notes}} & 😀")).isEqualTo("<w:p>{{item.notes}} & 😀")
     }
 
-    @Property(tries = 25)
-    fun `any names, titles, notes and text fill the built-in template into one control per item`(
-        @ForAll("hostile") title: String,
-        @ForAll("hostile") name: String,
-        @ForAll("long") notes: String,
-    ) {
-        val data = MinutesTemplateData.of(source(title = title, name = name, notes = notes))
-        val filled = filler.fill(template.inputStream(), data)
-        XWPFDocument(filled.inputStream()).use { assertThat(it.paragraphs).isNotEmpty() }
-        val found = controls.scan(filled.inputStream())
-        assertThat(found.map { it.tag }).containsExactly(MinutesStructure.tag(loan.id), MinutesStructure.tag(report.id))
-        assertThat(found).allSatisfy { assertThat(it.bodyLevel && it.lock == "sdtLocked").isTrue() }
-        assertThat(Docx.text(filled)).contains(MinutesTemplateData.clean(title).trim().take(PROBE))
-    }
+    @Test
+    fun `any names, titles, notes and text fill the built-in template into one control per item`() =
+        runBlocking<Unit> {
+            checkAll(25, hostile, hostile, long) { title, name, notes ->
+                val data = MinutesTemplateData.of(source(title = title, name = name, notes = notes))
+                val filled = filler.fill(template.inputStream(), data)
+                XWPFDocument(filled.inputStream()).use { assertThat(it.paragraphs).isNotEmpty() }
+                val found = controls.scan(filled.inputStream())
+                assertThat(found.map { it.tag }).containsExactly(MinutesStructure.tag(loan.id), MinutesStructure.tag(report.id))
+                assertThat(found).allSatisfy { assertThat(it.bodyLevel && it.lock == "sdtLocked").isTrue() }
+                assertThat(Docx.text(filled)).contains(MinutesTemplateData.clean(title).trim().take(PROBE))
+            }
+        }
 
-    @Provide
-    fun hostile(): Arbitrary<String> =
-        Arbitraries
-            .strings()
-            .withChars("<>&\"'{}[]?/=\u0000\u0001\u0008\u000B\u001F￾\uD800")
-            .withCharRange('a', 'z')
-            .ofMinLength(1)
-            .ofMaxLength(80)
-            .map { "T$it" }
+    /** "T" and 1 to 80 characters: a to z and XML metacharacters, controls, a noncharacter and a lone surrogate. */
+    private val hostile: Arb<String> =
+        Arb
+            .list(Arb.of(("<>&\"'{}[]?/=\u0000\u0001\u0008\u000B\u001F￾\uD800" + ('a'..'z').joinToString("")).toList()), 1..80)
+            .map { "T" + String(it.toCharArray()) }
 
-    @Provide
-    fun long(): Arbitrary<String> =
-        Arbitraries
-            .strings()
-            .withCharRange(' ', '~')
-            .ofMinLength(0)
-            .ofMaxLength(10_000)
+    /** Up to 10,000 printable ASCII characters. */
+    private val long: Arb<String> = Arb.list(Arb.char(' '..'~'), 0..10_000).map { String(it.toCharArray()) }
 
     private fun item(
         number: String?,

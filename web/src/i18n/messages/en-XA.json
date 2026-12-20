@@ -49559,6 +49559,90 @@
       "value": "]"
     }
   ],
+  "forumTypes.changes.signing.chair": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƈħȧȧīř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.changes.signing.issuer": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ ẇħǿǿ īşşŭŭḗḗş īŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.changes.signing.nobody": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿƀǿǿḓẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.changes.signing.secretary": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧ şḗḗƈřḗḗŧȧȧřẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.changes.signingExtracts": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħǿǿ şīɠƞş ȧȧ ƈḗḗřŧīƒīḗḗḓ ḗḗẋŧřȧȧƈŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.changes.signingMinutes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħǿǿ şīɠƞş ŧħḗḗ ḿīƞŭŭŧḗḗş řḗḗƈǿǿřḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "forumTypes.classification": [
     {
       "type": 0,
@@ -76109,6 +76193,20 @@
     {
       "type": 0,
       "value": "Ƞḗḗẇ şīɠƞ-īƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "mail.template.signatureRequested": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿƈŭŭḿḗḗƞŧ ŧǿǿ şīɠƞ"
     },
     {
       "type": 0,
@@ -119674,6 +119772,143 @@
     {
       "type": 0,
       "value": "Ƞḗḗẇ şīɠƞ-īƞ ŧǿǿ ẏǿǿŭŭř ȧȧƈƈǿǿŭŭƞŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "notificationKinds.signatureCompleted": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 5,
+      "value": "document",
+      "options": {
+        "RESOLUTION_EXTRACT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ȧ ƈḗḗřŧīƒīḗḗḓ ḗḗẋŧřȧȧƈŧ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ŧħḗḗ ḿīƞŭŭŧḗḗş řḗḗƈǿǿřḓ"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " īş şīɠƞḗḗḓ ƀẏ ḗḗṽḗḗřẏǿǿƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "notificationKinds.signatureRequested": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 5,
+      "value": "document",
+      "options": {
+        "RESOLUTION_EXTRACT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ȧ ƈḗḗřŧīƒīḗḗḓ ḗḗẋŧřȧȧƈŧ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ŧħḗḗ ḿīƞŭŭŧḗḗş řḗḗƈǿǿřḓ"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " īş řḗḗȧȧḓẏ ƒǿǿř ẏǿǿŭŭř şīɠƞȧȧŧŭŭřḗḗ"
+    },
+    {
+      "type": 5,
+      "value": "role",
+      "options": {
+        "CHAIR": {
+          "value": [
+            {
+              "type": 0,
+              "value": " ȧȧş ƈħȧȧīř"
+            }
+          ]
+        },
+        "SECRETARY": {
+          "value": [
+            {
+              "type": 0,
+              "value": " ȧȧş şḗḗƈřḗḗŧȧȧřẏ"
+            }
+          ]
+        },
+        "ISSUER": {
+          "value": [
+            {
+              "type": 0,
+              "value": " ȧȧş īŧş īşşŭŭḗḗř"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
     },
     {
       "type": 0,

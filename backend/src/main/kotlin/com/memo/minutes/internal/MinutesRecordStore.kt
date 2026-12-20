@@ -90,6 +90,14 @@ class MinutesRecordStore(
             .where(MINUTES_RECORD.MEETING_ID.eq(meetingId), MINUTES_RECORD.RECORD_VERSION.eq(recordVersion))
             .fetchOne { it.row() }
 
+    /** One record version by its id (a signature request's subject, Phase 5 E06). */
+    fun byId(id: UUID): RecordRow? =
+        tenantDsl
+            .current()
+            .selectFrom(MINUTES_RECORD)
+            .where(MINUTES_RECORD.ID.eq(id))
+            .fetchOne { it.row() }
+
     /** [id], locked to the end of the transaction. */
     fun lock(id: UUID): RecordRow? =
         tenantDsl

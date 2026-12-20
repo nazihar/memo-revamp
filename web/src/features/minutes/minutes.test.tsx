@@ -792,6 +792,7 @@ describe('Approval (flow AG)', () => {
     const records: MinutesRecordResponse[] = [
       {
         version: 1,
+        fullRecordSigned: false,
         approvalId: 'a1',
         state: 'READY',
         current: true,
@@ -910,6 +911,7 @@ describe('Approval (flow AG)', () => {
 
   const failedRecord: MinutesRecordResponse = {
     version: 1,
+    fullRecordSigned: false,
     approvalId: 'a1',
     state: 'FAILED',
     current: true,

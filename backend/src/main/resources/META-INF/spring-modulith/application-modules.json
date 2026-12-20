@@ -227,6 +227,15 @@
     }, {
       "target" : "identity",
       "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "notification",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "system",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "tenancy",
+      "types" : [ "USES_COMPONENT" ]
     } ],
     "displayName" : "Signature",
     "nested" : [ ],
@@ -468,6 +477,9 @@
       "types" : [ "USES_COMPONENT" ]
     }, {
       "target" : "notification",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "signature",
       "types" : [ "USES_COMPONENT" ]
     }, {
       "target" : "system",

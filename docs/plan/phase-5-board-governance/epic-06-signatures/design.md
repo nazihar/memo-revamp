@@ -146,14 +146,14 @@ interface SignerCredential {
   - publishes the events `SignatureRequestOpened`, `DocumentSigned` and `SignatureRequestCompleted` (each with `tenantId`, ids only);
   - registers a `RecordFixitySource` for signed revisions with the memo module's weekly run, and a `NotificationContextSource` (ADR-0074).
 - **`minutes`** implements `SignableDocuments` for `MINUTES_RECORD` and `RESOLUTION_EXTRACT`:
-  - `source(subject)`: file version, SHA-256, lock-until and a label without titles ("Minutes record v1, BRC meeting 12", "Extract BRC/2026/003");
-  - `slots(subject)`;
-  - `access(subject, actor)`: read and manage (§3);
-  - `eligible(subject, role, actor)`.
+  - `source(subject)`: the made file (`SignableFile`: file version, SHA-256, pages, size, lock-until; null while not made), whether it is `ready` (a record version: READY and the newest READY one), a label without titles ("Minutes record v1, BRC meeting 12", "Extract BRC/2026/003"), the committee, the meeting's date and name, and the link;
+  - `slots(subject)`: the roles of the policy pinned on the meeting, each with its named signer or none (T3: a record's CHAIR is the approver of that version, the chair's confirmation or a correction's approver; an extract's ISSUER is its issuer, its CHAIR the chair, or the first vice-chair when the chair is recused from the item);
+  - `access(subject)`: read and manage (§3) for the current actor;
+  - `eligible(subject, role)`: who may take a slot of that role (T3 built it as a set, not a yes/no per actor: the notices and the views both need it). SECRETARY: the secretaries in office not recused (from any item for a record, from the item for an extract); CHAIR: the correction approver's rule (a record) or the slot's chair (an extract); ISSUER: the issuer.
   - It calls `SignatureRequests.open` when a record version or an extract becomes READY (in the same transaction as its READY update, only when `SignerCredentials.enabled` and the policy lists roles), and `supersede` on the newer record version.
   - The dependency runs minutes → signature only.
 - **`forum`:** `MinutesPolicy.signing` (§4.4). No migration.
-- **`notification`:** the kinds `signature.requested` (to each named signer, or to the committee's secretaries for an unnamed SECRETARY slot) and `signature.completed` (to the secretaries). Ids only; the context is read at read time.
+- **`notification`:** the kinds `signature.requested` (`SIGNATURE_REQUESTED`, with an email) (to each named signer, or to the committee's secretaries for an unnamed SECRETARY slot) and `signature.completed` (`SIGNATURE_COMPLETED`, to the secretaries able to sign; in-app only). Ids and codes only (`request`, `document` kind, `role`, `committee`, `date`, `organisation`, `link`); the second line, the meeting's name, is read at read time for a reader of the document or one of its signers. The actor is not told of their own step (a request opened by hand).
 
 ## 3. API sketch (`/api/v1`, Problem Details; mutating calls take `Idempotency-Key`; `If-Match` on request versions)
 
@@ -166,16 +166,16 @@ interface SignerCredential {
 | `POST /signatures/requests/{id}/sign` `{slotId, expectedHeadSha256}` | the slot's eligible signer; step-up | 202 with the view. Errors: 401 `step-up-required`; 403 `NOT_A_SIGNER`; 404; 409 `SIGNING_OFF`, `NO_CERTIFICATE`, `CERTIFICATE_NOT_VALID`, `NOT_OPEN`, `BUSY`, `ALREADY_SIGNED`, `ALREADY_SIGNER`, `HEAD_CHANGED`; 412 |
 | `POST /signatures/requests/{id}/check` | subject readers | 202. 10 a minute per user (Bucket4j); the result arrives as `lastCheck` |
 | `GET` (and `HEAD`) `/signatures/requests/{id}/document` | subject readers | The head revision streamed with ranges (ADR-0029), `inline` PDF, `signature.document.opened` once per session and revision |
-| `POST /signatures/requests` `{subjectKind, subjectId}` | subject managers | 201. For a record or extract made before signing was switched on, or after a cancel. Errors: 409 `SIGNING_OFF`, `ALREADY_OPEN`, `NOTHING_TO_SIGN` (the policy lists no roles), `NOT_READY` |
-| `POST /signatures/requests/{id}/cancel` `{reason 1–500}` | subject managers | 200. Errors: 409 `NOT_OPEN`, `BUSY` |
-| `GET /me/signatures?state=WAITING&cursor` | self | My open slots: `{requestId, slotId, role, subject{kind, id, label}, meetingId, openedAt}`; keyset on (`opened_at`, `id`) |
+| `POST /signatures/requests` `{subjectKind, subjectId}` | subject managers | 201. For a record or extract made before signing was switched on, or after a cancel. Errors: 404 (not a reader); 403 `NOT_A_MANAGER`; 409 `SIGNING_OFF`, `ALREADY_OPEN`, `NOTHING_TO_SIGN` (the policy lists no roles), `NOT_READY` (not made, or an earlier record version) |
+| `POST /signatures/requests/{id}/cancel` `{reason 1–500}` | subject managers; `If-Match` | 200. Errors: 404; 403 `NOT_A_MANAGER`; 409 `NOT_OPEN`, `BUSY`; 412; 422 `reason` `LENGTH`. Audited with the reason's SHA-256 |
+| `GET /me/signatures?state=WAITING&cursor&limit` | self | My slots of open requests: `{requestId, slotId, role, subject{kind, id, label}, meetingId, openedAt}`; keyset on the slot's (`created_at`, `id`), oldest first. T3: the slots named for me only; an open SECRETARY slot is not listed (the notice and the request view offer it) |
 
 **Who is who** (the `minutes` SPI answers):
 - **Subject readers:**
   - for a record: those who may read the minutes' record itself, that is, an empty redaction set (ADR-0066);
   - for an extract: its readers.
 - **Subject managers:** the committee's secretaries not recused from any minuted item (an extract: from its item), and `forums.manage`.
-- **A reader with a redaction set:** 404 on the request, its document and its check. Their copy endpoint gains `fullRecordSigned: true|false` only.
+- **A reader with a redaction set:** 404 on the request, its document and its check. The record's versions (`GET /meetings/{id}/minutes/records`) gain `fullRecordSigned: true|false` for every reader (T3): the only thing a redacted reader learns of the signatures.
 
 ## 4. Authorisation, audit, data
 

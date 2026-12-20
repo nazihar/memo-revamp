@@ -28391,6 +28391,42 @@
       "value": "starting again every calendar yearSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forumTypes.changes.signing.chair": [
+    {
+      "type": 0,
+      "value": "The chairSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.signing.issuer": [
+    {
+      "type": 0,
+      "value": "The secretary who issues itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.signing.nobody": [
+    {
+      "type": 0,
+      "value": "NobodySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.signing.secretary": [
+    {
+      "type": 0,
+      "value": "A secretarySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.signingExtracts": [
+    {
+      "type": 0,
+      "value": "Who signs a certified extractSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.signingMinutes": [
+    {
+      "type": 0,
+      "value": "Who signs the minutes recordSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forumTypes.classification": [
     {
       "type": 0,
@@ -43889,6 +43925,12 @@
     {
       "type": 0,
       "value": "New sign-inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.signatureRequested": [
+    {
+      "type": 0,
+      "value": "Document to signSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.template.taskAssigned": [
@@ -69574,6 +69616,131 @@
     {
       "type": 0,
       "value": "New sign-in to your accountSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.signatureCompleted": [
+    {
+      "type": 5,
+      "value": "document",
+      "options": {
+        "RESOLUTION_EXTRACT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "A certified extract"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "The minutes record"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " is signed by everyoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.signatureRequested": [
+    {
+      "type": 5,
+      "value": "document",
+      "options": {
+        "RESOLUTION_EXTRACT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "A certified extract"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "The minutes record"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " is ready for your signature"
+    },
+    {
+      "type": 5,
+      "value": "role",
+      "options": {
+        "CHAIR": {
+          "value": [
+            {
+              "type": 0,
+              "value": " as chair"
+            }
+          ]
+        },
+        "SECRETARY": {
+          "value": [
+            {
+              "type": 0,
+              "value": " as secretary"
+            }
+          ]
+        },
+        "ISSUER": {
+          "value": [
+            {
+              "type": 0,
+              "value": " as its issuer"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notificationKinds.taskAssigned": [

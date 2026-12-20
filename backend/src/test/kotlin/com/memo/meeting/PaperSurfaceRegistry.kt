@@ -334,7 +334,15 @@ object PaperSurfaceRegistry {
 
     /** The modules whose controllers must all be registered here (test plan E04, "Meta-test"); later epics add theirs. */
     val modules: List<String> =
-        listOf("com.memo.meeting", "com.memo.forum", "com.memo.minutes", "com.memo.actions", "com.memo.search", "com.memo.analytics")
+        listOf(
+            "com.memo.meeting",
+            "com.memo.forum",
+            "com.memo.minutes",
+            "com.memo.actions",
+            "com.memo.search",
+            "com.memo.analytics",
+            "com.memo.signature",
+        )
 
     /**
      * The search module's memo search endpoints and why none of them is an item surface: `search_memo` holds memos, their
@@ -353,8 +361,25 @@ object PaperSurfaceRegistry {
                 "DELETE /api/v1/saved-searches/{id}",
             ).associateWith { "saved memo searches: their owner's criteria only, no result is stored" }
 
+    /**
+     * The signature module's endpoints (Phase 5 E06 T3, ADR-0077): the request surfaces are probed for a recused secretary
+     * and a recused member, with canaries, in [com.memo.signature.SignatureLeakIT]; the status endpoints carry no item.
+     */
+    val signatures: Map<String, String> =
+        listOf(
+            "GET /api/v1/signatures/requests/{id}",
+            "GET /api/v1/signatures/requests",
+            "GET /api/v1/me/signatures",
+            "POST /api/v1/signatures/requests",
+            "POST /api/v1/signatures/requests/{id}/cancel",
+        ).associateWith { "signature requests: the document's own read rule, 404 to the recused (SignatureLeakIT)" } +
+            listOf(
+                "GET /api/v1/signatures/status",
+                "GET /api/v1/signatures/anchors/{id}/certificate",
+            ).associateWith { "signing's status and trust anchors (E06 T2): the installation's, no meeting data" }
+
     /** Every endpoint registered here: the surfaces, the officers', the forum module's and the memo search's. */
-    val registered: Set<String> get() = endpoints.keys + officersOnly.keys + forum.keys + search.keys
+    val registered: Set<String> get() = endpoints.keys + officersOnly.keys + forum.keys + search.keys + signatures.keys
 
     /**
      * What reaches a person about an item beyond the meeting module's endpoints (test plan E04, "Surfaces"): each has a

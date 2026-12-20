@@ -49,3 +49,7 @@ Design §9 describes boards B1–B6. T8 and T9 wait for that review. L2 shows up
 - L1, L3, L4, L5, L6 are decided as recommended: a circulation is a meeting of kind CIRCULATION; the chair's casting vote is a committee-type setting, off by default; the secret ballot uses S3 (sealed per vote, cleared at close, with the backup limit stated); circulations have their own series per committee and year; a `circulars` block in the minutes template (T6).
 - **L2 (asked of the owner):** the plan proceeds on "final once cast" until the owner answers; T3 builds that.
 - **L7 (asked of the owner):** jqwik 1.10+'s maintainer asks AI coding agents not to use it. Until the owner decides, builders write **no new jqwik tests** and don't change existing ones; T1 builds the evaluator, its example tests and the Jazzer target, and leaves the property tests marked "after the owner's L7 decision".
+
+## The owner's answers (2026-12-20)
+- **L2 (a):** a ballot is final once cast (append-only, the same for secret ballots, with a confirmation step). T3 builds that.
+- **L7 (a), with Kotest:** property tests move from jqwik to Kotest's property testing (`io.kotest:kotest-property`, Apache-2.0), run from JUnit 5. T1 adds the dependency and writes `PassRulesProperties` with it; the existing 28 jqwik files are converted in T1b, and jqwik is removed after that.

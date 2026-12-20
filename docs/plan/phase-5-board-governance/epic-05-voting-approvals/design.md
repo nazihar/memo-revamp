@@ -52,10 +52,27 @@
   - COUNT: k.
   - Then max(needed, 1).
 - **Carried** when `for ≥ needed` and B ≥ 1.
-- **Tie:** not carried and for = against. With CHAIR_CASTING, and the chair eligible for the item, the vote goes to AWAITING_CASTING_VOTE instead of CLOSED.
-- **Circulars:** ballots (for + against + abstain) below the quorum of votes over E gives NO_QUORUM.
-- **WRITTEN_CONSENT:** carried when for = E, E ≥ 1, and the eligible seats would be quorate under the type's quorum rule (`Quorum.evaluate` with all eligible present).
+- **Tie:** not carried and for = against, **with at least one vote for** (built in T1: B = 0 or 0–0 is never a tie, so the chair never decides a motion nobody supported). With CHAIR_CASTING, and the chair eligible for the item, the vote goes to AWAITING_CASTING_VOTE instead of CLOSED. A NO_QUORUM result is never a tie.
+- **Circulars:** ballots (for + against + abstain) below the quorum of votes over E gives NO_QUORUM. The ballots needed are max(minimum, the quorum threshold of E), the threshold being the quorum's own (MAJORITY, FRACTION or COUNT).
+- **WRITTEN_CONSENT:** carried when for = E, E ≥ 1, and the eligible seats would be quorate under the type's quorum rule (`Quorum.evaluate` with all eligible present). `PassRules.consentQuorate` answers the quorum part alone, for the check before circulating (T7). A consent has no abstentions.
+- **The result** (`PassResult`, built in T1): `outcome` (CARRIED, NOT_CARRIED, NO_QUORUM), `base`, `needed`, `tie`, `quorumOfVotes` (the ballots a circulation needed) and `reasons` (NO_BASE, BELOW_NEEDED, TIE, NO_QUORUM_OF_VOTES, NOT_UNANIMOUS, NOT_QUORATE; empty exactly when carried). Counts that cannot be (negative, more ballots than eligible) are refused with `IllegalArgumentException`.
 - **The plain-language echo,** as for quorum: "Carried when more than half of the votes cast are For; abstentions are not counted."
+
+**The policy** (`forum_type_version.voting`, `VotingPolicy`, built in T1). Field problems are under `voting/…`:
+
+| Field | Default | Check |
+|---|---|---|
+| `meeting` (a rule: `threshold {kind, numerator, denominator, count}`, `base`, `abstentionsInBase`, `tie`) | majority of the votes cast, abstentions out, tie not carried | FRACTION 1/10 to 1/1 (`voting/meeting/threshold` RANGE); COUNT 1–100 (`…/threshold/count` RANGE) |
+| `circular` (a rule, for circular resolutions and approvals) | majority of the eligible in office | as above; never ELIGIBLE_PRESENT and never CHAIR_CASTING (`voting/circular/base` or `/tie` NOT_FOR_CIRCULARS) |
+| `quorumOfVotes {threshold, minimum}` | a majority of the eligible in office, at least 1 | threshold as the quorum's; minimum 1–100 |
+| `circularResolutions`, `approvals` | allowed | — |
+| `writtenConsent` | off (the Board preset: on) | — |
+| `deadlineDays`, `maxDeadlineDays` | 7, 30 | 1–30, and the default ≤ the longest |
+| `reminderHours` | 24 | 1–168, or 0 (off) |
+| `stepUpToVote`, `onBehalf` | on | — |
+| `secretBallot` | NEVER | NEVER or ALLOWED |
+
+The presets use the defaults, except that the Board preset allows written consent (model articles art 8, DGCL §141(f)). The rule's worked example for B1 comes from `POST /api/v1/forums/voting-preview` (`{rule, tally, eligible, quorumOfVotes?}` → the result; `forum.types.manage` or `forum.types.approve`; nothing saved), like the quorum's preview, so the screen never re-implements the evaluator.
 
 ### 1.4 State machines
 
@@ -153,6 +170,7 @@ Every write takes an `Idempotency-Key`; writes on an existing vote take `If-Matc
 | `POST /api/v1/meetings/{m}/withdraw` | `{reason}` (CIRCULATION; existing cancel underneath) | same |
 | `POST /api/v1/meetings/{m}/remind-voters` | nudge the people who have not voted (at most once an hour) | same |
 | `voting` section of the type version | `PUT /api/v1/admin/forum-types/{t}/versions/{n}` (existing) | `forum.types.manage`; approve with `forum.types.approve` |
+| `POST /api/v1/forums/voting-preview` (T1) | `{rule, tally, eligible, quorumOfVotes?}` → the pass result; 422 with fields for a wrong rule or counts | `forum.types.manage` or `forum.types.approve` |
 
 The Vote response never carries another person's choice before close, and never carries any choice of a secret ballot. After close, an open ballot's names per choice are shown to readers of the decision.
 

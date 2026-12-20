@@ -165,6 +165,17 @@ class BookSources(
         return if (meeting == null || head == null) null else views(meeting, head.id, listOf(userId))[userId]
     }
 
+    /**
+     * What the signed-in actor sees of [meetingId]'s latest revision now, with the papers and their own grants
+     * (`forums.manage`): the officers' book endpoints open only books within it (design E01 §4). Null when the meeting has
+     * no published revision or is cancelled, or nobody is signed in.
+     */
+    fun actorView(meetingId: UUID): Visibility? {
+        val meeting = meetings.find(meetingId)?.takeIf { it.status !in NO_BOOK }
+        val headOf = meeting?.let { m -> revisions.heads(meetingId).lastOrNull()?.let { m to it } }
+        return headOf?.let { (m, head) -> viewers.actor(m)?.let { paperAccess.revision(it, head.id) } }
+    }
+
     /** The forum's meetings whose audience still follows its roster (not held, cancelled or later). */
     fun openMeetings(forumId: UUID): List<UUID> = meetings.openOfForum(forumId).map { it.id }
 

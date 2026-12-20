@@ -1,0 +1,17 @@
+# Phase 5 E01 T4 the officers' board book (design E01 §4, §4.1; ADR-0075). Meeting, book and user ids are random here, so
+# every subject allowed through is answered 404 before any role check. Every cell of design §4.1 on a real meeting (the
+# secretary, a recused secretary, the chair, the vice-chair without a chair, forums.manage, a member, a guest, an item
+# attendee, forum.read, an outsider) is BookApiIT; another tenant BookApiIT too; a recused member, a recused secretary and
+# a recused chair the leak suites (BOOK surface, officer probes). No endpoint here names an item in its path.
+epic: P5-E01
+endpoints:
+  # The status and progress of a meeting's books: its officers; everyone else 404.
+  - { endpoint: "GET /api/v1/meetings/{meetingId}/book", rule: signedIn }
+  # Someone's book now (the preview "as"): officers recused from no item (403 RECUSED).
+  - { endpoint: "GET /api/v1/meetings/{meetingId}/book/as/{userId}", rule: signedIn }
+  # A book's PDF: officers, a book within their own view only.
+  - { endpoint: "GET /api/v1/meetings/{meetingId}/book/books/{bookId}/content", rule: signedIn }
+  # Compile again: secretaries and forums.manage (the chair 403); 10 an hour per person.
+  - endpoint: "POST /api/v1/meetings/{meetingId}/book/compile"
+    rule: signedIn
+    headers: { Idempotency-Key: "{random}" }

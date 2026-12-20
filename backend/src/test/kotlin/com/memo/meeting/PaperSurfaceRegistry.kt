@@ -28,7 +28,9 @@ package com.memo.meeting
  * officer probe). E07 T7 added the action taken report (ACTION_REPORT: on screen and as a PDF), holding an action
  * back from it (recusal columns) and "Ask owners for an update" (an officer probe). The E07 follow-up added the follow-up
  * memos to ACTION_REPORT's rows (joined per reader by the memo's read rule; [PaperLeakIT] plants one nobody probed reads)
- * and the suggested due date (an officer probe).
+ * and the suggested due date (an officer probe). Phase 5 E01 T4 added the board book (BOOK): its endpoints are the
+ * officers' (officer probes; `com.memo.book` in [modules]), and both suites read every compiled book of their planted
+ * meeting for the canaries of the people it is for.
  */
 object PaperSurfaceRegistry {
     enum class Surface(
@@ -99,6 +101,12 @@ object PaperSurfaceRegistry {
                 "outcome, memo type or exception filter matches and no outcome facet counts; nothing above clearance or outside scope. " +
                 "Its export (E08 T3): the same rows as XLSX or PDF for officers and oversight (members 403), lines as " +
                 "\"Restricted item\", the number check without the reason of a void the viewer may not see in full",
+        ),
+        BOOK(
+            "The board book (Phase 5 E01 T4): officers only in E01 (the status, the preview \"as\", a book's PDF, compile " +
+                "again; 404 to everyone else); a book carries nothing its readers' views withhold, in its pages, outline, " +
+                "metadata or text file, and the status and audit details hold ids and counts only; a recused officer gets no " +
+                "readerIds, no preview and only books within their own view",
         ),
     }
 
@@ -330,11 +338,31 @@ object PaperSurfaceRegistry {
                 "POST /api/v1/meetings/{meetingId}/minutes/record/retry" to
                     "making a failed record again (the fix after E08 T10): secretaries not recused from any item; answered " +
                     "with the record's versions as the secretary reads them (officer probe)",
+            ) +
+            mapOf(
+                "GET /api/v1/meetings/{meetingId}/book" to
+                    "the board book's status (Phase 5 E01 T4): officers; ids and counts, readerIds only for an officer recused " +
+                    "from no item (BOOK surface, officer probe)",
+                "GET /api/v1/meetings/{meetingId}/book/as/{userId}" to
+                    "someone's board book now (Phase 5 E01 T4): officers recused from no item, 403 RECUSED (officer probe)",
+                "GET /api/v1/meetings/{meetingId}/book/books/{bookId}/content" to
+                    "a board book's PDF (Phase 5 E01 T4): officers, a book within their own view only (BOOK surface, officer probe)",
+                "POST /api/v1/meetings/{meetingId}/book/compile" to
+                    "compile the board book again (Phase 5 E01 T4): secretaries and forums.manage; answered with the status " +
+                    "(officer probe)",
             )
 
     /** The modules whose controllers must all be registered here (test plan E04, "Meta-test"); later epics add theirs. */
     val modules: List<String> =
-        listOf("com.memo.meeting", "com.memo.forum", "com.memo.minutes", "com.memo.actions", "com.memo.search", "com.memo.analytics")
+        listOf(
+            "com.memo.meeting",
+            "com.memo.forum",
+            "com.memo.minutes",
+            "com.memo.actions",
+            "com.memo.search",
+            "com.memo.analytics",
+            "com.memo.book",
+        )
 
     /**
      * The search module's memo search endpoints and why none of them is an item surface: `search_memo` holds memos, their

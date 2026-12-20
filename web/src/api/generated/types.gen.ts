@@ -747,6 +747,100 @@ export type AwaitingChairResponse = {
     title: string;
 };
 
+/**
+ * Someone's board book now (the officers' preview "as", design E01 §4)
+ */
+export type BookAsResponse = {
+    /**
+     * Their book; absent while it is not planned yet
+     */
+    bookId?: string | null;
+    state?: 'PLANNING' | 'PENDING' | 'WAITING' | 'COMPILING' | 'READY' | 'FAILED';
+    userId?: string;
+};
+
+/**
+ * A meeting's board book for its officers (design E01 §4): the state, the progress and each version
+ */
+export type BookStatusResponse = {
+    books?: Array<BookVersionResponse>;
+    checkedAt?: string;
+    /**
+     * The caller may ask for a compile again (secretaries and forums.manage)
+     */
+    mayCompile?: boolean;
+    /**
+     * The caller may see someone's book (an officer recused from no item)
+     */
+    mayPreview?: boolean;
+    meetingId?: string;
+    /**
+     * The caller's own book, when they read the meeting
+     */
+    myBookId?: string | null;
+    /**
+     * Pages done over the wanted books
+     */
+    pagesDone?: number;
+    /**
+     * Pages over the wanted books (estimates until READY)
+     */
+    pagesTotal?: number;
+    /**
+     * Why the meeting's last plan was refused: TOO_MANY_VIEWS or PLAN_TOO_LARGE
+     */
+    planError?: string | null;
+    /**
+     * The latest published revision; absent before the first
+     */
+    revision?: number | null;
+    state?: 'NONE' | 'PLANNING' | 'WAITING' | 'COMPILING' | 'READY' | 'PARTLY_FAILED' | 'FAILED';
+};
+
+/**
+ * One version of a meeting's board book: the book of the readers whose views are equal (design E01 §1.1)
+ */
+export type BookVersionResponse = {
+    bookId?: string;
+    /**
+     * The revision the book was first built for: kept across revisions that leave its plan unchanged
+     */
+    builtForRevision?: number;
+    /**
+     * Why the book FAILED: TOO_MANY_PAGES, TIME_LIMIT, SPOOL_FULL, GAVE_UP
+     */
+    error?: string | null;
+    /**
+     * READY and within what the caller sees of the meeting: they may open it
+     */
+    mayOpen?: boolean;
+    /**
+     * The caller's own book
+     */
+    mine?: boolean;
+    /**
+     * The book's pages (an estimate from the plan until it is READY)
+     */
+    pages?: number;
+    /**
+     * Pages done so far while compiling; equal to pages once READY
+     */
+    pagesDone?: number;
+    /**
+     * Who reads this book now; absent for an officer recused from an item of the meeting
+     */
+    readerIds?: Array<string> | null;
+    /**
+     * How many of the meeting's readers read this book now
+     */
+    readers?: number;
+    state?: 'PLANNING' | 'PENDING' | 'WAITING' | 'COMPILING' | 'READY' | 'FAILED';
+    /**
+     * Papers shown as "could not be included"
+     */
+    unavailablePapers?: number;
+};
+
 export type BoxItem = {
     holders: Array<Named>;
     id: string;
@@ -11892,6 +11986,83 @@ export type VoidMeetingAttendanceResponses = {
 };
 
 export type VoidMeetingAttendanceResponse = VoidMeetingAttendanceResponses[keyof VoidMeetingAttendanceResponses];
+
+export type GetBookStatusData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book';
+};
+
+export type GetBookStatusResponses = {
+    /**
+     * OK
+     */
+    200: BookStatusResponse;
+};
+
+export type GetBookStatusResponse = GetBookStatusResponses[keyof GetBookStatusResponses];
+
+export type GetBookAsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        userId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/as/{userId}';
+};
+
+export type GetBookAsResponses = {
+    /**
+     * OK
+     */
+    200: BookAsResponse;
+};
+
+export type GetBookAsResponse = GetBookAsResponses[keyof GetBookAsResponses];
+
+export type GetBookContentData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        bookId: string;
+    };
+    query?: {
+        as?: string;
+    };
+    url: '/api/v1/meetings/{meetingId}/book/books/{bookId}/content';
+};
+
+export type GetBookContentResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type CompileBookData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/compile';
+};
+
+export type CompileBookResponses = {
+    /**
+     * OK
+     */
+    200: BookStatusResponse;
+};
+
+export type CompileBookResponse = CompileBookResponses[keyof CompileBookResponses];
 
 export type GetMeetingCalendarFileData = {
     body?: never;

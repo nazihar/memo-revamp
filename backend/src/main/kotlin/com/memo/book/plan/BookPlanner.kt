@@ -40,6 +40,15 @@ sealed interface PlanOutcome {
     ) : PlanOutcome
 }
 
+/** A meeting's readers now by the key of their book, and the latest revision's number they were read from. */
+data class BookReaders(
+    val revision: Int,
+    val byKey: Map<String, List<UUID>>,
+) {
+    /** The key of [userId]'s book, or null when they are not a reader. */
+    fun keyOf(userId: UUID): String? = byKey.entries.firstOrNull { userId in it.value }?.key
+}
+
 /**
  * Plans a meeting's board books (design E01 §3.1), in one tenant transaction with the meeting's planning row locked: the
  * latest revision, its readers and their views ([BookSources]); a plan and key per reader ([PlanBuilder]), readers with
@@ -130,19 +139,29 @@ class BookPlanner(
      * it is compiled then (the next plan skips its books).
      */
     fun compileOrder(meetingId: UUID): List<String>? {
-        val latest = sources.latest(meetingId) ?: return null
+        val readers = readers(meetingId) ?: return null
         val officers = sources.officers(meetingId)
-        val pages = pages(latest)
-        val levels = clearances.levels()
-        return sources
-            .views(meetingId, latest.revisionId, sources.readers(meetingId))
-            .entries
-            .groupBy({ PlanBuilder.plan(latest, it.value, pages, levels).contentKey }, { it.key })
-            .entries
+        return readers.byKey.entries
             .sortedWith(
                 compareByDescending<Map.Entry<String, List<UUID>>> { entry -> entry.value.any { it in officers } }
                     .thenByDescending { it.value.size },
             ).map { it.key }
+    }
+
+    /**
+     * [meetingId]'s readers now, grouped by the key of their book (the officers' status, design E01 §4): each reader's
+     * plan made as [plan] makes it. Null when the meeting has no published revision, or is cancelled.
+     */
+    fun readers(meetingId: UUID): BookReaders? {
+        val latest = sources.latest(meetingId) ?: return null
+        val pages = pages(latest)
+        val levels = clearances.levels()
+        val byKey =
+            sources
+                .views(meetingId, latest.revisionId, sources.readers(meetingId))
+                .entries
+                .groupBy({ PlanBuilder.plan(latest, it.value, pages, levels).contentKey }, { it.key })
+        return BookReaders(latest.number, byKey)
     }
 
     /** Each distinct plan of [revision]'s readers, by content key. */

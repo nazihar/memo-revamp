@@ -2427,6 +2427,140 @@
         "required" : [ "itemId", "title" ],
         "type" : "object"
       },
+      "BookAsResponse" : {
+        "description" : "Someone's board book now (the officers' preview \"as\", design E01 §4)",
+        "properties" : {
+          "bookId" : {
+            "description" : "Their book; absent while it is not planned yet",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "state" : {
+            "enum" : [ "PLANNING", "PENDING", "WAITING", "COMPILING", "READY", "FAILED" ],
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BookStatusResponse" : {
+        "description" : "A meeting's board book for its officers (design E01 §4): the state, the progress and each version",
+        "properties" : {
+          "books" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BookVersionResponse"
+            },
+            "type" : "array"
+          },
+          "checkedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "mayCompile" : {
+            "description" : "The caller may ask for a compile again (secretaries and forums.manage)",
+            "type" : "boolean"
+          },
+          "mayPreview" : {
+            "description" : "The caller may see someone's book (an officer recused from no item)",
+            "type" : "boolean"
+          },
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "myBookId" : {
+            "description" : "The caller's own book, when they read the meeting",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "pagesDone" : {
+            "description" : "Pages done over the wanted books",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pagesTotal" : {
+            "description" : "Pages over the wanted books (estimates until READY)",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "planError" : {
+            "description" : "Why the meeting's last plan was refused: TOO_MANY_VIEWS or PLAN_TOO_LARGE",
+            "type" : [ "string", "null" ]
+          },
+          "revision" : {
+            "description" : "The latest published revision; absent before the first",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "state" : {
+            "enum" : [ "NONE", "PLANNING", "WAITING", "COMPILING", "READY", "PARTLY_FAILED", "FAILED" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BookVersionResponse" : {
+        "description" : "One version of a meeting's board book: the book of the readers whose views are equal (design E01 §1.1)",
+        "properties" : {
+          "bookId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "builtForRevision" : {
+            "description" : "The revision the book was first built for: kept across revisions that leave its plan unchanged",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "error" : {
+            "description" : "Why the book FAILED: TOO_MANY_PAGES, TIME_LIMIT, SPOOL_FULL, GAVE_UP",
+            "type" : [ "string", "null" ]
+          },
+          "mayOpen" : {
+            "description" : "READY and within what the caller sees of the meeting: they may open it",
+            "type" : "boolean"
+          },
+          "mine" : {
+            "description" : "The caller's own book",
+            "type" : "boolean"
+          },
+          "pages" : {
+            "description" : "The book's pages (an estimate from the plan until it is READY)",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pagesDone" : {
+            "description" : "Pages done so far while compiling; equal to pages once READY",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "readerIds" : {
+            "description" : "Who reads this book now; absent for an officer recused from an item of the meeting",
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "readers" : {
+            "description" : "How many of the meeting's readers read this book now",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "state" : {
+            "enum" : [ "PLANNING", "PENDING", "WAITING", "COMPILING", "READY", "FAILED" ],
+            "type" : "string"
+          },
+          "unavailablePapers" : {
+            "description" : "Papers shown as \"could not be included\"",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "BoxItem" : {
         "properties" : {
           "holders" : {
@@ -29246,6 +29380,142 @@
         },
         "summary" : "Void a wrong event of the register, with a reason (secretaries)",
         "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book" : {
+      "get" : {
+        "operationId" : "getBookStatus",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookStatusResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The meeting's board book for its officers: the state and progress over the books its readers want now, and each book's readers (their ids only for an officer recused from no item)",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/as/{userId}" : {
+      "get" : {
+        "operationId" : "getBookAs",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookAsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Someone's board book now (the officers' preview \"as\"): an officer recused from no item (403 RECUSED); 422 NOT_IN_AUDIENCE for someone the meeting is not for",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/books/{bookId}/content" : {
+      "get" : {
+        "operationId" : "getBookContent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "bookId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "as",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "A board book's PDF (supports Range) for an officer, when it is READY and within what they see of the meeting; with ?as=, that reader's book now (the preview \"as\")",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/compile" : {
+      "post" : {
+        "operationId" : "compileBook",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookStatusResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Compile again (secretaries and forums.manage): plans the meeting again and puts its failed books back in line; 202 with the status, 409 NOTHING_TO_COMPILE when every book is ready or on its way; 10 an hour per person",
+        "tags" : [ "book" ]
       }
     },
     "/api/v1/meetings/{meetingId}/calendar.ics" : {

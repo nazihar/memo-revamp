@@ -228,6 +228,8 @@ class RecusalLeakIT : RecusalActionsFixture() {
             Surface.MINUTES_COPIES to { p, v -> minutesCopyCalls(p, v.person()).forEach { clean(v.person(), it, statusBelow = 500) } },
             // E06 T8: the certified extracts of a resolution (none of the planted ones is issued), and one extract.
             Surface.EXTRACTS to { _, v -> extractReads(v.person()).forEach { clean(v.person(), it, statusBelow = 500) } },
+            // Phase 5 E01 T4: the board book (bookProbe).
+            Surface.BOOK to { p, v -> bookProbe(p, v) },
         )
 
     /** The generic files endpoints for every version of a paper's [file]: 403 or 404, naming nothing. */
@@ -676,6 +678,8 @@ class RecusalLeakIT : RecusalActionsFixture() {
                 { p -> send(HttpMethod.POST, "${base(p)}/minutes/draft", secretary, """{"replaceEdits":true}""") },
             // The minutes' circulation and the preview "as" (E06 T6): the recused secretary is refused or finds nothing.
             *minutesOfficerProbes().toList().toTypedArray(),
+            // The board book (Phase 5 E01 T4): the status without readerIds, no preview, the control's book 404, compile again.
+            *bookOfficerProbes().toList().toTypedArray(),
             "POST /api/v1/meetings/{meetingId}/end" to
                 { p -> send(HttpMethod.POST, "${base(p)}/end", secretary, "{}", versioned(meetingVersion(p))) },
             "POST /api/v1/meetings/{meetingId}/cancel" to

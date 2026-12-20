@@ -1,0 +1,148 @@
+package com.memo.book.api
+
+import com.memo.common.authz.SignedIn
+import com.memo.common.context.Actor
+import com.memo.common.context.ActorContext
+import com.memo.common.ratelimit.RateLimit
+import com.memo.common.ratelimit.RateLimiter
+import com.memo.common.tenant.TenantContext
+import com.memo.common.tenant.TenantTransactions
+import com.memo.files.FileServing
+import com.memo.files.OpenAudit
+import com.memo.files.ServeOutcome
+import com.memo.files.ServedContent
+import com.memo.system.Idempotency
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.tags.Tag
+import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
+import org.springframework.http.CacheControl
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.stereotype.Component
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestHeader
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
+
+/**
+ * Streams a board book to an officer the book's own rule let through (ADR-0061's `FileServing`, which skips the purpose's
+ * `mayRead`: `book.file` is never served by the generic files endpoints): ranges and `If-None-Match`, the open audited
+ * once (`book.opened`: the book, its key, and the reader previewed "as").
+ */
+@Component
+class BookStreams(
+    private val serving: FileServing,
+) {
+    fun stream(
+        book: ServedBook,
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+    ) {
+        val details =
+            mapOf(
+                "meetingId" to book.meetingId.toString(),
+                "contentKey" to book.contentKey,
+                "asUserId" to book.asUser?.toString(),
+            )
+        val audit = OpenAudit("book.opened", OBJECT_TYPE, book.bookId.toString(), details)
+        val outcome = serving.serve(book.fileVersionId, ServedContent.ORIGINAL, request, response, audit)
+        if (outcome != ServeOutcome.SERVED) throw BookNotFoundException("book")
+    }
+
+    companion object {
+        const val OBJECT_TYPE = "book"
+    }
+}
+
+/**
+ * The officers' board book (design E01 §4): the status and progress of a meeting's books, someone's book now (the preview
+ * "as"), a book's PDF, and "Compile again". Every check is server-side ([BookAccess]); 404 for everyone but the meeting's
+ * officers.
+ */
+@RestController
+@Tag(name = "book")
+class BookController(
+    private val access: BookAccess,
+    private val reads: BookStatusReads,
+    private val compiles: BookCompileRequests,
+    private val streams: BookStreams,
+    private val idempotency: Idempotency,
+    private val limiter: RateLimiter,
+    private val transactions: TenantTransactions,
+) {
+    @GetMapping("/api/v1/meetings/{meetingId}/book")
+    @SignedIn
+    @Operation(
+        operationId = "getBookStatus",
+        summary =
+            "The meeting's board book for its officers: the state and progress over the books its readers want now, and each " +
+                "book's readers (their ids only for an officer recused from no item)",
+    )
+    fun status(
+        @PathVariable meetingId: UUID,
+    ): ResponseEntity<BookStatusResponse> = fresh(read { reads.status(meetingId, access.officer(meetingId)) })
+
+    @GetMapping("/api/v1/meetings/{meetingId}/book/as/{userId}")
+    @SignedIn
+    @Operation(
+        operationId = "getBookAs",
+        summary =
+            "Someone's board book now (the officers' preview \"as\"): an officer recused from no item (403 RECUSED); 422 " +
+                "NOT_IN_AUDIENCE for someone the meeting is not for",
+    )
+    fun asUser(
+        @PathVariable meetingId: UUID,
+        @PathVariable userId: UUID,
+    ): ResponseEntity<BookAsResponse> = fresh(read { reads.asUser(meetingId, access.officer(meetingId), userId) })
+
+    @GetMapping("/api/v1/meetings/{meetingId}/book/books/{bookId}/content")
+    @SignedIn
+    @Operation(
+        operationId = "getBookContent",
+        summary =
+            "A board book's PDF (supports Range) for an officer, when it is READY and within what they see of the meeting; with " +
+                "?as=, that reader's book now (the preview \"as\")",
+    )
+    fun content(
+        @PathVariable meetingId: UUID,
+        @PathVariable bookId: UUID,
+        @RequestParam("as", required = false) asUser: UUID?,
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+    ) {
+        val book = read { reads.servable(meetingId, access.officer(meetingId), bookId, asUser) }
+        streams.stream(book, request, response)
+    }
+
+    @PostMapping("/api/v1/meetings/{meetingId}/book/compile")
+    @SignedIn
+    @Operation(
+        operationId = "compileBook",
+        summary =
+            "Compile again (secretaries and forums.manage): plans the meeting again and puts its failed books back in line; " +
+                "202 with the status, 409 NOTHING_TO_COMPILE when every book is ready or on its way; 10 an hour per person",
+    )
+    fun compile(
+        @PathVariable meetingId: UUID,
+        @RequestHeader("Idempotency-Key") key: String,
+    ): ResponseEntity<BookStatusResponse> {
+        read { access.requireManager(access.officer(meetingId)) }
+        limiter.consume(RateLimit.BOOK_COMPILE_PER_USER, "${TenantContext.current()}:${actor()}")
+        val status =
+            transactions.inTenant(TenantContext.current()) {
+                idempotency.once("book.compile", key, "${actor()}\n$meetingId") { compiles.compile(meetingId).toString() }
+                reads.status(meetingId, access.officer(meetingId))
+            }
+        return ResponseEntity.status(HttpStatus.ACCEPTED).cacheControl(CacheControl.noStore()).body(status)
+    }
+
+    private fun <T> read(block: () -> T): T = transactions.readInTenant(TenantContext.current(), block)
+
+    private fun <T : Any> fresh(body: T): ResponseEntity<T> = ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body)
+
+    private fun actor(): UUID? = (ActorContext.current().actor as? Actor.User)?.userId
+}

@@ -10,8 +10,9 @@ import org.junit.jupiter.api.Test
 /**
  * The guards of the one paper rule (test plan E03, T4; ADR-0061, design E03 §1.9): no class but [PaperAccess] and the
  * revision store reads the revision tables, so no read path can skip the rule; and only the meeting module (papers) and the
- * minutes module's copy endpoint (E06 T6: a reader's copy, chosen by their redaction set) call the files module's
- * `FileServing`, which streams a version without the purpose's `mayRead`.
+ * minutes module's copy endpoint (E06 T6: a reader's copy, chosen by their redaction set) and the board book's stream
+ * (Phase 5 E01 T4: a book within the officer's own view) call the files module's `FileServing`, which streams a
+ * version without the purpose's `mayRead`.
  */
 class PaperAccessArchTest {
     private val classes: JavaClasses =
@@ -43,12 +44,12 @@ class PaperAccessArchTest {
     }
 
     @Test
-    fun `only the meeting module and the minutes' file streams (copies and records) stream a file through FileServing`() {
+    fun `only the meeting module, the minutes' file streams and the board book's stream serve a file through FileServing`() {
         noClasses()
             .that()
             .resideOutsideOfPackages("com.memo.meeting..", "com.memo.files..")
             .and()
-            .haveNameNotMatching("""com\.memo\.minutes\.internal\.MinutesFileStreams(\$.*)?""")
+            .haveNameNotMatching("""com\.memo\.(minutes\.internal\.MinutesFileStreams|book\.api\.BookStreams)(\$.*)?""")
             .should()
             .dependOnClassesThat()
             .haveFullyQualifiedName("com.memo.files.FileServing")

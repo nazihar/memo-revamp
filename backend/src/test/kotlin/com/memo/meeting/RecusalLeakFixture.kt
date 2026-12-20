@@ -11,11 +11,15 @@ import com.memo.meeting.internal.ItemChange
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.invite.InvitationScheduler
 import com.memo.testsupport.AppRoleJdbc
+import com.memo.testsupport.BookLeaks
 import com.memo.testsupport.Person
 import com.memo.testsupport.query
 import org.apache.pdfbox.pdfwriter.compress.CompressParameters
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
+import org.apache.pdfbox.pdmodel.PDPageContentStream
+import org.apache.pdfbox.pdmodel.font.PDType1Font
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -43,6 +47,8 @@ abstract class RecusalLeakFixture : RecusalFixture() {
     @Autowired internal lateinit var worker: RenditionWorker
 
     @Autowired lateinit var invitations: InvitationScheduler
+
+    @Autowired lateinit var bookLeaks: BookLeaks
 
     @BeforeEach
     fun quiet() {
@@ -145,6 +151,12 @@ abstract class RecusalLeakFixture : RecusalFixture() {
             val revisedHidden = ItemChange(CANARY_TITLE, "$CANARY_DESCRIPTION, revised", titleHidden = true)
             asUser(secretary2.account) { items.update(meeting.id, hidden, at, revisedHidden) }
             files.forEach { replaceWithCanary(it) }
+        }
+
+        /** Phase 5 E01 T4: the meeting's board books, planned and compiled once (the BOOK probes). */
+        val books: List<UUID> by lazy {
+            bookLeaks.compile(tenant.id, meeting.id)
+            bookLeaks.books(tenant.id, meeting.id)
         }
 
         val section: UUID get() = section(meeting, "Consent items")
@@ -350,13 +362,87 @@ abstract class RecusalLeakFixture : RecusalFixture() {
         assertThat(replaced).hasStatus(HttpStatus.CREATED)
     }
 
-    /** A one-page PDF whose document title, written uncompressed, is the content canary. */
+    /**
+     * A one-page PDF whose document title, written uncompressed, is the content canary; the page's text is too (Phase 5
+     * E01 T4: a board book drops the document information but keeps the pages).
+     */
     protected fun canaryPdf(): ByteArray =
         PDDocument().use { doc ->
-            doc.addPage(PDPage())
+            val page = PDPage()
+            doc.addPage(page)
+            PDPageContentStream(doc, page).use { cs ->
+                cs.beginText()
+                cs.setFont(PDType1Font(Standard14Fonts.FontName.HELVETICA), CANARY_TEXT_SIZE)
+                cs.newLineAtOffset(CANARY_TEXT_LEFT, CANARY_TEXT_TOP)
+                cs.showText(CANARY_CONTENT)
+                cs.endText()
+            }
             doc.documentInformation.title = CANARY_CONTENT
             ByteArrayOutputStream().also { doc.save(it, CompressParameters.NO_COMPRESSION) }.toByteArray()
         }
+
+    /**
+     * Phase 5 E01 T4, the board book: a recused member gets 404 from every endpoint; a recused officer reads the status
+     * without `readerIds` and without the preview (403 `RECUSED`), and opens only books within their own view (the
+     * control's book, which holds the planted items' papers, is 404); the recused chair may not compile (403). Nobody's own
+     * book holds a canary of theirs, in its pages, outline, metadata or text file.
+     */
+    protected fun bookProbe(
+        p: Planted,
+        v: Viewer,
+    ) {
+        val person = v.person()
+        val base = "/api/v1/meetings/${p.meeting.id}/book"
+        val books = p.books
+        val controlBook = checkNotNull(bookLeaks.bookOf(tenant.id, p.meeting.id, control.id))
+        val own = checkNotNull(bookLeaks.bookOf(tenant.id, p.meeting.id, person.id)) { "no book for $v" }
+        assertThat(own).isNotEqualTo(controlBook)
+        val everything = bookLeaks.everything(tenant.id, own)
+        canaries(person).forEach { assertThat(everything).describedAs("a canary in $v's book").doesNotContain(it) }
+        if (!v.officer) {
+            val answers =
+                listOf(
+                    read(base, person.session),
+                    read("$base/as/${control.id}", person.session),
+                    send(HttpMethod.POST, "$base/compile", person),
+                ) +
+                    books.map { read("$base/books/$it/content", person.session) }
+            answers.forEach { answer ->
+                assertThat(answer).describedAs(answer.mvcResult.request.requestURI).hasStatus(HttpStatus.NOT_FOUND)
+                clean(person, answer, statusBelow = 500)
+            }
+            return
+        }
+        val status = read(base, person.session)
+        clean(person, status)
+        assertThat(status.json()["mayPreview"].asBoolean()).isFalse()
+        assertThat(status.json()["books"].list()).allSatisfy { assertThat(it.absent("readerIds")).isTrue() }
+        val preview = read("$base/as/${control.id}", person.session)
+        assertThat(preview).hasStatus(HttpStatus.FORBIDDEN)
+        assertThat(preview.json()["reason"].asString()).isEqualTo("RECUSED")
+        assertThat(read("$base/books/$controlBook/content", person.session)).hasStatus(HttpStatus.NOT_FOUND)
+        assertThat(read("$base/books/$controlBook/content?as=${control.id}", person.session)).hasStatus(HttpStatus.FORBIDDEN)
+        assertThat(read("$base/books/$own/content", person.session)).hasStatusOk()
+        if (v == Viewer.CHAIR) assertThat(send(HttpMethod.POST, "$base/compile", person)).hasStatus(HttpStatus.FORBIDDEN)
+    }
+
+    /**
+     * Phase 5 E01 T4, the board book's officer probes: the recused secretary reads the status without `readerIds`, gets no
+     * preview, finds the control's book 404, and compiles again (they manage the meeting).
+     */
+    protected fun bookOfficerProbes(): Map<String, (Planted) -> MvcTestResult> {
+        val base = { p: Planted -> "/api/v1/meetings/${p.meeting.id}/book" }
+        return mapOf(
+            "GET /api/v1/meetings/{meetingId}/book" to { p -> read(base(p), secretary.session) },
+            "GET /api/v1/meetings/{meetingId}/book/as/{userId}" to { p -> read("${base(p)}/as/${control.id}", secretary.session) },
+            "GET /api/v1/meetings/{meetingId}/book/books/{bookId}/content" to { p ->
+                check(p.books.isNotEmpty())
+                val book = checkNotNull(bookLeaks.bookOf(tenant.id, p.meeting.id, control.id))
+                read("${base(p)}/books/$book/content", secretary.session).also { assertThat(it).hasStatus(HttpStatus.NOT_FOUND) }
+            },
+            "POST /api/v1/meetings/{meetingId}/book/compile" to { p -> send(HttpMethod.POST, "${base(p)}/compile", secretary) },
+        )
+    }
 
     companion object {
         const val CANARY_TITLE = "CANARY-T hidden title"
@@ -367,6 +453,9 @@ abstract class RecusalLeakFixture : RecusalFixture() {
         const val CANARY_CONTENT = "CANARY-X paper content"
         const val CANARY_NATURE = "CANARY-N nature of"
         private const val RENDITION_WAIT_SECONDS = 60L
+        private const val CANARY_TEXT_SIZE = 12f
+        private const val CANARY_TEXT_LEFT = 72f
+        private const val CANARY_TEXT_TOP = 700f
         private const val POLL_MILLIS = 250L
 
         /** Kinds told to officers about an item, or to the ruler. */

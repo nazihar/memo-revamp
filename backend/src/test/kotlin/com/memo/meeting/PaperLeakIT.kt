@@ -26,8 +26,11 @@ import com.memo.minutes.internal.ResolutionNumbers
 import com.memo.notification.Mail
 import com.memo.search.internal.decision.DecisionIndex
 import com.memo.testsupport.AppRoleJdbc
+import com.memo.testsupport.Audit
+import com.memo.testsupport.BookLeaks
 import com.memo.testsupport.MailOutbox
 import com.memo.testsupport.Person
+import com.memo.testsupport.Samples
 import com.memo.testsupport.query
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.text.PDFTextStripper
@@ -93,6 +96,8 @@ class PaperLeakIT : RecusalFixture() {
 
     @Autowired lateinit var decisionIndex: DecisionIndex
 
+    @Autowired lateinit var bookLeaks: BookLeaks
+
     /** d1's alternate, standing in for them at the planted meeting. */
     lateinit var alt: Person
 
@@ -119,9 +124,9 @@ class PaperLeakIT : RecusalFixture() {
         val consent = addItem(meeting, "Settlement with a counterparty", section = "Consent items")
         val recused = addItem(meeting, RECUSED_TITLE, section = "Consent items")
         val recusedHidden = addItem(meeting, CANARY_RECUSED_HIDDEN)
-        val restrictedFile = upload(meeting, "acme.pdf")
-        val cameraFile = upload(meeting, "succession.pdf")
-        val recusedFile = upload(meeting, "delta.pdf")
+        val restrictedFile = upload(meeting, "acme.pdf", Samples.textPdf(CANARY_PAPER))
+        val cameraFile = upload(meeting, "succession.pdf", Samples.textPdf(CANARY_CAMERA))
+        val recusedFile = upload(meeting, "delta.pdf", Samples.textPdf(CANARY_RECUSED_PAPER))
         val restrictedPaper: UUID
         val hiddenPaper: UUID
         val cameraPaper: UUID
@@ -137,6 +142,12 @@ class PaperLeakIT : RecusalFixture() {
 
         /** E07 T7: the committee's next meeting, its agenda published after the actions: its report lists them. */
         val next: MeetingRow by lazy { meeting(days = DAYS_AHEAD + 7).also { publish(it) } }
+
+        /** Phase 5 E01 T4: the meeting's board books, planned and compiled once (the BOOK probe). */
+        val books: List<UUID> by lazy {
+            bookLeaks.compile(tenant.id, meeting.id)
+            bookLeaks.books(tenant.id, meeting.id)
+        }
 
         /** E06 T4: each planted decision's resolution number, by item. */
         val resolutions = linkedMapOf<UUID, UUID>()
@@ -164,11 +175,23 @@ class PaperLeakIT : RecusalFixture() {
             change(meeting, recused, ItemChange(RECUSED_TITLE, CANARY_RECUSED_DESCRIPTION, restrictedTo = listOf(d1.id)))
             change(meeting, recusedHidden, ItemChange(CANARY_RECUSED_HIDDEN, restrictedTo = listOf(d1.id), titleHidden = true))
             restrictedPaper = paper(meeting, restricted, restrictedFile, title = CANARY_PAPER)
-            hiddenPaper = paper(meeting, hidden, upload(meeting, "dismissal.pdf"), title = CANARY_PAPER)
+            hiddenPaper = paper(meeting, hidden, upload(meeting, "dismissal.pdf", Samples.textPdf(CANARY_PAPER)), title = CANARY_PAPER)
             cameraPaper = paper(meeting, camera, cameraFile, title = CANARY_CAMERA)
-            confidentialPaper = paper(meeting, confidential, upload(meeting, "stress.pdf"), title = CANARY_CONFIDENTIAL)
+            confidentialPaper =
+                paper(
+                    meeting,
+                    confidential,
+                    upload(meeting, "stress.pdf", Samples.textPdf(CANARY_CONFIDENTIAL)),
+                    title = CANARY_CONFIDENTIAL,
+                )
             recusedPaper = paper(meeting, recused, recusedFile, title = CANARY_RECUSED_PAPER)
-            recusedHiddenPaper = paper(meeting, recusedHidden, upload(meeting, "mill.pdf"), title = CANARY_RECUSED_PAPER)
+            recusedHiddenPaper =
+                paper(
+                    meeting,
+                    recusedHidden,
+                    upload(meeting, "mill.pdf", Samples.textPdf(CANARY_RECUSED_PAPER)),
+                    title = CANARY_RECUSED_PAPER,
+                )
             publish(meeting)
             probed().forEach { person ->
                 assertThat(send(HttpMethod.POST, "/api/v1/meetings/${meeting.id}/seen", person, """{"revision":1}""", emptyMap()))
@@ -179,8 +202,8 @@ class PaperLeakIT : RecusalFixture() {
             declare(d1, meeting, recusedHidden, DeclarationIntent.ASK_CHAIR)
             // Revision 2: the restricted and the recused papers replaced, the hidden, confidential and recused hidden items
             // retitled.
-            replace(restrictedFile)
-            replace(recusedFile)
+            replace(restrictedFile, Samples.textPdf("$CANARY_PAPER, revised"))
+            replace(recusedFile, Samples.textPdf("$CANARY_RECUSED_PAPER, revised"))
             change(meeting, hidden, ItemChange("$CANARY_HIDDEN, revised", restrictedTo = listOf(d1.id), titleHidden = true))
             change(meeting, confidential, ItemChange("$CANARY_CONFIDENTIAL, revised", classificationId = levels()[1].id))
             change(
@@ -779,6 +802,32 @@ class PaperLeakIT : RecusalFixture() {
             // E06 T8: the certified extracts of each planted resolution: forum.read reads the list of a resolution it sees (none
             // issued), members, the guest and the alternate are refused (403 for one they see, 404 otherwise); nobody reads an
             // extract that is not there, and no answer names a canary.
+            // Phase 5 E01 T4: the board book. Its endpoints are the officers' (404 to everyone probed here, naming nothing);
+            // the book each probed person reads holds no canary of theirs in its pages, outline, metadata or text file; and
+            // an officer's status and every book.* audit entry carry ids and counts only.
+            Surface.BOOK to { p, person ->
+                val base = "/api/v1/meetings/${p.meeting.id}/book"
+                val answers =
+                    listOf(
+                        read(base, person.session),
+                        read("$base/as/${d1.id}", person.session),
+                        send(HttpMethod.POST, "$base/compile", person),
+                    ) + p.books.map { read("$base/books/$it/content", person.session) }
+                answers.forEach { answer ->
+                    assertThat(answer).describedAs(answer.mvcResult.request.requestURI).hasStatus(HttpStatus.NOT_FOUND)
+                    p.canaries(person).forEach { assertThat(answer.response.contentAsString).doesNotContain(it) }
+                }
+                bookLeaks.bookOf(tenant.id, p.meeting.id, person.id)?.let { book ->
+                    val everything = bookLeaks.everything(tenant.id, book)
+                    p.canaries(person).forEach { assertThat(everything).describedAs("a canary in their book").doesNotContain(it) }
+                }
+                val status = read(base, secretary2.session)
+                assertThat(status).hasStatusOk()
+                assertThat(status.response.contentAsString).doesNotContain("CANARY")
+                assertThat(Audit.entries(tenant.id).filter { it.action.startsWith("book.") }).allSatisfy {
+                    assertThat(it.canonical).doesNotContain("CANARY")
+                }
+            },
             Surface.EXTRACTS to { p, person ->
                 p.resolutions.forEach { (item, resolution) ->
                     val list = read("/api/v1/resolutions/$resolution/extracts", person.session)
@@ -819,6 +868,10 @@ class PaperLeakIT : RecusalFixture() {
         assertThat(agendaOf(alt, planted.meeting).response.contentAsString).contains(CANARY_CAMERA, CANARY_CONFIDENTIAL)
         val reason = read("/api/v1/meetings/${planted.meeting.id}/quorum/snapshots/${planted.snapshot}", secretary2.session)
         assertThat(reason.response.contentAsString).contains(CANARY_OVERRIDE)
+        // Phase 5 E01 T4: the books are compiled, and d1's holds the restricted paper's text (the BOOK probe's control).
+        assertThat(planted.books).hasSizeGreaterThan(1)
+        val ofD1Book = bookLeaks.everything(tenant.id, checkNotNull(bookLeaks.bookOf(tenant.id, planted.meeting.id, d1.id)))
+        assertThat(ofD1Book).contains("$CANARY_PAPER, revised", CANARY_HIDDEN)
         for (person in probed()) {
             for ((surface, probe) in probes) {
                 runCatching { probe(planted, person) }.onFailure { throw AssertionError("surface $surface leaks to ${person.id}", it) }
@@ -888,6 +941,13 @@ class PaperLeakIT : RecusalFixture() {
 
         /** The modules whose endpoints are all in [PaperSurfaceRegistry.endpoints] or [PaperSurfaceRegistry.officersOnly]. */
         val MODULES =
-            listOf("com.memo.meeting", "com.memo.minutes", "com.memo.actions", "com.memo.search.internal.decision", "com.memo.analytics")
+            listOf(
+                "com.memo.meeting",
+                "com.memo.minutes",
+                "com.memo.actions",
+                "com.memo.search.internal.decision",
+                "com.memo.analytics",
+                "com.memo.book",
+            )
     }
 }

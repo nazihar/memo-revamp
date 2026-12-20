@@ -75,6 +75,10 @@ enum class RateLimit(
     // My tasks filtered by words (redesign E04 design §9.2, threat model D1): a search over the person's own tasks while
     // they type, at the search suggestions' rate. Requests without words are not limited.
     INBOX_FILTER_PER_USER(30, Duration.ofMinutes(1)),
+
+    // "Compile again" of a meeting's board book by one person (Phase 5 design E01 §4, threat model D2): each plans the
+    // meeting and may start a compile run of every failed book.
+    BOOK_COMPILE_PER_USER(10, Duration.ofHours(1)),
     ;
 
     internal val configuration: BucketConfiguration by lazy {

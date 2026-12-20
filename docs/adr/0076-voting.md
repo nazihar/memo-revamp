@@ -127,7 +127,7 @@ Chosen options A1, B3 and C1.
   - weighted votes (shareholder meetings) are out of scope.
 
 ### Confirmation
-- Property tests (jqwik) over pass rules × tallies × recusal:
+- Property tests (Kotest property, ADR-0008) over pass rules × tallies × recusal:
   - monotonic in FOR and AGAINST;
   - a stricter threshold carried implies a weaker one carried;
   - recused and not-voting seats are never counted, and their ballots are refused;

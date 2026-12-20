@@ -5,7 +5,8 @@
 | Task | What | Size | Needs |
 |---|---|---|---|
 | T1 | Pass rules and the committee type's voting policy | M | — |
-| T2 | "Stays but does not vote" | M | T1 |
+| T1b | Property tests from jqwik to Kotest property; jqwik removed (owner, 2026-12-20, L7) | M | T1 |
+| T2 | "Stays but does not vote" | M | T1b |
 | T3 | Votes in the meeting (open ballots) | L | T2 |
 | T4 | Results into the decision; casting vote | L | T3 |
 | T5 | Secret ballot | L | T4 |
@@ -39,6 +40,18 @@
   - integration (`ForumTypeVotingPolicyIT`: maker-checker, pinned per meeting);
   - matrix `p5-e05-type-voting.yaml`;
   - PIT target list gains `PassRules`.
+
+### T1b — Property tests from jqwik to Kotest property (M)
+- **Goal:** every property test runs on Kotest property (`io.kotest:kotest-property`, added in T1) from JUnit 5, and jqwik leaves the repository (owner, 2026-12-20, L7: jqwik 1.10+'s maintainer asks AI coding agents not to use it).
+- **Files:**
+  - the 28 test files that imported `net.jqwik` (listed in `log/T01b.md`), plus `testsupport/PropertyArbs.kt` for the shared generators Kotest lacks (a subset, any UTF-16 string);
+  - `gradle/libs.versions.toml`, `backend/build.gradle.kts`, the backend lockfile, `build-logic` (`-PjqwikTries`), `nightly.yml`, `renovate.json`;
+  - `docs/dependencies.md`, ADR-0008 (amendment), `TESTING_STRATEGY.md` and the docs that name jqwik as the tool.
+- **Acceptance:**
+  - `grep -r net.jqwik backend/src` finds nothing, and jqwik is in no build file or lockfile.
+  - Each test keeps its class and method name, its properties, the shape and ranges of its generators, its fixed examples, and its explicit count of tries. A test without one uses `PropertyRuns.iterations`, so the nightly's 100,000 applies.
+  - Every converted class passes. PIT's `targetTests` still name the same classes.
+- **Tests:** the converted classes themselves.
 
 ### T2 — "Stays but does not vote" (M)
 - **Goal:** the third per-item state (ADR-0062/0064 amendments), ready for votes.

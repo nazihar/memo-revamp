@@ -114,7 +114,7 @@ erDiagram
 ## 3. API sketch
 | Method and path | Request, response | Who | Errors |
 |---|---|---|---|
-| `GET /api/v1/live` | Query `meeting?`. Response `text/event-stream`: `: pad…`, `event: hello` `{streamId, topics, heartbeatMs, lifetimeMs}`, then the messages of §1.2, `event: resync`, `event: bye {reason, retryMs}`. Headers `Cache-Control: no-store`, `X-Accel-Buffering: no` | signed in (full session, MFA done). The meeting topic if the viewer may read the meeting (`MeetingViewers`); officers if they manage it | 401 (`session-ended` as usual); 404 meeting (the same as its own 404); 429 open rate; 503 node cap, with `Retry-After`; 404 when `memo.live.enabled=false` |
+| `GET /api/v1/live` | Query `meeting?`. Response `text/event-stream`: `: pad…`, `retry: <2–20 s>`, `event: hello` `{streamId, topics, heartbeatMs, lifetimeMs}`, `event: heartbeat` `{}` every 20 s, then the messages of §1.2, `event: resync` `{}`, `event: bye {reason, retryMs}`. Every event has a `data:` line (a browser drops one without). Headers `Cache-Control: no-store`, `X-Accel-Buffering: no` | signed in (full session, MFA done). The meeting topic if the viewer may read the meeting (`MeetingViewers`); officers if they manage it | 401 (`session-ended` as usual); 404 meeting (the same as its own 404); 406 without `Accept: text/event-stream` (T1); 429 open rate; 503 node cap, with `Retry-After`; 404 when `memo.live.enabled=false` |
 | `POST /api/v1/meetings/{m}/progress` (existing) | `{itemId}`, `If-Match: "<seq>"` (new, optional), `Idempotency-Key` → `{itemId, startedAt, seq}` (adds `seq`) | secretaries, `forums.manage`, **the presiding chair** (new) | 403 `NOT_PRESENTER`; 409 `WRONG_STATE`, `PROGRESS_MOVED` |
 | `GET /api/v1/meetings/{m}/attendance` (existing) | `itemInProgress` gains `seq` and `by` (`{name, role}`: "Moved by the chair") | as today | — |
 
@@ -128,6 +128,15 @@ erDiagram
   - Caddy: `/api/v1/live` joins the `@files` matcher's exclusion from `encode`.
   - Vite's dev proxy passes the stream as it is.
   - Helm: the ingress annotations for buffering and the read timeout are in the values and the runbook.
+- **As built (T1, 2026-12-21):**
+  - **The servlet's own async mode, not `SseEmitter`.** `LiveController` checks the switch, the open rate and the node's cap, sets the headers, calls `request.startAsync(request, response)` and hands the response to `LiveHub`, which writes the opening (padding, `retry:`, `hello`) on the request thread and starts the stream's writer. The stream always ends by `AsyncContext.complete()` (after `bye`, a failed write, or the container's error or timeout callback). There is no async dispatch, so nothing passes through Spring Security or the exception handlers again, and an ended stream logs nothing and writes no error body. **`SecurityConfig` needed no change** (no `ASYNC` dispatch happens); `LiveStreamIT` reads streams to their end on a real Tomcat and checks the log.
+  - **`Accept`:** a request whose `Accept` names no type that includes `text/event-stream` (a JSON client) gets 406 before the open rate is counted; no `Accept` is accepted. The authorisation matrix asks for JSON, so its allowed cells end at once instead of holding a stream open.
+  - **The heartbeat is an event** (`event: heartbeat`, `data: {}`), not a comment: `EventSource` never shows comments to the page, and T4's client must see heartbeats to fall back to polling.
+  - **The servlet's async timeout** is the lifetime plus its jitter plus 30 s, so a stream always ends by its own `bye` first.
+  - **A write blocked for 10 s:** the hub's watchdog (once a second) takes the stream out of the registry at once and frees its place under the caps; the writer itself ends when the container's write fails.
+  - **The shared listener's phase** is now `DEFAULT_PHASE - 512`: on shutdown the hub (`DEFAULT_PHASE`) says `bye` first, then the publisher (`- 256`) flushes, then the listener closes, all before the web server's graceful shutdown (`- 1024`) waits for open requests.
+  - **Settings** `memo.live.*`: `enabled` (`MEMO_LIVE_ENABLED`), `max-streams` (`MEMO_LIVE_MAX_STREAMS`), `max-streams-per-user`, `heartbeat`, `lifetime`, `lifetime-jitter`, `write-timeout`, `flush-interval`. Helm `live.enabled` and `live.maxStreams`; the on-prem `.env` `MEMO_LIVE_ENABLED`. Ansible sets none of them (the default is on).
+  - **Metrics:** `memo.live.streams` (gauge), `memo.live.streams.opened`, `.refused`, `.closed{cause}`, `memo.live.messages{outcome}` (queued, folded, overflowed, closed), `memo.live.resyncs`, `memo.live.published{outcome}` (sent, folded, dropped, failed), `memo.live.flush` (timer), `memo.live.rejected{reason}`, `memo.live.notify.queue.usage` (sampled every 10 s).
 
 ## 4. Authorisation matrix
 | Action | Secretary | Presiding chair | Chair not presiding / vice-chair while the chair is present | Member, alternate | Recused from the current item | Observer, guest | `forums.manage` | Outsider, other tenant |

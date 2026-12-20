@@ -32,7 +32,7 @@ Chosen option 1.
 - **One stream per browser tab:** `GET /api/v1/live` (`text/event-stream`), signed in, same origin. It carries:
   - the user's own topic, always;
   - at most one meeting: `?meeting=<id>`, and the meeting's officers topic when the viewer manages it. The topics are checked when the stream opens. Changing the meeting means reopening the stream.
-- **At the start:** a 2 KiB padding comment, then `hello`. After that, a heartbeat comment every 20 s, `retry:` set randomly between 2 and 20 s, and the headers `Cache-Control: no-store` and `X-Accel-Buffering: no`.
+- **At the start:** a 2 KiB padding comment, then `hello`. After that, a heartbeat every 20 s, `retry:` set randomly between 2 and 20 s, and the headers `Cache-Control: no-store` and `X-Accel-Buffering: no`. The heartbeat is an event (`event: heartbeat`), not a comment: `EventSource` never shows comments to the page, and the client must see heartbeats to fall back to polling (E07 T1).
 - **A stream lives about 5 minutes** (± 30 s). It then ends with `bye` and the client reconnects. That re-checks the session, the absolute timeout and the meeting's audience.
 - **The stream touches the session only when it opens,** so it keeps a session alive no longer than today's 60 s poll of a visible tab. Hidden tabs close their stream after 2 minutes.
 - **The stream holds no database connection and no transaction.** It authenticates, checks the topics in one short read and then holds none.

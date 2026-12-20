@@ -226,6 +226,19 @@
         }
       }
     },
+    "live": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "maxStreams": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
     "backend": {
       "$ref": "#/$defs/workload"
     },
@@ -256,6 +269,12 @@
         },
         "tlsSecret": {
           "type": "string"
+        },
+        "annotations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       }
     },

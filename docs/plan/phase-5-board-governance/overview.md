@@ -79,6 +79,16 @@ flowchart LR
 - **Recusal is not left to the end.** Every new surface (book, copies, viewer, annotations, votes, live mode, review rooms) joins ADR-0062's leak suite in the epic that builds it.
 - **Every epic extends what exists.** Agenda revisions, papers, decisions and minutes are not replaced; changes to existing tables follow expand → migrate → contract.
 
+### Working rules (owner, 2026-12-20)
+The way the redesign's last rounds were built (#393–#397): locally, in one go, merged at the end. For Phase 5 these rules replace `AGENTS.md`'s "an epic has at most 3 PRs":
+- **Local lanes.** Each lane (book, voting, signatures; then E08 and E09; then E10) is built on its own local branch. No pull request per task or per epic; the epic plans go into the lane's branch.
+- **Tests as we go, on this machine.** The changed tests and the lane's end-to-end specs while building; the full suite before the lane's pull request. Failures are fixed on the branch, not with separate fix PRs.
+- **One pull request per lane**, or per large working part of one: about 4–6 for the phase. Each runs CI once and gets a code review; the security-heavy parts (watermarking, the viewer, voting, signatures) also get a security review. Merged when green.
+- **Plans stay short:** a short design and the task list per epic; a threat model where security is touched.
+- **Boards first:** the boards for E03, E04, E05 and E08 are shown on the local preview and reviewed by the owner before they are built (§10 Q1).
+- **Dev updates when a lane merges**, not daily (the owner: fine).
+- **No idle days:** when the 5-hour usage limit stops work, the session schedules its own resume for when the limit resets instead of waiting for the owner.
+
 ---
 
 ## 3. Epic scope

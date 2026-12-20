@@ -82,7 +82,7 @@ class BookChangeReads(
     private fun item(
         line: ChangedLine,
         titles: Map<UUID, String?>,
-    ) = ChangedItemResponse(
+    ) = BookChangedItemResponse(
         number = line.number,
         oldNumber = line.oldNumber,
         title = titles[line.itemId],

@@ -2476,7 +2476,7 @@
           "items" : {
             "description" : "The changed lines; absent for an officer recused from an item (counts only)",
             "items" : {
-              "$ref" : "#/components/schemas/ChangedItemResponse"
+              "$ref" : "#/components/schemas/BookChangedItemResponse"
             },
             "type" : [ "array", "null" ]
           },
@@ -2497,6 +2497,35 @@
           "toBookId" : {
             "format" : "uuid",
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BookChangedItemResponse" : {
+        "description" : "A changed line of a new book, as of that book (titles only when the caller may open it)",
+        "properties" : {
+          "flags" : {
+            "description" : "ADDED, NOW_IN_BOOK, NOW_PLACEHOLDER, RETITLED, MOVED, PAPER_ADDED, PAPER_REPLACED, PAPER_REMOVED",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "oldNumber" : {
+            "description" : "The number it had before (MOVED)",
+            "type" : [ "string", "null" ]
+          },
+          "papersRemoved" : {
+            "description" : "Papers that left the line (PAPER_REMOVED)",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "title" : {
+            "description" : "Its title in the new book; absent when that book is not within the caller's view or it has none",
+            "type" : [ "string", "null" ]
           }
         },
         "type" : "object"

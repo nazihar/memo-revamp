@@ -152,7 +152,7 @@ data class CopyVersionResponse(
 )
 
 @Schema(description = "A changed line of a new book, as of that book (titles only when the caller may open it)")
-data class ChangedItemResponse(
+data class BookChangedItemResponse(
     val number: String,
     @field:Schema(description = "The number it had before (MOVED)")
     val oldNumber: String?,
@@ -173,7 +173,7 @@ data class BookChangeGroupResponse(
     val readers: Int,
     val itemsChanged: Int,
     @field:Schema(description = "The changed lines; absent for an officer recused from an item (counts only)")
-    val items: List<ChangedItemResponse>?,
+    val items: List<BookChangedItemResponse>?,
     @field:Schema(description = "Lines no longer in the book (counted, never named)")
     val removed: Int,
     @field:Schema(description = "The meeting's date, time, place or mode changed")

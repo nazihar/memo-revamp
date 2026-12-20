@@ -782,7 +782,7 @@ export type BookChangeGroupResponse = {
     /**
      * The changed lines; absent for an officer recused from an item (counts only)
      */
-    items?: Array<ChangedItemResponse> | null;
+    items?: Array<BookChangedItemResponse> | null;
     itemsChanged?: number;
     /**
      * How many readers made this move
@@ -793,6 +793,29 @@ export type BookChangeGroupResponse = {
      */
     removed?: number;
     toBookId?: string;
+};
+
+/**
+ * A changed line of a new book, as of that book (titles only when the caller may open it)
+ */
+export type BookChangedItemResponse = {
+    /**
+     * ADDED, NOW_IN_BOOK, NOW_PLACEHOLDER, RETITLED, MOVED, PAPER_ADDED, PAPER_REPLACED, PAPER_REMOVED
+     */
+    flags?: Array<string>;
+    number?: string;
+    /**
+     * The number it had before (MOVED)
+     */
+    oldNumber?: string | null;
+    /**
+     * Papers that left the line (PAPER_REMOVED)
+     */
+    papersRemoved?: number;
+    /**
+     * Its title in the new book; absent when that book is not within the caller's view or it has none
+     */
+    title?: string | null;
 };
 
 /**

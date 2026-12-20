@@ -60,3 +60,7 @@ Written 2026-12-20 by the book lane's planner on `phase5/book`, after E01 closed
 
 ## The lead's decisions (2026-12-20, delegated gate)
 All seven open questions are decided as recommended: (1) vector text in each page's stream, stated as attribution plus audit, not prevention; (2) `MEETING_BOOK_READY` built but off until E03 turns it on; (3) every copy kept with its book under the forum's retention, bytes recorded per copy; (4) change marks stamped on each changed item's first page and a cover line, no added pages; (5) officers open the copy once it is ready, the plain book (labelled) before; (6) an 8-character copy code on the watermark, printed and audited; (7) older copies served only while still within the person's view (ADR-0075 amendment).
+
+## The lead's decisions on T2 (2026-12-21)
+- T2's choices are accepted as built (`log/T02.md`, "Deviations"): `started_at`, the code drawn at MAKING, the change taken anew on SKIPPED → PENDING, the `book-copy-issue` job, the run picking up copies issued meanwhile, and the still-wanted check against the readers.
+- **Officers are readers like anyone else.** An officer who reads a changed book gets a new copy too, so revision 2's item 5 gives copies to d1, d2 and the officers who share their view, and nobody else.

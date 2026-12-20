@@ -66,6 +66,7 @@ const tones: Record<DeclarationResponse['state'], Tone> = {
   RECUSED: 'neutral',
   AWAITING_RULING: 'warn',
   TAKING_PART: 'ok',
+  NOT_VOTING: 'neutral',
   WITHDRAWN: 'neutral',
 }
 
@@ -409,7 +410,10 @@ function ItemDeclarations({
             const rules = open && acting && !own && !item.recused && ruler !== undefined && ruler === me
             const records = open && acting && !own && !item.recused && !rules && meeting.canManage
             const decision =
-              d.state === 'AWAITING_RULING' || d.state === 'TAKING_PART' || (d.state === 'RECUSED' && d.ruling)
+              d.state === 'AWAITING_RULING' ||
+              d.state === 'TAKING_PART' ||
+              d.state === 'NOT_VOTING' ||
+              (d.state === 'RECUSED' && d.ruling)
             const withdraws =
               open &&
               (own || !item.recused) &&

@@ -206,6 +206,7 @@ const seat = (memberId: string, userId: string, name: string, extra: Partial<Quo
     remote: false,
     recused: false,
     steppedOut: false,
+    notVoting: false,
     ...extra,
   }) satisfies QuorumSeatResponse
 

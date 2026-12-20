@@ -393,7 +393,7 @@ const kindsWithValues = defineMessages<{
   meetingDeclarationRuled: {
     id: 'notificationKinds.meetingDeclarationRuled',
     defaultMessage:
-      '{outcome, select, TAKE_PART {The chair ruled that you may take part in item {item} of {committee} on {date}} other {The chair ruled that you leave the room for item {item} of {committee} on {date}}}',
+      '{outcome, select, TAKE_PART {The chair ruled that you may take part in item {item} of {committee} on {date}} STAY_NO_VOTE {The chair ruled that you may stay for item {item} of {committee} on {date} but not vote} other {The chair ruled that you leave the room for item {item} of {committee} on {date}}}',
   },
   meetingDeclarationsDue: {
     id: 'notificationKinds.meetingDeclarationsDue',

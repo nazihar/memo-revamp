@@ -1390,8 +1390,8 @@ export type DecisionVoteResponse = {
 
 export type DeclarationLineResponse = {
     id: string;
-    intent: 'LEAVE' | 'ASK_CHAIR';
-    state: 'RECUSED' | 'AWAITING_RULING' | 'TAKING_PART' | 'WITHDRAWN';
+    intent: 'LEAVE' | 'ASK_CHAIR' | 'STAY_NO_VOTE';
+    state: 'RECUSED' | 'AWAITING_RULING' | 'TAKING_PART' | 'NOT_VOTING' | 'WITHDRAWN';
     user: PersonResponse;
 };
 
@@ -1409,7 +1409,7 @@ export type DeclarationRegisterRowResponse = {
     how: 'IN_APP' | 'SYSTEM' | 'AT_MEETING' | 'IN_PERSON' | 'EMAIL' | 'PHONE';
     howNote?: string | null;
     id: string;
-    intent: 'LEAVE' | 'ASK_CHAIR';
+    intent: 'LEAVE' | 'ASK_CHAIR' | 'STAY_NO_VOTE';
     itemId: string;
     itemNumber?: string | null;
     itemTitle?: string | null;
@@ -1421,7 +1421,7 @@ export type DeclarationRegisterRowResponse = {
     recordedBy?: PersonResponse | null;
     ruling?: RulingResponse | null;
     source: 'SELF' | 'ON_BEHALF' | 'MEMO' | 'EARLIER_MEETING' | 'REGISTER';
-    state: 'RECUSED' | 'AWAITING_RULING' | 'TAKING_PART' | 'WITHDRAWN';
+    state: 'RECUSED' | 'AWAITING_RULING' | 'TAKING_PART' | 'NOT_VOTING' | 'WITHDRAWN';
     user: PersonResponse;
 };
 
@@ -1433,7 +1433,7 @@ export type DeclarationReminderResponse = {
 export type DeclarationRequest = {
     how?: 'IN_APP' | 'SYSTEM' | 'AT_MEETING' | 'IN_PERSON' | 'EMAIL' | 'PHONE';
     howNote?: string | null;
-    intent?: 'LEAVE' | 'ASK_CHAIR';
+    intent?: 'LEAVE' | 'ASK_CHAIR' | 'STAY_NO_VOTE';
     nature?: string | null;
     onBehalfOf?: string | null;
     reason?: string | null;
@@ -1446,7 +1446,7 @@ export type DeclarationResponse = {
     how: 'IN_APP' | 'SYSTEM' | 'AT_MEETING' | 'IN_PERSON' | 'EMAIL' | 'PHONE';
     howNote?: string | null;
     id: string;
-    intent: 'LEAVE' | 'ASK_CHAIR';
+    intent: 'LEAVE' | 'ASK_CHAIR' | 'STAY_NO_VOTE';
     itemId: string;
     itemNumber?: string | null;
     itemTitle?: string | null;
@@ -1456,7 +1456,7 @@ export type DeclarationResponse = {
     revision?: number | null;
     ruling?: RulingResponse | null;
     source: 'SELF' | 'ON_BEHALF' | 'MEMO' | 'EARLIER_MEETING' | 'REGISTER';
-    state: 'RECUSED' | 'AWAITING_RULING' | 'TAKING_PART' | 'WITHDRAWN';
+    state: 'RECUSED' | 'AWAITING_RULING' | 'TAKING_PART' | 'NOT_VOTING' | 'WITHDRAWN';
     user: PersonResponse;
     version: number;
 };
@@ -2343,7 +2343,7 @@ export type IntakeRegistrationRequest = {
 };
 
 export type IntentRequest = {
-    intent?: 'LEAVE' | 'ASK_CHAIR';
+    intent?: 'LEAVE' | 'ASK_CHAIR' | 'STAY_NO_VOTE';
 };
 
 export type InterestRequest = {
@@ -4633,6 +4633,7 @@ export type QuorumSeatResponse = {
     filledBy?: AttendancePersonRef | null;
     holder: AttendancePersonRef;
     memberId: string;
+    notVoting: boolean;
     recused: boolean;
     remote: boolean;
     role: 'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'MEMBER' | 'STANDING_INVITEE' | 'OBSERVER';
@@ -5219,7 +5220,7 @@ export type RulingRequest = {
     how?: 'IN_APP' | 'SYSTEM' | 'AT_MEETING' | 'IN_PERSON' | 'EMAIL' | 'PHONE';
     note?: string | null;
     onBehalf?: boolean;
-    outcome?: 'LEAVE' | 'TAKE_PART';
+    outcome?: 'LEAVE' | 'TAKE_PART' | 'STAY_NO_VOTE';
 };
 
 export type RulingResponse = {
@@ -5228,7 +5229,7 @@ export type RulingResponse = {
     how: 'IN_APP' | 'SYSTEM' | 'AT_MEETING' | 'IN_PERSON' | 'EMAIL' | 'PHONE';
     note?: string | null;
     onBehalfBy?: PersonResponse | null;
-    outcome: 'LEAVE' | 'TAKE_PART';
+    outcome: 'LEAVE' | 'TAKE_PART' | 'STAY_NO_VOTE';
 };
 
 export type SavedSearchLabel = {
@@ -5524,6 +5525,7 @@ export type SnapshotSeatResponse = {
     filledBy?: AttendancePersonRef | null;
     holder: AttendancePersonRef;
     memberId: string;
+    notVoting: boolean;
     recused: boolean;
     remote: boolean;
     role: 'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'MEMBER' | 'STANDING_INVITEE' | 'OBSERVER';
@@ -9565,7 +9567,7 @@ export type ListDeclarationsData = {
         from?: string;
         to?: string;
         userId?: string;
-        state?: 'RECUSED' | 'AWAITING_RULING' | 'TAKING_PART' | 'WITHDRAWN';
+        state?: 'RECUSED' | 'AWAITING_RULING' | 'TAKING_PART' | 'NOT_VOTING' | 'WITHDRAWN';
         cursor?: string;
     };
     url: '/api/v1/declarations';
@@ -9588,7 +9590,7 @@ export type ExportDeclarationsData = {
         from?: string;
         to?: string;
         userId?: string;
-        state?: 'RECUSED' | 'AWAITING_RULING' | 'TAKING_PART' | 'WITHDRAWN';
+        state?: 'RECUSED' | 'AWAITING_RULING' | 'TAKING_PART' | 'NOT_VOTING' | 'WITHDRAWN';
     };
     url: '/api/v1/declarations/export';
 };

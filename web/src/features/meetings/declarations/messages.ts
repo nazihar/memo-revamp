@@ -29,6 +29,10 @@ export const dm = defineMessages({
     id: 'declarations.item.takingPart',
     defaultMessage: 'You declared an interest. The chair decided you may take part.',
   },
+  lineNotVoting: {
+    id: 'declarations.item.notVoting',
+    defaultMessage: 'You declared an interest. You stay for the discussion of this item, but you do not vote on it.',
+  },
   standingLabel: { id: 'declarations.standing.label', defaultMessage: 'Declarations made so far' },
   // Declare (S2)
   declareExplain: {
@@ -76,6 +80,7 @@ export const dm = defineMessages({
   declaredLeaving: { id: 'declarations.review.leaving', defaultMessage: 'Declared — leaving the room' },
   declaredAsking: { id: 'declarations.review.asking', defaultMessage: 'Declared — asked the chair to decide' },
   declaredTakingPart: { id: 'declarations.review.takingPart', defaultMessage: 'Declared — taking part' },
+  declaredNotVoting: { id: 'declarations.review.notVoting', defaultMessage: 'Declared — staying, not voting' },
   confirm: { id: 'declarations.review.confirm', defaultMessage: 'I have declared my interests in this agenda' },
   confirmHint: {
     id: 'declarations.review.confirmHint',
@@ -95,6 +100,10 @@ export const dm = defineMessages({
   choseAsk: {
     id: 'declarations.mine.choseAsk',
     defaultMessage: 'You chose: I ask the chair to decide whether I may take part.',
+  },
+  choseStayNoVote: {
+    id: 'declarations.mine.choseStayNoVote',
+    defaultMessage: 'You chose: I ask the chair to let me stay for the discussion without voting.',
   },
   awaiting: {
     id: 'declarations.mine.awaiting',
@@ -184,14 +193,17 @@ export const dmv = defineMessages<{
   nature: { nature: string }
   ruledTakePart: { date: string }
   ruledLeave: { date: string }
+  ruledStayNoVote: { date: string }
   rulingNote: { note: string }
   withdrawTitle: { item: string }
   otherRecused: { name: string; item: string }
   otherAwaiting: { name: string; item: string }
   otherTakingPart: { name: string; item: string }
+  otherNotVoting: { name: string; item: string }
   selfRecused: { item: string }
   selfAwaiting: { item: string }
   selfTakingPart: { item: string }
+  selfNotVoting: { item: string }
 }>({
   toReview: {
     id: 'declarations.panel.toReview',
@@ -235,6 +247,10 @@ export const dmv = defineMessages<{
     id: 'declarations.mine.ruledLeave',
     defaultMessage: 'On {date} the chair decided that you should leave the room for this item.',
   },
+  ruledStayNoVote: {
+    id: 'declarations.mine.ruledStayNoVote',
+    defaultMessage: 'On {date} the chair decided that you may stay for the discussion but not vote.',
+  },
   rulingNote: { id: 'declarations.mine.rulingNote', defaultMessage: 'The chair’s note: “{note}”' },
   withdrawTitle: { id: 'declarations.withdraw.title', defaultMessage: 'Withdraw your declaration — {item}?' },
   otherRecused: {
@@ -249,6 +265,10 @@ export const dmv = defineMessages<{
     id: 'declarations.standing.otherTakingPart',
     defaultMessage: '{name} — declared an interest in item {item} and may take part',
   },
+  otherNotVoting: {
+    id: 'declarations.standing.otherNotVoting',
+    defaultMessage: '{name} — declared an interest in item {item}; stays for the discussion, does not vote',
+  },
   selfRecused: { id: 'declarations.standing.selfRecused', defaultMessage: 'You — will leave the room for item {item}' },
   selfAwaiting: {
     id: 'declarations.standing.selfAwaiting',
@@ -257,5 +277,9 @@ export const dmv = defineMessages<{
   selfTakingPart: {
     id: 'declarations.standing.selfTakingPart',
     defaultMessage: 'You — declared an interest in item {item} and may take part',
+  },
+  selfNotVoting: {
+    id: 'declarations.standing.selfNotVoting',
+    defaultMessage: 'You — declared an interest in item {item}; you stay for the discussion and do not vote',
   },
 })

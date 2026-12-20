@@ -23827,6 +23827,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "declarations.item.notVoting": [
+    {
+      "type": 0,
+      "value": "You declared an interest. You stay for the discussion of this item, but you do not vote on it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "declarations.item.recused": [
     {
       "type": 0,
@@ -24071,6 +24077,12 @@
       "value": "You chose: I will leave the room for this item.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "declarations.mine.choseStayNoVote": [
+    {
+      "type": 0,
+      "value": "You chose: I ask the chair to let me stay for the discussion without voting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "declarations.mine.closed": [
     {
       "type": 0,
@@ -24196,6 +24208,20 @@
     {
       "type": 0,
       "value": " the chair decided that you should leave the room for this item.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.mine.ruledStayNoVote": [
+    {
+      "type": 0,
+      "value": "On "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " the chair decided that you may stay for the discussion but not vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.mine.ruledTakePart": [
@@ -24843,6 +24869,14 @@
             }
           ]
         },
+        "STAY_NO_VOTE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "may stay for the discussion but not vote"
+            }
+          ]
+        },
         "other": {
           "value": [
             {
@@ -24884,6 +24918,14 @@
             {
               "type": 0,
               "value": "may take part"
+            }
+          ]
+        },
+        "STAY_NO_VOTE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "may stay for the discussion but not vote"
             }
           ]
         },
@@ -24987,6 +25029,12 @@
     {
       "type": 0,
       "value": "Waiting for a decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.officer.state.notVoting": [
+    {
+      "type": 0,
+      "value": "Staying, not votingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.officer.state.recused": [
@@ -25735,6 +25783,12 @@
       "value": "Items to reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "declarations.review.notVoting": [
+    {
+      "type": 0,
+      "value": "Declared — staying, not votingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "declarations.review.since": [
     {
       "type": 0,
@@ -25819,6 +25873,18 @@
             {
               "type": 0,
               "value": " may take part."
+            }
+          ]
+        },
+        "STAY_NO_VOTE": {
+          "value": [
+            {
+              "type": 1,
+              "value": "name"
+            },
+            {
+              "type": 0,
+              "value": " may stay for the discussion but not vote."
             }
           ]
         },
@@ -25975,6 +26041,24 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "declarations.standing.otherNotVoting": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " — declared an interest in item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "; stays for the discussion, does not voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "declarations.standing.otherRecused": [
     {
       "type": 1,
@@ -26023,6 +26107,20 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.standing.selfNotVoting": [
+    {
+      "type": 0,
+      "value": "You — declared an interest in item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "; you stay for the discussion and do not voteSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.standing.selfRecused": [
@@ -68740,6 +68838,38 @@
             {
               "type": 1,
               "value": "date"
+            }
+          ]
+        },
+        "STAY_NO_VOTE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "The chair ruled that you may stay for item "
+            },
+            {
+              "type": 1,
+              "value": "item"
+            },
+            {
+              "type": 0,
+              "value": " of "
+            },
+            {
+              "type": 1,
+              "value": "committee"
+            },
+            {
+              "type": 0,
+              "value": " on "
+            },
+            {
+              "type": 1,
+              "value": "date"
+            },
+            {
+              "type": 0,
+              "value": " but not vote"
             }
           ]
         },

@@ -14,6 +14,20 @@ import { fieldCode, fieldWords, isOpen, refusal } from './words'
 
 const MAX_REASON = 500
 
+/** What the member chose, by intent (Phase 5 E05: or to stay for the discussion without voting). */
+const chosen = {
+  LEAVE: dm.choseLeave,
+  ASK_CHAIR: dm.choseAsk,
+  STAY_NO_VOTE: dm.choseStayNoVote,
+} satisfies Record<DeclarationResponse['intent'], unknown>
+
+/** What the chair decided, by outcome. */
+const ruled = {
+  LEAVE: dmv.ruledLeave,
+  TAKE_PART: dmv.ruledTakePart,
+  STAY_NO_VOTE: dmv.ruledStayNoVote,
+} satisfies Record<NonNullable<DeclarationResponse['ruling']>['outcome'], unknown>
+
 const when = (intl: IntlShape, at: string, timeZone: string) =>
   intl.formatDate(at, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone })
 
@@ -143,11 +157,11 @@ export function MyDeclarationSheet({
           <blockquote dir="auto" className="whitespace-pre-line border-s-4 ps-3 text-sm">
             {intl.formatMessage(dmv.nature, { nature: d.nature })}
           </blockquote>
-          <p className="font-medium">{intl.formatMessage(d.intent === 'LEAVE' ? dm.choseLeave : dm.choseAsk)}</p>
+          <p className="font-medium">{intl.formatMessage(chosen[d.intent])}</p>
           {d.state === 'AWAITING_RULING' ? <p>{intl.formatMessage(dm.awaiting)}</p> : null}
           {ruling && d.state !== 'AWAITING_RULING' ? (
             <p>
-              {intl.formatMessage(ruling.outcome === 'TAKE_PART' ? dmv.ruledTakePart : dmv.ruledLeave, {
+              {intl.formatMessage(ruled[ruling.outcome], {
                 date: when(intl, ruling.at, timeZone),
               })}
               {ruling.note ? <> {intl.formatMessage(dmv.rulingNote, { note: ruling.note })}</> : null}

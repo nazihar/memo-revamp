@@ -2,6 +2,7 @@ package com.memo.book.plan
 
 import com.github.kagkarlsson.scheduler.SchedulerClient
 import com.github.kagkarlsson.scheduler.task.helper.OneTimeTask
+import com.memo.book.job.BookCompileScheduler
 import com.memo.common.jobs.Jobs
 import com.memo.common.jobs.TenantScopedPayload
 import com.memo.common.tenant.TenantContext
@@ -67,6 +68,13 @@ class BookPlanScheduler(
         if (jobs) sources.openMeetings(event.forumId).forEach { debounced(event.tenantId, it) }
     }
 
+    /** Plans [meetingId] now, as instance `{meetingId}:{suffix}` (the startup backfill's, E01 T3). */
+    fun plan(
+        tenantId: UUID,
+        meetingId: UUID,
+        suffix: String,
+    ) = schedule(tenantId, meetingId, suffix, clock.instant())
+
     private fun debounced(
         tenantId: UUID,
         meetingId: UUID,
@@ -103,17 +111,25 @@ class BookPlanScheduler(
     }
 }
 
-/** The `book-plan` job (ADR-0018): retried with backoff, tenant bound from its data, run as `system:book-plan`. */
+/**
+ * The `book-plan` job (ADR-0018): retried with backoff, tenant bound from its data, run as `system:book-plan`. A plan that
+ * changed a book asks for a compile run in its transaction (design E01 §3.1 step 6).
+ */
 @Configuration(proxyBeanMethods = false)
 class BookPlanJobs {
     @Bean
     fun bookPlanTask(
         jobs: Jobs,
         planner: BookPlanner,
+        compiles: BookCompileScheduler,
         transactions: TenantTransactions,
     ): OneTimeTask<BookPlanTask> =
         jobs.tenantTask(TASK, BookPlanTask::class.java) {
-            transactions.inTenant(TenantContext.current()) { planner.plan(it.meetingId) }
+            val tenant = TenantContext.current()
+            transactions.inTenant(tenant) {
+                val outcome = planner.plan(it.meetingId)
+                if (outcome is PlanOutcome.Planned && outcome.changed) compiles.schedule(tenant.value, it.meetingId, outcome.seq)
+            }
         }
 
     companion object {

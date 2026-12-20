@@ -35,6 +35,19 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `only the book module stores generated files`() {
+        // ADR-0029 amendment of ADR-0075: generated files skip the malware scan; only the board book's compile makes them.
+        noClasses()
+            .that()
+            .resideOutsideOfPackages("com.memo.book..", "com.memo.files..")
+            .should()
+            .dependOnClassesThat()
+            .haveFullyQualifiedName("com.memo.files.GeneratedFiles")
+            .because("generated files are stored without the scan: only the board book compile makes them (ADR-0075)")
+            .check(classes)
+    }
+
+    @Test
     fun `no wall-clock reads outside the Clock bean`() {
         noClasses()
             .that()

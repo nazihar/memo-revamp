@@ -104,7 +104,8 @@ internal class Downloads(
         versionId: UUID,
     ): Pair<FileVersionInfo, FilePurpose> {
         val info = store.info(fileId)
-        val purpose = info?.let { purposes[it.purpose] }
+        // A generated purpose's files (a board book) are not files of these endpoints: 404, as if absent.
+        val purpose = info?.let { purposes[it.purpose] }?.takeUnless { it.generated }
         val version = store.version(versionId)?.takeIf { it.fileId == fileId }
         if (info == null || purpose == null || version == null) throw FileNotFoundException()
         if (!purpose.mayRead(info)) throw ForbiddenException(null)
@@ -159,7 +160,7 @@ internal class Downloads(
     ): Readable =
         transactions.inTenant(TenantContext.current()) {
             val info = store.info(fileId)
-            val purpose = info?.let { purposes[it.purpose] } ?: throw FileNotFoundException()
+            val purpose = info?.let { purposes[it.purpose] }?.takeUnless { it.generated } ?: throw FileNotFoundException()
             if (!purpose.mayRead(info)) throw ForbiddenException(null)
             val version = (versionId ?: info.currentVersionId)?.let(store::version)?.takeIf { it.fileId == fileId }
             val stored = version?.let { store.storedObject(it.id) } ?: throw FileNotFoundException()

@@ -226,11 +226,13 @@ jobs:
 
   # Board books at volume (Phase 5 E01 T1, overview risk R1): 500 and 1,500 generated pages sanitised, assembled and their
   # text extracted in a JVM with -Xmx384m (under 15 s and 45 s, live heap under 256 MiB), then page 1 of each book in the
-  # viewer's PDF.js within 8 range requests and 1 MB.
+  # viewer's PDF.js within 8 range requests and 1 MB. Then (E01 T3, BookVolumeIT) the same papers uploaded through the
+  # pipeline into SeaweedFS and the agenda published with the jobs on: the first book READY within 60 s (500 pages) and
+  # 180 s (1,500), and four views of 1,500 pages within twice the first book.
   book-volume:
-    name: Board book volume (500 and 1,500 pages, heap, PDF.js page 1)
+    name: Board book volume (500 and 1,500 pages, heap, PDF.js page 1, compile with storage)
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
@@ -247,6 +249,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile --filter web
       - run: ./gradlew :backend:test --tests 'com.memo.book.compile.BookVolumeTest' -PbookVolume=true --console=plain
+      - run: ./gradlew :backend:test --tests 'com.memo.book.BookVolumeIT' -PbookVolume=true --console=plain
       - run: node perf/book/first-page.mjs backend/build/book-volume/book-500.pdf backend/build/book-volume/book-1500.pdf
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

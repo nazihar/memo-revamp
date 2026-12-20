@@ -63,6 +63,14 @@ interface FilePurpose {
      */
     val purgeable: Boolean get() = false
 
+    /**
+     * Whether the purpose holds files our own code makes from files that were already scanned (ADR-0029 amendment of
+     * ADR-0075: a board book and its text). They are stored only through [GeneratedFiles], without the malware scan, by
+     * the system actor; the generic files endpoints treat the purpose as absent (404 for its files, no upload). A
+     * generated purpose declares no renditions and no legacy formats, and its `mayRead` is false; checked at start-up.
+     */
+    val generated: Boolean get() = false
+
     /** The per-user limit on uploads (ADR-0025): [RateLimit.UPLOAD_PER_USER], or the import intake's own. */
     val uploadRateLimit: RateLimit get() = RateLimit.UPLOAD_PER_USER
 
@@ -259,6 +267,32 @@ interface FileUploads {
         ownerId: String?,
         idempotencyKey: String,
         expectedSha256: String,
+    ): UUID
+}
+
+/**
+ * Stores files our own code made from files that were already scanned (ADR-0029 amendment of ADR-0075): a board book and
+ * its text. As an upload (type detection by content, the purpose's size and page limits, per-tenant encryption, a random
+ * key, SHA-256, `file.version.created` marked `generated`), but without the malware scan, which would only rescan our own
+ * assembly of scanned inputs and refuses a book over its 110 MB limit. Only for purposes flagged [FilePurpose.generated],
+ * only by the system actor (a job); only the `book` module calls it (architecture test). Call outside a transaction, with
+ * the tenant bound.
+ */
+interface GeneratedFiles {
+    /**
+     * A new file of the generated purpose [purposeKey] for [ownerId], streamed from [file]. [pdfPages] is its page count
+     * when it is a PDF: the caller made it, so it is not parsed again (refused over the purpose's page limit). Returns the
+     * new version's id; idempotent on [idempotencyKey] for the same content. Throws [IllegalArgumentException] for a
+     * purpose that is not generated, [IllegalStateException] for an actor that is not the system, and
+     * [UploadRefusedException] when the content is refused (type, size, pages).
+     */
+    fun store(
+        purposeKey: String,
+        ownerId: String?,
+        name: String,
+        file: java.nio.file.Path,
+        pdfPages: Int?,
+        idempotencyKey: String,
     ): UUID
 }
 

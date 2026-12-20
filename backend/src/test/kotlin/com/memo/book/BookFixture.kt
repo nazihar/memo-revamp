@@ -3,6 +3,10 @@ package com.memo.book
 import com.memo.book.compile.BookPlan
 import com.memo.book.compile.PlanItem
 import com.memo.book.compile.PlanPlaceholder
+import com.memo.book.job.BookBuilder
+import com.memo.book.job.BookCompileScheduler
+import com.memo.book.job.BookRuns
+import com.memo.book.job.RenditionFetcher
 import com.memo.book.plan.BookPlanScheduler
 import com.memo.book.plan.BookPlanner
 import com.memo.book.plan.PlanOutcome
@@ -19,6 +23,7 @@ import com.memo.testsupport.Person
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
+import java.time.Duration
 import java.util.UUID
 
 /**
@@ -33,12 +38,21 @@ abstract class BookFixture : RecusalFixture() {
 
     @Autowired lateinit var planScheduler: BookPlanScheduler
 
+    @Autowired lateinit var compileScheduler: BookCompileScheduler
+
+    @Autowired lateinit var runs: BookRuns
+
+    @Autowired lateinit var builder: BookBuilder
+
+    @Autowired lateinit var renditionFetcher: RenditionFetcher
+
     /** The sixth member: declares on an item in the acceptance criteria. */
     lateinit var director: Person
 
     @BeforeEach
     fun director() {
         planScheduler.jobs = false
+        compileScheduler.jobs = false
         director = person(clearance = 1)
         asUser(admin) { members.add(brc, MemberInput(userId = director.id, role = ForumRole.MEMBER)) }
     }
@@ -46,6 +60,8 @@ abstract class BookFixture : RecusalFixture() {
     @AfterEach
     fun planningOff() {
         planScheduler.jobs = false
+        compileScheduler.jobs = false
+        builder.fetcher = renditionFetcher
     }
 
     /** Plans [meeting]'s books as the `book-plan` job does: the system, in a tenant transaction. */
@@ -53,6 +69,14 @@ abstract class BookFixture : RecusalFixture() {
         TenantContext.call(tenant.id) {
             ActorContext.asSystem("book-plan") { transactions.inTenant(tenant.id) { planner.plan(meeting.id) } }
         }
+
+    /** Runs [meeting]'s compile as the `book-compile` job does (the system, the tenant bound), for its latest plan. */
+    fun compile(meeting: MeetingRow): Duration? =
+        TenantContext.call(tenant.id) {
+            ActorContext.asSystem("book-compile") { runs.run(meeting.id, checkNotNull(bookStore.meetingIn(meeting)).planSeq) }
+        }
+
+    private fun BookStore.meetingIn(meeting: MeetingRow) = transactions.inTenant(tenant.id) { meeting(meeting.id) }
 
     /** [meeting]'s books. */
     fun books(meeting: MeetingRow): List<BookRow> = transactions.inTenant(tenant.id) { bookStore.books(meeting.id) }

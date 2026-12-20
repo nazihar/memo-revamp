@@ -168,6 +168,22 @@ class BookSources(
     /** The forum's meetings whose audience still follows its roster (not held, cancelled or later). */
     fun openMeetings(forumId: UUID): List<UUID> = meetings.openOfForum(forumId).map { it.id }
 
+    /**
+     * The tenant's meetings that are scheduled or in progress and have a published revision: the ones the startup backfill
+     * plans books for when they have none (E01 T3).
+     */
+    fun published(): List<UUID> {
+        val open = meetings.openOfForum(null).filter { it.status !in NO_BOOK }.map { it.id }
+        return revisions
+            .heads(open)
+            .filterValues { it.isNotEmpty() }
+            .keys
+            .toList()
+    }
+
+    /** [meetingId]'s officers in office (secretaries, the chair, the vice-chair without a chair): their books compile first. */
+    fun officers(meetingId: UUID): Set<UUID> = meetings.find(meetingId)?.let { viewers.officers(it.forumId) }.orEmpty()
+
     private fun views(
         meeting: MeetingRow,
         revisionId: UUID,

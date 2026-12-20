@@ -124,6 +124,27 @@ class BookPlanner(
             }
         }
 
+    /**
+     * The keys of [meetingId]'s books in the order a compile run takes them (design E01 §3.2): the officers' books first,
+     * then by how many read them, most first. Null when the meeting has no published revision, or is cancelled: nothing of
+     * it is compiled then (the next plan skips its books).
+     */
+    fun compileOrder(meetingId: UUID): List<String>? {
+        val latest = sources.latest(meetingId) ?: return null
+        val officers = sources.officers(meetingId)
+        val pages = pages(latest)
+        val levels = clearances.levels()
+        return sources
+            .views(meetingId, latest.revisionId, sources.readers(meetingId))
+            .entries
+            .groupBy({ PlanBuilder.plan(latest, it.value, pages, levels).contentKey }, { it.key })
+            .entries
+            .sortedWith(
+                compareByDescending<Map.Entry<String, List<UUID>>> { entry -> entry.value.any { it in officers } }
+                    .thenByDescending { it.value.size },
+            ).map { it.key }
+    }
+
     /** Each distinct plan of [revision]'s readers, by content key. */
     private fun plans(revision: BookRevision): Map<String, PlannedBook> {
         val readers = sources.readers(revision.meetingId)

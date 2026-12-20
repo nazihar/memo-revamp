@@ -31,7 +31,8 @@ data class AssembledBook(
 /**
  * What to compile: the [plan], the revision it is first built for (printed on the cover, not part of the plan), the
  * prepared papers by file version id (a paper missing here could not be included), the [limits], and a [progress]
- * callback that gets the pages bound so far at least every 100 pages.
+ * callback that gets the pages bound so far at least every 100 pages. The generated pages are drawn in a directory
+ * under [spool] (the compile run's, design §3.2; null: the temporary directory).
  */
 data class BookInput(
     val plan: BookPlan,
@@ -40,6 +41,7 @@ data class BookInput(
     val limits: BookLimits = BookLimits(),
     val progress: (Int) -> Unit = {},
     val ticker: () -> Long = System::nanoTime,
+    val spool: Path? = null,
 )
 
 /** A part in book order, as a file in the spool, with what it stands for. */
@@ -67,7 +69,7 @@ class BookAssembler(
         out: Path,
     ): AssembledBook {
         val deadline = Deadline(input.limits.bookTime, input.ticker)
-        val spool = Files.createTempDirectory("book-")
+        val spool = input.spool?.let { Files.createTempDirectory(it, "book-") } ?: Files.createTempDirectory("book-")
         try {
             val generated = BookPages(reportPages, input.plan.cover.label, spool)
             val body = body(input, generated, deadline)

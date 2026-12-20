@@ -1,5 +1,6 @@
 package com.memo.files.internal
 
+import com.memo.files.FileInfo
 import com.memo.files.FilePurpose
 import com.memo.files.FileType
 import com.memo.files.StorageClass
@@ -12,6 +13,8 @@ import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
+import java.time.Instant
+import java.util.UUID
 import java.util.concurrent.Semaphore
 
 /** Installation settings of the files service (design §10). */
@@ -60,6 +63,10 @@ internal class Purposes(
     companion object {
         private val KEY = Regex("^[a-z][a-z0-9.-]{0,99}$")
 
+        /** A file of no one, for asking a generated purpose whether anybody may read its files (nobody may). */
+        private val PROBE =
+            FileInfo(UUID(0, 0), "", null, null, versionCount = 0, createdBy = null, createdAt = Instant.EPOCH, version = 0)
+
         /** Throws [IllegalStateException] when [purpose] is declared wrongly (ADR-0029, ADR-0055). */
         fun verify(purpose: FilePurpose) {
             val key = purpose.key
@@ -80,6 +87,10 @@ internal class Purposes(
                 "file purpose '$key' may not be purgeable: only ordinary purposes without renditions are"
             }
             check(purpose.uploadRateLimit in FilePurpose.UPLOAD_RATE_LIMITS) { "file purpose '$key' names a limit that is not for uploads" }
+            // Generated files (ADR-0029 amendment of ADR-0075) are read only by their module, and derive nothing.
+            check(!purpose.generated || (purpose.renditions.isEmpty() && !purpose.acceptsLegacyFormats && !purpose.mayRead(PROBE))) {
+                "file purpose '$key' is generated: it may declare no renditions or legacy formats, and nobody may read it"
+            }
         }
     }
 }

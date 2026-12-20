@@ -88,12 +88,15 @@ class MeetingStore(
             .orderBy(MEETING.STARTS_AT, MEETING.ID)
             .fetch { it.row() }
 
-    /** The forum's meetings whose audience still follows the roster: not HELD, CANCELLED or later (design E03 §1.6). */
-    fun openOfForum(forumId: UUID): List<MeetingRow> =
+    /**
+     * The forum's meetings whose audience still follows the roster: not HELD, CANCELLED or later (design E03 §1.6); every
+     * forum's when [forumId] is null (the board books' backfill, E01 T3).
+     */
+    fun openOfForum(forumId: UUID?): List<MeetingRow> =
         tenantDsl
             .current()
             .selectFrom(MEETING)
-            .where(MEETING.FORUM_ID.eq(forumId), MEETING.STATUS.`in`(OPEN.map { it.name }))
+            .where(if (forumId == null) DSL.noCondition() else MEETING.FORUM_ID.eq(forumId), MEETING.STATUS.`in`(OPEN.map { it.name }))
             .fetch { it.row() }
 
     /**

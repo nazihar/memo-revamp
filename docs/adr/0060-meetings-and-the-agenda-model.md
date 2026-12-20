@@ -111,3 +111,5 @@ A meeting may be of kind **CIRCULATION**: a vote between meetings on an agenda b
 - Invitations, RSVPs, attendance, live quorum, minutes and attendance analytics skip it.
 
 Migration `meeting/V12__circulations.sql` (expand): the kind value, the counter's series, and kind-aware checks.
+
+As built (2026-12-21, E05 T6): the mode is stored as ONLINE with no place, link or details (checked) rather than left empty, so every reader keeps a mode; the deadline is a day to the type version's `maxDeadlineDays` (at most 30); the chair still agrees revision 1, which circulating publishes without notice and follows with the declaration prompt; withdrawing uses the meeting's cancel underneath (audited `circulation.withdrawn`); CLOSED, reserved for meetings since Phase 4, is a circulation's final state, reached when the release job has numbered, released and made final its decisions. A meeting's actions on a circulation answer 409 `CIRCULATION`, and its own on a meeting 409 `NOT_CIRCULATION`.

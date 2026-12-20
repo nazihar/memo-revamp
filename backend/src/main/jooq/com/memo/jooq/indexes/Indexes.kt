@@ -106,6 +106,11 @@ import com.memo.jooq.tables.OrgPosition
 import com.memo.jooq.tables.OrgReportingLine
 import com.memo.jooq.tables.OrgUnit
 import com.memo.jooq.tables.SearchSaved
+import com.memo.jooq.tables.Signature
+import com.memo.jooq.tables.SignatureCheck
+import com.memo.jooq.tables.SignatureCredential
+import com.memo.jooq.tables.SignatureRequest
+import com.memo.jooq.tables.SignatureTrustAnchor
 import com.memo.jooq.tables.SystemIdempotencyKey
 import com.memo.jooq.tables.TenancySetting
 import com.memo.jooq.tables.TenancyTerm
@@ -352,6 +357,17 @@ val ORG_UNIT_ANCESTORS_IDX: Index = Internal.createIndex(DSL.name("org_unit_ance
 val ORG_UNIT_TENANT_ENTITY_IDX: Index = Internal.createIndex(DSL.name("org_unit_tenant_entity_idx"), OrgUnit.ORG_UNIT, arrayOf(OrgUnit.ORG_UNIT.TENANT_ID, OrgUnit.ORG_UNIT.LEGAL_ENTITY_ID), false)
 val ORG_UNIT_TENANT_PARENT_IDX: Index = Internal.createIndex(DSL.name("org_unit_tenant_parent_idx"), OrgUnit.ORG_UNIT, arrayOf(OrgUnit.ORG_UNIT.TENANT_ID, OrgUnit.ORG_UNIT.PARENT_ID), false)
 val SEARCH_SAVED_OWNER_IDX: Index = Internal.createIndex(DSL.name("search_saved_owner_idx"), SearchSaved.SEARCH_SAVED, arrayOf(SearchSaved.SEARCH_SAVED.TENANT_ID, SearchSaved.SEARCH_SAVED.OWNER_ID, SearchSaved.SEARCH_SAVED.NAME), false)
+val SIGNATURE_CHECK_REQUEST_IDX: Index = Internal.createIndex(DSL.name("signature_check_request_idx"), SignatureCheck.SIGNATURE_CHECK, arrayOf(SignatureCheck.SIGNATURE_CHECK.TENANT_ID, SignatureCheck.SIGNATURE_CHECK.REQUEST_ID, SignatureCheck.SIGNATURE_CHECK.CHECKED_AT), false)
+val SIGNATURE_CREDENTIAL_ACTIVE_UK: Index = Internal.createIndex(DSL.name("signature_credential_active_uk"), SignatureCredential.SIGNATURE_CREDENTIAL, arrayOf(SignatureCredential.SIGNATURE_CREDENTIAL.TENANT_ID, SignatureCredential.SIGNATURE_CREDENTIAL.USER_ID), true)
+val SIGNATURE_CREDENTIAL_ANCHOR_IDX: Index = Internal.createIndex(DSL.name("signature_credential_anchor_idx"), SignatureCredential.SIGNATURE_CREDENTIAL, arrayOf(SignatureCredential.SIGNATURE_CREDENTIAL.TENANT_ID, SignatureCredential.SIGNATURE_CREDENTIAL.ANCHOR_ID), false)
+val SIGNATURE_CREDENTIAL_IDX: Index = Internal.createIndex(DSL.name("signature_credential_idx"), Signature.SIGNATURE, arrayOf(Signature.SIGNATURE.TENANT_ID, Signature.SIGNATURE.CREDENTIAL_ID), false)
+val SIGNATURE_CREDENTIAL_USER_IDX: Index = Internal.createIndex(DSL.name("signature_credential_user_idx"), SignatureCredential.SIGNATURE_CREDENTIAL, arrayOf(SignatureCredential.SIGNATURE_CREDENTIAL.TENANT_ID, SignatureCredential.SIGNATURE_CREDENTIAL.USER_ID), false)
+val SIGNATURE_REQUEST_LIVE_UK: Index = Internal.createIndex(DSL.name("signature_request_live_uk"), SignatureRequest.SIGNATURE_REQUEST, arrayOf(SignatureRequest.SIGNATURE_REQUEST.TENANT_ID, SignatureRequest.SIGNATURE_REQUEST.SUBJECT_KIND, SignatureRequest.SIGNATURE_REQUEST.SUBJECT_ID), true)
+val SIGNATURE_REQUEST_ORDINAL_UK: Index = Internal.createIndex(DSL.name("signature_request_ordinal_uk"), Signature.SIGNATURE, arrayOf(Signature.SIGNATURE.TENANT_ID, Signature.SIGNATURE.REQUEST_ID, Signature.SIGNATURE.ORDINAL), true)
+val SIGNATURE_REQUEST_SUBJECT_IDX: Index = Internal.createIndex(DSL.name("signature_request_subject_idx"), SignatureRequest.SIGNATURE_REQUEST, arrayOf(SignatureRequest.SIGNATURE_REQUEST.TENANT_ID, SignatureRequest.SIGNATURE_REQUEST.SUBJECT_KIND, SignatureRequest.SIGNATURE_REQUEST.SUBJECT_ID, SignatureRequest.SIGNATURE_REQUEST.OPENED_AT), false)
+val SIGNATURE_SIGNER_UK: Index = Internal.createIndex(DSL.name("signature_signer_uk"), Signature.SIGNATURE, arrayOf(Signature.SIGNATURE.TENANT_ID, Signature.SIGNATURE.REQUEST_ID, Signature.SIGNATURE.SIGNER_ID), true)
+val SIGNATURE_TRUST_ANCHOR_SHA256_UK: Index = Internal.createIndex(DSL.name("signature_trust_anchor_sha256_uk"), SignatureTrustAnchor.SIGNATURE_TRUST_ANCHOR, arrayOf(SignatureTrustAnchor.SIGNATURE_TRUST_ANCHOR.TENANT_ID, SignatureTrustAnchor.SIGNATURE_TRUST_ANCHOR.SHA256), true)
+val SIGNATURE_WAITING_IDX: Index = Internal.createIndex(DSL.name("signature_waiting_idx"), Signature.SIGNATURE, arrayOf(Signature.SIGNATURE.TENANT_ID, Signature.SIGNATURE.SIGNER_ID, Signature.SIGNATURE.CREATED_AT, Signature.SIGNATURE.ID), false)
 val SYSTEM_IDEMPOTENCY_KEY_TENANT_CREATED_IDX: Index = Internal.createIndex(DSL.name("system_idempotency_key_tenant_created_idx"), SystemIdempotencyKey.SYSTEM_IDEMPOTENCY_KEY, arrayOf(SystemIdempotencyKey.SYSTEM_IDEMPOTENCY_KEY.TENANT_ID, SystemIdempotencyKey.SYSTEM_IDEMPOTENCY_KEY.CREATED_AT), false)
 val TENANCY_SETTING_TENANT_KEY_UK: Index = Internal.createIndex(DSL.name("tenancy_setting_tenant_key_uk"), TenancySetting.TENANCY_SETTING, arrayOf(TenancySetting.TENANCY_SETTING.TENANT_ID, TenancySetting.TENANCY_SETTING.KEY), true)
 val TENANCY_TERM_TENANT_TERM_LOCALE_UK: Index = Internal.createIndex(DSL.name("tenancy_term_tenant_term_locale_uk"), TenancyTerm.TENANCY_TERM, arrayOf(TenancyTerm.TENANCY_TERM.TENANT_ID, TenancyTerm.TENANCY_TERM.TERM, TenancyTerm.TENANCY_TERM.LOCALE), true)

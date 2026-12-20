@@ -1,0 +1,8 @@
+# Phase 5 E06: digital signatures (design E06 §3, §4.1; ADR-0077). Rules: rules.yaml.
+# T2: whether signing is on and the tenant's anchors, and an anchor's certificate, for every signed-in user of the tenant.
+# The anchor id here is random, so a signed-in user is answered 404; SignatureStatusIT downloads a real one and checks
+# another tenant's (404). T3 adds the requests, the sign and check calls and `/me/signatures`.
+epic: P5-E06
+endpoints:
+  - { endpoint: "GET /api/v1/signatures/status", rule: signedIn }
+  - { endpoint: "GET /api/v1/signatures/anchors/{id}/certificate", rule: signedIn }

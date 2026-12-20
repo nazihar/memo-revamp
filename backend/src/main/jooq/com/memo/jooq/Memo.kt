@@ -148,6 +148,11 @@ import com.memo.jooq.tables.SearchFindDecisions
 import com.memo.jooq.tables.SearchSaved
 import com.memo.jooq.tables.SearchSnippets
 import com.memo.jooq.tables.SearchUnindexed
+import com.memo.jooq.tables.Signature
+import com.memo.jooq.tables.SignatureCheck
+import com.memo.jooq.tables.SignatureCredential
+import com.memo.jooq.tables.SignatureRequest
+import com.memo.jooq.tables.SignatureTrustAnchor
 import com.memo.jooq.tables.SystemIdempotencyKey
 import com.memo.jooq.tables.SystemInfo
 import com.memo.jooq.tables.TenancySetting
@@ -1527,6 +1532,31 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
     )
 
     /**
+     * The table <code>memo.signature</code>.
+     */
+    val SIGNATURE: Signature get() = Signature.SIGNATURE
+
+    /**
+     * The table <code>memo.signature_check</code>.
+     */
+    val SIGNATURE_CHECK: SignatureCheck get() = SignatureCheck.SIGNATURE_CHECK
+
+    /**
+     * The table <code>memo.signature_credential</code>.
+     */
+    val SIGNATURE_CREDENTIAL: SignatureCredential get() = SignatureCredential.SIGNATURE_CREDENTIAL
+
+    /**
+     * The table <code>memo.signature_request</code>.
+     */
+    val SIGNATURE_REQUEST: SignatureRequest get() = SignatureRequest.SIGNATURE_REQUEST
+
+    /**
+     * The table <code>memo.signature_trust_anchor</code>.
+     */
+    val SIGNATURE_TRUST_ANCHOR: SignatureTrustAnchor get() = SignatureTrustAnchor.SIGNATURE_TRUST_ANCHOR
+
+    /**
      * The table <code>memo.system_idempotency_key</code>.
      */
     val SYSTEM_IDEMPOTENCY_KEY: SystemIdempotencyKey get() = SystemIdempotencyKey.SYSTEM_IDEMPOTENCY_KEY
@@ -1784,6 +1814,11 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         SearchSaved.SEARCH_SAVED,
         SearchSnippets.SEARCH_SNIPPETS,
         SearchUnindexed.SEARCH_UNINDEXED,
+        Signature.SIGNATURE,
+        SignatureCheck.SIGNATURE_CHECK,
+        SignatureCredential.SIGNATURE_CREDENTIAL,
+        SignatureRequest.SIGNATURE_REQUEST,
+        SignatureTrustAnchor.SIGNATURE_TRUST_ANCHOR,
         SystemIdempotencyKey.SYSTEM_IDEMPOTENCY_KEY,
         SystemInfo.SYSTEM_INFO,
         TenancySetting.TENANCY_SETTING,

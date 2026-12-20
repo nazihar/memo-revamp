@@ -1804,6 +1804,32 @@
         "required" : [ "committees", "from", "to" ],
         "type" : "object"
       },
+      "AnchorView" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "TEST", "CUSTOMER" ],
+            "type" : "string"
+          },
+          "notAfter" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "root" : {
+            "type" : "boolean"
+          },
+          "sha256" : {
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "AppliedResponse" : {
         "properties" : {
           "moved" : {
@@ -16328,6 +16354,28 @@
           }
         },
         "required" : [ "canRevoke", "grantedAt", "grantedBy", "id", "person", "reason" ],
+        "type" : "object"
+      },
+      "SigningStatusView" : {
+        "properties" : {
+          "anchors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnchorView"
+            },
+            "type" : "array"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "level" : {
+            "enum" : [ "PADES_B_B" ],
+            "type" : "string"
+          },
+          "provider" : {
+            "enum" : [ "NONE", "TEST" ],
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "SimulatedPersonResponse" : {
@@ -35400,6 +35448,63 @@
         },
         "summary" : "Up to 8 memos while typing: the last word matches as a prefix",
         "tags" : [ "search" ]
+      }
+    },
+    "/api/v1/signatures/anchors/{id}/certificate" : {
+      "get" : {
+        "operationId" : "downloadAnchorCertificate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/x-pem-file" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "The certificate"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "No such anchor in this organisation"
+          }
+        },
+        "summary" : "A trust anchor's certificate as PEM, to trust the test root in a PDF reader",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/status" : {
+      "get" : {
+        "operationId" : "signingStatus",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SigningStatusView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Whether signing is on, the signature level and the organisation's trust anchors",
+        "tags" : [ "signature" ]
       }
     },
     "/api/v1/tasks/{taskId}/answer" : {

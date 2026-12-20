@@ -540,6 +540,15 @@ export type AnalyticsSummaryResponse = {
     to: string;
 };
 
+export type AnchorView = {
+    id?: string;
+    kind?: 'TEST' | 'CUSTOMER';
+    notAfter?: string;
+    root?: boolean;
+    sha256?: string;
+    subject?: string;
+};
+
 export type AppliedResponse = {
     moved: number;
 };
@@ -5396,6 +5405,13 @@ export type ShareView = {
     id: string;
     person: Named;
     reason: string;
+};
+
+export type SigningStatusView = {
+    anchors?: Array<AnchorView>;
+    enabled?: boolean;
+    level?: 'PADES_B_B';
+    provider?: 'NONE' | 'TEST';
 };
 
 export type SimulatedPersonResponse = {
@@ -15170,6 +15186,49 @@ export type SuggestSearchResponses = {
 };
 
 export type SuggestSearchResponse = SuggestSearchResponses[keyof SuggestSearchResponses];
+
+export type DownloadAnchorCertificateData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/signatures/anchors/{id}/certificate';
+};
+
+export type DownloadAnchorCertificateErrors = {
+    /**
+     * No such anchor in this organisation
+     */
+    404: string;
+};
+
+export type DownloadAnchorCertificateError = DownloadAnchorCertificateErrors[keyof DownloadAnchorCertificateErrors];
+
+export type DownloadAnchorCertificateResponses = {
+    /**
+     * The certificate
+     */
+    200: string;
+};
+
+export type DownloadAnchorCertificateResponse = DownloadAnchorCertificateResponses[keyof DownloadAnchorCertificateResponses];
+
+export type SigningStatusData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/signatures/status';
+};
+
+export type SigningStatusResponses = {
+    /**
+     * OK
+     */
+    200: SigningStatusView;
+};
+
+export type SigningStatusResponse = SigningStatusResponses[keyof SigningStatusResponses];
 
 export type AnswerTaskData = {
     body: RemarkRequest;

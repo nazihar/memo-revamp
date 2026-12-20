@@ -112,6 +112,8 @@ export function backendEnv(env, { core }) {
     // Plain-HTTP localhost: WebKit drops Secure cookies there (Chromium and Firefox do not). Never off elsewhere.
     MEMO_COOKIE_SECURE: 'false',
     MEMO_DEMO_SEED: 'true',
+    // Signing with test certificates (ADR-0077): for dev and tests only, refused under the prod profile.
+    MEMO_SIGNING_PROVIDER: 'software',
     MEMO_DEMO_PASSWORD: env.MEMO_DEMO_PASSWORD,
     MEMO_DEMO_TOTP_SECRET: env.MEMO_DEMO_TOTP_SECRET,
     MEMO_DATA_KEY: env.MEMO_DATA_KEY,

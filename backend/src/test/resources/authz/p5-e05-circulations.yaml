@@ -1,0 +1,15 @@
+# Phase 5 E05 T6: circulations, the meeting side (design E05 §2, §3; ADR-0060 as amended for circulations). A circulation
+# is created through the meetings endpoint with `kind` CIRCULATION (p4-e03-meetings.yaml has the endpoint; its creation
+# is CirculationLifecycleIT's). Meeting ids are random here, so every subject allowed through is answered 404 before the
+# officer check. Who may circulate and withdraw a real circulation (the secretary; a member is refused) is
+# CirculationLifecycleIT, another tenant too; the meeting-only features a circulation refuses are CirculationGuardsIT's.
+epic: P5-E05
+endpoints:
+  - endpoint: "POST /api/v1/meetings/{meetingId}/circulate"
+    rule: signedIn
+    body: { deadline: "2027-01-10T17:00:00" }
+    headers: { If-Match: "\"0\"" }
+  - endpoint: "POST /api/v1/meetings/{meetingId}/withdraw"
+    rule: signedIn
+    body: { reason: "Matrix" }
+    headers: { If-Match: "\"0\"" }

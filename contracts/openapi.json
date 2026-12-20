@@ -3027,6 +3027,15 @@
         "required" : [ "flags", "id", "removed", "title" ],
         "type" : "object"
       },
+      "CirculateRequest" : {
+        "properties" : {
+          "deadline" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "ClassificationLevel" : {
         "properties" : {
           "description" : {
@@ -8577,7 +8586,7 @@
             "type" : [ "string", "null" ]
           },
           "kind" : {
-            "enum" : [ "ORDINARY", "SPECIAL" ],
+            "enum" : [ "ORDINARY", "SPECIAL", "CIRCULATION" ],
             "type" : "string"
           },
           "location" : {
@@ -8728,9 +8737,17 @@
             "format" : "uuid",
             "type" : [ "string", "null" ]
           },
+          "deadline" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "endsAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
+          },
+          "form" : {
+            "enum" : [ "CIRCULAR_RESOLUTION", "APPROVAL", "WRITTEN_CONSENT" ],
+            "type" : [ "string", "null" ]
           },
           "joinDetails" : {
             "type" : [ "string", "null" ]
@@ -8739,7 +8756,7 @@
             "type" : [ "string", "null" ]
           },
           "kind" : {
-            "enum" : [ "ORDINARY", "SPECIAL" ],
+            "enum" : [ "ORDINARY", "SPECIAL", "CIRCULATION" ],
             "type" : "string"
           },
           "location" : {
@@ -8747,11 +8764,11 @@
           },
           "mode" : {
             "enum" : [ "IN_PERSON", "ONLINE", "HYBRID" ],
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "startsAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "timeZone" : {
             "type" : [ "string", "null" ]
@@ -8774,6 +8791,10 @@
           "endsAt" : {
             "format" : "date-time",
             "type" : "string"
+          },
+          "form" : {
+            "enum" : [ "CIRCULAR_RESOLUTION", "APPROVAL", "WRITTEN_CONSENT" ],
+            "type" : [ "string", "null" ]
           },
           "forumCode" : {
             "type" : "string"
@@ -8809,7 +8830,7 @@
             "type" : [ "string", "null" ]
           },
           "kind" : {
-            "enum" : [ "ORDINARY", "SPECIAL" ],
+            "enum" : [ "ORDINARY", "SPECIAL", "CIRCULATION" ],
             "type" : "string"
           },
           "label" : {
@@ -8911,6 +8932,10 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "form" : {
+            "enum" : [ "CIRCULAR_RESOLUTION", "APPROVAL", "WRITTEN_CONSENT" ],
+            "type" : [ "string", "null" ]
+          },
           "forumCode" : {
             "type" : "string"
           },
@@ -8929,7 +8954,7 @@
             "type" : [ "string", "null" ]
           },
           "kind" : {
-            "enum" : [ "ORDINARY", "SPECIAL" ],
+            "enum" : [ "ORDINARY", "SPECIAL", "CIRCULATION" ],
             "type" : "string"
           },
           "label" : {
@@ -18789,6 +18814,14 @@
           }
         },
         "required" : [ "count", "revisions", "since" ],
+        "type" : "object"
+      },
+      "WithdrawCirculationRequest" : {
+        "properties" : {
+          "reason" : {
+            "type" : [ "string", "null" ]
+          }
+        },
         "type" : "object"
       },
       "WithdrawDeclarationRequest" : {
@@ -30145,6 +30178,50 @@
         "tags" : [ "meeting" ]
       }
     },
+    "/api/v1/meetings/{meetingId}/circulate" : {
+      "post" : {
+        "operationId" : "circulateMeeting",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CirculateRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeetingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Send a circulation out: its papers published and numbered, its members asked to declare their interests",
+        "tags" : [ "meeting" ]
+      }
+    },
     "/api/v1/meetings/{meetingId}/decisions" : {
       "get" : {
         "operationId" : "getMeetingDecisions",
@@ -32563,6 +32640,51 @@
         },
         "summary" : "A meeting's votes on the items I may read",
         "tags" : [ "voting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/withdraw" : {
+      "post" : {
+        "operationId" : "withdrawCirculation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WithdrawCirculationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeetingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Withdraw a circulation, with a reason: its votes are cancelled and its submissions go back to the tray",
+        "tags" : [ "meeting" ]
       }
     },
     "/api/v1/memo-types" : {

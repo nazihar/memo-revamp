@@ -13,6 +13,7 @@ import com.memo.meeting.internal.MeetingNotFoundException
 import com.memo.meeting.internal.MeetingRelation
 import com.memo.meeting.internal.actorOrNull
 import com.memo.meeting.internal.attendance.AttendancePersonRef
+import com.memo.meeting.internal.requireMeeting
 import io.swagger.v3.oas.annotations.media.Schema
 import org.springframework.stereotype.Component
 import java.time.Instant
@@ -113,6 +114,7 @@ class QuorumReads(
 ) {
     fun forecast(meetingId: UUID): QuorumForecastResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
+        meeting.requireMeeting("quorum forecast")
         if (relation != MeetingRelation.OFFICER) throw ForbiddenException(null)
         val forecast = forecasts.of(meeting)
         val actor = actorOrNull()

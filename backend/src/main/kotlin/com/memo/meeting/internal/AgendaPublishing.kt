@@ -15,6 +15,7 @@ import com.memo.jooq.tables.references.MEETING_COUNTER
 import com.memo.meeting.AgendaPublished
 import com.memo.meeting.MeetingChange
 import com.memo.meeting.MeetingChanged
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Component
@@ -22,18 +23,22 @@ import org.springframework.stereotype.Repository
 import org.springframework.stereotype.Service
 import java.util.UUID
 
-/** The per-forum, per-year meeting number counter (design E03 §1.10), inside a tenant transaction. */
+/**
+ * The per-forum, per-year meeting number counter (design E03 §1.10), inside a tenant transaction; circulations count in a
+ * series of their own (Phase 5 E05, L5).
+ */
 @Repository
 class MeetingCounterStore(
     private val tenantDsl: TenantDsl,
 ) {
     /**
-     * The next number of [forumId] in [year]: the counter row is created if needed, locked (`SELECT … FOR UPDATE`) and
-     * moved on in the business transaction, so a rolled-back publication leaves no gap (AGENTS.md §4).
+     * The next number of [forumId] in [year] and [series]: the counter row is created if needed, locked (`SELECT … FOR
+     * UPDATE`) and moved on in the business transaction, so a rolled-back publication leaves no gap (AGENTS.md §4).
      */
     fun next(
         forumId: UUID,
         year: Int,
+        series: CounterSeries = CounterSeries.MEETING,
     ): Int {
         val dsl = tenantDsl.current()
         dsl
@@ -41,6 +46,7 @@ class MeetingCounterStore(
             .set(MEETING_COUNTER.TENANT_ID, tenantDsl.tenant().value)
             .set(MEETING_COUNTER.FORUM_ID, forumId)
             .set(MEETING_COUNTER.YEAR, year)
+            .set(MEETING_COUNTER.SERIES, series.name)
             .set(MEETING_COUNTER.LAST, 0)
             .onConflictDoNothing()
             .execute()
@@ -48,23 +54,27 @@ class MeetingCounterStore(
             dsl
                 .select(MEETING_COUNTER.LAST)
                 .from(MEETING_COUNTER)
-                .where(MEETING_COUNTER.FORUM_ID.eq(forumId), MEETING_COUNTER.YEAR.eq(year))
+                .where(MEETING_COUNTER.FORUM_ID.eq(forumId), MEETING_COUNTER.YEAR.eq(year), MEETING_COUNTER.SERIES.eq(series.name))
                 .forUpdate()
                 .fetchOne(MEETING_COUNTER.LAST) ?: 0
         val next = last + 1
         dsl
             .update(MEETING_COUNTER)
             .set(MEETING_COUNTER.LAST, next)
-            .where(MEETING_COUNTER.FORUM_ID.eq(forumId), MEETING_COUNTER.YEAR.eq(year))
+            .where(MEETING_COUNTER.FORUM_ID.eq(forumId), MEETING_COUNTER.YEAR.eq(year), MEETING_COUNTER.SERIES.eq(series.name))
             .execute()
         return next
     }
 }
 
+/** A committee's number series: its meetings ("BRC 3/2026"), and its circulations ("BRC C1/2026", Phase 5 E05). */
+enum class CounterSeries { MEETING, CIRCULATION }
+
 /**
  * Meeting numbers (ADR-0060, design E03 §1.1): taken when the agenda is first published, the next of the forum in the
- * calendar year of the meeting's date in its zone, labelled "`{code}` `{n}`/`{yyyy}`" ("BRC 3/2026"). The forum's code
- * locks then. Audited as `meeting.numbered`.
+ * calendar year of the meeting's date in its zone, labelled "`{code}` `{n}`/`{yyyy}`" ("BRC 3/2026"); a circulation's from
+ * its own series, labelled "`{code}` C`{n}`/`{yyyy}`" ("BRC C1/2026", Phase 5 E05). The forum's code locks then. Audited
+ * as `meeting.numbered`.
  */
 @Component
 class MeetingNumbering(
@@ -79,8 +89,9 @@ class MeetingNumbering(
         if (meeting.number != null) return meeting
         val code = codes.lock(meeting.forumId)
         val year = meeting.date.year
-        val number = counters.next(meeting.forumId, year)
-        val label = "$code $number/$year"
+        val circulation = meeting.kind == MeetingKind.CIRCULATION
+        val number = counters.next(meeting.forumId, year, if (circulation) CounterSeries.CIRCULATION else CounterSeries.MEETING)
+        val label = if (circulation) "$code C$number/$year" else "$code $number/$year"
         check(meetings.number(meeting.id, number, year, label)) { "meeting ${meeting.id} was numbered meanwhile" }
         audit.record(
             "meeting.numbered",
@@ -134,14 +145,23 @@ class AgendaPublisher(
     private val events: ApplicationEventPublisher,
     private val carryOver: DeclarationCarryOver,
 ) {
-    /** Publishes the next revision of [meetingId]'s agenda at [version]; its number. */
+    /**
+     * Publishes the next revision of [meetingId]'s agenda at [version]; its number. A circulation's agenda is published once,
+     * by its circulation ([circulating], while it is still a draft): 409 `CIRCULATION` before, `CIRCULATED` after (Phase 5
+     * E05).
+     */
     fun publish(
         meetingId: UUID,
         version: Long,
         note: String?,
         notify: Boolean,
+        circulating: Boolean = false,
     ): Int {
-        meetingGuard.requireManaged(meetingId)
+        val managed = meetingGuard.requireManaged(meetingId)
+        if (managed.kind == MeetingKind.CIRCULATION && !circulating) {
+            refuseIf(managed.status == MeetingStatus.SCHEDULED, "CIRCULATED") { "This circulation has gone out: it is not revised." }
+            refuseIf(managed.status == MeetingStatus.DRAFT, "CIRCULATION") { "A circulation's agenda goes out when it is circulated." }
+        }
         meetings.lock(meetingId)
         val edit = guard.edit(meetingId, version, tabled = true)
         val meeting = edit.meeting
@@ -153,7 +173,8 @@ class AgendaPublisher(
         val publication = prepare(meeting, edit.rows)
         val refusal =
             RevisionRules.refusal(
-                meeting.status,
+                // A circulation is published as it goes out, from its draft.
+                if (circulating) MeetingStatus.SCHEDULED else meeting.status,
                 publication.chairAgreementMissing,
                 publication.unreadable.isNotEmpty(),
                 publication.nothingNew,

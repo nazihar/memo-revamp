@@ -4,6 +4,7 @@ import com.memo.common.tenant.TenantDsl
 import com.memo.forum.CommitteeNextMeeting
 import com.memo.forum.CommitteeNextMeetings
 import com.memo.jooq.tables.references.MEETING
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
 import org.springframework.stereotype.Component
 import java.time.Clock
@@ -33,6 +34,7 @@ class NextMeetings(
             .where(
                 m.FORUM_ID.`in`(forumIds.toSet()),
                 m.STATUS.`in`(MeetingStatus.DRAFT.name, MeetingStatus.SCHEDULED.name),
+                m.KIND.ne(MeetingKind.CIRCULATION.name),
                 m.STARTS_AT.gt(OffsetDateTime.now(clock).withOffsetSameInstant(ZoneOffset.UTC)),
             ).orderBy(m.FORUM_ID, m.STARTS_AT, m.ID)
             .fetch()

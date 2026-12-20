@@ -57,6 +57,7 @@ internal object MinutesTemplateSample {
                 "minutes.approvedBy" to "",
                 "quorum.opening" to "The meeting was quorate (5 of 7 voting members present, 4 needed).",
                 "actions.count" to "1",
+                "circulars.count" to "1",
             )
         check(values.keys == MinutesTemplateTags.MEETING.keys) { "the sample covers every meeting tag" }
         val rows =
@@ -83,11 +84,21 @@ internal object MinutesTemplateSample {
                         ),
                     ),
                 "actions" to listOf(MEETING_ACTION + ("item" to "")),
+                "circulars" to listOf(circular(today.year)),
             )
         check(rows.keys == MinutesTemplateTags.LOOPS.keys) { "the sample covers every loop" }
         val items = listOf(approved(today), noted(), deferred())
         return TemplateData(values, rows, blocks = mapOf(MinutesTemplateTags.ITEMS to items))
     }
+
+    /** A circular resolution made final since the previous meeting (Phase 5 E05). */
+    private fun circular(year: Int) =
+        mapOf(
+            "number" to "BRC/$year/012",
+            "circulation" to "BRC C1/$year",
+            "title" to "Renewal of the insurance cover",
+            "outcome" to "APPROVED",
+        )
 
     private fun approved(today: LocalDate) =
         item(

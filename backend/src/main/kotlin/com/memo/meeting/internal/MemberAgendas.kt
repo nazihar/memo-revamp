@@ -10,6 +10,7 @@ import com.memo.identity.UserSummaries
 import com.memo.meeting.DeclarationState
 import com.memo.meeting.ItemLink
 import com.memo.meeting.ItemLinks
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.PaperAccess
 import com.memo.meeting.PaperViewer
@@ -55,7 +56,9 @@ class MemberAgendas(
         if (head == null) return empty(meeting, lastSeen)
         val snapshot = revisions.snapshot(head.id)
         val visibility = papers.revision(viewer, head.id)
-        val mayAsk = head.number == latest && meeting.status == MeetingStatus.SCHEDULED && asks(meeting, viewer)
+        val mayAsk =
+            head.number == latest && meeting.status == MeetingStatus.SCHEDULED && meeting.kind != MeetingKind.CIRCULATION &&
+                asks(meeting, viewer)
         val whatChanged =
             if (head.number == latest && lastSeen != null && lastSeen < latest) {
                 changes(viewer, heads.filter { it.number > lastSeen }, lastSeen)

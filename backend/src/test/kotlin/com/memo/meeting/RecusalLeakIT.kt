@@ -679,6 +679,13 @@ class RecusalLeakIT : RecusalVotesFixture() {
                 { p -> send(HttpMethod.POST, "${base(p)}/minutes/draft", secretary, """{"replaceEdits":true}""") },
             // The minutes' circulation and the preview "as" (E06 T6): the recused secretary is refused or finds nothing.
             *minutesOfficerProbes().toList().toTypedArray(),
+            // A circulation's sending out and withdrawal (Phase 5 E05 T6): on this meeting, 409 `NOT_CIRCULATION`, naming nothing.
+            "POST /api/v1/meetings/{meetingId}/circulate" to
+                { p -> send(HttpMethod.POST, "${base(p)}/circulate", secretary, "{}", versioned(meetingVersion(p))) },
+            "POST /api/v1/meetings/{meetingId}/withdraw" to
+                { p ->
+                    send(HttpMethod.POST, "${base(p)}/withdraw", secretary, """{"reason":"Superseded"}""", versioned(meetingVersion(p)))
+                },
             "POST /api/v1/meetings/{meetingId}/end" to
                 { p -> send(HttpMethod.POST, "${base(p)}/end", secretary, "{}", versioned(meetingVersion(p))) },
             "POST /api/v1/meetings/{meetingId}/cancel" to

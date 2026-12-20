@@ -14,9 +14,11 @@ import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumPolicies
 import com.memo.forum.MemoResumes
 import com.memo.forum.SubmissionPlacements
+import com.memo.meeting.Circulations
 import com.memo.meeting.MeetingChange
 import com.memo.meeting.MeetingChanged
 import com.memo.meeting.MeetingItems
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingRef
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.Meetings
@@ -28,6 +30,8 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
+import java.time.Clock
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 /** The `minutes-release` job's data (ADR-0018): ids only. */
@@ -68,6 +72,8 @@ class MinutesRelease(
     private val minutes: MinutesStore,
     private val notifier: MinutesNotifier,
     private val people: MinutesPeople,
+    private val circulations: Circulations,
+    private val clock: Clock,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -116,6 +122,20 @@ class MinutesRelease(
         val current = store.lockById(decisionId)?.let { reads.currentById(it.id) }?.takeIf { it.entry.resolution }
         return current != null && resolutions.inForce(current.decision.id) == null && numbers.assign(current) != null
     }
+
+    /**
+     * A circulation ended and every decision of it is numbered and sent (Phase 5 E05, design §2): its decisions are made
+     * final at once (it has no minutes to approve) and it is CLOSED, in one transaction, the decisions' rows before the
+     * meeting's. Nothing for a meeting, or a circulation not held (closed already, or a retry).
+     */
+    fun closeCirculation(meetingId: UUID) =
+        transactions.inTenant(TenantContext.current()) {
+            val meeting = meetings.find(meetingId)
+            if (meeting?.kind == MeetingKind.CIRCULATION && meeting.status == MeetingStatus.HELD) {
+                store.finalizeMeeting(meetingId, clock.instant().truncatedTo(ChronoUnit.MICROS))
+                circulations.closed(meetingId)
+            }
+        }
 
     /**
      * After the last retry: each decision still not sent to its memo is audited, for the decision screen and operations, and
@@ -185,8 +205,15 @@ class MinutesRelease(
         trigger: ReleaseTrigger,
     ): Boolean =
         when (trigger) {
-            ReleaseTrigger.HELD -> meeting.status != MeetingStatus.CANCELLED && resumes(meeting) == MemoResumes.AT_MEETING_END
-            ReleaseTrigger.APPROVED, ReleaseTrigger.AT_ONCE -> meeting.status != MeetingStatus.CANCELLED
+            // A circulation has no minutes to wait for (Phase 5 E05): its decisions go to their memos when it ends.
+            ReleaseTrigger.HELD -> {
+                meeting.status != MeetingStatus.CANCELLED &&
+                    (meeting.kind == MeetingKind.CIRCULATION || resumes(meeting) == MemoResumes.AT_MEETING_END)
+            }
+
+            ReleaseTrigger.APPROVED, ReleaseTrigger.AT_ONCE -> {
+                meeting.status != MeetingStatus.CANCELLED
+            }
         }
 
     /** [meetingId]'s resolution decisions without a number, in agenda order. */
@@ -255,6 +282,8 @@ class MinutesReleaseJobs {
             val pass = release.run(data.meetingId, data.trigger)
             if (pass.failed.isNotEmpty()) {
                 if (failures + 1 >= MAX_RETRIES) release.gaveUp(data.meetingId, pass) else throw ReleaseIncomplete(pass)
+            } else if (data.trigger == ReleaseTrigger.HELD) {
+                release.closeCirculation(data.meetingId)
             }
         }
 

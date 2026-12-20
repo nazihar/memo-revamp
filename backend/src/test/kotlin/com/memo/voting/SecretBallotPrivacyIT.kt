@@ -89,10 +89,7 @@ class SecretBallotPrivacyIT : VotingFixture() {
                 viewAll(viewers, d.meeting.id, voteId)
                 first
             }
-        // Whatever the choice, the answer is the same but for the time, and as long; so is the padded request.
-        assertThat(cast.map { it.copy(castAt = cast[0].castAt) }.distinct()).containsExactly(BallotResponse(true, null, cast[0].castAt))
-        assertThat(cast.map { json.writeValueAsString(it).length }.distinct()).describedAs("the answers' lengths").hasSize(1)
-        assertThat(BallotChoice.entries.map { json.writeValueAsString(BallotRequest(it, pad(it))).length }.distinct()).hasSize(1)
+        assertOneLength(cast)
 
         assertNoChoiceStored("during the vote")
         assertThat(sealed(voteId).map { it.size }).describedAs("every seal has one length").hasSize(6).containsOnly(29)
@@ -121,13 +118,7 @@ class SecretBallotPrivacyIT : VotingFixture() {
         answers.forEach { assertThat(it).describedAs("an answer").doesNotContainPattern(CHOICE.toPattern()) }
         events.stream().forEach { assertThat(it.toString()).describedAs("an event").doesNotContainPattern(CHOICE_FIELD.toPattern()) }
         assertThat(events.stream(BallotCast::class.java).count()).isEqualTo(6)
-        output.all.lines().forEach { line ->
-            assertThat(line)
-                .describedAs("a log line")
-                .doesNotContainPattern(CHOICE.toPattern())
-                .doesNotContainPattern(CHOICE_FIELD.toPattern())
-                .doesNotContain(PAD_MARK)
-        }
+        assertCleanLog(output)
     }
 
     /**
@@ -261,6 +252,24 @@ class SecretBallotPrivacyIT : VotingFixture() {
     ): Long = AppRoleJdbc.inTransaction(tenant.id) { c -> c.long(sql, id) }
 
     /** The pad T9's client sends: every body as long as AGAINST's and ABSTAIN's, and marked, to look for it anywhere. */
+
+    private fun assertCleanLog(output: CapturedOutput) {
+        output.all.lines().forEach { line ->
+            assertThat(line)
+                .describedAs("a log line")
+                .doesNotContainPattern(CHOICE.toPattern())
+                .doesNotContainPattern(CHOICE_FIELD.toPattern())
+                .doesNotContain(PAD_MARK)
+        }
+    }
+
+    /** Whatever the choice, the answer is the same but for the time, and as long; so is the padded request. */
+    private fun assertOneLength(cast: List<BallotResponse>) {
+        assertThat(cast.map { it.copy(castAt = cast[0].castAt) }.distinct()).containsExactly(BallotResponse(true, null, cast[0].castAt))
+        assertThat(cast.map { json.writeValueAsString(it).length }.distinct()).describedAs("the answers' lengths").hasSize(1)
+        assertThat(BallotChoice.entries.map { json.writeValueAsString(BallotRequest(it, pad(it))).length }.distinct()).hasSize(1)
+    }
+
     private fun pad(choice: BallotChoice) = PAD_MARK + "#".repeat("ABSTAIN".length - choice.name.length)
 
     private companion object {

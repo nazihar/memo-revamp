@@ -964,6 +964,10 @@ export type ChangedPaperResponse = {
     title: string;
 };
 
+export type CirculateRequest = {
+    deadline?: string | null;
+};
+
 export type ClassificationLevel = {
     description?: string | null;
     id: string;
@@ -2772,7 +2776,7 @@ export type MeetingEditRequest = {
     classificationId?: string | null;
     joinDetails?: string | null;
     joinUrl?: string | null;
-    kind?: 'ORDINARY' | 'SPECIAL';
+    kind?: 'ORDINARY' | 'SPECIAL' | 'CIRCULATION';
     location?: string | null;
     mode?: 'IN_PERSON' | 'ONLINE' | 'HYBRID';
     title?: string | null;
@@ -2824,13 +2828,15 @@ export type MeetingPolicy = {
 
 export type MeetingRequest = {
     classificationId?: string | null;
-    endsAt?: string;
+    deadline?: string | null;
+    endsAt?: string | null;
+    form?: 'CIRCULAR_RESOLUTION' | 'APPROVAL' | 'WRITTEN_CONSENT';
     joinDetails?: string | null;
     joinUrl?: string | null;
-    kind?: 'ORDINARY' | 'SPECIAL';
+    kind?: 'ORDINARY' | 'SPECIAL' | 'CIRCULATION';
     location?: string | null;
     mode?: 'IN_PERSON' | 'ONLINE' | 'HYBRID';
-    startsAt?: string;
+    startsAt?: string | null;
     timeZone?: string | null;
     title?: string | null;
 };
@@ -2839,6 +2845,7 @@ export type MeetingResponse = {
     canManage: boolean;
     classificationId: string;
     endsAt: string;
+    form?: 'CIRCULAR_RESOLUTION' | 'APPROVAL' | 'WRITTEN_CONSENT';
     forumCode: string;
     forumId: string;
     forumName: string;
@@ -2847,7 +2854,7 @@ export type MeetingResponse = {
     invitation?: MeetingInvitationSummaryResponse | null;
     joinDetails?: string | null;
     joinUrl?: string | null;
-    kind: 'ORDINARY' | 'SPECIAL';
+    kind: 'ORDINARY' | 'SPECIAL' | 'CIRCULATION';
     label?: string | null;
     localEndsAt: string;
     localStartsAt: string;
@@ -2877,12 +2884,13 @@ export type MeetingSummaryResponse = {
     agendaRevision?: number | null;
     changesSinceSeen?: number | null;
     endsAt: string;
+    form?: 'CIRCULAR_RESOLUTION' | 'APPROVAL' | 'WRITTEN_CONSENT';
     forumCode: string;
     forumId: string;
     forumName: string;
     id: string;
     joinUrl?: string | null;
-    kind: 'ORDINARY' | 'SPECIAL';
+    kind: 'ORDINARY' | 'SPECIAL' | 'CIRCULATION';
     label?: string | null;
     lastSeenRevision?: number | null;
     localEndsAt: string;
@@ -6219,6 +6227,10 @@ export type WhatChangedResponse = {
     count: number;
     revisions: Array<RevisionChangesResponse>;
     since: number;
+};
+
+export type WithdrawCirculationRequest = {
+    reason?: string | null;
 };
 
 export type WithdrawDeclarationRequest = {
@@ -12201,6 +12213,27 @@ export type CancelMeetingResponses = {
 
 export type CancelMeetingResponse = CancelMeetingResponses[keyof CancelMeetingResponses];
 
+export type CirculateMeetingData = {
+    body?: CirculateRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/circulate';
+};
+
+export type CirculateMeetingResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type CirculateMeetingResponse = CirculateMeetingResponses[keyof CirculateMeetingResponses];
+
 export type GetMeetingDecisionsData = {
     body?: never;
     path: {
@@ -13403,6 +13436,27 @@ export type GetMeetingVotesResponses = {
 };
 
 export type GetMeetingVotesResponse = GetMeetingVotesResponses[keyof GetMeetingVotesResponses];
+
+export type WithdrawCirculationData = {
+    body: WithdrawCirculationRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/withdraw';
+};
+
+export type WithdrawCirculationResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type WithdrawCirculationResponse = WithdrawCirculationResponses[keyof WithdrawCirculationResponses];
 
 export type ListMemoTypesData = {
     body?: never;

@@ -50751,6 +50751,12 @@
       "value": "KindSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetings.kind.circulation": [
+    {
+      "type": 0,
+      "value": "CirculationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetings.kind.ordinary": [
     {
       "type": 0,

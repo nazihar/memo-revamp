@@ -217,6 +217,25 @@ class MinutesTemplateDataTest {
     }
 
     @Test
+    fun `the circular resolutions since the previous meeting fill the circulars table, and none leave it out`() {
+        assertThat(MinutesTemplateData.of(source()).let { it.values["circulars.count"] to it.rows["circulars"] })
+            .isEqualTo("" to emptyList<Map<String, String>>())
+        val lines =
+            listOf(
+                CircularLine("BRC/2026/014", "BRC C1/2026", "Renewal of the insurance cover", "APPROVED"),
+                CircularLine("BRC/2026/015", "BRC C1/2026", "", ""),
+            )
+        val data = MinutesTemplateData.of(source().copy(circulars = lines))
+        assertThat(data.values["circulars.count"]).isEqualTo("2")
+        assertThat(data.rows.getValue("circulars").map { listOf(it["number"], it["circulation"], it["title"], it["outcome"]) })
+            .containsExactly(
+                listOf("BRC/2026/014", "BRC C1/2026", "Renewal of the insurance cover", "APPROVED"),
+                listOf("BRC/2026/015", "BRC C1/2026", "", ""),
+            )
+        assertThat(MinutesTemplateData.kind(MeetingKind.CIRCULATION)).isEqualTo("Circulation")
+    }
+
+    @Test
     fun `characters XML cannot carry are dropped, markup stays text`() {
         assertThat(MinutesTemplateData.clean("a\u0000b\u0007c\td\r\ne￾f")).isEqualTo("abc\td\nef")
         assertThat(MinutesTemplateData.clean("<w:p>{{item.notes}} & 😀")).isEqualTo("<w:p>{{item.notes}} & 😀")

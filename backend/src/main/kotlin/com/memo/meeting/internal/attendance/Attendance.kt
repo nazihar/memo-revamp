@@ -26,6 +26,7 @@ import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.MeetingStore
 import com.memo.meeting.internal.RevisionStore
 import com.memo.meeting.internal.actorOrNull
+import com.memo.meeting.internal.requireMeeting
 import com.memo.meeting.internal.requireNoProblems
 import com.memo.meeting.internal.rsvp.RsvpAnswer
 import com.memo.meeting.internal.rsvp.RsvpRules
@@ -271,6 +272,8 @@ class Attendance(
     /** The meeting the actor runs, locked for this transaction (404, 403). */
     private fun locked(meetingId: UUID): MeetingRow {
         val seen = guard.requireManaged(meetingId)
+        // A circulation has no register and no "Now: item n" (Phase 5 E05).
+        seen.requireMeeting("attendance register")
         return meetings.lock(seen.id) ?: throw MeetingNotFoundException()
     }
 

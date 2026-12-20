@@ -31,7 +31,8 @@ package com.memo.meeting
  * and the suggested due date (an officer probe). Phase 5 E05 T3 added the votes (VOTES: one vote, a meeting's votes, the
  * votes waiting for me and casting a ballot), preparing a vote on an item (recusal columns), and changing, opening, closing
  * and cancelling one and recording a ballot on a member's behalf (recusal columns on a vote planted on the item); its
- * module is `com.memo.voting`.
+ * module is `com.memo.voting`. Phase 5 E05 T6 added sending out and withdrawing a circulation (officers); its page is the
+ * MEETING surface, probed with a canary item by CirculationGuardsIT.
  */
 object PaperSurfaceRegistry {
     enum class Surface(
@@ -252,6 +253,10 @@ object PaperSurfaceRegistry {
                 "POST /api/v1/meetings/{meetingId}/guests",
                 "POST /api/v1/meetings/{meetingId}/guests/{userId}/remove",
             ).associateWith { "running the meeting: secretaries and forums.manage, answered with the meeting (no item content)" } +
+            listOf(
+                "POST /api/v1/meetings/{meetingId}/circulate",
+                "POST /api/v1/meetings/{meetingId}/withdraw",
+            ).associateWith { "running a circulation (Phase 5 E05 T6): secretaries and forums.manage, answered with the meeting" } +
             mapOf(
                 "GET /api/v1/meetings/{meetingId}/invitations" to "the invitations panel (E05 T2): officers, people and delivery only",
                 "POST /api/v1/meetings/{meetingId}/invitations/resend" to "resending invitations (E05 T2): secretaries and forums.manage",

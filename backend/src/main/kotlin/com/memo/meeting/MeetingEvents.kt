@@ -21,6 +21,12 @@ enum class MeetingChange {
 
     /** Its minutes were confirmed by the chair (E06, ADR-0066): HELD → MINUTES_APPROVED; attendance and declarations freeze. */
     MINUTES_APPROVED,
+
+    /** A circulation went out (Phase 5 E05): DRAFT → SCHEDULED, its agenda's revision 1 published and numbered. */
+    CIRCULATED,
+
+    /** A circulation's decisions were numbered, released and made final: HELD → CLOSED (it has no minutes). */
+    CLOSED,
 }
 
 /**

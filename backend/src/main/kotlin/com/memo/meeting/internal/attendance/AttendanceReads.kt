@@ -18,6 +18,7 @@ import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.actorOrNull
 import com.memo.meeting.internal.quorum.LiveQuorum
 import com.memo.meeting.internal.quorum.QuorumAt
+import com.memo.meeting.internal.requireMeeting
 import org.springframework.stereotype.Component
 import java.time.Instant
 import java.util.UUID
@@ -43,6 +44,7 @@ class AttendanceReads(
 ) {
     fun register(meetingId: UUID): AttendanceResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
+        meeting.requireMeeting("attendance register")
         if (relation == MeetingRelation.READER) throw ForbiddenException(null)
         val officer = relation == MeetingRelation.OFFICER
         val events = store.events(meeting.id)
@@ -75,6 +77,7 @@ class AttendanceReads(
         itemId: UUID? = null,
     ): LiveQuorumResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
+        meeting.requireMeeting("attendance register")
         if (itemId != null && items.find(itemId)?.meetingId != meeting.id) throw MeetingNotFoundException("item")
         val officer = relation == MeetingRelation.OFFICER
         return quorumView(live.evaluate(meeting, at, itemId), officer, relation) ?: throw ForbiddenException(null)
@@ -83,6 +86,7 @@ class AttendanceReads(
     /** The quorum reached, lost and restored, of the meeting and of the items in progress, oldest first: officers only. */
     fun changes(meetingId: UUID): List<QuorumChangeResponse> {
         val (meeting, relation) = guard.requireVisible(meetingId)
+        meeting.requireMeeting("attendance register")
         if (relation != MeetingRelation.OFFICER) throw ForbiddenException(null)
         return log.changes(meeting.id, level = null).map {
             QuorumChangeResponse(it.id, it.level, it.kind, it.at, it.itemId, it.needed, it.present, it.unmet, it.causeEventId)
@@ -95,6 +99,7 @@ class AttendanceReads(
         recorded: Recorded,
     ): RecordedAttendanceResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
+        meeting.requireMeeting("attendance register")
         val events = store.events(meeting.id)
         val now = live.evaluate(meeting, events = events)
         val person = people(meeting, events, now).single { it.userId == recorded.row.userId }

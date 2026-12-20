@@ -2,6 +2,7 @@ package com.memo.meeting.internal
 
 import com.memo.common.web.FieldProblem
 import com.memo.common.web.refuseIf
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingMode
 import com.memo.meeting.MeetingStatus
 import java.net.URI
@@ -14,11 +15,14 @@ import java.time.ZonedDateTime
 
 /**
  * What a secretary does to a meeting, and the statuses it may start from (the state machine of design E03 §1.1). [to] is
- * the status it moves to; null keeps the status. Anything else answers 409 `WRONG_STATE`.
+ * the status it moves to; null keeps the status. Anything else answers 409 `WRONG_STATE`. A circulation (Phase 5 E05,
+ * ADR-0060 amended) has its own actions ([circulation] true) and shares only [CANCEL] (its withdrawal) with meetings.
  */
 enum class MeetingAction(
     val from: Set<MeetingStatus>,
     val to: MeetingStatus?,
+    /** A circulation's action (true), a meeting's (false), or either's (null). */
+    val circulation: Boolean? = false,
 ) {
     /** Title, kind, place, mode, link, classification. */
     EDIT(setOf(MeetingStatus.DRAFT, MeetingStatus.SCHEDULED), null),
@@ -29,17 +33,39 @@ enum class MeetingAction(
     START(setOf(MeetingStatus.SCHEDULED), MeetingStatus.IN_PROGRESS),
     END(setOf(MeetingStatus.IN_PROGRESS), MeetingStatus.HELD),
 
-    /** A draft is discarded, a scheduled meeting called off; either way with a reason. */
-    CANCEL(setOf(MeetingStatus.DRAFT, MeetingStatus.SCHEDULED), MeetingStatus.CANCELLED),
+    /** A draft is discarded, a scheduled meeting called off, a circulation withdrawn; either way with a reason. */
+    CANCEL(setOf(MeetingStatus.DRAFT, MeetingStatus.SCHEDULED), MeetingStatus.CANCELLED, circulation = null),
 
     /** Add or remove guests: until the meeting is held. */
     GUESTS(setOf(MeetingStatus.DRAFT, MeetingStatus.SCHEDULED, MeetingStatus.IN_PROGRESS), null),
 
     /** The chair confirmed the minutes (E06, ADR-0066): attendance and declarations freeze. */
     APPROVE_MINUTES(setOf(MeetingStatus.HELD), MeetingStatus.MINUTES_APPROVED),
+
+    /** A circulation goes out: its agenda's revision 1 is published and it takes its number ("BRC C1/2026"). */
+    CIRCULATE(setOf(MeetingStatus.DRAFT), MeetingStatus.SCHEDULED, circulation = true),
+
+    /** Its last vote closed (the system): its decisions are then numbered and released. */
+    END_CIRCULATION(setOf(MeetingStatus.SCHEDULED), MeetingStatus.HELD, circulation = true),
+
+    /** Its decisions were numbered, released and made final (the `minutes-release` job): it has no minutes. */
+    CLOSE_CIRCULATION(setOf(MeetingStatus.HELD), MeetingStatus.CLOSED, circulation = true),
     ;
 
     fun allows(status: MeetingStatus): Boolean = status in from
+
+    /**
+     * The status after the action on [meeting]: a meeting's action on a circulation is refused with 409 `CIRCULATION`, a
+     * circulation's on a meeting with 409 `NOT_CIRCULATION`; then by status, as [next].
+     */
+    fun next(meeting: MeetingRow): MeetingStatus {
+        val isCirculation = meeting.kind == MeetingKind.CIRCULATION
+        refuseIf(circulation == false && isCirculation, "CIRCULATION") {
+            "This is a circulation, decided in writing between meetings: it cannot be ${verb()} as a meeting is."
+        }
+        refuseIf(circulation == true && !isCirculation, "NOT_CIRCULATION") { "Only a circulation is ${verb()} this way." }
+        return next(meeting.status)
+    }
 
     /** The status after the action from [status]; refused with `WRONG_STATE` when the action is not allowed there. */
     fun next(status: MeetingStatus): MeetingStatus {
@@ -57,7 +83,20 @@ enum class MeetingAction(
             CANCEL -> "cancelled"
             GUESTS -> "given or relieved of guests"
             APPROVE_MINUTES -> "given approved minutes"
+            CIRCULATE -> "circulated"
+            END_CIRCULATION -> "ended"
+            CLOSE_CIRCULATION -> "closed"
         }
+}
+
+/**
+ * Refuses a meeting-only feature on a circulation (Phase 5 E05 T6, ADR-0060 amended) with 409 `CIRCULATION`: it is decided
+ * in writing between meetings, so it has no [feature] (invitations, replies, a register, a live quorum, minutes).
+ */
+fun MeetingRow.requireMeeting(feature: String) {
+    refuseIf(kind == MeetingKind.CIRCULATION, "CIRCULATION") {
+        "This is a circulation, decided in writing between meetings: it has no $feature."
+    }
 }
 
 /** A meeting's place and labels as a secretary sends them (design E03 §1.1). */
@@ -128,6 +167,11 @@ object MeetingFields {
             else -> null
         }
     }
+
+    /** A circulation is created as one (Phase 5 E05), with its form and deadline: never through a meeting's create or edit. */
+    fun kind(kind: MeetingKind): FieldProblem? =
+        FieldProblem("kind", "CIRCULATION", "Create a circulation with its form and deadline; a meeting does not become one.")
+            .takeIf { kind == MeetingKind.CIRCULATION }
 
     /** A required reason of 1 to [MAX_REASON] characters (cancel, reschedule a scheduled meeting). */
     fun reason(text: String?): Pair<String?, FieldProblem?> {

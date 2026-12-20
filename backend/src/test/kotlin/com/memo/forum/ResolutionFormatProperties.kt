@@ -30,7 +30,7 @@ class ResolutionFormatProperties {
             val sequences = Arb.long(1L..999_999L)
             checkAll(PropertyRuns.iterations, numberings, dates, sequences, Arb.int(1..99)) { numbering, date, sequence, meeting ->
                 assertThat(ResolutionFormats.problems(numbering, "n")).isEmpty()
-                val number = ResolutionFormats.render(numbering, "BRC", meeting, date, sequence)
+                val number = ResolutionFormats.render(numbering, "BRC", "$meeting", date, sequence)
                 assertThat(number.length).isLessThanOrEqualTo(100)
                 val matcher = pattern(numbering).matcher(number)
                 assertThat(matcher.matches()).describedAs(number).isTrue()
@@ -65,8 +65,8 @@ class ResolutionFormatProperties {
     fun numbersOfOnePeriodDifferOnlyBySequence() =
         runBlocking<Unit> {
             checkAll(PropertyRuns.iterations, numberings, dates, Arb.long(1L..99_999L), Arb.long(1L..99_999L)) { numbering, date, a, b ->
-                val first = ResolutionFormats.render(numbering, "BRC", 2, date, a)
-                val second = ResolutionFormats.render(numbering, "BRC", 2, date, b)
+                val first = ResolutionFormats.render(numbering, "BRC", "2", date, a)
+                val second = ResolutionFormats.render(numbering, "BRC", "2", date, b)
                 assertThat(first == second).isEqualTo(a == b)
             }
         }

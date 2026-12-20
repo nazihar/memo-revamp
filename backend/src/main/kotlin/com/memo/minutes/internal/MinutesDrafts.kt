@@ -13,6 +13,7 @@ import com.memo.meeting.MeetingAttendance
 import com.memo.meeting.MeetingChange
 import com.memo.meeting.MeetingChanged
 import com.memo.meeting.MeetingItems
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingRef
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.MeetingView
@@ -26,7 +27,9 @@ import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Service
 import java.time.Clock
+import java.time.Instant
 import java.time.temporal.ChronoUnit
+import java.util.Locale
 import java.util.UUID
 
 /**
@@ -61,9 +64,15 @@ class MinutesDrafts(
             checkNotNull(store.find(meeting.id))
         }
 
-    /** The minutes [meeting] would get now (the pinned policy, in DRAFT), not stored; null for a meeting not held. */
+    /**
+     * The minutes [meeting] would get now (the pinned policy, in DRAFT), not stored; null for a meeting not held, and for a
+     * circulation, which has none (Phase 5 E05: its decisions are released and final when it ends).
+     */
     fun unsaved(meeting: MeetingRef): MinutesRow? {
-        val forum = directory.forum(meeting.forumId)?.takeIf { meeting.status == MeetingStatus.HELD } ?: return null
+        val forum =
+            directory.forum(meeting.forumId)?.takeIf {
+                meeting.status == MeetingStatus.HELD && meeting.kind != MeetingKind.CIRCULATION
+            } ?: return null
         val policy = policies.version(forum.typeId, meeting.typeVersion)?.minutes ?: MinutesPolicy()
         val now = clock.instant().truncatedTo(ChronoUnit.MICROS)
         return MinutesRow(
@@ -270,7 +279,43 @@ class MinutesDraftSource(
             notes = notes.latestOf(meetingId).mapValues { it.value.text },
             actions = lines,
             names = users.names(named),
+            circulars = circulars(meeting, row.heldAt),
         )
+    }
+
+    /**
+     * The circular resolutions made final since the committee's previous meeting started and before this one was held at
+     * [until] (Phase 5 E05, L6), in circulation and agenda order. Their rows stand outside every item's control, so a
+     * restricted, members-only or hidden-title item is listed by number alone: a reader's copy cannot redact it.
+     */
+    private fun circulars(
+        meeting: MeetingRef,
+        until: Instant,
+    ): List<CircularLine> {
+        val since =
+            meetings
+                .ofForum(meeting.forumId)
+                .filter { it.startsAt < meeting.startsAt && it.status in TOOK_PLACE }
+                .maxOfOrNull { it.startsAt } ?: Instant.EPOCH
+        return meetings.circulationsOf(meeting.forumId).filter { it.status == MeetingStatus.CLOSED }.flatMap { circulation ->
+            val agenda = items.agenda(circulation.id).items
+            val decided =
+                reads.currentOf(circulation.id).filter { d ->
+                    d.decision.finalAt?.let { it >= since && it <= until } == true
+                }
+            val numbers = resolutions.inForce(decided.map { it.decision.id }).mapValues { it.value.number }
+            agenda.mapNotNull { item ->
+                val d = decided.firstOrNull { it.decision.itemId == item.id } ?: return@mapNotNull null
+                val number = numbers[d.decision.id] ?: return@mapNotNull null
+                val open = !item.restricted && !item.titleHidden && !item.membersOnly
+                CircularLine(
+                    number = number,
+                    circulation = circulation.label.orEmpty(),
+                    title = if (open) item.title else "",
+                    outcome = if (open) d.entry.outcomeLabel.uppercase(Locale.ENGLISH) else "",
+                )
+            }
+        }
     }
 
     /** "item 4 of BRC 2/2026" for each of [decisionIds]. */
@@ -293,3 +338,6 @@ class MinutesDraftSource(
             .map { MinutedItem(it.id, checkNotNull(it.number)) }
     }
 }
+
+/** The statuses of a meeting that took place: the previous one the `circulars` block counts from. */
+private val TOOK_PLACE = setOf(MeetingStatus.HELD, MeetingStatus.MINUTES_APPROVED, MeetingStatus.CLOSED)

@@ -55,6 +55,16 @@ data class DraftSource(
     val notes: Map<UUID, String>,
     val actions: List<MinutesActionLine>,
     val names: Map<UUID, String>,
+    /** The circular resolutions the minutes note (Phase 5 E05, L6): made final since the previous meeting. */
+    val circulars: List<CircularLine> = emptyList(),
+)
+
+/** A circular resolution the minutes note: its number, its circulation's label, the item's title and the outcome. */
+data class CircularLine(
+    val number: String,
+    val circulation: String,
+    val title: String,
+    val outcome: String,
 )
 
 /**
@@ -78,7 +88,7 @@ object MinutesTemplateData {
             mapOf(
                 "meeting.committee" to source.committee,
                 "meeting.label" to meeting.label.orEmpty(),
-                "meeting.kind" to if (meeting.kind == MeetingKind.SPECIAL) "Special meeting" else "Ordinary meeting",
+                "meeting.kind" to kind(meeting.kind),
                 "meeting.date" to words.day(meeting.date()),
                 "meeting.start" to words.at(meeting.startsAt),
                 "meeting.end" to words.at(meeting.endsAt),
@@ -93,6 +103,7 @@ object MinutesTemplateData {
                 "minutes.approvedBy" to "",
                 "quorum.opening" to attendance.opening(),
                 "actions.count" to count(meetingActions(source).size),
+                "circulars.count" to count(source.circulars.size),
             )
         val rows =
             mapOf(
@@ -105,6 +116,7 @@ object MinutesTemplateData {
                 "resolutions" to resolutions.map { it.second },
                 // The meeting's own actions only: an item's are in its block (its `item.actions`), never outside it.
                 "actions" to meetingActions(source).map { action(it) + ("item" to "") },
+                "circulars" to source.circulars.map(::circular),
             )
         return TemplateData(
             values.mapValues { clean(it.value) },
@@ -138,6 +150,18 @@ object MinutesTemplateData {
      * else). Pure.
      */
     fun meetingActions(source: DraftSource): List<MinutesActionLine> = source.actions.filter { it.itemId == null }
+
+    /** The meeting's kind in words. */
+    fun kind(kind: MeetingKind): String =
+        when (kind) {
+            MeetingKind.ORDINARY -> "Ordinary meeting"
+            MeetingKind.SPECIAL -> "Special meeting"
+            MeetingKind.CIRCULATION -> "Circulation"
+        }
+
+    /** A row of the `circulars` table. */
+    private fun circular(c: CircularLine) =
+        mapOf("number" to c.number, "circulation" to c.circulation, "title" to c.title, "outcome" to c.outcome)
 
     /** A count as the template prints it: blank for none, so its section disappears. */
     fun count(n: Int): String = if (n > 0) n.toString() else ""

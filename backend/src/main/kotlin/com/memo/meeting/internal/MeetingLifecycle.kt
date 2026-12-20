@@ -76,7 +76,10 @@ class MeetingLifecycle(
         val (place, placeProblems) = MeetingFields.place(input.place)
         val (resolved, timeProblems) = MeetingTimes.resolve(times.local(), org.zone())
         val level = input.classificationId ?: guard.forumLevel(forum, checkNotNull(typeVersion))
-        requireNoProblems(placeProblems + timeProblems + listOfNotNull(guard.classification(level, forum, checkNotNull(typeVersion))))
+        val kind = MeetingFields.kind(input.kind)
+        requireNoProblems(
+            placeProblems + timeProblems + listOfNotNull(guard.classification(level, forum, checkNotNull(typeVersion)), kind),
+        )
         val at = checkNotNull(resolved)
         val row =
             MeetingRow(
@@ -117,11 +120,11 @@ class MeetingLifecycle(
         input: MeetingInput,
     ): MeetingRow {
         val before = guard.requireManaged(id)
-        MeetingAction.EDIT.next(before.status)
+        MeetingAction.EDIT.next(before)
         val forum = forum(before)
         val (place, problems) = MeetingFields.place(input.place)
         val level = input.classificationId ?: guard.forumLevel(forum, before.typeVersion)
-        requireNoProblems(problems + listOfNotNull(guard.classification(level, forum, before.typeVersion)))
+        requireNoProblems(problems + listOfNotNull(guard.classification(level, forum, before.typeVersion), MeetingFields.kind(input.kind)))
         val after =
             before.copy(
                 kind = input.kind,
@@ -140,7 +143,7 @@ class MeetingLifecycle(
         version: Long,
     ): MeetingRow {
         val before = guard.requireManaged(id)
-        val status = MeetingAction.SCHEDULE.next(before.status)
+        val status = MeetingAction.SCHEDULE.next(before)
         refuseIf(forum(before).status == ForumStatus.DISSOLVED, "FORUM_DISSOLVED") { "This committee is dissolved." }
         return save("meeting.scheduled", before, before.copy(status = status), version).also(invitations::scheduled)
     }
@@ -153,7 +156,7 @@ class MeetingLifecycle(
         reason: String?,
     ): MeetingRow {
         val before = guard.requireManaged(id)
-        MeetingAction.RESCHEDULE.next(before.status)
+        MeetingAction.RESCHEDULE.next(before)
         val (resolved, problems) = MeetingTimes.resolve(times.local(), org.zone())
         val (text, reasonProblem) = MeetingFields.reason(reason)
         val needsReason = before.status != MeetingStatus.DRAFT
@@ -176,7 +179,7 @@ class MeetingLifecycle(
         version: Long,
     ): MeetingRow {
         val before = guard.requireManaged(id)
-        val saved = save("meeting.started", before, before.copy(status = MeetingAction.START.next(before.status)), version)
+        val saved = save("meeting.started", before, before.copy(status = MeetingAction.START.next(before)), version)
         // The register opens with the replies' apologies (design E05 §9).
         attendance.open(saved)
         return saved
@@ -192,7 +195,7 @@ class MeetingLifecycle(
         refuseIf(votes.getIfAvailable { NoItemVotes }.openIn(id).isNotEmpty(), "VOTE_OPEN") {
             "A vote is open at this meeting: close it or cancel it before the meeting ends."
         }
-        return save("meeting.ended", before, before.copy(status = MeetingAction.END.next(before.status)), version)
+        return save("meeting.ended", before, before.copy(status = MeetingAction.END.next(before)), version)
     }
 
     /**
@@ -202,7 +205,7 @@ class MeetingLifecycle(
      */
     fun minutesApproved(id: UUID): MeetingRow {
         val before = store.lock(id) ?: throw MeetingNotFoundException("meeting")
-        val after = before.copy(status = MeetingAction.APPROVE_MINUTES.next(before.status))
+        val after = before.copy(status = MeetingAction.APPROVE_MINUTES.next(before))
         return save("meeting.minutes_approved", before, after, before.version)
     }
 
@@ -216,14 +219,16 @@ class MeetingLifecycle(
         reason: String?,
     ): MeetingRow {
         val before = guard.requireManaged(id)
-        val status = MeetingAction.CANCEL.next(before.status)
+        val status = MeetingAction.CANCEL.next(before)
         val (text, problem) = MeetingFields.reason(reason)
         requireNoProblems(listOfNotNull(problem))
         // Its submissions go back to the tray: their rows are locked before the meeting's and the agenda's (design E03 §1.8).
         placements.lockOn(before.id)
-        val saved = save("meeting.cancelled", before, before.copy(status = status, statusReason = text), version)
+        // A circulation is withdrawn (Phase 5 E05): its votes are cancelled by the voting module on the change.
+        val action = if (before.kind == MeetingKind.CIRCULATION) "circulation.withdrawn" else "meeting.cancelled"
+        val saved = save(action, before, before.copy(status = status, statusReason = text), version)
         placing.released(saved)
-        if (before.status == MeetingStatus.SCHEDULED) {
+        if (before.status == MeetingStatus.SCHEDULED && before.kind != MeetingKind.CIRCULATION) {
             // Those who hold the event are told by the reconciler, with the CANCEL file (design E05 §1.1).
             val invited = invitations.cancelled(saved)
             notifier.cancelled(saved, forum(saved), invited)
@@ -264,6 +269,7 @@ class MeetingLifecycle(
                 "meeting.started" to MeetingChange.STARTED,
                 "meeting.ended" to MeetingChange.ENDED,
                 "meeting.cancelled" to MeetingChange.CANCELLED,
+                "circulation.withdrawn" to MeetingChange.CANCELLED,
                 "meeting.minutes_approved" to MeetingChange.MINUTES_APPROVED,
             )
 
@@ -282,6 +288,7 @@ class MeetingLifecycle(
                 "classificationId" to meeting.classificationId.toString(),
                 "status" to meeting.status.name,
                 "statusReason" to meeting.statusReason,
+                "form" to meeting.form?.name,
             )
     }
 }

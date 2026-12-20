@@ -12,6 +12,7 @@ import com.memo.forum.ForumTypePolicy
 import com.memo.forum.LateMode
 import com.memo.forum.SubmissionPlacements
 import com.memo.forum.SubmissionStatus
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
 import com.memo.memo.MemoPack
 import com.memo.memo.MemoPaperSource
@@ -44,8 +45,16 @@ class AgendaLateness(
 
     fun forum(meeting: MeetingRow): ForumRef = checkNotNull(directory.forum(meeting.forumId)) { "forum ${meeting.forumId}" }
 
-    /** The last day papers are on time; null when the calendar has no working day to count. */
-    fun deadline(meeting: MeetingRow): LocalDate? = workingDays.before(meeting.date, policy(meeting).submission.deadlineWorkingDays)
+    /**
+     * The last day papers are on time; null when the calendar has no working day to count, and for a circulation, whose
+     * papers go out with it (Phase 5 E05).
+     */
+    fun deadline(meeting: MeetingRow): LocalDate? =
+        if (meeting.kind == MeetingKind.CIRCULATION) {
+            null
+        } else {
+            workingDays.before(meeting.date, policy(meeting).submission.deadlineWorkingDays)
+        }
 
     /**
      * [deadline] of each of [meetings] (a year of a committee's held meetings, for analytics), the forums, the pinned type

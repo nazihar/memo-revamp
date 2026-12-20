@@ -39,3 +39,11 @@ Written 2026-12-21 on `phase5/book`. E01 and E02 are built; E03 is planned and n
 - **The 6b client must implement the same fold.** Mitigated by the ADR's precise rules and the property test as the reference.
 - **Marks on a replaced paper do not follow.** This is honest, but members may expect them to. The board's "On an earlier version" wording and the runbook explain it.
 - **E03 is not built yet.** If E03 changes `MemberBookController`, `MyBookReads` or the print dialog, T2, T4 and T6 follow E03 as built (read its logs first).
+
+## Lead's decisions (2026-12-21, under the delegated gate)
+- **Q1, export:** keep to `AGENTS.md §4`: export runs as a background job, as other long file work does. Its output is a short-lived file only for that member: served through the member's own endpoint, deleted after the download or after one hour, whichever comes first, and never kept as a second copy. No exception to the rule.
+- **Q2:** deleting a note also clears the saved text of its past changes; ids and order stay. As recommended.
+- **Q3:** annotations are purged with the meeting's book versions. As recommended.
+- **Q4:** no sharing with the whole meeting for now. As recommended.
+- **Q5:** E04's boards are drawn now, next to E03's (already drawn, ebaf44be on phase5/boards), so the owner reviews both in one sitting.
+- Export follows E03's download policy: accepted.

@@ -110,11 +110,12 @@ spec:
           resources:
             {{- toYaml .Values.backend.resources | nindent 12 }}
           volumeMounts:
+            # java.io.tmpdir: the board book spool (plaintext while a book compiles) and PDFBox's scratch files.
             - { name: tmp, mountPath: /tmp }
             # Upload spools: ciphertext only (ADR-0029), on node disk rather than in the pod's memory.
             - { name: spool, mountPath: /var/lib/memo/spool }
       volumes:
-        - { name: tmp, emptyDir: { sizeLimit: 512Mi } }
+        - { name: tmp, emptyDir: { sizeLimit: {{ .Values.files.tmpSizeLimit }} } }
         - { name: spool, emptyDir: { sizeLimit: {{ .Values.files.spoolSizeLimit }} } }
 ---
 apiVersion: v1

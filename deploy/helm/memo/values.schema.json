@@ -223,6 +223,10 @@
         "spoolSizeLimit": {
           "type": "string",
           "pattern": "^[0-9]+(Mi|Gi)$"
+        },
+        "tmpSizeLimit": {
+          "type": "string",
+          "pattern": "^[0-9]+(Mi|Gi)$"
         }
       }
     },

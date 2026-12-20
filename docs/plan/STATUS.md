@@ -2,15 +2,18 @@
 
 > Read at the start of every session; update at the end (see `AGENTS.md §0`). Keep this page short and current. Move history into the phase folder's `log.md`.
 
-**Last updated:** 2026-12-20 (UTC+06:00) by Claude (agent): the walkthrough is done, Phase 4 and the web redesign are closed, and Phase 1b moves to Phase 7
+**Last updated:** 2026-12-20 (UTC+06:00) by Claude (agent): the Phase 5 overview is written and waits for the owner's approval
 
 ## Current position
+- **Phase 5 (board-grade governance, milestone M3) chosen by the owner on 2026-12-20. Overview written and waiting for approval** (`phase-5-board-governance/overview.md`): ten epics in three lanes. Book: E01 compiler → E02 publishing and watermarked copies → E03 secure viewer → E04 annotations. Voting: E05 voting and approvals → E07 live meeting mode. Signatures: E06 (no CA). Then E08 director mode and E09 review rooms, then E10 close-out. About 1.3× Phase 4.
+  - **The CA and the timestamp service are out of Phase 5** (owner, 2026-12-20): signing is proven with script-made test certificates at PAdES B-B and stays off on real installs; the CA and the TSA come later together, when the first client is known (it may run its own CA), probably with Phase 7 (`MASTER_PLAN.md` Phases 5 and 7).
+  - Questions for the owner (§9): Q1 approval and the boards to review before build, Q2 the independent security review, Q3 print and download of books, Q4 secret ballot.
 - **The owner's decisions of 2026-12-20:**
   - **The walkthrough is done.** It was one sitting on dev (`web-redesign/epic-10-close-out/ux-review.md`) in place of three: Phase 4's walk through the committee cycle, Phase 4's moderated session (U1–U13) and the redesign's own walkthrough (E10 decision 3). The owner's feedback from 2026-12-12 on was built in #391 to #400.
   - **Phase 4 is closed.** Exit criterion 3 is met by the owner's walk of a representative committee cycle on dev (overview A1). A customer's real cycle is carried until there is a customer.
   - **The web redesign is closed.** Exit criterion 6 is met by the same walkthrough.
   - **Phase 1b moves to Phase 7.** It will be built with Phase 7 (enterprise readiness), not before Phase 3 exits. Its overview (#141) stays as written, not approved; Q1–Q5 are asked again when Phase 7 starts. `MASTER_PLAN.md §7` and the 1b overview say what this changes.
-  - **The next phase is the owner's choice** (Next step).
+  - **The next phase was the owner's choice**; the owner chose Phase 5 the same day.
 - **The look-and-feel feedback is on dev** (2026-12-20): #397 merged (e36e307b), then three fixes on `master`: #398 (a confirmed action runs only after its dialog has closed, so the closing animation no longer loses a fast action's focus move), #399 (the draft journeys' helpers open the document step even when the page has opened it) and #400 (the journeys wait for the exact "Saved." notice). `master` is at 95fe2242, deployed to dev by `deploy-dev` 50533331367.
 - **The owner's look-and-feel feedback, built live** (2026-12-19; branch `redesign/owner-feedback`, one PR, web only):
   - Thin scrollbars; modals and sheets that animate; one date and time picker kit; one type scale.
@@ -81,6 +84,11 @@
     - a property test met a ligature.
   - **Nightly run 44113229080 on 8a6c68c is green in every job.**
   - #151: the Spring Modulith module order is precomputed, so no start builds the module model. The dev backend fell from 1.044 GiB to about 645 MiB.
+
+## State (Phase 5)
+- [x] Chosen by the owner and the CA and timestamp service taken out of it (2026-12-20)
+- [x] Overview written (2026-12-20): ten epics (E01 book compiler; E02 publishing and watermarked copies; E03 secure viewer; E04 annotations; E05 voting and approvals; E06 digital signatures, no CA; E07 live meeting mode; E08 director mode; E09 review rooms; E10 close-out)
+- [ ] Overview approved; Q1–Q4 answered (boards before build, the independent security review, print and download of books, secret ballot)
 
 ## State (web redesign, closed)
 - [x] Overview written and approved (2026-11-29, #269): eleven epics; the whole redesign before Phase 1b; gate delegated, epics in parallel; shadcn on Base UI under the unchanged CSP; "Memo & Meetings" on screen
@@ -182,11 +190,8 @@
 - [ ] Owner demo, moderated usability walkthrough, manual keyboard and screen-reader pass (carried)
 
 ## Next step
-0. Agent: nothing is being built. The web redesign and Phase 4 are closed, `master` and dev are green at 95fe2242, and no pull request is open.
-1. Owner: **choose the next phase.** Phase 1b now goes with Phase 7. Before Phase 7, these are open:
-   - **Phase 5, board-grade governance (M3).** Recommended: it follows Phase 4 in the master plan and needs nothing from outside.
-   - **Phase 3 E07, go-live readiness and the M1 security gate.** It needs Phase 3 Q5 first: a pen tester, a production environment and a lawyer for the ONLYOFFICE licence (`docs/legal/onlyoffice-licence-brief.md`). Without 1b, go-live has no SSO, no KMS or HSM key provider and no break-glass support access.
-   - **Phase 6a, the mobile approver app (M4a).** It needs 1b's mobile token issuer (1b E03), which would come forward with it.
+0. Agent: the **Phase 5 overview** is written (`phase-5-board-governance/overview.md`); after approval, the E01 book compiler plan (research R1, ADR-BOOK) and the first lanes (book, voting, signatures). Web redesign and Phase 4 closed; `master` and dev green at 95fe2242.
+1. Owner: **approve the Phase 5 overview and answer Q1–Q4** (boards to review before build; the independent security review; print and download of books; secret ballot).
 2. Owner, in person when convenient: the items under Waiting for human (the demos, the builder walkthrough, the screen-reader passes, the calendar run).
 3. Follow-ups (both retrospectives, "Carried"): `AuditPerformanceIT`, `NotificationPerformanceIT`, the full-signature ClamAV corpus nightly, sample bodies for the remaining mutating matrix cells, upstream clean-ups (`apk upgrade` lines, Spring Session licence exceptions, Guava pin), Spring Boot 4.2 GA; from Phase 2: the step ordinal after a recusal (retrospective), a sweep for timers dropped after their retry limit, a warning level for validation, saved simulation scenarios, React Flow 13, the web suite's timeouts under load; from 2026-11-17: `MemoPerformanceIT`'s inbox budget (300 ms p95) missed twice on CI runners (434 and 363 ms; reruns passed); `SearchPerformanceIT`'s generator timed out once more on CI (#153, the 8-minute limit, in the foreign-key check on `memo` during the `search_note` insert; the plans on record look normal, so the cause is not known); and the backend and migrate job limits to re-measure under load now that the module model is gone; from 2026-11-28: the nightly's Gatling and PIT jobs sometimes fail when Gradle does "not resolve dependency lock state" (an intermittent download failure); from 2026-12-06 (redesign E05, backend gaps): the closing remark is not stored and who closed a memo is not recorded, `MemoView` has no exact `changedSinceReturn`, the search index does not carry a correction's reason (posted as the correction's last paragraph), declared interests lack time, "stood aside" and reason, co-authors lack position; the Inbox's visual baselines are re-rendered (E04 T14), and the patterns gallery's density failures and the memo type form's baseline are fixed (E07 T12); from 2026-12-06 (redesign E07 T12): no failed email in the demo seed (the Overview's and Email's Failed lines show only on a stack where mail failed), no visual baselines for the admin pages other than the memo type's Form tab and the import batch, and axe's `target-size` counts a field partly under the sticky top bar as small (check axe with the field clear of the bar).
 

@@ -19,7 +19,7 @@
 - Validation calling out over the network.
 
 ## Seed data
-- **Demo tenant:** `DemoSigningSeeder` gives the chairs, vice-chairs and secretaries of BRC and MCC test certificates. It gives `director@` none, which drives the "no certificate" case.
+- **Demo tenant:** `DemoSigningSeeder` gives the chairs, vice-chairs and secretaries of BRC and MCC test certificates: `board.member@`, `director@` (the MCC chair), `head.credit@` and `secretary@`. Everyone else has none, for example `head.finance@` (T2: the plan first named `director@` for the "no certificate" case, but `director@` chairs the MCC and signs its minutes in T4 and T5). Tests of `NO_CERTIFICATE` use a user of their own tenant.
 - **Signed documents:**
   - the MCC minutes record v1 signed by `secretary@`, the chair waiting;
   - one BRC extract signed by its issuer;

@@ -13,14 +13,18 @@
 ## 1. Domain
 
 ### 1.1 Entities and invariants
-- **TrustAnchor** (`signing_trust_anchor`): a tenant's root or issuing certificate that validation trusts.
+- **TrustAnchor** (`signature_trust_anchor`): a tenant's root or issuing certificate that validation trusts.
   - Kind `TEST` or `CUSTOMER`. `CUSTOMER` is never created in Phase 5.
   - Retiring an anchor stops new signing against it. Validation keeps trusting it for signatures made before retirement.
-- **Credential** (`signing_credential`): one user's certificate chain and their wrapped key (ADR-0028 amendment).
-  - At most one ACTIVE per user.
+  - `root` marks a self-signed anchor (the one "Download the test root" offers; T2).
+- **Credential** (`signature_credential`): one user's certificate chain and their wrapped key (ADR-0028 amendment).
+  - At most one ACTIVE per user; a new import retires the earlier one.
   - The SAN email equals the user's email at import.
-  - The chain ends at an active anchor of the tenant.
-  - The key is never read outside `signature.internal.SoftwareCredentials`.
+  - The chain ends at an active anchor of the tenant (PKIX at import, revocation not checked); `anchor_id` is the anchor PKIX reached.
+  - The certificate carries nonRepudiation, is valid at import, and the key is the certificate's.
+  - The chain is stored as a DER PkiPath, the signer's certificate first.
+  - The key column is read only by `signature.internal.CredentialStore`, and only `SoftwareCredentials` asks it for a key and unwraps one (ArchUnit, T2).
+- **The table names** (T2): `signature_trust_anchor` and `signature_credential`, not `signing_*` as first planned: `RlsMetaTest` requires every table to be prefixed with its module's name.
 - **SignatureRequest** (`signature_request`): one document to be signed.
   - The subject: `MINUTES_RECORD` (a `minutes_record` id) or `RESOLUTION_EXTRACT` (a `minutes_extract` id).
   - The source file version and its SHA-256, the committee (`forum_id`), the level (`PADES_B_B`), and the **head**: the newest signed revision's file version, SHA-256 and revision number (0 = the source).
@@ -118,7 +122,8 @@ stateDiagram-v2
 ### 1.5 The plug-in slot (published by `signature`)
 ```kotlin
 interface SignerCredentials {                 // one bean, chosen by memo.signing.provider
-    val enabled: Boolean
+    val provider: SigningProvider             // NONE | TEST (T2; the status endpoint's `provider`)
+    val enabled: Boolean get() = provider != SigningProvider.NONE
     fun credentialFor(userId: UUID): SignerCredential?   // inside a tenant transaction
 }
 interface SignerCredential {
@@ -129,8 +134,10 @@ interface SignerCredential {
 ```
 - **T1 placed** `SignerCredential`, `SigningAlgorithm`, `SignatureStatus` and `AnchorKind` in the module's API package (`com.memo.signature`); the signing core (`PadesSigner`, `PadesValidator`, `OfflineValidationPolicy`, `SignatureStatusMapping`) is in `signature.internal`, and `TestPki` in `signature.testpki`. `SignerCredentials` comes in T2.
 - **`NoCredentials`** is the default: `enabled = false`.
-- **`SoftwareCredentials`:** start-up refuses it under the `prod` profile or without `memo.demo.seed`.
-- `TestPki` (in `signature.testpki`) is the generator. Only `DemoSigningSeeder` and tests reach it (ArchUnit).
+- **`SoftwareCredentials`:** start-up refuses it under the `prod` profile or without `memo.demo.seed`. Any value of `memo.signing.provider` other than `none` or `software` stops the start too (T2: `SigningProviderChoice`, `SigningProviderConfiguration`). A credential's key is read and unwrapped inside `sign` only, which must run in a transaction of the credential's tenant.
+- `TestPki` (in `signature.testpki`) is the generator. **T2:** the demo module reaches it through the published facade `SigningSeeding` (as the other modules' `*Seeding` facades, which only `com.memo.demo` may use), not through a named interface. Only `SigningSeeding` reaches `TestPki`, `CredentialImport` and `TrustAnchors.add`/`retire` (ArchUnit, `SignatureArchTest`).
+- **`SigningSeeding.ensureTestSigners`** (T2) fills gaps only: when every demo signer holds an ACTIVE credential chaining to an active anchor and valid for 30 more days, it does nothing. Otherwise one `TestPki` run issues a new root, issuing CA and a certificate for **every** demo signer, retires the earlier TEST anchors (validation still trusts them) and imports the new credentials (retiring the earlier ones). The demo keeps one test root to trust in a reader.
+- **The demo signers** (T2): `board.member@` (BRC chair), `director@` (MCC chair), `head.credit@` (MCC vice-chair) and `secretary@` (both committees' secretary). BRC has no vice-chair. `director@` chairs the MCC, so it does get a certificate (the test plan first named it as the "no certificate" case); everyone else, for example `head.finance@`, has none. The seeder runs at start-up only when `memo.demo.seed` is on and signing is on (`MEMO_SIGNING_PROVIDER=software`, which `scripts/dev.mjs` now sets for local dev).
 
 ## 2. Modules and events
 - **`signature`** (new code in the existing stub):
@@ -152,8 +159,8 @@ interface SignerCredential {
 
 | Endpoint | Who | Answers |
 |---|---|---|
-| `GET /signatures/status` | any signed-in user | `{enabled, provider: NONE\|TEST, level: "PADES_B_B", anchors:[{id, subject, sha256, notAfter, kind}]}` |
-| `GET /signatures/anchors/{id}/certificate` | any signed-in user | PEM, `attachment` (to trust the test root in Acrobat); 404 for another tenant |
+| `GET /signatures/status` | any signed-in user | `{enabled, provider: NONE\|TEST, level: "PADES_B_B", anchors:[{id, subject, sha256, notAfter, kind, root}]}` (T2: the active anchors, oldest first, also when signing is off; `root` marks the self-signed one) |
+| `GET /signatures/anchors/{id}/certificate` | any signed-in user | PEM (`application/x-pem-file`), `attachment` named `memo-root-<sha256 8>.cer` or `memo-issuing-ca-<…>.cer` (to trust the test root in Acrobat); retired anchors too; 404 for another tenant or an unknown id |
 | `GET /signatures/requests?subjectKind&subjectId` | subject readers | Requests for the subject, newest first (history across record versions) |
 | `GET /signatures/requests/{id}` | subject readers, the request's signers | `{id, version, state, level, subject{kind, id, label}, head{revision, sha256, pages, bytes}, slots[{id, role, signer{id, name}?, state, signedAt?, certificate{subject, issuer, serial, notAfter, sha256, test}?, status?}], mine{slotId?, canSign, reason?}, lastCheck{at, statuses}}` |
 | `POST /signatures/requests/{id}/sign` `{slotId, expectedHeadSha256}` | the slot's eligible signer; step-up | 202 with the view. Errors: 401 `step-up-required`; 403 `NOT_A_SIGNER`; 404; 409 `SIGNING_OFF`, `NO_CERTIFICATE`, `CERTIFICATE_NOT_VALID`, `NOT_OPEN`, `BUSY`, `ALREADY_SIGNED`, `ALREADY_SIGNER`, `HEAD_CHANGED`; 412 |
@@ -193,18 +200,24 @@ Roles across: Chair (the confirmer), Vice-chair, Secretary, **recused Secretary*
 | Checks and reads | `signature.checked` (statuses), `signature.document.opened`, `signature.fixity.verified` / `.mismatch` |
 
 ### 4.3 Tables (`db/migration/signature/V1__signatures.sql`, expand only)
-- **The tables:** `signing_trust_anchor`, `signing_credential`, `signature_request`, `signature`, `signature_check`. Each:
+- **The tables:** `signature_trust_anchor`, `signature_credential`, `signature_request`, `signature`, `signature_check`. Each:
   - has `tenant_id` first in its primary key and indexes;
   - has RLS **ENABLED and FORCED** with the usual `(select nullif(current_setting('app.tenant_id', true), '')::uuid)` policy;
   - has DELETE and TRUNCATE revoked from the app role.
-- **Guards:**
+- **Guards (as built in T2):**
   - `signature_check` is insert-only;
-  - guard triggers on `signature` (SIGNED never changes; only the moves of §1.2, version +1) and on `signature_request` (subject, source and level never change; the head only moves forward).
+  - UPDATE is granted per column: anchors and credentials only `state`, `retired_at`, `version`; requests only their state, head, closing and `superseded_by`; slots only what signing moves (not request, ordinal, role or creation);
+  - `signature_retirable_guard` on anchors and credentials: nothing but the retirement changes, ACTIVE → RETIRED once, version +1;
+  - `signature_request_guard`: subject, source, level, pages, lock date and opening never change; only an OPEN request changes; the head changes only with a new revision, exactly one forward; version +1;
+  - `signature_guard`: request, ordinal, role and creation never change; `signer_id` is set once; the moves are WAITING → WAITING (named), APPLYING or VOID; APPLYING → APPLYING (tried again), SIGNED or FAILED; FAILED → APPLYING or VOID; SIGNED and VOID never change; version +1;
+  - checks: FAILED ⇔ an error code; APPLYING, SIGNED and FAILED carry the signer, credential, certificate hash, claimed time and evidence; SIGNED ⇔ revision, field name, output file and hash; a request's head at revision 0 is its source; OPEN ⇔ no `closed_at`; CANCELLED ⇔ a reason.
+- **Columns T3 and T4 get from T2:** the request keeps `source_file_id`, `pages`, `lock_until` (the source's lock date, for the signed revision), `head_file_id`, `head_size_bytes`, `opened_by`/`closed_by` (null for the system), `cancel_reason` and `superseded_by`; the slot keeps `error`, `previous_evidence_sha256`, `file_id`; the check keeps `revision`, `head_sha256`, `results` (a JSON array: slot, field, status, indication, sub-indication) and `document_timestamps`. A later task adds columns in a `V2` (expand only) if it needs more.
 - **Indexes:**
-  - `signature_request (tenant_id, subject_kind, subject_id)`, plus a unique partial index where the state is OPEN or COMPLETE;
-  - `signature (tenant_id, request_id, ordinal)` unique;
-  - `signature (tenant_id, signer_id, state) WHERE state = 'WAITING'` for `/me/signatures`;
-  - `signing_credential (tenant_id, user_id) WHERE state = 'ACTIVE'` unique;
+  - `signature_request (tenant_id, subject_kind, subject_id, opened_at)`, plus a unique partial index where the state is OPEN or COMPLETE;
+  - `signature (tenant_id, request_id, ordinal)` unique, and `(tenant_id, request_id, signer_id) WHERE signer_id IS NOT NULL` unique (one slot per person);
+  - `signature (tenant_id, signer_id, created_at, id) WHERE state = 'WAITING'` for `/me/signatures` (keyset on the slot's creation, which is the request's opening);
+  - `signature_credential (tenant_id, user_id) WHERE state = 'ACTIVE'` unique;
+  - `signature_trust_anchor (tenant_id, sha256)` unique;
   - every foreign key indexed.
 - **Rollout:** no existing table changes. Old app versions ignore the new tables. `MinutesPolicy.signing` lives in the existing `minutes` JSON, and null reads as the defaults.
 - **Lanes:** the folder is the module's own, so no other lane collides on `V1`.

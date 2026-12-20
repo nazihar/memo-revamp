@@ -74,7 +74,7 @@ Today's approvals are authenticated approvals (ADR-0051). Minutes are kept as a 
 - **The plug-in slot:** `SignerCredentials`, a published interface of the `signature` module. It answers a signer's credential: the certificate chain and a `sign(toBeSigned)` that never exposes the key.
 - **Two providers in Phase 5, chosen per install with `memo.signing.provider`:**
   - **`none`** is the default. Signing is off: no requests are opened, the sign endpoints answer 409 `SIGNING_OFF`, the screens show nothing, and minutes and extracts keep their authenticated approval (ADR-0051).
-  - **`software`** uses keys imported into `signing_credential`. Each PKCS#8 key is wrapped by the KEK of ADR-0028's `KeyProvider`, with associated data `memo/signing-key/v1/<tenantId>/<credentialId>`.
+  - **`software`** uses keys imported into `signature_credential`. Each PKCS#8 key is wrapped by the KEK of ADR-0028's `KeyProvider`, with associated data `memo/signing-key/v1/<tenantId>/<credentialId>`.
     - Phase 5 imports only test certificates. The import is reachable only from the demo seeder and from tests.
     - **Start-up fails closed** when `software` is set without `memo.demo.seed` (dev) or under the `prod` profile.
 - **Test certificates** come from one generator, `TestPki` (Bouncy Castle). It is the "script": run by the demo seeder on dev and by tests in-process, so no key is ever committed. It makes:

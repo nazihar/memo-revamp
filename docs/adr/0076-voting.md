@@ -73,18 +73,20 @@ Chosen options A1, B3 and C1.
 - **One pure evaluator,** `PassRules.evaluate(rule, tally, base)`, lives in the forum module next to `Quorum`. It answers the needed number, carried or not, a tie, and the reasons. Property tests and nightly Jazzer cover it.
 
 ### The secret ballot
-- At open, a random 256-bit key is made for the vote and wrapped by the KEK (`KeyProvider`, ADR-0028); the AAD names the tenant and the vote.
-- Each ballot row records who voted (seat, person, time) and holds the choice **sealed**: AES-256-GCM under the vote key, with a random nonce and an AAD naming the tenant, the vote and the seat. The plain `choice` column stays NULL.
+- At open, a random 256-bit key is made for the vote and wrapped by the KEK (`KeyProvider`, ADR-0028); the AAD names the tenant and the vote. As built (T5): a Tink AES-256-GCM keyset kept only encrypted under the KEK (`TinkProtoKeysetFormat`, as the files' keysets), never cached.
+- Each ballot row records who voted (seat, person, time) and holds the choice **sealed**: AES-256-GCM under the vote key, with a random nonce and an AAD naming the tenant, the vote and the seat. The plain `choice` column stays NULL. As built (T5): the choice is sealed as one byte, so every choice seals to the same 29 bytes; a database trigger stores a secret vote's ballot only sealed. Double voting stays impossible through the "who voted" keys (one ballot per seat and per person), which need no choice.
 - **At close,** in one transaction:
   - the key is unwrapped;
   - every sealed choice is decrypted and counted (the count must equal the number of ballot rows, or the close fails as a security event);
   - the counts are written;
-  - **the sealed choices and the wrapped key are set to NULL.**
+  - **the sealed choices and the wrapped key are set to NULL** (the sealed choices in one statement, so they change together and in no order a choice could set).
+  - A tie waiting for the chair's casting vote is counted, and cleared, the same way when it ties.
   - A cancelled secret vote clears them without decrypting.
+  - If a sealed choice does not open, the close fails and rolls back (the vote stays open) and a security event is raised (an error log, a metric, an audit entry in its own transaction); the officer cancels and votes again.
 - Nothing decrypts a sealed choice before close. No endpoint shows a voter their secret choice.
 - The idempotency fingerprint of a secret ballot covers the vote only, not the choice. The audit, events, logs and notifications never carry any ballot's choice, open or secret.
 - The result shows counts only. With fewer than three eligible seats the secretary is warned at open that the counts may reveal each choice.
-- **What it does not protect against,** stated in the runbook and the threat model: someone holding database backups or WAL from before the close *and* the KEK; a modified server. The ballot is secret from every user, administrator, auditor, the audit log and a database reader without the KEK.
+- **What it does not protect against,** stated in the runbook (`docs/runbooks/voting.md`) and the threat model: someone holding **database backups taken before the close, or WAL or not-yet-vacuumed row versions from before it, together with the KEK** can recover who voted how; so can a modified server, or one whose memory is read while it counts. The ballot is secret from every user, administrator, auditor, the audit log and a database reader without the KEK. The KEK moves to an HSM in Phase 7, which narrows the first case to someone who can also use the HSM.
 
 ### Into the decision (ADR-0065 amended)
 - Closing a vote takes the item's quorum snapshot (meetings; ADR-0064, with the override path when the type allows it) and writes the decision entry in the same transaction:

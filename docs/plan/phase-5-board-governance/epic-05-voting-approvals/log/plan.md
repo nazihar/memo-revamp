@@ -61,3 +61,6 @@ Design §9 describes boards B1–B6. T8 and T9 wait for that review. L2 shows up
 ## The lead's decisions on T3 (2026-12-20)
 - **Ending a meeting with a vote still open is refused** with 409 `VOTE_OPEN`, the same answer a decision by hand gets. T4 builds it, with a test.
 - T3's other deviations stand as built: the `NOT_ELIGIBLE` reasons `NO_SEAT` and `SEAT_TAKEN`; a member not voting reads the vote; a cast takes a share lock on the vote row.
+
+## The lead's decision on T4 (2026-12-20)
+- **A vote still PREPARED when its meeting ends is cancelled,** as when the meeting is cancelled: the reason (`cancel_kind`) is MEETING_ENDED ("meeting ended"), it is audited (`vote.cancelled`), and it is tested (`VoteDecisionIT`). T5 builds it first.

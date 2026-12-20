@@ -28,7 +28,7 @@
 | I3 | **The idempotency row reveals the choice** (SHA-256 over a body with 3 possible choices) | 2 | A secret ballot's fingerprint covers the vote id only; the stored result is "cast" | V11 |
 | I4 | **Counts during the vote let an observer link** the next ballot to a choice | 2 | No running counts for any vote until close, officers included; only "n of m have voted" | V8 |
 | I5 | **A small electorate or unanimity reveals choices** | 1 | Inherent; the secretary is warned at open when fewer than 3 may vote; the policy screen says so | V8 |
-| I6 | Backups or WAL from before close plus the KEK recover the link; a modified server records it | 2 | Out of reach of users, administrators and DB readers; the KEK goes to the HSM in Phase 7; the runbook and policy screen state the limit | V11 |
+| I6 | Backups, WAL or not-yet-vacuumed row versions from before close plus the KEK recover the link; a modified server records it | 2 | Out of reach of users, administrators and DB readers; the KEK goes to the HSM in Phase 7; the runbook (`docs/runbooks/voting.md`) and policy screen state the limit. T5's side-channel review is in `log/T05.md` | V11 |
 | I7 | A recused member learns the motion or result through a vote surface (card, `/me/votes`, notifications, polling) | 1, 2, 4 | 404 on every vote of their item; VOTES in the leak suite with canary motion text; notifications skip them | V8, V14 |
 | I8 | Email subjects or notifications carry the motion | 4 | Subjects take no parameters; bodies name the committee and deadline only | V14 |
 | D1 | Polling by a full board, or a flood of casts | 2 | ETag and 304; per-person rate limit; budgets in design §7 | V2 |

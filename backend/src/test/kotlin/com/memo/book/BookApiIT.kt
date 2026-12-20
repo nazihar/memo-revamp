@@ -41,7 +41,7 @@ import java.nio.file.Files as NioFiles
  * book with ranges and its audit, a recused secretary's counts only, every cell of the authorisation matrix (the
  * secretary, the chair, `forums.manage`; the vice-chair while a chair is in office, a member, a guest, an item attendee, `forum.read`,
  * an outsider and another tenant 404), compile again with its 409, idempotency key and rate limit, and a late
- * declaration that withdraws a reader's book at once.
+ * declaration that withdraws a reader's book, and an officer's own, at once.
  */
 class BookApiIT : BookFixture() {
     @Autowired lateinit var builds: BookBuilds
@@ -397,5 +397,25 @@ class BookApiIT : BookFixture() {
         val after = read("${brc3.base}/as/${d3.id}", secretary.session).json()
         assertThat(after["state"].asString()).isEqualTo("PENDING")
         assertThat(after["bookId"].asString()).isNotEqualTo(before.toString())
+    }
+
+    @Test
+    fun `an officer who declares an interest after their book is READY is never served that book again`() {
+        val brc3 = Brc3()
+        ready(brc3)
+        val before = bookOf(secretary2, brc3.meeting)
+        assertThat(planOf(before).papersByItem().keys).contains(brc3.item7)
+        assertThat(read("${brc3.base}/books/$before/content", secretary2.session)).hasStatusOk()
+
+        declare(secretary2, brc3.meeting, brc3.item7)
+        // At once, before any new plan: the former book holds item 7's papers, so it is not within their view now.
+        assertThat(read("${brc3.base}/books/$before/content", secretary2.session)).hasStatus(HttpStatus.NOT_FOUND)
+        val status = read(brc3.base, secretary2.session).json()
+        assertThat(status.absent("myBookId")).isTrue()
+        assertThat(status["mayPreview"].asBoolean()).isFalse()
+
+        plan(brc3.meeting)
+        assertThat(bookOf(secretary2, brc3.meeting)).isNotEqualTo(before)
+        assertThat(read("${brc3.base}/books/$before/content", secretary2.session)).hasStatus(HttpStatus.NOT_FOUND)
     }
 }

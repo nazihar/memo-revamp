@@ -261,12 +261,12 @@ open class MeetingDeclaration(
         Internal.createCheck(this, DSL.name("meeting_declaration_check3"), "(((how_note IS NULL) OR (source = 'ON_BEHALF'::text)))", true),
         Internal.createCheck(this, DSL.name("meeting_declaration_how_check"), "((how = ANY (ARRAY['IN_APP'::text, 'SYSTEM'::text, 'AT_MEETING'::text, 'IN_PERSON'::text, 'EMAIL'::text, 'PHONE'::text])))", true),
         Internal.createCheck(this, DSL.name("meeting_declaration_how_note_check"), "(((length(how_note) >= 1) AND (length(how_note) <= 200)))", true),
-        Internal.createCheck(this, DSL.name("meeting_declaration_intent_check"), "((intent = ANY (ARRAY['LEAVE'::text, 'ASK_CHAIR'::text])))", true),
+        Internal.createCheck(this, DSL.name("meeting_declaration_intent_check"), "((intent = ANY (ARRAY['LEAVE'::text, 'ASK_CHAIR'::text, 'STAY_NO_VOTE'::text])))", true),
         Internal.createCheck(this, DSL.name("meeting_declaration_nature_check"), "(((length(nature) >= 1) AND (length(nature) <= 1000)))", true),
         Internal.createCheck(this, DSL.name("meeting_declaration_revision_check"), "((revision >= 1))", true),
         Internal.createCheck(this, DSL.name("meeting_declaration_ruling_check"), "(((ruling IS NULL) OR ((jsonb_typeof(ruling) = 'object'::text) AND (octet_length((ruling)::text) <= 4096))))", true),
         Internal.createCheck(this, DSL.name("meeting_declaration_source_check"), "((source = ANY (ARRAY['SELF'::text, 'ON_BEHALF'::text, 'MEMO'::text, 'EARLIER_MEETING'::text, 'REGISTER'::text])))", true),
-        Internal.createCheck(this, DSL.name("meeting_declaration_state_check"), "((state = ANY (ARRAY['RECUSED'::text, 'AWAITING_RULING'::text, 'TAKING_PART'::text, 'WITHDRAWN'::text])))", true)
+        Internal.createCheck(this, DSL.name("meeting_declaration_state_check"), "((state = ANY (ARRAY['RECUSED'::text, 'AWAITING_RULING'::text, 'TAKING_PART'::text, 'NOT_VOTING'::text, 'WITHDRAWN'::text])))", true)
     )
     override fun `as`(alias: String): MeetingDeclaration = MeetingDeclaration(DSL.name(alias), this)
     override fun `as`(alias: Name): MeetingDeclaration = MeetingDeclaration(alias, this)

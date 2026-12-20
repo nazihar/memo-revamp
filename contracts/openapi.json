@@ -4387,11 +4387,11 @@
             "type" : "string"
           },
           "intent" : {
-            "enum" : [ "LEAVE", "ASK_CHAIR" ],
+            "enum" : [ "LEAVE", "ASK_CHAIR", "STAY_NO_VOTE" ],
             "type" : "string"
           },
           "state" : {
-            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "WITHDRAWN" ],
+            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "NOT_VOTING", "WITHDRAWN" ],
             "type" : "string"
           },
           "user" : {
@@ -4447,7 +4447,7 @@
             "type" : "string"
           },
           "intent" : {
-            "enum" : [ "LEAVE", "ASK_CHAIR" ],
+            "enum" : [ "LEAVE", "ASK_CHAIR", "STAY_NO_VOTE" ],
             "type" : "string"
           },
           "itemId" : {
@@ -4497,7 +4497,7 @@
             "type" : "string"
           },
           "state" : {
-            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "WITHDRAWN" ],
+            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "NOT_VOTING", "WITHDRAWN" ],
             "type" : "string"
           },
           "user" : {
@@ -4533,7 +4533,7 @@
             "type" : [ "string", "null" ]
           },
           "intent" : {
-            "enum" : [ "LEAVE", "ASK_CHAIR" ],
+            "enum" : [ "LEAVE", "ASK_CHAIR", "STAY_NO_VOTE" ],
             "type" : "string"
           },
           "nature" : {
@@ -4573,7 +4573,7 @@
             "type" : "string"
           },
           "intent" : {
-            "enum" : [ "LEAVE", "ASK_CHAIR" ],
+            "enum" : [ "LEAVE", "ASK_CHAIR", "STAY_NO_VOTE" ],
             "type" : "string"
           },
           "itemId" : {
@@ -4616,7 +4616,7 @@
             "type" : "string"
           },
           "state" : {
-            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "WITHDRAWN" ],
+            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "NOT_VOTING", "WITHDRAWN" ],
             "type" : "string"
           },
           "user" : {
@@ -7318,7 +7318,7 @@
       "IntentRequest" : {
         "properties" : {
           "intent" : {
-            "enum" : [ "LEAVE", "ASK_CHAIR" ],
+            "enum" : [ "LEAVE", "ASK_CHAIR", "STAY_NO_VOTE" ],
             "type" : "string"
           }
         },
@@ -13993,6 +13993,9 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "notVoting" : {
+            "type" : "boolean"
+          },
           "recused" : {
             "type" : "boolean"
           },
@@ -14010,7 +14013,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "byAlternate", "holder", "memberId", "recused", "remote", "role", "steppedOut", "voting" ],
+        "required" : [ "byAlternate", "holder", "memberId", "notVoting", "recused", "remote", "role", "steppedOut", "voting" ],
         "type" : "object"
       },
       "QuorumSnapshotResponse" : {
@@ -15825,7 +15828,7 @@
             "type" : "boolean"
           },
           "outcome" : {
-            "enum" : [ "LEAVE", "TAKE_PART" ],
+            "enum" : [ "LEAVE", "TAKE_PART", "STAY_NO_VOTE" ],
             "type" : "string"
           }
         },
@@ -15859,7 +15862,7 @@
             } ]
           },
           "outcome" : {
-            "enum" : [ "LEAVE", "TAKE_PART" ],
+            "enum" : [ "LEAVE", "TAKE_PART", "STAY_NO_VOTE" ],
             "type" : "string"
           }
         },
@@ -16722,6 +16725,9 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "notVoting" : {
+            "type" : "boolean"
+          },
           "recused" : {
             "type" : "boolean"
           },
@@ -16739,7 +16745,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "attributes", "byAlternate", "holder", "memberId", "recused", "remote", "role", "steppedOut", "voting" ],
+        "required" : [ "attributes", "byAlternate", "holder", "memberId", "notVoting", "recused", "remote", "role", "steppedOut", "voting" ],
         "type" : "object"
       },
       "SnippetPart" : {
@@ -24683,7 +24689,7 @@
           "name" : "state",
           "required" : false,
           "schema" : {
-            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "WITHDRAWN" ],
+            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "NOT_VOTING", "WITHDRAWN" ],
             "type" : "string"
           }
         }, {
@@ -24750,7 +24756,7 @@
           "name" : "state",
           "required" : false,
           "schema" : {
-            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "WITHDRAWN" ],
+            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "NOT_VOTING", "WITHDRAWN" ],
             "type" : "string"
           }
         } ],

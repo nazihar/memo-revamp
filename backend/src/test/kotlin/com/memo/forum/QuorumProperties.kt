@@ -143,6 +143,35 @@ class QuorumProperties {
             }
         }
 
+    // Phase 5 E05 T2 (ADR-0064 amended): a member present for the item but not voting on it.
+
+    @Test
+    fun aNotVotingSeatNeverAddsToAnItemsQuorum() =
+        runBlocking<Unit> {
+            checkAll(PropertyRuns.iterations, rules, meetings) { base, meeting ->
+                val rule = base.copy(recusedCount = false)
+                val (member, presence) = meeting.attendance.entries.firstOrNull() ?: return@checkAll
+                val silent = meeting.attendance + (member to presence.copy(notVoting = true))
+                val withSeat = Quorum.evaluate(rule, meeting.roster, silent)
+                // Without recusedCount the seat counts for nothing: as if it were empty.
+                assertThat(withSeat).isEqualTo(Quorum.evaluate(rule, meeting.roster, meeting.attendance - member))
+                val before = Quorum.evaluate(rule, meeting.roster, meeting.attendance)
+                assertThat(withSeat.present).isLessThanOrEqualTo(before.present)
+                if (!before.quorate) assertThat(withSeat.quorate).isFalse()
+            }
+        }
+
+    @Test
+    fun aNotVotingSeatCountsExactlyAsARecusedSeat() =
+        runBlocking<Unit> {
+            checkAll(PropertyRuns.iterations, rules, meetings) { rule, meeting ->
+                val (member, presence) = meeting.attendance.entries.firstOrNull() ?: return@checkAll
+                val silent = meeting.attendance + (member to presence.copy(recused = false, notVoting = true))
+                val recused = meeting.attendance + (member to presence.copy(recused = true, notVoting = false))
+                assertThat(Quorum.evaluate(rule, meeting.roster, silent)).isEqualTo(Quorum.evaluate(rule, meeting.roster, recused))
+            }
+        }
+
     data class Meeting(
         val roster: List<QuorumSeat>,
         val attendance: Map<UUID, QuorumPresence>,
@@ -157,7 +186,7 @@ class QuorumProperties {
             return seat.role.countable &&
                 (rule.counts == QuorumCounts.ALL || seat.voting) &&
                 (rule.remoteCounts || !presence.remote) &&
-                (rule.recusedCount || !presence.recused)
+                (rule.recusedCount || (!presence.recused && !presence.notVoting))
         }
     }
 
@@ -201,8 +230,8 @@ class QuorumProperties {
             val attributeSets = Arb.subsetOf(listOf("independent", "management"))
             val seat = Arb.bind(Arb.enum<ForumRole>(), Arb.boolean(), attributeSets) { role, voting, a -> Triple(role, voting, a) }
             val presence =
-                Arb.bind(Arb.boolean(), Arb.boolean(), Arb.boolean()) { r, a, x ->
-                    QuorumPresence(remote = r, byAlternate = a, recused = x)
+                Arb.bind(Arb.boolean(), Arb.boolean(), Arb.boolean(), Arb.boolean()) { r, a, x, n ->
+                    QuorumPresence(remote = r, byAlternate = a, recused = x, notVoting = n)
                 }
             Arb.list(seat, 1..15).flatMap { seats ->
                 val roster = seats.mapIndexed { i, (role, voting, attributes) -> QuorumSeat(UUID(0, i.toLong()), role, voting, attributes) }

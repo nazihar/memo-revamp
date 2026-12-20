@@ -5,6 +5,7 @@ import com.memo.forum.MinutesLanguage
 import com.memo.forum.MinutesTemplateTags
 import com.memo.forum.MinutesTemplates
 import com.memo.forum.OutcomeKind
+import com.memo.forum.QuorumRule
 import com.memo.forum.SubmissionPurpose
 import com.memo.meeting.AgendaItemDetails
 import com.memo.meeting.AgendaItemKind
@@ -28,6 +29,10 @@ import com.memo.meeting.MeetingRef
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.QuorumChangeKind
 import com.memo.meeting.QuorumChangeRecord
+import com.memo.meeting.QuorumSnapshot
+import com.memo.meeting.QuorumSnapshotInputs
+import com.memo.meeting.QuorumSnapshotPresence
+import com.memo.meeting.QuorumSnapshotSeat
 import com.memo.minutes.MinutesActionLine
 import com.memo.templating.internal.PoiDocxControls
 import com.memo.templating.internal.PoiTlFiller
@@ -115,6 +120,60 @@ class MinutesTemplateDataTest {
         val second = items.last().values
         assertThat(listOf("item.outcome", "item.vote", "item.tookNoPart", "item.actionCount").map { second[it] }).containsOnly("")
         assertThat(second["item.purpose"]).isEqualTo("For noting")
+    }
+
+    @Test
+    fun `a member who stayed for the item without a vote is named in the declarations and in the item's not-voting tag`() {
+        val snapshotId = UUID.randomUUID()
+        val stayed = declaration(member, "Shareholder.").copy(intent = DeclarationIntent.STAY_NO_VOTE, state = DeclarationState.NOT_VOTING)
+        val base = source()
+        val data =
+            MinutesTemplateData.of(
+                base.copy(
+                    declarations = listOf(stayed),
+                    decisions = base.decisions.mapValues { (_, d) -> d.copy(entry = d.entry.copy(snapshotId = snapshotId)) },
+                    snapshots = mapOf(snapshotId to snapshot(snapshotId, silent = member)),
+                ),
+            )
+        val first =
+            data.blocks
+                .getValue(MinutesTemplateTags.ITEMS)
+                .first()
+                .values
+        assertThat(first["item.declarations"])
+            .isEqualTo("Ms S. Karim declared an interest (Shareholder) and stayed for the discussion but did not vote.")
+        assertThat(first["item.notVoting"]).isEqualTo("Ms S. Karim: present for the discussion; did not vote.")
+        assertThat(first["item.quorum"]).isEqualTo("The meeting was not quorate (1 of 4 voting members, 3 needed).")
+        // Without a not-voting seat the tag is blank, so its section disappears.
+        val none = MinutesTemplateData.of(base.copy(snapshots = mapOf(snapshotId to snapshot(snapshotId, silent = null))))
+        assertThat(
+            none.blocks
+                .getValue(MinutesTemplateTags.ITEMS)
+                .first()
+                .values["item.notVoting"],
+        ).isEmpty()
+    }
+
+    /** A snapshot of the loan with the chair, [member] and Mr T. Hossain present, [silent] (if any) not voting. */
+    private fun snapshot(
+        id: UUID,
+        silent: UUID?,
+    ): QuorumSnapshot {
+        val people = listOf(chair, member, recused, absent)
+        val inputs =
+            QuorumSnapshotInputs(
+                MEETING,
+                loan.id,
+                START,
+                FORUM,
+                1,
+                QuorumRule(),
+                people.map { QuorumSnapshotSeat(it, it, if (it == chair) ForumRole.CHAIR else ForumRole.MEMBER, true, emptyList()) },
+                listOf(chair, member, recused).map { QuorumSnapshotPresence(it, it, false, false, it == recused, it == silent) },
+                listOf(recused),
+                emptyList(),
+            )
+        return QuorumSnapshot(id, MEETING, loan.id, START, inputs, inputs.evaluate(), null, false, inputs.sha256(), chair, START)
     }
 
     @Test

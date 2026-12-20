@@ -204,9 +204,10 @@ object MinutesDefaultTemplates {
                 p("{{item.conditions}}")
             }
             section("item.validUntil") { p(w.validUntil) }
-            listOf("item.vote", "item.dissent", "item.abstentions", "item.tookNoPart", "item.ratification", "item.quorum").forEach {
-                section(it) { p("{{$it}}") }
-            }
+            listOf("item.vote", "item.dissent", "item.abstentions", "item.tookNoPart", "item.notVoting", "item.ratification", "item.quorum")
+                .forEach {
+                    section(it) { p("{{$it}}") }
+                }
             // E07's actions on the item (design E07 §11), shown only when there are some.
             section("item.actionCount") {
                 p(w.itemActions)

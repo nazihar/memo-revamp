@@ -400,6 +400,7 @@ internal class ItemValues(
             "item.dissent" to entry.dissent.joinToString("\n") { dissent(it) },
             "item.abstentions" to if (entry.abstentions.isEmpty()) "" else "${words.names(entry.abstentions)} abstained.",
             "item.tookNoPart" to tookNoPart(itemId, entry.tookNoPart),
+            "item.notVoting" to s.snapshots[entry.snapshotId]?.let { notVoting(it, words) }.orEmpty(),
             "item.quorum" to s.snapshots[entry.snapshotId]?.let(::quorum).orEmpty(),
             "item.ratification" to ratification(entry),
         )
@@ -420,6 +421,7 @@ internal class ItemValues(
                 val who = "${words.name(d.userId)} declared an interest (${d.nature.trim().trimEnd('.')})"
                 when (d.state) {
                     DeclarationState.TAKING_PART -> "$who; the chair ruled that they could take part."
+                    DeclarationState.NOT_VOTING -> "$who and stayed for the discussion but did not vote."
                     DeclarationState.AWAITING_RULING -> "$who and took no part while the chair's ruling was awaited."
                     else -> "$who and left the meeting for this item."
                 }
@@ -506,6 +508,7 @@ internal class ItemValues(
                 "item.dissent",
                 "item.abstentions",
                 "item.tookNoPart",
+                "item.notVoting",
                 "item.quorum",
                 "item.ratification",
             )
@@ -514,3 +517,16 @@ internal class ItemValues(
 
 /** An action's row fields, in the meeting's `actions` loop and the item's `item.actions` loop (E07). */
 private fun action(a: MinutesActionLine) = mapOf("reference" to a.reference, "action" to a.action, "owner" to a.owner, "due" to a.due)
+
+/** Who stayed for the item but did not vote (Phase 5 E05), from the decision's snapshot: holders present, not voting. */
+private fun notVoting(
+    snapshot: QuorumSnapshot,
+    words: DraftWords,
+): String {
+    val people =
+        snapshot.inputs.presence
+            .filter { it.notVoting && !it.byAlternate }
+            .map { it.userId }
+            .distinct()
+    return if (people.isEmpty()) "" else "${words.names(people)}: present for the discussion; did not vote."
+}

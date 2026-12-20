@@ -107,7 +107,10 @@ object DecisionRules {
             )
     }
 
-    /** The people present for the item in a voting seat (or standing in for one) and not recused: who may vote. */
+    /**
+     * The people present for the item in a voting seat (or standing in for one), not recused and not staying without a vote
+     * (Phase 5 E05, `notVoting`): who may vote.
+     */
     fun voters(inputs: QuorumSnapshotInputs): Set<UUID> {
         val voting =
             inputs.roster
@@ -115,7 +118,7 @@ object DecisionRules {
                 .map { it.memberId }
                 .toSet()
         return inputs.presence
-            .filter { it.memberId in voting && !it.recused }
+            .filter { it.memberId in voting && !it.recused && !it.notVoting }
             .map { it.userId }
             .toSet()
     }
@@ -228,6 +231,7 @@ object DecisionRules {
                 .toSet()
         return when {
             userId in inputs.recused || seat?.recused == true -> "RECUSED_NAMED"
+            seat?.notVoting == true -> "NOT_VOTING_NAMED"
             seat != null -> "NOT_VOTING".takeIf { seat.memberId !in voting }
             userId in inputs.steppedOut || inputs.roster.any { it.userId == userId } -> "NOT_PRESENT"
             else -> "NOT_VOTING"
@@ -237,6 +241,7 @@ object DecisionRules {
     private fun String.words(): String =
         when (this) {
             "RECUSED_NAMED" -> "They declared an interest in this item and took no part."
+            "NOT_VOTING_NAMED" -> "They declared an interest in this item: present for the discussion, they did not vote."
             "NOT_PRESENT" -> "They were not present for this item."
             else -> "They do not hold a voting seat on this committee."
         }

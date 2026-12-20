@@ -16,6 +16,7 @@ import java.util.UUID
  * on the partial index `(tenant_id, user_id, item_id)`, inside a tenant transaction. A declaration on an item covers its
  * sub-items: callers pass an item and its parent. **An alternate standing in for a declarant is recused with them**
  * (ADR-0064, design E05 §1.5): every answer here counts the person's current ALTERNATE row at the declaration's meeting.
+ * Phase 5 E05: who is NOT_VOTING (stays but does not vote) is answered the same way, alternates included.
  */
 @Repository
 class RecusalStore(
@@ -38,7 +39,7 @@ class RecusalStore(
                     MEETING_DECLARATION.STATE.`in`(EFFECTIVE),
                 ).fetchSet(MEETING_DECLARATION.USER_ID)
                 .filterNotNull()
-        val alternates = standingIn(MEETING_DECLARATION.ITEM_ID.`in`(itemIds), MEETING_AUDIENCE.USER_ID.`in`(userIds))
+        val alternates = standingIn(EFFECTIVE, MEETING_DECLARATION.ITEM_ID.`in`(itemIds), MEETING_AUDIENCE.USER_ID.`in`(userIds))
         return (declarants + alternates.map { it.second }).toSet()
     }
 
@@ -53,7 +54,36 @@ class RecusalStore(
                 .where(MEETING_DECLARATION.ITEM_ID.`in`(itemIds), MEETING_DECLARATION.STATE.`in`(EFFECTIVE))
                 .fetchSet(MEETING_DECLARATION.USER_ID)
                 .filterNotNull()
-        return (declarants + standingIn(MEETING_DECLARATION.ITEM_ID.`in`(itemIds)).map { it.second }).toSet()
+        return (declarants + standingIn(EFFECTIVE, MEETING_DECLARATION.ITEM_ID.`in`(itemIds)).map { it.second }).toSet()
+    }
+
+    /**
+     * The people NOT_VOTING on any of [itemIds] (ADR-0062 amended): the declarants, and the alternates standing in for them.
+     * The caller removes those recused, as recusal is the stronger.
+     */
+    fun notVotingOn(itemIds: Collection<UUID>): Set<UUID> {
+        if (itemIds.isEmpty()) return emptySet()
+        val declarants =
+            tenantDsl
+                .current()
+                .selectDistinct(MEETING_DECLARATION.USER_ID)
+                .from(MEETING_DECLARATION)
+                .where(MEETING_DECLARATION.ITEM_ID.`in`(itemIds), MEETING_DECLARATION.STATE.`in`(NOT_VOTING))
+                .fetchSet(MEETING_DECLARATION.USER_ID)
+                .filterNotNull()
+        return (declarants + standingIn(NOT_VOTING, MEETING_DECLARATION.ITEM_ID.`in`(itemIds)).map { it.second }).toSet()
+    }
+
+    /** The (item, person) pairs NOT_VOTING at [meetingId]: each such declaration, and the alternate standing in for its declarant. */
+    fun notVoting(meetingId: UUID): List<Pair<UUID, UUID>> {
+        val declared =
+            tenantDsl
+                .current()
+                .select(MEETING_DECLARATION.ITEM_ID, MEETING_DECLARATION.USER_ID)
+                .from(MEETING_DECLARATION)
+                .where(MEETING_DECLARATION.MEETING_ID.eq(meetingId), MEETING_DECLARATION.STATE.`in`(NOT_VOTING))
+                .fetch { checkNotNull(it.value1()) to checkNotNull(it.value2()) }
+        return (declared + standingIn(NOT_VOTING, MEETING_DECLARATION.MEETING_ID.eq(meetingId))).distinct()
     }
 
     /**
@@ -74,6 +104,7 @@ class RecusalStore(
                 .fetch { checkNotNull(it.value1()) to checkNotNull(it.value2()) }
         val inherited =
             standingIn(
+                EFFECTIVE,
                 MEETING_DECLARATION.MEETING_ID.eq(meetingId),
                 if (userId == null) DSL.noCondition() else MEETING_AUDIENCE.USER_ID.eq(userId),
             )
@@ -108,7 +139,7 @@ class RecusalStore(
                 .where(d.USER_ID.eq(userId), d.STATE.`in`(EFFECTIVE))
                 .fetch(d.ITEM_ID)
                 .filterNotNull()
-        val declared = (own + standingIn(MEETING_AUDIENCE.USER_ID.eq(userId)).map { it.first }).toSet()
+        val declared = (own + standingIn(EFFECTIVE, MEETING_AUDIENCE.USER_ID.eq(userId)).map { it.first }).toSet()
         if (declared.isEmpty()) return emptySet()
         val subItems =
             tenantDsl
@@ -122,10 +153,13 @@ class RecusalStore(
     }
 
     /**
-     * (item, alternate) for each effective declaration matching [conditions] whose declarant has an alternate standing in
+     * (item, alternate) for each declaration in [states] matching [conditions] whose declarant has an alternate standing in
      * at the declaration's meeting.
      */
-    private fun standingIn(vararg conditions: Condition): List<Pair<UUID, UUID>> {
+    private fun standingIn(
+        states: List<String>,
+        vararg conditions: Condition,
+    ): List<Pair<UUID, UUID>> {
         val d = MEETING_DECLARATION
         val a = MEETING_AUDIENCE
         return tenantDsl
@@ -134,13 +168,16 @@ class RecusalStore(
             .from(d)
             .join(a)
             .on(a.TENANT_ID.eq(d.TENANT_ID), a.MEETING_ID.eq(d.MEETING_ID), a.FOR_USER_ID.eq(d.USER_ID), standing(a.SOURCE, a.REMOVED_AT))
-            .where(d.STATE.`in`(EFFECTIVE), *conditions)
+            .where(d.STATE.`in`(states), *conditions)
             .fetch { checkNotNull(it.value1()) to checkNotNull(it.value2()) }
     }
 
     companion object {
         /** The states that recuse (ADR-0062): a pending ruling withholds the papers too. */
         val EFFECTIVE = listOf(DeclarationState.RECUSED.name, DeclarationState.AWAITING_RULING.name)
+
+        /** The state that stays for the discussion but does not vote (ADR-0062 amended): never in [EFFECTIVE]. */
+        val NOT_VOTING = listOf(DeclarationState.NOT_VOTING.name)
 
         /** A current ALTERNATE row of the audience. */
         fun standing(

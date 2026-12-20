@@ -79,6 +79,7 @@ object MinutesTemplateTags {
             "item.dissent" to "Dissent recorded",
             "item.abstentions" to "Abstentions",
             "item.tookNoPart" to "Members who took no part",
+            "item.notVoting" to "Members present for the discussion who did not vote",
             "item.quorum" to "Quorum for the item (a sentence)",
             "item.ratification" to "Decided without a quorum, or ratifying an earlier decision",
             "item.arrivals" to "Who joined during the item",

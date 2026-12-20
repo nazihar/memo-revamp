@@ -534,7 +534,9 @@ class DeclarationEffects(
                 ids + after,
         )
         val tenant = TenantContext.current().value
-        events.publishEvent(DeclarationChanged(tenant, meeting.id, row.itemId, row.userId, row.state.effective))
+        events.publishEvent(
+            DeclarationChanged(tenant, meeting.id, row.itemId, row.userId, row.state.effective, row.state == DeclarationState.NOT_VOTING),
+        )
     }
 
     private fun tell(

@@ -104,6 +104,7 @@ internal object MinutesTemplateSample {
             "item.validUntil" to "90 days from today",
             "item.vote" to "For 4, against 1, abstaining 0",
             "item.dissent" to "Ms S. Karim asked that her dissent be recorded: the tenor is too long.",
+            "item.notVoting" to "Ms S. Ali: present for the discussion; did not vote.",
             "item.quorum" to "The meeting remained quorate (5 of 7 voting members, 4 needed).",
             "item.actionCount" to "1",
         ).let { it.copy(rows = mapOf(MinutesTemplateTags.ITEM_ACTIONS to listOf(ACTION))) }

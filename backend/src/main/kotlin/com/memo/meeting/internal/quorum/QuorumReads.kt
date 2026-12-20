@@ -64,6 +64,8 @@ data class SnapshotSeatResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val remote: Boolean,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val recused: Boolean,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val steppedOut: Boolean,
+    /** The holder stayed for the item but did not vote on it (Phase 5 E05); false in snapshots taken before. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val notVoting: Boolean,
 )
 
 /** The override of a snapshot: who recorded the decision without a quorum, and (for officers not recused) why. */
@@ -181,6 +183,7 @@ class QuorumReads(
                 remote = by?.remote ?: false,
                 recused = seat.userId in snapshot.inputs.recused,
                 steppedOut = seat.userId in out,
+                notVoting = by?.notVoting == true && !by.byAlternate,
             )
         }
     }

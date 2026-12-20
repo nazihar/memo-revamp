@@ -46,8 +46,9 @@ data class AgendaPublished(
 /**
  * A declaration of interest changed (ADR-0062, design E04 §2): made, its intent changed, ruled on or withdrawn, published
  * in the changing transaction once per change. [recused] is whether [userId] is now recused from [itemId] by it (an
- * effective declaration: RECUSED or AWAITING_RULING). E05 refreshes live quorum, E06 its decision screen, E08 its search
- * rows; they read the rest through [Recusals]. Ids only (ADR-0017).
+ * effective declaration: RECUSED or AWAITING_RULING); [notVoting] whether they now stay for it without voting (NOT_VOTING,
+ * ADR-0062 amended in Phase 5). E05 refreshes live quorum and cancels a vote the declarant cast, E06 its decision screen,
+ * E08 its search rows; they read the rest through [Recusals]. Ids only (ADR-0017).
  */
 data class DeclarationChanged(
     override val tenantId: UUID,
@@ -55,6 +56,7 @@ data class DeclarationChanged(
     val itemId: UUID,
     val userId: UUID,
     val recused: Boolean,
+    val notVoting: Boolean = false,
 ) : TenantScopedEvent
 
 /**

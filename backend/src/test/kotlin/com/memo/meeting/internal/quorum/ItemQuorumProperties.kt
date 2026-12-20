@@ -36,6 +36,8 @@ import java.util.UUID
  * `ItemQuorumProperties`, ADR-0064, ADR-0057):
  *  - with `recusedCount` false, a recused member and the alternate of a recused member never count for the item;
  *  - with `recusedCount` true, the member counts and their alternate still does not stand in;
+ *  - Phase 5 E05 T2: a NOT_VOTING member and their alternate never add to the item's quorum without `recusedCount`, and
+ *    count exactly as a recused member with it;
  *  - a TAKING_PART or WITHDRAWN declaration changes nothing;
  *  - someone out of the room for the item never counts for it, and back in the room never makes it less quorate but under a
  *    composition majority, which is of those counted present;
@@ -78,10 +80,51 @@ class ItemQuorumProperties {
         }
 
     @Test
+    fun withoutRecusedCountANotVotingMemberAndTheirAlternateNeverCount() =
+        runBlocking<Unit> {
+            checkAll(PropertyRuns.iterations, meetings, rules) { meeting, base ->
+                val rule = base.copy(recusedCount = false)
+                val recused = meeting.recused()
+                val silent = meeting.notVoting()
+                assertThat(silent.intersect(recused)).describedAs("recusal is the stronger").isEmpty()
+                val seats = PresenceBuilder.build(meeting.roster, meeting.standIns, meeting.present, item, recused, silent)
+                val alternates = seats.filter { it.byAlternate }
+                assertThat(alternates.map { it.holderId }.intersect(silent)).describedAs("no alternate for a member not voting").isEmpty()
+                assertThat(alternates.map { it.userId }.intersect(silent)).describedAs("no alternate not voting").isEmpty()
+                assertThat(seats.filter { it.notVoting }).allMatch { !it.byAlternate && !it.recused && it.userId in silent }
+                // Leaving the not-voting holders out entirely gives the same result: they never add to the item's quorum.
+                val without = seats.filterNot { it.notVoting }
+                assertThat(evaluate(rule, meeting.roster, seats)).isEqualTo(evaluate(rule, meeting.roster, without))
+                // And the item is never more quorate than with those members taking part.
+                val takingPart = meeting.copy(declarations = meeting.declarations.mapValues { (_, s) -> s.takingPartIfNotVoting() })
+                val result = result(rule, meeting)
+                assertThat(result.present).isLessThanOrEqualTo(result(rule, takingPart).present)
+            }
+        }
+
+    @Test
+    fun withRecusedCountANotVotingMemberCountsAsARecusedOneDoes() =
+        runBlocking<Unit> {
+            checkAll(PropertyRuns.iterations, meetings, rules) { meeting, base ->
+                val rule = base.copy(recusedCount = true)
+                // NOT_VOTING read as RECUSED gives the same item quorum: the same seats, flagged the other way.
+                val asRecused =
+                    meeting.copy(
+                        declarations =
+                            meeting.declarations.mapValues { (_, s) ->
+                                if (s == DeclarationState.NOT_VOTING) DeclarationState.RECUSED else s
+                            },
+                    )
+                assertThat(result(rule, meeting)).isEqualTo(result(rule, asRecused))
+            }
+        }
+
+    @Test
     fun aTakingPartOrWithdrawnDeclarationChangesNothing() =
         runBlocking<Unit> {
             checkAll(PropertyRuns.iterations, meetings, rules) { meeting, rule ->
-                val effective = meeting.copy(declarations = meeting.declarations.filterValues { it.effective })
+                val effective =
+                    meeting.copy(declarations = meeting.declarations.filterValues { it.effective || it == DeclarationState.NOT_VOTING })
                 assertThat(meeting.recused()).isEqualTo(effective.recused())
                 assertThat(result(rule, meeting)).isEqualTo(result(rule, effective))
             }
@@ -190,6 +233,8 @@ class ItemQuorumProperties {
                 inputs.presence.firstOrNull()?.let { first ->
                     val flipped = inputs.copy(presence = listOf(first.copy(remote = !first.remote)) + inputs.presence.drop(1))
                     assertThat(flipped.sha256()).isNotEqualTo(inputs.sha256())
+                    val silenced = inputs.copy(presence = listOf(first.copy(notVoting = !first.notVoting)) + inputs.presence.drop(1))
+                    assertThat(silenced.sha256()).isNotEqualTo(inputs.sha256())
                 }
             }
         }
@@ -199,9 +244,10 @@ class ItemQuorumProperties {
         meeting: Meeting,
     ): QuorumAt {
         val recused = meeting.recused()
-        val seats = PresenceBuilder.build(meeting.roster, meeting.standIns, meeting.present, item, recused)
+        val silent = meeting.notVoting()
+        val seats = PresenceBuilder.build(meeting.roster, meeting.standIns, meeting.present, item, recused, silent)
         val out = meeting.present.filterValues { it.steppedOutOf == item }.keys
-        return QuorumAt(at, item, rule, meeting.roster, seats, recused, out, evaluate(rule, meeting.roster, seats))
+        return QuorumAt(at, item, rule, meeting.roster, seats, recused, out, evaluate(rule, meeting.roster, seats), silent)
     }
 
     private fun result(
@@ -232,6 +278,17 @@ class ItemQuorumProperties {
             val holders = roster.associate { it.memberId to it.userId }
             val inherited = standIns.filter { (seat, _) -> holders[seat] in declarants }.values
             return declarants + inherited
+        }
+
+        /**
+         * Who stays for the item without voting, as `Recusals.notVoting` answers it: a NOT_VOTING declaration, and the
+         * alternate standing in for a member who holds one; less anyone recused (recusal is the stronger).
+         */
+        fun notVoting(): Set<UUID> {
+            val declarants = declarations.filterValues { it == DeclarationState.NOT_VOTING }.keys
+            val holders = roster.associate { it.memberId to it.userId }
+            val inherited = standIns.filter { (seat, _) -> holders[seat] in declarants }.values
+            return declarants + inherited - recused()
         }
     }
 
@@ -318,3 +375,6 @@ class ItemQuorumProperties {
         val alternate: Int,
     )
 }
+
+private fun DeclarationState.takingPartIfNotVoting(): DeclarationState =
+    if (this == DeclarationState.NOT_VOTING) DeclarationState.TAKING_PART else this

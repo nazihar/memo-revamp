@@ -199,6 +199,7 @@ class AttendanceReads(
                         remote = by?.remote ?: false,
                         recused = seat.userId in quorum.recused,
                         steppedOut = seat.userId in quorum.steppedOut,
+                        notVoting = seat.userId in quorum.notVoting,
                     )
                 }
             } else {

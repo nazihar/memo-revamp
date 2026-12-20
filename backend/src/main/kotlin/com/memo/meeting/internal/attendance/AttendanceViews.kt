@@ -93,6 +93,8 @@ data class QuorumSeatResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val recused: Boolean,
     /** For an item: the holder is at the meeting but out of the room for it. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val steppedOut: Boolean,
+    /** For an item: the holder stays for it but does not vote on it (Phase 5 E05; counted as a recused holder is). */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val notVoting: Boolean,
 )
 
 /**

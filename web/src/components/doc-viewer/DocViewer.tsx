@@ -1,5 +1,5 @@
-import { ArrowLeft, Minus, Plus } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ListTree, Minus, Plus } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -7,6 +7,8 @@ import { useClosable } from '@/features/meetings/page/closable'
 import { useTerms } from '@/features/terms/terms'
 import { usePhone } from '@/lib/use-media-query'
 import { dv, dvPage, wordsOf, type DocUse } from './doc-viewer-messages'
+import { DocOutline, type OutlineEntry } from './DocOutline'
+import type { GoTo } from './DocPages'
 import type { Opening } from './use-pdf-document'
 import { zoomIn, zoomOut, ZOOM_MAX, ZOOM_MIN, type Zoom } from './zoom'
 
@@ -17,7 +19,10 @@ export type { Opening } from './use-pdf-document'
 const DocPages = lazy(() => import('./DocPages'))
 
 export interface DocViewerProps {
-  /** A paper, a reader's copy of the minutes, the record or the committee type's template with a sample meeting. */
+  /**
+   * A paper, a reader's copy of the minutes, the record, the committee type's template with a sample meeting, or a board
+   * book (with its outline).
+   */
   use: DocUse
   title: string
   /**
@@ -36,7 +41,8 @@ export interface DocViewerProps {
  * with the use's words), the title, "n / m" and, on desktop, zoom −, Fit width and +. The pages scroll as one column
  * and render near the viewport only (DocPages). No download and no print. Focus starts on the pages; in the viewer PageUp,
  * PageDown, Home, End, +, − and 0 (fit) work; Escape is Back, and focus goes back to the opener. `PdfViewer` stays for
- * the memo pages.
+ * the memo pages. A board book (Phase 5 E01 T5) shows its outline beside the pages ("Contents", open on desktop, over
+ * the pages on phones once asked for); choosing an entry moves the pages there and the focus to them.
  */
 export function DocViewer({ use, title, open, onClose, onOpened }: DocViewerProps) {
   const intl = useIntl()
@@ -55,6 +61,18 @@ export function DocViewer({ use, title, open, onClose, onOpened }: DocViewerProp
   const [fit, setFit] = useState(1)
   const [at, setAt] = useState<{ page: number; pages: number }>()
   const scale = zoom === 'fit' ? fit : zoom
+  const outlineId = useId()
+  const [outline, setOutline] = useState<{ entries: OutlineEntry[]; goTo: GoTo }>()
+  const [contents, setContents] = useState(!phone)
+  const onOutline = useCallback((entries: OutlineEntry[], goTo: GoTo) => {
+    setOutline(entries.length ? { entries, goTo } : undefined)
+  }, [])
+  const choose = (entry: OutlineEntry) => {
+    outline?.goTo(entry)
+    if (phone) setContents(false)
+    column.current?.focus()
+  }
+  const contentsShown = Boolean(outline) && contents
 
   // The zoom keys anywhere in the viewer (a modal: the focus cannot be elsewhere while it is open).
   useEffect(() => {
@@ -94,6 +112,21 @@ export function DocViewer({ use, title, open, onClose, onOpened }: DocViewerProp
         ),
         end: at ? (
           <div className="flex shrink-0 items-center gap-1">
+            {outline ? (
+              <Button
+                variant="ghost"
+                size={phone ? 'icon' : 'default'}
+                aria-expanded={contentsShown}
+                {...(contentsShown ? { 'aria-controls': outlineId } : {})}
+                {...(phone ? { 'aria-label': intl.formatMessage(dv.contents) } : {})}
+                onClick={() => {
+                  setContents((shown) => !shown)
+                }}
+              >
+                <ListTree aria-hidden="true" />
+                {phone ? null : intl.formatMessage(dv.contents)}
+              </Button>
+            ) : null}
             <span className="px-1 text-sm text-muted-foreground tabular-nums">
               <span aria-hidden="true">{intl.formatMessage(dvPage.counter, at)}</span>
               <span className="sr-only">{intl.formatMessage(dvPage.page, at)}</span>
@@ -137,29 +170,36 @@ export function DocViewer({ use, title, open, onClose, onOpened }: DocViewerProp
         ) : null,
       }}
     >
-      <div
-        ref={attach}
-        role="region"
-        aria-label={intl.formatMessage(dv.pages)}
-        tabIndex={0}
-        className="relative min-h-0 flex-1 overflow-auto bg-muted px-3 py-4 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6"
-      >
-        <Suspense fallback={<p role="status">{intl.formatMessage(words.opening)}</p>}>
-          <DocPages
-            use={use}
-            open={open}
-            attempt={attempt}
-            scroller={scroller}
-            scale={scale}
-            onFit={setFit}
-            onAt={setAt}
-            onOpened={onOpened}
-            onTryAgain={() => {
-              setAt(undefined)
-              setAttempt((n) => n + 1)
-            }}
-          />
-        </Suspense>
+      <div className="relative flex min-h-0 flex-1">
+        {outline && contentsShown ? (
+          <DocOutline id={outlineId} entries={outline.entries} phone={phone} onChoose={choose} />
+        ) : null}
+        <div
+          ref={attach}
+          role="region"
+          aria-label={intl.formatMessage(dv.pages)}
+          tabIndex={0}
+          className="relative min-h-0 flex-1 overflow-auto bg-muted px-3 py-4 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6"
+        >
+          <Suspense fallback={<p role="status">{intl.formatMessage(words.opening)}</p>}>
+            <DocPages
+              use={use}
+              open={open}
+              attempt={attempt}
+              scroller={scroller}
+              scale={scale}
+              onFit={setFit}
+              onAt={setAt}
+              onOpened={onOpened}
+              onTryAgain={() => {
+                setAt(undefined)
+                setOutline(undefined)
+                setAttempt((n) => n + 1)
+              }}
+              onOutline={use === 'book' ? onOutline : undefined}
+            />
+          </Suspense>
+        </div>
       </div>
     </Dialog>
   )

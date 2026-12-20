@@ -1,5 +1,6 @@
 import { TextLayer, type PDFDocumentProxy, type PDFPageProxy, type RenderTask } from 'pdfjs-dist'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import type { OutlineEntry } from './DocOutline'
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import { dv, dvPage, reasonWords, recordMaking, RETRYABLE, wordsOf, type DocUse } from './doc-viewer-messages'
@@ -28,9 +29,13 @@ interface Size {
   height: number
 }
 
+/** Moves the pages to where an outline entry goes. */
+export type GoTo = (entry: OutlineEntry) => void
+
 /**
  * The viewer's body (DocViewer, lazy with PDF.js): while the document is asked for, being made or refused, the use's
- * words, with Try again where it may help; then the pages.
+ * words, with Try again where it may help; then the pages. With [onOutline], the PDF's outline once it has loaded, and
+ * the way to move the pages to an entry of it (resolved only when chosen: no page tree read ahead).
  */
 export default function DocPages({
   use,
@@ -42,6 +47,7 @@ export default function DocPages({
   onAt,
   onOpened,
   onTryAgain,
+  onOutline,
 }: {
   use: DocUse
   open: () => Promise<Opening>
@@ -52,11 +58,37 @@ export default function DocPages({
   onAt: (at: { page: number; pages: number }) => void
   onOpened?: (() => void) | undefined
   onTryAgain: () => void
+  onOutline?: ((entries: OutlineEntry[], goTo: GoTo) => void) | undefined
 }) {
   const intl = useIntl()
   const loaded = usePdfDocument(open, attempt, onOpened)
+  const pdf = loaded.state === 'ready' ? loaded.pdf : undefined
+  const jumpRef = useRef<((page: number) => void) | undefined>(undefined)
+  const outlineTo = useRef(onOutline)
+  useEffect(() => {
+    outlineTo.current = onOutline
+  })
+  const wanted = Boolean(onOutline)
+  useEffect(() => {
+    if (!pdf || !wanted) return
+    let live = true
+    const goTo: GoTo = (entry) => {
+      void pageOf(pdf, entry.dest).then((page) => {
+        if (live && page) jumpRef.current?.(page)
+      })
+    }
+    pdf.getOutline().then(
+      (items) => {
+        if (live) outlineTo.current?.(outlineEntries(items), goTo)
+      },
+      () => undefined,
+    )
+    return () => {
+      live = false
+    }
+  }, [pdf, wanted])
   if (loaded.state === 'ready') {
-    return <Pages pdf={loaded.pdf} scroller={scroller} scale={scale} onFit={onFit} onAt={onAt} />
+    return <Pages pdf={loaded.pdf} scroller={scroller} scale={scale} onFit={onFit} onAt={onAt} jumpRef={jumpRef} />
   }
   const words = wordsOf[use]
   const said =
@@ -89,10 +121,42 @@ export default function DocPages({
   )
 }
 
+/** pdf.js's outline as entries, numbered by place so equal titles keep distinct keys. */
+function outlineEntries(
+  items: readonly { title: string; dest: unknown; items: readonly unknown[] }[] | null,
+  prefix = '',
+): OutlineEntry[] {
+  return (items ?? []).map((item, i) => {
+    const key = `${prefix}${String(i)}`
+    return {
+      key,
+      title: item.title,
+      dest: item.dest,
+      items: outlineEntries(item.items as { title: string; dest: unknown; items: unknown[] }[], `${key}.`),
+    }
+  })
+}
+
+/** The page (from 1) an outline entry's destination is on: a named one looked up, then its page reference. */
+async function pageOf(pdf: PDFDocumentProxy, dest: unknown): Promise<number | undefined> {
+  try {
+    const explicit: unknown = typeof dest === 'string' ? await pdf.getDestination(dest) : dest
+    const target: unknown = Array.isArray(explicit) ? explicit[0] : undefined
+    if (typeof target === 'number') return target + 1
+    if (target && typeof target === 'object') {
+      return (await pdf.getPageIndex(target as Parameters<PDFDocumentProxy['getPageIndex']>[0])) + 1
+    }
+  } catch {
+    // A broken destination goes nowhere.
+  }
+  return undefined
+}
+
 /**
  * Every page as a frame of its size in one column; only the frames near the viewport (one window above and below) draw
  * on a canvas, at the device's pixel ratio, and at most [MAX_ALIVE] of them; a canvas is released as its page moves
- * away. "n / m" follows the page most in view; PageUp, PageDown, Home and End move by pages and say where they went.
+ * away. "n / m" follows the page most in view; PageUp, PageDown, Home and End move by pages and say where they went, as
+ * does an outline entry chosen ([jumpRef] is set to the way there).
  */
 function Pages({
   pdf,
@@ -100,12 +164,14 @@ function Pages({
   scale,
   onFit,
   onAt,
+  jumpRef,
 }: {
   pdf: PDFDocumentProxy
   scroller: HTMLElement | null
   scale: number
   onFit: (scale: number) => void
   onAt: (at: { page: number; pages: number }) => void
+  jumpRef: RefObject<((page: number) => void) | undefined>
 }) {
   const intl = useIntl()
   const count = pdf.numPages
@@ -231,6 +297,26 @@ function Pages({
     if (frame) scrollTo(scroller, frame.offsetTop + at.current.ratio * frame.offsetHeight)
   }, [scale, scroller])
 
+  /** Shows [to]'s page at the top of the column and says where it is (on request only: scrolling stays quiet). */
+  const go = useCallback(
+    (to: number) => {
+      if (!scroller) return
+      const page = Math.min(Math.max(to, 1), count)
+      const frame = frames.current.get(page)
+      if (frame)
+        scrollTo(scroller, page === 1 ? 0 : frame.offsetTop - parseFloat(getComputedStyle(scroller).paddingTop || '0'))
+      at.current = { page, ratio: 0 }
+      setCurrent(page)
+      setSaid(intl.formatMessage(dvPage.page, { page, pages: count }))
+    },
+    [scroller, count, intl],
+  )
+
+  // An outline entry chosen: its page.
+  useEffect(() => {
+    jumpRef.current = go
+  }, [jumpRef, go])
+
   // The keys that move by pages, anywhere in the viewer (DocViewer has the zoom keys).
   useEffect(() => {
     if (!scroller) return
@@ -248,21 +334,14 @@ function Pages({
                 : undefined
       if (to === undefined) return
       event.preventDefault()
-      const page = Math.min(Math.max(to, 1), count)
-      const frame = frames.current.get(page)
-      if (frame)
-        scrollTo(scroller, page === 1 ? 0 : frame.offsetTop - parseFloat(getComputedStyle(scroller).paddingTop || '0'))
-      at.current = { page, ratio: 0 }
-      setCurrent(page)
-      // Said on request only: scrolling stays quiet.
-      setSaid(intl.formatMessage(dvPage.page, { page, pages: count }))
+      go(to)
     }
     // In the capture phase: the dialog's focus handling stops some keys (End) on their way up.
     document.addEventListener('keydown', onKey, true)
     return () => {
       document.removeEventListener('keydown', onKey, true)
     }
-  }, [scroller, current, count, intl])
+  }, [scroller, current, count, go])
 
   const onSize = useCallback((page: number, size: Size) => {
     setSizes((known) => {

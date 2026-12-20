@@ -11472,6 +11472,12 @@
       "value": "This cannot be done now: the agenda has moved on. The page shows its latest state.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.publish.book": [
+    {
+      "type": 0,
+      "value": "The board book will be compiled for everyone the agenda is for.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.publish.firstChanges": [
     {
       "type": 0,
@@ -26165,10 +26171,46 @@
       "value": " typeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "docViewer.back.meeting": [
+    {
+      "type": 0,
+      "value": "Back to the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.back.minutes": [
     {
       "type": 0,
       "value": "Back to the minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.failed": [
+    {
+      "type": 0,
+      "value": "The board book could not be shown. Try again, or compile it again from the meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.loading": [
+    {
+      "type": 0,
+      "value": "Opening the board book…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.making": [
+    {
+      "type": 0,
+      "value": "This board book is being compiled. It opens by itself when it is ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.missing": [
+    {
+      "type": 0,
+      "value": "This board book is not available to you, or a newer one has replaced it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.bookmarks": [
+    {
+      "type": 0,
+      "value": "BookmarksSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.copy.failed": [
@@ -46707,6 +46749,457 @@
     {
       "type": 0,
       "value": " to be discussed separately?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.compileAgain": [
+    {
+      "type": 0,
+      "value": "Compile againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.compileAsked": [
+    {
+      "type": 0,
+      "value": "The book will be compiled again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.compileRefused": [
+    {
+      "type": 0,
+      "value": "The book could not be compiled again. Try again, or reload the page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.compiling": [
+    {
+      "type": 0,
+      "value": "Compiling… "
+    },
+    {
+      "type": 1,
+      "value": "done"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "total"
+    },
+    {
+      "type": 0,
+      "value": " pagesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.compilingSaid": [
+    {
+      "type": 0,
+      "value": "Compiling the board book: "
+    },
+    {
+      "type": 2,
+      "value": "done",
+      "style": "percent"
+    },
+    {
+      "type": 0,
+      "value": " doneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.failed": [
+    {
+      "type": 0,
+      "value": "The book could not be compiled.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.none": [
+    {
+      "type": 0,
+      "value": "The book is made when the agenda is published.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.nothingToCompile": [
+    {
+      "type": 0,
+      "value": "There is nothing to compile again: every version is ready or on its way.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.open": [
+    {
+      "type": 0,
+      "value": "Open the bookSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.partlyFailed": [
+    {
+      "type": 6,
+      "value": "failed",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "One version"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " versions"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " of the book could not be compiled; the others are ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.planning": [
+    {
+      "type": 0,
+      "value": "Planning the book for each reader…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.readFailed": [
+    {
+      "type": 0,
+      "value": "Where the board book stands could not be read.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.ready": [
+    {
+      "type": 0,
+      "value": "Revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 6,
+      "value": "pages",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " page"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pages"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.reason.gaveUp": [
+    {
+      "type": 0,
+      "value": "The papers could not be read after several tries.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.reason.other": [
+    {
+      "type": 0,
+      "value": "Something went wrong while compiling it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.reason.planTooLarge": [
+    {
+      "type": 0,
+      "value": "The agenda has too many papers to make a book of.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.reason.spoolFull": [
+    {
+      "type": 0,
+      "value": "The server ran out of working space while compiling it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.reason.timeLimit": [
+    {
+      "type": 0,
+      "value": "Compiling it took longer than allowed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.reason.tooManyPages": [
+    {
+      "type": 0,
+      "value": "The book is longer than the organisation’s page limit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.reason.tooManyViews": [
+    {
+      "type": 0,
+      "value": "The readers see too many different versions of the agenda (more than 60).SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.see.cancel": [
+    {
+      "type": 0,
+      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.see.lead": [
+    {
+      "type": 0,
+      "value": "The book as this person reads it now. Opening it is recorded with their name.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.see.noPeople": [
+    {
+      "type": 0,
+      "value": "No one foundSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.see.notInAudience": [
+    {
+      "type": 0,
+      "value": "The meeting is not for this person, so there is no book of theirs.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.see.open": [
+    {
+      "type": 0,
+      "value": "Open their bookSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.see.person": [
+    {
+      "type": 0,
+      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.see.recused": [
+    {
+      "type": 0,
+      "value": "You declared an interest in an item of this meeting, so you cannot see others’ books.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.see.search": [
+    {
+      "type": 0,
+      "value": "Search peopleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.see.title": [
+    {
+      "type": 0,
+      "value": "See someone’s bookSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.seeSomeone": [
+    {
+      "type": 0,
+      "value": "See someone’s bookSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.title": [
+    {
+      "type": 0,
+      "value": "Board bookSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.tooOften": [
+    {
+      "type": 0,
+      "value": "The book has been asked for too often in the last hour. Try again later.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.unavailable": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " paper could not be included"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " papers could not be included"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ": the book shows a page in its place.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.unchangedSince": [
+    {
+      "type": 0,
+      "value": "Unchanged since revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.versions": [
+    {
+      "type": 6,
+      "value": "books",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "One version"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " versions"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " for "
+    },
+    {
+      "type": 6,
+      "value": "people",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.viewerTitle": [
+    {
+      "type": 0,
+      "value": "Board book · "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.viewerTitleAs": [
+    {
+      "type": 0,
+      "value": "Board book · "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": " · as "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.waiting": [
+    {
+      "type": 0,
+      "value": "Waiting for papers to finish converting. The book is compiled as soon as they are ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.yours": [
+    {
+      "type": 0,
+      "value": "YoursSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingPage.break": [

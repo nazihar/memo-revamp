@@ -1,8 +1,11 @@
 import { defineMessages } from 'react-intl'
 import type { TermValues } from '@/features/terms/terms'
 
-/** What the viewer shows (redesign E09 T3, design §5): a paper, a reader's copy, the record or the template's sample. */
-export type DocUse = 'paper' | 'copy' | 'record' | 'template'
+/**
+ * What the viewer shows (redesign E09 T3, design §5): a paper, a reader's copy, the record, the template's sample, or a
+ * meeting's board book (Phase 5 E01 T5), the one use with the PDF's outline beside the pages.
+ */
+export type DocUse = 'paper' | 'copy' | 'record' | 'template' | 'book'
 
 /** The viewer's own words, in the `docViewer` catalogue part (the meeting pages and the committee type editor). */
 export const dv = defineMessages({
@@ -11,6 +14,7 @@ export const dv = defineMessages({
   zoomIn: { id: 'docViewer.zoomIn', defaultMessage: 'Zoom in' },
   fitWidth: { id: 'docViewer.fitWidth', defaultMessage: 'Fit width' },
   tryAgain: { id: 'docViewer.tryAgain', defaultMessage: 'Try again' },
+  contents: { id: 'docViewer.bookmarks', defaultMessage: 'Bookmarks' },
 })
 
 /** Where the reader is: "3 / 40" in the bar, "Page 3 of 40" for screen readers and as each page's name. */
@@ -20,10 +24,11 @@ export const dvPage = defineMessages<Record<'page' | 'counter', { page: number; 
 })
 
 /** Back, in each use's words; the template's names the organisation's committee (ADR-0032). */
-const backs = defineMessages<Record<'agenda' | 'minutes' | 'committeeType', TermValues>>({
+const backs = defineMessages<Record<'agenda' | 'minutes' | 'committeeType' | 'meeting', TermValues>>({
   agenda: { id: 'docViewer.back.agenda', defaultMessage: 'Back to the agenda' },
   minutes: { id: 'docViewer.back.minutes', defaultMessage: 'Back to the minutes' },
   committeeType: { id: 'docViewer.back.committeeType', defaultMessage: 'Back to the {forum} type' },
+  meeting: { id: 'docViewer.back.meeting', defaultMessage: 'Back to the meeting' },
 })
 
 const words = defineMessages({
@@ -58,6 +63,19 @@ const words = defineMessages({
   templateProblems: {
     id: 'docViewer.template.problems',
     defaultMessage: 'Fix the template’s problems first: the preview needs a template memo can fill.',
+  },
+  bookOpening: { id: 'docViewer.book.loading', defaultMessage: 'Opening the board book…' },
+  bookMaking: {
+    id: 'docViewer.book.making',
+    defaultMessage: 'This board book is being compiled. It opens by itself when it is ready.',
+  },
+  bookMissing: {
+    id: 'docViewer.book.missing',
+    defaultMessage: 'This board book is not available to you, or a newer one has replaced it.',
+  },
+  bookFailed: {
+    id: 'docViewer.book.failed',
+    defaultMessage: 'The board book could not be shown. Try again, or compile it again from the meeting.',
   },
   templateTooMany: {
     id: 'docViewer.template.tooMany',
@@ -100,6 +118,14 @@ export const wordsOf: Record<DocUse, UseWords> = {
   copy: minutes,
   record: { ...minutes, making: words.recordMaking, notReady: words.recordMaking },
   template: { ...minutes, back: backs.committeeType },
+  book: {
+    back: backs.meeting,
+    opening: words.bookOpening,
+    making: words.bookMaking,
+    notReady: words.bookMaking,
+    notAvailable: words.bookMissing,
+    failed: words.bookFailed,
+  },
 }
 
 /** Why a copy could not be had, in words of its own (instead of the use's "failed"). */

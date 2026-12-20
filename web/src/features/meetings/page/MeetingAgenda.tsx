@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 import { Info, Printer } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import {
   getAgendaDraftOptions,
@@ -40,6 +40,9 @@ import { countItems, lineName } from './words'
 import './print.css'
 
 const longDate = { day: 'numeric', month: 'long', year: 'numeric' } as const
+
+// The officers' Board book panel (Phase 5 E01 T5) loads only for them, in a chunk of its own.
+const BookPanel = lazy(() => import('./BookPanel'))
 
 /** The latest revision's query key: consent requests answer it. */
 const latestKey = (meetingId: string) => getMeetingAgendaQueryKey({ path: { meetingId } })
@@ -105,7 +108,7 @@ function refusal(intl: IntlShape, problem: unknown): string {
  * on its items declaring an interest (E04 T6, flow S) for everyone in the audience and the officers once the agenda is
  * published; a `forum.read` holder outside the audience declares nothing. The `Meeting` board's look (redesign E09
  * T5): the kit's sizes, 32 px buttons (44 px on phones); a refused consent request or withdrawal is said under its item,
- * never in a toast.
+ * never in a toast. For the officers, once the agenda is published, the "Board book" panel above it (Phase 5 E01 T5).
  */
 export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; below?: ReactNode }) {
   const { id: meetingId, forumId, relation } = meeting
@@ -413,6 +416,11 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
         <div className="flex flex-wrap items-start gap-6">
           <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
             {phone ? <DeclarationsPanel /> : null}
+            {relation === 'OFFICER' && data.latestRevision ? (
+              <Suspense fallback={null}>
+                <BookPanel meeting={meeting} />
+              </Suspense>
+            ) : null}
             {agendaPart}
             {below}
           </div>

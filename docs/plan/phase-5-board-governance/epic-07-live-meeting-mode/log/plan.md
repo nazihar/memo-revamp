@@ -60,3 +60,13 @@
   - (a) Accept it.
   - (b) Filter vote and declaration hints per recipient by recusal on every node, which needs recusal state per stream, kept current through `DeclarationChanged`.
   - **Recommend (a).** They left the room for that item and learn the decision anyway (ADR-0062), and the reads stay closed. (b) adds a second place where recusal is decided, which is what the "keep recusal where it is" rule avoids.
+
+## Lead's decisions (2026-12-21, under the delegated gate)
+- **L1:** server-sent events, as recommended.
+- **L2:** after commit, batched, as recommended.
+- **L3:** secretaries plus the presiding chair (or the vice-chair when the chair is absent), as recommended.
+- **L4:** E07 publishes the current item and provides the web hook; E08 makes the book follow it.
+- **L5:** the board drawer adds the live pieces next to B2/B3 now, so the owner reviews them together with the E05 boards.
+- **L6:** accepted. A recused member may learn *when* the meeting's votes and declarations changed, never which item.
+- **ADR numbers:** 0078 is reserved for the book lane (E02 watermarks, accepted there), so ADR-0079 keeps its number. The index check passes once every lane has merged.
+- **Order:** T1–T5 now; T6 after the owner has reviewed the boards and E05 T8/T9 are built.

@@ -10,6 +10,10 @@
 # secretary who would run it is refused (403 `RECUSED`); a meeting's votes answer without it. Members not voting on the
 # item (T2's STAY_NO_VOTE) read the vote and are refused a ballot (403 `NOT_ELIGIBLE`): VotesIT and EligibilityTest, as the
 # columns are the four recused viewers.
+#
+# T5 (secret ballots) adds no endpoint and changes no one's access: the same rows hold for a secret vote. What differs is
+# what is answered (no choice, counts only) and the on-behalf refusal (409 `SECRET_BALLOT`): SecretBallotIT and
+# SecretBallotPrivacyIT.
 epic: P5-E05
 endpoints:
   - endpoint: "POST /api/v1/meetings/{meetingId}/items/{itemId}/votes"

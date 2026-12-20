@@ -16,7 +16,10 @@ import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
-/** A vote as its officer changed it, with what the screen warns about (`NOT_QUORATE` when opened under the override). */
+/**
+ * A vote as its officer changed it, with what the screen warns about: `NOT_QUORATE` when opened under the override,
+ * `FEW_VOTERS` for a secret ballot fewer than three may vote on (T5).
+ */
 data class VoteChange(
     val vote: VoteRow,
     val warnings: List<String> = emptyList(),
@@ -34,6 +37,7 @@ class Votes(
     private val store: VoteStore,
     private val voters: ItemVoters,
     private val decisions: Decisions,
+    private val secrets: SecretBallots,
     private val audit: VoteAudit,
     private val ids: IdGenerator,
     private val clock: Clock,
@@ -121,10 +125,13 @@ class Votes(
             )
         }
         val rule = scene.policy.voting.meeting
-        requireUpdated(store.open(voteId, version, rule, actor(), now()), voteId, version)
+        requireUpdated(store.open(voteId, version, rule, actor(), now(), secrets.keyFor(vote)), voteId, version)
         val opened = checkNotNull(store.find(voteId))
-        audit.opened(opened, Eligibility.seatsNow(electorate).size, override)
-        return VoteChange(opened, listOfNotNull("NOT_QUORATE".takeIf { override }))
+        val eligible = Eligibility.seatsNow(electorate).size
+        audit.opened(opened, eligible, override)
+        // Threat I5: with fewer than three voters, the counts of a secret ballot may tell each choice.
+        val few = vote.motion.secret && eligible < SECRET_FEWEST
+        return VoteChange(opened, listOfNotNull("NOT_QUORATE".takeIf { override }, "FEW_VOTERS".takeIf { few }))
     }
 
     /** Cancels a prepared, open or waiting vote with a reason (422 without one); its ballots stay, counted for nothing. */
@@ -139,6 +146,8 @@ class Votes(
         val (text, problem) = VoteRules.text("reason", reason, required = true)
         requireNoProblems(listOfNotNull(problem))
         val cancel = VoteCancel(CancelKind.BY_OFFICER, text, null, actor(), now())
+        // A secret ballot's sealed choices go with its key, never opened.
+        secrets.destroy(scene.vote, counted = false)
         requireUpdated(store.cancel(voteId, version, scene.vote.state, cancel), voteId, version)
         audit.cancelled(scene.vote, cancel)
         return checkNotNull(store.find(voteId))
@@ -154,8 +163,7 @@ class Votes(
             view.meeting.startsAt
                 .atZone(view.meeting.timeZone)
                 .toLocalDate()
-        // T5 builds the secret ballot: until then none is prepared, whatever the policy.
-        val secretAllowed = policy.voting.secretBallot == SecretBallot.ALLOWED && SECRET_BALLOT_BUILT
+        val secretAllowed = policy.voting.secretBallot == SecretBallot.ALLOWED
         val (motion, problems) = VoteRules.motion(input, policy.outcomes, date, secretAllowed)
         requireNoProblems(problems)
         return checkNotNull(motion)
@@ -167,7 +175,7 @@ class Votes(
         val PREPARING = setOf(MeetingStatus.SCHEDULED, MeetingStatus.IN_PROGRESS)
         val ACTIVE = VoteState.entries.filter { it.active }
 
-        /** T5's sealed ballot is not built yet: a secret vote would store its choices in the open. */
-        const val SECRET_BALLOT_BUILT = false
+        /** Threat I5: a secret ballot with fewer voters than this opens with the warning `FEW_VOTERS`. */
+        const val SECRET_FEWEST = 3
     }
 }

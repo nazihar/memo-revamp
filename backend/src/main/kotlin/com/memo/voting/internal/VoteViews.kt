@@ -19,7 +19,10 @@ data class VoteRequest(
     val validUntil: LocalDate? = null,
     /** What is recorded when it is not carried: REJECT (only where the committee has REJECTED) or NO_DECISION. */
     val notCarried: NotCarried = NotCarried.NO_DECISION,
-    /** A secret ballot, where the committee type allows it (Phase 5 E05 T5; refused until then). */
+    /**
+     * A secret ballot, where the committee type allows it (off by default): each choice is sealed until close and only the
+     * counts are ever shown; never with ballots recorded on a member's behalf.
+     */
     val secret: Boolean = false,
 ) {
     fun input() = MotionInput(motionText, carriedOutcome, conditions, validUntil, notCarried, secret)
@@ -62,7 +65,7 @@ data class OnBehalfRequest(
     fun input() = OnBehalfInput(userId, choice, how, note)
 }
 
-/** The answer to a ballot: cast, and for an open ballot the choice (design §3). */
+/** The answer to a ballot: cast, and for an open ballot the choice (design §3); a secret ballot's answer never has it. */
 data class BallotResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val cast: Boolean,
     val choice: BallotChoice?,
@@ -190,7 +193,10 @@ data class VoteResponse(
     val tie: VoteTieResponse? = null,
     val cancelled: VoteCancelResponse?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val me: VoteMeResponse,
-    /** What the officer opening it should know: NOT_QUORATE (opened under the type's override). */
+    /**
+     * What the officer opening it should know: NOT_QUORATE (opened under the type's override); FEW_VOTERS (a secret ballot
+     * fewer than three may vote on: the counts may tell each choice).
+     */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val warnings: List<String>,
     /** Send it back as `If-Match` to change the vote. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val version: Long,

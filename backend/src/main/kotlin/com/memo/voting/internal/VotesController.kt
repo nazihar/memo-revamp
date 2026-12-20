@@ -34,6 +34,7 @@ class VotesController(
     private val votes: Votes,
     private val closing: VoteClosing,
     private val castingVotes: CastingVotes,
+    private val alarm: BallotSealAlarm,
     private val reads: VoteReads,
     private val transactions: TenantTransactions,
     private val idempotency: Idempotency,
@@ -104,7 +105,13 @@ class VotesController(
         val version = ifMatchVersion(ifMatch)
         val input = body ?: VoteCloseRequest()
         val request = "$voteId\n$version\n${json.writeValueAsString(input)}"
-        return changed(write("voting.vote.close", key, request) { closing.close(voteId, version, input.input()).id.toString() })
+        return try {
+            changed(write("voting.vote.close", key, request) { closing.close(voteId, version, input.input()).id.toString() })
+        } catch (broken: BallotSealBrokenException) {
+            // The closing transaction has rolled back (the vote stays open); the security event is written on its own.
+            alarm.raise(broken)
+            throw broken
+        }
     }
 
     @PostMapping("/api/v1/votes/{voteId}/casting")

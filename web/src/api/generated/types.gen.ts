@@ -6067,7 +6067,7 @@ export type VoteCancelRequest = {
 export type VoteCancelResponse = {
     at: string;
     declarant?: string | null;
-    kind: 'BY_OFFICER' | 'VOTER_DECLARED' | 'MEETING_CANCELLED';
+    kind: 'BY_OFFICER' | 'VOTER_DECLARED' | 'MEETING_CANCELLED' | 'MEETING_ENDED';
     reason?: string | null;
 };
 

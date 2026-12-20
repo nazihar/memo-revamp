@@ -18281,7 +18281,7 @@
             "type" : [ "string", "null" ]
           },
           "kind" : {
-            "enum" : [ "BY_OFFICER", "VOTER_DECLARED", "MEETING_CANCELLED" ],
+            "enum" : [ "BY_OFFICER", "VOTER_DECLARED", "MEETING_CANCELLED", "MEETING_ENDED" ],
             "type" : "string"
           },
           "reason" : {

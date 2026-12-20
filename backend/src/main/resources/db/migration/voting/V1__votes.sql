@@ -48,8 +48,9 @@ CREATE TABLE voting_vote (
     closed_at       timestamptz,
     cancelled_by    uuid,
     cancelled_at    timestamptz,
-    -- BY_OFFICER with a reason; VOTER_DECLARED names the declarant who had voted (ADR-0076); MEETING_CANCELLED.
-    cancel_kind     text        CHECK (cancel_kind IN ('BY_OFFICER', 'VOTER_DECLARED', 'MEETING_CANCELLED')),
+    -- BY_OFFICER with a reason; VOTER_DECLARED names the declarant who had voted (ADR-0076); MEETING_CANCELLED; MEETING_ENDED
+    -- (a vote still prepared when its meeting ended: the lead's decision on T4).
+    cancel_kind     text        CHECK (cancel_kind IN ('BY_OFFICER', 'VOTER_DECLARED', 'MEETING_CANCELLED', 'MEETING_ENDED')),
     cancel_reason   text        CHECK (char_length(cancel_reason) BETWEEN 1 AND 500),
     cancelled_for   uuid,
     version         bigint      NOT NULL DEFAULT 0 CHECK (version >= 0),
@@ -75,8 +76,10 @@ CREATE TABLE voting_vote (
     CHECK ((cancel_kind = 'VOTER_DECLARED') = (cancelled_for IS NOT NULL)),
     CHECK (casting IS NULL OR state = 'CLOSED'),
     CHECK (decision_id IS NULL OR state = 'CLOSED'),
-    -- A secret ballot's key exists only while it is open (T5).
-    CHECK (wrapped_key IS NULL OR (secret AND state IN ('OPEN', 'AWAITING_CASTING_VOTE'))),
+    -- A secret ballot's key exists exactly while it is open (T5): it is made at open and cleared when its ballots are
+    -- counted (at close, or on a tie waiting for the chair) or the vote is cancelled.
+    CHECK (wrapped_key IS NULL OR (secret AND state = 'OPEN')),
+    CHECK (NOT (secret AND state = 'OPEN') OR wrapped_key IS NOT NULL),
     CHECK ((wrapped_key IS NULL) = (kek_id IS NULL)),
     PRIMARY KEY (tenant_id, id)
 );
@@ -105,6 +108,7 @@ CREATE TABLE voting_ballot (
     note           text        CHECK (char_length(note) BETWEEN 1 AND 500),
     -- When the caster (or the recorder) last proved their second factor (threat S1).
     step_up_at     timestamptz,
+    -- A secret ballot's choice is only ever sealed (T5): see voting_ballot_sealed below.
     CHECK (choice IS NULL OR sealed_choice IS NULL),
     CHECK ((how = 'IN_APP') = (recorded_by IS NULL)),
     CHECK (note IS NULL OR recorded_by IS NOT NULL),
@@ -200,6 +204,30 @@ BEGIN
 END $$;
 REVOKE EXECUTE ON FUNCTION voting_vote_guard() FROM PUBLIC, memo_app;
 CREATE TRIGGER voting_vote_guard BEFORE UPDATE ON voting_vote FOR EACH ROW EXECUTE FUNCTION voting_vote_guard();
+
+-- A ballot is stored as its vote is held (T5): an open ballot with its choice and nothing sealed; a secret ballot with its
+-- choice sealed (AES-256-GCM: a 12-byte nonce, one byte, a 16-byte tag, so every choice seals to one length) and none in
+-- the open.
+CREATE FUNCTION voting_ballot_sealed() RETURNS trigger
+    LANGUAGE plpgsql SECURITY INVOKER
+AS $$
+DECLARE
+    is_secret boolean;
+BEGIN
+    SELECT v.secret INTO is_secret FROM voting_vote v WHERE v.tenant_id = NEW.tenant_id AND v.id = NEW.vote_id;
+    IF is_secret IS NULL THEN
+        RAISE EXCEPTION 'ballot on vote %: no such vote', NEW.vote_id USING ERRCODE = 'foreign_key_violation';
+    END IF;
+    IF is_secret AND NOT (NEW.choice IS NULL AND octet_length(NEW.sealed_choice) = 29 AND NEW.how = 'IN_APP') THEN
+        RAISE EXCEPTION 'ballot on vote %: a secret ballot is sealed, and cast in the app', NEW.vote_id USING ERRCODE = 'check_violation';
+    END IF;
+    IF NOT is_secret AND NOT (NEW.choice IS NOT NULL AND NEW.sealed_choice IS NULL) THEN
+        RAISE EXCEPTION 'ballot on vote %: an open ballot keeps its choice', NEW.vote_id USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END $$;
+REVOKE EXECUTE ON FUNCTION voting_ballot_sealed() FROM PUBLIC, memo_app;
+CREATE TRIGGER voting_ballot_sealed BEFORE INSERT ON voting_ballot FOR EACH ROW EXECUTE FUNCTION voting_ballot_sealed();
 
 -- A ballot is final once cast: the only change is clearing a secret ballot's sealed choice (T5).
 CREATE FUNCTION voting_ballot_guard() RETURNS trigger

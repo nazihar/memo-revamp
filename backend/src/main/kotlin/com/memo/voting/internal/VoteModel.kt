@@ -47,8 +47,11 @@ enum class BallotHow {
     val recorded: Boolean get() = this != IN_APP
 }
 
-/** Why a vote was cancelled: by an officer with a reason; someone who had voted declared (ADR-0076); the meeting was cancelled. */
-enum class CancelKind { BY_OFFICER, VOTER_DECLARED, MEETING_CANCELLED }
+/**
+ * Why a vote was cancelled: by an officer with a reason; someone who had voted declared (ADR-0076); the meeting was
+ * cancelled; the meeting ended with the vote still prepared (the lead's decision on T4).
+ */
+enum class CancelKind { BY_OFFICER, VOTER_DECLARED, MEETING_CANCELLED, MEETING_ENDED }
 
 /** Why a person may not vote on an item now (design §1.4, `NOT_ELIGIBLE`). */
 enum class Ineligible {
@@ -174,6 +177,8 @@ data class VoteRow(
     val snapshotId: UUID? = null,
     /** The decision the result wrote (T4); null when nothing was decided (not carried with NO_DECISION). */
     val decisionId: UUID? = null,
+    /** A secret ballot's key, wrapped by the KEK (T5): from open until its ballots are counted, or it is cancelled. */
+    val key: WrappedKey? = null,
 )
 
 /** A ballot as stored: one per seat, final once cast. */
@@ -184,7 +189,7 @@ data class BallotRow(
     val userId: UUID,
     /** For an alternate: the absent member whose seat it counts for. */
     val forUserId: UUID?,
-    /** Null only for a secret ballot (T5). */
+    /** Null for a secret ballot (T5): its choice is sealed, and only counted at close. */
     val choice: BallotChoice?,
     val castAt: Instant,
     val how: BallotHow,

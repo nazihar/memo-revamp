@@ -8,6 +8,7 @@ import com.memo.minutes.internal.VoteMode
 import com.memo.testsupport.Audit
 import com.memo.voting.internal.BallotChoice
 import com.memo.voting.internal.BallotHow
+import com.memo.voting.internal.CancelKind
 import com.memo.voting.internal.CloseInput
 import com.memo.voting.internal.MotionInput
 import com.memo.voting.internal.NotCarried
@@ -28,6 +29,7 @@ import java.time.Duration
  *  - not carried, a motion saying REJECT writes REJECTED and one saying NO_DECISION writes nothing, so another vote follows;
  *  - an item not quorate closes only with the officer's override reason, and its decision is to be ratified;
  *  - the meeting does not end while a vote is open (409 `VOTE_OPEN`, the lead's decision on T3);
+ *  - a vote still prepared when the meeting ends is cancelled with it, "meeting ended" (the lead's decision on T4);
  *  - a ballot the secretary records for a member tells that member at once.
  */
 class VoteDecisionIT : VotingFixture() {
@@ -187,6 +189,20 @@ class VoteDecisionIT : VotingFixture() {
         assertThat(answer(end)).isEqualTo("409 VOTE_OPEN")
         asUser(secretary) { votes.cancel(vote.id, vote.version, "Taken at the next meeting") }
         assertThat(answer(end)).isEqualTo("ok")
+    }
+
+    @Test
+    fun `a vote still prepared when the meeting ends is cancelled with it`() {
+        val d = recusedDirector()
+        val vote = prepared(d.meeting.id, d.appetite)
+        asUser(secretary) { meeting(d.meeting.id).let { lifecycle.end(it.id, it.version) } }
+        val ended = voteRow(vote.id)
+        assertThat(ended.state to ended.cancel?.kind).isEqualTo(VoteState.CANCELLED to CancelKind.MEETING_ENDED)
+        assertThat(ended.cancel?.by).isEqualTo(secretary.id.value)
+        assertThat(voteAs(others[0], vote.id).cancelled?.kind).isEqualTo(CancelKind.MEETING_ENDED)
+        val cancelled = Audit.entries(tenant.id).single { it.action == "vote.cancelled" && it.objectId == vote.id.toString() }
+        assertThat(cancelled.canonical).contains("\"kind\":\"MEETING_ENDED\"", "\"from\":\"PREPARED\"")
+        assertThat(cancelled.actorId).isEqualTo(secretary.id.value.toString())
     }
 
     @Test

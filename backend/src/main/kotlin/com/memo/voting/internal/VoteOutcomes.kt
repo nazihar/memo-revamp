@@ -23,19 +23,26 @@ import java.util.UUID
  *    names nobody.
  */
 object VoteOutcomes {
-    /** [cast] counted under [rule] over the base of [electorate] (the seats eligible now, or in office, plus every seat that voted). */
+    /** An open ballot's [cast] counted by choice (a secret ballot's are counted from their seals: [SecretBallots.counts]). */
+    fun counts(cast: List<BallotRow>): Tally =
+        Tally(
+            votesFor = cast.count { it.choice == BallotChoice.FOR },
+            votesAgainst = cast.count { it.choice == BallotChoice.AGAINST },
+            votesAbstain = cast.count { it.choice == BallotChoice.ABSTAIN },
+        )
+
+    /**
+     * [counts] of the ballots [cast] evaluated under [rule] over the base of [electorate] (the seats eligible now, or in
+     * office, plus every seat that voted).
+     */
     fun tally(
         rule: PassRule,
         cast: List<BallotRow>,
+        counts: Tally,
         electorate: ItemElectorate,
     ): Pair<VoteTally, PassResult> {
+        require(counts.ballots() == cast.size) { "the counts are the ballots'" }
         val eligible = Eligibility.base(rule.base, electorate, cast.map { it.seatMemberId }.toSet())
-        val counts =
-            Tally(
-                votesFor = cast.count { it.choice == BallotChoice.FOR },
-                votesAgainst = cast.count { it.choice == BallotChoice.AGAINST },
-                votesAbstain = cast.count { it.choice == BallotChoice.ABSTAIN },
-            )
         val passed = PassRules.evaluate(rule, counts, eligible.size)
         val tally =
             VoteTally(

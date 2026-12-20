@@ -34,6 +34,7 @@ data class OnBehalfInput(
 class Ballots(
     private val scenes: VoteScenes,
     private val store: BallotStore,
+    private val secrets: SecretBallots,
     private val voters: ItemVoters,
     private val audit: VoteAudit,
     private val notifier: VoteNotifier,
@@ -61,7 +62,10 @@ class Ballots(
         val seat = standing.seat ?: throw NotEligibleException(checkNotNull(standing.reason))
         refuseIf(cast.any { it.seatMemberId == seat }, ALREADY_VOTED) { "A vote was cast for your seat." }
         if (scene.policy.voting.stepUpToVote) stepUp.require(window())
-        return insert(vote, BallotRow(voteId, seat, me, standing.forUserId, choice, now(), BallotHow.IN_APP, null, null, stepUp.provenAt()))
+        // A secret ballot keeps who voted in the open and how only sealed (T5); the row and its answer carry no choice.
+        val open = choice.takeUnless { vote.motion.secret }
+        val row = BallotRow(voteId, seat, me, standing.forUserId, open, now(), BallotHow.IN_APP, null, null, stepUp.provenAt())
+        return insert(vote, row, secrets.sealed(vote, seat, choice))
     }
 
     /**
@@ -102,9 +106,10 @@ class Ballots(
     private fun insert(
         vote: VoteRow,
         row: BallotRow,
+        sealed: ByteArray? = null,
     ): BallotRow {
         // The keys decide a race: another ballot for the seat or by the person committed meanwhile.
-        if (!store.insert(row)) throw RefusedException(ALREADY_VOTED, "A vote was cast for this seat.")
+        if (!store.insert(row, sealed)) throw RefusedException(ALREADY_VOTED, "A vote was cast for this seat.")
         audit.ballot(vote, row)
         return row
     }

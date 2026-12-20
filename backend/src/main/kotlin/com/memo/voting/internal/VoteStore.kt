@@ -116,17 +116,20 @@ class VoteStore(
                 .set(VOTING_VOTE.SECRET, motion.secret)
         }
 
-    /** Opens a prepared vote with [rule] (copied from the pinned type version). */
+    /** Opens a prepared vote with [rule] (copied from the pinned type version) and, for a secret ballot, its [key] (T5). */
     fun open(
         id: UUID,
         version: Long,
         rule: PassRule,
         by: UUID,
         at: Instant,
+        key: WrappedKey? = null,
     ): Boolean =
         update(id, version, VoteState.PREPARED) {
             it
                 .set(VOTING_VOTE.STATE, VoteState.OPEN.name)
+                .set(VOTING_VOTE.WRAPPED_KEY, key?.bytes)
+                .set(VOTING_VOTE.KEK_ID, key?.kekId)
                 .set(VOTING_VOTE.RULE, JSONB.jsonb(json.writeValueAsString(rule)))
                 .set(VOTING_VOTE.OPENED_BY, by)
                 .set(VOTING_VOTE.OPENED_AT, utc(at))
@@ -145,7 +148,7 @@ class VoteStore(
         decisionId: UUID? = null,
     ): Boolean =
         update(id, version, from) {
-            tallied(it.set(VOTING_VOTE.STATE, VoteState.CLOSED.name), result.tally)
+            keyCleared(tallied(it.set(VOTING_VOTE.STATE, VoteState.CLOSED.name), result.tally))
                 .set(VOTING_VOTE.RESULT, result.outcome.name)
                 .set(VOTING_VOTE.CASTING, result.casting?.name)
                 .set(VOTING_VOTE.CLOSED_BY, result.closedBy)
@@ -162,7 +165,7 @@ class VoteStore(
         snapshotId: UUID,
     ): Boolean =
         update(id, version, VoteState.OPEN) {
-            tallied(it.set(VOTING_VOTE.STATE, VoteState.AWAITING_CASTING_VOTE.name), tally)
+            keyCleared(tallied(it.set(VOTING_VOTE.STATE, VoteState.AWAITING_CASTING_VOTE.name), tally))
                 .set(VOTING_VOTE.SNAPSHOT_ID, snapshotId)
         }
 
@@ -174,8 +177,7 @@ class VoteStore(
         cancel: VoteCancel,
     ): Boolean =
         update(id, version, from) {
-            it
-                .set(VOTING_VOTE.STATE, VoteState.CANCELLED.name)
+            keyCleared(it.set(VOTING_VOTE.STATE, VoteState.CANCELLED.name))
                 .set(VOTING_VOTE.CANCEL_KIND, cancel.kind.name)
                 .set(VOTING_VOTE.CANCEL_REASON, cancel.reason)
                 .set(VOTING_VOTE.CANCELLED_FOR, cancel.declarant)
@@ -258,8 +260,13 @@ private fun voteRow(
         tally = tally,
         snapshotId = r.snapshotId,
         decisionId = r.decisionId,
+        key = r.wrappedKey?.let { WrappedKey(it, checkNotNull(r.kekId) { "a wrapped key has its KEK (the table's check)" }) },
     )
 }
+
+/** A secret ballot's key cleared (T5): its ballots were counted, or the vote cancelled. Nothing for an open ballot. */
+private fun keyCleared(step: org.jooq.UpdateSetMoreStep<VotingVoteRecord>): org.jooq.UpdateSetMoreStep<VotingVoteRecord> =
+    step.set(VOTING_VOTE.WRAPPED_KEY, null as ByteArray?).set(VOTING_VOTE.KEK_ID, null as String?)
 
 /** The tally's columns, set together (the table's check): on a tie waiting for the chair, and at close. */
 private fun tally(r: VotingVoteRecord): VoteTally? =

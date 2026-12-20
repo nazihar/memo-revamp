@@ -29,6 +29,7 @@ import java.util.UUID
 @Tag(name = "voting")
 class BallotsController(
     private val ballots: Ballots,
+    private val votes: VoteStore,
     private val transactions: TenantTransactions,
     private val idempotency: Idempotency,
     private val limiter: RateLimiter,
@@ -42,7 +43,7 @@ class BallotsController(
         @RequestHeader("Idempotency-Key") key: String,
         @RequestBody body: BallotRequest,
     ): ResponseEntity<BallotResponse> =
-        created(write("voting.ballot.cast", key, "$voteId\n${json.writeValueAsString(body)}") { ballots.cast(voteId, body.choice) })
+        created(write("voting.ballot.cast", key, voteId, json.writeValueAsString(body)) { ballots.cast(voteId, body.choice) })
 
     @PostMapping("/api/v1/votes/{voteId}/ballots/on-behalf")
     @SignedIn
@@ -56,19 +57,27 @@ class BallotsController(
         @RequestBody body: OnBehalfRequest,
     ): ResponseEntity<BallotResponse> =
         created(
-            write("voting.ballot.on_behalf", key, "$voteId\n${json.writeValueAsString(body)}") { ballots.onBehalf(voteId, body.input()) },
+            write("voting.ballot.on_behalf", key, voteId, json.writeValueAsString(body)) { ballots.onBehalf(voteId, body.input()) },
         )
 
-    /** Runs [work] once per key; the answer keeps the choice (an open ballot's) and when it was cast, so a replay repeats it. */
+    /**
+     * Runs [work] once per key; the answer keeps the choice (an open ballot's) and when it was cast, so a replay repeats it.
+     * A secret ballot's key row holds neither its choice nor a hash over it (threat I3: three choices hash to three values
+     * anyone could compute): its fingerprint is the person and the vote alone, so a repeat with the same key replays "cast"
+     * whatever its body.
+     */
     private fun write(
         operation: String,
         key: String,
-        request: String,
+        voteId: UUID,
+        body: String,
         work: () -> BallotRow,
     ): BallotResponse {
         actorOrNull()?.let { limiter.consume(RateLimit.AGENDA_WRITE_PER_USER, "${TenantContext.current()}:$it") }
         val answer =
             transactions.inTenant(TenantContext.current()) {
+                val secret = votes.find(voteId)?.motion?.secret == true
+                val request = if (secret) "$voteId\nsecret" else "$voteId\n$body"
                 idempotency.once(operation, key, fingerprint(request)) {
                     val row = work()
                     "${row.choice?.name.orEmpty()}|${row.castAt}"

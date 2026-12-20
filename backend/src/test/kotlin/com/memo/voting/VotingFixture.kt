@@ -10,6 +10,9 @@ import com.memo.common.web.IdempotencyKeyReusedException
 import com.memo.common.web.RefusedException
 import com.memo.common.web.StepUpRequiredException
 import com.memo.forum.OutcomeKind
+import com.memo.forum.QuorumOverride
+import com.memo.forum.SecretBallot
+import com.memo.forum.TieRule
 import com.memo.identity.UserAccount
 import com.memo.identity.session.Factor
 import com.memo.identity.session.MemoAuthentication
@@ -30,6 +33,7 @@ import com.memo.voting.internal.BallotsController
 import com.memo.voting.internal.CastingVotes
 import com.memo.voting.internal.CloseInput
 import com.memo.voting.internal.MotionInput
+import com.memo.voting.internal.NotCarried
 import com.memo.voting.internal.NotEligibleException
 import com.memo.voting.internal.VoteClosing
 import com.memo.voting.internal.VoteNotFoundException
@@ -68,6 +72,24 @@ abstract class VotingFixture : DecisionFixture() {
     @Autowired lateinit var castingVotes: CastingVotes
 
     fun motion(text: String = MOTION) = MotionInput(text, OutcomeKind.APPROVED)
+
+    /** A secret ballot on [text] (T5): the committee's type must allow it ([allowSecretBallots]). */
+    fun secretMotion(
+        text: String = MOTION,
+        notCarried: NotCarried = NotCarried.NO_DECISION,
+    ) = MotionInput(text, OutcomeKind.APPROVED, notCarried = notCarried, secret = true)
+
+    /**
+     * Publishes version 2 of the committee's type allowing secret ballots (T5; NEVER by default) and the quorum override,
+     * with [tie] as the meeting rule's tie.
+     */
+    fun allowSecretBallots(tie: TieRule = TieRule.NOT_CARRIED) =
+        publishType {
+            it.copy(
+                voting = it.voting.copy(secretBallot = SecretBallot.ALLOWED, meeting = it.voting.meeting.copy(tie = tie)),
+                meetings = it.meetings.copy(quorumOverride = QuorumOverride.WITH_REASON),
+            )
+        }
 
     /** A vote prepared on [item] by the secretary. */
     fun prepared(

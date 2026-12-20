@@ -1,0 +1,291 @@
+# E04 Annotations — design
+
+> Step 3 of `AGENTS.md §5`. Decision: ADR-0081 (`docs/adr/0081-book-annotations.md`, proposed). Research: `research.md`.
+>
+> **What this builds on:**
+> - E01 and E02 as built: `book`, `book_entry`, `book_copy`, `BookAccess.servesCopy`/`within`, `BookSources.readers`/`viewOf`, `CopyStamper` (a copy's pages are its book's pages).
+> - E03 as planned: `MemberBookController`, `MyBookReads`, the copy's items map, `DocPages` in the lazy viewer chunk, the search panel, the raster print with its `prints` record, the download.
+>
+> **Out of scope:**
+> - offline and the merge client (6b uses the operations and the feed built here);
+> - annotations in review rooms (E09 adds an anchor kind) and director mode's screens (E08);
+> - replies or threads on shared notes;
+> - search over notes (never);
+> - text underline and strike-out (only highlight, note and ink).
+
+## 1. Domain model
+
+### 1.1 Terms
+- **Annotation:** one person's mark in a meeting's book. Its **type** is one of:
+  - `HIGHLIGHT`: rectangles over text, with an optional `quote` and an optional note text;
+  - `NOTE`: a point with text;
+  - `INK`: strokes.
+  - Every type has a colour from a fixed palette: YELLOW, GREEN, BLUE, PINK, RED, BLACK. Highlights cannot be BLACK.
+- **Geometry:** integers 0–10,000 in the page as shown, after the crop box and `/Rotate` are applied. The origin is the top left and y runs down (ADR-0081).
+  - Highlight rectangles: `[x, y, w, h]`, at most 200.
+  - Note point: `[x, y]`.
+  - Strokes: `{width, points: [x0, y0, x1, y1, …]}`, at most 200 strokes and 4,000 points each. The width is in the same unit (5–500).
+  - The whole body is at most 64 KiB.
+- **Anchor.** It is resolved by the server from the copy and the book page the client names, using that copy's `book_entry` rows. It never changes.
+  - **PAPER:** `(itemId, paperId, fileVersionId, paperPage)`, for a page inside a PAPER entry.
+  - **BOOK_PAGE:** `(bookId, page)`, for cover, contents, divider, placeholder and unavailable pages.
+  - Both kinds keep `madeOnBookId` and `madeOnPage`, for the "earlier version" list.
+- **Placement in a copy** (the carry-forward):
+  - A PAPER anchor is placed in a copy whose book has a PAPER entry with the same `fileVersionId`. Matching `(itemId, paperId)` is preferred, then `paperId`. Its page there is `entry.firstPage + paperPage − 1`.
+  - A BOOK_PAGE anchor is placed only in a copy of the same book.
+  - Anything not placed in the reader's current copy is **on an earlier version**.
+  - Nothing is copied or migrated when a new version arrives.
+- **Audience** (sharing): `{members: [userId…] (≤ 50), secretary: bool}`. Empty means private, which is the default. `secretary` means the meeting's secretaries in office, resolved whenever it is read.
+- **Operation:** an append-only change to one annotation.
+  - Its kind is CREATE, UPDATE (colour, geometry, text, quote), SHARE (sets the whole audience) or DELETE.
+  - The client gives it an `opId` (UUIDv7), a Lamport `clock` and a `device` id.
+  - The **fold** orders an annotation's operations by `(clock, device, opId)`. Per field, the last writer wins. DELETE is final, and later operations are ignored. Type and anchor come from CREATE.
+  - The server keeps the folded state as the `annotation` row. When an operation arrives out of order, it folds again (at most 1,000 operations per annotation).
+
+### 1.2 Invariants
+1. **Only the author changes an annotation.** An operation on someone else's annotation answers 404.
+2. **The author sees their annotation only while its anchor is within their view now.**
+   - PAPER: the item is FULL and not recused, and the paper is readable (`Visibility`).
+   - BOOK_PAGE: that book's copy is still served to them (`servesCopy`).
+   - Otherwise it is hidden entirely, not even listed under "earlier version" (ADR-0062).
+3. **A recipient sees a shared annotation only when all of these hold** (shared ones follow recusal, both ways):
+   - it is not deleted, and it is shared with them by name, or with the secretary while they are a secretary in office;
+   - its anchor is PAPER and is placed in the recipient's **current** copy;
+   - the author is still a reader of the meeting and is not recused from the anchor's item.
+4. **BOOK_PAGE annotations cannot be shared** (422 `NOT_SHAREABLE`). Generated pages differ by view.
+5. **No one else reads annotations:** no endpoint takes another user's id; officers' previews ("as") never include them; `forums.manage`, administrators, operators and break-glass have no path. The `search` module never reads them (an arch test).
+6. **Content never leaves the annotation tables** except to the author and recipients, and in the author's export and print. Text, quote and geometry are never in logs, audit details, notices or job payloads: ids and counts only.
+7. **Recipients are readers when shared:** each named member is in `BookSources.readers(meetingId)` and is not the author, else 422 `NOT_A_READER`.
+8. **Determinism:** the same set of operations folds to the same state in any order of arrival (property test). An `opId` sent again with the same body is DUPLICATE; with a different body it is REJECTED `OP_CONFLICT`.
+
+### 1.3 Lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> Private: CREATE (copy served, page in copy)
+  Private --> Private: UPDATE
+  Private --> Shared: SHARE (non-empty, PAPER anchor)
+  Shared --> Shared: UPDATE / SHARE (audience changed)
+  Shared --> Private: SHARE (empty) = withdraw
+  Private --> Deleted: DELETE
+  Shared --> Deleted: DELETE
+  Deleted --> [*]
+```
+
+Forbidden:
+- anything after Deleted (the operation is ignored);
+- SHARE on a BOOK_PAGE annotation;
+- CREATE on a copy not served to the author, or on a page outside it;
+- UPDATE of the type or the anchor;
+- any operation by someone other than the author.
+
+Being placed or "on an earlier version", and being visible to a recipient, are computed when read. They are not states.
+
+### 1.4 ERD (`book/V3__annotations.sql`, expand only)
+
+```mermaid
+erDiagram
+  book_meeting ||--o{ annotation_log : "per author"
+  annotation_log ||--o{ annotation_op : "seq"
+  annotation ||--|{ annotation_op : ""
+  annotation ||--o{ annotation_recipient : "named members"
+  book ||--o{ annotation : "made on / BOOK_PAGE anchor"
+  annotation_log {
+    uuid tenant_id PK
+    uuid meeting_id PK
+    uuid user_id PK
+    bigint op_seq
+    int annotations
+  }
+  annotation {
+    uuid tenant_id PK
+    uuid id PK
+    uuid meeting_id
+    uuid user_id
+    text type
+    text anchor_kind
+    uuid made_on_book_id
+    int made_on_page
+    uuid item_id
+    uuid paper_id
+    uuid file_version_id
+    int paper_page
+    jsonb body
+    boolean share_secretary
+    boolean shared
+    timestamptz deleted_at
+    bigint clock
+    uuid device
+    timestamptz created_at
+    timestamptz updated_at
+    bigint version
+  }
+  annotation_op {
+    uuid tenant_id PK
+    uuid id PK
+    uuid annotation_id
+    uuid meeting_id
+    uuid user_id
+    bigint seq
+    text kind
+    bigint clock
+    uuid device
+    jsonb payload
+    text body_sha256
+    timestamptz received_at
+  }
+  annotation_recipient {
+    uuid tenant_id PK
+    uuid annotation_id PK
+    uuid user_id PK
+    timestamptz since
+  }
+```
+
+- **`annotation_log`:**
+  - one row per author and meeting;
+  - `op_seq` is the author's feed position, taken with `FOR UPDATE` (gapless, so 6b's cursor never skips);
+  - `annotations` counts live annotations (limit 5,000).
+- **`annotation_op`:**
+  - INSERT only;
+  - unique on `(tenant_id, meeting_id, user_id, seq)`;
+  - `body_sha256` is for the duplicate check;
+  - `payload` may be set to null once, only when the annotation is deleted (Q2, guard trigger).
+- **`annotation`:**
+  - the folded state, updated only by the fold;
+  - its guard: id, meeting, user, type and anchor never change, the version moves by one, and nothing changes once deleted;
+  - no DELETE grant;
+  - indexes `(tenant_id, meeting_id, user_id)`, `(tenant_id, meeting_id, file_version_id) WHERE shared`, `(tenant_id, made_on_book_id)`.
+- **`annotation_recipient`:**
+  - the derived index of the named members;
+  - rewritten by SHARE. This is the one table with a DELETE grant, because it is derived and the operations are the history.
+  - Index `(tenant_id, user_id, annotation_id)`.
+- **RLS ENABLE + FORCE** on all four tables with the house policy. The foreign keys are composite with `tenant_id`, and each is indexed.
+
+## 2. Modules and events
+- **In `book`, package `com.memo.book.annotate`:**
+  - `AnnotationController` (new; `MemberBookController` stays within detekt);
+  - `AnnotationOps` (validate, resolve anchor, append, fold);
+  - `AnnotationFold` (pure);
+  - `AnnotationReads` (the copy's list, placement, shared);
+  - `AnnotationAccess` (invariants 2–3);
+  - `AnnotationExport` (PDFBox);
+  - `AnnotationNotices`.
+  - The reason for living in `book`: anchors are `book_entry` and copy rules, and a separate module would need most of `book`'s internals published.
+- **Uses:**
+  - `BookSources.readers`/`viewOf`/`actorView`;
+  - a new `BookSources.secretaries(meetingId)` (the secretaries in office) if no such reader exists;
+  - E03's `MyBookReads` for "current copy";
+  - `FileContents` for export.
+- **Events:** `AnnotationShared(tenantId, meetingId, annotationIds, authorId, newRecipientIds, secretary)` is published in the transaction. `AnnotationNotices` sends `BOOK_NOTES_SHARED` to each new recipient, once per request. There is no event for edits.
+- **Tests:** `PaperAccessArchTest` gains "only `book.annotate` reads the annotation tables, and `search` never depends on it".
+
+## 3. API
+Base `/api/v1/meetings/{meetingId}/book`, as E03:
+- Problem Details;
+- 404 for a meeting the caller does not see;
+- `Cache-Control: no-store` on every answer;
+- the contract is regenerated in T2–T4.
+
+| Endpoint | Who | Answer | Budget |
+|---|---|---|---|
+| `GET …/annotations?copy={copyId}` | Owner of the copy, while `servesCopy` | `{mine[] {id, type, page, colour, body, audience, updatedAt}, shared[] {id, type, page, colour, body, author {id, name}, updatedAt}, elsewhere[] {id, type, colour, text?, quote?, madeOnRevision, itemNumber?}}`. `mine` and `shared` are placed in this copy (page given). `elsewhere` is the caller's visible annotations not placed in it (invariant 2). On an earlier copy, `shared` is empty. | p95 < 150 ms with 2,000 own and 500 shared |
+| `POST …/annotations/ops` `{ops[] ≤ 100}` | Any reader, on their own annotations | `{results[] {opId, status: APPLIED \| DUPLICATE \| REJECTED, code?}, annotations[] (folded state of those touched, placed in `copyId` when the batch names one)}`. One transaction; each operation stands alone. Codes: `COPY_NOT_SERVED`, `PAGE_RANGE`, `UNKNOWN_ANNOTATION`, `OP_CONFLICT`, `CLOCK` (≤ CREATE's), `NOT_SHAREABLE`, `NOT_A_READER`, `TOO_MANY` (5,000), `BODY` (shape or limits). 422 for a malformed batch. `opId` is the idempotency key. Rate limit `ANNOTATION_OPS_PER_USER` 120 batches a minute. | p95 < 300 ms for 100 operations |
+| `GET …/annotations/ops?after={seq}&limit≤500` | The author | `{ops[] {seq, opId, annotationId, kind, clock, device, payload?}, next?}`: the author's feed for 6b. Operations of hidden annotations (invariant 2) are left out until they are visible again. | p95 < 200 ms for 500 |
+| `GET …/annotations/recipients` | Any reader | `{members[] {userId, name}, secretary: bool}`: the meeting's readers but the caller. `secretary` is true when the meeting has one in office. | < 100 ms |
+| `GET …/book/copies/{copyId}/annotated` | The owner. Current copy only; policy `PRINT_AND_DOWNLOAD` (ADR-0080) | The copy with the caller's placed annotations as PDF annotations. Fixed name `board-book-revision-{n}-notes.pdf`. 403 `DOWNLOAD_NOT_ALLOWED`. Rate limit `ANNOTATION_EXPORT_PER_USER` 10 an hour. Q1 decides whether it streams or runs as a job. | first byte < 3 s at 1,500 pages and 1,000 annotations |
+| `POST …/book/copies/{copyId}/prints` (E03, extended) | As E03 | Adds `withNotes: bool` to the request and the audit | as E03 |
+
+### 3.1 Authorisation matrix (new cells)
+| Caller | list (own copy) | ops on own | ops on others' | feed | recipients | share to | see shared | annotated export |
+|---|---|---|---|---|---|---|---|---|
+| Member, guest, item attendee in the audience | ✓ | ✓ | 404 | ✓ own | ✓ | readers, secretary | when invariant 3 holds | by policy (else 403) |
+| Member recused from item X | ✓ (X's hidden) | ✓ (X's hidden) | 404 | ✓ (X's left out) | ✓ | ✓ (not on X: their copy has no X pages) | not on X; their shares on X hidden from others | by policy |
+| Secretary in office | ✓ | ✓ | 404 | ✓ | ✓ | ✓ | named or "secretary", invariant 3 | by policy |
+| Chair, `forums.manage`, officer previewing "as" | as a reader if one; never someone else's | — | 404 | own only | as reader | as reader | as reader | as reader |
+| `forum.read` without a seat, outsider, tenant administrator, operator | 404 | 404 | 404 | 404 | 404 | — | — | 404 |
+| Another tenant | 404 | 404 | 404 | 404 | 404 | — | — | 404 |
+
+### 3.2 Audit events (ids and counts only)
+- `book.annotations.changed`: one per ops batch, with the meeting, the counts by kind and type, and the rejected count. No page, anchor, text or geometry.
+- `book.annotation.shared`: annotation id, recipient ids added and removed, the secretary flag. A withdrawal is the same event with recipients removed.
+- `book.annotations.exported`: copy, code, the count of annotations, bytes.
+- `book.copy.printed` (E03): gains `withNotes`.
+
+### 3.3 Migrations
+- `book/V3__annotations.sql`: four new tables, guards and grants. Expand only.
+- No change to E01–E03 tables. E03's `prints` request gains an optional field, so it stays compatible.
+
+## 4. Behaviour
+- **Creating:**
+  - The client sends CREATE with `{copyId, page, type, colour, geometry, text?, quote?}`.
+  - The server checks that the copy is the author's and served, and that the page is in it. It resolves the anchor from `book_entry` (the entry whose range holds the page).
+  - It appends the operation with the next `op_seq` and folds.
+- **Reading a copy:**
+  - Read the caller's annotations for the meeting (one statement) and the copy's PAPER entries (one statement).
+  - Place by `fileVersionId`, then filter by the caller's `Visibility` (one statement, `viewOf`).
+  - Shared: annotations with `shared` on this book's file versions whose recipient row names the caller, or `share_secretary` when the caller is a secretary. Filter the authors by readers and recusal. Names come from the directory. At most 6 statements.
+- **Withdrawing:** SHARE with fewer members or an empty audience. It takes effect for recipients at their next read (the viewer asks again every 60 s with `mine`).
+- **Deleting:** DELETE. The row keeps `deleted_at`; the payloads are cleared as Q2 decides.
+- **Export:**
+  - Load the copy in file-backed PDFBox. For each placed annotation, map the geometry to user space from that page's crop box and `/Rotate` (formula in ADR-0081), then add:
+    - a Highlight with QuadPoints in Z order, plus a Popup when it has text;
+    - an Ink with InkList and a border width;
+    - a Text (sticky note) with its Popup.
+  - Highlight and Ink get `constructAppearances`. Write with `saveIncremental`, so the copy's bytes and its watermark are untouched.
+- **Print with notes** (web, E03's raster print): the annotation layer is drawn into each page image. Notes become numbered markers, and a final "My notes" page lists their texts. `withNotes` is recorded.
+- **Limits:**
+  - 5,000 live annotations per author and meeting;
+  - 1,000 operations per annotation;
+  - 100 operations a batch;
+  - body 64 KiB, text 4,000 characters, quote 1,000.
+
+## 5. Performance budgets
+| What | Budget | How |
+|---|---|---|
+| List for a copy | p95 < 150 ms (2,000 own, 500 shared, 60 readers) | ≤ 6 statements: annotations by `(tenant, meeting, user)`, entries by `(tenant, book)`, shared by `(tenant, meeting, file_version_id) WHERE shared` joined to recipients, `viewOf`, readers, names |
+| Ops batch of 100 | p95 < 300 ms | one `FOR UPDATE` on `annotation_log`, set-based insert of the operations, the fold per touched annotation in memory, a batch update |
+| Feed of 500 | p95 < 200 ms | keyset on `(tenant, meeting, user, seq)` |
+| Export at 1,500 pages, 1,000 annotations | first byte < 3 s, under 128 MiB of heap | file-backed PDFBox, incremental save; measured in T4 |
+| Web | First-route JS unchanged | the annotation layer and its panels live in a lazy chunk of their own, loaded with the viewer |
+
+No new background job unless Q1 chooses one.
+
+## 6. Screens (boards first: the owner reviews T1's boards before T5 and T6)
+The boards are drawn in T1 on E03's `BookViewer`/`BookViewerPhone`, as new tweaks.
+- **A1. Tools in the viewer's bar:** Read (default), Highlight, Note, Draw, and a colour choice.
+  - Selecting text in Read shows a small bar: "Highlight", "Highlight and add a note".
+  - Draw is pen, mouse or finger, with "Done" and "Undo last stroke". 44 px targets.
+- **A2. On the page:**
+  - highlights in their colour;
+  - a note's marker, which opens its text in a popover with Edit, Share, Delete;
+  - ink;
+  - shared notes from others in a dashed outline with the author's initials, read-only;
+  - a page's marks are drawn only when the page is near the screen.
+- **A3. The Notes panel** (a fourth side panel beside Bookmarks, What changed and Search):
+  - "On this version", by page;
+  - "Shared with me", by author;
+  - "On an earlier version", with the revision and "Open that version" when it is still served;
+  - each row jumps to its page;
+  - a "Show notes shared with me" switch (a preference in `preferences.ts`).
+- **A4. Share dialog:**
+  - "Who can see this note": the readers as a checkable list, and "The secretary";
+  - "Only you can see this note until you share it.";
+  - "Shared with Ana Silva and the secretary." with "Stop sharing";
+  - "Notes on cover and contents pages cannot be shared.";
+  - "If you declare an interest in this item, the people you shared it with stop seeing it."
+- **A5. Keyboard path** (overview §5):
+  - a search result offers "Highlight this";
+  - "Add a note to this page" from the page's menu places the note at the page's top right, and it can be moved with the arrow keys once selected;
+  - every annotation is reachable from the Notes panel;
+  - Draw needs a pointer, which is the essential exception (WCAG 2.5.7). Its alternative is a note.
+- **A6. Print and export:**
+  - E03's print dialog gains "Include my notes";
+  - "Download with my notes" sits beside Download (only `PRINT_AND_DOWNLOAD`);
+  - a notice for shared notes: "{name} shared notes with you on the board book for {committee}", linking to `/meetings/{id}?copy=mine&panel=notes`.
+- **A7. States:**
+  - none yet: "Select text to highlight it, or choose Note or Draw.";
+  - saving offline: "Not saved yet. We will keep trying." (a retry queue in memory, with no Web Storage of content);
+  - a rejected operation: "This note could not be saved: the page is no longer in your book.";
+  - phones: the Notes panel is a bottom sheet, and the tools sit in the ⋯ menu.
+- **Kit:** the existing kit; en and ar (marks mirror nothing; geometry is the page's); polite announcements ("Highlight added on page 42", "Note shared with 2 people").

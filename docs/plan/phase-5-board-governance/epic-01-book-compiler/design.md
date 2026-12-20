@@ -160,6 +160,7 @@ erDiagram
      - the outline: Cover, Contents, sections, items, papers, then the paper's own bookmarks (depth ≤ 2, ≤ 200 per paper; destinations to other files dropped);
      - page labels, `PageMode.USE_OUTLINES`, metadata (title = label, no names);
      - saved with object streams.
+     - As built (T1, `book/compile/`): `PaperSanitiser` (once per version, to a spool file), `BookAssembler` (layout and contents) and `BookBinder` (import, outline, stamp, save). The contents is drawn, then drawn again if its own length moved the numbers. Page labels are decimal from 1, as the stamps. The cover names the revision the book is first built for, which is an input of the assembler and not part of the plan. The progress callback gets the pages bound at least every 100 pages during binding; text extraction comes after it.
   5. Extract text per page into `book.text`.
   6. Store both through `GeneratedFiles` (idempotency key `book:{bookId}`).
   7. In one transaction: the guarded update COMPILING → READY (`WHERE id AND state='COMPILING' AND version`), the entries, `BookReady`, and the audit.
@@ -171,14 +172,21 @@ erDiagram
 
 ### 3.3 Sanitiser and limits
 - **Removed:** catalog `OpenAction`, `AA`, `Names/JavaScript`, `Names/EmbeddedFiles`, `AcroForm` (with widget annotations) and XFA. On pages and annotations: `AA`.
+  - As built (T1), by allow-list: the sanitised paper's catalog keeps only `Type`, `Pages`, `Version`, `Lang` and the rebuilt outline; a page keeps only the keys that draw it (`Resources`, the boxes, `Rotate`, `Contents`, `Annots`, `Group`, `UserUnit`, `Type`, `Parent`). The document information is emptied.
+  - Forms are dropped, not flattened, so a filled-in form paper loses its field values in the book (the agenda's own copy keeps them).
 - **Annotations:** keep links with a URI (http, https or mailto) or a destination in the same paper, and markup annotations. Drop every other action (Launch, GoToR, GoToE, ImportData, SubmitForm, ResetForm, JavaScript, Rendition, Sound, Movie) and FileAttachment, Sound, Movie, Screen, RichMedia and 3D annotations.
+  - As built (T1): a kept URI link gets a fresh action (no `/Next` chain); a kept inner link gets an explicit page destination (named destinations resolved first), and the binder points it at the book's copy of the page. Markup is an allow-list of subtypes (Text, FreeText, Line, Square, Circle, Polygon, PolyLine, Highlight, Underline, Squiggly, StrikeOut, Stamp, Caret, Ink); kept annotations lose `A`, `AA`, `P`, `Popup`, `IRT`, `StructParent` and `PA`.
+  - The paper's own bookmarks are rebuilt from titles and pages only (≤ 200, depth ≤ 2; a bookmark without a page takes its first child's), so cycles and actions in a hostile outline go.
 - **Could not be included:** an encrypted, unreadable or over-time paper, and a rendition FAILED or NOT_POSSIBLE, become a "could not be included — open it from the agenda" page, counted in `unavailable_papers`.
+  - As built (T1), the reasons are `MISSING` (no PDF), `ENCRYPTED`, `UNREADABLE` (truncated, malformed, no pages, or any parser failure), `PAGES_DIFFER` (the file's page count is not the plan's, when the plan knows it) and `TIME_LIMIT`. A truncated file that PDFBox can still repair is caught by `PAGES_DIFFER`.
 - **Limits:**
   - 3,000 pages per book (a tenant setting, 500–5,000);
   - 30 s to open and sanitise a paper;
   - 15 min per book;
   - 2 GiB of spool per run.
+  - At most 500 annotations kept on a page (T1).
   - An overrun is FAILED with `TOO_MANY_PAGES`, `TIME_LIMIT` or `SPOOL_FULL`.
+  - The time limits are checked between pages (PDFBox cannot be interrupted), so one pathological page can overrun them; the spool cap and the per-node semaphore bound the damage.
 - **Deployment:** the backend's temp directory needs room. The Helm chart and Compose get a 4 GiB `emptyDir` or volume at `java.io.tmpdir`; the runbook says to put it on an encrypted disk.
 
 ## 4. API (officers in E01)

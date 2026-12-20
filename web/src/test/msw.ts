@@ -13,6 +13,7 @@ import type {
   LateRequestsResponse,
   NotificationPage,
   PasswordRules,
+  SigningStatusView,
   SavedSearchView,
   MyAccess,
   MyActionsQuery,
@@ -273,8 +274,14 @@ export const inboxSummaryHandler = (body: Partial<InboxSummary> = {}) =>
 export const passwordRulesHandler = (body: PasswordRules = { minLength: 12, maxLength: 128 }) =>
   http.get(`${API_ORIGIN}/api/v1/auth/password-rules`, () => HttpResponse.json<PasswordRules>(body))
 
+/** Signing (Phase 5 E06): switched off unless a test switches it on, so no signature part shows. */
+export const signingStatusHandler = (
+  body: SigningStatusView = { enabled: false, provider: 'NONE', level: 'PADES_B_B', anchors: [] },
+) => http.get(`${API_ORIGIN}/api/v1/signatures/status`, () => HttpResponse.json<SigningStatusView>(body))
+
 export const server = setupServer(
   passwordRulesHandler(),
+  signingStatusHandler(),
   ...homeReadsHandlers(),
   myTasksHandler(),
   myMemosHandler(),

@@ -81,6 +81,18 @@ export const fmm = defineMessages({
   warnings: { id: 'forumMinutes.template.warnings', defaultMessage: 'Worth changing' },
   refusals: { id: 'forumMinutes.template.refusals', defaultMessage: 'The file was refused' },
   copied: { id: 'forumMinutes.template.copied', defaultMessage: 'Tag copied.' },
+  // Phase 5 E06 T5 (flow S6): who signs the record and the extracts.
+  signatures: { id: 'forumMinutes.signing', defaultMessage: 'Signatures' },
+  signingLead: {
+    id: 'forumMinutes.signing.lead',
+    defaultMessage: 'Who signs digitally once the record or an extract is made. Leave a list empty for no signatures.',
+  },
+  signingOff: { id: 'forumMinutes.signing.off', defaultMessage: 'Signing is switched off on this installation.' },
+  signingMinutes: { id: 'forumMinutes.signing.minutes', defaultMessage: 'Who signs the minutes' },
+  signingExtracts: { id: 'forumMinutes.signing.extracts', defaultMessage: 'Who signs resolution extracts' },
+  signingChair: { id: 'forumMinutes.signing.chair', defaultMessage: 'Chair' },
+  signingSecretary: { id: 'forumMinutes.signing.secretary', defaultMessage: 'Secretary' },
+  signingIssuer: { id: 'forumMinutes.signing.issuer', defaultMessage: 'The secretary who issues it' },
 })
 
 export const fmmv = defineMessages<{

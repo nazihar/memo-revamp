@@ -42,3 +42,12 @@ Written 2026-12-20 by the book lane's planner on `phase5/book`. The plan gate is
 - db-scheduler 17.x (2026-11) is a new major with starter changes, and we are on 16.12.0. Renovate should bring it, and it needs its own upgrade check.
 - pdfjs-dist 6.5.438 is out. E03 decides whether to take it.
 - The first page under 2 s (P2) is E03's measurement with the real viewer. E01 only guarantees the file layout (≤ 8 range requests at 1,500 pages).
+
+## The lead's decisions (2026-12-20, delegated gate)
+All five open questions are decided as recommended:
+1. Books are stored without the malware scan, through a path only for system-made files (as renditions are); ADR-0029's "no switch to skip scanning" is narrowed to uploads in its amendment. The owner is told.
+2. A view's book is kept across revisions while its content is unchanged; its cover names the revision it was first built for.
+3. One placeholder wording for every reason.
+4. No book of the draft before publishing in E01.
+5. A page cap of 3,000 per book, a tenant setting (500–5,000).
+No qpdf and no new dependency (research R1: linearising made the first page slower in PDF.js 6.4.299).

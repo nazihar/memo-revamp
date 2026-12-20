@@ -228,9 +228,11 @@ jobs:
   # text extracted in a JVM with -Xmx384m (under 15 s and 45 s, live heap under 256 MiB), then page 1 of each book in the
   # viewer's PDF.js within 8 range requests and 1 MB. Then (E01 T3, BookVolumeIT) the same papers uploaded through the
   # pipeline into SeaweedFS and the agenda published with the jobs on: the first book READY within 60 s (500 pages) and
-  # 180 s (1,500), and four views of 1,500 pages within twice the first book.
+  # 180 s (1,500), and four views of 1,500 pages within twice the first book. Then (E02 T1, CopyVolumeTest) the 1,500-page
+  # book stamped as one member's copy in a JVM with -Xmx384m (under 15 s, live heap under 128 MiB, within 1.1 × the
+  # book's size), and as 15 members' copies two at a time (recorded).
   book-volume:
-    name: Board book volume (500 and 1,500 pages, heap, PDF.js page 1, compile with storage)
+    name: Board book volume (500 and 1,500 pages, heap, PDF.js page 1, compile with storage, copies)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -249,6 +251,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile --filter web
       - run: ./gradlew :backend:test --tests 'com.memo.book.compile.BookVolumeTest' -PbookVolume=true --console=plain
+      - run: ./gradlew :backend:test --tests 'com.memo.book.copy.CopyVolumeTest' -PbookVolume=true --console=plain
       - run: ./gradlew :backend:test --tests 'com.memo.book.BookVolumeIT' -PbookVolume=true --console=plain
       - run: node perf/book/first-page.mjs backend/build/book-volume/book-500.pdf backend/build/book-volume/book-1500.pdf
       - if: always()

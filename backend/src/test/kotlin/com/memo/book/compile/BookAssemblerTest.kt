@@ -3,7 +3,7 @@ package com.memo.book.compile
 import com.memo.book.compile.BookFixtures.assembler
 import com.memo.book.compile.BookFixtures.cover
 import com.memo.book.compile.BookFixtures.id
-import com.memo.book.compile.BookFixtures.paper
+import com.memo.book.compile.BookFixtures.ready
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.bind
 import io.kotest.property.arbitrary.boolean
@@ -17,8 +17,6 @@ import kotlinx.coroutines.runBlocking
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PageMode
-import org.apache.pdfbox.pdmodel.encryption.AccessPermission
-import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPageDestination
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineNode
@@ -45,7 +43,7 @@ class BookAssemblerTest {
 
     @Test
     fun `a plan becomes a book with its parts in order, stamped, with contents, outline and labels`() {
-        val (plan, papers) = acceptancePlan()
+        val (plan, papers) = BookFixtures.acceptancePlan(dir)
         val progress = mutableListOf<Int>()
         val out = dir.resolve("book.pdf")
         val book = assembler.assemble(BookInput(plan, builtForRevision = 2, papers = papers, progress = { progress += it }), out)
@@ -99,7 +97,7 @@ class BookAssemblerTest {
                                 val planned =
                                     line.papers.map { (pages, available) ->
                                         val paper = PlanPaper(id(++next), id(++next), "Paper $next", pages)
-                                        if (available) papers[paper.fileVersionId] = ready("r$next", pages, "Paper $next")
+                                        if (available) papers[paper.fileVersionId] = ready(dir, "r$next", pages, "Paper $next")
                                         paper
                                     }
                                 PlanItem(id(++next), "$s.$n", "Item $s.$n", planned)
@@ -126,7 +124,7 @@ class BookAssemblerTest {
     fun `a book over the page cap fails as TOO_MANY_PAGES, and one over its time as TIME_LIMIT`() {
         val paper = PlanPaper(id(1), id(2), "Annual report", 501)
         val plan = BookPlan(cover, listOf(PlanSection(id(3), "Reports", false, listOf(PlanItem(id(4), "1", "Annual", listOf(paper))))))
-        val papers = mapOf(paper.fileVersionId to ready("long", 501, "Annual"))
+        val papers = mapOf(paper.fileVersionId to ready(dir, "long", 501, "Annual"))
         assertThatThrownBy { assembler.assemble(BookInput(plan, 1, papers, BookLimits(maxPages = 500)), dir.resolve("long.pdf")) }
             .isInstanceOfSatisfying(BookLimitExceeded::class.java) { assertThat(it.failure).isEqualTo(BookFailure.TOO_MANY_PAGES) }
 
@@ -138,75 +136,6 @@ class BookAssemblerTest {
         val limits = BookLimits(bookTime = Duration.ofMinutes(1))
         assertThatThrownBy { assembler.assemble(BookInput(plan, 1, papers, limits, ticker = ticking), dir.resolve("slow.pdf")) }
             .isInstanceOfSatisfying(BookLimitExceeded::class.java) { assertThat(it.failure).isEqualTo(BookFailure.TIME_LIMIT) }
-    }
-
-    /** Items 1–12 in 3 sections; 4 and 11 are placeholders (11 hidden), 7 has no papers, item 5's second paper is encrypted. */
-    private fun acceptancePlan(): Pair<BookPlan, Map<UUID, PreparedPaper>> {
-        val counts = listOf(2, 2, 2, -1, 3, 2, 0, 3, 2, 2, -1, 2)
-        val papers = HashMap<UUID, PreparedPaper>()
-        var paperNo = 0
-        val lines =
-            counts.mapIndexed { index, count ->
-                val number = "${index + 1}"
-                when {
-                    index == 3 -> {
-                        PlanPlaceholder(id(100 + index), number, "Related-party exposure")
-                    }
-
-                    count < 0 -> {
-                        PlanPlaceholder(id(100 + index), number, null)
-                    }
-
-                    else -> {
-                        PlanItem(
-                            id(100 + index),
-                            number,
-                            "Item title $number",
-                            (1..count).map {
-                                paperNo++
-                                val plan = PlanPaper(id(200 + paperNo), id(300 + paperNo), "Paper P$paperNo", 1 + paperNo % 4)
-                                papers[plan.fileVersionId] =
-                                    if (index == 4 && it == 2) {
-                                        encrypted(plan)
-                                    } else {
-                                        ready("p$paperNo", plan.pages, "P$paperNo", outline = paperNo == 1)
-                                    }
-                                plan
-                            },
-                        )
-                    }
-                }
-            }
-        assertThat(paperNo).isEqualTo(20)
-        val sections =
-            listOf(
-                PlanSection(id(1), "For decision", false, lines.subList(0, 5)),
-                PlanSection(id(2), "For noting", false, lines.subList(5, 9)),
-                PlanSection(id(3), "In camera", true, lines.subList(9, 12)),
-            )
-        return BookPlan(cover, sections) to papers
-    }
-
-    private fun ready(
-        name: String,
-        pages: Int,
-        marker: String,
-        outline: Boolean = false,
-    ): PreparedPaper {
-        val source = paper(dir.resolve("$name-source.pdf"), pages, marker, outline)
-        return PaperSanitiser().prepare(source, dir.resolve("$name.pdf"), pages)
-    }
-
-    private fun encrypted(plan: PlanPaper): PreparedPaper {
-        val source = paper(dir.resolve("encrypted-source.pdf"), plan.pages, "SECRET")
-        val locked = dir.resolve("encrypted.pdf")
-        Loader.loadPDF(source.toFile()).use { doc ->
-            doc.protect(StandardProtectionPolicy("owner", "user", AccessPermission()).apply { encryptionKeyLength = 128 })
-            doc.save(locked.toFile())
-        }
-        return PaperSanitiser().prepare(locked, dir.resolve("encrypted-ready.pdf"), plan.pages).also {
-            assertThat(it).isEqualTo(PreparedPaper.Unavailable(UnavailableReason.ENCRYPTED))
-        }
     }
 
     private fun expectedKinds(plan: BookPlan): List<BookEntryKind> =

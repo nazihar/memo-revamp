@@ -30,9 +30,16 @@
   - a header line: "{name} · {committee label} · Revision {n} · {issue date} · Copy {code}";
   - the name across the page body at 15 % grey.
   - Both are drawn as text into the page's single content stream.
-  - The first page of each changed item (from the change) gets a tag "Changed in this version" or "New in this version". The cover gets a line "Changed since your previous version: items 3, 5, 9" (numbers only).
+  - The first page of each changed item (from the change) gets a tag "Changed in this version" or "New in this version". The cover gets a line "Changed since your previous version: items 3, 5 and 9" (numbers only).
   - The copy's id is in the trailer `/ID`.
   - No page is added or moved, so a copy's pages are its book's pages (entries, text and E04's anchors hold).
+  - **As built (T1):**
+    - The header is centred at the head of the page in grey 7 pt; the tag and the cover line are under it in bold 8 pt, in a dark orange. Lines too wide for the page are made smaller (down to 5 pt), then wrapped.
+    - The name runs from lower left to upper right of the visible area, sized to 60 % of its diagonal (12–96 pt), in black at 15 % opacity (an ExtGState), so the content under it shows through.
+    - "New in this version" is for an ADDED line; every other flag (NOW_IN_BOOK included) is "Changed in this version". A changed line with no page (an item without papers) has no tag; the cover line still lists it.
+    - The cover line also says "the meeting's details" when `details` is set and "n items no longer in your book" when `removed` > 0, the parts apart by semicolons. With nothing to say there is no line.
+    - The header's date is "20 Dec 2026"; the code is printed as its 8 characters, unbroken, so the printed text matches the audit.
+    - A character Noto Sans cannot draw shows as "?" (as E01's foot). Names in Arabic or Bengali script would print as question marks; the code still identifies the copy (`log/T01.md`, for the lead).
 
 ### 1.2 Invariants
 1. **A copy is its book plus marks.** Same page count and boxes; the book's page content unchanged inside `q … Q`. (Checked by a property test: same pages, and every page's text is the book's text plus the mark's lines.)
@@ -155,6 +162,7 @@ erDiagram
   - the cover's `startsAt`, `endsAt`, `zone`, `mode` or `place` differ → `details`.
 - `from` null: no flags (a first version).
 - Lines only in `from` count in `removed`, never named.
+- **As built (T1):** `BookDiff.of(from, to)` gives a `BookChange`; its `json()` is the stored summary, keys sorted: `{"details":false,"items":[{"flags":["PAPER_REPLACED"],"item":"<id>","number":"5"}],"removed":1}`, with `oldNumber` (MOVED) and `papersRemoved` (PAPER_REMOVED) when set. `BookChange.parse` reads it back; `itemsChanged` is the column. A placeholder going from hidden to titled (or back) is not flagged, as RETITLED needs both titles.
 
 ### 3.4 `CopyStamper` (one pass per page)
 - Wrap the page's content in `q … Q`, append the marks and write one Flate stream (spike A′).
@@ -162,6 +170,13 @@ erDiagram
 - The tags go on the `firstPage` of each changed line's entries; the cover line goes on page 1.
 - Trailer `/ID` = SHA-256(copy id); info title = the book's label; no name in the metadata.
 - Saved with object streams.
+- **As built (T1):**
+  - `CopyStamper(limit = 5 min).stamp(book, out, copyId, CopyMarks, CopyChanges)` returns the pages and bytes; past the limit it throws E01's `BookLimitExceeded(TIME_LIMIT)`. The SHA-256 is the stored version's (`GeneratedFiles`), as for books.
+  - A page's one stream is `q\n`, each of the book's streams followed by `\n`, `Q\n`, then the marks' operators. The marks' font and ExtGState are added to the page's resources (shared resource dictionaries get them once). Nothing else on the page changes.
+  - `/ID` is two copies of SHA-256 over the copy id's string form in UTF-8 (`printf %s <id> | sha256sum`). The document information holds the title only; the catalog is the book's.
+  - `CopyChanges.of(change, entries)` turns a `BookChange` and the book's `book_entry` rows into the tags (by first page) and the cover line.
+  - The copy's text is the book's, then the marks (header, tag, cover line, name). Books are untagged (E01), so readers read the marks after each page's content; nothing marks them as artifacts (see research §2 on removal).
+  - Measured (`log/T01.md`): one copy of the 1,531-page volume book in 6–7 s with a live heap of about 45 MiB, the copy the book's size; 15 copies two at a time in 39–49 s on this shared machine.
 
 ## 4. API (officers only; members 404 as in E01)
 Base `/api/v1/meetings/{meetingId}/book`. The officer and ⊆-own-view rules are E01's `BookAccess`.

@@ -3,6 +3,7 @@ package com.memo.book.compile
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
 import org.apache.pdfbox.pdmodel.PDPageContentStream
+import org.apache.pdfbox.pdmodel.font.PDFont
 import org.apache.pdfbox.pdmodel.font.PDType0Font
 import org.apache.pdfbox.util.Matrix
 
@@ -20,7 +21,7 @@ internal class PageStamper(
         PageStamper::class.java.getResourceAsStream(FONT).use { stream ->
             PDType0Font.load(book, checkNotNull(stream) { "font $FONT missing" }, true)
         }
-    private val label = clean(label)
+    private val label = printable(font, label)
     private val document = book
 
     fun stamp(
@@ -59,16 +60,6 @@ internal class PageStamper(
         }
     }
 
-    private fun clean(text: String): String =
-        text
-            .filterNot { Character.isISOControl(it) }
-            .codePoints()
-            .toArray()
-            .joinToString("") { cp ->
-                val char = String(Character.toChars(cp))
-                if (runCatching { font.encode(char) }.isSuccess) char else "?"
-            }
-
     private companion object {
         const val FONT = "/fonts/noto-sans/NotoSans-Regular.ttf"
         const val SIZE = 8f
@@ -82,3 +73,17 @@ internal class PageStamper(
         const val THREE_QUARTERS = 270
     }
 }
+
+/** [text] without control characters, each character [font] cannot draw as "?" (E01 design §3.2, E02 §3.2). */
+internal fun printable(
+    font: PDFont,
+    text: String,
+): String =
+    text
+        .filterNot { Character.isISOControl(it) }
+        .codePoints()
+        .toArray()
+        .joinToString("") { cp ->
+            val char = String(Character.toChars(cp))
+            if (runCatching { font.encode(char) }.isSuccess) char else "?"
+        }

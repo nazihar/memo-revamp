@@ -1,6 +1,7 @@
 package com.memo.book.compile
 
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -31,6 +32,45 @@ internal object BookWords {
 
     private val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE d MMMM uuuu, HH:mm", Locale.ENGLISH)
     private val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
+    private val ISSUED: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH)
+
+    /** The tag on the first page of a line new in a copy's book (E02 design §1.1). */
+    const val NEW_IN_VERSION = "New in this version"
+
+    /** The tag on the first page of a line changed since the copy's owner's previous copy. */
+    const val CHANGED_IN_VERSION = "Changed in this version"
+
+    /** A copy's header line (E02 design §1.1): "{name} · {label} · Revision {n} · {issued} · Copy {code}". */
+    fun copyHeader(
+        name: String,
+        label: String,
+        revision: Int,
+        issued: LocalDate,
+        code: String,
+    ) = "$name · $label · ${revision(revision)} · ${ISSUED.format(issued)} · Copy $code"
+
+    /**
+     * The cover line of a copy that follows an earlier one: "Changed since your previous version: items 3 and 9", then
+     * "the meeting's details" and "n items no longer in your book" where they apply, the parts apart by semicolons. Item
+     * numbers only, never a title. Null when there is nothing to say.
+     */
+    fun changedSince(
+        numbers: List<String>,
+        details: Boolean,
+        removed: Int,
+    ): String? {
+        val parts =
+            listOfNotNull(
+                numbers.takeIf { it.isNotEmpty() }?.let { (if (it.size == 1) "item " else "items ") + words(it) },
+                "the meeting's details".takeIf { details },
+                removed.takeIf { it > 0 }?.let { if (it == 1) "1 item no longer in your book" else "$it items no longer in your book" },
+            )
+        return if (parts.isEmpty()) null else "Changed since your previous version: ${parts.joinToString("; ")}"
+    }
+
+    /** "3", "3 and 9", "3, 5 and 9". */
+    private fun words(numbers: List<String>): String =
+        if (numbers.size == 1) numbers.single() else "${numbers.dropLast(1).joinToString(", ")} and ${numbers.last()}"
 
     fun revision(revision: Int) = "Revision $revision"
 

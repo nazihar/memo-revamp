@@ -75,7 +75,7 @@ Chosen option 3.
 - CGI, *Minute taking* (2017): <https://cgi.org.uk/media/mpjeexxj/minute-taking.pdf> (accessed 2026-11-18).
 - ADR-0057 (quorum), ADR-0059 (submissions), ADR-0061 (the paper-access rule and its hook).
 
-## Amendment (2026-12-20): books follow declarations at once (ADR-0075, proposed with it)
+## Amendment (2026-12-20): books follow declarations at once (ADR-0075, accepted with it at the close of E01)
 - A recused line in a book is a placeholder page: "{n}. {title or 'Restricted item'} — This item is not in your book." The wording is the same as for a restriction, so the book reveals nothing the agenda line does not.
 - A declaration made after publication changes the declarant's view, and so their book's content key. Their earlier book is never served to them again, and their new book is compiled after `DeclarationChanged`. Until it is ready they have none (fail-closed).
 - A recused officer may preview only books whose items and papers lie within their own view. They see the counts of books, not who shares which book.

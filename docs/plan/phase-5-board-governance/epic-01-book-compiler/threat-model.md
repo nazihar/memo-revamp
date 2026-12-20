@@ -12,11 +12,11 @@
 | # | Threat | Flow | Mitigation | ASVS |
 |---|---|---|---|---|
 | S1 | Someone calls the book endpoints as an officer (a stolen session, CSRF on "Compile again") | 3 | Existing sessions and CSRF; officer status checked per request by `MeetingViewers`; matrix `p5-e01-book.yaml` | V7, V8 |
-| T1 | A hostile paper (JavaScript, launch actions, forms, embedded files) carries active content into a book many directors open | 2 | Papers are scanned at upload (ADR-0029); the sanitiser strips actions, scripts, forms, attachments and media (design §3.3); PDF.js runs without scripting (ADR-0045); `BookSanitiserTest` over a hostile corpus | V5, V12 |
-| T2 | A stored book is swapped or altered | 2, 3 | Random object keys, per-tenant encryption, SHA-256 on the book row and file version; READY rows immutable by trigger; E02 adds fixity over copies | V12, V16 |
+| T1 | A hostile paper (JavaScript, launch actions, forms, embedded files) carries active content into a book many directors open | 2 | Papers are scanned at upload (ADR-0029); the sanitiser strips actions, scripts, forms, attachments and media (design §3.3); PDF.js runs without scripting (ADR-0045); `BookSanitiserTest` over a hostile corpus | V5 |
+| T2 | A stored book is swapped or altered | 2, 3 | Random object keys, per-tenant encryption, SHA-256 on the book row and file version; READY rows immutable by trigger; E02 adds fixity over copies | V14, V16 |
 | T3 | A plan drifts from what was compiled (a retried run reads changed state) | 2 | The plan is stored on the book row and compiled from it alone; key = SHA-256 of the plan; idempotency key `book:{id}` on storage | V2, V16 |
 | R1 | A secretary denies having previewed a member's book, or a compile is not traceable | 3 | `book.opened` (with the as-user), `book.compile.requested`, `book.compiled` and `book.compile.failed` in the hash-chained audit | V16 |
-| I1 | **A book carries an item or paper its reader may not see** (restriction, clearance, members only, recusal) | 1, 2 | Plans are made only from `PaperAccess` views (the one rule, invariant 1); a property test shows a plan never exceeds its view, and that recusal never widens one; canaries in titles, papers and their text checked in every other view's PDF text, outline and metadata (`BookLeakIT`) | V8 |
+| I1 | **A book carries an item or paper its reader may not see** (restriction, clearance, members only, recusal) | 1, 2 | Plans are made only from `PaperAccess` views (the one rule, invariant 1); a property test shows a plan never exceeds its view, and that recusal never widens one; canaries in titles, papers and their text checked in every other view's PDF text, outline and metadata (as built: the BOOK surface of `PaperLeakIT` and `RecusalLeakIT`) | V8 |
 | I2 | **A reader gets a stale book after a declaration or a membership change** | 1, 3 | The book is chosen from the reader's view at request time; the earlier key is never served to them; the plan after `DeclarationChanged` is debounced by 30 s and they have no book until theirs is ready (fail-closed) | V8 |
 | I3 | Officers learn from the status who is recused (who shares which book) beyond what they may know | 3 | Officers already see declarations (ADR-0062). An officer recused from any item sees counts only, cannot preview "as", and opens only books within their own view | V8 |
 | I4 | A placeholder or the contents disclose a hidden title or an invisible line's existence | 2 | Placeholders only for lines the reader sees; "Restricted item" for HIDDEN; lines they do not see leave no trace; restricted papers are not listed; the same words for every reason | V8 |
@@ -26,7 +26,11 @@
 | D1 | Huge or decompression-bomb papers, or very long books, exhaust memory, disk or time | 2 | Temp-file stream cache (heap < 256 MiB), page cap 3,000, spool cap 2 GiB, time limits per paper and book, two compiles per node, at most 60 views per meeting | V5, V15 |
 | D2 | "Compile again" or a burst of declarations floods the scheduler | 1, 3 | One run per meeting (lease), a debounced plan, idempotency keys, a rate limit of 10 per hour per user | V2 |
 | E1 | A member, guest or `forum.read` holder reaches officer book endpoints | 3 | 404 for everyone but officers (matrix); recused officers are refused "as" (`RECUSED`) | V8 |
-| E2 | Generated files bypass the upload scan for content a user controls | 2 | `GeneratedFiles` only for purposes flagged `generated` and System-only, called only by `book` (arch test); the inputs were scanned at upload; type detection still runs | V12 |
+| E2 | Generated files bypass the upload scan for content a user controls | 2 | `GeneratedFiles` only for purposes flagged `generated` and System-only, called only by `book` (arch test); the inputs were scanned at upload; type detection still runs | V5 |
+
+## As built (T6)
+- The ASVS column uses ASVS 5.0's chapters, where files are V5 and V12 is secure communication: T1 and E2 map to V5, T2 to V14 and V16 (corrected at the close; the rows are in `docs/security/asvs-checklist.md`).
+- I5: the backend's `/tmp` is a 4 GiB volume in Helm (`files.tmpSizeLimit`) and Compose (`tmp`); the runbook `board-books.md` puts it on an encrypted disk.
 
 ## Residual risk
 - A book's papers come from scanned inputs, and the book itself is not rescanned (ADR-0029 amendment). A scanner signature added after upload does not reach existing books until a rescan of stored files exists (ADR-0029's follow-up).

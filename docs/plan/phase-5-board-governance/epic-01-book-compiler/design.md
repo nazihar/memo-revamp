@@ -1,6 +1,6 @@
 # E01 Book compiler — design
 
-> Step 3 of `AGENTS.md §5`. Decision: ADR-0075 (proposed). Research: `research.md`. This builds on Phase 4 E03 (revisions and papers, ADR-0060 and ADR-0061), E04 (recusal, ADR-0062) and E06 (readers' copies per redaction set: the same "one file per distinct view" pattern, `minutes_copy.set_key`).
+> Step 3 of `AGENTS.md §5`. Decision: ADR-0075 (accepted at the close of E01, with its "As built" notes). Research: `research.md`. This builds on Phase 4 E03 (revisions and papers, ADR-0060 and ADR-0061), E04 (recusal, ADR-0062) and E06 (readers' copies per redaction set: the same "one file per distinct view" pattern, `minutes_copy.set_key`).
 
 **Out of scope (left for later epics):**
 - book versions shown to members, watermarked copies and notices (E02);
@@ -224,6 +224,7 @@ erDiagram
   - An overrun is FAILED with `TOO_MANY_PAGES`, `TIME_LIMIT` or `SPOOL_FULL`.
   - The time limits are checked between pages (PDFBox cannot be interrupted), so one pathological page can overrun them; the spool cap and the per-node semaphore bound the damage.
 - **Deployment:** the backend's temp directory needs room. The Helm chart and Compose get a 4 GiB `emptyDir` or volume at `java.io.tmpdir`; the runbook says to put it on an encrypted disk.
+  - As built (T6): Helm's backend `/tmp` is an `emptyDir` of `files.tmpSizeLimit` (default `4Gi`, was 512 MiB). The on-prem Compose file mounts the named volume `tmp` at `/tmp` in place of the RAM-backed `tmpfs` (a Docker volume has no size limit, so the runbook asks for 4 GiB free). The image already sets `-Djava.io.tmpdir=/tmp`, so the spool is `/tmp/memo-book` unless `MEMO_BOOK_SPOOL_DIR` says otherwise. Runbook: `docs/runbooks/board-books.md`.
 
 ## 4. API (officers in E01)
 Base `/api/v1/meetings/{meetingId}/book`. Problem Details; 404 for a meeting the caller does not see.

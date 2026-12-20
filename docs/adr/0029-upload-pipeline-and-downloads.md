@@ -83,7 +83,7 @@ Chosen option: **1**.
 - Legacy Office files (`.doc`, `.xls`, `.ppt` in OLE2 containers), `.rtf` and `.tif`/`.tiff` are allowed **only** in the two legacy-import purposes (`imports.intake` and `memo.legacy`), which opt in with a purpose flag no other purpose may set (architecture test). Everywhere else they stay refused.
 - For those purposes, a generic OLE2 container is typed by the isolated Tika server's `PUT /detect` (Word, Excel or PowerPoint; anything else, such as Outlook `.msg`, is refused; the upload fails closed if Tika is down). Macros are refused by clamd's `Heuristics.OLE2.ContainsMacros.VBA`, and encrypted documents as before. Nothing parses these formats in the backend JVM.
 
-## Amendment — 2026-12-20 (ADR-0075, proposed with it)
+## Amendment — 2026-12-20 (ADR-0075, accepted with it at the close of E01)
 - **Generated files** are derived content made by our code from files that were already scanned, as renditions are. They are stored through a new `GeneratedFiles` entry point **without the clamd scan**.
 - Only a purpose flagged `generated` may use the entry point. The flag is limited to system-only purposes (`mayUpload` for `Actor.System` only, `mayRead` false). In Phase 5 these are `book.file` and `book.text`. An architecture test pins the callers to the `book` module.
 - Everything else is unchanged: type detection by content, size and page limits from the caller, per-tenant encryption, random keys, SHA-256, `file.version.created` (with `generated: true`).

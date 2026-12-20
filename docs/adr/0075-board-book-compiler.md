@@ -1,7 +1,7 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-20
-deciders: Claude (agent) under the delegated gate (Phase 5 Q1); the lead reviews the plan
+deciders: Claude (agent) under the delegated gate (Phase 5 Q1); the lead reviews the plan; accepted at the close of E01 (T6), as built below
 ---
 
 # 0075 — The board book: content-keyed books per view, compiled in the background, plain PDFs for fast web view
@@ -68,12 +68,24 @@ Chosen option 3 with (b).
 - **Fast web view:** no linearisation. Measured in PDF.js 6.4.299, PDFBox's object-stream output shows page 1 after 3–6 range requests (0.2–0.5 MB) for 400–3,850 pages. qpdf's linearised files needed 10–83 requests (0.6–5.3 MB).
 - **In E01 only officers read books** (status, progress and preview). E02 adds members' copies, and E03 the viewer.
 
+### As built (E01, 2026-12-20)
+The decision stands. What the build settled or changed (details in E01's `design.md`, "As built" notes):
+- **Planning:** the `book-plan` task plans at once on `AgendaPublished`, and in 30-second windows for the debounced events, so a change made while a plan runs falls into the next window. A plan is refused, and the books left as they were, with `TOO_MANY_VIEWS` (over 60 views) or `PLAN_TOO_LARGE` (a canonical plan over 512 KiB). The refusal is audited once and shown to the secretary.
+- **Forms are flattened, not dropped** (the lead's decision in T2): a filled-in form keeps its values as page content, then its fields, widgets, scripts and XFA go. A form over 2,000 fields, or one that cannot be flattened, makes the paper "could not be included" (`FORM`). So does a paper whose page count is not the plan's (`PAGES_DIFFER`, which catches truncated files PDFBox repairs).
+- **A run** compiles two books of a meeting at once, inside the node's limit of two books, held from the first fetch to the store. Each paper is fetched, sanitised and its text extracted once per run, and every book of the run reuses that text at its own page offset. Four 1,500-page views took 1.13× the first book (2.6× before these two changes).
+- **Retries:** a transient failure returns the book to PENDING with a backoff of 1, 2, 4, 8 and 16 minutes; the sixth failure is FAILED `GAVE_UP`. A permanent one (`TOO_MANY_PAGES`, `TIME_LIMIT`, `SPOOL_FULL`) fails it at once. The time limits are checked between pages, since PDFBox cannot be interrupted inside one.
+- **Same plan, same content, not the same bytes:** a re-assembled book differs in its PDF id and dates, so the storage idempotency key is per attempt (`book:{id}:a{n}`). The content key names what a book holds; the SHA-256 on the book row is the fixity reference of the stored file. A crash between storing and READY leaves an orphan file version that is never served.
+- **Storage:** `GeneratedFiles` records the scan engine as `none: generated`. The generic files endpoints answer 404 for a generated file and 400 for an upload to its purpose.
+- **Officers' API:** the status adds a PLANNING state (a wanted key with no book yet), progress per book, `mayCompile`, `mayPreview` and the plan's refusal. "See someone's book" opens `…/content?as={userId}`, which serves the book only if its key is that person's key now. `book.opened` is audited once per session and file version.
+- **Measured in the codebase** (local, on a dev machine shared with two other builds; the nightly `book-volume` job repeats it): page 1 in PDF.js 6.4.299 after 4 range requests (230 KB) at 511 pages and 5 (351 KB) at 1,531 pages; live heap at most 83 MiB under `-Xmx384m`; with SeaweedFS, the first 500-page book READY 10.6 s after publication and the first 1,500-page book 19.9 s.
+- **Deployment:** the backend's `java.io.tmpdir` is a 4 GiB volume in Helm and Compose (the spool and PDFBox's scratch files). The runbook `board-books.md` says to keep it on an encrypted disk.
+
 ### Consequences
 - Good:
   - The one rule decides every byte.
   - A late change rebuilds only the views it touches, and E02 can tell each member whether their book changed.
   - No new dependency, and the heap is bounded.
-- Good: the same plan always gives the same file. Compiles are idempotent, and the content key doubles as a fixity reference.
+- Good: the same plan always gives a book with the same content, so compiles are idempotent. The stored file's SHA-256 is its fixity reference (as built: the bytes of a re-assembled book differ).
 - Bad:
   - A declaration made just before the meeting leaves the declarant without a book until theirs compiles (about a minute). This is deliberate.
   - Books are not PDF/A. They are reading copies; the minutes stay the record (ADR-0066).
@@ -85,9 +97,10 @@ Chosen option 3 with (b).
 
 ### Confirmation
 - `BookPlanTest` (property): a plan never contains an item, title or paper the rule withholds from its view, and adding a declaration never widens a plan.
-- `BookLeakIT`: canaries in restricted, hidden-title, members-only and recused items' titles, papers and paper text never appear in another view's book (its text and its outline), status or audit.
-- `BookCompileIT`: the state machine, reuse across revisions, retry, skip, crash recovery under the lease, and cancellation.
-- `BookVolumeTest` (nightly): 500 pages in under 60 s, 1,500 pages in under 180 s, heap under 256 MiB, and page 1 within 8 range requests in PDF.js.
+- The BOOK surface of `PaperLeakIT` and `RecusalLeakIT` (as built, in place of a separate `BookLeakIT`): canaries in restricted, hidden-title, members-only and recused items' titles, papers and paper text never appear in another view's book (its text, outline, metadata and text file), the status or the audit.
+- `BookPlanningIT` (planning, reuse across revisions, skip, cancellation, cross-tenant) and `BookCompileIT` (the state machine with stale versions, retry and backoff, crash recovery under the lease, two runs at once, the page cap, the log scrub).
+- `BookApiIT`: the status, opening "as" with ranges and its audit, the recused secretary, every cell of the matrix, compile again, and late declarations.
+- Nightly: `BookVolumeTest` (heap under 256 MiB in a forked JVM, assembly within budget), `BookVolumeIT` (500 pages READY in under 60 s and 1,500 in under 180 s with SeaweedFS) and `perf/book/first-page.mjs` (page 1 within 8 range requests and 1 MB in PDF.js).
 - The matrix `p5-e01-book.yaml`; `PaperAccessArchTest` with `book` allowed on `FileServing`; an arch test pinning `GeneratedFiles` to `book`.
 
 ## Pros and cons of the options

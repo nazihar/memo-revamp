@@ -130,3 +130,8 @@ The decision stands. What the build settled or changed (details in E02's `design
 ## More information
 - Diligent Boards watermarking: https://help.diligentoneplatform.com/helpdocs/boards/en-us/Content/boards-web-admin/books/watermarking-documents-bwa.htm (accessed 2026-12-20).
 - Related: ADR-0029 (generated files), ADR-0030 (notices), ADR-0052 (fonts), ADR-0061, ADR-0062 (amended), ADR-0075 (amended).
+
+## Amendment (2026-12-21, proposed with ADR-VIEWER, E03): members read their copies
+- Members, guests and item attendees in the audience now open their own copies. That is their current copy, plus earlier ones still served by the serving rule above (`BookAccess.servesCopy` with the caller as owner). Someone else's copy stays officers-only.
+- Print and download follow the meeting's committee-type book policy (ADR-VIEWER), and only on the reader's own current copy. Earlier versions and officers' previews are read-only.
+- `memo.book.copy-notices` is on. The notice links to `/meetings/{id}?copy=mine`, the meeting page with the book open.

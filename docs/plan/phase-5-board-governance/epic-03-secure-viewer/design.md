@@ -1,0 +1,181 @@
+# E03 Secure book viewer — design
+
+> Step 3 of `AGENTS.md §5`. Decision: ADR-VIEWER (number at merge; draft in `adr-viewer.md`). Research: `research.md`. This builds on E01 and E02 as built: books, `book_entry`, `book.text`, the copies, `BookAccess.servesCopy`, `BookChange`, `CopyNotices`, `DocViewer`/`DocPages`/`DocOutline`.
+
+**Out of scope:**
+- annotations (E04);
+- following the meeting live (E07 calls this epic's "open at item"; E08 reuses the viewer);
+- offline download for the director app (6b);
+- review rooms (E09);
+- pages rendered on the server (research §2).
+
+## 1. Domain model
+
+### 1.1 Terms
+- **My book:** the caller's current copy, the copy of the book their key gives now (ADR-0078). Its states as the member sees them:
+  - **NONE:** no published revision, or the caller is not among the readers. The meeting page shows no card.
+  - **PREPARING:** the caller is a reader, but their key has no READY book yet, or their copy is not READY. This includes FAILED: members are never told of failures; officers see them on the panel.
+  - **READY.**
+- **Earlier versions:** the caller's other READY copies of this meeting that `BookAccess.servesCopy(owner = caller, caller)` still serves, newest first.
+- **Book policy** (new, on the committee type version, pinned per meeting like `minutes` and `voting`):
+  - `members`: `READ_ONLY` | `PRINT` (default, overview Q3 (b)) | `PRINT_AND_DOWNLOAD`;
+  - `idleMinutes`: 5–60, default 15.
+  - Null reads as the defaults. Board preset: `PRINT`, 15.
+- **Items map:** for a copy, each agenda line its book carries: `{number, itemId?, firstPage, pages, kind: ITEM | PLACEHOLDER}`, from `book_entry`. `itemId` is given only for lines the reader sees as FULL or TITLE. A hidden line's placeholder has a number but no id (§4.3).
+
+### 1.2 Invariants
+1. **Members read only their own copies.** Their current copy, plus earlier versions that `servesCopy` still serves. Another person's copy is officers-only (E02, unchanged).
+2. **Print and download obey the meeting's pinned policy, and only on the caller's own current copy.** Earlier versions and officers' previews of someone else's copy are read-only.
+3. **A print or download is recorded before it happens.** The print record is a POST the viewer must get 201 for. Download is audited in the streaming call.
+4. **Search answers only from the copy's own book text.** Hits are page numbers and snippets of that text. The query travels in a POST body and is never logged, audited, put in a URL or echoed in errors.
+5. **A late declaration or restriction ends access at once:** `mine` turns PREPARING, and requests for the withdrawn copy (content, search, print, download) answer 404. The open viewer says "no longer available".
+6. One open audit per copy and session (E02's `FileServing` open audit), not per range or page.
+
+### 1.3 The viewer's states (client)
+
+```mermaid
+stateDiagram-v2
+  [*] --> Asking: open (copy=mine | copy id)
+  Asking --> Preparing: mine PREPARING
+  Preparing --> Asking: after 10 s
+  Asking --> Reading: READY, PDF loaded
+  Asking --> NotAvailable: 403/404
+  Reading --> Reading: page, item, search hit, version
+  Reading --> NewerVersion: mine names a newer copy (asked every 60 s)
+  NewerVersion --> Asking: Open the new version
+  Reading --> IdleClosed: no input for idleMinutes (or the tab hidden that long)
+  IdleClosed --> Asking: Open again
+  Reading --> NotAvailable: a range answers 404 (withdrawn)
+  Reading --> SignedOut: 401 session-ended
+  NotAvailable --> [*]
+  SignedOut --> [*]
+```
+
+Closing the book means `pdf.destroy()`, cleared canvases and text layers, and the print container emptied. Nothing of the book stays in the page.
+
+### 1.4 ERD (the only schema change)
+
+```mermaid
+erDiagram
+  forum_type_version {
+    jsonb book "new: {members, idleMinutes}; null = defaults"
+  }
+  forum_type_version ||--o{ meeting : "pinned version"
+  meeting ||--|| book_meeting : ""
+  book ||--o{ book_entry : "items map"
+  book ||--o{ book_copy : ""
+```
+
+## 2. Modules and events
+- **`forum`:**
+  - `BookPolicy` (members, idleMinutes, checks `RANGE`);
+  - `ForumTypePolicy.book`, pinned per meeting;
+  - presets, the request and response, the changes view, the audit summary.
+  - The same plumbing as `voting` (E05 T1) and `minutes`.
+- **`book`:**
+  - a new `api/MemberBookController`, because `BookController` is at detekt's limit;
+  - `api/MyBookReads`;
+  - `api/BookSearch`;
+  - `api/CopyPrints`.
+  - `book` reads the pinned policy through the forum API it already uses through `meeting`.
+- **Events:** none new. `BookCopyReady` → `CopyNotices` is switched on (`memo.book.copy-notices` default **true**). The notice link becomes `/meetings/{id}?copy=mine`.
+- **`files`:** `FileServing` serves with `attachment` disposition for the download (check its seam; add an argument if needed, used only by `book`).
+
+## 3. API
+Base `/api/v1/meetings/{meetingId}/book`. Problem Details. 404 for a meeting the caller does not see (`MeetingViewers.of`). `Cache-Control: no-store` on every answer.
+
+| Endpoint | Who | Answer | Budget |
+|---|---|---|---|
+| `GET …/book/mine` | Anyone who sees the meeting | `{state: NONE \| PREPARING \| READY, copy?: CopyDetail, versions[] {copyId, revision, issuedAt}, policy {members, idleMinutes}}`. `CopyDetail` = `{copyId, revision, issuedAt, pages, code, current: true, items[] (§1.1), changes?: {fromRevision?, items[] {number, itemId?, title?, flags, firstPage?, oldNumber?, papersRemoved?}, removed, details}}`. Change texts come from the `to` plan (E02's `BookChangeReads`, the reader's own view). | < 150 ms |
+| `GET …/book/copies/{copyId}` | The owner, when `servesCopy`; officers as E02 (no `changes` titles beyond their view) | `CopyDetail` (`current` false for an earlier version) | < 100 ms |
+| `GET …/book/copies/{copyId}/content` (extended) | Adds the owner: their current copy, or an earlier one `servesCopy` serves | The PDF with ranges; `book.copy.opened` once per session | first byte < 100 ms |
+| `POST …/book/copies/{copyId}/search` `{q}` (a read; POST keeps the words out of URLs and access logs, `AGENTS.md §3.4`) | The owner (current or served earlier copy) | `{hits[] {page, before, match, after}, total, truncated}`: at most 100 hits, about 60 characters either side, case- and accent-insensitive (NFKC, case fold) literal match, whitespace collapsed. `q` is 2–100 characters, else 422 `QUERY_LENGTH`. Rate limit `BOOK_SEARCH_PER_USER` 60 a minute. | p95 < 500 ms at 1,500 pages |
+| `POST …/book/copies/{copyId}/prints` `{from, to}` | The owner, current copy, policy `PRINT` or `PRINT_AND_DOWNLOAD` | 201 `{pages}`. 403 `PRINT_NOT_ALLOWED`; 422 `PAGE_RANGE` (outside 1..pages, or more than 300 pages); 404 not served. `Idempotency-Key` required. Rate limit `BOOK_PRINT_PER_USER` 20 an hour. | < 100 ms |
+| `GET …/book/copies/{copyId}/download` | The owner, current copy, policy `PRINT_AND_DOWNLOAD` | The PDF as `attachment; filename="board-book-revision-{n}.pdf"` (no title or name). 403 `DOWNLOAD_NOT_ALLOWED`. Rate limit `BOOK_DOWNLOAD_PER_USER` 10 an hour. | first byte < 100 ms |
+| `GET/PUT /api/v1/forum-types/…/versions/…` (extended) | As today (maker-checker) | `book {members, idleMinutes}`. Checks: `RANGE` on idleMinutes. | as today |
+
+- Officers' endpoints are unchanged. The panel's "Open the book" opens `?copy=mine` once `myCopyId` is set.
+- Contract regenerated (`updateContract`, `generate:api`) in T2–T4. The screen tasks change no contract.
+
+### 3.1 Authorisation matrix (new cells)
+| Caller | mine | copy detail: own | copy detail: someone's | search / print / download: own current | search: own earlier | print, download: earlier or someone's |
+|---|---|---|---|---|---|---|
+| Member, guest, item attendee in the audience | ✓ | ✓ if served | 404 | search ✓; print and download by policy (else 403) | ✓ if served | 403 earlier (own); 404 someone's |
+| Member recused from an item | ✓ (their view) | ✓ if served | 404 | as above (their book has the placeholder) | ✓ if served | as above |
+| Secretary, chair, `forums.manage` | ✓ (own copy if a reader) | ✓ | as E02 (✓ if ⊆ own view, unrecused) | as members, on their own copy | ✓ | 404 someone's (preview is read-only) |
+| `forum.read` without a seat, outsider | NONE (sees the meeting) or 404 | 404 | 404 | 404 | 404 | 404 |
+| Another tenant | 404 | 404 | 404 | 404 | 404 | 404 |
+
+### 3.2 Audit events (ids, codes and numbers only)
+- `book.copy.opened` (exists): it now also covers members.
+- `book.copy.printed`: copy, owner, code, from, to, pages.
+- `book.copy.downloaded`: copy, owner, code, bytes.
+- Search is not audited, since reading is audited at document open (`AGENTS.md §3.3`). A metric `memo.book.search` (count and time, no query) covers it.
+- `forum.type.version.*`: the existing events; their summary gains `book`.
+
+### 3.3 RLS and migrations
+- `forum/V11__book_policy.sql`: `ALTER TABLE forum_type_version ADD COLUMN book jsonb CHECK (… object, ≤ 1 KB)`. Expand only; null reads as the defaults. The number follows the voting lane's `V10__voting_policy`, and the lead renumbers at merge.
+- No new table: prints and downloads live in the audit. RLS is unchanged; the existing tables' policies cover every read.
+
+## 4. Behaviour
+
+### 4.1 Opening
+- **The address:** `?copy=mine`, or `?copy={copyId}` for an earlier version. The viewer can also open at a place with `&item={itemId}` or `&page={n}`.
+  - `item` → the item's `firstPage` from the items map. An item without pages in the book ("No papers") opens at the contents with "Item 5 has no papers in your book."
+  - `page` is clamped to 1..pages.
+- **For E07:** `useBookViewer(meetingId).open({item})` and `goToItem(itemId)` on the open viewer. E07's `useCurrentItem` calls them later; nothing live is built here.
+- **The notice** lands on `/meetings/{id}?copy=mine`: the meeting page with the book open, so Back returns to the meeting.
+- While the viewer is open, `mine` is asked again every 60 s. A newer current copy shows a bar: "A new version of your book is ready (revision 4). Open it". The book is never swapped under the reader.
+
+### 4.2 Idle and session
+- **Idle:** no pointer, key, wheel or touch for `min(policy.idleMinutes, the session's idle minutes)`, or the tab hidden that long. The viewer then closes the book (§1.3) and says "The book was closed after 15 minutes without use." with "Open it again". The page under it stays.
+- **Session end:** any 401 `session-ended` (from a range request or the 60 s ask) clears the book first, then the app's "You were signed out" flow runs (ADR-0023 amendment).
+- **The real boundary is the server session's idle and absolute limits.** The viewer's idle protects an unattended screen.
+
+### 4.3 Recusal and the items map
+- Every member answer is built from the caller's own copy, whose book is their own view (ADR-0075). The changes come from the `to` plan (ADR-0078 invariant 5).
+- The items map gives `itemId` only for lines the caller's agenda view shows as FULL or TITLE (`BookSources.viewOf`). A hidden line's placeholder is a number, as its page says.
+- Search reads the copy's book's text file, which holds only that view.
+
+### 4.4 Printing and downloading (ADR-VIEWER)
+- **Print** (policy allows):
+  - the dialog offers "This item" (when one is in view), "Pages from–to" and "The whole book" when it has ≤ 300 pages;
+  - POST `prints`, then each page is drawn to a 150 dpi JPEG `data:` URL into a print-only container, with progress and Cancel, then `window.print()`, then the container is emptied.
+- **Not allowed:**
+  - no Print button;
+  - while the viewer is open, the browser's print shows only "This book cannot be printed. Printing is turned off for {committee}.";
+  - Ctrl/Cmd+P in the viewer says the same in a dialog.
+- **Download:** a link to `…/download`, shown only for `PRINT_AND_DOWNLOAD` on the current copy.
+- **The policy line**, always in the viewer's information panel, in plain words:
+  - "Your name is on every page. Printing is recorded."
+  - or "This book can be read here only. Your name is on every page."
+  - plus "No setting can stop screenshots or photos."
+
+## 5. Performance budgets
+| What | Budget | How |
+|---|---|---|
+| Page 1 visible after Open (NFR P2) | **< 2 s** for a 1,500-page copy | ≤ 8 ranges, ≤ 1 MB (E01's Node check, now also run on a copy); a Playwright timing under a 20 Mbit/s, 40 ms profile on the volume copy (nightly) |
+| `GET …/mine` | < 150 ms | `viewOf` (one statement), the copy by `(tenant_id, user_id, book_id)`, entries by `(tenant_id, book_id, position)`, change by id; ≤ 6 statements |
+| `GET …/copies/{id}` | < 100 ms | as above, without the versions |
+| Search | p95 < 500 ms at 1,500 pages | one streaming decrypt and scan of `book.text`, stopping after 100 hits; nothing cached |
+| `POST …/prints` | < 100 ms | access, policy and audit in one transaction |
+| First-route JS (NFR P5) | unchanged (≤ 256,000 bytes) | the viewer, search, print and idle code stay in the lazy `DocPages` chunk; the meeting card is a few hundred bytes |
+
+No background jobs are added.
+
+## 6. Screens (boards first: owner review before T5 and T6)
+The boards are drawn in T1 (`BookViewer`, `BookViewerPhone`, and additions to `Meeting`/`MeetingPhone` and `CommitteeType`/`CommitteeTypePhone`):
+- **B1. "Your board book" card on the meeting page** (members; officers keep their panel):
+  - Ready: "Revision 3 · 412 pages · issued 18 Nov", "Changed since your previous version: items 3 and 5", Open the book.
+  - Being prepared: "Your book is being prepared. We will tell you when it is ready."
+  - Earlier versions: a disclosure listing them.
+  - The policy line.
+- **B2. The viewer:**
+  - the bar: "Back to the meeting", the title "Board book · MCC 12/2026 · revision 3", "Page n of m", zoom, Bookmarks, What changed, Search, Print and Download (by policy), and a versions menu;
+  - the side panel is one of Bookmarks, What changed (the items, each jumping to its first page) or Search;
+  - phones: one bottom sheet per panel and the bar's less-used commands in a ⋯ menu; 44 px targets.
+- **B3. Search:** the field, "12 results" or "Showing the first 100", each result "Page 42 · …snippet…"; choosing one moves there and marks the words; "No results for …".
+- **B4. Print:** the range choice, "Your name is printed on every page. Printing is recorded.", progress "Preparing 40 of 120 pages", Cancel; the not-allowed dialog; Download.
+- **B5. States:** opening, being prepared, a newer version, an earlier version ("This is revision 2. Your current version is revision 3. Open it"), closed after idling, no longer available ("This book is no longer available to you. An item in it may have changed."), signed out.
+- **B6. Committee type, "Board book" section:** "What members may do with their copy: Read only / Print / Print and download" and "Close the book after [15] minutes without use"; the Changes tab's lines.
+- **Kit:** the existing kit; en and ar; polite announcements ("Page 42 of 412", "12 results"); the search and panels reachable by keyboard (F or Ctrl+F opens Search in the viewer; Escape closes the panel, then the viewer).

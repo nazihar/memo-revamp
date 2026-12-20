@@ -86,3 +86,8 @@ Chosen option 3.
 - A "what changed" summary takes its texts from the newer book's plan only. A line that left someone's book is counted, never named.
 - A recused officer sees the officers' "what changed" as counts only, and opens no one else's copy.
 - `RecusalLeakIT` and `PaperLeakIT` probe the COPY surface: copy content, the copies in the status, "as", "what changed" and the `book.copy.*` audit details.
+
+## Amendment (2026-12-21, proposed with ADR-VIEWER, E03): the members' viewer
+- The members' book endpoints (`mine`, a copy's detail, content, search, print and download) answer only from the caller's own copy. A late declaration makes `mine` "being prepared" at once and every endpoint 404 for the withdrawn copy.
+- The items map names an item's id only for lines the reader sees in full or by title. A hidden line's placeholder is a number.
+- `RecusalLeakIT` and `PaperLeakIT` probe these endpoints: search hits, the items map, changes, and the print and download audit details.

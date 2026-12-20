@@ -112,3 +112,6 @@ A new terminology term `forum` ("committee", "committees" in English) labels the
 - **Option 2:** + one screen; − duplication and drift across committees; no review of policy.
 - **Option 3:** + no new access code; − no terms, voting, alternates or history; leaks forum semantics into authz.
 - **Option 4:** + four eyes on access; − friction on the commonest task, with no source asking for it; the board's own resolution already approves appointments.
+
+## Amendment (2026-12-21, proposed with ADR-VIEWER, Phase 5 E03): the book policy
+- A committee type version gains `book {members: READ_ONLY | PRINT | PRINT_AND_DOWNLOAD, idleMinutes}`, reviewed like the rest of the version and pinned per meeting. Null reads as PRINT and 15 minutes.

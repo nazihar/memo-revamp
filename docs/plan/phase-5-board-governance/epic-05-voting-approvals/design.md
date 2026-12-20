@@ -1,0 +1,302 @@
+# E05 Voting and approvals — design
+
+> Step 3 of `AGENTS.md §5`. Decisions: ADR-0076, which amends ADR-0056, 0060, 0062, 0064 and 0065. Builds on Phase 4 E03–E06: meetings, declarations, attendance, quorum snapshots and decisions. Real-time push is E07; E05 polls.
+
+## 1. Domain model
+
+### 1.1 Vote
+- **Fields:**
+  - `kind` MEETING or CIRCULATION;
+  - `form` MOTION, CIRCULAR_RESOLUTION, APPROVAL or WRITTEN_CONSENT;
+  - the item (`meeting_id`, `item_id`) and `forum_id`;
+  - the motion: `motion_text` (0–4,000 characters; required for an outcome marked `resolution`), `carried_outcome` (a kind among the pinned type version's outcomes), `conditions` (0–20) and `valid_until`;
+  - `not_carried`: REJECT or NO_DECISION. REJECT is allowed only if the type has REJECTED;
+  - `secret`;
+  - `rule`: the pass rule copied from the pinned type version when the vote opens;
+  - `deadline_at`: circulations only;
+  - the result: `result` CARRIED, NOT_CARRIED or NO_QUORUM; `votes_for`, `votes_against`, `votes_abstain`; `base`; `needed`; `eligible` (the seat ids at close); `casting` (FOR or AGAINST); `decision_id`;
+  - for secret ballots, `wrapped_key` and `kek_id`, cleared at close or cancel;
+  - `version`.
+- **Invariants:**
+  - at most one vote per item in PREPARED, OPEN or AWAITING_CASTING_VOTE (a partial unique index);
+  - the motion changes only in PREPARED;
+  - the result is set once, at CLOSED;
+  - `secret` only if the policy allows it, and never with on-behalf ballots;
+  - `wrapped_key` is null exactly when the vote is not OPEN or AWAITING_CASTING_VOTE (secret votes).
+- **Ballot,** one row per seat: `seat_member_id` (the forum member row), `user_id` (the person who cast it, which may be an alternate), `for_user_id` (the absent member an alternate stands for), `choice` (open ballots) or `sealed_choice` (secret ballots, cleared at close), `cast_at`, `how` (IN_APP, SHOW_OF_HANDS, PHONE, EMAIL or PAPER) and `recorded_by` (on behalf).
+  - Primary key (tenant, vote, seat); unique (tenant, vote, user).
+  - Never deleted; the only update is clearing `sealed_choice`.
+
+### 1.2 Who may vote (eligibility at cast time)
+| | MEETING | CIRCULATION |
+|---|---|---|
+| Seat | voting seat in office on the meeting's date | voting seat in office today |
+| Person | the seat holder present (in person or remote) and not stepped out of the item; or the alternate counted for an absent holder (ADR-0064) | the seat holder only (no alternates) |
+| Excluded | recused or NOT_VOTING on the item or its parent, and the alternate of such a member | the same |
+
+**The base at close:** the eligible seats at close (present ones for a meeting, in office for a circulation) plus every seat that voted. A ballot cast while eligible stands if the person leaves. A person who becomes recused or NOT_VOTING after voting cancels the vote (ADR-0076).
+
+### 1.3 Pass rules (`PassRules.evaluate`, pure, `forum` module)
+- **The input:**
+  - the rule `{threshold, base, abstentionsInBase, tie}` with the threshold MAJORITY, TWO_THIRDS, UNANIMITY, FRACTION{n,d} or COUNT{k};
+  - the tally (for, against, abstain) and the eligible count E;
+  - for circulars, `quorumOfVotes` {MAJORITY, FRACTION or COUNT; minimum}.
+- **The base B:**
+  - VOTES_CAST: for + against, plus abstain if `abstentionsInBase`;
+  - ELIGIBLE_PRESENT or ELIGIBLE_IN_OFFICE: E.
+- **needed:**
+  - MAJORITY: ⌊B/2⌋+1;
+  - TWO_THIRDS: ⌈2B/3⌉;
+  - UNANIMITY: B;
+  - FRACTION: ⌈B·n/d⌉;
+  - COUNT: k.
+  - Then max(needed, 1).
+- **Carried** when `for ≥ needed` and B ≥ 1.
+- **Tie:** not carried and for = against. With CHAIR_CASTING, and the chair eligible for the item, the vote goes to AWAITING_CASTING_VOTE instead of CLOSED.
+- **Circulars:** ballots (for + against + abstain) below the quorum of votes over E gives NO_QUORUM.
+- **WRITTEN_CONSENT:** carried when for = E, E ≥ 1, and the eligible seats would be quorate under the type's quorum rule (`Quorum.evaluate` with all eligible present).
+- **The plain-language echo,** as for quorum: "Carried when more than half of the votes cast are For; abstentions are not counted."
+
+### 1.4 State machines
+
+```mermaid
+stateDiagram-v2
+  [*] --> PREPARED: prepare (secretary) / circulation drafted
+  PREPARED --> PREPARED: edit motion (If-Match)
+  PREPARED --> OPEN: open (meeting IN_PROGRESS) / circulate
+  PREPARED --> CANCELLED: cancel / withdraw circulation
+  OPEN --> CLOSED: close (secretary; meeting) / deadline or all eligible voted (system; circulation)
+  OPEN --> AWAITING_CASTING_VOTE: close on a tie with CHAIR_CASTING
+  AWAITING_CASTING_VOTE --> CLOSED: chair casts
+  OPEN --> CANCELLED: cancel (reason) / a voter becomes recused / meeting or circulation cancelled
+  AWAITING_CASTING_VOTE --> CANCELLED: cancel
+  CLOSED --> [*]
+  CANCELLED --> [*]
+```
+
+**Forbidden transitions, with their codes:**
+- cast when not OPEN: 409 `VOTE_NOT_OPEN`;
+- a second ballot for a seat or person: 409 `ALREADY_VOTED` (a repeat with the same key replays);
+- not eligible: 403 `NOT_ELIGIBLE` with a reason (RECUSED, NOT_VOTING, NOT_PRESENT, STEPPED_OUT, NON_VOTING_SEAT);
+- open a MEETING vote when the meeting is not IN_PROGRESS: 409 `WRONG_STATE`;
+- open on a decided item: 409 `DECIDED`;
+- a second vote on the item: 409 `VOTE_OPEN`;
+- open when the item is not quorate: 409 `NOT_QUORATE`, unless the type allows the override (then a warning);
+- edit the motion after PREPARED: 409 `VOTE_NOT_PREPARED`;
+- close a CIRCULATION vote by hand: 409 `CLOSES_BY_ITSELF`;
+- a casting vote by anyone but the chair: 403.
+
+**Circulation meeting (ADR-0060 amended):**
+
+```mermaid
+stateDiagram-v2
+  [*] --> DRAFT
+  DRAFT --> SCHEDULED: circulate (publishes revision 1, opens votes)
+  DRAFT --> CANCELLED
+  SCHEDULED --> HELD: last vote closed (system)
+  SCHEDULED --> CANCELLED: withdraw (reason; votes cancelled)
+  HELD --> CLOSED: minutes-release numbered and released every decision (system)
+```
+
+### 1.5 ERD
+
+```mermaid
+erDiagram
+  meeting ||--o{ meeting_agenda_item : has
+  meeting_agenda_item ||--o{ voting_vote : "motions on"
+  voting_vote ||--o{ voting_ballot : "one per seat"
+  voting_vote |o--o| minutes_decision : "writes (decision_id)"
+  minutes_decision ||--|{ minutes_decision_entry : entries
+  minutes_decision_entry }o--o| voting_vote : "vote_id"
+  forum_type_version ||--o{ voting_vote : "rule copied at open"
+  forum_member ||--o{ voting_ballot : "seat"
+```
+
+The tables of other modules are referred to by id only (ADR-0006/0007).
+
+## 2. Modules and events
+- **`voting` (new):** votes, ballots, the secret-ballot sealer, the circulation sweep, controllers. It depends on:
+  - `forum`: `ForumPolicies.voting`, `PassRules`, `Quorum`, `ForumDirectory`;
+  - `meeting`: `MeetingItems`, `Recusals` with `notVoting`, `MeetingAttendance` for presence at t, `QuorumSnapshots`, and the new published `Circulations` (circulate, end, withdraw);
+  - `minutes`: the new published `VoteDecisions.record(voteResult)`, a system actor that runs the same validation as `DecisionRecorder` and writes the entry with the snapshot;
+  - `common` (`StepUpCheck`, `KeyProvider`), `system` (`Idempotency`), `audit` and `notification`.
+- **Ports, so there are no cycles:**
+  - `minutes` declares `OpenVotes` (default: none), so recording a decision by hand answers `VOTE_OPEN`;
+  - `meeting` declares `ItemVotes` (default: none), so the builder refuses to remove an item with an open vote.
+  - `voting` implements both.
+- **Listened to:**
+  - `DeclarationChanged` (synchronous, in the declaring transaction): cancel an open vote if the declarant already voted;
+  - `MeetingChanged` CANCELLED: cancel the meeting's votes;
+  - item removal is refused while a vote is open.
+- **Published (ids only, `TenantScopedEvent`):** `VoteOpened`, `BallotCast(voteId, seatId)` with no choice and no user, `VoteClosed`, `VoteCancelled`. E07 fans these out.
+- **`minutes` skips CIRCULATION:** no minutes row at HELD. The release job sets `final_at` at once and moves the meeting to CLOSED. Template tag `circulars` (L6): the circular resolutions since the committee's previous meeting.
+- **`meeting` and `analytics` skip CIRCULATION:** invitations, the iCal feed, RSVP and meeting reminders, the attendance register, live quorum and the forecast, "Now: item n", attendance analytics. `MeetingKind` gains CIRCULATION, which builders find with `codegraph callers MeetingKind` and `MeetingStatus.SCHEDULED`. Each guard gets a test.
+
+## 3. API sketch
+Every write takes an `Idempotency-Key`; writes on an existing vote take `If-Match` (version). Rate-limited like the agenda. Errors are RFC 9457 Problem Details with the codes in §1.4.
+
+| Method and path | Body or response | Who |
+|---|---|---|
+| `POST /api/v1/meetings/{m}/items/{i}/votes` | `{motionText, carriedOutcome, conditions, validUntil, notCarried, secret}` → Vote | secretary or `forums.manage`, not recused from the item |
+| `PUT /api/v1/votes/{v}` | the motion (PREPARED only) | same |
+| `POST /api/v1/votes/{v}/open` | → Vote, with a `warnings` list (override possible; fewer than 3 eligible on a secret ballot) | same; MEETING kind |
+| `POST /api/v1/votes/{v}/close` | `{overrideReason?, returnMinutesToDraft?}` → Vote with its result and decision | same; MEETING kind |
+| `POST /api/v1/votes/{v}/cancel` | `{reason}` | same |
+| `POST /api/v1/votes/{v}/casting` | `{choice: FOR or AGAINST}` + step-up | the chair (or vice-chair as chair), eligible for the item |
+| `POST /api/v1/votes/{v}/ballots` | `{choice}` + step-up → `{cast: true, choice?}` (choice only for open ballots) | an eligible person |
+| `POST /api/v1/votes/{v}/ballots/on-behalf` | `{userId, choice, how, note?}` + the recorder's step-up | secretary; open ballots, policy `onBehalf` |
+| `GET /api/v1/votes/{v}` | the state, motion, my eligibility and ballot status, progress, and the result after close; ETag for polling | anyone who may read the item and is not recused; progress names for officers only |
+| `GET /api/v1/meetings/{m}/votes` | the meeting's votes (one line each) | as above, per item |
+| `GET /api/v1/me/votes` | the open votes I may cast, circulations first by deadline; cursor | signed in |
+| `POST /api/v1/forums/{f}/meetings` with `kind: CIRCULATION` | `{form, title, deadline}` (existing endpoint, new fields) | secretary or `forums.manage` |
+| `POST /api/v1/meetings/{m}/circulate` | → the meeting with its votes; 409 `NOT_QUORATE_ELIGIBLE`, `NO_MOTION` (an item for decision without a motion) | same |
+| `POST /api/v1/meetings/{m}/withdraw` | `{reason}` (CIRCULATION; existing cancel underneath) | same |
+| `POST /api/v1/meetings/{m}/remind-voters` | nudge the people who have not voted (at most once an hour) | same |
+| `voting` section of the type version | `PUT /api/v1/admin/forum-types/{t}/versions/{n}` (existing) | `forum.types.manage`; approve with `forum.types.approve` |
+
+The Vote response never carries another person's choice before close, and never carries any choice of a secret ballot. After close, an open ballot's names per choice are shown to readers of the decision.
+
+## 4. Authorisation matrix
+| Action | Secretary | Chair | Eligible member | Alternate standing in | Recused / not voting | Observer, invitee | `forums.manage` | `forum.read` | Outsider / other tenant |
+|---|---|---|---|---|---|---|---|---|---|
+| Prepare, edit, open, close, cancel | ✓ (not recused) | — | — | — | 403 `RECUSED` | — | ✓ (not recused) | — | 404 |
+| Cast | if eligible | if eligible | ✓ | ✓ (seat counting) | 403 `NOT_ELIGIBLE` | 403 | if eligible | — | 404 |
+| Casting vote | — | ✓ (if eligible) | — | — | 403 | — | — | — | 404 |
+| On behalf | ✓ open ballot | — | — | — | — | — | ✓ | — | 404 |
+| Read vote and progress (count) | ✓ | ✓ | ✓ | ✓ | **404**, nothing (leak suite) | ✓ | ✓ | ✓ | 404 |
+| Who has voted (names) | ✓ | ✓ | — | — | — | — | ✓ | — | — |
+| Result names (open ballot, after close) | ✓ | ✓ | ✓ | ✓ | the decision only, per ADR-0062's redacted minutes | ✓ | ✓ | ✓ | 404 |
+| Create, circulate, withdraw a circulation | ✓ | — | — | — | — | — | ✓ | — | 404 |
+| Voting policy | — | — | — | — | — | — | — | — | `forum.types.manage` and `forum.types.approve` only |
+
+The matrix file is `p5-e05-votes.yaml`, with recused and not-voting columns, plus rows in `p5-e05-type-voting.yaml`.
+
+## 5. Audit events
+- `vote.prepared`, `vote.motion_changed`, `vote.opened` and `vote.closed`. Each carries the SHA-256 of the motion text, never the text. `vote.closed` adds the result, counts, base, needed and the hash of the eligible set.
+- `vote.cancelled` (reason hash), `vote.casting_cast`.
+- `ballot.cast` (vote, seat, user, how). **Never the choice,** for any ballot.
+- `ballot.recorded_on_behalf` (adds the recorder; no choice).
+- `vote.secret_key_destroyed` (in the closing or cancelling transaction).
+- `circulation.circulated`, `circulation.withdrawn`, `circulation.reminded`, `circulation.ended`.
+- `forum_type.voting_policy_changed` through the existing review events.
+
+The decision entry written by a vote uses the existing `minutes.decision.recorded`, with `source: VOTE`.
+
+## 6. Tenancy, RLS and migrations
+- **`voting/V1__votes.sql`:**
+  - `voting_vote` and `voting_ballot`, with `tenant_id` first in every key and index, RLS ENABLE and FORCE with the standard policy;
+  - composite foreign key ballot → vote;
+  - indexes: vote (tenant, meeting_id, item_id); the partial unique index on (tenant, item_id) for active states; (tenant, state, deadline_at) WHERE state = 'OPEN'; ballot (tenant, user_id);
+  - guard triggers: the state only moves forward; the result is set once; the motion changes only in PREPARED; `wrapped_key` and `sealed_choice` only go from a value to NULL;
+  - grants: no DELETE or TRUNCATE; UPDATE only on the state, result, key and version columns and `voting_ballot.sealed_choice`.
+- **`forum/V10__voting_policy.sql`:** `forum_type_version.voting jsonb` (≤ 8 KiB). Expand only.
+- **`meeting/V11__stay_no_vote.sql` (T2):** declarations gain the intent STAY_NO_VOTE, the ruling STAY_NO_VOTE and the state NOT_VOTING.
+- **`meeting/V12__circulations.sql` (T6):**
+  - the kind CIRCULATION; `form`;
+  - `meeting_counter.series` (default MEETING, now in the primary key, by rebuilding it in the same migration; the table is small);
+  - kind-aware checks replacing the mode, location and ≤ 7-day checks (CIRCULATION: no mode or place, up to 30 days).
+- For both meeting migrations: old app versions never write CIRCULATION or the new values, so this is a safe expand.
+- **`minutes/V9__electronic_votes.sql`:** the entry gains `vote_id` and `secret_ballot`; `vote_mode` adds ELECTRONIC; `snapshot_id` is nullable with `CHECK (snapshot_id IS NOT NULL OR vote_id IS NOT NULL)`.
+- **Numbers:** the migration numbers are lane-local. The lead renumbers on merge (the E03 and E06 lanes may also add `forum/V10`).
+- Cross-tenant tests for both new tables, and the RLS meta-test picks them up.
+
+## 7. Performance budgets (seeded volumes: 15-member board, 40 items, 200 votes per committee per year)
+| Endpoint or job | p95 | How |
+|---|---|---|
+| `POST …/ballots` | 150 ms | one presence evaluation (ADR-0064's live query) plus one insert; step-up check in memory |
+| `GET /votes/{v}` (polled every 5 s while open) | 50 ms | primary key lookup plus a count of ballots by vote; ETag → 304 |
+| `GET /meetings/{m}/votes` | 80 ms | one query by (tenant, meeting) |
+| `GET /me/votes` | 100 ms | open votes by (tenant, state) joined to eligibility through seats in office; keyset by deadline |
+| `close` (15 seats, secret) | 200 ms | unwrap 1 key, 15 AES-GCM decrypts, decision with snapshot; measured in T10 |
+| Circulation sweep | 50 ms when nothing is due | every minute per tenant on db-scheduler; one transaction per due vote |
+| 50 concurrent casts on one vote | no errors but `ALREADY_VOTED` | row inserts only; no lock on the vote row while casting |
+
+## 8. Background work
+- **`voting-circulation-sweep`** (recurring, every minute, per tenant, ADR-0018):
+  - closes OPEN circulation votes past `deadline_at`, each in its own tenant transaction, guarded on `state = 'OPEN'` (idempotent; a retry finds it closed);
+  - ends the circulation when its last vote closes;
+  - sends each reminder once, keyed (vote, user, kind) in `voting_reminder`, which also lives in V1.
+- The payload carries `tenantId`; the context fails closed without it.
+- **The minutes-release job** (existing) numbers and releases circulation decisions; it is scheduled at the circulation's HELD.
+- **Notifications** (existing outbox):
+  - VOTE_TO_CAST for circulations;
+  - VOTE_REMINDER;
+  - VOTE_RESULT, to the committee except recused members;
+  - BALLOT_RECORDED_FOR_YOU;
+  - VOTE_CANCELLED_BY_RECUSAL, to secretaries.
+  - Email subjects take no parameters. Bodies name the committee and the deadline, never the motion.
+
+## 9. UX — screens for the owner's board review (no screens built before it)
+All screens are at the meeting page's 44 px targets and 17 px text, in English and Arabic (RTL), with polling at 5 s while a vote is open.
+
+**B1. Committee type → "Voting" tab (administrators).**
+- **Sections:**
+  - In meetings: the rule, tie, step-up and on-behalf settings;
+  - Between meetings: whether circulars and approvals are allowed, their rule, the quorum of votes, the default and maximum days, the reminder;
+  - Written consent: allowed or not, with the fixed rule shown;
+  - Secret ballot: never or allowed.
+- Each rule has a sentence echo and a worked example ("7 eligible: 4 for, 2 against, 1 abstains → carried; 3–3 → tied").
+- **States:** draft (editable), in review (read-only, with the changes view), published (read-only).
+
+**B2. Secretary — the vote panel on an item (meeting in progress).**
+- **No vote yet:** "Prepare a vote".
+  - The form: motion text (prefilled from the item's "resolution sought"), "If carried" (outcome), conditions, "If not carried" (Rejected or No decision), "Secret ballot" (shown only if allowed; off).
+  - The eligibility preview: "6 may vote", then "Not voting: D. Rahman (declared an interest), S. Ali (stays, does not vote), K. Das (stepped out)".
+- **Prepared:** the motion with an Edit link, "Open the vote" and Cancel. Warnings: not quorate (override when allowed); fewer than 3 voters on a secret ballot.
+- **Open:**
+  - "4 of 6 have voted", with two lists, Voted and Waiting (names, no choices) and a time;
+  - "Record a vote for…" (open ballots: person, choice, how);
+  - "Close the vote". The confirmation says "2 have not voted. Close now?" and shows the quorum line, plus the override reason if needed;
+  - "Cancel the vote" (reason).
+- **Tied:** "3–3. The chair has a casting vote", waiting for the chair.
+- **Closed:**
+  - "Carried, 4 for, 1 against, 1 abstained", "Recorded as the decision: Approved";
+  - open ballot: the names per choice; secret: counts only;
+  - "Not carried, no decision: prepare another motion".
+- **Cancelled:** the reason, including "R. Khan declared an interest after voting. Open the vote again."
+
+**B3. Member — voting in the meeting (meeting page, the item's card).**
+- **Not open:** nothing, or "A vote will be taken on this item".
+- **Open and eligible:**
+  - the motion text, then three large buttons, For, Against and Abstain;
+  - a confirmation step: "You are voting For. You cannot change your vote";
+  - a step-up dialog when the second factor is not fresh (TOTP, the existing dialog);
+  - **done:** "You voted For" (open), or "Your vote is recorded. It is secret, so we cannot show it again."
+- **Open, not eligible:** "You are not voting on this item", with the reason: stays but does not vote, stepped out, observer. A recused member sees no card at all.
+- **Closed:** the result line as in B2, names only for open ballots. **Cancelled:** "The vote was cancelled; the secretary may open it again."
+
+**B4. Member — between meetings.**
+- **"Votes waiting for you"** on Home and in My meetings: the committee, the form ("Circular resolution", "Written consent", "Approval"), the title and "Closes Thu 24 Dec, 17:00 (in 2 days)".
+- **The circulation page:**
+  - the header with form, committee, deadline and "5 of 7 have responded";
+  - per item: the papers (in the viewer) and the motion text;
+  - the choices (written consent: "I consent" and "I do not consent"), then confirm, then step-up, then done.
+- **Items the member is recused from:** "You are not voting on this item", with no text.
+- **After close:** the results and resolution numbers. **Withdrawn:** the reason.
+
+**B5. Secretary — a circular resolution.**
+- **Create** from the committee page ("New circular resolution"): the form, title and deadline (default from the type; 1–30 days).
+- **Items:** add from the submissions tray or new, with papers (the usual agenda builder, in a compact mode), and a motion per item.
+- **The check before circulating:** "7 may vote; they would form a quorum" or the problem, then "Circulate" with a confirmation.
+- **Tracking:**
+  - per item, voted and waiting;
+  - "Remind now" (at most hourly), "Withdraw" (reason);
+  - reminders sent and the deadline.
+- **Ended:** per-item results with decision and resolution numbers, then "Noted in the next meeting's minutes".
+
+**B6. The result in the decision.**
+- **The decision panel** after a vote:
+  - a locked block, "Decided by electronic vote: carried, 5 for, 1 against, 1 abstained (open ballot)", with the names, or "Secret ballot: counts only";
+  - the lock note: "From the vote. It cannot be changed here";
+  - corrections allow only the text, conditions, valid-until and dissent reasons.
+- **The members' decisions list, the register and the minutes:** "By electronic vote" or "By circulation (C3/2026)". The minutes template gains `vote` tags and the `circulars` block.
+
+## 10. Not in E05
+- Live push (E07).
+- Director-mode screens (E08).
+- Mobile.
+- Weighted or shareholder votes.
+- Proxy votes by members.
+- India's "one-third may require a meeting".
+- A recount of secret ballots.
+- E-signatures on written consents (E06's slot may sign the record later).

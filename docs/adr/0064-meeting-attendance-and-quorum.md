@@ -76,3 +76,11 @@ Chosen option 1.
 - Robert's Rules FAQ: <https://robertsrules.com/frequently-asked-questions/> (accessed 2026-11-18).
 - Companies (Model Articles) Regulations 2008, sch. 3, art. 25–26: <https://www.legislation.gov.uk/uksi/2008/3229/schedule/3> (accessed 2026-11-18, through search results).
 - ADR-0056 (forums and alternates), ADR-0057 (quorum rules, amended here), ADR-0062 (recusal), ADR-0063 (invitations and RSVP).
+
+## Amendment (2026-12-20, Phase 5 E05, proposed with ADR-0076)
+Per item, a person present is now in one of three states:
+- **takes part;**
+- **takes no part:** recused, or stepped out;
+- **present but not voting:** NOT_VOTING under ADR-0062's amendment.
+
+`QuorumSnapshotPresence` gains `notVoting`. A not-voting seat counts for the item's quorum exactly as a recused seat does (`recusedCount`), and the snapshot's canonical form includes it. Older snapshots read it as false, and their hashes are unchanged because the field is left out when false.

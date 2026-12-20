@@ -64,3 +64,7 @@ All seven open questions are decided as recommended: (1) vector text in each pag
 ## The lead's decisions on T2 (2026-12-21)
 - T2's choices are accepted as built (`log/T02.md`, "Deviations"): `started_at`, the code drawn at MAKING, the change taken anew on SKIPPED → PENDING, the `book-copy-issue` job, the run picking up copies issued meanwhile, and the still-wanted check against the readers.
 - **Officers are readers like anyone else.** An officer who reads a changed book gets a new copy too, so revision 2's item 5 gives copies to d1, d2 and the officers who share their view, and nobody else.
+
+## The lead's decisions on T4 (2026-12-21)
+- **T4's rename is accepted:** the book's changed line is `BookChangedItemResponse` in the code, the contract and the client (it shared the simple name `ChangedItemResponse` with the agenda's line, and springdoc kept one schema). The wire JSON is unchanged.
+- **A guard against it happening again** (built in T5): `contract/ApiSchemaNamesTest` fails when two request or response classes reachable from the controllers share a schema name. Known clashes go in its allowlist with a comment rather than being renamed by the book lane; it found one, `RenditionView` (files and memo modules).

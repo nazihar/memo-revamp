@@ -26,6 +26,11 @@
 | D2 | "Compile again" or bursts of declarations flood the copy job | 1, 4 | One copy run per meeting (lease); E01's debounced plans; the existing rate limit and idempotency key on compile | V2 |
 | E1 | A member, guest or `forum.read` holder reaches the copy endpoints before E03 | 4 | 404 for everyone but officers (matrix `p5-e02-book-copies.yaml`) | V8 |
 
+## As built (T5)
+- The rows are in `docs/security/asvs-checklist.md` (six, Phase 5 E02): V8 twice (S1, I1, I2, I5; E1, I4), V14 (T1, T2, I3, I6), V15 (D1), V2 (S1, D2) and V16 (R1).
+- I4 is now tested for copies as well as books: `GeneratedFilesIT` checks that the generic files endpoints answer 404 for a `book.copy` file and refuse uploads to its purpose.
+- T2 and the residual risk below are stated in the runbook `board-books.md` ("What the watermark does and does not do"), which also traces a code to its copy and audit (R1).
+
 ## Residual risk
 - A determined person can strip a vector mark from a copy, or crop a photo of it. The audit trail and the copy code remain. This is said in ADR-0078, and will be said in E03's screens and the runbook.
 - Notices are dark until E03 (`memo.book.copy-notices`). Until then a member learns of their book from the agenda notice only.

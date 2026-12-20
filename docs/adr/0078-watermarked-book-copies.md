@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-20
 deciders: Claude (agent) under the delegated gate (Phase 5 Q1); the lead reviews the plan
 ---
@@ -55,10 +55,45 @@ Chosen: options 1 and (a).
 - **Kept:** copies are kept with their books under the forum's retention (acted on in Phase 7). E02 deletes nothing.
 - **Stated honestly:** a vector mark can be removed by someone who edits the PDF's content streams, and a screenshot can crop it. The mark is attribution and deterrence; the audit (`book.copy.made`, `book.copy.opened`) is the rest.
 
+### As built (E02, 2026-12-21)
+The decision stands. What the build settled or changed (details in E02's `design.md`, "As built" notes):
+- **The mark:**
+  - the header line in grey 7 pt, centred at the head of each page as it is shown, so a rotated page gets it at its visible head;
+  - the name from lower left to upper right at 15 % opacity, sized to the page;
+  - the tags and the cover line in bold 8 pt; a line too wide shrinks to 5 pt, then wraps.
+  - "New in this version" is for an added line only; every other change is "Changed in this version". An item without pages has no tag, but the cover line lists it. The cover line also says "the meeting's details" and "n items no longer in your book" when they apply.
+  - The marks are not tagged as artifacts: books are untagged, and an artifact would be one click to remove.
+- **The page:** its one stream is `q`, the book's streams, `Q`, then the marks; nothing else on the page changes. Both entries of `/ID` are the SHA-256 of the copy id's string; the document information holds the book's label only. The 5-minute limit is inside the stamper.
+- **The code** is drawn when a copy is first made (PENDING → MAKING), because it is printed before the copy is stored. Retries keep it, and a clash draws again.
+- **Issuing:**
+  - after every plan, in the `book-plan` transaction;
+  - after each `BookReady`, through a small `book-copy-issue` job, so it runs after the compile commits;
+  - at start-up (the backfill).
+  - The change is taken from the reader's latest READY copy. A copy wanted again after SKIPPED takes a fresh change; a FAILED one waits for Compile again.
+  - **Officers are readers too** (the lead, at T2): an officer whose book changed gets a new copy like anyone else.
+- **The run** recovers copies left MAKING, then makes the PENDING ones two at a time (the worklist shared with the compile run) and picks up copies issued while it runs. Just before each copy it checks that the person is still a reader with that book's key. `book_copy.started_at` carries the backoff.
+- **Schema:** `book_copy` and `book_change` (insert-only, no row for a first copy). The trigger `book_copy_guard` allows only design §1.3's moves; a drawn code never changes, and a READY copy changes only `notified_at`, once. No DELETE grant.
+- **Officers' API:**
+  - the status gains `copies`, `copiesState` and `myCopyId`, and E01's missing words: the waiting papers' count, the titles of papers that could not be included (only those the caller may read) and the page cap;
+  - `GET …/book/changes?revision=n`: titles only from a new book within the caller's view, and `countsOnly` for a recused officer;
+  - "as" gains `copy` and `versions[]`;
+  - `…/copies/{copyId}/content`, with `book.copy.opened` once per open;
+  - Compile again also resets FAILED copies (`copiesReset`).
+  - Serving is `BookAccess.servesCopy`: the copy's book within its owner's view now and within the caller's; someone else's copy only to a caller recused from no item.
+- **The notice:** `MEETING_BOOK_READY` in the app and the mail `BOOK_READY`, from `CopyNotices` on `BookCopyReady`. It is claimed once through `notified_at`, goes neither to the latest revision's publisher nor to someone no longer a reader, and never names an item. It stays off (`memo.book.copy-notices`) until E03.
+- **The panel:** the copies' progress, the officer's own copy, "What changed in revision n", and E01's missing words. The viewer says "Copy for {name}", and the plain book is always labelled "not marked with a name".
+- **The contract:** the book's changed line is `BookChangedItemResponse`. As `ChangedItemResponse` it shared a name with the agenda's line, and springdoc kept one schema. `ApiSchemaNamesTest` now fails on any such clash.
+- **Measured** (local, on a dev machine shared with two other builds; the nightly `book-volume` job repeats it):
+  - one copy of the 1,531-page volume book: 5.8 s (budget 15 s), 45 MiB of live heap under `-Xmx384m` (budget 128 MiB), 1.000× the book's 12.3 MB;
+  - 15 copies two at a time: 33.6 s in all, the slowest copy 7.4 s; the live heap follows `-Xmx` (G1 keeps old garbage), and 19 MiB is held once they are closed;
+  - with SeaweedFS, 15 readers' copies of one 1,500-page view READY 42.2 s after the book (budget 120 s);
+  - each copy 3.7–8.4 s and 1.00× its book's size (12.2 MB, 183 MB for 15), so the storage estimate under Consequences holds;
+  - `issue` for 63 readers: one insert and 26 statements; 200 ms the first time on a warm node (one sample; budget 150 ms), 56 ms (p95) each later time, as after every plan.
+
 ### Consequences
 - Good:
-  - A copy of a 1,530-page book took about 5 s and was the book's size (spike).
-  - Fifteen copies took 28 s with two workers.
+  - A copy of a 1,530-page book took about 5 s and was the book's size (spike; as built, see "As built" above).
+  - Fifteen copies took 28 s with two workers (spike, without storage).
   - Text, links, search and screen readers keep working.
   - E04 and 6b use the copy's pages as the book's.
 - Good: a late change makes copies and notices only for the people whose book changed.
@@ -77,9 +112,12 @@ Chosen: options 1 and (a).
   - a property test: same page count and boxes, and every page's text is the book's text plus the marks;
   - the overview's special test: every page of every member's copy carries that member's name, the revision, the date and the code.
 - `BookDiffTest` (property): a change's texts come only from the newer plan.
-- `BookCopyIT`: issue, skip, the state machine with stale versions, lease recovery, retries, the notice claimed once.
-- The COPY surface of `PaperLeakIT` and `RecusalLeakIT`; the matrix `p5-e02-book-copies.yaml`.
-- Nightly: `CopyVolumeTest` and `BookVolumeIT` (15 copies of 1,500 pages in under 120 s).
+- `BookCopyIT`: issue, skip (at the issue and in the run), revision 2 and a withdrawn declaration, the state machine with stale versions and the guard, lease recovery, two runs at once, retries and `GAVE_UP`, a cancelled meeting, another tenant, the log scrub, and the issue for 63 readers.
+- `BookCopyApiIT`: the status with copies, what changed (counts only for a recused officer), opening copies with ranges and their audit, older copies before and after a declaration, every cell of the matrix, Compile again, and the response-time budgets. `BookAccessTest`: the serving rule.
+- `CopyNoticesIT`: one notice per copy, never a title, not the publisher, a retried event telling nobody twice, and none while switched off.
+- The COPY surface of `PaperLeakIT` and `RecusalLeakIT`; the matrix `p5-e02-book-copies.yaml`; `GeneratedFilesIT` (the generic files endpoints answer 404 for a copy).
+- `ApiSchemaNamesTest`: no two request or response classes share a schema name in the contract.
+- Nightly: `CopyVolumeTest` (one copy of 1,531 pages under 15 s, live heap under 128 MiB, and 15 copies two at a time) and `BookVolumeIT` (15 copies of a 1,500-page view READY within 120 s, with SeaweedFS).
 
 ## Pros and cons of the options
 - **1. Vector text, one stream:** + fidelity, size ≈ book, ≈ 5 s per 1,500 pages, accessible; − removable by an expert.

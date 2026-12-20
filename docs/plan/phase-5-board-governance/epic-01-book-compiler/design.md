@@ -183,6 +183,7 @@ erDiagram
      - saved with object streams.
      - As built (T1, `book/compile/`): `PaperSanitiser` (once per version, to a spool file), `BookAssembler` (layout and contents) and `BookBinder` (import, outline, stamp, save). The contents is drawn, then drawn again if its own length moved the numbers. Page labels are decimal from 1, as the stamps. The cover names the revision the book is first built for, which is an input of the assembler and not part of the plan. The progress callback gets the pages bound at least every 100 pages during binding; text extraction comes after it.
   5. Extract text per page into `book.text`.
+     - As built (T4, the lead's answer to T3): each paper's text is extracted once per run, right after it is sanitised (`BookText.paper`, one JSON string per page into the run's spool), and every book of the run reuses it, at its own page offset (`PaperTexts`). Only the cover, the contents, dividers, placeholders and the stamps are extracted per book. A page's text is its own content, then the stamp on a line of its own; `BookTextReuseTest` compares a book's text with and without reuse byte for byte. Four 1,500-page views now take 1.13× the first book (it was 1.94×).
   6. Store both through `GeneratedFiles` (idempotency key `book:{bookId}`).
   7. In one transaction: the guarded update COMPILING → READY (`WHERE id AND state='COMPILING' AND version`), the entries, `BookReady`, and the audit.
 - **Progress:** `pages_done` is updated in its own short transaction every 100 pages.
@@ -236,6 +237,13 @@ Base `/api/v1/meetings/{meetingId}/book`. Problem Details; 404 for a meeting the
 
 - **Not in E01:** members' endpoints. A member, guest or `forum.read` holder gets 404 on every endpoint above.
 - **Web client:** regenerated (`updateContract`, `generate:api`).
+- **As built (T4, `book/api/`):**
+  - **Who:** `BookAccess.officer` takes the meeting module's `MeetingViewers.of` (its 404 for a meeting the caller does not see) and answers 404 when the view is not an officer's (`MeetingView.officer`: a secretary in office or `forums.manage`, or the chair in office, the vice-chair when there is none). The caller's own view is `BookSources.actorView`: what they see of the latest revision with their seats, clearance and grants (`PaperViewers.actor`). "Recused" is a recused line in that view.
+  - **⊆ own view** (`BookAccess.within`): every item a book carries in full is FULL to the caller, not recused, with only papers they may read; every placeholder is a line they see, with its title only when they read the title too. `mayOpen` on each book is this rule.
+  - **Status fields** beyond the table: `pagesDone`/`pagesTotal` per book and overall (a READY book counts as done), `mine` (the caller's own book), `planError` (why the last plan was refused), `mayCompile` (a secretary or `forums.manage`), `mayPreview` (not recused). Book states add PLANNING for a wanted key with no book yet. The overall state: NONE without readers; FAILED when the plan was refused; COMPILING while a book is PENDING or COMPILING; PLANNING when a wanted key has no book; WAITING; FAILED when every book failed; PARTLY_FAILED; READY. Books are sorted the caller's first, then by readers. The keys wanted come from `BookPlanner.readers` (the readers' views grouped by plan key), the same grouping `compileOrder` uses.
+  - **Preview "as":** `GET …/as/{userId}` answers the book row for the person's key now, or PLANNING with no `bookId` when their key has no book yet (fail-closed: a late declaration withdraws their former book at once). The content endpoint takes `?as={userId}` to open that person's book: the caller must be unrecused, and the book's key must be the person's key now (else 404); the `book.opened` audit carries the as-user.
+  - **Streaming:** only `BookStreams` uses `FileServing` (`PaperAccessArchTest` allows it): ranges and `If-None-Match`, `book.opened` once per session and file version (`FileServing`'s `OpenAudit`), outside the read transaction.
+  - **Compile again:** the access check in a read transaction, then the rate limit (`RateLimit.BOOK_COMPILE_PER_USER`, 10 per hour per user and tenant, in `common.ratelimit`), then `Idempotency.once("book.compile", key, actor + meeting)` around a transaction that plans again, puts the wanted FAILED books back to PENDING with attempts 0, moves the plan sequence on when the plan did not change, schedules the compile run, and audits `book.compile.requested` (meeting, books reset, planned, plan sequence). 409 `NOTHING_TO_COMPILE` when no book was reset and the plan did not change. Answered 202 with the status.
 
 ### 4.1 Authorisation matrix
 | Caller | status | content (own-view book) | content (another view's book) | as | compile |
@@ -270,11 +278,11 @@ Ids, counts and hashes only:
 | `book-plan` for 60 readers and a 300-row revision | < 300 ms | Two `UNION ALL` statements per 50 readers (lines, papers) by index on `(tenant_id, revision_id, …)`; `EXPLAIN` recorded in T2 |
 | First book of a 500-page meeting READY after `AgendaPublished` | **< 60 s** (P3) | Measured on CI hardware in `BookVolumeIT` with SeaweedFS (fetch, sanitise, assemble, text, store) |
 | First book of 1,500 pages | < 180 s (V4) | The same, nightly |
-| Every view of a 15-member board, 1,500 pages, 4 views | < 2× the first book | Papers fetched and sanitised once per run |
+| Every view of a 15-member board, 1,500 pages, 4 views | < 2× the first book | Papers fetched, sanitised and their text extracted once per run (T4: 1.13×) |
 | Heap per compile | < 256 MiB | `BookVolumeTest` in a forked JVM with `-Xmx384m` |
 | Page 1 in PDF.js at 1,500 pages | ≤ 8 range requests, ≤ 1 MB | A Node check over the volume book (research §2) |
-| `GET …/book` | < 150 ms | One query on the book index, plus `viewOf` for the caller |
-| `GET …/content` | < 100 ms to the first byte | `viewOf` (one statement), then streaming |
+| `GET …/book` | < 150 ms | One query on the book index, plus `viewOf` for the caller (T4: and every reader's key, for the readers per book: 36 statements, p95 111 ms) |
+| `GET …/content` | < 100 ms to the first byte | `viewOf` (one statement), then streaming (T4: p95 93 ms for a 64 KiB range) |
 
 ## 6. Screens (officers; delegated, no owner board needed)
 The design canvas notes (`docs/design/web-ui/NOTES.md`, "Meeting pages") put the officers' Agenda tab first, with the agenda builder link. E01 adds one small panel and two lines there; no new route.

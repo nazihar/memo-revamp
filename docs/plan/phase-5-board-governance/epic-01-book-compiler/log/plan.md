@@ -51,3 +51,7 @@ All five open questions are decided as recommended:
 4. No book of the draft before publishing in E01.
 5. A page cap of 3,000 per book, a tenant setting (500–5,000).
 No qpdf and no new dependency (research R1: linearising made the first page slower in PDF.js 6.4.299).
+
+## The lead's answers to T3's questions (2026-12-20)
+1. **The four-views budget (1.94×, built just under 2×).** Fix it with real work saved, not more workers: extract each paper's text once per run and reuse it across the books of that run, offsetting page numbers per book. This changes T1's text pass. `BookText`'s output stays identical, and a test compares a book's text with and without reuse. Re-measure the three budgets. (Done in T4: `BookTextReuseTest`; the budgets are in `T04.md`.)
+2. **Confirmed:** GAVE_UP after five retries (attempts reaches 6).

@@ -57,3 +57,6 @@ Written 2026-12-20 by the book lane's planner on `phase5/book`, after E01 closed
   - the member's "what changed";
   - the notice's landing place;
   - the honest words about the watermark (deterrence plus audit).
+
+## The lead's decisions (2026-12-20, delegated gate)
+All seven open questions are decided as recommended: (1) vector text in each page's stream, stated as attribution plus audit, not prevention; (2) `MEETING_BOOK_READY` built but off until E03 turns it on; (3) every copy kept with its book under the forum's retention, bytes recorded per copy; (4) change marks stamped on each changed item's first page and a cover line, no added pages; (5) officers open the copy once it is ready, the plain book (labelled) before; (6) an 8-character copy code on the watermark, printed and audited; (7) older copies served only while still within the person's view (ADR-0075 amendment).

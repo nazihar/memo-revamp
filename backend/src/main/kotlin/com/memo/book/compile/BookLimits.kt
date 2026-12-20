@@ -6,7 +6,8 @@ import java.time.Duration
  * The hostile-file and size limits of one compile (design §3.3, threat model D1). [maxPages] is the tenant's page cap
  * (500 to 5,000, 3,000 by default); [paperTime] bounds opening and sanitising one paper, [bookTime] the whole book with its
  * text. A paper keeps at most [outlinePerPaper] of its own bookmarks, [outlineDepth] levels deep, and at most
- * [annotationsPerPage] annotations on a page.
+ * [annotationsPerPage] annotations on a page. A form of more than [formFields] fields is not flattened: the paper is then
+ * "could not be included".
  */
 data class BookLimits(
     val maxPages: Int = DEFAULT_MAX_PAGES,
@@ -15,6 +16,7 @@ data class BookLimits(
     val outlinePerPaper: Int = OUTLINE_PER_PAPER,
     val outlineDepth: Int = OUTLINE_DEPTH,
     val annotationsPerPage: Int = ANNOTATIONS_PER_PAGE,
+    val formFields: Int = FORM_FIELDS,
 ) {
     init {
         require(maxPages in MIN_MAX_PAGES..MAX_MAX_PAGES) { "the page cap is between $MIN_MAX_PAGES and $MAX_MAX_PAGES" }
@@ -29,6 +31,7 @@ data class BookLimits(
         private const val OUTLINE_PER_PAPER = 200
         private const val OUTLINE_DEPTH = 2
         private const val ANNOTATIONS_PER_PAGE = 500
+        private const val FORM_FIELDS = 2_000
     }
 }
 

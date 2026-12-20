@@ -9,6 +9,7 @@ import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDDocumentInformation
 import org.apache.pdfbox.pdmodel.PDPage
 import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException
+import org.apache.pdfbox.pdmodel.fixup.processor.AcroFormDefaultsProcessor
 import org.apache.pdfbox.pdmodel.interactive.action.PDActionGoTo
 import org.apache.pdfbox.pdmodel.interactive.action.PDActionURI
 import org.apache.pdfbox.pdmodel.interactive.annotation.PDAnnotation
@@ -20,6 +21,7 @@ import org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPa
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDDocumentOutline
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineNode
+import org.apache.pdfbox.pdmodel.interactive.form.PDAcroForm
 import java.io.IOException
 import java.net.URI
 import java.nio.file.Files
@@ -54,15 +56,25 @@ enum class UnavailableReason {
 
     /** Opening and sanitising took longer than the paper's time limit. */
     TIME_LIMIT,
+
+    /** The paper's form could not be flattened: flattening failed, or it has more fields than the limit. */
+    FORM,
 }
 
+/** The paper's form could not be drawn into its pages. */
+private class FormNotFlattened(
+    cause: Throwable? = null,
+) : RuntimeException("form not flattened", cause)
+
 /**
- * Makes a paper safe to bind into a book (design §3.3, threat model T1), once per file version and run: the catalog keeps
+ * Makes a paper safe to bind into a book (design §3.3, threat model T1), once per file version and run: form fields are
+ * first drawn into their pages from their appearance streams, so a filled-in form keeps its values; then the catalog keeps
  * only its pages and a rebuilt outline (no OpenAction, AA, JavaScript, embedded files, forms or XFA); pages keep only the
  * keys that draw them; annotations keep links to http, https or mailto, links within the paper (named destinations
  * resolved), and markup; every other annotation and action goes. The paper's own bookmarks are rebuilt from their titles
  * and pages alone, within [BookLimits.outlineDepth] and [BookLimits.outlinePerPaper]. The result is written to a spool
- * file, read again by each book that holds it. Encrypted, unreadable or over-time papers become [PreparedPaper.Unavailable].
+ * file, read again by each book that holds it. Encrypted, unreadable or over-time papers, and forms that cannot be
+ * flattened, become [PreparedPaper.Unavailable].
  */
 class PaperSanitiser(
     private val limits: BookLimits = BookLimits(),
@@ -85,6 +97,8 @@ class PaperSanitiser(
                 PreparedPaper.Unavailable(UnavailableReason.ENCRYPTED)
             } catch (_: BookLimitExceeded) {
                 PreparedPaper.Unavailable(UnavailableReason.TIME_LIMIT)
+            } catch (_: FormNotFlattened) {
+                PreparedPaper.Unavailable(UnavailableReason.FORM)
             } catch (_: IOException) {
                 PreparedPaper.Unavailable(UnavailableReason.UNREADABLE)
             } catch (_: RuntimeException) {
@@ -111,6 +125,7 @@ class PaperSanitiser(
         target: Path,
         deadline: Deadline,
     ): PreparedPaper {
+        flatten(doc, deadline)
         // Named destinations are resolved (outline, then links) before the catalog loses its name trees.
         val targets = PageTargets(doc)
         val outline = runCatching { OutlineRebuild(targets, limits).from(doc.documentCatalog.documentOutline) }.getOrNull()
@@ -124,6 +139,60 @@ class PaperSanitiser(
         deadline.check()
         doc.save(target.toFile(), CompressParameters.NO_COMPRESSION)
         return PreparedPaper.Ready(target, doc.numberOfPages)
+    }
+
+    /**
+     * Draws the form's fields into their pages from their appearance streams (PDFBox's flatten), so the values filled in
+     * stay; the widgets go with the form, and the rest of the sanitiser drops whatever is left of it. Appearances are
+     * generated first when the form asks for it (`NeedAppearances`); if that fails, the appearances the file carries are
+     * drawn. A dynamic XFA form has no fields to draw. Throws [FormNotFlattened] when flattening fails or the form has more
+     * than [BookLimits.formFields] fields.
+     */
+    @Suppress("TooGenericExceptionCaught", "ThrowsCount")
+    private fun flatten(
+        doc: PDDocument,
+        deadline: Deadline,
+    ) {
+        if (!doc.documentCatalog.cosObject.containsKey(COSName.ACRO_FORM)) return
+        try {
+            // No fix-up: it would build fields from orphan widgets and load fonts before the limit is checked.
+            doc.documentCatalog
+                .getAcroForm(null)
+                ?.takeUnless { it.xfaIsDynamic() }
+                ?.let { draw(doc, it, deadline) }
+        } catch (e: BookLimitExceeded) {
+            throw e
+        } catch (e: FormNotFlattened) {
+            throw e
+        } catch (e: IOException) {
+            throw FormNotFlattened(e)
+        } catch (e: RuntimeException) {
+            throw FormNotFlattened(e)
+        }
+        deadline.check()
+    }
+
+    /** [form]'s fields drawn into their pages, when there are no more than [BookLimits.formFields] of them. */
+    private fun draw(
+        doc: PDDocument,
+        form: PDAcroForm,
+        deadline: Deadline,
+    ) {
+        val fields =
+            form.fieldTree
+                .asSequence()
+                .take(limits.formFields + 1)
+                .toList()
+        if (fields.size > limits.formFields) throw FormNotFlattened()
+        if (fields.isEmpty()) return
+        if (form.needAppearances) {
+            runCatching {
+                AcroFormDefaultsProcessor(doc).process()
+                form.refreshAppearances(fields)
+            }
+        }
+        deadline.check()
+        form.flatten(fields, false)
     }
 
     /** Only the page tree stays (the outline is set again by the caller). */

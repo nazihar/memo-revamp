@@ -18,6 +18,7 @@ import org.apache.pdfbox.pdmodel.PDEmbeddedFilesNameTreeNode
 import org.apache.pdfbox.pdmodel.PDJavascriptNameTreeNode
 import org.apache.pdfbox.pdmodel.PDPage
 import org.apache.pdfbox.pdmodel.PDPageContentStream
+import org.apache.pdfbox.pdmodel.PDResources
 import org.apache.pdfbox.pdmodel.common.PDRectangle
 import org.apache.pdfbox.pdmodel.common.filespecification.PDComplexFileSpecification
 import org.apache.pdfbox.pdmodel.common.filespecification.PDEmbeddedFile
@@ -150,6 +151,61 @@ class BookSanitiserTest {
             assertThat(doc.getPage(paperStart).cosObject.containsKey(COSName.AA)).isFalse()
             assertThat(names(doc)).doesNotContainAnyElementsOf(ACTIVE)
         }
+    }
+
+    @Test
+    fun `a filled-in form keeps its values as page content, and loses its fields, widgets and their scripts`() {
+        val source = dir.resolve("filled.pdf")
+        PDDocument().use { doc ->
+            val page = page(doc, "Credit application")
+            val form = PDAcroForm(doc)
+            doc.documentCatalog.acroForm = form
+            form.defaultResources = PDResources().apply { put(COSName.HELV, PDType1Font(Standard14Fonts.FontName.HELVETICA)) }
+            form.defaultAppearance = "/Helv 0 Tf 0 g"
+            val amount = textField(form, page, "amount", PDRectangle(72f, 600f, 300f, 20f))
+            val borrower = textField(form, page, "borrower", PDRectangle(72f, 560f, 300f, 20f))
+            // A script on a field's keystroke goes with its widget.
+            amount.widgets.first().cosObject.setItem(
+                COSName.AA,
+                COSDictionary().apply { setItem("K", PDActionJavaScript("app.alert(3)").cosObject) },
+            )
+            form.fields = listOf(amount, borrower)
+            page.annotations = listOf(amount.widgets.first(), borrower.widgets.first())
+            amount.value = "BDT 45,000,000"
+            borrower.value = "Delta Textiles Ltd"
+            doc.save(source.toFile())
+        }
+
+        val ready = sanitiser.prepare(source, dir.resolve("filled-clean.pdf"), 1) as PreparedPaper.Ready
+        Loader.loadPDF(ready.file.toFile()).use { doc ->
+            assertThat(doc.documentCatalog.cosObject.containsKey(COSName.ACRO_FORM)).isFalse()
+            assertThat(doc.getPage(0).annotations).isEmpty()
+            assertThat(PDFTextStripper().getText(doc)).contains("Credit application", "BDT 45,000,000", "Delta Textiles Ltd")
+            assertThat(names(doc)).doesNotContainAnyElementsOf(ACTIVE)
+        }
+        val (book, _) = bookOf(ready)
+        Loader.loadPDF(book.toFile()).use { doc ->
+            assertThat(PDFTextStripper().getText(doc)).contains("BDT 45,000,000", "Delta Textiles Ltd")
+            assertThat(names(doc)).doesNotContainAnyElementsOf(ACTIVE)
+        }
+    }
+
+    @Test
+    fun `a form with more fields than the limit could not be included`() {
+        val source = dir.resolve("large-form.pdf")
+        PDDocument().use { doc ->
+            val page = page(doc, "Large form")
+            val form = PDAcroForm(doc)
+            doc.documentCatalog.acroForm = form
+            form.fields = (1..4).map { textField(form, page, "f$it", PDRectangle(72f, 100f * it, 100f, 20f)) }
+            doc.save(source.toFile())
+        }
+        assertThat(
+            PaperSanitiser(BookLimits(formFields = 3)).prepare(source, dir.resolve("large-form-clean.pdf"), 1),
+        ).isEqualTo(PreparedPaper.Unavailable(UnavailableReason.FORM))
+        assertThat(dir.resolve("large-form-clean.pdf")).doesNotExist()
+        assertThat(PaperSanitiser(BookLimits(formFields = 4)).prepare(source, dir.resolve("form-ok.pdf"), 1))
+            .isInstanceOf(PreparedPaper.Ready::class.java)
     }
 
     @Test
@@ -300,6 +356,23 @@ class BookSanitiserTest {
         form.cosObject.setItem(COSName.XFA, COSString("<xdp:xdp/>"))
         return widget
     }
+
+    /** A text field of [form] with one widget at [rectangle] on [page]. */
+    private fun textField(
+        form: PDAcroForm,
+        page: PDPage,
+        name: String,
+        rectangle: PDRectangle,
+    ): PDTextField =
+        PDTextField(form).apply {
+            partialName = name
+            defaultAppearance = "/Helv 12 Tf 0 g"
+            widgets.first().also {
+                it.rectangle = rectangle
+                it.page = page
+                it.isPrinted = true
+            }
+        }
 
     private fun link(action: PDAction): PDAnnotationLink =
         PDAnnotationLink().apply {

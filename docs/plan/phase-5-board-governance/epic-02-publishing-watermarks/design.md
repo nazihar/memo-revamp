@@ -110,6 +110,7 @@ erDiagram
 
 - **`book_meeting` gains** `copy_seq`, `copy_lease_until` and `copy_lease_holder`. These are a second lease, so copies and compiles of one meeting run side by side.
 - **`summary`** has one entry per changed line of the `to` plan: `{itemId, number, flags[]}`. The flags are ADDED, NOW_IN_BOOK, NOW_PLACEHOLDER, RETITLED, MOVED (`oldNumber`), PAPER_ADDED, PAPER_REPLACED and PAPER_REMOVED (a count). The summary also has `removed` (a count of lines gone) and `details` (true when the cover's date, time or place changed). Titles are read from the `to` plan when shown, never stored twice.
+- **As built (T2):** `book_copy` also has `started_at` (the last attempt's start; the backoff counts from it, as E01's books). `code` is drawn when a copy is first made (PENDING → MAKING) and kept by its later attempts, so it is null on an unmade copy; the guard refuses a change of a drawn code. `change_id`, `issued_for_revision` and `issued_at` may change, but only on SKIPPED → PENDING: a copy wanted anew gets the change from the reader's latest READY copy then, which may differ from the first issue's. `book_change` also has `created_at`, and no row is written for a first copy (`change_id` null).
 
 ## 2. Modules and events
 - **All in `book`.** New packages: `copy` (`CopyStamper`, `BookDiff`, `CopyPlanner`, `CopyRuns`, `CopyBuilder`, `CopyFilePurposes`) and `notice`.
@@ -123,6 +124,7 @@ erDiagram
 - **Published:** `BookCopyReady(tenantId, meetingId, copyId, userId, bookId)`, in the READY transaction. The notice listens, and later 6b's sync.
 - **New file purpose** `book.copy`: generated, PDF, 2 GiB, 5,000 pages, `mayRead = false`, ORDINARY, reads audited, stored through `GeneratedFiles` with the idempotency key `book-copy:{copyId}:a{attempts}`.
 - **Task payloads:** `book-copy(tenantId, meetingId, copySeq)`, ids only.
+- **As built (T2):** the `BookReady` listener schedules a second small job, `book-copy-issue(tenantId, meetingId)`, instance `{meetingId}:{bookId}` (the start-up backfill uses `{meetingId}:backfill`), which runs `CopyPlanner.issue` in its own tenant transaction. The `book-plan` job calls `issue` in its transaction after every plan.
 
 ## 3. Issuing and making copies
 
@@ -137,6 +139,11 @@ erDiagram
 5. If anything changed, bump `copy_seq`, schedule `book-copy` (`{meetingId}:{copySeq}`) and audit `book.copies.issued` (copies new, revived, skipped).
 - A cancelled meeting skips every unmade copy.
 - `memo.book.copying=false` turns scheduling off, as E01's switches do (`IntegrationTest`).
+- **As built (T2):**
+  - `issue` reads nothing more when the meeting has no READY book and no unmade copy (no lock taken), so a plan before the first compile costs nothing extra.
+  - `from` is the book of the reader's READY copy with the latest `made_at`, other than the new book. Copies are inserted in one multi-row statement (`ON CONFLICT DO NOTHING`).
+  - A FAILED copy still wanted stays FAILED until an officer asks again (T3); a SKIPPED one wanted again is revived with a fresh change.
+  - The start-up backfill issues for open published meetings with a READY book, and asks for a copy run for meetings with copies PENDING or MAKING.
 
 ### 3.2 `book-copy(meetingId, copySeq)`: E01's run pattern
 - **Lease and recovery:** take the copy lease (5 min, renewed after each copy), or come back in 30 s. An older `copySeq` ends at once. Copies left MAKING by a dead run go back to PENDING with attempts + 1.
@@ -152,6 +159,14 @@ erDiagram
 - **Limits:** 5 min per copy (`TIME_LIMIT`), the spool cap (`SPOOL_FULL`).
 - **Retries:** transient errors back off 1, 2, 4, 8 and 16 min; after five retries the copy is FAILED `GAVE_UP` (E01's policy, shared code where it fits).
 - **Copy code:** 8 Crockford base32 characters from a random value, unique per tenant (retry on a clash). It is printed, audited and indexed, to find a leaked copy.
+- **As built (T2):**
+  - The run (`CopyRuns`) recovers MAKING copies once, then loops: it reads the PENDING copies of READY books it has not tried yet, makes them two at a time (`Workers`, shared with E01's compile run), and reads again, so copies issued while it runs (one issue per book made READY) are made by the same run. It stops when nothing new is PENDING or a copy asks to wait (backoff, or `BUSY` when the node's copy gate stays full for 60 s).
+  - The still-wanted check (`CopyBuilder`) is: the reader is still among `BookSources.readers` and `BookPlanner.keyOf` is still the book's key. Otherwise the PENDING copy becomes SKIPPED before it is started (MAKING → SKIPPED is forbidden).
+  - The book is fetched through the same `PaperFetcher` seam as papers (`RenditionFetcher`: the book file is a PDF version), once per book and run (a `Lazy` per book; a failed fetch is tried again by the next copy of it). The book's parts and its cover's label and zone are read once with it.
+  - The issue date printed is `issued_at` in the meeting's zone (the plan's cover). The name is `ActorNames` (the display name), read by user id in the copy's own attempt.
+  - The lease is renewed after each copy; a lost renewal or READY write stops the run (`LeaseLost`).
+  - Metrics: `memo.book.copies.fetched` (books fetched by copy runs) and `memo.book.copy.bytes` (a distribution summary of each copy's size).
+  - `book.copy.made` and `book.copy.failed` are audited on object type `book_copy`, with the copy id, meeting id and §4.2's details.
 
 ### 3.3 `BookDiff(from: BookPlan?, to: BookPlan)` (pure)
 - Lines are matched by `itemId`, papers by `paperId`:
@@ -228,6 +243,7 @@ Base `/api/v1/meetings/{meetingId}/book`. The officer and ⊆-own-view rules are
   - `book_copy`: UPDATE only on `state`, `attempts`, `error`, `code`, `file_*`, `sha256`, `bytes`, `made_at`, `notified_at` and `version`; trigger `book_copy_guard` (§1.3, READY frozen except `notified_at` once);
   - `book_change`: insert-only;
   - no DELETE anywhere.
+  - **As built (T2):** the `book_copy` grant also names `started_at`, `change_id`, `issued_for_revision` and `issued_at` (the guard lets the last three change only on SKIPPED → PENDING); `book_meeting` gains UPDATE on its three copy columns. A READY copy may change only `notified_at` (from null, once) and its version.
 - **Indexes:**
   - `book_copy (tenant_id, user_id, book_id)` unique;
   - `(tenant_id, meeting_id, state)`;
@@ -246,6 +262,8 @@ Base `/api/v1/meetings/{meetingId}/book`. The officer and ⊆-own-view rules are
 | `GET …/book` with copies | < 150 ms | One grouped count over `book_copy (tenant_id, meeting_id, state)` |
 | `GET …/book/changes` | < 150 ms | The revision's copies joined to their changes; the `to` plans read once |
 | Copy content, first byte | < 100 ms | As E01 |
+
+- **As built (T2):** `BookVolumeIT` locally: 15 copies of a 1,507-page view READY 54.8 s after the book (each 5.8–8.9 s, 1.00× the book's size), on a machine shared with two other builders (`log/T02.md`).
 
 ## 6. Screens (officers; delegated, no owner board)
 All on E01's "Board book" panel (`BookPanel.tsx`); no new route. Keep it small:

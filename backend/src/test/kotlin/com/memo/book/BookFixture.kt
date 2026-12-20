@@ -3,6 +3,12 @@ package com.memo.book
 import com.memo.book.compile.BookPlan
 import com.memo.book.compile.PlanItem
 import com.memo.book.compile.PlanPlaceholder
+import com.memo.book.copy.CopyBuilder
+import com.memo.book.copy.CopyPlanner
+import com.memo.book.copy.CopyRuns
+import com.memo.book.copy.CopyScheduler
+import com.memo.book.copy.CopyStamper
+import com.memo.book.copy.IssueOutcome
 import com.memo.book.job.BookBuilder
 import com.memo.book.job.BookCompileScheduler
 import com.memo.book.job.BookRuns
@@ -46,6 +52,14 @@ abstract class BookFixture : RecusalFixture() {
 
     @Autowired lateinit var renditionFetcher: RenditionFetcher
 
+    @Autowired lateinit var copyPlanner: CopyPlanner
+
+    @Autowired lateinit var copyScheduler: CopyScheduler
+
+    @Autowired lateinit var copyRuns: CopyRuns
+
+    @Autowired lateinit var copyBuilder: CopyBuilder
+
     /** The sixth member: declares on an item in the acceptance criteria. */
     lateinit var director: Person
 
@@ -53,6 +67,7 @@ abstract class BookFixture : RecusalFixture() {
     fun director() {
         planScheduler.jobs = false
         compileScheduler.jobs = false
+        copyScheduler.jobs = false
         director = person(clearance = 1)
         asUser(admin) { members.add(brc, MemberInput(userId = director.id, role = ForumRole.MEMBER)) }
     }
@@ -61,7 +76,10 @@ abstract class BookFixture : RecusalFixture() {
     fun planningOff() {
         planScheduler.jobs = false
         compileScheduler.jobs = false
+        copyScheduler.jobs = false
         builder.fetcher = renditionFetcher
+        copyBuilder.fetcher = renditionFetcher
+        copyBuilder.stamper = CopyStamper()
     }
 
     /** Plans [meeting]'s books as the `book-plan` job does: the system, in a tenant transaction. */
@@ -75,6 +93,24 @@ abstract class BookFixture : RecusalFixture() {
         TenantContext.call(tenant.id) {
             ActorContext.asSystem("book-compile") { runs.run(meeting.id, checkNotNull(bookStore.meetingIn(meeting)).planSeq) }
         }
+
+    /** Issues [meeting]'s copies as the `book-plan` job does after a plan (the system, in a tenant transaction). */
+    fun issue(meeting: MeetingRow): IssueOutcome =
+        TenantContext.call(tenant.id) {
+            ActorContext.asSystem("book-plan") { transactions.inTenant(tenant.id) { copyPlanner.issue(meeting.id) } }
+        }
+
+    /** Runs [meeting]'s copy run as the `book-copy` job does (the system, the tenant bound), for its latest issue. */
+    fun makeCopies(meeting: MeetingRow): Duration? =
+        TenantContext.call(tenant.id) {
+            ActorContext.asSystem("book-copy") { copyRuns.run(meeting.id, checkNotNull(bookStore.meetingIn(meeting)).copySeq) }
+        }
+
+    /** Issues [meeting]'s copies and makes them (test plan E02 seed data: issue and run by hand). */
+    fun copies(meeting: MeetingRow): Duration? {
+        issue(meeting)
+        return makeCopies(meeting)
+    }
 
     private fun BookStore.meetingIn(meeting: MeetingRow) = transactions.inTenant(tenant.id) { meeting(meeting.id) }
 

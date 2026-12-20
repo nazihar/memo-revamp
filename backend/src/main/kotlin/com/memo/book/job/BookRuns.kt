@@ -8,7 +8,6 @@ import com.memo.book.store.BookLeases
 import com.memo.book.store.BookState
 import com.memo.book.store.BookStore
 import com.memo.book.store.BuildRow
-import com.memo.common.context.ActorContext
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
 import com.memo.tenancy.TenantSettings
@@ -17,9 +16,6 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
-import java.util.concurrent.ConcurrentLinkedQueue
-import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicReference
 
 /**
  * A meeting's compile run (design E01 §3.2), one execution of `book-compile`: it takes the meeting's lease (or comes back
@@ -94,73 +90,9 @@ class BookRuns(
         val rank = { row: BuildRow -> order.indexOf(row.contentKey).takeIf { it >= 0 } ?: order.size }
         val run = CompileRun(meetingId, holder, spool.open(), limits, SPOOL_BYTES)
         try {
-            return Worklist(run, queue.sortedBy(rank)).drain()
+            return Workers.drain(queue.sortedBy(rank), WORKERS, "book-compile") { step(run, it) }
         } finally {
             spool.close(run.dir)
-        }
-    }
-
-    /**
-     * The run's books in order, worked through by the run's own thread and, when there is more than one, by [WORKERS] - 1
-     * helpers bound to the same tenant and actor: two books of a meeting compile at once (still within the node's
-     * [BookBuilder.PERMITS]), so every view of a meeting is READY within twice its first book (design §5). The run's own
-     * thread takes the first book (the officers'). A book that asks the run to stop (the node is busy) stops every worker;
-     * the first failure of any worker is the run's, once all have finished.
-     */
-    private inner class Worklist(
-        private val run: CompileRun,
-        rows: List<BuildRow>,
-    ) {
-        private val rows = ConcurrentLinkedQueue(rows)
-        private val stopped = AtomicBoolean(false)
-        private val next = AtomicReference<Duration?>(null)
-        private val failure = AtomicReference<Throwable?>(null)
-
-        /** Works through the books; the shortest wait any of them asked for, or null. */
-        fun drain(): Duration? {
-            val first = rows.poll() ?: return null
-            val tenant = TenantContext.current()
-            val actor = ActorContext.current()
-            val helpers =
-                if (rows.isEmpty()) {
-                    emptyList()
-                } else {
-                    (1 until WORKERS).map { n ->
-                        Thread.ofPlatform().name("book-compile-helper-$n").start {
-                            TenantContext.call(tenant) { ActorContext.call(actor) { work(null) } }
-                        }
-                    }
-                }
-            work(first)
-            helpers.forEach(Thread::join)
-            failure.get()?.let { throw it }
-            return next.get()
-        }
-
-        @Suppress("TooGenericExceptionCaught")
-        private fun work(first: BuildRow?) {
-            try {
-                var row = first ?: rows.poll()
-                while (row != null && !stopped.get()) {
-                    val step = step(run, row)
-                    step.after?.let { after ->
-                        next.accumulateAndGet(after) { a, b ->
-                            if (a == null ||
-                                b == null
-                            ) {
-                                a ?: b
-                            } else {
-                                minOf(a, b)
-                            }
-                        }
-                    }
-                    if (step.stop) stopped.set(true)
-                    row = rows.poll()
-                }
-            } catch (e: Throwable) {
-                stopped.set(true)
-                failure.compareAndSet(null, e)
-            }
         }
     }
 
@@ -168,10 +100,10 @@ class BookRuns(
     private fun step(
         run: CompileRun,
         row: BuildRow,
-    ): Step {
+    ): RunStep {
         val now = clock.instant()
         val due = due(row)?.takeIf { it.isAfter(now) }
-        return if (due != null) Step(Duration.between(now, due)) else attempt(run, row, now)
+        return if (due != null) RunStep(Duration.between(now, due)) else attempt(run, row, now)
     }
 
     /** A book that is due: WAITING while its papers' renditions are, else compiled. */
@@ -179,7 +111,7 @@ class BookRuns(
         run: CompileRun,
         row: BuildRow,
         now: Instant,
-    ): Step {
+    ): RunStep {
         val (plan, waiting) =
             inTenant {
                 val plan = BookPlan.parse(builds.plan(row.id))
@@ -188,13 +120,13 @@ class BookRuns(
         val waitUntil = row.plannedAt.plus(RENDITION_WAIT)
         if (waiting.isNotEmpty() && waitUntil.isAfter(now)) {
             if (row.state == BookState.PENDING) inTenant { builds.move(row.id, row.version, BookState.PENDING, BookState.WAITING) }
-            return Step(minOf(POLL, Duration.between(now, waitUntil)))
+            return RunStep(minOf(POLL, Duration.between(now, waitUntil)))
         }
         val pending = if (row.state == BookState.WAITING) resumed(row) else row
         return when (val outcome = pending?.let { builder.build(run, it, plan) } ?: BuildOutcome.Done) {
-            BuildOutcome.Done -> Step(null)
-            BuildOutcome.Busy -> Step(BUSY, stop = true)
-            is BuildOutcome.Retry -> Step(outcome.after)
+            BuildOutcome.Done -> RunStep(null)
+            BuildOutcome.Busy -> RunStep(BUSY, stop = true)
+            is BuildOutcome.Retry -> RunStep(outcome.after)
         }
     }
 
@@ -203,12 +135,6 @@ class BookRuns(
         row
             .takeIf { inTenant { builds.move(it.id, it.version, BookState.WAITING, BookState.PENDING) } }
             ?.copy(state = BookState.PENDING, version = row.version + 1)
-
-    /** What a book asks of the run: to be looked at again [after] (null: not for its sake), and whether the run stops. */
-    private data class Step(
-        val after: Duration?,
-        val stop: Boolean = false,
-    )
 
     /** When a book that failed before may be tried again (its last start plus its backoff); null for a fresh one. */
     private fun due(row: BuildRow): Instant? =

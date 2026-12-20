@@ -21,7 +21,10 @@ enum class PlanError {
     PLAN_TOO_LARGE,
 }
 
-/** A meeting's planning row: its plan sequence, the compile run's lease (T3), and the last refusal. */
+/**
+ * A meeting's planning row: its plan sequence, the compile run's lease (T3), the last refusal, and the copy run's
+ * sequence (E02).
+ */
 data class BookMeetingRow(
     val meetingId: UUID,
     val planSeq: Int,
@@ -29,6 +32,7 @@ data class BookMeetingRow(
     val leaseHolder: String?,
     val plannedAt: Instant?,
     val planError: PlanError?,
+    val copySeq: Int = 0,
 )
 
 /** A book as the planner reads it (the plan itself stays in the database until a compile reads it). */
@@ -79,6 +83,7 @@ class BookStore(
                     leaseHolder = it.leaseHolder,
                     plannedAt = it.plannedAt?.toInstant(),
                     planError = it.planError?.let(PlanError::valueOf),
+                    copySeq = it.copySeq!!,
                 )
             }
 

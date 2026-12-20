@@ -17,6 +17,8 @@ import com.memo.jooq.tables.AuditEvent
 import com.memo.jooq.tables.AuthzClearance
 import com.memo.jooq.tables.AuthzGrant
 import com.memo.jooq.tables.Book
+import com.memo.jooq.tables.BookChange
+import com.memo.jooq.tables.BookCopy
 import com.memo.jooq.tables.DoceditSession
 import com.memo.jooq.tables.FilesFile
 import com.memo.jooq.tables.FilesPendingUpload
@@ -156,6 +158,14 @@ val AUDIT_EVENT_TENANT_SEQ_IDX: Index = Internal.createIndex(DSL.name("audit_eve
 val AUTHZ_CLEARANCE_TENANT_LEVEL_IDX: Index = Internal.createIndex(DSL.name("authz_clearance_tenant_level_idx"), AuthzClearance.AUTHZ_CLEARANCE, arrayOf(AuthzClearance.AUTHZ_CLEARANCE.TENANT_ID, AuthzClearance.AUTHZ_CLEARANCE.LEVEL_ID), false)
 val AUTHZ_GRANT_TENANT_ROLE_IDX: Index = Internal.createIndex(DSL.name("authz_grant_tenant_role_idx"), AuthzGrant.AUTHZ_GRANT, arrayOf(AuthzGrant.AUTHZ_GRANT.TENANT_ID, AuthzGrant.AUTHZ_GRANT.ROLE_ID), false)
 val AUTHZ_GRANT_TENANT_SCOPE_IDX: Index = Internal.createIndex(DSL.name("authz_grant_tenant_scope_idx"), AuthzGrant.AUTHZ_GRANT, arrayOf(AuthzGrant.AUTHZ_GRANT.TENANT_ID, AuthzGrant.AUTHZ_GRANT.SCOPE_UNIT_ID), false)
+val BOOK_CHANGE_FROM_IDX: Index = Internal.createIndex(DSL.name("book_change_from_idx"), BookChange.BOOK_CHANGE, arrayOf(BookChange.BOOK_CHANGE.TENANT_ID, BookChange.BOOK_CHANGE.FROM_BOOK_ID), false)
+val BOOK_CHANGE_PAIR_UK: Index = Internal.createIndex(DSL.name("book_change_pair_uk"), BookChange.BOOK_CHANGE, arrayOf(BookChange.BOOK_CHANGE.TENANT_ID, BookChange.BOOK_CHANGE.MEETING_ID, BookChange.BOOK_CHANGE.FROM_BOOK_ID, BookChange.BOOK_CHANGE.TO_BOOK_ID), true)
+val BOOK_CHANGE_TO_IDX: Index = Internal.createIndex(DSL.name("book_change_to_idx"), BookChange.BOOK_CHANGE, arrayOf(BookChange.BOOK_CHANGE.TENANT_ID, BookChange.BOOK_CHANGE.TO_BOOK_ID), false)
+val BOOK_COPY_BOOK_IDX: Index = Internal.createIndex(DSL.name("book_copy_book_idx"), BookCopy.BOOK_COPY, arrayOf(BookCopy.BOOK_COPY.TENANT_ID, BookCopy.BOOK_COPY.BOOK_ID), false)
+val BOOK_COPY_CHANGE_IDX: Index = Internal.createIndex(DSL.name("book_copy_change_idx"), BookCopy.BOOK_COPY, arrayOf(BookCopy.BOOK_COPY.TENANT_ID, BookCopy.BOOK_COPY.CHANGE_ID), false)
+val BOOK_COPY_CODE_UK: Index = Internal.createIndex(DSL.name("book_copy_code_uk"), BookCopy.BOOK_COPY, arrayOf(BookCopy.BOOK_COPY.TENANT_ID, BookCopy.BOOK_COPY.CODE), true)
+val BOOK_COPY_READER_UK: Index = Internal.createIndex(DSL.name("book_copy_reader_uk"), BookCopy.BOOK_COPY, arrayOf(BookCopy.BOOK_COPY.TENANT_ID, BookCopy.BOOK_COPY.USER_ID, BookCopy.BOOK_COPY.BOOK_ID), true)
+val BOOK_COPY_STATE_IDX: Index = Internal.createIndex(DSL.name("book_copy_state_idx"), BookCopy.BOOK_COPY, arrayOf(BookCopy.BOOK_COPY.TENANT_ID, BookCopy.BOOK_COPY.MEETING_ID, BookCopy.BOOK_COPY.STATE), false)
 val BOOK_KEY_UK: Index = Internal.createIndex(DSL.name("book_key_uk"), Book.BOOK, arrayOf(Book.BOOK.TENANT_ID, Book.BOOK.MEETING_ID, Book.BOOK.CONTENT_KEY), true)
 val BOOK_STATE_IDX: Index = Internal.createIndex(DSL.name("book_state_idx"), Book.BOOK, arrayOf(Book.BOOK.TENANT_ID, Book.BOOK.MEETING_ID, Book.BOOK.STATE), false)
 val DOCEDIT_SESSION_ONE_OPEN_EDIT_IDX: Index = Internal.createIndex(DSL.name("docedit_session_one_open_edit_idx"), DoceditSession.DOCEDIT_SESSION, arrayOf(DoceditSession.DOCEDIT_SESSION.TENANT_ID, DoceditSession.DOCEDIT_SESSION.FILE_ID, DoceditSession.DOCEDIT_SESSION.USER_ID), true)

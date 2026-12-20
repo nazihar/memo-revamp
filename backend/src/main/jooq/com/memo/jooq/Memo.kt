@@ -25,6 +25,8 @@ import com.memo.jooq.tables.AuthzGrant
 import com.memo.jooq.tables.AuthzRole
 import com.memo.jooq.tables.AuthzRolePermission
 import com.memo.jooq.tables.Book
+import com.memo.jooq.tables.BookChange
+import com.memo.jooq.tables.BookCopy
 import com.memo.jooq.tables.BookEntry
 import com.memo.jooq.tables.BookMeeting
 import com.memo.jooq.tables.DoceditSession
@@ -314,6 +316,16 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.book</code>.
      */
     val BOOK: Book get() = Book.BOOK
+
+    /**
+     * The table <code>memo.book_change</code>.
+     */
+    val BOOK_CHANGE: BookChange get() = BookChange.BOOK_CHANGE
+
+    /**
+     * The table <code>memo.book_copy</code>.
+     */
+    val BOOK_COPY: BookCopy get() = BookCopy.BOOK_COPY
 
     /**
      * The table <code>memo.book_entry</code>.
@@ -1678,6 +1690,8 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         AuthzRole.AUTHZ_ROLE,
         AuthzRolePermission.AUTHZ_ROLE_PERMISSION,
         Book.BOOK,
+        BookChange.BOOK_CHANGE,
+        BookCopy.BOOK_COPY,
         BookEntry.BOOK_ENTRY,
         BookMeeting.BOOK_MEETING,
         DoceditSession.DOCEDIT_SESSION,

@@ -47,6 +47,18 @@ open class BookMeetingRecord private constructor() : UpdatableRecordImpl<BookMee
         set(value): Unit = set(6, value)
         get(): String? = get(6) as String?
 
+    open var copySeq: Int?
+        set(value): Unit = set(7, value)
+        get(): Int? = get(7) as Int?
+
+    open var copyLeaseUntil: OffsetDateTime?
+        set(value): Unit = set(8, value)
+        get(): OffsetDateTime? = get(8) as OffsetDateTime?
+
+    open var copyLeaseHolder: String?
+        set(value): Unit = set(9, value)
+        get(): String? = get(9) as String?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -56,7 +68,7 @@ open class BookMeetingRecord private constructor() : UpdatableRecordImpl<BookMee
     /**
      * Create a detached, initialised BookMeetingRecord
      */
-    constructor(tenantId: UUID, meetingId: UUID, planSeq: Int? = null, leaseUntil: OffsetDateTime? = null, leaseHolder: String? = null, plannedAt: OffsetDateTime? = null, planError: String? = null): this() {
+    constructor(tenantId: UUID, meetingId: UUID, planSeq: Int? = null, leaseUntil: OffsetDateTime? = null, leaseHolder: String? = null, plannedAt: OffsetDateTime? = null, planError: String? = null, copySeq: Int? = null, copyLeaseUntil: OffsetDateTime? = null, copyLeaseHolder: String? = null): this() {
         this.tenantId = tenantId
         this.meetingId = meetingId
         this.planSeq = planSeq
@@ -64,6 +76,9 @@ open class BookMeetingRecord private constructor() : UpdatableRecordImpl<BookMee
         this.leaseHolder = leaseHolder
         this.plannedAt = plannedAt
         this.planError = planError
+        this.copySeq = copySeq
+        this.copyLeaseUntil = copyLeaseUntil
+        this.copyLeaseHolder = copyLeaseHolder
         resetTouchedOnNotNull()
     }
 }

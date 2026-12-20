@@ -2,6 +2,7 @@ package com.memo.book.plan
 
 import com.github.kagkarlsson.scheduler.SchedulerClient
 import com.github.kagkarlsson.scheduler.task.helper.OneTimeTask
+import com.memo.book.copy.CopyPlanner
 import com.memo.book.job.BookCompileScheduler
 import com.memo.common.jobs.Jobs
 import com.memo.common.jobs.TenantScopedPayload
@@ -113,7 +114,8 @@ class BookPlanScheduler(
 
 /**
  * The `book-plan` job (ADR-0018): retried with backoff, tenant bound from its data, run as `system:book-plan`. A plan that
- * changed a book asks for a compile run in its transaction (design E01 §3.1 step 6).
+ * changed a book asks for a compile run in its transaction (design E01 §3.1 step 6); then the meeting's copies are issued
+ * (E02 design §3.1): a withdrawn declaration or a new member can move a reader to a book that is READY already.
  */
 @Configuration(proxyBeanMethods = false)
 class BookPlanJobs {
@@ -122,6 +124,7 @@ class BookPlanJobs {
         jobs: Jobs,
         planner: BookPlanner,
         compiles: BookCompileScheduler,
+        copies: CopyPlanner,
         transactions: TenantTransactions,
     ): OneTimeTask<BookPlanTask> =
         jobs.tenantTask(TASK, BookPlanTask::class.java) {
@@ -129,6 +132,7 @@ class BookPlanJobs {
             transactions.inTenant(tenant) {
                 val outcome = planner.plan(it.meetingId)
                 if (outcome is PlanOutcome.Planned && outcome.changed) compiles.schedule(tenant.value, it.meetingId, outcome.seq)
+                copies.issue(it.meetingId)
             }
         }
 

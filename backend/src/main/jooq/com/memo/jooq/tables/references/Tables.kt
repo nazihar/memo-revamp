@@ -26,6 +26,8 @@ import com.memo.jooq.tables.AuthzGrant
 import com.memo.jooq.tables.AuthzRole
 import com.memo.jooq.tables.AuthzRolePermission
 import com.memo.jooq.tables.Book
+import com.memo.jooq.tables.BookChange
+import com.memo.jooq.tables.BookCopy
 import com.memo.jooq.tables.BookEntry
 import com.memo.jooq.tables.BookMeeting
 import com.memo.jooq.tables.DoceditSession
@@ -297,6 +299,16 @@ val AUTHZ_ROLE_PERMISSION: AuthzRolePermission = AuthzRolePermission.AUTHZ_ROLE_
  * The table <code>memo.book</code>.
  */
 val BOOK: Book = Book.BOOK
+
+/**
+ * The table <code>memo.book_change</code>.
+ */
+val BOOK_CHANGE: BookChange = BookChange.BOOK_CHANGE
+
+/**
+ * The table <code>memo.book_copy</code>.
+ */
+val BOOK_COPY: BookCopy = BookCopy.BOOK_COPY
 
 /**
  * The table <code>memo.book_entry</code>.

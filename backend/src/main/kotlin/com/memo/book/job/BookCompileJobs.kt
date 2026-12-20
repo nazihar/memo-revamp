@@ -3,8 +3,10 @@ package com.memo.book.job
 import com.github.kagkarlsson.scheduler.SchedulerClient
 import com.github.kagkarlsson.scheduler.task.helper.CustomTask
 import com.github.kagkarlsson.scheduler.task.helper.OneTimeTask
+import com.memo.book.copy.CopyScheduler
 import com.memo.book.plan.BookPlanScheduler
 import com.memo.book.store.BookBuilds
+import com.memo.book.store.BookCopies
 import com.memo.common.context.ActorContext
 import com.memo.common.jobs.ActiveTenants
 import com.memo.common.jobs.Jobs
@@ -63,9 +65,10 @@ class BookCompileScheduler(
 }
 
 /**
- * So that seeded and existing meetings get books (E01 T3): the tenant's scheduled or in-progress meetings with a
- * published revision and no plan are planned, and meetings with books still PENDING or WAITING get a compile run. At
- * every start of the application, once per tenant.
+ * So that seeded and existing meetings get books and copies (E01 T3, E02 T2): the tenant's scheduled or in-progress meetings
+ * with a published revision and no plan are planned, meetings with books still PENDING or WAITING get a compile run,
+ * meetings with READY books get an issue of their copies, and meetings with copies still PENDING or MAKING get a copy
+ * run. At every start of the application, once per tenant.
  */
 @Component
 class BookBackfill(
@@ -73,6 +76,8 @@ class BookBackfill(
     private val builds: BookBuilds,
     private val plans: BookPlanScheduler,
     private val compiles: BookCompileScheduler,
+    private val copies: BookCopies,
+    private val copyJobs: CopyScheduler,
 ) {
     /** Schedules the plans and runs; how many meetings it asked for. In a tenant transaction. */
     fun backfill(): Int {
@@ -82,7 +87,11 @@ class BookBackfill(
         unplanned.forEach { plans.plan(tenant, it, "backfill") }
         val waiting = builds.waitingMeetings()
         waiting.forEach { (meetingId, seq) -> compiles.schedule(tenant, meetingId, seq) }
-        return unplanned.size + waiting.size
+        val ready = copies.withReadyBooks(published)
+        ready.forEach { copyJobs.issue(tenant, it, "backfill") }
+        val making = copies.waitingMeetings()
+        making.forEach { (meetingId, seq) -> copyJobs.schedule(tenant, meetingId, seq) }
+        return unplanned.size + waiting.size + ready.size + making.size
     }
 }
 

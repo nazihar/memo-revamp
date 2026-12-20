@@ -7,9 +7,14 @@ package com.memo.jooq.tables
 import com.memo.jooq.Memo
 import com.memo.jooq.indexes.BOOK_KEY_UK
 import com.memo.jooq.indexes.BOOK_STATE_IDX
+import com.memo.jooq.keys.BOOK_CHANGE__BOOK_CHANGE_TENANT_ID_FROM_BOOK_ID_FKEY
+import com.memo.jooq.keys.BOOK_CHANGE__BOOK_CHANGE_TENANT_ID_TO_BOOK_ID_FKEY
+import com.memo.jooq.keys.BOOK_COPY__BOOK_COPY_TENANT_ID_BOOK_ID_FKEY
 import com.memo.jooq.keys.BOOK_ENTRY__BOOK_ENTRY_TENANT_ID_BOOK_ID_FKEY
 import com.memo.jooq.keys.BOOK_PKEY
 import com.memo.jooq.keys.BOOK__BOOK_TENANT_ID_MEETING_ID_FKEY
+import com.memo.jooq.tables.BookChange.BookChangePath
+import com.memo.jooq.tables.BookCopy.BookCopyPath
 import com.memo.jooq.tables.BookEntry.BookEntryPath
 import com.memo.jooq.tables.BookMeeting.BookMeetingPath
 import com.memo.jooq.tables.records.BookRecord
@@ -239,6 +244,54 @@ open class Book(
      */
     fun bookMeeting(): BookMeetingPath = bookMeeting
     val bookMeeting: BookMeetingPath by lazy { BookMeetingPath(this, BOOK__BOOK_TENANT_ID_MEETING_ID_FKEY, null) }
+
+    private lateinit var _bookChangeTenantIdFromBookIdFkey: BookChangePath
+
+    /**
+     * Get the implicit to-many join path to the <code>memo.book_change</code>
+     * table, via the <code>book_change_tenant_id_from_book_id_fkey</code> key
+     */
+    fun bookChangeTenantIdFromBookIdFkey(): BookChangePath {
+        if (!this::_bookChangeTenantIdFromBookIdFkey.isInitialized)
+            _bookChangeTenantIdFromBookIdFkey = BookChangePath(this, null, BOOK_CHANGE__BOOK_CHANGE_TENANT_ID_FROM_BOOK_ID_FKEY.inverseKey)
+
+        return _bookChangeTenantIdFromBookIdFkey;
+    }
+
+    val bookChangeTenantIdFromBookIdFkey: BookChangePath
+        get(): BookChangePath = bookChangeTenantIdFromBookIdFkey()
+
+    private lateinit var _bookChangeTenantIdToBookIdFkey: BookChangePath
+
+    /**
+     * Get the implicit to-many join path to the <code>memo.book_change</code>
+     * table, via the <code>book_change_tenant_id_to_book_id_fkey</code> key
+     */
+    fun bookChangeTenantIdToBookIdFkey(): BookChangePath {
+        if (!this::_bookChangeTenantIdToBookIdFkey.isInitialized)
+            _bookChangeTenantIdToBookIdFkey = BookChangePath(this, null, BOOK_CHANGE__BOOK_CHANGE_TENANT_ID_TO_BOOK_ID_FKEY.inverseKey)
+
+        return _bookChangeTenantIdToBookIdFkey;
+    }
+
+    val bookChangeTenantIdToBookIdFkey: BookChangePath
+        get(): BookChangePath = bookChangeTenantIdToBookIdFkey()
+
+    private lateinit var _bookCopy: BookCopyPath
+
+    /**
+     * Get the implicit to-many join path to the <code>memo.book_copy</code>
+     * table
+     */
+    fun bookCopy(): BookCopyPath {
+        if (!this::_bookCopy.isInitialized)
+            _bookCopy = BookCopyPath(this, null, BOOK_COPY__BOOK_COPY_TENANT_ID_BOOK_ID_FKEY.inverseKey)
+
+        return _bookCopy;
+    }
+
+    val bookCopy: BookCopyPath
+        get(): BookCopyPath = bookCopy()
 
     private lateinit var _bookEntry: BookEntryPath
 

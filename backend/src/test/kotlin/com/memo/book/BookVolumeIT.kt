@@ -4,9 +4,13 @@ import com.memo.book.compile.PaperVolume
 import com.memo.book.store.BookState
 import com.memo.common.ratelimit.RateLimit
 import com.memo.common.ratelimit.RateLimiter
+import com.memo.forum.ForumRole
+import com.memo.forum.internal.MemberInput
 import com.memo.meeting.internal.ItemChange
 import com.memo.meeting.internal.MeetingRow
 import com.memo.testsupport.Audit
+import com.memo.testsupport.aPassword
+import com.memo.testsupport.anActiveUser
 import org.assertj.core.api.Assertions.assertThat
 import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.Tag
@@ -64,6 +68,69 @@ class BookVolumeIT : BookFixture() {
         report("it-views", PAGES_MANY, firstReady, all, meeting)
         assertThat(all).describedAs("every view against twice the first book").isLessThan(firstReady.multipliedBy(2))
     }
+
+    @Test
+    fun `15 readers' copies of one 1,500-page view are READY within 120 s of the book`() {
+        val meeting = withPapers(PAGES_MANY)
+        publish(meeting)
+        // Members more until one view (everyone's) has 15 readers; published with the jobs off, planned with them on.
+        val readers = { transactions.inTenant(tenant.id) { checkNotNull(planner.readers(meeting.id)).byKey.values.maxOf { it.size } } }
+        repeat(COPIES - readers()) {
+            val user = accounts.anActiveUser(transactions, tenant, aPassword()).id.value
+            asUser(admin) { members.add(brc, MemberInput(userId = user, role = ForumRole.MEMBER)) }
+        }
+        val key = transactions.inTenant(tenant.id) { checkNotNull(planner.readers(meeting.id)).byKey.entries.maxBy { it.value.size } }
+        assertThat(key.value).hasSize(COPIES)
+        planScheduler.jobs = true
+        compileScheduler.jobs = true
+        copyScheduler.jobs = true
+        started = System.nanoTime()
+        planScheduler.plan(tenant.id.value, meeting.id, "volume")
+
+        var bookReady: Duration? = null
+        await().pollInterval(Duration.ofMillis(POLL_MS)).atMost(Duration.ofMinutes(TIMEOUT_MINUTES)).until {
+            val book = rows(meeting).firstOrNull { it.contentKey == key.key }
+            if (bookReady == null && book?.state == BookState.READY.name) bookReady = elapsed()
+            book != null && copies(book.id).count { it.state == "READY" } == COPIES
+        }
+        val all = elapsed()
+        val ready = checkNotNull(bookReady)
+        val book = rows(meeting).single { it.contentKey == key.key }
+        val copies = copies(book.id)
+        val made =
+            Audit
+                .entries(tenant.id)
+                .filter { it.action == "book.copy.made" && copies.any { c -> c.id.toString() == it.objectId } }
+                .map { json.readTree(it.canonical) }
+        val result =
+            mapOf(
+                "copies" to copies.size,
+                "bookPages" to book.pagesTotal,
+                "bookBytes" to book.bytes,
+                "bookReadyMs" to ready.toMillis(),
+                "copiesReadyMs" to all.toMillis(),
+                "afterBookMs" to all.minus(ready).toMillis(),
+                "copyBytes" to copies.mapNotNull { it.bytes },
+                "copyMs" to made.map { it.findValue("durationMs").asLong() },
+            )
+        val text = json.writeValueAsString(result)
+        Files.createDirectories(Path.of("build/book-volume"))
+        Files.writeString(Path.of("build/book-volume/it-copies.json"), text)
+        println("BookVolumeIT it-copies: $text")
+        assertThat(all.minus(ready)).describedAs("the book READY to all 15 copies READY").isLessThan(Duration.ofSeconds(COPY_BUDGET_S))
+    }
+
+    private fun copies(bookId: java.util.UUID) =
+        transactions.inTenant(tenant.id) {
+            tenantDsl
+                .current()
+                .selectFrom(com.memo.jooq.tables.references.BOOK_COPY)
+                .where(
+                    com.memo.jooq.tables.references.BOOK_COPY.BOOK_ID
+                        .eq(bookId),
+                ).fetch()
+                .toList()
+        }
 
     /** A meeting of the committee with items holding generated papers of [pages] pages in all, uploaded. */
     private fun withPapers(pages: Int): MeetingRow {
@@ -163,5 +230,9 @@ class BookVolumeIT : BookFixture() {
         const val VIEWS = 4
         const val POLL_MS = 100L
         const val TIMEOUT_MINUTES = 10L
+
+        /** Readers of one view, and the budget from its book READY to all their copies READY (design E02 §5). */
+        const val COPIES = 15
+        const val COPY_BUDGET_S = 120L
     }
 }

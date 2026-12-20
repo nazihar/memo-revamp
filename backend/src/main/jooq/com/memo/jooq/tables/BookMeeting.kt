@@ -5,9 +5,13 @@ package com.memo.jooq.tables
 
 
 import com.memo.jooq.Memo
+import com.memo.jooq.keys.BOOK_CHANGE__BOOK_CHANGE_TENANT_ID_MEETING_ID_FKEY
+import com.memo.jooq.keys.BOOK_COPY__BOOK_COPY_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.BOOK_MEETING_PKEY
 import com.memo.jooq.keys.BOOK__BOOK_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.tables.Book.BookPath
+import com.memo.jooq.tables.BookChange.BookChangePath
+import com.memo.jooq.tables.BookCopy.BookCopyPath
 import com.memo.jooq.tables.records.BookMeetingRecord
 
 import java.time.OffsetDateTime
@@ -112,6 +116,21 @@ open class BookMeeting(
      */
     val PLAN_ERROR: TableField<BookMeetingRecord, String?> = createField(DSL.name("plan_error"), SQLDataType.CLOB, this, "")
 
+    /**
+     * The column <code>memo.book_meeting.copy_seq</code>.
+     */
+    val COPY_SEQ: TableField<BookMeetingRecord, Int?> = createField(DSL.name("copy_seq"), SQLDataType.INTEGER.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.INTEGER)), this, "")
+
+    /**
+     * The column <code>memo.book_meeting.copy_lease_until</code>.
+     */
+    val COPY_LEASE_UNTIL: TableField<BookMeetingRecord, OffsetDateTime?> = createField(DSL.name("copy_lease_until"), SQLDataType.TIMESTAMPWITHTIMEZONE(6), this, "")
+
+    /**
+     * The column <code>memo.book_meeting.copy_lease_holder</code>.
+     */
+    val COPY_LEASE_HOLDER: TableField<BookMeetingRecord, String?> = createField(DSL.name("copy_lease_holder"), SQLDataType.CLOB, this, "")
+
     private constructor(alias: Name, aliased: Table<BookMeetingRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<BookMeetingRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<BookMeetingRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -146,6 +165,38 @@ open class BookMeeting(
     override fun getSchema(): Schema? = if (aliased()) null else Memo.MEMO
     override fun getPrimaryKey(): UniqueKey<BookMeetingRecord> = BOOK_MEETING_PKEY
 
+    private lateinit var _bookChange: BookChangePath
+
+    /**
+     * Get the implicit to-many join path to the <code>memo.book_change</code>
+     * table
+     */
+    fun bookChange(): BookChangePath {
+        if (!this::_bookChange.isInitialized)
+            _bookChange = BookChangePath(this, null, BOOK_CHANGE__BOOK_CHANGE_TENANT_ID_MEETING_ID_FKEY.inverseKey)
+
+        return _bookChange;
+    }
+
+    val bookChange: BookChangePath
+        get(): BookChangePath = bookChange()
+
+    private lateinit var _bookCopy: BookCopyPath
+
+    /**
+     * Get the implicit to-many join path to the <code>memo.book_copy</code>
+     * table
+     */
+    fun bookCopy(): BookCopyPath {
+        if (!this::_bookCopy.isInitialized)
+            _bookCopy = BookCopyPath(this, null, BOOK_COPY__BOOK_COPY_TENANT_ID_MEETING_ID_FKEY.inverseKey)
+
+        return _bookCopy;
+    }
+
+    val bookCopy: BookCopyPath
+        get(): BookCopyPath = bookCopy()
+
     private lateinit var _book: BookPath
 
     /**
@@ -162,6 +213,9 @@ open class BookMeeting(
         get(): BookPath = book()
     override fun getChecks(): List<Check<BookMeetingRecord>> = listOf(
         Internal.createCheck(this, DSL.name("book_meeting_check"), "(((lease_until IS NULL) = (lease_holder IS NULL)))", true),
+        Internal.createCheck(this, DSL.name("book_meeting_copy_lease_ck"), "(((copy_lease_until IS NULL) = (copy_lease_holder IS NULL)))", true),
+        Internal.createCheck(this, DSL.name("book_meeting_copy_lease_holder_check"), "(((char_length(copy_lease_holder) >= 1) AND (char_length(copy_lease_holder) <= 100)))", true),
+        Internal.createCheck(this, DSL.name("book_meeting_copy_seq_check"), "((copy_seq >= 0))", true),
         Internal.createCheck(this, DSL.name("book_meeting_lease_holder_check"), "(((char_length(lease_holder) >= 1) AND (char_length(lease_holder) <= 100)))", true),
         Internal.createCheck(this, DSL.name("book_meeting_plan_error_check"), "((plan_error = ANY (ARRAY['TOO_MANY_VIEWS'::text, 'PLAN_TOO_LARGE'::text])))", true),
         Internal.createCheck(this, DSL.name("book_meeting_plan_seq_check"), "((plan_seq >= 0))", true)

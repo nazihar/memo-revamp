@@ -37,6 +37,8 @@ abstract class IntegrationTest {
             registry.add("memo.book.planning") { "false" }
             // ... and compile them in the background; the compile tests run them by hand or turn the job on themselves.
             registry.add("memo.book.compiling") { "false" }
+            // ... and make their readers' copies (E02); the copy tests issue and run them by hand.
+            registry.add("memo.book.copying") { "false" }
             // Test JVMs share java.io.tmpdir: each gets its own book spool, so one start-up sweep never removes another's run.
             registry.add("memo.book.spool-dir") { bookSpool.toString() }
         }

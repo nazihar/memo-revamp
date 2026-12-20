@@ -27,6 +27,8 @@ tasks.withType<Test>().configureEach {
     providers.gradleProperty("jqwikTries").orNull?.let { systemProperty("jqwik.tries.default", it) }
     // Nightly audit verification throughput on a synthetic chain (E02 design §10): -PauditVolume=200000.
     providers.gradleProperty("auditVolume").orNull?.let { systemProperty("memo.test.audit-volume", it) }
+    // Nightly board book volume (Phase 5 E01 T1, BookVolumeTest): -PbookVolume=true.
+    providers.gradleProperty("bookVolume").orNull?.let { systemProperty("memo.test.book-volume", it) }
     testLogging {
         events("failed", "skipped")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL

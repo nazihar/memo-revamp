@@ -69,3 +69,7 @@ Design §9 describes boards B1–B6. T8 and T9 wait for that review. L2 shows up
 - **The ballot body's length (option (a)):** `BallotRequest` gains an optional `pad`, a string the server ignores and never stores, hashes or logs, at most 16 characters (longer: 422 `pad` `LENGTH`). T9's client pads every ballot body to the same length.
 - **Every ballot response for a secret vote has the same length whatever the choice** (checked by a test).
 - The contract and the client are regenerated; both are tested. T6 builds it first.
+
+## The lead's decisions on T6 (2026-12-21)
+- **The chair's agreement:** circulating keeps the chair's agreement to revision 1, as for any agenda. The owner is told and may change it later.
+- **Withdrawing:** a circulation withdrawn after it went out notifies the members it was sent to (a new notice kind, CIRCULATION_WITHDRAWN, in English and Arabic, ids and codes only) and is audited. T7 builds it.

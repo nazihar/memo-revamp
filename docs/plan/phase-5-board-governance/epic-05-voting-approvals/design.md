@@ -94,7 +94,7 @@ stateDiagram-v2
 **Forbidden transitions, with their codes:**
 - cast when not OPEN: 409 `VOTE_NOT_OPEN`;
 - a second ballot for a seat or person: 409 `ALREADY_VOTED` (a repeat with the same key replays);
-- not eligible: 403 `NOT_ELIGIBLE` with a reason (RECUSED, NOT_VOTING, NOT_PRESENT, STEPPED_OUT, NON_VOTING_SEAT);
+- not eligible: 403 `NOT_ELIGIBLE` with a reason (NOT_VOTING, NOT_PRESENT, STEPPED_OUT, NON_VOTING_SEAT, and as built NO_SEAT and SEAT_TAKEN; the recused get 404);
 - open a MEETING vote when the meeting is not IN_PROGRESS: 409 `WRONG_STATE`;
 - open on a decided item: 409 `DECIDED`;
 - a second vote on the item: 409 `VOTE_OPEN`;
@@ -161,6 +161,19 @@ stateDiagram-v2
 - **Decisions and minutes:** `DecisionRules.voters` leaves NOT_VOTING seats out of the counts; naming one as dissenting or abstaining is 422 `NOT_VOTING_NAMED`. The declarations sentence reads "… and stayed for the discussion but did not vote."; the item tag `item.notVoting` reads "Ms S. Ali: present for the discussion; did not vote." from the decision's snapshot. `DeclarationChanged` gains `notVoting` (for T3's vote cancellation).
 - **Web (T2):** the new states and outcomes are shown wherever declarations are listed (register, officers' list, member line, notifications), with their Arabic. The controls to choose STAY_NO_VOTE or to rule it wait for the board screens (T8, T9); the ruling dialog offers LEAVE and TAKE_PART for a NOT_VOTING declaration.
 
+**Votes in the meeting, open ballots (T3, as built):**
+- **Where it lives:** `voting/V1__votes.sql` (`voting_vote`, `voting_ballot`, `voting_reminder`), the `com.memo.voting` module (store, rules, eligibility, services, three controllers), and two published types in `meeting`: `ItemVoters.now(meeting, item)` (the item's electorate from `LiveQuorum`, exactly as `GET …/quorum?itemId=` evaluates it) and the `ItemVotes` port. `minutes` has the `OpenVotes` port. The module comes after `search` in the module order (its migrations run there).
+- **Eligibility** (`Eligibility`, pure): recused first, then NOT_VOTING (T2), then the seat the person fills now for the item: the holder, or the alternate the live quorum counts for an absent holder (`forUserId` is that holder). Two reasons beyond §1.4's list: `NO_SEAT` (no seat held or stood in for: a guest, a reader) and `SEAT_TAKEN` (an alternate whose seat its holder fills). A recused person gets 404, never `NOT_ELIGIBLE` (threat I7).
+- **Who reads a vote:** anyone who sees its item in full and is not recused from it (`VoteScenes`). A member **not voting** on the item reads it (board B3 shows them "not voting") and is refused a ballot with `NOT_ELIGIBLE` `NOT_VOTING`; §4's "Recused / not voting → 404" holds for the recused only. Officers (`MeetingView.officer`: the secretaries, `forums.manage` and the chair) see who has voted and who may not vote now and why (`progress.voters`, `progress.excluded`, board B2); members see the count only.
+- **Ballots:** final once cast (L2). Eligibility is decided in the inserting transaction from the live register; the keys (seat, person) decide a race (`ALREADY_VOTED`, never a 500). The step-up is ADR-0036's approval window (`APPROVAL_STEP_UP_MINUTES`, 30 by default) when `stepUpToVote`, and always for a ballot recorded on behalf; the ballot keeps `step_up_at`. A ballot recorded on behalf keeps the recorder and an optional note (≤ 500, audited as its hash); `how` must not be IN_APP (422 `how:FORMAT`) and nobody records their own (422 `userId:SELF`).
+- **Locks:** a cast holds the vote row `FOR SHARE`, a close or cancel `FOR UPDATE` (§7 said "no lock while casting"): casts do not wait for one another, but a close waits for the casts in flight and a cast after it reads CLOSED, so a result counts exactly the committed ballots (`VoteIntegrityConcurrencyIT`).
+- **Close in T3:** no body yet, always CLOSED with the tie flag stored; the casting vote (AWAITING_CASTING_VOTE), `overrideReason`, `returnMinutesToDraft` and writing the decision are T4. The base is §1.2's: the eligible seats now (or in office for ELIGIBLE_IN_OFFICE) plus every seat that voted.
+- **Secret ballots are refused** until T5 (`SECRET_NOT_ALLOWED` whatever the policy): the columns exist (`sealed_choice`, `wrapped_key`, `kek_id`) but nothing seals yet.
+- **Cancellation:** BY_OFFICER (reason 1–500, only its hash audited), VOTER_DECLARED (in the declaring transaction, when the declarant or their alternate voted on the item or a sub-item of it; the secretaries not recused get `VOTE_CANCELLED_BY_RECUSAL`) and MEETING_CANCELLED (every active vote). The vote keeps `cancel_kind` and, for a declaration, `cancelled_for` (the declarant, shown to officers only). Its ballots stay and count for nothing; the item may have a new vote.
+- **Polling:** `GET /votes/{v}` answers a weak `ETag` of what the viewer sees and 304 to a matching `If-None-Match`; writes take the vote's `version` (from the body) in `If-Match`, and their answers carry it as the ETag.
+- **`GET /me/votes` (meeting kind):** the OPEN votes of meetings in progress in the viewer's audience where they may cast now, by opening then id, with an opaque cursor; T6 puts circulations first by deadline.
+- **What else refuses:** recording a decision by hand (and a consent section) on an item with an open vote, and removing an item with an active vote from the agenda, answer 409 `VOTE_OPEN`. A meeting that ends with a vote still open is not handled in T3 (an open question for T4).
+
 ## 2. Modules and events
 - **`voting` (new):** votes, ballots, the secret-ballot sealer, the circulation sweep, controllers. It depends on:
   - `forum`: `ForumPolicies.voting`, `PassRules`, `Quorum`, `ForumDirectory`;
@@ -217,7 +230,7 @@ The Vote response never carries another person's choice before close, and never 
 | Create, circulate, withdraw a circulation | ✓ | — | — | — | — | — | ✓ | — | 404 |
 | Voting policy | — | — | — | — | — | — | — | — | `forum.types.manage` and `forum.types.approve` only |
 
-The matrix file is `p5-e05-votes.yaml`, with recused and not-voting columns, plus rows in `p5-e05-type-voting.yaml`.
+The matrix file is `p5-e05-votes.yaml`, with recused and not-voting columns, plus rows in `p5-e05-type-voting.yaml`. As built (T3): the matrix's recusal columns are the leak suite's four recused viewers (`RecusalRow.COLUMNS`), so `p5-e05-votes.yaml` has those on a vote planted on the recused item; a member not voting reads the vote and is refused a ballot (`NOT_ELIGIBLE`), which `VotesIT` and `EligibilityTest` cover.
 
 ## 5. Audit events
 - `vote.prepared`, `vote.motion_changed`, `vote.opened` and `vote.closed`. Each carries the SHA-256 of the motion text, never the text. `vote.closed` adds the result, counts, base, needed and the hash of the eligible set.
@@ -257,7 +270,7 @@ The decision entry written by a vote uses the existing `minutes.decision.recorde
 | `GET /me/votes` | 100 ms | open votes by (tenant, state) joined to eligibility through seats in office; keyset by deadline |
 | `close` (15 seats, secret) | 200 ms | unwrap 1 key, 15 AES-GCM decrypts, decision with snapshot; measured in T10 |
 | Circulation sweep | 50 ms when nothing is due | every minute per tenant on db-scheduler; one transaction per due vote |
-| 50 concurrent casts on one vote | no errors but `ALREADY_VOTED` | row inserts only; no lock on the vote row while casting |
+| 50 concurrent casts on one vote | no errors but `ALREADY_VOTED` | row inserts under a share lock on the vote row (T3, as built: casts do not wait for each other; a close waits for them) |
 
 ## 8. Background work
 - **`voting-circulation-sweep`** (recurring, every minute, per tenant, ADR-0018):

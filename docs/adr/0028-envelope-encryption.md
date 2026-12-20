@@ -63,3 +63,10 @@ Chosen option: **1**.
 - https://developers.google.com/tink/streaming-aead (accessed 2026-11-02)
 - https://developers.google.com/tink/wire-format (accessed 2026-11-02)
 - https://github.com/tink-crypto/tink-java (accessed 2026-11-02)
+
+## Amendment — 2026-12-20 (ADR-0077, Phase 5 E06; proposed with it)
+- **A second use of the KEK:** signers' private keys (ADR-0077's `software` provider).
+  - Each PKCS#8 key is encrypted with the KEK's `Aead`, with associated data `memo/signing-key/v1/<tenantId>/<credentialId>`, and stored with its KEK id in `signing_credential`.
+  - A wrapped key moved to another tenant or credential does not decrypt.
+  - Keys are unwrapped only inside the signing job, for the one signature, and never cached, logged or returned.
+- In Phase 5 these are test keys only. Phase 7's KMS and HSM providers replace the software KEK for both uses.

@@ -1,0 +1,252 @@
+# E06 Digital signatures (no CA) — design
+
+> Step 3 of `AGENTS.md §5`. The decisions are in ADR-0077 (and its amendments to ADR-0028, 0051 and 0066). This design covers what a builder needs and leaves the rest to the ADR.
+>
+> **Out of scope:**
+> - a CA, a TSA, OCSP or CRL fetching;
+> - B-T and higher, and the `extend` job;
+> - signing memos, or the workflow `sign` step;
+> - "check a PDF I received" (an upload);
+> - an admin screen for certificates;
+> - director mode's "my signatures" screen (E08 uses `GET /me/signatures`).
+
+## 1. Domain
+
+### 1.1 Entities and invariants
+- **TrustAnchor** (`signing_trust_anchor`): a tenant's root or issuing certificate that validation trusts.
+  - Kind `TEST` or `CUSTOMER`. `CUSTOMER` is never created in Phase 5.
+  - Retiring an anchor stops new signing against it. Validation keeps trusting it for signatures made before retirement.
+- **Credential** (`signing_credential`): one user's certificate chain and their wrapped key (ADR-0028 amendment).
+  - At most one ACTIVE per user.
+  - The SAN email equals the user's email at import.
+  - The chain ends at an active anchor of the tenant.
+  - The key is never read outside `signature.internal.SoftwareCredentials`.
+- **SignatureRequest** (`signature_request`): one document to be signed.
+  - The subject: `MINUTES_RECORD` (a `minutes_record` id) or `RESOLUTION_EXTRACT` (a `minutes_extract` id).
+  - The source file version and its SHA-256, the committee (`forum_id`), the level (`PADES_B_B`), and the **head**: the newest signed revision's file version, SHA-256 and revision number (0 = the source).
+  - **At most one OPEN or COMPLETE request per subject.** A CANCELLED request may be followed by a new one.
+- **Signature** (`signature`): one slot of a request.
+  - Role `CHAIR`, `SECRETARY` or `ISSUER`; `signer_id` is set when the slot is named, otherwise when it is taken.
+  - When signed: the credential and certificate fingerprint, the claimed time (`authorised_at`), ADR-0051's evidence and its hash chained to the previous signature of the request, the revision number, and the output's file version and SHA-256.
+  - **A SIGNED row never changes** (guard trigger).
+  - One person holds at most one slot per request.
+  - Revision *n*'s bytes start with revision *n−1*'s bytes (checked by the job and the fixity run).
+- **Check** (`signature_check`, append-only): one validation of a request's head. Per signature it stores the status (§1.4) and DSS's indication and sub-indication; it also stores the report's SHA-256, who asked (null for the job) and when.
+
+### 1.2 State machines
+
+```mermaid
+stateDiagram-v2
+  [*] --> OPEN: record or extract READY with signers configured<br/>or a secretary opens it
+  OPEN --> COMPLETE: last slot SIGNED
+  OPEN --> SUPERSEDED: a newer record version is READY
+  OPEN --> CANCELLED: a secretary cancels (reason) and no slot is APPLYING
+  COMPLETE --> [*]
+  SUPERSEDED --> [*]
+  CANCELLED --> [*]
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> WAITING
+  WAITING --> APPLYING: the signer signs (step-up, valid certificate)
+  APPLYING --> SIGNED: the job writes the revision
+  APPLYING --> FAILED: the job gives up (code)
+  FAILED --> APPLYING: the signer tries again (fresh authorisation)
+  WAITING --> VOID: request SUPERSEDED or CANCELLED
+  FAILED --> VOID: request SUPERSEDED or CANCELLED
+  SIGNED --> [*]
+  VOID --> [*]
+```
+
+**Forbidden transitions, each with a test:**
+
+| Transition | Answer |
+|---|---|
+| Any change to a COMPLETE, SUPERSEDED or CANCELLED request | 409 `NOT_OPEN` |
+| CANCEL while a slot is APPLYING | 409 `BUSY` |
+| Signing a SIGNED slot | 409 `ALREADY_SIGNED` |
+| Signing an APPLYING slot | 409 `BUSY` |
+| Signing a slot named for someone else | 403 `NOT_A_SIGNER` |
+| A second slot for a person who already holds one | 409 `ALREADY_SIGNER` |
+| SIGNED → anything | Refused by the trigger |
+| Opening a second OPEN or COMPLETE request for a subject | 409 `ALREADY_OPEN` (unique index) |
+
+### 1.3 Signing (the `signature-apply` job)
+1. **The sign call** checks, in one transaction:
+   - signing is on;
+   - the request is OPEN with the expected version;
+   - `expectedHeadSha256` equals the head (the user signs what they saw);
+   - the slot is the caller's or open to them (§3);
+   - the step-up is fresh;
+   - the credential is valid now, carries nonRepudiation and chains to an anchor.
+
+   It then writes the slot APPLYING with the evidence and audits `signature.sign.authorised`. Finally it schedules `signature-apply` (task id = slot id) and answers 202.
+2. **The job,** in a tenant transaction:
+   - `SELECT … FOR UPDATE` on the request, which serialises signers;
+   - stream the head to a temp file;
+   - DSS `getDataToSign` (B-B, SHA-256, RSASSA-PSS, signing date = `authorised_at`, invisible field `memo-sig-<revision+1>`, `/Reason` "Signed as <role>", `/Name` the signer);
+   - the credential signs;
+   - DSS `signDocument`;
+   - check that the head's bytes are a prefix of the output;
+   - veraPDF 2u (as ADR-0053);
+   - store the output as a new file of purpose `signature.signed-pdf` (record storage, locked until the source's lock);
+   - DSS validation (§1.4) writes a `signature_check`;
+   - the slot becomes SIGNED and the head moves on; on the last slot the request becomes COMPLETE;
+   - audit `signature.applied`; publish `DocumentSigned`, plus `SignatureRequestCompleted` on the last slot.
+3. **Retry and idempotency:**
+   - 3 tries (1, 5 and 15 minutes), then FAILED with a code (`SOURCE_CHANGED`, `PDFA_BROKEN`, `SIGNING_ERROR`, `STORAGE`), audited.
+   - A run that finds the slot not APPLYING does nothing.
+   - An object stored before a rollback is an orphan in the locked bucket. It is logged, never referenced and never deleted (as the record job).
+   - The temp file is deleted in `finally`, and the key bytes are zeroed after use.
+
+### 1.4 Validation and the status shown
+- **DSS `PDFDocumentValidator`:**
+  - a `CommonCertificateVerifier` with the tenant's anchors (including retired ones) as the trusted source;
+  - no data loaders, no AIA, CRL or OCSP;
+  - our `validation-policy.xml`.
+- **The status per signature:**
+  - **VALID:** intact, the whole revision covered, no unallowed changes after it, the chain reaches a `CUSTOMER` anchor, and the certificate was valid at the claimed time;
+  - **VALID_TEST:** the same, but the anchor is `TEST`;
+  - **CHANGED:** not intact, or modified after signing (tampering);
+  - **UNTRUSTED:** the chain does not reach an anchor;
+  - **CANNOT_CHECK:** any other INDETERMINATE.
+- DSS's indication, sub-indication and full report hash are kept for auditors. Revocation is shown as "Not checked: no certificate authority is connected".
+
+### 1.5 The plug-in slot (published by `signature`)
+```kotlin
+interface SignerCredentials {                 // one bean, chosen by memo.signing.provider
+    val enabled: Boolean
+    fun credentialFor(userId: UUID): SignerCredential?   // inside a tenant transaction
+}
+interface SignerCredential {
+    val id: UUID; val chain: List<X509Certificate>; val test: Boolean
+    val algorithm: String                                // e.g. RSASSA-PSS/SHA-256, from the key
+    fun sign(toBeSigned: ByteArray): ByteArray           // the key never leaves the provider; no DSS types in the slot
+}
+```
+- **`NoCredentials`** is the default: `enabled = false`.
+- **`SoftwareCredentials`:** start-up refuses it under the `prod` profile or without `memo.demo.seed`.
+- `TestPki` (in `signature.testpki`) is the generator. Only `DemoSigningSeeder` and tests reach it (ArchUnit).
+
+## 2. Modules and events
+- **`signature`** (new code in the existing stub):
+  - owns the credentials, anchors, requests, signatures, checks, the jobs, the `signature.signed-pdf` purpose and the API;
+  - publishes `SignerCredentials`, `SignatureRequests` (open, supersede, find by subject) and the SPI `SignableDocuments`;
+  - publishes the events `SignatureRequestOpened`, `DocumentSigned` and `SignatureRequestCompleted` (each with `tenantId`, ids only);
+  - registers a `RecordFixitySource` for signed revisions with the memo module's weekly run, and a `NotificationContextSource` (ADR-0074).
+- **`minutes`** implements `SignableDocuments` for `MINUTES_RECORD` and `RESOLUTION_EXTRACT`:
+  - `source(subject)`: file version, SHA-256, lock-until and a label without titles ("Minutes record v1, BRC meeting 12", "Extract BRC/2026/003");
+  - `slots(subject)`;
+  - `access(subject, actor)`: read and manage (§3);
+  - `eligible(subject, role, actor)`.
+  - It calls `SignatureRequests.open` when a record version or an extract becomes READY (in the same transaction as its READY update, only when `SignerCredentials.enabled` and the policy lists roles), and `supersede` on the newer record version.
+  - The dependency runs minutes → signature only.
+- **`forum`:** `MinutesPolicy.signing` (§4.4). No migration.
+- **`notification`:** the kinds `signature.requested` (to each named signer, or to the committee's secretaries for an unnamed SECRETARY slot) and `signature.completed` (to the secretaries). Ids only; the context is read at read time.
+
+## 3. API sketch (`/api/v1`, Problem Details; mutating calls take `Idempotency-Key`; `If-Match` on request versions)
+
+| Endpoint | Who | Answers |
+|---|---|---|
+| `GET /signatures/status` | any signed-in user | `{enabled, provider: NONE\|TEST, level: "PADES_B_B", anchors:[{id, subject, sha256, notAfter, kind}]}` |
+| `GET /signatures/anchors/{id}/certificate` | any signed-in user | PEM, `attachment` (to trust the test root in Acrobat); 404 for another tenant |
+| `GET /signatures/requests?subjectKind&subjectId` | subject readers | Requests for the subject, newest first (history across record versions) |
+| `GET /signatures/requests/{id}` | subject readers, the request's signers | `{id, version, state, level, subject{kind, id, label}, head{revision, sha256, pages, bytes}, slots[{id, role, signer{id, name}?, state, signedAt?, certificate{subject, issuer, serial, notAfter, sha256, test}?, status?}], mine{slotId?, canSign, reason?}, lastCheck{at, statuses}}` |
+| `POST /signatures/requests/{id}/sign` `{slotId, expectedHeadSha256}` | the slot's eligible signer; step-up | 202 with the view. Errors: 401 `step-up-required`; 403 `NOT_A_SIGNER`; 404; 409 `SIGNING_OFF`, `NO_CERTIFICATE`, `CERTIFICATE_NOT_VALID`, `NOT_OPEN`, `BUSY`, `ALREADY_SIGNED`, `ALREADY_SIGNER`, `HEAD_CHANGED`; 412 |
+| `POST /signatures/requests/{id}/check` | subject readers | 202. 10 a minute per user (Bucket4j); the result arrives as `lastCheck` |
+| `GET` (and `HEAD`) `/signatures/requests/{id}/document` | subject readers | The head revision streamed with ranges (ADR-0029), `inline` PDF, `signature.document.opened` once per session and revision |
+| `POST /signatures/requests` `{subjectKind, subjectId}` | subject managers | 201. For a record or extract made before signing was switched on, or after a cancel. Errors: 409 `SIGNING_OFF`, `ALREADY_OPEN`, `NOTHING_TO_SIGN` (the policy lists no roles), `NOT_READY` |
+| `POST /signatures/requests/{id}/cancel` `{reason 1–500}` | subject managers | 200. Errors: 409 `NOT_OPEN`, `BUSY` |
+| `GET /me/signatures?state=WAITING&cursor` | self | My open slots: `{requestId, slotId, role, subject{kind, id, label}, meetingId, openedAt}`; keyset on (`opened_at`, `id`) |
+
+**Who is who** (the `minutes` SPI answers):
+- **Subject readers:**
+  - for a record: those who may read the minutes' record itself, that is, an empty redaction set (ADR-0066);
+  - for an extract: its readers.
+- **Subject managers:** the committee's secretaries not recused from any minuted item (an extract: from its item), and `forums.manage`.
+- **A reader with a redaction set:** 404 on the request, its document and its check. Their copy endpoint gains `fullRecordSigned: true|false` only.
+
+## 4. Authorisation, audit, data
+
+### 4.1 Authorisation matrix (`p5-e06-signatures.yaml`)
+Roles across: Chair (the confirmer), Vice-chair, Secretary, **recused Secretary**, Member, **recused Member**, Reader with `forum.read`, `forums.manage`, other committee's secretary, other tenant.
+
+| Endpoint | Allowed | Refused |
+|---|---|---|
+| status, anchor certificate | all signed-in | 401 anonymous |
+| request view, document, check | Chair, Vice-chair, Secretary, unrecused Member, `forums.manage`, `forum.read` reader of the record | recused Secretary or Member and other committee's secretary 404; other tenant 404 |
+| sign | the named signer, or a slot's eligible secretary | everyone else 403 (404 if not a reader) |
+| open, cancel | unrecused Secretary, `forums.manage` | Chair 403, Member 403, recused Secretary 404 |
+| `/me/signatures` | self only | another person's slots are never listed |
+
+### 4.2 Audit events (ids, hashes and codes only; never titles)
+
+| Group | Events |
+|---|---|
+| Credentials and anchors | `signature.credential.imported` / `.retired`, `signature.anchor.added` / `.retired` |
+| Requests | `signature.request.opened` / `.superseded` / `.cancelled` (reason SHA-256) / `.completed` |
+| Signing | `signature.sign.authorised` (evidence hash, step-up age, certificate SHA-256), `signature.applied` (revision, output SHA-256), `signature.failed` (code) |
+| Checks and reads | `signature.checked` (statuses), `signature.document.opened`, `signature.fixity.verified` / `.mismatch` |
+
+### 4.3 Tables (`db/migration/signature/V1__signatures.sql`, expand only)
+- **The tables:** `signing_trust_anchor`, `signing_credential`, `signature_request`, `signature`, `signature_check`. Each:
+  - has `tenant_id` first in its primary key and indexes;
+  - has RLS **ENABLED and FORCED** with the usual `(select nullif(current_setting('app.tenant_id', true), '')::uuid)` policy;
+  - has DELETE and TRUNCATE revoked from the app role.
+- **Guards:**
+  - `signature_check` is insert-only;
+  - guard triggers on `signature` (SIGNED never changes; only the moves of §1.2, version +1) and on `signature_request` (subject, source and level never change; the head only moves forward).
+- **Indexes:**
+  - `signature_request (tenant_id, subject_kind, subject_id)`, plus a unique partial index where the state is OPEN or COMPLETE;
+  - `signature (tenant_id, request_id, ordinal)` unique;
+  - `signature (tenant_id, signer_id, state) WHERE state = 'WAITING'` for `/me/signatures`;
+  - `signing_credential (tenant_id, user_id) WHERE state = 'ACTIVE'` unique;
+  - every foreign key indexed.
+- **Rollout:** no existing table changes. Old app versions ignore the new tables. `MinutesPolicy.signing` lives in the existing `minutes` JSON, and null reads as the defaults.
+- **Lanes:** the folder is the module's own, so no other lane collides on `V1`.
+
+### 4.4 Committee type policy
+- `MinutesPolicy.signing = { minutes: [CHAIR, SECRETARY], extracts: [ISSUER] }`.
+- **Checks:** values from the role sets, no duplicates; `minutes` takes CHAIR and SECRETARY, `extracts` takes ISSUER and CHAIR.
+- Shown in the changes view and pinned with the type version, as the rest of the policy (maker-checker).
+
+## 5. Performance budget and jobs
+
+| What | Budget (p95, seeded volumes) | How |
+|---|---|---|
+| `GET` request view, `/signatures/status` | 150 ms | 3 indexed reads; status cached in Caffeine per tenant (anchors change rarely; ADR-0020 eviction) |
+| `POST …/sign` | 300 ms | Checks and one insert; the job does the work |
+| `signature-apply`, 40-page record (~2 MB) | 5 s | Head streamed to a temp file; PDFBox file-backed (`MemoryUsageSetting` through DSS's PDFBox factory, confirmed in T1) |
+| `signature-apply`, 500-page record | 30 s | Measured in T4 |
+| `signature-check` | 5 s per 40 pages | Bounded executor shared with veraPDF's pool |
+| Document read | first byte 500 ms | ADR-0029 streaming |
+| `/me/signatures` | 150 ms at 10,000 slots | Partial index |
+
+- **Jobs:** `signature-apply` and `signature-check` are db-scheduler one-time tasks. The payload carries `tenantId` and ids, and each runs in a tenant transaction.
+- **Fixity:** signed revisions join the weekly run through `RecordFixitySource`.
+- **Volume:** a board signs a few hundred documents a year, so the tables stay small.
+
+## 6. UX (built directly, small, inside the existing pages; English and Arabic; 44 px targets on the meeting pages)
+
+The status endpoint drives every surface: **when signing is off, none of this appears.** The authenticated approval stamps stay as they are.
+
+- **S1 — The chair signs the minutes:**
+  1. The notification "Minutes of <committee> are ready for your signature" opens the minutes page (APPROVED).
+  2. The new **Signatures** card under the record shows one row per slot: role, name, then "Signed 12 Dec 2026, 14:05" (the claimed time), "Waiting", "Signing…" or "Signing failed".
+  3. A test install shows a line: "Signed with test certificates. Not valid outside this demo."
+  4. **Sign the minutes** opens a dialog: "You are signing version 1 of the minutes record (24 pages, fingerprint 3fa9 c21b). Your certificate: <subject>, issued by <issuer>, valid until <date>." It has a link **Read the record** and the buttons **Sign** and **Cancel**.
+  5. Then the step-up dialog if needed, the row turns to "Signing…" (the view is polled every 2 s for up to 60 s), then "Signed".
+  6. **Errors:** "You have no signing certificate. Ask your administrator." The document changed: "The record has changed since you opened it. Read it again." A failure: **Try again**.
+- **S2 — The secretary:** signs the same way. They also get **Request signatures** (shown when a READY record or extract has no request), and **Cancel signatures** with a reason (a confirmation dialog).
+- **S3 — Signature details** (a sheet from a row, or from "Details" on the card):
+  - per signature: signer, role, claimed time, the certificate's subject, issuer chain and short fingerprint, the level "PAdES B-B (no timestamp)", revocation "Not checked", and the status in words (VALID_TEST: "Valid, test certificate"; CHANGED: "The document was changed after this signature");
+  - **Check signatures**, which shows "Checked just now";
+  - **Open the signed PDF** in the existing doc viewer;
+  - "How to check in Adobe Acrobat", a short help text with **Download the test root** when the anchor is TEST.
+- **S4 — Extracts:** on the resolution page, each extract row gains its signature state ("Signed by the secretary", "Waiting for your signature") and **Sign**. Details open the S3 sheet.
+- **S5 — A reader with a redacted copy** sees under the copy: "The full record is signed. Your copy leaves out items you may not read and is not signed."
+- **S6 — The committee type's Minutes tab** gains a **Signatures** fieldset:
+  - "Who signs the minutes": Chair, Secretary;
+  - "Who signs resolution extracts": The secretary who issues it, Chair;
+  - when signing is off: "Signing is switched off on this installation."

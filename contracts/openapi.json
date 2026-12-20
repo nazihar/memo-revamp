@@ -10955,6 +10955,10 @@
           "fullRecordSigned" : {
             "type" : "boolean"
           },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
           "redacted" : {
             "items" : {
               "$ref" : "#/components/schemas/MinutesRedactedItem"
@@ -10969,7 +10973,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "approvalId", "createdAt", "current", "failed", "fullRecordSigned", "redacted", "state", "version" ],
+        "required" : [ "approvalId", "createdAt", "current", "failed", "fullRecordSigned", "id", "redacted", "state", "version" ],
         "type" : "object"
       },
       "MinutesRedactedItem" : {

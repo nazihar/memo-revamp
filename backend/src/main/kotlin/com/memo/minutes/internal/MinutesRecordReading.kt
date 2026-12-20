@@ -21,6 +21,8 @@ import java.util.UUID
 
 /** One version of the approved minutes' record as its reader sees it (design E06 §3 `GET …/minutes/records`). */
 data class MinutesRecordResponse(
+    /** The record version's id: the subject of its signature requests (Phase 5 E06 T5, `GET /signatures/requests`). */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val id: UUID,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val version: Int,
     /** `PENDING`, `READY` or `FAILED`. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val state: String,
@@ -163,6 +165,7 @@ class MinutesRecordReading(
             val lookup = copies.lookup(reader.row, reader.set, r.recordVersion)
             val ready = lookup as? RecordLookup.Ready
             MinutesRecordResponse(
+                id = r.id,
                 version = r.recordVersion,
                 state = r.state.name,
                 approvalId = r.approvalId,

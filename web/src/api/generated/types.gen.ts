@@ -3508,6 +3508,7 @@ export type MinutesRecordResponse = {
     failed: boolean;
     file?: MinutesRecordFile | null;
     fullRecordSigned: boolean;
+    id: string;
     redacted: Array<MinutesRedactedItem>;
     state: string;
     version: number;

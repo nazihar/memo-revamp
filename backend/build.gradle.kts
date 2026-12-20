@@ -126,6 +126,8 @@ dependencies {
     testImplementation(libs.testcontainers.postgresql)
     testImplementation(libs.mockk)
     testImplementation(libs.jqwik)
+    // Property tests (owner, 2026-12-20, E05 L7): Kotest's generators and checkAll, run from JUnit 5 tests.
+    testImplementation(libs.kotest.property)
     // Fuzz targets (TESTING_STRATEGY §3.6): regression inputs in the PR stage, time-boxed fuzzing in the nightly.
     testImplementation(libs.jazzer.junit)
     // A second, independent iCalendar parser for the invitation tests only (ADR-0063); never on the runtime classpath.
@@ -283,6 +285,10 @@ pitest {
             "com.memo.memo.internal.NumberFormats*",
             "com.memo.forum.Quorum",
             "com.memo.forum.Quorum$*",
+            // The pass rules and the voting policy's checks (ADR-0076, Phase 5 E05 T1).
+            "com.memo.forum.PassRules",
+            "com.memo.forum.PassRules$*",
+            "com.memo.forum.VotingChecks*",
             "com.memo.meeting.internal.quorum.PresenceBuilder*",
             "com.memo.meeting.QuorumSnapshotInputs*",
             // Resolution numbering and the way back to the memo (ADR-0065, Phase 4 E06 T4): the order numbers are given in, the
@@ -301,6 +307,9 @@ pitest {
             "com.memo.memo.internal.NumberFormatTest",
             "com.memo.forum.QuorumTest",
             "com.memo.forum.QuorumProperties",
+            "com.memo.forum.PassRulesTest",
+            "com.memo.forum.PassRulesProperties",
+            "com.memo.forum.VotingPolicyChecksTest",
             "com.memo.meeting.internal.quorum.PresenceBuilderProperties",
             "com.memo.meeting.internal.quorum.ItemQuorumProperties",
             "com.memo.minutes.internal.ReleaseMappingTest",

@@ -9,6 +9,7 @@ import type {
   QuorumRule,
   QuorumSampleMember,
   SubmissionPolicy,
+  VotingPolicy,
 } from '@/api/generated/types.gen'
 
 export type Role = NonNullable<QuorumSampleMember['role']>
@@ -71,6 +72,8 @@ export interface TypeSettings {
   minutes: MinutesPolicy
   /** Action items: RAG, due dates, verification, evidence, update requests, the workflow (Phase 4 E07), on the Actions tab (T10). */
   actions: ActionsPolicy
+  /** Pass rules, circulations, written consent and the secret ballot (Phase 5 E05, ADR-0076); as loaded until E05 T8. */
+  voting: VotingPolicy
 }
 
 /**
@@ -161,6 +164,7 @@ export function settingsOf(v: ForumTypeVersionResponse): TypeSettings {
     meetings: meetingsOf(v.meetings),
     minutes: v.minutes,
     actions: v.actions,
+    voting: v.voting,
   }
 }
 
@@ -213,6 +217,7 @@ export function settingsRequest(s: TypeSettings): ForumTypeSettingsRequest {
     meetings: { ...s.meetings, replyDeadlineWorkingDays: s.meetings.replyDeadlineWorkingDays ?? -1 },
     minutes: s.minutes,
     actions: s.actions,
+    voting: s.voting,
   }
 }
 

@@ -6058,6 +6058,9 @@
           },
           "termPolicy" : {
             "$ref" : "#/components/schemas/TermPolicy"
+          },
+          "voting" : {
+            "$ref" : "#/components/schemas/VotingPolicy"
           }
         },
         "type" : "object"
@@ -6165,9 +6168,12 @@
           },
           "termPolicy" : {
             "$ref" : "#/components/schemas/TermPolicy"
+          },
+          "voting" : {
+            "$ref" : "#/components/schemas/VotingPolicy"
           }
         },
-        "required" : [ "actions", "agenda", "createdAt", "meetings", "memberAttributes", "minutes", "name", "number", "outcomes", "quorum", "revision", "state", "submissionPolicy", "termPolicy" ],
+        "required" : [ "actions", "agenda", "createdAt", "meetings", "memberAttributes", "minutes", "name", "number", "outcomes", "quorum", "revision", "state", "submissionPolicy", "termPolicy", "voting" ],
         "type" : "object"
       },
       "FoundInView" : {
@@ -12936,6 +12942,83 @@
         "required" : [ "meetings", "onTime", "withDeadline" ],
         "type" : "object"
       },
+      "PassResult" : {
+        "properties" : {
+          "base" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "carried" : {
+            "type" : "boolean"
+          },
+          "needed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "outcome" : {
+            "enum" : [ "CARRIED", "NOT_CARRIED", "NO_QUORUM" ],
+            "type" : "string"
+          },
+          "quorumOfVotes" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "reasons" : {
+            "items" : {
+              "enum" : [ "NO_BASE", "BELOW_NEEDED", "TIE", "NO_QUORUM_OF_VOTES", "NOT_UNANIMOUS", "NOT_QUORATE" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "tie" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "base", "needed", "outcome", "reasons", "tie" ],
+        "type" : "object"
+      },
+      "PassRule" : {
+        "properties" : {
+          "abstentionsInBase" : {
+            "type" : "boolean"
+          },
+          "base" : {
+            "enum" : [ "VOTES_CAST", "ELIGIBLE_PRESENT", "ELIGIBLE_IN_OFFICE" ],
+            "type" : "string"
+          },
+          "threshold" : {
+            "$ref" : "#/components/schemas/PassThreshold"
+          },
+          "tie" : {
+            "enum" : [ "NOT_CARRIED", "CHAIR_CASTING" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "abstentionsInBase", "base", "threshold", "tie" ],
+        "type" : "object"
+      },
+      "PassThreshold" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "denominator" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "kind" : {
+            "enum" : [ "MAJORITY", "TWO_THIRDS", "UNANIMITY", "FRACTION", "COUNT" ],
+            "type" : "string"
+          },
+          "numerator" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "kind" ],
+        "type" : "object"
+      },
       "PasswordResetCompletion" : {
         "properties" : {
           "newPassword" : {
@@ -13749,6 +13832,19 @@
           }
         },
         "required" : [ "basis", "needed", "present", "quorate", "unmet" ],
+        "type" : "object"
+      },
+      "QuorumOfVotes" : {
+        "properties" : {
+          "minimum" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "threshold" : {
+            "$ref" : "#/components/schemas/QuorumThreshold"
+          }
+        },
+        "required" : [ "minimum", "threshold" ],
         "type" : "object"
       },
       "QuorumPreviewRequest" : {
@@ -17148,6 +17244,24 @@
         "required" : [ "memoId", "subject" ],
         "type" : "object"
       },
+      "Tally" : {
+        "properties" : {
+          "votesAbstain" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "votesAgainst" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "votesFor" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "votesAbstain", "votesAgainst", "votesFor" ],
+        "type" : "object"
+      },
       "TaskRef" : {
         "properties" : {
           "blocked" : {
@@ -17918,6 +18032,75 @@
             "type" : [ "string", "null" ]
           }
         },
+        "type" : "object"
+      },
+      "VotingPolicy" : {
+        "properties" : {
+          "approvals" : {
+            "type" : "boolean"
+          },
+          "circular" : {
+            "$ref" : "#/components/schemas/PassRule"
+          },
+          "circularResolutions" : {
+            "type" : "boolean"
+          },
+          "deadlineDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "maxDeadlineDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "meeting" : {
+            "$ref" : "#/components/schemas/PassRule"
+          },
+          "onBehalf" : {
+            "type" : "boolean"
+          },
+          "quorumOfVotes" : {
+            "$ref" : "#/components/schemas/QuorumOfVotes"
+          },
+          "reminderHours" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "secretBallot" : {
+            "enum" : [ "NEVER", "ALLOWED" ],
+            "type" : "string"
+          },
+          "stepUpToVote" : {
+            "type" : "boolean"
+          },
+          "writtenConsent" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "approvals", "circular", "circularResolutions", "deadlineDays", "maxDeadlineDays", "meeting", "onBehalf", "quorumOfVotes", "reminderHours", "secretBallot", "stepUpToVote", "writtenConsent" ],
+        "type" : "object"
+      },
+      "VotingPreviewRequest" : {
+        "properties" : {
+          "eligible" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "quorumOfVotes" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/QuorumOfVotes"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "rule" : {
+            "$ref" : "#/components/schemas/PassRule"
+          },
+          "tally" : {
+            "$ref" : "#/components/schemas/Tally"
+          }
+        },
+        "required" : [ "eligible", "rule", "tally" ],
         "type" : "object"
       },
       "WatchSettings" : {
@@ -25238,6 +25421,35 @@
           }
         },
         "summary" : "Evaluate a quorum rule on sample members; nothing is saved",
+        "tags" : [ "forum" ]
+      }
+    },
+    "/api/v1/forums/voting-preview" : {
+      "post" : {
+        "operationId" : "previewVoting",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VotingPreviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PassResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Evaluate a pass rule on a sample vote; nothing is saved",
         "tags" : [ "forum" ]
       }
     },

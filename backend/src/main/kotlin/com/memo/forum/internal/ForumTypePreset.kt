@@ -18,6 +18,7 @@ import com.memo.forum.QuorumThreshold
 import com.memo.forum.STANDARD_AGENDA
 import com.memo.forum.TermPolicy
 import com.memo.forum.ThresholdKind
+import com.memo.forum.VotingPolicy
 
 /**
  * Starting points offered when a forum type is created (ADR-0056, research §3.3): editable examples drawn from published
@@ -27,6 +28,7 @@ import com.memo.forum.ThresholdKind
  * Action items (design E07 §1.13): boards and board committees use the defaults, an audit committee asks for evidence
  * when an action is marked as done (the IIA's evidence, research E07 §3.3), and management committees turn amber sooner,
  * give ten working days by default and let the owner move a date with a reason.
+ * Voting (ADR-0076): every preset uses the defaults, except that a board may also act by written consent.
  */
 enum class ForumTypePreset(
     val displayName: String,
@@ -50,6 +52,7 @@ enum class ForumTypePreset(
                 ),
             termPolicy = TermPolicy(termMonths = 36, maxTerms = 3),
             agenda = AgendaPolicy(sections = STANDARD_AGENDA),
+            voting = VotingPolicy.BOARD,
         ),
     ),
     BOARD_COMMITTEE(

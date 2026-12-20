@@ -141,6 +141,7 @@ class ForumTypes(
                 "meetings" to settings.meetings.toString(),
                 "minutes" to minutesSummary(settings.minutes),
                 "actions" to settings.actions.toString(),
+                "voting" to settings.voting.toString(),
             )
     }
 }

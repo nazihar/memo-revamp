@@ -147,6 +147,25 @@ describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
         updateRequestWorkingDays: 5,
         definitionKey: 'action-item',
       },
+      voting: {
+        meeting: { threshold: { kind: 'MAJORITY' }, base: 'VOTES_CAST', abstentionsInBase: false, tie: 'NOT_CARRIED' },
+        circular: {
+          threshold: { kind: 'MAJORITY' },
+          base: 'ELIGIBLE_IN_OFFICE',
+          abstentionsInBase: false,
+          tie: 'NOT_CARRIED',
+        },
+        quorumOfVotes: { threshold: { kind: 'MAJORITY' }, minimum: 1 },
+        circularResolutions: true,
+        approvals: true,
+        writtenConsent: false,
+        deadlineDays: 7,
+        maxDeadlineDays: 30,
+        reminderHours: 24,
+        stepUpToVote: true,
+        onBehalf: true,
+        secretBallot: 'NEVER',
+      },
       createdAt: '2026-11-18T08:00:00Z',
     }
     const bodies: { agenda?: AgendaPolicy }[] = []

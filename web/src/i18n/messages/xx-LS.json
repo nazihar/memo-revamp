@@ -28391,6 +28391,385 @@
       "value": "starting again every calendar yearSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forumTypes.changes.votingApprovals": [
+    {
+      "type": 0,
+      "value": "Approvals between meetings allowedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingCircularResolutions": [
+    {
+      "type": 0,
+      "value": "Circular resolutions allowedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingCircularRule": [
+    {
+      "type": 0,
+      "value": "Between meetings: carried bySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingDeadline": [
+    {
+      "type": 0,
+      "value": "Between meetings: deadlineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingDeadline.value": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " unless changed, at most "
+    },
+    {
+      "type": 6,
+      "value": "max",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingMeetingRule": [
+    {
+      "type": 0,
+      "value": "Votes in meetings: carried bySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingMeetingTie": [
+    {
+      "type": 0,
+      "value": "Votes in meetings: on a tieSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingOnBehalf": [
+    {
+      "type": 0,
+      "value": "Secretaries may record a member’s vote (open ballots)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingQuorumOfVotes": [
+    {
+      "type": 0,
+      "value": "Between meetings: responses neededSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingQuorumOfVotes.value": [
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "MAJORITY": {
+          "value": [
+            {
+              "type": 0,
+              "value": "More than half"
+            }
+          ]
+        },
+        "FRACTION": {
+          "value": [
+            {
+              "type": 1,
+              "value": "numerator"
+            },
+            {
+              "type": 0,
+              "value": "/"
+            },
+            {
+              "type": 1,
+              "value": "denominator"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "At least "
+            },
+            {
+              "type": 1,
+              "value": "count"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " of the eligible members in office, never fewer than "
+    },
+    {
+      "type": 1,
+      "value": "minimum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingReminder": [
+    {
+      "type": 0,
+      "value": "Between meetings: reminderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingReminder.off": [
+    {
+      "type": 0,
+      "value": "OffSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingReminder.value": [
+    {
+      "type": 6,
+      "value": "hours",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " hour"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " hours"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " before the deadlineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingRule.value": [
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "MAJORITY": {
+          "value": [
+            {
+              "type": 0,
+              "value": "More than half"
+            }
+          ]
+        },
+        "TWO_THIRDS": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Two thirds"
+            }
+          ]
+        },
+        "UNANIMITY": {
+          "value": [
+            {
+              "type": 0,
+              "value": "All"
+            }
+          ]
+        },
+        "FRACTION": {
+          "value": [
+            {
+              "type": 1,
+              "value": "numerator"
+            },
+            {
+              "type": 0,
+              "value": "/"
+            },
+            {
+              "type": 1,
+              "value": "denominator"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "At least "
+            },
+            {
+              "type": 1,
+              "value": "count"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 5,
+      "value": "base",
+      "options": {
+        "VOTES_CAST": {
+          "value": [
+            {
+              "type": 0,
+              "value": "the votes cast"
+            }
+          ]
+        },
+        "ELIGIBLE_PRESENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "the eligible members present"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "the eligible members in office"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 5,
+      "value": "abstentions",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 0,
+              "value": ", abstentions counted"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingSecret": [
+    {
+      "type": 0,
+      "value": "Secret ballotSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingSecret.allowed": [
+    {
+      "type": 0,
+      "value": "AllowedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingSecret.never": [
+    {
+      "type": 0,
+      "value": "NeverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingStepUp": [
+    {
+      "type": 0,
+      "value": "Voting needs a fresh second factorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingTie.chair": [
+    {
+      "type": 0,
+      "value": "The chair has a casting voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingTie.notCarried": [
+    {
+      "type": 0,
+      "value": "Not carriedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.votingWrittenConsent": [
+    {
+      "type": 0,
+      "value": "Written consent allowedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forumTypes.classification": [
     {
       "type": 0,

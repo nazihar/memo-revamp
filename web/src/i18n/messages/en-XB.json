@@ -49559,6 +49559,541 @@
       "value": "‬"
     }
   ],
+  "forumTypes.changes.votingApprovals": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ddɹoʌɐʅs qǝʇʍǝǝu ɯǝǝʇıuƃs ɐʅʅoʍǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingCircularResolutions": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄıɹɔnʅɐɹ ɹǝsoʅnʇıous ɐʅʅoʍǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingCircularRule": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑǝʇʍǝǝu ɯǝǝʇıuƃs: ɔɐɹɹıǝp qʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingDeadline": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑǝʇʍǝǝu ɯǝǝʇıuƃs: pǝɐpʅıuǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingDeadline.value": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " nuʅǝss ɔɥɐuƃǝp, ɐʇ ɯosʇ "
+    },
+    {
+      "type": 6,
+      "value": "max",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingMeetingRule": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ʌoʇǝs ıu ɯǝǝʇıuƃs: ɔɐɹɹıǝp qʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingMeetingTie": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ʌoʇǝs ıu ɯǝǝʇıuƃs: ou ɐ ʇıǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingOnBehalf": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɔɹǝʇɐɹıǝs ɯɐʎ ɹǝɔoɹp ɐ ɯǝɯqǝɹ’s ʌoʇǝ (odǝu qɐʅʅoʇs)"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingQuorumOfVotes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑǝʇʍǝǝu ɯǝǝʇıuƃs: ɹǝsdousǝs uǝǝpǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingQuorumOfVotes.value": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "MAJORITY": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Woɹǝ ʇɥɐu ɥɐʅɟ"
+            }
+          ]
+        },
+        "FRACTION": {
+          "value": [
+            {
+              "type": 1,
+              "value": "numerator"
+            },
+            {
+              "type": 0,
+              "value": "/"
+            },
+            {
+              "type": 1,
+              "value": "denominator"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "∀ʇ ʅǝɐsʇ "
+            },
+            {
+              "type": 1,
+              "value": "count"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " oɟ ʇɥǝ ǝʅıƃıqʅǝ ɯǝɯqǝɹs ıu oɟɟıɔǝ, uǝʌǝɹ ɟǝʍǝɹ ʇɥɐu "
+    },
+    {
+      "type": 1,
+      "value": "minimum"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingReminder": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑǝʇʍǝǝu ɯǝǝʇıuƃs: ɹǝɯıupǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingReminder.off": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Oɟɟ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingReminder.value": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "hours",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɥonɹ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɥonɹs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " qǝɟoɹǝ ʇɥǝ pǝɐpʅıuǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingRule.value": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "MAJORITY": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Woɹǝ ʇɥɐu ɥɐʅɟ"
+            }
+          ]
+        },
+        "TWO_THIRDS": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⊥ʍo ʇɥıɹps"
+            }
+          ]
+        },
+        "UNANIMITY": {
+          "value": [
+            {
+              "type": 0,
+              "value": "∀ʅʅ"
+            }
+          ]
+        },
+        "FRACTION": {
+          "value": [
+            {
+              "type": 1,
+              "value": "numerator"
+            },
+            {
+              "type": 0,
+              "value": "/"
+            },
+            {
+              "type": 1,
+              "value": "denominator"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "∀ʇ ʅǝɐsʇ "
+            },
+            {
+              "type": 1,
+              "value": "count"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " oɟ "
+    },
+    {
+      "type": 5,
+      "value": "base",
+      "options": {
+        "VOTES_CAST": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ʇɥǝ ʌoʇǝs ɔɐsʇ"
+            }
+          ]
+        },
+        "ELIGIBLE_PRESENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ʇɥǝ ǝʅıƃıqʅǝ ɯǝɯqǝɹs dɹǝsǝuʇ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ʇɥǝ ǝʅıƃıqʅǝ ɯǝɯqǝɹs ıu oɟɟıɔǝ"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 5,
+      "value": "abstentions",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 0,
+              "value": ", ɐqsʇǝuʇıous ɔonuʇǝp"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingSecret": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɔɹǝʇ qɐʅʅoʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingSecret.allowed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ʅʅoʍǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingSecret.never": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nǝʌǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingStepUp": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ʌoʇıuƃ uǝǝps ɐ ɟɹǝsɥ sǝɔoup ɟɐɔʇoɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingTie.chair": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɔɥɐıɹ ɥɐs ɐ ɔɐsʇıuƃ ʌoʇǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingTie.notCarried": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ɔɐɹɹıǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingWrittenConsent": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɹıʇʇǝu ɔousǝuʇ ɐʅʅoʍǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "forumTypes.classification": [
     {
       "type": 0,

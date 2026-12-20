@@ -1930,6 +1930,7 @@ export type ForumTypeSettingsRequest = {
     retention?: ForumRetention | null;
     submissionPolicy?: SubmissionPolicy;
     termPolicy?: TermPolicy;
+    voting?: VotingPolicy;
 };
 
 export type ForumTypeVersionResponse = {
@@ -1957,6 +1958,7 @@ export type ForumTypeVersionResponse = {
     submittedAt?: string | null;
     submittedBy?: PersonRef | null;
     termPolicy: TermPolicy;
+    voting: VotingPolicy;
 };
 
 export type FoundInView = {
@@ -4214,6 +4216,30 @@ export type PapersSummary = {
     withDeadline: number;
 };
 
+export type PassResult = {
+    base: number;
+    carried?: boolean;
+    needed: number;
+    outcome: 'CARRIED' | 'NOT_CARRIED' | 'NO_QUORUM';
+    quorumOfVotes?: number | null;
+    reasons: Array<'NO_BASE' | 'BELOW_NEEDED' | 'TIE' | 'NO_QUORUM_OF_VOTES' | 'NOT_UNANIMOUS' | 'NOT_QUORATE'>;
+    tie: boolean;
+};
+
+export type PassRule = {
+    abstentionsInBase: boolean;
+    base: 'VOTES_CAST' | 'ELIGIBLE_PRESENT' | 'ELIGIBLE_IN_OFFICE';
+    threshold: PassThreshold;
+    tie: 'NOT_CARRIED' | 'CHAIR_CASTING';
+};
+
+export type PassThreshold = {
+    count?: number | null;
+    denominator?: number | null;
+    kind: 'MAJORITY' | 'TWO_THIRDS' | 'UNANIMITY' | 'FRACTION' | 'COUNT';
+    numerator?: number | null;
+};
+
 export type PasswordResetCompletion = {
     newPassword: string;
     /**
@@ -4558,6 +4584,11 @@ export type QuorumNumbersResponse = {
     present: number;
     quorate: boolean;
     unmet: Array<UnmetCondition>;
+};
+
+export type QuorumOfVotes = {
+    minimum: number;
+    threshold: QuorumThreshold;
 };
 
 export type QuorumPreviewRequest = {
@@ -5657,6 +5688,12 @@ export type SuggestionView = {
     subject: string;
 };
 
+export type Tally = {
+    votesAbstain: number;
+    votesAgainst: number;
+    votesFor: number;
+};
+
 export type TaskRef = {
     blocked?: 'NO_CLEARANCE' | 'INACTIVE' | 'UNRESOLVED';
     claimedBy?: Named | null;
@@ -5947,6 +5984,28 @@ export type VersionText = {
 
 export type VoidAttendanceRequest = {
     reason?: string | null;
+};
+
+export type VotingPolicy = {
+    approvals: boolean;
+    circular: PassRule;
+    circularResolutions: boolean;
+    deadlineDays: number;
+    maxDeadlineDays: number;
+    meeting: PassRule;
+    onBehalf: boolean;
+    quorumOfVotes: QuorumOfVotes;
+    reminderHours: number;
+    secretBallot: 'NEVER' | 'ALLOWED';
+    stepUpToVote: boolean;
+    writtenConsent: boolean;
+};
+
+export type VotingPreviewRequest = {
+    eligible: number;
+    quorumOfVotes?: QuorumOfVotes | null;
+    rule: PassRule;
+    tally: Tally;
 };
 
 export type WatchSettings = {
@@ -9907,6 +9966,22 @@ export type PreviewQuorumResponses = {
 };
 
 export type PreviewQuorumResponse = PreviewQuorumResponses[keyof PreviewQuorumResponses];
+
+export type PreviewVotingData = {
+    body: VotingPreviewRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/forums/voting-preview';
+};
+
+export type PreviewVotingResponses = {
+    /**
+     * OK
+     */
+    200: PassResult;
+};
+
+export type PreviewVotingResponse = PreviewVotingResponses[keyof PreviewVotingResponses];
 
 export type GetForumData = {
     body?: never;

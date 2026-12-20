@@ -188,8 +188,8 @@ None about the screens. Reported (ADR-0069, ADR-0070):
 | AV attendance per member | 2026-11-21 | Delegated (Phase 4 Q1) |
 | AW a committee's detail | 2026-11-21 | Delegated (Phase 4 Q1) |
 | Manual keyboard and screen-reader pass over AS–AW | 2026-11-22 (AU–AW) | AU–AW: the agent's keyboard and structure pass done (T7, below), two defects fixed; the screen-reader pass by a person is carried (checklist below). AS–AT (T6): structure, focus order, live count and axe in English and Arabic checked in the component tests and the journey (`register.test.tsx`, `meeting-analytics.spec`); a browser keyboard pass against seeded decisions is carried to T8 with the demo history, and the screen-reader pass by a person with AU–AW's |
-| The owner's walk through the representative committee cycle on dev (exit criterion 3, A1) | — | **Pending the owner.** Prepared in T9 (2026-11-28): the checklist and results table below |
-| Moderated usability walkthrough of the committee cycle (overview §5) | — | **Pending the owner.** Prepared in T9 (2026-11-28): tasks, success criteria and what to record below |
+| The owner's walk through the representative committee cycle on dev (exit criterion 3, A1) | 2026-12-20 | **Done.** Walked by the owner on the redesigned screens, as Part 1 of `../../web-redesign/epic-10-close-out/ux-review.md` |
+| Moderated usability walkthrough of the committee cycle (overview §5) | 2026-12-20 | **Done** in the same sitting (web redesign E10 decision 3), with the owner as the participant (A3) |
 
 ## Keyboard and screen-reader pass over AU–AW (T7, 2026-11-22)
 Done by the agent in Chromium (Playwright, headless) against the production build (`vite build --mode e2e`, `vite preview`, the real CSP) with the analytics API answered by fixed data: a Board Risk Committee with every measure filled, three seat holders (one with an alternate standing in, one with a long name), four quarters, an owner who is a position, three held meetings (on time, late, no deadline), in English and Arabic, and at 320 CSS px wide. The demo stack has too few held meetings to fill every figure until T8 seeds a year of history; the journey `meeting-analytics.spec` walks the same pages against it on every PR. A screen reader cannot be driven from there, so the spoken output is for a person (below).
@@ -287,12 +287,12 @@ Run with NVDA + Firefox and VoiceOver + Safari (macOS and iPad), in English and 
 | 15 Export | | | | | |
 | Links and audit | | | | | |
 
-**Sign-off** (by the owner): "I walked through the representative committee cycle on dev on ____. It meets exit criterion 3 under A1 / It does not, because ____." Owner: ____ Date: ____
+**Sign-off: met.** The owner walked the representative committee cycle on dev, on the redesigned screens, and reported it done on 2026-12-20 (`../../web-redesign/epic-10-close-out/ux-review.md`, Sign-off 1). Owner: Product owner (aradnazihar). Date: 2026-12-20.
 
 ## Moderated usability walkthrough
 > **Replaced (2026-12-06, web redesign E10 decision 3):** this 60-minute session (U1–U13) is not held separately. Part 1 of `../../web-redesign/epic-10-close-out/ux-review.md` covers its committee tasks, with the owner as the participant (assumption A3). The findings of that sitting are copied here afterwards.
 >
-> **Status: pending the owner.** Prepared in T9 on 2026-11-28; no session has been held. This is the phase's usability check. Overview §5 asks for "a moderated walkthrough of the committee cycle in E08", and `TESTING_STRATEGY.md` for "a short moderated usability session on the main journeys before each phase exit (pilot users or proxies), with findings triaged".
+> **Status: done (2026-12-20)**, as Part 1 of the redesign's walkthrough. Prepared in T9 on 2026-11-28. This is the phase's usability check. Overview §5 asks for "a moderated walkthrough of the committee cycle in E08", and `TESTING_STRATEGY.md` for "a short moderated usability session on the main journeys before each phase exit (pilot users or proxies), with findings triaged".
 
 **Who:**
 - **Participants:** the owner and, if possible, one or two proxies for the real users: someone who has worked as a company or committee secretary, and a committee member who is not technical. An older reader is the most useful (`AGENTS.md §3.7`). Each participant takes the roles their tasks need.

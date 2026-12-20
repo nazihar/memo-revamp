@@ -2,7 +2,7 @@
 
 > Level-1 plan (see `AGENTS.md §5`). It splits the work of building the redesign into epics, fixes their order, lists the API changes, research and ADRs, and states what "done" means. Each epic gets its own detailed plan (`epic-<NN>-<slug>/`: research, ADRs, design, threat model, tasks, test plan) just before it starts.
 >
-> **Status:** approved 2026-11-29, every question answered as recommended (§11). Written 2026-11-29. **E01–E10 built (2026-12-07); the exit waits on the owner's walkthrough (§8, `retrospective.md`); E11 under way.**
+> **Status:** approved 2026-11-29, every question answered as recommended (§11). Written 2026-11-29. **E01–E11 built (2026-12-07); closed 2026-12-20 after the owner's walkthrough (§8, `retrospective.md`).**
 >
 > **Source:** the design in `docs/design/web-ui/` (canvas snapshot 2026-11-29, version 128): 166 boards, `Rules.dc.html` (design rules, sections 1–11), `NOTES.md` (API items 1–15, behaviour notes, page notes) and `IMPROVEMENTS.md` (1–60). Every board was read against `web/src` and, where an API was in question, against the backend (2026-11-29). The per-board findings are summarised in §3 and §5.
 
@@ -254,7 +254,7 @@ Numbers are given when written, from ADR-0071.
 
 ### Exit status (E10 T5, 2026-12-07; updated at E11 T9)
 
-**E01–E11 are built; the exit waits on the owner's walkthrough** (E10 decision 6). The evidence for each criterion is in `retrospective.md`.
+**E01–E11 are built and the redesign is closed** (2026-12-20): the owner's walkthrough met criterion 6 (E10 decision 6). The evidence for each criterion is in `retrospective.md`.
 
 | # | Status |
 |---|---|
@@ -263,7 +263,7 @@ Numbers are given when written, from ADR-0071.
 | 3 | **Met.** The CSP is unchanged; every route passes axe, the CSP fixture, Arabic right-to-left and the reflow check in E10 T2's sweep; the full matrix ran once |
 | 4 | **Met.** API 1–13 and X1–X12 built, each with its PR in NOTES (X11 limited, X13 waits, Q5); NOTES 14–15 too, in E11 (#380, #387) |
 | 5 | **Met, P5 included.** **NFR P5 is met** (E11 T5 #381, T7 #387), by Lighthouse's count against 256,000: **225,797** bytes on `/`, **203,804** on `/login`, **237,498** on Home signed in and **241,082** on Home with the secretary's card; the PR stage checks it (`e2e/budget/first-page.spec.ts`) and the nightly's Lighthouse budget is 256,000 again. E10's runs: `ci` and `deploy-dev` green on `master`, every journey against dev without the `@local-stack` tests (which CI runs) green (`epic-10-close-out/log/T05.md`). After #387 (`retrospective.md`, "E11's master-only runs and dev"): #387's merge failed `ci` on a test race (47724778592), fixed by #389; then `ci` 47729505698 on 64f50c10, `deploy-dev` 47730938085, the nightly 47728796372 (16 of 16 jobs, Lighthouse at 256,000) and `load` 47728800716 (8 of 8) on 46c76734, and every journey against dev on 2026-12-07 (375 passed and one session fixture refused on dev's clock skew, fixed in the runs PR and rerun green). The baselines are re-rendered, E11's new screens included (E11 T9) |
-| 6 | **The agent's part is met; the owner's walkthrough waits** (`epic-10-close-out/ux-review.md`). The docs, runbooks, demo script and retrospective are written |
+| 6 | **Met** (2026-12-20): the owner's walkthrough is done (`epic-10-close-out/ux-review.md`). The docs, runbooks, demo script and retrospective are written |
 
 ---
 
@@ -322,3 +322,4 @@ Approved by the owner on 2026-11-29: "ok go with your recommendations". Q1–Q4 
 - **A1–A3** stand.
 - **Q8 — The first page's script (2026-12-06):** the redesign took it over NFR P5; #368 brings it to about 302 KB by Lighthouse's count. The owner kept P5 at 250 KB. The nightly's budget holds at 310,000 bytes (306 KB measured, plus a little room) until E11 brings the first page back under 250 KB. **Done in E11 T5:** about 226 KB on `/`, 204 KB on `/login` and 238 KB on Home signed in, by Lighthouse's count; a PR-stage check (E11 T4) fails over 256,000 bytes, and the nightly's budget is back to 256,000, on `/` and `/login`. Home with the secretary's card (E11 T7) is 241,082 bytes. P5 is met (§8, criterion 5).
 - **E11 (2026-12-07):** built in #380, #381 and #387, as planned in #379 (Q6). The redesign E01–E11 is built; next Phase 1b (Q1), with the owner's walkthrough still to come (§8, criterion 6).
+- **Close (2026-12-20):** the owner reported the walkthrough done; criterion 6 is met and the redesign is closed. The same day the owner moved Phase 1b to Phase 7, so Q1's "then Phase 1b, then Phase 3 E07" no longer holds; the next phase is the owner's choice (`STATUS.md`).

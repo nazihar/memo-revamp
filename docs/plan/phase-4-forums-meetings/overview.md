@@ -2,7 +2,7 @@
 
 > Level-1 plan (see `AGENTS.md §5`). It splits the phase into epics, fixes their order and dependencies, lists the phase-level research and ADRs, and maps the exit criteria to epics. Each epic gets its own detailed plan (`epic-<NN>-<slug>/`: research, ADRs, design, threat model, tasks, test plan) just before it starts.
 >
-> **Status:** approved 2026-11-18, every question answered as recommended (see §10). Written 2026-11-17.
+> **Status:** approved 2026-11-18, every question answered as recommended (see §10). Written 2026-11-17. **Closed 2026-12-20** after the owner's walkthrough (§10).
 >
 > **Where Phase 4 sits:** the owner asked on 2026-11-17 to start Phase 4 now. That is ahead of the agreed order (Phase 3 E01–E06 → Phase 1b → Phase 3 E07, Phase 3 Q4). Phase 3 E01–E06 are built and merged. The Phase 1b overview (#141) is written but not approved, and Phase 3 E07 (the M1 security gate) has not started. Phase 4 needs the memo, workflow, document and search APIs, all of which exist; it does not need anything from 1b. §9 Q2 asks where 1b and E07 go now.
 
@@ -365,6 +365,7 @@ Numbers are assigned when written, starting at ADR-0056. Each one uses MADR.
 
 | Item | By | Date | Notes |
 |---|---|---|---|
+| Phase 4 closed | Product owner (aradnazihar) | 2026-12-20 | The owner's walkthrough on dev is done (`../web-redesign/epic-10-close-out/ux-review.md`), on the redesigned screens: exit criterion 3 is met for a representative cycle (A1), and the moderated usability walkthrough was the same sitting. A customer's real cycle is carried. Phase 1b, next under Q2, moved to Phase 7 the same day. |
 | Phase 4 exit | Agent (E08 T12), for the owner | 2026-11-28 | **Built, exit waiting on the owner's walkthrough** (`retrospective.md`). All eight epics are merged (#148–#263), with #264 (position steps follow dated holder changes). The close-out fixes #265 and #266 are open for review. Exit criterion 1 (the escalated memo through agenda item, numbered resolution, action and follow-up memo, linked and audited) is **met**: `committee-cycle.spec` passes in CI and against dev, and `CommitteeCycleIT` checks the links and the audit chain. Criterion 2 (recusal enforced server-side, including in search and notifications) is **met**: the matrix files' Recused column and the recusal leak suite. Criterion 3 (a real committee cycle) stands for a representative cycle on dev walked through by the owner (A1), and **waits for the owner's walkthrough** (E08 `ux-review.md`). The master-only workflows were run by hand on 2026-11-28, and their failures were fixed in #266. **Carried for the owner:** the committee-cycle walkthrough and the moderated usability session, the screen-reader passes, E05 T9 (the recorded run in Outlook, Gmail and an SMTP relay), and the external pen test after Phase 1b. Next: Phase 1b (Q2). |
 | Phase 4 overview | Product owner (aradnazihar) | 2026-11-18 | Approved, with every question answered as recommended: "I'm relying on you on the questions. I hope your recommendations are based on industry best practices and also user friendliness." The owner **kept the per-epic gate delegation**. Because the recommendations rest on the agent's reading, each epic's research checks them against sourced industry practice and usability. A finding that contradicts one is recorded in an ADR and reported to the owner. |
 

@@ -18,6 +18,8 @@ import com.memo.common.storage.StorageUnavailableException
 import com.memo.common.tenant.TenantContext
 import com.memo.files.FileContents
 import com.memo.files.Files
+import com.memo.forum.ForumRole
+import com.memo.forum.internal.MemberInput
 import com.memo.jooq.tables.records.BookCopyRecord
 import com.memo.jooq.tables.references.BOOK_CHANGE
 import com.memo.jooq.tables.references.BOOK_COPY
@@ -30,8 +32,12 @@ import com.memo.testsupport.AppRoleJdbc.long
 import com.memo.testsupport.AppRoleJdbc.update
 import com.memo.testsupport.Audit
 import com.memo.testsupport.BookEventsRecorder
+import com.memo.testsupport.Latency
 import com.memo.testsupport.Person
+import com.memo.testsupport.SqlRecorder
+import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
+import com.memo.testsupport.anActiveUser
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.text.PDFTextStripper
 import org.assertj.core.api.Assertions.assertThat
@@ -78,6 +84,8 @@ class BookCopyIT : BookFixture() {
     @Autowired lateinit var files: Files
 
     @Autowired lateinit var contents: FileContents
+
+    @Autowired lateinit var sqlRecorder: SqlRecorder
 
     /** In front of the real fetcher: counts the fetches per version, can fail every fetch or hold the first until [gate] opens. */
     private inner class Scripted : PaperFetcher {
@@ -495,6 +503,51 @@ class BookCopyIT : BookFixture() {
     }
 
     @Test
+    fun `issue for 60 readers inserts their copies in one statement, and answers within its budget`() {
+        // Design E02 §5: `issue` for 60 readers < 150 ms, reusing the planner's readers and one set-based insert.
+        repeat(EXTRA_MEMBERS) {
+            val user = accounts.anActiveUser(transactions, tenant, aPassword()).id.value
+            asUser(admin) { members.add(brc, MemberInput(userId = user, role = ForumRole.MEMBER)) }
+        }
+        // A first meeting warms the issue's code paths, so the second's first issue is timed as a running node's would be.
+        val (warm, meeting) = List(2) { compiledWithOnePaper() }
+        issue(warm)
+
+        val (first, statements) = sqlRecorder.record { timed { issue(meeting) } }
+        val readers = copyRows(meeting).size
+        assertThat(readers).isGreaterThanOrEqualTo(MIN_READERS)
+        assertThat(first.first.added).isEqualTo(readers)
+        assertThat(statements.filter { it.trimStart().lowercase().startsWith("insert into") && "book_copy" in it.lowercase() })
+            .describedAs("the copies are inserted in one statement")
+            .hasSize(1)
+        assertThat(statements).describedAs("statements of the first issue for %d readers", readers).hasSizeLessThan(MAX_STATEMENTS)
+
+        // Every later plan issues again: nothing new to insert, the same reads.
+        val p95 = Latency.p95(WARM_UP, RUNS) { assertThat(issue(meeting).changed).isFalse() }
+        println("BookCopyIT budget: issue for $readers readers: first ${first.second} ms (${statements.size} statements), p95 $p95 ms")
+        // Held to twice the budget, as the other performance checks of the normal suite are (testsupport/Latency).
+        assertThat(p95).describedAs("issue for %d readers (ms)", readers).isLessThan(2 * ISSUE_BUDGET_MS)
+    }
+
+    /** A meeting of the committee with one item and its paper, published, planned and compiled. */
+    private fun compiledWithOnePaper(): MeetingRow {
+        val meeting = meeting()
+        val item = addItem(meeting, "Liquidity report")
+        paper(meeting, item, upload(meeting, "liquidity.pdf", pdf("Liquidity text")), "Liquidity paper")
+        publish(meeting)
+        plan(meeting)
+        assertThat(compile(meeting)).isNull()
+        return meeting
+    }
+
+    /** [block] and how long it took, in milliseconds. */
+    private fun <T> timed(block: () -> T): Pair<T, Long> {
+        val started = System.nanoTime()
+        val result = block()
+        return result to Duration.ofNanos(System.nanoTime() - started).toMillis()
+    }
+
+    @Test
     fun `copies move only along design E02 §1_3, by guarded updates that a stale version loses, and a READY copy stays as it is`() {
         val brc3 = Brc3()
         issue(brc3.meeting)
@@ -635,5 +688,15 @@ class BookCopyIT : BookFixture() {
 
         /** Director's display name: on every page of their copy, never in a log line, an audit entry or a stored row. */
         const val NAME = "Farida Qx9Rahman"
+
+        /** Members added to the fixture's committee for the issue budget: 60 readers and more. */
+        const val EXTRA_MEMBERS = 53
+        const val MIN_READERS = 60
+
+        /** 26 measured (the readers' views, the audit); a statement per reader would pass 60. */
+        const val MAX_STATEMENTS = 40
+        const val ISSUE_BUDGET_MS = 150L
+        const val WARM_UP = 3
+        const val RUNS = 20
     }
 }

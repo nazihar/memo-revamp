@@ -1,5 +1,6 @@
 package com.memo.files
 
+import com.memo.book.copy.CopyFilePurpose
 import com.memo.book.job.BookFilePurpose
 import com.memo.book.job.BookTextPurpose
 import com.memo.common.context.ActorContext
@@ -11,6 +12,7 @@ import com.memo.testsupport.Audit
 import com.memo.testsupport.MemoIntegrationTest
 import com.memo.testsupport.Samples
 import com.memo.testsupport.TestMalwareScanner
+import jakarta.servlet.http.Cookie
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
@@ -121,10 +123,18 @@ class GeneratedFilesIT : MemoIntegrationTest() {
     }
 
     @Test
-    fun `the generic files endpoints answer 404 for a book, and refuse its purpose for uploads`() {
-        val version = version(store(BookFilePurpose.KEY, Samples.pdf(2), pages = 2))
-        val file = "/api/v1/files/${version.fileId}"
+    fun `the generic files endpoints answer 404 for a book and a reader's copy, and refuse their purposes for uploads`() {
+        // E02 threat model I4: a watermarked copy (`book.copy`) is as absent from the generic endpoints as its book.
         val session = person().session
+        listOf(BookFilePurpose.KEY, CopyFilePurpose.KEY).forEach { purpose -> absentFromFiles(purpose, session) }
+    }
+
+    private fun absentFromFiles(
+        purpose: String,
+        session: Cookie,
+    ) {
+        val version = version(store(purpose, Samples.pdf(2), pages = 2, key = "$purpose:${UUID.randomUUID()}:a0"))
+        val file = "/api/v1/files/${version.fileId}"
         listOf(
             file,
             "$file/content",
@@ -132,9 +142,10 @@ class GeneratedFilesIT : MemoIntegrationTest() {
             "$file/versions/${version.id}/renditions",
             "$file/versions/${version.id}/renditions/pdf",
         ).forEach { uri ->
-            assertThat(read(uri, session)).describedAs(uri).hasStatus(HttpStatus.NOT_FOUND)
+            assertThat(read(uri, session)).describedAs("%s %s", purpose, uri).hasStatus(HttpStatus.NOT_FOUND)
         }
-        assertThat(upload(session, Samples.pdf(1), "/api/v1/files?purpose=${BookFilePurpose.KEY}", "board-book.pdf"))
+        assertThat(upload(session, Samples.pdf(1), "/api/v1/files?purpose=$purpose", "board-book.pdf"))
+            .describedAs("an upload to %s", purpose)
             .hasStatus(HttpStatus.BAD_REQUEST)
         assertThat(upload(session, Samples.pdf(1), "$file/versions", "board-book.pdf", mapOf("If-Match" to "\"0\"")))
             .hasStatus(HttpStatus.NOT_FOUND)

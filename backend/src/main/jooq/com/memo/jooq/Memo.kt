@@ -24,6 +24,9 @@ import com.memo.jooq.tables.AuthzClearance
 import com.memo.jooq.tables.AuthzGrant
 import com.memo.jooq.tables.AuthzRole
 import com.memo.jooq.tables.AuthzRolePermission
+import com.memo.jooq.tables.Book
+import com.memo.jooq.tables.BookEntry
+import com.memo.jooq.tables.BookMeeting
 import com.memo.jooq.tables.DoceditSession
 import com.memo.jooq.tables.FilesFile
 import com.memo.jooq.tables.FilesPendingUpload
@@ -306,6 +309,21 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.authz_role_permission</code>.
      */
     val AUTHZ_ROLE_PERMISSION: AuthzRolePermission get() = AuthzRolePermission.AUTHZ_ROLE_PERMISSION
+
+    /**
+     * The table <code>memo.book</code>.
+     */
+    val BOOK: Book get() = Book.BOOK
+
+    /**
+     * The table <code>memo.book_entry</code>.
+     */
+    val BOOK_ENTRY: BookEntry get() = BookEntry.BOOK_ENTRY
+
+    /**
+     * The table <code>memo.book_meeting</code>.
+     */
+    val BOOK_MEETING: BookMeeting get() = BookMeeting.BOOK_MEETING
 
     /**
      * The table <code>memo.docedit_session</code>.
@@ -1659,6 +1677,9 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         AuthzGrant.AUTHZ_GRANT,
         AuthzRole.AUTHZ_ROLE,
         AuthzRolePermission.AUTHZ_ROLE_PERMISSION,
+        Book.BOOK,
+        BookEntry.BOOK_ENTRY,
+        BookMeeting.BOOK_MEETING,
         DoceditSession.DOCEDIT_SESSION,
         FilesFile.FILES_FILE,
         FilesPendingUpload.FILES_PENDING_UPLOAD,

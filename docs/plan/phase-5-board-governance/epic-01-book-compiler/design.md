@@ -107,8 +107,11 @@ erDiagram
     timestamptz lease_until
     text lease_holder
     timestamptz planned_at
+    text plan_error "TOO_MANY_VIEWS, PLAN_TOO_LARGE (T2)"
   }
 ```
+
+- As built (T2, `book/V1__books.sql`): `book_meeting.plan_error` keeps why the last plan was refused, for the secretary's status (T4). The guard trigger `book_guard` allows only the transitions of §1.3 (and an update that stays in its state, for progress); it refuses any change to a READY book, to the key, plan, plan version, meeting or level, and a version that does not move by one. `built_for_revision` changes only on SKIPPED → PENDING (a book wanted anew names the revision it is then planned for). The app role has no DELETE; UPDATE only on the state, progress and build columns of `book` and on the plan and lease columns of `book_meeting`; `book_entry` is insert-only.
 
 ## 2. Modules and events
 - **New module `book`** (`backend/src/main/kotlin/com/memo/book/`, with the stub `package-info.java`). Packages: `plan`, `compile` (assembler, sanitiser, stamper), `job`, `api`, `store`.
@@ -124,12 +127,15 @@ erDiagram
   - `views(meetingId, revisionId, users)`: for each user, the lines, recused lines and readable papers with pinned version, title, pages and classification. It runs in one `UNION ALL` statement per 50 users, as `linesOf` does, but with papers.
   - `viewOf(meetingId, userId)`: one person now, for a request.
   - `PaperAccess` gains a `papersOf(viewers, revisionId)` counterpart to `linesOf`. The meeting module stays the only reader of the revision tables (`PaperAccessArchTest`).
+  - As built (T2): `latest` answers a `BookRevision` with the cover's facts (committee name, label, times and zone, mode, location, the meeting's level) and the body's sections, items (no breaks) and papers in agenda order, each paper with its pinned version, title, level and pages (the PDF's own; null for another type). `views` answers the existing `Visibility` (lines with the removed rows, recused lines, readable paper ids) per user, in two statements per 50 people (`linesOf`, then `papersOf`); the planner joins it with `latest`. `readers` is the audience rows plus the officers in office, kept when the rule counts them in the audience or as officers (another user's `forums.manage` is not read). `openMeetings(forumId)` lists the forum's open meetings for `ForumChanged`. `papersOf` is an inner `PapersOf` with `operator fun invoke` (called as `papersOf(viewers, revisionId)`), because `PaperAccess` was at detekt's eleven functions.
+  - As built (T2), in `files`: `FileRenditions.pages(versionIds, kind = PDF)`, the page count of each DONE rendition, in one query: the plan's pages for papers that are not PDFs.
 - **New in `files`:**
   - `GeneratedFiles.store(purposeKey, ownerId, name, file, pages, idempotencyKey)`: stored without the scan (ADR-0029 amendment). For a purpose flagged `generated` only.
   - Purposes `book.file` (PDF, up to 2 GiB and 5,000 pages, ORDINARY storage, audited reads) and `book.text` (JSON lines), both with `mayRead = false`.
 - **Events consumed** (after commit, `@ApplicationModuleListener`, tenant from the event):
   - `AgendaPublished` plans now.
   - `DeclarationChanged`, `MeetingChanged` (RESCHEDULED, UPDATED, GUESTS, CANCELLED, MINUTES_APPROVED) and `ForumChanged` (for the forum's open meetings) plan with a 30 s debounce: task `book-plan`, instance `meetingId`.
+  - As built (T2, `book/plan/BookPlanJobs.kt`): as the other modules' jobs, a plain `@EventListener` schedules the `book-plan` task in the changing transaction (db-scheduler joins it, ADR-0018: a rolled-back change plans nothing, and the task runs after the commit). `AgendaPublished` schedules instance `{meetingId}:r{revision}` now. The debounced events schedule instance `{meetingId}:w{window}` (30-second windows of the clock) at the window's end plus 5 s, with `scheduleIfNotExists`: all changes of a window make one plan, and a change made while that plan runs falls in the next window, so none is lost (a single instance per meeting would drop a change made during its run). `memo.book.planning=false` turns the scheduling off (the integration tests, which plan by hand: test contexts share the scheduler table).
 - **Events published:** `BookReady(tenantId, meetingId, bookId, contentKey)` in the transaction that marks a book READY. E02 listens.
 
 ## 3. Planning and compiling
@@ -144,6 +150,15 @@ erDiagram
   6. Schedule `book-compile` with instance `meetingId:planSeq`.
 - **Limit:** more than 60 distinct views is refused as `TOO_MANY_VIEWS` (audited, shown to the secretary), so the run does not drown the node.
 - **Readers' keys** are not stored. They are recomputed when someone asks (§4), so a book can never be bound to a stale identity.
+- **As built (T2, `book/plan/`):**
+  - `BookPlanner.plan` locks the meeting's `book_meeting` row (created on the first plan) for the transaction, so two plans of a meeting never race. A meeting never published and never planned is left alone (no row).
+  - `PlanBuilder` (pure) turns a view into a plan: a section only with a line the view sees; a FULL line as the item with the papers the view may read; a TITLE line as a placeholder with its title, a HIDDEN one without (a recused line is one of these). Each paper's pages are the PDF's own, else its DONE rendition's, else 0 (the assembler then skips its page check). The book's level is the highest rank among the meeting's level and every FULL item and readable paper (invariant 4); the cover prints its name and the mode in words ("In person", "Online", "Hybrid"). `pages_total` is an estimate from the plan: one page each for the cover, the contents, a divider and a placeholder, and each paper's pages (at least one).
+  - A SKIPPED book wanted again becomes PENDING with the current revision as `built_for_revision`; a book still PENDING, WAITING, COMPILING or READY keeps its revision.
+  - Steps 5 and 6: the sequence is bumped, and `book.planned` audited, only when a plan added, revived or skipped a book; a plan that changes nothing writes nothing but `planned_at`. Scheduling `book-compile` (step 6) is T3's, from the planner.
+  - Refusals: `TOO_MANY_VIEWS`, and `PLAN_TOO_LARGE` for a canonical plan over 512 KiB. The books are left as they were, `book_meeting.plan_error` records it, and `book.planned` (with `refused` and the number of views) is audited when the error first appears, not again for each repeated refusal. The next plan that succeeds clears it.
+  - COMPILING books nobody wants stay COMPILING (§1.3 forbids COMPILING → SKIPPED); the compile run finishes or fails them (T3).
+  - `BookPlanner.keyOf(meetingId, userId)` gives a person's book key now, made the same way, for §4 (T4).
+  - Pages and keys: a paper that is not a PDF and whose rendition is not DONE when planned plans 0 pages; the next plan after its rendition is done gives that view a new key (one more compile of it). Renditions are made at upload, so this happens only when an agenda is published within minutes of an upload.
 
 ### 3.2 `book-compile(meetingId, planSeq)`
 - **Take the lease:** `UPDATE book_meeting SET lease_until = now()+5 min, lease_holder = :run WHERE … AND (lease_until IS NULL OR lease_until < now())`. If no row is updated, reschedule for 30 s later. The lease is renewed with each progress write.
@@ -151,7 +166,7 @@ erDiagram
 - **For each PENDING book**, in order (the officers' first, then by the number of readers):
   1. Check that the renditions are DONE for every paper in the plan. If not, the book goes to WAITING and the run reschedules itself in 30 s.
   2. Fetch each needed version once into the run's spool: a temp directory, deleted in `finally`. A sweep of stale spools runs at startup.
-  3. Sanitise once per version (§3.3).
+  3. Sanitise once per version (§3.3): form fields are flattened first, so a filled-in form keeps its values (the lead's decision in T2).
   4. Assemble with PDFBox (temp-file stream cache, sources open until save):
      - cover and contents from `ReportPages`. The contents' page count is known before the numbers, since every part's page count is in the plan;
      - dividers, placeholders and "could not be included" pages;
@@ -173,18 +188,19 @@ erDiagram
 ### 3.3 Sanitiser and limits
 - **Removed:** catalog `OpenAction`, `AA`, `Names/JavaScript`, `Names/EmbeddedFiles`, `AcroForm` (with widget annotations) and XFA. On pages and annotations: `AA`.
   - As built (T1), by allow-list: the sanitised paper's catalog keeps only `Type`, `Pages`, `Version`, `Lang` and the rebuilt outline; a page keeps only the keys that draw it (`Resources`, the boxes, `Rotate`, `Contents`, `Annots`, `Group`, `UserUnit`, `Type`, `Parent`). The document information is emptied.
-  - Forms are dropped, not flattened, so a filled-in form paper loses its field values in the book (the agenda's own copy keeps them).
+  - **Forms are flattened, not dropped** (the lead's decision, 2026-12-20, T2; T1 dropped them and lost filled-in values). Before anything else is removed, PDFBox's `flatten` draws each field's appearance stream into its page as page content, so the values filled in stay in the book. Appearances are generated first when the form sets `NeedAppearances` (with the form's default resources); if that fails, the appearances in the file are drawn. The form is read without PDFBox's fix-up, so orphan widgets are not turned into fields and no font is loaded before the limit is checked. Then the widgets, their actions, the form and XFA go as before. A dynamic XFA form has no fields to flatten (its pages are kept as they are). A form with more than 2,000 fields (`BookLimits.formFields`), or whose flattening fails, makes the paper "could not be included" (reason `FORM`), as for other bad papers. The paper's time limit is checked before and after flattening (PDFBox cannot be interrupted in it).
 - **Annotations:** keep links with a URI (http, https or mailto) or a destination in the same paper, and markup annotations. Drop every other action (Launch, GoToR, GoToE, ImportData, SubmitForm, ResetForm, JavaScript, Rendition, Sound, Movie) and FileAttachment, Sound, Movie, Screen, RichMedia and 3D annotations.
   - As built (T1): a kept URI link gets a fresh action (no `/Next` chain); a kept inner link gets an explicit page destination (named destinations resolved first), and the binder points it at the book's copy of the page. Markup is an allow-list of subtypes (Text, FreeText, Line, Square, Circle, Polygon, PolyLine, Highlight, Underline, Squiggly, StrikeOut, Stamp, Caret, Ink); kept annotations lose `A`, `AA`, `P`, `Popup`, `IRT`, `StructParent` and `PA`.
   - The paper's own bookmarks are rebuilt from titles and pages only (≤ 200, depth ≤ 2; a bookmark without a page takes its first child's), so cycles and actions in a hostile outline go.
 - **Could not be included:** an encrypted, unreadable or over-time paper, and a rendition FAILED or NOT_POSSIBLE, become a "could not be included — open it from the agenda" page, counted in `unavailable_papers`.
-  - As built (T1), the reasons are `MISSING` (no PDF), `ENCRYPTED`, `UNREADABLE` (truncated, malformed, no pages, or any parser failure), `PAGES_DIFFER` (the file's page count is not the plan's, when the plan knows it) and `TIME_LIMIT`. A truncated file that PDFBox can still repair is caught by `PAGES_DIFFER`.
+  - As built (T1), the reasons are `MISSING` (no PDF), `ENCRYPTED`, `UNREADABLE` (truncated, malformed, no pages, or any parser failure), `PAGES_DIFFER` (the file's page count is not the plan's, when the plan knows it), `TIME_LIMIT`, and (T2) `FORM` (a form that could not be flattened). A truncated file that PDFBox can still repair is caught by `PAGES_DIFFER`.
 - **Limits:**
   - 3,000 pages per book (a tenant setting, 500–5,000);
   - 30 s to open and sanitise a paper;
   - 15 min per book;
   - 2 GiB of spool per run.
   - At most 500 annotations kept on a page (T1).
+  - At most 2,000 form fields flattened in a paper (T2).
   - An overrun is FAILED with `TOO_MANY_PAGES`, `TIME_LIMIT` or `SPOOL_FULL`.
   - The time limits are checked between pages (PDFBox cannot be interrupted), so one pathological page can overrun them; the spool cap and the per-node semaphore bound the damage.
 - **Deployment:** the backend's temp directory needs room. The Helm chart and Compose get a 4 GiB `emptyDir` or volume at `java.io.tmpdir`; the runbook says to put it on an encrypted disk.

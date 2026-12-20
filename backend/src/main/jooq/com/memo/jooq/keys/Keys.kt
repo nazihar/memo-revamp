@@ -25,6 +25,9 @@ import com.memo.jooq.tables.AuthzClearance
 import com.memo.jooq.tables.AuthzGrant
 import com.memo.jooq.tables.AuthzRole
 import com.memo.jooq.tables.AuthzRolePermission
+import com.memo.jooq.tables.Book
+import com.memo.jooq.tables.BookEntry
+import com.memo.jooq.tables.BookMeeting
 import com.memo.jooq.tables.DoceditSession
 import com.memo.jooq.tables.FilesFile
 import com.memo.jooq.tables.FilesPendingUpload
@@ -184,6 +187,9 @@ import com.memo.jooq.tables.records.AuthzClearanceRecord
 import com.memo.jooq.tables.records.AuthzGrantRecord
 import com.memo.jooq.tables.records.AuthzRolePermissionRecord
 import com.memo.jooq.tables.records.AuthzRoleRecord
+import com.memo.jooq.tables.records.BookEntryRecord
+import com.memo.jooq.tables.records.BookMeetingRecord
+import com.memo.jooq.tables.records.BookRecord
 import com.memo.jooq.tables.records.DoceditSessionRecord
 import com.memo.jooq.tables.records.FilesFileRecord
 import com.memo.jooq.tables.records.FilesPendingUploadRecord
@@ -366,6 +372,9 @@ val AUTHZ_ROLE_PKEY: UniqueKey<AuthzRoleRecord> = Internal.createUniqueKey(Authz
 val AUTHZ_ROLE_TENANT_ID_ID_KEY: UniqueKey<AuthzRoleRecord> = Internal.createUniqueKey(AuthzRole.AUTHZ_ROLE, DSL.name("authz_role_tenant_id_id_key"), arrayOf(AuthzRole.AUTHZ_ROLE.TENANT_ID, AuthzRole.AUTHZ_ROLE.ID), true)
 val AUTHZ_ROLE_TENANT_ID_KEY_KEY: UniqueKey<AuthzRoleRecord> = Internal.createUniqueKey(AuthzRole.AUTHZ_ROLE, DSL.name("authz_role_tenant_id_key_key"), arrayOf(AuthzRole.AUTHZ_ROLE.TENANT_ID, AuthzRole.AUTHZ_ROLE.KEY), true)
 val AUTHZ_ROLE_PERMISSION_PKEY: UniqueKey<AuthzRolePermissionRecord> = Internal.createUniqueKey(AuthzRolePermission.AUTHZ_ROLE_PERMISSION, DSL.name("authz_role_permission_pkey"), arrayOf(AuthzRolePermission.AUTHZ_ROLE_PERMISSION.TENANT_ID, AuthzRolePermission.AUTHZ_ROLE_PERMISSION.ROLE_ID, AuthzRolePermission.AUTHZ_ROLE_PERMISSION.PERMISSION), true)
+val BOOK_PKEY: UniqueKey<BookRecord> = Internal.createUniqueKey(Book.BOOK, DSL.name("book_pkey"), arrayOf(Book.BOOK.TENANT_ID, Book.BOOK.ID), true)
+val BOOK_ENTRY_PKEY: UniqueKey<BookEntryRecord> = Internal.createUniqueKey(BookEntry.BOOK_ENTRY, DSL.name("book_entry_pkey"), arrayOf(BookEntry.BOOK_ENTRY.TENANT_ID, BookEntry.BOOK_ENTRY.BOOK_ID, BookEntry.BOOK_ENTRY.POSITION), true)
+val BOOK_MEETING_PKEY: UniqueKey<BookMeetingRecord> = Internal.createUniqueKey(BookMeeting.BOOK_MEETING, DSL.name("book_meeting_pkey"), arrayOf(BookMeeting.BOOK_MEETING.TENANT_ID, BookMeeting.BOOK_MEETING.MEETING_ID), true)
 val DOCEDIT_SESSION_PKEY: UniqueKey<DoceditSessionRecord> = Internal.createUniqueKey(DoceditSession.DOCEDIT_SESSION, DSL.name("docedit_session_pkey"), arrayOf(DoceditSession.DOCEDIT_SESSION.ID), true)
 val DOCEDIT_SESSION_TENANT_ID_ID_KEY: UniqueKey<DoceditSessionRecord> = Internal.createUniqueKey(DoceditSession.DOCEDIT_SESSION, DSL.name("docedit_session_tenant_id_id_key"), arrayOf(DoceditSession.DOCEDIT_SESSION.TENANT_ID, DoceditSession.DOCEDIT_SESSION.ID), true)
 val FILES_FILE_PKEY: UniqueKey<FilesFileRecord> = Internal.createUniqueKey(FilesFile.FILES_FILE, DSL.name("files_file_pkey"), arrayOf(FilesFile.FILES_FILE.ID), true)
@@ -609,6 +618,8 @@ val ACTIONS_REPORT_ROW__ACTIONS_REPORT_ROW_TENANT_ID_REPORT_ID_FKEY: ForeignKey<
 val AUTHZ_CLEARANCE__AUTHZ_CLEARANCE_TENANT_ID_LEVEL_ID_FKEY: ForeignKey<AuthzClearanceRecord, AuthzClassificationLevelRecord> = Internal.createForeignKey(AuthzClearance.AUTHZ_CLEARANCE, DSL.name("authz_clearance_tenant_id_level_id_fkey"), arrayOf(AuthzClearance.AUTHZ_CLEARANCE.TENANT_ID, AuthzClearance.AUTHZ_CLEARANCE.LEVEL_ID), com.memo.jooq.keys.AUTHZ_CLASSIFICATION_LEVEL_TENANT_ID_ID_KEY, arrayOf(AuthzClassificationLevel.AUTHZ_CLASSIFICATION_LEVEL.TENANT_ID, AuthzClassificationLevel.AUTHZ_CLASSIFICATION_LEVEL.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val AUTHZ_GRANT__AUTHZ_GRANT_TENANT_ID_ROLE_ID_FKEY: ForeignKey<AuthzGrantRecord, AuthzRoleRecord> = Internal.createForeignKey(AuthzGrant.AUTHZ_GRANT, DSL.name("authz_grant_tenant_id_role_id_fkey"), arrayOf(AuthzGrant.AUTHZ_GRANT.TENANT_ID, AuthzGrant.AUTHZ_GRANT.ROLE_ID), com.memo.jooq.keys.AUTHZ_ROLE_TENANT_ID_ID_KEY, arrayOf(AuthzRole.AUTHZ_ROLE.TENANT_ID, AuthzRole.AUTHZ_ROLE.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val AUTHZ_ROLE_PERMISSION__AUTHZ_ROLE_PERMISSION_TENANT_ID_ROLE_ID_FKEY: ForeignKey<AuthzRolePermissionRecord, AuthzRoleRecord> = Internal.createForeignKey(AuthzRolePermission.AUTHZ_ROLE_PERMISSION, DSL.name("authz_role_permission_tenant_id_role_id_fkey"), arrayOf(AuthzRolePermission.AUTHZ_ROLE_PERMISSION.TENANT_ID, AuthzRolePermission.AUTHZ_ROLE_PERMISSION.ROLE_ID), com.memo.jooq.keys.AUTHZ_ROLE_TENANT_ID_ID_KEY, arrayOf(AuthzRole.AUTHZ_ROLE.TENANT_ID, AuthzRole.AUTHZ_ROLE.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK__BOOK_TENANT_ID_MEETING_ID_FKEY: ForeignKey<BookRecord, BookMeetingRecord> = Internal.createForeignKey(Book.BOOK, DSL.name("book_tenant_id_meeting_id_fkey"), arrayOf(Book.BOOK.TENANT_ID, Book.BOOK.MEETING_ID), com.memo.jooq.keys.BOOK_MEETING_PKEY, arrayOf(BookMeeting.BOOK_MEETING.TENANT_ID, BookMeeting.BOOK_MEETING.MEETING_ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK_ENTRY__BOOK_ENTRY_TENANT_ID_BOOK_ID_FKEY: ForeignKey<BookEntryRecord, BookRecord> = Internal.createForeignKey(BookEntry.BOOK_ENTRY, DSL.name("book_entry_tenant_id_book_id_fkey"), arrayOf(BookEntry.BOOK_ENTRY.TENANT_ID, BookEntry.BOOK_ENTRY.BOOK_ID), com.memo.jooq.keys.BOOK_PKEY, arrayOf(Book.BOOK.TENANT_ID, Book.BOOK.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val FILES_FILE__FILES_FILE_TENANT_ID_CURRENT_VERSION_ID_FKEY: ForeignKey<FilesFileRecord, FilesVersionRecord> = Internal.createForeignKey(FilesFile.FILES_FILE, DSL.name("files_file_tenant_id_current_version_id_fkey"), arrayOf(FilesFile.FILES_FILE.TENANT_ID, FilesFile.FILES_FILE.CURRENT_VERSION_ID), com.memo.jooq.keys.FILES_VERSION_TENANT_ID_ID_KEY, arrayOf(FilesVersion.FILES_VERSION.TENANT_ID, FilesVersion.FILES_VERSION.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val FILES_RENDITION__FILES_RENDITION_TENANT_ID_VERSION_ID_FKEY: ForeignKey<FilesRenditionRecord, FilesVersionRecord> = Internal.createForeignKey(FilesRendition.FILES_RENDITION, DSL.name("files_rendition_tenant_id_version_id_fkey"), arrayOf(FilesRendition.FILES_RENDITION.TENANT_ID, FilesRendition.FILES_RENDITION.VERSION_ID), com.memo.jooq.keys.FILES_VERSION_TENANT_ID_ID_KEY, arrayOf(FilesVersion.FILES_VERSION.TENANT_ID, FilesVersion.FILES_VERSION.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val FILES_VERSION__FILES_VERSION_TENANT_ID_FILE_ID_FKEY: ForeignKey<FilesVersionRecord, FilesFileRecord> = Internal.createForeignKey(FilesVersion.FILES_VERSION, DSL.name("files_version_tenant_id_file_id_fkey"), arrayOf(FilesVersion.FILES_VERSION.TENANT_ID, FilesVersion.FILES_VERSION.FILE_ID), com.memo.jooq.keys.FILES_FILE_TENANT_ID_ID_KEY, arrayOf(FilesFile.FILES_FILE.TENANT_ID, FilesFile.FILES_FILE.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)

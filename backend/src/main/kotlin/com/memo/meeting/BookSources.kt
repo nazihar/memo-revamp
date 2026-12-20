@@ -1,0 +1,192 @@
+package com.memo.meeting
+
+import com.memo.forum.ForumDirectory
+import com.memo.forum.ForumRef
+import com.memo.meeting.internal.AudienceStore
+import com.memo.meeting.internal.ItemKind
+import com.memo.meeting.internal.MeetingRow
+import com.memo.meeting.internal.MeetingStore
+import com.memo.meeting.internal.PaperViewers
+import com.memo.meeting.internal.RevisionHead
+import com.memo.meeting.internal.RevisionStore
+import org.springframework.stereotype.Component
+import java.time.Instant
+import java.time.ZoneId
+import java.util.UUID
+
+/** A section of a published revision, as a board book prints it. Business content. */
+data class BookSection(
+    val sectionId: UUID,
+    val title: String,
+    /** Members only (in camera). */
+    val membersOnly: Boolean,
+)
+
+/** An item line of a published revision's body (no breaks), as a board book prints it. Business content. */
+data class BookItem(
+    val itemId: UUID,
+    val sectionId: UUID,
+    val parentId: UUID?,
+    /** "3", "3.1". */
+    val number: String,
+    val title: String,
+    val classificationId: UUID,
+)
+
+/** A paper of a published revision's body, pinned to the file version the revision carried. Business content. */
+data class BookPaper(
+    val paperId: UUID,
+    val itemId: UUID,
+    val fileId: UUID,
+    val fileVersionId: UUID,
+    val title: String,
+    /** The pinned version's pages when it is a PDF; null for another type (its PDF rendition has them). */
+    val pages: Int?,
+    val classificationId: UUID,
+)
+
+/**
+ * A meeting's latest published revision as a board book is planned from it (design E01 §2): the revision, the facts the
+ * cover prints, and the body's sections, items and papers in agenda order. Business content: who reads which of it is
+ * decided by [BookSources.views], never here.
+ */
+data class BookRevision(
+    val meetingId: UUID,
+    val revisionId: UUID,
+    val number: Int,
+    val publishedAt: Instant,
+    /** The committee's name. */
+    val committee: String,
+    /** "BRC 3/2026". */
+    val label: String,
+    val startsAt: Instant,
+    val endsAt: Instant,
+    val zone: ZoneId,
+    val mode: MeetingMode,
+    /** Where it is held (the location; never the joining link). */
+    val place: String?,
+    /** The meeting's own level. */
+    val classificationId: UUID,
+    val sections: List<BookSection>,
+    val items: List<BookItem>,
+    val papers: List<BookPaper>,
+)
+
+/**
+ * What the board books of a meeting are made from (ADR-0075, design E01 §2), published for the `book` module: the latest
+ * revision, the people who read the meeting today, and what each of them sees of it by the one paper rule (ADR-0061) with
+ * recusals (ADR-0062). The meeting module stays the only reader of the revision tables (`PaperAccessArchTest`). Inside a
+ * tenant transaction; no access decision about the caller is made here.
+ */
+@Component
+class BookSources(
+    private val meetings: MeetingStore,
+    private val revisions: RevisionStore,
+    private val audience: AudienceStore,
+    private val viewers: PaperViewers,
+    private val paperAccess: PaperAccess,
+    private val directory: ForumDirectory,
+) {
+    /** [meetingId]'s latest published revision; null for a draft or cancelled meeting, or one never published. */
+    fun latest(meetingId: UUID): BookRevision? {
+        val meeting = meetings.find(meetingId)?.takeIf { it.status !in NO_BOOK }
+        val head = meeting?.let { revisions.heads(meetingId).lastOrNull() }
+        val forum = meeting?.let { directory.forum(it.forumId) }
+        return if (meeting == null || head == null || forum == null) null else revision(meeting, head, forum)
+    }
+
+    private fun revision(
+        meeting: MeetingRow,
+        head: RevisionHead,
+        forum: ForumRef,
+    ): BookRevision {
+        val meetingId = meeting.id
+        val body = revisions.snapshot(head.id).body()
+        return BookRevision(
+            meetingId = meetingId,
+            revisionId = head.id,
+            number = head.number,
+            publishedAt = head.publishedAt,
+            committee = forum.name,
+            label = meeting.label ?: forum.shortName,
+            startsAt = meeting.startsAt,
+            endsAt = meeting.endsAt,
+            zone = meeting.zone,
+            mode = meeting.mode,
+            place = meeting.location,
+            classificationId = meeting.classificationId,
+            sections = body.sections.map { BookSection(it.sectionId, it.title, it.membersOnly) },
+            items =
+                body.items
+                    .filter { it.kind != ItemKind.BREAK && it.number != null }
+                    .map { BookItem(it.itemId, it.sectionId, it.parentId, checkNotNull(it.number), it.title, it.classificationId) },
+            papers =
+                body.papers.map {
+                    BookPaper(it.paperId, it.itemId, it.fileId, it.fileVersionId, it.title, it.pages, it.classificationId)
+                },
+        )
+    }
+
+    /**
+     * Who reads [meetingId] today: the audience (members in office, and guests and item attendees until the minutes are
+     * approved) and the officers in office (secretaries, the chair, the vice-chair without a chair). Another user's
+     * `forums.manage` is not read, as for the agenda's preview.
+     */
+    fun readers(meetingId: UUID): Set<UUID> {
+        val meeting = meetings.find(meetingId) ?: return emptySet()
+        val users = audience.audience(meetingId).map { it.userId }.toSet() + viewers.officers(meeting.forumId)
+        return viewers
+            .ofAll(meeting, users)
+            .filterValues { it.officer || it.inAudience }
+            .keys
+    }
+
+    /**
+     * What each of [users] sees of revision [revisionId] of [meetingId] today, by user id: the lines (with the removed
+     * rows of "What changed", which a book leaves out), the lines they see only as their recused line, and the papers they
+     * may read. Two statements per fifty people (lines and papers). Empty when there is no such meeting.
+     */
+    fun views(
+        meetingId: UUID,
+        revisionId: UUID,
+        users: Collection<UUID>,
+    ): Map<UUID, Visibility> {
+        val meeting = meetings.find(meetingId) ?: return emptyMap()
+        return views(meeting, revisionId, users)
+    }
+
+    /** What [userId] sees of [meetingId]'s latest revision now (for a request); null when it has none. */
+    fun viewOf(
+        meetingId: UUID,
+        userId: UUID,
+    ): Visibility? {
+        val meeting = meetings.find(meetingId)?.takeIf { it.status !in NO_BOOK }
+        val head = meeting?.let { revisions.heads(meetingId).lastOrNull() }
+        return if (meeting == null || head == null) null else views(meeting, head.id, listOf(userId))[userId]
+    }
+
+    /** The forum's meetings whose audience still follows its roster (not held, cancelled or later). */
+    fun openMeetings(forumId: UUID): List<UUID> = meetings.openOfForum(forumId).map { it.id }
+
+    private fun views(
+        meeting: MeetingRow,
+        revisionId: UUID,
+        users: Collection<UUID>,
+    ): Map<UUID, Visibility> {
+        if (users.isEmpty()) return emptyMap()
+        val people = viewers.ofAll(meeting, users.distinct()).values
+        return people.chunked(VIEWERS_PER_QUERY).fold(emptyMap()) { all, chunk ->
+            val lines = paperAccess.linesOf(chunk, revisionId)
+            val papers = paperAccess.papersOf(chunk, revisionId)
+            all + chunk.associate { viewer -> viewer.userId to lines.getValue(viewer.userId).copy(papers = papers.getValue(viewer.userId)) }
+        }
+    }
+
+    private companion object {
+        /** A meeting with no book: not scheduled yet, or cancelled. */
+        val NO_BOOK = setOf(MeetingStatus.DRAFT, MeetingStatus.CANCELLED)
+
+        /** People judged in one statement of the paper rule, as E04's review and E06's copies. */
+        const val VIEWERS_PER_QUERY = 50
+    }
+}

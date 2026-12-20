@@ -29,6 +29,8 @@ abstract class IntegrationTest {
             registry.add("memo.search.backfill-sweep") { "false" }
             // Tests run the dated holder day themselves on a moved clock; the sweep would move their tasks in the background.
             registry.add("memo.workflow.holder-sweep") { "false" }
+            // Every published agenda would plan board books in the background (E01); the book tests plan by hand.
+            registry.add("memo.book.planning") { "false" }
         }
     }
 }

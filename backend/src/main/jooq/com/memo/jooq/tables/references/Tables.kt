@@ -25,6 +25,9 @@ import com.memo.jooq.tables.AuthzClearance
 import com.memo.jooq.tables.AuthzGrant
 import com.memo.jooq.tables.AuthzRole
 import com.memo.jooq.tables.AuthzRolePermission
+import com.memo.jooq.tables.Book
+import com.memo.jooq.tables.BookEntry
+import com.memo.jooq.tables.BookMeeting
 import com.memo.jooq.tables.DoceditSession
 import com.memo.jooq.tables.FilesFile
 import com.memo.jooq.tables.FilesPendingUpload
@@ -289,6 +292,21 @@ val AUTHZ_ROLE: AuthzRole = AuthzRole.AUTHZ_ROLE
  * The table <code>memo.authz_role_permission</code>.
  */
 val AUTHZ_ROLE_PERMISSION: AuthzRolePermission = AuthzRolePermission.AUTHZ_ROLE_PERMISSION
+
+/**
+ * The table <code>memo.book</code>.
+ */
+val BOOK: Book = Book.BOOK
+
+/**
+ * The table <code>memo.book_entry</code>.
+ */
+val BOOK_ENTRY: BookEntry = BookEntry.BOOK_ENTRY
+
+/**
+ * The table <code>memo.book_meeting</code>.
+ */
+val BOOK_MEETING: BookMeeting = BookMeeting.BOOK_MEETING
 
 /**
  * The table <code>memo.docedit_session</code>.

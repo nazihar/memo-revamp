@@ -1775,6 +1775,101 @@
       "title": "Board book: the committee type’s Board book section (B6) — Phone",
       "is_interactive": true,
       "page": "committees"
+    },
+    "BookNotes.dc.html": {
+      "x": 0,
+      "y": 56260,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book notes: the tools and the marks on the page (A1, A2) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNotesPhone.dc.html": {
+      "x": 1520,
+      "y": 56260,
+      "w": 390,
+      "h": 844,
+      "title": "Board book notes: the tools and the marks on the page (A1, A2) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNotesPanel.dc.html": {
+      "x": 0,
+      "y": 57520,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book notes: the Notes panel (A3) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNotesPanelPhone.dc.html": {
+      "x": 1520,
+      "y": 57520,
+      "w": 390,
+      "h": 844,
+      "title": "Board book notes: the Notes panel (A3) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNoteShare.dc.html": {
+      "x": 0,
+      "y": 58780,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book notes: sharing and deleting a note (A4) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNoteSharePhone.dc.html": {
+      "x": 1520,
+      "y": 58780,
+      "w": 390,
+      "h": 844,
+      "title": "Board book notes: sharing and deleting a note (A4) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNotesPrint.dc.html": {
+      "x": 0,
+      "y": 60040,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book notes: print and download with my notes (A6) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNotesPrintPhone.dc.html": {
+      "x": 1520,
+      "y": 60040,
+      "w": 390,
+      "h": 844,
+      "title": "Board book notes: print and download with my notes (A6) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNotesStates.dc.html": {
+      "x": 0,
+      "y": 61300,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book notes: the keyboard path and the states (A5, A7) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNotesStatesPhone.dc.html": {
+      "x": 1520,
+      "y": 61300,
+      "w": 390,
+      "h": 844,
+      "title": "Board book notes: the keyboard path and the states (A5, A7) — Phone",
+      "is_interactive": true,
+      "page": "committees"
     }
   },
   "createdOnFiles": {
@@ -1928,7 +2023,13 @@
     "bkPrintTitle",
     "bkStatesTitle",
     "bkPolicyTitle",
-    "bookViewerNote"
+    "bookViewerNote",
+    "bkBookNotesTitle",
+    "bkBookNotesPanelTitle",
+    "bkBookNoteShareTitle",
+    "bkBookNotesPrintTitle",
+    "bkBookNotesStatesTitle",
+    "bookNotesNote"
   ],
   "notes": {
     "InboxActionsTitle": {
@@ -3106,6 +3207,15 @@
       "fill": "blue",
       "text": "Board book (Phase 5 E03), the secure book viewer: what is designed here, for the owner’s review before E03 T5 and T6 are built\n\n• B1 BookCard: “Your board book” above the agenda for members (revision, pages, issued; what changed; Open the book; earlier versions; the policy line), and the officers’ panel as built. Tweaks: `viewer` (member, secretary), `book` (none, preparing, ready, changed), `policy`.\n• B2 BookViewer: the viewer on the member’s own copy: Back to the meeting, “Board book · MCC 12/2026 · revision 2”, the versions menu, Bookmarks, What changed, Search, page n of m, zoom, Print and Download by policy, About this copy. Phones: one sheet per panel, the rest in ⋯. Tweaks: `state`, `panel` (none, bookmarks, changes, search, info), `policy` (readOnly, print, download), `searchState`, `dialog`, `error`.\n• B3 BookSearch: the same viewer with Search open: “12 results”, “Showing the first 100 results”, “No results for …”; choosing one moves to its page and marks the words.\n• B4 BookPrint: Print (this item, pages from–to, the whole book; at most 300 pages; “Your name is printed on every page. Printing is recorded.”), the progress with Cancel, and “This book cannot be printed” (Ctrl+P when printing is off). Download by policy.\n• B5 BookStates: opening, being prepared, a newer version (never swapped under the reader), an earlier version, closed after 15 minutes without use, no longer available, signed out.\n• B6 BookPolicy: the committee type’s Meetings tab gains a Board book section (Read only, Print, Print and download; close the book after n minutes) and its Changes lines. Tweaks: `viewer`, `version`, `tab`, `unsaved`, `problems`.\n• Print and download are deterrence and a record, not prevention: the name on every page, the copy code and the audit. Questions for the owner are in NOTES.md, “Book viewer (Phase 5 E03)”."
     },
+    "bookNotesNote": {
+      "page": "committees",
+      "x": 2030,
+      "y": 56260,
+      "w": 620,
+      "size": 24,
+      "fill": "blue",
+      "text": "Board book notes (Phase 5 E04), annotations in the secure book viewer: what is designed here, for the owner’s review before E04 T5 and T6 are built\n\n• A1, A2 BookNotes: the viewer’s bar gains Read, Highlight, Note, Draw and a colour (six colours; no black highlights). Selecting words in Read offers Highlight and Highlight and add a note. On the page: highlights in their colour, a note’s marker that opens its card (Edit, Share, Delete), drawings, and notes shared with the reader in a dashed outline with the author’s initials, read only. Phones: Notes in the bar, the tools in ⋯, a tool strip at the bottom, the card as a sheet.\n• A3 BookNotesPanel: a Notes panel beside Bookmarks, What changed and Search: Mine (by page), Shared with me (by author, with “Show notes shared with me on the pages”), Earlier (marks that stay on the version they were made on, with Open revision 1). It opens with “Only you see your notes unless you share one. Administrators never see them …”.\n• A4 BookNoteShare: Share this note: the secretary and the people who read this book, “Only you can see this note until you share it.”, then “Shared with Mahmud Karim and the secretary.” with Stop sharing; “This note cannot be shared” for cover and contents pages; Delete this note? (its words are removed for good).\n• A6 BookNotesPrint: Print gains “Include my notes” (the marks on the pages and a last page, My notes). Under Print and download, Download becomes a menu with Download with my notes: a file prepared for the reader in the background (preparing, ready, deleted after an hour, failed).\n• A5, A7 BookNotesStates: the keyboard path (Highlight this on a search result, Add a note to this page, the arrow keys move a new note) and the states: no notes yet, not saved yet, refused.\n• Tweaks on all five: `tool`, `marks`, `panel` (… notes), `notesTab`, `noteState`, `exportState`, `policy`, `state`, `dialog` (share, shareShared, notShareable, deleteNote, printWithNotes, downloadNotes …), `error`. Questions for the owner are in NOTES.md, “Annotations (Phase 5 E04)”."
+    },
     "bkCardTitle": {
       "page": "committees",
       "x": 0,
@@ -3151,6 +3261,46 @@
       "x": 0,
       "y": 54440,
       "text": "Board book: the committee type’s Board book section (B6)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkBookNotesTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 56000,
+      "text": "Board book notes: the tools and the marks on the page (A1, A2)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkBookNotesPanelTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 57260,
+      "text": "Board book notes: the Notes panel (A3)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkBookNoteShareTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 58520,
+      "text": "Board book notes: sharing and deleting a note (A4)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkBookNotesPrintTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 59780,
+      "text": "Board book notes: print and download with my notes (A6)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkBookNotesStatesTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 61040,
+      "text": "Board book notes: the keyboard path and the states (A5, A7)",
       "kind": "title1",
       "maxW": 1910
     }
@@ -3349,7 +3499,17 @@
     "BookStates.dc.html",
     "BookStatesPhone.dc.html",
     "BookPolicy.dc.html",
-    "BookPolicyPhone.dc.html"
+    "BookPolicyPhone.dc.html",
+    "BookNotes.dc.html",
+    "BookNotesPhone.dc.html",
+    "BookNotesPanel.dc.html",
+    "BookNotesPanelPhone.dc.html",
+    "BookNoteShare.dc.html",
+    "BookNoteSharePhone.dc.html",
+    "BookNotesPrint.dc.html",
+    "BookNotesPrintPhone.dc.html",
+    "BookNotesStates.dc.html",
+    "BookNotesStatesPhone.dc.html"
   ],
   "pages": [
     {

@@ -167,7 +167,8 @@ def versions_menu(phone):
            f'<div role="menu" aria-label="Versions of your book" onKeyDown="{h("menuKey")}" style="position: absolute; z-index: 7; top: 32px; left: 0; min-width: 260px; padding: 4px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 10px; background: var(--card); box-shadow: 0 8px 24px rgba(0,0,0,0.10)">'
            + item('vr.cur', f'Revision {h("curRev")}', f'Issued {h("curIssued")} · your current version', 'pickCurrent') + item('vr.old', 'Revision 1', 'Issued 11 Nov 2026 · earlier', 'pickEarlier') + '</div></sc-if>')
     return f'<span style="position: relative; display: inline-flex">{trig}{pop}</span>'
-def bar_desktop():
+def bar_desktop(ext=None):
+    ext = ext or {}
     back = btn('Back to the meeting', 'noop', False, 'outline', 'back')
     title = f'<div style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px"><h1 id="bv-title" style="min-width: 0; margin: 0; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{h("title")}</h1>{sec("S.reading", versions_menu(False))}</div>'
     sep = '<span aria-hidden="true" style="width: 1px; height: 20px; background: var(--border); flex-shrink: 0"></span>'
@@ -176,32 +177,37 @@ def bar_desktop():
             + f'<button type="button" class="ghost" aria-pressed="true" style="height: 32px; padding: 0 8px; border: 0; border-radius: 8px; background: var(--active); color: var(--fg); font-size: 13px; font-weight: 500; white-space: nowrap">Fit width</button>'
             + btn('', 'noop', False, 'ghost', 'plus', aria='Zoom in').replace('padding: 0 12px', 'padding: 0; width: 32px'))
     panels = (ibtn('listtree', 'Bookmarks', 'tg.bookmarks', False, expanded='pn.bookmarksAria', bg='pn.bookmarksBg') + ibtn('diff', 'What changed', 'tg.changes', False, expanded='pn.changesAria', bg='pn.changesBg')
-              + ibtn('search', 'Search', 'tg.search', False, expanded='pn.searchAria', bg='pn.searchBg'))
-    out = (sec('can.print', btn('Print', 'op.print', False, 'ghost', 'printer')) + sec('can.download', btn('Download', 'download', False, 'ghost', 'download'))
+              + ibtn('search', 'Search', 'tg.search', False, expanded='pn.searchAria', bg='pn.searchBg') + ext.get('bar_panels', ''))
+    out = (sec('can.print', btn('Print', 'op.print', False, 'ghost', 'printer')) + ext.get('download', sec('can.download', btn('Download', 'download', False, 'ghost', 'download'))) + ext.get('bar_out', '')
            + ibtn('info', 'About this copy', 'tg.info', False, expanded='pn.infoAria', show_label=False, bg='pn.infoBg').replace('width: 44px', 'width: 32px'))
-    tools = f'<div style="display: flex; align-items: center; gap: 2px; flex-shrink: 0">{panels}{sep}{counter}{zoom}{sep}{out}</div>'
+    tools = f'<div style="display: flex; align-items: center; gap: 2px; flex-shrink: 0">{panels}{ext.get("bar_tools", "")}{sep}{counter}{zoom}{sep}{out}</div>'
     return f'<div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--card)">{back}{title}{sec("S.reading", tools)}</div>'
-def bar_phone():
+def bar_phone(ext=None):
+    ext = ext or {}
     back = btn('Back to the meeting', 'noop', True, 'outline', 'back')
     more = (f'<button type="button" class="ghost" aria-label="More" aria-haspopup="menu" aria-expanded="{h("mo.more")}" onClick="{h("mt.more")}" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--fg)">{svg(I["dots"], 18)}</button>')
-    row1 = f'<div style="display: flex; align-items: center; gap: 4px">{back}<span style="flex: 1"></span>{sec("S.reading", ibtn("search", "Search", "tg.search", True, expanded="pn.searchAria") + more)}</div>'
+    row1 = f'<div style="display: flex; align-items: center; gap: 4px">{back}<span style="flex: 1"></span>{sec("S.reading", ibtn("search", "Search", "tg.search", True, expanded="pn.searchAria") + ext.get("phone_bar", "") + more)}</div>'
     counter = sec('S.reading', f'<span style="font-size: 13px; color: var(--muted-fg); font-variant-numeric: tabular-nums; white-space: nowrap"><span aria-hidden="true">{h("at")} / {h("pages")}</span><span style="{SR}">Page {h("at")} of {h("pages")}</span></span>')
     row2 = f'<div style="display: flex; align-items: center; gap: 8px; min-height: 24px"><h1 id="bv-title" style="flex: 1; min-width: 0; margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{h("title")}</h1>{counter}</div>'
     return f'<div style="display: flex; flex-direction: column; gap: 2px; padding: 4px 8px 8px 12px; border-bottom: 1px solid var(--border); background: var(--card)">{row1}{row2}</div>'
-def more_sheet():
+def more_sheet(ext=None):
+    ext = ext or {}
     row = lambda label, click, icon: (f'<button type="button" class="ghost" onClick="{h(click)}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 4px; border: 0; border-top: 1px solid var(--hover); background: transparent; color: var(--fg); font-size: 15px; text-align: left">'
                                       f'{svg(I[icon], 18, " style=\"color: var(--text-2)\"")}{label}</button>')
-    rows = (row('Bookmarks', 'tg.bookmarks', 'listtree') + row('What changed', 'tg.changes', 'diff') + row('About this copy', 'tg.info', 'info')
+    rows = (row('Bookmarks', 'tg.bookmarks', 'listtree') + row('What changed', 'tg.changes', 'diff') + row('About this copy', 'tg.info', 'info') + ext.get('more_rows', '')
             + sec('vr.cur', row('Open revision 1 (earlier)', 'pickEarlier', 'history')) + sec('vr.old', row(f'Open revision {h("curRev")} (current)', 'pickCurrent', 'history'))
-            + sec('can.print', row('Print', 'op.print', 'printer')) + sec('can.download', row('Download', 'download', 'download')))
+            + sec('can.print', row('Print', 'op.print', 'printer')) + sec('can.download', row('Download', 'download', 'download')) + ext.get('more_out', ''))
     return (f'<sc-if value="{h("mo.more")}" hint-placeholder-val="{h("false")}"><button type="button" tabIndex="-1" aria-label="Close" onClick="{h("closeMenu")}" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; border: 0; padding: 0; background: rgba(0,0,0,0.5)"></button>'
             f'<div role="dialog" aria-modal="true" aria-label="More" onKeyDown="{h("menuKey")}" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; display: flex; flex-direction: column; padding: 8px 16px 16px; border-radius: 16px 16px 0 0; background: var(--card); box-shadow: 0 -8px 32px rgba(0,0,0,0.2)">'
             f'<span aria-hidden="true" style="align-self: center; width: 40px; height: 4px; margin-bottom: 8px; border-radius: 2px; background: var(--chip)"></span><span style="margin: 0 4px 6px; font-size: 16px; font-weight: 600">More</span>{rows}'
             f'<button type="button" onClick="{h("closeMenu")}" style="margin-top: 8px; height: 44px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font-size: 15px; font-weight: 500">Close</button></div></sc-if>')
 
 # ---------------------------------------------------------------- the whole viewer
-def viewer(phone, board):
-    bar = bar_phone() if phone else bar_desktop()
+def viewer(phone, board, ext=None):
+    """[ext] adds to the viewer (E04's annotations): bar_panels, bar_tools, download (replaces Download), bar_out, phone_bar, more_rows, more_out, under_bar,
+    notices, panels, top, page (a function of phone), float (over the pages). Without it, E03's viewer as drawn."""
+    ext = ext or {}
+    bar = bar_phone(ext) if phone else bar_desktop(ext)
     notice = lambda tone, icon, html: (f'<div role="status" style="display: flex; {"flex-direction: column; align-items: stretch" if phone else "align-items: center"}; gap: 8px 12px; padding: 8px {"12px" if phone else "16px"}; border-bottom: 1px solid var(--{tone}-border); background: var(--{tone}-bg); color: var(--fg); font-size: 14px">'
                                        f'<span style="display: flex; align-items: flex-start; gap: 8px; flex: 1">{svg(I[icon], 16, f" style=\"flex-shrink: 0; margin-top: 2px; color: var(--{tone}-fg)\"")}<span>{html}</span></span>')
     newer = sec('S.newer', notice('info', 'booko', strong('A new version of your book is ready (revision 3).') + ' ' + t('What you are reading stays until you open it.', 13, 'var(--text-2)'))
@@ -209,12 +215,12 @@ def viewer(phone, board):
     earlier = sec('S.earlier', notice('warn', 'history', strong(f'This is revision 1. Your current version is revision {h("curRev")}.') + sec('pl.notReadOnly', ' ' + t('Earlier versions cannot be printed or downloaded.', 13, 'var(--text-2)')))
                   + f'<span>{btn("Open it", "pickCurrent", phone)}</span></div>')
     panels = (sec('pn.bookmarks', sheet_or_side('Bookmarks', p_bookmarks(phone), phone, 'bv-bm')) + sec('pn.changes', sheet_or_side(h('cg.title'), p_changes(phone), phone, 'bv-ch'))
-              + sec('pn.search', sheet_or_side('Search', p_search(phone), phone, 'bv-sr')) + sec('pn.info', sheet_or_side('About this copy', p_info(phone), phone, 'bv-in')))
+              + sec('pn.search', sheet_or_side('Search', p_search(phone), phone, 'bv-sr')) + sec('pn.info', sheet_or_side('About this copy', p_info(phone), phone, 'bv-in')) + ext.get('panels', ''))
     pages = (f'<div role="region" aria-label="Pages" tabIndex="0" style="flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: {"12px" if phone else "24px"}; background: var(--muted); display: flex; flex-direction: column; gap: 14px">'
-             f'<div style="text-align: center">{new_line(board)}</div>{page_mock(phone)}</div>')
+             f'<div style="text-align: center">{ext.get("top", new_line(board))}</div>{ext["page"](phone) if "page" in ext else page_mock(phone)}</div>')
     live = f'<p role="status" aria-live="polite" style="{SR}; margin: 0">{h("said")}</p>'
     inner = pages + panels if phone else panels + pages
-    reading = f'<div style="position: relative; flex: 1; min-height: 0; display: flex">{inner}{live}</div>'
+    reading = f'<div style="position: relative; flex: 1; min-height: 0; display: flex">{inner}{ext.get("float", "")}{live}</div>'
     status = lambda inner, tone='fg': (f'<div role="status" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: var(--muted)">'
                                       f'<div style="display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 460px; font-size: 15px; color: var(--{tone})">{inner}</div></div>')
     spin = f'<span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--fg)"></span>'
@@ -228,9 +234,9 @@ def viewer(phone, board):
                     f'<h2 id="bv-so" style="margin: 0; font-size: 18px; font-weight: 600">You were signed out</h2>{t("Your session ended. Sign in again to carry on; you come back to this page.", 14, "var(--text-2)")}'
                     f'{btn("Sign in again", "noop", phone, "primary")}</section>')
     body = (sec('S.reading', reading) + sec('S.opening', opening) + sec('S.preparing', preparing) + sec('S.idleClosed', idle) + sec('S.notAvailable', gone) + sec('S.signedOut', signed))
-    more = more_sheet() if phone else ''
+    more = more_sheet(ext) if phone else ''
     return (f'<div role="dialog" aria-modal="true" aria-labelledby="bv-title" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; display: flex; flex-direction: column; background: var(--bg)">'
-            f'{bar}{newer}{earlier}{body}{more}</div>')
+            f'{bar}{ext.get("under_bar", "")}{newer}{earlier}{ext.get("notices", "")}{body}{more}</div>')
 
 # ---------------------------------------------------------------- dialogs (B4)
 def d_print(phone):
@@ -454,7 +460,7 @@ if __name__ == '__main__':
     for k in [k for k in d['boards'] if k.startswith(mine)]: del d['boards'][k]  # placed afresh below
     d['order'] = [k for k in d['order'] if not k.startswith(mine)]
     for *_, key in BOARDS: d['notes'].pop(key, None)
-    last = max(v['y'] + v.get('h', 900) for k, v in d['boards'].items() if v.get('page') == 'committees' and not k.startswith(mine))
+    last = max(v['y'] + v.get('h', 900) for k, v in d['boards'].items() if v.get('page') == 'committees' and not k.startswith(mine + ('BookNote',)))
     y0 = last + 360  # rows are 360 apart; a row's title note sits 260 above its boards
     y = canvas_rows(d, 'committees', BOARDS, y0)
     d['notes'].setdefault('bookViewerNote', {'page': 'committees', 'x': 2030, 'y': y0, 'w': 620, 'size': 24, 'fill': 'blue', 'text': ''})

@@ -1,0 +1,247 @@
+# E01 Book compiler — design
+
+> Step 3 of `AGENTS.md §5`. Decision: ADR-0075 (proposed). Research: `research.md`. This builds on Phase 4 E03 (revisions and papers, ADR-0060 and ADR-0061), E04 (recusal, ADR-0062) and E06 (readers' copies per redaction set: the same "one file per distinct view" pattern, `minutes_copy.set_key`).
+
+**Out of scope (left for later epics):**
+- book versions shown to members, watermarked copies and notices (E02);
+- the member's viewer, search and "what changed" marks (E03);
+- annotations (E04);
+- download and print (E03, by policy);
+- PDF/A for books (the minutes stay the record);
+- linearisation (research §2).
+
+## 1. Domain model
+
+### 1.1 Terms
+- **View:** what one person sees of the latest revision of a meeting, by `PaperAccess`. It covers:
+  - each line as FULL, TITLE or HIDDEN, and the lines they see only as their recused line;
+  - the papers they may read, each pinned to a file version.
+- **Plan:** a view turned into the book's ordered parts. It holds ids, the texts printed and pinned versions, and no person and no revision number:
+  - `cover`: committee name, meeting label, start, end and zone, mode and place, the book's classification name;
+  - `contents`;
+  - for each section with a visible line, a `section` divider (its title, and "Members only" when set);
+  - for each visible line in agenda order:
+    - a FULL item gives `paper` parts, one per readable paper (paper id, title, file version id, pages). An item without readable papers gets no page and reads "No papers" in the contents;
+    - a TITLE, HIDDEN or recused line gives one `placeholder` part (number, plus the title or "Restricted item").
+  - **Canonical form:** JSON with sorted keys, UTF-8 and NFC. The **content key** is its SHA-256 (hex). The plan has a format version (`v`), so a later change of layout makes new keys rather than mismatched files.
+- **Book:** the compiled file of one plan for one meeting. Members whose plans are equal share it. A revision that leaves a plan unchanged keeps the book.
+- **Reader's book:** the book whose content key equals the key of the reader's view now.
+
+### 1.2 Invariants
+1. A plan contains nothing the rule withholds from its view: no line they do not see, no title for a HIDDEN line, no paper they may not read, and no paper of a recused item.
+2. `(tenant, meeting, content_key)` is unique. A READY book's file, hash, pages and entries never change; there is no UPDATE grant on those columns.
+3. A person is served a book only if its key equals the key of their view computed in the same request.
+4. Book classification = the highest rank among the meeting and every FULL item and paper in the plan.
+5. One compile run per meeting at a time (lease). A book is COMPILING in at most one run.
+6. Nothing of a book (titles, text) goes into logs, task payloads or audit details. Payloads carry ids only (ADR-0017).
+
+### 1.3 Book states
+
+```mermaid
+stateDiagram-v2
+  [*] --> PENDING: planned (a wanted key with no book)
+  PENDING --> WAITING: a paper's PDF rendition is still PENDING
+  WAITING --> PENDING: renditions done, or 2 h passed (then papers not ready become "could not be included")
+  PENDING --> COMPILING: a run takes it (guarded update)
+  COMPILING --> READY: stored, entries and text written
+  COMPILING --> PENDING: transient failure (storage, crash: lease expired); attempts + 1
+  COMPILING --> FAILED: permanent (TOO_MANY_PAGES, SPOOL_FULL, TIME_LIMIT, attempts > 5)
+  FAILED --> PENDING: a secretary asks to compile again
+  PENDING --> SKIPPED: no longer wanted (a newer plan, the meeting cancelled)
+  WAITING --> SKIPPED
+  FAILED --> SKIPPED
+  SKIPPED --> PENDING: wanted again (for example a declaration withdrawn)
+  READY --> [*]
+```
+
+- **Forbidden:** READY to anything; COMPILING to SKIPPED (a run finishes or fails first); anything for a cancelled meeting other than to SKIPPED.
+
+### 1.4 ERD
+
+```mermaid
+erDiagram
+  meeting_revision ||--o{ book : "first built for"
+  book ||--o{ book_entry : "pages"
+  book_meeting ||--o{ book : "meeting's books"
+  book {
+    uuid id PK
+    uuid tenant_id
+    uuid meeting_id
+    text content_key "sha256 hex, unique per meeting"
+    jsonb plan "canonical, <= 512 KiB"
+    int plan_version
+    int built_for_revision
+    text state
+    int pages_total "from the plan"
+    int pages_done
+    int attempts
+    text error "code"
+    int unavailable_papers
+    uuid classification_id
+    uuid file_id
+    uuid file_version_id
+    text sha256
+    bigint bytes
+    uuid text_file_version_id
+    timestamptz planned_at
+    timestamptz started_at
+    timestamptz built_at
+    bigint version
+  }
+  book_entry {
+    uuid tenant_id
+    uuid book_id
+    int position
+    text kind "COVER CONTENTS SECTION PAPER PLACEHOLDER UNAVAILABLE"
+    uuid section_id
+    uuid item_id
+    uuid paper_id
+    uuid file_version_id
+    int first_page
+    int pages
+  }
+  book_meeting {
+    uuid tenant_id
+    uuid meeting_id
+    int plan_seq
+    timestamptz lease_until
+    text lease_holder
+    timestamptz planned_at
+  }
+```
+
+## 2. Modules and events
+- **New module `book`** (`backend/src/main/kotlin/com/memo/book/`, with the stub `package-info.java`). Packages: `plan`, `compile` (assembler, sanitiser, stamper), `job`, `api`, `store`.
+- **Depends on:**
+  - `meeting`: the new published `BookSources`, plus `MeetingViewers`, the events, and the 404 guard;
+  - `files`: `FileRenditions.write(PDF)` or `FileContents.write` for a PDF original, `FileRenditions.states`, `FileServing`, and the new `GeneratedFiles`;
+  - `memo`: `ReportPages`, with `ReportDocument.numbered = false` added so the book stamps its own numbers;
+  - `audit`, `common`.
+  - Nothing depends on `book` in E01.
+- **New in `meeting`, published as `BookSources`:**
+  - `latest(meetingId)`: the revision id, number, published time, meeting facts for the cover, and sections. Null for a draft or cancelled meeting.
+  - `readers(meetingId)`: the user ids in the audience today plus the officers.
+  - `views(meetingId, revisionId, users)`: for each user, the lines, recused lines and readable papers with pinned version, title, pages and classification. It runs in one `UNION ALL` statement per 50 users, as `linesOf` does, but with papers.
+  - `viewOf(meetingId, userId)`: one person now, for a request.
+  - `PaperAccess` gains a `papersOf(viewers, revisionId)` counterpart to `linesOf`. The meeting module stays the only reader of the revision tables (`PaperAccessArchTest`).
+- **New in `files`:**
+  - `GeneratedFiles.store(purposeKey, ownerId, name, file, pages, idempotencyKey)`: stored without the scan (ADR-0029 amendment). For a purpose flagged `generated` only.
+  - Purposes `book.file` (PDF, up to 2 GiB and 5,000 pages, ORDINARY storage, audited reads) and `book.text` (JSON lines), both with `mayRead = false`.
+- **Events consumed** (after commit, `@ApplicationModuleListener`, tenant from the event):
+  - `AgendaPublished` plans now.
+  - `DeclarationChanged`, `MeetingChanged` (RESCHEDULED, UPDATED, GUESTS, CANCELLED, MINUTES_APPROVED) and `ForumChanged` (for the forum's open meetings) plan with a 30 s debounce: task `book-plan`, instance `meetingId`.
+- **Events published:** `BookReady(tenantId, meetingId, bookId, contentKey)` in the transaction that marks a book READY. E02 listens.
+
+## 3. Planning and compiling
+
+### 3.1 `book-plan(meetingId)`
+- Runs in one tenant transaction:
+  1. `latest`, then `readers`, then `views`.
+  2. Make each plan and its key. Group readers by key.
+  3. Insert missing keys as PENDING (`ON CONFLICT DO NOTHING`), and SKIPPED rows back to PENDING.
+  4. Mark PENDING, WAITING and FAILED books whose key nobody wants now as SKIPPED.
+  5. Bump `book_meeting.plan_seq`.
+  6. Schedule `book-compile` with instance `meetingId:planSeq`.
+- **Limit:** more than 60 distinct views is refused as `TOO_MANY_VIEWS` (audited, shown to the secretary), so the run does not drown the node.
+- **Readers' keys** are not stored. They are recomputed when someone asks (§4), so a book can never be bound to a stale identity.
+
+### 3.2 `book-compile(meetingId, planSeq)`
+- **Take the lease:** `UPDATE book_meeting SET lease_until = now()+5 min, lease_holder = :run WHERE … AND (lease_until IS NULL OR lease_until < now())`. If no row is updated, reschedule for 30 s later. The lease is renewed with each progress write.
+- **On start:** books left COMPILING by a dead run (lease expired) go back to PENDING with attempts + 1.
+- **For each PENDING book**, in order (the officers' first, then by the number of readers):
+  1. Check that the renditions are DONE for every paper in the plan. If not, the book goes to WAITING and the run reschedules itself in 30 s.
+  2. Fetch each needed version once into the run's spool: a temp directory, deleted in `finally`. A sweep of stale spools runs at startup.
+  3. Sanitise once per version (§3.3).
+  4. Assemble with PDFBox (temp-file stream cache, sources open until save):
+     - cover and contents from `ReportPages`. The contents' page count is known before the numbers, since every part's page count is in the plan;
+     - dividers, placeholders and "could not be included" pages;
+     - papers by `importPage`;
+     - "{label} · Page n of N" stamped in the foot margin over a white box;
+     - the outline: Cover, Contents, sections, items, papers, then the paper's own bookmarks (depth ≤ 2, ≤ 200 per paper; destinations to other files dropped);
+     - page labels, `PageMode.USE_OUTLINES`, metadata (title = label, no names);
+     - saved with object streams.
+  5. Extract text per page into `book.text`.
+  6. Store both through `GeneratedFiles` (idempotency key `book:{bookId}`).
+  7. In one transaction: the guarded update COMPILING → READY (`WHERE id AND state='COMPILING' AND version`), the entries, `BookReady`, and the audit.
+- **Progress:** `pages_done` is updated in its own short transaction every 100 pages.
+- **At the end:** if the plan sequence moved on meanwhile, run again; otherwise release the lease.
+- **Retries:** transient errors (storage, `SCAN_UNAVAILABLE`, a lost lease) go back to PENDING and the run is rescheduled with exponential backoff (1, 2, 4, 8, 16 min). After 5 attempts the book is FAILED `GAVE_UP`. A permanent error makes the book FAILED with its code at once. Unknown tenant: permanent, as in ADR-0018.
+- **Concurrency:** a per-node semaphore (2 permits) around step 4. A run that waits more than 60 s reschedules itself.
+- **Tenant context:** the payload carries `tenantId`. `TenantTask` binds it and the system actor `system:book-compile`.
+
+### 3.3 Sanitiser and limits
+- **Removed:** catalog `OpenAction`, `AA`, `Names/JavaScript`, `Names/EmbeddedFiles`, `AcroForm` (with widget annotations) and XFA. On pages and annotations: `AA`.
+- **Annotations:** keep links with a URI (http, https or mailto) or a destination in the same paper, and markup annotations. Drop every other action (Launch, GoToR, GoToE, ImportData, SubmitForm, ResetForm, JavaScript, Rendition, Sound, Movie) and FileAttachment, Sound, Movie, Screen, RichMedia and 3D annotations.
+- **Could not be included:** an encrypted, unreadable or over-time paper, and a rendition FAILED or NOT_POSSIBLE, become a "could not be included — open it from the agenda" page, counted in `unavailable_papers`.
+- **Limits:**
+  - 3,000 pages per book (a tenant setting, 500–5,000);
+  - 30 s to open and sanitise a paper;
+  - 15 min per book;
+  - 2 GiB of spool per run.
+  - An overrun is FAILED with `TOO_MANY_PAGES`, `TIME_LIMIT` or `SPOOL_FULL`.
+- **Deployment:** the backend's temp directory needs room. The Helm chart and Compose get a 4 GiB `emptyDir` or volume at `java.io.tmpdir`; the runbook says to put it on an encrypted disk.
+
+## 4. API (officers in E01)
+Base `/api/v1/meetings/{meetingId}/book`. Problem Details; 404 for a meeting the caller does not see.
+
+| Endpoint | Who | Answer |
+|---|---|---|
+| `GET …/book` | Officers: a secretary or the chair in office, the vice-chair without a chair, `forums.manage` | `BookStatusResponse`: `revision` (latest), `state` (NONE, PLANNING, WAITING, COMPILING, READY, PARTLY_FAILED, FAILED), `pagesDone`/`pagesTotal` over the wanted books, `books[]` (`bookId`, `state`, `pages`, `builtForRevision`, `readers` (count), `readerIds` (only for an officer recused from no item), `unavailablePapers`, `error`, `mayOpen`), `myBookId`, `checkedAt`. Under 150 ms |
+| `GET …/book/books/{bookId}/content` | Officers, when every FULL item and paper of the book is FULL to them (the book ⊆ their own view) | The PDF through `FileServing` (ranges, `If-None-Match`). Audit `book.opened` once per open. 404 if not READY or not within their view |
+| `GET …/book/as/{userId}` | Officers not recused from any item of the latest revision | `{ bookId, state }`: that person's book now (preview "as"). 422 `NOT_IN_AUDIENCE` for someone outside the meeting |
+| `POST …/book/compile` | Secretaries and `forums.manage` (not the chair) | Plans again and puts FAILED wanted books back to PENDING. 202 with the status. `Idempotency-Key` required. 409 `NOTHING_TO_COMPILE` when every wanted book is READY or on its way. Rate limit `BOOK_COMPILE_PER_USER` 10 per hour |
+
+- **Not in E01:** members' endpoints. A member, guest or `forum.read` holder gets 404 on every endpoint above.
+- **Web client:** regenerated (`updateContract`, `generate:api`).
+
+### 4.1 Authorisation matrix
+| Caller | status | content (own-view book) | content (another view's book) | as | compile |
+|---|---|---|---|---|---|
+| Secretary in office | ✓ | ✓ | ✓ if ⊆ own view | ✓ | ✓ |
+| Secretary recused from an item | ✓ (no `readerIds`) | ✓ | ✓ if ⊆ own view, else 404 | 403 `RECUSED` | ✓ |
+| Chair (vice-chair without a chair) | ✓ | ✓ | ✓ if ⊆ own view | ✓ | 403 |
+| `forums.manage` | ✓ | ✓ | ✓ if ⊆ own view (clearance) | ✓ | ✓ |
+| Member, guest, item attendee | 404 | 404 | 404 | 404 | 404 |
+| `forum.read`, an outsider | 404 | 404 | 404 | 404 | 404 |
+| Another tenant | 404 | 404 | 404 | 404 | 404 |
+
+### 4.2 Audit events
+Ids, counts and hashes only:
+- `book.planned`: meeting, revision, plan sequence, keys wanted, new, skipped; or `TOO_MANY_VIEWS`.
+- `book.compiled`: book, key, built-for revision, pages, bytes, SHA-256, `unavailablePapers`, duration in ms, attempts.
+- `book.compile.failed`: book, code, attempts.
+- `book.compile.requested`: by user, books reset.
+- `book.opened`: document-open (book, key, as-user when previewing), with the `file.opened` context.
+
+### 4.3 RLS and migrations
+- **`book/V1__books.sql`:** `book_meeting`, `book`, `book_entry`.
+  - Each has `tenant_id` first in every key and index, composite foreign keys, RLS ENABLE + FORCE with the `(select current_setting('app.tenant_id', true))::uuid` policy.
+  - The app role: no DELETE or TRUNCATE. UPDATE on `book` only for the state, progress and build columns, with a trigger refusing any change once READY. `book_entry` is insert-only.
+  - **Indexes:** `book (tenant_id, meeting_id, content_key)` unique; `book (tenant_id, meeting_id, state)`; `book_entry (tenant_id, book_id, position)`.
+  - Expand only: new tables, no change to existing ones. Per-module Flyway (ADR-0007), so there is no number clash with other lanes.
+- **`files`:** the two purposes are code, with no migration.
+
+## 5. Performance budgets
+| What | Budget | How |
+|---|---|---|
+| `book-plan` for 60 readers and a 300-row revision | < 300 ms | Two `UNION ALL` statements per 50 readers (lines, papers) by index on `(tenant_id, revision_id, …)`; `EXPLAIN` recorded in T2 |
+| First book of a 500-page meeting READY after `AgendaPublished` | **< 60 s** (P3) | Measured on CI hardware in `BookVolumeIT` with SeaweedFS (fetch, sanitise, assemble, text, store) |
+| First book of 1,500 pages | < 180 s (V4) | The same, nightly |
+| Every view of a 15-member board, 1,500 pages, 4 views | < 2× the first book | Papers fetched and sanitised once per run |
+| Heap per compile | < 256 MiB | `BookVolumeTest` in a forked JVM with `-Xmx384m` |
+| Page 1 in PDF.js at 1,500 pages | ≤ 8 range requests, ≤ 1 MB | A Node check over the volume book (research §2) |
+| `GET …/book` | < 150 ms | One query on the book index, plus `viewOf` for the caller |
+| `GET …/content` | < 100 ms to the first byte | `viewOf` (one statement), then streaming |
+
+## 6. Screens (officers; delegated, no owner board needed)
+The design canvas notes (`docs/design/web-ui/NOTES.md`, "Meeting pages") put the officers' Agenda tab first, with the agenda builder link. E01 adds one small panel and two lines there; no new route.
+
+- **Meeting page, Agenda tab (officers), "Board book" panel** above the agenda, shown once a revision is published:
+  - **Ready:** "Board book · revision 3 · 412 pages", "3 versions for 15 people" (the officer's own marked "Yours"), "Open the book", and "See someone's book" (a picker over the audience, absent for a recused officer).
+  - **Compiling:** a progress bar ("Compiling… 140 of 412 pages") with `aria-valuenow`, asked again every 2 s while compiling and every 15 s while waiting.
+  - **Waiting:** "Waiting for 2 papers to finish converting."
+  - **Partly failed or failed:** the reason in words (for example "The book is longer than 3,000 pages", "A paper could not be read"), "Compile again" for secretaries, and "1 paper could not be included" with the paper's title when the officer may read it.
+  - **None:** "The book is made when the agenda is published."
+- **Opening a book:** `DocViewer` full screen with "Back to the meeting" and the book's outline; the use "book" gets its own words (opening, being prepared, not available). No download, as for papers.
+- **Agenda builder, Publish dialog:** one line, "The board book will be compiled for everyone the agenda is for."
+- **Kit and accessibility:** the existing kit; 44 px targets on phones; the progress bar announced politely; en and ar messages. The members' book is E03.

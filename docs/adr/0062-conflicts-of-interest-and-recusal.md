@@ -74,3 +74,9 @@ Chosen option 3.
 - EBA/GL/2021/05: <https://www.eba.europa.eu/sites/default/files/document_library/Publications/Guidelines/2021/1016721/Final%20report%20on%20Guidelines%20on%20internal%20governance%20under%20CRD.pdf> (accessed 2026-11-18).
 - CGI, *Minute taking* (2017): <https://cgi.org.uk/media/mpjeexxj/minute-taking.pdf> (accessed 2026-11-18).
 - ADR-0057 (quorum), ADR-0059 (submissions), ADR-0061 (the paper-access rule and its hook).
+
+## Amendment (2026-12-20): books follow declarations at once (ADR-0075, proposed with it)
+- A recused line in a book is a placeholder page: "{n}. {title or 'Restricted item'} — This item is not in your book." The wording is the same as for a restriction, so the book reveals nothing the agenda line does not.
+- A declaration made after publication changes the declarant's view, and so their book's content key. Their earlier book is never served to them again, and their new book is compiled after `DeclarationChanged`. Until it is ready they have none (fail-closed).
+- A recused officer may preview only books whose items and papers lie within their own view. They see the counts of books, not who shares which book.
+- `RecusalLeakIT` and `PaperLeakIT` probe the BOOK surface.

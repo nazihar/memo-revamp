@@ -2,6 +2,8 @@ package com.memo.signature
 
 import com.memo.signature.internal.Certificates
 import com.memo.signature.internal.SigningStatus
+import com.memo.testsupport.Audit
+import com.memo.testsupport.SwitchableSignerCredentials
 import com.memo.testsupport.TestTenant
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.anActiveUser
@@ -9,6 +11,7 @@ import com.memo.testsupport.onHost
 import com.memo.testsupport.signIn
 import jakarta.servlet.http.Cookie
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
@@ -19,12 +22,13 @@ import tools.jackson.databind.json.JsonMapper
 import java.io.ByteArrayInputStream
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
+import java.time.Instant
 
 /**
  * The status and anchor endpoints (test plan E06 T2 `SignatureStatusIT`; design §3): every signed-in user reads whether
  * signing is on, the level and the active anchors; off by default (`memo.signing.provider=none`), on with the `software`
  * provider; an anchor's certificate downloads as PEM, a retired one too, and another tenant's anchor and an unknown one are 404;
- * anonymous is 401.
+ * anonymous is 401. T6: `GET /me/signing-certificate` gives the signer their own active certificate, never the key, unaudited.
  */
 class SignatureStatusIT : SigningFixture() {
     @Autowired lateinit var mvc: MockMvcTester
@@ -32,6 +36,11 @@ class SignatureStatusIT : SigningFixture() {
     @Autowired lateinit var json: JsonMapper
 
     @Autowired lateinit var credentialsBean: SignerCredentials
+
+    @Autowired lateinit var switchable: SwitchableSignerCredentials
+
+    @AfterEach
+    fun signingBack() = switchable.reset()
 
     private fun session(tenant: TestTenant): Cookie {
         val password = aPassword()
@@ -76,10 +85,12 @@ class SignatureStatusIT : SigningFixture() {
         assertThat(listed[0]["sha256"].asString()).isEqualTo(Certificates.sha256(PKI.root))
         assertThat(listed[0]["notAfter"].asString()).isNotBlank()
 
-        // A retired anchor leaves the list.
+        // A retired anchor leaves the list, and its retirement is audited with its fingerprint.
         transactions.inTenant(tenant.id) { anchors.retire(issuing) }
         assertThat(get(tenant, "/api/v1/signatures/status", session).json()["anchors"].toList().map { it["id"].asString() })
             .containsExactly(root.id.toString())
+        assertThat(Audit.assertAudited(tenant.id, "signature.anchor.retired", issuing.id.toString()).canonical)
+            .contains(issuing.sha256)
 
         assertThat(get(tenant, "/api/v1/signatures/status", null)).hasStatus(HttpStatus.UNAUTHORIZED)
     }
@@ -123,5 +134,48 @@ class SignatureStatusIT : SigningFixture() {
         assertThat(get(other, "/api/v1/signatures/anchors/${root.id}/certificate", otherSession)).hasStatus(HttpStatus.NOT_FOUND)
         assertThat(get(tenant, "/api/v1/signatures/anchors/${ids.next()}/certificate", session)).hasStatus(HttpStatus.NOT_FOUND)
         assertThat(get(tenant, "/api/v1/signatures/anchors/${root.id}/certificate", null)).hasStatus(HttpStatus.UNAUTHORIZED)
+    }
+
+    @Test
+    fun `my signing certificate is my own active one, never the key, unaudited, and 404 when off or when I have none`() {
+        val tenant = aTenant()
+        trust(tenant)
+        val password = aPassword()
+        val alice = aUser(tenant, ALICE, "Alice Signer")
+        transactions.inTenant(tenant.id) { accounts.setPassword(alice.id, password) }
+        val aliceSession = mvc.signIn(tenant, ALICE, password)
+        val bobSession = session(tenant)
+        val stored = credential(tenant, alice)
+        val mine = "/api/v1/me/signing-certificate"
+
+        // Off (`none`): 404, although Alice holds a credential.
+        assertThat(get(tenant, mine, aliceSession)).hasStatus(HttpStatus.NOT_FOUND)
+
+        switchable.use(software)
+        val audited = Audit.entries(tenant.id).size
+        val answer = get(tenant, mine, aliceSession)
+        assertThat(answer).hasStatusOk()
+        assertThat(answer.response.getHeader("Cache-Control")).contains("no-store")
+        val body = answer.json()
+        val certificate = PKI.signers[0].chain.first()
+        assertThat(body.propertyNames()).containsExactlyInAnyOrder("subject", "issuer", "serial", "notBefore", "notAfter", "test", "sha256")
+        assertThat(body["subject"].asString()).isEqualTo(stored.subject).contains("Alice Signer")
+        assertThat(body["issuer"].asString()).isEqualTo(stored.issuer).contains(com.memo.signature.testpki.TestPki.ISSUING_NAME)
+        assertThat(body["serial"].asString()).isEqualTo(stored.serial)
+        assertThat(Instant.parse(body["notBefore"].asString())).isEqualTo(certificate.notBefore.toInstant())
+        assertThat(Instant.parse(body["notAfter"].asString())).isEqualTo(certificate.notAfter.toInstant())
+        assertThat(body["test"].asBoolean()).isTrue()
+        assertThat(body["sha256"].asString()).isEqualTo(Certificates.sha256(certificate)).isEqualTo(stored.sha256)
+        assertThat(answer.response.contentAsString).doesNotContain("PRIVATE").doesNotContain("key")
+        // The user's own data: reading it writes no audit entry.
+        assertThat(Audit.entries(tenant.id)).hasSize(audited)
+
+        // Someone with no certificate, another tenant's user, a retired credential and anonymous.
+        assertThat(get(tenant, mine, bobSession)).hasStatus(HttpStatus.NOT_FOUND)
+        val other = aTenant()
+        assertThat(get(other, mine, session(other))).hasStatus(HttpStatus.NOT_FOUND)
+        transactions.inTenant(tenant.id) { credentials.retire(checkNotNull(credentials.find(stored.id)), Instant.now()) }
+        assertThat(get(tenant, mine, aliceSession)).hasStatus(HttpStatus.NOT_FOUND)
+        assertThat(get(tenant, mine, null)).hasStatus(HttpStatus.UNAUTHORIZED)
     }
 }

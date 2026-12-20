@@ -11978,6 +11978,35 @@
         "required" : [ "items" ],
         "type" : "object"
       },
+      "MySigningCertificateView" : {
+        "properties" : {
+          "issuer" : {
+            "type" : "string"
+          },
+          "notAfter" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "notBefore" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "serial" : {
+            "type" : "string"
+          },
+          "sha256" : {
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "test" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "issuer", "notAfter", "notBefore", "serial", "sha256", "subject", "test" ],
+        "type" : "object"
+      },
       "NameSignerRequest" : {
         "properties" : {
           "userId" : {
@@ -28052,6 +28081,25 @@
           }
         },
         "summary" : "My slots of open signature requests (WAITING by default), oldest first, a page at a time (cursor)",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/me/signing-certificate" : {
+      "get" : {
+        "operationId" : "getMySigningCertificate",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MySigningCertificateView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My active signing certificate (subject, issuer, serial, validity, test, fingerprint), never the key: 404 when I have none or signing is off",
         "tags" : [ "signature" ]
       }
     },

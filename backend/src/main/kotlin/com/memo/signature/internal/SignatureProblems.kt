@@ -22,7 +22,7 @@ class SignatureRejectedException(
 @RestControllerAdvice(basePackageClasses = [SignatureProblems::class])
 @Order(Ordered.HIGHEST_PRECEDENCE)
 internal class SignatureProblems {
-    @ExceptionHandler(AnchorNotFoundException::class)
+    @ExceptionHandler(CertificateNotFoundException::class)
     fun notFound(): ResponseEntity<ProblemDetail> =
         ResponseEntity.status(HttpStatus.NOT_FOUND).body(ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Certificate not found"))
 

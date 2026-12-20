@@ -1,7 +1,7 @@
 package com.memo.signature
 
 import com.memo.signature.internal.Anchor
-import com.memo.signature.internal.AnchorNotFoundException
+import com.memo.signature.internal.CertificateNotFoundException
 import com.memo.signature.internal.SigningStatus
 import com.memo.testsupport.AppRoleJdbc
 import com.memo.testsupport.AppRoleJdbc.long
@@ -119,6 +119,6 @@ class SignatureCrossTenantIT : SigningFixture() {
             assertThat(status.view().anchors).isEmpty()
         }
         val thrown = runCatching { transactions.readInTenant(b.id) { status.anchor(issuing.id) } }.exceptionOrNull()
-        assertThat(thrown).isInstanceOf(AnchorNotFoundException::class.java)
+        assertThat(thrown).isInstanceOf(CertificateNotFoundException::class.java)
     }
 }

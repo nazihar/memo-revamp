@@ -13,6 +13,7 @@ import type {
   LateRequestsResponse,
   NotificationPage,
   PasswordRules,
+  MySigningCertificateView,
   SigningStatusView,
   SavedSearchView,
   MyAccess,
@@ -279,9 +280,18 @@ export const signingStatusHandler = (
   body: SigningStatusView = { enabled: false, provider: 'NONE', level: 'PADES_B_B', anchors: [] },
 ) => http.get(`${API_ORIGIN}/api/v1/signatures/status`, () => HttpResponse.json<SigningStatusView>(body))
 
+/** The signer's own certificate (`GET /me/signing-certificate`, E06 T6): none (404) unless a test gives one. */
+export const mySigningCertificateHandler = (body?: MySigningCertificateView) =>
+  http.get(`${API_ORIGIN}/api/v1/me/signing-certificate`, () =>
+    body
+      ? HttpResponse.json<MySigningCertificateView>(body)
+      : HttpResponse.json({ status: 404, title: 'Not Found' }, { status: 404 }),
+  )
+
 export const server = setupServer(
   passwordRulesHandler(),
   signingStatusHandler(),
+  mySigningCertificateHandler(),
   ...homeReadsHandlers(),
   myTasksHandler(),
   myMemosHandler(),

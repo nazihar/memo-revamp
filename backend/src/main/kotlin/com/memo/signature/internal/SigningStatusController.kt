@@ -44,8 +44,8 @@ data class AnchorView(
     val root: Boolean,
 )
 
-/** An anchor that is not the tenant's, or does not exist. */
-class AnchorNotFoundException : RuntimeException("Certificate not found")
+/** An anchor that is not the tenant's or does not exist, or a signer with no active certificate: 404. */
+class CertificateNotFoundException : RuntimeException("Certificate not found")
 
 /** The status and anchor reads, inside a tenant transaction. */
 @Component
@@ -62,7 +62,7 @@ class SigningStatus(
         )
 
     /** [id]'s certificate, retired anchors included (a reader may need an older root for older signatures). */
-    fun anchor(id: UUID): Anchor = anchors.find(id) ?: throw AnchorNotFoundException()
+    fun anchor(id: UUID): Anchor = anchors.find(id) ?: throw CertificateNotFoundException()
 }
 
 /** `GET /signatures/status` and the anchor's certificate (design §3), for every signed-in user of the tenant. */

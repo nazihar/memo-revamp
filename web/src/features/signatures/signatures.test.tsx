@@ -28,6 +28,7 @@ import {
   server,
   sessionHandler,
   signedInSession,
+  mySigningCertificateHandler,
   signingStatusHandler,
 } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute, renderWithProviders } from '@/test/render'
@@ -287,6 +288,15 @@ describe('signing the minutes (Phase 5 E06 T5, flow S1)', () => {
       return [signedBoth()]
     })
     server.use(
+      mySigningCertificateHandler({
+        subject: 'CN=Dr F. Karim,O=memo Test Bank — NOT FOR PRODUCTION',
+        issuer: 'CN=memo Test Issuing CA — NOT FOR PRODUCTION',
+        serial: '1a2b',
+        notBefore: '2026-12-20T00:00:00Z',
+        notAfter: '2028-12-20T00:00:00Z',
+        test: true,
+        sha256: `9f8e7d6c${'0'.repeat(56)}`,
+      }),
       http.post(`${API}/signatures/requests/q1/sign`, async ({ request: r }) => {
         await sent(posts, 'sign', r)
         if (!steppedUp) return HttpResponse.json(STEP_UP, { status: 401 })
@@ -319,6 +329,14 @@ describe('signing the minutes (Phase 5 E06 T5, flow S1)', () => {
       'You are signing version 1 of the minutes record (24 pages, fingerprint c21b 3fa9).',
     )
     expect(within(dialog).getByRole('button', { name: 'Read the record' })).toBeInTheDocument()
+    // The signer's own certificate (E06 T6): subject, issuer, valid until, the start of its fingerprint; a test one says so.
+    const mine = await within(dialog).findByRole('region', { name: /Your signing certificate/ })
+    expect(mine).toHaveTextContent('Test certificate')
+    expect(mine).toHaveTextContent('CertificateCN=Dr F. Karim,O=memo Test Bank — NOT FOR PRODUCTION')
+    expect(mine).toHaveTextContent('Issued byCN=memo Test Issuing CA — NOT FOR PRODUCTION')
+    expect(mine).toHaveTextContent('Valid untilDec 20, 2028')
+    expect(mine).toHaveTextContent('Fingerprint9f8e 7d6c')
+    await expectNoA11yViolations(dialog)
     await user.click(within(dialog).getByRole('button', { name: 'Sign' }))
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
     await user.type(await within(stepUp).findByLabelText('Code'), '123456')
@@ -366,6 +384,8 @@ describe('signing the minutes (Phase 5 E06 T5, flow S1)', () => {
       await within(dialog).findByText('You have no signing certificate. Ask your administrator.'),
     ).toBeInTheDocument()
     expect(posts).toHaveLength(2)
+    // No certificate (404): the dialog shows no certificate part.
+    expect(within(dialog).queryByRole('region', { name: /Your signing certificate/ })).not.toBeInTheDocument()
   }, 30_000)
 
   it('is absent when signing is off; a redacted copy says the full record is signed and the copy is not', async () => {

@@ -162,6 +162,10 @@ export const sg = defineMessages({
   rowCertificate: { id: 'signatures.row.certificate', defaultMessage: 'Certificate' },
   rowIssuer: { id: 'signatures.row.issuer', defaultMessage: 'Issued by' },
   rowFingerprint: { id: 'signatures.row.fingerprint', defaultMessage: 'Fingerprint' },
+  rowValidUntil: { id: 'signatures.row.validUntil', defaultMessage: 'Valid until' },
+  // The sign dialog: the signer's own certificate (E06 T6)
+  myCertificate: { id: 'signatures.myCertificate', defaultMessage: 'Your signing certificate' },
+  testCertificate: { id: 'signatures.testCertificate', defaultMessage: 'Test certificate' },
   rowLevel: { id: 'signatures.row.level', defaultMessage: 'Level' },
   rowRevocation: { id: 'signatures.row.revocation', defaultMessage: 'Revocation' },
   rowStatus: { id: 'signatures.row.status', defaultMessage: 'Status' },

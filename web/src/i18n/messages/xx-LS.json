@@ -79204,6 +79204,12 @@
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "signatures.myCertificate": [
+    {
+      "type": 0,
+      "value": "Your signing certificateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "signatures.name": [
     {
       "type": 0,
@@ -79520,6 +79526,12 @@
       "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "signatures.row.validUntil": [
+    {
+      "type": 0,
+      "value": "Valid untilSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "signatures.searchPeople": [
     {
       "type": 0,
@@ -79744,6 +79756,12 @@
     {
       "type": 0,
       "value": "A newer version replaced this one, and the signatures were asked for again on it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.testCertificate": [
+    {
+      "type": 0,
+      "value": "Test certificateSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "signatures.testLine": [

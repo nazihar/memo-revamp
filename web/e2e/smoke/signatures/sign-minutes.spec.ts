@@ -74,6 +74,10 @@ test.describe('the chair signs the minutes', () => {
       await sign.click()
       const dialog = page.getByRole('dialog', { name: 'Sign the minutes record' })
       await expect(dialog).toContainText(/You are signing version \d+ of the minutes record \(\d+ pages?, fingerprint/)
+      // The chair's own certificate (E06 T6, `GET /me/signing-certificate`): the demo's test certificate.
+      const mine = dialog.getByRole('region', { name: /Your signing certificate/ })
+      await expect(mine).toContainText('Test certificate')
+      await expect(mine).toContainText('NOT FOR PRODUCTION')
       await app.checkA11y()
       await dialog.getByRole('button', { name: 'Sign', exact: true }).click()
       const fully = card.getByText('The minutes are fully signed.')

@@ -381,7 +381,10 @@ object PaperSurfaceRegistry {
             listOf(
                 "GET /api/v1/signatures/status",
                 "GET /api/v1/signatures/anchors/{id}/certificate",
-            ).associateWith { "signing's status and trust anchors (E06 T2): the installation's, no meeting data" }
+            ).associateWith { "signing's status and trust anchors (E06 T2): the installation's, no meeting data" } +
+            listOf(
+                "GET /api/v1/me/signing-certificate",
+            ).associateWith { "the signer's own certificate (E06 T6): their name and certificate, no meeting data" }
 
     /** Every endpoint registered here: the surfaces, the officers', the forum module's and the memo search's. */
     val registered: Set<String> get() = endpoints.keys + officersOnly.keys + forum.keys + search.keys + signatures.keys

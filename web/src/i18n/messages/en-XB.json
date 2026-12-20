@@ -138256,6 +138256,20 @@
       "value": "‬"
     }
   ],
+  "signatures.myCertificate": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ sıƃuıuƃ ɔǝɹʇıɟıɔɐʇǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "signatures.name": [
     {
       "type": 0,
@@ -138968,6 +138982,20 @@
       "value": "‬"
     }
   ],
+  "signatures.row.validUntil": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ʌɐʅıp nuʇıʅ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "signatures.searchPeople": [
     {
       "type": 0,
@@ -139388,6 +139416,20 @@
     {
       "type": 0,
       "value": "∀ uǝʍǝɹ ʌǝɹsıou ɹǝdʅɐɔǝp ʇɥıs ouǝ, ɐup ʇɥǝ sıƃuɐʇnɹǝs ʍǝɹǝ ɐsʞǝp ɟoɹ ɐƃɐıu ou ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "signatures.testCertificate": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ǝsʇ ɔǝɹʇıɟıɔɐʇǝ"
     },
     {
       "type": 0,

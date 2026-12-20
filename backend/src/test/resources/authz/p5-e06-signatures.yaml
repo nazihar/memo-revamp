@@ -26,6 +26,9 @@ endpoints:
     headers: { Idempotency-Key: "{random}", If-Match: "\"0\"" }
   # My slots of open requests: every signed-in user, their own only.
   - { endpoint: "GET /api/v1/me/signatures", rule: signedIn }
+  # T6: my own active signing certificate (never the key): every signed-in user, their own only; 404 when they have none
+  # or signing is off (the matrix runs with `none`). SignatureStatusIT reads a real one.
+  - { endpoint: "GET /api/v1/me/signing-certificate", rule: signedIn }
   # T4: a slot's signer signs (step-up in the approval window); a manager names the signer of an open slot; a reader asks
   # for a check (rate-limited) and reads the document. Random ids: 404 to everyone allowed through.
   - endpoint: "POST /api/v1/signatures/requests/{id}/sign"

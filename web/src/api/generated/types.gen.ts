@@ -3816,6 +3816,16 @@ export type MySignaturesPage = {
     nextCursor?: string | null;
 };
 
+export type MySigningCertificateView = {
+    issuer: string;
+    notAfter: string;
+    notBefore: string;
+    serial: string;
+    sha256: string;
+    subject: string;
+    test: boolean;
+};
+
 export type NameSignerRequest = {
     userId: string;
 };
@@ -11236,6 +11246,22 @@ export type ListMySignaturesResponses = {
 };
 
 export type ListMySignaturesResponse = ListMySignaturesResponses[keyof ListMySignaturesResponses];
+
+export type GetMySigningCertificateData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/signing-certificate';
+};
+
+export type GetMySigningCertificateResponses = {
+    /**
+     * OK
+     */
+    200: MySigningCertificateView;
+};
+
+export type GetMySigningCertificateResponse = GetMySigningCertificateResponses[keyof GetMySigningCertificateResponses];
 
 export type GetWatchSettingsData = {
     body?: never;

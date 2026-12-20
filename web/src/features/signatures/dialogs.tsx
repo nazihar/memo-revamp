@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Download, FileSignature, ShieldCheck } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
-import { listForumMembersOptions } from '@/api/generated/@tanstack/react-query.gen'
+import { getMySigningCertificateOptions, listForumMembersOptions } from '@/api/generated/@tanstack/react-query.gen'
 import {
   cancelSignatureRequest,
   checkSignatureRequest,
@@ -93,7 +93,41 @@ export function SignedViewer({
 }
 
 /**
- * Sign (flow S1): what is signed (the version, its pages and the start of its fingerprint), how, and Read the record;
+ * The signer's own certificate (`GET /me/signing-certificate`, the lead with E06 T6): its subject, issuer, validity and
+ * the start of its fingerprint. Nothing when they have none (404): the card already says why they cannot sign.
+ */
+function MyCertificate() {
+  const intl = useIntl()
+  const mine = useQuery({ ...getMySigningCertificateOptions(), retry: false, staleTime: 5 * 60_000 })
+  const c = mine.data
+  if (!c) return null
+  return (
+    <section aria-labelledby="my-certificate" className="flex flex-col gap-2 text-sm">
+      <h3 id="my-certificate" className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+        {intl.formatMessage(sg.myCertificate)}
+        {c.test ? <Badge tone="neutral">{intl.formatMessage(sg.testCertificate)}</Badge> : null}
+      </h3>
+      <dl className="flex flex-col divide-y divide-border/60">
+        <Row label={intl.formatMessage(sg.rowCertificate)}>
+          <span dir="ltr">{c.subject}</span>
+        </Row>
+        <Row label={intl.formatMessage(sg.rowIssuer)}>
+          <span dir="ltr">{c.issuer}</span>
+        </Row>
+        <Row label={intl.formatMessage(sg.rowValidUntil)}>{intl.formatDate(c.notAfter, { dateStyle: 'medium' })}</Row>
+        <Row label={intl.formatMessage(sg.rowFingerprint)}>
+          <span dir="ltr" className="font-mono text-xs">
+            {shortFingerprint(c.sha256)}
+          </span>
+        </Row>
+      </dl>
+    </section>
+  )
+}
+
+/**
+ * Sign (flow S1): what is signed (the version, its pages and the start of its fingerprint), how, the signer's own
+ * certificate, and Read the record;
  * Sign sends `expectedHeadSha256` and `If-Match`, through the step-up when the server asks for it. The 202 leaves the
  * slot APPLYING: the card follows it until it is signed or failed.
  */
@@ -157,6 +191,7 @@ export function SignDialog({
     >
       <p className="text-base">{intl.formatMessage(sg.signHow)}</p>
       {test ? <p className="text-base text-muted-foreground">{intl.formatMessage(sg.testLine)}</p> : null}
+      <MyCertificate />
       <div>
         <Button variant="link" className="text-base" onClick={onRead}>
           {intl.formatMessage(record ? sg.readRecord : sg.readExtract)}

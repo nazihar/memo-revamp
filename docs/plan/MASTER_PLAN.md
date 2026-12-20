@@ -219,7 +219,7 @@ Milestones:
 - **M5 — Enterprise-ready / certification evidence** (end of Phase 7)
 
 Sequencing rules:
-- Phase 1 is split: **1a (minimum core)** must finish before Phase 2 starts; **1b (enterprise identity & org)** runs in parallel with Phase 2 and must finish before Phase 3 exits.
+- Phase 1 is split: **1a (minimum core)** must finish before Phase 2 starts. **1b (enterprise identity & org)** is built with Phase 7 (the owner, 2026-12-20; before that it was to finish before Phase 3 exits). Until then the product signs in with its own accounts, TOTP and step-up (1a), document keys stay on the software key provider (ADR-0028), and there is no break-glass flow, so no operator support access to tenant data at all. If Phase 6a starts before Phase 7, 1b's mobile token issuer comes forward with it.
 - Phase 6a (mobile approver) starts once Phase 3's memo APIs are stable; Phase 6b (mobile director) starts once Phase 5's book, annotation and voting APIs are stable.
 - Phase 7 work needed for the M1 pilot (packaging, backups, monitoring, security verification) is pulled forward into Phases 0–3 in minimal form; Phase 7 repeats verification for the whole product.
 
@@ -294,7 +294,7 @@ Sequencing rules:
 
 ---
 
-### Phase 1b — Enterprise identity and organization (runs in parallel with Phase 2)
+### Phase 1b — Enterprise identity and organization (built with Phase 7)
 
 **Goal:** Everything a bank's IT and security teams require from identity and organization management before go-live.
 
@@ -531,6 +531,7 @@ Minimal memo screens (create, inbox, memo view with history grouped by round) ar
 **Scope**
 - **Packaging:** hardened Helm chart; Docker Compose profile for small on-prem; air-gapped install bundle; version upgrade path with zero-downtime migrations; configuration reference.
 - **Operations:** backup/restore tooling and drills; DR runbooks; HA guidance for PostgreSQL, SeaweedFS and ONLYOFFICE; capacity planning guide; observability dashboards and alerts.
+- **Phase 1b, enterprise identity and organization** (moved here by the owner, 2026-12-20): its whole scope and exit criteria, built before this phase's verification so the pen test and the ASVS report cover it.
 - **Identity at scale:** SCIM 2.0 provisioning (RFC 7643/7644), extending the Phase 1b group mapping and HR sync.
 - **Keys:** BYOK / customer HSM via PKCS#11; key rotation runbooks; crypto-shredding on offboarding.
 - **Records management:** retention schedules, legal hold, disposition with approvals, eDiscovery export (with chain-of-custody manifest).
@@ -593,17 +594,16 @@ gantt
   Phase 3 Memo + security gate (M1):p3, after p2, 75d
   Phase 4 Meetings (M2)            :p4, after p3, 60d
   Phase 5 Board-grade (M3)         :p5, after p4, 75d
-  section Parallel
-  Phase 1b Enterprise identity     :p1b, after p1a, 70d
   section Mobile
   Phase 6a Approver app (M4a)      :p6a, after p3, 60d
   Phase 6b Director app (M4b)      :p6b, after p5, 75d
   section Enterprise
+  Phase 1b Enterprise identity     :p1b, after p5, 70d
   Phase 7 Enterprise (M5)          :p7, after p5, 60d
   Phase 8 Intelligence             :p8, after p7, 60d
 ```
 
-Durations are placeholders for planning conversations, not commitments; the agent refines them in each phase's `tasks.md`. Phase 1b must finish before Phase 3 exits. Phase 6b can start on the shared KMP core built in 6a.
+Durations are placeholders for planning conversations, not commitments; the agent refines them in each phase's `tasks.md`. Phase 1b is built with Phase 7 (the owner, 2026-12-20). Phase 6b can start on the shared KMP core built in 6a.
 
 ---
 

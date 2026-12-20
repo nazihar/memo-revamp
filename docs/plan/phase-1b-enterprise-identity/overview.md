@@ -2,9 +2,9 @@
 
 > Level-1 plan (see `AGENTS.md §5`). It splits the phase into epics, fixes their order and dependencies, lists the phase-level research and ADRs, and maps the exit criteria to epics. Each epic gets its own detailed plan (`epic-<NN>-<slug>/`: research, ADRs, design, threat model, tasks, test plan) just before it starts.
 >
-> **Status:** written 2026-11-17; waiting for the owner's approval (§10).
+> **Status:** written 2026-11-17; not approved. **Moved to Phase 7 by the owner on 2026-12-20:** 1b is built with Phase 7 (enterprise readiness), not before Phase 3 exits. Q1–Q5 (§9) are asked again when Phase 7 starts, and the research is checked again then. If Phase 6a starts before Phase 7, E03 (the mobile token issuer) comes forward with it.
 >
-> **Where 1b sits:** after Phase 3 E06 and before Phase 3 E07 (Phase 3 Q4, 2026-11-14), so the M1 pen test and ASVS verification in Phase 3 E07 cover everything built here. The master plan's heading still says 1b "runs in parallel with Phase 2"; the binding rule is that 1b finishes before Phase 3 exits (`MASTER_PLAN.md §7`, sequencing rules).
+> **Where 1b sits:** after Phase 3 E06 and before Phase 3 E07 (Phase 3 Q4, 2026-11-14), so the M1 pen test and ASVS verification in Phase 3 E07 cover everything built here. The master plan's heading still says 1b "runs in parallel with Phase 2"; the binding rule is that 1b finishes before Phase 3 exits (`MASTER_PLAN.md §7`, sequencing rules). *(Replaced on 2026-12-20: see Status.)*
 
 ---
 
@@ -299,7 +299,7 @@ Numbers are assigned when written, starting at ADR-0056. Each one uses MADR.
 
 | Item | By | Date | Notes |
 |---|---|---|---|
-| Phase 1b overview | | | |
+| Phase 1b overview | Product owner (aradnazihar) | 2026-12-20 | Not approved; moved to Phase 7. Q1–Q5 are asked again when Phase 7 starts. |
 
 ### Answers to open questions
 | Q | Date | Answer |

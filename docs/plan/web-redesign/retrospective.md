@@ -1,10 +1,10 @@
-# Web redesign — retrospective (E01–E11 built 2026-12-07; the exit waits on the owner's walkthrough)
+# Web redesign — retrospective (E01–E11 built 2026-12-07; closed 2026-12-20)
 
-> **Built, exit waiting on the owner's walkthrough** (overview §8, E10 decision 6). E01–E10 are merged: the plan (#269) on 2026-11-29, then #271–#378 and E10's close (#384). **E11, the last epic, is built** (2026-12-07): the plan #379, lane A #380 (the API), lane B #381 (the first page under P5) and lane C #387 (the screens and the close); see "E11" below.
+> **Closed on 2026-12-20**, after the owner's walkthrough (overview §8, E10 decision 6). E01–E10 are merged: the plan (#269) on 2026-11-29, then #271–#378 and E10's close (#384). **E11, the last epic, is built** (2026-12-07): the plan #379, lane A #380 (the API), lane B #381 (the first page under P5) and lane C #387 (the screens and the close); see "E11" below.
 >
 > **Since E11:** NFR P5 is met and the runs after #387 are green ("E11's master-only runs and dev" below), so criterion 5 is met. #387's own merge failed `ci` on a test race, fixed by #389; dev needed one test fix (the runs PR).
 >
-> Five exit criteria are met; `master` and dev are green after E11 ("E11's master-only runs and dev" below). The sixth, "the design is checked with people", has its agent's half done (the docs, the demo script, this retrospective and the walkthrough's checklist) and waits for the owner's one sitting on dev (`epic-10-close-out/ux-review.md`, about 70 minutes). NFR P5 is met since E11 (criterion 5).
+> All six exit criteria are met; `master` and dev are green after E11 ("E11's master-only runs and dev" below). The sixth, "the design is checked with people", is met: the agent's half (the docs, the demo script, this retrospective and the walkthrough's checklist) and the owner's sitting on dev (`epic-10-close-out/ux-review.md`), reported done on 2026-12-20. NFR P5 is met since E11 (criterion 5).
 
 ## Exit status (overview §8)
 
@@ -15,7 +15,7 @@
 | 3 | **The CSP and accessibility hold** | **Met** | The CSP is unchanged (`style-src 'self'`, ADR-0021; Base UI under it, ADR-0071). The gallery's every-modal page passes the CSP fixture and axe (`primitives.spec`, in CI). <br>**E10 T2's sweep** (`app-sweep.spec`, #377) opens every one of the 68 pages (`e2e/routes.ts`, a unit test fails on a route file not listed) at 390 px light English and 1440 px dark Arabic: axe with no serious or critical violation, no CSP violation, `dir="rtl"` in Arabic, the theme applied, one `h1`, no sideways scroll. The keyboard and 400 % pass covers the 18 pages no epic's close had tabbed through. <br>Each screen epic's close did the same for its own pages (E04 T14, E05 T20, E06 T10, E07 T12, E08 T5, E09 T13). <br>`E2E_FULL_MATRIX=1` over `admin-pages` and `committee-pages` ran once (E10 T2): every page in every look and width passed; the 12 failures were the local stack's (no ClamAV for 10 uploads, an old database for 2), and the PR stage runs those. |
 | 4 | **API 1–13 and X1–X12 are built** | **Met** | NOTES' API items 1–13 and the X1–X14 list name the task and PR of each (E10 T4, #373). Each is in OpenAPI, the client is regenerated, and each has its authorisation-matrix, RLS and performance tests in the epic that built it. X11 is limited to the labels an entry carries and X13 waits (overview Q5); X14 (single sign-on and passkeys) is Phase 1b's. |
 | 5 | **CI and dev are green** | **Met, with NFR P5 (E11)** | `ci`, `deploy-dev`, the nightly and `load` on `master`: "Master-only workflows" below. Every journey against dev: "Dev" below. The visual baselines are on the new design: every visual spec re-rendered by its epic's close, E10 T3 added 30 shots (the meeting's Attendance and Invitations tabs, Administration's Overview, Users, Security and Open tasks) and re-rendered 14 on purpose (#377). <br>**NFR P5 is met since E11** (#381, #387): 225,797 bytes on `/`, 203,804 on `/login`, 237,498 on Home and 241,082 on Home with the secretary's card, by Lighthouse's count, against 256,000; the nightly's budget is 256,000 again. The runs on `master` and against dev after #387 are green: "E11's master-only runs and dev". |
-| 6 | **The design is checked with people** | **Not yet: waiting on the owner** | **Done:** the design docs (overview §4, NOTES, IMPROVEMENTS, `log/boards.md`), the 14 runbooks whose screens changed, the demo script `epic-10-close-out/demo.md` and the walkthrough's checklist `ux-review.md` (E10 T4, #373); this retrospective. **Waiting:** the owner's sitting on dev: Part 1, Phase 4's committee cycle on the new screens (signs off Phase 4's exit criterion 3), and Part 2, the four redesign tasks W1–W4 (E10 decision 3). |
+| 6 | **The design is checked with people** | **Met (2026-12-20)** | **Done:** the design docs (overview §4, NOTES, IMPROVEMENTS, `log/boards.md`), the 14 runbooks whose screens changed, the demo script `epic-10-close-out/demo.md` and the walkthrough's checklist `ux-review.md` (E10 T4, #373); this retrospective. **Done (2026-12-20):** the owner's sitting on dev: Part 1, Phase 4's committee cycle on the new screens (signs off Phase 4's exit criterion 3), and Part 2, the four redesign tasks W1–W4 (E10 decision 3). |
 
 ## E11, improvements that need new API (2026-12-06 to 2026-12-07)
 
@@ -142,10 +142,10 @@ The two measures differ by the headers (about 0.9 KB a script) and the chunking:
 ## Carried
 
 - **Owner:**
-  - the walkthrough on dev (`epic-10-close-out/ux-review.md`): Part 1 signs off Phase 4's exit criterion 3, Part 2 the redesign's criterion 6; the findings are then triaged into E11 or the backlog;
+  - ~~the walkthrough on dev~~ done 2026-12-20 (`epic-10-close-out/ux-review.md`): Phase 4's exit criterion 3 and the redesign's criterion 6 are met; the findings are in its table;
   - the screen-reader passes by a person and E05 T9's run in real calendar clients (Phase 4's carried items).
 - **E11:** built (above); its master-only runs and the dev journeys after #387 are green.
-- **Phase 1b:** single sign-on and passkeys on the sign-in screens (X14, E01–E02); break-glass, export, offboarding and the rest of the console (E07–E09).
+- **Phase 1b (moved to Phase 7 on 2026-12-20):** single sign-on and passkeys on the sign-in screens (X14, E01–E02); break-glass, export, offboarding and the rest of the console (E07–E09).
 - **Follow-ups:**
   - long words in flex and grid items: the committee and committee-type headers, the agenda's headings and the decision register's links need `min-w-0` (E10 T2);
   - more e2e shards, or more workers a shard, for the 6-minute aim (#374);

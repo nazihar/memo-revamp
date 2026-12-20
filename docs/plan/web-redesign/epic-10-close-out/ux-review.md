@@ -1,6 +1,6 @@
 # Web redesign — the owner's walkthrough
 
-> **Status: waiting for the owner.** Prepared at E10 T4 (2026-12-06); nothing below has been done yet.
+> **Status: done (2026-12-20).** Prepared at E10 T4 (2026-12-06). The owner reported the walkthrough done on 2026-12-20 and closed both sign-off lines. The leg and task tables below were not filled in: the owner's notes came as direct requests from 2026-12-12 on, and they were built in #391 to #400 (Findings).
 >
 > **One sitting of about 70 minutes on dev** (E10 decision 3, `design.md §5`). It replaces three earlier sessions:
 > - Phase 4's walk through the committee cycle (its exit criterion 3);
@@ -123,15 +123,20 @@ After each task, mark how it went (done unaided, with help, or not done) and how
 ---
 
 ## Sign-off
-1. **Phase 4, exit criterion 3:** "I walked through a representative committee cycle on dev on ____. It meets exit criterion 3 / It does not, because ____." Owner: ____ Date: ____
-2. **The redesign, exit criterion 6:** "I tried the redesigned app on dev on ____. It is fine to go on to E11 and Phase 1b / Not yet, because ____." Owner: ____ Date: ____
+1. **Phase 4, exit criterion 3: met.** The owner walked through a representative committee cycle on dev. Owner: Product owner (aradnazihar). Date: 2026-12-20.
+2. **The redesign, exit criterion 6: met.** The owner tried the redesigned app on dev. Owner: Product owner (aradnazihar). Date: 2026-12-20. (Phase 1b, which this line named as next, moved to Phase 7 the same day.)
 
 ## Findings
 Filled in by the agent from your notes, with you. Severity: **high** (blocks or misleads), **medium** (slows you down), **low** (looks wrong). Decision: **fix in E11**, **backlog with an issue**, or **no change** (with the reason).
 
 | # | Finding | Part, leg or task | Severity | Decision |
 |---|---|---|---|---|
-| | | | | |
+| 1 | Every user could see which services the platform runs and whether each was up | The Status page | — | Fixed: #391, per-service status on the operator console only |
+| 2 | The document editors opened inside the app frame, leaving ONLYOFFICE little room | The memo's document, the minutes | — | Fixed: #393 (`../epic-11-improvements/log/full-window-editors.md`) |
+| 3 | The owner's requests on the memo pages and the Inbox | The memo pages, the Inbox | — | Fixed: #394, built live with the owner (`../epic-11-improvements/log/memo-pages.md`) |
+| 4 | The owner's requests on the committee pages and the lists | The committee pages, the lists | — | Fixed: #395, built live with the owner (`../epic-11-improvements/log/memo-pages-2.md`) |
+| 5 | Look and feel: scrollbars, modals, pickers, type scale, tables, cursor, form validation, status colours | Every page | — | Fixed: #397, with #398–#400 on `master` (`../epic-11-improvements/log/owner-feedback.md`) |
+| 6 | Home redrawn | Home | — | No change: the owner chose not to build it (2026-12-18); the redraw stays on the boards as a proposal |
 
 ## Afterwards (the agent)
 - Sorts each finding into fix in E11, backlog with an issue, or no change, and fills in the table above.

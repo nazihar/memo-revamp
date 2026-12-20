@@ -1,8 +1,8 @@
-# Phase 4 — retrospective (built 2026-11-28; exit waiting on the owner's walkthrough)
+# Phase 4 — retrospective (built 2026-11-28; closed 2026-12-20)
 
-> **Built, exit waiting on the owner's walkthrough** (recorded in `overview.md §10`). All eight epics are merged (PRs #148–#263), and so is #264 (position steps follow dated holder changes, the decision form's focus race and the cycle journey's end-date locator). The close-out fixes #265 and #266 are open for review. `ci` and `deploy-dev` are green on `master`. The master-only workflows were run by hand on 2026-11-28 (below), and their failures were fixed in #266.
+> **Closed on 2026-12-20**, after the owner's walkthrough (recorded in `overview.md §10`). Built on 2026-11-28. All eight epics are merged (PRs #148–#263), and so is #264 (position steps follow dated holder changes, the decision form's focus race and the cycle journey's end-date locator). The close-out fixes #265 and #266 are open for review. `ci` and `deploy-dev` are green on `master`. The master-only workflows were run by hand on 2026-11-28 (below), and their failures were fixed in #266.
 >
-> Two exit criteria are met. The third, "the pilot runs a real committee cycle", stands for a representative cycle on dev walked through by the owner (overview §5, A1). The agent's half of it is done: `committee-cycle.spec` passes against dev. The owner's walk is not yet done, so the phase is not closed. Next is Phase 1b (Phase 4 Q2), whose overview (#141) waits for approval.
+> All three exit criteria are met. The third, "the pilot runs a real committee cycle", stands for a representative cycle on dev walked through by the owner (overview §5, A1). The agent's half of it is done: `committee-cycle.spec` passes against dev. The owner's walk is done (2026-12-20, on the redesigned screens: `../web-redesign/epic-10-close-out/ux-review.md`), so the phase is closed. Phase 1b, next under Phase 4 Q2, moved to Phase 7 on 2026-12-20.
 
 ## Exit status (MASTER_PLAN Phase 4 exit criteria, overview §5)
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | **An escalated memo becomes an agenda item, then a resolution with a number, then action items, then a follow-up memo, all linked and auditable** | **Met.** Merged, in CI and against dev. | **`committee-cycle.spec`** goes through the screens only, in fifteen legs (E08 T8, #261): <br>• a credit memo of BDT 25 million waits for the Management Credit Committee; the secretary accepts it; the agenda is built with the chair's agreement to the late paper and published; <br>• replies; the vice-chair declares and steps out; attendance and quorum; <br>• a decision with a condition and named dissent; MCC/…/nnn numbered at "held"; the memo moves on with the number on its note sheet; <br>• minutes approved by circulation; <br>• an action owned by the position Chief Financial Officer; its holder raises a follow-up memo, which is approved; the secretary verifies the action; <br>• the register finds the row by both numbers, and the oversight auditor reads it; the register is exported. <br>It runs on every PR (smoke stack) and passed **against dev on 2026-11-28 in 1.3 minutes** (dev at 21786192). **`CommitteeCycleIT`** walks every link both ways, checks each step's audit entry and who took it, and verifies the tenant's audit chain from its first entry to its head (`Audit.assertChainValid`). |
 | **Recusal is enforced server-side (proved by authorisation tests), including in search and notifications** | **Met.** Merged, on every PR. | E04 built the rule (ADR-0062) on one hook (ADR-0061) and every later epic added its surfaces. <br>• **Matrix files** `p4-e0*-*.yaml` have a Recused column (`AuthzMatrixCoverageTest`). <br>• **The recusal leak suite** (TESTING_STRATEGY §12): `RecusalLeakIT` (fixtures and probes for minutes and actions), `RecusalMailIT`, `PaperLeakIT` with its surface registry meta-test, `RegisterLeakIT`, `AnalyticsLeakIT` (differential), `MinutesRedactionIT`, `AlternateRecusalIT`, `RecusalNarrowsProperties`, `DecisionRegisterEquivalenceProperties`. <br>• **Surfaces covered:** the agenda and its revisions, "what changed", previews, paper content and files, notifications (in app and email), My meetings, consent, declarations and their registers, late requests, invitations and `.ics`, quorum, decisions, resolutions, minutes and copies, extracts, actions, the tracker, the action taken report, the decision register (search and exports), analytics, the audit and the forum queue. Every placeholder probe was replaced. |
-| **The pilot runs at least one real committee cycle on the platform** | **Not yet: waiting on the owner.** | There is no pilot (Phase 3 Q2, overview §9 A1), so this stands for a representative cycle on dev with the demo committees, walked through by the owner. <br>**Ready:** <br>• the demo script `demo.md` (E08 T9); <br>• the owner's checklist and sign-off in `epic-08-register-analytics-close/ux-review.md`, "Owner walkthrough of the committee cycle"; <br>• the cycle seeded on dev: the E05–E07 seeds plus a year of history ("Demo committee history seeded: 15 meetings" in the dev backend log after #261 deployed); <br>• the exit journey green against dev. <br>**Carried:** the owner's walk itself. A customer's real cycle is carried until there is one. |
+| **The pilot runs at least one real committee cycle on the platform** | **Met (2026-12-20)** for a representative cycle walked by the owner on dev; a customer's real cycle is carried. | There is no pilot (Phase 3 Q2, overview §9 A1), so this stands for a representative cycle on dev with the demo committees, walked through by the owner. <br>**Ready:** <br>• the demo script `demo.md` (E08 T9); <br>• the owner's checklist and sign-off in `epic-08-register-analytics-close/ux-review.md`, "Owner walkthrough of the committee cycle"; <br>• the cycle seeded on dev: the E05–E07 seeds plus a year of history ("Demo committee history seeded: 15 meetings" in the dev backend log after #261 deployed); <br>• the exit journey green against dev. <br>**Done:** the owner's walk, on the redesigned screens (2026-12-20). A customer's real cycle is carried until there is one. |
 
 ## Phase 4 special tests (TESTING_STRATEGY §12, overview §5)
 
@@ -37,7 +37,7 @@
   - Owner reviews before build:
     - the screen flows for E01 (J–L), E02/E03 (M, N–R) and E06 (AA–AI) went to the owner before build;
     - the others were recorded under the delegated gate.
-  - **The moderated usability walkthrough of the committee cycle is carried.** Its plan, thirteen tasks and success criteria are in E08 `ux-review.md`.
+  - **The moderated usability walkthrough of the committee cycle** was held on 2026-12-20 with the redesign's walkthrough, the owner as the participant. Its plan, thirteen tasks and success criteria are in E08 `ux-review.md`.
 - **Accessibility:**
   - Automated checks: axe on every new screen and dialog in English and Arabic, and visual baselines in four variants.
   - The agent's keyboard, structure and reflow passes over the agenda builder, the meeting page, attendance, the tracker, the action page and analytics fixed defects each time.
@@ -182,10 +182,10 @@
 ## Carried
 
 - **Owner:**
-  - the committee-cycle walkthrough (exit criterion 3) and the moderated usability walkthrough (E08 `ux-review.md`);
+  - ~~the committee-cycle walkthrough (exit criterion 3) and the moderated usability walkthrough~~ done 2026-12-20 (`../web-redesign/epic-10-close-out/ux-review.md`);
   - the screen-reader passes by a person over the agenda builder, the meeting page, declarations (S–U), invitations and attendance (V, X), minutes (AA, AF), the tracker and the action page (AN, AL), and analytics (AU–AW), each with the checklist in its epic's `ux-review.md`;
   - **E05 T9:** the recorded run in real calendar clients (Outlook, Gmail, and an SMTP relay; Q5). The threat model's T4 and I8 and `CLASS:PRIVATE` wait for it;
-  - the external pen test after Phase 1b (Q2; scope in `docs/security/pen-test-scope.md`).
+  - the external pen test (Q2 put it after Phase 1b, which moved to Phase 7 on 2026-12-20; scope in `docs/security/pen-test-scope.md`).
 - **To finish the close:**
   - #265, #266 and this close to merge;
   - #266's nightly and `load` green on `master` after it merges;

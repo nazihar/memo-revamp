@@ -29,3 +29,10 @@
 ## Residual risks (accepted for Phase 5)
 - Keys are held in software and used server-side; a server compromise would expose them. These are test certificates only, and signing is off on real installs (overview A3).
 - B-B signatures carry no trusted time and no revocation proof. Extension is planned with the CA work, and must happen before the certificates expire.
+
+## As built (T6, 2026-12-20)
+- **T2:** the job serialises signers with a PostgreSQL advisory lock per request, not a row lock (the upload must not hold a transaction open); it still re-checks the head's hash (`SOURCE_CHANGED`) and the prefix.
+- **S1 and I1:** a signer must read the whole document they sign, checked again at sign time (403 `CANNOT_READ`); a secretary re-names a waiting slot whose signer can no longer read it, audited with both signers.
+- **I2:** the signer's own certificate is readable by them alone (`GET /me/signing-certificate`, certificate fields only, never the key; not audited as it is their own data).
+- **D1:** signing depends on ClamAV for now, since the signed revision is stored through the scanning upload pipeline: without clamd the slot fails `STORAGE` after its tries (availability, not integrity). The lead moves the store to the generated-files path when the lanes merge.
+- The ASVS references above are ASVS 5.0 sections; the rows are in `docs/security/asvs-checklist.md` (V2, V6, V8, V11 ×2, V13, V15, V16).

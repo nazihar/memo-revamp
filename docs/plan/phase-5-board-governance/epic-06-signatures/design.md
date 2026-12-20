@@ -2,6 +2,8 @@
 
 > Step 3 of `AGENTS.md §5`. The decisions are in ADR-0077 (and its amendments to ADR-0028, 0051 and 0066). This design covers what a builder needs and leaves the rest to the ADR.
 >
+> **As built (E06 closed in T6, 2026-12-20):** this design describes what was built; each task's changes are marked in place, and ADR-0077 is accepted with its "As built" notes. Operators' side: `docs/runbooks/signatures.md`.
+>
 > **Out of scope:**
 > - a CA, a TSA, OCSP or CRL fetching;
 > - B-T and higher, and the `extend` job;
@@ -106,7 +108,7 @@ T4 checks the slot moves in code too (`SignatureRequestRules.slotMove`, `Signatu
    - check that the head's bytes are a prefix of the output;
    - veraPDF 2u (as ADR-0053). T4: `PDFA_BROKEN` only when the source itself passes (`SignableFile.compliant`, the record's or extract's own veraPDF verdict); a source that did not pass cannot be held to it;
    - DSS's verdict on the new signature must be VALID or VALID_TEST, else `SIGNING_ERROR`;
-   - store the output as the system job: revision 1 as a new file of purpose `signature.signed-pdf` owned by the request, later revisions as new versions of that file (record storage; retention in whole years up to the source's lock date, at least one);
+   - store the output as the system job: revision 1 as a new file of purpose `signature.signed-pdf` owned by the request, later revisions as new versions of that file (record storage; retention in whole years up to the source's lock date, at least one). **Signing needs ClamAV for now** (the lead, T6): the store goes through the upload pipeline, which scans the file, so without clamd it is refused (`SCAN_UNAVAILABLE`) and the slot ends FAILED `STORAGE` after its tries. The dev VM and on-prem installs run ClamAV; `pnpm dev --core` cannot sign. When the lanes merge, the lead moves this store to the book lane's generated-files path (ADR-0029 amendment of E01), which stores system-made files without the scan;
    - in one transaction: the slot SIGNED with its evidence hash chained (below), the head moved on, DSS's result kept as a `signature_check`, `signature.applied` audited, `DocumentSigned` published; on the last slot the request COMPLETE, `signature.request.completed` audited, `SignatureRequestCompleted` published and the secretaries told (`SIGNATURE_COMPLETED`).
    - **The evidence chain** (T4): at authorisation the slot stores ADR-0051's evidence (the factors and their times, the step-up's time and age, the session hash, the client, the head signed, the certificate) and the SHA-256 of its canonical JSON (keys sorted). At SIGNED, in revision order, the hash becomes SHA-256(canonical evidence + the previous revision's hash) and `previous_evidence_sha256` is set: the order is the revisions', which the lock fixes, not the authorisations' (`SignatureApplyIT` recomputes it).
 3. **Retry and idempotency:**
@@ -183,6 +185,7 @@ interface SignerCredential {
 | `GET` (and `HEAD`) `/signatures/requests/{id}/document` | subject readers | The head revision streamed with ranges (ADR-0029), `inline` PDF, `signature.document.opened` once per session and revision |
 | `POST /signatures/requests` `{subjectKind, subjectId}` | subject managers | 201. For a record or extract made before signing was switched on, or after a cancel. Errors: 404 (not a reader); 403 `NOT_A_MANAGER`; 409 `SIGNING_OFF`, `ALREADY_OPEN`, `NOTHING_TO_SIGN` (the policy lists no roles), `NOT_READY` (not made, or an earlier record version) |
 | `POST /signatures/requests/{id}/cancel` `{reason 1–500}` | subject managers; `If-Match` | 200. Errors: 404; 403 `NOT_A_MANAGER`; 409 `NOT_OPEN`, `BUSY`; 412; 422 `reason` `LENGTH`. Audited with the reason's SHA-256 |
+| `GET /me/signing-certificate` (T6) | self | The signer's own ACTIVE certificate through the slot (`SignerCredentials`): `{subject, issuer, serial, notBefore, notAfter, test, sha256}`, never the key. 404 when they have none or signing is off. Not audited (the user's own data). The sign dialog shows it |
 | `GET /me/signatures?state=WAITING&cursor&limit` | self | My slots of open requests: `{requestId, slotId, role, subject{kind, id, label}, meetingId, openedAt}`; keyset on the slot's (`created_at`, `id`), oldest first. T3: the slots named for me only; an open SECRETARY slot is not listed (the notice and the request view offer it) |
 
 **Who is who** (the `minutes` SPI answers):
@@ -204,7 +207,7 @@ Roles across: Chair (the confirmer), Vice-chair, Secretary, **recused Secretary*
 | sign | the named signer, or a slot's eligible secretary, who reads the whole document now | everyone else 403 (404 if neither a reader nor a slot holder); a named signer who no longer reads it 403 `CANNOT_READ` |
 | name a signer (T4) | unrecused Secretary, `forums.manage` | as open and cancel |
 | open, cancel | unrecused Secretary, `forums.manage` | Chair 403, Member 403, recused Secretary 404 |
-| `/me/signatures` | self only | another person's slots are never listed |
+| `/me/signatures`, `/me/signing-certificate` (T6) | self only | another person's slots or certificate are never given |
 
 ### 4.2 Audit events (ids, hashes and codes only; never titles)
 
@@ -267,7 +270,7 @@ The status endpoint drives every surface: **when signing is off, none of this ap
   1. The notification "Minutes of <committee> are ready for your signature" opens the minutes page (APPROVED).
   2. The new **Signatures** card under the record shows one row per slot: role, name, then "Signed 12 Dec 2026, 14:05" (the claimed time), "Waiting", "Signing…" or "Signing failed".
   3. A test install shows a line: "Signed with test certificates. Not valid outside this demo."
-  4. **Sign the minutes** opens a dialog: "You are signing version 1 of the minutes record (24 pages, fingerprint 3fa9 c21b).", then how signing works and, on a test install, the test line. It has a link **Read the record** (it closes the dialog and opens the document viewer) and the buttons **Sign** and **Cancel**. As built (T5), the dialog does not show the signer's own certificate: no endpoint gives it to the signer, and the details sheet shows each signed slot's certificate.
+  4. **Sign the minutes** opens a dialog: "You are signing version 1 of the minutes record (24 pages, fingerprint 3fa9 c21b).", then how signing works and, on a test install, the test line. It has a link **Read the record** (it closes the dialog and opens the document viewer) and the buttons **Sign** and **Cancel**. T6 (the lead's decision on T5's question): the dialog shows **Your signing certificate** (subject, issuer, valid until, the start of its fingerprint, and "Test certificate" for a test one) from `GET /me/signing-certificate`; nothing when the signer has none (the card already says why they cannot sign).
   5. Then the step-up dialog if needed, the row turns to "Signing…" (the view is polled every 2 s for up to 60 s), then "Signed".
   6. **Errors:** "You have no signing certificate. Ask your administrator." The document changed: "The record has changed since you opened it. Read it again." A failure: **Try again**.
 - **S2 — The secretary:** signs the same way. They also get **Request signatures** (shown when a READY record or extract has no request), and **Cancel signatures** with a reason (a confirmation dialog). An unnamed WAITING slot offers **Name a signer**; a named WAITING slot offers **Change signer** (the server answers `SLOT_TAKEN` while the named signer can still read, design §1.2). The picker lists the committee's members in office (officers only for an extract); the server decides who is eligible (422 `NOT_ELIGIBLE`).

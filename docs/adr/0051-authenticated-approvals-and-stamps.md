@@ -77,7 +77,7 @@ What does a decision record, what does the stamp claim, and how is it checked?
 ## More information
 Research §B.3–§B.5, ADR-0024 (MFA and step-up), ADR-0036 (document binding and step-up on approve), ADR-0046 (attachment binding), MASTER_PLAN (digital signatures in a later phase).
 
-## Amendment — 2026-12-20 (ADR-0077, Phase 5 E06; proposed with it)
+## Amendment — 2026-12-20 (ADR-0077, Phase 5 E06; accepted with it at the close of E06)
 - **The upgrade path changes.** ADR-0053 never sealed memo records. Phase 5 adds **digital signatures** (PAdES, ADR-0077) on the approved minutes' record and on resolution extracts only, where a signing certificate exists and the install has signing switched on.
 - **Same evidence:** a signature's authorisation records this ADR's fields (authentication context, client, content hash), hash-chained per signed document.
 - **Wording:** "digital signature" is used only for a PAdES signature. Approvals, the chair's confirmation of minutes and an extract's certification stay "authenticated approvals" and keep their stamps.

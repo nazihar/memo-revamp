@@ -1,7 +1,7 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-20
-deciders: Claude (agent) under the delegated gate (Phase 5 Q1); product owner aradnazihar (CA and TSA deferred, 2026-12-20)
+deciders: Claude (agent) under the delegated gate (Phase 5 Q1); product owner aradnazihar (CA and TSA deferred, 2026-12-20); accepted at the close of E06 (T6), as built below
 ---
 
 # 0077 — Digital signatures: PAdES B-B with embedded EU DSS, one certificate slot, test certificates only, off until a CA is connected
@@ -49,7 +49,7 @@ Today's approvals are authenticated approvals (ADR-0051). Minutes are kept as a 
   - The claimed signing time is the moment the signer authorised it.
   - The signature dictionary names the signer and their role ("Signed as Chair"), never an item's title or text.
   - The field is new and invisible. DSS names it (PDFBox's next free name, `Signature1`, `Signature2`…), and the app keeps that name per signature (T1: DSS signs into a named field only when the field already exists).
-- **Order:** the signers of one document sign in any order, one revision each. The job serialises them on the request's row.
+- **Order:** the signers of one document sign in any order, one revision each. The job serialises them per request (as built: a PostgreSQL advisory lock, not the row lock first planned; see "As built").
 - **Validation:**
   - DSS validates offline. No AIA, CRL or OCSP fetching; the trust anchors are the tenant's.
   - Our validation policy is DSS's default policy as DSS ships it, with levels changed in code (`OfflineValidationPolicy`; amended in T1, which first planned a copied `validation-policy.xml`: a modified copy of an LGPL file is avoided, and a DSS upgrade brings its new defaults):
@@ -101,6 +101,21 @@ Today's approvals are authenticated approvals (ADR-0051). Minutes are kept as a 
 - Once a TSA exists, new signatures are made at B-T or higher directly.
 - The `level` column records each document's level.
 
+### As built (E06, 2026-12-20)
+The decision stands. What the build settled or changed (details in E06's `design.md` and the task logs):
+- **Build:** DSS 6.5.2 through `dss-bom` as a platform, with a component metadata rule that keeps only the BOM's own DSS constraints (its parent's management would otherwise have moved Mockito, veraPDF, SLF4J and others). Bouncy Castle 1.87 (`bcprov`, `bcpkix`, `bcutil`) for the whole app; commons-lang3 3.22.0. One JAXB (4.0.x), PDFBox 3.0.8. About +6 MiB in the boot jar; nothing of DSS runs at start.
+- **Validation policy:** no copied `validation-policy.xml` (T1): `OfflineValidationPolicy` loads DSS's shipped default and changes levels in code, as "Validation" above says.
+- **Field names:** DSS signs into a named field only when it exists, so each signature gets PDFBox's next free name (`Signature1`, `Signature2`…), which the slot keeps and validation expects; a missing expected field reads CHANGED.
+- **Tables:** `signature_trust_anchor`, `signature_credential`, `signature_request`, `signature`, `signature_check` (the module prefix `RlsMetaTest` requires; first planned as `signing_*`), in the module's own migration folder, RLS forced, guard triggers for every state move.
+- **Who signs (the lead, T3 and T5):** a signer must be able to read the exact document they sign, checked again at sign time. A chair recused from any minuted item cannot sign the full record, so the CHAIR slot goes to the first vice-chair who reads it; with nobody eligible the slot opens unnamed and a secretary names someone; a secretary may re-name a waiting slot whose signer can no longer read the document (audited `signature.slot.named` with both signers). A signed slot never changes.
+- **The job:** `signature-apply` runs outside a transaction (the upload must not hold one) under a PostgreSQL session advisory lock per request; the evidence hash is chained at SIGNED in revision order; three tries on the platform's backoff (exponential from 10 s), then FAILED with `SOURCE_CHANGED`, `PDFA_BROKEN` (only when the source itself passed veraPDF), `SIGNING_ERROR`, `STORAGE` or `NOT_OPEN`; the signer's **Try again** is a fresh authorisation.
+- **Signing needs ClamAV for now** (the lead, T6): the signed revision is stored through the upload pipeline, which scans it, so without clamd it fails `STORAGE`. The dev VM and on-prem run ClamAV; `pnpm dev --core` cannot sign. When the lanes merge, `signature-apply` moves to the generated-files path (ADR-0029 amendment of E01) that stores system-made files without the scan.
+- **Demo:** `TestPki` is reached only through the `SigningSeeding` facade (`com.memo.demo` and tests); filling a gap re-issues every demo signer under one new root and retires the earlier test anchors (validation still trusts them). `director@` (the MCC chair) has a certificate. The seeder signs the MCC minutes record and its Meghna Foods extract as `secretary@` (no BRC extract exists in the demo).
+- **API additions:** `POST …/slots/{slotId}/signer` (name or re-name a signer); the record version's `id` on `MinutesRecordResponse` (the requests' subject); `GET /me/signing-certificate`, the signer's own active certificate (subject, issuer, serial, validity, test, fingerprint; never the key; 404 when none or signing is off; not audited), shown in the sign dialog.
+- **The workflow `sign` step** stays refused with "Signing steps are not available yet".
+- **Measured:** a 2.2 MB, 40-page record signed end to end in about 2 s (budget 5 s); the request view and `/me/signatures` p95 about 70 ms at 10,000 slots (budget 150 ms); the 500-page case runs in the weekly `load` workflow.
+- **The reader check** (Acrobat and Edge, with and without the test root trusted) is recorded in E06's `log/T06.md`; what a machine here could not show is carried to the owner's E10 walkthrough.
+
 ### Consequences
 - Good: signing works end to end on dev and in CI with readers' checks, while real installs stay unchanged until a CA exists (risk R4).
 - Good: the record and its fixity are untouched. Signed revisions are separate, locked and append-only, and every earlier revision stays readable.
@@ -116,7 +131,8 @@ Today's approvals are authenticated approvals (ADR-0051). Minutes are kept as a 
 - `SignatureApplyIT`: concurrency and idempotency.
 - Authorisation matrix `p5-e06-signatures.yaml`; the recusal leak suite over the new surfaces.
 - A start-up test that `software` is refused under `prod`.
-- A recorded check in Adobe Acrobat Reader and Edge with the test root trusted (close task).
+- `SignatureRequestsIT`, `SignatureReadingIT`, `SignatureConcurrencyIT`, `SignatureRlsIT`, `SignatureCrossTenantIT`, `SignatureLeakIT`, `SoftwareCredentialsIT`, `SignatureStatusIT`, `OfflineValidationIT` (no network call), `SigningTimingIT`, `SignatureArchTest`; the web's `signatures.test.tsx` and the e2e `sign-minutes.spec.ts`.
+- A recorded check in Adobe Acrobat Reader and Edge (E06 `log/T06.md`; what remains is in the owner's E10 walkthrough).
 
 ## Pros and cons of the options
 - **A1** + one process, keys never leave it, nothing to install; − jars on the app classpath. **A2** + isolation; − a new service per install, two round trips, matching parameters; the parsing risk it isolates is low because only our own PDFs are parsed.
@@ -127,5 +143,6 @@ Today's approvals are authenticated approvals (ADR-0051). Minutes are kept as a 
 ## More information
 - Research §1–§6 (sources accessed 2026-12-20).
 - Related: ADR-0028 (key provider), ADR-0036 (step-up), ADR-0051 (authenticated approvals), ADR-0053 (PDF/A records), ADR-0062 (recusal), ADR-0066 (minutes record and extracts).
-- Amended by this ADR: ADR-0028, ADR-0051, ADR-0066 (dated sections).
-- `AGENTS.md §2`'s signatures row ("internal CA (step-ca or EJBCA Community — decide by ADR)") should read "the CA is decided when the CA work starts, and may be the client's own". That is for the lead.
+- Amended by this ADR: ADR-0028, ADR-0051, ADR-0066 (dated sections, accepted with it).
+- Runbook: `docs/runbooks/signatures.md`.
+- `AGENTS.md §2`'s signatures row now says the CA is decided when the CA work starts and may be the client's own (the lead, with the plan).

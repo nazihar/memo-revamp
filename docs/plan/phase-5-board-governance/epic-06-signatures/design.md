@@ -75,6 +75,15 @@ stateDiagram-v2
 | A second slot for a person who already holds one | 409 `ALREADY_SIGNER` |
 | SIGNED → anything | Refused by the trigger |
 | Opening a second OPEN or COMPLETE request for a subject | 409 `ALREADY_OPEN` (unique index) |
+| Signing a document the signer cannot read in full now (T4) | 403 `CANNOT_READ` |
+| Naming the signer of a named or taken slot (T4) | 409 `SLOT_TAKEN` |
+
+T4 checks the slot moves in code too (`SignatureRequestRules.slotMove`, `SignatureSlotStateTest`) before the store writes them; the trigger stays the last word.
+
+**A signer reads the exact document they sign** (the lead's decision on T3's open question, 2026-12-20; built in T4):
+- **The chair slot of a full record** goes to the first of the version's approver, the chair in office and the vice-chairs who reads the full record now (an empty redaction set). A chair recused from any minuted item cannot sign it, so the slot goes to the vice-chair, as for extracts. An extract's CHAIR slot is the chair, else the first vice-chair, who reads its item; its ISSUER slot is named only when the issuer still reads it.
+- **Nobody eligible left:** the slot opens unnamed (WAITING, no signer). A subject manager names someone with `POST …/slots/{slotId}/signer` (§3): a person of the committee in office who reads the whole document (for an extract: one of its officers, the chair, a vice-chair or a secretary, who reads it; a member who reads the extract through its memo does not sign it). Anyone else is 422 `NOT_ELIGIBLE`; a person who already holds a slot is 409 `ALREADY_SIGNER`. The named signer is told (`SIGNATURE_REQUESTED`), and `signature.slot.named` is audited.
+- **Checked again at sign time,** not only at request time: a late declaration (a secretary's correction on a held meeting) can take the reading away. The view then says `mine.reason = CANNOT_READ`, the sign call is 403 `CANNOT_READ`, and the document is 404 for that person. A named slot cannot be renamed (the trigger sets `signer_id` once), so the way out is to cancel the request and ask again: the new request names the next eligible person (`SignatureReadingIT`).
 
 ### 1.3 Signing (the `signature-apply` job)
 1. **The sign call** checks, in one transaction:
@@ -82,26 +91,28 @@ stateDiagram-v2
    - the request is OPEN with the expected version;
    - `expectedHeadSha256` equals the head (the user signs what they saw);
    - the slot is the caller's or open to them (§3);
-   - the step-up is fresh;
+   - the caller reads the whole document now (403 `CANNOT_READ`, §1.2);
+   - the step-up is fresh: proven within the approval window (`SecurityLimit.APPROVAL_STEP_UP_MINUTES`, 30 minutes by default), else 401 `step-up-required`;
    - the credential is valid now, carries nonRepudiation and chains to an anchor.
 
-   It then writes the slot APPLYING with the evidence and audits `signature.sign.authorised`. Finally it schedules `signature-apply` (task id = slot id) and answers 202.
-2. **The job,** in a tenant transaction:
-   - `SELECT … FOR UPDATE` on the request, which serialises signers;
+   The order of the checks (T4): 404 for anyone who neither reads the document nor holds a slot; `SIGNING_OFF`; 404 for an unknown slot; 412; the slot's refusals; `CANNOT_READ`; `HEAD_CHANGED`; the step-up; `NO_CERTIFICATE`, `CERTIFICATE_NOT_VALID`. It then writes the slot APPLYING with the evidence and audits `signature.sign.authorised`. Finally it schedules `signature-apply` (task instance `<slot id>:<authorised at>`, so a retry after FAILED is a new task) and answers 202.
+2. **The job,** outside a transaction except where said (T4: the upload to object storage must not run inside one):
+   - a PostgreSQL session advisory lock on the request (`SigningLocks`, on its own connection, held for the whole job) serialises signers: two signers authorised at once are applied one after the other, each over the revision the other left (`SignatureConcurrencyIT`). T4 replaced the planned `SELECT … FOR UPDATE`, which would have held a transaction open across the upload;
+   - read the request, the slot (not APPLYING: nothing to do) and the head in one read transaction; a request closed meanwhile fails the slot `NOT_OPEN`;
    - stream the head to a temp file;
    - DSS `getDataToSign` (B-B, SHA-256, RSASSA-PSS, signing date = `authorised_at`, a new invisible field (DSS signs into a named field only when it already exists, so the field gets PDFBox's next free name, `Signature1`, `Signature2`…, which `PadesSigner.sign` returns and the slot keeps; T1), `/Reason` "Signed as <role>", `/Name` the signer);
    - the credential signs;
    - DSS `signDocument`;
    - check that the head's bytes are a prefix of the output;
-   - veraPDF 2u (as ADR-0053);
-   - store the output as a new file of purpose `signature.signed-pdf` (record storage, locked until the source's lock);
-   - DSS validation (§1.4) writes a `signature_check`;
-   - the slot becomes SIGNED and the head moves on; on the last slot the request becomes COMPLETE;
-   - audit `signature.applied`; publish `DocumentSigned`, plus `SignatureRequestCompleted` on the last slot.
+   - veraPDF 2u (as ADR-0053). T4: `PDFA_BROKEN` only when the source itself passes (`SignableFile.compliant`, the record's or extract's own veraPDF verdict); a source that did not pass cannot be held to it;
+   - DSS's verdict on the new signature must be VALID or VALID_TEST, else `SIGNING_ERROR`;
+   - store the output as the system job: revision 1 as a new file of purpose `signature.signed-pdf` owned by the request, later revisions as new versions of that file (record storage; retention in whole years up to the source's lock date, at least one);
+   - in one transaction: the slot SIGNED with its evidence hash chained (below), the head moved on, DSS's result kept as a `signature_check`, `signature.applied` audited, `DocumentSigned` published; on the last slot the request COMPLETE, `signature.request.completed` audited, `SignatureRequestCompleted` published and the secretaries told (`SIGNATURE_COMPLETED`).
+   - **The evidence chain** (T4): at authorisation the slot stores ADR-0051's evidence (the factors and their times, the step-up's time and age, the session hash, the client, the head signed, the certificate) and the SHA-256 of its canonical JSON (keys sorted). At SIGNED, in revision order, the hash becomes SHA-256(canonical evidence + the previous revision's hash) and `previous_evidence_sha256` is set: the order is the revisions', which the lock fixes, not the authorisations' (`SignatureApplyIT` recomputes it).
 3. **Retry and idempotency:**
-   - 3 tries (1, 5 and 15 minutes), then FAILED with a code (`SOURCE_CHANGED`, `PDFA_BROKEN`, `SIGNING_ERROR`, `STORAGE`), audited.
-   - A run that finds the slot not APPLYING does nothing.
-   - An object stored before a rollback is an orphan in the locked bucket. It is logged, never referenced and never deleted (as the record job).
+   - 3 tries on the platform's backoff (`Jobs.tenantTaskCounting`: exponential from 10 s; T4 kept it rather than the planned 1, 5 and 15 minutes), then FAILED with a code (`SOURCE_CHANGED`, `PDFA_BROKEN`, `SIGNING_ERROR`, `STORAGE`, `NOT_OPEN`), audited `signature.failed`. A final failure (`SOURCE_CHANGED`, a credential that changed, a broken prefix, a veraPDF failure, a bad verdict) fails at once.
+   - A run that finds the slot not APPLYING does nothing; the same task run twice at once writes one revision (the lock).
+   - An object stored before the transaction (a request closed, or the head moved, meanwhile) is an orphan in the locked bucket. It is logged, never referenced and never deleted (as the record job); a closed request fails the slot `NOT_OPEN`, a moved head throws back for a retry.
    - The temp file is deleted in `finally`, and the key bytes are zeroed after use.
 
 ### 1.4 Validation and the status shown
@@ -138,6 +149,7 @@ interface SignerCredential {
 - `TestPki` (in `signature.testpki`) is the generator. **T2:** the demo module reaches it through the published facade `SigningSeeding` (as the other modules' `*Seeding` facades, which only `com.memo.demo` may use), not through a named interface. Only `SigningSeeding` reaches `TestPki`, `CredentialImport` and `TrustAnchors.add`/`retire` (ArchUnit, `SignatureArchTest`).
 - **`SigningSeeding.ensureTestSigners`** (T2) fills gaps only: when every demo signer holds an ACTIVE credential chaining to an active anchor and valid for 30 more days, it does nothing. Otherwise one `TestPki` run issues a new root, issuing CA and a certificate for **every** demo signer, retires the earlier TEST anchors (validation still trusts them) and imports the new credentials (retiring the earlier ones). The demo keeps one test root to trust in a reader.
 - **The demo signers** (T2): `board.member@` (BRC chair), `director@` (MCC chair), `head.credit@` (MCC vice-chair) and `secretary@` (both committees' secretary). BRC has no vice-chair. `director@` chairs the MCC, so it does get a certificate (the test plan first named it as the "no certificate" case); everyone else, for example `head.finance@`, has none. The seeder runs at start-up only when `memo.demo.seed` is on and signing is on (`MEMO_SIGNING_PROVIDER=software`, which `scripts/dev.mjs` now sets for local dev).
+- **The demo's signed documents** (T4): at start-up `DemoSigningSeeder` also signs, as `secretary@`, the MCC held meeting's current minutes record (the chair, `director@`, still waiting) and its Meghna Foods extract, as its issuer. The plan named a BRC extract, but the demo makes none (the BRC minutes are circulated, not approved), so the extract is the MCC's. Each signature is authorised by the seeder (no session, so the evidence records no factors and no step-up) and applied at once; a document already signed, or not made yet, is left for the next start.
 
 ## 2. Modules and events
 - **`signature`** (new code in the existing stub):
@@ -149,7 +161,9 @@ interface SignerCredential {
   - `source(subject)`: the made file (`SignableFile`: file version, SHA-256, pages, size, lock-until; null while not made), whether it is `ready` (a record version: READY and the newest READY one), a label without titles ("Minutes record v1, BRC meeting 12", "Extract BRC/2026/003"), the committee, the meeting's date and name, and the link;
   - `slots(subject)`: the roles of the policy pinned on the meeting, each with its named signer or none (T3: a record's CHAIR is the approver of that version, the chair's confirmation or a correction's approver; an extract's ISSUER is its issuer, its CHAIR the chair, or the first vice-chair when the chair is recused from the item);
   - `access(subject)`: read and manage (§3) for the current actor;
-  - `eligible(subject, role)`: who may take a slot of that role (T3 built it as a set, not a yes/no per actor: the notices and the views both need it). SECRETARY: the secretaries in office not recused (from any item for a record, from the item for an extract); CHAIR: the correction approver's rule (a record) or the slot's chair (an extract); ISSUER: the issuer.
+  - `eligible(subject, role)`: who may take a slot of that role (T3 built it as a set, not a yes/no per actor: the notices and the views both need it). SECRETARY: the secretaries in office not recused (from any item for a record, from the item for an extract); CHAIR: the correction approver's rule (a record) or the slot's chair (an extract); ISSUER: the issuer. T4: each only among those who read the whole document (§1.2).
+  - `readers(subject, candidates)` (T4): which of the candidates read the whole document now (the sign call and the view ask it for the caller); `nameable(subject)` (T4): whom a manager may name for an open slot (§1.2).
+  - `SignableFile.compliant` (T4): whether the source passed veraPDF 2u when it was made.
   - It calls `SignatureRequests.open` when a record version or an extract becomes READY (in the same transaction as its READY update, only when `SignerCredentials.enabled` and the policy lists roles), and `supersede` on the newer record version.
   - The dependency runs minutes → signature only.
 - **`forum`:** `MinutesPolicy.signing` (§4.4). No migration.
@@ -163,8 +177,9 @@ interface SignerCredential {
 | `GET /signatures/anchors/{id}/certificate` | any signed-in user | PEM (`application/x-pem-file`), `attachment` named `memo-root-<sha256 8>.cer` or `memo-issuing-ca-<…>.cer` (to trust the test root in Acrobat); retired anchors too; 404 for another tenant or an unknown id |
 | `GET /signatures/requests?subjectKind&subjectId` | subject readers | Requests for the subject, newest first (history across record versions) |
 | `GET /signatures/requests/{id}` | subject readers, the request's signers | `{id, version, state, level, subject{kind, id, label}, head{revision, sha256, pages, bytes}, slots[{id, role, signer{id, name}?, state, signedAt?, certificate{subject, issuer, serial, notAfter, sha256, test}?, status?}], mine{slotId?, canSign, reason?}, lastCheck{at, statuses}}` |
-| `POST /signatures/requests/{id}/sign` `{slotId, expectedHeadSha256}` | the slot's eligible signer; step-up | 202 with the view. Errors: 401 `step-up-required`; 403 `NOT_A_SIGNER`; 404; 409 `SIGNING_OFF`, `NO_CERTIFICATE`, `CERTIFICATE_NOT_VALID`, `NOT_OPEN`, `BUSY`, `ALREADY_SIGNED`, `ALREADY_SIGNER`, `HEAD_CHANGED`; 412 |
-| `POST /signatures/requests/{id}/check` | subject readers | 202. 10 a minute per user (Bucket4j); the result arrives as `lastCheck` |
+| `POST /signatures/requests/{id}/sign` `{slotId, expectedHeadSha256}` | the slot's eligible signer; step-up | 202 with the view. Errors: 401 `step-up-required`; 403 `NOT_A_SIGNER`, `CANNOT_READ`; 404; 409 `SIGNING_OFF`, `NO_CERTIFICATE`, `CERTIFICATE_NOT_VALID`, `NOT_OPEN`, `BUSY`, `ALREADY_SIGNED`, `ALREADY_SIGNER`, `HEAD_CHANGED`; 412 |
+| `POST /signatures/requests/{id}/slots/{slotId}/signer` `{userId}` (T4) | subject managers | 200 with the view. Names the signer of an open slot (§1.2). Errors: 404; 403 `NOT_A_MANAGER`; 409 `NOT_OPEN`, `SLOT_TAKEN`, `ALREADY_SIGNER`; 422 `userId` `NOT_ELIGIBLE` |
+| `POST /signatures/requests/{id}/check` | subject readers | 202. 10 a minute per user (Bucket4j, `SIGNATURE_CHECK_PER_USER`; 429), counted before the read check; the `signature-check` job validates the head and keeps the result, which arrives as `lastCheck` |
 | `GET` (and `HEAD`) `/signatures/requests/{id}/document` | subject readers | The head revision streamed with ranges (ADR-0029), `inline` PDF, `signature.document.opened` once per session and revision |
 | `POST /signatures/requests` `{subjectKind, subjectId}` | subject managers | 201. For a record or extract made before signing was switched on, or after a cancel. Errors: 404 (not a reader); 403 `NOT_A_MANAGER`; 409 `SIGNING_OFF`, `ALREADY_OPEN`, `NOTHING_TO_SIGN` (the policy lists no roles), `NOT_READY` (not made, or an earlier record version) |
 | `POST /signatures/requests/{id}/cancel` `{reason 1–500}` | subject managers; `If-Match` | 200. Errors: 404; 403 `NOT_A_MANAGER`; 409 `NOT_OPEN`, `BUSY`; 412; 422 `reason` `LENGTH`. Audited with the reason's SHA-256 |
@@ -186,7 +201,8 @@ Roles across: Chair (the confirmer), Vice-chair, Secretary, **recused Secretary*
 |---|---|---|
 | status, anchor certificate | all signed-in | 401 anonymous |
 | request view, document, check | Chair, Vice-chair, Secretary, unrecused Member, `forums.manage`, `forum.read` reader of the record | recused Secretary or Member and other committee's secretary 404; other tenant 404 |
-| sign | the named signer, or a slot's eligible secretary | everyone else 403 (404 if not a reader) |
+| sign | the named signer, or a slot's eligible secretary, who reads the whole document now | everyone else 403 (404 if neither a reader nor a slot holder); a named signer who no longer reads it 403 `CANNOT_READ` |
+| name a signer (T4) | unrecused Secretary, `forums.manage` | as open and cancel |
 | open, cancel | unrecused Secretary, `forums.manage` | Chair 403, Member 403, recused Secretary 404 |
 | `/me/signatures` | self only | another person's slots are never listed |
 
@@ -196,7 +212,7 @@ Roles across: Chair (the confirmer), Vice-chair, Secretary, **recused Secretary*
 |---|---|
 | Credentials and anchors | `signature.credential.imported` / `.retired`, `signature.anchor.added` / `.retired` |
 | Requests | `signature.request.opened` / `.superseded` / `.cancelled` (reason SHA-256) / `.completed` |
-| Signing | `signature.sign.authorised` (evidence hash, step-up age, certificate SHA-256), `signature.applied` (revision, output SHA-256), `signature.failed` (code) |
+| Signing | `signature.slot.named` (slot, role, signer; T4), `signature.sign.authorised` (evidence hash, step-up age, certificate SHA-256), `signature.applied` (revision, output SHA-256), `signature.failed` (code) |
 | Checks and reads | `signature.checked` (statuses), `signature.document.opened`, `signature.fixity.verified` / `.mismatch` |
 
 ### 4.3 Tables (`db/migration/signature/V1__signatures.sql`, expand only)
@@ -233,13 +249,13 @@ Roles across: Chair (the confirmer), Vice-chair, Secretary, **recused Secretary*
 |---|---|---|
 | `GET` request view, `/signatures/status` | 150 ms | 3 indexed reads; status cached in Caffeine per tenant (anchors change rarely; ADR-0020 eviction) |
 | `POST …/sign` | 300 ms | Checks and one insert; the job does the work |
-| `signature-apply`, 40-page record (~2 MB) | 5 s | Head streamed to a temp file; PDFBox file-backed (`PdfMemoryUsageSetting.fileOnly()` on DSS's PDFBox factory, and DSS's output in temp files through `TempFileResourcesHandlerBuilder`; T1). T1 measured a 40-page generated record (27 KB): signing about 0.1 s, validation about 0.05 s; T4 measures a ~2 MB record and 500 pages |
-| `signature-apply`, 500-page record | 30 s | Measured in T4 |
+| `signature-apply`, 40-page record (~2 MB) | 5 s | Head streamed to a temp file; PDFBox file-backed (`PdfMemoryUsageSetting.fileOnly()` on DSS's PDFBox factory, and DSS's output in temp files through `TempFileResourcesHandlerBuilder`; T1). T1 measured a 40-page generated record (27 KB): signing about 0.1 s, validation about 0.05 s; T4 measured a 2.2 MB, 40-page record (32 pages of text and 8 scanned pages of noise) end to end in about 2.0 s on the dev machine (`SigningTimingIT`) |
+| `signature-apply`, 500-page record | 30 s | `SigningTimingIT` in the weekly `load` workflow (`SIGNING_TIMING`): too slow for every PR |
 | `signature-check` | 5 s per 40 pages | Bounded executor shared with veraPDF's pool |
 | Document read | first byte 500 ms | ADR-0029 streaming |
-| `/me/signatures` | 150 ms at 10,000 slots | Partial index |
+| `/me/signatures` | 150 ms at 10,000 slots | Partial index `signature_waiting_idx` (the plan checked). T4: p95 69 ms, and the request view 71 ms, with 10,000 slots in the tenant (`SigningTimingIT`, in the normal suite) |
 
-- **Jobs:** `signature-apply` and `signature-check` are db-scheduler one-time tasks. The payload carries `tenantId` and ids, and each runs in a tenant transaction.
+- **Jobs:** `signature-apply` and `signature-check` are db-scheduler one-time tasks. The payload carries `tenantId` and ids. T4: `signature-apply` runs outside a transaction under the request's advisory lock (§1.3), with its reads and its end each in a tenant transaction; `signature-check` reads in one, downloads and validates outside, and keeps the result in another.
 - **Fixity:** signed revisions join the weekly run through `RecordFixitySource`.
 - **Volume:** a board signs a few hundred documents a year, so the tables stay small.
 

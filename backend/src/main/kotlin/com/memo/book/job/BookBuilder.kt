@@ -10,6 +10,7 @@ import com.memo.book.compile.BookPlan
 import com.memo.book.compile.BookText
 import com.memo.book.compile.Deadline
 import com.memo.book.compile.PaperSanitiser
+import com.memo.book.compile.PaperTexts
 import com.memo.book.compile.PreparedPaper
 import com.memo.book.compile.UnavailableReason
 import com.memo.book.store.BookBuilds
@@ -35,8 +36,8 @@ import java.nio.file.Files as NioFiles
 
 /**
  * One compile run of a meeting (design E01 §3.2): its lease's [holder], its spool directory [dir], the [limits] of its
- * books, and the papers it has prepared so far, by file version and planned pages: each paper is fetched and sanitised
- * once per run, however many books hold it, and by one thread while the run's other books wait for it.
+ * books, and the papers it has prepared so far, by file version and planned pages: each paper is fetched, sanitised and
+ * its text read once per run, however many books hold it, and by one thread while the run's other books wait for it.
  */
 class CompileRun(
     val meetingId: UUID,
@@ -45,9 +46,15 @@ class CompileRun(
     val limits: BookLimits,
     val spoolBytes: Long,
 ) {
-    internal val papers = ConcurrentHashMap<Pair<UUID, Int>, Lazy<PreparedPaper>>()
+    internal val papers = ConcurrentHashMap<Pair<UUID, Int>, Lazy<RunPaper>>()
     internal val spooled = AtomicInteger()
 }
+
+/** A paper as a run prepared it: sanitised (or why not), and its text read once for every book of the run ([PaperTexts]). */
+internal data class RunPaper(
+    val prepared: PreparedPaper,
+    val text: Path?,
+)
 
 /** The run lost its lease (another run took it after it expired): it stops at once and writes nothing more. */
 class LeaseLost : RuntimeException("book compile lease lost")
@@ -144,11 +151,15 @@ class BookBuilder(
         val out = run.dir.resolve("book-${row.id}.pdf")
         val text = run.dir.resolve("text-${row.id}.txt")
         try {
-            val papers = prepare(run, plan, progress)
+            val papers = prepare(run, plan, progress, deadline)
+            val prepared = papers.mapValues { it.value.prepared }
             val book =
-                assembler.assemble(BookInput(plan, row.builtForRevision, papers, run.limits, progress::bound, spool = run.dir), out)
+                assembler.assemble(BookInput(plan, row.builtForRevision, prepared, run.limits, progress::bound, spool = run.dir), out)
             spool.check(run.dir, run.spoolBytes)
-            NioFiles.newOutputStream(text).use { BookText.write(out, it, deadline, progress::texted) }
+            val texts = papers.mapNotNull { (id, paper) -> paper.text?.let { id to it } }.toMap()
+            PaperTexts(book.entries, texts).use { reuse ->
+                NioFiles.newOutputStream(text).use { BookText.write(out, it, deadline, progress::texted, reuse) }
+            }
             spool.check(run.dir, run.spoolBytes)
             deadline.check()
             val files = stored.store(row, out, text, book.pages)
@@ -160,28 +171,36 @@ class BookBuilder(
         }
     }
 
-    /** The plan's papers, by file version: each fetched and sanitised once per run, then taken from the run's cache. */
+    /**
+     * The plan's papers, by file version: each fetched, sanitised and its text read once per run, then taken from the run's
+     * cache.
+     */
     private fun prepare(
         run: CompileRun,
         plan: BookPlan,
         progress: Progress,
-    ): Map<UUID, PreparedPaper> =
+        deadline: Deadline,
+    ): Map<UUID, RunPaper> =
         plan.papers.associate { paper ->
             paper.fileVersionId to
                 run.papers
                     .computeIfAbsent(
                         paper.fileVersionId to paper.pages,
-                    ) { lazy { prepare(run, paper.fileVersionId, paper.pages, progress) } }
+                    ) { lazy { prepare(run, paper.fileVersionId, paper.pages, progress, deadline) } }
                     .value
         }
 
-    /** Fetches and sanitises one paper into the run's spool (a failed fetch is tried again by the next book that needs it). */
+    /**
+     * Fetches and sanitises one paper into the run's spool, and reads its text there for every book of the run (a failed
+     * fetch is tried again by the next book that needs it).
+     */
     private fun prepare(
         run: CompileRun,
         fileVersionId: UUID,
         pages: Int,
         progress: Progress,
-    ): PreparedPaper {
+        deadline: Deadline,
+    ): RunPaper {
         val n = run.spooled.incrementAndGet()
         val source = run.dir.resolve("source-$n.pdf")
         val target = run.dir.resolve("paper-$n.pdf")
@@ -193,9 +212,15 @@ class BookBuilder(
                 } else {
                     PreparedPaper.Unavailable(UnavailableReason.MISSING)
                 }
+            val text =
+                (prepared as? PreparedPaper.Ready)?.let { ready ->
+                    run.dir.resolve("paper-$n.jsonl").also { file ->
+                        NioFiles.newOutputStream(file).use { BookText.paper(ready.file, it, deadline) }
+                    }
+                }
             spool.check(run.dir, run.spoolBytes)
             progress.renew()
-            return prepared
+            return RunPaper(prepared, text)
         } finally {
             NioFiles.deleteIfExists(source)
         }

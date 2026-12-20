@@ -266,36 +266,36 @@ class SignatureRequestStore(
             .limit(1)
             .fetchOne { c ->
                 val results =
-                    json.readTree(checkNotNull(c.results).data()).let { all -> (0 until all.size()).map(all::get) }.map { line ->
+                    json.readTree(c.results.data()).let { all -> (0 until all.size()).map(all::get) }.map { line ->
                         CheckResult(
                             slot = line.get("slot")?.takeIf { it.isString }?.let { UUID.fromString(it.asString()) },
                             field = line.get("field")?.takeIf { it.isString }?.asString(),
                             status = SignatureStatus.valueOf(line.get("status").asString()),
                         )
                     }
-                CheckRow(checkNotNull(c.revision), checkNotNull(c.checkedAt).toInstant(), results)
+                CheckRow(c.revision, c.checkedAt.toInstant(), results)
             }
 }
 
 internal fun toRequestRow(r: SignatureRequestRecord): RequestRow =
     RequestRow(
-        id = checkNotNull(r.id),
-        subject = SignatureSubject(SignatureSubjectKind.valueOf(checkNotNull(r.subjectKind)), checkNotNull(r.subjectId)),
-        forumId = checkNotNull(r.forumId),
+        id = r.id,
+        subject = SignatureSubject(SignatureSubjectKind.valueOf(r.subjectKind), r.subjectId),
+        forumId = r.forumId,
         level = SignatureLevel.valueOf(checkNotNull(r.level)),
-        sourceFileId = checkNotNull(r.sourceFileId),
-        sourceVersionId = checkNotNull(r.sourceVersionId),
-        sourceSha256 = checkNotNull(r.sourceSha256),
-        pages = checkNotNull(r.pages),
+        sourceFileId = r.sourceFileId,
+        sourceVersionId = r.sourceVersionId,
+        sourceSha256 = r.sourceSha256,
+        pages = r.pages,
         lockUntil = r.lockUntil?.toInstant(),
         state = SignatureRequestState.valueOf(checkNotNull(r.state)),
         headRevision = checkNotNull(r.headRevision),
-        headFileId = checkNotNull(r.headFileId),
-        headVersionId = checkNotNull(r.headVersionId),
-        headSha256 = checkNotNull(r.headSha256),
-        headSizeBytes = checkNotNull(r.headSizeBytes),
+        headFileId = r.headFileId,
+        headVersionId = r.headVersionId,
+        headSha256 = r.headSha256,
+        headSizeBytes = r.headSizeBytes,
         openedBy = r.openedBy,
-        openedAt = checkNotNull(r.openedAt).toInstant(),
+        openedAt = r.openedAt.toInstant(),
         closedAt = r.closedAt?.toInstant(),
         closedBy = r.closedBy,
         cancelReason = r.cancelReason,
@@ -305,10 +305,10 @@ internal fun toRequestRow(r: SignatureRequestRecord): RequestRow =
 
 internal fun toSlotRow(s: SignatureRecord): SlotRow =
     SlotRow(
-        id = checkNotNull(s.id),
-        requestId = checkNotNull(s.requestId),
-        ordinal = checkNotNull(s.ordinal),
-        role = SignatureRole.valueOf(checkNotNull(s.role)),
+        id = s.id,
+        requestId = s.requestId,
+        ordinal = s.ordinal,
+        role = SignatureRole.valueOf(s.role),
         signerId = s.signerId,
         state = SignatureSlotState.valueOf(checkNotNull(s.state)),
         error = s.error,
@@ -318,7 +318,7 @@ internal fun toSlotRow(s: SignatureRecord): SlotRow =
         revision = s.revision,
         fieldName = s.fieldName,
         signedAt = s.signedAt?.toInstant(),
-        createdAt = checkNotNull(s.createdAt).toInstant(),
+        createdAt = s.createdAt.toInstant(),
         version = checkNotNull(s.version),
         evidenceSha256 = s.evidenceSha256,
         previousEvidenceSha256 = s.previousEvidenceSha256,

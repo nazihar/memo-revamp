@@ -29,7 +29,17 @@
       <Class name="com.memo.notification.internal.NotificationPartitionCallback$Companion"/>
       <Class name="com.memo.common.cache.PgNotificationListener"/>
       <Class name="com.memo.common.tenant.TenantAwareTransactionManager"/>
+      <Class name="com.memo.signature.internal.SigningLocks"/>
     </Or>
+    <Bug pattern="OBL_UNSATISFIED_OBLIGATION"/>
+  </Match>
+
+  <!--
+    The same `use { }` on a classpath resource: OfflineValidationPolicy reads DSS's default validation policy from the DSS
+    jar with `getResourceAsStream(...).use { }`, which closes it in kotlin.io.closeFinally (ADR-0077, Phase 5 E06).
+  -->
+  <Match>
+    <Class name="com.memo.signature.internal.OfflineValidationPolicy"/>
     <Bug pattern="OBL_UNSATISFIED_OBLIGATION"/>
   </Match>
 

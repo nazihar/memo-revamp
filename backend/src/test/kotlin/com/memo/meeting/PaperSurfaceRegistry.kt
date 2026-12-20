@@ -256,7 +256,10 @@ object PaperSurfaceRegistry {
             listOf(
                 "POST /api/v1/meetings/{meetingId}/circulate",
                 "POST /api/v1/meetings/{meetingId}/withdraw",
-            ).associateWith { "running a circulation (Phase 5 E05 T6): secretaries and forums.manage, answered with the meeting" } +
+                "POST /api/v1/meetings/{meetingId}/remind-voters",
+            ).associateWith {
+                "running a circulation (Phase 5 E05 T6, T7): secretaries and forums.manage, answered with the meeting or a count"
+            } +
             mapOf(
                 "GET /api/v1/meetings/{meetingId}/invitations" to "the invitations panel (E05 T2): officers, people and delivery only",
                 "POST /api/v1/meetings/{meetingId}/invitations/resend" to "resending invitations (E05 T2): secretaries and forums.manage",

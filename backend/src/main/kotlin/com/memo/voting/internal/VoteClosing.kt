@@ -64,6 +64,11 @@ class VoteClosing(
         meetings.locked(seen.vote.meetingId)
         val vote = store.find(voteId, VoteLock.UPDATE) ?: throw VoteNotFoundException()
         val scene = seen.copy(vote = vote)
+        // A circulation's vote closes by itself: when everyone who may vote has, or at its deadline (T7, threat T4).
+        refuseIf(
+            vote.kind == VoteKind.CIRCULATION,
+            "CLOSES_BY_ITSELF",
+        ) { "A circulation's vote closes when all have voted, or at its deadline." }
         VoteRules.next(vote.state, VoteAction.CLOSE)
         requireVersion(vote, version)
         val (reason, problem) = VoteRules.text("overrideReason", input.overrideReason, required = false)

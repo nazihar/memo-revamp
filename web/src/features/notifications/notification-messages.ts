@@ -284,6 +284,9 @@ const kindsWithValues = defineMessages<{
   voteCancelledByRecusal: { committee: string; date: string }
   voteResult: { committee: string; date: string }
   ballotRecordedForYou: { committee: string; date: string }
+  voteToCast: { committee: string; circulation: string; deadline: string }
+  voteReminder: { committee: string; circulation: string; deadline: string }
+  circulationWithdrawn: { committee: string; circulation: string }
 }>({
   signInAlert: { id: 'notificationKinds.signInAlert', defaultMessage: 'New sign-in to your account from {device}' },
   roleGranted: { id: 'notificationKinds.roleGranted', defaultMessage: 'You were given the role {role}' },
@@ -609,6 +612,18 @@ const kindsWithValues = defineMessages<{
     defaultMessage:
       'The secretary recorded your vote at the meeting of {committee} on {date}. If you did not give it, tell the secretary at once',
   },
+  voteToCast: {
+    id: 'notificationKinds.voteToCast',
+    defaultMessage: '{committee} asks for your vote on circulation {circulation} by {deadline}',
+  },
+  voteReminder: {
+    id: 'notificationKinds.voteReminder',
+    defaultMessage: 'Reminder: your vote on circulation {circulation} of {committee} closes at {deadline}',
+  },
+  circulationWithdrawn: {
+    id: 'notificationKinds.circulationWithdrawn',
+    defaultMessage: 'Circulation {circulation} of {committee} was withdrawn: no vote on it is needed',
+  },
 })
 
 const kinds = defineMessages({
@@ -621,6 +636,15 @@ const kinds = defineMessages({
 /** The values of the meeting kinds: the committee and the meeting's date (never an item's title, ADR-0030). */
 function meetingValues(params: Record<string, string>): { committee: string; date: string } {
   return { committee: params.committee ?? '', date: params.date ?? '' }
+}
+
+/** The values of the circulation kinds: the committee, the circulation's number and its deadline (never an item, ADR-0076). */
+function circulationValues(params: Record<string, string>): {
+  committee: string
+  circulation: string
+  deadline: string
+} {
+  return { committee: params.committee ?? '', circulation: params.circulation ?? '', deadline: params.deadline ?? '' }
 }
 
 /** The values of the action kinds: the committee and the reference (never the action's title or text, design E07 §2.3). */
@@ -907,6 +931,12 @@ export function notificationText(intl: IntlShape, kind: string, params: Record<s
       return intl.formatMessage(kindsWithValues.voteResult, meetingValues(params))
     case 'BALLOT_RECORDED_FOR_YOU':
       return intl.formatMessage(kindsWithValues.ballotRecordedForYou, meetingValues(params))
+    case 'VOTE_TO_CAST':
+      return intl.formatMessage(kindsWithValues.voteToCast, circulationValues(params))
+    case 'VOTE_REMINDER':
+      return intl.formatMessage(kindsWithValues.voteReminder, circulationValues(params))
+    case 'CIRCULATION_WITHDRAWN':
+      return intl.formatMessage(kindsWithValues.circulationWithdrawn, circulationValues(params))
     case 'PASSWORD_CHANGED':
       return intl.formatMessage(kinds.passwordChanged)
     case 'MFA_RESET':

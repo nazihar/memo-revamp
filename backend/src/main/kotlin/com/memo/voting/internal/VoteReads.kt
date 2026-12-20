@@ -3,11 +3,15 @@ package com.memo.voting.internal
 import com.memo.common.web.Cursors
 import com.memo.meeting.ItemElectorate
 import com.memo.meeting.ItemVoters
+import com.memo.meeting.MeetingKind
+import com.memo.meeting.MeetingRef
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.MeetingView
 import com.memo.meeting.MeetingViewers
 import com.memo.meeting.Meetings
 import org.springframework.stereotype.Service
+import java.time.Clock
+import java.time.Instant
 import java.util.UUID
 
 /**
@@ -23,6 +27,7 @@ class VoteReads(
     private val voters: ItemVoters,
     private val viewers: MeetingViewers,
     private val meetings: Meetings,
+    private val clock: Clock,
 ) {
     /** [voteId] for the viewer, with [warnings] from the change that answers it. */
     fun vote(
@@ -52,6 +57,7 @@ class VoteReads(
             rule = vote.rule,
             preparedAt = vote.preparedAt,
             openedAt = vote.openedAt,
+            deadlineAt = vote.deadlineAt,
             progress = electorate?.let { progress(vote, cast, it, officer) },
             result = result(vote, cast),
             tie =
@@ -93,8 +99,9 @@ class VoteReads(
     }
 
     /**
-     * The open votes the viewer may cast now (design §3 "Votes waiting for you"): in meetings in progress whose item they
-     * read, where they are eligible and neither they nor anyone for their seat has voted; by opening, then id, after [cursor].
+     * The open votes the viewer may cast now (design §3 "Votes waiting for you"): in meetings in progress and circulations
+     * out before their deadline, on items they read, where they are eligible and neither they nor anyone for their seat has
+     * voted; most pressing first (a meeting's vote by its opening, a circulation's by its deadline), then id, after [cursor].
      */
     fun mine(
         cursor: String?,
@@ -102,8 +109,9 @@ class VoteReads(
     ): MyVotesResponse {
         val me = actor()
         val after = cursor?.let(Cursors::decode)
-        val live = meetings.meetingsOf(me).filter { it.status == MeetingStatus.IN_PROGRESS }.map { it.id }
-        val open = store.ofMeetings(live, listOf(VoteState.OPEN))
+        val now = clock.instant()
+        val live = meetings.meetingsOf(me).filter { it.status == MeetingStatus.IN_PROGRESS || out(it) }.map { it.id }
+        val open = store.ofMeetings(live, listOf(VoteState.OPEN)).filter { it.deadlineAt?.isAfter(now) != false }
         val cast = ballots.ofVotes(open.map { it.id }).groupBy { it.voteId }
         val views = HashMap<UUID, MeetingView?>()
         val waiting =
@@ -111,14 +119,20 @@ class VoteReads(
                 .filter { vote ->
                     val view = views.getOrPut(vote.meetingId) { viewers.find(vote.meetingId) }
                     view != null && scenes.reads(view, vote.itemId) && waits(me, vote, cast[vote.id].orEmpty())
-                }.sortedWith(compareBy({ it.openedAt }, { it.id }))
-                .filter { after == null || checkNotNull(it.openedAt) > after.first || (it.openedAt == after.first && it.id > after.second) }
+                }.sortedWith(compareBy({ pressing(it) }, { it.id }))
+                .filter { after == null || pressing(it) > after.first || (pressing(it) == after.first && it.id > after.second) }
         val page = waiting.take(limit)
         return MyVotesResponse(
             page.map { MyVoteLine(it.id, it.kind, it.form, it.forumId, it.meetingId, it.itemId, checkNotNull(it.openedAt), it.deadlineAt) },
-            page.lastOrNull()?.takeIf { waiting.size > limit }?.let { Cursors.encode(checkNotNull(it.openedAt), it.id) },
+            page.lastOrNull()?.takeIf { waiting.size > limit }?.let { Cursors.encode(pressing(it), it.id) },
         )
     }
+
+    /** A circulation out for votes. */
+    private fun out(meeting: MeetingRef): Boolean = meeting.kind == MeetingKind.CIRCULATION && meeting.status == MeetingStatus.SCHEDULED
+
+    /** When [vote] presses: a circulation's deadline, a meeting's opening. */
+    private fun pressing(vote: VoteRow): Instant = vote.deadlineAt ?: checkNotNull(vote.openedAt)
 
     /** Whether [me] may cast a ballot on [vote] now. */
     private fun waits(

@@ -5,6 +5,7 @@ package com.memo.jooq.tables
 
 
 import com.memo.jooq.Memo
+import com.memo.jooq.indexes.VOTING_REMINDER_DEADLINE_UK
 import com.memo.jooq.keys.VOTING_REMINDER_PKEY
 import com.memo.jooq.keys.VOTING_REMINDER__VOTING_REMINDER_TENANT_ID_VOTE_ID_FKEY
 import com.memo.jooq.tables.VotingVote.VotingVotePath
@@ -20,6 +21,7 @@ import org.jooq.Check
 import org.jooq.Condition
 import org.jooq.Field
 import org.jooq.ForeignKey
+import org.jooq.Index
 import org.jooq.InverseForeignKey
 import org.jooq.Name
 import org.jooq.Path
@@ -134,6 +136,7 @@ open class VotingReminder(
         override fun `as`(alias: Table<*>): VotingReminderPath = VotingReminderPath(alias.qualifiedName, this)
     }
     override fun getSchema(): Schema? = if (aliased()) null else Memo.MEMO
+    override fun getIndexes(): List<Index> = listOf(VOTING_REMINDER_DEADLINE_UK)
     override fun getPrimaryKey(): UniqueKey<VotingReminderRecord> = VOTING_REMINDER_PKEY
     override fun getReferences(): List<ForeignKey<VotingReminderRecord, *>> = listOf(VOTING_REMINDER__VOTING_REMINDER_TENANT_ID_VOTE_ID_FKEY)
 

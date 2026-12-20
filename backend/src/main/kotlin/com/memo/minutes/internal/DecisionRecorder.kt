@@ -15,6 +15,7 @@ import com.memo.forum.OutcomeKind
 import com.memo.meeting.AgendaItemKind
 import com.memo.meeting.AgendaItemRef
 import com.memo.meeting.MeetingAttendance
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.MeetingView
 import com.memo.meeting.MeetingViewers
@@ -139,6 +140,8 @@ class DecisionRecorder(
         if (!view.manages) throw ForbiddenException(Permission.FORUMS_MANAGE)
         val item = view.agenda.item(itemId)?.takeIf { view.lines.containsKey(it.id) } ?: throw MinutesNotFoundException("item")
         requireFree(view, item)
+        // Phase 5 E05 T7: a circulation's items are decided by their votes alone, never by hand.
+        refuseIf(view.meeting.kind == MeetingKind.CIRCULATION, "CIRCULATION") { "A circulation's items are decided by their votes." }
         return DecisionScene(view, item, outcomes(view))
     }
 
@@ -189,7 +192,7 @@ class DecisionRecorder(
     ): QuorumSnapshot {
         val keep =
             current != null && !input.recheckQuorum && input.overrideReason == null && decidedAt == current.entry.decidedAt
-        val kept = if (keep) snapshots.find(checkNotNull(current).entry.snapshotId) else null
+        val kept = if (keep) checkNotNull(current).entry.snapshotId?.let(snapshots::find) else null
         return kept ?: snapshots.take(scene.meetingId, scene.item.id, decidedAt, input.overrideReason)
     }
 
@@ -277,11 +280,12 @@ class DecisionRecorder(
             decisionId: UUID,
             seq: Int,
             content: DecisionContent,
-            snapshot: QuorumSnapshot,
+            snapshot: QuorumSnapshot?,
             decidedAt: Instant,
             reason: String?,
             at: Instant,
             consentBatchId: UUID? = null,
+            recordedBy: UUID? = actorOrNull(),
         ) = EntryRow(
             decisionId = decisionId,
             seq = seq,
@@ -300,15 +304,15 @@ class DecisionRecorder(
             votesAbstain = content.votesAbstain,
             dissent = content.dissent,
             abstentions = content.abstentions,
-            tookNoPart = DecisionRules.tookNoPart(snapshot.inputs),
-            snapshotId = snapshot.id,
-            ratificationRequired = snapshot.ratificationRequired,
+            tookNoPart = snapshot?.let { DecisionRules.tookNoPart(it.inputs) }.orEmpty(),
+            snapshotId = snapshot?.id,
+            ratificationRequired = snapshot?.ratificationRequired == true,
             ratifiesDecisionId = null,
             decidedAt = decidedAt,
             consentBatchId = consentBatchId,
             correction = seq > 1,
             reason = reason,
-            recordedBy = checkNotNull(actorOrNull()) { "a decision is recorded by a signed-in user" },
+            recordedBy = checkNotNull(recordedBy) { "a decision is recorded by a signed-in user, or for one" },
             recordedAt = at,
         )
     }

@@ -101,8 +101,7 @@ class CirculationGuardsIT : CirculationFixture() {
 
     @Test
     fun `ended, it gets no minutes`() {
-        val (c, p) = sent()
-        planted(c, p)
+        val (c, _) = sent()
         ended(c)
         assertThat(rowsOf("minutes", c.id)).isZero()
         assertThat(read("/api/v1/meetings/${c.id}/minutes", secretary.session).response.status).isIn(404, 409)
@@ -110,8 +109,7 @@ class CirculationGuardsIT : CirculationFixture() {
 
     @Test
     fun `attendance analytics leave it out`() {
-        val (c, p) = sent()
-        planted(c, p)
+        val (c, _) = sent()
         ended(c)
         val from = Instant.now().minus(Duration.ofDays(LATER_DAYS))
         val held = transactions.readInTenant(tenant.id) { meetingStore.held(setOf(brc), from, from.plus(Duration.ofDays(2 * LATER_DAYS))) }

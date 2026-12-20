@@ -35,6 +35,12 @@ ALTER TABLE minutes_decision_entry
         CHECK (NOT secret_ballot OR (vote_id IS NOT NULL AND dissent = '[]'::jsonb AND cardinality(abstentions) = 0)),
     ADD CONSTRAINT minutes_decision_entry_casting_vote_check CHECK (casting IS NULL OR vote_id IS NOT NULL);
 
+-- A circulation's vote (T7) is taken outside a room: its decision has no quorum snapshot, so only an entry written by a vote
+-- goes without one (design E05 §6).
+ALTER TABLE minutes_decision_entry
+    ALTER COLUMN snapshot_id DROP NOT NULL,
+    ADD CONSTRAINT minutes_decision_entry_snapshot_check CHECK (snapshot_id IS NOT NULL OR vote_id IS NOT NULL);
+
 -- The entries of a vote's decision (design E06 §1.1 as amended): the decision's other entries.
 CREATE INDEX minutes_decision_entry_vote_idx ON minutes_decision_entry (tenant_id, vote_id) WHERE vote_id IS NOT NULL;
 
@@ -63,7 +69,7 @@ BEGIN
     IF NEW.vote_id IS DISTINCT FROM prev.vote_id OR NEW.outcome_kind <> prev.outcome_kind OR NEW.vote_mode <> prev.vote_mode
         OR NEW.votes_for IS DISTINCT FROM prev.votes_for OR NEW.votes_against IS DISTINCT FROM prev.votes_against
         OR NEW.votes_abstain IS DISTINCT FROM prev.votes_abstain OR NEW.secret_ballot <> prev.secret_ballot
-        OR NEW.casting IS DISTINCT FROM prev.casting OR NEW.snapshot_id <> prev.snapshot_id OR NEW.decided_at <> prev.decided_at
+        OR NEW.casting IS DISTINCT FROM prev.casting OR NEW.snapshot_id IS DISTINCT FROM prev.snapshot_id OR NEW.decided_at <> prev.decided_at
         OR NEW.ratification_required <> prev.ratification_required
         OR (SELECT coalesce(array_agg(a ORDER BY a), '{}') FROM unnest(NEW.abstentions) a)
             <> (SELECT coalesce(array_agg(a ORDER BY a), '{}') FROM unnest(prev.abstentions) a)

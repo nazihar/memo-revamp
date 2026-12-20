@@ -232,6 +232,10 @@ class MeetingLifecycle(
             // Those who hold the event are told by the reconciler, with the CANCEL file (design E05 §1.1).
             val invited = invitations.cancelled(saved)
             notifier.cancelled(saved, forum(saved), invited)
+        } else if (before.status == MeetingStatus.SCHEDULED) {
+            // A circulation withdrawn after it went out tells the members it was sent to (the lead's decision on T6), audited.
+            val told = notifier.cancelled(saved, forum(saved))
+            audit.record("circulation.withdrawal_notified", OBJECT_TYPE, id.toString(), after = mapOf("notified" to told.size))
         }
         return saved
     }

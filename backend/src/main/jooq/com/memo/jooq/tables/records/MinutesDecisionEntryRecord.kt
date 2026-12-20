@@ -97,9 +97,9 @@ open class MinutesDecisionEntryRecord private constructor() : UpdatableRecordImp
         set(value): Unit = set(18, value)
         get(): Array<UUID?>? = get(18) as Array<UUID?>?
 
-    open var snapshotId: UUID
+    open var snapshotId: UUID?
         set(value): Unit = set(19, value)
-        get(): UUID = get(19) as UUID
+        get(): UUID? = get(19) as UUID?
 
     open var ratificationRequired: Boolean
         set(value): Unit = set(20, value)
@@ -158,7 +158,7 @@ open class MinutesDecisionEntryRecord private constructor() : UpdatableRecordImp
     /**
      * Create a detached, initialised MinutesDecisionEntryRecord
      */
-    constructor(tenantId: UUID, decisionId: UUID, seq: Int, outcomeKind: String, outcomeLabel: String, resolution: Boolean, text: String? = null, conditions: JSONB? = null, validUntil: LocalDate? = null, deferTo: JSONB? = null, referToForumId: UUID? = null, referReason: String? = null, voteMode: String, votesFor: Int? = null, votesAgainst: Int? = null, votesAbstain: Int? = null, dissent: JSONB? = null, abstentions: Array<UUID?>? = null, tookNoPart: Array<UUID?>? = null, snapshotId: UUID, ratificationRequired: Boolean, ratifiesDecisionId: UUID? = null, approvesMinutesIds: Array<UUID?>? = null, decidedAt: OffsetDateTime, consentBatchId: UUID? = null, correction: Boolean, reason: String? = null, recordedBy: UUID, recordedAt: OffsetDateTime, voteId: UUID? = null, secretBallot: Boolean? = null, casting: String? = null): this() {
+    constructor(tenantId: UUID, decisionId: UUID, seq: Int, outcomeKind: String, outcomeLabel: String, resolution: Boolean, text: String? = null, conditions: JSONB? = null, validUntil: LocalDate? = null, deferTo: JSONB? = null, referToForumId: UUID? = null, referReason: String? = null, voteMode: String, votesFor: Int? = null, votesAgainst: Int? = null, votesAbstain: Int? = null, dissent: JSONB? = null, abstentions: Array<UUID?>? = null, tookNoPart: Array<UUID?>? = null, snapshotId: UUID? = null, ratificationRequired: Boolean, ratifiesDecisionId: UUID? = null, approvesMinutesIds: Array<UUID?>? = null, decidedAt: OffsetDateTime, consentBatchId: UUID? = null, correction: Boolean, reason: String? = null, recordedBy: UUID, recordedAt: OffsetDateTime, voteId: UUID? = null, secretBallot: Boolean? = null, casting: String? = null): this() {
         this.tenantId = tenantId
         this.decisionId = decisionId
         this.seq = seq

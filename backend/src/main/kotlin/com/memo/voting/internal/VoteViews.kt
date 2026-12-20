@@ -199,6 +199,8 @@ data class VoteResponse(
     val rule: PassRule?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val preparedAt: Instant,
     val openedAt: Instant?,
+    /** A circulation's vote: when it closes by itself (T7); null in a meeting. */
+    val deadlineAt: Instant? = null,
     /** Before close: how many have voted (officers: who). */
     val progress: VoteProgressResponse?,
     val result: VoteResultResponse?,
@@ -245,4 +247,10 @@ data class MyVoteLine(
 data class MyVotesResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val items: List<MyVoteLine>,
     val nextCursor: String?,
+)
+
+/** What "Remind now" did on a circulation (T7): how many members it reminded, and when. */
+data class RemindVotersResponse(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val reminded: Int,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val at: Instant,
 )

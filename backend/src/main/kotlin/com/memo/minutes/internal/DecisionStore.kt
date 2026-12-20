@@ -73,7 +73,8 @@ data class EntryRow(
     val dissent: List<Dissent>,
     val abstentions: List<UUID>,
     val tookNoPart: List<UUID>,
-    val snapshotId: UUID,
+    /** The quorum snapshot it was taken with; null only for a circulation's vote (Phase 5 E05 T7: no room). */
+    val snapshotId: UUID?,
     val ratificationRequired: Boolean,
     val ratifiesDecisionId: UUID?,
     val decidedAt: Instant,

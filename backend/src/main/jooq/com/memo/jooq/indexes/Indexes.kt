@@ -110,6 +110,7 @@ import com.memo.jooq.tables.SystemIdempotencyKey
 import com.memo.jooq.tables.TenancySetting
 import com.memo.jooq.tables.TenancyTerm
 import com.memo.jooq.tables.VotingBallot
+import com.memo.jooq.tables.VotingReminder
 import com.memo.jooq.tables.VotingVote
 import com.memo.jooq.tables.WorkflowAction
 import com.memo.jooq.tables.WorkflowDefinitionVersion
@@ -359,6 +360,7 @@ val SYSTEM_IDEMPOTENCY_KEY_TENANT_CREATED_IDX: Index = Internal.createIndex(DSL.
 val TENANCY_SETTING_TENANT_KEY_UK: Index = Internal.createIndex(DSL.name("tenancy_setting_tenant_key_uk"), TenancySetting.TENANCY_SETTING, arrayOf(TenancySetting.TENANCY_SETTING.TENANT_ID, TenancySetting.TENANCY_SETTING.KEY), true)
 val TENANCY_TERM_TENANT_TERM_LOCALE_UK: Index = Internal.createIndex(DSL.name("tenancy_term_tenant_term_locale_uk"), TenancyTerm.TENANCY_TERM, arrayOf(TenancyTerm.TENANCY_TERM.TENANT_ID, TenancyTerm.TENANCY_TERM.TERM, TenancyTerm.TENANCY_TERM.LOCALE), true)
 val VOTING_BALLOT_USER_IDX: Index = Internal.createIndex(DSL.name("voting_ballot_user_idx"), VotingBallot.VOTING_BALLOT, arrayOf(VotingBallot.VOTING_BALLOT.TENANT_ID, VotingBallot.VOTING_BALLOT.USER_ID), false)
+val VOTING_REMINDER_DEADLINE_UK: Index = Internal.createIndex(DSL.name("voting_reminder_deadline_uk"), VotingReminder.VOTING_REMINDER, arrayOf(VotingReminder.VOTING_REMINDER.TENANT_ID, VotingReminder.VOTING_REMINDER.VOTE_ID, VotingReminder.VOTING_REMINDER.USER_ID), true)
 val VOTING_VOTE_ACTIVE_UK: Index = Internal.createIndex(DSL.name("voting_vote_active_uk"), VotingVote.VOTING_VOTE, arrayOf(VotingVote.VOTING_VOTE.TENANT_ID, VotingVote.VOTING_VOTE.ITEM_ID), true)
 val VOTING_VOTE_MEETING_IDX: Index = Internal.createIndex(DSL.name("voting_vote_meeting_idx"), VotingVote.VOTING_VOTE, arrayOf(VotingVote.VOTING_VOTE.TENANT_ID, VotingVote.VOTING_VOTE.MEETING_ID, VotingVote.VOTING_VOTE.ITEM_ID), false)
 val VOTING_VOTE_OPEN_IDX: Index = Internal.createIndex(DSL.name("voting_vote_open_idx"), VotingVote.VOTING_VOTE, arrayOf(VotingVote.VOTING_VOTE.TENANT_ID, VotingVote.VOTING_VOTE.STATE, VotingVote.VOTING_VOTE.DEADLINE_AT), false)

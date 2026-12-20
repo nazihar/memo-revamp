@@ -60,6 +60,9 @@ import java.util.UUID
  *   committee's next papers; never the action's title or text)
  * - BALLOT_RECORDED_FOR_YOU: name, organisation, committee, date (the meeting's), link (to the member a secretary recorded a
  *   ballot for; never the item, the motion or the choice)
+ * - VOTE_TO_CAST, VOTE_REMINDER: name, organisation, committee, circulation (its number), deadline (on its clock), link
+ *   (never an item, a motion or a paper)
+ * - CIRCULATION_WITHDRAWN: name, organisation, committee, circulation, link (never its title or the reason)
  */
 enum class MailTemplate {
     INVITATION,
@@ -126,6 +129,9 @@ enum class MailTemplate {
     ACTIONS_DIGEST,
     ACTION_UPDATE_REQUESTED,
     BALLOT_RECORDED_FOR_YOU,
+    VOTE_TO_CAST,
+    VOTE_REMINDER,
+    CIRCULATION_WITHDRAWN,
 }
 
 /** One email for [Mail.enqueueAll]: as [Mail.enqueue]'s arguments. */

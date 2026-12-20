@@ -2,14 +2,17 @@ package com.memo.voting.internal
 
 import com.memo.forum.ForumRole
 import com.memo.forum.OutcomeKind
+import com.memo.forum.PassBase
 import com.memo.forum.PassOutcome
 import com.memo.forum.PassResult
 import com.memo.forum.PassRule
 import com.memo.forum.PassRules
+import com.memo.forum.QuorumOfVotes
 import com.memo.forum.Tally
 import com.memo.meeting.ItemElectorate
 import com.memo.meeting.QuorumSnapshot
 import com.memo.minutes.CastingVote
+import com.memo.minutes.CircularDecision
 import com.memo.minutes.VoteDecision
 import java.util.UUID
 
@@ -43,19 +46,48 @@ object VoteOutcomes {
     ): Pair<VoteTally, PassResult> {
         require(counts.ballots() == cast.size) { "the counts are the ballots'" }
         val eligible = Eligibility.base(rule.base, electorate, cast.map { it.seatMemberId }.toSet())
-        val passed = PassRules.evaluate(rule, counts, eligible.size)
-        val tally =
-            VoteTally(
-                votesFor = counts.votesFor,
-                votesAgainst = counts.votesAgainst,
-                votesAbstain = counts.votesAbstain,
-                base = passed.base,
-                needed = passed.needed,
-                tie = passed.tie,
-                eligible = eligible.sortedBy { it.toString() },
-            )
-        return tally to passed
+        return tallied(counts, PassRules.evaluate(rule, counts, eligible.size), eligible)
     }
+
+    /**
+     * A circulation's [counts] of the ballots [cast] (T7, design §1.3) over the seats in office that may vote plus every seat
+     * that voted: a written consent is carried only when every one of them consents and they would form a quorum
+     * ([PassRules.writtenConsent]); a circular resolution or an approval is taken under [rule], NO_QUORUM short of the
+     * [quorumOfVotes].
+     */
+    fun circular(
+        form: VoteForm,
+        rule: PassRule,
+        cast: List<BallotRow>,
+        counts: Tally,
+        electorate: ItemElectorate,
+        quorumOfVotes: QuorumOfVotes,
+    ): Pair<VoteTally, PassResult> {
+        require(counts.ballots() == cast.size) { "the counts are the ballots'" }
+        val eligible = Eligibility.base(PassBase.ELIGIBLE_IN_OFFICE, electorate, cast.map { it.seatMemberId }.toSet())
+        val passed =
+            if (form == VoteForm.WRITTEN_CONSENT) {
+                PassRules.writtenConsent(electorate.quorumRule, electorate.quorumSeats, eligible, counts)
+            } else {
+                PassRules.evaluate(rule, counts, eligible.size, quorumOfVotes)
+            }
+        return tallied(counts, passed, eligible)
+    }
+
+    private fun tallied(
+        counts: Tally,
+        passed: PassResult,
+        eligible: Set<UUID>,
+    ): Pair<VoteTally, PassResult> =
+        VoteTally(
+            votesFor = counts.votesFor,
+            votesAgainst = counts.votesAgainst,
+            votesAbstain = counts.votesAbstain,
+            base = passed.base,
+            needed = passed.needed,
+            tie = passed.tie,
+            eligible = eligible.sortedBy { it.toString() },
+        ) to passed
 
     /**
      * Who gives the casting vote on the item now (model articles art 13; design §3): the chair if they may vote on it (present,
@@ -81,14 +113,16 @@ object VoteOutcomes {
     /**
      * The decision [vote]'s [result] writes as [kind] with [cast] and the item's [snapshot]: the motion's wording, and its
      * conditions and validity when it was carried; the counts; for an open ballot the people voting against and abstaining.
+     * A circulation's (T7) has no snapshot but [circular]; one that decided nothing DEFERS the item to the next meeting.
      */
     fun decision(
         vote: VoteRow,
         kind: OutcomeKind,
         result: VoteResult,
         cast: List<BallotRow>,
-        snapshot: QuorumSnapshot,
+        snapshot: QuorumSnapshot?,
         returnMinutesToDraft: Boolean,
+        circular: CircularDecision? = null,
     ): VoteDecision {
         val carried = result.outcome == PassOutcome.CARRIED
         val named = { choice: BallotChoice ->
@@ -98,7 +132,7 @@ object VoteOutcomes {
             voteId = vote.id,
             itemId = vote.itemId,
             outcome = kind,
-            text = vote.motion.text,
+            text = vote.motion.text.takeUnless { kind == OutcomeKind.DEFERRED },
             conditions = if (carried) vote.motion.conditions else emptyList(),
             validUntil = vote.motion.validUntil.takeIf { carried },
             votesFor = result.votesFor,
@@ -111,6 +145,8 @@ object VoteOutcomes {
             casting = result.casting?.let { CastingVote.valueOf(it.name) },
             snapshot = snapshot,
             returnMinutesToDraft = returnMinutesToDraft,
+            circular = circular,
+            deferToNext = kind == OutcomeKind.DEFERRED,
         )
     }
 }

@@ -68369,6 +68369,28 @@
       "value": ". If you did not give it, tell the secretary at onceSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "notificationKinds.circulationWithdrawn": [
+    {
+      "type": 0,
+      "value": "Circulation "
+    },
+    {
+      "type": 1,
+      "value": "circulation"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " was withdrawn: no vote on it is neededSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "notificationKinds.decisionsReleaseFailed": [
     {
       "type": 6,
@@ -70211,6 +70233,36 @@
       "value": " was cancelled: someone who had voted declared an interest. Open the vote againSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "notificationKinds.voteReminder": [
+    {
+      "type": 0,
+      "value": "Reminder: your vote on circulation "
+    },
+    {
+      "type": 1,
+      "value": "circulation"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " closes at "
+    },
+    {
+      "type": 1,
+      "value": "deadline"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "notificationKinds.voteResult": [
     {
       "type": 0,
@@ -70231,6 +70283,32 @@
     {
       "type": 0,
       "value": " has closed. See the resultSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.voteToCast": [
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " asks for your vote on circulation "
+    },
+    {
+      "type": 1,
+      "value": "circulation"
+    },
+    {
+      "type": 0,
+      "value": " by "
+    },
+    {
+      "type": 1,
+      "value": "deadline"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notificationSettings.byKind": [

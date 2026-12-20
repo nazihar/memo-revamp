@@ -7,8 +7,12 @@ import com.memo.forum.ForumPolicies
 import com.memo.forum.ForumRef
 import com.memo.forum.ForumTypePolicy
 import com.memo.meeting.AgendaItemRef
+import com.memo.meeting.MeetingItems
+import com.memo.meeting.MeetingKind
+import com.memo.meeting.MeetingStatus
 import com.memo.meeting.MeetingView
 import com.memo.meeting.MeetingViewers
+import com.memo.meeting.Recusals
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -25,7 +29,8 @@ data class VoteScene(
  *  - read it (and vote): anyone who sees its item in full and is not recused from it; 404 otherwise, so a recused person
  *    learns nothing of it (threat I7);
  *  - run it: a secretary of the committee or `forums.manage` (403), not recused from the item (403 `RECUSED`).
- * A meeting the actor does not see is the meeting module's 404. Inside a tenant transaction.
+ * A circulation not sent out yet (T7) has no published agenda: its secretaries prepare the motions on its draft items, and
+ * only they read them. A meeting the actor does not see is the meeting module's 404. Inside a tenant transaction.
  */
 @Component
 class VoteScenes(
@@ -33,6 +38,8 @@ class VoteScenes(
     private val store: VoteStore,
     private val directory: ForumDirectory,
     private val policies: ForumPolicies,
+    private val items: MeetingItems,
+    private val recusals: Recusals,
 ) {
     /** [voteId] for someone who may read it, locked as [lock] says once access is decided. */
     fun readable(
@@ -70,7 +77,12 @@ class VoteScenes(
     fun reads(
         view: MeetingView,
         itemId: UUID,
-    ): Boolean = view.seesItem(itemId) && itemId !in view.recused
+    ): Boolean =
+        if (drafting(view)) {
+            view.manages && !recusals.isRecused(view.userId, itemId)
+        } else {
+            view.seesItem(itemId) && itemId !in view.recused
+        }
 
     /** The committee and its pinned type version of [view]'s meeting. */
     fun policy(view: MeetingView): Pair<ForumRef, ForumTypePolicy> {
@@ -84,6 +96,7 @@ class VoteScenes(
         view: MeetingView,
         itemId: UUID,
     ): AgendaItemRef {
+        if (drafting(view)) return draftItem(view, itemId)
         val item = view.agenda.item(itemId)?.takeIf { view.lines.containsKey(it.id) }
         val refusal =
             when {
@@ -105,6 +118,38 @@ class VoteScenes(
 
                 !view.seesItem(itemId) -> {
                     VoteNotFoundException("item")
+                }
+
+                else -> {
+                    null
+                }
+            }
+        if (refusal != null) throw refusal
+        return checkNotNull(item)
+    }
+
+    /** A circulation not sent out yet (T7): its motions are prepared on its draft agenda. */
+    private fun drafting(view: MeetingView): Boolean =
+        view.meeting.kind == MeetingKind.CIRCULATION && view.meeting.status == MeetingStatus.DRAFT
+
+    /** [itemId] of a draft circulation for its secretaries (404 for anyone else), not recused from it (403 `RECUSED`). */
+    private fun draftItem(
+        view: MeetingView,
+        itemId: UUID,
+    ): AgendaItemRef {
+        val item = items.draftItems(view.meeting.id).firstOrNull { it.id == itemId }
+        val refusal =
+            when {
+                item == null -> {
+                    VoteNotFoundException("item")
+                }
+
+                !view.manages -> {
+                    VoteNotFoundException()
+                }
+
+                recusals.isRecused(view.userId, itemId) -> {
+                    ForbiddenException(null, "RECUSED", "You declared an interest in this item: another officer runs its vote.")
                 }
 
                 else -> {

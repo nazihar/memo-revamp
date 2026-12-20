@@ -43,6 +43,27 @@ object VoteDecisionRules {
         }
     }
 
+    /**
+     * The people a circulation's vote names (T7), against the members [recused] from its item or staying without a vote on
+     * it ([notVoting]) when it closed: 422 `RECUSED_NAMED`, `NOT_VOTING_NAMED`.
+     */
+    fun people(
+        content: DecisionContent,
+        recused: Set<UUID>,
+        notVoting: Set<UUID>,
+    ): List<FieldProblem> {
+        val named =
+            content.dissent.mapIndexed { i, d -> "dissent/$i/userId" to d.userId } +
+                content.abstentions.mapIndexed { i, u -> "abstentions/$i" to u }
+        return named.mapNotNull { (field, userId) ->
+            when (userId) {
+                in recused -> FieldProblem(field, "RECUSED_NAMED", "They declared an interest in this item and took no part.")
+                in notVoting -> FieldProblem(field, "NOT_VOTING_NAMED", "They declared an interest in this item and did not vote.")
+                else -> null
+            }
+        }
+    }
+
     /** "Took no part" for a vote's decision: the snapshot's (recused and stepped out), less everyone who cast a ballot. */
     fun tookNoPart(
         inputs: QuorumSnapshotInputs,

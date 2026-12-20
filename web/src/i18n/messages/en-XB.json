@@ -118297,6 +118297,36 @@
       "value": "‬"
     }
   ],
+  "notificationKinds.circulationWithdrawn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄıɹɔnʅɐʇıou "
+    },
+    {
+      "type": 1,
+      "value": "circulation"
+    },
+    {
+      "type": 0,
+      "value": " oɟ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ʍɐs ʍıʇɥpɹɐʍu: uo ʌoʇǝ ou ıʇ ıs uǝǝpǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "notificationKinds.decisionsReleaseFailed": [
     {
       "type": 0,
@@ -120599,6 +120629,40 @@
       "value": "‬"
     }
   ],
+  "notificationKinds.voteReminder": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɯıupǝɹ: ʎonɹ ʌoʇǝ ou ɔıɹɔnʅɐʇıou "
+    },
+    {
+      "type": 1,
+      "value": "circulation"
+    },
+    {
+      "type": 0,
+      "value": " oɟ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ɔʅosǝs ɐʇ "
+    },
+    {
+      "type": 1,
+      "value": "deadline"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "notificationKinds.voteResult": [
     {
       "type": 0,
@@ -120623,6 +120687,36 @@
     {
       "type": 0,
       "value": " ɥɐs ɔʅosǝp. Sǝǝ ʇɥǝ ɹǝsnʅʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notificationKinds.voteToCast": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ɐsʞs ɟoɹ ʎonɹ ʌoʇǝ ou ɔıɹɔnʅɐʇıou "
+    },
+    {
+      "type": 1,
+      "value": "circulation"
+    },
+    {
+      "type": 0,
+      "value": " qʎ "
+    },
+    {
+      "type": 1,
+      "value": "deadline"
     },
     {
       "type": 0,

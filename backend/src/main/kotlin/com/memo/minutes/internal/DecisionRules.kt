@@ -138,17 +138,19 @@ object DecisionRules {
      * The windows (design E06 §1.1): decisions change while the meeting is in progress or held (409 `WRONG_STATE` before it
      * starts and for a cancelled one), never once the minutes are approved (409 `FROZEN`); a change once the minutes are out
      * of the draft needs [returnToDraft] (409 `MINUTES_IN_REVIEW`). True when the change sends the minutes back to the draft.
+     * A circulation's vote ([circulating], Phase 5 E05 T7) decides its item while the circulation is out (SCHEDULED).
      */
     fun window(
         status: MeetingStatus,
         stage: MinutesStage?,
         decision: DecisionRow?,
         returnToDraft: Boolean,
+        circulating: Boolean = false,
     ): Boolean {
         refuseIf(status in FINAL || stage == MinutesStage.APPROVED || decision?.finalAt != null, "FROZEN") {
             "The minutes have been approved: the decisions are final."
         }
-        refuseIf(status !in DECIDING, "WRONG_STATE") {
+        refuseIf(status !in DECIDING && !(circulating && status == MeetingStatus.SCHEDULED), "WRONG_STATE") {
             "Decisions are recorded while the meeting is in progress, and corrected once it is held."
         }
         val inReview = stage?.inReview == true

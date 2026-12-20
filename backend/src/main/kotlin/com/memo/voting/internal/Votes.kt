@@ -6,6 +6,7 @@ import com.memo.common.web.refuseIf
 import com.memo.forum.QuorumOverride
 import com.memo.forum.SecretBallot
 import com.memo.meeting.ItemVoters
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.MeetingView
 import com.memo.minutes.Decisions
@@ -43,7 +44,8 @@ class Votes(
     private val clock: Clock,
 ) {
     /**
-     * Prepares a vote on [itemId] (design §3): the meeting scheduled or in progress, the item not decided (409 `DECIDED`) and
+     * Prepares a vote on [itemId] (design §3): the meeting scheduled or in progress (a circulation: still a draft, T7; its
+     * vote takes the circulation's form), the item not decided (409 `DECIDED`) and
      * without another active vote (409 `VOTE_OPEN`), the motion checked against the pinned type version (422).
      */
     fun prepare(
@@ -52,15 +54,19 @@ class Votes(
         input: MotionInput,
     ): VoteRow {
         val (view, _) = scenes.managedItem(meetingId, itemId)
-        refuseIf(view.meeting.status !in PREPARING, "WRONG_STATE") { "Votes are prepared for a meeting that is scheduled or in progress." }
+        val circulation = view.meeting.kind == MeetingKind.CIRCULATION
+        // A circulation's motions are prepared before it goes out (T7): circulating opens them.
+        refuseIf(view.meeting.status !in if (circulation) DRAFTING else PREPARING, "WRONG_STATE") {
+            "Votes are prepared for a meeting that is scheduled or in progress, and for a circulation before it goes out."
+        }
         refuseIf(decisions.ofItem(itemId) != null, "DECIDED") { "This item is already decided." }
         refuseIf(store.onItems(listOf(itemId), ACTIVE).isNotEmpty(), "VOTE_OPEN") { "This item already has a vote." }
         val motion = motion(view, input)
         val row =
             VoteRow(
                 id = ids.next(),
-                kind = VoteKind.MEETING,
-                form = VoteForm.MOTION,
+                kind = if (circulation) VoteKind.CIRCULATION else VoteKind.MEETING,
+                form = view.meeting.form?.let { VoteForm.valueOf(it.name) } ?: VoteForm.MOTION,
                 forumId = view.meeting.forumId,
                 meetingId = meetingId,
                 itemId = itemId,
@@ -112,6 +118,7 @@ class Votes(
         val scene = scenes.managed(voteId, VoteLock.UPDATE)
         val vote = scene.vote
         VoteRules.next(vote.state, VoteAction.OPEN)
+        refuseIf(vote.kind == VoteKind.CIRCULATION, CIRCULATION) { "A circulation's votes open when it is circulated." }
         requireVersion(vote, version)
         refuseIf(scene.view.meeting.status != MeetingStatus.IN_PROGRESS, "WRONG_STATE") { "A vote opens while the meeting is in progress." }
         refuseIf(decisions.ofItem(vote.itemId) != null, "DECIDED") { "This item is already decided." }
@@ -142,6 +149,10 @@ class Votes(
     ): VoteRow {
         val scene = scenes.managed(voteId, VoteLock.UPDATE)
         VoteRules.next(scene.vote.state, VoteAction.CANCEL)
+        // A circulation's open votes are cancelled by withdrawing it (T7); a prepared one may be dropped before it goes out.
+        refuseIf(scene.vote.kind == VoteKind.CIRCULATION && scene.vote.state != VoteState.PREPARED, CIRCULATION) {
+            "A circulation's votes are cancelled by withdrawing it."
+        }
         requireVersion(scene.vote, version)
         val (text, problem) = VoteRules.text("reason", reason, required = true)
         requireNoProblems(listOfNotNull(problem))
@@ -173,9 +184,11 @@ class Votes(
 
     private companion object {
         val PREPARING = setOf(MeetingStatus.SCHEDULED, MeetingStatus.IN_PROGRESS)
+        val DRAFTING = setOf(MeetingStatus.DRAFT)
         val ACTIVE = VoteState.entries.filter { it.active }
 
         /** Threat I5: a secret ballot with fewer voters than this opens with the warning `FEW_VOTERS`. */
         const val SECRET_FEWEST = 3
+        const val CIRCULATION = "CIRCULATION"
     }
 }

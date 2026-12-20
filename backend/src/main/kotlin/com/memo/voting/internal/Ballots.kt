@@ -8,6 +8,7 @@ import com.memo.identity.SecurityLimit
 import com.memo.identity.SecuritySettings
 import com.memo.meeting.ItemElectorate
 import com.memo.meeting.ItemVoters
+import com.memo.meeting.Meetings
 import org.springframework.stereotype.Service
 import java.time.Clock
 import java.time.Duration
@@ -27,8 +28,9 @@ data class OnBehalfInput(
  * change and no withdrawal), in the meeting while the vote is open. Eligibility is decided in the inserting transaction from
  * the live register and the recusals ([Eligibility]); the vote row is held with a share lock, so ballots do not wait for one
  * another but a close waits for them. A fresh second factor within the approval window (ADR-0036) when the committee type
- * asks for it (`stepUpToVote`, on by default), and always for a secretary recording a ballot for someone. Inside a tenant
- * transaction; the controller's `Idempotency-Key` replays a repeat.
+ * asks for it (`stepUpToVote`, on by default), and always for a secretary recording a ballot for someone. A circulation's
+ * ballot (T7) holds the meeting row, then the vote row for update, until its deadline; the last one closes the vote
+ * ([CircularVotes]). Inside a tenant transaction; the controller's `Idempotency-Key` replays a repeat.
  */
 @Service
 class Ballots(
@@ -40,6 +42,9 @@ class Ballots(
     private val notifier: VoteNotifier,
     private val stepUp: StepUpCheck,
     private val security: SecuritySettings,
+    private val votes: VoteStore,
+    private val meetings: Meetings,
+    private val circular: CircularVotes,
     private val clock: Clock,
 ) {
     /**
@@ -50,9 +55,10 @@ class Ballots(
         voteId: UUID,
         choice: BallotChoice,
     ): BallotRow {
-        val scene = scenes.readable(voteId, VoteLock.SHARE)
+        val scene = locked(scenes.readable(voteId))
         val vote = scene.vote
         VoteRules.next(vote.state, VoteAction.CAST)
+        consents(vote, choice)
         val me = actor()
         val cast = store.ofVote(voteId)
         refuseIf(cast.any { it.userId == me }, ALREADY_VOTED) { "You have voted on this motion. A vote cannot be changed." }
@@ -65,7 +71,7 @@ class Ballots(
         // A secret ballot keeps who voted in the open and how only sealed (T5); the row and its answer carry no choice.
         val open = choice.takeUnless { vote.motion.secret }
         val row = BallotRow(voteId, seat, me, standing.forUserId, open, now(), BallotHow.IN_APP, null, null, stepUp.provenAt())
-        return insert(vote, row, secrets.sealed(vote, seat, choice))
+        return after(insert(vote, row, secrets.sealed(vote, seat, choice)), vote)
     }
 
     /**
@@ -77,9 +83,10 @@ class Ballots(
         voteId: UUID,
         input: OnBehalfInput,
     ): BallotRow {
-        val scene = scenes.managed(voteId, VoteLock.SHARE)
+        val scene = locked(scenes.managed(voteId))
         val vote = scene.vote
         VoteRules.next(vote.state, VoteAction.CAST)
+        consents(vote, input.choice)
         refuseIf(vote.motion.secret, "SECRET_BALLOT") { "Nobody records a secret ballot for someone else." }
         refuseIf(!scene.policy.voting.onBehalf, "ON_BEHALF_NOT_ALLOWED") { "This committee does not record votes on a member's behalf." }
         val recorder = actor()
@@ -100,7 +107,7 @@ class Ballots(
         stepUp.require(window())
         val row =
             BallotRow(voteId, seat, input.userId, standing.forUserId, input.choice, now(), input.how, recorder, note, stepUp.provenAt())
-        return insert(vote, row).also { notifier.recordedFor(vote, it) }
+        return after(insert(vote, row).also { notifier.recordedFor(vote, it) }, vote)
     }
 
     private fun insert(
@@ -111,6 +118,39 @@ class Ballots(
         // The keys decide a race: another ballot for the seat or by the person committed meanwhile.
         if (!store.insert(row, sealed)) throw RefusedException(ALREADY_VOTED, "A vote was cast for this seat.")
         audit.ballot(vote, row)
+        return row
+    }
+
+    /**
+     * [scene]'s vote locked for a ballot: a meeting's with a share lock (ballots do not wait for each other); a circulation's
+     * after its meeting row and for update, since the last ballot closes it (the lock order of every close), and refused
+     * (409 `VOTE_NOT_OPEN`) once its deadline has passed, though the sweep has not closed it yet.
+     */
+    private fun locked(scene: VoteScene): VoteScene {
+        val circular = scene.vote.kind == VoteKind.CIRCULATION
+        if (circular) meetings.locked(scene.vote.meetingId)
+        val vote = votes.find(scene.vote.id, if (circular) VoteLock.UPDATE else VoteLock.SHARE) ?: throw VoteNotFoundException()
+        refuseIf(vote.deadlineAt?.isAfter(now()) == false, "VOTE_NOT_OPEN") { "The deadline of this vote has passed." }
+        return scene.copy(vote = vote)
+    }
+
+    /** A written consent is consent or not: nobody abstains (design §1.3); 422 on `choice`. */
+    private fun consents(
+        vote: VoteRow,
+        choice: BallotChoice,
+    ) = requireNoProblems(
+        listOfNotNull(
+            FieldProblem("choice", "FORMAT", "Consent or do not consent: a written consent has no abstention.")
+                .takeIf { vote.form == VoteForm.WRITTEN_CONSENT && choice == BallotChoice.ABSTAIN },
+        ),
+    )
+
+    /** After a ballot on a circulation's vote: the last one closes it. */
+    private fun after(
+        row: BallotRow,
+        vote: VoteRow,
+    ): BallotRow {
+        if (vote.kind == VoteKind.CIRCULATION) circular.afterBallot(vote.id)
         return row
     }
 

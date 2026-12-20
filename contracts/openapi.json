@@ -3805,7 +3805,7 @@
           },
           "snapshotId" : {
             "format" : "uuid",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "text" : {
             "type" : [ "string", "null" ]
@@ -3824,7 +3824,7 @@
             "$ref" : "#/components/schemas/DecisionVoteResponse"
           }
         },
-        "required" : [ "abstentions", "conditions", "correction", "decidedAt", "dissent", "outcome", "outcomeLabel", "ratificationRequired", "recordedAt", "recordedBy", "resolution", "seq", "snapshotId", "tookNoPart", "vote" ],
+        "required" : [ "abstentions", "conditions", "correction", "decidedAt", "dissent", "outcome", "outcomeLabel", "ratificationRequired", "recordedAt", "recordedBy", "resolution", "seq", "tookNoPart", "vote" ],
         "type" : "object"
       },
       "DecisionExportRequest" : {
@@ -14965,6 +14965,20 @@
         },
         "type" : "object"
       },
+      "RemindVotersResponse" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "reminded" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "at", "reminded" ],
+        "type" : "object"
+      },
       "RenditionTotals" : {
         "properties" : {
           "done" : {
@@ -18432,6 +18446,10 @@
               "type" : "string"
             },
             "type" : "array"
+          },
+          "deadlineAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
           },
           "form" : {
             "enum" : [ "MOTION", "CIRCULAR_RESOLUTION", "APPROVAL", "WRITTEN_CONSENT" ],
@@ -32247,6 +32265,41 @@
         },
         "summary" : "A decision's recorded quorum (officers, forum.read)",
         "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/remind-voters" : {
+      "post" : {
+        "operationId" : "remindVoters",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RemindVotersResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Remind a circulation's members who have not voted (secretaries; at most once an hour)",
+        "tags" : [ "voting" ]
       }
     },
     "/api/v1/meetings/{meetingId}/reschedule" : {

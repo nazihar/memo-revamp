@@ -295,3 +295,28 @@ describe('the second line (redesign E06 §4.2, ADR-0074)', () => {
     expect(isUrgent('TASK_ASSIGNED')).toBe(false)
   })
 })
+
+describe('circulation notifications (Phase 5 E05 T7)', () => {
+  const circulation = {
+    committee: 'Board Risk Committee',
+    circulation: 'BRC C1/2026',
+    deadline: '2026-12-28 17:00 Asia/Dhaka',
+  }
+
+  it('name the committee, the circulation and its deadline, never an item', () => {
+    expect(notificationText(english, 'VOTE_TO_CAST', circulation)).toBe(
+      'Board Risk Committee asks for your vote on circulation BRC C1/2026 by 2026-12-28 17:00 Asia/Dhaka',
+    )
+    expect(notificationText(english, 'VOTE_REMINDER', circulation)).toBe(
+      'Reminder: your vote on circulation BRC C1/2026 of Board Risk Committee closes at 2026-12-28 17:00 Asia/Dhaka',
+    )
+    expect(notificationText(english, 'CIRCULATION_WITHDRAWN', circulation)).toBe(
+      'Circulation BRC C1/2026 of Board Risk Committee was withdrawn: no vote on it is needed',
+    )
+  })
+
+  it('read in Arabic', () => {
+    expect(notificationText(arabic, 'VOTE_TO_CAST', circulation)).toContain('BRC C1/2026')
+    expect(notificationText(arabic, 'CIRCULATION_WITHDRAWN', circulation)).toContain('سُحب التعميم')
+  })
+})

@@ -60,7 +60,17 @@ class MinutesAccess(
         val numbers = resolutions.inForce(shown.map { it.first.decision.id })
         val decisions =
             shown.map { (d, sight) ->
-                val drifted = corrected?.takeIf { it.isAfter(d.entry.recordedAt) }?.let { snapshots.drifted(d.entry.snapshotId)?.drifted }
+                val drifted =
+                    corrected
+                        ?.takeIf {
+                            it.isAfter(
+                                d.entry.recordedAt,
+                            )
+                        }?.let {
+                            d.entry.snapshotId
+                                ?.let(snapshots::drifted)
+                                ?.drifted
+                        }
                 response(view, d, sight, d.decision.id in ratified, names, drifted, numbers[d.decision.id])
             }
         return MeetingDecisionsResponse(meetingId, decisions)

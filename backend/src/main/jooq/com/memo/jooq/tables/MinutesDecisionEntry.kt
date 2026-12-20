@@ -180,7 +180,7 @@ open class MinutesDecisionEntry(
     /**
      * The column <code>memo.minutes_decision_entry.snapshot_id</code>.
      */
-    val SNAPSHOT_ID: TableField<MinutesDecisionEntryRecord, UUID?> = createField(DSL.name("snapshot_id"), SQLDataType.UUID.nullable(false), this, "")
+    val SNAPSHOT_ID: TableField<MinutesDecisionEntryRecord, UUID?> = createField(DSL.name("snapshot_id"), SQLDataType.UUID, this, "")
 
     /**
      * The column
@@ -307,6 +307,7 @@ open class MinutesDecisionEntry(
         Internal.createCheck(this, DSL.name("minutes_decision_entry_refer_reason_check"), "(((char_length(refer_reason) >= 1) AND (char_length(refer_reason) <= 500)))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_secret_check"), "(((NOT secret_ballot) OR ((vote_id IS NOT NULL) AND (dissent = '[]'::jsonb) AND (cardinality(abstentions) = 0))))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_seq_check"), "((seq >= 1))", true),
+        Internal.createCheck(this, DSL.name("minutes_decision_entry_snapshot_check"), "(((snapshot_id IS NOT NULL) OR (vote_id IS NOT NULL)))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_text_check"), "(((char_length(text) >= 1) AND (char_length(text) <= 4000)))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_vote_mode_check"), "((vote_mode = ANY (ARRAY['CONSENSUS'::text, 'VOTE'::text, 'ELECTRONIC'::text])))", true),
         Internal.createCheck(this, DSL.name("minutes_decision_entry_votes_abstain_check"), "((votes_abstain >= 0))", true),

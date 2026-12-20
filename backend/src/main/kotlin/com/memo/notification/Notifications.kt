@@ -258,6 +258,21 @@ enum class NotificationKind(
     // or paper), to that member at once, by email too. Parameters `committee`, `date`, `how`, `organisation`, `link`. Never
     // the choice.
     BALLOT_RECORDED_FOR_YOU(NotificationCategory.WORKFLOW, MailTemplate.BALLOT_RECORDED_FOR_YOU),
+
+    // Phase 5 E05 T7 (design E05 §8): a circulation went out, to the members who may vote on at least one of its items, by
+    // email too, once per circulation. Parameters `committee`, `circulation` (its number, `BRC C1/2026`), `deadline` (on
+    // the circulation's clock, `2026-12-24 17:00 Asia/Dhaka`), `deadlineAt` (ISO instant), `organisation`, `link` (the
+    // circulation). Never an item, a motion or a paper.
+    VOTE_TO_CAST(NotificationCategory.WORKFLOW, MailTemplate.VOTE_TO_CAST),
+
+    // Phase 5 E05 T7: the members who have not voted on every item they may vote on, before a circulation's deadline (the
+    // type's `reminderHours`; once per person and vote) or when its secretary asks ("Remind now", at most once an hour), by
+    // email too. Parameters as VOTE_TO_CAST.
+    VOTE_REMINDER(NotificationCategory.WORKFLOW, MailTemplate.VOTE_REMINDER),
+
+    // Phase 5 E05 T7 (the lead's decision on T6): a circulation withdrawn after it went out, to its audience, by email too.
+    // Parameters `committee`, `circulation` (its number), `date`, `organisation`, `link`. Never its title or the reason.
+    CIRCULATION_WITHDRAWN(NotificationCategory.WORKFLOW, MailTemplate.CIRCULATION_WITHDRAWN),
 }
 
 /** Who receives a notification; the producer already holds the user, so `notification` never looks people up. */

@@ -122,8 +122,8 @@ class CirculationLifecycleIT : CirculationFixture() {
         assertThat(circulate(draft)).hasStatusOk()
         val (credit, liquidity) = placed
         // The second item is decided first: numbers follow the agenda.
-        planted(draft, liquidity)
-        planted(draft, credit)
+        decide(draft, liquidity)
+        decide(draft, credit)
 
         val pass = ended(draft)
         val year = row(draft.id).date.year

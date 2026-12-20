@@ -148,7 +148,7 @@ class VoteDecisionProperties : VotingFixture() {
         assertThat((entry.dissent.map { it.userId } + entry.abstentions).intersect(excluded.toSet())).describedAs("named, $case").isEmpty()
         assertThat(entry.tookNoPart.intersect(given.keys.ids().toSet())).describedAs("took no part, $case").isEmpty()
         assertThat(entry.secretBallot).isEqualTo(case.secret)
-        val snapshot = checkNotNull(asUser(secretary) { snapshots.find(entry.snapshotId) })
+        val snapshot = checkNotNull(asUser(secretary) { snapshots.find(checkNotNull(entry.snapshotId)) })
         assertThat(entry.ratificationRequired).describedAs("to be ratified, $case").isEqualTo(!snapshot.quorate)
     }
 

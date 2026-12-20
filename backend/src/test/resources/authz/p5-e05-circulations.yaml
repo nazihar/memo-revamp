@@ -13,3 +13,7 @@ endpoints:
     rule: signedIn
     body: { reason: "Matrix" }
     headers: { If-Match: "\"0\"" }
+  # T7: "Remind now" on a circulation out (secretaries and forums.manage; CirculationSweepIT has the officer check, the
+  # hourly limit and the states).
+  - endpoint: "POST /api/v1/meetings/{meetingId}/remind-voters"
+    rule: signedIn

@@ -110,7 +110,8 @@ data class DecisionEntryResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val dissent: List<DecisionDissentResponse>,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val abstentions: List<DecisionPerson>,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val tookNoPart: List<DecisionPerson>,
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val snapshotId: UUID,
+    /** Null for a circulation's vote (Phase 5 E05 T7): taken outside a room, without a quorum snapshot. */
+    val snapshotId: UUID?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val ratificationRequired: Boolean,
     val ratifiesDecisionId: UUID?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val decidedAt: Instant,

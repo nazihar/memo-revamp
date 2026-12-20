@@ -3,6 +3,7 @@ package com.memo.voting.internal
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumRole
 import com.memo.forum.ForumSeat
+import com.memo.meeting.MeetingRef
 import com.memo.meeting.Meetings
 import com.memo.meeting.Recusals
 import com.memo.notification.NotificationKind
@@ -11,6 +12,7 @@ import com.memo.notification.RecipientLookup
 import com.memo.tenancy.TenancyProperties
 import com.memo.tenancy.TenantRegistry
 import org.springframework.stereotype.Component
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 /**
@@ -51,6 +53,40 @@ class VoteNotifier(
         vote: VoteRow,
         ballot: BallotRow,
     ) = tell(vote, NotificationKind.BALLOT_RECORDED_FOR_YOU, mapOf("how" to ballot.how.name)) { setOf(ballot.userId) }
+
+    /** What a circulation's members are asked (T7): to vote as it goes out, or reminded before its deadline or by "Remind now". */
+    enum class Ask(
+        val kind: NotificationKind,
+    ) {
+        TO_CAST(NotificationKind.VOTE_TO_CAST),
+        REMINDER(NotificationKind.VOTE_REMINDER),
+    }
+
+    /**
+     * [people] are asked to vote on the circulation [meeting] (T7, by email too): its committee, number and deadline on its
+     * clock and as an instant, never an item, a motion or a paper.
+     */
+    fun circulation(
+        meeting: MeetingRef,
+        people: Set<UUID>,
+        ask: Ask,
+    ) {
+        val forum = directory.forum(meeting.forumId)
+        if (forum == null || people.isEmpty()) return
+        val tenant = registry.current()
+        val link = "/meetings/${meeting.id}"
+        val deadline = meeting.endsAt.atZone(meeting.timeZone)
+        val params =
+            mapOf(
+                "committee" to forum.name,
+                "circulation" to meeting.label.orEmpty(),
+                "deadline" to "${deadline.toLocalDate()} ${deadline.toLocalTime().truncatedTo(ChronoUnit.MINUTES)} ${meeting.timeZone.id}",
+                "deadlineAt" to meeting.endsAt.toString(),
+                "organisation" to tenant?.name.orEmpty(),
+                "link" to (tenant?.let { tenancy.publicUrl(it.slug) }.orEmpty() + link),
+            )
+        recipients.recipients(people).values.forEach { recipient -> notifications.notify(recipient, ask.kind, params, link) }
+    }
 
     /** [kind] about [vote] to those [who] picks among its committee's seats in office, less anyone recused from its item. */
     private fun tell(

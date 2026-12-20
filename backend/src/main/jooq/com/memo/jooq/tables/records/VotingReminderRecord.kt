@@ -9,7 +9,7 @@ import com.memo.jooq.tables.VotingReminder
 import java.time.OffsetDateTime
 import java.util.UUID
 
-import org.jooq.Record4
+import org.jooq.Record5
 import org.jooq.impl.UpdatableRecordImpl
 
 
@@ -43,7 +43,7 @@ open class VotingReminderRecord private constructor() : UpdatableRecordImpl<Voti
     // Primary key information
     // -------------------------------------------------------------------------
 
-    override fun key(): Record4<UUID?, UUID?, UUID?, String?> = super.key() as Record4<UUID?, UUID?, UUID?, String?>
+    override fun key(): Record5<UUID?, UUID?, UUID?, String?, OffsetDateTime?> = super.key() as Record5<UUID?, UUID?, UUID?, String?, OffsetDateTime?>
 
     /**
      * Create a detached, initialised VotingReminderRecord

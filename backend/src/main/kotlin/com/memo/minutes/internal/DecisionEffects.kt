@@ -21,7 +21,7 @@ class DecisionEffects(
     fun recorded(
         recorded: CurrentDecision,
         before: EntryRow?,
-        snapshot: QuorumSnapshot,
+        snapshot: QuorumSnapshot?,
     ) {
         val entry = recorded.entry
         val after =
@@ -31,9 +31,9 @@ class DecisionEffects(
                 "seq" to entry.seq,
                 "kind" to entry.outcomeKind.name,
                 "resolution" to entry.resolution,
-                "snapshotId" to entry.snapshotId.toString(),
-                "quorate" to snapshot.quorate,
-                "override" to (snapshot.override != null),
+                "snapshotId" to entry.snapshotId?.toString(),
+                "quorate" to snapshot?.quorate,
+                "override" to (snapshot?.override != null),
                 "voteMode" to entry.voteMode.name,
                 // Phase 5 E05: written by an electronic vote (its counts and names are the vote's), or by hand.
                 "source" to if (entry.voteId == null) "HAND" else "VOTE",

@@ -1244,7 +1244,7 @@ export type DecisionEntryResponse = {
     referToForumId?: string | null;
     resolution: boolean;
     seq: number;
-    snapshotId: string;
+    snapshotId?: string | null;
     text?: string | null;
     tookNoPart: Array<DecisionPerson>;
     validUntil?: string | null;
@@ -4944,6 +4944,11 @@ export type RemarkRequest = {
     remarkBody?: JsonNode | null;
 };
 
+export type RemindVotersResponse = {
+    at: string;
+    reminded: number;
+};
+
 export type RenditionTotals = {
     done: number;
     failed: number;
@@ -6116,6 +6121,7 @@ export type VoteResponse = {
     cancelled?: VoteCancelResponse | null;
     carriedOutcome: 'APPROVED' | 'APPROVED_WITH_CONDITIONS' | 'REJECTED' | 'DEFERRED' | 'RETURNED' | 'REFERRED' | 'NOTED' | 'WITHDRAWN';
     conditions: Array<string>;
+    deadlineAt?: string | null;
     form: 'MOTION' | 'CIRCULAR_RESOLUTION' | 'APPROVAL' | 'WRITTEN_CONSENT';
     forumId: string;
     id: string;
@@ -13236,6 +13242,27 @@ export type GetMeetingQuorumSnapshotResponses = {
 };
 
 export type GetMeetingQuorumSnapshotResponse = GetMeetingQuorumSnapshotResponses[keyof GetMeetingQuorumSnapshotResponses];
+
+export type RemindVotersData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/remind-voters';
+};
+
+export type RemindVotersResponses = {
+    /**
+     * OK
+     */
+    200: RemindVotersResponse;
+};
+
+export type RemindVotersResponse2 = RemindVotersResponses[keyof RemindVotersResponses];
 
 export type RescheduleMeetingData = {
     body: RescheduleRequest;

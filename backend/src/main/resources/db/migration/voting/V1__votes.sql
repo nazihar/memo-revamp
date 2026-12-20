@@ -57,6 +57,8 @@ CREATE TABLE voting_vote (
     -- A meeting's votes are motions without a deadline; a circulation's take theirs when circulated (T6, T7).
     CHECK ((kind = 'MEETING') = (form = 'MOTION')),
     CHECK (kind = 'CIRCULATION' OR deadline_at IS NULL),
+    -- A circulation's vote opens with the circulation's deadline (T7).
+    CHECK (kind = 'MEETING' OR opened_at IS NULL OR deadline_at IS NOT NULL),
     -- Opened: the rule and who opened it; closed: the result, once.
     CHECK ((state IN ('OPEN', 'AWAITING_CASTING_VOTE', 'CLOSED')) <= (opened_at IS NOT NULL AND rule IS NOT NULL)),
     CHECK ((opened_at IS NULL) = (opened_by IS NULL) OR kind = 'CIRCULATION'),
@@ -120,16 +122,18 @@ CREATE TABLE voting_ballot (
 -- A person's ballots.
 CREATE INDEX voting_ballot_user_idx ON voting_ballot (tenant_id, user_id);
 
--- The reminders a circulation sends (design §8, T7): each once per vote, person and kind.
+-- The reminders a circulation sends (design §8, T7): the sweep's before the deadline (DEADLINE) once per vote and person; the
+-- secretary's "remind now" (NUDGE) at most once an hour per circulation, so a person may have several of those.
 CREATE TABLE voting_reminder (
     tenant_id uuid        NOT NULL,
     vote_id   uuid        NOT NULL,
     user_id   uuid        NOT NULL,
     kind      text        NOT NULL CHECK (kind IN ('DEADLINE', 'NUDGE')),
     sent_at   timestamptz NOT NULL,
-    PRIMARY KEY (tenant_id, vote_id, user_id, kind),
+    PRIMARY KEY (tenant_id, vote_id, user_id, kind, sent_at),
     FOREIGN KEY (tenant_id, vote_id) REFERENCES voting_vote (tenant_id, id)
 );
+CREATE UNIQUE INDEX voting_reminder_deadline_uk ON voting_reminder (tenant_id, vote_id, user_id) WHERE kind = 'DEADLINE';
 
 ALTER TABLE voting_vote ENABLE ROW LEVEL SECURITY;
 ALTER TABLE voting_vote FORCE ROW LEVEL SECURITY;
@@ -248,11 +252,12 @@ REVOKE EXECUTE ON FUNCTION voting_ballot_guard() FROM PUBLIC, memo_app;
 CREATE TRIGGER voting_ballot_guard BEFORE UPDATE ON voting_ballot FOR EACH ROW EXECUTE FUNCTION voting_ballot_guard();
 
 -- The record is sacred (AGENTS.md §3.3): nothing is deleted or truncated; ballots and reminders are insert only (but a
--- sealed choice cleared); a vote changes only its state, motion, opening, result, key, cancellation and version.
+-- sealed choice cleared); a vote changes only its state, motion, opening (with a circulation's deadline), result, key,
+-- cancellation and version.
 REVOKE UPDATE, DELETE, TRUNCATE ON voting_vote, voting_ballot, voting_reminder FROM memo_app;
 GRANT UPDATE (sealed_choice) ON voting_ballot TO memo_app;
 GRANT UPDATE (state, motion_text, carried_outcome, conditions, valid_until, not_carried, secret, rule, result, votes_for,
               votes_against, votes_abstain, base, needed, tie, eligible, casting, decision_id, snapshot_id, wrapped_key, kek_id,
-              opened_by, opened_at, closed_by, closed_at, cancelled_by, cancelled_at, cancel_kind, cancel_reason, cancelled_for,
-              version)
+              opened_by, opened_at, deadline_at, closed_by, closed_at, cancelled_by, cancelled_at, cancel_kind, cancel_reason,
+              cancelled_for, version)
     ON voting_vote TO memo_app;

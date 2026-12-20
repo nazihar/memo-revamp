@@ -116,7 +116,10 @@ class VoteStore(
                 .set(VOTING_VOTE.SECRET, motion.secret)
         }
 
-    /** Opens a prepared vote with [rule] (copied from the pinned type version) and, for a secret ballot, its [key] (T5). */
+    /**
+     * Opens a prepared vote with [rule] (copied from the pinned type version) and, for a secret ballot, its [key] (T5); a
+     * circulation's with its [deadline] (T7).
+     */
     fun open(
         id: UUID,
         version: Long,
@@ -124,6 +127,7 @@ class VoteStore(
         by: UUID,
         at: Instant,
         key: WrappedKey? = null,
+        deadline: Instant? = null,
     ): Boolean =
         update(id, version, VoteState.PREPARED) {
             it
@@ -133,6 +137,7 @@ class VoteStore(
                 .set(VOTING_VOTE.RULE, JSONB.jsonb(json.writeValueAsString(rule)))
                 .set(VOTING_VOTE.OPENED_BY, by)
                 .set(VOTING_VOTE.OPENED_AT, utc(at))
+                .set(VOTING_VOTE.DEADLINE_AT, deadline?.let(::utc))
         }
 
     /**

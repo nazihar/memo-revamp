@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RestController
 import tools.jackson.databind.json.JsonMapper
+import java.time.Instant
 import java.util.UUID
 
 /**
@@ -36,6 +37,7 @@ class VotesController(
     private val castingVotes: CastingVotes,
     private val alarm: BallotSealAlarm,
     private val reads: VoteReads,
+    private val reminders: CircularReminders,
     private val transactions: TenantTransactions,
     private val idempotency: Idempotency,
     private val limiter: RateLimiter,
@@ -143,6 +145,28 @@ class VotesController(
         val version = ifMatchVersion(ifMatch)
         val request = "$voteId\n$version\n${json.writeValueAsString(body)}"
         return changed(write("voting.vote.cancel", key, request) { votes.cancel(voteId, version, body.reason).id.toString() })
+    }
+
+    @PostMapping("/api/v1/meetings/{meetingId}/remind-voters")
+    @SignedIn
+    @Operation(
+        operationId = "remindVoters",
+        summary = "Remind a circulation's members who have not voted (secretaries; at most once an hour)",
+    )
+    fun remind(
+        @PathVariable meetingId: UUID,
+        @RequestHeader("Idempotency-Key") key: String,
+    ): ResponseEntity<RemindVotersResponse> {
+        actorOrNull()?.let { limiter.consume(RateLimit.AGENDA_WRITE_PER_USER, "${TenantContext.current()}:$it") }
+        val answer =
+            transactions
+                .inTenant(TenantContext.current()) {
+                    idempotency.once("voting.circulation.remind", key, fingerprint("$meetingId")) {
+                        reminders.nudge(meetingId).let { "${it.reminded}$SEPARATOR${it.at}" }
+                    }
+                }.split(SEPARATOR)
+        val body = RemindVotersResponse(answer[0].toInt(), Instant.parse(answer[1]))
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body)
     }
 
     /** Runs [work] once per key in a tenant transaction and reads the vote it answers (with the warnings it kept). */

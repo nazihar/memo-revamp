@@ -14,14 +14,11 @@ import com.memo.forum.QuorumOverride
 import com.memo.forum.SecretBallot
 import com.memo.forum.TieRule
 import com.memo.identity.UserAccount
-import com.memo.identity.session.Factor
-import com.memo.identity.session.MemoAuthentication
-import com.memo.identity.session.SessionFactor
-import com.memo.identity.session.SessionPrincipal
 import com.memo.minutes.DecisionFixture
 import com.memo.minutes.internal.CurrentDecision
 import com.memo.testsupport.AppRoleJdbc
 import com.memo.testsupport.AppRoleJdbc.long
+import com.memo.testsupport.FreshFactor
 import com.memo.testsupport.TestTenant
 import com.memo.voting.internal.BallotChoice
 import com.memo.voting.internal.BallotRequest
@@ -44,7 +41,6 @@ import com.memo.voting.internal.VoteRow
 import com.memo.voting.internal.VoteStore
 import com.memo.voting.internal.Votes
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.security.core.context.SecurityContextHolder
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -138,27 +134,7 @@ abstract class VotingFixture : DecisionFixture() {
         proven: Duration?,
         on: TestTenant = tenant,
         block: () -> T,
-    ): T {
-        if (proven == null) return block()
-        val at = Instant.now().minus(proven)
-        val principal =
-            SessionPrincipal(
-                on.id.value,
-                account.id.value,
-                false,
-                listOf(SessionFactor(Factor.PASSWORD, at)),
-                at,
-                at.plus(Duration.ofHours(8)),
-            )
-        val context = SecurityContextHolder.createEmptyContext().apply { authentication = MemoAuthentication(principal) }
-        val before = SecurityContextHolder.getContext()
-        SecurityContextHolder.setContext(context)
-        try {
-            return block()
-        } finally {
-            SecurityContextHolder.setContext(before)
-        }
-    }
+    ): T = FreshFactor.signedIn(on.id.value, account.id.value, proven, block)
 
     /** [voteId] as [account] reads it. */
     fun voteAs(

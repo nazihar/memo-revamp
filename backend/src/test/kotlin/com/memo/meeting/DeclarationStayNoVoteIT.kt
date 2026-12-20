@@ -151,7 +151,7 @@ class DeclarationStayNoVoteIT : DecisionFixture() {
             .containsExactly("TOO_MANY_VOTES")
         val recorded = record(d, d.credit, decision.copy(dissent = listOf(Dissent(others[0].id.value, null))))
         assertThat(recorded.entry.tookNoPart).doesNotContain(director2.id.value)
-        val snapshot = checkNotNull(transactions.readInTenant(tenant.id) { snapshots.find(recorded.entry.snapshotId) })
+        val snapshot = checkNotNull(transactions.readInTenant(tenant.id) { snapshots.find(checkNotNull(recorded.entry.snapshotId)) })
         assertThat(
             snapshot.inputs.presence
                 .single { it.userId == director2.id.value }

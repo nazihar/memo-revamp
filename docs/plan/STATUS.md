@@ -2,12 +2,12 @@
 
 > Read at the start of every session; update at the end (see `AGENTS.md §0`). Keep this page short and current. Move history into the phase folder's `log.md`.
 
-**Last updated:** 2026-12-20 (UTC+06:00) by Claude (agent): the Phase 5 overview is written and waits for the owner's approval
+**Last updated:** 2026-12-20 (UTC+06:00) by Claude (agent): the Phase 5 overview is approved; work waits for the owner's go
 
 ## Current position
-- **Phase 5 (board-grade governance, milestone M3) chosen by the owner on 2026-12-20. Overview written and waiting for approval** (`phase-5-board-governance/overview.md`): ten epics in three lanes. Book: E01 compiler → E02 publishing and watermarked copies → E03 secure viewer → E04 annotations. Voting: E05 voting and approvals → E07 live meeting mode. Signatures: E06 (no CA). Then E08 director mode and E09 review rooms, then E10 close-out. About 1.3× Phase 4.
+- **Phase 5 (board-grade governance, milestone M3) chosen by the owner on 2026-12-20. Overview approved the same day, every question as recommended; work not started, at the owner's request** (`phase-5-board-governance/overview.md`): ten epics in three lanes. Book: E01 compiler → E02 publishing and watermarked copies → E03 secure viewer → E04 annotations. Voting: E05 voting and approvals → E07 live meeting mode. Signatures: E06 (no CA). Then E08 director mode and E09 review rooms, then E10 close-out. About 1.3× Phase 4.
   - **The CA and the timestamp service are out of Phase 5** (owner, 2026-12-20): signing is proven with script-made test certificates at PAdES B-B and stays off on real installs; the CA and the TSA come later together, when the first client is known (it may run its own CA), probably with Phase 7 (`MASTER_PLAN.md` Phases 5 and 7).
-  - Questions for the owner (§9): Q1 approval and the boards to review before build, Q2 the independent security review, Q3 print and download of books, Q4 secret ballot.
+  - Answers (§10): Q1 delegation kept, with the boards for the viewer and annotations, voting and director mode reviewed by the owner before build; Q2 one external pen test over Phases 0–5 before the first client goes live; Q3 print the watermarked copy, no download, by default (a setting per committee type); Q4 secret ballot built, off by default.
 - **The owner's decisions of 2026-12-20:**
   - **The walkthrough is done.** It was one sitting on dev (`web-redesign/epic-10-close-out/ux-review.md`) in place of three: Phase 4's walk through the committee cycle, Phase 4's moderated session (U1–U13) and the redesign's own walkthrough (E10 decision 3). The owner's feedback from 2026-12-12 on was built in #391 to #400.
   - **Phase 4 is closed.** Exit criterion 3 is met by the owner's walk of a representative committee cycle on dev (overview A1). A customer's real cycle is carried until there is a customer.
@@ -88,7 +88,8 @@
 ## State (Phase 5)
 - [x] Chosen by the owner and the CA and timestamp service taken out of it (2026-12-20)
 - [x] Overview written (2026-12-20): ten epics (E01 book compiler; E02 publishing and watermarked copies; E03 secure viewer; E04 annotations; E05 voting and approvals; E06 digital signatures, no CA; E07 live meeting mode; E08 director mode; E09 review rooms; E10 close-out)
-- [ ] Overview approved; Q1–Q4 answered (boards before build, the independent security review, print and download of books, secret ballot)
+- [x] Overview approved; Q1–Q4 answered as recommended (2026-12-20, #402)
+- [ ] E01 book compiler: plan and build, **when the owner says to start**
 
 ## State (web redesign, closed)
 - [x] Overview written and approved (2026-11-29, #269): eleven epics; the whole redesign before Phase 1b; gate delegated, epics in parallel; shadcn on Base UI under the unchanged CSP; "Memo & Meetings" on screen
@@ -190,8 +191,8 @@
 - [ ] Owner demo, moderated usability walkthrough, manual keyboard and screen-reader pass (carried)
 
 ## Next step
-0. Agent: the **Phase 5 overview** is written (`phase-5-board-governance/overview.md`); after approval, the E01 book compiler plan (research R1, ADR-BOOK) and the first lanes (book, voting, signatures). Web redesign and Phase 4 closed; `master` and dev green at 95fe2242.
-1. Owner: **approve the Phase 5 overview and answer Q1–Q4** (boards to review before build; the independent security review; print and download of books; secret ballot).
+0. Agent: **wait for the owner's go** (2026-12-20: "dont start work yet"). Then the E01 book compiler plan (research R1, ADR-BOOK) and the first lanes (book, voting, signatures). Web redesign and Phase 4 closed; `master` and dev green at 95fe2242.
+1. Owner: **say when Phase 5 starts.** The overview is approved (#402).
 2. Owner, in person when convenient: the items under Waiting for human (the demos, the builder walkthrough, the screen-reader passes, the calendar run).
 3. Follow-ups (both retrospectives, "Carried"): `AuditPerformanceIT`, `NotificationPerformanceIT`, the full-signature ClamAV corpus nightly, sample bodies for the remaining mutating matrix cells, upstream clean-ups (`apk upgrade` lines, Spring Session licence exceptions, Guava pin), Spring Boot 4.2 GA; from Phase 2: the step ordinal after a recusal (retrospective), a sweep for timers dropped after their retry limit, a warning level for validation, saved simulation scenarios, React Flow 13, the web suite's timeouts under load; from 2026-11-17: `MemoPerformanceIT`'s inbox budget (300 ms p95) missed twice on CI runners (434 and 363 ms; reruns passed); `SearchPerformanceIT`'s generator timed out once more on CI (#153, the 8-minute limit, in the foreign-key check on `memo` during the `search_note` insert; the plans on record look normal, so the cause is not known); and the backend and migrate job limits to re-measure under load now that the module model is gone; from 2026-11-28: the nightly's Gatling and PIT jobs sometimes fail when Gradle does "not resolve dependency lock state" (an intermittent download failure); from 2026-12-06 (redesign E05, backend gaps): the closing remark is not stored and who closed a memo is not recorded, `MemoView` has no exact `changedSinceReturn`, the search index does not carry a correction's reason (posted as the correction's last paragraph), declared interests lack time, "stood aside" and reason, co-authors lack position; the Inbox's visual baselines are re-rendered (E04 T14), and the patterns gallery's density failures and the memo type form's baseline are fixed (E07 T12); from 2026-12-06 (redesign E07 T12): no failed email in the demo seed (the Overview's and Email's Failed lines show only on a stack where mail failed), no visual baselines for the admin pages other than the memo type's Form tab and the import batch, and axe's `target-size` counts a field partly under the sticky top bar as small (check axe with the field clear of the bar).
 

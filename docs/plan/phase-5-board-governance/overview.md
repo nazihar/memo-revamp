@@ -2,7 +2,7 @@
 
 > Level-1 plan (see `AGENTS.md §5`). It splits the phase into epics, fixes their order and dependencies, lists the phase-level research and ADRs, and maps the exit criteria to epics. Each epic gets its own detailed plan (`epic-<NN>-<slug>/`: research, ADRs, design, threat model, tasks, test plan) just before it starts.
 >
-> **Status:** written 2026-12-20; waiting for the owner's approval (§10).
+> **Status:** approved 2026-12-20, every question answered as recommended (§10). Written 2026-12-20. Work has not started: the owner asked to wait before E01.
 >
 > **Where Phase 5 sits:** Phase 4 and the web redesign closed on 2026-12-20. The same day the owner moved Phase 1b to Phase 7, and took the **certificate authority (CA) and the timestamp service (TSA) out of this phase** (§9 A2). Phase 3 E07 (go-live readiness and the M1 pen test) has not started. Phase 5 needs Phase 4's meetings, papers, recusal, decisions and minutes, all of which exist; it needs nothing from 1b.
 
@@ -274,12 +274,12 @@ Amendments expected: ADR-0060 and ADR-0061 (books per revision), ADR-0062 (new s
 
 | Item | By | Date | Notes |
 |---|---|---|---|
-| Phase 5 overview | | | |
+| Phase 5 overview | Product owner (aradnazihar) | 2026-12-20 | Approved: "all as recommended. but dont start work yet". E01 starts when the owner says so. |
 
 ### Answers to open questions
 | Q | Date | Answer |
 |---|---|---|
-| Q1 | | |
-| Q2 | | |
-| Q3 | | |
-| Q4 | | |
+| Q1 | 2026-12-20 | **Approved; delegation kept.** The boards for the book viewer and annotations (E03, E04), voting including circular resolutions (E05) and director mode (E08) go to the owner before build. |
+| Q2 | 2026-12-20 | **(b):** one external pen test over Phases 0–5 before the first client goes live; the scope is prepared in E10, and the exit criterion is carried until then. |
+| Q3 | 2026-12-20 | **A setting per committee type, default (b):** print the member's watermarked copy, no download. Offline reading comes with the director app (6b). |
+| Q4 | 2026-12-20 | **Build it, off by default**, allowed only where the committee type permits it, with counts only in the result. |

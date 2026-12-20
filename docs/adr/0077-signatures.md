@@ -44,14 +44,18 @@ Today's approvals are authenticated approvals (ADR-0051). Minutes are kept as a 
 
 ### How
 - **Signing:** DSS 6.5.2 embedded in the `signature` module (`dss-pades-pdfbox`, `dss-cms-object`, `dss-validation`, `dss-policy-jaxb`), on PDFBox 3.0.8 and Bouncy Castle 1.87.
-  - Level `PAdES_BASELINE_B`, SHA-256, RSASSA-PSS (or ECDSA for an EC key).
+  - Level `PAdES_BASELINE_B`, SHA-256, RSASSA-PSS (MGF1 SHA-256, 32-byte salt). ECDSA joins with the CA work if a client's CA issues EC keys (amended in T1).
   - An **invisible approval signature** (no appearance, no DocMDP certification), so the PDF/A-2u conformance holds (checked by veraPDF).
   - The claimed signing time is the moment the signer authorised it.
   - The signature dictionary names the signer and their role ("Signed as Chair"), never an item's title or text.
+  - The field is new and invisible. DSS names it (PDFBox's next free name, `Signature1`, `Signature2`…), and the app keeps that name per signature (T1: DSS signs into a named field only when the field already exists).
 - **Order:** the signers of one document sign in any order, one revision each. The job serialises them on the request's row.
 - **Validation:**
   - DSS validates offline. No AIA, CRL or OCSP fetching; the trust anchors are the tenant's.
-  - Our validation policy (DSS's default, with the revocation checks lowered to a warning while no CA exists) lives in `signature/validation-policy.xml`.
+  - Our validation policy is DSS's default policy as DSS ships it, with levels changed in code (`OfflineValidationPolicy`; amended in T1, which first planned a copied `validation-policy.xml`: a modified copy of an LGPL file is avoided, and a DSS upgrade brings its new defaults):
+    - the revocation checks lowered to a warning while no CA exists;
+    - changes after signing that are not signatures, timestamps or validation data, annotations added after signing, and visual differences on a signed page raised to FAIL, so they read CHANGED (DSS's default only warns).
+  - Without a timestamp, DSS judges a B-B signature at the time of validation: once the signer's certificate has expired, it reads "cannot check" unless the file was extended before (found in T1).
   - The result is stored at signing and on every "Check" (design §1.4).
 
 ### Who signs (C1)
@@ -107,7 +111,7 @@ Today's approvals are authenticated approvals (ADR-0051). Minutes are kept as a 
 - Neutral: readers show a private root as "unknown" until it is trusted. The panel in the app is the main check.
 
 ### Confirmation
-- `PadesSigningIT`: sign, validate, tamper and extend, on DSS with the test PKI.
+- `PadesSigningIT`: sign, validate, tamper and extend (B-T with the test PKI; B-T, B-LT and B-LTA in a row with an in-test CA that issues a CRL), on DSS with the test PKI.
 - veraPDF 2u on signed revisions.
 - `SignatureApplyIT`: concurrency and idempotency.
 - Authorisation matrix `p5-e06-signatures.yaml`; the recusal leak suite over the new surfaces.

@@ -27,7 +27,7 @@
   - **At most one OPEN or COMPLETE request per subject.** A CANCELLED request may be followed by a new one.
 - **Signature** (`signature`): one slot of a request.
   - Role `CHAIR`, `SECRETARY` or `ISSUER`; `signer_id` is set when the slot is named, otherwise when it is taken.
-  - When signed: the credential and certificate fingerprint, the claimed time (`authorised_at`), ADR-0051's evidence and its hash chained to the previous signature of the request, the revision number, and the output's file version and SHA-256.
+  - When signed: the credential and certificate fingerprint, the claimed time (`authorised_at`), ADR-0051's evidence and its hash chained to the previous signature of the request, the revision number, the signature's **field name** in the PDF (what `PadesSigner` returns, T1), and the output's file version and SHA-256.
   - **A SIGNED row never changes** (guard trigger).
   - One person holds at most one slot per request.
   - Revision *n*'s bytes start with revision *n−1*'s bytes (checked by the job and the fixity run).
@@ -85,7 +85,7 @@ stateDiagram-v2
 2. **The job,** in a tenant transaction:
    - `SELECT … FOR UPDATE` on the request, which serialises signers;
    - stream the head to a temp file;
-   - DSS `getDataToSign` (B-B, SHA-256, RSASSA-PSS, signing date = `authorised_at`, invisible field `memo-sig-<revision+1>`, `/Reason` "Signed as <role>", `/Name` the signer);
+   - DSS `getDataToSign` (B-B, SHA-256, RSASSA-PSS, signing date = `authorised_at`, a new invisible field (DSS signs into a named field only when it already exists, so the field gets PDFBox's next free name, `Signature1`, `Signature2`…, which `PadesSigner.sign` returns and the slot keeps; T1), `/Reason` "Signed as <role>", `/Name` the signer);
    - the credential signs;
    - DSS `signDocument`;
    - check that the head's bytes are a prefix of the output;
@@ -104,13 +104,15 @@ stateDiagram-v2
 - **DSS `PDFDocumentValidator`:**
   - a `CommonCertificateVerifier` with the tenant's anchors (including retired ones) as the trusted source;
   - no data loaders, no AIA, CRL or OCSP;
-  - our `validation-policy.xml`.
+  - our policy, `OfflineValidationPolicy`: DSS's own default policy as DSS ships it, with levels changed in code (T1): the revocation checks of the signing, CA and timestamping certificates lowered from FAIL to WARN, and `UndefinedChanges`, `AnnotationChanges` and `PdfVisualDifference` raised from WARN (or absent) to FAIL, so a revision that changes or covers a signed page fails. No copied policy file, so DSS stays unmodified and an upgrade brings its new defaults.
 - **The status per signature:**
   - **VALID:** intact, the whole revision covered, no unallowed changes after it, the chain reaches a `CUSTOMER` anchor, and the certificate was valid at the claimed time;
   - **VALID_TEST:** the same, but the anchor is `TEST`;
-  - **CHANGED:** not intact, or modified after signing (tampering);
-  - **UNTRUSTED:** the chain does not reach an anchor;
-  - **CANNOT_CHECK:** any other INDETERMINATE.
+  - **CHANGED:** not intact, or modified after signing (tampering): DSS's sub-indication HASH_FAILURE, SIG_CRYPTO_FAILURE, FORMAT_FAILURE, SIG_CONSTRAINTS_FAILURE or NO_SIGNING_CERTIFICATE_FOUND (a swapped certificate), or an expected signature (by field name) that the file no longer has;
+  - **UNTRUSTED:** the chain does not reach an anchor (NO_CERTIFICATE_CHAIN_FOUND, with or without POE);
+  - **CANNOT_CHECK:** anything else, for example a revoked, expired or not yet valid certificate, or a crypto constraint.
+- **B-B and the certificate's expiry** (found in T1): with no timestamp, DSS judges a B-B signature at the time of validation, not at the claimed time. Once the signer's certificate has expired (2 years for the test certificates), the signature reads INDETERMINATE (OUT_OF_BOUNDS_NO_POE), so CANNOT_CHECK, unless the file was extended to B-T before. The CA work's `extend` job must run before the first certificates expire.
+- The mapping (`SignatureStatusMapping`) is pure and mutation-tested in the nightly run.
 - DSS's indication, sub-indication and full report hash are kept for auditors. Revocation is shown as "Not checked: no certificate authority is connected".
 
 ### 1.5 The plug-in slot (published by `signature`)
@@ -121,10 +123,11 @@ interface SignerCredentials {                 // one bean, chosen by memo.signin
 }
 interface SignerCredential {
     val id: UUID; val chain: List<X509Certificate>; val test: Boolean
-    val algorithm: String                                // e.g. RSASSA-PSS/SHA-256, from the key
+    val algorithm: SigningAlgorithm                      // RSASSA_PSS_SHA256 (T1); ECDSA joins with the CA work if a client's CA issues EC keys
     fun sign(toBeSigned: ByteArray): ByteArray           // the key never leaves the provider; no DSS types in the slot
 }
 ```
+- **T1 placed** `SignerCredential`, `SigningAlgorithm`, `SignatureStatus` and `AnchorKind` in the module's API package (`com.memo.signature`); the signing core (`PadesSigner`, `PadesValidator`, `OfflineValidationPolicy`, `SignatureStatusMapping`) is in `signature.internal`, and `TestPki` in `signature.testpki`. `SignerCredentials` comes in T2.
 - **`NoCredentials`** is the default: `enabled = false`.
 - **`SoftwareCredentials`:** start-up refuses it under the `prod` profile or without `memo.demo.seed`.
 - `TestPki` (in `signature.testpki`) is the generator. Only `DemoSigningSeeder` and tests reach it (ArchUnit).
@@ -217,7 +220,7 @@ Roles across: Chair (the confirmer), Vice-chair, Secretary, **recused Secretary*
 |---|---|---|
 | `GET` request view, `/signatures/status` | 150 ms | 3 indexed reads; status cached in Caffeine per tenant (anchors change rarely; ADR-0020 eviction) |
 | `POST …/sign` | 300 ms | Checks and one insert; the job does the work |
-| `signature-apply`, 40-page record (~2 MB) | 5 s | Head streamed to a temp file; PDFBox file-backed (`MemoryUsageSetting` through DSS's PDFBox factory, confirmed in T1) |
+| `signature-apply`, 40-page record (~2 MB) | 5 s | Head streamed to a temp file; PDFBox file-backed (`PdfMemoryUsageSetting.fileOnly()` on DSS's PDFBox factory, and DSS's output in temp files through `TempFileResourcesHandlerBuilder`; T1). T1 measured a 40-page generated record (27 KB): signing about 0.1 s, validation about 0.05 s; T4 measures a ~2 MB record and 500 pages |
 | `signature-apply`, 500-page record | 30 s | Measured in T4 |
 | `signature-check` | 5 s per 40 pages | Bounded executor shared with veraPDF's pool |
 | Document read | first byte 500 ms | ADR-0029 streaming |

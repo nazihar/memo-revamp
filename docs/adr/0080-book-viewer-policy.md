@@ -1,12 +1,10 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-21
-deciders: Claude (agent) under the delegated gate (Phase 5 Q1); the lead reviews the plan
+deciders: Claude (agent) under the delegated gate (Phase 5 Q1); accepted at the E03 close (T7), 2026-12-21
 ---
 
-# ADR-VIEWER (number at merge) — The book viewer: print and download by committee-type policy, server-side search, idle close, one open audit
-
-> Draft kept in the epic folder until the lead assigns a number (the next free after 0079). T7 moves it to `docs/adr/<n>-book-viewer-policy.md` and adds its row to `docs/adr/README.md`.
+# 0080 — The book viewer: print and download by committee-type policy, server-side search, idle close, one open audit
 
 ## Context and problem statement
 Phase 5 E03 lets members read their watermarked copies (ADR-0078) in the web viewer. The owner chose a print and download policy per committee type, default "print the member's copy, no download" (overview Q3). Books run to 1,500 pages (page 1 in under 2 s, NFR P2), must be searchable, and must not be left open on an unattended screen. No browser can stop a reader from keeping what they see (research §3). Research: `phase-5-board-governance/epic-03-secure-viewer/research.md`.
@@ -82,3 +80,10 @@ Chosen: V1, P1, S1, L1.
 
 ## More information
 - Related: ADR-0023, ADR-0029, ADR-0056 (amended), ADR-0062 (amended), ADR-0075, ADR-0078 (amended).
+
+## As built (E03 T2–T6, accepted at T7, 2026-12-21)
+- **Policy:** `forum/V11__book_policy.sql` (a nullable `jsonb`); null reads as PRINT and 15. `idleMinutes` is also checked against the organisation's "Sign out after inactivity" (`ABOVE_SESSION_IDLE`) whenever a version is checked (ADR-0056 amendment).
+- **The browser's own print never prints the pages,** even when printing is allowed: while the viewer is open it prints one sentence ("use Print in the book viewer"), so every print is recorded first (E03 T6 decision 1). Only the viewer's Print puts page images in the print-only container.
+- **Download** is a link, not a fetch into the page; it is recorded before the stream and always sends the whole file (no `Range`), so one request is one recorded download.
+- **Rates:** search 60 a minute, print 20 an hour, download 10 an hour per person; refusals (404, 403, 422) are not counted.
+- **Confirmation as built:** `MemberBookApiIT`, `BookSearchPrintIT` (search, print and download; no query in logs), `ForumTypeBookPolicyIT`, the members' endpoints in `PaperLeakIT` and `RecusalLeakIT`, Vitest (`book-search-print.test.tsx`, `book-policy.test.tsx`, the idle tests) and the e2e journeys under `web/e2e/smoke/book/` and `web/e2e/smoke/forum-types/e03-t6-book-policy.spec.ts`. Design E03 "As built" has the detail.

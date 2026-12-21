@@ -1,7 +1,7 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-21
-deciders: Claude (agent) under the delegated gate (Phase 5 Q1); the lead reviews the plan
+deciders: Claude (agent) under the delegated gate (Phase 5 Q1); accepted at the E04 close (T7), 2026-12-21
 ---
 
 # 0081 — Book annotations: paper-page anchors in a normalised page frame, append-only operations, private by default, shared within recusal

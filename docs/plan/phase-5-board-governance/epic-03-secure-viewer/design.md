@@ -1,6 +1,6 @@
 # E03 Secure book viewer — design
 
-> Step 3 of `AGENTS.md §5`. Decision: ADR-VIEWER (number at merge; draft in `adr-viewer.md`). Research: `research.md`. This builds on E01 and E02 as built: books, `book_entry`, `book.text`, the copies, `BookAccess.servesCopy`, `BookChange`, `CopyNotices`, `DocViewer`/`DocPages`/`DocOutline`.
+> Step 3 of `AGENTS.md §5`. Decision: ADR-0080 (`docs/adr/0080-book-viewer-policy.md`, accepted at T7). Research: `research.md`. This builds on E01 and E02 as built: books, `book_entry`, `book.text`, the copies, `BookAccess.servesCopy`, `BookChange`, `CopyNotices`, `DocViewer`/`DocPages`/`DocOutline`.
 
 **Out of scope:**
 - annotations (E04);
@@ -178,7 +178,7 @@ Base `/api/v1/meetings/{meetingId}/book`. Problem Details. 404 for a meeting the
 - The items map gives `itemId` only for lines the caller's agenda view shows as FULL or TITLE (`BookSources.viewOf`). A hidden line's placeholder is a number, as its page says.
 - Search reads the copy's book's text file, which holds only that view.
 
-### 4.4 Printing and downloading (ADR-VIEWER)
+### 4.4 Printing and downloading (ADR-0080)
 - **Print** (policy allows):
   - the dialog offers "This item" (when one is in view), "Pages from–to" and "The whole book" when it has ≤ 300 pages;
   - POST `prints`, then each page is drawn to a 150 dpi JPEG `data:` URL into a print-only container, with progress and Cancel, then `window.print()`, then the container is emptied.
@@ -250,3 +250,11 @@ The boards are drawn in T1 (`BookViewer`, `BookViewerPhone`, and additions to `M
 - **B5. States:** opening, being prepared, a newer version, an earlier version ("This is revision 2. Your current version is revision 3. Open it"), closed after idling, no longer available ("This book is no longer available to you. An item in it may have changed."), signed out.
 - **B6. Committee type, "Board book" section:** "What members may do with their copy: Read only / Print / Print and download" and "Close the book after [15] minutes without use"; the Changes tab's lines.
 - **Kit:** the existing kit; en and ar; polite announcements ("Page 42 of 412", "12 results"); the search and panels reachable by keyboard (F or Ctrl+F opens Search in the viewer; Escape closes the panel, then the viewer).
+
+## 7. As built (T7): the close
+- **Seed:** the demo's Board committee type is READ_ONLY for members (a new version drafted by the demo administrator and published by the second one). The BRC's "Quarterly risk review" (Board committee type, PRINT) gets a late change once its readers' copies are made: a demo job after start-up replaces "Risk appetite statement 2027" and publishes the next revision, so "What changed" shows on the readers' new copies without a live change (E02's gap). E04's seeded notes are made on Demo Director's copy before the change (`DemoBookSeeder`, the job `demo-book-late-change`; checked in `DemoMeetingsIT`).
+- **Visual baselines, the nightly page 1 timing and the test results:** see `log/T07.md`.
+- **ADR:** `adr-viewer.md` became ADR-0080 (`docs/adr/0080-book-viewer-policy.md`), accepted with its "As built" section; the amendments of ADR-0056, ADR-0062 and ADR-0078 are accepted.
+- **Docs:** runbook `board-books.md` "Members' copies" (the policy, print and download and their audits, search, idle close, refusals, the honest limits); ASVS rows V7, V8, V14, V15 and V16 for E03; `demo-notes.md`.
+- **Retention:** nothing deletes books, copies or their notes yet; the order Phase 7 must follow is in the runbook's "Retention".
+- **Carried:** the manual keyboard and screen-reader pass by a person (overview §5), as in earlier epics.

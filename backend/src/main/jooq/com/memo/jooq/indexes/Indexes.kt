@@ -17,6 +17,9 @@ import com.memo.jooq.tables.AuditEvent
 import com.memo.jooq.tables.AuthzClearance
 import com.memo.jooq.tables.AuthzGrant
 import com.memo.jooq.tables.Book
+import com.memo.jooq.tables.BookAnnotation
+import com.memo.jooq.tables.BookAnnotationOp
+import com.memo.jooq.tables.BookAnnotationRecipient
 import com.memo.jooq.tables.BookChange
 import com.memo.jooq.tables.BookCopy
 import com.memo.jooq.tables.DoceditSession
@@ -158,6 +161,12 @@ val AUDIT_EVENT_TENANT_SEQ_IDX: Index = Internal.createIndex(DSL.name("audit_eve
 val AUTHZ_CLEARANCE_TENANT_LEVEL_IDX: Index = Internal.createIndex(DSL.name("authz_clearance_tenant_level_idx"), AuthzClearance.AUTHZ_CLEARANCE, arrayOf(AuthzClearance.AUTHZ_CLEARANCE.TENANT_ID, AuthzClearance.AUTHZ_CLEARANCE.LEVEL_ID), false)
 val AUTHZ_GRANT_TENANT_ROLE_IDX: Index = Internal.createIndex(DSL.name("authz_grant_tenant_role_idx"), AuthzGrant.AUTHZ_GRANT, arrayOf(AuthzGrant.AUTHZ_GRANT.TENANT_ID, AuthzGrant.AUTHZ_GRANT.ROLE_ID), false)
 val AUTHZ_GRANT_TENANT_SCOPE_IDX: Index = Internal.createIndex(DSL.name("authz_grant_tenant_scope_idx"), AuthzGrant.AUTHZ_GRANT, arrayOf(AuthzGrant.AUTHZ_GRANT.TENANT_ID, AuthzGrant.AUTHZ_GRANT.SCOPE_UNIT_ID), false)
+val BOOK_ANNOTATION_AUTHOR_IDX: Index = Internal.createIndex(DSL.name("book_annotation_author_idx"), BookAnnotation.BOOK_ANNOTATION, arrayOf(BookAnnotation.BOOK_ANNOTATION.TENANT_ID, BookAnnotation.BOOK_ANNOTATION.MEETING_ID, BookAnnotation.BOOK_ANNOTATION.USER_ID), false)
+val BOOK_ANNOTATION_BOOK_IDX: Index = Internal.createIndex(DSL.name("book_annotation_book_idx"), BookAnnotation.BOOK_ANNOTATION, arrayOf(BookAnnotation.BOOK_ANNOTATION.TENANT_ID, BookAnnotation.BOOK_ANNOTATION.MADE_ON_BOOK_ID), false)
+val BOOK_ANNOTATION_OP_ANNOTATION_IDX: Index = Internal.createIndex(DSL.name("book_annotation_op_annotation_idx"), BookAnnotationOp.BOOK_ANNOTATION_OP, arrayOf(BookAnnotationOp.BOOK_ANNOTATION_OP.TENANT_ID, BookAnnotationOp.BOOK_ANNOTATION_OP.ANNOTATION_ID), false)
+val BOOK_ANNOTATION_OP_SEQ_UK: Index = Internal.createIndex(DSL.name("book_annotation_op_seq_uk"), BookAnnotationOp.BOOK_ANNOTATION_OP, arrayOf(BookAnnotationOp.BOOK_ANNOTATION_OP.TENANT_ID, BookAnnotationOp.BOOK_ANNOTATION_OP.MEETING_ID, BookAnnotationOp.BOOK_ANNOTATION_OP.USER_ID, BookAnnotationOp.BOOK_ANNOTATION_OP.SEQ), true)
+val BOOK_ANNOTATION_RECIPIENT_USER_IDX: Index = Internal.createIndex(DSL.name("book_annotation_recipient_user_idx"), BookAnnotationRecipient.BOOK_ANNOTATION_RECIPIENT, arrayOf(BookAnnotationRecipient.BOOK_ANNOTATION_RECIPIENT.TENANT_ID, BookAnnotationRecipient.BOOK_ANNOTATION_RECIPIENT.USER_ID, BookAnnotationRecipient.BOOK_ANNOTATION_RECIPIENT.ANNOTATION_ID), false)
+val BOOK_ANNOTATION_SHARED_IDX: Index = Internal.createIndex(DSL.name("book_annotation_shared_idx"), BookAnnotation.BOOK_ANNOTATION, arrayOf(BookAnnotation.BOOK_ANNOTATION.TENANT_ID, BookAnnotation.BOOK_ANNOTATION.MEETING_ID, BookAnnotation.BOOK_ANNOTATION.FILE_VERSION_ID), false)
 val BOOK_CHANGE_FROM_IDX: Index = Internal.createIndex(DSL.name("book_change_from_idx"), BookChange.BOOK_CHANGE, arrayOf(BookChange.BOOK_CHANGE.TENANT_ID, BookChange.BOOK_CHANGE.FROM_BOOK_ID), false)
 val BOOK_CHANGE_PAIR_UK: Index = Internal.createIndex(DSL.name("book_change_pair_uk"), BookChange.BOOK_CHANGE, arrayOf(BookChange.BOOK_CHANGE.TENANT_ID, BookChange.BOOK_CHANGE.MEETING_ID, BookChange.BOOK_CHANGE.FROM_BOOK_ID, BookChange.BOOK_CHANGE.TO_BOOK_ID), true)
 val BOOK_CHANGE_TO_IDX: Index = Internal.createIndex(DSL.name("book_change_to_idx"), BookChange.BOOK_CHANGE, arrayOf(BookChange.BOOK_CHANGE.TENANT_ID, BookChange.BOOK_CHANGE.TO_BOOK_ID), false)

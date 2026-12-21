@@ -110,6 +110,9 @@ abstract class RecusalLeakFixture : RecusalFixture() {
         val declared = mutableMapOf<Person, DeclarationRow>()
         lateinit var observed: DeclarationRow
 
+        /** Phase 5 E04 T2: each viewer's and the control's own note on [item], made on their first copy before anyone declared. */
+        val firstNotes = mutableMapOf<Person, UUID>()
+
         /** The officer kinds of in-app notification each viewer held once they had declared (none may follow). */
         val officerKindsAfterDeclaring = mutableMapOf<Person, Long>()
 
@@ -130,6 +133,7 @@ abstract class RecusalLeakFixture : RecusalFixture() {
             if (content && firstCopies) {
                 bookLeaks.compile(tenant.id, meeting.id)
                 bookLeaks.copies(tenant.id, meeting.id)
+                annotateFirstCopies()
             }
             if (content) declareAndRevise()
             replaceAs(secretary2, otherFile)
@@ -139,6 +143,34 @@ abstract class RecusalLeakFixture : RecusalFixture() {
             send(meeting, 2)
             val asked = send(HttpMethod.POST, "/api/v1/meetings/${meeting.id}/agenda/items/$item/discussion-requests", control)
             assertThat(asked).hasStatus(HttpStatus.CREATED)
+        }
+
+        /** Each viewer and the control write a note in their words ([CANARY_NOTE]) on [item]'s first page of their first copy. */
+        private fun annotateFirstCopies() {
+            val base = "/api/v1/meetings/${meeting.id}/book"
+            val copies = bookLeaks.copyRows(tenant.id, meeting.id).filter { it.state == "READY" }
+            (Viewer.entries.map { it.person() } + control).forEach { person ->
+                val copy = copies.single { it.userId == person.id }
+                val page =
+                    read("$base/copies/${copy.id}", person.session)
+                        .json()["items"]
+                        .list()
+                        .single { it["itemId"]?.asString() == item.toString() }["firstPage"]
+                        .asInt()
+                val id = UUID.randomUUID()
+                val op =
+                    """{"opId":"${UUID.randomUUID()}","annotationId":"$id","kind":"CREATE","clock":1,"device":"${UUID.randomUUID()}",""" +
+                        """"copyId":"${copy.id}","page":$page,"type":"NOTE","colour":"RED","point":[10,10],"text":"$CANARY_NOTE"}"""
+                val made = send(HttpMethod.POST, "$base/annotations/ops", person, """{"ops":[$op]}""")
+                assertThat(
+                    made
+                        .json()["results"]
+                        .list()
+                        .single()["status"]
+                        .asString(),
+                ).isEqualTo("APPLIED")
+                firstNotes[person] = id
+            }
         }
 
         /** The viewers and the observer declare; the other secretary changes the two items' text and papers. */
@@ -197,7 +229,7 @@ abstract class RecusalLeakFixture : RecusalFixture() {
 
     /** Every canary [person] must never be answered: everything planted except their own declaration's nature. */
     protected fun canaries(person: Person): List<String> =
-        listOf(CANARY_TITLE, CANARY_DESCRIPTION, CANARY_RESOLUTION, CANARY_PAPER, CANARY_FILE, CANARY_CONTENT) +
+        listOf(CANARY_TITLE, CANARY_DESCRIPTION, CANARY_RESOLUTION, CANARY_PAPER, CANARY_FILE, CANARY_CONTENT, CANARY_NOTE) +
             declarants().filter { it != person }.map { natureOf(it) }
 
     protected fun declarants() = listOf(d1, d2, secretary, chair, observer)
@@ -576,6 +608,51 @@ abstract class RecusalLeakFixture : RecusalFixture() {
         )
 
     /**
+     * Phase 5 E04 T2, the members' own annotations (ANNOTATION): each viewer's own note on the item ([Planted.firstNotes],
+     * made before they declared) is hidden from them entirely: not in the list of their current copy (not even "on an
+     * earlier version"), not in their feed, unknown to an operation; their first copy's list is 404. The control's note, on
+     * the same item, is the control's alone: they still read it, nobody probed does.
+     */
+    protected fun annotationProbe(
+        p: Planted,
+        v: Viewer,
+    ) {
+        val person = v.person()
+        val base = "/api/v1/meetings/${p.meeting.id}/book"
+        val own = checkNotNull(p.firstNotes[person]) { "no note of $v" }
+        val ofControl = checkNotNull(p.firstNotes[control])
+        val copies = p.copies.filter { it.state == "READY" }
+        val book = checkNotNull(bookLeaks.bookOf(tenant.id, p.meeting.id, person.id))
+        val current = copies.single { it.userId == person.id && it.bookId == book }
+        val list = read("$base/annotations?copy=${current.id}", person.session)
+        val feed = read("$base/annotations/ops", person.session)
+        val ops =
+            listOf(own, ofControl).joinToString(",") {
+                """{"opId":"${UUID.randomUUID()}","annotationId":"$it","kind":"UPDATE","clock":5,""" +
+                    """"device":"${UUID.randomUUID()}","text":"x"}"""
+            }
+        val changed = send(HttpMethod.POST, "$base/annotations/ops", person, """{"ops":[$ops]}""")
+        listOf(list, feed, changed).forEach { answer ->
+            clean(person, answer)
+            assertThat(
+                answer.response.contentAsString,
+            ).describedAs(answer.mvcResult.request.requestURI).doesNotContain(own.toString(), ofControl.toString())
+        }
+        assertThat(changed.json()["results"].list().map { it["code"].asString() }).containsOnly("UNKNOWN_ANNOTATION")
+        copies.filter { it.userId == person.id && it.id != current.id }.forEach { first ->
+            val earlier = read("$base/annotations?copy=${first.id}", person.session)
+            assertThat(earlier).describedAs("$v's first copy").hasStatus(HttpStatus.NOT_FOUND)
+            clean(person, earlier, statusBelow = 500)
+        }
+        // The control's: theirs still (on an earlier version, as the item's paper changed in revision 2).
+        val controlBook = bookLeaks.bookOf(tenant.id, p.meeting.id, control.id)
+        val controlCopy = copies.single { it.userId == control.id && it.bookId == controlBook }
+        assertThat(
+            read("$base/annotations?copy=${controlCopy.id}", control.session).response.contentAsString,
+        ).contains(ofControl.toString(), CANARY_NOTE)
+    }
+
+    /**
      * Phase 5 E02 T3, the copies' officer probes: the recused secretary reads what changed as counts only and finds the
      * control's copy 404.
      */
@@ -605,6 +682,9 @@ abstract class RecusalLeakFixture : RecusalFixture() {
         const val CANARY_FILE = "CANARY-F"
         const val CANARY_CONTENT = "CANARY-X paper content"
         const val CANARY_NATURE = "CANARY-N nature of"
+
+        /** Phase 5 E04 T2: the words of each viewer's own note on [Planted.item], made on their first copy before declaring. */
+        const val CANARY_NOTE = "CANARY-A own note on the item"
         private const val RENDITION_WAIT_SECONDS = 60L
         private const val CANARY_TEXT_SIZE = 12f
         private const val CANARY_TEXT_LEFT = 72f

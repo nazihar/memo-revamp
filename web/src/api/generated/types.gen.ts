@@ -540,6 +540,258 @@ export type AnalyticsSummaryResponse = {
     to: string;
 };
 
+/**
+ * Where an annotation was made, resolved by the server
+ */
+export type AnnotationAnchorResponse = {
+    /**
+     * The book it was made on
+     */
+    bookId?: string;
+    fileVersionId?: string | null;
+    itemId?: string | null;
+    kind?: 'PAPER' | 'BOOK_PAGE';
+    /**
+     * The page of that book
+     */
+    page?: number;
+    paperId?: string | null;
+    /**
+     * The page within the paper, from 1
+     */
+    paperPage?: number | null;
+};
+
+/**
+ * Who an annotation is shared with: named readers and the secretary; empty is private
+ */
+export type AnnotationAudience = {
+    empty?: boolean;
+    members?: Array<string>;
+    secretary?: boolean;
+};
+
+/**
+ * Someone who shared a note
+ */
+export type AnnotationAuthorResponse = {
+    id?: string;
+    name?: string;
+};
+
+/**
+ * An annotation's geometry, text and quote
+ */
+export type AnnotationBodyResponse = {
+    point?: Array<number> | null;
+    quote?: string | null;
+    rects?: Array<Array<number>> | null;
+    strokes?: Array<AnnotationInkStroke> | null;
+    text?: string | null;
+};
+
+/**
+ * One of the caller's annotations that this copy does not carry: made on an earlier version
+ */
+export type AnnotationElsewhereResponse = {
+    colour?: 'YELLOW' | 'GREEN' | 'BLUE' | 'PINK' | 'RED' | 'BLACK';
+    id?: string;
+    /**
+     * Its item's number in the book it was made on; absent on a cover, contents or divider page
+     */
+    itemNumber?: string | null;
+    /**
+     * The revision of the book it was made on
+     */
+    madeOnRevision?: number;
+    quote?: string | null;
+    text?: string | null;
+    type?: 'HIGHLIGHT' | 'NOTE' | 'INK';
+};
+
+/**
+ * One operation of the caller's feed
+ */
+export type AnnotationFeedOpResponse = {
+    annotationId?: string;
+    clock?: number;
+    device?: string;
+    kind?: 'CREATE' | 'UPDATE' | 'SHARE' | 'DELETE';
+    opId?: string;
+    payload?: AnnotationOpPayloadResponse | null;
+    seq?: number;
+};
+
+/**
+ * The caller's operations on a meeting after a position, in order (6b's sync); next when there may be more
+ */
+export type AnnotationFeedResponse = {
+    next?: number | null;
+    ops?: Array<AnnotationFeedOpResponse>;
+};
+
+/**
+ * One ink stroke: its width and its points x0, y0, x1, y1, … in the page frame
+ */
+export type AnnotationInkStroke = {
+    /**
+     * 1 to 4,000 points as x, y pairs, each 0 to 10,000
+     */
+    points?: Array<number>;
+    /**
+     * 5 to 500, in the frame's unit (a 10,000th of the page as shown)
+     */
+    width?: number;
+};
+
+/**
+ * The caller's annotations for one of their copies: their own placed in it, notes shared with them (current copy only), and their own the copy does not carry
+ */
+export type AnnotationListResponse = {
+    elsewhere?: Array<AnnotationElsewhereResponse>;
+    mine?: Array<AnnotationResponse>;
+    shared?: Array<AnnotationSharedResponse>;
+};
+
+/**
+ * What an operation set; cleared once its annotation is deleted
+ */
+export type AnnotationOpPayloadResponse = {
+    anchor?: AnnotationAnchorResponse | null;
+    audience?: AnnotationAudience | null;
+    colour?: 'YELLOW' | 'GREEN' | 'BLUE' | 'PINK' | 'RED' | 'BLACK';
+    point?: Array<number> | null;
+    quote?: string | null;
+    rects?: Array<Array<number>> | null;
+    strokes?: Array<AnnotationInkStroke> | null;
+    text?: string | null;
+    type?: 'HIGHLIGHT' | 'NOTE' | 'INK';
+};
+
+/**
+ * One operation (ADR-0081). CREATE names the copy and book page, the type, the colour and the type's geometry, and may carry text and a quote; UPDATE sets any of colour, geometry, text and quote (an empty text clears it); SHARE sets the whole audience; DELETE sets nothing. The geometry is integers 0 to 10,000 in the page as shown, origin top left
+ */
+export type AnnotationOpRequest = {
+    /**
+     * The annotation's id, the client's UUIDv7 given at CREATE
+     */
+    annotationId?: string;
+    /**
+     * SHARE: the whole audience (sharing arrives with E04 T3)
+     */
+    audience?: AnnotationAudience | null;
+    /**
+     * The client's Lamport clock, 0 to 2^53 - 1; after the CREATE's for any other kind
+     */
+    clock?: number;
+    colour?: 'YELLOW' | 'GREEN' | 'BLUE' | 'PINK' | 'RED' | 'BLACK';
+    /**
+     * CREATE: one's own copy the annotation is made on (current or earlier, while served)
+     */
+    copyId?: string | null;
+    /**
+     * The client device's id
+     */
+    device?: string;
+    kind?: 'CREATE' | 'UPDATE' | 'SHARE' | 'DELETE';
+    /**
+     * The client's UUIDv7 for this operation: the idempotency key
+     */
+    opId?: string;
+    /**
+     * CREATE: the copy's page, from 1
+     */
+    page?: number | null;
+    /**
+     * A note's point [x, y]
+     */
+    point?: Array<number> | null;
+    /**
+     * The highlighted words, at most 1,000 characters
+     */
+    quote?: string | null;
+    /**
+     * A highlight's 1 to 200 rectangles [x, y, w, h]
+     */
+    rects?: Array<Array<number>> | null;
+    /**
+     * Ink's 1 to 200 strokes
+     */
+    strokes?: Array<AnnotationInkStroke> | null;
+    /**
+     * Plain text, at most 4,000 characters
+     */
+    text?: string | null;
+    /**
+     * CREATE: the type; never changed
+     */
+    type?: 'HIGHLIGHT' | 'NOTE' | 'INK';
+};
+
+/**
+ * What became of one operation; a rejected one's code
+ */
+export type AnnotationOpResultResponse = {
+    /**
+     * REJECTED: COPY_NOT_SERVED, PAGE_RANGE, UNKNOWN_ANNOTATION, OP_CONFLICT, CLOCK, NOT_SHAREABLE, NOT_A_READER, TOO_MANY or BODY
+     */
+    code?: string | null;
+    opId?: string;
+    status?: 'APPLIED' | 'DUPLICATE' | 'REJECTED';
+};
+
+/**
+ * A batch of operations on one's own annotations (E04 design §3), applied in order in one transaction
+ */
+export type AnnotationOpsRequest = {
+    /**
+     * A copy of the caller's to place the answered annotations in (their page there); optional
+     */
+    copyId?: string | null;
+    /**
+     * 1 to 100 operations; each stands alone
+     */
+    ops?: Array<AnnotationOpRequest>;
+};
+
+/**
+ * The answer to a batch: each operation's outcome, and the folded state of the annotations it changed
+ */
+export type AnnotationOpsResponse = {
+    annotations?: Array<AnnotationResponse>;
+    results?: Array<AnnotationOpResultResponse>;
+};
+
+/**
+ * One of the caller's annotations: its page in the copy asked about (absent: not placed there)
+ */
+export type AnnotationResponse = {
+    audience?: AnnotationAudience;
+    /**
+     * Absent once deleted
+     */
+    body?: AnnotationBodyResponse | null;
+    colour?: 'YELLOW' | 'GREEN' | 'BLUE' | 'PINK' | 'RED' | 'BLACK';
+    deleted?: boolean;
+    id?: string;
+    page?: number | null;
+    type?: 'HIGHLIGHT' | 'NOTE' | 'INK';
+    updatedAt?: string;
+};
+
+/**
+ * A note shared with the caller, placed in their current copy (E04 T3)
+ */
+export type AnnotationSharedResponse = {
+    author?: AnnotationAuthorResponse;
+    body?: AnnotationBodyResponse;
+    colour?: 'YELLOW' | 'GREEN' | 'BLUE' | 'PINK' | 'RED' | 'BLACK';
+    id?: string;
+    page?: number;
+    type?: 'HIGHLIGHT' | 'NOTE' | 'INK';
+    updatedAt?: string;
+};
+
 export type AppliedResponse = {
     moved: number;
 };
@@ -12350,6 +12602,65 @@ export type GetBookStatusResponses = {
 };
 
 export type GetBookStatusResponse = GetBookStatusResponses[keyof GetBookStatusResponses];
+
+export type ListBookAnnotationsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query: {
+        copy: string;
+    };
+    url: '/api/v1/meetings/{meetingId}/book/annotations';
+};
+
+export type ListBookAnnotationsResponses = {
+    /**
+     * OK
+     */
+    200: AnnotationListResponse;
+};
+
+export type ListBookAnnotationsResponse = ListBookAnnotationsResponses[keyof ListBookAnnotationsResponses];
+
+export type GetBookAnnotationFeedData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: {
+        after?: number;
+        limit?: number;
+    };
+    url: '/api/v1/meetings/{meetingId}/book/annotations/ops';
+};
+
+export type GetBookAnnotationFeedResponses = {
+    /**
+     * OK
+     */
+    200: AnnotationFeedResponse;
+};
+
+export type GetBookAnnotationFeedResponse = GetBookAnnotationFeedResponses[keyof GetBookAnnotationFeedResponses];
+
+export type ApplyBookAnnotationOpsData = {
+    body: AnnotationOpsRequest;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/annotations/ops';
+};
+
+export type ApplyBookAnnotationOpsResponses = {
+    /**
+     * OK
+     */
+    200: AnnotationOpsResponse;
+};
+
+export type ApplyBookAnnotationOpsResponse = ApplyBookAnnotationOpsResponses[keyof ApplyBookAnnotationOpsResponses];
 
 export type GetBookAsData = {
     body?: never;

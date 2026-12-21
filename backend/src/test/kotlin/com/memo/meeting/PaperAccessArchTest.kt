@@ -12,7 +12,8 @@ import org.junit.jupiter.api.Test
  * revision store reads the revision tables, so no read path can skip the rule; and only the meeting module (papers) and the
  * minutes module's copy endpoint (E06 T6: a reader's copy, chosen by their redaction set) and the board book's stream
  * (Phase 5 E01 T4: a book within the officer's own view) call the files module's `FileServing`, which streams a
- * version without the purpose's `mayRead`.
+ * version without the purpose's `mayRead`. Phase 5 E04 T2: only `book.annotate` reads the annotation tables, and the search
+ * module never depends on it.
  */
 class PaperAccessArchTest {
     private val classes: JavaClasses =
@@ -54,6 +55,34 @@ class PaperAccessArchTest {
             .dependOnClassesThat()
             .haveFullyQualifiedName("com.memo.files.FileServing")
             .because("FileServing skips the purpose's mayRead: only callers behind their own rule may use it (ADR-0061)")
+            .check(classes)
+    }
+
+    @Test
+    fun `only book annotate reads the annotation tables, and search never depends on it`() {
+        noClasses()
+            .that()
+            .resideOutsideOfPackages("com.memo.jooq..", "com.memo.book.annotate..")
+            .should()
+            .dependOnClassesThat(
+                JavaClass.Predicates
+                    .resideInAPackage("com.memo.jooq..")
+                    .and(JavaClass.Predicates.simpleNameStartingWith("BookAnnotation")),
+            ).orShould()
+            .callMethodWhere(
+                com.tngtech.archunit.core.domain.JavaCall.Predicates.target(
+                    com.tngtech.archunit.core.domain.properties.HasName.Predicates
+                        .nameStartingWith("getBOOK_ANNOTATION"),
+                ),
+            ).because("annotations are their author's own (Phase 5 E04 design §1.2): no other read path may reach them")
+            .check(classes)
+        noClasses()
+            .that()
+            .resideInAPackage("com.memo.search..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("com.memo.book.annotate..")
+            .because("annotations are never searched (Phase 5 E04 design §1.2)")
             .check(classes)
     }
 }

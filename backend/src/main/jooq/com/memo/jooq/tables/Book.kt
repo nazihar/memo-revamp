@@ -7,12 +7,14 @@ package com.memo.jooq.tables
 import com.memo.jooq.Memo
 import com.memo.jooq.indexes.BOOK_KEY_UK
 import com.memo.jooq.indexes.BOOK_STATE_IDX
+import com.memo.jooq.keys.BOOK_ANNOTATION__BOOK_ANNOTATION_TENANT_ID_MADE_ON_BOOK_ID_FKEY
 import com.memo.jooq.keys.BOOK_CHANGE__BOOK_CHANGE_TENANT_ID_FROM_BOOK_ID_FKEY
 import com.memo.jooq.keys.BOOK_CHANGE__BOOK_CHANGE_TENANT_ID_TO_BOOK_ID_FKEY
 import com.memo.jooq.keys.BOOK_COPY__BOOK_COPY_TENANT_ID_BOOK_ID_FKEY
 import com.memo.jooq.keys.BOOK_ENTRY__BOOK_ENTRY_TENANT_ID_BOOK_ID_FKEY
 import com.memo.jooq.keys.BOOK_PKEY
 import com.memo.jooq.keys.BOOK__BOOK_TENANT_ID_MEETING_ID_FKEY
+import com.memo.jooq.tables.BookAnnotation.BookAnnotationPath
 import com.memo.jooq.tables.BookChange.BookChangePath
 import com.memo.jooq.tables.BookCopy.BookCopyPath
 import com.memo.jooq.tables.BookEntry.BookEntryPath
@@ -244,6 +246,22 @@ open class Book(
      */
     fun bookMeeting(): BookMeetingPath = bookMeeting
     val bookMeeting: BookMeetingPath by lazy { BookMeetingPath(this, BOOK__BOOK_TENANT_ID_MEETING_ID_FKEY, null) }
+
+    private lateinit var _bookAnnotation: BookAnnotationPath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.book_annotation</code> table
+     */
+    fun bookAnnotation(): BookAnnotationPath {
+        if (!this::_bookAnnotation.isInitialized)
+            _bookAnnotation = BookAnnotationPath(this, null, BOOK_ANNOTATION__BOOK_ANNOTATION_TENANT_ID_MADE_ON_BOOK_ID_FKEY.inverseKey)
+
+        return _bookAnnotation;
+    }
+
+    val bookAnnotation: BookAnnotationPath
+        get(): BookAnnotationPath = bookAnnotation()
 
     private lateinit var _bookChangeTenantIdFromBookIdFkey: BookChangePath
 

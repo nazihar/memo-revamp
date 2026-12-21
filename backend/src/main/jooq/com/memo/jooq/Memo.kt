@@ -25,6 +25,10 @@ import com.memo.jooq.tables.AuthzGrant
 import com.memo.jooq.tables.AuthzRole
 import com.memo.jooq.tables.AuthzRolePermission
 import com.memo.jooq.tables.Book
+import com.memo.jooq.tables.BookAnnotation
+import com.memo.jooq.tables.BookAnnotationLog
+import com.memo.jooq.tables.BookAnnotationOp
+import com.memo.jooq.tables.BookAnnotationRecipient
 import com.memo.jooq.tables.BookChange
 import com.memo.jooq.tables.BookCopy
 import com.memo.jooq.tables.BookEntry
@@ -316,6 +320,26 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.book</code>.
      */
     val BOOK: Book get() = Book.BOOK
+
+    /**
+     * The table <code>memo.book_annotation</code>.
+     */
+    val BOOK_ANNOTATION: BookAnnotation get() = BookAnnotation.BOOK_ANNOTATION
+
+    /**
+     * The table <code>memo.book_annotation_log</code>.
+     */
+    val BOOK_ANNOTATION_LOG: BookAnnotationLog get() = BookAnnotationLog.BOOK_ANNOTATION_LOG
+
+    /**
+     * The table <code>memo.book_annotation_op</code>.
+     */
+    val BOOK_ANNOTATION_OP: BookAnnotationOp get() = BookAnnotationOp.BOOK_ANNOTATION_OP
+
+    /**
+     * The table <code>memo.book_annotation_recipient</code>.
+     */
+    val BOOK_ANNOTATION_RECIPIENT: BookAnnotationRecipient get() = BookAnnotationRecipient.BOOK_ANNOTATION_RECIPIENT
 
     /**
      * The table <code>memo.book_change</code>.
@@ -1690,6 +1714,10 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         AuthzRole.AUTHZ_ROLE,
         AuthzRolePermission.AUTHZ_ROLE_PERMISSION,
         Book.BOOK,
+        BookAnnotation.BOOK_ANNOTATION,
+        BookAnnotationLog.BOOK_ANNOTATION_LOG,
+        BookAnnotationOp.BOOK_ANNOTATION_OP,
+        BookAnnotationRecipient.BOOK_ANNOTATION_RECIPIENT,
         BookChange.BOOK_CHANGE,
         BookCopy.BOOK_COPY,
         BookEntry.BOOK_ENTRY,

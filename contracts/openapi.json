@@ -1804,6 +1804,513 @@
         "required" : [ "committees", "from", "to" ],
         "type" : "object"
       },
+      "AnnotationAnchorResponse" : {
+        "description" : "Where an annotation was made, resolved by the server",
+        "properties" : {
+          "bookId" : {
+            "description" : "The book it was made on",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "fileVersionId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "kind" : {
+            "enum" : [ "PAPER", "BOOK_PAGE" ],
+            "type" : "string"
+          },
+          "page" : {
+            "description" : "The page of that book",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "paperId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "paperPage" : {
+            "description" : "The page within the paper, from 1",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationAudience" : {
+        "description" : "Who an annotation is shared with: named readers and the secretary; empty is private",
+        "properties" : {
+          "empty" : {
+            "type" : "boolean"
+          },
+          "members" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "secretary" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationAuthorResponse" : {
+        "description" : "Someone who shared a note",
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationBodyResponse" : {
+        "description" : "An annotation's geometry, text and quote",
+        "properties" : {
+          "point" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "quote" : {
+            "type" : [ "string", "null" ]
+          },
+          "rects" : {
+            "items" : {
+              "items" : {
+                "format" : "int32",
+                "type" : "integer"
+              },
+              "type" : "array"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "strokes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationInkStroke"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationElsewhereResponse" : {
+        "description" : "One of the caller's annotations that this copy does not carry: made on an earlier version",
+        "properties" : {
+          "colour" : {
+            "enum" : [ "YELLOW", "GREEN", "BLUE", "PINK", "RED", "BLACK" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itemNumber" : {
+            "description" : "Its item's number in the book it was made on; absent on a cover, contents or divider page",
+            "type" : [ "string", "null" ]
+          },
+          "madeOnRevision" : {
+            "description" : "The revision of the book it was made on",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "quote" : {
+            "type" : [ "string", "null" ]
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          },
+          "type" : {
+            "enum" : [ "HIGHLIGHT", "NOTE", "INK" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationFeedOpResponse" : {
+        "description" : "One operation of the caller's feed",
+        "properties" : {
+          "annotationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "clock" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "device" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "CREATE", "UPDATE", "SHARE", "DELETE" ],
+            "type" : "string"
+          },
+          "opId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "payload" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AnnotationOpPayloadResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "seq" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationFeedResponse" : {
+        "description" : "The caller's operations on a meeting after a position, in order (6b's sync); next when there may be more",
+        "properties" : {
+          "next" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "ops" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationFeedOpResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationInkStroke" : {
+        "description" : "One ink stroke: its width and its points x0, y0, x1, y1, … in the page frame",
+        "properties" : {
+          "points" : {
+            "description" : "1 to 4,000 points as x, y pairs, each 0 to 10,000",
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "width" : {
+            "description" : "5 to 500, in the frame's unit (a 10,000th of the page as shown)",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationListResponse" : {
+        "description" : "The caller's annotations for one of their copies: their own placed in it, notes shared with them (current copy only), and their own the copy does not carry",
+        "properties" : {
+          "elsewhere" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationElsewhereResponse"
+            },
+            "type" : "array"
+          },
+          "mine" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationResponse"
+            },
+            "type" : "array"
+          },
+          "shared" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationSharedResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationOpPayloadResponse" : {
+        "description" : "What an operation set; cleared once its annotation is deleted",
+        "properties" : {
+          "anchor" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AnnotationAnchorResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "audience" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AnnotationAudience"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "colour" : {
+            "enum" : [ "YELLOW", "GREEN", "BLUE", "PINK", "RED", "BLACK" ],
+            "type" : [ "string", "null" ]
+          },
+          "point" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "quote" : {
+            "type" : [ "string", "null" ]
+          },
+          "rects" : {
+            "items" : {
+              "items" : {
+                "format" : "int32",
+                "type" : "integer"
+              },
+              "type" : "array"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "strokes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationInkStroke"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          },
+          "type" : {
+            "enum" : [ "HIGHLIGHT", "NOTE", "INK" ],
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationOpRequest" : {
+        "description" : "One operation (ADR-0081). CREATE names the copy and book page, the type, the colour and the type's geometry, and may carry text and a quote; UPDATE sets any of colour, geometry, text and quote (an empty text clears it); SHARE sets the whole audience; DELETE sets nothing. The geometry is integers 0 to 10,000 in the page as shown, origin top left",
+        "properties" : {
+          "annotationId" : {
+            "description" : "The annotation's id, the client's UUIDv7 given at CREATE",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "audience" : {
+            "description" : "SHARE: the whole audience (sharing arrives with E04 T3)",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AnnotationAudience"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "clock" : {
+            "description" : "The client's Lamport clock, 0 to 2^53 - 1; after the CREATE's for any other kind",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "colour" : {
+            "enum" : [ "YELLOW", "GREEN", "BLUE", "PINK", "RED", "BLACK" ],
+            "type" : [ "string", "null" ]
+          },
+          "copyId" : {
+            "description" : "CREATE: one's own copy the annotation is made on (current or earlier, while served)",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "device" : {
+            "description" : "The client device's id",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "CREATE", "UPDATE", "SHARE", "DELETE" ],
+            "type" : "string"
+          },
+          "opId" : {
+            "description" : "The client's UUIDv7 for this operation: the idempotency key",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "page" : {
+            "description" : "CREATE: the copy's page, from 1",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "point" : {
+            "description" : "A note's point [x, y]",
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "quote" : {
+            "description" : "The highlighted words, at most 1,000 characters",
+            "type" : [ "string", "null" ]
+          },
+          "rects" : {
+            "description" : "A highlight's 1 to 200 rectangles [x, y, w, h]",
+            "items" : {
+              "items" : {
+                "format" : "int32",
+                "type" : "integer"
+              },
+              "type" : "array"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "strokes" : {
+            "description" : "Ink's 1 to 200 strokes",
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationInkStroke"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "text" : {
+            "description" : "Plain text, at most 4,000 characters",
+            "type" : [ "string", "null" ]
+          },
+          "type" : {
+            "description" : "CREATE: the type; never changed",
+            "enum" : [ "HIGHLIGHT", "NOTE", "INK" ],
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationOpResultResponse" : {
+        "description" : "What became of one operation; a rejected one's code",
+        "properties" : {
+          "code" : {
+            "description" : "REJECTED: COPY_NOT_SERVED, PAGE_RANGE, UNKNOWN_ANNOTATION, OP_CONFLICT, CLOCK, NOT_SHAREABLE, NOT_A_READER, TOO_MANY or BODY",
+            "type" : [ "string", "null" ]
+          },
+          "opId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "APPLIED", "DUPLICATE", "REJECTED" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationOpsRequest" : {
+        "description" : "A batch of operations on one's own annotations (E04 design §3), applied in order in one transaction",
+        "properties" : {
+          "copyId" : {
+            "description" : "A copy of the caller's to place the answered annotations in (their page there); optional",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "ops" : {
+            "description" : "1 to 100 operations; each stands alone",
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationOpRequest"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationOpsResponse" : {
+        "description" : "The answer to a batch: each operation's outcome, and the folded state of the annotations it changed",
+        "properties" : {
+          "annotations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationResponse"
+            },
+            "type" : "array"
+          },
+          "results" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationOpResultResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationResponse" : {
+        "description" : "One of the caller's annotations: its page in the copy asked about (absent: not placed there)",
+        "properties" : {
+          "audience" : {
+            "$ref" : "#/components/schemas/AnnotationAudience"
+          },
+          "body" : {
+            "description" : "Absent once deleted",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AnnotationBodyResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "colour" : {
+            "enum" : [ "YELLOW", "GREEN", "BLUE", "PINK", "RED", "BLACK" ],
+            "type" : "string"
+          },
+          "deleted" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "type" : {
+            "enum" : [ "HIGHLIGHT", "NOTE", "INK" ],
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationSharedResponse" : {
+        "description" : "A note shared with the caller, placed in their current copy (E04 T3)",
+        "properties" : {
+          "author" : {
+            "$ref" : "#/components/schemas/AnnotationAuthorResponse"
+          },
+          "body" : {
+            "$ref" : "#/components/schemas/AnnotationBodyResponse"
+          },
+          "colour" : {
+            "enum" : [ "YELLOW", "GREEN", "BLUE", "PINK", "RED", "BLACK" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "type" : {
+            "enum" : [ "HIGHLIGHT", "NOTE", "INK" ],
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "AppliedResponse" : {
         "properties" : {
           "moved" : {
@@ -29907,6 +30414,124 @@
           }
         },
         "summary" : "The meeting's board book for its officers: the state and progress over the books its readers want now, and each book's readers (their ids only for an officer recused from no item)",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/annotations" : {
+      "get" : {
+        "operationId" : "listBookAnnotations",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "copy",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnotationListResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The caller's annotations for one of their own copies (E04): those placed in it with their page, notes shared with them, and their own it does not carry (on an earlier version); only what is within their view now; 404 for a copy that is not theirs or no longer served",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/annotations/ops" : {
+      "get" : {
+        "operationId" : "getBookAnnotationFeed",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "after",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 500,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnotationFeedResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The caller's operations on the meeting after a position, in order (E04, 6b's sync): at most limit (1 to 500) scanned; operations of annotations outside their view now are left out; next when there may be more",
+        "tags" : [ "book" ]
+      },
+      "post" : {
+        "operationId" : "applyBookAnnotationOps",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnnotationOpsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnotationOpsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Applies 1 to 100 operations to the caller's own annotations (E04): each APPLIED, DUPLICATE (its opId again) or REJECTED with a code; the folded state of the annotations changed; 422 for a malformed batch; 120 batches a minute per person",
         "tags" : [ "book" ]
       }
     },

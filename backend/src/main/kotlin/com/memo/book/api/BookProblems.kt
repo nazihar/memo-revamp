@@ -20,8 +20,11 @@ class BookRejectedException(
     val problems: List<FieldProblem>,
 ) : RuntimeException("book request rejected: ${problems.joinToString { "${it.field}:${it.code}" }}")
 
-/** Problems of the book endpoints. The meeting module's own (a meeting not found) are its advice's. */
-@RestControllerAdvice(basePackageClasses = [BookProblems::class])
+/**
+ * Problems of the book endpoints, the annotations' (E04, `book.annotate`) among them. The meeting module's own (a meeting not
+ * found) are its advice's.
+ */
+@RestControllerAdvice(basePackages = ["com.memo.book.api", "com.memo.book.annotate"])
 @Order(Ordered.HIGHEST_PRECEDENCE)
 class BookProblems {
     @ExceptionHandler(BookNotFoundException::class)

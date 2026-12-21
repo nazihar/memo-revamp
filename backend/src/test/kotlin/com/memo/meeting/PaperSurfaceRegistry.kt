@@ -34,7 +34,9 @@ package com.memo.meeting
  * what changed, someone's copy and older versions, a copy's PDF (officer probes); both suites make copies of revision 1
  * before the planted declarations and changes, then of the latest revision, and read every copy and change for canaries.
  * Phase 5 E03 T3 opened the copies to their owners (COPY): their own book (`mine`), a copy's detail and its PDF. E03 T4
- * added search, print and download of one's own copy.
+ * added search, print and download of one's own copy. Phase 5 E04 T2 added the members' own annotations (ANNOTATION): the
+ * list for one's own copy, the operations and the feed; both suites probe that nobody reads anyone else's, and that a late
+ * declaration hides one's own marks on the item.
  */
 object PaperSurfaceRegistry {
     enum class Surface(
@@ -123,6 +125,12 @@ object PaperSurfaceRegistry {
                 "E03 T4: search, print and download of one's own copy only, hits from its own book, print and download audits " +
                 "with ids, numbers and the code",
         ),
+        ANNOTATION(
+            "A member's own annotations on their board book (Phase 5 E04 T2): the list for one of their own served copies, their " +
+                "operations and their feed; never anyone else's (no endpoint names another person, an officer's preview included); " +
+                "an annotation whose item they are recused from, or whose paper they may no longer read, hidden entirely from the " +
+                "list, the feed and the operations until access returns; the book.annotations.changed audit with counts only",
+        ),
     }
 
     /** The meeting module's endpoints that any person of the audience may call, and the surface each one is. */
@@ -146,6 +154,10 @@ object PaperSurfaceRegistry {
             "POST /api/v1/meetings/{meetingId}/book/copies/{copyId}/search" to Surface.COPY,
             "POST /api/v1/meetings/{meetingId}/book/copies/{copyId}/prints" to Surface.COPY,
             "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/download" to Surface.COPY,
+            // Phase 5 E04 T2: one's own annotations (the list for one's own copy, the operations, the feed); nobody else's.
+            "GET /api/v1/meetings/{meetingId}/book/annotations" to Surface.ANNOTATION,
+            "POST /api/v1/meetings/{meetingId}/book/annotations/ops" to Surface.ANNOTATION,
+            "GET /api/v1/meetings/{meetingId}/book/annotations/ops" to Surface.ANNOTATION,
             "POST /api/v1/meetings/{meetingId}/items/{itemId}/declarations" to Surface.DECLARATIONS,
             "POST /api/v1/meetings/{meetingId}/declarations/{declarationId}/intent" to Surface.DECLARATIONS,
             "POST /api/v1/meetings/{meetingId}/declarations/{declarationId}/ruling" to Surface.DECLARATIONS,

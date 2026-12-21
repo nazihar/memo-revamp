@@ -5,11 +5,13 @@ package com.memo.jooq.tables
 
 
 import com.memo.jooq.Memo
+import com.memo.jooq.keys.BOOK_ANNOTATION_LOG__BOOK_ANNOTATION_LOG_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.BOOK_CHANGE__BOOK_CHANGE_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.BOOK_COPY__BOOK_COPY_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.BOOK_MEETING_PKEY
 import com.memo.jooq.keys.BOOK__BOOK_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.tables.Book.BookPath
+import com.memo.jooq.tables.BookAnnotationLog.BookAnnotationLogPath
 import com.memo.jooq.tables.BookChange.BookChangePath
 import com.memo.jooq.tables.BookCopy.BookCopyPath
 import com.memo.jooq.tables.records.BookMeetingRecord
@@ -164,6 +166,22 @@ open class BookMeeting(
     }
     override fun getSchema(): Schema? = if (aliased()) null else Memo.MEMO
     override fun getPrimaryKey(): UniqueKey<BookMeetingRecord> = BOOK_MEETING_PKEY
+
+    private lateinit var _bookAnnotationLog: BookAnnotationLogPath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.book_annotation_log</code> table
+     */
+    fun bookAnnotationLog(): BookAnnotationLogPath {
+        if (!this::_bookAnnotationLog.isInitialized)
+            _bookAnnotationLog = BookAnnotationLogPath(this, null, BOOK_ANNOTATION_LOG__BOOK_ANNOTATION_LOG_TENANT_ID_MEETING_ID_FKEY.inverseKey)
+
+        return _bookAnnotationLog;
+    }
+
+    val bookAnnotationLog: BookAnnotationLogPath
+        get(): BookAnnotationLogPath = bookAnnotationLog()
 
     private lateinit var _bookChange: BookChangePath
 

@@ -161,6 +161,11 @@ erDiagram
   - rewritten by SHARE. This is the one table with a DELETE grant, because it is derived and the operations are the history.
   - Index `(tenant_id, user_id, annotation_id)`.
 - **RLS ENABLE + FORCE** on all four tables with the house policy. The foreign keys are composite with `tenant_id`, and each is indexed.
+- **As built (T2):**
+  - **Names:** the tables are `book_annotation`, `book_annotation_log`, `book_annotation_op` and `book_annotation_recipient` (the house rule, `RlsMetaTest`: every table is named after its module); their indexes, guards and triggers carry the same prefix.
+  - **Columns beyond the ERD:** `book_annotation.colour` (a column, not in `body`, so a recolour is one field and T3's shared list can filter without JSON); `book_annotation.created_clock` (the CREATE's clock, for the `CLOCK` check, immutable); `book_annotation.op_id` (the last operation folded in, with `clock` and `device` the fold's head). `body` is null exactly when `deleted_at` is set (a CHECK), so a deleted note keeps no text in the row either.
+  - **Guards:** `book_annotation_guard` keeps the tenant, id, meeting, author, type, anchor, `created_at` and `created_clock`, moves the version by one, and refuses any change once deleted. `book_annotation_op_guard` allows only `payload` → null, once, and only when its annotation is deleted (Q2). Column grants: `book_annotation_log (op_seq, annotations)`, the fold's columns of `book_annotation`, `book_annotation_op (payload)`; no DELETE or TRUNCATE on the three; `book_annotation_recipient` has SELECT, INSERT and DELETE (T3 writes it).
+  - **CHECKs:** the type, anchor kind and colour sets; a PAPER anchor names its item, paper, version and page and a BOOK_PAGE anchor none; a highlight is never BLACK; only a live PAPER annotation is shared, and `share_secretary` implies `shared`; `annotations` 0–5,000; clocks ≥ 0 and `clock ≥ created_clock`; `body` and `payload` objects of at most 128 KiB as text.
 
 ## 2. Modules and events
 - **In `book`, package `com.memo.book.annotate`:**
@@ -195,6 +200,13 @@ Base `/api/v1/meetings/{meetingId}/book`, as E03:
 | `GET …/annotations/recipients` | Any reader | `{members[] {userId, name}, secretary: bool}`: the meeting's readers but the caller. `secretary` is true when the meeting has one in office. | < 100 ms |
 | `GET …/book/copies/{copyId}/annotated` | The owner. Current copy only; policy `PRINT_AND_DOWNLOAD` (ADR-0080) | The copy with the caller's placed annotations as PDF annotations. Fixed name `board-book-revision-{n}-notes.pdf`. 403 `DOWNLOAD_NOT_ALLOWED`. Rate limit `ANNOTATION_EXPORT_PER_USER` 10 an hour. Q1 decides whether it streams or runs as a job. | first byte < 3 s at 1,500 pages and 1,000 annotations |
 | `POST …/book/copies/{copyId}/prints` (E03, extended) | As E03 | Adds `withNotes: bool` to the request and the audit | as E03 |
+
+- **As built (T2):**
+  - **Package `book.annotate`:** `AnnotationController`, `AnnotationOps` (the transaction, rate and audit), `AnnotationBatch` (one batch's operations, in order, written set-based at the end), `AnnotationFold`, `AnnotationBody`, `AnnotationJson` (stored JSON and the duplicate hash), `AnnotationReads`, `AnnotationAccess` (with `AnnotationAuthor` and `AnnotationPlacement`), `AnnotationStore` and `AnnotationLogStore` (jOOQ), `AnnotationApi` (the DTOs). `BookProblems` advises the package too. No `book.annotate` class is used outside it.
+  - **Rate:** `ANNOTATION_OPS_PER_USER` is taken after the meeting check (the meeting module's 404 costs nothing) and before the author is read.
+  - **Answers, beyond the table:** `SHARE` is accepted by the API and refused `NOT_SHAREABLE` for every annotation until T3. A CREATE whose id exists anywhere (anyone's) is `OP_CONFLICT`, with no hint whose. An operation on an annotation already deleted is APPLIED, kept without its payload and changes nothing (6b's late operations stay idempotent). Past 1,000 operations only the DELETE of an annotation not yet deleted is taken, so a note at its limit can always be removed. A batch names `copyId` to have the touched annotations placed in that copy. 422 for a malformed or unreadable batch, `after < 0` or `limit` outside 1–500.
+  - **Feed:** `next` is given when the page scanned `limit` operations; operations of hidden annotations are left out of the page, so a page may hold fewer.
+  - **Audit:** `book.annotations.changed` (object `meeting`) with `applied`, `duplicates`, `rejected` and `kind.*`, `type.*` counts; only for a batch that applied something.
 
 ### 3.1 Authorisation matrix (new cells)
 | Caller | list (own copy) | ops on own | ops on others' | feed | recipients | share to | see shared | annotated export |
@@ -248,6 +260,8 @@ Base `/api/v1/meetings/{meetingId}/book`, as E03:
 | Feed of 500 | p95 < 200 ms | keyset on `(tenant, meeting, user, seq)` |
 | Export at 1,500 pages, 1,000 annotations | first byte < 3 s, under 128 MiB of heap | file-backed PDFBox, incremental save; measured in T4 |
 | Web | First-route JS unchanged | the annotation layer and its panels live in a lazy chunk of their own, loaded with the viewer |
+
+- **As built (T2):** list of 2,000 own p95 **187, 92 and 119 ms** in three runs, in **21 statements** (budget 150 ms; `AnnotationApiIT`, on the shared dev machine, held to twice the budget like the suite's other checks); feed of 500 p95 **81, 66 and 71 ms**; batch of 100 CREATEs p95 **92, 130 and 98 ms**. The 21 statements are E03's `mine` path (the meeting module's 404, the reader's book key and view, their copies, the books and plans) plus the parts and the rows; none grows with the annotations. The rest of the list's time is reading and shaping 2,000 rows and their JSON.
 
 No new background job unless Q1 chooses one.
 

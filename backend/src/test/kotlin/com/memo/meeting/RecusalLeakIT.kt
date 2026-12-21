@@ -232,6 +232,8 @@ class RecusalLeakIT : RecusalActionsFixture() {
             Surface.BOOK to { p, v -> bookProbe(p, v) },
             // Phase 5 E02 T3: the readers' copies (copyProbe), the first ones made before the declarations.
             Surface.COPY to { p, v -> copyProbe(p, v) },
+            // Phase 5 E04 T2: one's own annotations (annotationProbe), the notes made before the declarations.
+            Surface.ANNOTATION to { p, v -> annotationProbe(p, v) },
         )
 
     /** The generic files endpoints for every version of a paper's [file]: 403 or 404, naming nothing. */

@@ -26,6 +26,10 @@ import com.memo.jooq.tables.AuthzGrant
 import com.memo.jooq.tables.AuthzRole
 import com.memo.jooq.tables.AuthzRolePermission
 import com.memo.jooq.tables.Book
+import com.memo.jooq.tables.BookAnnotation
+import com.memo.jooq.tables.BookAnnotationLog
+import com.memo.jooq.tables.BookAnnotationOp
+import com.memo.jooq.tables.BookAnnotationRecipient
 import com.memo.jooq.tables.BookChange
 import com.memo.jooq.tables.BookCopy
 import com.memo.jooq.tables.BookEntry
@@ -299,6 +303,26 @@ val AUTHZ_ROLE_PERMISSION: AuthzRolePermission = AuthzRolePermission.AUTHZ_ROLE_
  * The table <code>memo.book</code>.
  */
 val BOOK: Book = Book.BOOK
+
+/**
+ * The table <code>memo.book_annotation</code>.
+ */
+val BOOK_ANNOTATION: BookAnnotation = BookAnnotation.BOOK_ANNOTATION
+
+/**
+ * The table <code>memo.book_annotation_log</code>.
+ */
+val BOOK_ANNOTATION_LOG: BookAnnotationLog = BookAnnotationLog.BOOK_ANNOTATION_LOG
+
+/**
+ * The table <code>memo.book_annotation_op</code>.
+ */
+val BOOK_ANNOTATION_OP: BookAnnotationOp = BookAnnotationOp.BOOK_ANNOTATION_OP
+
+/**
+ * The table <code>memo.book_annotation_recipient</code>.
+ */
+val BOOK_ANNOTATION_RECIPIENT: BookAnnotationRecipient = BookAnnotationRecipient.BOOK_ANNOTATION_RECIPIENT
 
 /**
  * The table <code>memo.book_change</code>.

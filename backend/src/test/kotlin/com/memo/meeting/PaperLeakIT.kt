@@ -66,6 +66,7 @@ import java.util.UUID
  * that is a canary for everyone (d1 included) and notes that nobody probed may read. E07 T3 adds the actions: each planted
  * item carries an issued action whose title is the item's canary, which only those who see the item in full read.
  */
+@Suppress("LargeClass") // One planted meeting probed on every surface of one registry: they cannot be split without planting it twice.
 class PaperLeakIT : RecusalFixture() {
     @Autowired
     @Qualifier("requestMappingHandlerMapping")
@@ -155,6 +156,31 @@ class PaperLeakIT : RecusalFixture() {
             check(books.isNotEmpty())
             bookLeaks.copies(tenant.id, meeting.id)
             bookLeaks.copyRows(tenant.id, meeting.id)
+        }
+
+        /**
+         * Phase 5 E04 T2: the other secretary's own annotations on their current copy, a canary in their words: a note on the
+         * restricted paper's first page (a PAPER anchor) and one on the cover. Nobody probed may ever read them (ANNOTATION).
+         */
+        val annotated: Pair<BookCopyRecord, List<UUID>> by lazy {
+            val book = bookLeaks.bookOf(tenant.id, meeting.id, secretary2.id)
+            val copy = copies.single { it.userId == secretary2.id && it.bookId == book && it.state == "READY" }
+            val base = "/api/v1/meetings/${meeting.id}/book"
+            val page =
+                read("$base/copies/${copy.id}", secretary2.session)
+                    .json()["items"]
+                    .list()
+                    .single { it["itemId"]?.asString() == restricted.toString() }["firstPage"]
+                    .asInt()
+            val ids = listOf(UUID.randomUUID(), UUID.randomUUID())
+            val ops =
+                listOf(page, 1).zip(ids).joinToString(",") { (at, id) ->
+                    """{"opId":"${UUID.randomUUID()}","annotationId":"$id","kind":"CREATE","clock":1,"device":"${UUID.randomUUID()}",""" +
+                        """"copyId":"${copy.id}","page":$at,"type":"NOTE","colour":"RED","point":[10,10],"text":"$CANARY_ANNOTATION"}"""
+                }
+            val made = send(HttpMethod.POST, "$base/annotations/ops", secretary2, """{"ops":[$ops]}""")
+            assertThat(made.json()["results"].list().map { it["status"].asString() }).containsOnly("APPLIED")
+            copy to ids
         }
 
         /** E06 T4: each planted decision's resolution number, by item. */
@@ -921,6 +947,10 @@ class PaperLeakIT : RecusalFixture() {
                     assertThat(it.canonical).doesNotContain("CANARY")
                 }
             },
+            // Phase 5 E04 T2: the members' own annotations. The other secretary's notes, a canary in their words, reach nobody
+            // probed: neither in their own list nor their feed, nor through the secretary's copy (404), nor by an operation on
+            // them (UNKNOWN_ANNOTATION, no hint that they exist); and the book.annotations.* audit holds counts only.
+            Surface.ANNOTATION to { p, person -> annotationProbe(p, person) },
             Surface.EXTRACTS to { p, person ->
                 p.resolutions.forEach { (item, resolution) ->
                     val list = read("/api/v1/resolutions/$resolution/extracts", person.session)
@@ -1015,6 +1045,43 @@ class PaperLeakIT : RecusalFixture() {
         }
     }
 
+    /** Phase 5 E04 T2 (ANNOTATION): nothing of the other secretary's annotations ([Planted.annotated]) reaches [person]. */
+    private fun annotationProbe(
+        p: Planted,
+        person: Person,
+    ) {
+        val base = "/api/v1/meetings/${p.meeting.id}/book"
+        val (theirs, planted) = p.annotated
+        val book = bookLeaks.bookOf(tenant.id, p.meeting.id, person.id)
+        val current = p.copies.singleOrNull { it.userId == person.id && it.bookId == book && it.state == "READY" }
+        val ops =
+            planted.joinToString(",") {
+                """{"opId":"${UUID.randomUUID()}","annotationId":"$it","kind":"UPDATE","clock":5,""" +
+                    """"device":"${UUID.randomUUID()}","text":"x"}"""
+            }
+        val onTheirs = read("$base/annotations?copy=${theirs.id}", person.session)
+        assertThat(onTheirs).describedAs("the secretary's copy").hasStatus(HttpStatus.NOT_FOUND)
+        val changed = send(HttpMethod.POST, "$base/annotations/ops", person, """{"ops":[$ops]}""")
+        if (changed.response.status == HttpStatus.OK.value()) {
+            assertThat(changed.json()["results"].list().map { it["code"].asString() }).containsOnly("UNKNOWN_ANNOTATION")
+        } else {
+            assertThat(changed).hasStatus(HttpStatus.NOT_FOUND)
+        }
+        val feed = read("$base/annotations/ops", person.session)
+        val answers = listOfNotNull(onTheirs, changed, feed, current?.let { read("$base/annotations?copy=${it.id}", person.session) })
+        if (current != null) answers.drop(2).forEach { assertThat(it).hasStatusOk() }
+        answers.forEach { answer ->
+            assertThat(answer.response.status).describedAs(answer.mvcResult.request.requestURI).isIn(200, 404)
+            val body = answer.response.contentAsString
+            (p.canaries(person) + CANARY_ANNOTATION + planted.map { it.toString() }).forEach {
+                assertThat(body).describedAs("in ${answer.mvcResult.request.requestURI}").doesNotContain(it)
+            }
+        }
+        assertThat(Audit.entries(tenant.id).filter { it.action.startsWith("book.annotation") }).allSatisfy {
+            assertThat(it.canonical).doesNotContain("CANARY")
+        }
+    }
+
     /** E03 T4: [person]'s search of copy [copyId] for [q] (the words in the body). */
     private fun searchCopy(
         base: String,
@@ -1036,6 +1103,9 @@ class PaperLeakIT : RecusalFixture() {
 
         /** The override's reason on the recused item's snapshot: free text, for officers not recused only. */
         const val CANARY_OVERRIDE = "CANARY override reason"
+
+        /** Phase 5 E04 T2: the words of the other secretary's own annotations, which nobody else reads. */
+        const val CANARY_ANNOTATION = "CANARY annotation words"
         val RECUSED_CANARIES = listOf(CANARY_RECUSED_DESCRIPTION, CANARY_RECUSED_PAPER, CANARY_RECUSED_HIDDEN, CANARY_OVERRIDE)
 
         /** E07 follow-up: a follow-up memo's subject and number, which only its initiator (the other secretary) reads. */

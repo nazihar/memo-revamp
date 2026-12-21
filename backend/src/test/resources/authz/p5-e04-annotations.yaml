@@ -1,0 +1,18 @@
+# Phase 5 E04 T2 a member's own annotations (design E04 §3, §3.1; ADR-0081). Meeting and copy ids are random here, so every
+# subject allowed through is answered 404 before any role check. Every cell of design §3.1 on a real meeting (a member, the
+# guest, an item attendee, the vice-chair, a recused member, the secretary and the chair on their own; anyone else's copy and
+# annotations 404 or UNKNOWN_ANNOTATION, an officer's preview included; forum.read, forums.manage without a seat, an
+# administrator, an outsider and another tenant 404) is AnnotationApiIT; a recused member and a recused officer also the
+# leak suites (ANNOTATION surface). No endpoint here names an item or another person.
+epic: P5-E04
+endpoints:
+  # The caller's annotations for one of their own served copies; 404 for anyone else's copy.
+  - endpoint: "GET /api/v1/meetings/{meetingId}/book/annotations"
+    rule: signedIn
+    query: "copy=0193f0c4-5b6e-7000-8000-000000000000"
+  # A batch of operations on one's own annotations (120 a minute); an operation on anyone else's is REJECTED.
+  - endpoint: "POST /api/v1/meetings/{meetingId}/book/annotations/ops"
+    rule: signedIn
+    body: { ops: [ { opId: "{random}", annotationId: "{random}", kind: DELETE, clock: 1, device: "{random}" } ] }
+  # The caller's own feed of operations (6b).
+  - { endpoint: "GET /api/v1/meetings/{meetingId}/book/annotations/ops", rule: signedIn }

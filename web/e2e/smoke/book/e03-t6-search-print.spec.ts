@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { boardReadOnly } from '../../board-type'
 import { meetingWithPaper } from '../../books'
 import { at } from '../../committee-pages'
 import { assertNoA11yViolations, expect, test } from '../../fixtures'
@@ -13,9 +14,9 @@ import { pageAs } from '../../roles'
  * - **Print:** the item opened from its link, Print prints "This item": recorded first (the auditor sees
  *   `book.copy.printed` with the item's pages), its pages drawn into the print-only container for `window.print`
  *   (stubbed: the browser's dialog cannot be driven), and nothing of them left afterwards.
- * - **Read only:** no Print, and Ctrl+P says "This book cannot be printed". Until E03 T2 puts the policy on the
- *   committee type (it waits for the voting lane), every meeting is PRINT, so the journey reads `mine` with
- *   READ_ONLY in its place (`page.route`); the server's own refusal is covered by `BookSearchPrintIT`.
+ * - **Read only:** a Board of Directors meeting, whose committee type (the demo's Board) lets members read only (the
+ *   book policy, E03 T2; `boardReadOnly` makes it so if it is not): no Print, and Ctrl+P says "This book cannot be
+ *   printed". The server's own refusal is covered by `BookSearchPrintIT`.
  * At 1440 px in English, by keyboard where the boards do, under axe and the CSP fixture.
  */
 
@@ -80,7 +81,7 @@ test.describe('search and print in a member’s board book at 1440 px (E03 T6)',
     page,
     browser,
   }) => {
-    test.setTimeout(600_000)
+    test.setTimeout(900_000)
     const secretary = await pageAs(browser, 'secretary')
     const office = new MeetingApi(secretary)
     const { id, draft } = await meetingWithPaper(office, `E2E book print ${String(Date.now())}`)
@@ -153,13 +154,15 @@ test.describe('search and print in a member’s board book at 1440 px (E03 T6)',
       [{ from: first, to: last, meetingId: id }],
     )
 
-    // Read only: no Print, and Ctrl+P says why.
-    await page.route('**/api/v1/meetings/*/book/mine', async (route) => {
-      const response = await route.fetch()
-      const body = (await response.json()) as { policy?: { members?: string } }
-      await route.fulfill({ response, json: { ...body, policy: { ...body.policy, members: 'READ_ONLY' } } })
-    })
-    await app.visit(`/meetings/${id}?copy=mine`)
+    // Read only: a Board of Directors meeting, whose committee type lets members read only (E03 T2): no Print, and
+    // Ctrl+P says why.
+    await boardReadOnly(browser)
+    const board = await meetingWithPaper(office, `E2E book read only ${String(Date.now())}`, 'BOD')
+    await office.send(`/meetings/${board.id}/agenda/publish`, {}, { version: board.draft.version })
+    await copyReady(new MeetingApi(page), board.id)
+    const policy = await new MeetingApi(page).get<{ policy: { members: string } }>(`/meetings/${board.id}/book/mine`)
+    expect(policy.policy.members).toBe('READ_ONLY')
+    await app.visit(`/meetings/${board.id}?copy=mine`)
     await expect(viewer.getByRole('group', { name: /^Page 1 of \d+$/ }).locator('canvas')).toBeVisible({
       timeout: 30_000,
     })

@@ -209,7 +209,12 @@ Base `/api/v1/meetings/{meetingId}/book`. Problem Details. 404 for a meeting the
     - With `book-printing`, one page image to a sheet on the named page `book-pages` (no margins, the image fitted to the sheet).
   - **Ctrl/⌘+P when printing is not allowed:** "This book cannot be printed", "Printing is turned off for the {committee}. Your name is on every page of your copy, and opening it is recorded.", Close. On an earlier version: "This version cannot be printed", "Earlier versions cannot be printed or downloaded."
   - **Download** (PRINT_AND_DOWNLOAD, current copy): the bar's Download (the phone's More menu) follows a link to `…/download` with `download="board-book-revision-n.pdf"`, and says "Downloading board-book-revision-2.pdf. The download is recorded." The server's refusals (403, 429) show only in the browser's downloads, since the file is not fetched into the page.
-  - **The committee type's Board book section (B6)** is not built yet: it needs T2's policy on the committee type version, which waits for the voting lane (`log/plan.md` Q7). Until then `mine` reads PRINT for every meeting.
+  - **The committee type's Board book section (B6, T6 part 2):** the last section of the editor's Meetings tab (`features/forum-types/BookSection.tsx`), reviewed with the rest of the version and read only for the reviewer and on published versions.
+    - "What members may do with their copy": Read only, Print "(the usual)", Print and download, each with its hint as the radio's description.
+    - "Close the book after [15] minutes without use", with the board's hint; 5 to 60 is checked before saving ("Board book, Close the book after: Between 5 and 60." in "Fix these before saving:"), and the server's `RANGE` and `ABOVE_SESSION_IDLE` show under the field.
+    - "In words" and "Example" ("A member opens the book at 14:00 and leaves the desk at 14:05: the book closes at 14:20.", times in the reader's locale, 24-hour), shown while the minutes are in range; "What these settings do, and do not do" (four lines); the pinning note.
+    - **Changes:** "Board book: what members may do with their copy" (Read only, Print, Print and download) and "Board book: close the book after" ("10 minutes without use").
+    - Its words load with the `forumBook` catalogue part, on the committee type pages only.
 
 ## 5. Performance budgets
 | What | Budget | How |

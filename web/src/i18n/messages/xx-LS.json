@@ -28939,6 +28939,232 @@
       "value": "working daysSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forumBook.example": [
+    {
+      "type": 0,
+      "value": "ExampleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.example.value": [
+    {
+      "type": 0,
+      "value": "A member opens the book at "
+    },
+    {
+      "type": 1,
+      "value": "opened"
+    },
+    {
+      "type": 0,
+      "value": " and leaves the desk at "
+    },
+    {
+      "type": 1,
+      "value": "left"
+    },
+    {
+      "type": 0,
+      "value": ": the book closes at "
+    },
+    {
+      "type": 1,
+      "value": "closes"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.idle": [
+    {
+      "type": 0,
+      "value": "Close the book afterSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.idle.hint": [
+    {
+      "type": 0,
+      "value": "From 5 to 60. The organisation’s “Sign out after inactivity” still applies: whichever is shorter closes the book first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.idle.unit": [
+    {
+      "type": 0,
+      "value": "minutes without useSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.inWords": [
+    {
+      "type": 0,
+      "value": "In wordsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.lead": [
+    {
+      "type": 0,
+      "value": "Each member reads their own copy of the book, with their name on every page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.members": [
+    {
+      "type": 0,
+      "value": "What members may do with their copySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.members.print": [
+    {
+      "type": 0,
+      "value": "PrintSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.members.print.hint": [
+    {
+      "type": 0,
+      "value": "They may also print pages of their current copy, at most 300 at a time. Each print is recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.members.printAndDownload": [
+    {
+      "type": 0,
+      "value": "Print and downloadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.members.printAndDownload.hint": [
+    {
+      "type": 0,
+      "value": "They may also download their current copy as a PDF. Each download is recorded; once the file is on their device, memo cannot see or limit what happens to it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.members.readOnly": [
+    {
+      "type": 0,
+      "value": "Read onlySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.members.readOnly.hint": [
+    {
+      "type": 0,
+      "value": "They read their copy in memo. There is no Print or Download, and the browser’s own print shows a notice instead of the pages.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.members.usual": [
+    {
+      "type": 0,
+      "value": "(the usual)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.pinned": [
+    {
+      "type": 0,
+      "value": "A meeting keeps the version of the type that was published when it was created: a change applies from the next meeting created.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.title": [
+    {
+      "type": 0,
+      "value": "Board bookSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.what.earlier": [
+    {
+      "type": 0,
+      "value": "Earlier versions, and an officer’s look at someone else’s book, are always read only.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.what.mark": [
+    {
+      "type": 0,
+      "value": "Every page of every copy carries the reader’s name and a copy code, on screen and on paper, so a leaked page leads back to its copy.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.what.readOnly": [
+    {
+      "type": 0,
+      "value": "Read only removes Print and Download and blanks the browser’s print. It cannot stop screenshots, photos of the screen or copying by hand.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.what.record": [
+    {
+      "type": 0,
+      "value": "Opening, printing and downloading are recorded with the reader’s name.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.what.title": [
+    {
+      "type": 0,
+      "value": "What these settings do, and do not doSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumBook.words": [
+    {
+      "type": 5,
+      "value": "members",
+      "options": {
+        "READ_ONLY": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Members may read their copy in memo only."
+            }
+          ]
+        },
+        "PRINT_AND_DOWNLOAD": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Members may read their copy, print pages of it and download it; each print and download is recorded."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Members may read their copy and print pages of it; each print is recorded."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " The book closes after "
+    },
+    {
+      "type": 6,
+      "value": "minutes",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " minute"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " minutes"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " without use.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forumMinutes.add": [
     {
       "type": 0,
@@ -30117,6 +30343,72 @@
     {
       "type": 0,
       "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.bookIdle": [
+    {
+      "type": 0,
+      "value": "Board book: close the book afterSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.bookIdle.value": [
+    {
+      "type": 6,
+      "value": "minutes",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " minute"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " minutes"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " without useSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.bookMembers": [
+    {
+      "type": 0,
+      "value": "Board book: what members may do with their copySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.bookMembers.print": [
+    {
+      "type": 0,
+      "value": "PrintSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.bookMembers.printAndDownload": [
+    {
+      "type": 0,
+      "value": "Print and downloadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.bookMembers.readOnly": [
+    {
+      "type": 0,
+      "value": "Read onlySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.changes.chairAgreement": [

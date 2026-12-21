@@ -12,14 +12,15 @@ import { committeeId, dayFromNow, MeetingApi, type Draft } from './meetings'
 export const BOOK_ITEM = /^[\d.]+\. Liquidity plan$/
 
 /**
- * A scheduled Board Risk Committee meeting with "Liquidity plan" and its 12-page paper (the paper's file id), agreed
- * by the chair.
+ * A scheduled Board Risk Committee meeting (or [committee]'s: E03 T6 reads a Board of Directors meeting) with "Liquidity
+ * plan" and its 12-page paper (the paper's file id), agreed by the chair.
  */
 export async function meetingWithPaper(
   api: MeetingApi,
   title: string,
+  committee = 'BRC',
 ): Promise<{ id: string; draft: Draft; paper: string }> {
-  const brc = await committeeId(api, 'BRC')
+  const brc = await committeeId(api, committee)
   const day = dayFromNow(35)
   const meeting = await api.send<{ id: string }>(`/forums/${brc}/meetings`, {
     kind: 'ORDINARY',

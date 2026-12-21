@@ -50595,6 +50595,416 @@
       "value": "‬"
     }
   ],
+  "forumBook.example": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝxɐɯdʅǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.example.value": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ ɯǝɯqǝɹ odǝus ʇɥǝ qooʞ ɐʇ "
+    },
+    {
+      "type": 1,
+      "value": "opened"
+    },
+    {
+      "type": 0,
+      "value": " ɐup ʅǝɐʌǝs ʇɥǝ pǝsʞ ɐʇ "
+    },
+    {
+      "type": 1,
+      "value": "left"
+    },
+    {
+      "type": 0,
+      "value": ": ʇɥǝ qooʞ ɔʅosǝs ɐʇ "
+    },
+    {
+      "type": 1,
+      "value": "closes"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.idle": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝ ʇɥǝ qooʞ ɐɟʇǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.idle.hint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎɹoɯ 5 ʇo 60. ⊥ɥǝ oɹƃɐuısɐʇıou’s “Sıƃu onʇ ɐɟʇǝɹ ıuɐɔʇıʌıʇʎ” sʇıʅʅ ɐddʅıǝs: ʍɥıɔɥǝʌǝɹ ıs sɥoɹʇǝɹ ɔʅosǝs ʇɥǝ qooʞ ɟıɹsʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.idle.unit": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ɯıunʇǝs ʍıʇɥonʇ nsǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.inWords": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iu ʍoɹps"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝɐɔɥ ɯǝɯqǝɹ ɹǝɐps ʇɥǝıɹ oʍu ɔodʎ oɟ ʇɥǝ qooʞ, ʍıʇɥ ʇɥǝıɹ uɐɯǝ ou ǝʌǝɹʎ dɐƃǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.members": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥɐʇ ɯǝɯqǝɹs ɯɐʎ po ʍıʇɥ ʇɥǝıɹ ɔodʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.members.print": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁɹıuʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.members.print.hint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝʎ ɯɐʎ ɐʅso dɹıuʇ dɐƃǝs oɟ ʇɥǝıɹ ɔnɹɹǝuʇ ɔodʎ, ɐʇ ɯosʇ 300 ɐʇ ɐ ʇıɯǝ. Ǝɐɔɥ dɹıuʇ ıs ɹǝɔoɹpǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.members.printAndDownload": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁɹıuʇ ɐup poʍuʅoɐp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.members.printAndDownload.hint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝʎ ɯɐʎ ɐʅso poʍuʅoɐp ʇɥǝıɹ ɔnɹɹǝuʇ ɔodʎ ɐs ɐ ԀᗡℲ. Ǝɐɔɥ poʍuʅoɐp ıs ɹǝɔoɹpǝp; ouɔǝ ʇɥǝ ɟıʅǝ ıs ou ʇɥǝıɹ pǝʌıɔǝ, ɯǝɯo ɔɐuuoʇ sǝǝ oɹ ʅıɯıʇ ʍɥɐʇ ɥɐddǝus ʇo ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.members.readOnly": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɐp ouʅʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.members.readOnly.hint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝʎ ɹǝɐp ʇɥǝıɹ ɔodʎ ıu ɯǝɯo. ⊥ɥǝɹǝ ıs uo Ԁɹıuʇ oɹ ᗡoʍuʅoɐp, ɐup ʇɥǝ qɹoʍsǝɹ’s oʍu dɹıuʇ sɥoʍs ɐ uoʇıɔǝ ıusʇǝɐp oɟ ʇɥǝ dɐƃǝs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.members.usual": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "(ʇɥǝ nsnɐʅ)"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.pinned": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ ɯǝǝʇıuƃ ʞǝǝds ʇɥǝ ʌǝɹsıou oɟ ʇɥǝ ʇʎdǝ ʇɥɐʇ ʍɐs dnqʅısɥǝp ʍɥǝu ıʇ ʍɐs ɔɹǝɐʇǝp: ɐ ɔɥɐuƃǝ ɐddʅıǝs ɟɹoɯ ʇɥǝ uǝxʇ ɯǝǝʇıuƃ ɔɹǝɐʇǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑoɐɹp qooʞ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.what.earlier": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝɐɹʅıǝɹ ʌǝɹsıous, ɐup ɐu oɟɟıɔǝɹ’s ʅooʞ ɐʇ soɯǝouǝ ǝʅsǝ’s qooʞ, ɐɹǝ ɐʅʍɐʎs ɹǝɐp ouʅʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.what.mark": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝʌǝɹʎ dɐƃǝ oɟ ǝʌǝɹʎ ɔodʎ ɔɐɹɹıǝs ʇɥǝ ɹǝɐpǝɹ’s uɐɯǝ ɐup ɐ ɔodʎ ɔopǝ, ou sɔɹǝǝu ɐup ou dɐdǝɹ, so ɐ ʅǝɐʞǝp dɐƃǝ ʅǝɐps qɐɔʞ ʇo ıʇs ɔodʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.what.readOnly": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɐp ouʅʎ ɹǝɯoʌǝs Ԁɹıuʇ ɐup ᗡoʍuʅoɐp ɐup qʅɐuʞs ʇɥǝ qɹoʍsǝɹ’s dɹıuʇ. Iʇ ɔɐuuoʇ sʇod sɔɹǝǝusɥoʇs, dɥoʇos oɟ ʇɥǝ sɔɹǝǝu oɹ ɔodʎıuƃ qʎ ɥɐup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.what.record": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝuıuƃ, dɹıuʇıuƃ ɐup poʍuʅoɐpıuƃ ɐɹǝ ɹǝɔoɹpǝp ʍıʇɥ ʇɥǝ ɹǝɐpǝɹ’s uɐɯǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.what.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥɐʇ ʇɥǝsǝ sǝʇʇıuƃs po, ɐup po uoʇ po"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumBook.words": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 5,
+      "value": "members",
+      "options": {
+        "READ_ONLY": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Wǝɯqǝɹs ɯɐʎ ɹǝɐp ʇɥǝıɹ ɔodʎ ıu ɯǝɯo ouʅʎ."
+            }
+          ]
+        },
+        "PRINT_AND_DOWNLOAD": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Wǝɯqǝɹs ɯɐʎ ɹǝɐp ʇɥǝıɹ ɔodʎ, dɹıuʇ dɐƃǝs oɟ ıʇ ɐup poʍuʅoɐp ıʇ; ǝɐɔɥ dɹıuʇ ɐup poʍuʅoɐp ıs ɹǝɔoɹpǝp."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Wǝɯqǝɹs ɯɐʎ ɹǝɐp ʇɥǝıɹ ɔodʎ ɐup dɹıuʇ dɐƃǝs oɟ ıʇ; ǝɐɔɥ dɹıuʇ ıs ɹǝɔoɹpǝp."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " ⊥ɥǝ qooʞ ɔʅosǝs ɐɟʇǝɹ "
+    },
+    {
+      "type": 6,
+      "value": "minutes",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯıunʇǝ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯıunʇǝs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ʍıʇɥonʇ nsǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "forumMinutes.add": [
     {
       "type": 0,
@@ -52601,6 +53011,120 @@
     {
       "type": 0,
       "value": "”"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.bookIdle": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑoɐɹp qooʞ: ɔʅosǝ ʇɥǝ qooʞ ɐɟʇǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.bookIdle.value": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "minutes",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯıunʇǝ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯıunʇǝs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ʍıʇɥonʇ nsǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.bookMembers": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑoɐɹp qooʞ: ʍɥɐʇ ɯǝɯqǝɹs ɯɐʎ po ʍıʇɥ ʇɥǝıɹ ɔodʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.bookMembers.print": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁɹıuʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.bookMembers.printAndDownload": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁɹıuʇ ɐup poʍuʅoɐp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.bookMembers.readOnly": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɐp ouʅʎ"
     },
     {
       "type": 0,

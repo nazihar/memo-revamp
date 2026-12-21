@@ -1,5 +1,6 @@
 import type { Page, Route } from '@playwright/test'
 import { expect, test } from '../fixtures'
+import { networkSettled } from '../settled'
 
 /**
  * Visual regression (nightly) of the operator console (redesign E08 T5, design §10): the sign-in at both steps, the
@@ -181,7 +182,7 @@ const shot = (page: Page, name: string) => expect(page).toHaveScreenshot(`${name
 async function capture(page: Page, visit: (path: string) => Promise<void>, path: string, ready: () => Promise<void>) {
   await visit(path)
   await ready()
-  await page.waitForLoadState('networkidle')
+  await networkSettled(page)
 }
 
 for (const [where, viewport, looks] of [
@@ -211,7 +212,7 @@ for (const [where, viewport, looks] of [
         await page.locator('input[type="password"]').fill('amber orchard compass seventeen')
         await page.locator('form button[type="submit"]').click()
         await expect(page.locator('img[src^="data:image/svg+xml"]')).toBeVisible()
-        await page.waitForLoadState('networkidle')
+        await networkSettled(page)
         await shot(page, `enrol-setup-${name}`)
       })
 

@@ -93,7 +93,7 @@ class BallotSealAlarm(
 ) {
     fun raise(broken: BallotSealBrokenException) {
         log.error(
-            "Secret ballots of vote {} do not open at close: {} of {}; the vote stays open",
+            "Sealed ballots of vote {} do not open at close: {} of {}; the vote stays open",
             broken.voteId,
             broken.failed,
             broken.ballots,

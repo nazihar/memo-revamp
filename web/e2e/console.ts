@@ -3,6 +3,7 @@ import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { demoSecret, enterCode, withLock } from './auth'
+import { newTrackedPage } from './settled'
 
 /**
  * The operator console on its own host, for the app sweep (redesign E10 T2), as `smoke/platform.spec.ts` reaches it
@@ -25,7 +26,7 @@ export async function visitorPage(browser: Browser, baseURL: string | undefined)
     baseURL: consoleOrigin(baseURL),
     storageState: { cookies: [], origins: [] },
   })
-  return context.newPage()
+  return newTrackedPage(context)
 }
 
 /** A page on the console's host, signed in as the demo operator, with this project's operator session. */
@@ -39,7 +40,7 @@ export async function operatorPage(browser: Browser, baseURL: string | undefined
     // Checked in the browser (Node does not resolve `*.localhost` everywhere): signed in, the console opens Organisations.
     if (existsSync(file)) {
       const context = await browser.newContext({ baseURL: origin, storageState: file })
-      const page = await context.newPage()
+      const page = await newTrackedPage(context)
       await page.goto('/platform')
       const heading = page.getByRole('heading', { level: 1, name: /^(Organisations|Operator sign-in)$/ })
       if ((await heading.textContent()) === 'Organisations') return page

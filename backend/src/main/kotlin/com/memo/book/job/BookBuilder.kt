@@ -32,6 +32,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import java.nio.file.Files as NioFiles
 
 /**
@@ -315,8 +316,13 @@ class BookBuilder(
     private inner class Progress(
         private val run: CompileRun,
         private val bookId: UUID,
-        var version: Long,
+        start: Long,
     ) {
+        private val counter = AtomicLong(start)
+
+        /** The version the next write expects (the row moves on by one at each). */
+        val version: Long get() = counter.get()
+
         private var bound = 0
         private var texted = 0
 
@@ -342,7 +348,7 @@ class BookBuilder(
                     leases.renew(run.meetingId, run.holder, leaseUntil()) && builds.progress(bookId, version, (bound + texted) / 2)
                 }
             if (!written) throw LeaseLost()
-            version++
+            counter.incrementAndGet()
         }
 
         private fun leaseUntil(): Instant = clock.instant().plus(LEASE)

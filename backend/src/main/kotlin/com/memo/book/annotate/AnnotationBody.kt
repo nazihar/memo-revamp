@@ -66,9 +66,9 @@ object AnnotationBody {
 
     /** Whatever geometry is set lies within the page and its limits. */
     private fun geometry(fields: AnnotationFields): Boolean =
-        (fields.rects == null || rects(fields.rects)) &&
-            (fields.point == null || point(fields.point)) &&
-            (fields.strokes == null || strokes(fields.strokes))
+        (fields.rects?.let(::rects) ?: true) &&
+            (fields.point?.let(::point) ?: true) &&
+            (fields.strokes?.let(::strokes) ?: true)
 
     private fun rects(rects: List<List<Int>>): Boolean =
         rects.size in 1..MAX_RECTS && rects.all { it.size == RECT_SIZE && rect(it[0], it[1], it[2], it[RECT_SIZE - 1]) }

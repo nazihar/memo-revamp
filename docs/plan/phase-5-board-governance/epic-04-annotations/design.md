@@ -182,12 +182,12 @@ erDiagram
   - a new `BookSources.secretaries(meetingId)` (the secretaries in office) if no such reader exists;
   - E03's `MyBookReads` for "current copy";
   - `FileContents` for export.
-- **Events:** `AnnotationShared(tenantId, meetingId, annotationIds, authorId, newRecipientIds, secretary)` is published in the transaction. `AnnotationNotices` sends `BOOK_NOTES_SHARED` to each new recipient, once per request. There is no event for edits.
+- **Events:** `AnnotationShared(tenantId, meetingId, authorId, recipientId)` is published in the transaction, once for each person to tell (ids only: the payload rule allows no lists). `AnnotationNotices` sends `BOOK_NOTES_SHARED` to each new recipient, once per request. There is no event for edits.
 - **Tests:** `PaperAccessArchTest` gains "only `book.annotate` reads the annotation tables, and `search` never depends on it".
 - **As built (T3):**
   - **Classes:** `AnnotationShares` (who may be named, the audit and notices of a batch's changes of audience, the shared list, the recipients) and `AnnotationShareStore` (jOOQ: `book_annotation_recipient` read and rewritten, and the shared candidates of one reader) in `book.annotate`; `AnnotationNotices` in `book.notice`; the event `com.memo.book.AnnotationShared`.
   - **`BookSources` gains** `secretaries(meetingId)` (the forum's SECRETARY seats in office today) and `readerViews(meetingId, users)` (what each of them who reads the meeting today sees of its latest revision; the others left out). Both are read at every use, so "the secretary" is whoever is in office when read.
-  - **The event** is `AnnotationShared(tenantId, meetingId, authorId, annotationIds, recipientIds)`: the batch resolves the people to tell (newly named members, and the secretaries in office when the secretary flag is newly set; not the author; only those who read the meeting and see one of the notes' items now), so the listener only sends. Withdrawals and deletions tell nobody.
+  - **The event** is `AnnotationShared(tenantId, meetingId, authorId, recipientId)`, one for each person told (T7: the ids-only payload rule, `EventPayloadRulesTest`, allows no lists, and the listener never needed the notes' ids): the batch resolves the people to tell (newly named members, and the secretaries in office when the secretary flag is newly set; not the author; only those who read the meeting and see one of the notes' items now), so the listener only sends. Withdrawals and deletions tell nobody.
   - **The notice kind is `MEETING_BOOK_NOTES_SHARED`** (the `MEETING_` prefix gives it the meeting's second line, as `MEETING_BOOK_READY`), with the mail template `BOOK_NOTES_SHARED` (en and ar). Parameters `author`, `committee`, `date`, `organisation`, `link` (`/meetings/{id}?copy=mine&panel=notes`).
 
 ## 3. API

@@ -85,10 +85,10 @@ class AnnotatedCopyRuns(
     /** Ends [exportId]'s hour: DELETED (`EXPIRED`) when still READY, and its stored file purged. */
     fun purge(exportId: UUID) {
         val row = inTenant { store.one(exportId) } ?: return
-        if (row.state == AnnotatedCopyState.READY) inTenant { store.delete(row.id, AnnotatedCopyDeleted.EXPIRED, clock.instant()) }
+        if (row.state == AnnotatedCopyState.READY) inTenant<Unit> { store.delete(row.id, AnnotatedCopyDeleted.EXPIRED, clock.instant()) }
         row.fileVersionId?.let { version ->
             purges.purge(version)
-            inTenant { store.purged(row.id, clock.instant()) }
+            inTenant<Unit> { store.purged(row.id, clock.instant()) }
         }
     }
 

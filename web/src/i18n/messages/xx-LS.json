@@ -27373,6 +27373,714 @@
       "value": "Opening the minutes…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "docViewer.notes.addNoteHere": [
+    {
+      "type": 0,
+      "value": "Add a note to this pageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.atMost": [
+    {
+      "type": 0,
+      "value": "At most 4,000 characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.cancel": [
+    {
+      "type": 0,
+      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.card.close": [
+    {
+      "type": 0,
+      "value": "Close the noteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.card.drawing": [
+    {
+      "type": 0,
+      "value": "Your drawing · page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.card.highlight": [
+    {
+      "type": 0,
+      "value": "Your highlight · page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.card.note": [
+    {
+      "type": 0,
+      "value": "Your note · page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.card.onlyYou": [
+    {
+      "type": 0,
+      "value": "Only you can see this note.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.chip.refused": [
+    {
+      "type": 0,
+      "value": "Not savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.chip.shared": [
+    {
+      "type": 0,
+      "value": "SharedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.chip.unsaved": [
+    {
+      "type": 0,
+      "value": "Not saved yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.chooseHint": [
+    {
+      "type": 0,
+      "value": "Choose a note to go to its page. Marks follow their paper into newer versions while the paper is unchanged.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.colour": [
+    {
+      "type": 0,
+      "value": "ColourSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.colour.black": [
+    {
+      "type": 0,
+      "value": "BlackSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.colour.blue": [
+    {
+      "type": 0,
+      "value": "BlueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.colour.green": [
+    {
+      "type": 0,
+      "value": "GreenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.colour.notForHighlights": [
+    {
+      "type": 0,
+      "value": "Not for highlightsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.colour.pink": [
+    {
+      "type": 0,
+      "value": "PinkSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.colour.red": [
+    {
+      "type": 0,
+      "value": "RedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.colour.yellow": [
+    {
+      "type": 0,
+      "value": "YellowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.colourNamed": [
+    {
+      "type": 0,
+      "value": "Colour: "
+    },
+    {
+      "type": 1,
+      "value": "colour"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.copied": [
+    {
+      "type": 0,
+      "value": "The text is copied.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.copyText": [
+    {
+      "type": 0,
+      "value": "Copy the textSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.delete": [
+    {
+      "type": 0,
+      "value": "DeleteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.deleteDrawing": [
+    {
+      "type": 0,
+      "value": "Delete this drawing?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.deleteHighlight": [
+    {
+      "type": 0,
+      "value": "Delete this highlight?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.deleteMark": [
+    {
+      "type": 0,
+      "value": "It is removed for good, also from your other devices. This cannot be undone.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.deleteNote": [
+    {
+      "type": 0,
+      "value": "Delete this note?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.deleteWords": [
+    {
+      "type": 0,
+      "value": "Its words are removed for good, also from your other devices. This cannot be undone.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.deleted.drawing": [
+    {
+      "type": 0,
+      "value": "Drawing deleted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.deleted.highlight": [
+    {
+      "type": 0,
+      "value": "Highlight deleted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.deleted.note": [
+    {
+      "type": 0,
+      "value": "Note deleted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.discard": [
+    {
+      "type": 0,
+      "value": "DiscardSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.done": [
+    {
+      "type": 0,
+      "value": "DoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.earlier.explain": [
+    {
+      "type": 0,
+      "value": "These marks were made on a paper that has since been replaced, or on the cover or contents. They stay with the version they were made on.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.earlier.where": [
+    {
+      "type": 0,
+      "value": "revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.earlier.whereItem": [
+    {
+      "type": 0,
+      "value": "revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " · item "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.edit": [
+    {
+      "type": 0,
+      "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.group.page": [
+    {
+      "type": 0,
+      "value": "Page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.group.pageTitled": [
+    {
+      "type": 0,
+      "value": "Page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.highlightAdded": [
+    {
+      "type": 0,
+      "value": "Highlight added on page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.highlightAndNote": [
+    {
+      "type": 0,
+      "value": "Highlight and add a noteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.highlightThis": [
+    {
+      "type": 0,
+      "value": "Highlight thisSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.hint.draw": [
+    {
+      "type": 0,
+      "value": "Draw with a pen, mouse or finger. Drawing needs a pointer: from the keyboard, add a note instead.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.hint.drawPhone": [
+    {
+      "type": 0,
+      "value": "Draw with your finger or a pen.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.hint.highlight": [
+    {
+      "type": 0,
+      "value": "Select words on the page to highlight them. Escape goes back to Read.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.hint.highlightPhone": [
+    {
+      "type": 0,
+      "value": "Select words to highlight them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.hint.note": [
+    {
+      "type": 0,
+      "value": "Click where the note goes, or add it from the keyboard.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.hint.notePhone": [
+    {
+      "type": 0,
+      "value": "Tap where the note goes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.hitNotFound": [
+    {
+      "type": 0,
+      "value": "The words could not be found on the page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.kind.drawing": [
+    {
+      "type": 0,
+      "value": "DrawingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.kind.highlight": [
+    {
+      "type": 0,
+      "value": "HighlightSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.kind.note": [
+    {
+      "type": 0,
+      "value": "NoteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.listFailed": [
+    {
+      "type": 0,
+      "value": "Your notes could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.marker": [
+    {
+      "type": 0,
+      "value": "Your note on page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "text"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.marker.empty": [
+    {
+      "type": 0,
+      "value": "Your note on page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.marker.new": [
+    {
+      "type": 0,
+      "value": "New note at the top right of page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": ". Arrow keys move it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.moving.said": [
+    {
+      "type": 0,
+      "value": "New note at the top right of page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": ". Use the arrow keys to move it, then press Enter to write it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.moving.tip": [
+    {
+      "type": 0,
+      "value": "Arrow keys move the note. Enter writes it. Escape takes it away.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.moving.tipPhone": [
+    {
+      "type": 0,
+      "value": "Drag the note where it goes, or use the arrow keys. Tap it to write.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.noAdmin": [
+    {
+      "type": 0,
+      "value": "Administrators never see them, and an officer who looks at your book sees it without your notes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.noneElsewhere": [
+    {
+      "type": 0,
+      "value": "Every one of your marks is in this version.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.noneYet": [
+    {
+      "type": 0,
+      "value": "No notes yet. Select text to highlight it, or choose Note or Draw.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.noteAdded": [
+    {
+      "type": 0,
+      "value": "Note added on page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.noteSaved": [
+    {
+      "type": 0,
+      "value": "Note saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.onEarlier": [
+    {
+      "type": 0,
+      "value": "On an earlier versionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.onThisVersion": [
+    {
+      "type": 0,
+      "value": "On this versionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.openRevision": [
+    {
+      "type": 0,
+      "value": "Open revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.private": [
+    {
+      "type": 0,
+      "value": "Only you see your notes unless you share one.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.quoted": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "quote"
+    },
+    {
+      "type": 0,
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.refused": [
+    {
+      "type": 0,
+      "value": "This note could not be saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.refused.page": [
+    {
+      "type": 0,
+      "value": "This note could not be saved: the page is no longer in your book.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.save": [
+    {
+      "type": 0,
+      "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.selected": [
+    {
+      "type": 0,
+      "value": "Selected wordsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.strokeUndone": [
+    {
+      "type": 0,
+      "value": "Last stroke undone.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.tab.earlier": [
+    {
+      "type": 0,
+      "value": "Earlier ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.tab.mine": [
+    {
+      "type": 0,
+      "value": "Mine ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.title": [
+    {
+      "type": 0,
+      "value": "NotesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.tool.addNote": [
+    {
+      "type": 0,
+      "value": "Add a noteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.tool.draw": [
+    {
+      "type": 0,
+      "value": "DrawSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.tool.highlight": [
+    {
+      "type": 0,
+      "value": "HighlightSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.tool.note": [
+    {
+      "type": 0,
+      "value": "NoteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.tool.read": [
+    {
+      "type": 0,
+      "value": "ReadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.tools": [
+    {
+      "type": 0,
+      "value": "Mark the pageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.undoStroke": [
+    {
+      "type": 0,
+      "value": "Undo last strokeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.unsaved": [
+    {
+      "type": 0,
+      "value": "Not saved yet. We will keep trying.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.unsaved.more": [
+    {
+      "type": 0,
+      "value": "Your note is kept on this page until it is saved. If you close the book first, it is lost.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.writeFirst": [
+    {
+      "type": 0,
+      "value": "Write the note first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.yourNote": [
+    {
+      "type": 0,
+      "value": "Your noteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.yourNotes": [
+    {
+      "type": 0,
+      "value": "Your notesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.page": [
     {
       "type": 0,

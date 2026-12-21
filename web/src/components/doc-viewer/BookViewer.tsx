@@ -9,10 +9,14 @@ import {
   Info,
   ListTree,
   Lock,
+  MessageSquareText,
   Minus,
+  PenLine,
   Plus,
   Printer,
   Search,
+  StickyNote,
+  Highlighter,
   Timer,
 } from 'lucide-react'
 import {
@@ -69,6 +73,9 @@ import { AboutPanel, BookmarksPanel, ChangesPanel, PanelFrame, type BookCopy, ty
 import { dv, dvPage, wordsOf } from './doc-viewer-messages'
 import type { OutlineEntry } from './DocOutline'
 import type { GoTo } from './DocPages'
+import { PageViews } from './page-views'
+import type { AnnotateApi } from './annotate/Annotate'
+import { an } from './annotate/annotate-messages'
 import { useIdle } from './use-idle'
 import { fold } from './search-marks'
 import { typing, useZoomKeys, zoomIn, zoomOut, ZOOM_MAX, ZOOM_MIN, type Zoom } from './zoom'
@@ -77,6 +84,8 @@ export type { BookCopy } from './book-viewer-panels'
 
 // PDF.js and the pages load with the first viewer opened, in a chunk of their own (NFR P5).
 const DocPages = lazy(() => import('./DocPages'))
+// The reader's marks (Phase 5 E04 T5): their tools, layer and Notes panel, in a chunk of their own as the book opens.
+const Annotate = lazy(() => import('./annotate/Annotate'))
 
 /** A version of the reader's book the versions menu offers. */
 export interface BookVersion {
@@ -181,6 +190,14 @@ export function BookViewer(props: BookViewerProps) {
   const jumpTo = useRef<((page: number) => void) | undefined>(undefined)
   const toast = useContext(ToastContext)
 
+  // Annotations (E04 T5): the pages drawn now, and where the lazy chunk draws its tools, cards and Notes panel.
+  const [pageViews] = useState(() => new PageViews())
+  const annotate = useRef<AnnotateApi | undefined>(undefined)
+  const [annotating, setAnnotating] = useState(false)
+  const [toolSlot, setToolSlot] = useState<HTMLDivElement | null>(null)
+  const [overlay, setOverlay] = useState<HTMLDivElement | null>(null)
+  const [notesSlot, setNotesSlot] = useState<HTMLDivElement | null>(null)
+
   // Search (E03 T6): what was asked and found, kept while the copy is open; the words marked while it is shown.
   const [search, setSearch] = useState<BookSearch>(NO_SEARCH)
   const [marking, setMarking] = useState(false)
@@ -216,6 +233,7 @@ export function BookViewer(props: BookViewerProps) {
     setMarking(false)
     setPrintStep('none')
     setPreparing(undefined)
+    setAnnotating(false)
   }
   useEffect(
     () => () => {
@@ -288,16 +306,25 @@ export function BookViewer(props: BookViewerProps) {
     keysTo.current = { openSearch, askPrint }
   })
 
-  // Escape closes the open panel before it closes the viewer (not while a menu or a dialog over it has it).
+  // Escape closes what the annotations have open (a note being written, a card, a tool: E04 T5), then the open panel,
+  // before it closes the viewer (not while a menu or a dialog over it has it).
   const panelOpen = reading && panel !== 'none'
+  const panelNow = useRef(panelOpen)
   useEffect(() => {
-    if (!panelOpen) return
+    panelNow.current = panelOpen
+  })
+  useEffect(() => {
+    if (!reading) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || coveredNow.current) return
       const active = document.activeElement
       if (active instanceof Element && active.closest('[role="menu"]')) return
+      const marks = annotate.current?.escape() ?? 'none'
+      if (marks === 'covered') return
+      if (marks === 'none' && !panelNow.current) return
       event.preventDefault()
       event.stopPropagation()
+      if (marks === 'handled') return
       setPanel('none')
       setMarking(false)
       column.current?.focus()
@@ -306,7 +333,7 @@ export function BookViewer(props: BookViewerProps) {
     return () => {
       window.removeEventListener('keydown', onKey, true)
     }
-  }, [panelOpen])
+  }, [reading])
 
   // The viewer's keys while a copy is open: Ctrl+P (or ⌘P) and F or Ctrl+F (or ⌘F); in the capture phase, before the
   // browser's own print and find.
@@ -432,6 +459,7 @@ export function BookViewer(props: BookViewerProps) {
     changes: copy ? intl.formatMessage(bkv.changesTitle, { revision: copy.revision }) : '',
     info: intl.formatMessage(bv.about),
     search: intl.formatMessage(bs.title),
+    notes: intl.formatMessage(an.notes),
   }
   const others = versions.filter((v) => v.copyId !== copy?.copyId)
 
@@ -462,6 +490,7 @@ export function BookViewer(props: BookViewerProps) {
       {panelButton('bookmarks', <ListTree aria-hidden="true" />, intl.formatMessage(dv.contents))}
       {panelButton('changes', <FileDiff aria-hidden="true" />, intl.formatMessage(bv.whatChanged))}
       {panelButton('search', <Search aria-hidden="true" />, intl.formatMessage(bs.title))}
+      {panelButton('notes', <MessageSquareText aria-hidden="true" />, intl.formatMessage(an.notes))}
       <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
       {counter}
       <Button
@@ -514,7 +543,37 @@ export function BookViewer(props: BookViewerProps) {
   const phoneEnd = copy ? (
     <div className="flex shrink-0 items-center gap-0.5">
       {panelButton('search', <Search aria-hidden="true" />, intl.formatMessage(bs.title), true)}
+      {panelButton('notes', <MessageSquareText aria-hidden="true" />, intl.formatMessage(an.notes), true)}
       <ResponsiveMenu label={intl.formatMessage(bv.more)} size="icon">
+        {annotating && copy.current ? (
+          <>
+            <ResponsiveMenuItem
+              onSelect={() => {
+                annotate.current?.setTool('highlight')
+              }}
+            >
+              <Highlighter aria-hidden="true" />
+              {intl.formatMessage(an.highlight)}
+            </ResponsiveMenuItem>
+            <ResponsiveMenuItem
+              onSelect={() => {
+                annotate.current?.setTool('note')
+              }}
+            >
+              <StickyNote aria-hidden="true" />
+              {intl.formatMessage(an.addNote)}
+            </ResponsiveMenuItem>
+            <ResponsiveMenuItem
+              onSelect={() => {
+                annotate.current?.setTool('draw')
+              }}
+            >
+              <PenLine aria-hidden="true" />
+              {intl.formatMessage(an.draw)}
+            </ResponsiveMenuItem>
+            <ResponsiveMenuSeparator />
+          </>
+        ) : null}
         <ResponsiveMenuItem
           onSelect={() => {
             setPanel('bookmarks')
@@ -656,7 +715,22 @@ export function BookViewer(props: BookViewerProps) {
             onTrouble={props.onTrouble}
             input={searchInput}
             phone={phone}
+            onHighlight={
+              annotating && copy.current
+                ? (index) => {
+                    const hits = search.result?.hits ?? []
+                    const hit = hits[index]
+                    if (!hit || !search.asked) return
+                    const page = hit.page ?? 1
+                    const nth = hits.slice(0, index).filter((h) => (h.page ?? 1) === page).length
+                    jumpTo.current?.(page)
+                    annotate.current?.highlightHit(page, search.asked, nth)
+                  }
+                : undefined
+            }
           />
+        ) : panel === 'notes' ? (
+          <div ref={setNotesSlot} className="contents" />
         ) : null
       const side =
         panel === 'none' ? null : (
@@ -689,12 +763,14 @@ export function BookViewer(props: BookViewerProps) {
               onTrouble={props.onTrouble}
               marks={marks}
               draw={draw}
+              views={pageViews}
             />
           </Suspense>
         </div>
       )
       return (
         <>
+          {copy.current && !phone ? <div ref={setToolSlot} className="contents" /> : null}
           {newer !== undefined && copy.current
             ? notice(
                 'info',
@@ -741,7 +817,34 @@ export function BookViewer(props: BookViewerProps) {
             <p aria-live="polite" className="sr-only">
               {said}
             </p>
+            <div ref={setOverlay} className="contents" />
           </div>
+          <Suspense fallback={null}>
+            <Annotate
+              key={copy.copyId}
+              meetingId={copy.meetingId}
+              copy={copy}
+              phone={phone}
+              pages={pageViews}
+              page={shownAt?.page ?? 1}
+              toolSlot={toolSlot}
+              overlay={overlay}
+              panelSlot={panel === 'notes' ? notesSlot : null}
+              outline={outline?.entries ?? []}
+              versions={versions}
+              goPage={(page) => {
+                jumpTo.current?.(page)
+                if (phone) setPanel('none')
+              }}
+              onOpenVersion={(version) => {
+                const chosen = versions.find((v) => v.copyId === version.copyId)
+                if (chosen) props.onVersion(chosen)
+              }}
+              onTrouble={props.onTrouble}
+              api={annotate}
+              onReady={setAnnotating}
+            />
+          </Suspense>
           {printStep === 'print' ? (
             <PrintDialog
               pages={copy.pages}

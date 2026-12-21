@@ -67,3 +67,16 @@
   background-color: rgb(250 204 21 / 0.45);
   color: transparent;
 }
+
+/*
+ * The reader's marks over a book page (Phase 5 E04 T5): an empty element over the text layer that the annotations
+ * (their own lazy chunk) draw into. It lets the pointer through to the words, so text can still be selected; only the
+ * marks' own buttons and the drawing surface take it. It has no z-index of its own: a stacking context here would cut
+ * the highlights off the drawn page, and they multiply with it so the words show through them (after the text layer,
+ * so above it).
+ */
+.doc-viewer-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}

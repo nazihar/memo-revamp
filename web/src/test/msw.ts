@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import type {
+  AnnotationListResponse,
   MyMemoPage,
   ApprovalsDashboard,
   BoxPage,
@@ -215,6 +216,12 @@ export const meetingBookHandler = () =>
     HttpResponse.json({ status: 404, title: 'Not Found' }, { status: 404 }),
   )
 
+/** The reader's own annotations (Phase 5 E04): none, unless a test says so; the book viewer reads them once per copy. */
+export const bookAnnotationsHandler = (body: Partial<AnnotationListResponse> = {}) =>
+  http.get(`${API_ORIGIN}/api/v1/meetings/:meetingId/book/annotations`, () =>
+    HttpResponse.json<AnnotationListResponse>({ mine: [], shared: [], elsewhere: [], ...body }),
+  )
+
 /** The committee type's suggested due date (E07 follow-up): by the next meeting, with no date, unless a test says so. */
 export const suggestedDueHandler = (body: Partial<SuggestedDueResponse> = {}) =>
   http.get(`${API_ORIGIN}/api/v1/forums/:forumId/actions/suggested-due`, ({ params }) =>
@@ -311,6 +318,7 @@ export const server = setupServer(
   myActionsQueryHandler(),
   meetingActionsHandler(),
   meetingBookHandler(),
+  bookAnnotationsHandler(),
   suggestedDueHandler(),
   memoVisitHandler(),
 )

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { dv, dvPage, reasonWords, recordMaking, RETRYABLE, wordsOf, type DocUse } from './doc-viewer-messages'
 import { statusOf, usePdfDocument, type Opening } from './use-pdf-document'
 import { canMark, paintMarks, rangesIn } from './search-marks'
+import type { PageViews } from './page-views'
 import { typing, ZOOM_MAX } from './zoom'
 import './doc-viewer.css'
 
@@ -54,6 +55,7 @@ export default function DocPages({
   onTrouble,
   marks,
   draw: drawRef,
+  views,
 }: {
   use: DocUse
   open: () => Promise<Opening>
@@ -78,6 +80,8 @@ export default function DocPages({
   marks?: string | undefined
   /** Set to the way to draw a page as a JPEG for printing, while the document is loaded (E03 T6). */
   draw?: RefObject<((page: number) => Promise<string>) | undefined> | undefined
+  /** Told of each page drawn near the screen and released again, for the annotations drawn over it (E04 T5). */
+  views?: PageViews | undefined
 }) {
   const intl = useIntl()
   const loaded = usePdfDocument(open, attempt, onOpened)
@@ -135,6 +139,7 @@ export default function DocPages({
         start={start}
         troubleTo={troubleTo}
         marks={marks}
+        views={views}
       />
     )
   }
@@ -241,6 +246,7 @@ function Pages({
   start,
   troubleTo,
   marks,
+  views,
 }: {
   pdf: PDFDocumentProxy
   scroller: HTMLElement | null
@@ -251,6 +257,7 @@ function Pages({
   start: number | undefined
   troubleTo: RefObject<((status: number | undefined) => void) | undefined>
   marks: string | undefined
+  views: PageViews | undefined
 }) {
   const intl = useIntl()
   const count = pdf.numPages
@@ -518,6 +525,7 @@ function Pages({
                   onSize={onSize}
                   onTrouble={onTrouble}
                   onLayer={onLayer}
+                  views={views}
                 />
               ) : null}
             </div>
@@ -539,6 +547,7 @@ function PageCanvas({
   onSize,
   onTrouble,
   onLayer,
+  views,
 }: {
   pdf: PDFDocumentProxy
   page: number
@@ -547,12 +556,15 @@ function PageCanvas({
   onTrouble: (status: number | undefined) => void
   /** The page's text layer once its words are placed, and undefined as it goes. */
   onLayer: (page: number, layer: HTMLElement | undefined) => void
+  views: PageViews | undefined
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const text = useRef<HTMLDivElement>(null)
+  const marked = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const target = canvas.current
     const layer = text.current
+    const over = marked.current
     if (!target) return
     let cancelled = false
     let proxy: PDFPageProxy | undefined
@@ -585,7 +597,18 @@ function PageCanvas({
           words = new TextLayer({ textContentSource: got.streamTextContent(), container: layer, viewport })
           words.render().then(
             () => {
-              if (!cancelled) onLayer(page, layer)
+              if (cancelled) return
+              onLayer(page, layer)
+              const frame = target.parentElement
+              if (views && over && frame) {
+                views.set(page, {
+                  page,
+                  frame,
+                  layer,
+                  marks: over,
+                  size: { width: viewport.width / scale, height: viewport.height / scale },
+                })
+              }
             },
             () => undefined,
           )
@@ -600,17 +623,19 @@ function PageCanvas({
       task?.cancel()
       words?.cancel()
       onLayer(page, undefined)
+      views?.set(page, undefined)
       layer?.replaceChildren()
       // Released now rather than when the garbage collector gets to it (memory on long papers).
       target.width = 0
       target.height = 0
       proxy?.cleanup()
     }
-  }, [pdf, page, scale, onSize, onTrouble, onLayer])
+  }, [pdf, page, scale, onSize, onTrouble, onLayer, views])
   return (
     <>
       <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 size-full" />
       <div ref={text} className="doc-viewer-text" />
+      {views ? <div ref={marked} className="doc-viewer-marks" /> : null}
     </>
   )
 }

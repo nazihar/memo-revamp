@@ -4,9 +4,9 @@ export type MeetingTab = (typeof MEETING_TABS)[number]
 
 /**
  * The book viewer's panels the address may open (Phase 5 E03 T5): "See what changed" opens What changed; E03 T6 adds
- * Search (never with words: those travel only in the search's POST body).
+ * Search (never with words: those travel only in the search's POST body); E04 T5 adds Notes.
  */
-export const BOOK_PANELS = ['bookmarks', 'changes', 'info', 'search'] as const
+export const BOOK_PANELS = ['bookmarks', 'changes', 'info', 'search', 'notes'] as const
 export type BookPanelName = (typeof BOOK_PANELS)[number]
 
 /** The reader's current copy, whichever it is when the viewer opens (`?copy=mine`, the notice's link). */

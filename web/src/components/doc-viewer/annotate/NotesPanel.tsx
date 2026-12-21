@@ -1,0 +1,250 @@
+import { History, Lock } from 'lucide-react'
+import { useState } from 'react'
+import { useIntl } from 'react-intl'
+import type { AnnotationElsewhereResponse, BookLineResponse } from '@/api/generated/types.gen'
+import { Button } from '@/components/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { cn } from '@/lib/utils'
+import { itemAt } from '../book-tools'
+import { dv } from '../doc-viewer-messages'
+import type { OutlineEntry } from '../DocOutline'
+import { an, anv } from './annotate-messages'
+import { Swatch } from './NoteCard'
+import type { Mark, MarkState } from './use-annotations'
+
+/** A version of the reader's book that "Open revision n" can open. */
+export interface OpenableVersion {
+  copyId: string
+  revision: number
+  current: boolean
+}
+
+type NotesTab = 'mine' | 'earlier'
+
+/** A small label beside a mark's kind: Shared, Not saved yet, Not saved. */
+function Chip({ tone, children }: { tone: 'neutral' | 'info' | 'warn' | 'danger'; children: string }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex h-[18px] items-center rounded-md border px-1.5 text-[11px] font-medium whitespace-nowrap',
+        tone === 'neutral' && 'border-border bg-muted text-text-2',
+        tone === 'info' && 'border-info-border bg-info-bg text-info-fg',
+        tone === 'warn' && 'border-status-warn-border bg-status-warn-bg text-status-warn-fg',
+        tone === 'danger' && 'border-status-danger-border bg-status-danger-bg text-status-danger-fg',
+      )}
+    >
+      {children}
+    </span>
+  )
+}
+
+/**
+ * The Notes panel (board A3, E04 T5's part): "Only you see your notes unless you share one.", then two tabs:
+ * - **Mine (n)**, "On this version": the reader's marks placed in this copy, by page with the item's title; each row
+ *   its kind, colour, words and note, "Shared", "Not saved yet" or "Not saved"; choosing one goes to its page and opens
+ *   the mark (the keyboard's way to every mark, board A5).
+ * - **Earlier (n)**, "On an earlier version": marks this copy does not carry (made on a paper since replaced, or on the
+ *   cover or contents), with the revision and "Open revision n" while that version is still the reader's.
+ * E04 T6 adds "Shared with me" between them.
+ */
+export function NotesPanel({
+  marks,
+  stateOf,
+  elsewhere,
+  items,
+  outline,
+  versions,
+  ready,
+  failed,
+  phone,
+  onChoose,
+  onOpenVersion,
+  onTryAgain,
+}: {
+  marks: readonly Mark[]
+  stateOf: (id: string) => MarkState
+  elsewhere: readonly AnnotationElsewhereResponse[]
+  items: readonly BookLineResponse[]
+  outline: readonly OutlineEntry[]
+  versions: readonly OpenableVersion[]
+  ready: boolean
+  failed: boolean
+  phone: boolean
+  onChoose: (mark: Mark) => void
+  onOpenVersion: (version: OpenableVersion) => void
+  onTryAgain: () => void
+}) {
+  const intl = useIntl()
+  const [tab, setTab] = useState<NotesTab>('mine')
+
+  const groups: { page: number; head: string; marks: Mark[] }[] = []
+  for (const mark of marks) {
+    const last = groups[groups.length - 1]
+    if (last?.page === mark.page) {
+      last.marks.push(mark)
+      continue
+    }
+    const item = itemAt(items, mark.page, outline)
+    const title = item?.title ?? item?.number
+    groups.push({
+      page: mark.page,
+      head: title
+        ? intl.formatMessage(anv.groupPageTitled, { page: mark.page, title })
+        : intl.formatMessage(anv.groupPage, { page: mark.page }),
+      marks: [mark],
+    })
+  }
+
+  const row = (mark: Mark) => {
+    const state = stateOf(mark.id)
+    return (
+      <li key={mark.id}>
+        <button
+          type="button"
+          onClick={() => {
+            onChoose(mark)
+          }}
+          className={cn(
+            'flex w-full cursor-pointer flex-col gap-0.5 rounded-md px-2 py-1.5 text-start hover:bg-accent',
+            phone && 'min-h-11',
+          )}
+        >
+          <span className="flex flex-wrap items-center gap-1.5 text-meta">
+            <Swatch colour={mark.colour} className="size-2.5" />
+            <span className="font-semibold">{intl.formatMessage(an[`kind${mark.type}`])}</span>
+            {mark.shared ? <Chip tone="info">{intl.formatMessage(an.chipShared)}</Chip> : null}
+            {state === 'unsaved' ? <Chip tone="warn">{intl.formatMessage(an.chipUnsaved)}</Chip> : null}
+            {state === 'rejected' ? <Chip tone="danger">{intl.formatMessage(an.chipRefused)}</Chip> : null}
+          </span>
+          {mark.quote ? (
+            <span dir="auto" className="text-meta text-text-2">
+              {intl.formatMessage(anv.quoted, { quote: mark.quote })}
+            </span>
+          ) : null}
+          {mark.text ? (
+            <span dir="auto" className="text-sm">
+              {mark.text}
+            </span>
+          ) : null}
+        </button>
+      </li>
+    )
+  }
+
+  const empty = (text: string) => (
+    <p className="rounded-lg border border-dashed px-3 py-4 text-center text-sm text-muted-foreground">{text}</p>
+  )
+
+  const mine = !ready ? null : (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-sm font-semibold">{intl.formatMessage(an.onThisVersion)}</h3>
+      {groups.length ? (
+        <>
+          <div aria-label={intl.formatMessage(an.yourNotes)} role="group" className="flex flex-col gap-3">
+            {groups.map((g) => (
+              <section key={g.page} aria-label={g.head} className="flex flex-col gap-0.5">
+                <h4 dir="auto" className="text-xs font-semibold text-muted-foreground">
+                  {g.head}
+                </h4>
+                <ul className="-mx-2 flex flex-col gap-0.5">{g.marks.map(row)}</ul>
+              </section>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">{intl.formatMessage(an.chooseHint)}</p>
+        </>
+      ) : (
+        empty(intl.formatMessage(an.noneYet))
+      )}
+    </div>
+  )
+
+  const earlier = (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-sm font-semibold">{intl.formatMessage(an.onEarlier)}</h3>
+      <p className="text-meta text-text-2">{intl.formatMessage(an.earlierExplain)}</p>
+      {elsewhere.length ? (
+        <ul aria-label={intl.formatMessage(an.onEarlier)} className="flex flex-col">
+          {elsewhere.map((e) => {
+            const revision = e.madeOnRevision ?? 0
+            const version = versions.find((v) => v.revision === revision)
+            return (
+              <li key={e.id} className="flex flex-col gap-1.5 border-t border-hover py-2">
+                <span className="flex items-center gap-1.5 text-meta">
+                  {e.colour ? <Swatch colour={e.colour} className="size-2.5" /> : null}
+                  <span className="font-semibold">{intl.formatMessage(an[`kind${e.type ?? 'NOTE'}`])}</span>
+                  <span className="text-muted-foreground">
+                    {e.itemNumber
+                      ? intl.formatMessage(anv.earlierWhereItem, { revision, number: e.itemNumber })
+                      : intl.formatMessage(anv.earlierWhere, { revision })}
+                  </span>
+                </span>
+                {e.quote ? (
+                  <span dir="auto" className="text-meta text-text-2">
+                    {intl.formatMessage(anv.quoted, { quote: e.quote })}
+                  </span>
+                ) : null}
+                {e.text ? (
+                  <span dir="auto" className="text-sm">
+                    {e.text}
+                  </span>
+                ) : null}
+                {version ? (
+                  <span>
+                    <Button
+                      variant="outline"
+                      size={phone ? 'lg' : 'sm'}
+                      onClick={() => {
+                        onOpenVersion(version)
+                      }}
+                    >
+                      <History aria-hidden="true" />
+                      {intl.formatMessage(anv.openRevision, { revision })}
+                    </Button>
+                  </span>
+                ) : null}
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        empty(intl.formatMessage(an.noneElsewhere))
+      )}
+    </div>
+  )
+
+  return (
+    <div className="flex flex-col gap-3 px-1">
+      <div className="flex gap-2.5 rounded-lg border bg-muted px-3 py-2.5">
+        <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        <p className="flex flex-col gap-0.5">
+          <strong className="text-meta font-semibold">{intl.formatMessage(an.private)}</strong>
+          <span className="text-meta text-text-2">{intl.formatMessage(an.noAdmin)}</span>
+        </p>
+      </div>
+      {failed ? (
+        <div className="flex flex-col items-start gap-2">
+          <p role="alert" className="text-sm">
+            {intl.formatMessage(an.listFailed)}
+          </p>
+          <Button variant="outline" onClick={onTryAgain}>
+            {intl.formatMessage(dv.tryAgain)}
+          </Button>
+        </div>
+      ) : (
+        <Tabs
+          value={tab}
+          onValueChange={(value) => {
+            setTab(value as NotesTab)
+          }}
+        >
+          <TabsList aria-label={intl.formatMessage(an.notes)} look={phone ? 'pills' : 'underline'}>
+            <TabsTrigger value="mine">{intl.formatMessage(anv.mine, { count: marks.length })}</TabsTrigger>
+            <TabsTrigger value="earlier">{intl.formatMessage(anv.earlier, { count: elsewhere.length })}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="mine">{mine}</TabsContent>
+          <TabsContent value="earlier">{earlier}</TabsContent>
+        </Tabs>
+      )}
+    </div>
+  )
+}

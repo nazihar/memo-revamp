@@ -244,7 +244,8 @@ describe('the reader’s board book: the address and the rules (Phase 5 E03 T5)'
       panel: 'changes',
     })
     expect(meetingSearch({ copy: 'c1', page: '14' })).toEqual({ copy: 'c1', page: 14 })
-    expect(meetingSearch({ copy: 'mine', page: '0', item: '../x', panel: 'notes' })).toEqual({ copy: 'mine' })
+    expect(meetingSearch({ copy: 'mine', page: '0', item: '../x', panel: 'shared' })).toEqual({ copy: 'mine' })
+    expect(meetingSearch({ copy: 'mine', panel: 'notes' })).toEqual({ copy: 'mine', panel: 'notes' })
     // The place and the panel belong to the book only.
     expect(meetingSearch({ item: 'i5', page: '2', panel: 'info' })).toEqual({})
   })

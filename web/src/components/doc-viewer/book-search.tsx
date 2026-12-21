@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
+import { Highlighter } from 'lucide-react'
 import { useEffect, useRef, type RefObject } from 'react'
 import { useIntl } from 'react-intl'
 import { searchBookCopyMutation } from '@/api/generated/@tanstack/react-query.gen'
@@ -8,6 +9,7 @@ import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { NO_SEARCH, type BookSearch } from './book-tools'
+import { an } from './annotate/annotate-messages'
 import { bs, bsv, bvv } from './book-viewer-messages'
 
 /** Around a result's words: they are cut from the middle of the page's text. */
@@ -35,6 +37,7 @@ export function SearchPanel({
   onTrouble,
   input,
   phone,
+  onHighlight,
 }: {
   meetingId: string
   copyId: string
@@ -46,6 +49,8 @@ export function SearchPanel({
   onTrouble: (status: number) => void
   input: RefObject<HTMLInputElement | null>
   phone: boolean
+  /** "Highlight this" under the result chosen (E04 T5, board A5), when the copy can be marked. */
+  onHighlight?: ((index: number) => void) | undefined
 }) {
   const intl = useIntl()
   const ask = useMutation(searchBookCopyMutation())
@@ -173,6 +178,20 @@ export function SearchPanel({
                     {ELLIPSIS}
                   </span>
                 </button>
+                {chosen && onHighlight ? (
+                  <span className="flex px-2 pt-0.5 pb-1.5">
+                    <Button
+                      variant="outline"
+                      size={phone ? 'lg' : 'sm'}
+                      onClick={() => {
+                        onHighlight(index)
+                      }}
+                    >
+                      <Highlighter aria-hidden="true" />
+                      {intl.formatMessage(an.highlightThis)}
+                    </Button>
+                  </span>
+                ) : null}
               </li>
             )
           })}

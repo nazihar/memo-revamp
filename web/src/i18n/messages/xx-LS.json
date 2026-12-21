@@ -26171,6 +26171,12 @@
       "value": "Back to the minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "docViewer.back.resolution": [
+    {
+      "type": 0,
+      "value": "Back to the resolutionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.copy.failed": [
     {
       "type": 0,
@@ -26205,6 +26211,12 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.extract.loading": [
+    {
+      "type": 0,
+      "value": "Opening the extract…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.fitWidth": [
@@ -27245,6 +27257,54 @@
     {
       "type": 0,
       "value": "Search monthsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumMinutes.signing": [
+    {
+      "type": 0,
+      "value": "SignaturesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumMinutes.signing.chair": [
+    {
+      "type": 0,
+      "value": "ChairSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumMinutes.signing.extracts": [
+    {
+      "type": 0,
+      "value": "Who signs resolution extractsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumMinutes.signing.issuer": [
+    {
+      "type": 0,
+      "value": "The secretary who issues itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumMinutes.signing.lead": [
+    {
+      "type": 0,
+      "value": "Who signs digitally once the record or an extract is made. Leave a list empty for no signatures.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumMinutes.signing.minutes": [
+    {
+      "type": 0,
+      "value": "Who signs the minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumMinutes.signing.off": [
+    {
+      "type": 0,
+      "value": "Signing is switched off on this installation.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumMinutes.signing.secretary": [
+    {
+      "type": 0,
+      "value": "SecretarySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumMinutes.style.long": [
@@ -28389,6 +28449,42 @@
     {
       "type": 0,
       "value": "starting again every calendar yearSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.signing.chair": [
+    {
+      "type": 0,
+      "value": "The chairSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.signing.issuer": [
+    {
+      "type": 0,
+      "value": "The secretary who issues itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.signing.nobody": [
+    {
+      "type": 0,
+      "value": "NobodySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.signing.secretary": [
+    {
+      "type": 0,
+      "value": "A secretarySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.signingExtracts": [
+    {
+      "type": 0,
+      "value": "Who signs a certified extractSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.signingMinutes": [
+    {
+      "type": 0,
+      "value": "Who signs the minutes recordSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.classification": [
@@ -43889,6 +43985,12 @@
     {
       "type": 0,
       "value": "New sign-inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.signatureRequested": [
+    {
+      "type": 0,
+      "value": "Document to signSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.template.taskAssigned": [
@@ -69576,6 +69678,131 @@
       "value": "New sign-in to your accountSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "notificationKinds.signatureCompleted": [
+    {
+      "type": 5,
+      "value": "document",
+      "options": {
+        "RESOLUTION_EXTRACT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "A certified extract"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "The minutes record"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " is signed by everyoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.signatureRequested": [
+    {
+      "type": 5,
+      "value": "document",
+      "options": {
+        "RESOLUTION_EXTRACT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "A certified extract"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "The minutes record"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " is ready for your signature"
+    },
+    {
+      "type": 5,
+      "value": "role",
+      "options": {
+        "CHAIR": {
+          "value": [
+            {
+              "type": 0,
+              "value": " as chair"
+            }
+          ]
+        },
+        "SECRETARY": {
+          "value": [
+            {
+              "type": 0,
+              "value": " as secretary"
+            }
+          ]
+        },
+        "ISSUER": {
+          "value": [
+            {
+              "type": 0,
+              "value": " as its issuer"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "notificationKinds.taskAssigned": [
     {
       "type": 0,
@@ -78647,6 +78874,906 @@
     {
       "type": 0,
       "value": "That recovery code is not valid, or it was used already. Check it and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.acrobat.testText": [
+    {
+      "type": 0,
+      "value": "This demo signs with a test root. To trust it in Acrobat, download it, then in Acrobat choose Preferences, Signatures, Identities and trusted certificates, and import it as trusted for signed documents.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.acrobat.text": [
+    {
+      "type": 0,
+      "value": "Download the signed PDF, open it in Adobe Acrobat Reader and look at its Signature panel. Until this organisation’s root certificate is trusted on your computer, Acrobat says the signatures have problems or are unknown.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.acrobat.title": [
+    {
+      "type": 0,
+      "value": "How to check in Adobe AcrobatSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.cancel": [
+    {
+      "type": 0,
+      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.cancelLead": [
+    {
+      "type": 0,
+      "value": "Signatures not made yet are no longer asked for. Signatures already made stay in the document.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.cancelReason": [
+    {
+      "type": 0,
+      "value": "WhySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.cancelRequest": [
+    {
+      "type": 0,
+      "value": "Cancel signaturesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.cancelTitle": [
+    {
+      "type": 0,
+      "value": "Cancel the signatures?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.cancelledLine": [
+    {
+      "type": 0,
+      "value": "Signing was cancelled on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ": “"
+    },
+    {
+      "type": 1,
+      "value": "reason"
+    },
+    {
+      "type": 0,
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.cancelledToast": [
+    {
+      "type": 0,
+      "value": "Signatures cancelled.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.card": [
+    {
+      "type": 0,
+      "value": "SignaturesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.card.leadRecord": [
+    {
+      "type": 0,
+      "value": "Each signature is added to the record as a new revision. The record’s text never changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.changeLead": [
+    {
+      "type": 0,
+      "value": "You can name someone else only when the named signer can no longer read the whole document (for example after a late declaration).SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.changeSigner": [
+    {
+      "type": 0,
+      "value": "Change signerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.changeSignerFor": [
+    {
+      "type": 0,
+      "value": "Change the signer for "
+    },
+    {
+      "type": 1,
+      "value": "role"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.check": [
+    {
+      "type": 0,
+      "value": "Check signaturesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.checkedAt": [
+    {
+      "type": 0,
+      "value": "Last checked "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.checkedNow": [
+    {
+      "type": 0,
+      "value": "Checked just now.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.checking": [
+    {
+      "type": 0,
+      "value": "Checking…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.details": [
+    {
+      "type": 0,
+      "value": "DetailsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.detailsTitle": [
+    {
+      "type": 0,
+      "value": "Signature detailsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.download": [
+    {
+      "type": 0,
+      "value": "Download the signed PDFSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.downloadRoot": [
+    {
+      "type": 0,
+      "value": "Download the test rootSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.error.notOpen": [
+    {
+      "type": 0,
+      "value": "The signatures were closed while it was signed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.error.pdfaBroken": [
+    {
+      "type": 0,
+      "value": "Signing would have broken the archive format.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.error.signing": [
+    {
+      "type": 0,
+      "value": "The signature could not be made.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.error.sourceChanged": [
+    {
+      "type": 0,
+      "value": "The document changed before it was signed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.error.storage": [
+    {
+      "type": 0,
+      "value": "The signed document could not be stored.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.extract.signedBy": [
+    {
+      "type": 0,
+      "value": "Signed by "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.extract.waitingFor": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Waiting for "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " signature"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Waiting for "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " signatures"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.extract.waitingYou": [
+    {
+      "type": 0,
+      "value": "Waiting for your signatureSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.extractWhat": [
+    {
+      "type": 0,
+      "value": "the certified extract of resolution "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.fullySigned.extract": [
+    {
+      "type": 0,
+      "value": "The extract is fully signed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.fullySigned.record": [
+    {
+      "type": 0,
+      "value": "The minutes are fully signed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.keep": [
+    {
+      "type": 0,
+      "value": "Keep themSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.level": [
+    {
+      "type": 0,
+      "value": "PAdES B-B (no timestamp)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.memberOption": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "role"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.myCertificate": [
+    {
+      "type": 0,
+      "value": "Your signing certificateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.name": [
+    {
+      "type": 0,
+      "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.nameLead": [
+    {
+      "type": 0,
+      "value": "Choose someone of the committee who can read the whole document. They are told to sign.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.nameSigner": [
+    {
+      "type": 0,
+      "value": "Name a signerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.nameSignerFor": [
+    {
+      "type": 0,
+      "value": "Name a signer for "
+    },
+    {
+      "type": 1,
+      "value": "role"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.nameTitle": [
+    {
+      "type": 0,
+      "value": "Name the signerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.named": [
+    {
+      "type": 0,
+      "value": "Signer named.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.noPeople": [
+    {
+      "type": 0,
+      "value": "No member matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.none": [
+    {
+      "type": 0,
+      "value": "No signatures have been asked for.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.openSigned": [
+    {
+      "type": 0,
+      "value": "Open the signed PDFSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.readExtract": [
+    {
+      "type": 0,
+      "value": "Read the extractSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.readRecord": [
+    {
+      "type": 0,
+      "value": "Read the recordSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.recordWhat": [
+    {
+      "type": 0,
+      "value": "version "
+    },
+    {
+      "type": 1,
+      "value": "version"
+    },
+    {
+      "type": 0,
+      "value": " of the minutes recordSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.redactedLine": [
+    {
+      "type": 0,
+      "value": "The full record is signed. Your copy leaves out items you may not read and is not signed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refresh": [
+    {
+      "type": 0,
+      "value": "Check againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.alreadyOpen": [
+    {
+      "type": 0,
+      "value": "Signatures are already asked for.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.alreadySigned": [
+    {
+      "type": 0,
+      "value": "This signature is already made.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.alreadySigner": [
+    {
+      "type": 0,
+      "value": "They already sign this document in another role.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.busy": [
+    {
+      "type": 0,
+      "value": "A signature is being added now. Try again in a moment.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.cannotRead": [
+    {
+      "type": 0,
+      "value": "You cannot read all of this document, so you cannot sign it. The secretary can name someone else.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.certificateNotValid": [
+    {
+      "type": 0,
+      "value": "Your signing certificate cannot be used now. Ask your administrator.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.failed": [
+    {
+      "type": 0,
+      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.headChanged": [
+    {
+      "type": 0,
+      "value": "The document has changed since you opened it. Read it again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.noCertificate": [
+    {
+      "type": 0,
+      "value": "You have no signing certificate. Ask your administrator.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.notAManager": [
+    {
+      "type": 0,
+      "value": "Only a secretary of the committee asks for and cancels signatures.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.notASigner": [
+    {
+      "type": 0,
+      "value": "This signature is someone else’s.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.notEligible": [
+    {
+      "type": 0,
+      "value": "Choose someone of the committee who can read the whole document.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.notOpen": [
+    {
+      "type": 0,
+      "value": "These signatures are no longer open.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.notReady": [
+    {
+      "type": 0,
+      "value": "This document cannot be signed: it is not the current one.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.nothingToSign": [
+    {
+      "type": 0,
+      "value": "The committee type names nobody to sign this document.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.signingOff": [
+    {
+      "type": 0,
+      "value": "Signing is switched off on this installation.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.slotTaken": [
+    {
+      "type": 0,
+      "value": "This signature stays with its signer while they can still read the whole document.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.stale": [
+    {
+      "type": 0,
+      "value": "The signatures changed meanwhile. Look again and retry.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.refused.tooManyChecks": [
+    {
+      "type": 0,
+      "value": "Too many checks in a short time. Try again in a minute.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.request": [
+    {
+      "type": 0,
+      "value": "Request signaturesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.requested": [
+    {
+      "type": 0,
+      "value": "Signatures requested.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.revocation": [
+    {
+      "type": 0,
+      "value": "Not checked: no certificate authority is connectedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.role.chair": [
+    {
+      "type": 0,
+      "value": "ChairSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.role.issuer": [
+    {
+      "type": 0,
+      "value": "Issuing secretarySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.role.member": [
+    {
+      "type": 0,
+      "value": "MemberSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.role.secretary": [
+    {
+      "type": 0,
+      "value": "SecretarySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.role.viceChair": [
+    {
+      "type": 0,
+      "value": "Vice-chairSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.row.certificate": [
+    {
+      "type": 0,
+      "value": "CertificateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.row.fingerprint": [
+    {
+      "type": 0,
+      "value": "FingerprintSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.row.issuer": [
+    {
+      "type": 0,
+      "value": "Issued bySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.row.level": [
+    {
+      "type": 0,
+      "value": "LevelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.row.revocation": [
+    {
+      "type": 0,
+      "value": "RevocationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.row.role": [
+    {
+      "type": 0,
+      "value": "RoleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.row.signedAt": [
+    {
+      "type": 0,
+      "value": "SignedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.row.signer": [
+    {
+      "type": 0,
+      "value": "SignerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.row.status": [
+    {
+      "type": 0,
+      "value": "StatusSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.row.validUntil": [
+    {
+      "type": 0,
+      "value": "Valid untilSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.searchPeople": [
+    {
+      "type": 0,
+      "value": "Search membersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.sign": [
+    {
+      "type": 0,
+      "value": "SignSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.sign.extract": [
+    {
+      "type": 0,
+      "value": "Sign the extractSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.sign.record": [
+    {
+      "type": 0,
+      "value": "Sign the minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.signHow": [
+    {
+      "type": 0,
+      "value": "Your signature is made with your signing certificate and added to the document as a new revision. Next, confirm it is you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.signTitle.extract": [
+    {
+      "type": 0,
+      "value": "Sign the certified extractSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.signTitle.record": [
+    {
+      "type": 0,
+      "value": "Sign the minutes recordSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.signWhat": [
+    {
+      "type": 0,
+      "value": "You are signing "
+    },
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 6,
+      "value": "pages",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " page"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pages"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ", fingerprint "
+    },
+    {
+      "type": 1,
+      "value": "fingerprint"
+    },
+    {
+      "type": 0,
+      "value": ").SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.signer": [
+    {
+      "type": 0,
+      "value": "SignerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.slot.applying": [
+    {
+      "type": 0,
+      "value": "Signing…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.slot.failed": [
+    {
+      "type": 0,
+      "value": "Signing failedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.slot.noSigner": [
+    {
+      "type": 0,
+      "value": "No signer named yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.slot.signedAt": [
+    {
+      "type": 0,
+      "value": "Signed "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.slot.void": [
+    {
+      "type": 0,
+      "value": "Not neededSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.slot.waiting": [
+    {
+      "type": 0,
+      "value": "WaitingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.slot.you": [
+    {
+      "type": 0,
+      "value": "(you)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.slotLine": [
+    {
+      "type": 1,
+      "value": "role"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.status.cannotCheck": [
+    {
+      "type": 0,
+      "value": "Cannot be checkedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.status.changed": [
+    {
+      "type": 0,
+      "value": "The document was changed after this signatureSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.status.notChecked": [
+    {
+      "type": 0,
+      "value": "Not checked yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.status.untrusted": [
+    {
+      "type": 0,
+      "value": "Not trusted: the certificate does not lead to a trusted rootSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.status.valid": [
+    {
+      "type": 0,
+      "value": "ValidSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.status.validTest": [
+    {
+      "type": 0,
+      "value": "Valid, test certificateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.stepUpCancelled": [
+    {
+      "type": 0,
+      "value": "Not signed: it was not confirmed that it is you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.stillSigning": [
+    {
+      "type": 0,
+      "value": "Signing is taking longer than usual. Check again in a minute.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.superseded": [
+    {
+      "type": 0,
+      "value": "A newer version replaced this one, and the signatures were asked for again on it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.testCertificate": [
+    {
+      "type": 0,
+      "value": "Test certificateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.testLine": [
+    {
+      "type": 0,
+      "value": "Signed with test certificates. Not valid outside this demo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "signatures.tryAgain": [
+    {
+      "type": 0,
+      "value": "Try againSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "state.empty.clearFilters": [

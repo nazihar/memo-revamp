@@ -13,6 +13,8 @@ import type {
   LateRequestsResponse,
   NotificationPage,
   PasswordRules,
+  MySigningCertificateView,
+  SigningStatusView,
   SavedSearchView,
   MyAccess,
   MyActionsQuery,
@@ -273,8 +275,23 @@ export const inboxSummaryHandler = (body: Partial<InboxSummary> = {}) =>
 export const passwordRulesHandler = (body: PasswordRules = { minLength: 12, maxLength: 128 }) =>
   http.get(`${API_ORIGIN}/api/v1/auth/password-rules`, () => HttpResponse.json<PasswordRules>(body))
 
+/** Signing (Phase 5 E06): switched off unless a test switches it on, so no signature part shows. */
+export const signingStatusHandler = (
+  body: SigningStatusView = { enabled: false, provider: 'NONE', level: 'PADES_B_B', anchors: [] },
+) => http.get(`${API_ORIGIN}/api/v1/signatures/status`, () => HttpResponse.json<SigningStatusView>(body))
+
+/** The signer's own certificate (`GET /me/signing-certificate`, E06 T6): none (404) unless a test gives one. */
+export const mySigningCertificateHandler = (body?: MySigningCertificateView) =>
+  http.get(`${API_ORIGIN}/api/v1/me/signing-certificate`, () =>
+    body
+      ? HttpResponse.json<MySigningCertificateView>(body)
+      : HttpResponse.json({ status: 404, title: 'Not Found' }, { status: 404 }),
+  )
+
 export const server = setupServer(
   passwordRulesHandler(),
+  signingStatusHandler(),
+  mySigningCertificateHandler(),
   ...homeReadsHandlers(),
   myTasksHandler(),
   myMemosHandler(),

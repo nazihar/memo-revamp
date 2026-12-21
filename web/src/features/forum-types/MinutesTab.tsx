@@ -6,6 +6,7 @@ import {
   getForumTypeMinutesTemplateOptions,
   getForumTypeMinutesTemplateQueryKey,
   getForumTypeVersionQueryKey,
+  signingStatusOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
 import { previewResolutionNumbering } from '@/api/generated/sdk.gen'
 import type {
@@ -13,6 +14,7 @@ import type {
   MinutesTemplateProblemView,
   ResolutionNumberPart,
   ResolutionNumbering,
+  SigningPolicy,
 } from '@/api/generated/types.gen'
 import { ReadOnlyFieldset } from '@/components/admin/read-only'
 import { DocViewer } from '@/components/doc-viewer/DocViewer'
@@ -20,6 +22,7 @@ import { FileUpload } from '@/components/page/FileUpload'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldError } from '@/components/ui/field'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
@@ -172,6 +175,17 @@ export function MinutesTab({
               }
             : {})}
         />
+        <Signing
+          signing={minutes.signing}
+          errors={errors}
+          {...(onChange
+            ? {
+                onChange: (signing: SigningPolicy) => {
+                  set({ signing })
+                },
+              }
+            : {})}
+        />
       </ReadOnlyFieldset>
       <Template
         typeId={typeId}
@@ -181,6 +195,78 @@ export function MinutesTab({
         error={errors['minutes/templateFileId']}
       />
     </div>
+  )
+}
+
+/** The roles each list offers, in the order they are stored and shown (design E06 §4.4). */
+const SIGNING_ROLES: Record<keyof SigningPolicy, SigningPolicy['minutes']> = {
+  minutes: ['CHAIR', 'SECRETARY'],
+  extracts: ['ISSUER', 'CHAIR'],
+}
+
+/**
+ * Who signs (Phase 5 E06 T5, flow S6): the record's signers (the chair, a secretary) and an extract's (the secretary who
+ * issues it, the chair), as ticks; an empty list asks for no signatures. When the installation has signing switched
+ * off, it says so: the choice is kept for when it is switched on.
+ */
+function Signing({
+  signing,
+  errors,
+  onChange,
+}: {
+  signing: SigningPolicy
+  errors: Record<string, string>
+  onChange?: (signing: SigningPolicy) => void
+}) {
+  const intl = useIntl()
+  const id = useId()
+  const status = useQuery({ ...signingStatusOptions(), staleTime: 5 * 60_000 })
+  const words = { CHAIR: fmm.signingChair, SECRETARY: fmm.signingSecretary, ISSUER: fmm.signingIssuer } as const
+  const group = (list: keyof SigningPolicy, legend: string) => {
+    const error = errors[`minutes/signing/${list}`]
+    const errorId = `${id}-${list}-error`
+    const chosen = signing[list]
+    return (
+      <fieldset
+        className="flex flex-col gap-1"
+        data-slot="field"
+        data-invalid={error ? '' : undefined}
+        aria-describedby={error ? errorId : undefined}
+      >
+        <legend className="text-sm font-medium">{legend}</legend>
+        {SIGNING_ROLES[list].map((role) => (
+          <label key={role} className="flex items-center gap-2.5 py-1 text-sm touch:min-h-11">
+            <Checkbox
+              checked={chosen.includes(role)}
+              disabled={!onChange}
+              aria-invalid={error ? true : undefined}
+              onCheckedChange={(checked) => {
+                // Kept in the list's own order, whatever order they are ticked in.
+                const next = SIGNING_ROLES[list].filter((r) => (r === role ? checked : chosen.includes(r)))
+                onChange?.({ ...signing, [list]: next })
+              }}
+            />
+            {intl.formatMessage(words[role])}
+          </label>
+        ))}
+        <FieldError id={errorId}>{error}</FieldError>
+      </fieldset>
+    )
+  }
+  return (
+    <section aria-labelledby={`${id}-signing`} className="flex flex-col gap-3 border-t pt-4">
+      <h3 id={`${id}-signing`} className="text-sm font-semibold">
+        {intl.formatMessage(fmm.signatures)}
+      </h3>
+      <p className="text-xs text-muted-foreground">{intl.formatMessage(fmm.signingLead)}</p>
+      {status.data && !status.data.enabled ? (
+        <p className="text-sm text-muted-foreground">{intl.formatMessage(fmm.signingOff)}</p>
+      ) : null}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {group('minutes', intl.formatMessage(fmm.signingMinutes))}
+        {group('extracts', intl.formatMessage(fmm.signingExtracts))}
+      </div>
+    </section>
   )
 }
 

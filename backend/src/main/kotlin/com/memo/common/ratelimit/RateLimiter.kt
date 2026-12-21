@@ -75,6 +75,10 @@ enum class RateLimit(
     // My tasks filtered by words (redesign E04 design §9.2, threat model D1): a search over the person's own tasks while
     // they type, at the search suggestions' rate. Requests without words are not limited.
     INBOX_FILTER_PER_USER(30, Duration.ofMinutes(1)),
+
+    // Checks of a signed document's signatures by one person (Phase 5 E06 design §3, threat model D1): each runs DSS over the
+    // whole document on the job pool.
+    SIGNATURE_CHECK_PER_USER(10, Duration.ofMinutes(1)),
     ;
 
     internal val configuration: BucketConfiguration by lazy {

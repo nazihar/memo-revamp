@@ -55,6 +55,18 @@ tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
 }
 
 dependencies {
+    // dss-bom inherits its parent's dependencyManagement (Mockito, Awaitility, veraPDF, commons-lang3, SLF4J, Jackson 2…),
+    // which as a Gradle platform would raise those versions across the build. Keep only the BOM's own DSS modules, so a
+    // DSS upgrade moves DSS alone and every other version stays where its own catalogue entry or BOM puts it (ADR-0077).
+    components {
+        withModule("eu.europa.ec.joinup.sd-dss:dss-bom") {
+            allVariants {
+                withDependencyConstraints {
+                    removeAll { it.group != "eu.europa.ec.joinup.sd-dss" }
+                }
+            }
+        }
+    }
     ktlintCli(libs.ktlint.cli)
     implementation(project(":shared"))
     implementation(platform(libs.aws.sdk.bom))
@@ -73,8 +85,9 @@ dependencies {
     implementation(libs.spring.modulith.starter.jdbc)
     implementation(libs.db.scheduler.spring.boot.starter)
     implementation(libs.caffeine)
-    // Argon2id password hashing (ADR-0023).
+    // Argon2id password hashing (ADR-0023); certificates, CMS and the test PKI of signatures (ADR-0077).
     implementation(libs.bcprov)
+    implementation(libs.bcpkix)
     implementation(libs.bucket4j.postgresql)
     implementation(libs.zxing.core)
     // Envelope encryption of files: streaming AEAD with seekable decryption (ADR-0028).
@@ -94,6 +107,15 @@ dependencies {
         exclude(group = "org.apache.xmlgraphics")
     }
     implementation(libs.poi.ooxml)
+    // PAdES signing and offline validation (ADR-0077): EU DSS embedded, one implementation each of CMS, utils and CRL
+    // parsing. No dss-token (we sign with our own credential), dss-service (online sources wait for the CA) or dss-pdfa.
+    implementation(platform(libs.dss.bom))
+    implementation(libs.dss.pades.pdfbox)
+    implementation(libs.dss.cms.`object`)
+    implementation(libs.dss.validation)
+    implementation(libs.dss.policy.jaxb)
+    implementation(libs.dss.utils.apache.commons)
+    implementation(libs.dss.crl.parser.x509crl)
     // Legacy import metadata as CSV (ADR-0055): the strict RFC 4180 profile, UTF-8 only.
     implementation(libs.commons.csv)
     // Meeting invitations (ADR-0063): iCalendar written and validated by ical4j, with its tzurl.org updater switched off.
@@ -293,6 +315,8 @@ pitest {
             "com.memo.minutes.internal.ReleaseCommand*",
             // The analytics measures' definitions (ADR-0070, Phase 4 E08 T4): one definition for screen, export and tests.
             "com.memo.analytics.measures.*",
+            // DSS's verdict mapped to the app's signature statuses (ADR-0077, Phase 5 E06 T1; test plan: 80 % or more).
+            "com.memo.signature.internal.SignatureStatusMapping*",
         ),
     )
     targetTests.set(
@@ -307,6 +331,7 @@ pitest {
             "com.memo.minutes.internal.ResolutionChecksTest",
             "com.memo.minutes.internal.AgendaOrderProperties",
             "com.memo.analytics.measures.*",
+            "com.memo.signature.internal.SignatureStatusMappingTest",
         ),
     )
     threads.set(4)

@@ -332,6 +332,13 @@ export const ft = defineMessages({
     defaultMessage: 'An uploaded template',
   },
   minutesTemplateNew: { id: 'forumTypes.changes.minutesTemplate.new', defaultMessage: 'A newly uploaded template' },
+  // Who signs the committee's documents (Phase 5 E06, design E06 §4.4); its editor comes with E06 T5.
+  whatSigningMinutes: { id: 'forumTypes.changes.signingMinutes', defaultMessage: 'Who signs the minutes record' },
+  whatSigningExtracts: { id: 'forumTypes.changes.signingExtracts', defaultMessage: 'Who signs a certified extract' },
+  signingNobody: { id: 'forumTypes.changes.signing.nobody', defaultMessage: 'Nobody' },
+  signingChair: { id: 'forumTypes.changes.signing.chair', defaultMessage: 'The chair' },
+  signingSecretary: { id: 'forumTypes.changes.signing.secretary', defaultMessage: 'A secretary' },
+  signingIssuer: { id: 'forumTypes.changes.signing.issuer', defaultMessage: 'The secretary who issues it' },
   // The actions policy (Phase 4 E07, design E07 §1.13); its tab comes with E07 T10.
   whatActionsAmber: { id: 'forumTypes.changes.actionsAmber', defaultMessage: 'Actions: amber when due within' },
   whatActionsStale: { id: 'forumTypes.changes.actionsStale', defaultMessage: 'Actions: “No recent update” after' },

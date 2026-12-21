@@ -49,7 +49,7 @@ data class BuilderCatalogue(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val queues: List<CatalogueEntry>,
     /** Published sub-workflows a `subworkflow` step can run. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val fragments: List<CatalogueEntry>,
-    /** The step types the builder offers; `sign` is left out until Phase 5. */
+    /** The step types the builder offers; `sign` is left out (signing steps are not available yet, ADR-0077). */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val stepTypes: List<String>,
 )
 

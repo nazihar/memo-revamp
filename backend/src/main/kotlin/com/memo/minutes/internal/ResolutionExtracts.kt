@@ -205,6 +205,14 @@ class ResolutionExtracts(
         return shown
     }
 
+    /**
+     * Whether the actor reads [resolutionId]'s extracts in full (Phase 5 E06: their signatures): an extract reader of [list]
+     * who is not recused from its item.
+     */
+    fun readable(resolutionId: UUID): Boolean =
+        runCatching { !requireReader(resolutionId).viewerRecused }
+            .getOrElse { if (it is MinutesNotFoundException || it is ForbiddenException) false else throw it }
+
     /** What the extract of [resolutionId] certifies now (no access check: the issuer's and the job's own reads). */
     fun content(resolutionId: UUID): ExtractContent? = resolutions.find(resolutionId)?.let(::contentOf)
 

@@ -97,3 +97,13 @@ CHAIR_REVIEW → DRAFT (returned with comments); CIRCULATED → DRAFT (a decisio
 - BoardPro minutes lifecycle: <https://help.boardpro.io/en/articles/16589602-understanding-the-meeting-minutes-lifecycle-draft-in-review-confirmed>.
 - poi-tl sections over collections: <https://deepoove.com/poi-tl/>.
 - Related: ADR-0047 (ONLYOFFICE), ADR-0048 (templates), ADR-0051 (authenticated approvals), ADR-0053 (PDF/A), ADR-0061 (paper access), ADR-0062 (recusal), ADR-0064 (attendance), ADR-0065 (decisions and resolutions).
+
+## Amendment — 2026-12-20 (ADR-0077, Phase 5 E06; accepted with it at the close of E06)
+- **Signing the record and extracts.** When signing is on (ADR-0077):
+  - each READY record version and each READY extract opens a signature request with the signers named by the committee type's new `MinutesPolicy.signing` (default: chair and secretary on minutes, the issuing secretary on extracts);
+  - each signature makes a new locked revision of purpose `signature.signed-pdf`;
+  - **the record and extract files, their hashes and their fixity do not change.**
+- **A correction:** a new record version supersedes the earlier version's open request, which is never completed. A completed request stays with its version.
+- **Copies:** redacted approved copies are not signed. Their readers are told the full record is signed.
+- **Signers and recusal:** the signers of the full minutes follow this ADR's rules for the chair (the confirmer) and for secretaries (not recused from any minuted item).
+  - As built (E06): a signer must read the whole document they sign, checked again at sign time. A chair recused from any minuted item cannot sign the full record, so the chair's slot goes to the first vice-chair who reads it; with nobody eligible a secretary names someone, and re-names a waiting slot whose signer can no longer read it. The record version's `id` is on `MinutesRecordResponse` (additive).

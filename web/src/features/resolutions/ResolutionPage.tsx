@@ -20,6 +20,8 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { OpenInRegisterButton } from '@/features/decision-register/links'
 import { CardFrame } from '@/features/memo/aside/state-card'
+import { sgv } from '@/features/signatures/messages'
+import { ExtractSignatures } from '@/features/signatures/SignaturesCard'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
@@ -411,7 +413,7 @@ function Extracts({ resolution: r, issued }: { resolution: ResolutionResponse; i
       ) : (
         <ul className="flex flex-col divide-y divide-border/60">
           {list.map((e) => (
-            <ExtractRow key={e.id} extract={e} resolutionId={r.id} {...(e.id === issued ? { openRef } : {})} />
+            <ExtractRow key={e.id} extract={e} resolution={r} {...(e.id === issued ? { openRef } : {})} />
           ))}
         </ul>
       )}
@@ -421,15 +423,15 @@ function Extracts({ resolution: r, issued }: { resolution: ResolutionResponse; i
 
 function ExtractRow({
   extract: e,
-  resolutionId,
+  resolution: r,
   openRef,
 }: {
   extract: ResolutionExtractResponse
-  resolutionId: string
+  resolution: ResolutionResponse
   openRef?: RefObject<HTMLAnchorElement | null>
 }) {
   const intl = useIntl()
-  const url = `/api/v1/resolutions/${resolutionId}/extracts/${e.id}/content`
+  const url = `/api/v1/resolutions/${r.id}/extracts/${e.id}/content`
   const time = intl.formatDate(e.issuedAt, { dateStyle: 'medium', timeStyle: 'short' })
   const approved = e.minutesApproved ? 'yes' : 'no'
   return (
@@ -471,6 +473,17 @@ function ExtractRow({
           <Download aria-hidden="true" />
           {intl.formatMessage(rsm.open)}
         </Button>
+      ) : null}
+      {e.state === 'READY' ? (
+        <ExtractSignatures
+          kind="RESOLUTION_EXTRACT"
+          subjectId={e.id}
+          ready
+          manager={r.mayIssueExtract}
+          forumId={r.forumId}
+          what={intl.formatMessage(sgv.extractWhat, { number: r.number })}
+          title={intl.formatMessage(rsmv.extractTitle, { time })}
+        />
       ) : null}
     </li>
   )

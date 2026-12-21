@@ -45479,6 +45479,20 @@
       "value": "]"
     }
   ],
+  "docViewer.back.resolution": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɓȧȧƈķ ŧǿǿ ŧħḗḗ řḗḗşǿǿŀŭŭŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "docViewer.copy.failed": [
     {
       "type": 0,
@@ -45537,6 +45551,20 @@
     {
       "type": 1,
       "value": "pages"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.extract.loading": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗƞīƞɠ ŧħḗḗ ḗḗẋŧřȧȧƈŧ…"
     },
     {
       "type": 0,
@@ -47643,6 +47671,118 @@
       "value": "]"
     }
   ],
+  "forumMinutes.signing": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞȧȧŧŭŭřḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumMinutes.signing.chair": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħȧȧīř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumMinutes.signing.extracts": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħǿǿ şīɠƞş řḗḗşǿǿŀŭŭŧīǿǿƞ ḗḗẋŧřȧȧƈŧş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumMinutes.signing.issuer": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ ẇħǿǿ īşşŭŭḗḗş īŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumMinutes.signing.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħǿǿ şīɠƞş ḓīɠīŧȧȧŀŀẏ ǿǿƞƈḗḗ ŧħḗḗ řḗḗƈǿǿřḓ ǿǿř ȧȧƞ ḗḗẋŧřȧȧƈŧ īş ḿȧȧḓḗḗ. Ŀḗḗȧȧṽḗḗ ȧȧ ŀīşŧ ḗḗḿƥŧẏ ƒǿǿř ƞǿǿ şīɠƞȧȧŧŭŭřḗḗş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumMinutes.signing.minutes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħǿǿ şīɠƞş ŧħḗḗ ḿīƞŭŭŧḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumMinutes.signing.off": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞīƞɠ īş şẇīŧƈħḗḗḓ ǿǿƒƒ ǿǿƞ ŧħīş īƞşŧȧȧŀŀȧȧŧīǿǿƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumMinutes.signing.secretary": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗƈřḗḗŧȧȧřẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "forumMinutes.style.long": [
     {
       "type": 0,
@@ -49553,6 +49693,90 @@
     {
       "type": 0,
       "value": "şŧȧȧřŧīƞɠ ȧȧɠȧȧīƞ ḗḗṽḗḗřẏ ƈȧȧŀḗḗƞḓȧȧř ẏḗḗȧȧř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.changes.signing.chair": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƈħȧȧīř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.changes.signing.issuer": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ ẇħǿǿ īşşŭŭḗḗş īŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.changes.signing.nobody": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿƀǿǿḓẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.changes.signing.secretary": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧ şḗḗƈřḗḗŧȧȧřẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.changes.signingExtracts": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħǿǿ şīɠƞş ȧȧ ƈḗḗřŧīƒīḗḗḓ ḗḗẋŧřȧȧƈŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forumTypes.changes.signingMinutes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħǿǿ şīɠƞş ŧħḗḗ ḿīƞŭŭŧḗḗş řḗḗƈǿǿřḓ"
     },
     {
       "type": 0,
@@ -76109,6 +76333,20 @@
     {
       "type": 0,
       "value": "Ƞḗḗẇ şīɠƞ-īƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "mail.template.signatureRequested": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿƈŭŭḿḗḗƞŧ ŧǿǿ şīɠƞ"
     },
     {
       "type": 0,
@@ -119680,6 +119918,143 @@
       "value": "]"
     }
   ],
+  "notificationKinds.signatureCompleted": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 5,
+      "value": "document",
+      "options": {
+        "RESOLUTION_EXTRACT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ȧ ƈḗḗřŧīƒīḗḗḓ ḗḗẋŧřȧȧƈŧ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ŧħḗḗ ḿīƞŭŭŧḗḗş řḗḗƈǿǿřḓ"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " īş şīɠƞḗḗḓ ƀẏ ḗḗṽḗḗřẏǿǿƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "notificationKinds.signatureRequested": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 5,
+      "value": "document",
+      "options": {
+        "RESOLUTION_EXTRACT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ȧ ƈḗḗřŧīƒīḗḗḓ ḗḗẋŧřȧȧƈŧ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ŧħḗḗ ḿīƞŭŭŧḗḗş řḗḗƈǿǿřḓ"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " īş řḗḗȧȧḓẏ ƒǿǿř ẏǿǿŭŭř şīɠƞȧȧŧŭŭřḗḗ"
+    },
+    {
+      "type": 5,
+      "value": "role",
+      "options": {
+        "CHAIR": {
+          "value": [
+            {
+              "type": 0,
+              "value": " ȧȧş ƈħȧȧīř"
+            }
+          ]
+        },
+        "SECRETARY": {
+          "value": [
+            {
+              "type": 0,
+              "value": " ȧȧş şḗḗƈřḗḗŧȧȧřẏ"
+            }
+          ]
+        },
+        "ISSUER": {
+          "value": [
+            {
+              "type": 0,
+              "value": " ȧȧş īŧş īşşŭŭḗḗř"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "notificationKinds.taskAssigned": [
     {
       "type": 0,
@@ -137267,6 +137642,1822 @@
     {
       "type": 0,
       "value": "Ŧħȧȧŧ řḗḗƈǿǿṽḗḗřẏ ƈǿǿḓḗḗ īş ƞǿǿŧ ṽȧȧŀīḓ, ǿǿř īŧ ẇȧȧş ŭŭşḗḗḓ ȧȧŀřḗḗȧȧḓẏ. Ƈħḗḗƈķ īŧ ȧȧƞḓ ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.acrobat.testText": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş ḓḗḗḿǿǿ şīɠƞş ẇīŧħ ȧȧ ŧḗḗşŧ řǿǿǿǿŧ. Ŧǿǿ ŧřŭŭşŧ īŧ īƞ Ȧƈřǿǿƀȧȧŧ, ḓǿǿẇƞŀǿǿȧȧḓ īŧ, ŧħḗḗƞ īƞ Ȧƈřǿǿƀȧȧŧ ƈħǿǿǿǿşḗḗ Ƥřḗḗƒḗḗřḗḗƞƈḗḗş, Şīɠƞȧȧŧŭŭřḗḗş, Īḓḗḗƞŧīŧīḗḗş ȧȧƞḓ ŧřŭŭşŧḗḗḓ ƈḗḗřŧīƒīƈȧȧŧḗḗş, ȧȧƞḓ īḿƥǿǿřŧ īŧ ȧȧş ŧřŭŭşŧḗḗḓ ƒǿǿř şīɠƞḗḗḓ ḓǿǿƈŭŭḿḗḗƞŧş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.acrobat.text": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿẇƞŀǿǿȧȧḓ ŧħḗḗ şīɠƞḗḗḓ ƤḒƑ, ǿǿƥḗḗƞ īŧ īƞ Ȧḓǿǿƀḗḗ Ȧƈřǿǿƀȧȧŧ Řḗḗȧȧḓḗḗř ȧȧƞḓ ŀǿǿǿǿķ ȧȧŧ īŧş Şīɠƞȧȧŧŭŭřḗḗ ƥȧȧƞḗḗŀ. Ŭƞŧīŀ ŧħīş ǿǿřɠȧȧƞīşȧȧŧīǿǿƞ’ş řǿǿǿǿŧ ƈḗḗřŧīƒīƈȧȧŧḗḗ īş ŧřŭŭşŧḗḗḓ ǿǿƞ ẏǿǿŭŭř ƈǿǿḿƥŭŭŧḗḗř, Ȧƈřǿǿƀȧȧŧ şȧȧẏş ŧħḗḗ şīɠƞȧȧŧŭŭřḗḗş ħȧȧṽḗḗ ƥřǿǿƀŀḗḗḿş ǿǿř ȧȧřḗḗ ŭŭƞķƞǿǿẇƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.acrobat.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ħǿǿẇ ŧǿǿ ƈħḗḗƈķ īƞ Ȧḓǿǿƀḗḗ Ȧƈřǿǿƀȧȧŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.cancel": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈȧȧƞƈḗḗŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.cancelLead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞȧȧŧŭŭřḗḗş ƞǿǿŧ ḿȧȧḓḗḗ ẏḗḗŧ ȧȧřḗḗ ƞǿǿ ŀǿǿƞɠḗḗř ȧȧşķḗḗḓ ƒǿǿř. Şīɠƞȧȧŧŭŭřḗḗş ȧȧŀřḗḗȧȧḓẏ ḿȧȧḓḗḗ şŧȧȧẏ īƞ ŧħḗḗ ḓǿǿƈŭŭḿḗḗƞŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.cancelReason": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.cancelRequest": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈȧȧƞƈḗḗŀ şīɠƞȧȧŧŭŭřḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.cancelTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈȧȧƞƈḗḗŀ ŧħḗḗ şīɠƞȧȧŧŭŭřḗḗş?"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.cancelledLine": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞīƞɠ ẇȧȧş ƈȧȧƞƈḗḗŀŀḗḗḓ ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ": “"
+    },
+    {
+      "type": 1,
+      "value": "reason"
+    },
+    {
+      "type": 0,
+      "value": "”"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.cancelledToast": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞȧȧŧŭŭřḗḗş ƈȧȧƞƈḗḗŀŀḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.card": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞȧȧŧŭŭřḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.card.leadRecord": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗȧȧƈħ şīɠƞȧȧŧŭŭřḗḗ īş ȧȧḓḓḗḗḓ ŧǿǿ ŧħḗḗ řḗḗƈǿǿřḓ ȧȧş ȧȧ ƞḗḗẇ řḗḗṽīşīǿǿƞ. Ŧħḗḗ řḗḗƈǿǿřḓ’ş ŧḗḗẋŧ ƞḗḗṽḗḗř ƈħȧȧƞɠḗḗş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.changeLead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ƈȧȧƞ ƞȧȧḿḗḗ şǿǿḿḗḗǿǿƞḗḗ ḗḗŀşḗḗ ǿǿƞŀẏ ẇħḗḗƞ ŧħḗḗ ƞȧȧḿḗḗḓ şīɠƞḗḗř ƈȧȧƞ ƞǿǿ ŀǿǿƞɠḗḗř řḗḗȧȧḓ ŧħḗḗ ẇħǿǿŀḗḗ ḓǿǿƈŭŭḿḗḗƞŧ (ƒǿǿř ḗḗẋȧȧḿƥŀḗḗ ȧȧƒŧḗḗř ȧȧ ŀȧȧŧḗḗ ḓḗḗƈŀȧȧřȧȧŧīǿǿƞ)."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.changeSigner": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħȧȧƞɠḗḗ şīɠƞḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.changeSignerFor": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħȧȧƞɠḗḗ ŧħḗḗ şīɠƞḗḗř ƒǿǿř "
+    },
+    {
+      "type": 1,
+      "value": "role"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.check": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħḗḗƈķ şīɠƞȧȧŧŭŭřḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.checkedAt": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŀȧȧşŧ ƈħḗḗƈķḗḗḓ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.checkedNow": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħḗḗƈķḗḗḓ ĵŭŭşŧ ƞǿǿẇ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.checking": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħḗḗƈķīƞɠ…"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.details": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓḗḗŧȧȧīŀş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.detailsTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞȧȧŧŭŭřḗḗ ḓḗḗŧȧȧīŀş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.download": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿẇƞŀǿǿȧȧḓ ŧħḗḗ şīɠƞḗḗḓ ƤḒƑ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.downloadRoot": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿẇƞŀǿǿȧȧḓ ŧħḗḗ ŧḗḗşŧ řǿǿǿǿŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.error.notOpen": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ şīɠƞȧȧŧŭŭřḗḗş ẇḗḗřḗḗ ƈŀǿǿşḗḗḓ ẇħīŀḗḗ īŧ ẇȧȧş şīɠƞḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.error.pdfaBroken": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞīƞɠ ẇǿǿŭŭŀḓ ħȧȧṽḗḗ ƀřǿǿķḗḗƞ ŧħḗḗ ȧȧřƈħīṽḗḗ ƒǿǿřḿȧȧŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.error.signing": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ şīɠƞȧȧŧŭŭřḗḗ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ḿȧȧḓḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.error.sourceChanged": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḓǿǿƈŭŭḿḗḗƞŧ ƈħȧȧƞɠḗḗḓ ƀḗḗƒǿǿřḗḗ īŧ ẇȧȧş şīɠƞḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.error.storage": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ şīɠƞḗḗḓ ḓǿǿƈŭŭḿḗḗƞŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ şŧǿǿřḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.extract.signedBy": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞḗḗḓ ƀẏ "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.extract.waitingFor": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ẇȧȧīŧīƞɠ ƒǿǿř "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " şīɠƞȧȧŧŭŭřḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ẇȧȧīŧīƞɠ ƒǿǿř "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " şīɠƞȧȧŧŭŭřḗḗş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.extract.waitingYou": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇȧȧīŧīƞɠ ƒǿǿř ẏǿǿŭŭř şīɠƞȧȧŧŭŭřḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.extractWhat": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ŧħḗḗ ƈḗḗřŧīƒīḗḗḓ ḗḗẋŧřȧȧƈŧ ǿǿƒ řḗḗşǿǿŀŭŭŧīǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.fullySigned.extract": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḗḗẋŧřȧȧƈŧ īş ƒŭŭŀŀẏ şīɠƞḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.fullySigned.record": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿīƞŭŭŧḗḗş ȧȧřḗḗ ƒŭŭŀŀẏ şīɠƞḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.keep": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ķḗḗḗḗƥ ŧħḗḗḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.level": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ƤȦḓḖŞ Ɓ-Ɓ (ƞǿǿ ŧīḿḗḗşŧȧȧḿƥ)"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.memberOption": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "role"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.myCertificate": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř şīɠƞīƞɠ ƈḗḗřŧīƒīƈȧȧŧḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.name": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞȧȧḿḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.nameLead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħǿǿǿǿşḗḗ şǿǿḿḗḗǿǿƞḗḗ ǿǿƒ ŧħḗḗ ƈǿǿḿḿīŧŧḗḗḗḗ ẇħǿǿ ƈȧȧƞ řḗḗȧȧḓ ŧħḗḗ ẇħǿǿŀḗḗ ḓǿǿƈŭŭḿḗḗƞŧ. Ŧħḗḗẏ ȧȧřḗḗ ŧǿǿŀḓ ŧǿǿ şīɠƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.nameSigner": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞȧȧḿḗḗ ȧȧ şīɠƞḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.nameSignerFor": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞȧȧḿḗḗ ȧȧ şīɠƞḗḗř ƒǿǿř "
+    },
+    {
+      "type": 1,
+      "value": "role"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.nameTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞȧȧḿḗḗ ŧħḗḗ şīɠƞḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.named": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞḗḗř ƞȧȧḿḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.noPeople": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ ḿḗḗḿƀḗḗř ḿȧȧŧƈħḗḗş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.none": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ şīɠƞȧȧŧŭŭřḗḗş ħȧȧṽḗḗ ƀḗḗḗḗƞ ȧȧşķḗḗḓ ƒǿǿř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.openSigned": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗƞ ŧħḗḗ şīɠƞḗḗḓ ƤḒƑ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.readExtract": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗȧȧḓ ŧħḗḗ ḗḗẋŧřȧȧƈŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.readRecord": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗȧȧḓ ŧħḗḗ řḗḗƈǿǿřḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.recordWhat": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ṽḗḗřşīǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "version"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƒ ŧħḗḗ ḿīƞŭŭŧḗḗş řḗḗƈǿǿřḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.redactedLine": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƒŭŭŀŀ řḗḗƈǿǿřḓ īş şīɠƞḗḗḓ. Ẏǿǿŭŭř ƈǿǿƥẏ ŀḗḗȧȧṽḗḗş ǿǿŭŭŧ īŧḗḗḿş ẏǿǿŭŭ ḿȧȧẏ ƞǿǿŧ řḗḗȧȧḓ ȧȧƞḓ īş ƞǿǿŧ şīɠƞḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refresh": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħḗḗƈķ ȧȧɠȧȧīƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.alreadyOpen": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞȧȧŧŭŭřḗḗş ȧȧřḗḗ ȧȧŀřḗḗȧȧḓẏ ȧȧşķḗḗḓ ƒǿǿř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.alreadySigned": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş şīɠƞȧȧŧŭŭřḗḗ īş ȧȧŀřḗḗȧȧḓẏ ḿȧȧḓḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.alreadySigner": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗẏ ȧȧŀřḗḗȧȧḓẏ şīɠƞ ŧħīş ḓǿǿƈŭŭḿḗḗƞŧ īƞ ȧȧƞǿǿŧħḗḗř řǿǿŀḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.busy": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧ şīɠƞȧȧŧŭŭřḗḗ īş ƀḗḗīƞɠ ȧȧḓḓḗḗḓ ƞǿǿẇ. Ŧřẏ ȧȧɠȧȧīƞ īƞ ȧȧ ḿǿǿḿḗḗƞŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.cannotRead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ƈȧȧƞƞǿǿŧ řḗḗȧȧḓ ȧȧŀŀ ǿǿƒ ŧħīş ḓǿǿƈŭŭḿḗḗƞŧ, şǿǿ ẏǿǿŭŭ ƈȧȧƞƞǿǿŧ şīɠƞ īŧ. Ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ ƈȧȧƞ ƞȧȧḿḗḗ şǿǿḿḗḗǿǿƞḗḗ ḗḗŀşḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.certificateNotValid": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř şīɠƞīƞɠ ƈḗḗřŧīƒīƈȧȧŧḗḗ ƈȧȧƞƞǿǿŧ ƀḗḗ ŭŭşḗḗḓ ƞǿǿẇ. Ȧşķ ẏǿǿŭŭř ȧȧḓḿīƞīşŧřȧȧŧǿǿř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħȧȧŧ ḓīḓ ƞǿǿŧ ẇǿǿřķ. Ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.headChanged": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḓǿǿƈŭŭḿḗḗƞŧ ħȧȧş ƈħȧȧƞɠḗḗḓ şīƞƈḗḗ ẏǿǿŭŭ ǿǿƥḗḗƞḗḗḓ īŧ. Řḗḗȧȧḓ īŧ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.noCertificate": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ħȧȧṽḗḗ ƞǿǿ şīɠƞīƞɠ ƈḗḗřŧīƒīƈȧȧŧḗḗ. Ȧşķ ẏǿǿŭŭř ȧȧḓḿīƞīşŧřȧȧŧǿǿř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.notAManager": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƞŀẏ ȧȧ şḗḗƈřḗḗŧȧȧřẏ ǿǿƒ ŧħḗḗ ƈǿǿḿḿīŧŧḗḗḗḗ ȧȧşķş ƒǿǿř ȧȧƞḓ ƈȧȧƞƈḗḗŀş şīɠƞȧȧŧŭŭřḗḗş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.notASigner": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş şīɠƞȧȧŧŭŭřḗḗ īş şǿǿḿḗḗǿǿƞḗḗ ḗḗŀşḗḗ’ş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.notEligible": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħǿǿǿǿşḗḗ şǿǿḿḗḗǿǿƞḗḗ ǿǿƒ ŧħḗḗ ƈǿǿḿḿīŧŧḗḗḗḗ ẇħǿǿ ƈȧȧƞ řḗḗȧȧḓ ŧħḗḗ ẇħǿǿŀḗḗ ḓǿǿƈŭŭḿḗḗƞŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.notOpen": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗşḗḗ şīɠƞȧȧŧŭŭřḗḗş ȧȧřḗḗ ƞǿǿ ŀǿǿƞɠḗḗř ǿǿƥḗḗƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.notReady": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş ḓǿǿƈŭŭḿḗḗƞŧ ƈȧȧƞƞǿǿŧ ƀḗḗ şīɠƞḗḗḓ: īŧ īş ƞǿǿŧ ŧħḗḗ ƈŭŭřřḗḗƞŧ ǿǿƞḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.nothingToSign": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƈǿǿḿḿīŧŧḗḗḗḗ ŧẏƥḗḗ ƞȧȧḿḗḗş ƞǿǿƀǿǿḓẏ ŧǿǿ şīɠƞ ŧħīş ḓǿǿƈŭŭḿḗḗƞŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.signingOff": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞīƞɠ īş şẇīŧƈħḗḗḓ ǿǿƒƒ ǿǿƞ ŧħīş īƞşŧȧȧŀŀȧȧŧīǿǿƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.slotTaken": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş şīɠƞȧȧŧŭŭřḗḗ şŧȧȧẏş ẇīŧħ īŧş şīɠƞḗḗř ẇħīŀḗḗ ŧħḗḗẏ ƈȧȧƞ şŧīŀŀ řḗḗȧȧḓ ŧħḗḗ ẇħǿǿŀḗḗ ḓǿǿƈŭŭḿḗḗƞŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.stale": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ şīɠƞȧȧŧŭŭřḗḗş ƈħȧȧƞɠḗḗḓ ḿḗḗȧȧƞẇħīŀḗḗ. Ŀǿǿǿǿķ ȧȧɠȧȧīƞ ȧȧƞḓ řḗḗŧřẏ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.refused.tooManyChecks": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧǿǿǿǿ ḿȧȧƞẏ ƈħḗḗƈķş īƞ ȧȧ şħǿǿřŧ ŧīḿḗḗ. Ŧřẏ ȧȧɠȧȧīƞ īƞ ȧȧ ḿīƞŭŭŧḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.request": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗɋŭŭḗḗşŧ şīɠƞȧȧŧŭŭřḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.requested": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞȧȧŧŭŭřḗḗş řḗḗɋŭŭḗḗşŧḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.revocation": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧ ƈħḗḗƈķḗḗḓ: ƞǿǿ ƈḗḗřŧīƒīƈȧȧŧḗḗ ȧȧŭŭŧħǿǿřīŧẏ īş ƈǿǿƞƞḗḗƈŧḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.role.chair": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħȧȧīř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.role.issuer": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īşşŭŭīƞɠ şḗḗƈřḗḗŧȧȧřẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.role.member": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿḗḗḿƀḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.role.secretary": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗƈřḗḗŧȧȧřẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.role.viceChair": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ṽīƈḗḗ-ƈħȧȧīř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.row.certificate": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈḗḗřŧīƒīƈȧȧŧḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.row.fingerprint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒīƞɠḗḗřƥřīƞŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.row.issuer": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īşşŭŭḗḗḓ ƀẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.row.level": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŀḗḗṽḗḗŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.row.revocation": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗṽǿǿƈȧȧŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.row.role": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řǿǿŀḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.row.signedAt": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.row.signer": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.row.status": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şŧȧȧŧŭŭş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.row.validUntil": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ṽȧȧŀīḓ ŭŭƞŧīŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.searchPeople": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ ḿḗḗḿƀḗḗřş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.sign": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.sign.extract": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞ ŧħḗḗ ḗḗẋŧřȧȧƈŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.sign.record": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞ ŧħḗḗ ḿīƞŭŭŧḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.signHow": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř şīɠƞȧȧŧŭŭřḗḗ īş ḿȧȧḓḗḗ ẇīŧħ ẏǿǿŭŭř şīɠƞīƞɠ ƈḗḗřŧīƒīƈȧȧŧḗḗ ȧȧƞḓ ȧȧḓḓḗḗḓ ŧǿǿ ŧħḗḗ ḓǿǿƈŭŭḿḗḗƞŧ ȧȧş ȧȧ ƞḗḗẇ řḗḗṽīşīǿǿƞ. Ƞḗḗẋŧ, ƈǿǿƞƒīřḿ īŧ īş ẏǿǿŭŭ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.signTitle.extract": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞ ŧħḗḗ ƈḗḗřŧīƒīḗḗḓ ḗḗẋŧřȧȧƈŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.signTitle.record": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞ ŧħḗḗ ḿīƞŭŭŧḗḗş řḗḗƈǿǿřḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.signWhat": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ȧȧřḗḗ şīɠƞīƞɠ "
+    },
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 6,
+      "value": "pages",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥȧȧɠḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥȧȧɠḗḗş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ", ƒīƞɠḗḗřƥřīƞŧ "
+    },
+    {
+      "type": 1,
+      "value": "fingerprint"
+    },
+    {
+      "type": 0,
+      "value": ")."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.signer": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.slot.applying": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞīƞɠ…"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.slot.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞīƞɠ ƒȧȧīŀḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.slot.noSigner": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ şīɠƞḗḗř ƞȧȧḿḗḗḓ ẏḗḗŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.slot.signedAt": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞḗḗḓ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.slot.void": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧ ƞḗḗḗḗḓḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.slot.waiting": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇȧȧīŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.slot.you": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "(ẏǿǿŭŭ)"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.slotLine": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "role"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.status.cannotCheck": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈȧȧƞƞǿǿŧ ƀḗḗ ƈħḗḗƈķḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.status.changed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḓǿǿƈŭŭḿḗḗƞŧ ẇȧȧş ƈħȧȧƞɠḗḗḓ ȧȧƒŧḗḗř ŧħīş şīɠƞȧȧŧŭŭřḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.status.notChecked": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧ ƈħḗḗƈķḗḗḓ ẏḗḗŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.status.untrusted": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧ ŧřŭŭşŧḗḗḓ: ŧħḗḗ ƈḗḗřŧīƒīƈȧȧŧḗḗ ḓǿǿḗḗş ƞǿǿŧ ŀḗḗȧȧḓ ŧǿǿ ȧȧ ŧřŭŭşŧḗḗḓ řǿǿǿǿŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.status.valid": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ṽȧȧŀīḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.status.validTest": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ṽȧȧŀīḓ, ŧḗḗşŧ ƈḗḗřŧīƒīƈȧȧŧḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.stepUpCancelled": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧ şīɠƞḗḗḓ: īŧ ẇȧȧş ƞǿǿŧ ƈǿǿƞƒīřḿḗḗḓ ŧħȧȧŧ īŧ īş ẏǿǿŭŭ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.stillSigning": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞīƞɠ īş ŧȧȧķīƞɠ ŀǿǿƞɠḗḗř ŧħȧȧƞ ŭŭşŭŭȧȧŀ. Ƈħḗḗƈķ ȧȧɠȧȧīƞ īƞ ȧȧ ḿīƞŭŭŧḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.superseded": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧ ƞḗḗẇḗḗř ṽḗḗřşīǿǿƞ řḗḗƥŀȧȧƈḗḗḓ ŧħīş ǿǿƞḗḗ, ȧȧƞḓ ŧħḗḗ şīɠƞȧȧŧŭŭřḗḗş ẇḗḗřḗḗ ȧȧşķḗḗḓ ƒǿǿř ȧȧɠȧȧīƞ ǿǿƞ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.testCertificate": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧḗḗşŧ ƈḗḗřŧīƒīƈȧȧŧḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.testLine": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞḗḗḓ ẇīŧħ ŧḗḗşŧ ƈḗḗřŧīƒīƈȧȧŧḗḗş. Ƞǿǿŧ ṽȧȧŀīḓ ǿǿŭŭŧşīḓḗḗ ŧħīş ḓḗḗḿǿǿ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "signatures.tryAgain": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧřẏ ȧȧɠȧȧīƞ"
     },
     {
       "type": 0,

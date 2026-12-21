@@ -1,0 +1,45 @@
+# Phase 5 E06: digital signatures (design E06 §3, §4.1; ADR-0077). Rules: rules.yaml.
+# T2: whether signing is on and the tenant's anchors, and an anchor's certificate, for every signed-in user of the tenant.
+# The anchor id here is random, so a signed-in user is answered 404; SignatureStatusIT downloads a real one and checks
+# another tenant's (404).
+# T3: signature requests. Their subjects and ids are random here, so every caller allowed through is answered 404 (the
+# same as for a document they may not read) before any role check. Who may do what on real minutes and extracts (the
+# secretary, a recused secretary, the chair, the vice-chair, a member, a recused member, someone outside, another
+# tenant) is SignatureRequestsIT and SignatureLeakIT; for T4, SignatureApplyIT, SignatureReadingIT and SignatureLeakIT.
+epic: P5-E06
+endpoints:
+  - { endpoint: "GET /api/v1/signatures/status", rule: signedIn }
+  - { endpoint: "GET /api/v1/signatures/anchors/{id}/certificate", rule: signedIn }
+  # A document's requests and one request: the document's readers (and the request's signers).
+  - endpoint: "GET /api/v1/signatures/requests"
+    rule: signedIn
+    query: "subjectKind=MINUTES_RECORD&subjectId=00000000-0000-7000-8000-000000000001"
+  - { endpoint: "GET /api/v1/signatures/requests/{id}", rule: signedIn }
+  # A secretary of the committee not recused (or forums.manage) asks for signatures, and cancels them with a reason.
+  - endpoint: "POST /api/v1/signatures/requests"
+    rule: signedIn
+    body: { subjectKind: "RESOLUTION_EXTRACT", subjectId: "{random}" }
+    headers: { Idempotency-Key: "{random}" }
+  - endpoint: "POST /api/v1/signatures/requests/{id}/cancel"
+    rule: signedIn
+    body: { reason: "Sent to the wrong committee" }
+    headers: { Idempotency-Key: "{random}", If-Match: "\"0\"" }
+  # My slots of open requests: every signed-in user, their own only.
+  - { endpoint: "GET /api/v1/me/signatures", rule: signedIn }
+  # T6: my own active signing certificate (never the key): every signed-in user, their own only; 404 when they have none
+  # or signing is off (the matrix runs with `none`). SignatureStatusIT reads a real one.
+  - { endpoint: "GET /api/v1/me/signing-certificate", rule: signedIn }
+  # T4: a slot's signer signs (step-up in the approval window); a manager names the signer of an open slot; a reader asks
+  # for a check (rate-limited) and reads the document. Random ids: 404 to everyone allowed through.
+  - endpoint: "POST /api/v1/signatures/requests/{id}/sign"
+    rule: signedIn
+    body: { slotId: "{random}", expectedHeadSha256: "0000000000000000000000000000000000000000000000000000000000000000" }
+    headers: { Idempotency-Key: "{random}", If-Match: "\"0\"" }
+  - endpoint: "POST /api/v1/signatures/requests/{id}/slots/{slotId}/signer"
+    rule: signedIn
+    body: { userId: "{random}" }
+    headers: { Idempotency-Key: "{random}" }
+  - endpoint: "POST /api/v1/signatures/requests/{id}/check"
+    rule: signedIn
+    headers: { Idempotency-Key: "{random}" }
+  - { endpoint: "GET /api/v1/signatures/requests/{id}/document", rule: signedIn }

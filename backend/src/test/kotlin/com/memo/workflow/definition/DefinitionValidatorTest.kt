@@ -89,13 +89,21 @@ class DefinitionValidatorTest {
     }
 
     @Test
-    fun `at most one route step, and signing waits for Phase 5`() {
+    fun `at most one route step, and signing steps are not available yet`() {
         val routes = """{"schemaVersion":2,"start":"r1","steps":[{"id":"r1","type":"route","next":"r2"},{"id":"r2",
                     "type":"route","next":"end"}]}"""
         assertThat(problems(routes)).contains("MULTIPLE_ROUTES" to "/steps")
         val sign = """{"schemaVersion":2,"start":"s","steps":[{"id":"s","type":"sign","assignee":{"kind":"person",
                     "userId":"ALICE"},"next":"end"}]}"""
         assertThat(problems(sign)).contains("NOT_AVAILABLE" to "/steps/0")
+        // The words the builder shows (ADR-0077 Q1): the step stays refused until the CA work opens it.
+        assertThat(
+            validator
+                .validate(body(sign))
+                .problems
+                .single { it.code == "NOT_AVAILABLE" }
+                .message,
+        ).isEqualTo("Signing steps are not available yet")
     }
 
     @Test

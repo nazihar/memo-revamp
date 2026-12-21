@@ -243,6 +243,13 @@ enum class NotificationKind(
     // update". Parameters `committee`, `reference`, `organisation`, `link`, `date` (the due date, ISO), `when` (DEADLINE or
     // NEXT) and `deadline` (the agenda deadline, ISO, when there is one).
     ACTION_UPDATE_REQUESTED(NotificationCategory.WORKFLOW, MailTemplate.ACTION_UPDATE_REQUESTED),
+
+    // Digital signatures (Phase 5 E06, design E06 §2): a document is ready for the recipient's signature (to each named signer,
+    // or to the committee's secretaries for an open slot; in the app and by email), and every slot is signed (to the
+    // secretaries, in the app). Parameters `request`, `document` (MINUTES_RECORD or RESOLUTION_EXTRACT), `role` (requested
+    // only), `committee`, `date` (the meeting's), `organisation`, `link`; never a title or the document's label.
+    SIGNATURE_REQUESTED(NotificationCategory.WORKFLOW, MailTemplate.SIGNATURE_REQUESTED),
+    SIGNATURE_COMPLETED(NotificationCategory.WORKFLOW, null),
 }
 
 /** Who receives a notification; the producer already holds the user, so `notification` never looks people up. */

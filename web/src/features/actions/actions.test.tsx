@@ -778,7 +778,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
             version: 5,
             pendingRequest: {
               id: 'r1',
-              newDate: '2026-12-20',
+              newDate: '2030-12-20',
               reason: 'Stress results delayed.',
               requestedAt: '2026-11-27T09:00:00Z',
               requestedBy: { id: 'u1', name: 'A. Karim' },
@@ -792,7 +792,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     expect(dialog).toHaveAccessibleDescription(
       'The committee secretary will be asked to agree. Until then the date stays November 28, 2026.',
     )
-    await user.type(within(dialog).getByLabelText(/New date/), '2026-12-20')
+    await user.type(within(dialog).getByLabelText(/New date/), '2030-12-20')
     await user.type(within(dialog).getByRole('textbox', { name: /Why/ }), 'Stress results delayed.')
     await user.click(within(dialog).getByRole('button', { name: 'Ask for this date' }))
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
@@ -805,13 +805,13 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
       await screen.findByText('Your request was sent. The date stays the same until it is agreed.'),
     ).toBeInTheDocument()
     expect(sent.map((s) => s.body)).toEqual([
-      { newDate: '2026-12-20', reason: 'Stress results delayed.' },
-      { newDate: '2026-12-20', reason: 'Stress results delayed.' },
+      { newDate: '2030-12-20', reason: 'Stress results delayed.' },
+      { newDate: '2030-12-20', reason: 'Stress results delayed.' },
     ])
     // One key per dialog: a retry of the same request is the same request.
     expect(sent[0]?.key).toBe(sent[1]?.key)
     const banner = screen.getByRole('region', { name: 'Where the action stands' })
-    expect(within(banner).getByText('A. Karim asked to move the date to Dec 20, 2026')).toBeInTheDocument()
+    expect(within(banner).getByText('A. Karim asked to move the date to Dec 20, 2030')).toBeInTheDocument()
     expect(within(banner).getByText('Until it is agreed, the action stays due Nov 28, 2026.')).toBeInTheDocument()
     expect(within(banner).getByText('“Stress results delayed.”')).toBeInTheDocument()
     expect(within(banner).queryByRole('button', { name: 'Answer the request' })).toBeNull()

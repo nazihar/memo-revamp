@@ -1,8 +1,11 @@
 import { defineMessages } from 'react-intl'
 import type { TermValues } from '@/features/terms/terms'
 
-/** What the viewer shows (redesign E09 T3, design §5): a paper, a reader's copy, the record or the template's sample. */
-export type DocUse = 'paper' | 'copy' | 'record' | 'template'
+/**
+ * What the viewer shows (redesign E09 T3, design §5): a paper, a reader's copy, the record or the template's sample; and
+ * a signed extract (Phase 5 E06 T5), opened from the resolution's page.
+ */
+export type DocUse = 'paper' | 'copy' | 'record' | 'template' | 'extract'
 
 /** The viewer's own words, in the `docViewer` catalogue part (the meeting pages and the committee type editor). */
 export const dv = defineMessages({
@@ -20,10 +23,11 @@ export const dvPage = defineMessages<Record<'page' | 'counter', { page: number; 
 })
 
 /** Back, in each use's words; the template's names the organisation's committee (ADR-0032). */
-const backs = defineMessages<Record<'agenda' | 'minutes' | 'committeeType', TermValues>>({
+const backs = defineMessages<Record<'agenda' | 'minutes' | 'committeeType' | 'resolution', TermValues>>({
   agenda: { id: 'docViewer.back.agenda', defaultMessage: 'Back to the agenda' },
   minutes: { id: 'docViewer.back.minutes', defaultMessage: 'Back to the minutes' },
   committeeType: { id: 'docViewer.back.committeeType', defaultMessage: 'Back to the {forum} type' },
+  resolution: { id: 'docViewer.back.resolution', defaultMessage: 'Back to the resolution' },
 })
 
 const words = defineMessages({
@@ -41,6 +45,7 @@ const words = defineMessages({
     defaultMessage: 'The paper could not be shown. Try again, or ask the secretary.',
   },
   openingMinutes: { id: 'docViewer.minutes.loading', defaultMessage: 'Opening the minutes…' },
+  openingExtract: { id: 'docViewer.extract.loading', defaultMessage: 'Opening the extract…' },
   copyMaking: {
     id: 'docViewer.copy.making',
     defaultMessage: 'The copy is being made. It opens by itself when it is ready.',
@@ -100,6 +105,7 @@ export const wordsOf: Record<DocUse, UseWords> = {
   copy: minutes,
   record: { ...minutes, making: words.recordMaking, notReady: words.recordMaking },
   template: { ...minutes, back: backs.committeeType },
+  extract: { ...minutes, back: backs.resolution, opening: words.openingExtract },
 }
 
 /** Why a copy could not be had, in words of its own (instead of the use's "failed"). */

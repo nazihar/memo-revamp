@@ -1804,6 +1804,32 @@
         "required" : [ "committees", "from", "to" ],
         "type" : "object"
       },
+      "AnchorView" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "TEST", "CUSTOMER" ],
+            "type" : "string"
+          },
+          "notAfter" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "root" : {
+            "type" : "boolean"
+          },
+          "sha256" : {
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "AppliedResponse" : {
         "properties" : {
           "moved" : {
@@ -2761,6 +2787,15 @@
             "type" : [ "string", "null" ]
           }
         },
+        "type" : "object"
+      },
+      "CancelSignatureRequest" : {
+        "properties" : {
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
         "type" : "object"
       },
       "CatalogueAttribute" : {
@@ -10837,12 +10872,15 @@
           "resolutionNumbering" : {
             "$ref" : "#/components/schemas/ResolutionNumbering"
           },
+          "signing" : {
+            "$ref" : "#/components/schemas/SigningPolicy"
+          },
           "templateFileId" : {
             "format" : "uuid",
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "approval", "circulationWorkingDays", "draftWorkingDays", "memoResumes", "resolutionNumbering" ],
+        "required" : [ "approval", "circulationWorkingDays", "draftWorkingDays", "memoResumes", "resolutionNumbering", "signing" ],
         "type" : "object"
       },
       "MinutesReasonRequest" : {
@@ -10914,6 +10952,13 @@
               "type" : "null"
             } ]
           },
+          "fullRecordSigned" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
           "redacted" : {
             "items" : {
               "$ref" : "#/components/schemas/MinutesRedactedItem"
@@ -10928,7 +10973,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "approvalId", "createdAt", "current", "failed", "redacted", "state", "version" ],
+        "required" : [ "approvalId", "createdAt", "current", "failed", "fullRecordSigned", "id", "redacted", "state", "version" ],
         "type" : "object"
       },
       "MinutesRedactedItem" : {
@@ -11873,6 +11918,105 @@
         "required" : [ "current", "id", "lastActiveAt" ],
         "type" : "object"
       },
+      "MySignatureItem" : {
+        "properties" : {
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "openedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "requestId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "role" : {
+            "enum" : [ "CHAIR", "SECRETARY", "ISSUER" ],
+            "type" : "string"
+          },
+          "slotId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "subject" : {
+            "$ref" : "#/components/schemas/SignatureSubjectView"
+          }
+        },
+        "required" : [ "meetingId", "openedAt", "requestId", "role", "slotId", "subject" ],
+        "type" : "object"
+      },
+      "MySignatureView" : {
+        "properties" : {
+          "canSign" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "slotId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "canSign" ],
+        "type" : "object"
+      },
+      "MySignaturesPage" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MySignatureItem"
+            },
+            "type" : "array"
+          },
+          "nextCursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "MySigningCertificateView" : {
+        "properties" : {
+          "issuer" : {
+            "type" : "string"
+          },
+          "notAfter" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "notBefore" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "serial" : {
+            "type" : "string"
+          },
+          "sha256" : {
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "test" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "issuer", "notAfter", "notBefore", "serial", "sha256", "subject", "test" ],
+        "type" : "object"
+      },
+      "NameSignerRequest" : {
+        "properties" : {
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "userId" ],
+        "type" : "object"
+      },
       "Named" : {
         "properties" : {
           "id" : {
@@ -12410,6 +12554,20 @@
           }
         },
         "required" : [ "config", "scriptUrl", "sessionId" ],
+        "type" : "object"
+      },
+      "OpenSignatureRequest" : {
+        "properties" : {
+          "subjectId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "subjectKind" : {
+            "enum" : [ "MINUTES_RECORD", "RESOLUTION_EXTRACT" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "subjectId", "subjectKind" ],
         "type" : "object"
       },
       "OrgAssignment" : {
@@ -16328,6 +16486,264 @@
           }
         },
         "required" : [ "canRevoke", "grantedAt", "grantedBy", "id", "person", "reason" ],
+        "type" : "object"
+      },
+      "SignSlotRequest" : {
+        "properties" : {
+          "expectedHeadSha256" : {
+            "type" : "string"
+          },
+          "slotId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "expectedHeadSha256", "slotId" ],
+        "type" : "object"
+      },
+      "SignatureCertificateView" : {
+        "properties" : {
+          "issuer" : {
+            "type" : "string"
+          },
+          "notAfter" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "serial" : {
+            "type" : "string"
+          },
+          "sha256" : {
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "test" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "issuer", "notAfter", "serial", "sha256", "subject", "test" ],
+        "type" : "object"
+      },
+      "SignatureCheckView" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "revision" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "statuses" : {
+            "items" : {
+              "enum" : [ "VALID", "VALID_TEST", "CHANGED", "UNTRUSTED", "CANNOT_CHECK" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "at", "revision", "statuses" ],
+        "type" : "object"
+      },
+      "SignatureHeadView" : {
+        "properties" : {
+          "bytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "pages" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "revision" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sha256" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "bytes", "pages", "revision", "sha256" ],
+        "type" : "object"
+      },
+      "SignaturePerson" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ],
+        "type" : "object"
+      },
+      "SignatureRequestView" : {
+        "properties" : {
+          "cancelReason" : {
+            "type" : [ "string", "null" ]
+          },
+          "closedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "head" : {
+            "$ref" : "#/components/schemas/SignatureHeadView"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastCheck" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SignatureCheckView"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "level" : {
+            "enum" : [ "PADES_B_B" ],
+            "type" : "string"
+          },
+          "mine" : {
+            "$ref" : "#/components/schemas/MySignatureView"
+          },
+          "openedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "slots" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SignatureSlotView"
+            },
+            "type" : "array"
+          },
+          "state" : {
+            "enum" : [ "OPEN", "COMPLETE", "SUPERSEDED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "subject" : {
+            "$ref" : "#/components/schemas/SignatureSubjectView"
+          },
+          "supersededBy" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "head", "id", "level", "mine", "openedAt", "slots", "state", "subject", "version" ],
+        "type" : "object"
+      },
+      "SignatureSlotView" : {
+        "properties" : {
+          "certificate" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SignatureCertificateView"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "error" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "ordinal" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "role" : {
+            "enum" : [ "CHAIR", "SECRETARY", "ISSUER" ],
+            "type" : "string"
+          },
+          "signedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "signer" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SignaturePerson"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "state" : {
+            "enum" : [ "WAITING", "APPLYING", "SIGNED", "FAILED", "VOID" ],
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "VALID", "VALID_TEST", "CHANGED", "UNTRUSTED", "CANNOT_CHECK" ],
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "id", "ordinal", "role", "state" ],
+        "type" : "object"
+      },
+      "SignatureSubjectView" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "MINUTES_RECORD", "RESOLUTION_EXTRACT" ],
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "kind", "label" ],
+        "type" : "object"
+      },
+      "SigningPolicy" : {
+        "properties" : {
+          "extracts" : {
+            "items" : {
+              "enum" : [ "CHAIR", "SECRETARY", "ISSUER" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "minutes" : {
+            "items" : {
+              "enum" : [ "CHAIR", "SECRETARY", "ISSUER" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "extracts", "minutes" ],
+        "type" : "object"
+      },
+      "SigningStatusView" : {
+        "properties" : {
+          "anchors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnchorView"
+            },
+            "type" : "array"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "level" : {
+            "enum" : [ "PADES_B_B" ],
+            "type" : "string"
+          },
+          "provider" : {
+            "enum" : [ "NONE", "TEST" ],
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "SimulatedPersonResponse" : {
@@ -27623,6 +28039,70 @@
         "tags" : [ "me" ]
       }
     },
+    "/api/v1/me/signatures" : {
+      "get" : {
+        "operationId" : "listMySignatures",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "state",
+          "required" : false,
+          "schema" : {
+            "default" : "WAITING",
+            "enum" : [ "WAITING", "APPLYING", "SIGNED", "FAILED", "VOID" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MySignaturesPage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My slots of open signature requests (WAITING by default), oldest first, a page at a time (cursor)",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/me/signing-certificate" : {
+      "get" : {
+        "operationId" : "getMySigningCertificate",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MySigningCertificateView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My active signing certificate (subject, issuer, serial, validity, test, fingerprint), never the key: 404 when I have none or signing is off",
+        "tags" : [ "signature" ]
+      }
+    },
     "/api/v1/me/watch-settings" : {
       "get" : {
         "operationId" : "getWatchSettings",
@@ -35400,6 +35880,371 @@
         },
         "summary" : "Up to 8 memos while typing: the last word matches as a prefix",
         "tags" : [ "search" ]
+      }
+    },
+    "/api/v1/signatures/anchors/{id}/certificate" : {
+      "get" : {
+        "operationId" : "downloadAnchorCertificate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/x-pem-file" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "The certificate"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "No such anchor in this organisation"
+          }
+        },
+        "summary" : "A trust anchor's certificate as PEM, to trust the test root in a PDF reader",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests" : {
+      "get" : {
+        "operationId" : "listSignatureRequests",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "subjectKind",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "MINUTES_RECORD", "RESOLUTION_EXTRACT" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "subjectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SignatureRequestView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A document's signature requests, the newest first (its readers)",
+        "tags" : [ "signature" ]
+      },
+      "post" : {
+        "operationId" : "openSignatureRequest",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OpenSignatureRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignatureRequestView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask for signatures on a made document (a secretary of the committee not recused, or forums.manage): 201; 409 SIGNING_OFF, NOT_READY, NOTHING_TO_SIGN, ALREADY_OPEN",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests/{id}" : {
+      "get" : {
+        "operationId" : "getSignatureRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignatureRequestView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One signature request: its slots, head and the viewer's part (ETag)",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests/{id}/cancel" : {
+      "post" : {
+        "operationId" : "cancelSignatureRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CancelSignatureRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignatureRequestView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cancel open signatures with a reason (the subject's managers; If-Match): 409 NOT_OPEN, BUSY; 412 when it moved on",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests/{id}/check" : {
+      "post" : {
+        "operationId" : "checkSignatureRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignatureRequestView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Check the document's signatures again (its readers; 10 a minute): 202, the result arrives as lastCheck; 429",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests/{id}/document" : {
+      "get" : {
+        "operationId" : "getSignatureDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "The newest signed revision of the document (PDF, supports Range and HEAD), for its readers",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests/{id}/sign" : {
+      "post" : {
+        "operationId" : "signSignatureRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SignSlotRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignatureRequestView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sign a slot (its signer; step-up in the approval window; If-Match): 202, the job applies it. 403 NOT_A_SIGNER, CANNOT_READ; 409 SIGNING_OFF, NO_CERTIFICATE, CERTIFICATE_NOT_VALID, NOT_OPEN, BUSY, ALREADY_SIGNED, ALREADY_SIGNER, HEAD_CHANGED; 412",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests/{id}/slots/{slotId}/signer" : {
+      "post" : {
+        "operationId" : "nameSignatureSigner",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "slotId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NameSignerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignatureRequestView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Name a signer for an open slot (the subject's managers): someone of the committee who reads the whole document; 409 NOT_OPEN, SLOT_TAKEN, ALREADY_SIGNER; 422 userId NOT_ELIGIBLE",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/status" : {
+      "get" : {
+        "operationId" : "signingStatus",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SigningStatusView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Whether signing is on, the signature level and the organisation's trust anchors",
+        "tags" : [ "signature" ]
       }
     },
     "/api/v1/tasks/{taskId}/answer" : {

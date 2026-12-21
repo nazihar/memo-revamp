@@ -28,8 +28,9 @@ test.describe('as a tenant admin', () => {
     // sits in the Dates filter button, which then says the days.
     await page.getByRole('button', { name: /^Dates: / }).click()
     const period = page.getByRole('textbox', { name: 'Dates' })
-    // Up to today: a fresh stack’s entries are all from today.
-    await period.fill(`2026-01-01 – ${new Date().toISOString().slice(0, 10)}`)
+    // Up to today: a fresh stack’s entries are all from today. Today in the browser’s zone (the machine’s, as Node’s): a
+    // UTC date is yesterday there after midnight east of Greenwich, and today’s entries fall outside it.
+    await period.fill(`2026-01-01 – ${new Date().toLocaleDateString('en-CA')}`)
     await period.press('Enter')
     await expect(period).toHaveValue(/^1 Jan 2026 – \d{1,2} \w+ \d{4}$/)
     await page.keyboard.press('Escape')

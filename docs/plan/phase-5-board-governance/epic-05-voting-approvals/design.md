@@ -344,6 +344,8 @@ The decision entry written by a vote uses the existing `minutes.decision.recorde
 | Circulation sweep | 50 ms when nothing is due | every minute per tenant on db-scheduler; one transaction per due vote |
 | 50 concurrent casts on one vote | no errors but `ALREADY_VOTED` | row inserts under a share lock on the vote row (T3, as built: casts do not wait for each other; a close waits for them) |
 
+**As measured (T10, `VotingPerformanceIT` at 3,600 meetings on the shared workstation; `log/T10.md`):** no sequential scan; the meeting's votes, a closed vote, a ballot and the secret close within twice their budgets; an open secret vote read by a voter (129 ms), `/me/votes` (851 ms, 209 statements: an electorate read per open vote) and the sweep with nothing due (334 ms, 86 statements: a lookup per vote) over. The weekly `load.yml` job (`voting-volume`) is the measure; the two N+1 reads are carried.
+
 ## 8. Background work
 - **`voting-circulation-sweep`** (recurring, every minute, per tenant, ADR-0018):
   - closes OPEN circulation votes past `deadline_at`, each in its own tenant transaction, guarded on `state = 'OPEN'` (idempotent; a retry finds it closed);

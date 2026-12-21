@@ -33,7 +33,7 @@
 | T1 | `LiveMessageCodecTest`, `LiveQueueTest`, `LivePublisherTest`, jitter | `LiveStreamIT`, `LiveTwoNodesIT`, `CacheInvalidationIT` green | — | `live/t1-stream.spec.ts` | Modulith verify; contract (the SSE entry) |
 | T2 | presenter rule (role × presence × recusal) | `LiveMeetingTopicsIT`, `PresenterIT`, `AttendanceIT` green | `p5-e07-live.yaml`, `p5-e07-presenter.yaml`; `RecusalLeakIT` adds the stream | `live/t2-presenter.spec.ts` | — |
 | T3 | — | `LiveNotificationsIT`, `LiveSessionEndIT` (two nodes), `NotificationsIT` | user topic: only one's own | `live/t3-bell.spec.ts` | — |
-| T4 | Vitest: the client state machine, invalidation map, debounce, hidden tab, `Retry-After` | — | — | `live/t4-live-updates.spec.ts` (live and blocked) | bundle budget |
+| T4 | Vitest: the client state machine (a fake `fetch` stream), invalidation map, debounce, hidden tab, `Retry-After` | — | — | `live/t4-live-updates.spec.ts` (live and blocked) | bundle budget |
 | T5 | — | resilience: listener killed under load | — | — | `LiveSimulation` (2 nodes); runbook |
 | T6 | components: strip, chip, status, notes conflict | — | — | `live/t6-live-meeting.spec.ts` (three contexts) | axe, visual, RTL, keyboard |
 

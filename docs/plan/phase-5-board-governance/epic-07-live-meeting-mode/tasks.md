@@ -14,7 +14,7 @@
 | T6 | Web: live-mode screens (presenter strip, follow, notes beside the item, live status) | L | T5; **E05 T8/T9** |
 | T7 | Close: ASVS rows, ADR accepted, demo notes, the journey on dev | M | all |
 
-E05 T8/T9's builders use T4's `useLiveInterval(5_000)` for the open vote, in place of a bare 5 s poll. If T4 has not landed by then, they poll at 5 s and T6 switches it.
+E05 T8/T9's builders use T4's `useLiveInterval(5_000, meetingId)` for the open vote, in place of a bare 5 s poll (T4 landed: `web/src/lib/live/live.ts`, design §3 "As built (T4)").
 
 ---
 

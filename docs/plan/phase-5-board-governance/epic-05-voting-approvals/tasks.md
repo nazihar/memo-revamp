@@ -195,7 +195,7 @@
   - the committee type's Voting tab in `features/forum-types`;
   - the decision panel's locked block in `features/decisions`;
   - messages in en and ar (`ar.json` by hand, then `pnpm --filter web i18n`).
-- **Acceptance:** each board's states as drawn. The panel polls `GET /votes/{v}` every 5 s while open and stops when it closes.
+- **Acceptance:** each board's states as drawn. While the vote is open the panel reads `GET /votes/{v}` with `refetchInterval: useLiveInterval(5_000, meetingId)` (E07 T4: at once on a `meeting.votes` hint while live, every 5 s otherwise), and stops when it closes.
 - **Tests:**
   - component (Vitest: every state of B2 and B5; the rule sentence of B1);
   - axe;
@@ -209,6 +209,7 @@
   - "Votes waiting for you" on Home and My meetings;
   - the circulation page;
   - the step-up dialog reused;
+  - the vote card's and "Votes waiting for you"'s polls through `useLiveInterval` (E07 T4: `meeting.votes` and `user.notifications` refetch them);
   - en and ar.
 - **Acceptance:** a member votes For in the meeting with a step-up and sees "You voted For"; a secret ballot shows "Your vote is recorded…"; a recused member sees no card; a circular is voted from Home, and the deadline is shown in the user's time zone.
 - **Tests:**

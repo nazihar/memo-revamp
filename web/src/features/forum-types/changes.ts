@@ -258,6 +258,28 @@ function minutesChanges(
       after: template(b.templateFileId, a.templateFileId != null),
     })
   }
+  signingChanges(intl, a.signing, b.signing, changes)
+}
+
+type SigningPolicy = TypeSettings['minutes']['signing']
+
+/** Who signs the minutes record and a certified extract (Phase 5 E06, design E06 §4.4), the roles in words. */
+function signingChanges(intl: IntlShape, a: SigningPolicy, b: SigningPolicy, changes: Change[]) {
+  const role = { CHAIR: ft.signingChair, SECRETARY: ft.signingSecretary, ISSUER: ft.signingIssuer } as const
+  const words = (roles: SigningPolicy['minutes']) =>
+    roles.length === 0
+      ? intl.formatMessage(ft.signingNobody)
+      : intl.formatList(
+          roles.map((r) => intl.formatMessage(role[r])),
+          { type: 'conjunction' },
+        )
+  const lists = [
+    ['signingMinutes', ft.whatSigningMinutes, a.minutes, b.minutes],
+    ['signingExtracts', ft.whatSigningExtracts, a.extracts, b.extracts],
+  ] as const
+  for (const [id, what, x, y] of lists) {
+    if (words(x) !== words(y)) changes.push({ id, what: intl.formatMessage(what), before: words(x), after: words(y) })
+  }
 }
 
 /** A resolution numbering in words: its example ("BRC/2026/014") and when it starts again. */

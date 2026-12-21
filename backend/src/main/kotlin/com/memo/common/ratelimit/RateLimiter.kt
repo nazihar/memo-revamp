@@ -79,6 +79,10 @@ enum class RateLimit(
     // Live streams opened by one person (ADR-0079, threat model D1): a tab reconnects about every 5 minutes, and at once
     // after a deploy or a network change; a script opening streams in a loop is refused from the 31st in a minute.
     LIVE_OPEN_PER_USER(30, Duration.ofMinutes(1)),
+
+    // Checks of a signed document's signatures by one person (Phase 5 E06 design §3, threat model D1): each runs DSS over the
+    // whole document on the job pool.
+    SIGNATURE_CHECK_PER_USER(10, Duration.ofMinutes(1)),
     ;
 
     internal val configuration: BucketConfiguration by lazy {

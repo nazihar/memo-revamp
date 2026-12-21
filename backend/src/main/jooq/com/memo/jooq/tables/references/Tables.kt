@@ -150,6 +150,11 @@ import com.memo.jooq.tables.SearchFindDecisions
 import com.memo.jooq.tables.SearchSaved
 import com.memo.jooq.tables.SearchSnippets
 import com.memo.jooq.tables.SearchUnindexed
+import com.memo.jooq.tables.Signature
+import com.memo.jooq.tables.SignatureCheck
+import com.memo.jooq.tables.SignatureCredential
+import com.memo.jooq.tables.SignatureRequest
+import com.memo.jooq.tables.SignatureTrustAnchor
 import com.memo.jooq.tables.SystemIdempotencyKey
 import com.memo.jooq.tables.SystemInfo
 import com.memo.jooq.tables.TenancySetting
@@ -1511,6 +1516,31 @@ fun SEARCH_UNINDEXED(
     pTenant,
     pLimit
 )
+
+/**
+ * The table <code>memo.signature</code>.
+ */
+val SIGNATURE: Signature = Signature.SIGNATURE
+
+/**
+ * The table <code>memo.signature_check</code>.
+ */
+val SIGNATURE_CHECK: SignatureCheck = SignatureCheck.SIGNATURE_CHECK
+
+/**
+ * The table <code>memo.signature_credential</code>.
+ */
+val SIGNATURE_CREDENTIAL: SignatureCredential = SignatureCredential.SIGNATURE_CREDENTIAL
+
+/**
+ * The table <code>memo.signature_request</code>.
+ */
+val SIGNATURE_REQUEST: SignatureRequest = SignatureRequest.SIGNATURE_REQUEST
+
+/**
+ * The table <code>memo.signature_trust_anchor</code>.
+ */
+val SIGNATURE_TRUST_ANCHOR: SignatureTrustAnchor = SignatureTrustAnchor.SIGNATURE_TRUST_ANCHOR
 
 /**
  * The table <code>memo.system_idempotency_key</code>.

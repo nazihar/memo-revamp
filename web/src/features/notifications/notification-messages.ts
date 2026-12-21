@@ -287,6 +287,8 @@ const kindsWithValues = defineMessages<{
   voteToCast: { committee: string; circulation: string; deadline: string }
   voteReminder: { committee: string; circulation: string; deadline: string }
   circulationWithdrawn: { committee: string; circulation: string }
+  signatureRequested: { committee: string; date: string; document: string; role: string }
+  signatureCompleted: { committee: string; date: string; document: string }
 }>({
   signInAlert: { id: 'notificationKinds.signInAlert', defaultMessage: 'New sign-in to your account from {device}' },
   roleGranted: { id: 'notificationKinds.roleGranted', defaultMessage: 'You were given the role {role}' },
@@ -624,6 +626,16 @@ const kindsWithValues = defineMessages<{
     id: 'notificationKinds.circulationWithdrawn',
     defaultMessage: 'Circulation {circulation} of {committee} was withdrawn: no vote on it is needed',
   },
+  signatureRequested: {
+    id: 'notificationKinds.signatureRequested',
+    defaultMessage:
+      '{document, select, RESOLUTION_EXTRACT {A certified extract} other {The minutes record}} of {committee} on {date} is ready for your signature{role, select, CHAIR { as chair} SECRETARY { as secretary} ISSUER { as its issuer} other {}}',
+  },
+  signatureCompleted: {
+    id: 'notificationKinds.signatureCompleted',
+    defaultMessage:
+      '{document, select, RESOLUTION_EXTRACT {A certified extract} other {The minutes record}} of {committee} on {date} is signed by everyone',
+  },
 })
 
 const kinds = defineMessages({
@@ -937,6 +949,17 @@ export function notificationText(intl: IntlShape, kind: string, params: Record<s
       return intl.formatMessage(kindsWithValues.voteReminder, circulationValues(params))
     case 'CIRCULATION_WITHDRAWN':
       return intl.formatMessage(kindsWithValues.circulationWithdrawn, circulationValues(params))
+    case 'SIGNATURE_REQUESTED':
+      return intl.formatMessage(kindsWithValues.signatureRequested, {
+        ...meetingValues(params),
+        document: params.document ?? '',
+        role: params.role ?? '',
+      })
+    case 'SIGNATURE_COMPLETED':
+      return intl.formatMessage(kindsWithValues.signatureCompleted, {
+        ...meetingValues(params),
+        document: params.document ?? '',
+      })
     case 'PASSWORD_CHANGED':
       return intl.formatMessage(kinds.passwordChanged)
     case 'MFA_RESET':
@@ -1065,6 +1088,7 @@ const mailTemplates = defineMessages({
     id: 'mail.template.actionUpdateRequested',
     defaultMessage: 'Committee action update asked for',
   },
+  SIGNATURE_REQUESTED: { id: 'mail.template.signatureRequested', defaultMessage: 'Document to sign' },
 })
 
 const templateMessages: Record<string, MessageDescriptor | undefined> = mailTemplates

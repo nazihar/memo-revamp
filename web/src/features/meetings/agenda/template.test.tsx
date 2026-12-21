@@ -127,6 +127,7 @@ describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
       meetings: { invitationTitle: 'NAME', replyDeadlineWorkingDays: 2, replyReminder: true, meetingReminder: true },
       minutes: {
         approval: 'AT_NEXT_MEETING',
+        signing: { minutes: ['CHAIR', 'SECRETARY'], extracts: ['ISSUER'] },
         circulationWorkingDays: 5,
         draftWorkingDays: 10,
         memoResumes: 'AT_MEETING_END',

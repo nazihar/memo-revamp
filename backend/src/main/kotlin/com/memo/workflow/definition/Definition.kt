@@ -20,7 +20,7 @@ enum class StepType(
     SUBWORKFLOW("subworkflow", false),
     ESCALATE_TO_FORUM("escalate-to-forum", false),
 
-    /** Schema only until Phase 5: a definition with it is refused at validation. */
+    /** Schema only: a definition with it is refused at validation ("Signing steps are not available yet", ADR-0077 Q1). */
     SIGN("sign", true),
     ;
 

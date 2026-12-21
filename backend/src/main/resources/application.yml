@@ -160,6 +160,10 @@ memo:
     password: ${MEMO_DEMO_PASSWORD:}
     # Base32 TOTP secret of the demo users (generated into .env); empty: they must enrol MFA themselves.
     totp-secret: ${MEMO_DEMO_TOTP_SECRET:}
+  signing:
+    # The certificate slot (ADR-0077): none (default, signing off) | software (test keys from the demo seeder; refused
+    # under the prod profile and without memo.demo.seed).
+    provider: ${MEMO_SIGNING_PROVIDER:none}
   volume:
     # Synthetic volume V2 for load environments (E05): a `volume` tenant with this many memos in review and their timers;
     # its users sign in with MEMO_DEMO_PASSWORD. Refused under the prod profile.

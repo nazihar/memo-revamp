@@ -63,6 +63,7 @@ import java.util.UUID
  * - VOTE_TO_CAST, VOTE_REMINDER: name, organisation, committee, circulation (its number), deadline (on its clock), link
  *   (never an item, a motion or a paper)
  * - CIRCULATION_WITHDRAWN: name, organisation, committee, circulation, link (never its title or the reason)
+ * - SIGNATURE_REQUESTED: name, organisation, committee, date (the meeting's), link (to a signer; never a title, Phase 5 E06)
  */
 enum class MailTemplate {
     INVITATION,
@@ -132,6 +133,7 @@ enum class MailTemplate {
     VOTE_TO_CAST,
     VOTE_REMINDER,
     CIRCULATION_WITHDRAWN,
+    SIGNATURE_REQUESTED,
 }
 
 /** One email for [Mail.enqueueAll]: as [Mail.enqueue]'s arguments. */

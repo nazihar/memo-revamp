@@ -99,6 +99,11 @@ data class MinutesPolicy(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val resolutionNumbering: ResolutionNumbering = ResolutionNumbering(),
     /** An uploaded minutes template (purpose `forum.minutes-template`); null: the built-in template. */
     val templateFileId: UUID? = null,
+    /**
+     * Who signs the record and the extracts (Phase 5 E06, ADR-0077, design E06 §4.4), used only while signing is on. A
+     * version stored before it existed reads as the defaults.
+     */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val signing: SigningPolicy = SigningPolicy(),
 ) {
     companion object {
         /** CGI's examples run from two days to a week; SS-1 gives seven days (research E06 §6.2). */
@@ -106,6 +111,62 @@ data class MinutesPolicy(
         const val DEFAULT_DRAFT_DAYS = 10
         const val MAX_CIRCULATION_DAYS = 20
         const val MAX_DRAFT_DAYS = 30
+    }
+}
+
+/** Who signs a document of the committee (Phase 5 E06, design E06 §4.4). */
+enum class SigningRole {
+    /** The chair: for the minutes, the one who approved the record's version; for an extract, the chair in office. */
+    CHAIR,
+
+    /** A secretary of the committee in office, not recused (the slot is open to any of them). */
+    SECRETARY,
+
+    /** The secretary who issued the extract (extracts only). */
+    ISSUER,
+}
+
+/**
+ * Who signs the committee's documents while signing is on (Phase 5 E06, ADR-0077, design E06 §4.4; the lead's Q2): the
+ * minutes record by the chair (the confirmer) and a secretary, a certified extract by the secretary who issues it, the
+ * chair as an option. An empty list signs nothing of that kind. Pinned with the type version on each meeting.
+ */
+data class SigningPolicy(
+    /** CHAIR and SECRETARY, each at most once. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+    val minutes: List<SigningRole> = listOf(SigningRole.CHAIR, SigningRole.SECRETARY),
+    /** ISSUER and CHAIR, each at most once. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+    val extracts: List<SigningRole> = listOf(SigningRole.ISSUER),
+) {
+    companion object {
+        /** The roles each list takes. */
+        val MINUTES_ROLES = setOf(SigningRole.CHAIR, SigningRole.SECRETARY)
+        val EXTRACT_ROLES = setOf(SigningRole.ISSUER, SigningRole.CHAIR)
+
+        /** The problems of [policy] under [at] (`minutes/signing`): a role a list does not take, or one named twice. */
+        fun problems(
+            policy: SigningPolicy,
+            at: String,
+        ): List<FieldProblem> =
+            roleProblems(policy.minutes, MINUTES_ROLES, "$at/minutes", "The minutes are signed by the chair and a secretary only.") +
+                roleProblems(
+                    policy.extracts,
+                    EXTRACT_ROLES,
+                    "$at/extracts",
+                    "Extracts are signed by the secretary who issues them and the chair only.",
+                )
+
+        private fun roleProblems(
+            roles: List<SigningRole>,
+            allowed: Set<SigningRole>,
+            at: String,
+            message: String,
+        ): List<FieldProblem> =
+            listOfNotNull(
+                FieldProblem(at, "ROLE", message).takeIf { roles.any { it !in allowed } },
+                FieldProblem(at, "DUPLICATE", "Each role signs once.").takeIf { roles.size != roles.toSet().size },
+            )
     }
 }
 

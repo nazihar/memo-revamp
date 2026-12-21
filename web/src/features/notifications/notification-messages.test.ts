@@ -203,6 +203,28 @@ describe('action reminders, escalation and closure (design E07 §1.8, §1.9)', (
   })
 })
 
+describe('signature notices (Phase 5 E06, design E06 §2): the document kind, the committee, the date and the role', () => {
+  const signing = { committee: 'Board Risk Committee', date: '2026-12-12', document: 'MINUTES_RECORD', request: 'r1' }
+
+  it('names the role and never a title', () => {
+    expect(notificationText(english, 'SIGNATURE_REQUESTED', { ...signing, role: 'CHAIR' })).toBe(
+      'The minutes record of Board Risk Committee on 2026-12-12 is ready for your signature as chair',
+    )
+    expect(
+      notificationText(english, 'SIGNATURE_REQUESTED', { ...signing, document: 'RESOLUTION_EXTRACT', role: 'ISSUER' }),
+    ).toBe('A certified extract of Board Risk Committee on 2026-12-12 is ready for your signature as its issuer')
+    expect(notificationText(english, 'SIGNATURE_COMPLETED', signing)).toBe(
+      'The minutes record of Board Risk Committee on 2026-12-12 is signed by everyone',
+    )
+    expect(templateLabel(english, 'SIGNATURE_REQUESTED')).toBe('Document to sign')
+  })
+
+  it('read in Arabic', () => {
+    expect(notificationText(arabic, 'SIGNATURE_REQUESTED', { ...signing, role: 'SECRETARY' })).toContain('2026-12-12')
+    expect(notificationText(arabic, 'SIGNATURE_COMPLETED', signing)).toContain('Board Risk Committee')
+  })
+})
+
 describe('the second line (redesign E06 §4.2, ADR-0074)', () => {
   const base: NotificationView = {
     id: 'n1',

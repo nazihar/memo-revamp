@@ -7,6 +7,9 @@ import com.memo.common.web.RefusedException
 import com.memo.files.FileContents
 import com.memo.files.Files
 import com.memo.meeting.MeetingView
+import com.memo.signature.SignatureRequests
+import com.memo.signature.SignatureSubject
+import com.memo.signature.SignatureSubjectKind
 import io.swagger.v3.oas.annotations.media.Schema
 import org.springframework.stereotype.Component
 import java.io.OutputStream
@@ -18,6 +21,8 @@ import java.util.UUID
 
 /** One version of the approved minutes' record as its reader sees it (design E06 §3 `GET …/minutes/records`). */
 data class MinutesRecordResponse(
+    /** The record version's id: the subject of its signature requests (Phase 5 E06 T5, `GET /signatures/requests`). */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val id: UUID,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val version: Int,
     /** `PENDING`, `READY` or `FAILED`. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val state: String,
@@ -36,6 +41,11 @@ data class MinutesRecordResponse(
      * secretaries were told, and the sweep or a secretary asks for it again.
      */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val failed: Boolean = false,
+    /**
+     * Whether this version of the full record is signed by every signer (Phase 5 E06, design E06 §3): what a reader of a
+     * redacted copy learns of the signatures (their copy is not signed); readers of the record itself see the request.
+     */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val fullRecordSigned: Boolean = false,
 )
 
 /** The file the viewer reads: its SHA-256 (to check a download against) and veraPDF's verdict (PDF/A-2u). */
@@ -87,6 +97,7 @@ class MinutesRecordReading(
     private val records: MinutesRecordStore,
     private val copies: ApprovedCopies,
     private val confirmation: MinutesConfirmation,
+    private val signatures: SignatureRequests,
     private val files: Files,
     private val contents: FileContents,
     private val transactions: TenantTransactions,
@@ -154,6 +165,7 @@ class MinutesRecordReading(
             val lookup = copies.lookup(reader.row, reader.set, r.recordVersion)
             val ready = lookup as? RecordLookup.Ready
             MinutesRecordResponse(
+                id = r.id,
                 version = r.recordVersion,
                 state = r.state.name,
                 approvalId = r.approvalId,
@@ -163,6 +175,7 @@ class MinutesRecordReading(
                 redacted = redacted,
                 current = r.recordVersion == current,
                 failed = lookup is RecordLookup.Failed,
+                fullRecordSigned = signatures.fullySigned(SignatureSubject(SignatureSubjectKind.MINUTES_RECORD, r.id)),
             )
         }
     }

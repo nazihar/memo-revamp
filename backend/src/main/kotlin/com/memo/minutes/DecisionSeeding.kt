@@ -11,6 +11,8 @@ import com.memo.minutes.internal.DecisionStore
 import com.memo.minutes.internal.DeferTarget
 import com.memo.minutes.internal.Dissent
 import com.memo.minutes.internal.ItemNotes
+import com.memo.minutes.internal.MinutesRecordStore
+import com.memo.minutes.internal.RecordState
 import com.memo.minutes.internal.ResolutionExtracts
 import com.memo.minutes.internal.VoteMode
 import org.springframework.stereotype.Service
@@ -58,6 +60,7 @@ class DecisionSeeding(
     private val extracts: ResolutionExtracts,
     private val resolutions: Resolutions,
     private val items: MeetingItems,
+    private val records: MinutesRecordStore,
     private val transactions: TenantTransactions,
 ) {
     /** Whether [itemId] has a decision. */
@@ -130,6 +133,13 @@ class DecisionSeeding(
     fun issueExtract(resolutionId: UUID) {
         tx { extracts.issue(resolutionId) }
     }
+
+    /** The newest made version of [meetingId]'s approved minutes' record (Phase 5 E06: the demo signs it); null before. */
+    fun currentRecord(meetingId: UUID): UUID? = tx { records.of(meetingId).firstOrNull { it.state == RecordState.READY }?.id }
+
+    /** [resolutionId]'s made extracts, as the bound reader lists them (Phase 5 E06: the demo signs one). */
+    fun readyExtracts(resolutionId: UUID): List<UUID> =
+        tx { extracts.list(resolutionId).filter { it.state == RecordState.READY.name }.map { it.id } }
 
     private fun <T> tx(block: () -> T): T = transactions.inTenant(TenantContext.current(), block)
 }

@@ -273,6 +273,13 @@ enum class NotificationKind(
     // Phase 5 E05 T7 (the lead's decision on T6): a circulation withdrawn after it went out, to its audience, by email too.
     // Parameters `committee`, `circulation` (its number), `date`, `organisation`, `link`. Never its title or the reason.
     CIRCULATION_WITHDRAWN(NotificationCategory.WORKFLOW, MailTemplate.CIRCULATION_WITHDRAWN),
+
+    // Digital signatures (Phase 5 E06, design E06 §2): a document is ready for the recipient's signature (to each named signer,
+    // or to the committee's secretaries for an open slot; in the app and by email), and every slot is signed (to the
+    // secretaries, in the app). Parameters `request`, `document` (MINUTES_RECORD or RESOLUTION_EXTRACT), `role` (requested
+    // only), `committee`, `date` (the meeting's), `organisation`, `link`; never a title or the document's label.
+    SIGNATURE_REQUESTED(NotificationCategory.WORKFLOW, MailTemplate.SIGNATURE_REQUESTED),
+    SIGNATURE_COMPLETED(NotificationCategory.WORKFLOW, null),
 }
 
 /** Who receives a notification; the producer already holds the user, so `notification` never looks people up. */

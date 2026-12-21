@@ -67,8 +67,8 @@
     "prefixes": ["minutes"]
   },
   "docViewer": {
-    "$comment": "The committee pages’ document viewer (redesign E09 T3): a meeting’s papers, the minutes’ copies and record, and the committee type’s template preview.",
-    "routes": ["/meetings", "/admin/committee-types"],
+    "$comment": "The committee pages’ document viewer (redesign E09 T3): a meeting’s papers, the minutes’ copies and record, and the committee type’s template preview; a signed extract on the resolution page (Phase 5 E06 T5).",
+    "routes": ["/meetings", "/admin/committee-types", "/resolutions"],
     "prefixes": ["docViewer"]
   },
   "minutesToRead": {
@@ -182,6 +182,11 @@
     "$comment": "Resolutions (Phase 4 E06 T10, flow AC): the committee’s register, one resolution, certified extracts and the starting number.",
     "routes": ["/committees", "/resolutions"],
     "prefixes": ["resolutions"]
+  },
+  "signatures": {
+    "$comment": "Digital signatures (Phase 5 E06 T5, flows S1–S5): the Signatures card under the minutes record, the sign dialog, the details sheet, naming a signer, cancelling, and an extract’s signature line on the resolution page.",
+    "routes": ["/meetings", "/resolutions"],
+    "prefixes": ["signatures"]
   },
   "forumMinutes": {
     "$comment": "The committee type’s Minutes tab (Phase 4 E06 T10, flow AI): how minutes are approved, when memos move on, resolution numbers and the minutes template.",

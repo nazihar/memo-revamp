@@ -540,6 +540,15 @@ export type AnalyticsSummaryResponse = {
     to: string;
 };
 
+export type AnchorView = {
+    id?: string;
+    kind?: 'TEST' | 'CUSTOMER';
+    notAfter?: string;
+    root?: boolean;
+    sha256?: string;
+    subject?: string;
+};
+
 export type AppliedResponse = {
     moved: number;
 };
@@ -885,6 +894,10 @@ export type CancelMeetingRequest = {
 
 export type CancelRequest = {
     reason?: string | null;
+};
+
+export type CancelSignatureRequest = {
+    reason: string;
 };
 
 export type CastingRequest = {
@@ -3523,6 +3536,7 @@ export type MinutesPolicy = {
     draftWorkingDays: number;
     memoResumes: 'AT_MEETING_END' | 'ON_MINUTES_APPROVAL';
     resolutionNumbering: ResolutionNumbering;
+    signing: SigningPolicy;
     templateFileId?: string | null;
 };
 
@@ -3549,6 +3563,8 @@ export type MinutesRecordResponse = {
     current: boolean;
     failed: boolean;
     file?: MinutesRecordFile | null;
+    fullRecordSigned: boolean;
+    id: string;
     redacted: Array<MinutesRedactedItem>;
     state: string;
     version: number;
@@ -3844,6 +3860,36 @@ export type MySession = {
     userAgent?: string | null;
 };
 
+export type MySignatureItem = {
+    meetingId: string;
+    openedAt: string;
+    requestId: string;
+    role: 'CHAIR' | 'SECRETARY' | 'ISSUER';
+    slotId: string;
+    subject: SignatureSubjectView;
+};
+
+export type MySignatureView = {
+    canSign: boolean;
+    reason?: string | null;
+    slotId?: string | null;
+};
+
+export type MySignaturesPage = {
+    items: Array<MySignatureItem>;
+    nextCursor?: string | null;
+};
+
+export type MySigningCertificateView = {
+    issuer: string;
+    notAfter: string;
+    notBefore: string;
+    serial: string;
+    sha256: string;
+    subject: string;
+    test: boolean;
+};
+
 export type MyVoteLine = {
     deadlineAt?: string | null;
     form: 'MOTION' | 'CIRCULAR_RESOLUTION' | 'APPROVAL' | 'WRITTEN_CONSENT';
@@ -3858,6 +3904,10 @@ export type MyVoteLine = {
 export type MyVotesResponse = {
     items: Array<MyVoteLine>;
     nextCursor?: string | null;
+};
+
+export type NameSignerRequest = {
+    userId: string;
 };
 
 export type Named = {
@@ -4074,6 +4124,11 @@ export type OpenEditorResponse = {
     };
     scriptUrl: string;
     sessionId: string;
+};
+
+export type OpenSignatureRequest = {
+    subjectId: string;
+    subjectKind: 'MINUTES_RECORD' | 'RESOLUTION_EXTRACT';
 };
 
 export type OrgAssignment = {
@@ -5524,6 +5579,84 @@ export type ShareView = {
     id: string;
     person: Named;
     reason: string;
+};
+
+export type SignSlotRequest = {
+    expectedHeadSha256: string;
+    slotId: string;
+};
+
+export type SignatureCertificateView = {
+    issuer: string;
+    notAfter: string;
+    serial: string;
+    sha256: string;
+    subject: string;
+    test: boolean;
+};
+
+export type SignatureCheckView = {
+    at: string;
+    revision: number;
+    statuses: Array<'VALID' | 'VALID_TEST' | 'CHANGED' | 'UNTRUSTED' | 'CANNOT_CHECK'>;
+};
+
+export type SignatureHeadView = {
+    bytes: number;
+    pages: number;
+    revision: number;
+    sha256: string;
+};
+
+export type SignaturePerson = {
+    id: string;
+    name: string;
+};
+
+export type SignatureRequestView = {
+    cancelReason?: string | null;
+    closedAt?: string | null;
+    head: SignatureHeadView;
+    id: string;
+    lastCheck?: SignatureCheckView | null;
+    level: 'PADES_B_B';
+    mine: MySignatureView;
+    openedAt: string;
+    slots: Array<SignatureSlotView>;
+    state: 'OPEN' | 'COMPLETE' | 'SUPERSEDED' | 'CANCELLED';
+    subject: SignatureSubjectView;
+    supersededBy?: string | null;
+    version: number;
+};
+
+export type SignatureSlotView = {
+    certificate?: SignatureCertificateView | null;
+    error?: string | null;
+    id: string;
+    ordinal: number;
+    role: 'CHAIR' | 'SECRETARY' | 'ISSUER';
+    signedAt?: string | null;
+    signer?: SignaturePerson | null;
+    state: 'WAITING' | 'APPLYING' | 'SIGNED' | 'FAILED' | 'VOID';
+    status?: 'VALID' | 'VALID_TEST' | 'CHANGED' | 'UNTRUSTED' | 'CANNOT_CHECK';
+};
+
+export type SignatureSubjectView = {
+    id: string;
+    kind: 'MINUTES_RECORD' | 'RESOLUTION_EXTRACT';
+    label: string;
+};
+
+export type SigningPolicy = {
+    extracts: Array<'CHAIR' | 'SECRETARY' | 'ISSUER'>;
+    minutes: Array<'CHAIR' | 'SECRETARY' | 'ISSUER'>;
+};
+
+export type SigningStatusView = {
+    anchors?: Array<AnchorView>;
+    enabled?: boolean;
+    level?: 'PADES_B_B';
+    provider?: 'NONE' | 'TEST';
 };
 
 export type SimulatedPersonResponse = {
@@ -11409,6 +11542,42 @@ export type RevokeMySessionResponses = {
 
 export type RevokeMySessionResponse = RevokeMySessionResponses[keyof RevokeMySessionResponses];
 
+export type ListMySignaturesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        state?: 'WAITING' | 'APPLYING' | 'SIGNED' | 'FAILED' | 'VOID';
+        cursor?: string;
+        limit?: number;
+    };
+    url: '/api/v1/me/signatures';
+};
+
+export type ListMySignaturesResponses = {
+    /**
+     * OK
+     */
+    200: MySignaturesPage;
+};
+
+export type ListMySignaturesResponse = ListMySignaturesResponses[keyof ListMySignaturesResponses];
+
+export type GetMySigningCertificateData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/signing-certificate';
+};
+
+export type GetMySigningCertificateResponses = {
+    /**
+     * OK
+     */
+    200: MySigningCertificateView;
+};
+
+export type GetMySigningCertificateResponse = GetMySigningCertificateResponses[keyof GetMySigningCertificateResponses];
+
 export type GetMyVotesData = {
     body?: never;
     path?: never;
@@ -15608,6 +15777,205 @@ export type SuggestSearchResponses = {
 };
 
 export type SuggestSearchResponse = SuggestSearchResponses[keyof SuggestSearchResponses];
+
+export type DownloadAnchorCertificateData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/signatures/anchors/{id}/certificate';
+};
+
+export type DownloadAnchorCertificateErrors = {
+    /**
+     * No such anchor in this organisation
+     */
+    404: string;
+};
+
+export type DownloadAnchorCertificateError = DownloadAnchorCertificateErrors[keyof DownloadAnchorCertificateErrors];
+
+export type DownloadAnchorCertificateResponses = {
+    /**
+     * The certificate
+     */
+    200: string;
+};
+
+export type DownloadAnchorCertificateResponse = DownloadAnchorCertificateResponses[keyof DownloadAnchorCertificateResponses];
+
+export type ListSignatureRequestsData = {
+    body?: never;
+    path?: never;
+    query: {
+        subjectKind: 'MINUTES_RECORD' | 'RESOLUTION_EXTRACT';
+        subjectId: string;
+    };
+    url: '/api/v1/signatures/requests';
+};
+
+export type ListSignatureRequestsResponses = {
+    /**
+     * OK
+     */
+    200: Array<SignatureRequestView>;
+};
+
+export type ListSignatureRequestsResponse = ListSignatureRequestsResponses[keyof ListSignatureRequestsResponses];
+
+export type OpenSignatureRequestData = {
+    body: OpenSignatureRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/signatures/requests';
+};
+
+export type OpenSignatureRequestResponses = {
+    /**
+     * OK
+     */
+    200: SignatureRequestView;
+};
+
+export type OpenSignatureRequestResponse = OpenSignatureRequestResponses[keyof OpenSignatureRequestResponses];
+
+export type GetSignatureRequestData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/signatures/requests/{id}';
+};
+
+export type GetSignatureRequestResponses = {
+    /**
+     * OK
+     */
+    200: SignatureRequestView;
+};
+
+export type GetSignatureRequestResponse = GetSignatureRequestResponses[keyof GetSignatureRequestResponses];
+
+export type CancelSignatureRequestData = {
+    body: CancelSignatureRequest;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/signatures/requests/{id}/cancel';
+};
+
+export type CancelSignatureRequestResponses = {
+    /**
+     * OK
+     */
+    200: SignatureRequestView;
+};
+
+export type CancelSignatureRequestResponse = CancelSignatureRequestResponses[keyof CancelSignatureRequestResponses];
+
+export type CheckSignatureRequestData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/signatures/requests/{id}/check';
+};
+
+export type CheckSignatureRequestResponses = {
+    /**
+     * OK
+     */
+    200: SignatureRequestView;
+};
+
+export type CheckSignatureRequestResponse = CheckSignatureRequestResponses[keyof CheckSignatureRequestResponses];
+
+export type GetSignatureDocumentData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/signatures/requests/{id}/document';
+};
+
+export type GetSignatureDocumentResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type SignSignatureRequestData = {
+    body: SignSlotRequest;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/signatures/requests/{id}/sign';
+};
+
+export type SignSignatureRequestResponses = {
+    /**
+     * OK
+     */
+    200: SignatureRequestView;
+};
+
+export type SignSignatureRequestResponse = SignSignatureRequestResponses[keyof SignSignatureRequestResponses];
+
+export type NameSignatureSignerData = {
+    body: NameSignerRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        id: string;
+        slotId: string;
+    };
+    query?: never;
+    url: '/api/v1/signatures/requests/{id}/slots/{slotId}/signer';
+};
+
+export type NameSignatureSignerResponses = {
+    /**
+     * OK
+     */
+    200: SignatureRequestView;
+};
+
+export type NameSignatureSignerResponse = NameSignatureSignerResponses[keyof NameSignatureSignerResponses];
+
+export type SigningStatusData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/signatures/status';
+};
+
+export type SigningStatusResponses = {
+    /**
+     * OK
+     */
+    200: SigningStatusView;
+};
+
+export type SigningStatusResponse = SigningStatusResponses[keyof SigningStatusResponses];
 
 export type AnswerTaskData = {
     body: RemarkRequest;

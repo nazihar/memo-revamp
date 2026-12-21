@@ -186,7 +186,7 @@ export function newStep(body: DefinitionBody, type: StepType, name: string): Ste
   }
 }
 
-/** The step types the palette offers; `sign` is refused until Phase 5 (design E06 §5). */
+/** The step types the palette offers; `sign` is refused: signing steps are not available yet (ADR-0077). */
 export const PALETTE: StepType[] = [
   'review',
   'approve',

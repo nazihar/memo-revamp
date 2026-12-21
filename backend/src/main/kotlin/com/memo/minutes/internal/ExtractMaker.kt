@@ -13,6 +13,9 @@ import com.memo.memo.RecordPdfPart
 import com.memo.memo.RecordPdfRequest
 import com.memo.memo.RecordPdfRetry
 import com.memo.memo.RecordPdfs
+import com.memo.signature.SignatureRequests
+import com.memo.signature.SignatureSubject
+import com.memo.signature.SignatureSubjectKind
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.nio.file.Path
@@ -34,6 +37,7 @@ class ExtractMaker(
     private val evidence: ApprovalEvidence,
     private val pdfs: RecordPdfs,
     private val maker: MinutesRecordMaker,
+    private val signatures: SignatureRequests,
     private val files: Files,
     private val uploads: FileUploads,
     private val users: UserSummaries,
@@ -145,6 +149,8 @@ class ExtractMaker(
                     "retainUntil" to stored.retainUntil?.toString(),
                 ),
         )
+        // Phase 5 E06: signatures open on the made extract (signing on and the policy listing roles), in this transaction.
+        signatures.open(SignatureSubject(SignatureSubjectKind.RESOLUTION_EXTRACT, row.id))
     }
 
     private fun failed(

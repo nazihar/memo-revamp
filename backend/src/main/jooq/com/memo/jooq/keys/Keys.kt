@@ -143,6 +143,11 @@ import com.memo.jooq.tables.OrgPosition
 import com.memo.jooq.tables.OrgReportingLine
 import com.memo.jooq.tables.OrgUnit
 import com.memo.jooq.tables.SearchSaved
+import com.memo.jooq.tables.Signature
+import com.memo.jooq.tables.SignatureCheck
+import com.memo.jooq.tables.SignatureCredential
+import com.memo.jooq.tables.SignatureRequest
+import com.memo.jooq.tables.SignatureTrustAnchor
 import com.memo.jooq.tables.SystemIdempotencyKey
 import com.memo.jooq.tables.SystemInfo
 import com.memo.jooq.tables.TenancySetting
@@ -306,6 +311,11 @@ import com.memo.jooq.tables.records.OrgPositionRecord
 import com.memo.jooq.tables.records.OrgReportingLineRecord
 import com.memo.jooq.tables.records.OrgUnitRecord
 import com.memo.jooq.tables.records.SearchSavedRecord
+import com.memo.jooq.tables.records.SignatureCheckRecord
+import com.memo.jooq.tables.records.SignatureCredentialRecord
+import com.memo.jooq.tables.records.SignatureRecord
+import com.memo.jooq.tables.records.SignatureRequestRecord
+import com.memo.jooq.tables.records.SignatureTrustAnchorRecord
 import com.memo.jooq.tables.records.SystemIdempotencyKeyRecord
 import com.memo.jooq.tables.records.SystemInfoRecord
 import com.memo.jooq.tables.records.TenancySettingRecord
@@ -557,6 +567,11 @@ val ORG_UNIT_PKEY: UniqueKey<OrgUnitRecord> = Internal.createUniqueKey(OrgUnit.O
 val ORG_UNIT_TENANT_ID_ID_KEY: UniqueKey<OrgUnitRecord> = Internal.createUniqueKey(OrgUnit.ORG_UNIT, DSL.name("org_unit_tenant_id_id_key"), arrayOf(OrgUnit.ORG_UNIT.TENANT_ID, OrgUnit.ORG_UNIT.ID), true)
 val SEARCH_SAVED_PKEY: UniqueKey<SearchSavedRecord> = Internal.createUniqueKey(SearchSaved.SEARCH_SAVED, DSL.name("search_saved_pkey"), arrayOf(SearchSaved.SEARCH_SAVED.ID), true)
 val SEARCH_SAVED_TENANT_ID_ID_KEY: UniqueKey<SearchSavedRecord> = Internal.createUniqueKey(SearchSaved.SEARCH_SAVED, DSL.name("search_saved_tenant_id_id_key"), arrayOf(SearchSaved.SEARCH_SAVED.TENANT_ID, SearchSaved.SEARCH_SAVED.ID), true)
+val SIGNATURE_PKEY: UniqueKey<SignatureRecord> = Internal.createUniqueKey(Signature.SIGNATURE, DSL.name("signature_pkey"), arrayOf(Signature.SIGNATURE.TENANT_ID, Signature.SIGNATURE.ID), true)
+val SIGNATURE_CHECK_PKEY: UniqueKey<SignatureCheckRecord> = Internal.createUniqueKey(SignatureCheck.SIGNATURE_CHECK, DSL.name("signature_check_pkey"), arrayOf(SignatureCheck.SIGNATURE_CHECK.TENANT_ID, SignatureCheck.SIGNATURE_CHECK.ID), true)
+val SIGNATURE_CREDENTIAL_PKEY: UniqueKey<SignatureCredentialRecord> = Internal.createUniqueKey(SignatureCredential.SIGNATURE_CREDENTIAL, DSL.name("signature_credential_pkey"), arrayOf(SignatureCredential.SIGNATURE_CREDENTIAL.TENANT_ID, SignatureCredential.SIGNATURE_CREDENTIAL.ID), true)
+val SIGNATURE_REQUEST_PKEY: UniqueKey<SignatureRequestRecord> = Internal.createUniqueKey(SignatureRequest.SIGNATURE_REQUEST, DSL.name("signature_request_pkey"), arrayOf(SignatureRequest.SIGNATURE_REQUEST.TENANT_ID, SignatureRequest.SIGNATURE_REQUEST.ID), true)
+val SIGNATURE_TRUST_ANCHOR_PKEY: UniqueKey<SignatureTrustAnchorRecord> = Internal.createUniqueKey(SignatureTrustAnchor.SIGNATURE_TRUST_ANCHOR, DSL.name("signature_trust_anchor_pkey"), arrayOf(SignatureTrustAnchor.SIGNATURE_TRUST_ANCHOR.TENANT_ID, SignatureTrustAnchor.SIGNATURE_TRUST_ANCHOR.ID), true)
 val SYSTEM_IDEMPOTENCY_KEY_PKEY: UniqueKey<SystemIdempotencyKeyRecord> = Internal.createUniqueKey(SystemIdempotencyKey.SYSTEM_IDEMPOTENCY_KEY, DSL.name("system_idempotency_key_pkey"), arrayOf(SystemIdempotencyKey.SYSTEM_IDEMPOTENCY_KEY.TENANT_ID, SystemIdempotencyKey.SYSTEM_IDEMPOTENCY_KEY.OPERATION, SystemIdempotencyKey.SYSTEM_IDEMPOTENCY_KEY.KEY), true)
 val SYSTEM_INFO_PKEY: UniqueKey<SystemInfoRecord> = Internal.createUniqueKey(SystemInfo.SYSTEM_INFO, DSL.name("system_info_pkey"), arrayOf(SystemInfo.SYSTEM_INFO.ID), true)
 val TENANCY_SETTING_PKEY: UniqueKey<TenancySettingRecord> = Internal.createUniqueKey(TenancySetting.TENANCY_SETTING, DSL.name("tenancy_setting_pkey"), arrayOf(TenancySetting.TENANCY_SETTING.ID), true)
@@ -745,6 +760,10 @@ val ORG_REPORTING_LINE__ORG_REPORTING_LINE_TENANT_ID_POSITION_ID_FKEY: ForeignKe
 val ORG_REPORTING_LINE__ORG_REPORTING_LINE_TENANT_ID_REPORTS_TO_POSITION_ID_FKEY: ForeignKey<OrgReportingLineRecord, OrgPositionRecord> = Internal.createForeignKey(OrgReportingLine.ORG_REPORTING_LINE, DSL.name("org_reporting_line_tenant_id_reports_to_position_id_fkey"), arrayOf(OrgReportingLine.ORG_REPORTING_LINE.TENANT_ID, OrgReportingLine.ORG_REPORTING_LINE.REPORTS_TO_POSITION_ID), com.memo.jooq.keys.ORG_POSITION_TENANT_ID_ID_KEY, arrayOf(OrgPosition.ORG_POSITION.TENANT_ID, OrgPosition.ORG_POSITION.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val ORG_UNIT__ORG_UNIT_TENANT_ID_LEGAL_ENTITY_ID_FKEY: ForeignKey<OrgUnitRecord, OrgLegalEntityRecord> = Internal.createForeignKey(OrgUnit.ORG_UNIT, DSL.name("org_unit_tenant_id_legal_entity_id_fkey"), arrayOf(OrgUnit.ORG_UNIT.TENANT_ID, OrgUnit.ORG_UNIT.LEGAL_ENTITY_ID), com.memo.jooq.keys.ORG_LEGAL_ENTITY_TENANT_ID_ID_KEY, arrayOf(OrgLegalEntity.ORG_LEGAL_ENTITY.TENANT_ID, OrgLegalEntity.ORG_LEGAL_ENTITY.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val ORG_UNIT__ORG_UNIT_TENANT_ID_PARENT_ID_FKEY: ForeignKey<OrgUnitRecord, OrgUnitRecord> = Internal.createForeignKey(OrgUnit.ORG_UNIT, DSL.name("org_unit_tenant_id_parent_id_fkey"), arrayOf(OrgUnit.ORG_UNIT.TENANT_ID, OrgUnit.ORG_UNIT.PARENT_ID), com.memo.jooq.keys.ORG_UNIT_TENANT_ID_ID_KEY, arrayOf(OrgUnit.ORG_UNIT.TENANT_ID, OrgUnit.ORG_UNIT.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val SIGNATURE__SIGNATURE_TENANT_ID_CREDENTIAL_ID_FKEY: ForeignKey<SignatureRecord, SignatureCredentialRecord> = Internal.createForeignKey(Signature.SIGNATURE, DSL.name("signature_tenant_id_credential_id_fkey"), arrayOf(Signature.SIGNATURE.TENANT_ID, Signature.SIGNATURE.CREDENTIAL_ID), com.memo.jooq.keys.SIGNATURE_CREDENTIAL_PKEY, arrayOf(SignatureCredential.SIGNATURE_CREDENTIAL.TENANT_ID, SignatureCredential.SIGNATURE_CREDENTIAL.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val SIGNATURE__SIGNATURE_TENANT_ID_REQUEST_ID_FKEY: ForeignKey<SignatureRecord, SignatureRequestRecord> = Internal.createForeignKey(Signature.SIGNATURE, DSL.name("signature_tenant_id_request_id_fkey"), arrayOf(Signature.SIGNATURE.TENANT_ID, Signature.SIGNATURE.REQUEST_ID), com.memo.jooq.keys.SIGNATURE_REQUEST_PKEY, arrayOf(SignatureRequest.SIGNATURE_REQUEST.TENANT_ID, SignatureRequest.SIGNATURE_REQUEST.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val SIGNATURE_CHECK__SIGNATURE_CHECK_TENANT_ID_REQUEST_ID_FKEY: ForeignKey<SignatureCheckRecord, SignatureRequestRecord> = Internal.createForeignKey(SignatureCheck.SIGNATURE_CHECK, DSL.name("signature_check_tenant_id_request_id_fkey"), arrayOf(SignatureCheck.SIGNATURE_CHECK.TENANT_ID, SignatureCheck.SIGNATURE_CHECK.REQUEST_ID), com.memo.jooq.keys.SIGNATURE_REQUEST_PKEY, arrayOf(SignatureRequest.SIGNATURE_REQUEST.TENANT_ID, SignatureRequest.SIGNATURE_REQUEST.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val SIGNATURE_CREDENTIAL__SIGNATURE_CREDENTIAL_TENANT_ID_ANCHOR_ID_FKEY: ForeignKey<SignatureCredentialRecord, SignatureTrustAnchorRecord> = Internal.createForeignKey(SignatureCredential.SIGNATURE_CREDENTIAL, DSL.name("signature_credential_tenant_id_anchor_id_fkey"), arrayOf(SignatureCredential.SIGNATURE_CREDENTIAL.TENANT_ID, SignatureCredential.SIGNATURE_CREDENTIAL.ANCHOR_ID), com.memo.jooq.keys.SIGNATURE_TRUST_ANCHOR_PKEY, arrayOf(SignatureTrustAnchor.SIGNATURE_TRUST_ANCHOR.TENANT_ID, SignatureTrustAnchor.SIGNATURE_TRUST_ANCHOR.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val TENANCY_SETTING__TENANCY_SETTING_TENANT_ID_FKEY: ForeignKey<TenancySettingRecord, TenancyTenantRecord> = Internal.createForeignKey(TenancySetting.TENANCY_SETTING, DSL.name("tenancy_setting_tenant_id_fkey"), arrayOf(TenancySetting.TENANCY_SETTING.TENANT_ID), com.memo.jooq.keys.TENANCY_TENANT_PKEY, arrayOf(TenancyTenant.TENANCY_TENANT.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val TENANCY_TERM__TENANCY_TERM_TENANT_ID_FKEY: ForeignKey<TenancyTermRecord, TenancyTenantRecord> = Internal.createForeignKey(TenancyTerm.TENANCY_TERM, DSL.name("tenancy_term_tenant_id_fkey"), arrayOf(TenancyTerm.TENANCY_TERM.TENANT_ID), com.memo.jooq.keys.TENANCY_TENANT_PKEY, arrayOf(TenancyTenant.TENANCY_TENANT.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val VOTING_BALLOT__VOTING_BALLOT_TENANT_ID_VOTE_ID_FKEY: ForeignKey<VotingBallotRecord, VotingVoteRecord> = Internal.createForeignKey(VotingBallot.VOTING_BALLOT, DSL.name("voting_ballot_tenant_id_vote_id_fkey"), arrayOf(VotingBallot.VOTING_BALLOT.TENANT_ID, VotingBallot.VOTING_BALLOT.VOTE_ID), com.memo.jooq.keys.VOTING_VOTE_PKEY, arrayOf(VotingVote.VOTING_VOTE.TENANT_ID, VotingVote.VOTING_VOTE.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)

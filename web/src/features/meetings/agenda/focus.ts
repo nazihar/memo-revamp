@@ -26,12 +26,16 @@ export function neighbours(order: string[], id: string): string[] {
  * focus on the first of [candidates] (element ids) still there, else on [fallbackId]. The control that opened the
  * confirmation was in the removed row, so focus would otherwise fall to the page (Phase 4 E03 T9). Focus the person has
  * moved elsewhere meanwhile is left alone; nothing happens when the row is still there after [WAIT_FOR] (a refusal).
+ * While focus is still in the confirmation, which is closing, it waits for it to go: a server faster than the closing
+ * animation took the row away first, focus was then not lost yet, and the confirmation left it on the page once it had
+ * gone (`meeting-agenda.spec`, PR #404: the answer in 60 ms).
  */
 export function focusWhenGone(goneId: string, candidates: string[], fallbackId: string): void {
   let waited = 0
   const timer = window.setInterval(() => {
     waited += WAIT_EVERY
     if (!document.getElementById(goneId)) {
+      if (inConfirmation() && waited < WAIT_FOR) return
       window.clearInterval(timer)
       if (!focusLost()) return
       const target = [...candidates, fallbackId].map((id) => document.getElementById(id)).find((el) => el !== null)
@@ -40,4 +44,10 @@ export function focusWhenGone(goneId: string, candidates: string[], fallbackId: 
       window.clearInterval(timer)
     }
   }, WAIT_EVERY)
+}
+
+/** Whether focus is in an alert dialog or in a surface that is closing (Base UI marks it `data-ending-style`). */
+function inConfirmation(): boolean {
+  const active = document.activeElement
+  return active instanceof Element && active.closest('[role="alertdialog"], [data-ending-style]') !== null
 }

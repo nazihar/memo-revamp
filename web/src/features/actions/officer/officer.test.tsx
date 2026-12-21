@@ -1473,6 +1473,7 @@ const version = (over: Partial<ForumTypeVersionResponse> = {}): ForumTypeVersion
   meetings: {},
   minutes: {
     approval: 'AT_NEXT_MEETING',
+    signing: { minutes: ['CHAIR', 'SECRETARY'], extracts: ['ISSUER'] },
     circulationWorkingDays: 5,
     draftWorkingDays: 10,
     memoResumes: 'AT_MEETING_END',

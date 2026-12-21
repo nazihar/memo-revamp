@@ -2,7 +2,7 @@
 
 > Read at the start of every session; update at the end (see `AGENTS.md §0`). Keep this page short and current. Move history into the phase folder's `log.md`.
 
-**Last updated:** 2026-12-20 (UTC+06:00) by Claude (agent): Phase 5 working rules set (local lanes, one PR per lane); work waits for the owner's go
+**Last updated:** 2026-12-21 (UTC+06:00) by Claude (agent): Phase 5 under way since 2026-12-20; the signatures lane (E06) is done and goes in as the first lane PR
 
 ## Current position
 - **Phase 5 (board-grade governance, milestone M3) chosen by the owner on 2026-12-20. Overview approved the same day, every question as recommended; work not started, at the owner's request** (`phase-5-board-governance/overview.md`): ten epics in three lanes. Book: E01 compiler → E02 publishing and watermarked copies → E03 secure viewer → E04 annotations. Voting: E05 voting and approvals → E07 live meeting mode. Signatures: E06 (no CA). Then E08 director mode and E09 review rooms, then E10 close-out. About 1.3× Phase 4.
@@ -91,7 +91,13 @@
 - [x] Overview written (2026-12-20): ten epics (E01 book compiler; E02 publishing and watermarked copies; E03 secure viewer; E04 annotations; E05 voting and approvals; E06 digital signatures, no CA; E07 live meeting mode; E08 director mode; E09 review rooms; E10 close-out)
 - [x] Overview approved; Q1–Q4 answered as recommended (2026-12-20, #402)
 - [x] Working rules set (2026-12-20): local lanes, one pull request per lane, resume by itself after the usage limit (overview §2)
-- [ ] E01 book compiler: plan and build, **when the owner says to start**
+- [x] Started by the owner (2026-12-20, "start phase 5"). Three lanes on local branches: `phase5/book`, `phase5/voting`, `phase5/signatures` (worktrees `E:/memo-p5-*`, each with its own CodeGraph index)
+- [x] Owner's answers during the build (2026-12-20): a ballot is final once cast (E05 L2); property tests move from jqwik to Kotest property, because jqwik 1.10+'s maintainer asks AI agents not to use it (E05 L7; the 28 jqwik files converted in voting T1b, jqwik removed)
+- [x] **E06 digital signatures (no CA): done** on `phase5/signatures` (plan, T1–T6): PAdES B-B with EU DSS 6.5.2, Bouncy Castle 1.87, the certificate slot (`none` by default, `software` on dev only), signature requests for minutes records and resolution extracts, signing with step-up, validation in five statuses, screens on the minutes, resolution and committee-type pages; ADR-0077 accepted; runbook `signatures.md`. Carried to E10: the Acrobat/Edge reader check and the screen-reader pass. Signing needs ClamAV until the book lane's generated-files path lands
+- [x] E01 book compiler: done on `phase5/book` (T1–T6; ADR-0075 accepted; 1,531 pages in about 19 s; runbook `board-books.md`). Not merged yet
+- [ ] E02 publishing and watermarked copies: plan done (ADR-0078 proposed), building on `phase5/book`
+- [ ] E05 voting and approvals: T1–T4 done on `phase5/voting` (pass rules, "stays but does not vote", votes in the meeting, results into the decision); T5 secret ballot building; screens wait for the owner's board review
+- [ ] ADR numbers: 0075 (book), 0076 (voting) and 0078 (book E02) are reserved in `docs/adr/README.md` until their lanes merge
 
 ## State (web redesign, closed)
 - [x] Overview written and approved (2026-11-29, #269): eleven epics; the whole redesign before Phase 1b; gate delegated, epics in parallel; shadcn on Base UI under the unchanged CSP; "Memo & Meetings" on screen
@@ -193,8 +199,8 @@
 - [ ] Owner demo, moderated usability walkthrough, manual keyboard and screen-reader pass (carried)
 
 ## Next step
-0. Agent: **wait for the owner's go** (2026-12-20: "dont start work yet"). Then the E01 book compiler plan (research R1, ADR-BOOK) and the first lanes (book, voting, signatures), each built locally on its own branch under the Phase 5 working rules (overview §2). Web redesign and Phase 4 closed; `master` and dev green at 95fe2242.
-1. Owner: **say when Phase 5 starts.** The overview is approved (#402).
+0. Agent: Phase 5 lanes (overview §2 working rules). Book: E02 watermarked copies, then E03 viewer and E04 annotations (boards first). Voting: E05 T5–T7, then the boards for T8–T9, then E07. Signatures: merged as the first lane PR; at the book lane's merge, switch `signature-apply` to the generated-files path. Then E08 and E09, then E10.
+1. Owner: the board reviews for E03, E04, E05 (voting screens) and E08 when they are drawn.
 2. Owner, in person when convenient: the items under Waiting for human (the demos, the builder walkthrough, the screen-reader passes, the calendar run).
 3. Follow-ups (both retrospectives, "Carried"): `AuditPerformanceIT`, `NotificationPerformanceIT`, the full-signature ClamAV corpus nightly, sample bodies for the remaining mutating matrix cells, upstream clean-ups (`apk upgrade` lines, Spring Session licence exceptions, Guava pin), Spring Boot 4.2 GA; from Phase 2: the step ordinal after a recusal (retrospective), a sweep for timers dropped after their retry limit, a warning level for validation, saved simulation scenarios, React Flow 13, the web suite's timeouts under load; from 2026-11-17: `MemoPerformanceIT`'s inbox budget (300 ms p95) missed twice on CI runners (434 and 363 ms; reruns passed); `SearchPerformanceIT`'s generator timed out once more on CI (#153, the 8-minute limit, in the foreign-key check on `memo` during the `search_note` insert; the plans on record look normal, so the cause is not known); and the backend and migrate job limits to re-measure under load now that the module model is gone; from 2026-11-28: the nightly's Gatling and PIT jobs sometimes fail when Gradle does "not resolve dependency lock state" (an intermittent download failure); from 2026-12-06 (redesign E05, backend gaps): the closing remark is not stored and who closed a memo is not recorded, `MemoView` has no exact `changedSinceReturn`, the search index does not carry a correction's reason (posted as the correction's last paragraph), declared interests lack time, "stood aside" and reason, co-authors lack position; the Inbox's visual baselines are re-rendered (E04 T14), and the patterns gallery's density failures and the memo type form's baseline are fixed (E07 T12); from 2026-12-06 (redesign E07 T12): no failed email in the demo seed (the Overview's and Email's Failed lines show only on a stack where mail failed), no visual baselines for the admin pages other than the memo type's Form tab and the import batch, and axe's `target-size` counts a field partly under the sticky top bar as small (check axe with the field clear of the bar).
 

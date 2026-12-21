@@ -336,6 +336,7 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
       'actions',
       'actionLinks',
       'decisions',
+      'signatures',
       'actionsOfficer',
     ])
     // Times: the meeting's clock and the reader's own, with the city; in About this meeting, the day and the times.

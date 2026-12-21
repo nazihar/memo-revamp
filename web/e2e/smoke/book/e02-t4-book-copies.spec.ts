@@ -56,7 +56,9 @@ test.describe('the readers’ copies at 1440 px (E02 T4)', () => {
       timeout: 30_000,
     })
     await expect(page).toHaveURL(/[?&]copy=/)
-    await expect(mine.getByRole('button', { name: /download|print/i })).toHaveCount(0)
+    // The meeting's policy is PRINT (E03 T6): Print on one's own current copy, never Download.
+    await expect(mine.getByRole('button', { name: 'Print', exact: true })).toBeVisible()
+    await expect(mine.getByRole('button', { name: /download/i })).toHaveCount(0)
     await assertNoA11yViolations(page)
     // The first Escape closes the Bookmarks panel beside the pages (E03 T5), the second the viewer.
     await page.keyboard.press('Escape')

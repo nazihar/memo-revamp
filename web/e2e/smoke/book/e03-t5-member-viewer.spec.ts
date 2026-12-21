@@ -93,7 +93,9 @@ test.describe('a member’s board book at 1440 px (E03 T5)', () => {
     await expect(bookmarks.getByRole('button', { name: /^[\d.]+\. Liquidity plan \d+$/ })).toHaveText(
       new RegExp(`${firstPage}$`), // eslint-disable-line security/detect-non-literal-regexp -- a number
     )
-    await expect(viewer.getByRole('button', { name: /download|print/i })).toHaveCount(0)
+    // The meeting's policy is PRINT (E03 T6): Print on the current copy, never Download.
+    await expect(viewer.getByRole('button', { name: 'Print', exact: true })).toBeVisible()
+    await expect(viewer.getByRole('button', { name: /download/i })).toHaveCount(0)
     await assertNoA11yViolations(page)
     await viewer.getByRole('button', { name: 'Back to the meeting' }).click()
     await expect(viewer).toBeHidden()

@@ -131,3 +131,131 @@ export function policyLine(members: 'READ_ONLY' | 'PRINT' | 'PRINT_AND_DOWNLOAD'
 export function issuedOn(intl: IntlShape, issuedAt: string | undefined): string {
   return issuedAt ? intl.formatDate(issuedAt, { day: 'numeric', month: 'short', year: 'numeric' }) : ''
 }
+
+/** Search in the reader's book (Phase 5 E03 T6, board B3). */
+export const bs = defineMessages({
+  title: { id: 'docViewer.book.search', defaultMessage: 'Search' },
+  label: { id: 'docViewer.book.search.label', defaultMessage: 'Search this book' },
+  placeholder: { id: 'docViewer.book.search.placeholder', defaultMessage: 'Words or a number' },
+  go: { id: 'docViewer.book.search.go', defaultMessage: 'Search' },
+  searching: { id: 'docViewer.book.search.searching', defaultMessage: 'Searching…' },
+  narrow: { id: 'docViewer.book.search.narrow', defaultMessage: 'Add words to narrow the search.' },
+  noneMore: {
+    id: 'docViewer.book.search.noneMore',
+    defaultMessage:
+      'Search looks only at the words in your copy. Words inside pictures, such as scanned pages, may not be found.',
+  },
+  keys: { id: 'docViewer.book.search.keys', defaultMessage: 'F or Ctrl+F opens Search; Escape closes it.' },
+  list: { id: 'docViewer.book.search.list', defaultMessage: 'Results' },
+  length: { id: 'docViewer.book.search.length', defaultMessage: 'Type 2 to 100 characters.' },
+  tooMany: {
+    id: 'docViewer.book.search.tooMany',
+    defaultMessage: 'You have searched this book many times in the last minute. Try again in a minute.',
+  },
+  failed: { id: 'docViewer.book.search.failed', defaultMessage: 'The search did not work. Try again.' },
+})
+
+export const bsv = defineMessages<{
+  results: { count: number }
+  first: { count: number }
+  none: { q: string }
+}>({
+  results: {
+    id: 'docViewer.book.search.results',
+    defaultMessage: '{count, plural, one {# result} other {# results}}',
+  },
+  first: {
+    id: 'docViewer.book.search.first',
+    defaultMessage: 'Showing the first {count, plural, one {# result} other {# results}}',
+  },
+  none: { id: 'docViewer.book.search.none', defaultMessage: 'No results for “{q}”.' },
+})
+
+/** Print and download from the reader's book (Phase 5 E03 T6, board B4). */
+export const bp = defineMessages({
+  print: { id: 'docViewer.book.print', defaultMessage: 'Print' },
+  title: { id: 'docViewer.book.print.title', defaultMessage: 'Print from your book' },
+  what: { id: 'docViewer.book.print.what', defaultMessage: 'What to print' },
+  thisItem: { id: 'docViewer.book.print.thisItem', defaultMessage: 'This item' },
+  pages: { id: 'docViewer.book.print.pages', defaultMessage: 'Pages' },
+  fromPage: { id: 'docViewer.book.print.fromPage', defaultMessage: 'From page' },
+  toPage: { id: 'docViewer.book.print.toPage', defaultMessage: 'To page' },
+  to: { id: 'docViewer.book.print.to', defaultMessage: 'to' },
+  whole: { id: 'docViewer.book.print.whole', defaultMessage: 'The whole book' },
+  recorded: {
+    id: 'docViewer.book.print.recorded',
+    defaultMessage: 'Your name is printed on every page. Printing is recorded.',
+  },
+  recordedMore: {
+    id: 'docViewer.book.print.recordedMore',
+    defaultMessage: 'The record keeps which pages you printed and when, not the paper itself.',
+  },
+  atMost: {
+    id: 'docViewer.book.print.atMost',
+    defaultMessage: 'At most 300 pages at a time. The pages are prepared here, then your browser’s print dialog opens.',
+  },
+  tooMany: {
+    id: 'docViewer.book.print.tooMany',
+    defaultMessage: 'You have printed from this book 20 times in the last hour. Try again later.',
+  },
+  refused: { id: 'docViewer.book.print.refused', defaultMessage: 'Printing is turned off for this book.' },
+  preparingTitle: { id: 'docViewer.book.print.preparingTitle', defaultMessage: 'Preparing to print' },
+  progress: { id: 'docViewer.book.print.progress', defaultMessage: 'Pages prepared' },
+  preparingMore: {
+    id: 'docViewer.book.print.preparingMore',
+    defaultMessage:
+      'Then your browser’s print dialog opens. When it closes, the prepared pages are removed from this page.',
+  },
+  drawFailed: {
+    id: 'docViewer.book.print.drawFailed',
+    defaultMessage: 'The pages could not be prepared. Your print was recorded; try again.',
+  },
+  notAllowedTitle: { id: 'docViewer.book.print.notAllowed.title', defaultMessage: 'This book cannot be printed' },
+  notAllowedMore: {
+    id: 'docViewer.book.print.notAllowed.more',
+    defaultMessage: 'Your name is on every page of your copy, and opening it is recorded.',
+  },
+  earlierTitle: { id: 'docViewer.book.print.earlier.title', defaultMessage: 'This version cannot be printed' },
+  usePrint: {
+    id: 'docViewer.book.print.usePrint',
+    defaultMessage: 'To print from your book, use Print in the book viewer. Each print is recorded.',
+  },
+  download: { id: 'docViewer.book.download', defaultMessage: 'Download' },
+})
+
+export const bpv = defineMessages<{
+  thisItemTitled: { number: string; title: string; from: number; to: number; count: number }
+  thisItemPlain: { number: string; from: number; to: number; count: number }
+  pageCount: { count: number }
+  range: { pages: number }
+  preparing: { done: number; total: number }
+  item: { number: string }
+  pagesFromTo: { from: number; to: number }
+  notAllowed: { committee: string }
+  downloading: { file: string }
+}>({
+  thisItemTitled: {
+    id: 'docViewer.book.print.thisItemTitled',
+    defaultMessage: 'Item {number} · {title}: pages {from}–{to} ({count, plural, one {# page} other {# pages}})',
+  },
+  thisItemPlain: {
+    id: 'docViewer.book.print.thisItemPlain',
+    defaultMessage: 'Item {number}: pages {from}–{to} ({count, plural, one {# page} other {# pages}})',
+  },
+  pageCount: { id: 'docViewer.book.print.pageCount', defaultMessage: '{count, plural, one {# page} other {# pages}}' },
+  range: {
+    id: 'docViewer.book.print.range',
+    defaultMessage: 'Give pages from 1 to {pages}, at most 300 at a time.',
+  },
+  preparing: {
+    id: 'docViewer.book.print.preparing',
+    defaultMessage: 'Preparing {done} of {total, plural, one {# page} other {# pages}}',
+  },
+  item: { id: 'docViewer.book.print.item', defaultMessage: 'Item {number}' },
+  pagesFromTo: { id: 'docViewer.book.print.pagesFromTo', defaultMessage: 'Pages {from}–{to}' },
+  notAllowed: { id: 'docViewer.book.print.notAllowed', defaultMessage: 'Printing is turned off for the {committee}.' },
+  downloading: {
+    id: 'docViewer.book.download.downloading',
+    defaultMessage: 'Downloading {file}. The download is recorded.',
+  },
+})

@@ -25,6 +25,7 @@ import { MY_COPY } from './search'
 function bookCopy(meetingId: string, detail: CopyDetailResponse): BookCopy | undefined {
   if (!detail.copyId) return undefined
   return {
+    meetingId,
     copyId: detail.copyId,
     revision: detail.revision ?? 0,
     pages: detail.pages ?? 0,
@@ -170,6 +171,7 @@ export default function MyBook({ meeting }: { meeting: MeetingResponse }) {
   return (
     <BookViewer
       meeting={meetingName(meeting)}
+      committee={meeting.forumName}
       view={view}
       versions={versionsOf(data)}
       newer={newer}

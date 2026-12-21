@@ -26,7 +26,7 @@ export function useZoomKeys(scale: number, setZoom: (zoom: Zoom) => void): void 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return
-      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
+      if (typing(event.target)) return
       if (event.key === '+' || event.key === '=') setZoom(zoomIn(scale))
       else if (event.key === '-' || event.key === '−') setZoom(zoomOut(scale))
       else if (event.key === '0') setZoom('fit')
@@ -38,4 +38,14 @@ export function useZoomKeys(scale: number, setZoom: (zoom: Zoom) => void): void 
       document.removeEventListener('keydown', onKey, true)
     }
   }, [scale, setZoom])
+}
+
+/** Whether a key went to a field that uses it (the search, a page number): the viewer's keys leave it alone. */
+export function typing(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement ||
+    (target instanceof HTMLElement && target.isContentEditable)
+  )
 }

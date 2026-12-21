@@ -45567,6 +45567,42 @@
       "value": "]"
     }
   ],
+  "docViewer.book.download": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿẇƞŀǿǿȧȧḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.download.downloading": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿẇƞŀǿǿȧȧḓīƞɠ "
+    },
+    {
+      "type": 1,
+      "value": "file"
+    },
+    {
+      "type": 0,
+      "value": ". Ŧħḗḗ ḓǿǿẇƞŀǿǿȧȧḓ īş řḗḗƈǿǿřḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "docViewer.book.earlier": [
     {
       "type": 0,
@@ -46199,6 +46235,646 @@
       "value": "]"
     }
   ],
+  "docViewer.book.print": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥřīƞŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.atMost": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧŧ ḿǿǿşŧ 300 ƥȧȧɠḗḗş ȧȧŧ ȧȧ ŧīḿḗḗ. Ŧħḗḗ ƥȧȧɠḗḗş ȧȧřḗḗ ƥřḗḗƥȧȧřḗḗḓ ħḗḗřḗḗ, ŧħḗḗƞ ẏǿǿŭŭř ƀřǿǿẇşḗḗř’ş ƥřīƞŧ ḓīȧȧŀǿǿɠ ǿǿƥḗḗƞş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.drawFailed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƥȧȧɠḗḗş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ƥřḗḗƥȧȧřḗḗḓ. Ẏǿǿŭŭř ƥřīƞŧ ẇȧȧş řḗḗƈǿǿřḓḗḗḓ; ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.earlier.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş ṽḗḗřşīǿǿƞ ƈȧȧƞƞǿǿŧ ƀḗḗ ƥřīƞŧḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.fromPage": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒřǿǿḿ ƥȧȧɠḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.item": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧḗḗḿ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.notAllowed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥřīƞŧīƞɠ īş ŧŭŭřƞḗḗḓ ǿǿƒƒ ƒǿǿř ŧħḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.notAllowed.more": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ƞȧȧḿḗḗ īş ǿǿƞ ḗḗṽḗḗřẏ ƥȧȧɠḗḗ ǿǿƒ ẏǿǿŭŭř ƈǿǿƥẏ, ȧȧƞḓ ǿǿƥḗḗƞīƞɠ īŧ īş řḗḗƈǿǿřḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.notAllowed.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş ƀǿǿǿǿķ ƈȧȧƞƞǿǿŧ ƀḗḗ ƥřīƞŧḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.pageCount": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥȧȧɠḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥȧȧɠḗḗş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.pages": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥȧȧɠḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.pagesFromTo": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥȧȧɠḗḗş "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": "–"
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.preparing": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥřḗḗƥȧȧřīƞɠ "
+    },
+    {
+      "type": 1,
+      "value": "done"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƒ "
+    },
+    {
+      "type": 6,
+      "value": "total",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥȧȧɠḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥȧȧɠḗḗş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.preparingMore": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗƞ ẏǿǿŭŭř ƀřǿǿẇşḗḗř’ş ƥřīƞŧ ḓīȧȧŀǿǿɠ ǿǿƥḗḗƞş. Ẇħḗḗƞ īŧ ƈŀǿǿşḗḗş, ŧħḗḗ ƥřḗḗƥȧȧřḗḗḓ ƥȧȧɠḗḗş ȧȧřḗḗ řḗḗḿǿǿṽḗḗḓ ƒřǿǿḿ ŧħīş ƥȧȧɠḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.preparingTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥřḗḗƥȧȧřīƞɠ ŧǿǿ ƥřīƞŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.progress": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥȧȧɠḗḗş ƥřḗḗƥȧȧřḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.range": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɠīṽḗḗ ƥȧȧɠḗḗş ƒřǿǿḿ 1 ŧǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "pages"
+    },
+    {
+      "type": 0,
+      "value": ", ȧȧŧ ḿǿǿşŧ 300 ȧȧŧ ȧȧ ŧīḿḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.recorded": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ƞȧȧḿḗḗ īş ƥřīƞŧḗḗḓ ǿǿƞ ḗḗṽḗḗřẏ ƥȧȧɠḗḗ. Ƥřīƞŧīƞɠ īş řḗḗƈǿǿřḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.recordedMore": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ řḗḗƈǿǿřḓ ķḗḗḗḗƥş ẇħīƈħ ƥȧȧɠḗḗş ẏǿǿŭŭ ƥřīƞŧḗḗḓ ȧȧƞḓ ẇħḗḗƞ, ƞǿǿŧ ŧħḗḗ ƥȧȧƥḗḗř īŧşḗḗŀƒ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.refused": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥřīƞŧīƞɠ īş ŧŭŭřƞḗḗḓ ǿǿƒƒ ƒǿǿř ŧħīş ƀǿǿǿǿķ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.thisItem": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş īŧḗḗḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.thisItemPlain": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧḗḗḿ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ": ƥȧȧɠḗḗş "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": "–"
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥȧȧɠḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥȧȧɠḗḗş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.thisItemTitled": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧḗḗḿ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": ": ƥȧȧɠḗḗş "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": "–"
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥȧȧɠḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥȧȧɠḗḗş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥřīƞŧ ƒřǿǿḿ ẏǿǿŭŭř ƀǿǿǿǿķ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.to": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ŧǿǿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.toPage": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧǿǿ ƥȧȧɠḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.tooMany": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ħȧȧṽḗḗ ƥřīƞŧḗḗḓ ƒřǿǿḿ ŧħīş ƀǿǿǿǿķ 20 ŧīḿḗḗş īƞ ŧħḗḗ ŀȧȧşŧ ħǿǿŭŭř. Ŧřẏ ȧȧɠȧȧīƞ ŀȧȧŧḗḗř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.usePrint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧǿǿ ƥřīƞŧ ƒřǿǿḿ ẏǿǿŭŭř ƀǿǿǿǿķ, ŭŭşḗḗ Ƥřīƞŧ īƞ ŧħḗḗ ƀǿǿǿǿķ ṽīḗḗẇḗḗř. Ḗȧȧƈħ ƥřīƞŧ īş řḗḗƈǿǿřḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.what": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ŧǿǿ ƥřīƞŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.whole": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ẇħǿǿŀḗḗ ƀǿǿǿǿķ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "docViewer.book.readFailed": [
     {
       "type": 0,
@@ -46207,6 +46883,280 @@
     {
       "type": 0,
       "value": "Ẏǿǿŭŭř ƀǿǿǿǿķ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ řḗḗȧȧḓ. Ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.search": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.search.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ şḗḗȧȧřƈħ ḓīḓ ƞǿǿŧ ẇǿǿřķ. Ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.search.first": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħǿǿẇīƞɠ ŧħḗḗ ƒīřşŧ "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " řḗḗşŭŭŀŧ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " řḗḗşŭŭŀŧş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.search.go": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.search.keys": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒ ǿǿř Ƈŧřŀ+Ƒ ǿǿƥḗḗƞş Şḗḗȧȧřƈħ; Ḗşƈȧȧƥḗḗ ƈŀǿǿşḗḗş īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.search.label": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ ŧħīş ƀǿǿǿǿķ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.search.length": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧẏƥḗḗ 2 ŧǿǿ 100 ƈħȧȧřȧȧƈŧḗḗřş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.search.list": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗşŭŭŀŧş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.search.narrow": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ ẇǿǿřḓş ŧǿǿ ƞȧȧřřǿǿẇ ŧħḗḗ şḗḗȧȧřƈħ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.search.none": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ řḗḗşŭŭŀŧş ƒǿǿř “"
+    },
+    {
+      "type": 1,
+      "value": "q"
+    },
+    {
+      "type": 0,
+      "value": "”."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.search.noneMore": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ ŀǿǿǿǿķş ǿǿƞŀẏ ȧȧŧ ŧħḗḗ ẇǿǿřḓş īƞ ẏǿǿŭŭř ƈǿǿƥẏ. Ẇǿǿřḓş īƞşīḓḗḗ ƥīƈŧŭŭřḗḗş, şŭŭƈħ ȧȧş şƈȧȧƞƞḗḗḓ ƥȧȧɠḗḗş, ḿȧȧẏ ƞǿǿŧ ƀḗḗ ƒǿǿŭŭƞḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.search.placeholder": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇǿǿřḓş ǿǿř ȧȧ ƞŭŭḿƀḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.search.results": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " řḗḗşŭŭŀŧ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " řḗḗşŭŭŀŧş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.search.searching": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħīƞɠ…"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.search.tooMany": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ħȧȧṽḗḗ şḗḗȧȧřƈħḗḗḓ ŧħīş ƀǿǿǿǿķ ḿȧȧƞẏ ŧīḿḗḗş īƞ ŧħḗḗ ŀȧȧşŧ ḿīƞŭŭŧḗḗ. Ŧřẏ ȧȧɠȧȧīƞ īƞ ȧȧ ḿīƞŭŭŧḗḗ."
     },
     {
       "type": 0,

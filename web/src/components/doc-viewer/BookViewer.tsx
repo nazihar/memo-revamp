@@ -3,6 +3,7 @@ import {
   BookOpen,
   ChevronDown,
   Clock,
+  Download,
   FileDiff,
   History,
   Info,
@@ -10,11 +11,29 @@ import {
   Lock,
   Minus,
   Plus,
+  Printer,
+  Search,
   Timer,
 } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useIntl } from 'react-intl'
+import { useMutation } from '@tanstack/react-query'
+import { printBookCopyMutation } from '@/api/generated/@tanstack/react-query.gen'
+import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
+import type { Refusal } from '@/components/ui/form'
+import { ToastContext } from '@/components/ui/toast-context'
 import { Dialog } from '@/components/ui/dialog'
 import {
   DropdownMenu,
@@ -29,15 +48,30 @@ import { bkv } from '@/features/meetings/page/book-messages'
 import { placeOf, type BookPlace } from '@/features/meetings/page/my-book'
 import type { BookPanelName } from '@/features/meetings/page/search'
 import { useTerms } from '@/features/terms/terms'
+import { newIdempotencyKey } from '@/lib/idempotency'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
-import { bv, bvv, issuedOn } from './book-viewer-messages'
+import { NotPrintableDialog, PreparingDialog, PrintDialog, PrintOut, type PrintRange } from './book-print'
+import { SearchPanel } from './book-search'
+import {
+  BOOK_PRINTING,
+  downloadName,
+  downloadUrl,
+  emptyPrint,
+  itemAt,
+  markable,
+  NO_SEARCH,
+  preparePages,
+  type BookSearch,
+} from './book-tools'
+import { bp, bpv, bs, bv, bvv, issuedOn } from './book-viewer-messages'
 import { AboutPanel, BookmarksPanel, ChangesPanel, PanelFrame, type BookCopy, type Members } from './book-viewer-panels'
 import { dv, dvPage, wordsOf } from './doc-viewer-messages'
 import type { OutlineEntry } from './DocOutline'
 import type { GoTo } from './DocPages'
 import { useIdle } from './use-idle'
-import { useZoomKeys, zoomIn, zoomOut, ZOOM_MAX, ZOOM_MIN, type Zoom } from './zoom'
+import { fold } from './search-marks'
+import { typing, useZoomKeys, zoomIn, zoomOut, ZOOM_MAX, ZOOM_MIN, type Zoom } from './zoom'
 
 export type { BookCopy } from './book-viewer-panels'
 
@@ -64,6 +98,8 @@ export type BookView =
 export interface BookViewerProps {
   /** The meeting's name for the title ("MCC 12/2026"). */
   meeting: string
+  /** The committee's name, for "Printing is turned off for the {committee}." */
+  committee: string
   view: BookView
   /** The versions menu: the reader's current copy and the earlier ones still served, newest first. */
   versions: BookVersion[]
@@ -89,6 +125,15 @@ export interface BookViewerProps {
 
 type Panel = BookPanelName | 'none'
 
+/** The print dialogs over the viewer: Print from your book, or "This book cannot be printed". */
+type PrintStep = 'none' | 'print' | 'notAllowed'
+
+/** The HTTP status a failed read or draw carried, if it had one (PDF.js's errors and the API's problems). */
+function statusIn(error: unknown): number | undefined {
+  const status = (error as { status?: unknown } | null)?.status
+  return typeof status === 'number' ? status : undefined
+}
+
 /**
  * The reader's board book viewer (Phase 5 E03 T5, boards B2 and B5): the whole window, as the document viewer, on the
  * reader's own watermarked copy.
@@ -101,9 +146,14 @@ type Panel = BookPanelName | 'none'
  * - After [idleMinutes] without input (or the tab hidden that long) the book is closed: PDF.js's document destroyed,
  *   its canvases and text layers gone ("The book was closed after 15 minutes without use.", Open it again).
  * - No longer available, being prepared, signed out and a failed read in words; nothing of the book stays on screen.
+ * - Search (E03 T6, board B3): a panel of its own; F or Ctrl+F opens it; a result moves the pages there and the words
+ *   are marked on the pages.
+ * - Print and Download by the meeting's policy, on the reader's current copy only (board B4): Print records the print,
+ *   draws the pages into a print-only container, opens the browser's print dialog and empties the container. Ctrl+P
+ *   opens Print, or says the book cannot be printed. The browser's own print never prints the pages (`book-print.css`).
  */
 export function BookViewer(props: BookViewerProps) {
-  const { meeting, view, versions, newer, currentRevision, members, idleMinutes, at, onClose } = props
+  const { meeting, committee, view, versions, newer, currentRevision, members, idleMinutes, at, onClose } = props
   const intl = useIntl()
   const phone = usePhone()
   const terms = useTerms()
@@ -129,15 +179,52 @@ export function BookViewer(props: BookViewerProps) {
     setOutline({ entries, goTo })
   }, [])
   const jumpTo = useRef<((page: number) => void) | undefined>(undefined)
+  const toast = useContext(ToastContext)
 
-  // A new copy opens afresh: its own pages, outline and place.
+  // Search (E03 T6): what was asked and found, kept while the copy is open; the words marked while it is shown.
+  const [search, setSearch] = useState<BookSearch>(NO_SEARCH)
+  const [marking, setMarking] = useState(false)
+  const searchInput = useRef<HTMLInputElement>(null)
+  const marked = markable(search)
+  const marks = useMemo(() => (marking && marked ? fold(marked) : undefined), [marking, marked])
+
+  // Print (E03 T6): the dialogs, the pages being prepared, and where they are drawn.
+  const [printStep, setPrintStep] = useState<PrintStep>('none')
+  const [preparing, setPreparing] = useState<{ label: string; done: number; total: number }>()
+  const draw = useRef<((page: number) => Promise<string>) | undefined>(undefined)
+  const printOut = useRef<HTMLDivElement>(null)
+  const stopPreparing = useRef<AbortController | undefined>(undefined)
+  const finishPrint = useRef<(() => void) | undefined>(undefined)
+  const recordPrint = useMutation(printBookCopyMutation())
+  const mayPrint = Boolean(copy?.current) && members !== 'READ_ONLY'
+  const mayDownload = Boolean(copy?.current) && members === 'PRINT_AND_DOWNLOAD'
+  // A dialog over the viewer has the keys (Escape, F, Ctrl+P) while it is open.
+  const covered = printStep !== 'none' || preparing !== undefined
+  const coveredNow = useRef(covered)
+  useEffect(() => {
+    coveredNow.current = covered
+  })
+
+  // A new copy opens afresh: its own pages, outline, place and search; nothing of a print is kept.
   const copyId = copy?.copyId
   const [seenCopy, setSeenCopy] = useState(copyId)
   if (seenCopy !== copyId) {
     setSeenCopy(copyId)
     setShownAt(undefined)
     setOutline(undefined)
+    setSearch(NO_SEARCH)
+    setMarking(false)
+    setPrintStep('none')
+    setPreparing(undefined)
   }
+  useEffect(
+    () => () => {
+      stopPreparing.current?.abort()
+      finishPrint.current?.()
+      emptyPrint(printOut.current)
+    },
+    [copyId],
+  )
 
   // The place asked for: the first page DocPages shows, then each new place asked while it is open.
   const latestCopy = useRef(copy)
@@ -163,30 +250,56 @@ export function BookViewer(props: BookViewerProps) {
   const toPages = () => {
     column.current?.focus()
   }
-  const closePanel = () => {
+  // The reader closed the panel: the search's marks go with the Search panel (its results stay for next time).
+  const hidePanel = () => {
     setPanel('none')
+    setMarking(false)
+  }
+  const closePanel = () => {
+    hidePanel()
     if (phone) toPages()
   }
   const toggle = (which: BookPanelName) => {
-    setPanel((open) => (open === which ? 'none' : which))
+    if (panel === which) {
+      hidePanel()
+      return
+    }
+    setPanel(which)
+    setMarking(which === 'search')
   }
   const goPage = (page: number) => {
     jumpTo.current?.(page)
     if (phone) setPanel('none')
     toPages()
   }
+  // F or Ctrl+F: the Search panel, its field focused (and its words selected when it was open already).
+  const openSearch = () => {
+    setPanel('search')
+    setMarking(true)
+    searchInput.current?.focus()
+    searchInput.current?.select()
+  }
+  // Ctrl+P: Print when the copy may be printed, else why not.
+  const askPrint = () => {
+    setPrintStep(mayPrint ? 'print' : 'notAllowed')
+  }
+  const keysTo = useRef({ openSearch, askPrint })
+  useEffect(() => {
+    keysTo.current = { openSearch, askPrint }
+  })
 
-  // Escape closes the open panel before it closes the viewer (not while a menu has it).
+  // Escape closes the open panel before it closes the viewer (not while a menu or a dialog over it has it).
   const panelOpen = reading && panel !== 'none'
   useEffect(() => {
     if (!panelOpen) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
+      if (event.key !== 'Escape' || coveredNow.current) return
       const active = document.activeElement
       if (active instanceof Element && active.closest('[role="menu"]')) return
       event.preventDefault()
       event.stopPropagation()
       setPanel('none')
+      setMarking(false)
       column.current?.focus()
     }
     window.addEventListener('keydown', onKey, true)
@@ -194,6 +307,120 @@ export function BookViewer(props: BookViewerProps) {
       window.removeEventListener('keydown', onKey, true)
     }
   }, [panelOpen])
+
+  // The viewer's keys while a copy is open: Ctrl+P (or ⌘P) and F or Ctrl+F (or ⌘F); in the capture phase, before the
+  // browser's own print and find.
+  useEffect(() => {
+    if (!reading) return
+    const onKey = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase()
+      const command = (event.ctrlKey || event.metaKey) && !event.altKey
+      if (command && key === 'p') {
+        event.preventDefault()
+        event.stopPropagation()
+        if (!coveredNow.current) keysTo.current.askPrint()
+        return
+      }
+      if (key !== 'f' || coveredNow.current) return
+      const plain = !event.ctrlKey && !event.metaKey && !event.altKey
+      if (!command && !(plain && !typing(event.target))) return
+      const active = document.activeElement
+      if (plain && active instanceof Element && active.closest('[role="menu"]')) return
+      event.preventDefault()
+      event.stopPropagation()
+      keysTo.current.openSearch()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      window.removeEventListener('keydown', onKey, true)
+    }
+  }, [reading])
+
+  // Print: recorded first (the server's 201), then the pages drawn into the print-only container with their progress,
+  // then the browser's print dialog; the container is emptied when it closes (or the reader's next input).
+  const onPrint = async (range: PrintRange): Promise<Refusal | undefined> => {
+    if (!copy) return undefined
+    try {
+      await recordPrint.mutateAsync({
+        path: { meetingId: copy.meetingId, copyId: copy.copyId },
+        headers: { 'Idempotency-Key': newIdempotencyKey() },
+        body: { from: range.from, to: range.to },
+      })
+    } catch (error) {
+      const status = isProblem(error) ? error.status : undefined
+      if (status === 429) return intl.formatMessage(bp.tooMany)
+      if (status === 403) return intl.formatMessage(bp.refused)
+      if (status === 422) return intl.formatMessage(bpv.range, { pages: copy.pages })
+      if (status === 401 || status === 404) {
+        setPrintStep('none')
+        props.onTrouble(status)
+        return undefined
+      }
+      throw error
+    }
+    setPrintStep('none')
+    void preparePrint(range)
+    return undefined
+  }
+  const preparePrint = async (range: PrintRange) => {
+    const out = printOut.current
+    const drawPage = draw.current
+    if (!out || !drawPage) return
+    const stop = new AbortController()
+    stopPreparing.current = stop
+    const total = range.to - range.from + 1
+    setPreparing({ label: range.label, done: 0, total })
+    let ready: boolean
+    try {
+      ready = await preparePages(out, drawPage, range, stop.signal, (done) => {
+        setPreparing((was) => (was ? { ...was, done } : was))
+      })
+    } catch (error) {
+      setPreparing(undefined)
+      const status = statusIn(error)
+      if (status === 401 || status === 403 || status === 404) props.onTrouble(status)
+      else toast?.show(intl.formatMessage(bp.drawFailed), 'error')
+      return
+    }
+    if (!ready || stop.signal.aborted) return
+    const html = out.ownerDocument.documentElement
+    html.classList.add(BOOK_PRINTING)
+    const finish = () => {
+      emptyPrint(out)
+      window.removeEventListener('afterprint', finish)
+      window.removeEventListener('pointerdown', finish, true)
+      window.removeEventListener('keydown', finish, true)
+      if (finishPrint.current === finish) finishPrint.current = undefined
+    }
+    finishPrint.current = finish
+    window.addEventListener('afterprint', finish)
+    window.print()
+    setPreparing(undefined)
+    // A browser whose print() does not wait for its dialog (and says nothing after it): the reader's next input.
+    if (finishPrint.current === finish) {
+      window.addEventListener('pointerdown', finish, true)
+      window.addEventListener('keydown', finish, true)
+    }
+  }
+  const cancelPreparing = () => {
+    stopPreparing.current?.abort()
+    setPreparing(undefined)
+    emptyPrint(printOut.current)
+  }
+
+  // Download (PRINT_AND_DOWNLOAD, current copy): the server's attachment, recorded before it streams.
+  const download = () => {
+    if (!copy) return
+    const name = downloadName(copy.revision)
+    const link = document.createElement('a')
+    link.href = downloadUrl(copy.meetingId, copy.copyId)
+    link.download = name
+    link.rel = 'noopener'
+    document.body.append(link)
+    link.click()
+    link.remove()
+    toast?.show(intl.formatMessage(bpv.downloading, { file: name }))
+  }
 
   const revision = copy?.revision ?? (view.state === 'idle' ? view.revision : undefined)
   const title =
@@ -204,6 +431,7 @@ export function BookViewer(props: BookViewerProps) {
     bookmarks: intl.formatMessage(dv.contents),
     changes: copy ? intl.formatMessage(bkv.changesTitle, { revision: copy.revision }) : '',
     info: intl.formatMessage(bv.about),
+    search: intl.formatMessage(bs.title),
   }
   const others = versions.filter((v) => v.copyId !== copy?.copyId)
 
@@ -233,6 +461,7 @@ export function BookViewer(props: BookViewerProps) {
     <div className="flex shrink-0 items-center gap-0.5">
       {panelButton('bookmarks', <ListTree aria-hidden="true" />, intl.formatMessage(dv.contents))}
       {panelButton('changes', <FileDiff aria-hidden="true" />, intl.formatMessage(bv.whatChanged))}
+      {panelButton('search', <Search aria-hidden="true" />, intl.formatMessage(bs.title))}
       <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
       {counter}
       <Button
@@ -267,48 +496,76 @@ export function BookViewer(props: BookViewerProps) {
         <Plus aria-hidden="true" />
       </Button>
       <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
+      {mayPrint ? (
+        <Button variant="ghost" onClick={askPrint}>
+          <Printer aria-hidden="true" />
+          {intl.formatMessage(bp.print)}
+        </Button>
+      ) : null}
+      {mayDownload ? (
+        <Button variant="ghost" onClick={download}>
+          <Download aria-hidden="true" />
+          {intl.formatMessage(bp.download)}
+        </Button>
+      ) : null}
       {panelButton('info', <Info aria-hidden="true" />, intl.formatMessage(bv.about), true)}
     </div>
   ) : null
   const phoneEnd = copy ? (
-    <ResponsiveMenu label={intl.formatMessage(bv.more)} size="icon">
-      <ResponsiveMenuItem
-        onSelect={() => {
-          setPanel('bookmarks')
-        }}
-      >
-        <ListTree aria-hidden="true" />
-        {intl.formatMessage(dv.contents)}
-      </ResponsiveMenuItem>
-      <ResponsiveMenuItem
-        onSelect={() => {
-          setPanel('changes')
-        }}
-      >
-        <FileDiff aria-hidden="true" />
-        {intl.formatMessage(bv.whatChanged)}
-      </ResponsiveMenuItem>
-      <ResponsiveMenuItem
-        onSelect={() => {
-          setPanel('info')
-        }}
-      >
-        <Info aria-hidden="true" />
-        {intl.formatMessage(bv.about)}
-      </ResponsiveMenuItem>
-      {others.length ? <ResponsiveMenuSeparator /> : null}
-      {others.map((v) => (
+    <div className="flex shrink-0 items-center gap-0.5">
+      {panelButton('search', <Search aria-hidden="true" />, intl.formatMessage(bs.title), true)}
+      <ResponsiveMenu label={intl.formatMessage(bv.more)} size="icon">
         <ResponsiveMenuItem
-          key={v.copyId}
           onSelect={() => {
-            props.onVersion(v)
+            setPanel('bookmarks')
           }}
         >
-          <History aria-hidden="true" />
-          {intl.formatMessage(v.current ? bvv.openCurrent : bvv.openEarlier, { revision: v.revision })}
+          <ListTree aria-hidden="true" />
+          {intl.formatMessage(dv.contents)}
         </ResponsiveMenuItem>
-      ))}
-    </ResponsiveMenu>
+        <ResponsiveMenuItem
+          onSelect={() => {
+            setPanel('changes')
+          }}
+        >
+          <FileDiff aria-hidden="true" />
+          {intl.formatMessage(bv.whatChanged)}
+        </ResponsiveMenuItem>
+        <ResponsiveMenuItem
+          onSelect={() => {
+            setPanel('info')
+          }}
+        >
+          <Info aria-hidden="true" />
+          {intl.formatMessage(bv.about)}
+        </ResponsiveMenuItem>
+        {others.length ? <ResponsiveMenuSeparator /> : null}
+        {others.map((v) => (
+          <ResponsiveMenuItem
+            key={v.copyId}
+            onSelect={() => {
+              props.onVersion(v)
+            }}
+          >
+            <History aria-hidden="true" />
+            {intl.formatMessage(v.current ? bvv.openCurrent : bvv.openEarlier, { revision: v.revision })}
+          </ResponsiveMenuItem>
+        ))}
+        {mayPrint || mayDownload ? <ResponsiveMenuSeparator /> : null}
+        {mayPrint ? (
+          <ResponsiveMenuItem onSelect={askPrint}>
+            <Printer aria-hidden="true" />
+            {intl.formatMessage(bp.print)}
+          </ResponsiveMenuItem>
+        ) : null}
+        {mayDownload ? (
+          <ResponsiveMenuItem onSelect={download}>
+            <Download aria-hidden="true" />
+            {intl.formatMessage(bp.download)}
+          </ResponsiveMenuItem>
+        ) : null}
+      </ResponsiveMenu>
+    </div>
   ) : null
 
   const versionsMenu = copy ? (
@@ -379,6 +636,27 @@ export function BookViewer(props: BookViewerProps) {
           <ChangesPanel changes={copy.changes} phone={phone} onPage={goPage} />
         ) : panel === 'info' ? (
           <AboutPanel copy={copy} members={members} idleMinutes={idleMinutes} />
+        ) : panel === 'search' ? (
+          <SearchPanel
+            meetingId={copy.meetingId}
+            copyId={copy.copyId}
+            search={search}
+            onSearch={(next) => {
+              setSearch(next)
+              setMarking(true)
+            }}
+            onChoose={(_, page) => {
+              setMarking(true)
+              jumpTo.current?.(page)
+              if (phone) {
+                setPanel('none')
+                toPages()
+              }
+            }}
+            onTrouble={props.onTrouble}
+            input={searchInput}
+            phone={phone}
+          />
         ) : null
       const side =
         panel === 'none' ? null : (
@@ -409,6 +687,8 @@ export function BookViewer(props: BookViewerProps) {
               start={start?.page}
               jumpTo={jumpTo}
               onTrouble={props.onTrouble}
+              marks={marks}
+              draw={draw}
             />
           </Suspense>
         </div>
@@ -462,6 +742,34 @@ export function BookViewer(props: BookViewerProps) {
               {said}
             </p>
           </div>
+          {printStep === 'print' ? (
+            <PrintDialog
+              pages={copy.pages}
+              at={shownAt?.page ?? 1}
+              item={itemAt(copy.items, shownAt?.page ?? 1, outline?.entries)}
+              onPrint={onPrint}
+              onClose={() => {
+                setPrintStep('none')
+              }}
+            />
+          ) : null}
+          {printStep === 'notAllowed' ? (
+            <NotPrintableDialog
+              committee={committee}
+              earlier={!copy.current}
+              onClose={() => {
+                setPrintStep('none')
+              }}
+            />
+          ) : null}
+          {preparing ? (
+            <PreparingDialog
+              label={preparing.label}
+              done={preparing.done}
+              total={preparing.total}
+              onCancel={cancelPreparing}
+            />
+          ) : null}
         </>
       )
     }
@@ -524,26 +832,43 @@ export function BookViewer(props: BookViewerProps) {
     }
   })()
 
+  // What the browser's own print shows while the viewer is open, in place of the pages (design §4.4).
+  const blocked =
+    copy && !copy.current ? (
+      intl.formatMessage(bv.earlierNoPrint)
+    ) : members === 'READ_ONLY' ? (
+      <>
+        <strong>{intl.formatMessage(bp.notAllowedTitle)}</strong>
+        <br />
+        {intl.formatMessage(bpv.notAllowed, { committee })}
+      </>
+    ) : (
+      intl.formatMessage(bp.usePrint)
+    )
+
   return (
-    <Dialog
-      open={dialog.open}
-      onOpenChange={dialog.onOpenChange}
-      title={title}
-      size="full"
-      initialFocus={column}
-      bar={{
-        start: (
-          <Button variant="outline" size={phone ? 'lg' : 'default'} onClick={dialog.close}>
-            <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
-            {intl.formatMessage(words.back, terms)}
-          </Button>
-        ),
-        end: phone ? phoneEnd : desktopEnd,
-        after: phone ? counter : versionsMenu,
-        stacked: phone,
-      }}
-    >
-      {body}
-    </Dialog>
+    <>
+      <PrintOut out={printOut} blocked={blocked} />
+      <Dialog
+        open={dialog.open}
+        onOpenChange={dialog.onOpenChange}
+        title={title}
+        size="full"
+        initialFocus={column}
+        bar={{
+          start: (
+            <Button variant="outline" size={phone ? 'lg' : 'default'} onClick={dialog.close}>
+              <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
+              {intl.formatMessage(words.back, terms)}
+            </Button>
+          ),
+          end: phone ? phoneEnd : desktopEnd,
+          after: phone ? counter : versionsMenu,
+          stacked: phone,
+        }}
+      >
+        {body}
+      </Dialog>
+    </>
   )
 }

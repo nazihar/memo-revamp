@@ -10,6 +10,8 @@ import { OutlineEntries, type OutlineEntry } from './DocOutline'
 
 /** The copy a book viewer shows (Phase 5 E03 T5): what the server says of it, and where its bytes are. */
 export interface BookCopy {
+  /** The meeting the copy belongs to (its search, print record and download; E03 T6). */
+  meetingId: string
   copyId: string
   revision: number
   pages: number
@@ -46,8 +48,9 @@ export function PanelFrame({
   const intl = useIntl()
   const headingId = `${id}-title`
   const sheet = useRef<HTMLElement>(null)
+  // On phones the sheet takes the focus, unless something in it already has it (Search's field; E03 T6).
   useEffect(() => {
-    if (phone) sheet.current?.focus()
+    if (phone && !sheet.current?.contains(document.activeElement)) sheet.current?.focus()
   }, [phone])
   const close = intl.formatMessage(bvv.closePanel, { panel: title })
   const head = (

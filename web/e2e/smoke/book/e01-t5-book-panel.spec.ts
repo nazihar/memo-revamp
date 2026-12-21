@@ -67,7 +67,8 @@ test.describe('the Board book panel at 1440 px (E01 T5)', () => {
       await expect(bookmarks.getByRole('button', { name: entry, exact: true }).first()).toBeVisible()
     }
     await expect(bookmarks.getByRole('button', { name: ITEM })).toBeVisible()
-    await expect(viewer.getByRole('button', { name: /download|print/i })).toHaveCount(0)
+    // Never a download here: the meeting's policy is PRINT (E03 T6), and the book without a reader's name has none.
+    await expect(viewer.getByRole('button', { name: /download/i })).toHaveCount(0)
     await assertNoA11yViolations(page)
     // A bookmark moves the pages and the focus to its page.
     await bookmarks.getByRole('button', { name: 'liquidity-plan.pdf', exact: true }).first().press('Enter')

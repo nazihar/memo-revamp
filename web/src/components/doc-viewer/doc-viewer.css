@@ -57,3 +57,13 @@
 .doc-viewer-text br::selection {
   background: transparent;
 }
+
+/*
+ * The book's search marks (Phase 5 E03 T6, board B3): ranges over the text layer's spans, painted by the CSS Custom
+ * Highlight API (search-marks.ts). The spans lie over the drawn page, so the colour is see-through and the words keep
+ * their own colour on the canvas beneath.
+ */
+::highlight(book-search) {
+  background-color: rgb(250 204 21 / 0.45);
+  color: transparent;
+}

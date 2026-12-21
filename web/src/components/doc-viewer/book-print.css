@@ -1,0 +1,65 @@
+/*
+ * The board book in print (Phase 5 E03 T6, design §4.4, board B4). While the book viewer is open, <html> carries
+ * .book-open and the printer gets only .book-print, outside the app's root:
+ * - by default its sentence (.book-print-blocked): the browser's own print (its menu, Ctrl+P outside the viewer's
+ *   reach) never prints the pages, so a print is always recorded first or not allowed at all;
+ * - while the viewer's Print has drawn the pages (.book-printing), those pages, one image to a sheet, without margins.
+ * On screen .book-print is never shown. The images are removed once the print dialog closes.
+ */
+.book-print {
+  display: none;
+}
+
+@page book-pages {
+  margin: 0;
+}
+
+@media print {
+  html.book-open,
+  html.book-open body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  html.book-open body > :not(.book-print) {
+    display: none !important;
+  }
+
+  html.book-open .book-print {
+    display: block !important;
+  }
+
+  html.book-open .book-print-pages,
+  html.book-open.book-printing .book-print-blocked {
+    display: none;
+  }
+
+  html.book-open.book-printing .book-print-pages {
+    display: block;
+  }
+
+  .book-print-blocked {
+    margin: 2cm;
+    font:
+      14pt/1.4 system-ui,
+      sans-serif;
+    color: #000;
+  }
+
+  .book-print-pages {
+    page: book-pages;
+  }
+
+  .book-print-pages img {
+    display: block;
+    width: 100%;
+    height: 100vh;
+    object-fit: contain;
+    break-after: page;
+  }
+
+  .book-print-pages img:last-child {
+    break-after: auto;
+  }
+}

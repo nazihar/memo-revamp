@@ -98,7 +98,7 @@ object VoteDecisionRules {
         val samePeople =
             dissent.sortedBy { it.toString() } == current.dissent.map { it.userId }.sortedBy { it.toString() } &&
                 abstentions.sortedBy { it.toString() } == current.abstentions.sortedBy { it.toString() }
-        val sameTime = input.decidedAt == null || input.decidedAt.truncatedTo(ChronoUnit.MICROS) == current.decidedAt
+        val sameTime = input.decidedAt?.let { it.truncatedTo(ChronoUnit.MICROS) == current.decidedAt } ?: true
         val noRecheck = !input.recheckQuorum && input.overrideReason == null && input.ratifiesDecisionId == current.ratifiesDecisionId
         refuseIf(input.outcome != current.outcomeKind || !sameVote || !samePeople || !sameTime || !noRecheck, "VOTE_RESULT") {
             "This decision is the result of an electronic vote: only its wording, conditions, validity and the reasons for " +

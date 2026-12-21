@@ -177,7 +177,13 @@ internal class LiveRegistry {
     fun subscribers(
         tenant: TenantId,
         topic: LiveTopic,
-    ): Collection<LiveStream> = byTopic[tenant to topic]?.toList().orEmpty()
+    ): Collection<LiveStream> = byTopic[tenant to topic]?.let(::snapshot).orEmpty()
 
-    fun all(): Collection<LiveStream> = all.toList()
+    fun all(): Collection<LiveStream> = snapshot(all)
+
+    /**
+     * A copy of a concurrent set. Not `toList()`: for a set of size one it calls `iterator().next()`, which throws if the
+     * stream is removed between the size check and the call; `ArrayList(set)` copies through `toArray()`, which is safe.
+     */
+    private fun snapshot(set: Set<LiveStream>): List<LiveStream> = ArrayList(set)
 }

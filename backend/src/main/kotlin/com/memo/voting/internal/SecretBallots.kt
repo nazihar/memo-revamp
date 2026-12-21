@@ -60,7 +60,7 @@ class SecretBallots(
         vote: VoteRow,
         counted: Boolean,
     ) {
-        if (vote.key == null) return
+        val key = vote.key ?: return
         val cleared = ballots.clearSealed(vote.id)
         audit.record(
             "vote.secret_key_destroyed",
@@ -72,7 +72,7 @@ class SecretBallots(
                     "itemId" to vote.itemId.toString(),
                     "sealedCleared" to cleared,
                     "counted" to counted,
-                    "kekId" to vote.key.kekId,
+                    "kekId" to key.kekId,
                 ),
         )
     }

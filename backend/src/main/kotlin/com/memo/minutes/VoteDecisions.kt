@@ -167,7 +167,7 @@ class VoteDecisions(
         decision: VoteDecision,
     ): List<FieldProblem> =
         decision.snapshot?.let { VoteDecisionRules.people(content, it.inputs) }
-            ?: VoteDecisionRules.people(content, checkNotNull(decision.circular).recused, decision.circular.notVoting)
+            ?: with(checkNotNull(decision.circular)) { VoteDecisionRules.people(content, recused, notVoting) }
 
     /** "Took no part": the snapshot's less the voters; for a circulation, the members recused or not voting less the voters. */
     private fun tookNoPart(decision: VoteDecision): List<UUID> =

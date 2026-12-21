@@ -30,6 +30,7 @@
       <Class name="com.memo.common.cache.PgNotificationListener"/>
       <Class name="com.memo.common.tenant.TenantAwareTransactionManager"/>
       <Class name="com.memo.signature.internal.SigningLocks"/>
+      <Class name="com.memo.live.internal.PgLiveNotifier"/>
     </Or>
     <Bug pattern="OBL_UNSATISFIED_OBLIGATION"/>
   </Match>
@@ -102,5 +103,17 @@
       <Class name="com.memo.imports.internal.sheet.XlsxSheetReader$Companion"/>
     </Or>
     <Bug pattern="XXE_XMLREADER"/>
+  </Match>
+
+  <!--
+    The notification listener (ADR-0020, ADR-0079) issues `LISTEN <channel>` for each channel handler. LISTEN takes no bind
+    parameter, so the name is part of the statement; every name comes from code (CacheInvalidation.CHANNEL, LiveChannel.CHANNEL)
+    and the constructor refuses any that does not match CHANNEL_NAME (a plain identifier), so no input reaches the SQL. That
+    check is also why the constructor may throw: a Spring singleton built once by the container, never serialised or
+    finalised, so a partially built instance cannot be reached.
+  -->
+  <Match>
+    <Class name="com.memo.common.cache.PgNotificationListener"/>
+    <Bug pattern="SQL_INJECTION_JDBC,CT_CONSTRUCTOR_THROW"/>
   </Match>
 </FindBugsFilter>

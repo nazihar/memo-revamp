@@ -108,10 +108,11 @@ class VoteAudit(
                 "how" to ballot.how.name,
                 "stepUpAt" to ballot.stepUpAt?.toString(),
             )
-        if (ballot.recordedBy == null) {
+        val recordedBy = ballot.recordedBy
+        if (recordedBy == null) {
             record("ballot.cast", vote, details)
         } else {
-            val extra = mapOf("recordedBy" to ballot.recordedBy.toString(), "noteSha256" to ballot.note?.let(::sha256))
+            val extra = mapOf("recordedBy" to recordedBy.toString(), "noteSha256" to ballot.note?.let(::sha256))
             record("ballot.recorded_on_behalf", vote, details + extra)
         }
         events.publishEvent(BallotCast(tenant(), vote.id, ballot.seatMemberId, vote.meetingId))

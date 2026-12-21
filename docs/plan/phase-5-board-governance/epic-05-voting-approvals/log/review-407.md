@@ -35,3 +35,4 @@ See the PR's CI run for the final state; locally: the voting, minutes, meeting, 
 - **A focus taken back by a closing menu** (`committee-work.spec.ts`): the line was focused right after choosing English in the account menu, and the menu, closing, gave the focus back to its button. `chooseLanguage` and `chooseTheme` now wait for the menu to be gone.
 - **Semgrep `memo-no-secrets-in-logs`** flagged the broken-seal log line ("Secret ballots of vote …"), a false positive on the word; it reads "Sealed ballots of vote …" now.
 - A shard's compile failed on a 429 from Maven Central (infrastructure), not the change.
+- **`LiveStreamIT` "a stream at its lifetime … nothing logged"** read every WARN line with "live" in it, and another test's mail job warned from `MailDelivery` meanwhile ("deLIVEry"). It reads the live module's loggers (`.live.`) now.

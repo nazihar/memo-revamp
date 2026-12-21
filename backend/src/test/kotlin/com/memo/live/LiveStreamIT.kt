@@ -216,7 +216,9 @@ class LiveStreamIT : LiveServerTest() {
             assertThat(stream.next(Duration.ofSeconds(2))).isEqualTo(SseEvent.END)
         }
         val problems = output.all.lines().filter { " ERROR " in it || "WARN" in it }
-        assertThat(problems.filter { "live" in it.lowercase() || "async" in it.lowercase() }).isEmpty()
+        // The live module's loggers (`com.memo.live.…`, `c.m.live.…` shortened), not any line with "live" in it: another
+        // test's mail job warns from `MailDelivery` meanwhile.
+        assertThat(problems.filter { ".live." in it || "async" in it.lowercase() }).isEmpty()
         // db-scheduler's "Unhandled exception ... during execution of task" lines are another context's tasks on the shared
         // scheduler table (search-chunks without object storage, say), not this stream's.
         assertThat(output.all.lines().filter { "Unhandled exception" in it && "during execution of task" !in it }).isEmpty()

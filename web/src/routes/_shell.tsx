@@ -19,6 +19,7 @@ import { useTeamAccess } from '@/features/inbox/team-access'
 import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { partsForPath } from '@/i18n/catalogue-parts'
 import { CatalogueGate } from '@/i18n/CatalogueGate'
+import { LiveProvider } from '@/lib/live/LiveProvider'
 
 /**
  * The search button shows to signed-in users only (with its messages and shortcuts; the palette is a chunk of its own).
@@ -33,7 +34,21 @@ export const Route = createFileRoute('/_shell')({
   component: ShellLayout,
 })
 
+/**
+ * The live channel (E07 T4) for a signed-in person, around the whole frame: the bell, the sidebar's badge and the page
+ * below all refresh from it.
+ */
 function ShellLayout() {
+  const session = useSession()
+  const user = session.data?.state === 'AUTHENTICATED' ? session.data.user?.id : undefined
+  return (
+    <LiveProvider userId={user}>
+      <ShellFrame />
+    </LiveProvider>
+  )
+}
+
+function ShellFrame() {
   // The root's not-found page brings its own (redesign E03 T5); every route's page passes the no-access guard.
   const page = useContext(ShellPage)
   const session = useSession()

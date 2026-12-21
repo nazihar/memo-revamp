@@ -6,6 +6,7 @@ import { defineMessages, useIntl } from 'react-intl'
 import { getMyUnreadCountOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { Button } from '@/components/ui/button'
 import { useSession } from '@/features/auth/session'
+import { useLiveInterval } from '@/lib/live/live'
 import { usePhone } from '@/lib/use-media-query'
 
 /**
@@ -19,7 +20,7 @@ const messages = defineMessages<{ bell: { count: number } }>({
   },
 })
 
-/** How often the bell asks for the unread count while the page is visible (1a polls; real time arrives in Phase 5). */
+/** How often the bell asks for the unread count while the page is visible and the live channel is not live (E07). */
 export const UNREAD_POLL_MS = 60_000
 
 const loadPanel = () => import('./BellPanel')
@@ -48,7 +49,7 @@ function BellFace({ unread }: { unread: boolean }) {
  * The top bar's bell (redesign E03 T4, Rules §5): a dot while anything is unread, the count in its name ("Notifications,
  * 4 unread"). On desktop it opens the five latest in a popover ([BellPanel], loaded when first wanted: pointing at the
  * bell or focusing it starts the load, pressing it opens the panel). On phones it is a link to the Notifications page
- * (design defect D2). The unread count is polled every minute while the page is visible.
+ * (design defect D2). The unread count is read again on a live hint (E07 T4), or polled every minute while not live.
  */
 export function NotificationBell() {
   const intl = useIntl()
@@ -56,10 +57,11 @@ export function NotificationBell() {
   const phone = usePhone()
   const [wanted, setWanted] = useState(false)
   const signedIn = session.data?.state === 'AUTHENTICATED'
+  const interval = useLiveInterval(UNREAD_POLL_MS)
   const unread = useQuery({
     ...getMyUnreadCountOptions(),
     enabled: signedIn,
-    refetchInterval: UNREAD_POLL_MS,
+    refetchInterval: interval,
     refetchIntervalInBackground: false,
   })
   if (!signedIn) return null

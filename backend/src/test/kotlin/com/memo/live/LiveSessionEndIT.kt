@@ -181,10 +181,13 @@ class LiveSessionEndIT : LiveServerTest() {
         return frames
     }
 
-    /** `bye SESSION_ENDED` within 2 s (after the user's own bell, if the change notified them), then the response ends. */
-    private fun assertEndedOnA(stream: SseClient) {
-        val until = System.nanoTime() + Duration.ofSeconds(2).toNanos()
-        var event = stream.next(Duration.ofSeconds(2))
+    /** `bye SESSION_ENDED` [within] (after the user's own bell, if the change notified them), then the response ends. */
+    private fun assertEndedOnA(
+        stream: SseClient,
+        within: Duration = Duration.ofSeconds(2),
+    ) {
+        val until = System.nanoTime() + within.toNanos()
+        var event = stream.next(within)
         while (event?.name == "heartbeat" || event?.name == "user.notifications") {
             event = stream.next(Duration.ofNanos((until - System.nanoTime()).coerceAtLeast(0)))
         }
@@ -376,11 +379,8 @@ class LiveSessionEndIT : LiveServerTest() {
 
         val ending = signIn(person)
         expiresAt(ending, Instant.now().plusSeconds(2))
-        openOnA(ending).use { a ->
-            val bye = a.expect("bye", Duration.ofSeconds(5))
-            assertThat(bye.data).contains("\"reason\":\"SESSION_ENDED\"")
-            assertThat(a.next(Duration.ofSeconds(2))).isEqualTo(SseEvent.END)
-        }
+        // The second sign-in may notify the person; its hint can reach the stream before the bye, as in assertEndedOnA.
+        openOnA(ending).use { a -> assertEndedOnA(a, within = Duration.ofSeconds(5)) }
         assertReconnectRefused(ending)
     }
 

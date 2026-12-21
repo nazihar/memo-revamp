@@ -248,6 +248,8 @@ class VotesIT : VotingFixture() {
         assertThat(answer { asUser(secretary) { votes.open(vote.id, vote.version) } }).isEqualTo("409 WRONG_STATE")
         val edited = asUser(secretary) { votes.edit(vote.id, vote.version, motion("That the facility be approved for one year.")) }
         assertThat(edited.motion.text to edited.version).isEqualTo("That the facility be approved for one year." to 1L)
+        val changed = Audit.assertAudited(tenant.id, "vote.motion_changed", vote.id.toString(), secretary.id.value.toString())
+        assertThat(changed.canonical).contains("previousMotionSha256")
         assertThat(answer { asUser(secretary) { votes.edit(vote.id, vote.version, motion()) } }).isEqualTo("412")
         assertThat(answer { asUser(secretary) { votes.edit(vote.id, edited.version, motion().copy(secret = true)) } })
             .isEqualTo("422 secret:SECRET_NOT_ALLOWED")

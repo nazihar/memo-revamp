@@ -75,7 +75,7 @@ Chosen option 3.
 - CGI, *Minute taking* (2017): <https://cgi.org.uk/media/mpjeexxj/minute-taking.pdf> (accessed 2026-11-18).
 - ADR-0057 (quorum), ADR-0059 (submissions), ADR-0061 (the paper-access rule and its hook).
 
-## Amendment (2026-12-20, Phase 5 E05, proposed with ADR-0076)
+## Amendment (2026-12-20, Phase 5 E05; ADR-0076, accepted with it at the close of E05, 2026-12-21)
 **"Stays but does not vote"** (moved here from Phase 4):
 - A declarant may state the intent STAY_NO_VOTE, and the chair may rule STAY_NO_VOTE. The declaration state becomes NOT_VOTING.
 - A declaration with the intent STAY_NO_VOTE waits for the chair's ruling as AWAITING_RULING, so it is recused until the chair rules (fail-closed).
@@ -83,3 +83,5 @@ Chosen option 3.
 - `Recusals` gains `notVoting(item)`, and `DeclarationChanged` covers it.
 
 A declaration that makes someone who has already voted on an open vote recused or NOT_VOTING cancels that vote. Votes join the leak suite as the surface VOTES: a recused member sees nothing of a vote on their item. Migration `meeting/V11__stay_no_vote.sql` (expand).
+
+As built (E05 T2, T3 and the review of PR #407): a declaration waiting for the chair's ruling is effective, so it also cancels a vote its declarant (or their alternate) has voted on, on the item or a sub-item; the vote's `cancel_kind` is VOTER_DECLARED and the secretaries not recused are told (`VOTE_CANCELLED_BY_RECUSAL`); the item may have a new vote. The declaration takes the item's submissions, the meeting row and the open votes before it reads the ballots (the one lock order, E05 `design.md`), so a ballot in flight is seen and a later one finds the declarant recused.

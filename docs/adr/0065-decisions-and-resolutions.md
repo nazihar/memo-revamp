@@ -111,7 +111,7 @@ Chosen options A1, B2 and C1.
 - Companies Act 2006 ss.248–249: <https://www.legislation.gov.uk/ukpga/2006/46/section/249/data.htm>.
 - Related: ADR-0044 (memo numbering), ADR-0056 (outcomes), ADR-0058 and ADR-0059 (the waiting step and submissions), ADR-0060 (consent sections), ADR-0062 (recusal), ADR-0064 (snapshots and the override), ADR-0066 (minutes).
 
-## Amendment (2026-12-20, Phase 5 E05, proposed with ADR-0076)
+## Amendment (2026-12-20, Phase 5 E05; ADR-0076, accepted with it at the close of E05, 2026-12-21)
 **Electronic votes write the decision** (this ADR's follow-up):
 - **Closing a vote writes the entry:**
   - `vote_mode` ELECTRONIC, with `vote_id`, `secret_ballot` and the counts from the vote;
@@ -125,3 +125,5 @@ Chosen options A1, B2 and C1.
   - `MEETING_NUMBER` renders as `C{n}`.
 
 Migration `minutes/V9__electronic_votes.sql` (expand). As built for meetings (E05 T4): the entry also keeps the chair's casting vote (`casting`), beside the counts and never in them; a database trigger refuses a correction that changes the vote's fields; the circulations' nullable `snapshot_id` waits for them (T6, T7).
+
+As built for circulations (E05 T7): `snapshot_id` is nullable, with a check that a row without one was written by a vote; a circulation's result that decides nothing (NO_QUORUM, or not carried with NO_DECISION) records DEFERRED to the next meeting only where the committee type has a DEFERRED outcome that is not a resolution, otherwise nothing; the release job numbers and releases its decisions in agenda order and makes them final.

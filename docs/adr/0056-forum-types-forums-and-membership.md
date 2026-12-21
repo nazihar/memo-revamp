@@ -113,7 +113,7 @@ A new terminology term `forum` ("committee", "committees" in English) labels the
 - **Option 3:** + no new access code; − no terms, voting, alternates or history; leaks forum semantics into authz.
 - **Option 4:** + four eyes on access; − friction on the commonest task, with no source asking for it; the board's own resolution already approves appointments.
 
-## Amendment (2026-12-20, Phase 5 E05, proposed with ADR-0076)
+## Amendment (2026-12-20, Phase 5 E05; ADR-0076, accepted with it at the close of E05, 2026-12-21)
 The committee type version gains a `voting` policy (expand-only `forum/V10__voting_policy.sql`, a nullable `jsonb`; null means the defaults). It holds:
 - the pass rule for meetings and for circulars, with the circulars' quorum of votes, default deadline, maximum days and reminder;
 - whether written consent and approvals between meetings are allowed;
@@ -122,3 +122,5 @@ The committee type version gains a `voting` policy (expand-only `forum/V10__voti
 - `stepUpToVote` (default true) and `onBehalf` (default true).
 
 It is reviewed like every other policy field (maker-checker) and pinned per meeting. `voting` on a membership row keeps its meaning: only voting seats vote.
+
+As built (E05 T1): `forum_type_version.voting` holds `meeting` and `circular` (each a rule: threshold, base, `abstentionsInBase`, `tie`), `quorumOfVotes`, `circularResolutions`, `approvals`, `writtenConsent` (the Board preset allows it), `deadlineDays`, `maxDeadlineDays`, `reminderHours`, `stepUpToVote`, `onBehalf` and `secretBallot`. A circular rule may not use ELIGIBLE_PRESENT or CHAIR_CASTING (`voting/circular/…` `NOT_FOR_CIRCULARS`). `POST /forums/voting-preview` answers a rule's worked example from the same evaluator (`PassRules`), for `forum.types.manage` and `forum.types.approve`; nothing is saved.

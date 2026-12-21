@@ -39,8 +39,10 @@ Chosen option: **1**.
 ## More information
 Sources (accessed 2026-10-18): https://www.postgresql.org/docs/18/sql-notify.html, https://jdbc.postgresql.org/documentation/server-prepare/#listen--notify
 
-## Amendment — 2026-12-21 (Phase 5 E07, proposed with ADR-0079)
+## Amendment — 2026-12-21 (Phase 5 E07; ADR-0079, accepted with it at the close of E07, 2026-12-21)
 The follow-up "real-time fan-out in Phase 5, on a separate channel" is ADR-0079. Three things change here:
 - **One listener connection, two channels.** The node's listener also `LISTEN`s on `memo_live`, with a handler per channel. Every node still opens exactly one extra connection.
 - **On a reconnect** the listener flushes the caches as before, and also sends `resync` to the node's live streams.
 - **Live messages are not sent like cache messages.** `NOTIFY` takes a lock at commit that serialises every committing transaction that notified (`epic-07-live-meeting-mode/research.md §3`). Live messages are frequent, so they are queued after commit and sent by one publisher per node, in a short transaction of their own, at most every 50 ms. Cache invalidation stays inside the business transaction because it is rare and must be exact.
+
+As built (E07): `PgNotificationListener` listens on the channels of every `NotificationChannelHandler` (an interface in `common`, so `common` does not depend on `live`); the cache handler flushes on every (re)connect as before, and `CacheInvalidationIT` is unchanged. The listener stops after the live hub and its publisher on shutdown (its phase is `DEFAULT_PHASE - 512`). The publisher's `NOTIFY` runs in no tenant context and touches no table. Behind PgBouncer in transaction mode the listener needs `memo.db.listen-url`, a direct connection (`docs/runbooks/live-updates.md`).

@@ -4789,6 +4789,39 @@
         "required" : [ "builtIn", "fragment", "key", "name" ],
         "type" : "object"
       },
+      "DirectorMode" : {
+        "properties" : {
+          "available" : {
+            "description" : "Whether the person may choose director mode",
+            "type" : "boolean"
+          },
+          "byDefault" : {
+            "description" : "What AUTO gives",
+            "type" : "boolean"
+          },
+          "choice" : {
+            "description" : "What the person chose; AUTO lets memo choose",
+            "enum" : [ "AUTO", "ON", "OFF" ],
+            "type" : "string"
+          },
+          "on" : {
+            "description" : "Whether director mode is on now",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "available", "byDefault", "choice", "on" ],
+        "type" : "object"
+      },
+      "DirectorModeRequest" : {
+        "properties" : {
+          "choice" : {
+            "enum" : [ "AUTO", "ON", "OFF" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "choice" ],
+        "type" : "object"
+      },
       "DirectoryPosition" : {
         "properties" : {
           "holder" : {
@@ -27716,6 +27749,63 @@
         },
         "summary" : "My committee work: for each committee I run as secretary, the next meeting and what waits for me",
         "tags" : [ "actions" ]
+      }
+    },
+    "/api/v1/me/director-mode" : {
+      "get" : {
+        "operationId" : "getMyDirectorMode",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DirectorMode"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "How memo looks for me: my choice and what it gives now",
+        "tags" : [ "me" ]
+      },
+      "put" : {
+        "description" : "The same choice again changes nothing. A change is audited.",
+        "operationId" : "setMyDirectorMode",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DirectorModeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DirectorMode"
+                }
+              }
+            },
+            "description" : "Chosen"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "choice NOT_AVAILABLE: ON without a seat in office on a committee; choice INVALID: not a choice"
+          }
+        },
+        "summary" : "Choose director mode, the full app, or let memo choose",
+        "tags" : [ "me" ]
       }
     },
     "/api/v1/me/forums" : {

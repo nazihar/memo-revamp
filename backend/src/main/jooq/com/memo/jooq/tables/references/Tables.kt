@@ -32,6 +32,7 @@ import com.memo.jooq.tables.FilesRendition
 import com.memo.jooq.tables.FilesTenantKeyset
 import com.memo.jooq.tables.FilesVersion
 import com.memo.jooq.tables.Forum
+import com.memo.jooq.tables.ForumDirectorMode
 import com.memo.jooq.tables.ForumMember
 import com.memo.jooq.tables.ForumReaderSync
 import com.memo.jooq.tables.ForumSubmission
@@ -329,6 +330,11 @@ val FILES_VERSION: FilesVersion = FilesVersion.FILES_VERSION
  * The table <code>memo.forum</code>.
  */
 val FORUM: Forum = Forum.FORUM
+
+/**
+ * The table <code>memo.forum_director_mode</code>.
+ */
+val FORUM_DIRECTOR_MODE: ForumDirectorMode = ForumDirectorMode.FORUM_DIRECTOR_MODE
 
 /**
  * The table <code>memo.forum_member</code>.

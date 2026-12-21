@@ -1085,12 +1085,26 @@ class PaperLeakIT : RecusalFixture() {
         } else {
             assertThat(changed).hasStatus(HttpStatus.NOT_FOUND)
         }
+        // E04 T4: their copy with notes is neither started, nor shown, nor served to anybody else.
+        val exports =
+            listOf(
+                send(HttpMethod.POST, "$base/copies/${theirs.id}/annotated", person),
+                read("$base/copies/${theirs.id}/annotated/status", person.session),
+                read("$base/copies/${theirs.id}/annotated", person.session),
+            )
+        exports.forEach { assertThat(it).describedAs(it.mvcResult.request.requestURI).hasStatus(HttpStatus.NOT_FOUND) }
         val feed = read("$base/annotations/ops", person.session)
         val recipients = read("$base/annotations/recipients", person.session)
-        val answers =
-            listOfNotNull(onTheirs, changed, feed, recipients, current?.let { read("$base/annotations?copy=${it.id}", person.session) })
+        val own =
+            current?.let {
+                listOf(
+                    read("$base/annotations?copy=${it.id}", person.session),
+                    read("$base/copies/${it.id}/annotated/status", person.session),
+                )
+            }
+        val answers = listOf(onTheirs, changed, feed, recipients) + own.orEmpty()
         if (current != null) answers.drop(2).forEach { assertThat(it).hasStatusOk() }
-        answers.forEach { answer ->
+        (answers + exports).forEach { answer ->
             assertThat(answer.response.status).describedAs(answer.mvcResult.request.requestURI).isIn(200, 404)
             val body = answer.response.contentAsString
             (p.canaries(person) + CANARY_ANNOTATION + planted.map { it.toString() }).forEach {

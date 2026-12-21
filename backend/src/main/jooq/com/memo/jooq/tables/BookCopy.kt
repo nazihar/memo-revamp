@@ -10,11 +10,13 @@ import com.memo.jooq.indexes.BOOK_COPY_CHANGE_IDX
 import com.memo.jooq.indexes.BOOK_COPY_CODE_UK
 import com.memo.jooq.indexes.BOOK_COPY_READER_UK
 import com.memo.jooq.indexes.BOOK_COPY_STATE_IDX
+import com.memo.jooq.keys.BOOK_ANNOTATED_COPY__BOOK_ANNOTATED_COPY_TENANT_ID_COPY_ID_FKEY
 import com.memo.jooq.keys.BOOK_COPY_PKEY
 import com.memo.jooq.keys.BOOK_COPY__BOOK_COPY_TENANT_ID_BOOK_ID_FKEY
 import com.memo.jooq.keys.BOOK_COPY__BOOK_COPY_TENANT_ID_CHANGE_ID_FKEY
 import com.memo.jooq.keys.BOOK_COPY__BOOK_COPY_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.tables.Book.BookPath
+import com.memo.jooq.tables.BookAnnotatedCopy.BookAnnotatedCopyPath
 import com.memo.jooq.tables.BookChange.BookChangePath
 import com.memo.jooq.tables.BookMeeting.BookMeetingPath
 import com.memo.jooq.tables.records.BookCopyRecord
@@ -240,6 +242,22 @@ open class BookCopy(
      */
     fun bookMeeting(): BookMeetingPath = bookMeeting
     val bookMeeting: BookMeetingPath by lazy { BookMeetingPath(this, BOOK_COPY__BOOK_COPY_TENANT_ID_MEETING_ID_FKEY, null) }
+
+    private lateinit var _bookAnnotatedCopy: BookAnnotatedCopyPath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.book_annotated_copy</code> table
+     */
+    fun bookAnnotatedCopy(): BookAnnotatedCopyPath {
+        if (!this::_bookAnnotatedCopy.isInitialized)
+            _bookAnnotatedCopy = BookAnnotatedCopyPath(this, null, BOOK_ANNOTATED_COPY__BOOK_ANNOTATED_COPY_TENANT_ID_COPY_ID_FKEY.inverseKey)
+
+        return _bookAnnotatedCopy;
+    }
+
+    val bookAnnotatedCopy: BookAnnotatedCopyPath
+        get(): BookAnnotatedCopyPath = bookAnnotatedCopy()
     override fun getChecks(): List<Check<BookCopyRecord>> = listOf(
         Internal.createCheck(this, DSL.name("book_copy_attempts_check"), "((attempts >= 0))", true),
         Internal.createCheck(this, DSL.name("book_copy_bytes_check"), "((bytes >= 0))", true),

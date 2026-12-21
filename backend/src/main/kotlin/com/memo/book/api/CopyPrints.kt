@@ -21,6 +21,8 @@ data class BookPrintRequest(
     val from: Int,
     @field:Schema(description = "The last page, at most the copy's pages and at most 300 pages from the first")
     val to: Int,
+    @field:Schema(description = "Whether the pages carry the caller's own notes (E04 T4): recorded with the print; absent means without")
+    val withNotes: Boolean = false,
 )
 
 @Schema(description = "A recorded print: the pages it covers")
@@ -40,7 +42,9 @@ data class CopyDownload(
  * an officer's preview included), and only as the meeting's book policy allows ([BookPolicies]); an earlier version never
  * (403 `PRINT_NOT_ALLOWED`, `DOWNLOAD_NOT_ALLOWED`). A print is at most [MAX_PRINT_PAGES] pages within the copy (422
  * `PAGE_RANGE`) and is idempotent by its key. Prints and downloads are recorded in the audit only (`book.copy.printed`,
- * `book.copy.downloaded`: ids, the code and numbers), with a rate per person: 20 prints and 10 downloads an hour.
+ * `book.copy.downloaded`: ids, the code and numbers), with a rate per person: 20 prints and 10 downloads an hour. A print
+ * records whether its pages carry the owner's notes (`withNotes`, E04 T4); the copy with notes downloads by the download's
+ * rule ([downloadable]).
  */
 @Component
 class CopyPrints(
@@ -68,8 +72,10 @@ class CopyPrints(
             val own = allowed(meetingId, copyId, Use.PRINT)
             val pages = pages(request, own.book.pagesTotal)
             val done =
-                idempotency.once(PRINT_OPERATION, key, "${own.copy.userId}\n$copyId\n${request.from}\n${request.to}") {
-                    val details = details(meetingId, own) + mapOf("from" to request.from, "to" to request.to, "pages" to pages)
+                idempotency.once(PRINT_OPERATION, key, fingerprint(own, copyId, request)) {
+                    val details =
+                        details(meetingId, own) +
+                            mapOf("from" to request.from, "to" to request.to, "pages" to pages, "withNotes" to request.withNotes)
                     audit.record("book.copy.printed", BookStreams.COPY_TYPE, copyId.toString(), after = details)
                     pages.toString()
                 }
@@ -99,6 +105,25 @@ class CopyPrints(
             CopyDownload(served, "board-book-revision-${own.copy.builtForRevision}.pdf")
         }
     }
+
+    /**
+     * The caller's own copy [copyId] of [meetingId] when they may download it (their current copy, the policy PRINT_AND_DOWNLOAD),
+     * else 404 or 403 `DOWNLOAD_NOT_ALLOWED`: the rule of the download with notes too (E04 T4). In a tenant transaction.
+     */
+    fun downloadable(
+        meetingId: UUID,
+        copyId: UUID,
+    ): OwnCopy = allowed(meetingId, copyId, Use.DOWNLOAD)
+
+    /**
+     * What a print's key stands for: who, which copy, the pages, and with notes (only when with them, so a key used before
+     * E04 T4 stands for what it did).
+     */
+    private fun fingerprint(
+        own: OwnCopy,
+        copyId: UUID,
+        request: BookPrintRequest,
+    ): String = "${own.copy.userId}\n$copyId\n${request.from}\n${request.to}" + if (request.withNotes) "\nnotes" else ""
 
     /** The caller's own copy [copyId] when [use] is allowed on it: their current copy and the meeting's policy; else 404 or 403. */
     private fun allowed(

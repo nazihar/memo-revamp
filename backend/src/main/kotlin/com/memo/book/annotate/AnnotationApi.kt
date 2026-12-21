@@ -195,3 +195,24 @@ data class AnnotationRecipientsResponse(
     val members: List<AnnotationRecipientResponse>,
     val secretary: Boolean,
 )
+
+@Schema(
+    description =
+        "One's own current copy with one's notes in it as PDF annotations (E04 T4), prepared in the background and kept only " +
+            "until downloaded or for an hour: NONE before any, PREPARING, READY to download until expiresAt, FAILED (prepare " +
+            "it again), DELETED once downloaded or after its hour",
+)
+data class AnnotatedCopyResponse(
+    val state: AnnotatedCopyStatus,
+    @field:Schema(description = "DELETED: DOWNLOADED or EXPIRED")
+    val deletedBecause: AnnotatedCopyDeleted? = null,
+    @field:Schema(description = "READY: the notes it carries (one's own, never notes shared with one)")
+    val notes: Int? = null,
+    @field:Schema(description = "READY: the name it downloads as")
+    val name: String? = null,
+    @field:Schema(description = "READY: when it is deleted if not downloaded first")
+    val expiresAt: Instant? = null,
+)
+
+/** What the viewer shows of a copy with notes (boards A6: preparing, ready, deleted, failed). */
+enum class AnnotatedCopyStatus { NONE, PREPARING, READY, FAILED, DELETED }

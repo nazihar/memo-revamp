@@ -89,8 +89,13 @@ class AnnotationAccess(
     fun member(meetingId: UUID): UUID = access.member(meetingId)
 
     /** The signed-in actor as the author of [meetingId]'s annotations; 404 when they do not read the meeting. */
-    fun author(meetingId: UUID): AnnotationAuthor {
-        val userId = access.member(meetingId)
+    fun author(meetingId: UUID): AnnotationAuthor = authorOf(meetingId, access.member(meetingId))
+
+    /** [userId] as the author of [meetingId]'s annotations, for a job working for them (E04 T4); 404 when they do not read it. */
+    fun authorOf(
+        meetingId: UUID,
+        userId: UUID,
+    ): AnnotationAuthor {
         val reader = planner.readerOf(meetingId, userId) ?: throw BookNotFoundException("book")
         val ready = copies.of(meetingId, userId).filter { it.state == CopyState.READY && it.fileVersionId != null }
         val books = reads.of(meetingId).associateBy { it.id }

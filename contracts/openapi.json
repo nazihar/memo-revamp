@@ -1804,6 +1804,35 @@
         "required" : [ "committees", "from", "to" ],
         "type" : "object"
       },
+      "AnnotatedCopyResponse" : {
+        "description" : "One's own current copy with one's notes in it as PDF annotations (E04 T4), prepared in the background and kept only until downloaded or for an hour: NONE before any, PREPARING, READY to download until expiresAt, FAILED (prepare it again), DELETED once downloaded or after its hour",
+        "properties" : {
+          "deletedBecause" : {
+            "description" : "DELETED: DOWNLOADED or EXPIRED",
+            "enum" : [ "DOWNLOADED", "EXPIRED" ],
+            "type" : [ "string", "null" ]
+          },
+          "expiresAt" : {
+            "description" : "READY: when it is deleted if not downloaded first",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "description" : "READY: the name it downloads as",
+            "type" : [ "string", "null" ]
+          },
+          "notes" : {
+            "description" : "READY: the notes it carries (one's own, never notes shared with one)",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "state" : {
+            "enum" : [ "NONE", "PREPARING", "READY", "FAILED", "DELETED" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "AnnotationAnchorResponse" : {
         "description" : "Where an annotation was made, resolved by the server",
         "properties" : {
@@ -3140,6 +3169,10 @@
             "description" : "The last page, at most the copy's pages and at most 300 pages from the first",
             "format" : "int32",
             "type" : "integer"
+          },
+          "withNotes" : {
+            "description" : "Whether the pages carry the caller's own notes (E04 T4): recorded with the print; absent means without",
+            "type" : "boolean"
           }
         },
         "type" : "object"
@@ -30768,6 +30801,105 @@
           }
         },
         "summary" : "A copy's detail (E03): its owner's own copy while its book is within their view now, or a copy E02 lets an officer open; its items map and what changed; 404 for anyone else's copy",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated" : {
+      "get" : {
+        "operationId" : "downloadAnnotatedBookCopy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "copyId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Downloads one's own prepared copy with notes as board-book-revision-n-notes.pdf, once: recorded at its open, then deleted (E04); 409 NOT_READY when none is ready; 403 DOWNLOAD_NOT_ALLOWED as for the download; 404 for anyone else's copy",
+        "tags" : [ "book" ]
+      },
+      "post" : {
+        "operationId" : "prepareAnnotatedBookCopy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "copyId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnotatedCopyResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Starts preparing one's own current copy with one's notes as PDF annotations, in the background (E04): 202 with its state; the one already preparing or ready is answered as it is; 403 DOWNLOAD_NOT_ALLOWED unless the book policy allows print and download, and for an earlier version; 404 for anyone else's copy; 10 an hour per person",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated/status" : {
+      "get" : {
+        "operationId" : "getAnnotatedBookCopy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "copyId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnotatedCopyResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Where one's own copy with notes is (E04): NONE, PREPARING, READY (its notes, name and when it is deleted), FAILED, or DELETED (downloaded, or after an hour); 404 for anyone else's copy",
         "tags" : [ "book" ]
       }
     },

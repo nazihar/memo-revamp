@@ -82,6 +82,18 @@ class BookStreams(
         if (outcome != ServeOutcome.SERVED) throw BookNotFoundException("copy")
     }
 
+    /**
+     * Streams the stored version [versionId] whole as an attachment named [name], its open audited as [audit] (E04 T4: one's
+     * own copy with notes, `book.annotations.exported`); false when it is gone (purged, or never stored).
+     */
+    fun attachment(
+        versionId: UUID,
+        audit: OpenAudit,
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+        name: String,
+    ): Boolean = serving.serve(versionId, ServedContent.ORIGINAL, WholeRequest(request), response, audit, name) == ServeOutcome.SERVED
+
     /** [request] without its range and validators: the whole content, every time. */
     private class WholeRequest(
         request: HttpServletRequest,

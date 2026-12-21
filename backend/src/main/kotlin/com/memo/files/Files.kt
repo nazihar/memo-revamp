@@ -59,7 +59,8 @@ interface FilePurpose {
 
     /**
      * Whether versions may be purged ([FilePurges]): the object deleted, the row and its hash kept (ADR-0055, staged
-     * copies of an import). ORDINARY purposes without renditions only; checked at start-up.
+     * copies of an import; ADR-0081, a member's copy with notes). ORDINARY purposes without renditions only; checked at
+     * start-up.
      */
     val purgeable: Boolean get() = false
 

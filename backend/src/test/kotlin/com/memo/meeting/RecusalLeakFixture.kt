@@ -643,7 +643,10 @@ abstract class RecusalLeakFixture : RecusalFixture() {
         q: String,
     ): MvcTestResult = send(HttpMethod.POST, "$base/copies/$copyId/search", person, """{"q":${json.writeValueAsString(q)}}""")
 
-    /** [person]'s answers for copy [copyId] (E03 T3): its detail and PDF; E03 T4: its search, print and download. */
+    /**
+     * [person]'s answers for copy [copyId] (E03 T3): its detail and PDF; E03 T4: its search, print and download; E04 T4: the
+     * preparation, state and download of the copy with notes.
+     */
     private fun withheld(
         base: String,
         copyId: UUID,
@@ -655,6 +658,9 @@ abstract class RecusalLeakFixture : RecusalFixture() {
             search(base, copyId, person, "canary"),
             send(HttpMethod.POST, "$base/copies/$copyId/prints", person, """{"from":1,"to":1}"""),
             read("$base/copies/$copyId/download", person.session),
+            send(HttpMethod.POST, "$base/copies/$copyId/annotated", person),
+            read("$base/copies/$copyId/annotated/status", person.session),
+            read("$base/copies/$copyId/annotated", person.session),
         )
 
     /**
@@ -683,7 +689,10 @@ abstract class RecusalLeakFixture : RecusalFixture() {
                     """"device":"${UUID.randomUUID()}","text":"x"}"""
             }
         val changed = send(HttpMethod.POST, "$base/annotations/ops", person, """{"ops":[$ops]}""")
-        listOf(list, feed, changed, recipients).forEach { answer ->
+        // E04 T4: the state of their copy with notes names nothing of the note.
+        val exported = read("$base/copies/${current.id}/annotated/status", person.session)
+        assertThat(exported).hasStatusOk()
+        listOf(list, feed, changed, recipients, exported).forEach { answer ->
             clean(person, answer)
             assertThat(
                 answer.response.contentAsString,

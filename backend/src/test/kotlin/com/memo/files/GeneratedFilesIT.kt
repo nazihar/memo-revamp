@@ -1,5 +1,6 @@
 package com.memo.files
 
+import com.memo.book.annotate.AnnotatedCopyPurpose
 import com.memo.book.copy.CopyFilePurpose
 import com.memo.book.job.BookFilePurpose
 import com.memo.book.job.BookTextPurpose
@@ -123,10 +124,11 @@ class GeneratedFilesIT : MemoIntegrationTest() {
     }
 
     @Test
-    fun `the generic files endpoints answer 404 for a book and a reader's copy, and refuse their purposes for uploads`() {
+    fun `the generic files endpoints answer 404 for a book, a reader's copy and their copy with notes, and refuse their purposes`() {
         // E02 threat model I4: a watermarked copy (`book.copy`) is as absent from the generic endpoints as its book.
         val session = person().session
-        listOf(BookFilePurpose.KEY, CopyFilePurpose.KEY).forEach { purpose -> absentFromFiles(purpose, session) }
+        // E04 T4: a copy with notes (`book.annotated`) too, while it waits an hour at most for its owner.
+        listOf(BookFilePurpose.KEY, CopyFilePurpose.KEY, AnnotatedCopyPurpose.KEY).forEach { purpose -> absentFromFiles(purpose, session) }
     }
 
     private fun absentFromFiles(

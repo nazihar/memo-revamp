@@ -45,6 +45,25 @@ class AnnotationReads(
         )
     }
 
+    /**
+     * What the export writes into [userId]'s copy [copyId] of [meetingId] (E04 T4): their own marks within their view now and
+     * placed in that copy, never a note shared with them; 404 for a copy that is not theirs or no longer served.
+     */
+    fun marks(
+        meetingId: UUID,
+        userId: UUID,
+        copyId: UUID,
+    ): List<ExportMark> {
+        val author = access.authorOf(meetingId, userId)
+        val copy = author.copy(copyId) ?: throw BookNotFoundException("copy")
+        val entries = store.entries(copy.copy.bookId)
+        return store.ofAuthor(meetingId, userId).filter { author.sees(it.anchor) }.mapNotNull { row ->
+            AnnotationPlacement.page(row.anchor, copy.copy.bookId, entries)?.let { page ->
+                ExportMark(row.id, page, row.type, row.colour, row.folded().fields, row.updatedAt)
+            }
+        }
+    }
+
     /** Whom the caller may share a note of [meetingId] with (design §3); 404 when they do not read it. */
     fun recipients(meetingId: UUID): AnnotationRecipientsResponse = shares.recipients(access.author(meetingId))
 

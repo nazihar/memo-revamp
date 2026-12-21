@@ -134,7 +134,9 @@ object PaperSurfaceRegistry {
                 "E04 T3: notes shared with a reader, by name or with the secretary, only in their current copy, within their view " +
                 "and while the author reads the meeting and is not recused from the item (both ways, at every read); named members " +
                 "must see the item; the recipients list names readers only; the notice names the author, committee and date only; " +
-                "the book.annotation.shared audit with ids only",
+                "the book.annotation.shared audit with ids only. E04 T4: one's own current copy with one's own visible notes, only " +
+                "where the download rule allows it, prepared in the background, served once to its owner and deleted after the " +
+                "download or an hour; its state names no note; the book.annotations.exported audit with ids and counts only",
         ),
     }
 
@@ -165,6 +167,10 @@ object PaperSurfaceRegistry {
             "GET /api/v1/meetings/{meetingId}/book/annotations/ops" to Surface.ANNOTATION,
             // Phase 5 E04 T3: whom one may share a note with (the meeting's other readers by name, and the secretary).
             "GET /api/v1/meetings/{meetingId}/book/annotations/recipients" to Surface.ANNOTATION,
+            // Phase 5 E04 T4: one's own copy with notes, by the download rule (start, state, the file once); nobody else's.
+            "POST /api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated" to Surface.ANNOTATION,
+            "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated/status" to Surface.ANNOTATION,
+            "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated" to Surface.ANNOTATION,
             "POST /api/v1/meetings/{meetingId}/items/{itemId}/declarations" to Surface.DECLARATIONS,
             "POST /api/v1/meetings/{meetingId}/declarations/{declarationId}/intent" to Surface.DECLARATIONS,
             "POST /api/v1/meetings/{meetingId}/declarations/{declarationId}/ruling" to Surface.DECLARATIONS,

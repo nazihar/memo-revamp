@@ -374,13 +374,14 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    fun `only the import's purposes accept legacy formats, purge content or take the intake's upload rate`() {
+    fun `only the import's purposes accept legacy formats or take the intake's upload rate, and only they and copies with notes purge`() {
         // ADR-0055: OLE2 documents, RTF and TIFF only for the import's staging and imported originals; purging only for
-        // its staged copies. The start-up check names the keys (Purposes.verify); this keeps the declarations in place.
+        // its staged copies, and (ADR-0081, E04 T4) a member's copy with notes, deleted after its download or an hour.
+        // The start-up check names the keys (Purposes.verify); this keeps the declarations in place.
         val owners =
             mapOf(
                 "getAcceptsLegacyFormats" to listOf("com.memo.imports", "com.memo.memo"),
-                "getPurgeable" to listOf("com.memo.imports"),
+                "getPurgeable" to listOf("com.memo.imports", "com.memo.book.annotate.AnnotatedCopyPurpose"),
                 "getUploadRateLimit" to listOf("com.memo.imports"),
             )
         val purpose = com.memo.files.FilePurpose::class.java
@@ -394,7 +395,7 @@ class ArchitectureRulesTest {
                         .filterNot { method ->
                             method.methodCallsFromSelf.any { it.name == method.name && it.targetOwner.isAssignableTo(purpose) }
                         }.map { owner to it.name }
-                }.filterNot { (owner, method) -> owners.getValue(method).any { owner.packageName.startsWith(it) } }
+                }.filterNot { (owner, method) -> owners.getValue(method).any { owner.name.startsWith(it) } }
                 .map { (owner, method) -> "${owner.name}.$method" }
         assertThat(offenders).describedAs("purpose declarations outside the import's modules").isEmpty()
     }

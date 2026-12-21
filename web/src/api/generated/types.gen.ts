@@ -541,6 +541,29 @@ export type AnalyticsSummaryResponse = {
 };
 
 /**
+ * One's own current copy with one's notes in it as PDF annotations (E04 T4), prepared in the background and kept only until downloaded or for an hour: NONE before any, PREPARING, READY to download until expiresAt, FAILED (prepare it again), DELETED once downloaded or after its hour
+ */
+export type AnnotatedCopyResponse = {
+    /**
+     * DELETED: DOWNLOADED or EXPIRED
+     */
+    deletedBecause?: 'DOWNLOADED' | 'EXPIRED';
+    /**
+     * READY: when it is deleted if not downloaded first
+     */
+    expiresAt?: string | null;
+    /**
+     * READY: the name it downloads as
+     */
+    name?: string | null;
+    /**
+     * READY: the notes it carries (one's own, never notes shared with one)
+     */
+    notes?: number | null;
+    state?: 'NONE' | 'PREPARING' | 'READY' | 'FAILED' | 'DELETED';
+};
+
+/**
  * Where an annotation was made, resolved by the server
  */
 export type AnnotationAnchorResponse = {
@@ -1142,6 +1165,10 @@ export type BookPrintRequest = {
      * The last page, at most the copy's pages and at most 300 pages from the first
      */
     to?: number;
+    /**
+     * Whether the pages carry the caller's own notes (E04 T4): recorded with the print; absent means without
+     */
+    withNotes?: boolean;
 };
 
 /**
@@ -12793,6 +12820,61 @@ export type GetBookCopyResponses = {
 };
 
 export type GetBookCopyResponse = GetBookCopyResponses[keyof GetBookCopyResponses];
+
+export type DownloadAnnotatedBookCopyData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        copyId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated';
+};
+
+export type DownloadAnnotatedBookCopyResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type PrepareAnnotatedBookCopyData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        copyId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated';
+};
+
+export type PrepareAnnotatedBookCopyResponses = {
+    /**
+     * OK
+     */
+    200: AnnotatedCopyResponse;
+};
+
+export type PrepareAnnotatedBookCopyResponse = PrepareAnnotatedBookCopyResponses[keyof PrepareAnnotatedBookCopyResponses];
+
+export type GetAnnotatedBookCopyData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        copyId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated/status';
+};
+
+export type GetAnnotatedBookCopyResponses = {
+    /**
+     * OK
+     */
+    200: AnnotatedCopyResponse;
+};
+
+export type GetAnnotatedBookCopyResponse = GetAnnotatedBookCopyResponses[keyof GetAnnotatedBookCopyResponses];
 
 export type GetBookCopyContentData = {
     body?: never;

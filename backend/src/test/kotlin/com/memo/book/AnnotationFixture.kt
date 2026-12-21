@@ -210,7 +210,49 @@ abstract class AnnotationFixture : BookFixture() {
         copy: BookCopyRecord?,
     ): String = """{"ops":[${ops.joinToString(",")}]${copy?.let { ""","copyId":"${it.id}"""" }.orEmpty()}}"""
 
+    /**
+     * [count] (a multiple of 100) of [person]'s own marks in [copy], 100 a batch: half highlights on the first pages of the
+     * paper from [paperPage] (with a quote), half notes on the cover and contents (with a text). The budget checks' rows.
+     */
+    protected fun Brc5.fillOwn(
+        person: Person,
+        copy: BookCopyRecord,
+        paperPage: Int,
+        count: Int,
+    ) = repeat(count / MAX_BATCH) { round ->
+        val ops =
+            Array(MAX_BATCH) {
+                if (it % 2 == 0) {
+                    create(UUID.randomUUID(), copy, paperPage + it % 3, ""","rects":[[100,200,3000,150]],"quote":"Credit text $round"""")
+                } else {
+                    create(UUID.randomUUID(), copy, 1 + it % 2, NOTE_SHAPE + ""","text":"Note $round $it"""", type = "NOTE")
+                }
+            }
+        assertThat(ops(person, *ops).json().results().distinct()).containsExactly("APPLIED" to null)
+    }
+
+    /**
+     * [count] (a multiple of 100) notes of [author] in [copy] on the paper from [paperPage], each shared with [recipient] by
+     * name, every other one also with the secretary: the shared list's rows.
+     */
+    protected fun Brc5.fillShared(
+        author: Person,
+        copy: BookCopyRecord,
+        paperPage: Int,
+        recipient: Person,
+        count: Int,
+    ) = repeat(count / MAX_BATCH) {
+        val ids = List(MAX_BATCH) { UUID.randomUUID() }
+        val made = ids.map { create(it, copy, paperPage + it.hashCode().mod(3), NOTE_SHAPE, type = "NOTE") }
+        assertThat(ops(author, *made.toTypedArray()).json().results().distinct()).containsExactly("APPLIED" to null)
+        val shares = ids.mapIndexed { i, id -> share(id, 2, recipient, secretary = i % 2 == 0) }
+        assertThat(ops(author, *shares.toTypedArray()).json().results().distinct()).containsExactly("APPLIED" to null)
+    }
+
     companion object {
+        /** The most operations in a batch. */
+        const val MAX_BATCH = 100
+
         const val SECRET = "Zq7Annotation private words"
         const val NOTE_SHAPE = ""","point":[9000,500]"""
         const val DEVICE = "0193f0c4-5b6e-7000-8000-00000000d3d3"

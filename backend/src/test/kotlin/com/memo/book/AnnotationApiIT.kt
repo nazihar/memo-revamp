@@ -536,27 +536,11 @@ class AnnotationApiIT : AnnotationFixture() {
     }
 
     @Test
-    fun `the list answers within its budget with 2,000 annotations, a batch of 100 within its own, the feed of 500 within its`() {
+    fun `the list answers within twice its budget with 500 annotations, a batch of 100 within its own, the feed of 500 within its`() {
         val b = Brc5()
         val copy = copyOf(d3, b.meeting)
         val page = b.firstPage(copy, d3, b.item5)
-        repeat(OWN / MAX_BATCH) { round ->
-            val ops =
-                Array(MAX_BATCH) {
-                    if (it % 2 == 0) {
-                        create(UUID.randomUUID(), copy, page + it % 3, ""","rects":[[100,200,3000,150]],"quote":"Credit text $round"""")
-                    } else {
-                        create(UUID.randomUUID(), copy, 1 + it % 2, NOTE_SHAPE + ""","text":"Note $round $it"""", type = "NOTE")
-                    }
-                }
-            assertThat(
-                b
-                    .ops(d3, *ops)
-                    .json()
-                    .results()
-                    .distinct(),
-            ).containsExactly("APPLIED" to null)
-        }
+        b.fillOwn(d3, copy, page, OWN)
         assertThat(b.list(d3, copy).json()["mine"].list()).hasSize(OWN)
 
         // The rows committed: their statistics and visibility maps set, so the planner and autovacuum do not move under the timing.
@@ -574,7 +558,9 @@ class AnnotationApiIT : AnnotationFixture() {
             "AnnotationApiIT budget: list of $OWN p95 $list ms (${statements.size} statements), " +
                 "feed of 500 $feed ms, batch of 100 $batch ms",
         )
-        // Design §5: 150, 200 and 300 ms, held to twice as the other performance checks of the normal suite (testsupport/Latency).
+        // Design §5: 150, 200 and 300 ms, held to twice as the other performance checks of the normal suite (TESTING_STRATEGY
+        // §7, testsupport/Latency): the list at a quarter of its volume of 2,000 (AnnotationVolumeIT's, nightly), the feed and
+        // the batch at their full size. The list's statements do not grow with the marks.
         assertThat(list).isLessThan(2 * LIST_BUDGET_MS)
         assertThat(feed).isLessThan(2 * FEED_BUDGET_MS)
         assertThat(batch).isLessThan(2 * BATCH_BUDGET_MS)
@@ -588,8 +574,9 @@ class AnnotationApiIT : AnnotationFixture() {
         const val BATCHES = 5
         const val PER_BATCH = 10
         const val PAGE = 7
-        const val OWN = 2_000
-        const val MAX_BATCH = 100
+
+        /** A quarter of the list's design volume of 2,000 (AnnotationVolumeIT, nightly), and the feed's 500. */
+        const val OWN = 500
         const val WARM_UP = 3
         const val RUNS = 20
         const val BATCH_RUNS = 10

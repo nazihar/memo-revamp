@@ -18,3 +18,7 @@ endpoints:
   - { endpoint: "GET /api/v1/meetings/{meetingId}/book/annotations/ops", rule: signedIn }
   # E04 T3: whom the caller may share a note with (the meeting's other readers by name, and the secretary).
   - { endpoint: "GET /api/v1/meetings/{meetingId}/book/annotations/recipients", rule: signedIn }
+  # E04 T4: one's own current copy with one's own notes, by the download rule; started (202), its state, the file once.
+  - { endpoint: "POST /api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated", rule: signedIn }
+  - { endpoint: "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated/status", rule: signedIn }
+  - { endpoint: "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated", rule: signedIn }

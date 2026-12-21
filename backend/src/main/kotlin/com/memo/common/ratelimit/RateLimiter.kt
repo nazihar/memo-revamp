@@ -92,6 +92,10 @@ enum class RateLimit(
 
     // Batches of operations on one's own board book annotations (Phase 5 design E04 §3, threat model D1): each up to 100.
     ANNOTATION_OPS_PER_USER(120, Duration.ofMinutes(1)),
+
+    // Preparations of one's own board book copy with one's notes (Phase 5 design E04 §3, threat model D2): each a job that
+    // decrypts and writes the whole copy.
+    ANNOTATION_EXPORT_PER_USER(10, Duration.ofHours(1)),
     ;
 
     internal val configuration: BucketConfiguration by lazy {

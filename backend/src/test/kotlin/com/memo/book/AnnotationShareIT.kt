@@ -308,44 +308,12 @@ class AnnotationShareIT : AnnotationFixture() {
     }
 
     @Test
-    fun `the list answers within its budget with 2,000 own annotations and 500 shared`() {
+    fun `the list answers within twice its budget with 400 own annotations and 100 shared, in no more statements than at volume`() {
         val b = Brc5()
         val ben = copyOf(d1, b.meeting)
         val ana = copyOf(d3, b.meeting)
-        val benPage = b.firstPage(ben, d1, b.item5)
-        val anaPage = b.firstPage(ana, d3, b.item5)
-        repeat(OWN / MAX_BATCH) { round ->
-            val ops =
-                Array(MAX_BATCH) {
-                    create(UUID.randomUUID(), ben, benPage + it % 3, ""","rects":[[100,200,3000,150]],"quote":"Credit text $round"""")
-                }
-            assertThat(
-                b
-                    .ops(d1, *ops)
-                    .json()
-                    .results()
-                    .distinct(),
-            ).containsExactly("APPLIED" to null)
-        }
-        repeat(SHARED / MAX_BATCH) { round ->
-            val ids = List(MAX_BATCH) { UUID.randomUUID() }
-            val made = ids.map { create(it, ana, anaPage + it.hashCode().mod(3), NOTE_SHAPE, type = "NOTE") }
-            assertThat(
-                b
-                    .ops(d3, *made.toTypedArray())
-                    .json()
-                    .results()
-                    .distinct(),
-            ).containsExactly("APPLIED" to null)
-            val shares = ids.mapIndexed { i, id -> share(id, 2, d1, secretary = i % 2 == 0) }
-            assertThat(
-                b
-                    .ops(d3, *shares.toTypedArray())
-                    .json()
-                    .results()
-                    .distinct(),
-            ).containsExactly("APPLIED" to null)
-        }
+        b.fillOwn(d1, ben, b.firstPage(ben, d1, b.item5), OWN)
+        b.fillShared(d3, ana, b.firstPage(ana, d3, b.item5), d1, SHARED)
         val listed = b.list(d1, ben).json()
         assertThat(listed["mine"].list()).hasSize(OWN)
         assertThat(listed["shared"].list()).hasSize(SHARED)
@@ -355,7 +323,9 @@ class AnnotationShareIT : AnnotationFixture() {
         val (_, statements) = sqlRecorder.record { assertThat(b.list(d1, ben)).hasStatusOk() }
         val list = Latency.p95(WARM_UP, RUNS) { assertThat(b.list(d1, ben)).hasStatusOk() }
         println("AnnotationShareIT budget: list of $OWN own and $SHARED shared p95 $list ms (${statements.size} statements)")
-        // Design §5: 150 ms, held to twice as the other performance checks of the normal suite (testsupport/Latency).
+        // Design §5: 150 ms at 2,000 own and 500 shared. The normal suite holds a fifth of that volume to twice the budget
+        // (TESTING_STRATEGY §7, testsupport/Latency); the volume itself is AnnotationVolumeIT's, nightly. The statements do
+        // not grow with the notes, so their bound is the volume's.
         assertThat(list).isLessThan(2 * LIST_BUDGET_MS)
         assertThat(statements).describedAs("statements of the list").hasSizeLessThanOrEqualTo(MAX_STATEMENTS)
     }
@@ -407,9 +377,9 @@ class AnnotationShareIT : AnnotationFixture() {
     }
 
     private companion object {
-        const val OWN = 2_000
-        const val SHARED = 500
-        const val MAX_BATCH = 100
+        /** A fifth of the design volume (2,000 own and 500 shared, AnnotationVolumeIT nightly). */
+        const val OWN = 400
+        const val SHARED = 100
         const val WARM_UP = 3
         const val RUNS = 20
         const val LIST_BUDGET_MS = 150L

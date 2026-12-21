@@ -15,6 +15,7 @@ import type {
 import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { groupPermissions } from './permission-groups'
+import { expectFocused } from '@/test/focus'
 
 const permissions: PermissionInfo[] = [
   { key: 'directory.read', scopable: false, privileged: false },
@@ -169,7 +170,7 @@ describe('roles', () => {
     await user.type(within(dialog).getByLabelText(/^Name/), 'Readers')
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
     expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
-    expect(within(dialog).getAllByRole('checkbox')[0]).toHaveFocus()
+    await expectFocused(within(dialog).getAllByRole('checkbox')[0]!)
     expect(sent).toBe(0)
     await expectNoA11yViolations(dialog)
   })

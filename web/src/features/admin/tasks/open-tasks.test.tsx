@@ -92,7 +92,7 @@ describe('open tasks', () => {
     const user = userEvent.setup()
     const { container } = renderRoute('/admin/workflow/tasks')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Open tasks' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Open tasks' })).toBeInTheDocument()
     const table = await screen.findByRole('table', { name: 'Open workflow tasks' })
     expect(within(table).getByRole('link', { name: 'Branch refurbishment budget' })).toHaveAttribute(
       'href',
@@ -120,9 +120,7 @@ describe('open tasks', () => {
     const user = userEvent.setup()
     renderRoute('/admin/workflow/tasks')
 
-    await user.click(
-      await screen.findByRole('button', { name: `Actions for ${ref('FIN/2026/0329')}` }, { timeout: 5000 }),
-    )
+    await user.click(await screen.findByRole('button', { name: `Actions for ${ref('FIN/2026/0329')}` }))
     await user.click(await screen.findByRole('menuitem', { name: 'Reassign' }))
     const dialog = await screen.findByRole('dialog', { name: `Reassign ${ref('FIN/2026/0329')}` })
     expect(within(dialog).getByText('Nasir Uddin · Cannot sign in')).toBeInTheDocument()
@@ -170,9 +168,7 @@ describe('open tasks', () => {
     const user = userEvent.setup()
     renderRoute('/admin/workflow/tasks')
 
-    await user.click(
-      await screen.findByRole('button', { name: `Actions for ${ref('FIN/2026/0329')}` }, { timeout: 5000 }),
-    )
+    await user.click(await screen.findByRole('button', { name: `Actions for ${ref('FIN/2026/0329')}` }))
     await user.click(await screen.findByRole('menuitem', { name: /^Release/ }))
     const dialog = await screen.findByRole('dialog', { name: `Give ${ref('FIN/2026/0329')} back to the queue?` })
     await user.click(within(dialog).getByRole('button', { name: 'Give it back' }))

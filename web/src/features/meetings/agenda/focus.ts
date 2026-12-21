@@ -28,7 +28,9 @@ export function neighbours(order: string[], id: string): string[] {
  * moved elsewhere meanwhile is left alone; nothing happens when the row is still there after [WAIT_FOR] (a refusal).
  * While focus is still in the confirmation, which is closing, it waits for it to go: a server faster than the closing
  * animation took the row away first, focus was then not lost yet, and the confirmation left it on the page once it had
- * gone (`meeting-agenda.spec`, PR #404: the answer in 60 ms).
+ * gone (`meeting-agenda.spec`, PR #404: the answer in 60 ms). Focus moves a frame after the row has gone: the sheet (Base
+ * UI's dialog) puts focus on its popup when the focused control inside it is removed, and again at the next animation
+ * frame, which took the focus back from the lead when this ran first (`meeting-agenda.spec` on master, run 50724406035).
  */
 export function focusWhenGone(goneId: string, candidates: string[], fallbackId: string): void {
   let waited = 0
@@ -37,9 +39,12 @@ export function focusWhenGone(goneId: string, candidates: string[], fallbackId: 
     if (!document.getElementById(goneId)) {
       if (inConfirmation() && waited < WAIT_FOR) return
       window.clearInterval(timer)
-      if (!focusLost()) return
-      const target = [...candidates, fallbackId].map((id) => document.getElementById(id)).find((el) => el !== null)
-      target?.focus()
+      // Requested after the sheet's own frame, so it runs after it.
+      window.requestAnimationFrame(() => {
+        if (!focusLost()) return
+        const target = [...candidates, fallbackId].map((id) => document.getElementById(id)).find((el) => el !== null)
+        target?.focus()
+      })
     } else if (waited >= WAIT_FOR) {
       window.clearInterval(timer)
     }

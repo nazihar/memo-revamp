@@ -143,7 +143,7 @@ describe('new memo (Phase 3 E01 T7)', () => {
     )
     const { container } = renderRoute('/memos/new')
 
-    const credit = await screen.findByRole('radio', { name: /Credit proposal/ }, { timeout: 5000 })
+    const credit = await screen.findByRole('radio', { name: /Credit proposal/ })
     expect(screen.getByRole('radio', { name: /General memo/ })).toBeChecked()
     expect(credit).toHaveAccessibleName(/^Credit proposal ?Your own file ?Asks for details ?Numbered on approval$/)
 
@@ -163,7 +163,7 @@ describe('new memo (Phase 3 E01 T7)', () => {
     await expectNoA11yViolations(container)
     await user.click(screen.getByRole('button', { name: 'Create draft' }))
 
-    await screen.findByRole('heading', { name: 'Working capital line' }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: 'Working capital line' })
     expect(bodies).toEqual([{ subject: 'Working capital line', typeId: 't1' }])
   }, 20_000)
 
@@ -184,7 +184,7 @@ describe('new memo (Phase 3 E01 T7)', () => {
       ),
     )
     renderRoute('/memos/new')
-    await user.click(await screen.findByRole('radio', { name: /Credit proposal/ }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('radio', { name: /Credit proposal/ }))
     await user.type(screen.getByRole('textbox', { name: /Subject/ }), 'Line')
     await user.click(screen.getByRole('button', { name: 'Create draft' }))
     expect(await screen.findByText('At most 200 characters.')).toBeInTheDocument()
@@ -197,7 +197,7 @@ describe('new memo (Phase 3 E01 T7)', () => {
 function findStep(title: string, state: 'done' | 'to do') {
   // The state is the heading's hidden suffix, which jsdom joins to the title without a space.
   const names = [`${title} (${state})`, `${title}(${state})`]
-  return screen.findByRole('region', { name: (name) => names.includes(name) }, { timeout: 5000 })
+  return screen.findByRole('region', { name: (name) => names.includes(name) })
 }
 
 describe('memo view details and links (Phase 3 E01 T7)', () => {
@@ -222,7 +222,7 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
   it('reads in Arabic, right to left, with no axe findings', async () => {
     server.use(...handlers())
     const { container } = renderRoute('/memos/m1', { locale: 'ar' })
-    expect(await screen.findByRole('region', { name: /^المعتمدون/ }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: /^المعتمدون/ })).toBeInTheDocument()
     expect(screen.getByText(/بلا رقم — تُرقَّم عند الاعتماد النهائي/)).toBeInTheDocument()
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
     await expectNoA11yViolations(container)
@@ -237,9 +237,10 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     )
     renderRoute('/memos/m1')
     const details = await findStep('Credit proposal details', 'done')
-    expect(
-      await within(details).findByText(/This memo type changed since the draft was written/, {}, { timeout: 5000 }),
-    ).toHaveAttribute('role', 'note')
+    expect(await within(details).findByText(/This memo type changed since the draft was written/)).toHaveAttribute(
+      'role',
+      'note',
+    )
     expect(within(details).getByRole('heading', { name: 'No longer on this form' })).toBeInTheDocument()
     expect(within(details).getByText('Branch code')).toBeInTheDocument()
     expect(within(details).getByText('HO-01')).toBeInTheDocument()
@@ -317,7 +318,7 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     renderRoute('/memos/m1')
 
     // On a draft the links open from a row of More options (the Draft board); "Link a memo" opens its own dialog (T17).
-    await user.click(await screen.findByRole('button', { name: /^More options/ }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: /^More options/ }))
     await user.click(await screen.findByRole('button', { name: 'Add link' }))
     await user.click(await screen.findByRole('button', { name: 'Link a memo' }))
     const dialog = await screen.findByRole('dialog', { name: 'Link a memo' })
@@ -362,7 +363,7 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     renderRoute('/memos/m1')
 
     // Close memo is a page action in the header (redesign E05 §4.1).
-    await user.click(await screen.findByRole('button', { name: 'Close memo' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Close memo' }))
     const dialog = await screen.findByRole('dialog', { name: /^Close .?CP\/0010.?[?]$/ })
     await user.type(within(dialog).getByRole('textbox', { name: 'Closing remark (optional)' }), 'Disbursed')
     await user.click(within(dialog).getAllByRole('button', { name: 'Close' }).at(-1)!)
@@ -419,11 +420,9 @@ describe('new memo and Edit details (redesign E05 T10)', () => {
       }),
     )
     const { container } = renderRoute('/memos/new')
-    await screen.findByRole('radio', { name: /General memo/ }, { timeout: 5000 })
+    await screen.findByRole('radio', { name: /General memo/ })
     // The NewMemo board (2026-12-13): the type and the subject, then what comes next on the draft.
-    expect(
-      await screen.findByRole('heading', { level: 2, name: 'Next, on the draft' }, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Next, on the draft' })).toBeInTheDocument()
     expect(screen.getByText('Nobody else sees it until you submit.')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Create draft' }))
@@ -442,12 +441,10 @@ describe('new memo and Edit details (redesign E05 T10)', () => {
     const user = userEvent.setup()
     server.use(...boundedHandlers(), ...handlers())
     renderRoute('/memos/new')
-    await user.click(await screen.findByRole('radio', { name: /Credit proposal/ }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('radio', { name: /Credit proposal/ }))
     // The classification is one line (the NewMemo board), the list only once Change is pressed.
     expect(screen.queryByRole('combobox', { name: /Classification/ })).not.toBeInTheDocument()
-    await user.click(
-      await screen.findByRole('button', { name: 'Change the classification (Internal)' }, { timeout: 5000 }),
-    )
+    await user.click(await screen.findByRole('button', { name: 'Change the classification (Internal)' }))
     await user.click(await screen.findByRole('combobox', { name: /Classification/ }))
     expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual([
       'The type’s default (Internal)',
@@ -469,9 +466,7 @@ describe('new memo and Edit details (redesign E05 T10)', () => {
     )
     const { container, router } = renderRoute(`/memos/new?followsUp=${FOLLOWED}`)
 
-    expect(
-      await screen.findByText(/^Follows up .?CP\/0042.? · Overdraft for Meghna Agro$/, {}, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText(/^Follows up .?CP\/0042.? · Overdraft for Meghna Agro$/)).toBeInTheDocument()
     await waitFor(() => {
       expect(screen.getByRole('radio', { name: /Credit proposal/ })).toBeChecked()
     })
@@ -508,7 +503,7 @@ describe('new memo and Edit details (redesign E05 T10)', () => {
       }),
     )
     const { router } = renderRoute(`/memos/new?followsUp=${FOLLOWED}`)
-    await screen.findByText(/^Follows up /, {}, { timeout: 5000 })
+    await screen.findByText(/^Follows up /)
     await user.type(screen.getByRole('textbox', { name: /Subject/ }), 'Overdraft, second try')
     await user.click(screen.getByRole('button', { name: 'Create draft' }))
 
@@ -538,7 +533,7 @@ describe('new memo and Edit details (redesign E05 T10)', () => {
       ),
     )
     renderRoute(`/memos/new?followsUp=${FOLLOWED}`)
-    expect(await screen.findByText('That memo cannot be followed up.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('That memo cannot be followed up.')).toBeInTheDocument()
     expect(screen.queryByText(/^Follows up /)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument()
   }, 20_000)
@@ -564,7 +559,7 @@ describe('new memo and Edit details (redesign E05 T10)', () => {
     )
     renderRoute('/memos/m1')
 
-    await user.click(await screen.findByRole('button', { name: 'Edit details' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Edit details' }))
     const sheet = await screen.findByRole('dialog', { name: 'Edit details' })
     // Submitted: no type to change, no details here, the classification fixed.
     expect(within(sheet).queryByRole('combobox', { name: /Memo type/ })).not.toBeInTheDocument()

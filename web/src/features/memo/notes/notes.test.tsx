@@ -281,7 +281,7 @@ describe('note sheet (redesign E05 T16)', () => {
       ),
     )
     renderWithProviders(<NoteSheet memoId="m1" onChanged={() => undefined} />)
-    const alert = await screen.findByRole('alert', {}, { timeout: 5000 })
+    const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('The note sheet could not be loaded.')
     expect(alert).toHaveTextContent('The rest of the memo is fine.')
     expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument()
@@ -387,12 +387,9 @@ describe('write a note (redesign E05 T16)', () => {
     await user.click(await screen.findByRole('button', { name: 'Write a note' }))
     const dialog = await screen.findByRole('dialog', { name: 'Write a note' })
     await user.type(await within(dialog).findByRole('textbox', { name: 'Note' }), 'Draft words')
-    await waitFor(
-      () => {
-        expect(saved).toHaveLength(1)
-      },
-      { timeout: 6000 },
-    )
+    await waitFor(() => {
+      expect(saved).toHaveLength(1)
+    })
     expect(saved[0]).toMatchObject({ body: text('Draft words') })
     expect(await within(dialog).findByText(/^Draft saved .* only you can see it$/)).toBeInTheDocument()
   }, 15_000)

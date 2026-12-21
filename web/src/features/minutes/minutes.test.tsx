@@ -320,16 +320,13 @@ describe('Drafting the minutes (flow AD)', () => {
       )
     })
     // The page reads itself again while the job runs, then shows the draft; Send waits for the check of its blocks.
-    expect(await screen.findByText('Dec 12, 2026, 3:20 PM, by K. Secretary', {}, { timeout: 8000 })).toBeInTheDocument()
+    expect(await screen.findByText('Dec 12, 2026, 3:20 PM, by K. Secretary')).toBeInTheDocument()
     const send = screen.getByRole('button', { name: 'Send to the chair' })
     expect(send).toBeDisabled()
     expect(send).toHaveAccessibleDescription('Checking the draft’s item blocks…')
-    await waitFor(
-      () => {
-        expect(send).toBeEnabled()
-      },
-      { timeout: 8000 },
-    )
+    await waitFor(() => {
+      expect(send).toBeEnabled()
+    })
     expect(screen.getAllByRole('status').map((st) => st.textContent)).toContain('The draft is ready.')
     expect(screen.getByRole('link', { name: 'Open in the editor' })).toHaveAttribute(
       'href',
@@ -588,12 +585,9 @@ describe('Circulation (flow AF)', () => {
     expect(
       await within(viewer).findByText('The copy is being made. It opens by itself when it is ready.'),
     ).toBeInTheDocument()
-    await waitFor(
-      () => {
-        expect(pdf.urls).toEqual(['/api/v1/meetings/m1/minutes/document'])
-      },
-      { timeout: 5000 },
-    )
+    await waitFor(() => {
+      expect(pdf.urls).toEqual(['/api/v1/meetings/m1/minutes/document'])
+    })
     await user.click(within(viewer).getByRole('button', { name: 'Back to the minutes' }))
 
     await user.click(within(card).getByRole('button', { name: 'No comments' }))
@@ -1250,9 +1244,7 @@ describe('the minutes editor in the whole window (the MinutesEdit boards, 2026-1
     expect(screen.queryByRole('note')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'About saving' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Done' }))
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Minutes of BRC 3/2026' }, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Minutes of BRC 3/2026' })).toBeInTheDocument()
     expect(destroyed).toEqual([true])
     delete window.DocsAPI
     tag.remove()

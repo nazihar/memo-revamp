@@ -6,6 +6,7 @@ import type { NotificationPage, PreferenceView } from '@/api/generated/types.gen
 import { API_ORIGIN, server, sessionHandler, signedInSession, unreadHandler } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { media } from '@/test/setup'
+import { expectFocused } from '@/test/focus'
 
 const page: NotificationPage = {
   items: [
@@ -136,7 +137,7 @@ describe('notification bell', () => {
     const calls = bellHandlers(2)
     const { router } = renderRoute('/')
 
-    await user.click(await screen.findByRole('button', { name: 'Notifications, 2 unread' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Notifications, 2 unread' }))
     const panel = await screen.findByRole('dialog', { name: 'Notifications' })
     await user.click(await within(panel).findByRole('link', { name: /^Unread: You were given the role Auditor/ }))
 
@@ -152,7 +153,7 @@ describe('notification bell', () => {
     bellHandlers(0)
     renderRoute('/')
 
-    const bell = await screen.findByRole('button', { name: 'Notifications' }, { timeout: 5000 })
+    const bell = await screen.findByRole('button', { name: 'Notifications' })
     expect(bell.querySelector('[data-slot="unread-dot"]')).toBeNull()
     await user.click(bell)
     const panel = await screen.findByRole('dialog', { name: 'Notifications' })
@@ -165,7 +166,7 @@ describe('notification bell', () => {
     server.use(sessionHandler(signedInSession()), unreadHandler(3))
     renderRoute('/')
 
-    const bell = await screen.findByRole('link', { name: 'Notifications, 3 unread' }, { timeout: 5000 })
+    const bell = await screen.findByRole('link', { name: 'Notifications, 3 unread' })
     expect(bell).toHaveAttribute('href', '/notifications')
     expect(bell.querySelector('[data-slot="unread-dot"]')).not.toBeNull()
   })
@@ -277,11 +278,7 @@ describe('notifications page', () => {
     const calls = pageHandlers()
     const { container } = renderRoute('/notifications')
 
-    const task = await screen.findByRole(
-      'link',
-      { name: /^Unread: Memo CR\/2026\/0142 is waiting for your approval/ },
-      { timeout: 5000 },
-    )
+    const task = await screen.findByRole('link', { name: /^Unread: Memo CR\/2026\/0142 is waiting for your approval/ })
     expect(task).toHaveAttribute('href', '/memos/m1?from=notifications')
     expect(task).toHaveTextContent('Credit line renewal · Head of Credit review')
     expect(calls.queries[0]?.get('limit')).toBe('50')
@@ -323,7 +320,7 @@ describe('notifications page', () => {
     const calls = pageHandlers()
     const { router } = renderRoute('/notifications')
 
-    await user.click(await screen.findByRole('tab', { name: /^Unread/ }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: /^Unread/ }))
     await user.click(screen.getByRole('button', { name: 'Kind' }))
     await user.click(await screen.findByRole('radio', { name: 'Meeting invitations' }))
     await waitFor(() => {
@@ -345,7 +342,7 @@ describe('notifications page', () => {
       http.get(`${API_ORIGIN}/api/v1/me/notifications`, () => HttpResponse.json<NotificationPage>({ items: [] })),
     )
     const { router } = renderRoute('/notifications?show=everything&category=SECURITY')
-    expect(await screen.findByText('No Security notifications.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('No Security notifications.')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('button', { name: 'Kind: Security' })).toBeInTheDocument()
     // Nothing of that kind: the empty state offers Clear filters, as does the toolbar.
@@ -364,7 +361,7 @@ describe('notifications page', () => {
       http.get(`${API_ORIGIN}/api/v1/me/notifications`, () => HttpResponse.json<NotificationPage>({ items: [] })),
     )
     renderRoute('/notifications?show=unread')
-    expect(await screen.findByText('Nothing unread.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('Nothing unread.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Mark all as read' })).toBeDisabled()
   })
 
@@ -373,15 +370,13 @@ describe('notifications page', () => {
     const calls = pageHandlers()
     renderRoute('/notifications')
 
-    const mark = await screen.findByRole(
-      'button',
-      { name: 'Mark as read: Memo CR/2026/0142 is waiting for your approval' },
-      { timeout: 5000 },
-    )
+    const mark = await screen.findByRole('button', {
+      name: 'Mark as read: Memo CR/2026/0142 is waiting for your approval',
+    })
     await user.click(mark)
     expect(calls.read).toEqual(['t1'])
     const link = await screen.findByRole('link', { name: /^Memo CR\/2026\/0142 is waiting for your approval/ })
-    expect(link).toHaveFocus()
+    await expectFocused(link)
     expect(link.closest('li')?.querySelector('[data-unread]')).toBeNull()
     expect(await screen.findByRole('tab', { name: 'Unread 1' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Mark as read: Memo CR\/2026\/0142/ })).not.toBeInTheDocument()
@@ -397,7 +392,7 @@ describe('notifications page', () => {
     const user = userEvent.setup()
     const calls = pageHandlers()
     const { router } = renderRoute('/notifications')
-    await user.click(await screen.findByRole('link', { name: /^Unread: Memo CR\/2026\/0142/ }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('link', { name: /^Unread: Memo CR\/2026\/0142/ }))
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/memos/m1')
     })
@@ -411,7 +406,7 @@ describe('notifications page', () => {
     const calls = pageHandlers()
     const { container } = renderRoute('/notifications')
 
-    const task = await screen.findByRole('link', { name: /^Unread: Memo CR\/2026\/0142/ }, { timeout: 5000 })
+    const task = await screen.findByRole('link', { name: /^Unread: Memo CR\/2026\/0142/ })
     expect(task).toHaveTextContent(/Memo approvals · \d\d:\d\d/)
     expect(calls.queries[0]?.get('limit')).toBe('25')
     expect(screen.getByRole('tablist', { name: 'Show' })).toHaveAttribute('data-look', 'pills')
@@ -425,7 +420,7 @@ describe('notifications page', () => {
     pageHandlers()
     server.use(http.get(`${API_ORIGIN}/api/v1/me/notifications`, () => new HttpResponse(null, { status: 500 })))
     renderRoute('/notifications')
-    expect(await screen.findByRole('button', { name: 'Try again' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument()
   })
 })
 
@@ -460,7 +455,7 @@ describe('notification settings', () => {
     )
     const { container } = renderRoute('/me/notifications')
 
-    const securityEmail = await screen.findByRole('switch', { name: 'Security: Email' }, { timeout: 5000 })
+    const securityEmail = await screen.findByRole('switch', { name: 'Security: Email' })
     expect(securityEmail).toHaveAttribute('aria-disabled', 'true')
     expect(securityEmail).toBeChecked()
     expect(securityEmail).toHaveAccessibleDescription('Always on, to protect your account')
@@ -481,11 +476,7 @@ describe('notification settings', () => {
     prefsHandlers(() => new HttpResponse(null, { status: 500 }))
     renderRoute('/me/notifications')
 
-    const adminEmail = await screen.findByRole(
-      'switch',
-      { name: 'Access and administration: Email' },
-      { timeout: 5000 },
-    )
+    const adminEmail = await screen.findByRole('switch', { name: 'Access and administration: Email' })
     await user.click(adminEmail)
     const row = adminEmail.closest('tr')!
     expect(await within(row).findByRole('alert')).toHaveTextContent('That was not saved. Try again.')
@@ -512,7 +503,7 @@ describe('notification settings', () => {
     )
     const { container } = renderRoute('/me/notifications')
 
-    const cell = await screen.findByRole('button', { name: 'Daily digest (default), set below' }, { timeout: 5000 })
+    const cell = await screen.findByRole('button', { name: 'Daily digest (default), set below' })
     expect(screen.queryByRole('switch', { name: 'Memos you follow: Email' })).not.toBeInTheDocument()
     expect(screen.getByRole('switch', { name: 'Memos you follow: In memo' })).toBeInTheDocument()
     expect(screen.getByRole('switch', { name: 'Follow memos I act on' })).toBeChecked()
@@ -531,7 +522,7 @@ describe('notification settings', () => {
     media.phone = true
     prefsHandlers(() => HttpResponse.json<PreferenceView[]>(preferences))
     const { container } = renderRoute('/me/notifications')
-    expect(await screen.findByRole('heading', { level: 2, name: 'Security' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Security' })).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.getByRole('switch', { name: 'Security: In memo' })).toHaveAttribute('aria-disabled', 'true')
     await expectNoA11yViolations(container)

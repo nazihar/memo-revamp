@@ -128,14 +128,14 @@ function handlers(
 }
 
 async function openQueue(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(await screen.findByRole('tab', { name: /^Papers/ }, { timeout: 5000 }))
+  await user.click(await screen.findByRole('tab', { name: /^Papers/ }))
   return screen.findByRole('table', { name: 'Papers sent to Management Credit Committee' })
 }
 
 /** Opens the Triage menu of the paper [name] (its memo's number) and picks [action]. */
 async function triage(user: ReturnType<typeof userEvent.setup>, name: string, action: string) {
-  await user.click(await screen.findByRole('button', { name: `Triage ${name}` }, { timeout: 5000 }))
-  await user.click(await screen.findByRole('menuitem', { name: action }, { timeout: 5000 }))
+  await user.click(await screen.findByRole('button', { name: `Triage ${name}` }))
+  await user.click(await screen.findByRole('menuitem', { name: action }))
   return screen.findByRole('dialog')
 }
 
@@ -145,7 +145,7 @@ describe('a committee’s papers (Phase 4 E02 T4, flow M1)', () => {
     server.use(...handlers())
     const { container } = renderRoute('/committees/f1')
 
-    expect(await screen.findByRole('tab', { name: 'Papers 2' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('tab', { name: 'Papers 2' })).toBeInTheDocument()
     const table = await openQueue(user)
     expect(screen.getByRole('tab', { name: 'Waiting 2', selected: true })).toBeInTheDocument()
     const first = within((await within(table).findByText('R. Khan')).closest('tr') as HTMLElement)
@@ -378,7 +378,7 @@ describe('a committee’s papers (Phase 4 E02 T4, flow M1)', () => {
 
     server.use(...handlers({ ...mcc, myRole: 'MEMBER', canManageMembers: false }))
     renderRoute('/committees/f1')
-    expect(await screen.findByRole('tab', { name: 'Members' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('tab', { name: 'Members' })).toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: /Submissions/ })).toBeNull()
   }, 20_000)
 
@@ -387,11 +387,7 @@ describe('a committee’s papers (Phase 4 E02 T4, flow M1)', () => {
     const user = userEvent.setup()
     server.use(...handlers())
     const { container } = renderRoute('/committees/f1?tab=submissions')
-    const list = await screen.findByRole(
-      'list',
-      { name: 'Papers sent to Management Credit Committee' },
-      { timeout: 5000 },
-    )
+    const list = await screen.findByRole('list', { name: 'Papers sent to Management Credit Committee' })
     const card = within(list).getAllByRole('listitem')[0]!
     // "From R. Khan · waiting 2 days": the line's values, the "·" between them drawn by the list.
     const line = card.querySelector('[data-phone-line="1"]')
@@ -413,7 +409,7 @@ describe('a committee’s papers (Phase 4 E02 T4, flow M1)', () => {
     const user = userEvent.setup()
     server.use(...handlers())
     const { container } = renderRoute('/committees/f1?tab=submissions', { locale: 'ar' })
-    expect(await screen.findByRole('tab', { name: 'الأوراق 2', selected: true }, { timeout: 5000 }))
+    expect(await screen.findByRole('tab', { name: 'الأوراق 2', selected: true }))
     expect(document.documentElement.dir).toBe('rtl')
     expect(await screen.findByRole('table', { name: 'الأوراق المرسلة إلى Management Credit Committee' }))
     expect(screen.getByText('مقيّدة')).toBeInTheDocument()
@@ -501,9 +497,7 @@ describe('one paper (the Paper board, 2026-12-16)', () => {
     )
     const { container } = renderRoute('/committees/f1/submissions/s3')
     // The memo's subject is the title, the status beside it.
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Overdraft, Rupali Foods' }, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Overdraft, Rupali Foods' })).toBeInTheDocument()
     expect(screen.getByText('Paper for the Management Credit Committee')).toBeInTheDocument()
     const banner = screen.getByRole('region', { name: 'Where the paper stands' })
     expect(within(banner).getByText('Accepted, not on an agenda yet')).toBeInTheDocument()
@@ -538,7 +532,7 @@ describe('one paper (the Paper board, 2026-12-16)', () => {
       ),
     )
     renderRoute('/committees/f1/submissions/s3')
-    const banner = await screen.findByRole('region', { name: 'Where the paper stands' }, { timeout: 5000 })
+    const banner = await screen.findByRole('region', { name: 'Where the paper stands' })
     expect(within(banner).getByText('On the agenda of Management Credit Committee, Dec 16, 2026')).toBeInTheDocument()
     expect(within(banner).getByRole('link', { name: 'Open the meeting' })).toHaveAttribute('href', '/meetings/mt1')
     const timeline = screen.getByRole('list', { name: 'What has happened to the paper' })
@@ -563,7 +557,7 @@ describe('one paper (the Paper board, 2026-12-16)', () => {
       ),
     )
     renderRoute('/committees/f1/submissions/s5')
-    const banner = await screen.findByRole('region', { name: 'Where the paper stands' }, { timeout: 5000 })
+    const banner = await screen.findByRole('region', { name: 'Where the paper stands' })
     expect(within(banner).getByText('Returned to you for more information')).toBeInTheDocument()
     expect(within(banner).getByText('Add the collateral valuation')).toBeInTheDocument()
     expect(
@@ -581,11 +575,7 @@ describe('one paper (the Paper board, 2026-12-16)', () => {
     )
     const { container } = renderRoute('/committees/f1/submissions/s7')
     expect(
-      await screen.findByRole(
-        'heading',
-        { name: 'This paper does not exist or you may not see it.' },
-        { timeout: 5000 },
-      ),
+      await screen.findByRole('heading', { name: 'This paper does not exist or you may not see it.' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Go to Committees' })).toHaveAttribute('href', '/committees')
     expect(screen.getByRole('link', { name: 'Back to Committees' })).toHaveAttribute('href', '/committees')
@@ -631,7 +621,7 @@ describe('one paper (the Paper board, 2026-12-16)', () => {
       ),
     )
     const { router } = renderRoute('/committees/f1/submissions/s1')
-    const actions = await screen.findByRole('toolbar', { name: 'Triage' }, { timeout: 5000 })
+    const actions = await screen.findByRole('toolbar', { name: 'Triage' })
     const back = screen.getByRole('link', { name: 'Back to Management Credit Committee' })
     const title = screen.getByRole('heading', { level: 1, name: 'Term loan, Delta Textiles' })
     expect(back.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -678,7 +668,7 @@ describe('one paper (the Paper board, 2026-12-16)', () => {
       http.get(`${API}/forums/f1/submissions/s1`, () => HttpResponse.json(queued)),
     )
     const { container } = renderRoute('/committees/f1/submissions/s1')
-    const bar = await screen.findByRole('toolbar', { name: 'Triage' }, { timeout: 5000 })
+    const bar = await screen.findByRole('toolbar', { name: 'Triage' })
     expect(bar).toHaveAttribute('data-slot', 'decision-bar')
     expect(within(bar).getByRole('button', { name: 'Accept' })).toBeInTheDocument()
     await expectNoA11yViolations(container)

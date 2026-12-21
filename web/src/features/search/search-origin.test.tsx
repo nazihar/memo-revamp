@@ -84,7 +84,7 @@ describe('the Origin filter and the Imported badge (Phase 3 E06 T9, flow O2)', (
     const user = userEvent.setup()
     const { container, router } = renderRoute('/search#q=credit')
 
-    const list = await screen.findByRole('list', { name: 'Results' }, { timeout: 5000 })
+    const list = await screen.findByRole('list', { name: 'Results' })
     const items = within(list).getAllByRole('listitem')
     expect(within(items[0]!).getByText('Imported')).toBeInTheDocument()
     expect(within(items[1]!).queryByText('Imported')).not.toBeInTheDocument()
@@ -116,7 +116,7 @@ describe('the Origin filter and the Imported badge (Phase 3 E06 T9, flow O2)', (
     )
     const user = userEvent.setup()
     renderRoute('/search?origin=imported#q=credit')
-    await user.click(await screen.findByRole('button', { name: 'Save this search' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Save this search' }))
     const dialog = await screen.findByRole('dialog')
     await user.type(within(dialog).getByRole('textbox', { name: /Name/ }), 'Imported credit memos')
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))

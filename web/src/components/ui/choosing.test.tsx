@@ -495,7 +495,7 @@ describe('DatePicker', () => {
     const button = screen.getByRole('button', { name: 'Choose a date' })
     await user.click(button)
     // The calendar loads on first open.
-    const grid = await screen.findByRole('grid', {}, { timeout: 5000 })
+    const grid = await screen.findByRole('grid')
     await waitFor(() => {
       expect(within(grid).getByRole('button', { name: /Saturday, 28 November 2026/ })).toHaveFocus()
     })

@@ -11,8 +11,9 @@ import { API_ORIGIN, server } from './msw'
 configureHttp()
 
 // A busy CI runner or a laptop running Gradle beside the tests can take more than Testing Library's default second to
-// render a page; five seconds only delays a failure that is real.
-configure({ asyncUtilTimeout: 5_000 })
+// render a page. The first page a test file renders loads every route's module, which took 5 to 7 s on a loaded 14-core
+// machine (most of 61 failures in one local run, 2026-12-21), so a findBy waits up to 10 s; within the test's 15 s.
+configure({ asyncUtilTimeout: 10_000 })
 
 /**
  * jsdom has no matchMedia; tests can flip `prefersDark` to simulate the OS theme and `phone` a window below 640 px

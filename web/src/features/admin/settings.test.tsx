@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import type { MailLogEntry, MailSettingsView, SecuritySettingsView } from '@/api/generated/types.gen'
 import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { expectFocused } from '@/test/focus'
 
 const security: SecuritySettingsView = {
   settings: {
@@ -64,7 +65,7 @@ describe('security settings', () => {
 
     // Out of range is said before sending, with focus on the field.
     expect(await screen.findByText('Between 5 and 480.')).toBeInTheDocument()
-    expect(idle).toHaveFocus()
+    await expectFocused(idle)
     await user.clear(idle)
     await user.type(idle, '120')
     expect(screen.queryByText('Between 5 and 480.')).not.toBeInTheDocument()
@@ -179,7 +180,7 @@ describe('email', () => {
     )
     const { container } = renderRoute('/admin/email')
 
-    expect(await screen.findByRole('heading', { level: 2, name: 'Your own mail server' }, { timeout: 5000 }))
+    expect(await screen.findByRole('heading', { level: 2, name: 'Your own mail server' }))
     expect(screen.getByText('In use')).toBeInTheDocument()
     expect(screen.getByText('smtp.bank.example:587')).toBeInTheDocument()
     expect(screen.getByText(/Board office/)).toHaveTextContent('Board office <board@bank.example>')
@@ -220,7 +221,7 @@ describe('email', () => {
     )
     renderRoute('/admin/email')
 
-    await user.click(await screen.findByRole('button', { name: "Use the platform's server" }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: "Use the platform's server" }))
     const dialog = await screen.findByRole('dialog', { name: 'Use the platform’s mail server?' })
     expect(dialog).toHaveTextContent('Your server’s settings are removed.')
     await user.click(within(dialog).getByRole('button', { name: "Use the platform's server" }))
@@ -245,7 +246,7 @@ describe('email', () => {
     )
     const { container } = renderRoute('/admin/email')
 
-    const failedTab = await screen.findByRole('tab', { name: 'Failed 1' }, { timeout: 5000 })
+    const failedTab = await screen.findByRole('tab', { name: 'Failed 1' })
     expect(await screen.findByText('n.jahan@bank.example')).toBeInTheDocument()
     await user.click(failedTab)
     await waitFor(() => {
@@ -268,7 +269,7 @@ describe('email', () => {
     )
     renderRoute('/admin/email')
 
-    await user.click(await screen.findByRole('button', { name: 'Send a test email to me' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Send a test email to me' }))
     expect(
       await screen.findByText('The mail server did not accept the test email (535 AuthenticationFailed).'),
     ).toBeInTheDocument()

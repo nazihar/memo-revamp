@@ -113,7 +113,7 @@ describe('memo attachments, comparison and co-authors (Phase 3 E02 T7)', () => {
     // On a draft the attachments are a row of More options, opened in a dialog (the Draft board, 2026-12-13).
     const { container } = renderRoute('/memos/m1')
 
-    await user.click(await screen.findByRole('button', { name: /^More options/ }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: /^More options/ }))
     const more = screen.getByRole('region', { name: /^More options/ })
     expect(await within(more).findByText('2 files')).toBeInTheDocument()
     await user.click(within(more).getByRole('button', { name: 'Add file' }))
@@ -160,7 +160,7 @@ describe('memo attachments, comparison and co-authors (Phase 3 E02 T7)', () => {
       ),
     )
     const { container } = renderRoute('/memos/m1')
-    await user.click(await screen.findByRole('button', { name: 'Compare versions' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Compare versions' }))
     const dialog = await screen.findByRole('dialog', { name: 'Compare versions' })
     expect(await within(dialog).findByText('1 change')).toBeInTheDocument()
     expect(within(dialog).getByText('2', { selector: 'del' })).toBeInTheDocument()
@@ -184,7 +184,7 @@ describe('memo attachments, comparison and co-authors (Phase 3 E02 T7)', () => {
     )
     renderRoute('/memos/m1')
     // On a draft the co-authors are listed in their row of More options, each with Remove for the initiator.
-    await user.click(await screen.findByRole('button', { name: /^More options/ }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: /^More options/ }))
     const more = screen.getByRole('region', { name: /^More options/ })
     await user.click(within(more).getByRole('button', { name: 'Remove Bob Builder' }))
     await waitFor(() => {
@@ -264,9 +264,7 @@ describe('the document page (Phase 3 E02 T5; redesign E05 T9, the Document board
     server.use(...handlers(editable), ...editorHandlers('SAVED'))
     const { container } = renderRoute('/memos/m1/document?mode=edit')
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: /^Editing .?M-2026-00042.?$/ }, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: /^Editing .?M-2026-00042.?$/ })).toBeInTheDocument()
     expect(screen.getByText('refurbishment.docx · version 2 · your changes become version 3')).toBeInTheDocument()
     expect(screen.getByRole('note')).toHaveTextContent(
       'Changes save on their own. Closing saves them as version 3. The memo cannot be submitted while the document is open here.',
@@ -282,9 +280,7 @@ describe('the document page (Phase 3 E02 T5; redesign E05 T9, the Document board
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('button', { name: 'Done' }))
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Branch refurbishment' }, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Branch refurbishment' })).toBeInTheDocument()
     expect(editors.at(-1)?.destroyed).toBe(true)
   }, 20_000)
 
@@ -294,7 +290,7 @@ describe('the document page (Phase 3 E02 T5; redesign E05 T9, the Document board
     server.use(...handlers(editable), ...editorHandlers('SAVED'))
     const { container } = renderRoute('/memos/m1/document?mode=edit')
 
-    await screen.findByRole('heading', { level: 1, name: /^Editing/ }, { timeout: 5000 })
+    await screen.findByRole('heading', { level: 1, name: /^Editing/ })
     await screen.findByText('All changes saved')
     // No sidebar and no top bar: the page's own bar, then the editor (the Document board, 2026-12-12).
     expect(screen.queryByRole('navigation', { name: 'Main navigation' })).not.toBeInTheDocument()
@@ -315,7 +311,7 @@ describe('the document page (Phase 3 E02 T5; redesign E05 T9, the Document board
     server.use(...handlers(editable), ...editorHandlers('FAILED'))
     renderRoute('/memos/m1/document?mode=edit')
 
-    await screen.findByRole('heading', { level: 1, name: /^Editing/ }, { timeout: 5000 })
+    await screen.findByRole('heading', { level: 1, name: /^Editing/ })
     await screen.findByText('All changes saved')
     await user.click(screen.getByRole('link', { name: 'Back to the memo' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Your changes could not be saved')
@@ -338,7 +334,7 @@ describe('the document page (Phase 3 E02 T5; redesign E05 T9, the Document board
     )
     const { container } = renderRoute('/memos/m1/document?mode=edit')
 
-    const failed = await screen.findByRole('alert', {}, { timeout: 5000 })
+    const failed = await screen.findByRole('alert')
     expect(failed).toHaveTextContent('The editor could not be opened.')
     expect(failed).toHaveTextContent(
       'Your document is safe. Try again, or download it and upload a new version from the memo page.',
@@ -368,9 +364,7 @@ describe('the document page (Phase 3 E02 T5; redesign E05 T9, the Document board
     )
     const { container } = renderRoute('/memos/m1/document?mode=view')
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: /^Reading .?M-2026-00042.?$/ }, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: /^Reading .?M-2026-00042.?$/ })).toBeInTheDocument()
     expect(await screen.findByText('refurbishment.docx · version 2 of 2')).toBeInTheDocument()
     const version = await screen.findByRole('combobox', { name: 'Version' })
     expect(version).toHaveTextContent('2 · Nov 10 (current)')
@@ -468,7 +462,7 @@ describe('the memo’s parts (redesign E05 T17)', () => {
     server.use(...partHandlers())
     const { container } = renderRoute('/memos/m1')
 
-    const tabs = await screen.findByRole('tablist', {}, { timeout: 5000 })
+    const tabs = await screen.findByRole('tablist')
     expect(within(tabs).getByRole('tab', { name: 'Attachments 3' })).toBeInTheDocument()
     // No count where there is nothing.
     await user.click(within(tabs).getByRole('tab', { name: 'Linked memos' }))
@@ -484,7 +478,7 @@ describe('the memo’s parts (redesign E05 T17)', () => {
     server.use(...partHandlers())
     const { container } = renderRoute('/memos/m1?tab=attachments')
 
-    const section = await screen.findByRole('region', { name: 'Attachments' }, { timeout: 5000 })
+    const section = await screen.findByRole('region', { name: 'Attachments' })
     expect(await within(section).findByText('PDF · 244 KB · version 1')).toBeInTheDocument()
     expect(within(section).getByText('Image · 1.8 MB · added Nov 12, 2026')).toBeInTheDocument()
     expect(within(section).getByText('Restricted attachment')).toBeInTheDocument()
@@ -510,7 +504,7 @@ describe('the memo’s parts (redesign E05 T17)', () => {
     )
     renderRoute('/memos/m1?tab=attachments')
 
-    const section = await screen.findByRole('region', { name: 'Attachments' }, { timeout: 5000 })
+    const section = await screen.findByRole('region', { name: 'Attachments' })
     await user.click(await within(section).findByRole('button', { name: 'Preview quotation.pdf' }))
     let dialog = await screen.findByRole('dialog', { name: 'quotation.pdf' })
     expect(
@@ -527,7 +521,7 @@ describe('the memo’s parts (redesign E05 T17)', () => {
 
     await user.click(within(section).getByRole('button', { name: 'Preview site-photo.jpg' }))
     dialog = await screen.findByRole('dialog', { name: 'site-photo.jpg' })
-    expect(await within(dialog).findByRole('alert', {}, { timeout: 5000 })).toHaveTextContent(
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       'The preview could not be shown. Download the file to open it.',
     )
   }, 20_000)
@@ -558,7 +552,7 @@ describe('the memo’s parts (redesign E05 T17)', () => {
     )
     const { container } = renderRoute('/memos/m1?tab=history')
 
-    const section = await screen.findByRole('region', { name: 'History' }, { timeout: 5000 })
+    const section = await screen.findByRole('region', { name: 'History' })
     const rows = await within(section).findAllByRole('listitem')
     expect(rows.map((r) => r.textContent.replace(/^.*?(?=Dan|Carol|Alice)/, ''))).toEqual([
       'Dan Director Returned · Managing Director · to Alice AuthorRound 1',

@@ -178,7 +178,7 @@ describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
     )
     renderRoute('/admin/committee-types/t1?version=3')
 
-    await user.click(await screen.findByRole('tab', { name: 'Agenda' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: 'Agenda' }))
     await user.click(screen.getByRole('checkbox', { name: /The chair agrees the agenda/ }))
     await user.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => {

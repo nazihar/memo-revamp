@@ -141,7 +141,7 @@ function handlers(view: MemoView, doa: () => DoaPreviewView = () => preview(fals
 function findStep(title: string, state: 'done' | 'to do') {
   // The state is the heading's hidden suffix, which jsdom joins to the title without a space.
   const names = [`${title} (${state})`, `${title}(${state})`]
-  return screen.findByRole('region', { name: (name) => names.includes(name) }, { timeout: 5000 })
+  return screen.findByRole('region', { name: (name) => names.includes(name) })
 }
 
 /** Opens a closed step with its Edit. */
@@ -158,7 +158,7 @@ describe('the draft page (redesign E05 T18, the Draft board of 2026-12-13)', () 
     const { container } = renderRoute('/memos/m1')
 
     // No tabs on a draft (Rules §5): the steps, then More options, beside the submit panel.
-    const panel = await screen.findByRole('region', { name: '3 steps left' }, { timeout: 5000 })
+    const panel = await screen.findByRole('region', { name: '3 steps left' })
     expect(within(panel).getByText('Still to do: Details, Document, and Approvers.')).toBeInTheDocument()
     expect(within(panel).getByText('Only you and your co-authors can see this draft.')).toBeInTheDocument()
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
@@ -321,7 +321,7 @@ describe('the draft page (redesign E05 T18, the Draft board of 2026-12-13)', () 
     const { container } = renderRoute('/memos/m1')
 
     // Only the approvers are left, and they are open: the DoA ends with a position the route does not reach.
-    const panel = await screen.findByRole('region', { name: '1 step left' }, { timeout: 5000 })
+    const panel = await screen.findByRole('region', { name: '1 step left' })
     expect(await within(panel).findByText('Still to do: Approvers.')).toBeInTheDocument()
     let approvers = await findStep('Approvers', 'to do')
     expect(
@@ -483,7 +483,7 @@ describe('the draft page (redesign E05 T18, the Draft board of 2026-12-13)', () 
     server.use(...handlers({ ...draft, route: [headOfCredit] }))
     const { container } = renderRoute('/memos/m1')
 
-    await user.click(await screen.findByRole('button', { name: 'Who approves this?' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Who approves this?' }))
     const dialog = await screen.findByRole('dialog', { name: 'Delegation of authority' })
     expect(await within(dialog).findByText('Group 2: 1 approval needed; your route has 0.')).toBeInTheDocument()
     expect(within(dialog).getByText('Version 4, rule “credit above BDT 200 million”')).toBeInTheDocument()
@@ -518,7 +518,7 @@ describe('the draft page (redesign E05 T18, the Draft board of 2026-12-13)', () 
     )
     const { container } = renderRoute('/memos/m1')
 
-    const toggle = await screen.findByRole('button', { name: /^More options/ }, { timeout: 5000 })
+    const toggle = await screen.findByRole('button', { name: /^More options/ })
     expect(toggle).toHaveAccessibleName(
       /^More options ?Attachments, linked memos, co-authors, sharing, interests and notes · Linked memos and Co-authors$/,
     )

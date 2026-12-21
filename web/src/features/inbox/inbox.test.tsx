@@ -176,7 +176,7 @@ describe('the frame', () => {
     const user = userEvent.setup()
     const { container, router } = renderRoute('/inbox')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Inbox' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Inbox' })).toBeInTheDocument()
     expect(
       screen.getByText('What waits for you, your drafts, and every memo you have a part in, ongoing or ended.'),
     ).toBeInTheDocument()
@@ -209,7 +209,7 @@ describe('the frame', () => {
     renderRoute('/inbox')
 
     // What waits for the person: to do and to verify, as before.
-    const actions = await screen.findByRole('tab', { name: 'Committee actions, 5' }, { timeout: 5000 })
+    const actions = await screen.findByRole('tab', { name: 'Committee actions, 5' })
     expect(actions).toHaveTextContent('Committee actions5')
     await screen.findByRole('tab', { name: 'Team' })
     expect(screen.getAllByRole('tab').map((t) => t.getAttribute('aria-label') ?? t.textContent)).toEqual([
@@ -225,14 +225,14 @@ describe('the frame', () => {
   it('counts in Waiting for you the open tasks and the memos sent back, from the summary', async () => {
     server.use(inboxSummaryHandler({ tasks: 8, returned: 2 }))
     renderRoute('/inbox')
-    const tab = await screen.findByRole('tab', { name: 'Waiting for you, 10' }, { timeout: 5000 })
+    const tab = await screen.findByRole('tab', { name: 'Waiting for you, 10' })
     expect(tab).toHaveTextContent('Waiting for you10')
   })
 
   it('shows the tabs as pills on phones', async () => {
     media.phone = true
     const { container } = renderRoute('/inbox')
-    await screen.findByRole('link', { name: /Office lease extension/ }, { timeout: 5000 })
+    await screen.findByRole('link', { name: /Office lease extension/ })
     expect(screen.getByRole('tablist', { name: 'Inbox' })).toHaveAttribute('data-look', 'pills')
     await expectNoA11yViolations(container)
   })
@@ -246,14 +246,14 @@ describe('the frame', () => {
       }),
     )
     const first = renderRoute('/inbox?tab=tasks&sort=due')
-    await screen.findByRole('link', { name: /Office lease extension/ }, { timeout: 5000 })
+    await screen.findByRole('link', { name: /Office lease extension/ })
     expect(first.router.state.location.search).toEqual({ tab: 'tasks', sort: 'due' })
     expect(sorts).toEqual(['DUE'])
     first.unmount()
 
     const teams = teamHandler()
     const second = renderRoute('/inbox?tab=team&unit=u1&status=overdue')
-    expect(await screen.findByRole('tab', { name: 'Team', selected: true }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('tab', { name: 'Team', selected: true })).toBeInTheDocument()
     expect(second.router.state.location.search).toEqual({ tab: 'team', unit: 'u1', status: 'overdue' })
     await waitFor(() => {
       const last = teams.at(-1)
@@ -264,11 +264,7 @@ describe('the frame', () => {
   it('says what the Team tab is for when it is opened by its address without a team view', async () => {
     renderRoute('/inbox?tab=team')
     expect(
-      await screen.findByText(
-        'The team view is for unit heads and people given it. You do not oversee a unit.',
-        {},
-        { timeout: 5000 },
-      ),
+      await screen.findByText('The team view is for unit heads and people given it. You do not oversee a unit.'),
     ).toBeInTheDocument()
     expect(screen.getByRole('tabpanel', { name: 'Team' })).toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: 'Team' })).not.toBeInTheDocument()
@@ -485,7 +481,7 @@ describe('my tasks', () => {
     const bodies = tasksHandler()
     const { container } = renderRoute('/inbox')
 
-    const table = await screen.findByRole('table', { name: 'Waiting for you' }, { timeout: 5000 })
+    const table = await screen.findByRole('table', { name: 'Waiting for you' })
     await within(table).findByRole('link', { name: 'Office lease extension' })
     expect(
       within(table)
@@ -521,7 +517,7 @@ describe('my tasks', () => {
   it('says when nothing waits', async () => {
     tasksHandler({ items: [], nextCursor: null, total: 0 })
     renderRoute('/inbox')
-    expect(await screen.findByText('Nothing is waiting for you.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('Nothing is waiting for you.')).toBeInTheDocument()
     expect(screen.getByText('Memos that need your decision, opinion or answer appear here.')).toBeInTheDocument()
   })
 
@@ -535,7 +531,7 @@ describe('my tasks', () => {
       body.q ? { items: [board.items[0]!], nextCursor: null, total: 1, dueSoonBefore: at(2) } : board,
     )
     const { router } = renderRoute('/inbox')
-    await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    await screen.findByRole('link', { name: 'Office lease extension' })
 
     await user.type(screen.getByRole('searchbox', { name: 'Search what waits for you' }), 'Meghna')
     await waitFor(() => {
@@ -560,9 +556,7 @@ describe('my tasks', () => {
     const user = userEvent.setup()
     const bodies = tasksHandler()
     const { router } = renderRoute('/inbox#q=lease')
-    expect(await screen.findByRole('searchbox', { name: 'Search what waits for you' }, { timeout: 5000 })).toHaveValue(
-      'lease',
-    )
+    expect(await screen.findByRole('searchbox', { name: 'Search what waits for you' })).toHaveValue('lease')
     await waitFor(() => {
       expect(bodies[0]).toEqual({ sort: 'DUE', limit: 50, q: 'lease' })
     })
@@ -578,7 +572,7 @@ describe('my tasks', () => {
     const user = userEvent.setup()
     const bodies = tasksHandler((body) => (body.due === 'LATER' ? { items: [], nextCursor: null, total: 0 } : board))
     const { container, router } = renderRoute('/inbox')
-    await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    await screen.findByRole('link', { name: 'Office lease extension' })
 
     await user.click(screen.getByRole('button', { name: 'Memo type' }))
     const types = await screen.findByRole('dialog', { name: 'Memo type' })
@@ -617,7 +611,7 @@ describe('my tasks', () => {
     const user = userEvent.setup()
     const bodies = tasksHandler()
     const { router } = renderRoute('/inbox')
-    await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    await screen.findByRole('link', { name: 'Office lease extension' })
     await user.click(screen.getByRole('button', { name: 'Sort: Due first' }))
     await user.click(await screen.findByRole('menuitemradio', { name: 'Newest first' }))
     await waitFor(() => {
@@ -658,7 +652,7 @@ describe('my tasks', () => {
       ],
     })
     renderRoute('/inbox')
-    const table = await screen.findByRole('table', { name: 'Waiting for you' }, { timeout: 5000 })
+    const table = await screen.findByRole('table', { name: 'Waiting for you' })
     await within(table).findByRole('link', { name: 'Branch generator replacement' })
     expect(within(table).getByText('Claimed by you')).toBeInTheDocument()
 
@@ -698,7 +692,7 @@ describe('my tasks', () => {
     }))
     const { container } = renderRoute('/inbox')
 
-    await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    await screen.findByRole('link', { name: 'Office lease extension' })
     expect(screen.queryByRole('toolbar', { name: 'Bulk actions' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('checkbox', { name: /^Select .?M-2026-00042.? · Office lease extension$/ }))
     await user.click(screen.getByRole('checkbox', { name: /^Select .?M-2026-00031.? · Branch generator replacement$/ }))
@@ -737,7 +731,7 @@ describe('my tasks', () => {
       body.due === 'OVERDUE' ? { items: [board.items[0]!], nextCursor: null, total: 1, dueSoonBefore: at(2) } : board,
     )
     const { router } = renderRoute('/inbox')
-    const cards = await screen.findByRole('list', { name: 'Waiting for you' }, { timeout: 5000 })
+    const cards = await screen.findByRole('list', { name: 'Waiting for you' })
     const card = within(cards)
       .getAllByRole('listitem')
       .find((item) => item.textContent.includes('Office lease extension'))
@@ -774,7 +768,7 @@ describe('my tasks', () => {
     const user = userEvent.setup()
     tasksHandler()
     const { router } = renderRoute('/inbox?sort=oldest&due=overdue#q=lease')
-    const link = await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    const link = await screen.findByRole('link', { name: 'Office lease extension' })
     expect(link).toHaveAttribute('href', '/memos/m1')
     await user.click(link)
     await waitFor(() => {
@@ -828,7 +822,7 @@ describe('unread', () => {
     )
     const { container, router } = renderRoute('/inbox')
 
-    const link = await screen.findByRole('link', { name: 'Unread: Office lease extension' }, { timeout: 5000 })
+    const link = await screen.findByRole('link', { name: 'Unread: Office lease extension' })
     expect(link).toHaveClass('font-semibold')
     expect(dotOf(link)).toHaveAttribute('aria-hidden', 'true')
     const other = screen.getByRole('link', { name: 'Branch generator replacement' })
@@ -847,7 +841,7 @@ describe('unread', () => {
   it('puts no marker on Team rows', async () => {
     teamHandler()
     renderRoute('/inbox?tab=team')
-    const table = await screen.findByRole('table', { name: 'Team' }, { timeout: 5000 })
+    const table = await screen.findByRole('table', { name: 'Team' })
     await within(table).findByRole('link', { name: 'Office lease extension' })
     expect(within(table).queryByRole('link', { name: /^Unread: / })).not.toBeInTheDocument()
     expect(table.querySelector('span.rounded-full.bg-primary')).toBeNull()
@@ -858,7 +852,7 @@ describe('team', () => {
   it('hides the Team tab from people who oversee no unit', async () => {
     const urls = recordUrls('/api/v1/inbox/team')
     renderRoute('/inbox')
-    await screen.findByRole('link', { name: /Office lease extension/ }, { timeout: 5000 })
+    await screen.findByRole('link', { name: /Office lease extension/ })
     await waitFor(() => {
       expect(urls).toHaveLength(1)
     })
@@ -872,7 +866,7 @@ describe('team', () => {
     const bodies = teamHandler({ ...team, nextCursor: 'c2' })
     const { container } = renderRoute('/inbox?tab=team')
 
-    expect(await screen.findByRole('tab', { name: 'Team', selected: true }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('tab', { name: 'Team', selected: true })).toBeInTheDocument()
     const table = await screen.findByRole('table', { name: 'Team' })
     await within(table).findByRole('link', { name: 'Office lease extension' })
     // Three rows of seven are in; the line is the server's.
@@ -918,7 +912,7 @@ describe('team', () => {
       ),
     )
     const { container, router } = renderRoute('/inbox?tab=team')
-    await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    await screen.findByRole('link', { name: 'Office lease extension' })
 
     expect(screen.getByRole('search', { name: 'Search and filter your team’s tasks' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Unit' }))
@@ -974,7 +968,7 @@ describe('team', () => {
     })
     const bodies = teamHandler((body) => (body.q ? { ...team, items: [team.items[0]!], total: 1, overdue: 0 } : team))
     const { router } = renderRoute('/inbox?tab=team')
-    await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    await screen.findByRole('link', { name: 'Office lease extension' })
     const field = screen.getByRole('searchbox', { name: 'Search your team’s tasks' })
     expect(field).toHaveAttribute('placeholder', 'Search subject or reference…')
 
@@ -1009,9 +1003,7 @@ describe('team', () => {
   it('reads the words of a link into the field and the body', async () => {
     const bodies = teamHandler()
     renderRoute('/inbox?tab=team#q=lease')
-    expect(await screen.findByRole('searchbox', { name: 'Search your team’s tasks' }, { timeout: 5000 })).toHaveValue(
-      'lease',
-    )
+    expect(await screen.findByRole('searchbox', { name: 'Search your team’s tasks' })).toHaveValue('lease')
     await waitFor(() => {
       expect(bodies[0]).toEqual({ status: 'PENDING', limit: 50, q: 'lease' })
     })
@@ -1024,9 +1016,7 @@ describe('team', () => {
       return { ...team, items, total: items.length, overdue: 0 }
     })
     const { router } = renderRoute('/inbox?tab=team&person=p2')
-    expect(
-      await screen.findByRole('button', { name: 'Person: Demo Credit Officer' }, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Person: Demo Credit Officer' })).toBeInTheDocument()
     expect(screen.getByText('1 task · 0 overdue · overdue first, then by due time')).toBeInTheDocument()
 
     await router.navigate({ to: '/inbox', search: { tab: 'team', person: 'p9' } })
@@ -1047,7 +1037,7 @@ describe('team', () => {
     media.phone = true
     teamHandler()
     const { router } = renderRoute('/inbox?tab=team')
-    const cards = await screen.findByRole('list', { name: 'Team' }, { timeout: 5000 })
+    const cards = await screen.findByRole('list', { name: 'Team' })
     const card = within(cards)
       .getAllByRole('listitem')
       .find((item) => item.textContent.includes('Office lease extension'))
@@ -1095,7 +1085,7 @@ describe('team', () => {
     )
     renderRoute('/inbox?tab=team')
 
-    await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    await screen.findByRole('link', { name: 'Office lease extension' })
     await user.click(screen.getByRole('checkbox', { name: /^Select .?M-2026-00031.? · Branch generator replacement$/ }))
     await user.click(screen.getByRole('checkbox', { name: 'Select Restricted memo' }))
     expect(screen.getByText('2 of 7 selected')).toBeInTheDocument()
@@ -1142,7 +1132,7 @@ describe('team', () => {
     teamHandler()
     const bodies = bulkHandler((body) => ({ results: body.ids.map((id) => ({ id, outcome: 'OK' })) }))
     renderRoute('/inbox?tab=team')
-    const table = await screen.findByRole('table', { name: 'Team' }, { timeout: 5000 })
+    const table = await screen.findByRole('table', { name: 'Team' })
     await within(table).findByRole('link', { name: 'Office lease extension' })
 
     await user.click(within(table).getByRole('button', { name: 'More actions for Restricted memo' }))
@@ -1189,7 +1179,7 @@ describe('notification settings', () => {
     )
     const { container } = renderRoute('/me/notifications')
 
-    const auto = await screen.findByRole('switch', { name: 'Follow memos I act on' }, { timeout: 5000 })
+    const auto = await screen.findByRole('switch', { name: 'Follow memos I act on' })
     expect(auto).toBeChecked()
     // The kit's RadioField (E06 T4): a radiogroup whose choices carry a hint after their name.
     const email = screen.getByRole('radiogroup', { name: 'Email me about followed memos' })

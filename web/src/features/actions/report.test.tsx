@@ -170,7 +170,7 @@ describe('the action taken report (Phase 4 E07 T11, flow AO)', () => {
     reportHandler()
     const { container } = renderRoute('/meetings/m4/action-report')
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Action taken report for BRC 4/2026' }, { timeout: 5000 }),
+      await screen.findByRole('heading', { level: 1, name: 'Action taken report for BRC 4/2026' }),
     ).toBeInTheDocument()
     expect(screen.getByText('Revision 2')).toBeInTheDocument()
     expect(await screen.findByText('Meeting on Dec 12, 2026')).toBeInTheDocument()
@@ -271,7 +271,7 @@ describe('the action taken report (Phase 4 E07 T11, flow AO)', () => {
     const asked = reportHandler()
     const user = userEvent.setup()
     const { router } = renderRoute('/meetings/m4/action-report')
-    const about = await screen.findByRole('region', { name: 'About this report' }, { timeout: 5000 })
+    const about = await screen.findByRole('region', { name: 'About this report' })
     await user.click(within(about).getByRole('button', { name: 'Revision 1' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ revision: 1 })
@@ -302,11 +302,10 @@ describe('the action taken report (Phase 4 E07 T11, flow AO)', () => {
     )
     const { container } = renderRoute('/meetings/m4/action-report')
     expect(
-      await screen.findByRole(
-        'heading',
-        { level: 1, name: 'There is no action taken report for this meeting, or it is not for you.' },
-        { timeout: 5000 },
-      ),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'There is no action taken report for this meeting, or it is not for you.',
+      }),
     ).toBeInTheDocument()
     expect(screen.getByText('A meeting’s report is made when its agenda is published.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to the meeting' })).toHaveAttribute('href', '/meetings/m4')
@@ -317,7 +316,7 @@ describe('the action taken report (Phase 4 E07 T11, flow AO)', () => {
   it('reads the report right to left in Arabic', async () => {
     reportHandler()
     const { container } = renderRoute('/meetings/m4/action-report', { locale: 'ar' })
-    expect(await screen.findByRole('link', { name: 'اطبع' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'اطبع' })).toBeInTheDocument()
     expect(document.documentElement.dir).toBe('rtl')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('تقرير الإجراءات المتخذة')
     await expectNoA11yViolations(container)
@@ -442,7 +441,7 @@ describe('the Matters arising item’s link to its report (Phase 4 E07 T11, flow
     )
     const { container } = renderRoute('/meetings/m4')
     // A row of the item's papers (the `Meeting` boards, 2026-12-17): the report, the counts under it, when published.
-    const row = (await screen.findByRole('link', { name: 'Action taken report' }, { timeout: 8000 })).closest('li')
+    const row = (await screen.findByRole('link', { name: 'Action taken report' })).closest('li')
     expect(within(row as HTMLElement).getByRole('link')).toHaveAttribute('href', '/meetings/m4/action-report')
     expect(row).toHaveTextContent('2 proposed to close · 3 overdue · 9 open · 4 closed since the last meeting')
     expect(row).toHaveTextContent('Published Nov 28')
@@ -459,9 +458,7 @@ describe('the Matters arising item’s link to its report (Phase 4 E07 T11, flow
   it('shows no link to a reader the report is not for', async () => {
     meetingPage(agendaOf([]))
     renderRoute('/meetings/m4')
-    expect(
-      await screen.findByRole('heading', { name: /Matters arising and actions/ }, { timeout: 8000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Matters arising and actions/ })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Action taken report/ })).toBeNull()
   })
 
@@ -547,7 +544,7 @@ describe('“Raised from action” on the memo (Phase 4 E07 T11, flow AP)', () =
       ],
     })
     const { container } = renderRoute('/memos/m1')
-    const list = await screen.findByRole('list', { name: 'Committee actions this memo follows up' }, { timeout: 8000 })
+    const list = await screen.findByRole('list', { name: 'Committee actions this memo follows up' })
     expect(
       within(list).getByRole('link', { name: 'Raised from action BRC A9/2026 (Board Risk Committee)' }),
     ).toHaveAttribute('href', '/actions/a9')
@@ -560,7 +557,7 @@ describe('“Raised from action” on the memo (Phase 4 E07 T11, flow AP)', () =
   it('says nothing on a memo that follows up no action', async () => {
     memoPage(memo)
     renderRoute('/memos/m1')
-    expect(await screen.findByRole('heading', { name: 'Revised liquidity contingency plan' }, { timeout: 8000 }))
+    expect(await screen.findByRole('heading', { name: 'Revised liquidity contingency plan' }))
     expect(screen.queryByRole('list', { name: /actions this memo follows up/ })).toBeNull()
   }, 20_000)
 })

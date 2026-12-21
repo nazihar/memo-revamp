@@ -105,7 +105,7 @@ function handlers(rows: InboxItem[], decided: string[] = []) {
 async function openFromMyTasks(id: string, queue: TaskQueue | null = QUEUE, path = `/memos/${id}`) {
   const page = renderRoute(path)
   if (queue) page.router.history.replace(path, queueState(queue))
-  await screen.findByRole('heading', { level: 1, name: SUBJECTS[id] }, { timeout: 5000 })
+  await screen.findByRole('heading', { level: 1, name: SUBJECTS[id] })
   return page
 }
 

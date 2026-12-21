@@ -26,6 +26,7 @@ import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedI
 import { expectNoA11yViolations, renderRoute, renderWithProviders } from '@/test/render'
 import { media } from '@/test/setup'
 import { QuorumOverrideDialog } from './QuorumOverrideDialog'
+import { expectFocused } from '@/test/focus'
 
 const API = `${API_ORIGIN}/api/v1`
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
@@ -588,7 +589,7 @@ describe('The attendance register (Phase 4 E05 T8, flow X)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Record the correction' }))
     const what = within(dialog).getByRole('textbox', { name: /What is wrong\?/ })
     expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
-    expect(what).toHaveFocus()
+    await expectFocused(what)
     expect(sent).toHaveLength(0)
 
     await user.type(what, 'R. Das arrived at 10:20, during item 1')
@@ -1118,7 +1119,7 @@ describe('Recording a decision without quorum (Phase 4 E05 T8, flow Y3, for E06)
     await user.click(within(dialog).getByRole('button', { name: 'Record without quorum' }))
     const reason = within(dialog).getByRole('textbox', { name: /Reason/ })
     expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
-    expect(reason).toHaveFocus()
+    await expectFocused(reason)
     expect(onRecord).not.toHaveBeenCalled()
     await expectNoA11yViolations(container)
 

@@ -427,9 +427,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     })
     renderRoute('/meetings/m1/agenda')
 
-    expect(
-      await screen.findByRole('radiogroup', { name: 'How would you like to start?' }, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('radiogroup', { name: 'How would you like to start?' })).toBeInTheDocument()
     expect(screen.getByText('Opening · Welcome and apologies · For decision')).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: /Copy an earlier meeting/ }))
     expect(screen.getByRole('combobox', { name: 'Meeting to copy' })).toHaveTextContent(/BRC 2\/2026/)
@@ -479,7 +477,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     const user = userEvent.setup()
     const { calls } = setup({ draft: draftOf({ started: false, sections: [], template: { sections: [] } }) })
     renderRoute('/meetings/m1/agenda')
-    await user.click(await screen.findByRole('radio', { name: /Copy an earlier meeting/ }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('radio', { name: /Copy an earlier meeting/ }))
     await user.click(screen.getByRole('button', { name: 'Start' }))
     await waitFor(() => {
       expect(last(calls)?.body).toEqual({ from: 'MEETING', meetingId: 'm0' })
@@ -490,7 +488,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     setup()
     const { container } = renderRoute('/meetings/m1/agenda')
 
-    const decide = await screen.findByRole('list', { name: 'For decision' }, { timeout: 5000 })
+    const decide = await screen.findByRole('list', { name: 'For decision' })
     const loan = within(decide).getByText('Term loan, Delta Textiles').closest('li') as HTMLElement
     expect(loan).toHaveTextContent('3')
     expect(loan).toHaveTextContent('For decision')
@@ -541,7 +539,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
   it('offers no Publish when the members already see the agenda as it is', async () => {
     setup({ draft: draftOf({ dirty: false }) })
     renderRoute('/meetings/m1/agenda')
-    const banner = await screen.findByRole('region', { name: 'Where the agenda stands' }, { timeout: 5000 })
+    const banner = await screen.findByRole('region', { name: 'Where the agenda stands' })
     expect(banner).toHaveTextContent('Published · revision 1')
     expect(banner).toHaveTextContent('Members see the agenda as it is here.')
     const tools = screen.getByRole('toolbar', { name: 'Agenda actions' })
@@ -558,7 +556,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
       draft: draftOf({ currentRevision: 0, revisions: [], state: 'DRAFT', chairAgreement: null, deadlinePassed: true }),
     })
     renderRoute('/meetings/m1/agenda')
-    const banner = await screen.findByRole('region', { name: 'Where the agenda stands' }, { timeout: 5000 })
+    const banner = await screen.findByRole('region', { name: 'Where the agenda stands' })
     expect(banner).toHaveTextContent('Waiting for the chair’s agreement')
     expect(
       within(banner)
@@ -578,7 +576,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     media.phone = true
     setup()
     const { container } = renderRoute('/meetings/m1/agenda')
-    const bar = await screen.findByRole('toolbar', { name: 'Agenda actions' }, { timeout: 5000 })
+    const bar = await screen.findByRole('toolbar', { name: 'Agenda actions' })
     expect(bar).toHaveAttribute('data-slot', 'decision-bar')
     expect(
       within(bar)
@@ -594,9 +592,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
   it('says when the agenda runs past the planned end', async () => {
     setup({ draft: draftOf({ overrun: true, totalMinutes: 200, plannedEndsAt: '2026-12-12T07:20:00Z' }) })
     renderRoute('/meetings/m1/agenda')
-    expect(
-      await screen.findByText(/ends 1:20 PM, 20 minutes after the planned end/, {}, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText(/ends 1:20 PM, 20 minutes after the planned end/)).toBeInTheDocument()
   })
 
   it('adds a section, an item and a sub-item with If-Match and an Idempotency-Key', async () => {
@@ -604,7 +600,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     const { calls } = setup()
     renderRoute('/meetings/m1/agenda')
 
-    await user.click(await screen.findByRole('button', { name: 'Add section' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Add section' }))
     let dialog = await screen.findByRole('dialog', { name: 'Add section' })
     await user.type(within(dialog).getByRole('textbox', { name: /Section title/ }), 'For noting')
     await user.click(within(dialog).getByRole('button', { name: 'Add section' }))
@@ -674,9 +670,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     })
     renderRoute('/meetings/m1/agenda')
 
-    await user.click(
-      await screen.findByRole('button', { name: 'Actions for Welcome and apologies' }, { timeout: 5000 }),
-    )
+    await user.click(await screen.findByRole('button', { name: 'Actions for Welcome and apologies' }))
     expect(await screen.findByRole('menuitem', { name: 'Move up' })).toHaveAttribute('aria-disabled', 'true')
     await user.click(await screen.findByRole('menuitem', { name: 'Move down' }))
     await waitFor(() => {
@@ -750,9 +744,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     const { state } = setup({ answer: () => refusal })
     renderRoute('/meetings/m1/agenda')
 
-    await user.click(
-      await screen.findByRole('button', { name: 'Actions for Welcome and apologies' }, { timeout: 5000 }),
-    )
+    await user.click(await screen.findByRole('button', { name: 'Actions for Welcome and apologies' }))
     const reads = state.draftReads
     await user.click(await screen.findByRole('menuitem', { name: 'Move down' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Someone changed the agenda after you opened it.')
@@ -772,11 +764,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     renderRoute('/meetings/m1/agenda')
 
     await user.click(
-      await screen.findByRole(
-        'button',
-        { name: 'Add to agenda: CR/HO-CR/2026-27/0051 Working capital, Orion' },
-        { timeout: 5000 },
-      ),
+      await screen.findByRole('button', { name: 'Add to agenda: CR/HO-CR/2026-27/0051 Working capital, Orion' }),
     )
     await waitFor(() => {
       expect(last(calls)).toMatchObject({
@@ -793,7 +781,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     const { calls } = setup({ draft: draftOf({ deadlinePassed: true, lateMode: 'CHAIR_APPROVAL' }) })
     renderRoute('/meetings/m1/agenda')
 
-    await user.click(await screen.findByRole('button', { name: /^Add to agenda: / }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: /^Add to agenda: / }))
     const dialog = await screen.findByRole('dialog', { name: /Add CR\/HO-CR\/2026-27\/0051/ })
     expect(dialog).toHaveTextContent('This goes to the chair for agreement first')
     const before = calls.length
@@ -808,7 +796,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     const user = userEvent.setup()
     const { calls } = setup({ draft: draftOf({ deadlinePassed: true, lateMode: 'BLOCK' }) })
     renderRoute('/meetings/m1/agenda')
-    await user.click(await screen.findByRole('button', { name: /^Add to agenda: / }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: /^Add to agenda: / }))
     const dialog = await screen.findByRole('dialog', { name: /Add CR\/HO-CR\/2026-27\/0051/ })
     expect(dialog).toHaveTextContent('Late papers are not accepted for this committee')
     const closes = within(dialog).getAllByRole('button', { name: 'Close' })
@@ -821,9 +809,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     const { calls } = setup()
     renderRoute('/meetings/m1/agenda')
 
-    await user.click(
-      await screen.findByRole('button', { name: 'Actions for Term loan, Delta Textiles' }, { timeout: 5000 }),
-    )
+    await user.click(await screen.findByRole('button', { name: 'Actions for Term loan, Delta Textiles' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Edit' }))
     const sheet = await screen.findByRole('dialog', { name: 'Item 3 · Term loan, Delta Textiles' })
     expect(within(sheet).getByText('From the queue: CR/HO-CR/2026-27/0042')).toBeInTheDocument()
@@ -903,7 +889,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     const { calls } = setup({ answer: () => draftOf({ currentRevision: 2, dirty: false, version: 8 }) })
     renderRoute('/meetings/m1/agenda')
 
-    await user.click(await screen.findByRole('button', { name: 'Publish revision 2' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Publish revision 2' }))
     const dialog = await screen.findByRole('dialog', { name: 'Publish revision 2 of the agenda' })
     const changes = await within(dialog).findByRole('list')
     expect(changes).toHaveTextContent('Added: Item 4.1 VaR back-testing')
@@ -936,7 +922,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
       answer: () => ({ status: 409, problem: { status: 409, reason: 'CHAIR_AGREEMENT_REQUIRED' } }),
     })
     renderRoute('/meetings/m1/agenda')
-    await user.click(await screen.findByRole('button', { name: 'Publish revision 2' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Publish revision 2' }))
     const dialog = await screen.findByRole('dialog', { name: 'Publish revision 2 of the agenda' })
     expect(
       await within(dialog).findByText(
@@ -955,7 +941,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
     setup()
     renderRoute('/meetings/m1/agenda')
     // Preview in the header; whom to preview as is chosen in the dialog.
-    await user.click(await screen.findByRole('button', { name: 'Preview' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Preview' }))
     const dialog = await screen.findByRole('dialog', { name: 'Preview the agenda' })
     await user.click(within(dialog).getByRole('combobox', { name: 'As' }))
     await user.click(await screen.findByRole('option', { name: 'R. Khan' }))
@@ -1054,7 +1040,7 @@ describe('the chair’s side (flow Q)', () => {
     setup({ draft: firstDraft({ canEdit: false, canAgree: true }) })
     renderRoute('/meetings/m1/agenda')
 
-    expect(await screen.findByRole('region', { name: 'Where the agenda stands' }, { timeout: 5000 })).toHaveTextContent(
+    expect(await screen.findByRole('region', { name: 'Where the agenda stands' })).toHaveTextContent(
       'Waiting for your agreement',
     )
     expect(screen.queryByRole('region', { name: 'Late papers: your agreement is needed' })).not.toBeInTheDocument()
@@ -1067,7 +1053,7 @@ describe('the chair’s side (flow Q)', () => {
     const { calls } = setup({ draft: firstDraft({ canEdit: false, canAgree: true }, true) })
     renderRoute('/meetings/m1/agenda')
 
-    expect(await screen.findByRole('region', { name: 'Where the agenda stands' }, { timeout: 5000 })).toHaveTextContent(
+    expect(await screen.findByRole('region', { name: 'Where the agenda stands' })).toHaveTextContent(
       'Waiting for your agreement',
     )
     expect(screen.queryByRole('button', { name: /^Actions for / })).not.toBeInTheDocument()
@@ -1123,7 +1109,7 @@ describe('the chair’s side (flow Q)', () => {
     const { calls } = setup({ draft: firstDraft() })
     renderRoute('/meetings/m1/agenda')
 
-    expect(await screen.findByText('Waiting for the chair’s agreement', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('Waiting for the chair’s agreement')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Record the chair’s agreement' }))
     let dialog = await screen.findByRole('dialog', { name: 'Record the chair’s agreement' })
     await user.click(within(dialog).getByRole('button', { name: 'Record the agreement' }))
@@ -1176,7 +1162,7 @@ describe('the agenda builder in Arabic', () => {
     const user = userEvent.setup()
     setup()
     const { container } = renderRoute('/meetings/m1/agenda', { locale: 'ar' })
-    expect(await screen.findByRole('heading', { name: 'For decision' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'For decision' })).toBeInTheDocument()
     expect(document.documentElement.dir).toBe('rtl')
     expect(screen.getByRole('button', { name: 'نشر المراجعة 2' })).toBeInTheDocument()
     await expectNoA11yViolations(container)
@@ -1192,7 +1178,7 @@ describe('the agenda builder on the Agenda board (redesign E09 T8)', () => {
   it('puts the way back above the title and joins each row’s start and length', async () => {
     setup()
     renderRoute('/meetings/m1/agenda')
-    const decide = await screen.findByRole('list', { name: 'For decision' }, { timeout: 5000 })
+    const decide = await screen.findByRole('list', { name: 'For decision' })
     const back = screen.getByRole('link', { name: 'Back to the meeting' })
     expect(back).toHaveAttribute('href', '/meetings/m1')
     // Above the heading, in the document's order.
@@ -1209,11 +1195,7 @@ describe('the agenda builder on the Agenda board (redesign E09 T8)', () => {
     const user = userEvent.setup()
     setup()
     const { container } = renderRoute('/meetings/m1/agenda')
-    const trigger = await screen.findByRole(
-      'button',
-      { name: 'Actions for Term loan, Delta Textiles' },
-      { timeout: 5000 },
-    )
+    const trigger = await screen.findByRole('button', { name: 'Actions for Term loan, Delta Textiles' })
     expect(screen.queryByRole('button', { name: /^Drag to move: / })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Drag onto the agenda: / })).not.toBeInTheDocument()
     await expectNoA11yViolations(container)
@@ -1228,9 +1210,7 @@ describe('the agenda builder on the Agenda board (redesign E09 T8)', () => {
     const user = userEvent.setup()
     setup()
     renderRoute('/meetings/m1/agenda')
-    await user.click(
-      await screen.findByRole('button', { name: 'Actions for Term loan, Delta Textiles' }, { timeout: 5000 }),
-    )
+    await user.click(await screen.findByRole('button', { name: 'Actions for Term loan, Delta Textiles' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Who can see this' }))
     const sheet = await screen.findByRole('dialog', { name: 'Item 3 · Term loan, Delta Textiles' })
     expect(within(sheet).getByRole('radio', { name: 'Only these people' })).toBeInTheDocument()

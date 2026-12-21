@@ -26,6 +26,7 @@ import {
 } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { media } from '@/test/setup'
+import { expectFocused } from '@/test/focus'
 
 const API = `${API_ORIGIN}/api/v1`
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
@@ -572,7 +573,7 @@ describe('Invitations and replies (Phase 4 E05 T7, flow W)', () => {
     // "How" is required: nothing is sent without it.
     await user.click(within(dialog).getByRole('button', { name: 'Record the answer' }))
     expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
-    expect(within(dialog).getByRole('radio', { name: 'Email' })).toHaveFocus()
+    await expectFocused(within(dialog).getByRole('radio', { name: 'Email' }))
     expect(calls.records).toHaveLength(0)
 
     await user.click(within(dialog).getByRole('radio', { name: 'Phone' }))

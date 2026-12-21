@@ -103,7 +103,7 @@ describe('ongoing', () => {
     )
     const { container } = renderRoute('/inbox?tab=progress')
 
-    const table = await screen.findByRole('table', { name: 'Ongoing' }, { timeout: 5000 })
+    const table = await screen.findByRole('table', { name: 'Ongoing' })
     await within(table).findByRole('link', { name: 'Office lease extension' })
     expect(bodies.find((b) => b.view === 'ONGOING')).toEqual({ view: 'ONGOING', limit: 50 })
     const rows = within(table).getAllByRole('row').slice(1)
@@ -128,7 +128,7 @@ describe('ongoing', () => {
     const urls = recordUrls()
     const bodies = memosHandler((body) => (body.q === 'nothing' ? page([]) : page([memo()])))
     const { router } = renderRoute('/inbox?tab=progress')
-    await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    await screen.findByRole('link', { name: 'Office lease extension' })
 
     await user.click(screen.getByRole('button', { name: 'Your part' }))
     await user.click(
@@ -173,7 +173,7 @@ describe('ended and drafts', () => {
       ]),
     )
     const first = renderRoute('/inbox?tab=done&outcome=rejected,approved&ended=90')
-    const table = await screen.findByRole('table', { name: 'Ended' }, { timeout: 5000 })
+    const table = await screen.findByRole('table', { name: 'Ended' })
     await within(table).findByRole('link', { name: 'Office lease extension' })
     expect(within(table).getAllByRole('row')[1]).toHaveTextContent(/You approved it.*Approved/)
     expect(bodies.at(-1)).toEqual({
@@ -186,7 +186,7 @@ describe('ended and drafts', () => {
     first.unmount()
 
     const second = renderRoute('/inbox?tab=drafts')
-    await screen.findByRole('table', { name: 'Drafts' }, { timeout: 5000 })
+    await screen.findByRole('table', { name: 'Drafts' })
     await user.click(screen.getByRole('button', { name: 'Started by' }))
     await user.click(
       within(await screen.findByRole('dialog', { name: 'Started by' })).getByRole('radio', {
@@ -242,7 +242,7 @@ describe('waiting for you', () => {
 
   /** The data rows of Waiting for you, by subject. */
   async function subjects() {
-    const table = await screen.findByRole('table', { name: 'Waiting for you' }, { timeout: 5000 })
+    const table = await screen.findByRole('table', { name: 'Waiting for you' })
     return within(table)
       .getAllByRole('row')
       .slice(1)
@@ -275,7 +275,7 @@ describe('waiting for you', () => {
     const tasks = tasksHandler()
     memosHandler((body) => (body.view === 'RETURNED' ? page([returned]) : page([])))
     const { router } = renderRoute('/inbox')
-    await screen.findByRole('link', { name: 'Fleet renewal' }, { timeout: 5000 })
+    await screen.findByRole('link', { name: 'Fleet renewal' })
 
     // From lists who sent a memo back too; the memo sent back stays with its sender.
     await user.click(screen.getByRole('button', { name: 'From' }))
@@ -310,7 +310,7 @@ describe('waiting for you', () => {
     memosHandler(() => page([]))
     const { container, router } = renderRoute('/inbox?tab=tasks&ask=resubmit')
 
-    expect(await screen.findByText('Nothing matches.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('Nothing matches.')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Office lease extension' })).toBeNull()
     await expectNoA11yViolations(container)
     // Clear filters is in the toolbar and in the empty state's words.

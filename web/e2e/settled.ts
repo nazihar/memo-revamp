@@ -9,10 +9,23 @@ const LIVE_STREAM = '/api/v1/live'
 
 const QUIET_MS = 500
 
-const inflight = new WeakMap<Page, Set<Request>>()
+/**
+ * The browser sometimes drops a request with no answer, finish or failure event: a module it had preloaded (master CI
+ * after PR #407: the shell and home chunks "open" for 30 s) or an API read the page had already answered (PR #408:
+ * `/inbox/summary`, its count on screen). Everything here comes from the local stack in well under a second, so a
+ * request still open after [DROPPED_MS] is taken as dropped.
+ */
+const DROPPED_MS = 10_000
+
+const inflight = new WeakMap<Page, Map<Request, number>>()
 
 function longLived(request: Request): boolean {
   return new URL(request.url()).pathname === LIVE_STREAM
+}
+
+/** Forgets the requests open longer than [DROPPED_MS]; see there. */
+function forgetDropped(open: Map<Request, number>, now: number): void {
+  for (const [request, since] of open) if (now - since > DROPPED_MS) open.delete(request)
 }
 
 /**
@@ -26,11 +39,11 @@ function longLived(request: Request): boolean {
  */
 export function trackRequests(page: Page): void {
   if (inflight.has(page)) return
-  const open = new Set<Request>()
+  const open = new Map<Request, number>()
   inflight.set(page, open)
   page.on('request', (request) => {
     if (request.isNavigationRequest() && request.frame() === page.mainFrame()) open.clear()
-    if (!longLived(request)) open.add(request)
+    if (!longLived(request)) open.set(request, Date.now())
   })
   const done = (request: Request) => open.delete(request)
   page.on('response', (response) => done(response.request()))
@@ -51,14 +64,15 @@ export async function networkSettled(page: Page, options: { timeout?: number } =
   const deadline = Date.now() + timeout
   trackRequests(page)
   await page.waitForLoadState('load', { timeout })
-  const open = inflight.get(page) ?? new Set<Request>()
+  const open = inflight.get(page) ?? new Map<Request, number>()
   let quietSince = Date.now()
   for (;;) {
     const now = Date.now()
+    forgetDropped(open, now)
     if (open.size > 0) quietSince = now
     else if (now - quietSince >= QUIET_MS) return
     if (now >= deadline) {
-      const waiting = [...open].map((request) => request.url()).join(', ')
+      const waiting = [...open.keys()].map((request) => request.url()).join(', ')
       throw new Error(`the network did not settle within ${String(timeout)} ms; still waiting for: ${waiting}`)
     }
     await new Promise((resolve) => setTimeout(resolve, 50))

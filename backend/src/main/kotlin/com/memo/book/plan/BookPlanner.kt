@@ -12,6 +12,7 @@ import com.memo.common.id.IdGenerator
 import com.memo.files.FileRenditions
 import com.memo.meeting.BookRevision
 import com.memo.meeting.BookSources
+import com.memo.meeting.Visibility
 import org.springframework.stereotype.Component
 import java.time.Clock
 import java.time.Instant
@@ -48,6 +49,12 @@ data class BookReaders(
     /** The key of [userId]'s book, or null when they are not a reader. */
     fun keyOf(userId: UUID): String? = byKey.entries.firstOrNull { userId in it.value }?.key
 }
+
+/** A reader's book now: the key of their plan, and the view it is made from (E03 design §4.3). */
+data class ReaderBook(
+    val key: String,
+    val view: Visibility,
+)
 
 /**
  * Plans a meeting's board books (design E01 §3.1), in one tenant transaction with the meeting's planning row locked: the
@@ -119,17 +126,17 @@ class BookPlanner(
     }
 
     /**
-     * The key of [userId]'s book of [meetingId] now: the plan of what they see of the latest revision, made as [plan] makes
-     * it (a reader's book is found from their view when they ask, design E01 §4). Null when the meeting has no published
-     * revision, or is cancelled. Whether they may read the meeting at all is the caller's to decide.
+     * [userId]'s book of [meetingId] now: the key of the plan of what they see of the latest revision, made as [plan] makes
+     * it (a reader's book is found from their view when they ask, design E01 §4), and that view (the members' book, E03
+     * design §4.3). Null when the meeting has no published revision, is cancelled, or they are not among its readers.
      */
-    fun keyOf(
+    fun readerOf(
         meetingId: UUID,
         userId: UUID,
-    ): String? =
+    ): ReaderBook? =
         sources.latest(meetingId)?.let { latest ->
-            sources.views(meetingId, latest.revisionId, listOf(userId))[userId]?.let { view ->
-                PlanBuilder.plan(latest, view, pages(latest), clearances.levels()).contentKey
+            sources.readerView(meetingId, latest.revisionId, userId)?.let { view ->
+                ReaderBook(PlanBuilder.plan(latest, view, pages(latest), clearances.levels()).contentKey, view)
             }
         }
 

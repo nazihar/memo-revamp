@@ -51,6 +51,12 @@ class CopyReads(
     /** [meetingId]'s copies, every state, oldest issue first. */
     fun of(meetingId: UUID): List<CopyViewRow> = select(BOOK_COPY.MEETING_ID.eq(meetingId))
 
+    /** [userId]'s copies of [meetingId], every state, oldest issue first (the members' book, E03 design §3). */
+    fun of(
+        meetingId: UUID,
+        userId: UUID,
+    ): List<CopyViewRow> = select(BOOK_COPY.MEETING_ID.eq(meetingId).and(BOOK_COPY.USER_ID.eq(userId)))
+
     /** Copy [copyId] of [meetingId], or null when the meeting has no such copy. */
     fun one(
         meetingId: UUID,

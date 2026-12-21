@@ -213,6 +213,10 @@ memo:
   # pending (at most 72 hours after the import). Test stacks shorten it, so a journey does not wait ten minutes.
   imports:
     report-wait: ${MEMO_IMPORTS_REPORT_WAIT:PT10M}
+  # Board books (ADR-0075, ADR-0078): "Your board book is ready" for each reader's new copy, on since members open their
+  # copies (Phase 5 E03); false turns the notice off.
+  book:
+    copy-notices: ${MEMO_BOOK_COPYNOTICES:true}
   mail:
     host: ${MEMO_SMTP_HOST:}
     port: ${MEMO_SMTP_PORT:25}

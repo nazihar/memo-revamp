@@ -23,7 +23,8 @@ import java.nio.file.Files as NioFiles
 /**
  * "Your board book is ready" (E02 T3, design E02 §4.3): with `memo.book.copy-notices` on, each reader is told once per
  * copy, in the app and by email, never with a title, and not the publisher; a retried job tells nobody twice; revision 2
- * tells only the readers whose book changed. Off (the default until E03), nobody is told.
+ * tells only the readers whose book changed. E03 T3: on by default, linking to the meeting page with the book open
+ * (`?copy=mine`); switched off, nobody is told.
  */
 class CopyNoticesIT : BookFixture() {
     @Autowired lateinit var copyNotices: CopyNotices
@@ -35,8 +36,8 @@ class CopyNoticesIT : BookFixture() {
     private val outbox by lazy { MailOutbox(keys, json) }
 
     @AfterEach
-    fun noticesOff() {
-        copyNotices.enabled = false
+    fun noticesBack() {
+        copyNotices.enabled = true
     }
 
     /** BRC 3/2026 with canary titles: item 5 restricted to d1 and d2, `director` recused from item 7; compiled. */
@@ -85,14 +86,28 @@ class CopyNoticesIT : BookFixture() {
                 ) { it.getObject(1, UUID::class.java) to it.getString(2) }
             }.groupBy({ it.first }, { it.second })
 
+    /** The in-app links of the book-ready notices about [meeting], each once. */
+    private fun links(meeting: MeetingRow): List<String> =
+        AppRoleJdbc.inTransaction(tenant.id) { c ->
+            c.query(
+                "select distinct link from notification_item where kind = 'MEETING_BOOK_READY' and link like ?",
+                "%${meeting.id}%",
+            ) { it.getString(1) }
+        }
+
     private fun mails(meeting: MeetingRow) =
-        outbox.all(tenant).filter { it.template == "BOOK_READY" && it.params["link"].orEmpty().endsWith("/meetings/${meeting.id}") }
+        outbox
+            .all(
+                tenant,
+            ).filter { it.template == "BOOK_READY" && it.params["link"].orEmpty().endsWith("/meetings/${meeting.id}?copy=mine") }
 
     @Test
     fun `each reader is told once of their copy, never with a title and not the publisher, and a retried job tells nobody twice`() {
-        copyNotices.enabled = true
+        // On by default since E03 (`memo.book.copy-notices`).
+        assertThat(copyNotices.enabled).isTrue()
         val brc3 = Brc3()
         assertThat(copies(brc3.meeting)).isNull()
+        assertThat(links(brc3.meeting)).containsExactly("/meetings/${brc3.meeting.id}?copy=mine")
 
         // The secretary published the agenda: everyone else who reads the meeting is told.
         val expected = brc3.readers() - secretary.id
@@ -135,7 +150,8 @@ class CopyNoticesIT : BookFixture() {
     }
 
     @Test
-    fun `with the notices off, as until E03, nobody is told`() {
+    fun `with the notices switched off, nobody is told`() {
+        copyNotices.enabled = false
         val brc3 = Brc3()
         assertThat(copies(brc3.meeting)).isNull()
         assertThat(copyRows(brc3.meeting)).isNotEmpty().allSatisfy { assertThat(it).isEqualTo(CopyState.READY.name) }

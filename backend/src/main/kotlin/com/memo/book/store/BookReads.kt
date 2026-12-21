@@ -1,10 +1,13 @@
 package com.memo.book.store
 
+import com.memo.book.compile.BookEntryKind
 import com.memo.book.compile.BookPlan
 import com.memo.common.tenant.TenantDsl
 import com.memo.jooq.tables.references.BOOK
+import com.memo.jooq.tables.references.BOOK_ENTRY
 import org.jooq.Condition
 import org.jooq.Record
+import org.jooq.impl.DSL
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -63,6 +66,21 @@ class BookReads(
                 .associate { it.value1()!! to BookPlan.parse(it.value2()!!.data()) }
         }
 
+    /**
+     * Where each agenda line of book [bookId] is (the members' items map, E03 design §1.1): by item, its first page and its
+     * pages over its papers, placeholder and "could not be included" pages, in one statement. A line with no page ("No
+     * papers") is absent.
+     */
+    fun places(bookId: UUID): Map<UUID, LinePlace> =
+        tenantDsl
+            .current()
+            .select(BOOK_ENTRY.ITEM_ID, DSL.min(BOOK_ENTRY.FIRST_PAGE), DSL.sum(BOOK_ENTRY.PAGES))
+            .from(BOOK_ENTRY)
+            .where(BOOK_ENTRY.BOOK_ID.eq(bookId), BOOK_ENTRY.ITEM_ID.isNotNull, BOOK_ENTRY.KIND.`in`(LINE_KINDS))
+            .groupBy(BOOK_ENTRY.ITEM_ID)
+            .fetch()
+            .associate { it.value1()!! to LinePlace(it.value2()!!, it.value3()!!.toInt()) }
+
     private fun select(condition: Condition): List<BookStatusRow> =
         tenantDsl
             .current()
@@ -96,3 +114,12 @@ class BookReads(
             version = record[BOOK.VERSION]!!,
         )
 }
+
+/** Where an agenda line is in a book: its first page and how many pages it has (E03 design §1.1). */
+data class LinePlace(
+    val firstPage: Int,
+    val pages: Int,
+)
+
+/** The entries that stand for an agenda line: its papers, its placeholder page, its papers that could not be included. */
+private val LINE_KINDS = listOf(BookEntryKind.PAPER, BookEntryKind.PLACEHOLDER, BookEntryKind.UNAVAILABLE).map { it.name }

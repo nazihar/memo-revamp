@@ -65,7 +65,7 @@ class BookLeaks(
         userId: UUID,
     ): UUID? =
         transactions.inTenant(tenant) {
-            val key = planner.keyOf(meetingId, userId)
+            val key = planner.readerOf(meetingId, userId)?.key
             store.books(meetingId).firstOrNull { it.contentKey == key && it.state == BookState.READY }?.id
         }
 

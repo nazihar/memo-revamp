@@ -8,5 +8,6 @@ epic: P5-E02
 endpoints:
   # What changed in a revision: officers, titles within their own view, counts only for a recused officer; everyone else 404.
   - { endpoint: "GET /api/v1/meetings/{meetingId}/book/changes", rule: signedIn, query: "revision=2" }
-  # A reader's copy: officers, their own or (recused from no item) someone's, while within the owner's view and their own.
+  # A reader's copy: officers, their own or (recused from no item) someone's, while within the owner's view and their own;
+  # since E03 (p5-e03-book-viewer.yaml) also its owner, current or earlier, while within their view (MemberBookApiIT).
   - { endpoint: "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/content", rule: signedIn }

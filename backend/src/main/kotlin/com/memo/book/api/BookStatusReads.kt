@@ -8,7 +8,6 @@ import com.memo.book.store.BookState
 import com.memo.book.store.BookStatusRow
 import com.memo.book.store.BookStore
 import com.memo.common.web.FieldProblem
-import com.memo.meeting.BookSources
 import org.springframework.stereotype.Component
 import java.time.Clock
 import java.util.UUID
@@ -30,7 +29,6 @@ data class ServedBook(
 @Component
 class BookStatusReads(
     private val planner: BookPlanner,
-    private val sources: BookSources,
     private val store: BookStore,
     private val reads: BookReads,
     private val access: BookAccess,
@@ -116,7 +114,7 @@ class BookStatusReads(
     private fun keyOfReader(
         meetingId: UUID,
         userId: UUID,
-    ): String? = if (userId in sources.readers(meetingId)) planner.keyOf(meetingId, userId) else null
+    ): String? = planner.readerOf(meetingId, userId)?.key
 
     private fun version(
         row: BookStatusRow,

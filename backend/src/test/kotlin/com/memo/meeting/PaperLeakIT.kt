@@ -841,22 +841,51 @@ class PaperLeakIT : RecusalFixture() {
             },
             // Phase 5 E02 T3: the readers' copies. Each probed reader's copy of the latest revision holds no canary of theirs
             // (d1's first copy, made before they declared, holds the recused papers: never listed or opened again); what
-            // changed and every copy are 404 to everyone probed here; the stored summaries and every book.copy.* audit entry
-            // carry no canary.
+            // changed is 404 to everyone probed here; the stored summaries and every book.copy.* audit entry carry no canary.
+            // E03 T3: their own book (mine) and their current copy's detail and PDF open, naming no canary and an item only on
+            // a line their agenda shows; an earlier copy of theirs only while it holds no canary of theirs; anyone else's 404.
             Surface.COPY to { p, person ->
                 val base = "/api/v1/meetings/${p.meeting.id}/book"
                 val copies = p.copies.filter { it.state == "READY" }
-                val answers =
-                    listOf(1, 2).map { read("$base/changes?revision=$it", person.session) } +
-                        copies.map { read("$base/copies/${it.id}/content", person.session) }
-                answers.forEach { answer ->
+                listOf(1, 2).map { read("$base/changes?revision=$it", person.session) }.forEach { answer ->
                     assertThat(answer).describedAs(answer.mvcResult.request.requestURI).hasStatus(HttpStatus.NOT_FOUND)
                     p.canaries(person).forEach { assertThat(answer.response.contentAsString).doesNotContain(it) }
                 }
                 val book = bookLeaks.bookOf(tenant.id, p.meeting.id, person.id)
-                copies.singleOrNull { it.userId == person.id && it.bookId == book }?.let { copy ->
-                    val text = bookLeaks.copyText(tenant.id, copy)
+                val current = copies.singleOrNull { it.userId == person.id && it.bookId == book }
+                val mine = read("$base/mine", person.session)
+                assertThat(mine.response.status).describedAs("mine").isIn(200, 404)
+                p.canaries(person).forEach { assertThat(mine.response.contentAsString).describedAs("mine").doesNotContain(it) }
+                if (current != null) {
+                    assertThat(mine).hasStatusOk()
+                    val copy = mine.json()["copy"]
+                    assertThat(copy["copyId"].asString()).isEqualTo(current.id.toString())
+                    val shown =
+                        agenda(person, p.meeting)
+                            .lines()
+                            .filterValues { it["access"].asString() == "FULL" || it["access"].asString() == "TITLE" }
+                            .keys
+                            .map { it.toString() }
+                    val named = (copy["items"].list() + copy["changes"]?.get("items")?.list().orEmpty()).filter { !it.absent("itemId") }
+                    assertThat(named.map { it["itemId"].asString() }).describedAs("items named in mine").allSatisfy {
+                        assertThat(shown).contains(it)
+                    }
+                    clean(p, person, read("$base/copies/${current.id}", person.session))
+                    assertThat(read("$base/copies/${current.id}/content", person.session)).hasStatusOk()
+                    val text = bookLeaks.copyText(tenant.id, current)
                     p.canaries(person).forEach { assertThat(text).describedAs("a canary in their copy").doesNotContain(it) }
+                } else if (mine.response.status == HttpStatus.OK.value()) {
+                    assertThat(mine.json()["state"].asString()).isNotEqualTo("READY")
+                }
+                val listed = if (current != null) mine.json()["versions"].list().map { it["copyId"].asString() } else emptyList()
+                copies.filter { it.id != current?.id }.forEach { other ->
+                    val withheld = other.userId != person.id || p.canaries(person).any { it in bookLeaks.copyText(tenant.id, other) }
+                    val answers = listOf("$base/copies/${other.id}", "$base/copies/${other.id}/content").map { read(it, person.session) }
+                    if (withheld) {
+                        assertThat(listed).describedAs("a withheld copy listed").doesNotContain(other.id.toString())
+                        answers.forEach { assertThat(it).describedAs(it.mvcResult.request.requestURI).hasStatus(HttpStatus.NOT_FOUND) }
+                    }
+                    p.canaries(person).forEach { assertThat(answers.first().response.contentAsString).doesNotContain(it) }
                 }
                 // An officer recused from nothing lists and opens only the older copies still within the person's view.
                 val versions = read("$base/as/${person.id}", secretary2.session)

@@ -33,6 +33,7 @@ package com.memo.meeting
  * meeting for the canaries of the people it is for. Phase 5 E02 T3 added the readers' copies (COPY): the copies' progress,
  * what changed, someone's copy and older versions, a copy's PDF (officer probes); both suites make copies of revision 1
  * before the planted declarations and changes, then of the latest revision, and read every copy and change for canaries.
+ * Phase 5 E03 T3 opened the copies to their owners (COPY): their own book (`mine`), a copy's detail and its PDF.
  */
 object PaperSurfaceRegistry {
     enum class Surface(
@@ -115,7 +116,9 @@ object PaperSurfaceRegistry {
                 "someone's copy and older versions in the preview \"as\", what changed in a revision, a copy's PDF; 404 to " +
                 "everyone else); a copy carries nothing its owner's view withholds, an older one is served only while its book " +
                 "is within its owner's view now, a change names no line that left a book, and the stored summaries and the " +
-                "book.copy.* audit details hold ids, numbers, codes and counts only; a recused officer gets counts only",
+                "book.copy.* audit details hold ids, numbers, codes and counts only; a recused officer gets counts only. E03 T3: " +
+                "members read their own book (mine: state, current copy, items map, what changed, earlier versions) and open their " +
+                "own copies, the current one and earlier ones while within their view now; an item's id only on a line they see",
         ),
     }
 
@@ -132,6 +135,10 @@ object PaperSurfaceRegistry {
             "GET /api/v1/meetings/{meetingId}" to Surface.MEETING,
             "GET /api/v1/forums/{forumId}/meetings" to Surface.MEETING,
             "GET /api/v1/meetings/{meetingId}/declarations/mine" to Surface.DECLARATIONS,
+            // Phase 5 E03 T3: the members' own book, a copy's detail and a copy's PDF (their own copies; officers as E02).
+            "GET /api/v1/meetings/{meetingId}/book/mine" to Surface.COPY,
+            "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}" to Surface.COPY,
+            "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/content" to Surface.COPY,
             "POST /api/v1/meetings/{meetingId}/items/{itemId}/declarations" to Surface.DECLARATIONS,
             "POST /api/v1/meetings/{meetingId}/declarations/{declarationId}/intent" to Surface.DECLARATIONS,
             "POST /api/v1/meetings/{meetingId}/declarations/{declarationId}/ruling" to Surface.DECLARATIONS,
@@ -362,9 +369,6 @@ object PaperSurfaceRegistry {
                 "GET /api/v1/meetings/{meetingId}/book/changes" to
                     "what changed in a revision (Phase 5 E02 T3): officers; titles only from the new book and only when it is " +
                     "within their own view, counts only for an officer recused from an item (COPY surface, officer probe)",
-                "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/content" to
-                    "a reader's watermarked copy (Phase 5 E02 T3): officers, their own or (recused from no item) someone's, only " +
-                    "while its book is within the owner's view now and their own (COPY surface, officer probe)",
             )
 
     /** The modules whose controllers must all be registered here (test plan E04, "Meta-test"); later epics add theirs. */

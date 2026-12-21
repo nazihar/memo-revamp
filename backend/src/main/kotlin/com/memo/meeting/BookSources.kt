@@ -4,6 +4,7 @@ import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumRef
 import com.memo.meeting.internal.AudienceStore
 import com.memo.meeting.internal.ItemKind
+import com.memo.meeting.internal.MeetingGuard
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.MeetingStore
 import com.memo.meeting.internal.PaperViewers
@@ -76,9 +77,10 @@ data class BookRevision(
  * What the board books of a meeting are made from (ADR-0075, design E01 §2), published for the `book` module: the latest
  * revision, the people who read the meeting today, and what each of them sees of it by the one paper rule (ADR-0061) with
  * recusals (ADR-0062). The meeting module stays the only reader of the revision tables (`PaperAccessArchTest`). Inside a
- * tenant transaction; no access decision about the caller is made here.
+ * tenant transaction; no access decision about the caller is made here but the meeting module's own 404 ([requireVisible]).
  */
 @Component
+@Suppress("TooManyFunctions") // The meeting module's one facade for the book module (PaperAccessArchTest), as MeetingSeeding.
 class BookSources(
     private val meetings: MeetingStore,
     private val revisions: RevisionStore,
@@ -86,7 +88,13 @@ class BookSources(
     private val viewers: PaperViewers,
     private val paperAccess: PaperAccess,
     private val directory: ForumDirectory,
+    private val guard: MeetingGuard,
 ) {
+    /** The meeting module's 404 unless the signed-in actor sees [meetingId] (the members' own book, E03 design §3). */
+    fun requireVisible(meetingId: UUID) {
+        guard.requireVisible(meetingId)
+    }
+
     /** [meetingId]'s latest published revision; null for a draft or cancelled meeting, or one never published. */
     fun latest(meetingId: UUID): BookRevision? {
         val meeting = meetings.find(meetingId)?.takeIf { it.status !in NO_BOOK }
@@ -163,6 +171,27 @@ class BookSources(
         val meeting = meetings.find(meetingId)?.takeIf { it.status !in NO_BOOK }
         val head = meeting?.let { revisions.heads(meetingId).lastOrNull() }
         return if (meeting == null || head == null) null else views(meeting, head.id, listOf(userId))[userId]
+    }
+
+    /**
+     * What [userId] sees of revision [revisionId] of [meetingId] today, as [views] reads it, when they are among its
+     * [readers] (the audience and the officers in office); null otherwise. A member's own book (E03 design §4.3): one
+     * person's seats, audience rows and clearance, and the paper rule's two statements.
+     */
+    fun readerView(
+        meetingId: UUID,
+        revisionId: UUID,
+        userId: UUID,
+    ): Visibility? {
+        val viewer =
+            meetings
+                .find(meetingId)
+                ?.let { viewers.ofAll(it, listOf(userId)).getValue(userId) }
+                ?.takeIf { it.officer || it.inAudience }
+        return viewer?.let {
+            val lines = paperAccess.linesOf(listOf(it), revisionId).getValue(userId)
+            lines.copy(papers = paperAccess.papersOf(listOf(it), revisionId).getValue(userId))
+        }
     }
 
     /**

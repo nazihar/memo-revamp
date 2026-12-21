@@ -246,7 +246,8 @@ enum class NotificationKind(
 
     // A reader's watermarked copy of the board book is ready (Phase 5 E02, design E02 §4.3), in the app and by email, once per
     // copy (a member whose book did not change gets none). Parameters `committee`, `date` (the meeting's), `organisation`,
-    // `link` and, in the app, `revision` (the book's). Never a title. Off (`memo.book.copy-notices`) until E03.
+    // `link` (the meeting page with the book open, `?copy=mine`) and, in the app, `revision` (the book's). Never a title.
+    // On by default since E03 (`memo.book.copy-notices`).
     MEETING_BOOK_READY(NotificationCategory.WORKFLOW, MailTemplate.BOOK_READY),
 }
 

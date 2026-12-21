@@ -96,6 +96,14 @@ Base `/api/v1/meetings/{meetingId}/book`. Problem Details. 404 for a meeting the
 
 - Officers' endpoints are unchanged. The panel's "Open the book" opens `?copy=mine` once `myCopyId` is set.
 - Contract regenerated (`updateContract`, `generate:api`) in T2–T4. The screen tasks change no contract.
+- **As built (T3):**
+  - `book/api/MemberBookController`: `getMyBook` (`…/book/mine`) and `getBookCopy` (`…/book/copies/{copyId}`). The copy's PDF stays `BookController.getBookCopyContent`, which now serves the copy's owner too (`MyBookReads.servable`); officers keep E02's path (`CopyViews.servable`).
+  - `book/api/MyBookReads`: `mine`, a copy's detail and the owner's serving rule. A member's own copy is served only while `BookAccess.servesCopy(plan, view, view, false, own = true)` holds with their view now; someone else's copy is refused before anything of its owner is read. Officers' detail of someone's copy follows E02's rule.
+  - The reader's book is found by `BookPlanner.readerOf` (it replaced `keyOf`): the key and the view in one go, and null for someone who is not among the meeting's readers (`BookSources.readerView`). Every caller of `keyOf` already checked the readers first, so nothing else changed.
+  - The items map comes from the plan (numbers, kinds, titles) and `book_entry` grouped by item (`BookReads.places`: first page and pages over the PAPER, PLACEHOLDER and UNAVAILABLE entries). An item without papers has no `firstPage` and 0 pages. `itemId` is given when the line is not a hidden placeholder and the reader's view shows it FULL or TITLE (a recused line is FULL with the recusal, so it keeps its id).
+  - Response names: `MyBookResponse` (`state`, `copy`, `versions` as E02's `CopyVersionResponse`, `policy`), `CopyDetailResponse`, `BookLineResponse`, `CopyChangesResponse`, `CopyChangedItemResponse`, `MyBookPolicyResponse` (`members`: `MemberBookUse`).
+  - **The policy is a seam until T2:** `book/api/BookPolicies.of(meetingId)` answers the default (PRINT, 15) for every meeting. T2 replaces its body with the meeting's pinned committee type version.
+  - `memo.book.copy-notices` is on by default (`application.yml`, `MEMO_BOOK_COPYNOTICES`); the notice links to `/meetings/{id}?copy=mine`.
 
 ### 3.1 Authorisation matrix (new cells)
 | Caller | mine | copy detail: own | copy detail: someone's | search / print / download: own current | search: own earlier | print, download: earlier or someone's |
@@ -162,6 +170,8 @@ Base `/api/v1/meetings/{meetingId}/book`. Problem Details. 404 for a meeting the
 | First-route JS (NFR P5) | unchanged (≤ 256,000 bytes) | the viewer, search, print and idle code stay in the lazy `DocPages` chunk; the meeting card is a few hundred bytes |
 
 No background jobs are added.
+
+- **As built (T3), `mine`:** p95 **40–71 ms** over four runs with more than 60 readers (budget 150 ms; `MemberBookApiIT`, on the shared dev machine), in **21 statements**, not 6. The design counted the reader's view as one statement; the real path is the meeting module's 404 (5 statements), the latest revision for the reader's plan key (6), the reader's view by the one paper rule (5), the classification levels (1), and the book's own reads (5: books, the reader's copies, their plans, the items map, the change). None of them grows with the readers. The test holds `mine` to 21 statements and to twice the budget.
 
 ## 6. Screens (boards first: owner review before T5 and T6)
 The boards are drawn in T1 (`BookViewer`, `BookViewerPhone`, and additions to `Meeting`/`MeetingPhone` and `CommitteeType`/`CommitteeTypePhone`):

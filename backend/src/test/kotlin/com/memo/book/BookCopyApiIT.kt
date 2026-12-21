@@ -345,13 +345,15 @@ class BookCopyApiIT : BookFixture() {
     @Test
     fun `every cell of the matrix for copies and changes - officers by role, everyone else and another tenant 404`() {
         val brc3 = Brc3().copied()
-        val copies = copyRows(brc3.meeting).map { it.id }
+        val rows = copyRows(brc3.meeting)
+        val copies = rows.map { it.id }
 
+        // E03 T3 opened a copy's PDF to its owner (MemberBookApiIT): everyone else's copy stays 404 here.
         fun calls(person: Person): List<MvcTestResult> =
             listOf(read("${brc3.base}/changes?revision=1", person.session)) +
-                copies.map { read("${brc3.base}/copies/$it/content", person.session) }
+                rows.filter { it.userId != person.id }.map { read("${brc3.base}/copies/${it.id}/content", person.session) }
 
-        // A member (their own copy too), a guest, an item attendee, forum.read, an outsider, the vice-chair while a chair is in office.
+        // A member, a guest, an item attendee, forum.read, an outsider, the vice-chair while a chair is in office.
         listOf(d3, guest, presenter, auditor, outsider, vice).forEach { person ->
             calls(person).forEach {
                 assertThat(it).describedAs("${it.mvcResult.request.requestURI} as ${person.id}").hasStatus(HttpStatus.NOT_FOUND)

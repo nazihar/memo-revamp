@@ -24,8 +24,8 @@ import java.time.temporal.ChronoUnit
  * copy READY, its owner is told once (in the app and by email, `MEETING_BOOK_READY`), claimed by the copy's
  * `notified_at` so a retried job tells nobody twice. Not told: the publisher of the latest revision, and someone no longer
  * among the meeting's readers. The notice names the committee, the meeting's date, the organisation and the book's
- * revision (in the app), and links to the meeting; never a title (ADR-0030). Off while `memo.book.copy-notices` is false,
- * the default until E03 gives members their book to open.
+ * revision (in the app), and links to the meeting page with the book open (`?copy=mine`, E03 `log/plan.md` Q5); never a
+ * title (ADR-0030). On by default since E03 gave members their book to open; `memo.book.copy-notices` false turns it off.
  */
 @Component
 class CopyNotices(
@@ -37,9 +37,9 @@ class CopyNotices(
     private val registry: TenantRegistry,
     private val tenancy: TenancyProperties,
     private val clock: Clock,
-    @Value("\${memo.book.copy-notices:false}") notices: Boolean,
+    @Value("\${memo.book.copy-notices:true}") notices: Boolean,
 ) {
-    /** False until E03 (`memo.book.copy-notices`); the tests switch it. */
+    /** `memo.book.copy-notices`, on by default (E03); the tests switch it. */
     @Volatile var enabled: Boolean = notices
 
     @EventListener
@@ -61,7 +61,7 @@ class CopyNotices(
     ) {
         val cover = reads.plan(copy.bookId).cover
         val tenant = registry.current()
-        val link = "/meetings/${copy.meetingId}"
+        val link = "/meetings/${copy.meetingId}?copy=mine"
         notifications.notify(
             recipient,
             NotificationKind.MEETING_BOOK_READY,

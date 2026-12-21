@@ -840,6 +840,29 @@ export type BookChangesResponse = {
 };
 
 /**
+ * An agenda line of the caller's book and where it is (the items map, E03 design §1.1)
+ */
+export type BookLineResponse = {
+    /**
+     * Its first page in the book; absent for an item without papers in the book
+     */
+    firstPage?: number | null;
+    /**
+     * The item, only for a line the reader sees as an item or a title (absent for a hidden line)
+     */
+    itemId?: string | null;
+    kind?: 'ITEM' | 'PLACEHOLDER';
+    /**
+     * The line's number, as printed
+     */
+    number?: string;
+    /**
+     * Its pages: papers, the placeholder page, or 0 for an item without papers
+     */
+    pages?: number;
+};
+
+/**
  * A meeting's board book for its officers (design E01 §4): the state, the progress and each version
  */
 export type BookStatusResponse = {
@@ -1331,6 +1354,56 @@ export type CopiesView = {
 };
 
 /**
+ * A changed line of the caller's book (E03 design §3), with its title from that book
+ */
+export type CopyChangedItemResponse = {
+    /**
+     * Its first page in this book; absent for an item without papers
+     */
+    firstPage?: number | null;
+    /**
+     * ADDED, NOW_IN_BOOK, NOW_PLACEHOLDER, RETITLED, MOVED, PAPER_ADDED, PAPER_REPLACED, PAPER_REMOVED
+     */
+    flags?: Array<string>;
+    /**
+     * The item, only for a line the reader sees as an item or a title
+     */
+    itemId?: string | null;
+    number?: string;
+    /**
+     * The number it had before (MOVED)
+     */
+    oldNumber?: string | null;
+    /**
+     * Papers that left the line (PAPER_REMOVED)
+     */
+    papersRemoved?: number;
+    /**
+     * Its title in this book; absent for a hidden line
+     */
+    title?: string | null;
+};
+
+/**
+ * What changed since the caller's previous version of their book (E02's change, as of this book)
+ */
+export type CopyChangesResponse = {
+    /**
+     * The meeting's date, time, place or mode changed
+     */
+    details?: boolean;
+    /**
+     * The revision of the previous version
+     */
+    fromRevision?: number | null;
+    items?: Array<CopyChangedItemResponse>;
+    /**
+     * Lines no longer in the book (counted, never named)
+     */
+    removed?: number;
+};
+
+/**
  * The copies wanted of READY books (E02 design §4): one per reader of the book, marked with their name
  */
 export type CopyCountsResponse = {
@@ -1345,6 +1418,32 @@ export type CopyCountsResponse = {
      * Readers of READY books: each should have a copy
      */
     wanted?: number;
+};
+
+/**
+ * A watermarked copy of a board book and its items map (E03 design §3)
+ */
+export type CopyDetailResponse = {
+    /**
+     * What changed since the previous version; absent for a first copy
+     */
+    changes?: CopyChangesResponse | null;
+    /**
+     * The 8-character code printed on every page
+     */
+    code?: string | null;
+    copyId?: string;
+    /**
+     * Its owner's copy of their book now (false for an earlier version)
+     */
+    current?: boolean;
+    issuedAt?: string;
+    items?: Array<BookLineResponse>;
+    pages?: number;
+    /**
+     * The revision its book was first built for, as printed on it
+     */
+    revision?: number;
 };
 
 export type CopyRecipient = {
@@ -3915,6 +4014,33 @@ export type MyActionsResponse = {
     };
     tab: 'MINE' | 'TO_VERIFY' | 'CONTRIBUTING';
     total: number;
+};
+
+/**
+ * The meeting's book policy (E03 design §1.1): what members may do with their copy, and the viewer's idle limit
+ */
+export type MyBookPolicyResponse = {
+    /**
+     * The viewer closes the book after this many minutes without use (5 to 60)
+     */
+    idleMinutes?: number;
+    members?: 'READ_ONLY' | 'PRINT' | 'PRINT_AND_DOWNLOAD';
+};
+
+/**
+ * The caller's board book of a meeting (E03 design §3): its state, their current copy, earlier versions, the policy
+ */
+export type MyBookResponse = {
+    /**
+     * Their current copy, when READY
+     */
+    copy?: CopyDetailResponse | null;
+    policy?: MyBookPolicyResponse;
+    state?: 'NONE' | 'PREPARING' | 'READY';
+    /**
+     * Their earlier copies still within their view, newest first
+     */
+    versions?: Array<CopyVersionResponse>;
 };
 
 export type MyClearance = {
@@ -12245,6 +12371,25 @@ export type CompileBookResponses = {
 
 export type CompileBookResponse = CompileBookResponses[keyof CompileBookResponses];
 
+export type GetBookCopyData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        copyId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}';
+};
+
+export type GetBookCopyResponses = {
+    /**
+     * OK
+     */
+    200: CopyDetailResponse;
+};
+
+export type GetBookCopyResponse = GetBookCopyResponses[keyof GetBookCopyResponses];
+
 export type GetBookCopyContentData = {
     body?: never;
     path: {
@@ -12261,6 +12406,24 @@ export type GetBookCopyContentResponses = {
      */
     200: unknown;
 };
+
+export type GetMyBookData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/mine';
+};
+
+export type GetMyBookResponses = {
+    /**
+     * OK
+     */
+    200: MyBookResponse;
+};
+
+export type GetMyBookResponse = GetMyBookResponses[keyof GetMyBookResponses];
 
 export type GetMeetingCalendarFileData = {
     body?: never;

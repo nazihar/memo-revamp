@@ -83,7 +83,8 @@ class BookStreams(
 /**
  * The officers' board book (design E01 §4): the status and progress of a meeting's books, someone's book now (the preview
  * "as"), a book's PDF, and "Compile again"; with E02 (design §4) the readers' copies, what changed in a revision, and a
- * copy's PDF. Every check is server-side ([BookAccess]); 404 for everyone but the meeting's officers.
+ * copy's PDF. Every check is server-side ([BookAccess]); 404 for everyone but the meeting's officers, except a copy's PDF,
+ * which E03 opens to the copy's owner too (the members' other endpoints are [MemberBookController]).
  */
 @RestController
 @Tag(name = "book")
@@ -91,7 +92,7 @@ class BookController(
     private val access: BookAccess,
     private val reads: BookStatusReads,
     private val changeReads: BookChangeReads,
-    private val copyViews: CopyViews,
+    private val myBooks: MyBookReads,
     private val compiles: BookCompileRequests,
     private val streams: BookStreams,
     private val idempotency: Idempotency,
@@ -161,8 +162,9 @@ class BookController(
     @Operation(
         operationId = "getBookCopyContent",
         summary =
-            "A reader's watermarked copy (supports Range, E02) for an officer: their own, or someone's for an officer recused " +
-                "from no item; only while its book is within what both its owner and the caller see now",
+            "A reader's watermarked copy (supports Range): its owner's own, current or earlier, while its book is within " +
+                "their view now (E03); for an officer (E02) also someone's, when recused from no item and the book is within " +
+                "what both its owner and the caller see now; opened audited once per session",
     )
     fun copyContent(
         @PathVariable meetingId: UUID,
@@ -170,7 +172,7 @@ class BookController(
         request: HttpServletRequest,
         response: HttpServletResponse,
     ) {
-        val copy = read { copyViews.servable(meetingId, access.officer(meetingId), copyId) }
+        val copy = read { myBooks.servable(meetingId, access.reader(meetingId), copyId) }
         streams.stream(copy, request, response)
     }
 

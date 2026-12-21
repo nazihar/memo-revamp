@@ -22,7 +22,6 @@ import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
 import com.memo.files.Files
 import com.memo.files.GeneratedFiles
-import com.memo.meeting.BookSources
 import io.micrometer.core.instrument.DistributionSummary
 import io.micrometer.core.instrument.MeterRegistry
 import org.jooq.exception.IntegrityConstraintViolationException
@@ -85,7 +84,6 @@ class CopyBuilder(
     private val builds: CopyBuilds,
     private val reads: BookReads,
     private val planner: BookPlanner,
-    private val sources: BookSources,
     private val names: ActorNames,
     private val generated: GeneratedFiles,
     private val files: Files,
@@ -128,7 +126,7 @@ class CopyBuilder(
      */
     private fun stillWanted(row: CopyBuildRow): Boolean =
         inTenant {
-            val wanted = row.userId in sources.readers(row.meetingId) && planner.keyOf(row.meetingId, row.userId) == row.contentKey
+            val wanted = planner.readerOf(row.meetingId, row.userId)?.key == row.contentKey
             if (!wanted) builds.move(row.id, row.version, CopyState.PENDING, CopyState.SKIPPED)
             wanted
         }

@@ -463,9 +463,10 @@ abstract class RecusalLeakFixture : RecusalFixture() {
     /**
      * Phase 5 E02 T3, the readers' copies (COPY): nobody's copy of the latest revision holds a canary of theirs; their first
      * copy (made before they declared, [Planted.firstCopies]) holds them, so no officer lists or opens it (the serving rule);
-     * a recused member gets 404 from what changed and every copy; a recused officer reads what changed as counts only and
+     * a recused member gets 404 from what changed and every copy but their own; a recused officer reads what changed as counts only and
      * opens their own copy of the latest revision, never their first nor the control's; the stored summaries and the
-     * `book.copy.*` audit details hold no canary.
+     * `book.copy.*` audit details hold no canary. E03 T3: everyone opens their own book (`mine`) and current copy, naming no
+     * canary, and neither lists nor opens their first copy; a recused member gets 404 for anyone else's copy.
      */
     protected fun copyProbe(
         p: Planted,
@@ -485,7 +486,14 @@ abstract class RecusalLeakFixture : RecusalFixture() {
             assertThat(bookLeaks.copyText(tenant.id, copy)).describedAs("the control: $v's first copy").contains(CANARY_CONTENT)
             assertThat(listed).describedAs("$v's first copy listed").doesNotContain(copy.id.toString())
             assertThat(read("$base/copies/${copy.id}/content", secretary2.session)).hasStatus(HttpStatus.NOT_FOUND)
+            // E03 T3: nor to its owner, its detail or its PDF.
+            listOf("$base/copies/${copy.id}", "$base/copies/${copy.id}/content").forEach { uri ->
+                val answer = read(uri, person.session)
+                assertThat(answer).describedAs("$v's first copy: $uri").hasStatus(HttpStatus.NOT_FOUND)
+                clean(person, answer, statusBelow = 500)
+            }
         }
+        ownBook(base, person, current, first)
         val changes = listOf(1, 2).map { read("$base/changes?revision=$it", person.session) }
         if (v.officer) {
             changes.forEach { answer ->
@@ -496,12 +504,20 @@ abstract class RecusalLeakFixture : RecusalFixture() {
             assertThat(read("$base/copies/${current.id}/content", person.session)).hasStatusOk()
             val ofControl = copies.single { it.userId == control.id && it.bookId == bookLeaks.bookOf(tenant.id, p.meeting.id, control.id) }
             (first + ofControl).forEach { copy ->
-                val answer = read("$base/copies/${copy.id}/content", person.session)
-                assertThat(answer).describedAs("copy ${copy.id} to $v").hasStatus(HttpStatus.NOT_FOUND)
-                clean(person, answer, statusBelow = 500)
+                listOf("$base/copies/${copy.id}", "$base/copies/${copy.id}/content").forEach { uri ->
+                    val answer = read(uri, person.session)
+                    assertThat(answer).describedAs("$uri to $v").hasStatus(HttpStatus.NOT_FOUND)
+                    clean(person, answer, statusBelow = 500)
+                }
             }
         } else {
-            (changes + copies.map { read("$base/copies/${it.id}/content", person.session) }).forEach { answer ->
+            // Anyone else's copy (E03 T3: their own current one opens, above).
+            val others = copies.filter { it.userId != person.id }
+            val answers =
+                others.flatMap {
+                    listOf(read("$base/copies/${it.id}", person.session), read("$base/copies/${it.id}/content", person.session))
+                }
+            (changes + answers).forEach { answer ->
                 assertThat(answer).describedAs(answer.mvcResult.request.requestURI).hasStatus(HttpStatus.NOT_FOUND)
                 clean(person, answer, statusBelow = 500)
             }
@@ -510,6 +526,26 @@ abstract class RecusalLeakFixture : RecusalFixture() {
         assertThat(Audit.entries(tenant.id).filter { it.action.startsWith("book.copy") }).allSatisfy {
             assertThat(it.canonical).doesNotContain("CANARY")
         }
+    }
+
+    /**
+     * E03 T3: [person]'s own book names their [current] copy and lists none of their [first] copies; the current copy's
+     * detail and PDF open, naming no canary.
+     */
+    private fun ownBook(
+        base: String,
+        person: Person,
+        current: BookCopyRecord,
+        first: List<BookCopyRecord>,
+    ) {
+        val mine = read("$base/mine", person.session)
+        clean(person, mine)
+        assertThat(mine.json()["copy"]["copyId"].asString()).isEqualTo(current.id.toString())
+        assertThat(
+            mine.json()["versions"].list().map { it["copyId"].asString() },
+        ).doesNotContainAnyElementsOf(first.map { it.id.toString() })
+        clean(person, read("$base/copies/${current.id}", person.session))
+        assertThat(read("$base/copies/${current.id}/content", person.session)).hasStatusOk()
     }
 
     /**

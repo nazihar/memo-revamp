@@ -5,6 +5,8 @@ import com.memo.book.compile.PlanItem
 import com.memo.book.compile.PlanPlaceholder
 import com.memo.common.authz.ForbiddenException
 import com.memo.common.authz.Permission
+import com.memo.common.context.Actor
+import com.memo.common.context.ActorContext
 import com.memo.meeting.BookSources
 import com.memo.meeting.LineAccess
 import com.memo.meeting.MeetingView
@@ -34,10 +36,25 @@ class BookOfficer(
 }
 
 /**
+ * Someone who sees a meeting, as the members' book endpoints see them (E03 design §3): their [view] and, for one of its
+ * officers, their officers' rights ([officer], read only when asked).
+ */
+class BookReader(
+    val view: MeetingView,
+    officerOf: () -> BookOfficer?,
+) {
+    val userId: UUID get() = view.userId
+
+    /** The officer they are, or null for anyone else (members, guests, attendees, `forum.read`). */
+    val officer: BookOfficer? by lazy(officerOf)
+}
+
+/**
  * Who may use the officers' book endpoints (design E01 §4.1, threat model I3, E1): the meeting's officers (a secretary or
  * the chair in office, the vice-chair without a chair, `forums.manage`), 404 for everyone else; "Compile again" for
  * secretaries and `forums.manage` (403 for the chair); the preview "as" for an officer recused from no item (403
- * `RECUSED`). A book is opened only when it is within the officer's own view. Inside a tenant transaction.
+ * `RECUSED`). A book is opened only when it is within the officer's own view. The members' endpoints (E03) let anyone who
+ * sees the meeting through ([reader]); their own copies are decided by [MyBookReads]. Inside a tenant transaction.
  */
 @Component
 class BookAccess(
@@ -49,6 +66,24 @@ class BookAccess(
         val view = viewers.of(meetingId)
         if (!view.officer) throw BookNotFoundException("book")
         return BookOfficer(view, sources.actorView(meetingId))
+    }
+
+    /**
+     * The actor on [meetingId] for the members' endpoints (E03 design §3): anyone who sees the meeting (the meeting
+     * module's 404 otherwise), with their officers' rights when they are one of its officers.
+     */
+    fun reader(meetingId: UUID): BookReader {
+        val view = viewers.of(meetingId)
+        return BookReader(view) { if (view.officer) BookOfficer(view, sources.actorView(meetingId)) else null }
+    }
+
+    /**
+     * The signed-in actor's id, when they see [meetingId] (the meeting module's 404 otherwise): `mine`, which needs neither
+     * their agenda view nor their officers' rights (E03 design §5).
+     */
+    fun member(meetingId: UUID): UUID {
+        sources.requireVisible(meetingId)
+        return (ActorContext.current().actor as? Actor.User)?.userId ?: throw BookNotFoundException("book")
     }
 
     /** "Compile again": a secretary or `forums.manage` (403 for the chair). */

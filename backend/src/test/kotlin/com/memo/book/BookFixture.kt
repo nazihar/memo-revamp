@@ -121,7 +121,7 @@ abstract class BookFixture : RecusalFixture() {
     fun keyOf(
         person: Person,
         meeting: MeetingRow,
-    ): String? = transactions.inTenant(tenant.id) { planner.keyOf(meeting.id, person.id) }
+    ): String? = transactions.inTenant(tenant.id) { planner.readerOf(meeting.id, person.id)?.key }
 
     /** [person]'s book key on [meeting] now, which must have one. */
     fun key(

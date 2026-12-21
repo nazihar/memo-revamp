@@ -2664,7 +2664,7 @@
   "docViewer.book.search.narrow": "Add words to narrow the search.",
   "docViewer.book.search.none": "No results for “{q}”.",
   "docViewer.book.search.noneMore": "Search looks only at the words in your copy. Words inside pictures, such as scanned pages, may not be found.",
-  "docViewer.book.search.placeholder": "Words or a number",
+  "docViewer.book.search.placeholder": "Words or a number…",
   "docViewer.book.search.results": "{count, plural, one {# result} other {# results}}",
   "docViewer.book.search.searching": "Searching…",
   "docViewer.book.search.tooMany": "You have searched this book many times in the last minute. Try again in a minute.",

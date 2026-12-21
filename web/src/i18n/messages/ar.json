@@ -2664,7 +2664,7 @@
   "docViewer.book.search.narrow": "أضف كلمات لتضييق البحث.",
   "docViewer.book.search.none": "لا نتائج عن «{q}».",
   "docViewer.book.search.noneMore": "يبحث البحث في كلمات نسختك فقط. قد لا يُعثر على الكلمات داخل الصور، مثل الصفحات الممسوحة ضوئيًا.",
-  "docViewer.book.search.placeholder": "كلمات أو رقم",
+  "docViewer.book.search.placeholder": "كلمات أو رقم…",
   "docViewer.book.search.results": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
   "docViewer.book.search.searching": "جارٍ البحث…",
   "docViewer.book.search.tooMany": "بحثت في هذا الكتاب مرات كثيرة في الدقيقة الأخيرة. حاول بعد دقيقة.",

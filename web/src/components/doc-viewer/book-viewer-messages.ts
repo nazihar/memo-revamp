@@ -136,7 +136,7 @@ export function issuedOn(intl: IntlShape, issuedAt: string | undefined): string 
 export const bs = defineMessages({
   title: { id: 'docViewer.book.search', defaultMessage: 'Search' },
   label: { id: 'docViewer.book.search.label', defaultMessage: 'Search this book' },
-  placeholder: { id: 'docViewer.book.search.placeholder', defaultMessage: 'Words or a number' },
+  placeholder: { id: 'docViewer.book.search.placeholder', defaultMessage: 'Words or a number…' },
   go: { id: 'docViewer.book.search.go', defaultMessage: 'Search' },
   searching: { id: 'docViewer.book.search.searching', defaultMessage: 'Searching…' },
   narrow: { id: 'docViewer.book.search.narrow', defaultMessage: 'Add words to narrow the search.' },

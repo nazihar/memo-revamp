@@ -1,7 +1,7 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { CalendarDays, CalendarPlus, CalendarX } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { CalendarDays, CalendarPlus, CalendarX, FileSignature } from 'lucide-react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { listForumMeetingsInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { LucideIcon } from 'lucide-react'
@@ -16,6 +16,11 @@ import { MeetingMenu } from './MeetingDialogs'
 import { mm, mms, mmv } from './messages'
 import { DONE, meetingName, OPEN, type MeetingStatus } from './shared'
 import { StatusBadge } from './StatusBadge'
+import { cm } from '@/features/voting/circulation-messages'
+
+const CreateCirculationDialog = lazy(() =>
+  import('@/features/voting/CirculationDialogs').then((m) => ({ default: m.CreateCirculationDialog })),
+)
 import { cityOf, whenIn, yourTimes } from './time'
 
 type List = 'upcoming' | 'past' | 'cancelled'
@@ -40,8 +45,19 @@ export function MeetingsTab({ forum }: { forum: ForumResponse }) {
   const [list, setList] = useState<List>('upcoming')
   const officer = forum.canManageMembers
   const phone = usePhone()
+  const [creating, setCreating] = useState(false)
   return (
     <div className="flex flex-col gap-4">
+      {creating ? (
+        <Suspense fallback={null}>
+          <CreateCirculationDialog
+            forum={forum}
+            onClose={() => {
+              setCreating(false)
+            }}
+          />
+        </Suspense>
+      ) : null}
       <Tabs
         value={list}
         onValueChange={(v) => {
@@ -60,11 +76,23 @@ export function MeetingsTab({ forum }: { forum: ForumResponse }) {
             <TabsTrigger value="cancelled">{intl.formatMessage(mm.cancelledList)}</TabsTrigger>
           </TabsList>
           {officer && forum.status === 'ACTIVE' ? (
-            // A page, not a sheet (owner feedback 2026-12-19): the form is long.
-            <Button render={<Link to="/committees/$forumId/meetings/new" params={{ forumId: forum.id }} />}>
-              <CalendarPlus aria-hidden="true" />
-              {intl.formatMessage(mm.schedule)}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              {/* A circulation (Phase 5 E05 T8, board B5): a short dialog that creates the draft. */}
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setCreating(true)
+                }}
+              >
+                <FileSignature aria-hidden="true" />
+                {intl.formatMessage(cm.create)}
+              </Button>
+              {/* A page, not a sheet (owner feedback 2026-12-19): the form is long. */}
+              <Button render={<Link to="/committees/$forumId/meetings/new" params={{ forumId: forum.id }} />}>
+                <CalendarPlus aria-hidden="true" />
+                {intl.formatMessage(mm.schedule)}
+              </Button>
+            </div>
           ) : null}
         </div>
         <TabsContent value="upcoming" className="pt-4">

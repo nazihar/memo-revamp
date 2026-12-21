@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { FormRefusal } from '@/components/ui/form'
 import { countsLine } from '@/features/actions/report-links'
 import { ItemDecisionLine } from '@/features/decisions/MemberDecisions'
+import { ItemVote } from '@/features/voting/item-votes'
 import {
   ItemDeclarationNote,
   ItemDeclareButton,
@@ -225,6 +226,7 @@ function Item({
             <p className="text-meta text-muted-foreground">{intl.formatMessage(lm.restrictedHint)}</p>
           ) : null}
           {item.access !== 'HIDDEN' ? <ItemDecisionLine itemId={item.id} /> : null}
+          <ItemVote item={item} />
           <ItemDeclarationNote item={item} />
           {phone ? declare : null}
         </div>

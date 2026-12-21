@@ -44,6 +44,8 @@ import { againstVersion, changesBetween } from './changes'
 import { ChangesTab } from './ChangesTab'
 import { typeProblems } from './checks'
 import { fieldLabel } from './field-labels'
+import { fvm } from './voting-messages'
+import { VotingTab } from './VotingTab'
 import { TypeNotes } from './impact'
 import { hasImpact, useTypeImpact } from './impact-query'
 import { ft, ftt } from './messages'
@@ -335,6 +337,7 @@ function EditorTabs({
         <TabsTrigger value="policy">{intl.formatMessage(ft.tabPolicy)}</TabsTrigger>
         <TabsTrigger value="quorum">{intl.formatMessage(ft.tabQuorum)}</TabsTrigger>
         <TabsTrigger value="outcomes">{intl.formatMessage(ft.tabOutcomes)}</TabsTrigger>
+        <TabsTrigger value="voting">{intl.formatMessage(fvm.tab)}</TabsTrigger>
         <TabsTrigger value="terms">{intl.formatMessage(ft.tabTerms)}</TabsTrigger>
         <TabsTrigger value="agenda">{intl.formatMessage(tm.tab)}</TabsTrigger>
         <TabsTrigger value="meetings">{intl.formatMessage(ft.tabMeetings)}</TabsTrigger>
@@ -368,6 +371,9 @@ function EditorTabs({
           errors={problems}
           terms={terms}
         />
+      </TabsContent>
+      <TabsContent value="voting" className="pt-1">
+        <VotingTab voting={settings.voting} onChange={change ? part('voting') : undefined} errors={problems} />
       </TabsContent>
       <TabsContent value="terms" className="pt-1">
         <TermsTab settings={settings} onChange={change} errors={problems} />

@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { DecisionsProvider } from '@/features/decisions/MemberDecisions'
+import { VotesProvider } from '@/features/voting/item-votes'
 import { DeclarationsProvider } from '@/features/meetings/declarations/DeclarationsContext'
 import { DeclarationsPanel } from '@/features/meetings/declarations/DeclarationsPanel'
 import { newIdempotencyKey } from '@/lib/idempotency'
@@ -410,29 +411,31 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
   return (
     <DeclarationsProvider agenda={data} enabled={relation !== 'READER' && revision != null && !data.preview}>
       <DecisionsProvider agenda={latest ? data : undefined}>
-        <div className="flex flex-wrap items-start gap-6">
-          <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
-            {phone ? <DeclarationsPanel /> : null}
-            {agendaPart}
-            {below}
+        <VotesProvider meeting={meeting}>
+          <div className="flex flex-wrap items-start gap-6">
+            <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
+              {phone ? <DeclarationsPanel /> : null}
+              {agendaPart}
+              {below}
+            </div>
+            <aside
+              aria-label={intl.formatMessage(lm.asideLabel)}
+              className="flex max-w-[360px] min-w-0 flex-[1_1_300px] flex-col gap-4 max-sm:max-w-none print:hidden"
+            >
+              {phone ? null : <DeclarationsPanel />}
+              <FromThisMeeting meeting={meeting} agenda={data} />
+              <AboutMeeting
+                meeting={meeting}
+                agenda={
+                  revision != null ? (
+                    <AgendaRevisions agenda={data} published={revisions.data ?? []} onRevision={goRevision} />
+                  ) : undefined
+                }
+              />
+              {relation === 'OFFICER' || meeting.canManage ? <MeetingGuests meeting={meeting} /> : null}
+            </aside>
           </div>
-          <aside
-            aria-label={intl.formatMessage(lm.asideLabel)}
-            className="flex max-w-[360px] min-w-0 flex-[1_1_300px] flex-col gap-4 max-sm:max-w-none print:hidden"
-          >
-            {phone ? null : <DeclarationsPanel />}
-            <FromThisMeeting meeting={meeting} agenda={data} />
-            <AboutMeeting
-              meeting={meeting}
-              agenda={
-                revision != null ? (
-                  <AgendaRevisions agenda={data} published={revisions.data ?? []} onRevision={goRevision} />
-                ) : undefined
-              }
-            />
-            {relation === 'OFFICER' || meeting.canManage ? <MeetingGuests meeting={meeting} /> : null}
-          </aside>
-        </div>
+        </VotesProvider>
       </DecisionsProvider>
     </DeclarationsProvider>
   )

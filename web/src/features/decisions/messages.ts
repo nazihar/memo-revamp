@@ -8,6 +8,17 @@ import type { TermValues } from '@/features/terms/terms'
  * pages and the committee pages (whose meeting menu marks a meeting as held).
  */
 export const dm = defineMessages({
+  // A decision a vote wrote (Phase 5 E05 T8, board B6): the locked block.
+  fromVote: { id: 'decisions.fromVote', defaultMessage: 'From the vote. It cannot be changed here.' },
+  secretNamesNobody: {
+    id: 'decisions.secretNamesNobody',
+    defaultMessage: 'A secret ballot names nobody: counts only.',
+  },
+  fromVoteCorrect: {
+    id: 'decisions.fromVoteCorrect',
+    defaultMessage:
+      'The decision comes from the vote: its outcome, the counts and the people it names cannot change. You can correct the wording, the conditions, the validity and the reasons for dissent.',
+  },
   tab: { id: 'decisions.tab', defaultMessage: 'Decisions' },
   heading: { id: 'decisions.heading', defaultMessage: 'Decisions' },
   agenda: { id: 'decisions.agenda', defaultMessage: 'Agenda' },
@@ -222,6 +233,10 @@ export const dm = defineMessages({
 
 /** Texts with values. */
 export const dmv = defineMessages<{
+  voteMethod: { how: string; label: string }
+  voteCounts: { carried: string; for: number; against: number; abstain: number; casting: string }
+  castingLine: { choice: string }
+  voteMemberLine: { how: string; label: string; for: number; against: number; abstain: number; casting: string }
   itemLine: { number: string; title: string }
   itemOnly: { number: string }
   now: { item: string }
@@ -265,6 +280,26 @@ export const dmv = defineMessages<{
   itemWords: { number: string }
   notQuorateRefusal: { present: number; needed: number }
 }>({
+  voteMethod: {
+    id: 'decisions.voteMethod',
+    defaultMessage:
+      '{how, select, secret {Decided by electronic vote, by secret ballot} circulation {Decided by circulation ({label})} other {Decided by electronic vote (open ballot)}}',
+  },
+  voteCounts: {
+    id: 'decisions.voteCounts',
+    defaultMessage:
+      '{carried, select, yes {Carried} other {Not carried}}: for {for, number}, against {against, number}{casting, select, none {{abstain, plural, =0 {} other {, abstaining #}}.} other {, on the chair’s casting vote.}}',
+  },
+  castingLine: {
+    id: 'decisions.castingLine',
+    defaultMessage:
+      'The votes being equal, the chair gave a casting vote {choice, select, FOR {for} other {against}} the motion. The casting vote is not added to the counts.',
+  },
+  voteMemberLine: {
+    id: 'decisions.voteMemberLine',
+    defaultMessage:
+      '{how, select, secret {By electronic vote, by secret ballot} circulation {By circulation ({label})} other {By electronic vote}}: for {for, number}, against {against, number}{casting, select, none {{abstain, plural, =0 {} other {, abstaining #}}.} other {; the chair gave a casting vote {casting, select, FOR {for} other {against}} the motion.}}',
+  },
   itemLine: { id: 'decisions.itemLine', defaultMessage: 'Item {number} — {title}' },
   itemOnly: { id: 'decisions.itemOnly', defaultMessage: 'Item {number}' },
   now: { id: 'decisions.now', defaultMessage: 'Now: {item}' },

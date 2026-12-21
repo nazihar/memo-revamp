@@ -177,3 +177,13 @@ The runner of a private repository has 2 CPUs, 8 GB of memory and 14 GB of disk 
   started by a runner of the same order as the workflow seeder and raced it; issuing the test certificates on the main
   thread (7 s) made it lose. `DemoMemoSeedOnStartup` now starts on `ApplicationReadyEvent` (after every runner), and
   `DemoSigningSeedOnStartup` issues the certificates on its own thread too.
+
+## CI run 50697007493 (87529358)
+- `EventPayloadRulesTest`: `@EventListener(ApplicationReadyEvent)` broke the rule that `@EventListener` takes the app's own
+  events; `DemoMemoSeedOnStartup` is an `ApplicationListener<ApplicationReadyEvent>` instead (8efb6e8c).
+- `sign-minutes` skipped as intended on the smoke stack; the demo's templates were seeded again.
+- `meeting-agenda.spec.ts:38` (focus after removing a paper): a race in the app, not the lane's. The server answered the
+  removal in 60 ms, before the confirmation had finished closing; `focusWhenGone` found the row gone while focus was still
+  in the closing confirmation (not "lost"), gave up, and the confirmation then left focus on the page (its opener had
+  gone). It now waits while focus is in an alert dialog or a closing surface (`agenda/focus.ts`, `focus.test.ts`: the
+  first case fails without the change).

@@ -1,6 +1,6 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Bell, Check, CircleCheck, ListOrdered, Send, Users, X } from 'lucide-react'
+import { Bell, Check, CircleCheck, ListOrdered, Send, Users, Vote, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { getAgendaDraftOptions, getVoteOptions } from '@/api/generated/@tanstack/react-query.gen'
@@ -19,6 +19,7 @@ import { useDecisionPolicy } from '@/features/decisions/shared'
 import { ROOM_HEADING } from '@/features/meetings/page/room'
 import { ACTIVE, itemVote, namesFrom, useCommitteeMembers, useMeetingVotes, VOTE_POLL_MS } from './data'
 import { CirculationItemOfficer } from './item-votes'
+import { um, umv } from './member-messages'
 import { ruleSentence } from './rule-words'
 import { Callout } from './VotePanel'
 import { itemWords, personName } from './words'
@@ -198,6 +199,7 @@ export function CirculationTop({ meeting: m }: { meeting: MeetingResponse }) {
           {intl.formatMessage(cmv.ruleLine, { rule: ruleSentence(intl, rule) })}
         </p>
       ) : null}
+      {!m.canManage && stage === 'out' ? <LeftToVote meeting={m} votes={votes} /> : null}
       {stage === 'withdrawn' ? (
         <Callout tone="danger" icon={X}>
           <p className="font-semibold">
@@ -253,6 +255,31 @@ export function CirculationTop({ meeting: m }: { meeting: MeetingResponse }) {
       ) : null}
       {dialog === 'withdraw' ? <WithdrawDialog meeting={m} onClose={close} /> : null}
     </>
+  )
+}
+
+/**
+ * For a member while it is out (board B4): "You have 2 items to vote on, by Thu 26 Nov, 17:00." (or that they have voted
+ * on every item they may), and that a vote is final once given.
+ */
+function LeftToVote({ meeting: m, votes }: { meeting: MeetingResponse; votes: VoteResponse[] }) {
+  const intl = useIntl()
+  const left = votes.filter((v) => v.state === 'OPEN' && v.me.eligible && !v.me.ballot && !v.me.seatVoted).length
+  const when = intl.formatDate(m.endsAt, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: m.timeZone,
+  })
+  return (
+    <Callout tone="info" icon={Vote} role="status">
+      <p className="font-semibold">
+        {left ? intl.formatMessage(umv.toVote, { count: left, when }) : intl.formatMessage(um.allVoted)}
+      </p>
+      <p className="text-meta text-text-2">{intl.formatMessage(cm.finalOnce)}</p>
+    </Callout>
   )
 }
 

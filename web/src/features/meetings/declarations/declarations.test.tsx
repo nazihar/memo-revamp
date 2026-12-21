@@ -714,3 +714,83 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
     await expectNoA11yViolations(container)
   }, 30_000)
 })
+
+describe('staying without voting (Phase 5 E05 T9, board B7)', () => {
+  it('offers the third choice and asks the chair to let the member stay without voting', async () => {
+    const user = userEvent.setup()
+    const state: State = { agenda: agendaWith(loan()), mine: mineOf(), agendaReads: 0, mineReads: 0 }
+    const calls = sent()
+    server.use(
+      ...handlers(state),
+      http.post(`${API}/meetings/m1/items/i5/declarations`, async ({ request }) => {
+        calls.bodies.push(await request.json())
+        const made = declaration({ intent: 'STAY_NO_VOTE', state: 'AWAITING_RULING', version: 0 })
+        state.agenda = agendaWith(loan(made))
+        state.mine = mineOf({ declarations: [made] })
+        return HttpResponse.json<DeclarationResponse>(made, { status: 201 })
+      }),
+    )
+    const { container } = renderRoute('/meetings/m1')
+
+    await user.click(await screen.findByRole('button', { name: 'Declare an interest: 5 Term loan, Delta Textiles' }))
+    const sheet = await screen.findByRole('dialog', { name: /^Declare an interest/ })
+    expect(within(sheet).getAllByRole('radio')).toHaveLength(3)
+    const stay = within(sheet).getByRole('radio', {
+      name: /I ask the chair to let me stay for the discussion without voting\./,
+    })
+    expect(sheet).toHaveTextContent(/you keep the papers and stay for the discussion, but you do not vote/)
+    await user.type(within(sheet).getByRole('textbox'), 'I hold shares in Delta Textiles.')
+    await user.click(stay)
+    await expectNoA11yViolations(container)
+    await user.click(within(sheet).getByRole('button', { name: 'Declare' }))
+
+    await waitFor(() => {
+      expect(calls.bodies).toEqual([{ nature: 'I hold shares in Delta Textiles.', intent: 'STAY_NO_VOTE' }])
+    })
+    const li = await waitFor(() => {
+      const found = itemNamed('5 Term loan, Delta Textiles')
+      expect(found).toHaveTextContent('You asked to stay for the discussion without voting.')
+      return found
+    })
+    expect(li).toHaveTextContent('Waiting for the chair’s decision; the papers are withheld until then.')
+  }, 30_000)
+
+  it('narrows taking part to staying without voting, at once, with If-Match', async () => {
+    const user = userEvent.setup()
+    const taking = declaration({ intent: 'ASK_CHAIR', state: 'TAKING_PART', version: 6 })
+    const withMine = (d: DeclarationResponse) =>
+      agendaWith({ ...loan(), myDeclaration: d, ...(d.state === 'TAKING_PART' ? {} : { recused: true }) })
+    const state: State = {
+      agenda: withMine(taking),
+      mine: mineOf({ declarations: [taking], reviewedRevision: 2, toReview: [] }),
+      agendaReads: 0,
+      mineReads: 0,
+    }
+    const calls = sent()
+    server.use(
+      ...handlers(state),
+      http.post(`${API}/meetings/m1/declarations/d5/intent`, async ({ request }) => {
+        calls.ifMatch.push(request.headers.get('If-Match'))
+        calls.bodies.push(await request.json())
+        const changed = declaration({ intent: 'STAY_NO_VOTE', state: 'NOT_VOTING', version: 7 })
+        state.agenda = withMine(changed)
+        state.mine = { ...state.mine, declarations: [changed] }
+        return HttpResponse.json<DeclarationResponse>(changed)
+      }),
+    )
+    renderRoute('/meetings/m1')
+
+    await user.click(await screen.findByRole('button', { name: 'My declaration: 5 Term loan, Delta Textiles' }))
+    const sheet = await screen.findByRole('dialog', { name: /^Your declaration/ })
+    expect(sheet).toHaveTextContent('“Stay without voting instead” applies at once')
+    expect(within(sheet).getByRole('button', { name: 'I will leave the room instead' })).toBeInTheDocument()
+    await user.click(within(sheet).getByRole('button', { name: 'Stay without voting instead' }))
+    expect(
+      await screen.findByText('You stay for the discussion of this item, but you do not vote on it.', {
+        selector: '[role="status"] *, [role="status"]',
+      }),
+    ).toBeInTheDocument()
+    expect(calls.ifMatch).toEqual(['"6"'])
+    expect(calls.bodies).toEqual([{ intent: 'STAY_NO_VOTE' }])
+  }, 30_000)
+})

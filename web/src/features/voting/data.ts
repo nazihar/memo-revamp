@@ -168,10 +168,13 @@ export function fieldCode(problem: unknown, field: string): string | undefined {
   return problem.errors?.find((e) => e.field === field || e.field.startsWith(`${field}/`))?.code ?? undefined
 }
 
-/** The meetings (and circulations) whose items carry a vote on the agenda: a circulation, once out or for its secretaries. */
+/**
+ * The meetings (and circulations) whose items carry a vote on the agenda: a meeting while it is in progress (the vote
+ * card, board B3); a circulation once out, or for its secretaries while a draft (B4, B5).
+ */
 export function votesOnAgenda(meeting: Pick<MeetingResponse, 'kind' | 'status' | 'canManage'>): boolean {
   if (meeting.kind === 'CIRCULATION') {
     return meeting.status !== 'CANCELLED' && (meeting.status !== 'DRAFT' || meeting.canManage)
   }
-  return false
+  return meeting.status === 'IN_PROGRESS'
 }

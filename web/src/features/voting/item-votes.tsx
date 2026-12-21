@@ -8,6 +8,8 @@ import { useDecisionPolicy, type OutcomeChoice } from '@/features/decisions/shar
 import { cm, cmv } from './circulation-messages'
 import { itemVote, namesFrom, votesOnAgenda, useCommitteeMembers, useMeetingVotes, useVote, type Names } from './data'
 import { vm, vmv } from './messages'
+import { um } from './member-messages'
+import { MemberVote } from './VoteCard'
 import { MotionDialog } from './VoteDialogs'
 import { Callout, MotionBlock, People, ResultBox } from './VotePanel'
 import { itemWords, personName, reasonWords } from './words'
@@ -23,14 +25,15 @@ interface Known {
 const VotesContext = createContext<Known | null>(null)
 
 /**
- * The meeting's votes for its agenda's items (Phase 5 E05 T8 and T9): a circulation's motions and their tracking for
- * the secretaries (board B5). Read again every 5 s while one is out, or at once on a live hint.
+ * The meeting's votes for its agenda's items (Phase 5 E05 T8 and T9): the member's vote card while a meeting is in
+ * progress (board B3), a circulation's items for its members (B4) and its motions and tracking for the secretaries (B5).
+ * Read again every 5 s while one is under way, or at once on a live hint.
  */
 export function VotesProvider({ meeting, children }: { meeting: MeetingResponse; children: ReactNode }) {
   const enabled = votesOnAgenda(meeting)
   const circulation = meeting.kind === 'CIRCULATION'
   const votes = useMeetingVotes(meeting.id, enabled, circulation ? meeting.status === 'SCHEDULED' : true)
-  const members = useCommitteeMembers(meeting.forumId, enabled && circulation)
+  const members = useCommitteeMembers(meeting.forumId, enabled)
   const policy = useDecisionPolicy(meeting)
   const value = useMemo<Known | null>(
     () =>
@@ -47,7 +50,10 @@ export function VotesProvider({ meeting, children }: { meeting: MeetingResponse;
   return <VotesContext.Provider value={value}>{children}</VotesContext.Provider>
 }
 
-/** An item's vote under it on the agenda: nothing outside a provider, for an item that is not for decision. */
+/**
+ * An item's vote under it on the agenda: nothing outside a provider, for an item that is not for decision, or for a
+ * member recused from it (the item says why). A prepared vote in a meeting is "A vote will be taken on this item".
+ */
 export function ItemVote({ item }: { item: MemberItemResponse }) {
   const intl = useIntl()
   const known = useContext(VotesContext)
@@ -68,7 +74,31 @@ export function ItemVote({ item }: { item: MemberItemResponse }) {
       />
     )
   }
-  return null
+  if (!line || item.recused) return null
+  if (line.state === 'PREPARED') {
+    return meeting.kind === 'CIRCULATION' ? null : (
+      <p className="text-sm text-muted-foreground">{intl.formatMessage(um.willBeTaken)}</p>
+    )
+  }
+  return <MemberItemVote known={known} item={item} voteId={line.id} />
+}
+
+/** The member's card (or a circulation's lines) for one vote, read on its own while it is under way. */
+function MemberItemVote({ known, item, voteId }: { known: Known; item: MemberItemResponse; voteId: string }) {
+  const intl = useIntl()
+  const vote = useVote(voteId, known.meeting.id).data
+  if (!vote) return null
+  return (
+    <MemberVote
+      meeting={known.meeting}
+      vote={vote}
+      item={itemWords(intl, item)}
+      number={item.number}
+      title={item.title ?? ''}
+      names={known.names}
+      outcomes={known.outcomes}
+    />
+  )
 }
 
 /**

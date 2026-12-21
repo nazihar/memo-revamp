@@ -450,3 +450,68 @@ describe('creating a circulation (board B5)', () => {
     expect((created[0] as { deadline: string }).deadline).toMatch(/^\d{4}-\d{2}-\d{2}T17:00:00$/)
   }, 60_000)
 })
+
+describe('a circulation for its members (Phase 5 E05 T9, board B4)', () => {
+  const MEMBER = PEOPLE[1] ?? { id: 'u2', name: 'Shirin Akter' }
+  const out = circulation({
+    status: 'SCHEDULED',
+    label: 'MCC C3/2026',
+    number: 3,
+    canManage: false,
+    relation: 'MEMBER',
+  })
+  const mineOpen = vote({ ...OPEN, me: { eligible: true, seatVoted: false, casting: false } })
+  const second = vote({
+    ...OPEN,
+    id: 'v2',
+    itemId: 'i2',
+    motionText: 'That the letter of credit be opened.',
+    me: {
+      eligible: true,
+      seatVoted: true,
+      casting: false,
+      ballot: { castAt: '2026-11-23T08:30:00Z', choice: 'AGAINST', how: 'IN_APP' },
+    },
+  })
+
+  it('says how many items are left to vote on and by when, and takes a vote on an item', async () => {
+    const user = userEvent.setup()
+    const { sent } = setup(out, [mineOpen, second], {
+      '/votes/v1/ballots': () => HttpResponse.json(mineOpen, { status: 201 }),
+    })
+    server.use(
+      sessionHandler(sessionOf(MEMBER)),
+      http.post(`${API}/votes/:voteId/ballots`, async ({ request, params }) => {
+        sent.push({
+          path: `/votes/${String(params.voteId)}/ballots`,
+          body: (await request.json()) as unknown,
+          ifMatch: null,
+          key: request.headers.get('Idempotency-Key'),
+        })
+        return HttpResponse.json(mineOpen, { status: 201 })
+      }),
+    )
+    const { container } = renderRoute('/meetings/m1')
+    const left = await screen.findByText(/^You have 1 item to vote on, by /)
+    expect(left).toHaveTextContent('You have 1 item to vote on, by Thu, Nov 26, 05:00 PM.')
+    // The secretary's tracking is theirs: no voters list, no Remind now.
+    expect(screen.queryByRole('region', { name: 'Reminders' })).not.toBeInTheDocument()
+    expect(await screen.findByText(/You voted Against at/)).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+
+    const group = await screen.findByRole('group', { name: 'Your vote' })
+    await user.click(within(group).getByRole('button', { name: 'Vote For on item 1' }))
+    const dialog = await screen.findByRole('dialog', { name: 'You are voting For' })
+    expect(dialog).toHaveTextContent('Item 1 — Temporary overdraft for Padma Textiles.')
+    await user.click(within(dialog).getByRole('button', { name: 'For' }))
+    expect(await screen.findByText('Your vote on item 1 is recorded.')).toBeInTheDocument()
+    expect(sent.at(-1)).toMatchObject({ path: '/votes/v1/ballots', body: { choice: 'FOR', pad: 'x'.repeat(13) } })
+  }, 60_000)
+
+  it('says when every item is voted on', async () => {
+    setup(out, [second])
+    server.use(sessionHandler(sessionOf(MEMBER)))
+    renderRoute('/meetings/m1')
+    expect(await screen.findByText('You have voted on every item you may vote on.')).toBeInTheDocument()
+  }, 60_000)
+})

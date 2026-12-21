@@ -84,9 +84,14 @@ def touch_js(js):
     return touch(js)
 
 # ================================================================ the frame
+PLACE_ICONS = [ic for _, _, ic in PLACES]
+WAIT_ICONS = ('vote', 'sign', 'calendar', 'booko', 'todo')
+def icons(var, keys, size):
+    """The canvas prints a value as text, so an icon is drawn inline behind a flag per icon (var.ic_<key>)."""
+    return ''.join(sec(f'{var}.ic_{k}', svg(I[k], size)) for k in keys)
 def nav_desktop(link):
     """The five places as labelled links in the top bar; the current one is underlined (aria-current)."""
-    a = (f'<a href="{h("n.href")}" onClick="{h("n.pick")}" aria-current="{h("n.aria")}" style="{h("n.style")}">{h("n.icon")}<span>{h("n.label")}</span></a>')
+    a = (f'<a href="{h("n.href")}" onClick="{h("n.pick")}" aria-current="{h("n.aria")}" style="{h("n.style")}">{icons("n", PLACE_ICONS, 20)}<span>{h("n.label")}</span></a>')
     return f'<nav aria-label="Places" style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{h("places")}" as="n" hint-placeholder-count="5">{a}</sc-for></nav>'
 def top_desktop(link):
     org = (f'<span style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0"><span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; '
@@ -106,7 +111,7 @@ def top_phone():
     out = f'<button type="button" class="ghost" onClick="{h("signOut")}" style="{bstyle}border: 1px solid var(--border); background: var(--bg); color: var(--fg)">Sign out</button>'
     return f'<header style="flex-shrink: 0; display: flex; align-items: center; gap: 6px; height: 60px; padding: 0 8px 0 12px; border-bottom: 1px solid var(--border); background: var(--card); box-sizing: border-box">{org}{notif}{out}</header>'
 def bottom_phone():
-    b = (f'<a href="{h("n.href")}" onClick="{h("n.pick")}" aria-current="{h("n.aria")}" style="{h("n.pstyle")}">{h("n.icon")}<span style="display: block; max-width: 100%; text-align: center; font-size: 12px; line-height: 14px">{h("n.label")}</span></a>')
+    b = (f'<a href="{h("n.href")}" onClick="{h("n.pick")}" aria-current="{h("n.aria")}" style="{h("n.pstyle")}">{icons("n", PLACE_ICONS, 20)}<span style="display: block; max-width: 100%; text-align: center; font-size: 12px; line-height: 14px">{h("n.label")}</span></a>')
     return (f'<nav aria-label="Places" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--border); background: var(--card); padding: 4px 2px 6px">'
             f'<sc-for list="{h("places")}" as="n" hint-placeholder-count="5">{b}</sc-for></nav>')
 def full_app_foot(phone):
@@ -139,10 +144,9 @@ def dir_page(name, title, phone, body, dialogs, props, js, hgt=1000, link=True, 
 PLACES_JS = r"""
     // the frame: the five places (the current one marked), Notifications, Use the full app, Sign out
     const PLACES = """ + json.dumps(PLACES) + r""";
-    const ICON = """ + json.dumps({k: svg(I[ic], 20) for _, _, ic in PLACES for k in [ic]}) + r""";
     const curPlace = vals.place || '';
     const places = PLACES.map(([id, label, ic]) => { const on = id === curPlace;
-      return { label: label, icon: ICON[ic], aria: on ? 'page' : 'false', href: LINK ? 'Director' + (PHONE ? 'Phone' : '') + '.dc.html' : '#',
+      return { label: label, ['ic_' + ic]: true, aria: on ? 'page' : 'false', href: LINK ? 'Director' + (PHONE ? 'Phone' : '') + '.dc.html' : '#',
         pick: LINK ? (() => {}) : () => this.setState({ place: id, menu: '', dlg: '' }),
         style: 'display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; margin-bottom: -1px; border-bottom: 3px solid ' + (on ? 'var(--fg)' : 'transparent') + '; font-size: 16px; font-weight: ' + (on ? '600' : '500') + '; color: ' + (on ? 'var(--fg)' : 'var(--text-2)') + '; text-decoration: none; white-space: nowrap',
         pstyle: 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; padding: 4px 2px; border-radius: 10px; text-decoration: none; color: ' + (on ? 'var(--fg)' : 'var(--muted-fg)') + '; font-weight: ' + (on ? '600' : '500') + '; background: ' + (on ? 'var(--active)' : 'transparent') }; });
@@ -181,7 +185,7 @@ def waiting_item(phone):
              f'<sc-for list="{h("r.answers")}" as="an" hint-placeholder-count="3"><button type="button" class="ghost" onClick="{h("an.pick")}" style="height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: 8px; '
              f'background: var(--bg); color: var(--fg); font-size: 15px; font-weight: 500; cursor: pointer">{h("an.label")}</button></sc-for></div>')
     said = f'<span role="status" style="display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ok-fg)">{svg(I["check"], 16)}{h("r.said")}</span>'
-    txt = (f'<span style="display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1"><span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--muted-fg)">{h("r.icon")}{h("r.kind")}</span>'
+    txt = (f'<span style="display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1"><span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--muted-fg)">{icons("r", WAIT_ICONS, 15)}{h("r.kind")}</span>'
            f'<span style="font-size: 17px; line-height: 24px; font-weight: 500">{h("r.text")}</span><span style="font-size: 14px; color: var(--muted-fg)">{h("r.sub")}</span></span>')
     one = sec('r.one', rbtn(phone))
     return (f'<li style="display: flex; flex-direction: column; gap: 12px; padding: 16px; {CARDD}">'
@@ -319,7 +323,6 @@ DIRECTOR_JS = r"""
     const pillSt = (tone) => 'display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 6px; font-size: 13px; font-weight: 500; white-space: nowrap; '
       + (tone === 'neutral' ? 'border: 1px solid var(--border); background: var(--muted); color: var(--text-2)' : 'border: 1px solid var(--' + tone + '-border); background: var(--' + tone + '-bg); color: var(--' + tone + '-fg)');
     const B = (primary) => primary ? 'border: 0; background: var(--primary); color: var(--primary-fg)' : 'border: 1px solid var(--border); background: var(--bg); color: var(--fg)';
-    const ICONS = """ + json.dumps({k: svg(I[k], 15) for k in ('vote', 'sign', 'calendar', 'booko', 'todo')}) + r""";
     // ---- Home: Waiting for you, most pressing first (votes, signatures, replies, minutes, actions)
     const answers = ['Yes, in person', 'Yes, online', 'No, I send my apologies'];
     const replied = st.replied;
@@ -331,7 +334,7 @@ DIRECTOR_JS = r"""
     W.push(chair ? { kind: 'Minutes', ic: 'calendar', text: 'Approve the minutes of MCC 11/2026', sub: 'Management Credit Committee · the comment period ended on 20 Nov', btn: 'Open', href: 'Minutes' + sfx + '.dc.html' }
       : { kind: 'Minutes', ic: 'calendar', text: 'Read the draft minutes of BRC 5/2026. Your comments are asked.', sub: 'Board Risk Committee · comments by Fri 27 Nov', btn: 'Read the minutes', href: 'Minutes' + sfx + '.dc.html' });
     W.push({ kind: 'Actions', ic: 'todo', text: '1 of your actions is overdue, and 1 is due this week', sub: 'Board Risk Committee, Management Credit Committee', btn: 'My actions', place: 'actions' });
-    const waits = W.map((w, i) => ({ pick: w.place ? () => this.setState({ place: w.place }) : () => {}, kind: w.kind, icon: ICONS[w.ic], text: w.text, sub: w.sub, btn: w.btn || '', href: w.place ? '#' : w.href, aria: (w.btn || '') + ': ' + w.text,
+    const waits = W.map((w, i) => ({ pick: w.place ? () => this.setState({ place: w.place }) : () => {}, kind: w.kind, ['ic_' + w.ic]: true, text: w.text, sub: w.sub, btn: w.btn || '', href: w.place ? '#' : w.href, aria: (w.btn || '') + ': ' + w.text,
       btnStyle: B(i === 0) + (PHONE ? '; width: 100%' : ''), one: !w.reply, ask: !!w.reply && !replied, answered: !!w.reply && !!replied,
       said: replied ? 'You said: ' + replied + '. Your answer is saved.' : '',
       answers: answers.map((a) => ({ label: a, pick: () => this.setState({ replied: a, toast: 'Your answer is saved.' }) })) }));

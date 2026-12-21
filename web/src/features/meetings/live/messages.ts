@@ -24,6 +24,11 @@ export const lvm = defineMessages({
     defaultMessage:
       'You chair this meeting and are recorded as present, so you move the item in progress; so do the secretaries.',
   },
+  presiding: {
+    id: 'meetingPage.live.presiding',
+    defaultMessage:
+      'The chair is not recorded as present, so you preside as vice-chair and move the item in progress; so do the secretaries.',
+  },
   recusedTitle: { id: 'meetingPage.live.recused.title', defaultMessage: 'This item is in progress now.' },
   recusedLine: {
     id: 'meetingPage.live.recused.line',

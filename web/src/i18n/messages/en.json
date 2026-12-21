@@ -4722,6 +4722,7 @@
   "meetingPage.live.now": "Now",
   "meetingPage.live.nowNumbered": "Now: item {number} — {title}",
   "meetingPage.live.nowTitle": "Now: {title}",
+  "meetingPage.live.presiding": "The chair is not recorded as present, so you preside as vice-chair and move the item in progress; so do the secretaries.",
   "meetingPage.live.previous": "Previous item",
   "meetingPage.live.recused.line": "You will be asked to leave the room for this item. Its papers are not shown to you.",
   "meetingPage.live.recused.title": "This item is in progress now.",

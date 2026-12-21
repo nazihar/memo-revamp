@@ -177,6 +177,7 @@ const register: AttendanceResponse = {
   status: 'IN_PROGRESS',
   canRecord: true,
   correcting: false,
+  canPresent: true,
   itemInProgress: { itemId: 'i5', startedAt: '2026-12-12T05:00:00Z', seq: 1 },
   counts: { inPerson: 5, remote: 0, apologies: 0, expected: 2, left: 0, absent: 0, total: 7 },
   people: [],

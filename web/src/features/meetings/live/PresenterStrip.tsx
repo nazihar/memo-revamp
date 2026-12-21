@@ -109,7 +109,9 @@ export function PresenterStrip() {
       ) : null}
       <FormRefusal sentences={live.refusal ? [live.refusal] : []} />
       {live.chairing ? (
-        <p className="text-xs text-muted-foreground print:hidden">{intl.formatMessage(lvm.chairing)}</p>
+        <p className="text-xs text-muted-foreground print:hidden">
+          {intl.formatMessage(live.chairing === 'CHAIR' ? lvm.chairing : lvm.presiding)}
+        </p>
       ) : null}
     </>
   )

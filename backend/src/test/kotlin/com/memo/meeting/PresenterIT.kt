@@ -137,6 +137,36 @@ class PresenterIT : AttendanceTestSupport() {
     }
 
     @Test
+    fun `the register's canPresent follows the rule, the vice-chair presiding while the chair is absent included`() {
+        val (scheduled, _) = published()
+
+        fun canPresent(
+            by: UserAccount,
+            meeting: MeetingRow,
+        ) = asUser(by) { attendanceReads.register(meeting.id) }.canPresent
+        assertThat(listOf(secretary, chair, vice, director).map { canPresent(it, scheduled) })
+            .describedAs("not in progress: nobody")
+            .containsOnly(false)
+
+        val meeting = asUser(secretary) { meeting(scheduled.id).let { lifecycle.start(it.id, it.version) } }
+        val asSeen = { listOf(secretary, manager, chair, vice, director).associate { it.email to canPresent(it, meeting) } }
+        assertThat(asSeen()).describedAs("nobody present").isEqualTo(
+            mapOf(secretary.email to true, manager.email to true, chair.email to false, vice.email to false, director.email to false),
+        )
+        arrive(meeting, listOf(vice, director))
+        assertThat(asSeen()).describedAs("the vice-chair presiding, the chair absent").isEqualTo(
+            mapOf(secretary.email to true, manager.email to true, chair.email to false, vice.email to true, director.email to false),
+        )
+        arrive(meeting, listOf(chair))
+        assertThat(asSeen()).describedAs("the chair present").isEqualTo(
+            mapOf(secretary.email to true, manager.email to true, chair.email to true, vice.email to false, director.email to false),
+        )
+        record(meeting, chair, AttendanceEventKind.LEFT)
+        assertThat(canPresent(vice, meeting)).describedAs("the chair left").isTrue()
+        assertThat(canPresent(chair, meeting)).isFalse()
+    }
+
+    @Test
     fun `members, an alternate standing in, a guest and forum read are refused, present or not, someone outside is not told`() {
         val (meeting, items) =
             started { scheduled ->

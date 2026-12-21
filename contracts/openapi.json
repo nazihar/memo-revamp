@@ -2260,6 +2260,9 @@
       },
       "AttendanceResponse" : {
         "properties" : {
+          "canPresent" : {
+            "type" : "boolean"
+          },
           "canRecord" : {
             "type" : "boolean"
           },
@@ -2311,7 +2314,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "canRecord", "correcting", "counts", "meetingId", "status" ],
+        "required" : [ "canPresent", "canRecord", "correcting", "counts", "meetingId", "status" ],
         "type" : "object"
       },
       "AttendanceSummary" : {

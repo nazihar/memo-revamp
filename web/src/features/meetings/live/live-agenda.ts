@@ -20,8 +20,8 @@ export interface LiveAgenda {
   current: ItemProgressResponse | null
   /** The viewer moves the meeting on: a secretary, `forums.manage`, or the chair (or vice-chair) presiding, present. */
   presenter: boolean
-  /** A presenter by their chair's seat rather than as a secretary ("You chair this meeting…"). */
-  chairing: boolean
+  /** A presenter by a chair's seat rather than as a secretary: the chair ("You chair this meeting…") or a vice-chair presiding. */
+  chairing: 'CHAIR' | 'VICE_CHAIR' | null
   /** The move in [current] is the viewer's own (made from this page). */
   movedHere: boolean
   busy: boolean

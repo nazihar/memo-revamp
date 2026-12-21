@@ -678,6 +678,7 @@ export type AttendancePersonResponse = {
 };
 
 export type AttendanceResponse = {
+    canPresent: boolean;
     canRecord: boolean;
     correcting: boolean;
     counts: AttendanceCountsResponse;

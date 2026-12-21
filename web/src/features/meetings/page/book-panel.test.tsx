@@ -218,6 +218,23 @@ function handlers(
       if (!answers) return HttpResponse.json({ status: 404, title: 'Not Found' }, { status: 404 })
       return HttpResponse.json<BookStatusResponse>(answers[Math.min(calls.book - 1, answers.length - 1)] ?? ready)
     }),
+    // The officer's own copy opens in the readers' book viewer (E03 T5), which asks for it.
+    http.get(`${API}/meetings/m1/book/mine`, () =>
+      HttpResponse.json({
+        state: 'READY',
+        copy: {
+          copyId: 'c1',
+          revision: 1,
+          pages: 40,
+          issuedAt: '2026-12-10T06:05:00Z',
+          code: '7F3KQ2QD',
+          current: true,
+          items: [],
+        },
+        versions: [],
+        policy: { members: 'PRINT', idleMinutes: 15 },
+      }),
+    ),
     http.get(`${API}/meetings/m1/book/changes`, ({ request }) => {
       calls.changes?.push(new URL(request.url).searchParams.get('revision') ?? '')
       return options.changes
@@ -395,10 +412,10 @@ describe('the Board book panel (Phase 5 E01 T5)', () => {
     server.use(...handlers([{ ...ready, copiesState: 'READY', copies: copiesOf(15, 15), myCopyId: 'c1' }]))
     const { container } = renderRoute('/meetings/m1')
 
-    // The officer's own copy, their name on every page (E02 T4).
+    // The officer's own copy, their name on every page (E02 T4), in the readers' book viewer (E03 T5: ?copy=mine).
     const open = within(await panel()).getByRole('button', { name: 'Open the book' })
     await user.click(open)
-    const viewer = await screen.findByRole('dialog', { name: 'Board book · BRC 3/2026 · your copy' })
+    const viewer = await screen.findByRole('dialog', { name: 'Board book · BRC 3/2026 · revision 1' })
     expect(await within(viewer).findByText('1 / 40')).toBeInTheDocument()
     expect(pdf.urls).toEqual(['/api/v1/meetings/m1/book/copies/c1/content'])
     // The outline beside the pages, open on desktop.
@@ -437,7 +454,9 @@ describe('the Board book panel (Phase 5 E01 T5)', () => {
     await user.click(within(await panel()).getByRole('button', { name: 'Open the book' }))
     // No copy of their own yet: the book without a name, said so (E02 T4).
     const viewer = await screen.findByRole('dialog', { name: 'Board book · BRC 3/2026 · not marked with a name' })
-    expect(pdf.urls).toEqual(['/api/v1/meetings/m1/book/books/b1/content'])
+    await waitFor(() => {
+      expect(pdf.urls).toEqual(['/api/v1/meetings/m1/book/books/b1/content'])
+    })
     const toggle = await within(viewer).findByRole('button', { name: 'Bookmarks' })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(within(viewer).queryByRole('navigation', { name: 'Bookmarks' })).toBeNull()

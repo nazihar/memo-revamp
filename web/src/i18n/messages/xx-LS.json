@@ -26183,10 +26183,252 @@
       "value": "Back to the minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "docViewer.book.about": [
+    {
+      "type": 0,
+      "value": "About this copySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.allows": [
+    {
+      "type": 0,
+      "value": "What this copy allowsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.changedPages": [
+    {
+      "type": 0,
+      "value": "Changed pages carry “New in this version” or “Changed in this version” at the top.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.closePanel": [
+    {
+      "type": 0,
+      "value": "Close "
+    },
+    {
+      "type": 1,
+      "value": "panel"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.earlier": [
+    {
+      "type": 0,
+      "value": "This is revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ". Your current version is revision "
+    },
+    {
+      "type": 1,
+      "value": "current"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.earlier.noPrint": [
+    {
+      "type": 0,
+      "value": "Earlier versions cannot be printed or downloaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.earlierAllowed": [
+    {
+      "type": 0,
+      "value": "Earlier versions can be read and searched here, not printed or downloaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.earlierAlone": [
+    {
+      "type": 0,
+      "value": "This is revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ", an earlier version.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.fact.code": [
+    {
+      "type": 0,
+      "value": "Copy codeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.fact.issued": [
+    {
+      "type": 0,
+      "value": "IssuedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.fact.pages": [
+    {
+      "type": 0,
+      "value": "PagesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.fact.version": [
+    {
+      "type": 0,
+      "value": "VersionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.fact.versionCurrent": [
+    {
+      "type": 0,
+      "value": "Revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " (current)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.fact.versionEarlier": [
+    {
+      "type": 0,
+      "value": "Revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " (earlier)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.book.failed": [
     {
       "type": 0,
       "value": "The board book could not be shown. Try again, or compile it again from the meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.firstVersion": [
+    {
+      "type": 0,
+      "value": "This is your first version of the book.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.gone": [
+    {
+      "type": 0,
+      "value": "This book is no longer available to you. An item in it may have changed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.gone.more": [
+    {
+      "type": 0,
+      "value": "If a new copy is made for you, we will tell you when it is ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.idle.cleared": [
+    {
+      "type": 0,
+      "value": "It was cleared from the screen so that nobody can read it while you are away.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.idle.closed": [
+    {
+      "type": 0,
+      "value": "The book was closed after "
+    },
+    {
+      "type": 6,
+      "value": "minutes",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " minute"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " minutes"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " without use.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.idle.openAgain": [
+    {
+      "type": 0,
+      "value": "Open it againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.idleLimit": [
+    {
+      "type": 0,
+      "value": "The book closes after "
+    },
+    {
+      "type": 6,
+      "value": "minutes",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " minute"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " minutes"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " without use.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.book.loading": [
@@ -26205,6 +26447,278 @@
     {
       "type": 0,
       "value": "This board book is not available to you, or a newer one has replaced it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.more": [
+    {
+      "type": 0,
+      "value": "MoreSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.newer": [
+    {
+      "type": 0,
+      "value": "A new version of your book is ready (revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ").SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.newer.keeps": [
+    {
+      "type": 0,
+      "value": "What you are reading stays until you open it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.noPapers": [
+    {
+      "type": 0,
+      "value": "Item "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " has no papers in your book.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.noPapersMark": [
+    {
+      "type": 0,
+      "value": "No papersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.noStop": [
+    {
+      "type": 0,
+      "value": "No setting can stop screenshots or photos.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.openIt": [
+    {
+      "type": 0,
+      "value": "Open itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.openRecorded": [
+    {
+      "type": 0,
+      "value": "Opening your copy is recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.page": [
+    {
+      "type": 0,
+      "value": "Page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.policy.download": [
+    {
+      "type": 0,
+      "value": "Your name is on every page. Printing and downloading are recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.policy.earlier": [
+    {
+      "type": 0,
+      "value": "Your name is on every page. Earlier versions can be read here only.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.policy.print": [
+    {
+      "type": 0,
+      "value": "Your name is on every page. Printing is recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.policy.readOnly": [
+    {
+      "type": 0,
+      "value": "This book can be read here only. Your name is on every page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.preparing": [
+    {
+      "type": 0,
+      "value": "Your book is being prepared.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.preparing.more": [
+    {
+      "type": 0,
+      "value": "It opens by itself when it is ready, and we will tell you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.readFailed": [
+    {
+      "type": 0,
+      "value": "Your book could not be read. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.signedOut": [
+    {
+      "type": 0,
+      "value": "The book was closed because you were signed out.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.since": [
+    {
+      "type": 0,
+      "value": "Since your previous version, revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.title": [
+    {
+      "type": 0,
+      "value": "Board book · "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": " · revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.version.current": [
+    {
+      "type": 0,
+      "value": "Revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " · currentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.version.earlier": [
+    {
+      "type": 0,
+      "value": "Revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " · earlierSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.version.issuedCurrent": [
+    {
+      "type": 0,
+      "value": "Issued "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " · your current versionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.version.issuedEarlier": [
+    {
+      "type": 0,
+      "value": "Issued "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " · earlierSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.version.name": [
+    {
+      "type": 0,
+      "value": "Revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.version.openCurrent": [
+    {
+      "type": 0,
+      "value": "Open revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " (current)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.version.openEarlier": [
+    {
+      "type": 0,
+      "value": "Open revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " (earlier)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.versions": [
+    {
+      "type": 0,
+      "value": "Versions of your bookSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.whatChanged": [
+    {
+      "type": 0,
+      "value": "What changedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.bookmarks": [
@@ -47323,6 +47837,182 @@
       "value": "retitledSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingPage.book.mine.changed": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Changed since your previous version: item "
+            },
+            {
+              "type": 1,
+              "value": "items"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Changed since your previous version: items "
+            },
+            {
+              "type": 1,
+              "value": "items"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.mine.earlier": [
+    {
+      "type": 0,
+      "value": "Earlier versions ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.mine.earlierLine": [
+    {
+      "type": 0,
+      "value": "Revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " · issued "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.mine.earlierNote": [
+    {
+      "type": 0,
+      "value": "Earlier versions can be read and searched, not printed or downloaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.mine.openEarlier": [
+    {
+      "type": 0,
+      "value": "Open revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.mine.preparing": [
+    {
+      "type": 0,
+      "value": "Your book is being prepared. We will tell you when it is ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.mine.ready": [
+    {
+      "type": 0,
+      "value": "Revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 6,
+      "value": "pages",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " page"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pages"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · issued "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.mine.seeChanged": [
+    {
+      "type": 0,
+      "value": "See what changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.book.mine.title": [
+    {
+      "type": 0,
+      "value": "Your board bookSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingPage.book.none": [
     {
       "type": 0,
@@ -47840,20 +48530,6 @@
     {
       "type": 0,
       "value": " · their copy is not made yetSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetingPage.book.viewerTitleCopy": [
-    {
-      "type": 0,
-      "value": "Board book · "
-    },
-    {
-      "type": 1,
-      "value": "meeting"
-    },
-    {
-      "type": 0,
-      "value": " · your copySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingPage.book.viewerTitleCopyFor": [

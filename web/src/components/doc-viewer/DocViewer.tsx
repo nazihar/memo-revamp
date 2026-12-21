@@ -1,5 +1,5 @@
 import { ArrowLeft, ListTree, Minus, Plus } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useId, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -10,7 +10,7 @@ import { dv, dvPage, wordsOf, type DocUse } from './doc-viewer-messages'
 import { DocOutline, type OutlineEntry } from './DocOutline'
 import type { GoTo } from './DocPages'
 import type { Opening } from './use-pdf-document'
-import { zoomIn, zoomOut, ZOOM_MAX, ZOOM_MIN, type Zoom } from './zoom'
+import { useZoomKeys, zoomIn, zoomOut, ZOOM_MAX, ZOOM_MIN, type Zoom } from './zoom'
 
 export type { DocUse } from './doc-viewer-messages'
 export type { Opening } from './use-pdf-document'
@@ -74,22 +74,7 @@ export function DocViewer({ use, title, open, onClose, onOpened }: DocViewerProp
   }
   const contentsShown = Boolean(outline) && contents
 
-  // The zoom keys anywhere in the viewer (a modal: the focus cannot be elsewhere while it is open).
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return
-      if (event.key === '+' || event.key === '=') setZoom(zoomIn(scale))
-      else if (event.key === '-' || event.key === '−') setZoom(zoomOut(scale))
-      else if (event.key === '0') setZoom('fit')
-      else return
-      event.preventDefault()
-    }
-    // In the capture phase: the dialog's focus handling stops some keys (End) on their way up.
-    document.addEventListener('keydown', onKey, true)
-    return () => {
-      document.removeEventListener('keydown', onKey, true)
-    }
-  }, [scale])
+  useZoomKeys(scale, setZoom)
 
   return (
     <Dialog

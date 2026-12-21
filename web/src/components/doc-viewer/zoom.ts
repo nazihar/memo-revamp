@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+
 /** The viewer's zoom: the page's width fits the window (the default), or a fixed scale (1 is 100 %). */
 export type Zoom = 'fit' | number
 
@@ -14,4 +16,26 @@ export function zoomIn(scale: number): number {
 /** The next step below [scale], or the smallest. */
 export function zoomOut(scale: number): number {
   return [...ZOOMS].reverse().find((step) => step < scale - 0.005) ?? ZOOM_MIN
+}
+
+/**
+ * The zoom keys anywhere in a viewer (a modal: the focus cannot be elsewhere while it is open): + and − step, 0 fits.
+ * In the capture phase: the dialog's focus handling stops some keys on their way up.
+ */
+export function useZoomKeys(scale: number, setZoom: (zoom: Zoom) => void): void {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
+      if (event.key === '+' || event.key === '=') setZoom(zoomIn(scale))
+      else if (event.key === '-' || event.key === '−') setZoom(zoomOut(scale))
+      else if (event.key === '0') setZoom('fit')
+      else return
+      event.preventDefault()
+    }
+    document.addEventListener('keydown', onKey, true)
+    return () => {
+      document.removeEventListener('keydown', onKey, true)
+    }
+  }, [scale, setZoom])
 }

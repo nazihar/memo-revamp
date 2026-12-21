@@ -9,9 +9,9 @@ import { pageAs } from '../../roles'
  * Phase 5 E02 T4: the readers' watermarked copies on the officers' "Board book" panel (design §6, test plan). The
  * secretary publishes a Board Risk Committee agenda with one paper; the backend's jobs compile the book, then make a
  * copy for each reader, and the panel turns to "n copies made, each marked with its reader's name" without a reload.
- * Open the book opens the secretary's own copy; See someone's book opens Demo Director's, "Copy for Demo Director", with
+ * Open the book opens the secretary's own copy in the readers' viewer (E03 T5); See someone's book opens Demo Director's, "Copy for Demo Director", with
  * the name on page 1. The paper is replaced and revision 2 published: "What changed in revision 2" lists the readers who
- * got a new version and the item's line. Demo Director (a member) sees no panel. At 1440 px in English by keyboard, and
+ * got a new version and the item's line. Demo Director (a member) sees no panel, only their own card (E03 T5). At 1440 px in English by keyboard, and
  * at 390 px in Arabic, under axe and the CSP fixture.
  */
 
@@ -51,13 +51,16 @@ test.describe('the readers’ copies at 1440 px (E02 T4)', () => {
     const open = panel.getByRole('button', { name: 'Open the book' })
     await open.focus()
     await page.keyboard.press('Enter')
-    const mine = page.getByRole('dialog', { name: /^Board book · .+ · your copy$/ })
+    const mine = page.getByRole('dialog', { name: /^Board book · .+ · revision 1$/ })
     await expect(mine.getByRole('group', { name: /^Page 1 of \d+$/ })).toContainText(/ · Copy [0-9A-Z]{8}/, {
       timeout: 30_000,
     })
     await expect(page).toHaveURL(/[?&]copy=/)
     await expect(mine.getByRole('button', { name: /download|print/i })).toHaveCount(0)
     await assertNoA11yViolations(page)
+    // The first Escape closes the Bookmarks panel beside the pages (E03 T5), the second the viewer.
+    await page.keyboard.press('Escape')
+    await expect(mine.getByRole('region', { name: 'Bookmarks' })).toHaveCount(0)
     await page.keyboard.press('Escape')
     await expect(mine).toBeHidden()
     await expect(open).toBeFocused()
@@ -99,7 +102,8 @@ test.describe('the readers’ copies at 1440 px (E02 T4)', () => {
     await director.goto(`/meetings/${id}`)
     await expect(director.getByRole('region', { name: 'Agenda', exact: true })).toBeVisible({ timeout: 20_000 })
     await expect(director.getByText('Liquidity plan').first()).toBeVisible()
-    await expect(director.getByRole('region', { name: 'Board book' })).toHaveCount(0)
+    await expect(director.getByRole('region', { name: 'Board book', exact: true })).toHaveCount(0)
+    await expect(director.getByRole('region', { name: 'Your board book' })).toBeVisible()
     await director.context().close()
   })
 })
@@ -134,7 +138,7 @@ test.describe('the readers’ copies at 390 px in Arabic (E02 T4)', () => {
     const open = second.getByRole('button', { name: 'فتح الكتاب' })
     expect((await open.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44)
     await open.click()
-    const mine = page.getByRole('dialog', { name: /^كتاب المجلس · .+ · نسختك المخصّصة$/ })
+    const mine = page.getByRole('dialog', { name: /^كتاب المجلس · .+ · النسخة [2٢]$/ })
     await expect(mine.getByRole('group', { name: /^الصفحة 1 من \d+$/ }).locator('canvas')).toBeVisible({
       timeout: 30_000,
     })

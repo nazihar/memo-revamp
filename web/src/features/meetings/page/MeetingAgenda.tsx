@@ -43,6 +43,8 @@ const longDate = { day: 'numeric', month: 'long', year: 'numeric' } as const
 
 // The officers' Board book panel (Phase 5 E01 T5) loads only for them, in a chunk of its own.
 const BookPanel = lazy(() => import('./BookPanel'))
+// The readers' "Your board book" card (Phase 5 E03 T5), for everyone else, in a chunk of its own too.
+const BookCard = lazy(() => import('./BookCard'))
 
 /** The latest revision's query key: consent requests answer it. */
 const latestKey = (meetingId: string) => getMeetingAgendaQueryKey({ path: { meetingId } })
@@ -419,6 +421,11 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
             {relation === 'OFFICER' && data.latestRevision ? (
               <Suspense fallback={null}>
                 <BookPanel meeting={meeting} />
+              </Suspense>
+            ) : null}
+            {relation !== 'OFFICER' && data.latestRevision ? (
+              <Suspense fallback={null}>
+                <BookCard meeting={meeting} />
               </Suspense>
             ) : null}
             {agendaPart}

@@ -45507,6 +45507,246 @@
       "value": "‬"
     }
   ],
+  "docViewer.book.about": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀qonʇ ʇɥıs ɔodʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.allows": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥɐʇ ʇɥıs ɔodʎ ɐʅʅoʍs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.changedPages": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥɐuƃǝp dɐƃǝs ɔɐɹɹʎ “Nǝʍ ıu ʇɥıs ʌǝɹsıou” oɹ “Ↄɥɐuƃǝp ıu ʇɥıs ʌǝɹsıou” ɐʇ ʇɥǝ ʇod."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.closePanel": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝ "
+    },
+    {
+      "type": 1,
+      "value": "panel"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.earlier": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs ıs ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ". ⅄onɹ ɔnɹɹǝuʇ ʌǝɹsıou ıs ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "current"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.earlier.noPrint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝɐɹʅıǝɹ ʌǝɹsıous ɔɐuuoʇ qǝ dɹıuʇǝp oɹ poʍuʅoɐpǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.earlierAllowed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝɐɹʅıǝɹ ʌǝɹsıous ɔɐu qǝ ɹǝɐp ɐup sǝɐɹɔɥǝp ɥǝɹǝ, uoʇ dɹıuʇǝp oɹ poʍuʅoɐpǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.earlierAlone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs ıs ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ", ɐu ǝɐɹʅıǝɹ ʌǝɹsıou."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.fact.code": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄodʎ ɔopǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.fact.issued": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Issnǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.fact.pages": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁɐƃǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.fact.version": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ʌǝɹsıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.fact.versionCurrent": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " (ɔnɹɹǝuʇ)"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.fact.versionEarlier": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " (ǝɐɹʅıǝɹ)"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "docViewer.book.failed": [
     {
       "type": 0,
@@ -45515,6 +45755,172 @@
     {
       "type": 0,
       "value": "⊥ɥǝ qoɐɹp qooʞ ɔonʅp uoʇ qǝ sɥoʍu. ⊥ɹʎ ɐƃɐıu, oɹ ɔoɯdıʅǝ ıʇ ɐƃɐıu ɟɹoɯ ʇɥǝ ɯǝǝʇıuƃ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.firstVersion": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs ıs ʎonɹ ɟıɹsʇ ʌǝɹsıou oɟ ʇɥǝ qooʞ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.gone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs qooʞ ıs uo ʅouƃǝɹ ɐʌɐıʅɐqʅǝ ʇo ʎon. ∀u ıʇǝɯ ıu ıʇ ɯɐʎ ɥɐʌǝ ɔɥɐuƃǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.gone.more": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iɟ ɐ uǝʍ ɔodʎ ıs ɯɐpǝ ɟoɹ ʎon, ʍǝ ʍıʅʅ ʇǝʅʅ ʎon ʍɥǝu ıʇ ıs ɹǝɐpʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.idle.cleared": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iʇ ʍɐs ɔʅǝɐɹǝp ɟɹoɯ ʇɥǝ sɔɹǝǝu so ʇɥɐʇ uoqopʎ ɔɐu ɹǝɐp ıʇ ʍɥıʅǝ ʎon ɐɹǝ ɐʍɐʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.idle.closed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ qooʞ ʍɐs ɔʅosǝp ɐɟʇǝɹ "
+    },
+    {
+      "type": 6,
+      "value": "minutes",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯıunʇǝ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯıunʇǝs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ʍıʇɥonʇ nsǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.idle.openAgain": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝu ıʇ ɐƃɐıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.idleLimit": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ qooʞ ɔʅosǝs ɐɟʇǝɹ "
+    },
+    {
+      "type": 6,
+      "value": "minutes",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯıunʇǝ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯıunʇǝs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ʍıʇɥonʇ nsǝ."
     },
     {
       "type": 0,
@@ -45557,6 +45963,490 @@
     {
       "type": 0,
       "value": "⊥ɥıs qoɐɹp qooʞ ıs uoʇ ɐʌɐıʅɐqʅǝ ʇo ʎon, oɹ ɐ uǝʍǝɹ ouǝ ɥɐs ɹǝdʅɐɔǝp ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.more": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Woɹǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.newer": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ uǝʍ ʌǝɹsıou oɟ ʎonɹ qooʞ ıs ɹǝɐpʎ (ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ")."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.newer.keeps": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥɐʇ ʎon ɐɹǝ ɹǝɐpıuƃ sʇɐʎs nuʇıʅ ʎon odǝu ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.noPapers": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iʇǝɯ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " ɥɐs uo dɐdǝɹs ıu ʎonɹ qooʞ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.noPapersMark": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No dɐdǝɹs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.noStop": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No sǝʇʇıuƃ ɔɐu sʇod sɔɹǝǝusɥoʇs oɹ dɥoʇos."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.openIt": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝu ıʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.openRecorded": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝuıuƃ ʎonɹ ɔodʎ ıs ɹǝɔoɹpǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.page": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁɐƃǝ "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.policy.download": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ uɐɯǝ ıs ou ǝʌǝɹʎ dɐƃǝ. Ԁɹıuʇıuƃ ɐup poʍuʅoɐpıuƃ ɐɹǝ ɹǝɔoɹpǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.policy.earlier": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ uɐɯǝ ıs ou ǝʌǝɹʎ dɐƃǝ. Ǝɐɹʅıǝɹ ʌǝɹsıous ɔɐu qǝ ɹǝɐp ɥǝɹǝ ouʅʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.policy.print": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ uɐɯǝ ıs ou ǝʌǝɹʎ dɐƃǝ. Ԁɹıuʇıuƃ ıs ɹǝɔoɹpǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.policy.readOnly": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs qooʞ ɔɐu qǝ ɹǝɐp ɥǝɹǝ ouʅʎ. ⅄onɹ uɐɯǝ ıs ou ǝʌǝɹʎ dɐƃǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.preparing": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ qooʞ ıs qǝıuƃ dɹǝdɐɹǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.preparing.more": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iʇ odǝus qʎ ıʇsǝʅɟ ʍɥǝu ıʇ ıs ɹǝɐpʎ, ɐup ʍǝ ʍıʅʅ ʇǝʅʅ ʎon."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.readFailed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ qooʞ ɔonʅp uoʇ qǝ ɹǝɐp. ⊥ɹʎ ɐƃɐıu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.signedOut": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ qooʞ ʍɐs ɔʅosǝp qǝɔɐnsǝ ʎon ʍǝɹǝ sıƃuǝp onʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.since": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sıuɔǝ ʎonɹ dɹǝʌıons ʌǝɹsıou, ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑoɐɹp qooʞ · "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": " · ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.version.current": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " · ɔnɹɹǝuʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.version.earlier": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " · ǝɐɹʅıǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.version.issuedCurrent": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Issnǝp "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " · ʎonɹ ɔnɹɹǝuʇ ʌǝɹsıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.version.issuedEarlier": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Issnǝp "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " · ǝɐɹʅıǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.version.name": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.version.openCurrent": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝu ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " (ɔnɹɹǝuʇ)"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.version.openEarlier": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝu ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " (ǝɐɹʅıǝɹ)"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.versions": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ʌǝɹsıous oɟ ʎonɹ qooʞ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "docViewer.book.whatChanged": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥɐʇ ɔɥɐuƃǝp"
     },
     {
       "type": 0,
@@ -81711,6 +82601,238 @@
       "value": "‬"
     }
   ],
+  "meetingPage.book.mine.changed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ↄɥɐuƃǝp sıuɔǝ ʎonɹ dɹǝʌıons ʌǝɹsıou: ıʇǝɯ "
+            },
+            {
+              "type": 1,
+              "value": "items"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ↄɥɐuƃǝp sıuɔǝ ʎonɹ dɹǝʌıons ʌǝɹsıou: ıʇǝɯs "
+            },
+            {
+              "type": 1,
+              "value": "items"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.mine.earlier": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝɐɹʅıǝɹ ʌǝɹsıous ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.mine.earlierLine": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " · ıssnǝp "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.mine.earlierNote": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝɐɹʅıǝɹ ʌǝɹsıous ɔɐu qǝ ɹǝɐp ɐup sǝɐɹɔɥǝp, uoʇ dɹıuʇǝp oɹ poʍuʅoɐpǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.mine.openEarlier": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝu ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.mine.preparing": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ qooʞ ıs qǝıuƃ dɹǝdɐɹǝp. Mǝ ʍıʅʅ ʇǝʅʅ ʎon ʍɥǝu ıʇ ıs ɹǝɐpʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.mine.ready": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 6,
+      "value": "pages",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dɐƃǝ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dɐƃǝs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · ıssnǝp "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.mine.seeChanged": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝǝ ʍɥɐʇ ɔɥɐuƃǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.book.mine.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ qoɐɹp qooʞ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "meetingPage.book.none": [
     {
       "type": 0,
@@ -82476,28 +83598,6 @@
     {
       "type": 0,
       "value": " · ʇɥǝıɹ ɔodʎ ıs uoʇ ɯɐpǝ ʎǝʇ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "meetingPage.book.viewerTitleCopy": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ԑoɐɹp qooʞ · "
-    },
-    {
-      "type": 1,
-      "value": "meeting"
-    },
-    {
-      "type": 0,
-      "value": " · ʎonɹ ɔodʎ"
     },
     {
       "type": 0,

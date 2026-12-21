@@ -1,4 +1,4 @@
-import { defineMessages } from 'react-intl'
+import { defineMessages, type IntlShape } from 'react-intl'
 
 /**
  * The "Board book" panel on the officers' Agenda tab and its viewer (Phase 5 E01 T5, design §6), with the readers'
@@ -127,7 +127,6 @@ export const bkv = defineMessages<{
   viewerTitle: { meeting: string }
   viewerTitleAs: { meeting: string; name: string }
   viewerTitlePlain: { meeting: string }
-  viewerTitleCopy: { meeting: string }
   viewerTitleCopyFor: { meeting: string; name: string }
   viewerTitleAsPlain: { meeting: string; name: string }
 }>({
@@ -232,10 +231,42 @@ export const bkv = defineMessages<{
     id: 'meetingPage.book.viewerTitlePlain',
     defaultMessage: 'Board book · {meeting} · not marked with a name',
   },
-  viewerTitleCopy: { id: 'meetingPage.book.viewerTitleCopy', defaultMessage: 'Board book · {meeting} · your copy' },
   viewerTitleCopyFor: { id: 'meetingPage.book.viewerTitleCopyFor', defaultMessage: 'Copy for {name} · {meeting}' },
   viewerTitleAsPlain: {
     id: 'meetingPage.book.viewerTitleAsPlain',
     defaultMessage: 'Board book · {meeting} · as {name} · their copy is not made yet',
   },
 })
+
+/** A changed line's flags in words: "paper replaced, moved from item 4". */
+export function flagWords(
+  intl: IntlShape,
+  item: { flags?: string[]; oldNumber?: string | null; papersRemoved?: number },
+): string {
+  const words = (item.flags ?? []).map((flag) => {
+    switch (flag) {
+      case 'ADDED':
+        return intl.formatMessage(bk.flagAdded)
+      case 'NOW_IN_BOOK':
+        return intl.formatMessage(bk.flagNowInBook)
+      case 'NOW_PLACEHOLDER':
+        return intl.formatMessage(bk.flagNowPlaceholder)
+      case 'RETITLED':
+        return intl.formatMessage(bk.flagRetitled)
+      case 'MOVED':
+        return item.oldNumber
+          ? intl.formatMessage(bkv.flagMoved, { number: item.oldNumber })
+          : intl.formatMessage(bk.flagOther)
+      case 'PAPER_ADDED':
+        return intl.formatMessage(bk.flagPaperAdded)
+      case 'PAPER_REPLACED':
+        return intl.formatMessage(bk.flagPaperReplaced)
+      case 'PAPER_REMOVED':
+        return intl.formatMessage(bkv.flagPaperRemoved, { count: Math.max(item.papersRemoved ?? 1, 1) })
+      default:
+        return intl.formatMessage(bk.flagOther)
+    }
+  })
+  const said = [...new Set(words)]
+  return intl.formatList(said.length ? said : [intl.formatMessage(bk.flagOther)], { type: 'conjunction' })
+}

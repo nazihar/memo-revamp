@@ -3,9 +3,10 @@ import type { TermValues } from '@/features/terms/terms'
 
 /**
  * What the viewer shows (redesign E09 T3, design §5): a paper, a reader's copy, the record, the template's sample, or a
- * meeting's board book (Phase 5 E01 T5), the one use with the PDF's outline beside the pages.
+ * meeting's board book (Phase 5 E01 T5), the one use with the PDF's outline beside the pages; or the reader's own copy
+ * of their board book in the book viewer (`myBook`, Phase 5 E03 T5), with its outline too.
  */
-export type DocUse = 'paper' | 'copy' | 'record' | 'template' | 'book'
+export type DocUse = 'paper' | 'copy' | 'record' | 'template' | 'book' | 'myBook'
 
 /** The viewer's own words, in the `docViewer` catalogue part (the meeting pages and the committee type editor). */
 export const dv = defineMessages({
@@ -77,6 +78,13 @@ const words = defineMessages({
     id: 'docViewer.book.failed',
     defaultMessage: 'The board book could not be shown. Try again, or compile it again from the meeting.',
   },
+  // The reader's own copy in the book viewer (Phase 5 E03 T5).
+  myBookPreparing: { id: 'docViewer.book.preparing', defaultMessage: 'Your book is being prepared.' },
+  myBookGone: {
+    id: 'docViewer.book.gone',
+    defaultMessage: 'This book is no longer available to you. An item in it may have changed.',
+  },
+  myBookFailed: { id: 'docViewer.book.readFailed', defaultMessage: 'Your book could not be read. Try again.' },
   templateTooMany: {
     id: 'docViewer.template.tooMany',
     defaultMessage: 'Too many previews in the last minute. Wait a moment, then try again.',
@@ -125,6 +133,14 @@ export const wordsOf: Record<DocUse, UseWords> = {
     notReady: words.bookMaking,
     notAvailable: words.bookMissing,
     failed: words.bookFailed,
+  },
+  myBook: {
+    back: backs.meeting,
+    opening: words.bookOpening,
+    making: words.myBookPreparing,
+    notReady: words.myBookPreparing,
+    notAvailable: words.myBookGone,
+    failed: words.myBookFailed,
   },
 }
 

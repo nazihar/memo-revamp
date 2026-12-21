@@ -9,12 +9,7 @@ import {
   listForumMembersOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
 import { compileBook, getBookAs } from '@/api/generated/sdk.gen'
-import type {
-  BookChangedItemResponse,
-  BookChangesResponse,
-  BookStatusResponse,
-  MeetingResponse,
-} from '@/api/generated/types.gen'
+import type { BookChangesResponse, BookStatusResponse, MeetingResponse } from '@/api/generated/types.gen'
 import { isProblem, PROBLEM } from '@/api/http'
 import { DocViewer, type Opening } from '@/components/doc-viewer/DocViewer'
 import { SectionError } from '@/components/page/States'
@@ -27,10 +22,9 @@ import { CardFrame } from '@/features/memo/aside/state-card'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { audienceOf } from '../agenda/audience'
 import { meetingName } from '../shared'
-import { bk, bkv } from './book-messages'
+import { bk, bkv, flagWords } from './book-messages'
 import {
   bookUrl,
-  copyUrl,
   described,
   notFound,
   openable,
@@ -41,6 +35,7 @@ import {
   type CopiesState,
   type OpenedAs,
 } from './book'
+import { useBookViewer as useReaderViewer } from './my-book'
 import { keepTab } from './search'
 
 const BUTTON = 'max-sm:min-h-11'
@@ -101,6 +96,7 @@ export default function BookPanel({ meeting }: { meeting: MeetingResponse }) {
   const openRef = useRef<HTMLButtonElement>(null)
   const seeRef = useRef<HTMLButtonElement>(null)
   const viewer = useBookViewer(meeting, openRef, seeRef)
+  const reader = useReaderViewer()
   const [seeing, setSeeing] = useState(false)
 
   if (status.isPending) return viewer.element
@@ -170,7 +166,7 @@ export default function BookPanel({ meeting }: { meeting: MeetingResponse }) {
                 variant="outline"
                 className={BUTTON}
                 onClick={() => {
-                  if (s.myCopyId) viewer.open({ copy: s.myCopyId })
+                  if (s.myCopyId) reader.open()
                   else if (toOpen.bookId) viewer.open({ book: toOpen.bookId })
                 }}
               >
@@ -386,36 +382,6 @@ function Failure({
   )
 }
 
-/** A changed line's flags in words: "paper replaced, moved from item 4". */
-function flagWords(intl: IntlShape, item: BookChangedItemResponse): string {
-  const words = (item.flags ?? []).map((flag) => {
-    switch (flag) {
-      case 'ADDED':
-        return intl.formatMessage(bk.flagAdded)
-      case 'NOW_IN_BOOK':
-        return intl.formatMessage(bk.flagNowInBook)
-      case 'NOW_PLACEHOLDER':
-        return intl.formatMessage(bk.flagNowPlaceholder)
-      case 'RETITLED':
-        return intl.formatMessage(bk.flagRetitled)
-      case 'MOVED':
-        return item.oldNumber
-          ? intl.formatMessage(bkv.flagMoved, { number: item.oldNumber })
-          : intl.formatMessage(bk.flagOther)
-      case 'PAPER_ADDED':
-        return intl.formatMessage(bk.flagPaperAdded)
-      case 'PAPER_REPLACED':
-        return intl.formatMessage(bk.flagPaperReplaced)
-      case 'PAPER_REMOVED':
-        return intl.formatMessage(bkv.flagPaperRemoved, { count: Math.max(item.papersRemoved ?? 1, 1) })
-      default:
-        return intl.formatMessage(bk.flagOther)
-    }
-  })
-  const said = [...new Set(words)]
-  return intl.formatList(said.length ? said : [intl.formatMessage(bk.flagOther)], { type: 'conjunction' })
-}
-
 /**
  * "What changed in revision n" (E02 T4, design §6), a disclosure read once it is opened: who got a new version of their
  * book and how many did not, then each group of readers who moved to the same book with its changed lines ("Item 5 ·
@@ -577,11 +543,12 @@ function useAudience(meeting: MeetingResponse, enabled = true) {
 }
 
 /**
- * The book open in the viewer, from the address: `?copy=` the officer's own copy (E02 T4: their name on every page),
- * `?book=` a version by its id (the book without a reader's name, said in the title: what Open the book opens while the
+ * The book open in the viewer, from the address: `?book=` a version by its id (the book without a reader's name, said in the title: what Open the book opens while the
  * officer's copy is being made, or for an officer who reads no book), `?as=` someone's book now (their copy once it is
  * made, "Copy for {name}"). Opening pushes the address (so Back closes it) and closing goes back; a book opened from a
  * link or a reload closes by replacing the address. Focus then returns to the button that opens that kind of book.
+ * The officer's own copy (`?copy=mine`, E03 T5) opens in the readers' book viewer (`MyBook`), the meeting page's for
+ * everyone; Open the book still gets the focus back when it closes.
  */
 function useBookViewer(
   meeting: MeetingResponse,
@@ -628,10 +595,6 @@ function useBookViewer(
       const url = bookUrl(meeting.id, search.book)
       return () => Promise.resolve<Opening>({ state: 'ready', url })
     }
-    if (search.copy) {
-      const url = copyUrl(meeting.id, search.copy)
-      return () => Promise.resolve<Opening>({ state: 'ready', url })
-    }
     const as = search.as
     if (as) {
       return openAs(meeting.id, as, (what) => {
@@ -639,9 +602,8 @@ function useBookViewer(
       })
     }
     return undefined
-  }, [meeting.id, search.book, search.copy, search.as])
+  }, [meeting.id, search.book, search.as])
   const title = () => {
-    if (search.copy) return intl.formatMessage(bkv.viewerTitleCopy, { meeting: name })
     if (search.book) return intl.formatMessage(bkv.viewerTitlePlain, { meeting: name })
     if (!search.as || !audience) return intl.formatMessage(bkv.viewerTitle, { meeting: name })
     const what = openedAs?.as === search.as ? openedAs.what : undefined
@@ -650,13 +612,7 @@ function useBookViewer(
     return intl.formatMessage(bkv.viewerTitleAs, { meeting: name, name: audience })
   }
   const element = opening ? (
-    <DocViewer
-      key={search.book ?? (search.copy ? `copy:${search.copy}` : `as:${search.as ?? ''}`)}
-      use="book"
-      title={title()}
-      open={opening}
-      onClose={close}
-    />
+    <DocViewer key={search.book ?? `as:${search.as ?? ''}`} use="book" title={title()} open={opening} onClose={close} />
   ) : null
   return { open, element }
 }

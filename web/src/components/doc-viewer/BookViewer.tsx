@@ -1,0 +1,549 @@
+import {
+  ArrowLeft,
+  BookOpen,
+  ChevronDown,
+  Clock,
+  FileDiff,
+  History,
+  Info,
+  ListTree,
+  Lock,
+  Minus,
+  Plus,
+  Timer,
+} from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useIntl } from 'react-intl'
+import { Button } from '@/components/ui/button'
+import { Dialog } from '@/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
+import { useClosable } from '@/features/meetings/page/closable'
+import { bkv } from '@/features/meetings/page/book-messages'
+import { placeOf, type BookPlace } from '@/features/meetings/page/my-book'
+import type { BookPanelName } from '@/features/meetings/page/search'
+import { useTerms } from '@/features/terms/terms'
+import { usePhone } from '@/lib/use-media-query'
+import { cn } from '@/lib/utils'
+import { bv, bvv, issuedOn } from './book-viewer-messages'
+import { AboutPanel, BookmarksPanel, ChangesPanel, PanelFrame, type BookCopy, type Members } from './book-viewer-panels'
+import { dv, dvPage, wordsOf } from './doc-viewer-messages'
+import type { OutlineEntry } from './DocOutline'
+import type { GoTo } from './DocPages'
+import { useIdle } from './use-idle'
+import { useZoomKeys, zoomIn, zoomOut, ZOOM_MAX, ZOOM_MIN, type Zoom } from './zoom'
+
+export type { BookCopy } from './book-viewer-panels'
+
+// PDF.js and the pages load with the first viewer opened, in a chunk of their own (NFR P5).
+const DocPages = lazy(() => import('./DocPages'))
+
+/** A version of the reader's book the versions menu offers. */
+export interface BookVersion {
+  copyId: string
+  revision: number
+  issuedAt?: string | undefined
+  current: boolean
+}
+
+/**
+ * What the viewer shows (design §1.3): asking, the copy being prepared, the copy, closed after idling, no longer
+ * available, signed out, or a read that failed (with Try again).
+ */
+export type BookView =
+  | { state: 'opening' | 'preparing' | 'notAvailable' | 'signedOut' | 'failed' }
+  | { state: 'idle'; revision?: number | undefined }
+  | { state: 'reading'; copy: BookCopy }
+
+export interface BookViewerProps {
+  /** The meeting's name for the title ("MCC 12/2026"). */
+  meeting: string
+  view: BookView
+  /** The versions menu: the reader's current copy and the earlier ones still served, newest first. */
+  versions: BookVersion[]
+  /** A newer current copy's revision, while the reader reads the one that was current (never swapped under them). */
+  newer?: number | undefined
+  /** The current copy's revision, for an earlier version's notice. */
+  currentRevision?: number | undefined
+  members: Members
+  idleMinutes: number
+  /** Where to go in the copy: a new object moves the pages there (the address, or `goToItem`). */
+  at: BookPlace
+  /** The panel open at first (the address); on desktop Bookmarks otherwise. */
+  panel?: BookPanelName | undefined
+  onVersion: (version: BookVersion) => void
+  onOpenNewer: () => void
+  onIdle: () => void
+  onOpenAgain: () => void
+  onTryAgain: () => void
+  /** A page could not be read (a range refused), with the HTTP status when there was one. */
+  onTrouble: (status: number | undefined) => void
+  onClose: () => void
+}
+
+type Panel = BookPanelName | 'none'
+
+/**
+ * The reader's board book viewer (Phase 5 E03 T5, boards B2 and B5): the whole window, as the document viewer, on the
+ * reader's own watermarked copy.
+ * - The bar: Back to the meeting, "Board book · {meeting} · revision n" with the versions menu, Bookmarks, What
+ *   changed, "n / m", zoom and About this copy; on phones Back and ⋯ (More) over the title and "n / m".
+ * - Panels beside the pages on desktop (one at a time; Bookmarks open at first), bottom sheets on phones. Escape closes
+ *   the panel first, then the viewer.
+ * - A newer copy is offered in a bar ("A new version of your book is ready (revision 3)"), never swapped in; an earlier
+ *   version says so with the way back to the current one.
+ * - After [idleMinutes] without input (or the tab hidden that long) the book is closed: PDF.js's document destroyed,
+ *   its canvases and text layers gone ("The book was closed after 15 minutes without use.", Open it again).
+ * - No longer available, being prepared, signed out and a failed read in words; nothing of the book stays on screen.
+ */
+export function BookViewer(props: BookViewerProps) {
+  const { meeting, view, versions, newer, currentRevision, members, idleMinutes, at, onClose } = props
+  const intl = useIntl()
+  const phone = usePhone()
+  const terms = useTerms()
+  const dialog = useClosable(onClose)
+  const words = wordsOf.myBook
+  const column = useRef<HTMLDivElement>(null)
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
+  const attach = useCallback((element: HTMLDivElement | null) => {
+    column.current = element
+    setScroller(element)
+  }, [])
+  const copy = view.state === 'reading' ? view.copy : undefined
+  const reading = Boolean(copy)
+  const [zoom, setZoom] = useState<Zoom>('fit')
+  const [fit, setFit] = useState(1)
+  const [shownAt, setShownAt] = useState<{ page: number; pages: number }>()
+  const scale = zoom === 'fit' ? fit : zoom
+  useZoomKeys(scale, setZoom)
+  const panelId = useId()
+  const [panel, setPanel] = useState<Panel>(props.panel ?? (phone ? 'none' : 'bookmarks'))
+  const [outline, setOutline] = useState<{ entries: OutlineEntry[]; goTo: GoTo }>()
+  const onOutline = useCallback((entries: OutlineEntry[], goTo: GoTo) => {
+    setOutline({ entries, goTo })
+  }, [])
+  const jumpTo = useRef<((page: number) => void) | undefined>(undefined)
+
+  // A new copy opens afresh: its own pages, outline and place.
+  const copyId = copy?.copyId
+  const [seenCopy, setSeenCopy] = useState(copyId)
+  if (seenCopy !== copyId) {
+    setSeenCopy(copyId)
+    setShownAt(undefined)
+    setOutline(undefined)
+  }
+
+  // The place asked for: the first page DocPages shows, then each new place asked while it is open.
+  const latestCopy = useRef(copy)
+  useEffect(() => {
+    latestCopy.current = copy
+  })
+  const start = useMemo(() => (copy ? placeOf(copy, at) : undefined), [copy, at])
+  useEffect(() => {
+    const now = latestCopy.current
+    if (!now) return
+    const place = placeOf(now, at)
+    jumpTo.current?.(place.page)
+  }, [at])
+  // An item without papers in this copy is said (the pages go to the contents).
+  const said = start?.noPapers !== undefined ? intl.formatMessage(bvv.noPapers, { number: start.noPapers }) : ''
+
+  useIdle(
+    idleMinutes,
+    view.state !== 'idle' && view.state !== 'notAvailable' && view.state !== 'signedOut',
+    props.onIdle,
+  )
+
+  const toPages = () => {
+    column.current?.focus()
+  }
+  const closePanel = () => {
+    setPanel('none')
+    if (phone) toPages()
+  }
+  const toggle = (which: BookPanelName) => {
+    setPanel((open) => (open === which ? 'none' : which))
+  }
+  const goPage = (page: number) => {
+    jumpTo.current?.(page)
+    if (phone) setPanel('none')
+    toPages()
+  }
+
+  // Escape closes the open panel before it closes the viewer (not while a menu has it).
+  const panelOpen = reading && panel !== 'none'
+  useEffect(() => {
+    if (!panelOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      const active = document.activeElement
+      if (active instanceof Element && active.closest('[role="menu"]')) return
+      event.preventDefault()
+      event.stopPropagation()
+      setPanel('none')
+      column.current?.focus()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      window.removeEventListener('keydown', onKey, true)
+    }
+  }, [panelOpen])
+
+  const revision = copy?.revision ?? (view.state === 'idle' ? view.revision : undefined)
+  const title =
+    revision !== undefined
+      ? intl.formatMessage(bvv.title, { meeting, revision })
+      : intl.formatMessage(bkv.viewerTitle, { meeting })
+  const panelTitles: Record<BookPanelName, string> = {
+    bookmarks: intl.formatMessage(dv.contents),
+    changes: copy ? intl.formatMessage(bkv.changesTitle, { revision: copy.revision }) : '',
+    info: intl.formatMessage(bv.about),
+  }
+  const others = versions.filter((v) => v.copyId !== copy?.copyId)
+
+  const counter = shownAt ? (
+    <span className="px-1 text-sm whitespace-nowrap text-muted-foreground tabular-nums">
+      <span aria-hidden="true">{intl.formatMessage(dvPage.counter, shownAt)}</span>
+      <span className="sr-only">{intl.formatMessage(dvPage.page, shownAt)}</span>
+    </span>
+  ) : null
+  const panelButton = (which: BookPanelName, icon: ReactNode, label: string, iconOnly = false) => (
+    <Button
+      variant="ghost"
+      size={iconOnly ? 'icon' : 'default'}
+      aria-expanded={panel === which}
+      {...(panel === which ? { 'aria-controls': panelId } : {})}
+      {...(iconOnly ? { 'aria-label': label } : {})}
+      className={cn(panel === which && 'bg-active')}
+      onClick={() => {
+        toggle(which)
+      }}
+    >
+      {icon}
+      {iconOnly ? null : label}
+    </Button>
+  )
+  const desktopEnd = copy ? (
+    <div className="flex shrink-0 items-center gap-0.5">
+      {panelButton('bookmarks', <ListTree aria-hidden="true" />, intl.formatMessage(dv.contents))}
+      {panelButton('changes', <FileDiff aria-hidden="true" />, intl.formatMessage(bv.whatChanged))}
+      <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
+      {counter}
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={intl.formatMessage(dv.zoomOut)}
+        disabled={scale <= ZOOM_MIN}
+        onClick={() => {
+          setZoom(zoomOut(scale))
+        }}
+      >
+        <Minus aria-hidden="true" />
+      </Button>
+      <Button
+        variant="ghost"
+        aria-pressed={zoom === 'fit'}
+        onClick={() => {
+          setZoom('fit')
+        }}
+      >
+        {intl.formatMessage(dv.fitWidth)}
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={intl.formatMessage(dv.zoomIn)}
+        disabled={scale >= ZOOM_MAX}
+        onClick={() => {
+          setZoom(zoomIn(scale))
+        }}
+      >
+        <Plus aria-hidden="true" />
+      </Button>
+      <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
+      {panelButton('info', <Info aria-hidden="true" />, intl.formatMessage(bv.about), true)}
+    </div>
+  ) : null
+  const phoneEnd = copy ? (
+    <ResponsiveMenu label={intl.formatMessage(bv.more)} size="icon">
+      <ResponsiveMenuItem
+        onSelect={() => {
+          setPanel('bookmarks')
+        }}
+      >
+        <ListTree aria-hidden="true" />
+        {intl.formatMessage(dv.contents)}
+      </ResponsiveMenuItem>
+      <ResponsiveMenuItem
+        onSelect={() => {
+          setPanel('changes')
+        }}
+      >
+        <FileDiff aria-hidden="true" />
+        {intl.formatMessage(bv.whatChanged)}
+      </ResponsiveMenuItem>
+      <ResponsiveMenuItem
+        onSelect={() => {
+          setPanel('info')
+        }}
+      >
+        <Info aria-hidden="true" />
+        {intl.formatMessage(bv.about)}
+      </ResponsiveMenuItem>
+      {others.length ? <ResponsiveMenuSeparator /> : null}
+      {others.map((v) => (
+        <ResponsiveMenuItem
+          key={v.copyId}
+          onSelect={() => {
+            props.onVersion(v)
+          }}
+        >
+          <History aria-hidden="true" />
+          {intl.formatMessage(v.current ? bvv.openCurrent : bvv.openEarlier, { revision: v.revision })}
+        </ResponsiveMenuItem>
+      ))}
+    </ResponsiveMenu>
+  ) : null
+
+  const versionsMenu = copy ? (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="outline" size="sm" className="shrink-0" />}>
+        {intl.formatMessage(copy.current ? bvv.versionCurrent : bvv.versionEarlier, { revision: copy.revision })}
+        <ChevronDown aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" aria-label={intl.formatMessage(bv.versionsMenu)} className="min-w-64">
+        <DropdownMenuRadioGroup
+          value={copy.copyId}
+          onValueChange={(value) => {
+            const chosen = versions.find((v) => v.copyId === value)
+            if (chosen && chosen.copyId !== copy.copyId) props.onVersion(chosen)
+          }}
+        >
+          {versions.map((v) => (
+            <DropdownMenuRadioItem key={v.copyId} value={v.copyId} className="items-start">
+              <span className="flex flex-col gap-px">
+                <span>{intl.formatMessage(bvv.versionName, { revision: v.revision })}</span>
+                <span className="text-xs text-muted-foreground">
+                  {intl.formatMessage(v.current ? bvv.issuedCurrent : bvv.issuedEarlier, {
+                    date: issuedOn(intl, v.issuedAt),
+                  })}
+                </span>
+              </span>
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ) : null
+
+  const notice = (tone: 'info' | 'warn', icon: ReactNode, text: ReactNode, action: ReactNode) => (
+    <div
+      role="status"
+      className={cn(
+        'flex shrink-0 gap-x-3 gap-y-2 border-b px-3 py-2 text-sm sm:items-center sm:px-4',
+        phone ? 'flex-col items-stretch' : 'items-center',
+        tone === 'info'
+          ? 'border-info-border bg-info-bg'
+          : 'border-status-warn-border bg-status-warn-bg text-status-warn-fg',
+      )}
+    >
+      <p className="flex flex-1 items-start gap-2">
+        {icon}
+        <span>{text}</span>
+      </p>
+      {action}
+    </div>
+  )
+
+  const body = (() => {
+    if (copy) {
+      const panelBody =
+        panel === 'bookmarks' ? (
+          <BookmarksPanel
+            entries={outline?.entries ?? []}
+            items={copy.items}
+            phone={phone}
+            onChoose={(entry) => {
+              outline?.goTo(entry)
+              if (phone) setPanel('none')
+              toPages()
+            }}
+          />
+        ) : panel === 'changes' ? (
+          <ChangesPanel changes={copy.changes} phone={phone} onPage={goPage} />
+        ) : panel === 'info' ? (
+          <AboutPanel copy={copy} members={members} idleMinutes={idleMinutes} />
+        ) : null
+      const side =
+        panel === 'none' ? null : (
+          <PanelFrame id={panelId} title={panelTitles[panel]} phone={phone} onClose={closePanel}>
+            {panelBody}
+          </PanelFrame>
+        )
+      const pages = (
+        <div
+          ref={attach}
+          role="region"
+          aria-label={intl.formatMessage(dv.pages)}
+          tabIndex={0}
+          className="relative min-h-0 flex-1 overflow-auto bg-muted px-3 py-4 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6"
+        >
+          <Suspense fallback={<p role="status">{intl.formatMessage(words.opening)}</p>}>
+            <DocPages
+              key={copy.copyId}
+              use="myBook"
+              open={() => Promise.resolve({ state: 'ready', url: copy.url })}
+              attempt={0}
+              scroller={scroller}
+              scale={scale}
+              onFit={setFit}
+              onAt={setShownAt}
+              onTryAgain={props.onTryAgain}
+              onOutline={onOutline}
+              start={start?.page}
+              jumpTo={jumpTo}
+              onTrouble={props.onTrouble}
+            />
+          </Suspense>
+        </div>
+      )
+      return (
+        <>
+          {newer !== undefined && copy.current
+            ? notice(
+                'info',
+                <BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-info-fg" />,
+                <>
+                  <strong className="font-semibold">{intl.formatMessage(bvv.newer, { revision: newer })}</strong>{' '}
+                  <span className="text-text-2">{intl.formatMessage(bv.newerKeeps)}</span>
+                </>,
+                <Button className="shrink-0" onClick={props.onOpenNewer}>
+                  {intl.formatMessage(bv.openIt)}
+                </Button>,
+              )
+            : null}
+          {!copy.current
+            ? notice(
+                'warn',
+                <History aria-hidden="true" className="mt-0.5 size-4 shrink-0" />,
+                <>
+                  <strong className="font-semibold">
+                    {currentRevision !== undefined
+                      ? intl.formatMessage(bvv.earlier, { revision: copy.revision, current: currentRevision })
+                      : intl.formatMessage(bvv.earlierAlone, { revision: copy.revision })}
+                  </strong>
+                  {members !== 'READ_ONLY' ? <> {intl.formatMessage(bv.earlierNoPrint)}</> : null}
+                </>,
+                currentRevision !== undefined ? (
+                  <Button
+                    variant="outline"
+                    className="shrink-0"
+                    onClick={() => {
+                      const current = versions.find((v) => v.current)
+                      if (current) props.onVersion(current)
+                    }}
+                  >
+                    {intl.formatMessage(bv.openIt)}
+                  </Button>
+                ) : null,
+              )
+            : null}
+          <div className="relative flex min-h-0 flex-1">
+            {phone ? null : side}
+            {pages}
+            {phone ? side : null}
+            <p aria-live="polite" className="sr-only">
+              {said}
+            </p>
+          </div>
+        </>
+      )
+    }
+    const status = (inner: ReactNode) => (
+      <div
+        ref={attach}
+        role="region"
+        aria-label={intl.formatMessage(dv.pages)}
+        tabIndex={-1}
+        className="flex flex-1 flex-col items-center justify-center gap-3.5 bg-muted p-6 text-center outline-none"
+      >
+        <div role="status" className="flex max-w-[460px] flex-col items-center gap-2.5 text-base">
+          {inner}
+        </div>
+      </div>
+    )
+    const icon = 'size-5.5 text-muted-foreground'
+    switch (view.state) {
+      case 'opening':
+        return status(<span>{intl.formatMessage(words.opening)}</span>)
+      case 'preparing':
+        return status(
+          <>
+            <Clock aria-hidden="true" className={icon} />
+            <strong className="font-semibold">{intl.formatMessage(words.making)}</strong>
+            <span className="text-sm text-text-2">{intl.formatMessage(bv.preparingMore)}</span>
+          </>,
+        )
+      case 'idle':
+        return status(
+          <>
+            <Timer aria-hidden="true" className={icon} />
+            <strong className="font-semibold">{intl.formatMessage(bvv.idleClosed, { minutes: idleMinutes })}</strong>
+            <span className="text-sm text-text-2">{intl.formatMessage(bv.idleCleared)}</span>
+            <Button onClick={props.onOpenAgain}>{intl.formatMessage(bv.openAgain)}</Button>
+          </>,
+        )
+      case 'notAvailable':
+        return status(
+          <>
+            <Lock aria-hidden="true" className={icon} />
+            <strong className="font-semibold">{intl.formatMessage(words.notAvailable)}</strong>
+            <span className="text-sm text-text-2">{intl.formatMessage(bv.goneMore)}</span>
+            <Button variant="outline" onClick={dialog.close}>
+              {intl.formatMessage(words.back, terms)}
+            </Button>
+          </>,
+        )
+      case 'signedOut':
+        return status(<span className="text-sm text-text-2">{intl.formatMessage(bv.signedOut)}</span>)
+      case 'failed':
+        return status(
+          <>
+            <span>{intl.formatMessage(words.failed)}</span>
+            <Button variant="outline" onClick={props.onTryAgain}>
+              {intl.formatMessage(dv.tryAgain)}
+            </Button>
+          </>,
+        )
+    }
+  })()
+
+  return (
+    <Dialog
+      open={dialog.open}
+      onOpenChange={dialog.onOpenChange}
+      title={title}
+      size="full"
+      initialFocus={column}
+      bar={{
+        start: (
+          <Button variant="outline" size={phone ? 'lg' : 'default'} onClick={dialog.close}>
+            <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
+            {intl.formatMessage(words.back, terms)}
+          </Button>
+        ),
+        end: phone ? phoneEnd : desktopEnd,
+        after: phone ? counter : versionsMenu,
+        stacked: phone,
+      }}
+    >
+      {body}
+    </Dialog>
+  )
+}

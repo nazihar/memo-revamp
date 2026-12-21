@@ -110,7 +110,7 @@ test.describe('the Board book panel at 1440 px (E01 T5)', () => {
     await director.goto(`/meetings/${id}`)
     await expect(director.getByRole('region', { name: 'Agenda', exact: true })).toBeVisible({ timeout: 20_000 })
     await expect(director.getByText('Liquidity plan').first()).toBeVisible()
-    await expect(director.getByRole('region', { name: 'Board book' })).toHaveCount(0)
+    await expect(director.getByRole('region', { name: 'Board book', exact: true })).toHaveCount(0)
     await director.context().close()
   })
 })

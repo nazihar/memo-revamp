@@ -15,9 +15,9 @@ import { pageAs } from '../../roles'
  * - prints the item with "Include my notes" (window.print stubbed): the last page is "My notes" with the note, and the
  *   auditor sees `book.copy.printed` with `withNotes`.
  * Head of Credit opens the share notice's link (`?copy=mine&panel=notes`): the Notes panel at "Shared with me (1)" with
- * the note, its marker on the page with the author's initials; Head of Finance's list has nothing of it. Once the chair
- * stops sharing, Head of Credit's open viewer loses it within the minute. At 1440 px in English, under axe and the CSP
- * fixture.
+ * the note; its row goes to its page and opens it read only, its marker there with the author's initials. Head of
+ * Finance's list has nothing of it. Once the chair stops sharing, Head of Credit's open viewer loses it within the
+ * minute. At 1440 px in English, under axe and the CSP fixture.
  */
 
 /** The member's book as `GET /meetings/{id}/book/mine` answers it (only what the journey reads). */
@@ -152,7 +152,14 @@ test.describe('sharing notes and printing with them at 1440 px (E04 T6)', () => 
     await expect(panel.getByRole('tab', { name: 'Shared with me (1)' })).toHaveAttribute('aria-selected', 'true', {
       timeout: 120_000,
     })
-    await expect(panel.getByRole('group', { name: 'Notes shared with you' })).toContainText(NOTE)
+    const sharedList = panel.getByRole('group', { name: 'Notes shared with you' })
+    await expect(sharedList).toContainText(NOTE)
+    // Its row goes to the page (the book opens at its cover) and opens the note, read only.
+    await sharedList.getByRole('button', { name: new RegExp(NOTE) }).click()
+    const sharedCard = theirs.getByRole('dialog', { name: `· page ${String(first)}` })
+    await expect(sharedCard).toContainText(NOTE)
+    await expect(sharedCard).toContainText('Shared with you. Only')
+    await expect(sharedCard.getByRole('button', { name: 'Share' })).toHaveCount(0)
     const sharedMarker = theirs.getByRole('button', { name: /’s note, shared with you$/ })
     await expect(sharedMarker).toHaveCount(1)
     await assertNoA11yViolations(credit)

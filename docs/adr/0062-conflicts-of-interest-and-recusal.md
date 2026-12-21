@@ -87,12 +87,12 @@ Chosen option 3.
 - A recused officer sees the officers' "what changed" as counts only, and opens no one else's copy.
 - `RecusalLeakIT` and `PaperLeakIT` probe the COPY surface: copy content, the copies in the status, "as", "what changed" and the `book.copy.*` audit details.
 
-## Amendment (2026-12-21, proposed with ADR-VIEWER, E03): the members' viewer
+## Amendment (2026-12-21, accepted with ADR-0080, E03): the members’ viewer
 - The members' book endpoints (`mine`, a copy's detail, content, search, print and download) answer only from the caller's own copy. A late declaration makes `mine` "being prepared" at once and every endpoint 404 for the withdrawn copy.
 - The items map names an item's id only for lines the reader sees in full or by title. A hidden line's placeholder is a number.
 - `RecusalLeakIT` and `PaperLeakIT` probe these endpoints: search hits, the items map, changes, and the print and download audit details.
 
-## Amendment (2026-12-21, proposed with ADR-0081, E04): annotations
+## Amendment (2026-12-21, accepted with ADR-0081, E04): annotations
 - A person sees their own annotation only while its anchor is within their view now. After a declaration on an item, their marks on its papers are hidden entirely, not listed as "on an earlier version".
 - A shared annotation reaches a recipient only when it is placed in the recipient's current copy (so within their view), and while its author is a reader and is not recused from the item. A declaration by either side ends the sharing at the next read.
 - `RecusalLeakIT` and `PaperLeakIT` probe the ANNOTATION surface: the copy's list (own, shared, earlier), the feed, the operations' answers, the share notice and the `book.annotation*` audit details.

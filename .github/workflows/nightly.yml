@@ -256,7 +256,7 @@ jobs:
       - run: ./gradlew :backend:test --tests 'com.memo.book.copy.CopyVolumeTest' -PbookVolume=true --console=plain
       - run: ./gradlew :backend:test --tests 'com.memo.book.BookVolumeIT' -PbookVolume=true --console=plain
       - run: ./gradlew :backend:test --tests 'com.memo.book.AnnotationVolumeIT' -PbookVolume=true --console=plain
-      - run: node perf/book/first-page.mjs backend/build/book-volume/book-500.pdf backend/build/book-volume/book-1500.pdf
+      - run: node perf/book/first-page.mjs backend/build/book-volume/book-500.pdf backend/build/book-volume/book-1500.pdf backend/build/book-volume/copies-1500/copy.pdf
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

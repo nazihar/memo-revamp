@@ -327,7 +327,7 @@ export function AuthorBadge({ name }: { name: string }) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-[#db2777] bg-[#fce7f3] font-sans text-[10px] font-bold text-[#9d174d]"
+      className="flex size-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-[#db2777] bg-[#fce7f3] font-sans text-xs font-bold text-[#9d174d]"
     >
       {initialsOf(name)}
     </span>

@@ -27,7 +27,7 @@ function Chip({ tone, children }: { tone: 'neutral' | 'info' | 'warn' | 'danger'
   return (
     <span
       className={cn(
-        'inline-flex h-[18px] items-center rounded-md border px-1.5 text-[11px] font-medium whitespace-nowrap',
+        'inline-flex h-[18px] items-center rounded-md border px-1.5 text-xs font-medium whitespace-nowrap',
         tone === 'neutral' && 'border-border bg-muted text-text-2',
         tone === 'info' && 'border-info-border bg-info-bg text-info-fg',
         tone === 'warn' && 'border-status-warn-border bg-status-warn-bg text-status-warn-fg',

@@ -1509,6 +1509,576 @@
       "w": 390,
       "x": 1520,
       "y": 12700
+    },
+    "VotingPolicy.dc.html": {
+      "x": 0,
+      "y": 35320,
+      "w": 1440,
+      "h": 2200,
+      "title": "Voting: the committee type’s Voting tab (B1) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VotingPolicyPhone.dc.html": {
+      "x": 1520,
+      "y": 35320,
+      "w": 390,
+      "h": 844,
+      "title": "Voting: the committee type’s Voting tab (B1) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VotePanel.dc.html": {
+      "x": 0,
+      "y": 37880,
+      "w": 1440,
+      "h": 1300,
+      "title": "Voting: the secretary’s vote panel in the meeting (B2) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VotePanelPhone.dc.html": {
+      "x": 1520,
+      "y": 37880,
+      "w": 390,
+      "h": 844,
+      "title": "Voting: the secretary’s vote panel in the meeting (B2) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VoteMember.dc.html": {
+      "x": 0,
+      "y": 39540,
+      "w": 1440,
+      "h": 1200,
+      "title": "Voting: a member votes in the meeting (B3) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VoteMemberPhone.dc.html": {
+      "x": 1520,
+      "y": 39540,
+      "w": 390,
+      "h": 844,
+      "title": "Voting: a member votes in the meeting (B3) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "LiveMeeting.dc.html": {
+      "x": 0,
+      "y": 41100,
+      "w": 1440,
+      "h": 1100,
+      "title": "Live meeting: the item in progress, moved and followed (E07, B8) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "LiveMeetingPhone.dc.html": {
+      "x": 1520,
+      "y": 41100,
+      "w": 390,
+      "h": 844,
+      "title": "Live meeting: the item in progress, moved and followed (E07, B8) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VotesWaiting.dc.html": {
+      "x": 0,
+      "y": 42560,
+      "w": 1440,
+      "h": 900,
+      "title": "Voting: votes waiting for you (B4) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VotesWaitingPhone.dc.html": {
+      "x": 1520,
+      "y": 42560,
+      "w": 390,
+      "h": 844,
+      "title": "Voting: votes waiting for you (B4) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "Circulation.dc.html": {
+      "x": 0,
+      "y": 43820,
+      "w": 1440,
+      "h": 1300,
+      "title": "Voting: a circulation, for a member and the secretary (B4, B5) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "CirculationPhone.dc.html": {
+      "x": 1520,
+      "y": 43820,
+      "w": 390,
+      "h": 844,
+      "title": "Voting: a circulation, for a member and the secretary (B4, B5) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VoteDecision.dc.html": {
+      "x": 0,
+      "y": 45480,
+      "w": 1440,
+      "h": 1200,
+      "title": "Voting: the result in the decision (B6) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "VoteDecisionPhone.dc.html": {
+      "x": 1520,
+      "y": 45480,
+      "w": 390,
+      "h": 844,
+      "title": "Voting: the result in the decision (B6) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "StayNoVote.dc.html": {
+      "x": 0,
+      "y": 47040,
+      "w": 1440,
+      "h": 1000,
+      "title": "Voting: stays for the discussion, does not vote (B7) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "StayNoVotePhone.dc.html": {
+      "x": 1520,
+      "y": 47040,
+      "w": 390,
+      "h": 844,
+      "title": "Voting: stays for the discussion, does not vote (B7) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookCard.dc.html": {
+      "x": 0,
+      "y": 48400,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book: your board book on the meeting page (B1) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookCardPhone.dc.html": {
+      "x": 1520,
+      "y": 48400,
+      "w": 390,
+      "h": 844,
+      "title": "Board book: your board book on the meeting page (B1) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookViewer.dc.html": {
+      "x": 0,
+      "y": 49660,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book: the viewer, versions, bookmarks, what changed (B2) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookViewerPhone.dc.html": {
+      "x": 1520,
+      "y": 49660,
+      "w": 390,
+      "h": 844,
+      "title": "Board book: the viewer, versions, bookmarks, what changed (B2) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookSearch.dc.html": {
+      "x": 0,
+      "y": 50920,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book: search in the viewer (B3) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookSearchPhone.dc.html": {
+      "x": 1520,
+      "y": 50920,
+      "w": 390,
+      "h": 844,
+      "title": "Board book: search in the viewer (B3) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookPrint.dc.html": {
+      "x": 0,
+      "y": 52180,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book: print and download (B4) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookPrintPhone.dc.html": {
+      "x": 1520,
+      "y": 52180,
+      "w": 390,
+      "h": 844,
+      "title": "Board book: print and download (B4) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookStates.dc.html": {
+      "x": 0,
+      "y": 53440,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book: the viewer’s states (B5) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookStatesPhone.dc.html": {
+      "x": 1520,
+      "y": 53440,
+      "w": 390,
+      "h": 844,
+      "title": "Board book: the viewer’s states (B5) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookPolicy.dc.html": {
+      "x": 0,
+      "y": 54700,
+      "w": 1440,
+      "h": 1200,
+      "title": "Board book: the committee type’s Board book section (B6) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookPolicyPhone.dc.html": {
+      "x": 1520,
+      "y": 54700,
+      "w": 390,
+      "h": 844,
+      "title": "Board book: the committee type’s Board book section (B6) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNotes.dc.html": {
+      "x": 0,
+      "y": 56260,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book notes: the tools and the marks on the page (A1, A2) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNotesPhone.dc.html": {
+      "x": 1520,
+      "y": 56260,
+      "w": 390,
+      "h": 844,
+      "title": "Board book notes: the tools and the marks on the page (A1, A2) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNotesPanel.dc.html": {
+      "x": 0,
+      "y": 57520,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book notes: the Notes panel (A3) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNotesPanelPhone.dc.html": {
+      "x": 1520,
+      "y": 57520,
+      "w": 390,
+      "h": 844,
+      "title": "Board book notes: the Notes panel (A3) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNoteShare.dc.html": {
+      "x": 0,
+      "y": 58780,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book notes: sharing and deleting a note (A4) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNoteSharePhone.dc.html": {
+      "x": 1520,
+      "y": 58780,
+      "w": 390,
+      "h": 844,
+      "title": "Board book notes: sharing and deleting a note (A4) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNotesPrint.dc.html": {
+      "x": 0,
+      "y": 60040,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book notes: print and download with my notes (A6) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNotesPrintPhone.dc.html": {
+      "x": 1520,
+      "y": 60040,
+      "w": 390,
+      "h": 844,
+      "title": "Board book notes: print and download with my notes (A6) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNotesStates.dc.html": {
+      "x": 0,
+      "y": 61300,
+      "w": 1440,
+      "h": 900,
+      "title": "Board book notes: the keyboard path and the states (A5, A7) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "BookNotesStatesPhone.dc.html": {
+      "x": 1520,
+      "y": 61300,
+      "w": 390,
+      "h": 844,
+      "title": "Board book notes: the keyboard path and the states (A5, A7) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "Director.dc.html": {
+      "x": 0,
+      "y": 62560,
+      "w": 1440,
+      "h": 1700,
+      "title": "Director mode: the frame and the places (D1–D6) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorPhone.dc.html": {
+      "x": 1520,
+      "y": 62560,
+      "w": 390,
+      "h": 844,
+      "title": "Director mode: the frame and the places (D1–D6) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorBand.dc.html": {
+      "x": 0,
+      "y": 64620,
+      "w": 1440,
+      "h": 1500,
+      "title": "Director mode: a full-app page in director mode, the band (D1) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorBandPhone.dc.html": {
+      "x": 1520,
+      "y": 64620,
+      "w": 390,
+      "h": 844,
+      "title": "Director mode: a full-app page in director mode, the band (D1) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorMeeting.dc.html": {
+      "x": 0,
+      "y": 66480,
+      "w": 1440,
+      "h": 2300,
+      "title": "Director mode: the meeting page at director scale (D7) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorMeetingPhone.dc.html": {
+      "x": 1520,
+      "y": 66480,
+      "w": 390,
+      "h": 844,
+      "title": "Director mode: the meeting page at director scale (D7) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorBook.dc.html": {
+      "x": 0,
+      "y": 69140,
+      "w": 1440,
+      "h": 900,
+      "title": "Director mode: the book at director scale, following the meeting (D7) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorBookPhone.dc.html": {
+      "x": 1520,
+      "y": 69140,
+      "w": 390,
+      "h": 844,
+      "title": "Director mode: the book at director scale, following the meeting (D7) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorCirculation.dc.html": {
+      "x": 0,
+      "y": 70400,
+      "w": 1440,
+      "h": 2100,
+      "title": "Director mode: a circulation at director scale (D7) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorCirculationPhone.dc.html": {
+      "x": 1520,
+      "y": 70400,
+      "w": 390,
+      "h": 844,
+      "title": "Director mode: a circulation at director scale (D7) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorMinutes.dc.html": {
+      "x": 0,
+      "y": 72860,
+      "w": 1440,
+      "h": 1000,
+      "title": "Director mode: the minutes’ signatures at director scale (D7) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorMinutesPhone.dc.html": {
+      "x": 1520,
+      "y": 72860,
+      "w": 390,
+      "h": 844,
+      "title": "Director mode: the minutes’ signatures at director scale (D7) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorAction.dc.html": {
+      "x": 0,
+      "y": 74220,
+      "w": 1440,
+      "h": 1900,
+      "title": "Director mode: an action at director scale (D7) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorActionPhone.dc.html": {
+      "x": 1520,
+      "y": 74220,
+      "w": 390,
+      "h": 844,
+      "title": "Director mode: an action at director scale (D7) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "ReviewRooms.dc.html": {
+      "x": 0,
+      "y": 76480,
+      "w": 1440,
+      "h": 1000,
+      "title": "Review rooms: the committee’s Review rooms tab (R1) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "ReviewRoomsPhone.dc.html": {
+      "x": 1520,
+      "y": 76480,
+      "w": 390,
+      "h": 844,
+      "title": "Review rooms: the committee’s Review rooms tab (R1) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "ReviewRoom.dc.html": {
+      "x": 0,
+      "y": 77840,
+      "w": 1440,
+      "h": 1500,
+      "title": "Review rooms: the room — set-up, reading and signing off, tracker (R2–R4) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "ReviewRoomPhone.dc.html": {
+      "x": 1520,
+      "y": 77840,
+      "w": 390,
+      "h": 844,
+      "title": "Review rooms: the room — set-up, reading and signing off, tracker (R2–R4) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "RoomsToReview.dc.html": {
+      "x": 0,
+      "y": 79700,
+      "w": 1440,
+      "h": 1100,
+      "title": "Review rooms: To review on Home and the notices (R5) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "RoomsToReviewPhone.dc.html": {
+      "x": 1520,
+      "y": 79700,
+      "w": 390,
+      "h": 844,
+      "title": "Review rooms: To review on Home and the notices (R5) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "RoomPolicy.dc.html": {
+      "x": 0,
+      "y": 81160,
+      "w": 1440,
+      "h": 1300,
+      "title": "Review rooms: the committee type’s Review rooms tab (R6) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "RoomPolicyPhone.dc.html": {
+      "x": 1520,
+      "y": 81160,
+      "w": 390,
+      "h": 844,
+      "title": "Review rooms: the committee type’s Review rooms tab (R6) — Phone",
+      "is_interactive": true,
+      "page": "committees"
     }
   },
   "createdOnFiles": {
@@ -1646,7 +2216,42 @@
     "savedRedrawn",
     "committeesRedrawn",
     "orgRedrawn",
-    "homeRedrawn"
+    "homeRedrawn",
+    "vtPolicyTitle",
+    "vtPanelTitle",
+    "vtMemberTitle",
+    "vtLiveTitle",
+    "vtWaitingTitle",
+    "vtCircTitle",
+    "vtDecisionTitle",
+    "vtStayTitle",
+    "votingNote",
+    "bkCardTitle",
+    "bkViewerTitle",
+    "bkSearchTitle",
+    "bkPrintTitle",
+    "bkStatesTitle",
+    "bkPolicyTitle",
+    "bookViewerNote",
+    "bkBookNotesTitle",
+    "bkBookNotesPanelTitle",
+    "bkBookNoteShareTitle",
+    "bkBookNotesPrintTitle",
+    "bkBookNotesStatesTitle",
+    "bookNotesNote",
+    "drDirectorTitle",
+    "drBandTitle",
+    "drMeetingTitle",
+    "drBookTitle",
+    "drCircTitle",
+    "drMinutesTitle",
+    "drActionTitle",
+    "directorNote",
+    "rmListTitle",
+    "rmRoomTitle",
+    "rmHomeTitle",
+    "rmPolicyTitle",
+    "roomsNote"
   ],
   "notes": {
     "InboxActionsTitle": {
@@ -2741,6 +3346,291 @@
       "x": 2000,
       "y": -1600,
       "text": "Proposed (2026-12-17), not built (the owner, 2026-12-18: no): Home beside the pages reviewed before (the owner: review Home)\n\n• Before: memo subjects, committee names, saved searches and the cards’ links (Open Inbox, See all) underlined only on hover; chevrons on the tiles, on each committee-work line and on Your committees; a meeting as its committee with the number in code type, an Open meeting button, and the time and place run together; Your committees one link, its “·” left at the line’s end when the names wrap.\n• Every link underlined: memo subjects, the cards’ links, the tiles’ last line, the committee’s name and each work line, saved searches, Most overdue.\n• No chevrons.\n• A meeting named as on Meetings (“Management Credit Committee — MCC 12/2026”), underlined, the link to it; its time, then how and where; no Open meeting button. The date tile, the agenda and Will you attend? stay.\n• Your committees: each committee a link to its page, the names in a sentence.\n• Phones: a subject wraps to two lines, not cut; the subject is not 44 px tall on its own.\n• The board says what the page says: Ongoing, Open Inbox, All my meetings, times as on Meetings."
+    },
+    "vtPolicyTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 35060,
+      "text": "Voting: the committee type’s Voting tab (B1)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "vtPanelTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 37620,
+      "text": "Voting: the secretary’s vote panel in the meeting (B2)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "vtMemberTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 39280,
+      "text": "Voting: a member votes in the meeting (B3)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "vtLiveTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 40840,
+      "text": "Live meeting: the item in progress, moved and followed (E07, B8)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "vtWaitingTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 42300,
+      "text": "Voting: votes waiting for you (B4)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "vtCircTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 43560,
+      "text": "Voting: a circulation, for a member and the secretary (B4, B5)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "vtDecisionTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 45220,
+      "text": "Voting: the result in the decision (B6)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "vtStayTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 46780,
+      "text": "Voting: stays for the discussion, does not vote (B7)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "votingNote": {
+      "page": "committees",
+      "x": 2030,
+      "y": 35320,
+      "w": 620,
+      "size": 24,
+      "fill": "blue",
+      "text": "Voting (Phase 5 E05) and the live meeting (E07): what is designed here, for the owner’s review before it is built\n\n• B1 VotingPolicy: the committee type’s new Voting tab (Management committee, draft version 5): in meetings (rule, abstentions, tie, second factor, recording for someone), between meetings (forms, rule, responses needed, deadline, reminder), written consent (fixed rule), secret ballot; “In words”, an example and “Try it”. Tweaks: `viewer`, `version` (draft, review, published), `tab` (voting, changes), `unsaved`, `problems`.\n• B2 VotePanel: item 5 of MCC 12/2026 on the Decisions tab. Tweaks: `state` (none, prepared, open, tied, closed, cancelled), `secret`, `outcome` (carried, declined, noDecision, casting), `cancelKind` (officer, declared), `quorum`, `fewVoters`; dialogs prepare, close, onBehalf, cancel, stepUp.\n• B3 VoteMember: the item’s card. Tweaks: `viewer` (member, alternate, chair and each reason a person may not vote: notVoting, steppedOut, notPresent, observer, guest, seatTaken; recused sees no card), `state`, `ballot` (notYet, inApp, onBehalf), `secret`, `fresh` (no step-up), `outcome`. For → “You are voting For” → the authenticator → done.\n• B8 LiveMeeting (Phase 5 E07, beside B2/B3): the presenter strip (Previous item, Next item, Make this the current item) for the secretaries and the presiding chair; Now, Follow the meeting and the “Go to it” chip for members; the stale-move notice (409 PROGRESS_MOVED); Live or “Updates every 15 seconds”. Tweaks: `viewer` (secretary, chair, member, recused), `live` (live, polling), `stale`, `follow` (following, paused).\n• B4 VotesWaiting: the card on Meetings (and Home). Tweak `empty`.\n• B4/B5 Circulation: MCC C3/2026. Tweaks: `viewer` (member, secretary), `stage` (draft, out, ended, withdrawn), `form` (circular, approval, consent), `secret`, `ballot`, `recused`, `noMotion`; dialogs create, motion, circulate, remind, withdraw, confirm, stepUp.\n• B6 VoteDecision: the locked vote block, Correct (what may change) and where the decision shows. Tweaks: `viewer`, `kind` (open, secret, casting, circulation).\n• B7 StayNoVote: the third choice in Declare an interest, My declaration, the chair’s ruling, the secretary’s sheets. Tweaks: `viewer` (member, chair, secretary), `mine`, `ruled`, `dialog`.\n• Questions for the owner are in NOTES.md, “Voting (Phase 5 E05)”. API: as built in E05 T1–T7; one gap noted (a check before circulating)."
+    },
+    "bookViewerNote": {
+      "page": "committees",
+      "x": 2030,
+      "y": 48400,
+      "w": 620,
+      "size": 24,
+      "fill": "blue",
+      "text": "Board book (Phase 5 E03), the secure book viewer: what is designed here, for the owner’s review before E03 T5 and T6 are built\n\n• B1 BookCard: “Your board book” above the agenda for members (revision, pages, issued; what changed; Open the book; earlier versions; the policy line), and the officers’ panel as built. Tweaks: `viewer` (member, secretary), `book` (none, preparing, ready, changed), `policy`.\n• B2 BookViewer: the viewer on the member’s own copy: Back to the meeting, “Board book · MCC 12/2026 · revision 2”, the versions menu, Bookmarks, What changed, Search, page n of m, zoom, Print and Download by policy, About this copy. Phones: one sheet per panel, the rest in ⋯. Tweaks: `state`, `panel` (none, bookmarks, changes, search, info), `policy` (readOnly, print, download), `searchState`, `dialog`, `error`.\n• B3 BookSearch: the same viewer with Search open: “12 results”, “Showing the first 100 results”, “No results for …”; choosing one moves to its page and marks the words.\n• B4 BookPrint: Print (this item, pages from–to, the whole book; at most 300 pages; “Your name is printed on every page. Printing is recorded.”), the progress with Cancel, and “This book cannot be printed” (Ctrl+P when printing is off). Download by policy.\n• B5 BookStates: opening, being prepared, a newer version (never swapped under the reader), an earlier version, closed after 15 minutes without use, no longer available, signed out.\n• B6 BookPolicy: the committee type’s Meetings tab gains a Board book section (Read only, Print, Print and download; close the book after n minutes) and its Changes lines. Tweaks: `viewer`, `version`, `tab`, `unsaved`, `problems`.\n• Print and download are deterrence and a record, not prevention: the name on every page, the copy code and the audit. Questions for the owner are in NOTES.md, “Book viewer (Phase 5 E03)”."
+    },
+    "bookNotesNote": {
+      "page": "committees",
+      "x": 2030,
+      "y": 56260,
+      "w": 620,
+      "size": 24,
+      "fill": "blue",
+      "text": "Board book notes (Phase 5 E04), annotations in the secure book viewer: what is designed here, for the owner’s review before E04 T5 and T6 are built\n\n• A1, A2 BookNotes: the viewer’s bar gains Read, Highlight, Note, Draw and a colour (six colours; no black highlights). Selecting words in Read offers Highlight and Highlight and add a note. On the page: highlights in their colour, a note’s marker that opens its card (Edit, Share, Delete), drawings, and notes shared with the reader in a dashed outline with the author’s initials, read only. Phones: Notes in the bar, the tools in ⋯, a tool strip at the bottom, the card as a sheet.\n• A3 BookNotesPanel: a Notes panel beside Bookmarks, What changed and Search: Mine (by page), Shared with me (by author, with “Show notes shared with me on the pages”), Earlier (marks that stay on the version they were made on, with Open revision 1). It opens with “Only you see your notes unless you share one. Administrators never see them …”.\n• A4 BookNoteShare: Share this note: the secretary and the people who read this book, “Only you can see this note until you share it.”, then “Shared with Mahmud Karim and the secretary.” with Stop sharing; “This note cannot be shared” for cover and contents pages; Delete this note? (its words are removed for good).\n• A6 BookNotesPrint: Print gains “Include my notes” (the marks on the pages and a last page, My notes). Under Print and download, Download becomes a menu with Download with my notes: a file prepared for the reader in the background (preparing, ready, deleted after an hour, failed).\n• A5, A7 BookNotesStates: the keyboard path (Highlight this on a search result, Add a note to this page, the arrow keys move a new note) and the states: no notes yet, not saved yet, refused.\n• Tweaks on all five: `tool`, `marks`, `panel` (… notes), `notesTab`, `noteState`, `exportState`, `policy`, `state`, `dialog` (share, shareShared, notShareable, deleteNote, printWithNotes, downloadNotes …), `error`. Questions for the owner are in NOTES.md, “Annotations (Phase 5 E04)”."
+    },
+    "bkCardTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 48140,
+      "text": "Board book: your board book on the meeting page (B1)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkViewerTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 49400,
+      "text": "Board book: the viewer, versions, bookmarks, what changed (B2)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkSearchTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 50660,
+      "text": "Board book: search in the viewer (B3)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkPrintTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 51920,
+      "text": "Board book: print and download (B4)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkStatesTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 53180,
+      "text": "Board book: the viewer’s states (B5)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkPolicyTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 54440,
+      "text": "Board book: the committee type’s Board book section (B6)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkBookNotesTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 56000,
+      "text": "Board book notes: the tools and the marks on the page (A1, A2)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkBookNotesPanelTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 57260,
+      "text": "Board book notes: the Notes panel (A3)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkBookNoteShareTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 58520,
+      "text": "Board book notes: sharing and deleting a note (A4)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkBookNotesPrintTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 59780,
+      "text": "Board book notes: print and download with my notes (A6)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "bkBookNotesStatesTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 61040,
+      "text": "Board book notes: the keyboard path and the states (A5, A7)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "directorNote": {
+      "page": "committees",
+      "x": 2030,
+      "y": 62560,
+      "w": 620,
+      "size": 24,
+      "fill": "blue",
+      "text": "Director mode (Phase 5 E08): what is designed here, for the owner’s review before E08 T3–T5 are built\n\n• The scale: the same app, larger. From 640 px wide the root is 18 px and the kit’s touch sizes apply, so controls are at least 49.5 px and text 18–19 px; phones keep the 16 px root and their 44 px sizes. The desktop boards draw it with the touch sizes and a 1.125 zoom (standing for the 18 px root). Geist is kept; the font is a question for the owner.\n• D1–D6 Director: the frame (the organisation, Notifications (3), Use the full app and Sign out; the five places, Home, Board books, Votes and signatures, My actions, My account; on phones a bottom bar of five, and Use the full app at the foot of each page), the intro card (“This is the simpler view for board members…”, Got it), Home (In progress now, Waiting for you, Your next meetings with the book line), Board books (Show earlier meetings), Votes and signatures, My actions (Open, Done), My account (How memo looks for you; the security page’s parts; language and theme as visible choices) and Notifications. Tweaks: `place`, `home` (waiting, nothing, inProgress, intro), `viewer` (member Selina Haque, chair Abdul Kader), `choice` (auto, on, off), `loadError`.\n• D1 DirectorBand: “This page is part of the full app.” with Back to director mode, over a full-app page (the chair’s agenda builder, reached by Open in the full app). Tweaks: the Agenda board’s.\n• D7 DirectorMeeting, DirectorBook, DirectorCirculation, DirectorMinutes, DirectorAction: the pages that opt in, at director scale and in the frame: the meeting (book card, vote card, declarations, presenter strip, Now and the follow chip; for a chair Open in the full app, the ruling and the minutes approval), the book with E04’s tools and the book following the meeting (`follow`: following, paused “Now: item 6 · Go to it”, notInBook “Now: item 9 · not in your book”), the circulation, the minutes’ Signatures card with the sign dialog and the step-up (`slot`), and an action. Each keeps the tweaks and dialogs of the board it recomposes.\n• tasks.md asked for a `mode` tweak on the existing boards; existing boards stay unchanged, so these are boards of their own drawn from the same pieces. Questions for the owner are in NOTES.md, “Director mode (Phase 5 E08)”."
+    },
+    "drDirectorTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 62300,
+      "text": "Director mode: the frame and the places (D1–D6)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "drBandTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 64360,
+      "text": "Director mode: a full-app page in director mode, the band (D1)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "drMeetingTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 66220,
+      "text": "Director mode: the meeting page at director scale (D7)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "drBookTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 68880,
+      "text": "Director mode: the book at director scale, following the meeting (D7)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "drCircTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 70140,
+      "text": "Director mode: a circulation at director scale (D7)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "drMinutesTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 72600,
+      "text": "Director mode: the minutes’ signatures at director scale (D7)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "drActionTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 73960,
+      "text": "Director mode: an action at director scale (D7)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "roomsNote": {
+      "page": "committees",
+      "x": 2030,
+      "y": 76480,
+      "w": 620,
+      "size": 24,
+      "fill": "blue",
+      "text": "Review rooms (Phase 5 E09): what is designed here, for the owner’s review before E09 T6 and T7 are built\n\n• A review room is a meeting of kind REVIEW (ADR-0083): invited people read a committee’s papers in the secure viewer (E03, with E04’s notes) and sign off on each matter, Approve, Comment or Decline, by a deadline. A sign-off is advice, not a vote.\n• R1 ReviewRooms: the committee’s Review rooms tab (Open, Drafts, Closed; New review room). Tweaks: `viewer` (secretary, member), `list`, `empty`; dialog create.\n• R2–R4 ReviewRoom: MCC R2/2026. Tweaks: `role` (invitee, officer), `state` (draft, open, closed, withdrawn), `panel` (matters, invitees, tracker), `signOff` (none, approved, changedSince), `others` (officersOnly, everyone: the owner’s question 1), `recusedOfficer`; dialogs signOff, stepUp, extend, close, withdraw, open, invite, remind.\n• R5 RoomsToReview: Home’s To review card and the notices, in memo and by email. Tweaks: `viewer` (invitee, secretary), `empty`.\n• R6 RoomPolicy: the committee type’s Review rooms tab (longest open, reminder, fresh second factor). Tweaks: `viewer`, `version`, `problems`.\n• Existing boards are unchanged; these are boards of their own drawn from the same pieces. Questions for the owner are in NOTES.md, “Review rooms (Phase 5 E09)”."
+    },
+    "rmListTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 76220,
+      "text": "Review rooms: the committee’s Review rooms tab (R1)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "rmRoomTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 77580,
+      "text": "Review rooms: the room — set-up, reading and signing off, tracker (R2–R4)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "rmHomeTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 79440,
+      "text": "Review rooms: To review on Home and the notices (R5)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "rmPolicyTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 80900,
+      "text": "Review rooms: the committee type’s Review rooms tab (R6)",
+      "kind": "title1",
+      "maxW": 1910
     }
   },
   "order": [
@@ -2909,7 +3799,67 @@
     "CommitteeType.dc.html",
     "CommitteeTypePhone.dc.html",
     "DocViewer.dc.html",
-    "DocViewerPhone.dc.html"
+    "DocViewerPhone.dc.html",
+    "VotingPolicy.dc.html",
+    "VotingPolicyPhone.dc.html",
+    "VotePanel.dc.html",
+    "VotePanelPhone.dc.html",
+    "VoteMember.dc.html",
+    "VoteMemberPhone.dc.html",
+    "LiveMeeting.dc.html",
+    "LiveMeetingPhone.dc.html",
+    "VotesWaiting.dc.html",
+    "VotesWaitingPhone.dc.html",
+    "Circulation.dc.html",
+    "CirculationPhone.dc.html",
+    "VoteDecision.dc.html",
+    "VoteDecisionPhone.dc.html",
+    "StayNoVote.dc.html",
+    "StayNoVotePhone.dc.html",
+    "BookCard.dc.html",
+    "BookCardPhone.dc.html",
+    "BookViewer.dc.html",
+    "BookViewerPhone.dc.html",
+    "BookSearch.dc.html",
+    "BookSearchPhone.dc.html",
+    "BookPrint.dc.html",
+    "BookPrintPhone.dc.html",
+    "BookStates.dc.html",
+    "BookStatesPhone.dc.html",
+    "BookPolicy.dc.html",
+    "BookPolicyPhone.dc.html",
+    "BookNotes.dc.html",
+    "BookNotesPhone.dc.html",
+    "BookNotesPanel.dc.html",
+    "BookNotesPanelPhone.dc.html",
+    "BookNoteShare.dc.html",
+    "BookNoteSharePhone.dc.html",
+    "BookNotesPrint.dc.html",
+    "BookNotesPrintPhone.dc.html",
+    "BookNotesStates.dc.html",
+    "BookNotesStatesPhone.dc.html",
+    "Director.dc.html",
+    "DirectorPhone.dc.html",
+    "DirectorBand.dc.html",
+    "DirectorBandPhone.dc.html",
+    "DirectorMeeting.dc.html",
+    "DirectorMeetingPhone.dc.html",
+    "DirectorBook.dc.html",
+    "DirectorBookPhone.dc.html",
+    "DirectorCirculation.dc.html",
+    "DirectorCirculationPhone.dc.html",
+    "DirectorMinutes.dc.html",
+    "DirectorMinutesPhone.dc.html",
+    "DirectorAction.dc.html",
+    "DirectorActionPhone.dc.html",
+    "ReviewRooms.dc.html",
+    "ReviewRoomsPhone.dc.html",
+    "ReviewRoom.dc.html",
+    "ReviewRoomPhone.dc.html",
+    "RoomsToReview.dc.html",
+    "RoomsToReviewPhone.dc.html",
+    "RoomPolicy.dc.html",
+    "RoomPolicyPhone.dc.html"
   ],
   "pages": [
     {

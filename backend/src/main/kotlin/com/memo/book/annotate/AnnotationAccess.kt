@@ -52,6 +52,9 @@ class AnnotationAuthor(
             .firstOrNull { it.id == copyId && it.bookId in servedBooks }
             ?.let { copy -> books[copy.bookId]?.let { AuthorCopy(copy, it, current = it.contentKey == reader.key) } }
 
+    /** Their current copy while it is served to them, else null (E04 T7, the demo's seeder). */
+    fun current(): AuthorCopy? = copies.asSequence().mapNotNull { copy(it.id) }.firstOrNull { it.current }
+
     /** Whether an annotation at [anchor] is within their view now (invariant 2). */
     fun sees(anchor: Anchor): Boolean =
         when (anchor.kind) {

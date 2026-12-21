@@ -136,7 +136,13 @@ test.describe('as the company secretary', () => {
     const moving = page.getByRole('dialog', { name: `Move ${noting} to another section` })
     await chooseOption(moving.getByRole('combobox', { name: /^Section/ }), 'For decision')
     await moving.getByRole('radio', { name: 'At the end' }).check()
-    await moving.getByRole('button', { name: 'Move' }).press('Enter')
+    // On PR #408 CI an Enter sent while the dialog was still settling after the section list and the radio went
+    // elsewhere, and nothing moved (no request in the trace). Press until the dialog closes: once it has, Move is gone,
+    // so the item cannot move twice.
+    await expect(async () => {
+      await moving.getByRole('button', { name: 'Move' }).press('Enter', { timeout: 1_000 })
+      await expect(moving).toBeHidden({ timeout: 2_000 })
+    }).toPass({ timeout: 15_000 })
     await expect(said(page)).toContainText(`, ${noting}, moved to position 2 in For decision.`)
     await expect(menu(page, noting)).toBeFocused()
     await command(page, noting, 'Make a sub-item of the item above')

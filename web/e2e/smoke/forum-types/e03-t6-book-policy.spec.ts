@@ -16,8 +16,9 @@ import { MeetingApi } from '../../meetings'
 /** The Board book section of the Meetings tab. */
 const section = (page: Page) => page.getByRole('group', { name: 'Board book' })
 
-/** The Changes tab's line for [what], as the editor lists it. */
-const changeLine = (page: Page, what: string) => page.getByRole('listitem').filter({ hasText: what })
+/** The Changes tab's row for [what], as the editor's table lists it. */
+const changeLine = (page: Page, what: string) =>
+  page.getByRole('row').filter({ has: page.getByRole('rowheader', { name: what, exact: true }) })
 
 test.describe('the committee type’s Board book section (E03 T6)', () => {
   test.use({ role: 'tenantAdmin', viewport: { width: 1440, height: 900 } })

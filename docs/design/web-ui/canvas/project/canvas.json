@@ -1870,6 +1870,139 @@
       "title": "Board book notes: the keyboard path and the states (A5, A7) — Phone",
       "is_interactive": true,
       "page": "committees"
+    },
+    "Director.dc.html": {
+      "x": 0,
+      "y": 62560,
+      "w": 1440,
+      "h": 1700,
+      "title": "Director mode: the frame and the places (D1–D6) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorPhone.dc.html": {
+      "x": 1520,
+      "y": 62560,
+      "w": 390,
+      "h": 844,
+      "title": "Director mode: the frame and the places (D1–D6) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorBand.dc.html": {
+      "x": 0,
+      "y": 64620,
+      "w": 1440,
+      "h": 1500,
+      "title": "Director mode: a full-app page in director mode, the band (D1) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorBandPhone.dc.html": {
+      "x": 1520,
+      "y": 64620,
+      "w": 390,
+      "h": 844,
+      "title": "Director mode: a full-app page in director mode, the band (D1) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorMeeting.dc.html": {
+      "x": 0,
+      "y": 66480,
+      "w": 1440,
+      "h": 2300,
+      "title": "Director mode: the meeting page at director scale (D7) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorMeetingPhone.dc.html": {
+      "x": 1520,
+      "y": 66480,
+      "w": 390,
+      "h": 844,
+      "title": "Director mode: the meeting page at director scale (D7) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorBook.dc.html": {
+      "x": 0,
+      "y": 69140,
+      "w": 1440,
+      "h": 900,
+      "title": "Director mode: the book at director scale, following the meeting (D7) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorBookPhone.dc.html": {
+      "x": 1520,
+      "y": 69140,
+      "w": 390,
+      "h": 844,
+      "title": "Director mode: the book at director scale, following the meeting (D7) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorCirculation.dc.html": {
+      "x": 0,
+      "y": 70400,
+      "w": 1440,
+      "h": 2100,
+      "title": "Director mode: a circulation at director scale (D7) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorCirculationPhone.dc.html": {
+      "x": 1520,
+      "y": 70400,
+      "w": 390,
+      "h": 844,
+      "title": "Director mode: a circulation at director scale (D7) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorMinutes.dc.html": {
+      "x": 0,
+      "y": 72860,
+      "w": 1440,
+      "h": 1000,
+      "title": "Director mode: the minutes’ signatures at director scale (D7) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorMinutesPhone.dc.html": {
+      "x": 1520,
+      "y": 72860,
+      "w": 390,
+      "h": 844,
+      "title": "Director mode: the minutes’ signatures at director scale (D7) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorAction.dc.html": {
+      "x": 0,
+      "y": 74220,
+      "w": 1440,
+      "h": 1900,
+      "title": "Director mode: an action at director scale (D7) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "DirectorActionPhone.dc.html": {
+      "x": 1520,
+      "y": 74220,
+      "w": 390,
+      "h": 844,
+      "title": "Director mode: an action at director scale (D7) — Phone",
+      "is_interactive": true,
+      "page": "committees"
     }
   },
   "createdOnFiles": {
@@ -2029,7 +2162,15 @@
     "bkBookNoteShareTitle",
     "bkBookNotesPrintTitle",
     "bkBookNotesStatesTitle",
-    "bookNotesNote"
+    "bookNotesNote",
+    "drDirectorTitle",
+    "drBandTitle",
+    "drMeetingTitle",
+    "drBookTitle",
+    "drCircTitle",
+    "drMinutesTitle",
+    "drActionTitle",
+    "directorNote"
   ],
   "notes": {
     "InboxActionsTitle": {
@@ -3303,6 +3444,71 @@
       "text": "Board book notes: the keyboard path and the states (A5, A7)",
       "kind": "title1",
       "maxW": 1910
+    },
+    "directorNote": {
+      "page": "committees",
+      "x": 2030,
+      "y": 62560,
+      "w": 620,
+      "size": 24,
+      "fill": "blue",
+      "text": "Director mode (Phase 5 E08): what is designed here, for the owner’s review before E08 T3–T5 are built\n\n• The scale: the same app, larger. From 640 px wide the root is 18 px and the kit’s touch sizes apply, so controls are at least 49.5 px and text 18–19 px; phones keep the 16 px root and their 44 px sizes. The desktop boards draw it with the touch sizes and a 1.125 zoom (standing for the 18 px root). Geist is kept; the font is a question for the owner.\n• D1–D6 Director: the frame (the organisation, Notifications (3), Use the full app and Sign out; the five places, Home, Board books, Votes and signatures, My actions, My account; on phones a bottom bar of five, and Use the full app at the foot of each page), the intro card (“This is the simpler view for board members…”, Got it), Home (In progress now, Waiting for you, Your next meetings with the book line), Board books (Show earlier meetings), Votes and signatures, My actions (Open, Done), My account (How memo looks for you; the security page’s parts; language and theme as visible choices) and Notifications. Tweaks: `place`, `home` (waiting, nothing, inProgress, intro), `viewer` (member Selina Haque, chair Abdul Kader), `choice` (auto, on, off), `loadError`.\n• D1 DirectorBand: “This page is part of the full app.” with Back to director mode, over a full-app page (the chair’s agenda builder, reached by Open in the full app). Tweaks: the Agenda board’s.\n• D7 DirectorMeeting, DirectorBook, DirectorCirculation, DirectorMinutes, DirectorAction: the pages that opt in, at director scale and in the frame: the meeting (book card, vote card, declarations, presenter strip, Now and the follow chip; for a chair Open in the full app, the ruling and the minutes approval), the book with E04’s tools and the book following the meeting (`follow`: following, paused “Now: item 6 · Go to it”, notInBook “Now: item 9 · not in your book”), the circulation, the minutes’ Signatures card with the sign dialog and the step-up (`slot`), and an action. Each keeps the tweaks and dialogs of the board it recomposes.\n• tasks.md asked for a `mode` tweak on the existing boards; existing boards stay unchanged, so these are boards of their own drawn from the same pieces. Questions for the owner are in NOTES.md, “Director mode (Phase 5 E08)”."
+    },
+    "drDirectorTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 62300,
+      "text": "Director mode: the frame and the places (D1–D6)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "drBandTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 64360,
+      "text": "Director mode: a full-app page in director mode, the band (D1)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "drMeetingTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 66220,
+      "text": "Director mode: the meeting page at director scale (D7)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "drBookTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 68880,
+      "text": "Director mode: the book at director scale, following the meeting (D7)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "drCircTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 70140,
+      "text": "Director mode: a circulation at director scale (D7)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "drMinutesTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 72600,
+      "text": "Director mode: the minutes’ signatures at director scale (D7)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "drActionTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 73960,
+      "text": "Director mode: an action at director scale (D7)",
+      "kind": "title1",
+      "maxW": 1910
     }
   },
   "order": [
@@ -3509,7 +3715,21 @@
     "BookNotesPrint.dc.html",
     "BookNotesPrintPhone.dc.html",
     "BookNotesStates.dc.html",
-    "BookNotesStatesPhone.dc.html"
+    "BookNotesStatesPhone.dc.html",
+    "Director.dc.html",
+    "DirectorPhone.dc.html",
+    "DirectorBand.dc.html",
+    "DirectorBandPhone.dc.html",
+    "DirectorMeeting.dc.html",
+    "DirectorMeetingPhone.dc.html",
+    "DirectorBook.dc.html",
+    "DirectorBookPhone.dc.html",
+    "DirectorCirculation.dc.html",
+    "DirectorCirculationPhone.dc.html",
+    "DirectorMinutes.dc.html",
+    "DirectorMinutesPhone.dc.html",
+    "DirectorAction.dc.html",
+    "DirectorActionPhone.dc.html"
   ],
   "pages": [
     {

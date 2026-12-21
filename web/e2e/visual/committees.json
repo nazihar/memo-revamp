@@ -167,7 +167,44 @@
         "quorumBasis": 4,
         "quorumNeeded": 3,
         "quorumOverride": "WITH_REASON",
-        "memoResumes": "AT_MEETING_END"
+        "memoResumes": "AT_MEETING_END",
+        "voting": {
+          "meeting": {
+            "threshold": {
+              "kind": "MAJORITY"
+            },
+            "base": "VOTES_CAST",
+            "abstentionsInBase": false,
+            "tie": "NOT_CARRIED"
+          },
+          "circular": {
+            "threshold": {
+              "kind": "MAJORITY"
+            },
+            "base": "ELIGIBLE_IN_OFFICE",
+            "abstentionsInBase": false,
+            "tie": "NOT_CARRIED"
+          },
+          "quorumOfVotes": {
+            "threshold": {
+              "kind": "MAJORITY"
+            },
+            "minimum": 1
+          },
+          "circularResolutions": true,
+          "approvals": true,
+          "writtenConsent": false,
+          "deadlineDays": 7,
+          "maxDeadlineDays": 30,
+          "reminderHours": 24,
+          "stepUpToVote": true,
+          "onBehalf": true,
+          "secretBallot": "NEVER"
+        },
+        "book": {
+          "members": "PRINT",
+          "idleMinutes": 15
+        }
       },
       "/forums/01a22829-c313-71c0-aba9-5c74eea90b3a": {
         "id": "01a22829-c313-71c0-aba9-5c74eea90b3a",
@@ -3176,6 +3213,10 @@
               ],
               "reset": "YEARLY",
               "fyStartMonth": 7
+            },
+            "signing": {
+              "minutes": ["CHAIR", "SECRETARY"],
+              "extracts": ["ISSUER"]
             }
           },
           "actions": {
@@ -3194,7 +3235,44 @@
             "name": "Demo Admin"
           },
           "createdAt": "2026-11-29T16:35:55.154385Z",
-          "publishedAt": "2026-11-29T16:35:55.154385Z"
+          "publishedAt": "2026-11-29T16:35:55.154385Z",
+          "voting": {
+            "meeting": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "base": "VOTES_CAST",
+              "abstentionsInBase": false,
+              "tie": "NOT_CARRIED"
+            },
+            "circular": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "base": "ELIGIBLE_IN_OFFICE",
+              "abstentionsInBase": false,
+              "tie": "NOT_CARRIED"
+            },
+            "quorumOfVotes": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "minimum": 1
+            },
+            "circularResolutions": true,
+            "approvals": true,
+            "writtenConsent": false,
+            "deadlineDays": 7,
+            "maxDeadlineDays": 30,
+            "reminderHours": 24,
+            "stepUpToVote": true,
+            "onBehalf": true,
+            "secretBallot": "NEVER"
+          },
+          "book": {
+            "members": "PRINT",
+            "idleMinutes": 15
+          }
         }
       ],
       "/inbox/team?limit=1": {
@@ -3440,6 +3518,10 @@
             ],
             "reset": "YEARLY",
             "fyStartMonth": 7
+          },
+          "signing": {
+            "minutes": ["CHAIR", "SECRETARY"],
+            "extracts": ["ISSUER"]
           }
         },
         "actions": {
@@ -3458,7 +3540,44 @@
           "name": "Demo Admin"
         },
         "createdAt": "2026-11-29T16:35:55.154385Z",
-        "publishedAt": "2026-11-29T16:35:55.154385Z"
+        "publishedAt": "2026-11-29T16:35:55.154385Z",
+        "voting": {
+          "meeting": {
+            "threshold": {
+              "kind": "MAJORITY"
+            },
+            "base": "VOTES_CAST",
+            "abstentionsInBase": false,
+            "tie": "NOT_CARRIED"
+          },
+          "circular": {
+            "threshold": {
+              "kind": "MAJORITY"
+            },
+            "base": "ELIGIBLE_IN_OFFICE",
+            "abstentionsInBase": false,
+            "tie": "NOT_CARRIED"
+          },
+          "quorumOfVotes": {
+            "threshold": {
+              "kind": "MAJORITY"
+            },
+            "minimum": 1
+          },
+          "circularResolutions": true,
+          "approvals": true,
+          "writtenConsent": false,
+          "deadlineDays": 7,
+          "maxDeadlineDays": 30,
+          "reminderHours": 24,
+          "stepUpToVote": true,
+          "onBehalf": true,
+          "secretBallot": "NEVER"
+        },
+        "book": {
+          "members": "PRINT",
+          "idleMinutes": 15
+        }
       },
       "/terms?locale=ar": {
         "locale": "ar",
@@ -3864,6 +3983,10 @@
               ],
               "reset": "YEARLY",
               "fyStartMonth": 7
+            },
+            "signing": {
+              "minutes": ["CHAIR", "SECRETARY"],
+              "extracts": ["ISSUER"]
             }
           },
           "actions": {
@@ -3886,7 +4009,44 @@
             "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
             "name": "Demo Admin"
           },
-          "submittedAt": "2026-12-07T00:17:51.049969Z"
+          "submittedAt": "2026-12-07T00:17:51.049969Z",
+          "voting": {
+            "meeting": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "base": "VOTES_CAST",
+              "abstentionsInBase": false,
+              "tie": "NOT_CARRIED"
+            },
+            "circular": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "base": "ELIGIBLE_IN_OFFICE",
+              "abstentionsInBase": false,
+              "tie": "NOT_CARRIED"
+            },
+            "quorumOfVotes": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "minimum": 1
+            },
+            "circularResolutions": true,
+            "approvals": true,
+            "writtenConsent": false,
+            "deadlineDays": 7,
+            "maxDeadlineDays": 30,
+            "reminderHours": 24,
+            "stepUpToVote": true,
+            "onBehalf": true,
+            "secretBallot": "NEVER"
+          },
+          "book": {
+            "members": "PRINT",
+            "idleMinutes": 15
+          }
         },
         {
           "number": 4,
@@ -4064,6 +4224,10 @@
               ],
               "reset": "YEARLY",
               "fyStartMonth": 7
+            },
+            "signing": {
+              "minutes": ["CHAIR", "SECRETARY"],
+              "extracts": ["ISSUER"]
             }
           },
           "actions": {
@@ -4092,7 +4256,44 @@
             "name": "Demo Workflow Reviewer"
           },
           "reviewedAt": "2026-12-06T23:51:21.276411Z",
-          "publishedAt": "2026-12-06T23:51:21.276411Z"
+          "publishedAt": "2026-12-06T23:51:21.276411Z",
+          "voting": {
+            "meeting": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "base": "VOTES_CAST",
+              "abstentionsInBase": false,
+              "tie": "NOT_CARRIED"
+            },
+            "circular": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "base": "ELIGIBLE_IN_OFFICE",
+              "abstentionsInBase": false,
+              "tie": "NOT_CARRIED"
+            },
+            "quorumOfVotes": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "minimum": 1
+            },
+            "circularResolutions": true,
+            "approvals": true,
+            "writtenConsent": false,
+            "deadlineDays": 7,
+            "maxDeadlineDays": 30,
+            "reminderHours": 24,
+            "stepUpToVote": true,
+            "onBehalf": true,
+            "secretBallot": "NEVER"
+          },
+          "book": {
+            "members": "PRINT",
+            "idleMinutes": 15
+          }
         },
         {
           "number": 3,
@@ -4270,6 +4471,10 @@
               ],
               "reset": "YEARLY",
               "fyStartMonth": 7
+            },
+            "signing": {
+              "minutes": ["CHAIR", "SECRETARY"],
+              "extracts": ["ISSUER"]
             }
           },
           "actions": {
@@ -4298,7 +4503,44 @@
             "name": "Demo Workflow Reviewer"
           },
           "reviewedAt": "2026-12-06T23:48:28.176170Z",
-          "publishedAt": "2026-12-06T23:48:28.176170Z"
+          "publishedAt": "2026-12-06T23:48:28.176170Z",
+          "voting": {
+            "meeting": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "base": "VOTES_CAST",
+              "abstentionsInBase": false,
+              "tie": "NOT_CARRIED"
+            },
+            "circular": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "base": "ELIGIBLE_IN_OFFICE",
+              "abstentionsInBase": false,
+              "tie": "NOT_CARRIED"
+            },
+            "quorumOfVotes": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "minimum": 1
+            },
+            "circularResolutions": true,
+            "approvals": true,
+            "writtenConsent": false,
+            "deadlineDays": 7,
+            "maxDeadlineDays": 30,
+            "reminderHours": 24,
+            "stepUpToVote": true,
+            "onBehalf": true,
+            "secretBallot": "NEVER"
+          },
+          "book": {
+            "members": "PRINT",
+            "idleMinutes": 15
+          }
         },
         {
           "number": 2,
@@ -4476,6 +4718,10 @@
               ],
               "reset": "YEARLY",
               "fyStartMonth": 7
+            },
+            "signing": {
+              "minutes": ["CHAIR", "SECRETARY"],
+              "extracts": ["ISSUER"]
             }
           },
           "actions": {
@@ -4505,7 +4751,44 @@
           },
           "reviewedAt": "2026-11-29T16:35:56.628614Z",
           "reviewRemark": "Demo committee settings (Phase 4 E06).",
-          "publishedAt": "2026-11-29T16:35:56.628614Z"
+          "publishedAt": "2026-11-29T16:35:56.628614Z",
+          "voting": {
+            "meeting": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "base": "VOTES_CAST",
+              "abstentionsInBase": false,
+              "tie": "NOT_CARRIED"
+            },
+            "circular": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "base": "ELIGIBLE_IN_OFFICE",
+              "abstentionsInBase": false,
+              "tie": "NOT_CARRIED"
+            },
+            "quorumOfVotes": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "minimum": 1
+            },
+            "circularResolutions": true,
+            "approvals": true,
+            "writtenConsent": false,
+            "deadlineDays": 7,
+            "maxDeadlineDays": 30,
+            "reminderHours": 24,
+            "stepUpToVote": true,
+            "onBehalf": true,
+            "secretBallot": "NEVER"
+          },
+          "book": {
+            "members": "PRINT",
+            "idleMinutes": 15
+          }
         },
         {
           "number": 1,
@@ -4683,6 +4966,10 @@
               ],
               "reset": "YEARLY",
               "fyStartMonth": 7
+            },
+            "signing": {
+              "minutes": ["CHAIR", "SECRETARY"],
+              "extracts": ["ISSUER"]
             }
           },
           "actions": {
@@ -4701,7 +4988,44 @@
             "name": "Demo Admin"
           },
           "createdAt": "2026-11-29T16:35:55.178895Z",
-          "publishedAt": "2026-11-29T16:35:55.178895Z"
+          "publishedAt": "2026-11-29T16:35:55.178895Z",
+          "voting": {
+            "meeting": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "base": "VOTES_CAST",
+              "abstentionsInBase": false,
+              "tie": "NOT_CARRIED"
+            },
+            "circular": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "base": "ELIGIBLE_IN_OFFICE",
+              "abstentionsInBase": false,
+              "tie": "NOT_CARRIED"
+            },
+            "quorumOfVotes": {
+              "threshold": {
+                "kind": "MAJORITY"
+              },
+              "minimum": 1
+            },
+            "circularResolutions": true,
+            "approvals": true,
+            "writtenConsent": false,
+            "deadlineDays": 7,
+            "maxDeadlineDays": 30,
+            "reminderHours": 24,
+            "stepUpToVote": true,
+            "onBehalf": true,
+            "secretBallot": "NEVER"
+          },
+          "book": {
+            "members": "PRINT",
+            "idleMinutes": 15
+          }
         }
       ],
       "/authz/classification-levels": [
@@ -4906,6 +5230,10 @@
             ],
             "reset": "YEARLY",
             "fyStartMonth": 7
+          },
+          "signing": {
+            "minutes": ["CHAIR", "SECRETARY"],
+            "extracts": ["ISSUER"]
           }
         },
         "actions": {
@@ -4928,7 +5256,44 @@
           "id": "01a19aa0-7829-739e-8cf5-652daebb0920",
           "name": "Demo Admin"
         },
-        "submittedAt": "2026-12-07T00:17:51.049969Z"
+        "submittedAt": "2026-12-07T00:17:51.049969Z",
+        "voting": {
+          "meeting": {
+            "threshold": {
+              "kind": "MAJORITY"
+            },
+            "base": "VOTES_CAST",
+            "abstentionsInBase": false,
+            "tie": "NOT_CARRIED"
+          },
+          "circular": {
+            "threshold": {
+              "kind": "MAJORITY"
+            },
+            "base": "ELIGIBLE_IN_OFFICE",
+            "abstentionsInBase": false,
+            "tie": "NOT_CARRIED"
+          },
+          "quorumOfVotes": {
+            "threshold": {
+              "kind": "MAJORITY"
+            },
+            "minimum": 1
+          },
+          "circularResolutions": true,
+          "approvals": true,
+          "writtenConsent": false,
+          "deadlineDays": 7,
+          "maxDeadlineDays": 30,
+          "reminderHours": 24,
+          "stepUpToVote": true,
+          "onBehalf": true,
+          "secretBallot": "NEVER"
+        },
+        "book": {
+          "members": "PRINT",
+          "idleMinutes": 15
+        }
       },
       "/admin/forum-types/01a22829-c2a7-7748-a05b-df30180fd075/versions/5/impact": {
         "committees": [

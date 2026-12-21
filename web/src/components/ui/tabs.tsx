@@ -8,7 +8,7 @@
 // Radix tabs before them did); Home and End go to the ends; the direction follows the page (right-to-left).
 import { Tabs as TabsPrimitive } from '@base-ui/react/tabs'
 import { cva } from 'class-variance-authority'
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
 
 export type TabsLook = 'underline' | 'segmented' | 'pills'
@@ -61,15 +61,48 @@ const tabLooks = cva(
   },
 )
 
+/**
+ * Brings the chosen pill into view again once the page's fonts are in (pills only). Base UI scrolls the row to the chosen
+ * tab when the tabs mount; if Geist was still loading then, the row was measured in the fallback font and ends at another
+ * offset once the font swaps in, so the row's position depended on the font's timing (the phone shots' flake). From the
+ * row's start, the chosen tab's far edge is lined up with the row's, as Base UI's own scroll does.
+ */
+function useChosenPillInView(look: TabsLook) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (look !== 'pills' || typeof document === 'undefined' || !('fonts' in document)) return
+    let live = true
+    void document.fonts.ready.then(() => {
+      const row = ref.current
+      const chosen = row?.querySelector<HTMLElement>('[data-active]')
+      if (!live || !row || !chosen || row.scrollWidth <= row.clientWidth) return
+      row.scrollLeft = 0
+      const box = row.getBoundingClientRect()
+      const tab = chosen.getBoundingClientRect()
+      if (getComputedStyle(row).direction === 'rtl') {
+        if (tab.left < box.left) row.scrollLeft = tab.left - box.left
+      } else if (tab.right > box.right) {
+        row.scrollLeft = tab.right - box.right
+      }
+    })
+    return () => {
+      live = false
+    }
+  }, [look])
+  return ref
+}
+
 export function TabsList({
   className,
   look = 'underline',
   activateOnFocus = true,
   ...props
 }: Omit<TabsPrimitive.List.Props, 'className'> & { className?: string; look?: TabsLook }) {
+  const ref = useChosenPillInView(look)
   return (
     <LookContext.Provider value={look}>
       <TabsPrimitive.List
+        ref={ref}
         data-slot="tabs-list"
         data-look={look}
         activateOnFocus={activateOnFocus}

@@ -253,6 +253,30 @@ class LiveStreamIT : LiveServerTest() {
     }
 
     @Test
+    fun `a wildcard Accept, or a request from another site, gets no stream`() {
+        val session = aPerson().session
+        val wildcard =
+            mvc
+                .get()
+                .uri("/api/v1/live")
+                .with(onHost(tenant.slug))
+                .cookie(session)
+                .accept(MediaType.ALL)
+                .exchange()
+        assertThat(wildcard).describedAs("a navigation's */* is not an event stream client").hasStatus(406)
+        val crossSite =
+            mvc
+                .get()
+                .uri("/api/v1/live")
+                .with(onHost(tenant.slug))
+                .cookie(session)
+                .accept(MediaType.TEXT_EVENT_STREAM)
+                .header("Sec-Fetch-Site", "cross-site")
+                .exchange()
+        assertThat(crossSite).describedAs("another site's request").hasStatus(403)
+    }
+
+    @Test
     fun `switched off, the stream answers 404`() {
         val off =
             MockMvcTester.create(

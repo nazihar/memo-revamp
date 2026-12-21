@@ -112,6 +112,23 @@ class CirculationSweepIT : CirculationFixture() {
         assertThat(reminders(draft.id, "NUDGE")).isEqualTo(3)
     }
 
+    @Test
+    fun `remind now leaves out the votes on items the secretary is recused from, and does not count them`() {
+        val (draft, placed) = circulation(CREDIT, LIQUIDITY)
+        assertThat(circulate(draft)).hasStatusOk()
+        val c = row(draft.id)
+        val (credit, liquidity) = placed
+        listOf(chair, vice, director).forEach { ballot(it, voteOn(c, credit).id) }
+        declare(secretary, c, liquidity.item)
+
+        val reminded = remind(c.id)
+        assertThat(reminded).hasStatusOk()
+        assertThat(reminded.json()["reminded"].asInt()).describedAs("only the credit vote's last voter").isEqualTo(1)
+        assertThat(notified(colleague, "VOTE_REMINDER")).isEqualTo(1)
+        assertThat(listOf(chair, vice, director).map { notified(it, "VOTE_REMINDER") }).containsOnly(0L)
+        assertThat(reminders(c.id, "NUDGE")).isEqualTo(1)
+    }
+
     private fun sweepAt(now: Instant): SweepPass =
         TenantContext.call(tenant.id) { ActorContext.asSystem("voting-circulation-sweep") { sweep.sweep(now) } }
 

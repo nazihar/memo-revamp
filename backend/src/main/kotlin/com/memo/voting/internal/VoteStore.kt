@@ -70,34 +70,41 @@ class VoteStore(
                 }
             }.fetchOne { it.row() }
 
-    /** The votes of [meetingIds], oldest first; only those in [states] when given. */
+    /**
+     * The votes of [meetingIds], oldest first; only those in [states] when given. [locked]: locked for update in id order
+     * (the database's), in this one statement, as every change to more than one vote takes them, after the meeting row
+     * ([VoteLocks]).
+     */
     fun ofMeetings(
         meetingIds: Collection<UUID>,
         states: Collection<VoteState>? = null,
+        locked: Boolean = false,
     ): List<VoteRow> {
         if (meetingIds.isEmpty()) return emptyList()
         val v = VOTING_VOTE
-        return tenantDsl
-            .current()
-            .selectFrom(v)
-            .where(v.MEETING_ID.`in`(meetingIds))
-            .let { q -> if (states == null) q else q.and(v.STATE.`in`(states.map { it.name })) }
-            .orderBy(v.PREPARED_AT, v.ID)
-            .fetch { it.row() }
+        val query =
+            tenantDsl
+                .current()
+                .selectFrom(v)
+                .where(v.MEETING_ID.`in`(meetingIds))
+                .let { q -> if (states == null) q else q.and(v.STATE.`in`(states.map { it.name })) }
+        return if (locked) query.orderBy(v.ID).forUpdate().fetch { it.row() } else query.orderBy(v.PREPARED_AT, v.ID).fetch { it.row() }
     }
 
-    /** The votes on [itemIds] in [states]. */
+    /** The votes on [itemIds] in [states]; [locked]: for update in id order, as [ofMeetings] locks them. */
     fun onItems(
         itemIds: Collection<UUID>,
         states: Collection<VoteState>,
+        locked: Boolean = false,
     ): List<VoteRow> {
         if (itemIds.isEmpty()) return emptyList()
         val v = VOTING_VOTE
-        return tenantDsl
-            .current()
-            .selectFrom(v)
-            .where(v.ITEM_ID.`in`(itemIds), v.STATE.`in`(states.map { it.name }))
-            .fetch { it.row() }
+        val query =
+            tenantDsl
+                .current()
+                .selectFrom(v)
+                .where(v.ITEM_ID.`in`(itemIds), v.STATE.`in`(states.map { it.name }))
+        return if (locked) query.orderBy(v.ID).forUpdate().fetch { it.row() } else query.fetch { it.row() }
     }
 
     /** The motion of a prepared vote, at [version]. */

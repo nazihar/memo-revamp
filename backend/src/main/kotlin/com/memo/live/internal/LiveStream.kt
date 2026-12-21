@@ -149,18 +149,27 @@ internal class LiveRegistry {
 
     val size: Int get() = all.size
 
-    /** Adds [stream]; returns the owner's oldest streams beyond [perUser], which the caller replaces. */
+    /**
+     * Adds [stream]; returns the owner's oldest streams beyond [perUser], which the caller replaces. Each set is changed
+     * inside its map entry's `compute`, as [remove] drops an emptied one: a stream added to a set that a removal is dropping
+     * meanwhile would be off its topic (and miss `session.ended`) for its whole life.
+     */
     fun add(
         stream: LiveStream,
         perUser: Int,
     ): List<LiveStream> {
         all.add(stream)
-        stream.routes.forEach { byTopic.computeIfAbsent(stream.owner.tenant to it) { ConcurrentHashMap.newKeySet() }.add(stream) }
-        val mine = byUser.computeIfAbsent(stream.owner) { mutableListOf() }
-        return synchronized(mine) {
-            mine.add(stream)
-            mine.take((mine.size - perUser).coerceAtLeast(0))
+        stream.routes.forEach { topic ->
+            byTopic.compute(stream.owner.tenant to topic) { _, set -> (set ?: ConcurrentHashMap.newKeySet()).apply { add(stream) } }
         }
+        var beyond = emptyList<LiveStream>()
+        byUser.compute(stream.owner) { _, list ->
+            (list ?: mutableListOf()).apply {
+                add(stream)
+                beyond = take((size - perUser).coerceAtLeast(0))
+            }
+        }
+        return beyond
     }
 
     /** Removes [stream]; false if it was gone already. */
@@ -169,7 +178,7 @@ internal class LiveRegistry {
         stream.routes.forEach { topic ->
             byTopic.computeIfPresent(stream.owner.tenant to topic) { _, set -> set.apply { remove(stream) }.ifEmpty { null } }
         }
-        byUser.computeIfPresent(stream.owner) { _, list -> synchronized(list) { list.apply { remove(stream) }.ifEmpty { null } } }
+        byUser.computeIfPresent(stream.owner) { _, list -> list.apply { remove(stream) }.ifEmpty { null } }
         return true
     }
 

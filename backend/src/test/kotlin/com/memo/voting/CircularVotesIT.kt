@@ -10,28 +10,46 @@ import com.memo.forum.PassOutcome
 import com.memo.forum.PassRule
 import com.memo.forum.PassThreshold
 import com.memo.forum.PassThresholdKind
+import com.memo.forum.QuorumThreshold
+import com.memo.forum.SecretBallot
+import com.memo.forum.SubmissionPlacements
+import com.memo.forum.ThresholdKind
 import com.memo.forum.VotingPolicy
+import com.memo.jooq.tables.references.VOTING_VOTE
 import com.memo.meeting.CirculationFixture
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.internal.MeetingRow
 import com.memo.minutes.internal.DecisionInput
 import com.memo.testsupport.AppRoleJdbc
 import com.memo.testsupport.Audit
+import com.memo.testsupport.Overlap
+import com.memo.testsupport.TestDatabase
 import com.memo.voting.internal.BallotChoice
+import com.memo.voting.internal.BallotStore
+import com.memo.voting.internal.CancelKind
+import com.memo.voting.internal.CircularVotes
 import com.memo.voting.internal.CirculationSweep
 import com.memo.voting.internal.CloseInput
+import com.memo.voting.internal.MotionInput
 import com.memo.voting.internal.NotEligibleException
 import com.memo.voting.internal.VoteClosing
 import com.memo.voting.internal.VoteForm
 import com.memo.voting.internal.VoteKind
+import com.memo.voting.internal.VoteLocks
 import com.memo.voting.internal.VoteNotFoundException
 import com.memo.voting.internal.VoteReads
 import com.memo.voting.internal.VoteRejectedException
 import com.memo.voting.internal.VoteRow
 import com.memo.voting.internal.VoteState
+import io.micrometer.core.instrument.MeterRegistry
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.http.HttpStatus
+import java.sql.DriverManager
+import java.time.Duration
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
 
 /**
@@ -44,6 +62,14 @@ import java.util.UUID
 class CircularVotesIT : CirculationFixture() {
     @Autowired lateinit var closing: VoteClosing
 
+    @Autowired lateinit var locks: VoteLocks
+
+    @Autowired lateinit var submissionLocks: SubmissionPlacements
+
+    @Autowired lateinit var ballotStore: BallotStore
+
+    @Autowired lateinit var meters: MeterRegistry
+
     @Autowired lateinit var voteReads: VoteReads
 
     @Autowired lateinit var sweep: CirculationSweep
@@ -51,7 +77,8 @@ class CircularVotesIT : CirculationFixture() {
     @Test
     fun `circulating opens a vote per motion, asks each voter once, and the last ballot closes it at once, and the last close ends it`() {
         val (draft, placed) = circulation(CREDIT, LIQUIDITY)
-        assertThat(circulate(draft)).hasStatusOk()
+        val sent = circulate(draft)
+        assertThat(sent).hasStatusOk()
         val c = row(draft.id)
         val (credit, liquidity) = placed
         val vote = voteOn(c, credit)
@@ -82,6 +109,8 @@ class CircularVotesIT : CirculationFixture() {
         val closed = voteRow(vote.id)
         assertThat(closed.state).isEqualTo(VoteState.CLOSED)
         assertThat(closed.result?.outcome).isEqualTo(PassOutcome.CARRIED)
+        assertThat(closed.result?.closedBy).describedAs("the system closes it, not the last voter").isNull()
+        assertThat(sent.json()["warnings"].size()).isZero()
         val decided = decision(credit.item).entry
         assertThat(
             listOf(decided.outcomeKind, decided.resolution, decided.votesFor, decided.votesAgainst, decided.snapshotId, decided.voteId),
@@ -223,6 +252,166 @@ class CircularVotesIT : CirculationFixture() {
         assertThat(texts.filter { it.startsWith("VOTE") || it.startsWith("CIRCULATION") }).isNotEmpty().noneMatch { it.contains("CANARY") }
     }
 
+    @Test
+    fun `the last voter recused after the others voted closes the vote at once, for the system`() {
+        val (draft, placed) = circulation(CREDIT)
+        assertThat(circulate(draft)).hasStatusOk()
+        val c = row(draft.id)
+        val vote = voteOn(c, placed.single())
+        listOf(chair, vice, colleague).forEach { ballot(it, vote.id) }
+        assertThat(voteRow(vote.id).state).isEqualTo(VoteState.OPEN)
+
+        declare(director, c, placed.single().item)
+        val closed = voteRow(vote.id)
+        assertThat(closed.state to closed.result?.outcome).isEqualTo(VoteState.CLOSED to PassOutcome.CARRIED)
+        assertThat(closed.result?.closedBy).describedAs("never the declarant").isNull()
+        assertThat(decision(placed.single().item).entry.tookNoPart).containsExactly(director.id)
+        assertThat(row(c.id).status).isEqualTo(MeetingStatus.HELD)
+    }
+
+    @Test
+    fun `a recusal waits behind a ballot in flight without holding the vote, then cancels it and ends the circulation`() {
+        val (draft, placed) = circulation(CREDIT)
+        assertThat(circulate(draft)).hasStatusOk()
+        val c = row(draft.id)
+        val item = placed.single().item
+        val vote = voteOn(c, placed.single())
+        ballot(director, vote.id)
+        val race =
+            Overlap.run(
+                { hold ->
+                    asUser(chair.account) {
+                        // What a circulation's ballot takes before its vote: the item's submission, then the meeting row.
+                        locks.meeting(c.id, listOf(item))
+                        hold.here(tenantDsl)
+                        // The ballot takes its vote next: free, since the declaration waits without it (no deadlock).
+                        tenantDsl
+                            .current()
+                            .selectFrom(VOTING_VOTE)
+                            .where(VOTING_VOTE.ID.eq(vote.id))
+                            .forUpdate()
+                            .noWait()
+                            .fetch()
+                            .size
+                    }
+                },
+                { declare(director, c, item) },
+            )
+
+        assertThat(race.waited).describedAs("the declaration waits for the ballot's locks").isTrue()
+        assertThat(race.first.getOrThrow()).isEqualTo(1)
+        assertThat(race.second.isSuccess).describedAs(race.second.toString()).isTrue()
+        assertThat(voteRow(vote.id).cancel?.kind).isEqualTo(CancelKind.VOTER_DECLARED)
+        assertThat(row(c.id).status).describedAs("its last vote was cancelled").isEqualTo(MeetingStatus.HELD)
+    }
+
+    @Test
+    fun `the last ballot waits behind a withdrawal's submissions without holding the meeting, then closes the vote`() {
+        val (draft, placed) = circulation(CREDIT)
+        assertThat(circulate(draft)).hasStatusOk()
+        val c = row(draft.id)
+        val vote = voteOn(c, placed.single())
+        listOf(chair, vice, director).forEach { ballot(it, vote.id) }
+        val race =
+            Overlap.run(
+                { hold ->
+                    asUser(secretary.account) {
+                        // What withdrawing (cancelling) takes before the meeting row: the submissions placed on it.
+                        submissionLocks.lockOn(c.id)
+                        hold.here(tenantDsl)
+                        // Withdrawing takes the meeting row next: free, since the ballot waits without it (no deadlock).
+                        tenantDsl.current().fetch("select id from meeting where id = ? for update nowait", c.id).size
+                    }
+                },
+                { ballot(colleague, vote.id) },
+            )
+
+        assertThat(race.waited).describedAs("the last ballot waits for the submissions").isTrue()
+        assertThat(race.first.getOrThrow()).isEqualTo(1)
+        assertThat(race.second.isSuccess).describedAs(race.second.toString()).isTrue()
+        assertThat(voteRow(vote.id).state).isEqualTo(VoteState.CLOSED)
+        assertThat(row(c.id).status).isEqualTo(MeetingStatus.HELD)
+    }
+
+    @Test
+    fun `a motion valid only before the day it goes out is refused at circulate, on its item`() {
+        val (draft, placed) = circulation(CREDIT, motions = false)
+        // Drafted three days ago: a motion valid until yesterday was fine against the draft's date.
+        moveStart(draft.id, Duration.ofDays(-3))
+        val item = placed.single().item
+        asUser(secretary.account) { votes.prepare(draft.id, item, validUntil(today().minusDays(1))) }
+
+        val refused = circulate(row(draft.id))
+        assertThat(refused).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
+        val error = refused.json()["errors"][0]
+        assertThat(error["field"].asString() to error["code"].asString()).isEqualTo("items/$item/validUntil" to "RANGE")
+        assertThat(row(draft.id).status).isEqualTo(MeetingStatus.DRAFT)
+    }
+
+    @Test
+    fun `a close the minutes refuse after the last ballot leaves the ballot standing and the vote open for the sweep`() {
+        val (draft, placed) = circulation(CREDIT, motions = false)
+        val item = placed.single().item
+        asUser(secretary.account) { votes.prepare(draft.id, item, validUntil(today())) }
+        assertThat(circulate(row(draft.id))).hasStatusOk()
+        val c = row(draft.id)
+        // Its date moved past the motion's validity behind the app's back: the decision is refused (422) at close.
+        moveStart(c.id, Duration.ofDays(1))
+        val vote = voteOn(c, placed.single())
+        val failed = meters.counter(CircularVotes.CLOSE_FAILED_METRIC).count()
+
+        voters().forEach { ballot(it, vote.id) }
+        assertThat(ballotsOn(vote.id)).hasSize(voters().size)
+        assertThat(voteRow(vote.id).state).isEqualTo(VoteState.OPEN)
+        assertThat(meters.counter(CircularVotes.CLOSE_FAILED_METRIC).count()).isEqualTo(failed + 1)
+        assertThat(row(c.id).status).isEqualTo(MeetingStatus.SCHEDULED)
+    }
+
+    @Test
+    fun `a secret ballot fewer than three may vote on goes out with the warning FEW_VOTERS on its item`() {
+        publishSettings {
+            it.copy(
+                voting = it.voting.copy(secretBallot = SecretBallot.ALLOWED),
+                quorum = it.quorum.copy(threshold = QuorumThreshold(ThresholdKind.COUNT, count = 2)),
+            )
+        }
+        val (draft, placed) = circulation(CREDIT, motions = false, interested = listOf(director, colleague))
+        val item = placed.single().item
+        asUser(secretary.account) { votes.prepare(draft.id, item, MotionInput(SECRET_MOTION, OutcomeKind.APPROVED, secret = true)) }
+
+        val sent = circulate(row(draft.id))
+        assertThat(sent).hasStatusOk()
+        val warnings = sent.json()["warnings"]
+        assertThat(warnings.size()).isEqualTo(1)
+        assertThat(warnings[0]["itemId"].asString() to warnings[0]["code"].asString()).isEqualTo(item.toString() to "FEW_VOTERS")
+    }
+
+    private fun validUntil(day: LocalDate) = MotionInput(SECRET_MOTION, OutcomeKind.APPROVED, validUntil = day)
+
+    private fun today(): LocalDate = LocalDate.now(ZoneId.of(DHAKA))
+
+    private fun ballotsOn(voteId: UUID) = transactions.readInTenant(tenant.id) { ballotStore.ofVote(voteId) }
+
+    /** [meetingId]'s start moved by [by], as the table's owner (no app path moves a circulation once it is out). */
+    private fun moveStart(
+        meetingId: UUID,
+        by: Duration,
+    ) = DriverManager.getConnection(TestDatabase.jdbcUrl, "memo_migrator", TestDatabase.migratorPassword).use { conn ->
+        conn.autoCommit = false
+        conn.prepareStatement("select set_config('app.tenant_id', ?, true)").use {
+            it.setString(1, tenant.id.toString())
+            it.execute()
+        }
+        val moved =
+            conn.prepareStatement("update meeting set starts_at = starts_at + make_interval(secs => ?) where id = ?").use {
+                it.setLong(1, by.seconds)
+                it.setObject(2, meetingId)
+                it.executeUpdate()
+            }
+        check(moved == 1) { "no meeting moved" }
+        conn.commit()
+    }
+
     private fun voteOn(
         c: MeetingRow,
         item: UUID,
@@ -245,6 +434,7 @@ class CircularVotesIT : CirculationFixture() {
         }
 
     private companion object {
+        const val SECRET_MOTION = "That the credit facility be approved."
         const val CANARY = "CANARY acquisition of Beta Bank"
     }
 }

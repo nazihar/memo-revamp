@@ -1,5 +1,6 @@
 package com.memo.voting.internal
 
+import com.memo.common.tenant.TenantDsl
 import com.memo.common.web.RefusedException
 import com.memo.common.web.refuseIf
 import com.memo.forum.Outcome
@@ -24,7 +25,10 @@ import com.memo.meeting.Meetings
 import com.memo.minutes.CircularDecision
 import com.memo.minutes.VoteDecisions
 import com.memo.voting.VoteCancelled
+import io.micrometer.core.instrument.MeterRegistry
+import org.slf4j.LoggerFactory
 import org.springframework.context.event.EventListener
+import org.springframework.dao.DataAccessException
 import org.springframework.stereotype.Service
 import java.time.Clock
 import java.time.Instant
@@ -59,6 +63,9 @@ class CircularVotes(
     private val alarm: BallotSealAlarm,
     private val audit: VoteAudit,
     private val notifier: VoteNotifier,
+    private val locks: VoteLocks,
+    private val tenantDsl: TenantDsl,
+    private val meters: MeterRegistry,
     private val clock: Clock,
 ) {
     /** A circulation went out (in its transaction, the meeting row locked): its motions open, or it is refused. */
@@ -78,19 +85,35 @@ class CircularVotes(
     }
 
     /**
-     * After a ballot on the circulation vote [voteId] (in the ballot's transaction, the meeting and vote rows locked): when
-     * every seat that may vote has voted, the vote closes at once. A secret ballot whose seals do not open stays open (the
-     * ballot stands) and raises the security event; the sweep tries again at the deadline.
+     * After a ballot on the circulation vote [voteId] (in the ballot's transaction, its submission, the meeting and vote rows
+     * locked), or after a recusal on its item (in the declaring transaction): when every seat that may vote has voted, the
+     * vote closes at once. The close never takes the ballot (or the declaration) down with it: it runs to a savepoint, and
+     * when it fails (seals that do not open, or a decision the minutes refuse) its statements are rolled back, the vote
+     * stays open with every ballot, and the failure is raised (the seals' security event, or an error log line and the
+     * `memo.voting.circulation_close.failed` counter); the sweep tries again at the deadline. A database error is not
+     * caught: the transaction cannot go on.
      */
+    @Suppress("TooGenericExceptionCaught")
     fun afterBallot(voteId: UUID) {
         val vote = store.find(voteId)?.takeIf { it.state == VoteState.OPEN } ?: return
         val cast = ballots.ofVote(voteId)
         val electorate = voters.of(vote)
         if (!cast.map { it.seatMemberId }.toSet().containsAll(Eligibility.seatsInOffice(electorate))) return
+        val dsl = tenantDsl.current()
+        val savepoint = dsl.connectionResult { it.setSavepoint() }
         try {
             close(vote, electorate, cast)
-        } catch (broken: BallotSealBrokenException) {
-            alarm.raise(broken)
+            dsl.connection { it.releaseSavepoint(savepoint) }
+        } catch (database: DataAccessException) {
+            throw database
+        } catch (failure: RuntimeException) {
+            dsl.connection { it.rollback(savepoint) }
+            if (failure is BallotSealBrokenException) {
+                alarm.raise(failure)
+            } else {
+                log.error("Circulation vote {} could not close after its last ballot; it stays open for the sweep", voteId, failure)
+                meters.counter(CLOSE_FAILED_METRIC).increment()
+            }
         }
     }
 
@@ -103,7 +126,7 @@ class CircularVotes(
         now: Instant,
     ): Boolean {
         val seen = store.find(voteId) ?: return false
-        meetings.locked(seen.meetingId)
+        locks.meeting(seen.meetingId, listOf(seen.itemId))
         val vote =
             store.find(voteId, VoteLock.UPDATE)?.takeIf {
                 it.kind == VoteKind.CIRCULATION && it.state == VoteState.OPEN && it.deadlineAt?.isAfter(now) == false
@@ -123,6 +146,8 @@ class CircularVotes(
         refuseIf(prepared.isEmpty() || motionless.isNotEmpty(), "NO_MOTION") {
             "Write the motion of every item for decision before circulating: ${motionless.joinToString { it.number ?: it.title }}."
         }
+        // Its date became the day it goes out: a motion's validity written against the draft's is checked again (422).
+        requireNoProblems(prepared.mapNotNull { VoteRules.validity(it.motion.validUntil, date(meeting), "items/${it.itemId}/validUntil") })
         val at = now()
         val asked = mutableSetOf<UUID>()
         prepared.forEach { vote ->
@@ -164,7 +189,8 @@ class CircularVotes(
         val counts = secrets.counts(vote, cast)
         val rule = checkNotNull(vote.rule) { "an open vote has its rule" }
         val (tally, passed) = VoteOutcomes.circular(vote.form, rule, cast, counts, electorate, policy.voting.quorumOfVotes)
-        val result = VoteResult.of(passed.outcome, tally, actorOrNull(), now())
+        // The system closes it, whoever's ballot (or declaration, or the sweep) came last: never a voter's name.
+        val result = VoteResult.of(passed.outcome, tally, null, now())
         secrets.destroy(vote, counted = true)
         val decisionId =
             decides(vote, passed.outcome, policy.outcomes)?.let { kind ->
@@ -196,14 +222,17 @@ class CircularVotes(
 
     private fun now(): Instant = clock.instant().truncatedTo(ChronoUnit.MICROS)
 
-    private companion object {
-        val OPEN = listOf(VoteState.OPEN, VoteState.AWAITING_CASTING_VOTE)
+    companion object {
+        /** A circulation's vote whose close failed after its last ballot (it stays open for the sweep). */
+        const val CLOSE_FAILED_METRIC = "memo.voting.circulation_close.failed"
+        private val log = LoggerFactory.getLogger(CircularVotes::class.java)
+        private val OPEN = listOf(VoteState.OPEN, VoteState.AWAITING_CASTING_VOTE)
 
         /** A written consent: every eligible member consents (design §1.3); the quorum is checked beside it. */
-        val CONSENT = PassRule(threshold = PassThreshold(PassThresholdKind.UNANIMITY), base = PassBase.ELIGIBLE_IN_OFFICE)
+        private val CONSENT = PassRule(threshold = PassThreshold(PassThresholdKind.UNANIMITY), base = PassBase.ELIGIBLE_IN_OFFICE)
 
         /** An item a circulation asks a decision on: not a standing item, and not only for discussion or information. */
-        fun forDecision(item: AgendaItemRef): Boolean =
+        private fun forDecision(item: AgendaItemRef): Boolean =
             item.kind != AgendaItemKind.STANDING && (item.purpose == null || item.purpose == SubmissionPurpose.DECISION)
     }
 }

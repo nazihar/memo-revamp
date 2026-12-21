@@ -2460,7 +2460,7 @@
             "type" : "string"
           },
           "pad" : {
-            "description" : "Ignored: padding, so that every ballot body has the same length.",
+            "description" : "Padding, never stored, so that every ballot body has the same length. On a secret ballot the choice's name and the pad are 16 characters together (FOR with 13, AGAINST or ABSTAIN with 9), else 422 `pad` `SHAPE`; otherwise ignored.",
             "maxLength" : 16,
             "type" : [ "string", "null" ]
           }
@@ -7841,6 +7841,19 @@
         "required" : [ "itemId", "seq", "startedAt" ],
         "type" : "object"
       },
+      "ItemWarningResponse" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "itemId" ],
+        "type" : "object"
+      },
       "JsonNode" : {
         "properties" : {
           "array" : {
@@ -8949,6 +8962,12 @@
           "version" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "warnings" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ItemWarningResponse"
+            },
+            "type" : [ "array", "null" ]
           }
         },
         "required" : [ "canManage", "classificationId", "endsAt", "forumCode", "forumId", "forumName", "guests", "id", "kind", "localEndsAt", "localStartsAt", "mode", "relation", "startsAt", "status", "timeZone", "typeVersion", "version" ],
@@ -28467,11 +28486,14 @@
             },
             "description" : "The event stream"
           },
+          "403" : {
+            "description" : "Opened from another site (`Sec-Fetch-Site` other than same-origin): only this site's pages open it"
+          },
           "404" : {
             "description" : "Live updates are switched off on this server (poll instead), or the meeting is not one the viewer sees"
           },
           "406" : {
-            "description" : "The request does not accept text/event-stream"
+            "description" : "The request's Accept does not name text/event-stream itself (no wildcard)"
           },
           "429" : {
             "description" : "Too many streams opened (30 a minute); see Retry-After"
@@ -30744,6 +30766,7 @@
     },
     "/api/v1/meetings/{meetingId}/circulate" : {
       "post" : {
+        "description" : "Opens a vote on each motion prepared on it. The answer's `warnings` lists, per item, `FEW_VOTERS` where fewer than three may vote on a secret ballot (its counts may tell each choice), as opening such a vote in a meeting warns.",
         "operationId" : "circulateMeeting",
         "parameters" : [ {
           "in" : "path",

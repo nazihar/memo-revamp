@@ -62,6 +62,7 @@ Chosen options A1, B3 and C1.
   - `base` B: VOTES_CAST, ELIGIBLE_PRESENT or ELIGIBLE_IN_OFFICE;
   - `abstentionsInBase` (default false);
   - `tie`: NOT_CARRIED (default) or CHAIR_CASTING.
+  - A **tie** is a result not carried with as many FOR as AGAINST (at least one), and one vote short of the votes needed (FOR + 1 ≥ needed), so that one casting vote can decide it; FOR then carries. Equal votes that one more FOR could not carry (two thirds of a base with many abstaining, say) are not a tie: the vote closes NOT_CARRIED. (Amended in the review of PR #407.)
 - **Carried** when FOR ≥ max(1, needed(B)). B = 0 is never carried.
 - **The eligible base at close** is the eligible seats at close plus every seat that voted.
 - **Circulars** add a `quorumOfVotes` (ballots returned, abstentions included, against the eligible in office). If it is not met, the result is NO_QUORUM.

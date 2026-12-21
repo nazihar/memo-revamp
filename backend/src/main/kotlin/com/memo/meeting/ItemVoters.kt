@@ -153,6 +153,12 @@ interface ItemVotes {
 
     /** The items of [meetingId] with a vote open or waiting for the chair's casting vote. */
     fun openIn(meetingId: UUID): Set<UUID>
+
+    /**
+     * The items of the circulation [meetingId] whose open secret ballot fewer than three may vote on (threat I5): its
+     * circulate answer warns `FEW_VOTERS` on each, as opening such a vote in a meeting does.
+     */
+    fun fewVoters(meetingId: UUID): Set<UUID> = emptySet()
 }
 
 /** No item has a vote: the rule before E05. Not a bean; the meeting module falls back on it when no module provides one. */

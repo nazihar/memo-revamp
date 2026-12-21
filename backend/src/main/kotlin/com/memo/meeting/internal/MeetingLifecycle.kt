@@ -189,7 +189,10 @@ class MeetingLifecycle(
         id: UUID,
         version: Long,
     ): MeetingRow {
-        val before = guard.requireManaged(id)
+        guard.requireManaged(id)
+        // Its row first, as opening or preparing a vote takes it (Phase 5 E05, review of PR #407): a vote opened meanwhile
+        // is seen here, and one opened after reads the meeting held.
+        val before = store.lock(id) ?: throw MeetingNotFoundException()
         // Phase 5 E05 (the lead's decision on T3): a vote still open, or waiting for the chair's casting vote, is closed or
         // cancelled first, as a decision by hand is refused while it is open.
         refuseIf(votes.getIfAvailable { NoItemVotes }.openIn(id).isNotEmpty(), "VOTE_OPEN") {

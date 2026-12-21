@@ -128,6 +128,9 @@ abstract class VotingFixture : DecisionFixture() {
             }
         }
 
+    /** A secret ballot's pad: the choice and it 16 characters together, one body length whatever the choice (SR6). */
+    fun secretPad(choice: BallotChoice): String = "#".repeat(BallotRequest.SECRET_BODY - choice.name.length)
+
     /** [block] with [account] signed in, their password proven [proven] ago (not signed in when null). */
     fun <T> signedIn(
         account: UserAccount,

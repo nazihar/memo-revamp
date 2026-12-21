@@ -99,10 +99,7 @@ object VoteRules {
                 FieldProblem("motionText", "LENGTH", "At most $MAX_TEXT characters.").takeIf { text != null && text.length > MAX_TEXT },
                 FieldProblem("motionText", "TEXT_REQUIRED", "Write the motion as it will be minuted.")
                     .takeIf { text == null && (outcome?.resolution == true || rejects(input, outcomes)) },
-                FieldProblem("validUntil", "RANGE", "Not before the meeting's date.").takeIf {
-                    input.validUntil?.isBefore(meetingDate) ==
-                        true
-                },
+                validity(input.validUntil, meetingDate),
                 FieldProblem("notCarried", "OUTCOME_NOT_OFFERED", "This committee does not record rejections.")
                     .takeIf { input.notCarried == NotCarried.REJECT && outcomes.none { it.kind == OutcomeKind.REJECTED } },
                 FieldProblem("secret", "SECRET_NOT_ALLOWED", "This committee does not vote by secret ballot.")
@@ -111,6 +108,17 @@ object VoteRules {
         if (outcome == null || problems.isNotEmpty()) return null to problems
         return Motion(text, outcome.kind, conditions, input.validUntil, input.notCarried, input.secret) to emptyList()
     }
+
+    /**
+     * A motion's validity is not before the meeting's date (422 [field] `RANGE`): checked when it is written, and again when
+     * it opens or its circulation goes out, since the meeting may have moved (or a draft circulation's date became the day
+     * it is sent) and the decision it writes is checked against that date.
+     */
+    fun validity(
+        validUntil: LocalDate?,
+        meetingDate: LocalDate,
+        field: String = "validUntil",
+    ): FieldProblem? = FieldProblem(field, "RANGE", "Not before the meeting's date.").takeIf { validUntil?.isBefore(meetingDate) == true }
 
     /** T4: a motion that writes REJECTED when not carried, where the type numbers rejections, needs its wording too. */
     private fun rejects(

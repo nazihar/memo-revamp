@@ -297,12 +297,18 @@ class MeetingCalls(
     private val access: MeetingAccess,
     private val transactions: TenantTransactions,
 ) {
-    /** Runs [change] and answers the meeting with its new version as the ETag. */
-    fun changed(change: () -> MeetingRow): ResponseEntity<MeetingResponse> {
+    /**
+     * Runs [change] and answers the meeting with its new version as the ETag, with the [warnings] read after it in the same
+     * transaction (circulating: Phase 5 E05).
+     */
+    fun changed(
+        warnings: (MeetingRow) -> List<ItemWarningResponse>? = { null },
+        change: () -> MeetingRow,
+    ): ResponseEntity<MeetingResponse> {
         val meeting =
             write {
                 val row = change()
-                reads.detail(row, access.relation(row) ?: MeetingRelation.OFFICER)
+                reads.detail(row, access.relation(row) ?: MeetingRelation.OFFICER).copy(warnings = warnings(row))
             }
         return ResponseEntity.ok().eTag(etagOf(meeting.version)).body(meeting)
     }

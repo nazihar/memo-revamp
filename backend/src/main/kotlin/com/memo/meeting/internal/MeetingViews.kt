@@ -69,6 +69,17 @@ data class MeetingResponse(
     val invitation: MeetingInvitationSummaryResponse? = null,
     /** A circulation's form (Phase 5 E05); null for a meeting. A circulation runs from [startsAt] to its deadline, [endsAt]. */
     val form: CirculationForm? = null,
+    /**
+     * What sending a circulation out warns about, per item (Phase 5 E05): `FEW_VOTERS` for a secret ballot fewer than three
+     * may vote on (its counts may tell each choice). Null on every other answer.
+     */
+    val warnings: List<ItemWarningResponse>? = null,
+)
+
+/** A warning on one item of the meeting: its [code] (`FEW_VOTERS`). */
+data class ItemWarningResponse(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val itemId: UUID,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val code: String,
 )
 
 /** When a meeting's invitations went out, for its officers (flow W1: "Invitations sent 12 Nov · last update 3 Dec"). */

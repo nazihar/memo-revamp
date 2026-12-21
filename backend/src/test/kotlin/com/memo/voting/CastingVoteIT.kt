@@ -35,12 +35,13 @@ import java.util.UUID
 class CastingVoteIT : VotingFixture() {
     override fun label() = "casting-vote"
 
-    // The type also allows the quorum override: with the chair recused, the item is not quorate here.
+    // The type also allows the quorum override: with the chair recused, the item is not quorate here. Abstentions count in
+    // the base, so equal votes with many abstaining fall more than one vote short (no tie: review of PR #407, CR2).
     @BeforeEach
     fun chairCasts() =
         publishType {
             it.copy(
-                voting = it.voting.copy(meeting = PassRule(tie = TieRule.CHAIR_CASTING)),
+                voting = it.voting.copy(meeting = PassRule(abstentionsInBase = true, tie = TieRule.CHAIR_CASTING)),
                 meetings = it.meetings.copy(quorumOverride = QuorumOverride.WITH_REASON),
             )
         }
@@ -145,5 +146,21 @@ class CastingVoteIT : VotingFixture() {
         assertThat(closed.state to closed.result?.outcome).isEqualTo(VoteState.CLOSED to PassOutcome.NOT_CARRIED)
         assertThat(closed.result?.tie).isTrue()
         assertThat(checkNotNull(decisionOn(d.credit)).entry.let { it.outcomeKind to it.casting }).isEqualTo(OutcomeKind.REJECTED to null)
+    }
+
+    @Test
+    fun `equal votes one casting vote could not carry close not carried at once, without asking the chair`() {
+        val d =
+            deciding { meeting, items -> declareOn(meeting, items.getValue(CREDIT), director) }
+                .also { arrive(it.meeting, voting) }
+        val vote = opened(d.meeting.id, d.credit)
+        // 1-1 with four abstaining: six in the base, four needed; the chair's vote would make two.
+        val choices = listOf(BallotChoice.FOR, BallotChoice.AGAINST) + List(4) { BallotChoice.ABSTAIN }
+        castAll(vote.id, voting - director, choices)
+        val closed = closeVote(vote.id)
+        assertThat(closed.state to closed.result?.outcome).isEqualTo(VoteState.CLOSED to PassOutcome.NOT_CARRIED)
+        assertThat(closed.result?.let { listOf(it.base, it.needed) }).containsExactly(6, 4)
+        assertThat(closed.result?.tie).isFalse()
+        assertThat(voteAs(chair, vote.id).me.casting).isFalse()
     }
 }

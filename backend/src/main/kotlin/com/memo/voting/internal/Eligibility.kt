@@ -94,4 +94,15 @@ object Eligibility {
         electorate: ItemElectorate,
         voted: Set<UUID>,
     ): Set<UUID> = (if (base == PassBase.ELIGIBLE_IN_OFFICE) seatsInOffice(electorate) else seatsNow(electorate)) + voted
+
+    /**
+     * Threat I5: a secret ballot that fewer than [SECRET_FEWEST] seats may vote on opens with the warning `FEW_VOTERS` (its
+     * counts may tell each choice); a meeting's when it opens, a circulation's when it is circulated.
+     */
+    fun fewForSecret(
+        motion: Motion,
+        seats: Int,
+    ): Boolean = motion.secret && seats < SECRET_FEWEST
+
+    const val SECRET_FEWEST = 3
 }

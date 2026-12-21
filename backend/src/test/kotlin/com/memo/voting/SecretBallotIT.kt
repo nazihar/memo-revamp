@@ -75,12 +75,20 @@ class SecretBallotIT : VotingFixture() {
         val vote = opened(d.meeting.id, d.credit, secretMotion())
         assertThat(vote.key).isNotNull()
         val key = UUID.randomUUID().toString()
-        val first = castApi(others[0], vote.id, BallotChoice.AGAINST, key)
+        // The body has one shape whatever the choice (review of PR #407, SR6): the choice and the pad, 16 characters together.
+        assertThat(answer { castApi(others[0], vote.id, BallotChoice.AGAINST, UUID.randomUUID().toString()) }).isEqualTo("422 pad:SHAPE")
+        val wrong = secretPad(BallotChoice.AGAINST)
+        assertThat(answer { castApi(others[0], vote.id, BallotChoice.FOR, UUID.randomUUID().toString(), pad = wrong) })
+            .isEqualTo("422 pad:SHAPE")
+        assertThat(ballotsOn(vote.id)).isEmpty()
+        val first = castApi(others[0], vote.id, BallotChoice.AGAINST, key, pad = secretPad(BallotChoice.AGAINST))
         assertThat(first.cast to first.choice).isEqualTo(true to null)
         // The same key replays "cast" whatever the body says: the key row knows no choice to compare.
-        assertThat(castApi(others[0], vote.id, BallotChoice.FOR, key)).isEqualTo(first)
-        assertThat(answer { castApi(others[0], vote.id, BallotChoice.FOR, UUID.randomUUID().toString()) }).isEqualTo("409 ALREADY_VOTED")
-        // The pad that gives every body one length: at most 16 characters, ignored.
+        assertThat(castApi(others[0], vote.id, BallotChoice.FOR, key, pad = secretPad(BallotChoice.FOR))).isEqualTo(first)
+        assertThat(
+            answer { castApi(others[0], vote.id, BallotChoice.FOR, UUID.randomUUID().toString(), pad = secretPad(BallotChoice.FOR)) },
+        ).isEqualTo("409 ALREADY_VOTED")
+        // The pad: at most 16 characters.
         assertThat(answer { castApi(chair, vote.id, BallotChoice.FOR, UUID.randomUUID().toString(), pad = "x".repeat(17)) })
             .isEqualTo("422 pad:LENGTH")
         castAll(vote.id, listOf(chair, director2), listOf(BallotChoice.FOR, BallotChoice.ABSTAIN))

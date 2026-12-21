@@ -62,8 +62,11 @@ internal class LiveHub(
      * [sessionAlive] is asked once more right after the stream is registered under its session (E07 T4): a session that
      * ended between the caller's read and the registration sent its `session.ended` before the hub could route it here,
      * so the stream says `bye SESSION_ENDED` at once instead of living out its lifetime. A session that ends after this
-     * check finds the stream registered.
+     * check finds the stream registered; a check that throws counts as an ended session. Once registered, the stream holds
+     * a slot until its writer ends; if the opening write throws more than an [IOException], the slot is freed here and the
+     * failure goes on to the caller.
      */
+    @Suppress("TooGenericExceptionCaught")
     fun open(
         owner: LiveOwner,
         topics: List<LiveTopic>,
@@ -82,11 +85,19 @@ internal class LiveHub(
                 throw it
             }
         registry.add(stream, properties.maxStreamsPerUser).forEach { it.close(ByeReason.REPLACED, jitter.soonRetryMs()) }
-        if (session != null && !sessionAlive()) stream.close(ByeReason.SESSION_ENDED, jitter.soonRetryMs())
+        // From here the stream holds a slot: it is either handed to its writer, which always frees it, or freed here.
         try {
+            // A check that fails (the database away) counts as an ended session: the stream says bye and the client re-checks.
+            if (session != null && !runCatching(sessionAlive).getOrDefault(false)) {
+                stream.close(ByeReason.SESSION_ENDED, jitter.soonRetryMs())
+            }
             stream.open(properties.lifetime.toMillis(), jitter.reconnectMs())
         } catch (_: IOException) {
             stream.abandon()
+        } catch (failure: Exception) {
+            stream.abandon()
+            finished(stream, LiveStream.GONE)
+            throw failure
         }
         metrics.opened.increment()
         log
@@ -95,7 +106,19 @@ internal class LiveHub(
             .addKeyValue("user.id", owner.userId)
             .addKeyValue("live.stream", stream.id)
             .log("Live stream opened")
-        Thread.ofVirtual().name("live-${stream.id}").start { finished(stream, stream.run()) }
+        Thread.ofVirtual().name("live-${stream.id}").start {
+            // Whatever ends the writer (a bye, a gone client, a sink throwing more than an IOException), it frees the slot.
+            val cause =
+                runCatching { stream.run() }.getOrElse { failure ->
+                    log
+                        .atDebug()
+                        .addKeyValue("live.stream", stream.id)
+                        .setCause(failure)
+                        .log("Live stream failed")
+                    LiveStream.GONE
+                }
+            finished(stream, cause)
+        }
         return stream
     }
 

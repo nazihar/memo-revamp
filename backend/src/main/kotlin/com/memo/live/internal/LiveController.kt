@@ -78,7 +78,11 @@ internal class LiveController(
                 responseCode = "404",
                 description = "Live updates are switched off on this server (poll instead), or the meeting is not one the viewer sees",
             ),
-            ApiResponse(responseCode = "406", description = "The request does not accept text/event-stream"),
+            ApiResponse(
+                responseCode = "403",
+                description = "Opened from another site (`Sec-Fetch-Site` other than same-origin): only this site's pages open it",
+            ),
+            ApiResponse(responseCode = "406", description = "The request's Accept does not name text/event-stream itself (no wildcard)"),
             ApiResponse(responseCode = "429", description = "Too many streams opened (30 a minute); see Retry-After"),
             ApiResponse(responseCode = "503", description = "This server holds all the streams it can; see Retry-After"),
         ],
@@ -98,7 +102,7 @@ internal class LiveController(
         val user = (ActorContext.current().actor as? Actor.User)?.userId ?: error("signed-in user expected")
         // The meeting's 404 first, so a JSON client (the authorisation matrix) learns what a browser would.
         val granted = topics.of(user, meeting)
-        if (!acceptsEventStream(request.getHeader(HttpHeaders.ACCEPT))) throw LiveNotAcceptableException()
+        requireStreamRequest(request)
         limiter.consume(RateLimit.LIVE_OPEN_PER_USER, "$tenant:$user")
         // The session once more after the stream is registered: one that ended meanwhile closes it at once (E07 T4).
         hub.open(LiveOwner(tenant, user), granted, session(request), { sessions.current(request) != null }) {
@@ -108,6 +112,15 @@ internal class LiveController(
             response.setHeader("X-Accel-Buffering", "no")
             ServletLiveSink(request.startAsync(request, response).apply { timeout = hub.asyncTimeoutMs })
         }
+    }
+
+    /**
+     * 406 unless the client asks for an event stream by name; 403 when another site opened it: a top-level navigation from
+     * another site carries the cookie (SameSite=Lax), so only this site's own fetch opens a stream.
+     */
+    private fun requireStreamRequest(request: HttpServletRequest) {
+        if (!acceptsEventStream(request.getHeader(HttpHeaders.ACCEPT))) throw LiveNotAcceptableException()
+        if (!sameOrigin(request.getHeader(SEC_FETCH_SITE))) throw LiveCrossSiteException()
     }
 
     /** The session's key, so the stream closes when the session ends on any node (E07 T3); ended meanwhile: 401. */
@@ -120,10 +133,20 @@ internal class LiveController(
         const val TEXT_EVENT_STREAM = "text/event-stream"
         private val EVENT_STREAM = MediaType.TEXT_EVENT_STREAM
 
-        /** No `Accept` is anything; otherwise one of its types must include `text/event-stream` (EventSource sends exactly that). */
+        const val SEC_FETCH_SITE = "Sec-Fetch-Site"
+
+        /**
+         * One of the `Accept` types is `text/event-stream` itself, not refused (q > 0): the app's client and EventSource send
+         * exactly that. No `Accept`, or only a wildcard (all types, or all text, as a browser's navigation sends), is not enough.
+         */
         internal fun acceptsEventStream(accept: String?): Boolean =
-            accept.isNullOrBlank() ||
-                runCatching { MediaType.parseMediaTypes(accept).any { it.includes(EVENT_STREAM) } }.getOrDefault(false)
+            !accept.isNullOrBlank() &&
+                runCatching {
+                    MediaType.parseMediaTypes(accept).any { it.equalsTypeAndSubtype(EVENT_STREAM) && it.qualityValue > 0.0 }
+                }.getOrDefault(false)
+
+        /** No `Sec-Fetch-Site` (an older browser, a script) or `same-origin`; `same-site`, `cross-site` and `none` are refused. */
+        internal fun sameOrigin(site: String?): Boolean = site == null || site.equals("same-origin", ignoreCase = true)
     }
 }
 
@@ -176,6 +199,9 @@ internal class LiveSessionEndedException : RuntimeException("session ended")
 /** A request that does not take an event stream (a JSON client): refused before the stream opens. */
 internal class LiveNotAcceptableException : RuntimeException("not an event-stream request")
 
+/** A stream asked for from another site, or by typing its address (`Sec-Fetch-Site`): 403. */
+internal class LiveCrossSiteException : RuntimeException("live stream from another site")
+
 /** The live endpoint's own refusals; the open rate is the common 429 (ADR-0025). */
 @RestControllerAdvice(basePackageClasses = [LiveController::class])
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -197,6 +223,12 @@ internal class LiveProblems {
         ResponseEntity
             .status(HttpStatus.NOT_ACCEPTABLE)
             .body(ProblemDetail.forStatusAndDetail(HttpStatus.NOT_ACCEPTABLE, "This is an event stream: accept text/event-stream."))
+
+    @ExceptionHandler(LiveCrossSiteException::class)
+    fun crossSite(): ResponseEntity<ProblemDetail> =
+        ResponseEntity
+            .status(HttpStatus.FORBIDDEN)
+            .body(ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Live updates are opened by this site's own pages."))
 
     @ExceptionHandler(LiveFullException::class)
     fun full(ex: LiveFullException): ResponseEntity<ProblemDetail> =

@@ -61,7 +61,8 @@ class CircularReminders(
 
     /**
      * "Remind now" on the circulation [meetingId]: 404 unseen, 403 for anyone who does not run it, 409 `NOT_CIRCULATION`,
-     * 409 `WRONG_STATE` unless it is out, 409 `REMINDED_RECENTLY` within an hour of the last one.
+     * 409 `WRONG_STATE` unless it is out, 409 `REMINDED_RECENTLY` within an hour of the last one. The votes on items the
+     * secretary is recused from are left out: nobody is reminded of them by this one, nor counted in the answer.
      */
     fun nudge(meetingId: UUID): Nudged {
         val view = viewers.of(meetingId)
@@ -69,7 +70,8 @@ class CircularReminders(
         val meeting = checkNotNull(meetings.locked(meetingId)) { "meeting $meetingId" }
         refuseIf(meeting.kind != MeetingKind.CIRCULATION, "NOT_CIRCULATION") { "Only a circulation's voters are reminded." }
         refuseIf(meeting.status != MeetingStatus.SCHEDULED, "WRONG_STATE") { "The circulation is not out for votes." }
-        val open = store.ofMeetings(listOf(meetingId), listOf(VoteState.OPEN))
+        // A secretary recused from an item learns nothing of its vote (threat I7): not even how many it would remind.
+        val open = store.ofMeetings(listOf(meetingId), listOf(VoteState.OPEN)).filter { it.itemId !in view.recused }
         val at = now()
         val last = circulation.lastNudge(open.map { it.id })
         refuseIf(last != null && last.plus(NUDGE_EVERY).isAfter(at), "REMINDED_RECENTLY") {

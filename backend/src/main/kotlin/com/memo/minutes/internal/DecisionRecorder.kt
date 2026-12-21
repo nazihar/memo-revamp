@@ -77,7 +77,6 @@ class DecisionRecorder(
         version: Long?,
     ): CurrentDecision {
         val scene = scene(meetingId, itemId)
-        requireNoOpenVote(listOf(itemId))
         val existing = store.lock(itemId)
         val current = existing?.let { reads.current(itemId) }
         if (existing != null) {
@@ -90,6 +89,8 @@ class DecisionRecorder(
         // marked as held meanwhile numbers and releases this decision at once; the snapshot takes the same lock).
         release.lockSubmissions(listOfNotNull(scene.submissionId))
         val status = meetings.locked(meetingId)?.status ?: scene.view.meeting.status
+        // E05: read under the meeting row, which opening a vote takes first: a vote opened meanwhile is seen, or waits.
+        requireNoOpenVote(listOf(itemId))
         val sendBack = DecisionRules.window(status, stages.stage(meetingId), existing, input.returnMinutesToDraft)
         val now = clock.instant().truncatedTo(ChronoUnit.MICROS)
         val (content, contentProblems) = DecisionChecks.content(input, scene.outcomes, scene.view.meeting.date())

@@ -759,7 +759,7 @@ export type AwaitingChairResponse = {
 export type BallotRequest = {
     choice: 'FOR' | 'AGAINST' | 'ABSTAIN';
     /**
-     * Ignored: padding, so that every ballot body has the same length.
+     * Padding, never stored, so that every ballot body has the same length. On a secret ballot the choice's name and the pad are 16 characters together (FOR with 13, AGAINST or ABSTAIN with 9), else 422 `pad` `SHAPE`; otherwise ignored.
      */
     pad?: string | null;
 };
@@ -2528,6 +2528,11 @@ export type ItemProgressResponse = {
     startedAt: string;
 };
 
+export type ItemWarningResponse = {
+    code: string;
+    itemId: string;
+};
+
 export type JsonNode = {
     array?: boolean;
     bigDecimal?: boolean;
@@ -2890,6 +2895,7 @@ export type MeetingResponse = {
     title?: string | null;
     typeVersion: number;
     version: number;
+    warnings?: Array<ItemWarningResponse> | null;
 };
 
 export type MeetingRsvpResponse = {
@@ -11203,11 +11209,15 @@ export type OpenLiveStreamData = {
 
 export type OpenLiveStreamErrors = {
     /**
+     * Opened from another site (`Sec-Fetch-Site` other than same-origin): only this site's pages open it
+     */
+    403: unknown;
+    /**
      * Live updates are switched off on this server (poll instead), or the meeting is not one the viewer sees
      */
     404: unknown;
     /**
-     * The request does not accept text/event-stream
+     * The request's Accept does not name text/event-stream itself (no wildcard)
      */
     406: unknown;
     /**

@@ -343,13 +343,23 @@ describe('reconnecting', () => {
     expect(register).toHaveBeenCalledTimes(1)
   })
 
-  it('does not read again on the first hello what the page has just read', async () => {
+  it('reads again on the first hello what was answered before it, even after the request went out', async () => {
+    start()
+    await tick(100)
+    // Read while the stream was being registered: a hint for a change made then is lost.
     const register = mounted(attendance('m1'))
-    await tick()
+    await tick(100)
     register.mockClear()
-    await live()
+    last().stream().hello()
     await tick()
+    expect(state()).toBe('live')
+    expect(register).toHaveBeenCalledTimes(1)
+    // Read after the hello: the stream carries its hints, so nothing is read again.
+    register.mockClear()
+    const later = mounted(getMyUnreadCountQueryKey())
+    await tick(DEBOUNCE_MS)
     expect(register).not.toHaveBeenCalled()
+    expect(later).toHaveBeenCalledTimes(1)
   })
 
   it('backs off after a failure: 0.5–1 s, then 1–2 s, jittered', async () => {

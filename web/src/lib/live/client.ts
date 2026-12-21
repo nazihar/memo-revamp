@@ -26,8 +26,6 @@ export const LIVE_TIMING = {
   /** `Retry-After` when a 429 or 503 has none, and the most of it honoured. */
   retryAfterDefaultMs: 10_000,
   retryAfterMaxMs: 600_000,
-  /** The first `hello` re-reads only answers older than this before the stream opened: the page has just read the rest. */
-  firstGraceMs: 5_000,
 } as const
 
 export const LIVE_PATH = '/api/v1/live'
@@ -76,8 +74,8 @@ interface Bye {
  * `EventSource`, which hides the answer's status and headers: the client must tell a switched-off channel (404, poll
  * until a reload) from a busy node (503 or 429, wait `Retry-After`) and from an ended session (401, signed out).
  *
- * - `connecting` → `live` on `hello`; the live queries answered before the stream opened are read again then, since
- *   hints sent meanwhile were lost (the safety refetch of a reconnect).
+ * - `connecting` → `live` on `hello`; the live queries answered before it are read again then, since hints sent before
+ *   the stream was registered were lost (the safety refetch of every connect, the first included).
  * - `live` → `connecting` on `bye` (after its `retryMs`; `REPLACED`, a tab beyond the user's streams, polls instead) or a
  *   failure (a jittered back-off); → `polling` after [LIVE_TIMING.silenceMs] without an event.
  * - `connecting` → `polling` with no `hello` within [LIVE_TIMING.helloMs] or after three failures in two minutes; live
@@ -98,7 +96,6 @@ export class LiveClient {
   private streamMeeting: string | undefined
   private attempt: AbortController | undefined
   private failures: number[] = []
-  private helloed = false
   private silenceMs: number = LIVE_TIMING.silenceMs
   private liveOff = false
   private refusedMeeting: string | undefined
@@ -176,27 +173,26 @@ export class LiveClient {
     this.topics = []
     this.streamMeeting = undefined
     this.set('connecting')
-    const openedAt = Date.now()
     this.helloTimer = setTimeout(() => {
       this.poll()
     }, LIVE_TIMING.helloMs)
     const url = new URL(LIVE_PATH, window.location.href)
     if (meeting) url.searchParams.set('meeting', meeting)
     this.transport(url.toString(), attempt.signal).then(
-      (response) => this.answered(response, attempt, meeting, openedAt),
+      (response) => this.answered(response, attempt, meeting),
       () => {
         if (this.attempt === attempt) this.failed()
       },
     )
   }
 
-  private async answered(response: Response, attempt: AbortController, meeting: string | undefined, openedAt: number) {
+  private async answered(response: Response, attempt: AbortController, meeting: string | undefined) {
     if (this.attempt !== attempt) {
       void response.body?.cancel().catch(() => undefined)
       return
     }
     if (response.ok && response.body && eventStream(response)) {
-      await this.read(response.body, attempt, meeting, openedAt)
+      await this.read(response.body, attempt, meeting)
       return
     }
     if (response.status === 401) {
@@ -224,12 +220,7 @@ export class LiveClient {
     }
   }
 
-  private async read(
-    body: ReadableStream<Uint8Array>,
-    attempt: AbortController,
-    meeting: string | undefined,
-    openedAt: number,
-  ) {
+  private async read(body: ReadableStream<Uint8Array>, attempt: AbortController, meeting: string | undefined) {
     const reader = body.getReader()
     const decoder = new TextDecoder()
     const parser = new SseParser()
@@ -244,7 +235,7 @@ export class LiveClient {
         }
         for (const event of parser.push(decoder.decode(value, { stream: true }))) {
           if (this.attempt !== attempt) break
-          this.event(event, meeting, openedAt)
+          this.event(event, meeting)
         }
       }
     } catch {
@@ -254,14 +245,14 @@ export class LiveClient {
     }
   }
 
-  private event({ event, data }: SseEvent, meeting: string | undefined, openedAt: number) {
+  private event({ event, data }: SseEvent, meeting: string | undefined) {
     clearTimeout(this.silenceTimer)
     this.silenceTimer = setTimeout(() => {
       this.poll()
     }, this.silenceMs)
     switch (event) {
       case 'hello':
-        this.hello(parse(data), meeting, openedAt)
+        this.hello(parse(data), meeting)
         return
       case 'heartbeat':
         return
@@ -279,7 +270,7 @@ export class LiveClient {
     }
   }
 
-  private hello(hello: Hello | undefined, meeting: string | undefined, openedAt: number) {
+  private hello(hello: Hello | undefined, meeting: string | undefined) {
     clearTimeout(this.helloTimer)
     const topics = Array.isArray(hello?.topics) ? hello.topics.filter((t): t is string => typeof t === 'string') : []
     const beat = typeof hello?.heartbeatMs === 'number' ? hello.heartbeatMs : 0
@@ -292,9 +283,9 @@ export class LiveClient {
     this.streamMeeting = meeting && topics.includes('meeting') ? meeting : undefined
     this.pollUntil = 0
     this.set('live')
-    // Hints sent before this stream was registered are lost: read again what was answered before it opened.
-    this.hints.resync(this.helloed ? openedAt : openedAt - LIVE_TIMING.firstGraceMs)
-    this.helloed = true
+    // Hints sent before this stream was registered are lost, on the first connect too (a change made while the page
+    // loaded): read again every answer older than this hello, which comes once the server has registered the stream.
+    this.hints.resync(Date.now())
   }
 
   private bye(bye: Bye | undefined) {

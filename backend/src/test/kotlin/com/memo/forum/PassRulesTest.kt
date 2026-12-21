@@ -146,6 +146,23 @@ class PassRulesTest {
     }
 
     @Test
+    fun `equal votes that one casting vote could not carry are not a tie`() {
+        // A majority of nine present needs five: 2-2 with five abstaining is two short.
+        val present = PassRules.evaluate(rule(base = PassBase.ELIGIBLE_PRESENT), tally(2, 2, 5), 9)
+        assertThat(present.needed).isEqualTo(5)
+        assertThat(present.tie).isFalse()
+        assertThat(present.reasons).containsExactly(PassReason.BELOW_NEEDED)
+        // Two thirds with the abstentions in the base: 3-3-3 needs six.
+        val twoThirds = PassRules.evaluate(rule(PassThresholdKind.TWO_THIRDS, abstentions = true), tally(3, 3, 3), 9)
+        assertThat(twoThirds.needed).isEqualTo(6)
+        assertThat(twoThirds.tie).isFalse()
+        // Two thirds of the votes cast, 3-3: four needed, one short; the chair's vote decides it.
+        val cast = PassRules.evaluate(rule(PassThresholdKind.TWO_THIRDS), tally(3, 3, 0), 6)
+        assertThat(cast.needed).isEqualTo(4)
+        assertThat(cast.tie).isTrue()
+    }
+
+    @Test
     fun `a circulation short of its quorum of votes has no quorum whatever the votes`() {
         val circular = rule(base = PassBase.ELIGIBLE_IN_OFFICE)
         val majority = QuorumOfVotes()

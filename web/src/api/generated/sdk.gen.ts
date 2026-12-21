@@ -2545,6 +2545,8 @@ export const cancelMeeting = <ThrowOnError extends boolean = false>(options: Opt
 
 /**
  * Send a circulation out: its papers published and numbered, its members asked to declare their interests
+ *
+ * Opens a vote on each motion prepared on it. The answer's `warnings` lists, per item, `FEW_VOTERS` where fewer than three may vote on a secret ballot (its counts may tell each choice), as opening such a vote in a meeting warns.
  */
 export const circulateMeeting = <ThrowOnError extends boolean = false>(options: Options<CirculateMeetingData, ThrowOnError>): RequestResult<CirculateMeetingResponses, unknown, ThrowOnError> => (options.client ?? client).post<CirculateMeetingResponses, unknown, ThrowOnError>({
     url: '/api/v1/meetings/{meetingId}/circulate',

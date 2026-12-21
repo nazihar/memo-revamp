@@ -1,5 +1,6 @@
 package com.memo.voting.internal
 
+import com.memo.meeting.ItemVoters
 import com.memo.meeting.ItemVotes
 import com.memo.minutes.OpenVotes
 import org.springframework.stereotype.Component
@@ -21,10 +22,23 @@ class StoredOpenVotes(
 @Component
 class StoredItemVotes(
     private val store: VoteStore,
+    private val voters: ItemVoters,
 ) : ItemVotes {
     override fun activeOn(itemIds: Collection<UUID>): Set<UUID> =
         store.onItems(itemIds, VoteState.entries.filter { it.active }).map { it.itemId }.toSet()
 
     override fun openIn(meetingId: UUID): Set<UUID> =
         store.ofMeetings(listOf(meetingId), listOf(VoteState.OPEN, VoteState.AWAITING_CASTING_VOTE)).map { it.itemId }.toSet()
+
+    override fun fewVoters(meetingId: UUID): Set<UUID> =
+        store
+            .ofMeetings(listOf(meetingId), listOf(VoteState.OPEN))
+            .filter {
+                it.kind == VoteKind.CIRCULATION &&
+                    Eligibility.fewForSecret(
+                        it.motion,
+                        Eligibility.seatsInOffice(voters.of(it)).size,
+                    )
+            }.map { it.itemId }
+            .toSet()
 }

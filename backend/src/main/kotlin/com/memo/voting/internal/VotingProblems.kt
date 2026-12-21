@@ -34,8 +34,11 @@ class NotEligibleException(
     val why: Ineligible,
 ) : RuntimeException("not eligible: $why")
 
-/** Problems of the voting endpoints. The meeting module's own (a meeting not found) are its advice's. */
-@RestControllerAdvice(basePackageClasses = [VotingProblems::class])
+/**
+ * Problems of the voting endpoints, and of voting work done inside another module's request (a circulation refused at
+ * circulate): the exceptions handled are the voting module's own. A meeting not found is the meeting advice's.
+ */
+@RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)
 class VotingProblems {
     @ExceptionHandler(VoteNotFoundException::class)

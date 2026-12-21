@@ -6017,6 +6017,8 @@ export const cancelMeetingMutation = (options?: Partial<Options<CancelMeetingDat
 
 /**
  * Send a circulation out: its papers published and numbered, its members asked to declare their interests
+ *
+ * Opens a vote on each motion prepared on it. The answer's `warnings` lists, per item, `FEW_VOTERS` where fewer than three may vote on a secret ballot (its counts may tell each choice), as opening such a vote in a meeting warns.
  */
 export const circulateMeetingMutation = (options?: Partial<Options<CirculateMeetingData>>): UseMutationOptions<CirculateMeetingResponse, DefaultError, Options<CirculateMeetingData>> => {
     const mutationOptions: UseMutationOptions<CirculateMeetingResponse, DefaultError, Options<CirculateMeetingData>> = {

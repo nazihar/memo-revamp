@@ -8,7 +8,6 @@ import com.memo.identity.SecurityLimit
 import com.memo.identity.SecuritySettings
 import com.memo.meeting.ItemElectorate
 import com.memo.meeting.ItemVoters
-import com.memo.meeting.Meetings
 import org.springframework.stereotype.Service
 import java.time.Clock
 import java.time.Duration
@@ -29,8 +28,9 @@ data class OnBehalfInput(
  * the live register and the recusals ([Eligibility]); the vote row is held with a share lock, so ballots do not wait for one
  * another but a close waits for them. A fresh second factor within the approval window (ADR-0036) when the committee type
  * asks for it (`stepUpToVote`, on by default), and always for a secretary recording a ballot for someone. A circulation's
- * ballot (T7) holds the meeting row, then the vote row for update, until its deadline; the last one closes the vote
- * ([CircularVotes]). Inside a tenant transaction; the controller's `Idempotency-Key` replays a repeat.
+ * ballot (T7) holds its item's submission, the meeting row, then the vote row for update ([VoteLocks]), until its
+ * deadline; the last one closes the vote ([CircularVotes]). Inside a tenant transaction; the controller's
+ * `Idempotency-Key` replays a repeat.
  */
 @Service
 class Ballots(
@@ -43,7 +43,7 @@ class Ballots(
     private val stepUp: StepUpCheck,
     private val security: SecuritySettings,
     private val votes: VoteStore,
-    private val meetings: Meetings,
+    private val locks: VoteLocks,
     private val circular: CircularVotes,
     private val clock: Clock,
 ) {
@@ -54,11 +54,12 @@ class Ballots(
     fun cast(
         voteId: UUID,
         choice: BallotChoice,
+        padLength: Int? = null,
     ): BallotRow {
         val scene = locked(scenes.readable(voteId))
         val vote = scene.vote
         VoteRules.next(vote.state, VoteAction.CAST)
-        consents(vote, choice)
+        consents(vote, choice, padLength)
         val me = actor()
         val cast = store.ofVote(voteId)
         refuseIf(cast.any { it.userId == me }, ALREADY_VOTED) { "You have voted on this motion. A vote cannot be changed." }
@@ -123,25 +124,35 @@ class Ballots(
 
     /**
      * [scene]'s vote locked for a ballot: a meeting's with a share lock (ballots do not wait for each other); a circulation's
-     * after its meeting row and for update, since the last ballot closes it (the lock order of every close), and refused
-     * (409 `VOTE_NOT_OPEN`) once its deadline has passed, though the sweep has not closed it yet.
+     * after its item's submission and its meeting row, and for update, since the last ballot closes it (the lock order of
+     * every close), and refused (409 `VOTE_NOT_OPEN`) once its deadline has passed, though the sweep has not closed it yet.
+     * A meeting's ballot reads the electorate only after its share lock: a declaration that may cancel the vote locks it for
+     * update first, so the ballot reads its voter recused, or commits before the declaration reads the ballots.
      */
     private fun locked(scene: VoteScene): VoteScene {
         val circular = scene.vote.kind == VoteKind.CIRCULATION
-        if (circular) meetings.locked(scene.vote.meetingId)
+        if (circular) locks.meeting(scene.vote.meetingId, listOf(scene.vote.itemId), scene.view.agenda)
         val vote = votes.find(scene.vote.id, if (circular) VoteLock.UPDATE else VoteLock.SHARE) ?: throw VoteNotFoundException()
         refuseIf(vote.deadlineAt?.isAfter(now()) == false, "VOTE_NOT_OPEN") { "The deadline of this vote has passed." }
         return scene.copy(vote = vote)
     }
 
-    /** A written consent is consent or not: nobody abstains (design §1.3); 422 on `choice`. */
+    /**
+     * A written consent is consent or not: nobody abstains (design §1.3); 422 on `choice`. A secret ballot sent over the API
+     * ([padLength] given) has one body shape whatever the choice: the choice and the pad together are
+     * [BallotRequest.SECRET_BODY] characters (422 `pad` `SHAPE`), so its length on the wire tells nothing (the side channels
+     * of log/T05.md).
+     */
     private fun consents(
         vote: VoteRow,
         choice: BallotChoice,
+        padLength: Int? = null,
     ) = requireNoProblems(
         listOfNotNull(
             FieldProblem("choice", "FORMAT", "Consent or do not consent: a written consent has no abstention.")
                 .takeIf { vote.form == VoteForm.WRITTEN_CONSENT && choice == BallotChoice.ABSTAIN },
+            FieldProblem("pad", "SHAPE", "A secret ballot's choice and pad are ${BallotRequest.SECRET_BODY} characters together.")
+                .takeIf { vote.motion.secret && padLength != null && choice.name.length + padLength != BallotRequest.SECRET_BODY },
         ),
     )
 

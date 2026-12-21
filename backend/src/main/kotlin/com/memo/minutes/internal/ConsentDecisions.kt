@@ -55,10 +55,11 @@ class ConsentDecisions(
         val section = section(view, sectionId)
         val decided = store.lockAll(section.map { it.id }).map { it.itemId }.toSet()
         val remaining = section.filter { !it.lifted && it.id !in decided }
-        recorder.requireNoOpenVote(remaining.map { it.id })
         // E03's lock order: the decision rows, the submissions', then the meeting's (its status current, as when recording).
         release.lockSubmissions(remaining.filter { it.kind == AgendaItemKind.SUBMISSION }.mapNotNull { it.submissionId })
         val status = meetings.locked(meetingId)?.status ?: view.meeting.status
+        // E05: under the meeting row, which opening a vote takes first (as when recording one decision).
+        recorder.requireNoOpenVote(remaining.map { it.id })
         val sendBack = DecisionRules.window(status, stages.stage(meetingId), null, returnMinutesToDraft)
         refuseIf(remaining.isEmpty(), "NOTHING_TO_DECIDE") { "Every item of the section is decided or was lifted for discussion." }
         val now = clock.instant().truncatedTo(ChronoUnit.MICROS)

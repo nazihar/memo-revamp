@@ -251,7 +251,7 @@ class SecretBallotPrivacyIT : VotingFixture() {
         id: UUID,
     ): Long = AppRoleJdbc.inTransaction(tenant.id) { c -> c.long(sql, id) }
 
-    /** The pad T9's client sends: every body as long as AGAINST's and ABSTAIN's, and marked, to look for it anywhere. */
+    /** The pad T9's client sends: the choice and the pad 16 characters together, and marked, to look for it anywhere. */
 
     private fun assertCleanLog(output: CapturedOutput) {
         output.all.lines().forEach { line ->
@@ -270,7 +270,7 @@ class SecretBallotPrivacyIT : VotingFixture() {
         assertThat(BallotChoice.entries.map { json.writeValueAsString(BallotRequest(it, pad(it))).length }.distinct()).hasSize(1)
     }
 
-    private fun pad(choice: BallotChoice) = PAD_MARK + "#".repeat("ABSTAIN".length - choice.name.length)
+    private fun pad(choice: BallotChoice) = PAD_MARK + "#".repeat(BallotRequest.SECRET_BODY - PAD_MARK.length - choice.name.length)
 
     private companion object {
         /** Never stored, hashed or logged. */

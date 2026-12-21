@@ -84,8 +84,10 @@ class PassRulesProperties {
                 assertThat(result.quorumOfVotes).isEqualTo(ballotsNeeded)
                 assertThat(result.outcome == PassOutcome.NO_QUORUM).isEqualTo(short)
                 assertThat(result.carried).isEqualTo(!short && result.base >= 1 && tally.votesFor >= result.needed)
-                assertThat(result.tie)
-                    .isEqualTo(!short && !result.carried && tally.votesFor >= 1 && tally.votesFor == tally.votesAgainst)
+                val even = tally.votesFor >= 1 && tally.votesFor == tally.votesAgainst
+                assertThat(result.tie).isEqualTo(!short && !result.carried && even && tally.votesFor + 1 >= result.needed)
+                // A tie is one casting vote short: the chair's FOR carries exactly what one more vote for would (review of #407).
+                if (result.tie) assertThat(result.needed).isEqualTo(tally.votesFor + 1)
                 assertThat(result.reasons.isEmpty()).isEqualTo(result.carried)
             }
         }

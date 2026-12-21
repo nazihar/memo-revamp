@@ -83,7 +83,7 @@ enum class PassReason {
     /** Fewer votes for than needed. */
     BELOW_NEEDED,
 
-    /** Not carried, with as many for as against (at least one each). */
+    /** Not carried, with as many for as against (at least one each), one vote short of the votes needed. */
     TIE,
 
     /** A circulation's ballots fell short of its quorum of votes. */
@@ -102,7 +102,10 @@ data class PassResult(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val base: Int,
     /** The votes for needed, at least 1. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val needed: Int,
-    /** Not carried with as many for as against; with [TieRule.CHAIR_CASTING] the chair may decide it (design §1.3). */
+    /**
+     * Not carried with as many for as against (at least one), and one vote short of [needed], so that one casting vote can
+     * decide it; with [TieRule.CHAIR_CASTING] the chair may (design §1.3).
+     */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val tie: Boolean,
     /** The ballots a circulation needed (its quorum of votes); null for a meeting's vote. */
     val quorumOfVotes: Int? = null,
@@ -133,8 +136,10 @@ object PassRules {
         val ballotsNeeded = quorumOfVotes?.let { maxOf(it.minimum, Quorum.threshold(it.threshold, eligible)) }
         val noQuorum = ballotsNeeded != null && tally.ballots() < ballotsNeeded
         val carried = !noQuorum && base >= 1 && tally.votesFor >= needed
-        // B = 0 is never a tie: with nobody for, there is nothing for the chair to decide.
-        val tie = !noQuorum && !carried && tally.votesFor >= 1 && tally.votesFor == tally.votesAgainst
+        // B = 0 is never a tie: with nobody for, there is nothing for the chair to decide. Nor is a result one casting vote
+        // could not carry (two thirds of a base with many abstaining, say): only one vote short of what is needed is a tie.
+        val tie =
+            !noQuorum && !carried && tally.votesFor >= 1 && tally.votesFor == tally.votesAgainst && tally.votesFor + 1 >= needed
         val reasons =
             listOfNotNull(
                 PassReason.NO_QUORUM_OF_VOTES.takeIf { noQuorum },

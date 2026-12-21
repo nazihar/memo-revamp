@@ -10,7 +10,7 @@ import com.memo.meeting.ItemVoters
 import com.memo.meeting.MeetingChange
 import com.memo.meeting.MeetingChanged
 import com.memo.meeting.MeetingItems
-import com.memo.meeting.Meetings
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.QuorumSnapshots
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
@@ -26,10 +26,12 @@ import java.util.UUID
  *    may decide waits for their casting vote ([CastingVotes]);
  *  - someone who had voted (or whose alternate voted for their seat) declares an interest in the item or its parent, or is
  *    ruled not to vote on it: the vote is cancelled in the declaring transaction and the secretaries are told (ADR-0076: the
- *    only safe answer for a secret ballot too);
+ *    only safe answer for a secret ballot too); a circulation's vote that everyone left may vote on has now voted on
+ *    closes then;
  *  - the meeting is cancelled, or ends with a vote still prepared: its active votes are cancelled with it.
- * Closing and these cancellations lock the vote row, so a ballot in flight (which holds a share lock) commits before them
- * and one after them reads the vote closed. Inside a tenant transaction.
+ * Closing and these cancellations lock the vote row for update in [VoteLocks]' order (the item's submission, the meeting,
+ * the votes), so a ballot in flight (which holds a share lock) commits before them and one after them reads the vote
+ * closed, or its voter recused. Inside a tenant transaction.
  */
 @Service
 class VoteClosing(
@@ -38,7 +40,8 @@ class VoteClosing(
     private val ballots: BallotStore,
     private val voters: ItemVoters,
     private val items: MeetingItems,
-    private val meetings: Meetings,
+    private val locks: VoteLocks,
+    private val circular: CircularVotes,
     private val snapshots: QuorumSnapshots,
     private val results: VoteResults,
     private val secrets: SecretBallots,
@@ -53,7 +56,7 @@ class VoteClosing(
      * set once and written into the decision ([VoteResults]). [input]'s override reason records a decision on an item not
      * quorate where the type allows it (to be ratified); without it such an item is refused (409 `NOT_QUORATE`) before anything
      * is counted, whatever the result would be, so a refused close never tells the officer how the vote stands (T5). The
-     * meeting row is locked before the vote row, as a cancelled meeting's are.
+     * item's submission and the meeting row are locked before the vote row ([VoteLocks]), as a cancelled meeting's are.
      */
     fun close(
         voteId: UUID,
@@ -61,7 +64,7 @@ class VoteClosing(
         input: CloseInput = CloseInput(),
     ): VoteRow {
         val seen = scenes.managed(voteId)
-        meetings.locked(seen.vote.meetingId)
+        locks.meeting(seen.vote.meetingId, listOf(seen.vote.itemId), seen.view.agenda)
         val vote = store.find(voteId, VoteLock.UPDATE) ?: throw VoteNotFoundException()
         val scene = seen.copy(vote = vote)
         // A circulation's vote closes by itself: when everyone who may vote has, or at its deadline (T7, threat T4).
@@ -95,27 +98,38 @@ class VoteClosing(
     /**
      * A declaration changed (in its transaction): when its declarant is now recused from the item or not voting on it, an
      * open vote on the item or on one of its sub-items in which they (or their alternate, for their seat) already voted is
-     * cancelled, and the secretaries not recused from it are told.
+     * cancelled, and the secretaries not recused from it are told. A circulation's other votes there close when everyone
+     * who may still vote on them has (as after a ballot).
+     *
+     * The ballots are read only after the votes are locked for update, in [VoteLocks]' order (the items' submissions, the
+     * meeting row, the open votes in id order): a ballot in flight holds its vote (a share lock, or for a circulation the
+     * meeting row), so it commits first and is read here, and one after this transaction reads the declaration and is
+     * refused. Without the locks each would miss the other: a recused member's ballot would stand.
      */
     @EventListener
     fun onDeclaration(event: DeclarationChanged) {
         if (!event.recused && !event.notVoting) return
-        val open = openUnder(event.meetingId, event.itemId)
+        val agenda = items.agenda(event.meetingId)
+        val under = listOf(event.itemId) + agenda.items.filter { it.parentId == event.itemId }.map { it.id }
+        val meeting = locks.meeting(event.meetingId, under, agenda) ?: return
+        val open = store.onItems(under, OPEN, locked = true).filter { it.meetingId == event.meetingId }
         val voted = ballots.ofVotes(open.map { it.id }).filter { it.userId == event.userId || it.forUserId == event.userId }
-        open.filter { vote -> voted.any { it.voteId == vote.id } }.forEach { found ->
-            val vote = store.find(found.id, VoteLock.UPDATE)?.takeIf { it.state.open } ?: return@forEach
+        val (cancelled, kept) = open.partition { vote -> voted.any { it.voteId == vote.id } }
+        cancelled.forEach { vote ->
             val cancel = VoteCancel(CancelKind.VOTER_DECLARED, null, event.userId, actorOrNull(), now())
             secrets.destroy(vote, counted = false)
             requireUpdated(store.cancel(vote.id, vote.version, vote.state, cancel), vote.id, vote.version)
             audit.cancelled(vote, cancel)
             notifier.cancelledByDeclaration(vote)
         }
+        if (meeting.kind == MeetingKind.CIRCULATION) kept.forEach { circular.afterBallot(it.id) }
     }
 
     /**
      * The meeting was cancelled, or ended (in its transaction): its prepared, open and waiting votes are cancelled with it.
      * A meeting ends only with no vote open or waiting (409 `VOTE_OPEN`), so at its end these are the votes still prepared
-     * (the lead's decision on T4: "meeting ended").
+     * (the lead's decision on T4: "meeting ended"). The meeting's change holds its row (after its submissions' when it is
+     * cancelled); its votes are locked here in id order, as [VoteLocks] says.
      */
     @EventListener
     fun onMeetingChanged(event: MeetingChanged) {
@@ -125,8 +139,7 @@ class VoteClosing(
                 MeetingChange.ENDED -> CancelKind.MEETING_ENDED
                 else -> return
             }
-        store.ofMeetings(listOf(event.meetingId), ACTIVE).forEach { found ->
-            val vote = store.find(found.id, VoteLock.UPDATE)?.takeIf { it.state.active } ?: return@forEach
+        store.ofMeetings(listOf(event.meetingId), ACTIVE, locked = true).forEach { vote ->
             val cancel = VoteCancel(kind, null, null, actorOrNull(), now())
             secrets.destroy(vote, counted = false)
             requireUpdated(store.cancel(vote.id, vote.version, vote.state, cancel), vote.id, vote.version)
@@ -154,22 +167,6 @@ class VoteClosing(
         refuseIf(scene.policy.meetings.quorumOverride != QuorumOverride.WITH_REASON, "OVERRIDE_NOT_ALLOWED") {
             "This committee's type does not allow a decision without a quorum."
         }
-    }
-
-    /** The open votes of [meetingId] on [itemId] or one of its sub-items. */
-    private fun openUnder(
-        meetingId: UUID,
-        itemId: UUID,
-    ): List<VoteRow> {
-        val inMeeting = store.ofMeetings(listOf(meetingId), OPEN)
-        if (inMeeting.isEmpty()) return inMeeting
-        val subItems =
-            items
-                .agenda(meetingId)
-                .items
-                .filter { it.parentId == itemId }
-                .map { it.id }
-        return inMeeting.filter { it.itemId == itemId || it.itemId in subItems }
     }
 
     private fun now(): Instant = clock.instant().truncatedTo(ChronoUnit.MICROS)

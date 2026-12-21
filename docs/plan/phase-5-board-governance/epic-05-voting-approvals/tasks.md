@@ -209,6 +209,7 @@
   - "Votes waiting for you" on Home and My meetings;
   - the circulation page;
   - the step-up dialog reused;
+  - a secret ballot's request body has one shape whatever the choice: the choice's name and `pad` are 16 characters together (FOR with 13, AGAINST or ABSTAIN with 9), else the server answers 422 `pad` `SHAPE` (review of PR #407, SR6);
   - the vote card's and "Votes waiting for you"'s polls through `useLiveInterval` (E07 T4: `meeting.votes` and `user.notifications` refetch them);
   - en and ar.
 - **Acceptance:** a member votes For in the meeting with a step-up and sees "You voted For"; a secret ballot shows "Your vote is recorded…"; a recused member sees no card; a circular is voted from Home, and the deadline is shown in the user's time zone.

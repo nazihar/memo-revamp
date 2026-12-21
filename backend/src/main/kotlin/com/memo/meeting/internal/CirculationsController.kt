@@ -3,9 +3,12 @@ package com.memo.meeting.internal
 import com.memo.common.authz.SignedIn
 import com.memo.common.web.ifMatchVersion
 import com.memo.common.web.refuseIf
+import com.memo.meeting.ItemVotes
 import com.memo.meeting.MeetingKind
+import com.memo.meeting.NoItemVotes
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -37,12 +40,17 @@ class CirculationsController(
     private val lifecycle: MeetingLifecycle,
     private val guard: MeetingGuard,
     private val calls: MeetingCalls,
+    private val votes: ObjectProvider<ItemVotes>,
 ) {
     @PostMapping("/api/v1/meetings/{meetingId}/circulate")
     @SignedIn
     @Operation(
         operationId = "circulateMeeting",
         summary = "Send a circulation out: its papers published and numbered, its members asked to declare their interests",
+        description =
+            "Opens a vote on each motion prepared on it. The answer's `warnings` lists, per item, `FEW_VOTERS` where fewer " +
+                "than three may vote on a secret ballot (its counts may tell each choice), as opening such a vote in a meeting " +
+                "warns.",
     )
     fun circulate(
         @PathVariable meetingId: UUID,
@@ -50,7 +58,14 @@ class CirculationsController(
         @RequestBody(required = false) body: CirculateRequest?,
     ): ResponseEntity<MeetingResponse> {
         val version = ifMatchVersion(ifMatch)
-        return calls.changed { circulations.circulate(meetingId, version, body?.deadline) }
+        val few = { row: MeetingRow ->
+            votes
+                .getIfAvailable { NoItemVotes }
+                .fewVoters(row.id)
+                .sorted()
+                .map { ItemWarningResponse(it, "FEW_VOTERS") }
+        }
+        return calls.changed(few) { circulations.circulate(meetingId, version, body?.deadline) }
     }
 
     @PostMapping("/api/v1/meetings/{meetingId}/withdraw")

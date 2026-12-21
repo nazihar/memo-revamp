@@ -2003,6 +2003,82 @@
       "title": "Director mode: an action at director scale (D7) — Phone",
       "is_interactive": true,
       "page": "committees"
+    },
+    "ReviewRooms.dc.html": {
+      "x": 0,
+      "y": 76480,
+      "w": 1440,
+      "h": 1000,
+      "title": "Review rooms: the committee’s Review rooms tab (R1) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "ReviewRoomsPhone.dc.html": {
+      "x": 1520,
+      "y": 76480,
+      "w": 390,
+      "h": 844,
+      "title": "Review rooms: the committee’s Review rooms tab (R1) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "ReviewRoom.dc.html": {
+      "x": 0,
+      "y": 77840,
+      "w": 1440,
+      "h": 1500,
+      "title": "Review rooms: the room — set-up, reading and signing off, tracker (R2–R4) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "ReviewRoomPhone.dc.html": {
+      "x": 1520,
+      "y": 77840,
+      "w": 390,
+      "h": 844,
+      "title": "Review rooms: the room — set-up, reading and signing off, tracker (R2–R4) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "RoomsToReview.dc.html": {
+      "x": 0,
+      "y": 79700,
+      "w": 1440,
+      "h": 1100,
+      "title": "Review rooms: To review on Home and the notices (R5) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "RoomsToReviewPhone.dc.html": {
+      "x": 1520,
+      "y": 79700,
+      "w": 390,
+      "h": 844,
+      "title": "Review rooms: To review on Home and the notices (R5) — Phone",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "RoomPolicy.dc.html": {
+      "x": 0,
+      "y": 81160,
+      "w": 1440,
+      "h": 1300,
+      "title": "Review rooms: the committee type’s Review rooms tab (R6) — Desktop",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "committees"
+    },
+    "RoomPolicyPhone.dc.html": {
+      "x": 1520,
+      "y": 81160,
+      "w": 390,
+      "h": 844,
+      "title": "Review rooms: the committee type’s Review rooms tab (R6) — Phone",
+      "is_interactive": true,
+      "page": "committees"
     }
   },
   "createdOnFiles": {
@@ -2170,7 +2246,12 @@
     "drCircTitle",
     "drMinutesTitle",
     "drActionTitle",
-    "directorNote"
+    "directorNote",
+    "rmListTitle",
+    "rmRoomTitle",
+    "rmHomeTitle",
+    "rmPolicyTitle",
+    "roomsNote"
   ],
   "notes": {
     "InboxActionsTitle": {
@@ -3509,6 +3590,47 @@
       "text": "Director mode: an action at director scale (D7)",
       "kind": "title1",
       "maxW": 1910
+    },
+    "roomsNote": {
+      "page": "committees",
+      "x": 2030,
+      "y": 76480,
+      "w": 620,
+      "size": 24,
+      "fill": "blue",
+      "text": "Review rooms (Phase 5 E09): what is designed here, for the owner’s review before E09 T6 and T7 are built\n\n• A review room is a meeting of kind REVIEW (ADR-0083): invited people read a committee’s papers in the secure viewer (E03, with E04’s notes) and sign off on each matter, Approve, Comment or Decline, by a deadline. A sign-off is advice, not a vote.\n• R1 ReviewRooms: the committee’s Review rooms tab (Open, Drafts, Closed; New review room). Tweaks: `viewer` (secretary, member), `list`, `empty`; dialog create.\n• R2–R4 ReviewRoom: MCC R2/2026. Tweaks: `role` (invitee, officer), `state` (draft, open, closed, withdrawn), `panel` (matters, invitees, tracker), `signOff` (none, approved, changedSince), `others` (officersOnly, everyone: the owner’s question 1), `recusedOfficer`; dialogs signOff, stepUp, extend, close, withdraw, open, invite, remind.\n• R5 RoomsToReview: Home’s To review card and the notices, in memo and by email. Tweaks: `viewer` (invitee, secretary), `empty`.\n• R6 RoomPolicy: the committee type’s Review rooms tab (longest open, reminder, fresh second factor). Tweaks: `viewer`, `version`, `problems`.\n• Existing boards are unchanged; these are boards of their own drawn from the same pieces. Questions for the owner are in NOTES.md, “Review rooms (Phase 5 E09)”."
+    },
+    "rmListTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 76220,
+      "text": "Review rooms: the committee’s Review rooms tab (R1)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "rmRoomTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 77580,
+      "text": "Review rooms: the room — set-up, reading and signing off, tracker (R2–R4)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "rmHomeTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 79440,
+      "text": "Review rooms: To review on Home and the notices (R5)",
+      "kind": "title1",
+      "maxW": 1910
+    },
+    "rmPolicyTitle": {
+      "page": "committees",
+      "x": 0,
+      "y": 80900,
+      "text": "Review rooms: the committee type’s Review rooms tab (R6)",
+      "kind": "title1",
+      "maxW": 1910
     }
   },
   "order": [
@@ -3729,7 +3851,15 @@
     "DirectorMinutes.dc.html",
     "DirectorMinutesPhone.dc.html",
     "DirectorAction.dc.html",
-    "DirectorActionPhone.dc.html"
+    "DirectorActionPhone.dc.html",
+    "ReviewRooms.dc.html",
+    "ReviewRoomsPhone.dc.html",
+    "ReviewRoom.dc.html",
+    "ReviewRoomPhone.dc.html",
+    "RoomsToReview.dc.html",
+    "RoomsToReviewPhone.dc.html",
+    "RoomPolicy.dc.html",
+    "RoomPolicyPhone.dc.html"
   ],
   "pages": [
     {

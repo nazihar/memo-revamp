@@ -50,6 +50,7 @@ export type CataloguePart =
   | 'signIn'
   | 'org'
   | 'notificationSettings'
+  | 'director'
   | 'votingRule'
   | 'voting'
   | 'votingPolicy'

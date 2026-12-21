@@ -1,9 +1,7 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { BellRing, ChevronRight, Languages, LogOut, ShieldCheck } from 'lucide-react'
+import { BellRing, ChevronRight, Languages, LogOut, Maximize2, ShieldCheck } from 'lucide-react'
 import { useId } from 'react'
 import { useIntl } from 'react-intl'
-import { logout } from '@/api/generated/sdk.gen'
 import type { DeferredMenuProps } from '@/components/shell/DeferredMenu'
 import { ENDONYMS, localeMessages } from '@/components/shell/locale-menu'
 import { LocaleMenuRadioItems } from '@/components/shell/LocaleMenuItems'
@@ -26,6 +24,10 @@ import { ACCOUNT_TRIGGER_CLASS, accountMessages as messages } from './account-me
 import { Initials } from '@/components/ui/initials'
 import { AccountMenuFace } from './AccountMenuFace'
 import { useSession } from './session'
+import { useSignOut } from './sign-out'
+import { dfm } from '@/features/director/frame-messages'
+import { useChooseDirectorMode, useDirectorMode, useRouteOptsIn } from '@/features/director/mode'
+import { useToast } from '@/components/ui/toast-context'
 
 /** The theme choices in the account menu's order (E03 design §5). */
 const THEME_ORDER = ['system', 'light', 'dark'] as const
@@ -35,16 +37,30 @@ export default function AccountMenuFull({ defaultOpen }: DeferredMenuProps) {
   const intl = useIntl()
   const session = useSession()
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
+  const signOut = useSignOut()
+  const toast = useToast()
+  const director = useDirectorMode()
+  const choose = useChooseDirectorMode()
+  const optsIn = useRouteOptsIn()
   const { locale } = useLocale()
   const themeLabel = useId()
   const user = session.data?.state === 'AUTHENTICATED' ? session.data.user : undefined
   if (!user) return null
 
-  const signOut = async () => {
-    await logout({ throwOnError: false })
-    queryClient.clear()
-    await navigate({ to: '/login' })
+  // Director mode (Phase 5 E08 T3): offered to someone with a seat who is not in it now; the frame switches at once, on
+  // Home when this page has no place in it.
+  const switchToDirector = () => {
+    choose.mutate(
+      { body: { choice: 'ON' } },
+      {
+        onSuccess: () => {
+          if (!optsIn) void navigate({ to: '/' })
+        },
+        onError: () => {
+          toast.show(intl.formatMessage(dfm.switchFailed), 'error')
+        },
+      },
+    )
   }
 
   return (
@@ -77,6 +93,12 @@ export default function AccountMenuFull({ defaultOpen }: DeferredMenuProps) {
           <BellRing aria-hidden="true" />
           {intl.formatMessage(messages.notifications)}
         </DropdownMenuItem>
+        {director.data?.available && !director.data.on ? (
+          <DropdownMenuItem onSelect={switchToDirector}>
+            <Maximize2 aria-hidden="true" />
+            {intl.formatMessage(dfm.useDirector)}
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
             <Languages aria-hidden="true" />

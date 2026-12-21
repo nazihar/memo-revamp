@@ -46197,6 +46197,327 @@
       "value": "‬"
     }
   ],
+  "director.intro.gotIt": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁oʇ ıʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "director.intro.label": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡıɹǝɔʇoɹ ɯopǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "director.intro.text": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs ıs ʇɥǝ sıɯdʅǝɹ ʌıǝʍ ɟoɹ qoɐɹp ɯǝɯqǝɹs. ⅄on ɔɐu sʍıʇɔɥ ʇo ʇɥǝ ɟnʅʅ ɐdd ɐʇ ɐuʎ ʇıɯǝ ɟɹoɯ Wʎ ɐɔɔonuʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "directorFrame.account": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wʎ ɐɔɔonuʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "directorFrame.actions": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wʎ ɐɔʇıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "directorFrame.backToDirector": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑɐɔʞ ʇo pıɹǝɔʇoɹ ɯopǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "directorFrame.band": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs dɐƃǝ ıs dɐɹʇ oɟ ʇɥǝ ɟnʅʅ ɐdd."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "directorFrame.books": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑoɐɹp qooʞs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "directorFrame.fullApp": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∩sǝ ʇɥǝ ɟnʅʅ ɐdd"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "directorFrame.fullAppNote": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɟnʅʅ ɐdd ɥɐs ǝʌǝɹʎ dɐƃǝ oɟ ɯǝɯo. ⅄on ɔɐu ɔoɯǝ qɐɔʞ ʇo pıɹǝɔʇoɹ ɯopǝ ɟɹoɯ ʎonɹ ɐɔɔonuʇ ɯǝun."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "directorFrame.home": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Hoɯǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "directorFrame.notifications": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Noʇıɟıɔɐʇıous"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Noʇıɟıɔɐʇıous ("
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": ")"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "directorFrame.notificationsName": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Noʇıɟıɔɐʇıous"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Noʇıɟıɔɐʇıous, "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " nuɹǝɐp"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Noʇıɟıɔɐʇıous, "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " nuɹǝɐp"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "directorFrame.places": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁʅɐɔǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "directorFrame.signOut": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sıƃu onʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "directorFrame.switchFailed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ ɔɥoıɔǝ ɔonʅp uoʇ qǝ sɐʌǝp. ⊥ɹʎ ɐƃɐıu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "directorFrame.useDirector": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∩sǝ pıɹǝɔʇoɹ ɯopǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "directorFrame.votes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ʌoʇǝs ɐup sıƃuɐʇnɹǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "docViewer.back.agenda": [
     {
       "type": 0,

@@ -14,7 +14,7 @@ const crumbs = defineMessages({
 export const Route = createFileRoute('/_shell/_signedIn/meetings/$meetingId')({
   validateSearch: meetingSearch,
   component: MeetingRoute,
-  staticData: { crumb: crumbs.page },
+  staticData: { crumb: crumbs.page, director: 'wide' },
 })
 
 function MeetingRoute() {

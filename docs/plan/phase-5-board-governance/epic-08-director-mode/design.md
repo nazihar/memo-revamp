@@ -195,6 +195,13 @@ The words are plain. Every action is a visible, labelled button. Targets are at 
 
 **Phones:** the same places, the bottom bar, the kit's phone sizes (44 px) and the 16 px root (ADR-0082 §3).
 
+**As built (T3):**
+- The frame is chosen in `routes/_shell.tsx`: director mode on, `staticData.director` on the deepest match, and no `?frame=full`. `_signedIn`'s `beforeLoad` reads the mode and loads the frame's chunk first, so the full frame is never drawn for a director. `staticData.director` is `true` or `'wide'` (65 rem instead of 47.5 rem; the meeting page).
+- The frame sets `html[data-mode='director']` while it shows: the 18 px root from 640 px and the `touch` variant, so dialogs and menus outside the frame grow too. A page that does not opt in keeps the full app's size under the band.
+- **Use the full app** in the frame saves `OFF` (log/T03.md, decision 1); **Use director mode** is in the account menu while `available && !on`.
+- Opted in: `/`, the meeting page, its minutes, a resolution, an action, Notifications and notification settings, and the places under `/director`.
+- Words: `directorFrame.*` in core; the places' `director.*` in the `director` catalogue part, which director Home loads with its own `CatalogueGate` (its address is the full app's `/`).
+
 ## 7. The book follows the meeting (E07 L4)
 - **When:** the viewer is open on the reader's current copy, and `useCurrentItem(meetingId)` reports an item in progress.
 - **Following:** on by default when the viewer opens during the meeting. When the item changes, `goToItem(itemId)` (E03) moves to its first page, and a polite live region says "Now: item 6". Focus never moves.

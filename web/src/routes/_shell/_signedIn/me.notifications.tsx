@@ -8,5 +8,5 @@ const crumbs = defineMessages({
 
 export const Route = createFileRoute('/_shell/_signedIn/me/notifications')({
   component: NotificationPreferencesPage,
-  staticData: { crumb: crumbs.page },
+  staticData: { crumb: crumbs.page, director: true },
 })

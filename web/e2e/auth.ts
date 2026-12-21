@@ -20,6 +20,8 @@ export const DEMO_USERS = {
   headFinance: 'head.finance@demo.example',
   // The company secretary of every demo committee (Phase 4 E01 T6), who triages their papers (E02 T4).
   secretary: 'secretary@demo.example',
+  // An independent director who sits only on committees (BRC and BAC chair): director mode by default (Phase 5 E08).
+  boardMember: 'board.member@demo.example',
 } as const
 
 const envFile = fileURLToPath(new URL('../../deploy/compose/.env', import.meta.url))

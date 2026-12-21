@@ -26677,6 +26677,191 @@
       "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "director.intro.gotIt": [
+    {
+      "type": 0,
+      "value": "Got itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.intro.label": [
+    {
+      "type": 0,
+      "value": "Director modeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.intro.text": [
+    {
+      "type": 0,
+      "value": "This is the simpler view for board members. You can switch to the full app at any time from My account.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.account": [
+    {
+      "type": 0,
+      "value": "My accountSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.actions": [
+    {
+      "type": 0,
+      "value": "My actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.backToDirector": [
+    {
+      "type": 0,
+      "value": "Back to director modeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.band": [
+    {
+      "type": 0,
+      "value": "This page is part of the full app.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.books": [
+    {
+      "type": 0,
+      "value": "Board booksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.fullApp": [
+    {
+      "type": 0,
+      "value": "Use the full appSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.fullAppNote": [
+    {
+      "type": 0,
+      "value": "The full app has every page of memo. You can come back to director mode from your account menu.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.home": [
+    {
+      "type": 0,
+      "value": "HomeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.notifications": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Notifications"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Notifications ("
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": ")"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.notificationsName": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Notifications"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Notifications, "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " unread"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Notifications, "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " unread"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.places": [
+    {
+      "type": 0,
+      "value": "PlacesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.signOut": [
+    {
+      "type": 0,
+      "value": "Sign outSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.switchFailed": [
+    {
+      "type": 0,
+      "value": "Your choice could not be saved. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.useDirector": [
+    {
+      "type": 0,
+      "value": "Use director modeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.votes": [
+    {
+      "type": 0,
+      "value": "Votes and signaturesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.back.agenda": [
     {
       "type": 0,

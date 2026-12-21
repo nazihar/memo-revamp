@@ -12,7 +12,7 @@ const crumbs = defineMessages({
  */
 export const Route = createFileRoute('/_shell/_signedIn/resolutions/$resolutionId')({
   component: ResolutionRoute,
-  staticData: { crumb: crumbs.page },
+  staticData: { crumb: crumbs.page, director: true },
 })
 
 function ResolutionRoute() {

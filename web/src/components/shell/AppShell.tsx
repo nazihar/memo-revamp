@@ -1,6 +1,6 @@
 import { useMatches } from '@tanstack/react-router'
 import { Menu, PanelLeft } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useIntl, type MessageDescriptor } from 'react-intl'
 import { ANONYMOUS, type Viewer } from '@/app/navigation'
 import { BackLink } from '@/components/page/BackLink'
@@ -9,6 +9,7 @@ import { SidebarInset, SidebarProvider, useSidebar } from '@/components/ui/sideb
 import { ToastProvider } from '@/components/ui/toast'
 import { useTerms } from '@/features/terms/terms'
 import { AppSidebar, type MenuBadge } from './AppSidebar'
+import { usePageTitle } from './page-title'
 import { shellMessages, SIDEBAR_ID } from './shell-messages'
 
 const messages = shellMessages
@@ -25,20 +26,6 @@ declare module '@tanstack/react-router' {
      */
     fullWindow?: boolean
   }
-}
-
-/** The tab's title from the deepest route that names its page. */
-function usePageTitle() {
-  const intl = useIntl()
-  const terms = useTerms()
-  const crumb = useMatches({
-    select: (matches) => matches.findLast((m) => m.staticData.crumb !== undefined)?.staticData.crumb,
-  })
-  const app = intl.formatMessage(shellMessages.appName)
-  const title = crumb ? intl.formatMessage(messages.title, { page: intl.formatMessage(crumb, terms), app }) : app
-  useEffect(() => {
-    document.title = title
-  }, [title])
 }
 
 /** "Back to …" for the deepest route that declares one. */

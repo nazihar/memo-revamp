@@ -5,6 +5,7 @@ import { getBookCopyOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { CopyDetailResponse, MeetingResponse, MyBookResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { BookViewer, type BookCopy, type BookVersion, type BookView } from '@/components/doc-viewer/BookViewer'
+import { useFollowMeeting } from '@/components/doc-viewer/follow-meeting'
 import { signalSessionEnded, useSessionEnded } from '@/components/shell/signed-out'
 import { meetingName } from '../shared'
 import { copyUrl } from './book'
@@ -148,6 +149,18 @@ export default function MyBook({ meeting }: { meeting: MeetingResponse }) {
       }),
     [],
   )
+  // The book follows the meeting while it is under way (E08 T5, design §7): from the start, unless the reader opened it
+  // at a place of their own (an item or a page from the address).
+  const followTo = useCallback((item: string) => {
+    setAt({ item })
+  }, [])
+  const [startFollowing] = useState(() => !search.item && !search.page)
+  const follow = useFollowMeeting(meeting.id, copy, {
+    live: meeting.status === 'IN_PROGRESS',
+    startFollowing,
+    goTo: followTo,
+  })
+
   // The address lost the book (the browser's Back): closing again starts afresh.
   useEffect(() => viewerGone, [])
 
@@ -207,6 +220,7 @@ export default function MyBook({ meeting }: { meeting: MeetingResponse }) {
       }}
       onTrouble={onTrouble}
       onClose={viewer.close}
+      follow={follow}
     />
   )
 }

@@ -1,8 +1,7 @@
-import type { Browser, Locator, Page } from '@playwright/test'
-import { chooseDirectorMode, expectDirectorFrame, places, undersized } from '../../director'
+import type { Locator, Page } from '@playwright/test'
+import { chooseDirectorMode, circulateForBrc, expectDirectorFrame, places, undersized } from '../../director'
 import { assertNoA11yViolations, expect, test } from '../../fixtures'
-import { committeeId, MeetingApi, type Draft } from '../../meetings'
-import { pageAs } from '../../roles'
+import { MeetingApi } from '../../meetings'
 
 /**
  * Phase 5 E08 T4, boards D2–D6: the five places against the real backend, with the keyboard only.
@@ -18,58 +17,9 @@ import { pageAs } from '../../roles'
  * The choice is the person's on the server: each test sets the one it starts from and puts AUTO back.
  */
 
-interface Meeting {
-  id: string
-  version: number
-}
-
 async function press(target: Locator) {
   await target.focus()
   await target.press('Enter')
-}
-
-/** A local date [days] from now in Asia/Dhaka (UTC+06:00 all year), as the meetings API takes it. */
-function dhakaDay(days: number): string {
-  return new Date(Date.now() + (6 * 60 + days * 24 * 60) * 60_000).toISOString().slice(0, 10)
-}
-
-/** Circulates a circular resolution of the Board Risk Committee with one item and its motion, as the secretary. */
-async function circulateForBrc(browser: Browser, title: string): Promise<void> {
-  const secretary = await pageAs(browser, 'secretary')
-  try {
-    const api = new MeetingApi(secretary)
-    const brc = await committeeId(api, 'BRC')
-    const created = await api.send<Meeting>(`/forums/${brc}/meetings`, {
-      kind: 'CIRCULATION',
-      form: 'CIRCULAR_RESOLUTION',
-      title,
-      deadline: `${dhakaDay(3)}T17:00:00`,
-    })
-    let draft = await api.send<Draft>(`/meetings/${created.id}/agenda`, { from: 'TEMPLATE' })
-    const section = draft.sections.find((s) => s.title === 'For resolution') ?? draft.sections[0]
-    if (!section) throw new Error('no section')
-    const resolution = `Risk appetite statement ${title}`
-    draft = await api.send<Draft>(
-      `/meetings/${created.id}/agenda/items`,
-      { kind: 'ITEM', sectionId: section.id, title: resolution, purpose: 'DECISION', minutes: 10 },
-      { version: draft.version },
-    )
-    const itemId = draft.sections.flatMap((s) => s.items).find((i) => i.title === resolution)?.id
-    if (!itemId) throw new Error('no item')
-    await api.send<Draft>(
-      `/meetings/${created.id}/agenda/chair-agreement`,
-      { onBehalf: true, note: 'By email' },
-      { version: draft.version },
-    )
-    await api.send(`/meetings/${created.id}/items/${itemId}/votes`, {
-      motionText: 'That the committee approves the revised risk appetite statement.',
-      carriedOutcome: 'APPROVED',
-    })
-    const current = await api.get<Meeting>(`/meetings/${created.id}`)
-    await api.send(`/meetings/${created.id}/circulate`, {}, { version: current.version })
-  } finally {
-    await secretary.context().close()
-  }
 }
 
 async function checkPlace(page: Page, heading: string) {

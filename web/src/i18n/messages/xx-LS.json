@@ -27830,6 +27830,18 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "directorFrame.openFull": [
+    {
+      "type": 0,
+      "value": "Open in the full appSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.openFullNote": [
+    {
+      "type": 0,
+      "value": "The officers’ tabs and the agenda builder are in the full app.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "directorFrame.places": [
     {
       "type": 0,
@@ -28078,6 +28090,24 @@
     {
       "type": 0,
       "value": "This is your first version of the book.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.follow.label": [
+    {
+      "type": 0,
+      "value": "The meeting nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.follow.movedOn": [
+    {
+      "type": 0,
+      "value": "The meeting moved to another itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.follow.notInBook": [
+    {
+      "type": 0,
+      "value": "not in your bookSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.book.gone": [

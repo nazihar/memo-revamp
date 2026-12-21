@@ -30,6 +30,8 @@ export interface MeetingSearch {
   panel?: BookPanelName
   as?: string
   tab?: MeetingTab
+  /** The full app's frame for a page that opts in to director mode (E08 T5: a chair's Open in the full app). */
+  frame?: 'full'
 }
 
 /** An id the address may carry: the server checks it anyway. */
@@ -61,20 +63,25 @@ export function meetingSearch(search: Record<string, unknown>): MeetingSearch {
   if (revision !== undefined) found.revision = revision
   const tab = MEETING_TABS.find((t) => t === search.tab)
   if (tab) found.tab = tab
+  if (search.frame === 'full') found.frame = 'full'
   return found
 }
 
 /** [search] with the tab [tab], or with none (the tab the page opens on). */
 export function withTab(search: MeetingSearch, tab: MeetingTab | undefined): MeetingSearch {
-  const { paper, revision } = search
+  const { paper, revision, frame } = search
   return {
     ...(paper === undefined ? {} : { paper }),
     ...(revision === undefined ? {} : { revision }),
     ...(tab === undefined ? {} : { tab }),
+    ...(frame === undefined ? {} : { frame }),
   }
 }
 
-/** The tab part of [search], kept by the addresses that change the paper or the revision. */
-export function keepTab(search: MeetingSearch): Pick<MeetingSearch, 'tab'> {
-  return search.tab === undefined ? {} : { tab: search.tab }
+/** The tab part of [search] (and the frame asked for), kept by the addresses that change the paper or the revision. */
+export function keepTab(search: MeetingSearch): Pick<MeetingSearch, 'tab' | 'frame'> {
+  return {
+    ...(search.tab === undefined ? {} : { tab: search.tab }),
+    ...(search.frame === undefined ? {} : { frame: search.frame }),
+  }
 }

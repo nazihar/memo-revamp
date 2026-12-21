@@ -221,5 +221,12 @@ The words are plain. Every action is a visible, labelled button. Targets are at 
 - **Polling fallback:** `useCurrentItem` polls when the stream is down (E07 T4). The follow works the same, only later.
 - **Both modes:** the viewer is one component, so the full app's members get the follow too.
 
+**As built (T5):**
+- `useFollowMeeting` in `components/doc-viewer/follow-meeting.ts`, used by `MyBook`; `useCurrentItem` takes `enabled` (read only while the meeting is in progress and the copy is current). The chip is `FollowChip` in the viewer's bar, with its own polite live region.
+- Pausing: a page outside the item's pages just after the reader used the pages (a wheel, a touch, a key, a press), a bookmark, a search result, a What changed line, a note's page, or a tool other than Read. A page turn inside the item's pages does not pause (log/T05.md, decision 1). A book opened at an item or a page starts paused.
+- An item without a first page in the copy's items map (hidden, or no papers) shows its number from the reader's agenda.
+- The meeting page in the frame draws no officer tabs, steps or actions; the chair keeps the Declarations tab. **Open in the full app** links to `?frame=full`, which the meeting's address keeps.
+- No page needed a reflow fix at director scale (meeting, viewer, circulation, minutes, Notifications at 320–1280 px).
+
 ## 8. Background work
 None. The choice is written in the request. The follow is client-side over E07's existing hints.

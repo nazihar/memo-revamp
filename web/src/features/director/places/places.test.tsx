@@ -290,6 +290,8 @@ describe('Votes and signatures (E08 T4, board D4)', () => {
     expect(
       await screen.findByRole('region', { name: 'Votes waiting for you' }, { timeout: 10_000 }),
     ).toBeInTheDocument()
+    // The circulation's title, once its meeting is read (the row's link is named by it).
+    expect(await screen.findByRole('link', { name: 'Year-end limits' })).toBeInTheDocument()
     const signs = await screen.findByRole('list', { name: 'Signatures waiting' })
     expect(within(signs).getByRole('link', { name: 'Sign BRD 10/2026' })).toBeInTheDocument()
     await expectNoA11yViolations(container)

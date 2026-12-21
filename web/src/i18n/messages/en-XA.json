@@ -48110,6 +48110,34 @@
       "value": "]"
     }
   ],
+  "directorFrame.openFull": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗƞ īƞ ŧħḗḗ ƒŭŭŀŀ ȧȧƥƥ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "directorFrame.openFullNote": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ǿǿƒƒīƈḗḗřş’ ŧȧȧƀş ȧȧƞḓ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ƀŭŭīŀḓḗḗř ȧȧřḗḗ īƞ ŧħḗḗ ƒŭŭŀŀ ȧȧƥƥ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "directorFrame.places": [
     {
       "type": 0,
@@ -48598,6 +48626,48 @@
     {
       "type": 0,
       "value": "Ŧħīş īş ẏǿǿŭŭř ƒīřşŧ ṽḗḗřşīǿǿƞ ǿǿƒ ŧħḗḗ ƀǿǿǿǿķ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.follow.label": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḗḗŧīƞɠ ƞǿǿẇ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.follow.movedOn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḗḗŧīƞɠ ḿǿǿṽḗḗḓ ŧǿǿ ȧȧƞǿǿŧħḗḗř īŧḗḗḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.follow.notInBook": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ƞǿǿŧ īƞ ẏǿǿŭŭř ƀǿǿǿǿķ"
     },
     {
       "type": 0,

@@ -15,6 +15,8 @@ import { WITH_ACTIONS } from '@/features/actions/officer/shared'
 import { DecisionsPanel } from '@/features/decisions/DecisionsPanel'
 import { dm } from '@/features/decisions/messages'
 import { MinutesCard } from '@/features/minutes/MinutesCard'
+import { dfm } from '@/features/director/frame-messages'
+import { useInDirectorFrame } from '@/features/director/mode'
 import { CirculationTop } from '@/features/voting/CirculationPage'
 import { useLiveMeeting } from '@/lib/live/live'
 import { usePhone } from '@/lib/use-media-query'
@@ -82,6 +84,9 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
   useLiveMeeting(meetingId)
   const meeting = useQuery(getMeetingOptions({ path: { meetingId } }))
   const chairSeat = useChairSeat(meeting.data)
+  // In director mode's frame (E08 D7, log Q3) the page is the member's: the officers' tabs, steps and actions are in
+  // the full app, one press away (Open in the full app); the chair's own cards stay.
+  const inFrame = useInDirectorFrame()
   if (meeting.isPending) return <LoadingState />
   if (meeting.isError) {
     return pageStateFor(meeting.error, {
@@ -94,7 +99,7 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
     })
   }
   const m = meeting.data
-  const officer = m.relation === 'OFFICER'
+  const officer = m.relation === 'OFFICER' && !inFrame
   // A circulation (Phase 5 E05 T8, board B5) has its own top, its agenda and declarations; nobody meets.
   const circulation = m.kind === 'CIRCULATION'
   // The tabs (E05 T7, E04 T7): Invitations and replies for the officers once the meeting is scheduled; Declarations
@@ -103,6 +108,8 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
   // A draft circulation is not published: its items and motions are in its top (`CirculationTop`), not an agenda.
   const draftCirculation = circulation && m.status === 'DRAFT'
   const declarations = (officer || chairSeat) && m.status !== 'CANCELLED' && !draftCirculation
+  // Open in the full app: in the frame, for the officers and the committee's chair or vice-chair.
+  const toFullApp = inFrame && (m.relation === 'OFFICER' || chairSeat)
   // Late papers the viewer decides (E04 §1.7 as built): the chair, or the vice-chair on the items the chair has declared
   // an interest in. Read only by the officers and the committee's chair or vice-chair; the server lists what they decide.
   const decides = !circulation && (officer || chairSeat) && ['DRAFT', 'SCHEDULED', 'IN_PROGRESS'].includes(m.status)
@@ -121,13 +128,17 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
         <CirculationTop meeting={m} />
       ) : (
         <>
-          <Header meeting={m} actions={phone ? null : <MeetingSteps meeting={m} phone={false} />} />
+          <Header
+            meeting={m}
+            actions={phone || (inFrame && m.relation === 'OFFICER') ? null : <MeetingSteps meeting={m} phone={false} />}
+          />
           <ScheduleNoticeAlert meeting={m} />
           <MeetingBanner meeting={m} />
           {decides ? <LateRequests meeting={m} /> : null}
           <MinutesCard meeting={m} />
         </>
       )}
+      {toFullApp ? <OpenInFullApp meetingId={m.id} /> : null}
       {/* "Actions from this meeting", for the officers from the start: under the agenda, and under the decisions. */}
       {replies || declarations ? (
         <MeetingTabs
@@ -175,9 +186,28 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
       ) : draftCirculation ? null : (
         <MeetingAgenda meeting={m} below={actions} />
       )}
-      {phone && !circulation ? <MeetingSteps meeting={m} phone /> : null}
+      {phone && !circulation && !(inFrame && m.relation === 'OFFICER') ? <MeetingSteps meeting={m} phone /> : null}
       <ReaderBook meeting={m} />
     </section>
+  )
+}
+
+/**
+ * "Open in the full app" (E08 T5, log Q3): in director mode's frame, for a chair or an officer, the same page in the full
+ * app's frame (`?frame=full`), with its tabs and the agenda builder; the band there leads back.
+ */
+function OpenInFullApp({ meetingId }: { meetingId: string }) {
+  const intl = useIntl()
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border bg-card px-4 py-3 text-base print:hidden">
+      <p className="text-text-2">{intl.formatMessage(dfm.openFullNote)}</p>
+      <Button
+        variant="outline"
+        render={<Link to="/meetings/$meetingId" params={{ meetingId }} search={{ frame: 'full' }} />}
+      >
+        {intl.formatMessage(dfm.openFull)}
+      </Button>
+    </div>
   )
 }
 

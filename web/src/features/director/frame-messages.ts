@@ -20,6 +20,8 @@ export const dfm = defineMessages<{
   backToDirector: NoMessageValues
   useDirector: NoMessageValues
   switchFailed: NoMessageValues
+  openFull: NoMessageValues
+  openFullNote: NoMessageValues
 }>({
   places: { id: 'directorFrame.places', defaultMessage: 'Places' },
   home: { id: 'directorFrame.home', defaultMessage: 'Home' },
@@ -47,5 +49,10 @@ export const dfm = defineMessages<{
   switchFailed: {
     id: 'directorFrame.switchFailed',
     defaultMessage: 'Your choice could not be saved. Try again.',
+  },
+  openFull: { id: 'directorFrame.openFull', defaultMessage: 'Open in the full app' },
+  openFullNote: {
+    id: 'directorFrame.openFullNote',
+    defaultMessage: 'The officers’ tabs and the agenda builder are in the full app.',
   },
 })

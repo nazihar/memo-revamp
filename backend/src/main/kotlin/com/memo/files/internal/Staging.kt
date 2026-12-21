@@ -134,6 +134,26 @@ internal class RenditionBacklog(
                 .groupBy({ it.first }, { it.second to it.third })
                 .mapValues { (_, states) -> states.toMap() }
         }
+
+    /** The pages of each DONE [kind] rendition of [versionIds] that counted them (a board book's plan, E01 T2). */
+    fun pages(
+        versionIds: Collection<UUID>,
+        kind: RenditionKind,
+    ): Map<UUID, Int> =
+        if (versionIds.isEmpty()) {
+            emptyMap()
+        } else {
+            tenantDsl
+                .current()
+                .select(FILES_RENDITION.VERSION_ID, FILES_RENDITION.PAGES)
+                .from(FILES_RENDITION)
+                .where(
+                    FILES_RENDITION.VERSION_ID.`in`(versionIds),
+                    FILES_RENDITION.KIND.eq(kind.name),
+                    FILES_RENDITION.STATE.eq(RenditionState.DONE.name),
+                    FILES_RENDITION.PAGES.isNotNull,
+                ).fetchMap({ it.value1()!! }, { it.value2()!! })
+        }
 }
 
 /**

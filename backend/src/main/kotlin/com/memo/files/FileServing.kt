@@ -38,7 +38,8 @@ interface FileServing {
     /**
      * Streams [content] of [versionId] to [response] (ranges, `If-None-Match`, `HEAD`), auditing [audit] at the first open
      * of the version in the session (not per range request). Call it outside any transaction: it opens a short one for
-     * the lookup and the audit, then streams.
+     * the lookup and the audit, then streams. With [attachment], the content is an attachment of that file name, whatever
+     * the version's own disposition (the board book's download, Phase 5 E03 T4: a fixed name with no title or person).
      */
     fun serve(
         versionId: UUID,
@@ -46,5 +47,6 @@ interface FileServing {
         request: HttpServletRequest,
         response: HttpServletResponse,
         audit: OpenAudit,
+        attachment: String? = null,
     ): ServeOutcome
 }

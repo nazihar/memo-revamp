@@ -11,6 +11,7 @@ import com.memo.common.web.etagOf
 import com.memo.common.web.ifMatchVersion
 import com.memo.forum.ActionsPolicy
 import com.memo.forum.AgendaPolicy
+import com.memo.forum.BookPolicy
 import com.memo.forum.ForumRetention
 import com.memo.forum.ForumRole
 import com.memo.forum.MeetingPolicy
@@ -71,6 +72,8 @@ data class ForumTypeSettingsRequest(
     val actions: ActionsPolicy = ActionsPolicy(),
     /** Pass rules, circulations, written consent and the secret ballot (Phase 5 E05, ADR-0076); left out: the defaults. */
     val voting: VotingPolicy = VotingPolicy(),
+    /** What members may do with their board book copy, and the viewer's idle limit (Phase 5 E03); left out: the defaults. */
+    val book: BookPolicy = BookPolicy(),
 )
 
 data class CreateForumTypeRequest(
@@ -99,6 +102,7 @@ data class ForumTypeVersionResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val minutes: MinutesPolicy,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val actions: ActionsPolicy,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val voting: VotingPolicy,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val book: BookPolicy,
     val createdBy: PersonRef?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val createdAt: Instant,
     val submittedBy: PersonRef?,
@@ -396,6 +400,7 @@ class ForumTypeResponses(
                 minutes = s.minutes,
                 actions = s.actions,
                 voting = s.voting,
+                book = s.book,
                 createdBy = named(v.createdBy),
                 createdAt = v.createdAt,
                 submittedBy = named(v.submittedBy),
@@ -428,6 +433,7 @@ internal fun ForumTypeSettingsRequest.settings() =
         minutes = minutes,
         actions = actions.copy(definitionKey = actions.definitionKey.trim()),
         voting = voting,
+        book = book,
     )
 
 internal fun ForumTypeSettings.request() =
@@ -446,6 +452,7 @@ internal fun ForumTypeSettings.request() =
         minutes,
         actions,
         voting,
+        book,
     )
 
 private fun number(path: String): Int = path.toIntOrNull() ?: throw ForumNotFoundException("forum type version")

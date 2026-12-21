@@ -62,11 +62,22 @@ internal class PinnedServing(
         request: HttpServletRequest,
         response: HttpServletResponse,
         audit: OpenAudit,
+        attachment: String?,
     ): ServeOutcome {
         val pinned =
             transactions.inTenant(TenantContext.current()) { open(versionId, content, request, audit) }
                 ?: return outcomeOf(versionId)
         headers(response, pinned, content)
+        attachment?.let {
+            response.setHeader(
+                HttpHeaders.CONTENT_DISPOSITION,
+                ContentDisposition
+                    .attachment()
+                    .filename(it)
+                    .build()
+                    .toString(),
+            )
+        }
         if (request.getHeader(HttpHeaders.IF_NONE_MATCH)?.split(',')?.any { it.trim() == pinned.etag } == true) {
             response.status = HttpServletResponse.SC_NOT_MODIFIED
         } else {

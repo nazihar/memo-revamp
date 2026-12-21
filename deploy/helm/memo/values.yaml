@@ -63,6 +63,10 @@ files:
   concurrentUploads: 8        # per backend pod
   # Ciphertext spools of uploads in progress (emptyDir): at least maxUploadBytes x concurrentUploads.
   spoolSizeLimit: 1Gi
+  # The backend's java.io.tmpdir (emptyDir at /tmp): board book compiles (Phase 5 E01, runbook board-books.md) spool
+  # plaintext papers and books there (2 GiB at most a run; a pod compiles two books at once), plus PDFBox's scratch
+  # files. Keep the node's disk encrypted.
+  tmpSizeLimit: 4Gi
 
 # Live updates (ADR-0079): one server-sent event stream per signed-in tab, held by a backend pod. Off, browsers poll as
 # before; switch it off when a proxy in front holds the stream back (the runbook, docs/runbooks/live-updates.md).

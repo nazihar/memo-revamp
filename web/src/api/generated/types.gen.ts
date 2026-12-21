@@ -549,6 +549,297 @@ export type AnchorView = {
     subject?: string;
 };
 
+/**
+ * One's own current copy with one's notes in it as PDF annotations (E04 T4), prepared in the background and kept only until downloaded or for an hour: NONE before any, PREPARING, READY to download until expiresAt, FAILED (prepare it again), DELETED once downloaded or after its hour
+ */
+export type AnnotatedCopyResponse = {
+    /**
+     * DELETED: DOWNLOADED or EXPIRED
+     */
+    deletedBecause?: 'DOWNLOADED' | 'EXPIRED';
+    /**
+     * READY: when it is deleted if not downloaded first
+     */
+    expiresAt?: string | null;
+    /**
+     * READY: the name it downloads as
+     */
+    name?: string | null;
+    /**
+     * READY: the notes it carries (one's own, never notes shared with one)
+     */
+    notes?: number | null;
+    state?: 'NONE' | 'PREPARING' | 'READY' | 'FAILED' | 'DELETED';
+};
+
+/**
+ * Where an annotation was made, resolved by the server
+ */
+export type AnnotationAnchorResponse = {
+    /**
+     * The book it was made on
+     */
+    bookId?: string;
+    fileVersionId?: string | null;
+    itemId?: string | null;
+    kind?: 'PAPER' | 'BOOK_PAGE';
+    /**
+     * The page of that book
+     */
+    page?: number;
+    paperId?: string | null;
+    /**
+     * The page within the paper, from 1
+     */
+    paperPage?: number | null;
+};
+
+/**
+ * Who an annotation is shared with: named readers and the secretary; empty is private
+ */
+export type AnnotationAudience = {
+    empty?: boolean;
+    members?: Array<string>;
+    secretary?: boolean;
+};
+
+/**
+ * Someone who shared a note
+ */
+export type AnnotationAuthorResponse = {
+    id?: string;
+    name?: string;
+};
+
+/**
+ * An annotation's geometry, text and quote
+ */
+export type AnnotationBodyResponse = {
+    point?: Array<number> | null;
+    quote?: string | null;
+    rects?: Array<Array<number>> | null;
+    strokes?: Array<AnnotationInkStroke> | null;
+    text?: string | null;
+};
+
+/**
+ * One of the caller's annotations that this copy does not carry: made on an earlier version
+ */
+export type AnnotationElsewhereResponse = {
+    colour?: 'YELLOW' | 'GREEN' | 'BLUE' | 'PINK' | 'RED' | 'BLACK';
+    id?: string;
+    /**
+     * Its item's number in the book it was made on; absent on a cover, contents or divider page
+     */
+    itemNumber?: string | null;
+    /**
+     * The revision of the book it was made on
+     */
+    madeOnRevision?: number;
+    quote?: string | null;
+    text?: string | null;
+    type?: 'HIGHLIGHT' | 'NOTE' | 'INK';
+};
+
+/**
+ * One operation of the caller's feed
+ */
+export type AnnotationFeedOpResponse = {
+    annotationId?: string;
+    clock?: number;
+    device?: string;
+    kind?: 'CREATE' | 'UPDATE' | 'SHARE' | 'DELETE';
+    opId?: string;
+    payload?: AnnotationOpPayloadResponse | null;
+    seq?: number;
+};
+
+/**
+ * The caller's operations on a meeting after a position, in order (6b's sync); next when there may be more
+ */
+export type AnnotationFeedResponse = {
+    next?: number | null;
+    ops?: Array<AnnotationFeedOpResponse>;
+};
+
+/**
+ * One ink stroke: its width and its points x0, y0, x1, y1, … in the page frame
+ */
+export type AnnotationInkStroke = {
+    /**
+     * 1 to 4,000 points as x, y pairs, each 0 to 10,000
+     */
+    points?: Array<number>;
+    /**
+     * 5 to 500, in the frame's unit (a 10,000th of the page as shown)
+     */
+    width?: number;
+};
+
+/**
+ * The caller's annotations for one of their copies: their own placed in it, notes shared with them (current copy only), and their own the copy does not carry
+ */
+export type AnnotationListResponse = {
+    elsewhere?: Array<AnnotationElsewhereResponse>;
+    mine?: Array<AnnotationResponse>;
+    shared?: Array<AnnotationSharedResponse>;
+};
+
+/**
+ * What an operation set; cleared once its annotation is deleted
+ */
+export type AnnotationOpPayloadResponse = {
+    anchor?: AnnotationAnchorResponse | null;
+    audience?: AnnotationAudience | null;
+    colour?: 'YELLOW' | 'GREEN' | 'BLUE' | 'PINK' | 'RED' | 'BLACK';
+    point?: Array<number> | null;
+    quote?: string | null;
+    rects?: Array<Array<number>> | null;
+    strokes?: Array<AnnotationInkStroke> | null;
+    text?: string | null;
+    type?: 'HIGHLIGHT' | 'NOTE' | 'INK';
+};
+
+/**
+ * One operation (ADR-0081). CREATE names the copy and book page, the type, the colour and the type's geometry, and may carry text and a quote; UPDATE sets any of colour, geometry, text and quote (an empty text clears it); SHARE sets the whole audience; DELETE sets nothing. The geometry is integers 0 to 10,000 in the page as shown, origin top left
+ */
+export type AnnotationOpRequest = {
+    /**
+     * The annotation's id, the client's UUIDv7 given at CREATE
+     */
+    annotationId?: string;
+    /**
+     * SHARE: the whole audience, at most 50 readers who see the item now and the secretary; empty withdraws. Only a mark on a paper page can be shared
+     */
+    audience?: AnnotationAudience | null;
+    /**
+     * The client's Lamport clock, 0 to 2^53 - 1; after the CREATE's for any other kind
+     */
+    clock?: number;
+    colour?: 'YELLOW' | 'GREEN' | 'BLUE' | 'PINK' | 'RED' | 'BLACK';
+    /**
+     * CREATE: one's own copy the annotation is made on (current or earlier, while served)
+     */
+    copyId?: string | null;
+    /**
+     * The client device's id
+     */
+    device?: string;
+    kind?: 'CREATE' | 'UPDATE' | 'SHARE' | 'DELETE';
+    /**
+     * The client's UUIDv7 for this operation: the idempotency key
+     */
+    opId?: string;
+    /**
+     * CREATE: the copy's page, from 1
+     */
+    page?: number | null;
+    /**
+     * A note's point [x, y]
+     */
+    point?: Array<number> | null;
+    /**
+     * The highlighted words, at most 1,000 characters
+     */
+    quote?: string | null;
+    /**
+     * A highlight's 1 to 200 rectangles [x, y, w, h]
+     */
+    rects?: Array<Array<number>> | null;
+    /**
+     * Ink's 1 to 200 strokes
+     */
+    strokes?: Array<AnnotationInkStroke> | null;
+    /**
+     * Plain text, at most 4,000 characters
+     */
+    text?: string | null;
+    /**
+     * CREATE: the type; never changed
+     */
+    type?: 'HIGHLIGHT' | 'NOTE' | 'INK';
+};
+
+/**
+ * What became of one operation; a rejected one's code
+ */
+export type AnnotationOpResultResponse = {
+    /**
+     * REJECTED: COPY_NOT_SERVED, PAGE_RANGE, UNKNOWN_ANNOTATION, OP_CONFLICT, CLOCK, NOT_SHAREABLE, NOT_A_READER, TOO_MANY or BODY
+     */
+    code?: string | null;
+    opId?: string;
+    status?: 'APPLIED' | 'DUPLICATE' | 'REJECTED';
+};
+
+/**
+ * A batch of operations on one's own annotations (E04 design §3), applied in order in one transaction
+ */
+export type AnnotationOpsRequest = {
+    /**
+     * A copy of the caller's to place the answered annotations in (their page there); optional
+     */
+    copyId?: string | null;
+    /**
+     * 1 to 100 operations; each stands alone
+     */
+    ops?: Array<AnnotationOpRequest>;
+};
+
+/**
+ * The answer to a batch: each operation's outcome, and the folded state of the annotations it changed
+ */
+export type AnnotationOpsResponse = {
+    annotations?: Array<AnnotationResponse>;
+    results?: Array<AnnotationOpResultResponse>;
+};
+
+/**
+ * A reader of the meeting a note can be shared with
+ */
+export type AnnotationRecipientResponse = {
+    name?: string;
+    userId?: string;
+};
+
+/**
+ * Whom the caller may share a note with (E04 T3): the meeting's other readers by name (a note is shared only with those who see its item), and whether the meeting has a secretary in office but the caller
+ */
+export type AnnotationRecipientsResponse = {
+    members?: Array<AnnotationRecipientResponse>;
+    secretary?: boolean;
+};
+
+/**
+ * One of the caller's annotations: its page in the copy asked about (absent: not placed there)
+ */
+export type AnnotationResponse = {
+    audience?: AnnotationAudience;
+    /**
+     * Absent once deleted
+     */
+    body?: AnnotationBodyResponse | null;
+    colour?: 'YELLOW' | 'GREEN' | 'BLUE' | 'PINK' | 'RED' | 'BLACK';
+    deleted?: boolean;
+    id?: string;
+    page?: number | null;
+    type?: 'HIGHLIGHT' | 'NOTE' | 'INK';
+    updatedAt?: string;
+};
+
+/**
+ * A note shared with the caller, placed in their current copy (E04 T3)
+ */
+export type AnnotationSharedResponse = {
+    author?: AnnotationAuthorResponse;
+    body?: AnnotationBodyResponse;
+    colour?: 'YELLOW' | 'GREEN' | 'BLUE' | 'PINK' | 'RED' | 'BLACK';
+    id?: string;
+    page?: number;
+    type?: 'HIGHLIGHT' | 'NOTE' | 'INK';
+    updatedAt?: string;
+};
+
 export type AppliedResponse = {
     moved: number;
 };
@@ -768,6 +1059,300 @@ export type BallotResponse = {
     cast: boolean;
     castAt: string;
     choice?: 'FOR' | 'AGAINST' | 'ABSTAIN';
+};
+
+/**
+ * Someone's board book now (the officers' preview "as", design E01 §4)
+ */
+export type BookAsResponse = {
+    /**
+     * Their book; absent while it is not planned yet
+     */
+    bookId?: string | null;
+    /**
+     * Their copy of that book, once issued (E02)
+     */
+    copy?: CopyResponse | null;
+    state?: 'PLANNING' | 'PENDING' | 'WAITING' | 'COMPILING' | 'READY' | 'FAILED';
+    userId?: string;
+    /**
+     * Their older copies still within their view and the caller's, newest first (E02)
+     */
+    versions?: Array<CopyVersionResponse>;
+};
+
+/**
+ * Readers who moved from one book to another in a revision, and what changed for them
+ */
+export type BookChangeGroupResponse = {
+    /**
+     * The meeting's date, time, place or mode changed
+     */
+    details?: boolean;
+    /**
+     * Their previous book; absent for a first copy
+     */
+    fromBookId?: string | null;
+    /**
+     * The changed lines; absent for an officer recused from an item (counts only)
+     */
+    items?: Array<BookChangedItemResponse> | null;
+    itemsChanged?: number;
+    /**
+     * How many readers made this move
+     */
+    readers?: number;
+    /**
+     * Lines no longer in the book (counted, never named)
+     */
+    removed?: number;
+    toBookId?: string;
+};
+
+/**
+ * A changed line of a new book, as of that book (titles only when the caller may open it)
+ */
+export type BookChangedItemResponse = {
+    /**
+     * ADDED, NOW_IN_BOOK, NOW_PLACEHOLDER, RETITLED, MOVED, PAPER_ADDED, PAPER_REPLACED, PAPER_REMOVED
+     */
+    flags?: Array<string>;
+    number?: string;
+    /**
+     * The number it had before (MOVED)
+     */
+    oldNumber?: string | null;
+    /**
+     * Papers that left the line (PAPER_REMOVED)
+     */
+    papersRemoved?: number;
+    /**
+     * Its title in the new book; absent when that book is not within the caller's view or it has none
+     */
+    title?: string | null;
+};
+
+/**
+ * What changed in a revision (E02 design §4): who got a new version of their book, and the lines that changed
+ */
+export type BookChangesResponse = {
+    /**
+     * Counts only: the caller is recused from an item of the meeting
+     */
+    countsOnly?: boolean;
+    groups?: Array<BookChangeGroupResponse>;
+    meetingId?: string;
+    /**
+     * People issued a new version of their book in this revision
+     */
+    newVersionFor?: number;
+    revision?: number;
+    /**
+     * Readers now whose book did not change in this revision
+     */
+    unchanged?: number;
+};
+
+/**
+ * An agenda line of the caller's book and where it is (the items map, E03 design §1.1)
+ */
+export type BookLineResponse = {
+    /**
+     * Its first page in the book; absent for an item without papers in the book
+     */
+    firstPage?: number | null;
+    /**
+     * The item, only for a line the reader sees as an item or a title (absent for a hidden line)
+     */
+    itemId?: string | null;
+    kind?: 'ITEM' | 'PLACEHOLDER';
+    /**
+     * The line's number, as printed
+     */
+    number?: string;
+    /**
+     * Its pages: papers, the placeholder page, or 0 for an item without papers
+     */
+    pages?: number;
+};
+
+export type BookPolicy = {
+    idleMinutes: number;
+    members: 'READ_ONLY' | 'PRINT' | 'PRINT_AND_DOWNLOAD';
+};
+
+/**
+ * The pages of one's own current copy about to be printed (E03 design §3), recorded before they are drawn
+ */
+export type BookPrintRequest = {
+    /**
+     * The first page, from 1
+     */
+    from?: number;
+    /**
+     * The last page, at most the copy's pages and at most 300 pages from the first
+     */
+    to?: number;
+    /**
+     * Whether the pages carry the caller's own notes (E04 T4): recorded with the print; absent means without
+     */
+    withNotes?: boolean;
+};
+
+/**
+ * A recorded print: the pages it covers
+ */
+export type BookPrintResponse = {
+    pages?: number;
+};
+
+/**
+ * A search hit: the page, and the words found with some text either side, as the page has them
+ */
+export type BookSearchHitResponse = {
+    after?: string;
+    before?: string;
+    match?: string;
+    page?: number;
+};
+
+/**
+ * A search of one's own copy (E03 design §3): the words travel in the body, never in an address
+ */
+export type BookSearchRequest = {
+    /**
+     * The words, 2 to 100 characters; case, accents and spacing do not matter
+     */
+    q?: string;
+};
+
+/**
+ * A search's hits in page order (E03 design §3)
+ */
+export type BookSearchResponse = {
+    /**
+     * At most 100 hits, in page order
+     */
+    hits?: Array<BookSearchHitResponse>;
+    /**
+     * The hits listed
+     */
+    total?: number;
+    /**
+     * There may be more hits than listed: more than 100, or the search ran out of time
+     */
+    truncated?: boolean;
+};
+
+/**
+ * A meeting's board book for its officers (design E01 §4): the state, the progress and each version
+ */
+export type BookStatusResponse = {
+    books?: Array<BookVersionResponse>;
+    checkedAt?: string;
+    /**
+     * The readers' copies of the READY books, together (E02)
+     */
+    copies?: CopyCountsResponse;
+    copiesState?: 'NONE' | 'MAKING' | 'READY' | 'PARTLY_FAILED';
+    /**
+     * The caller may ask for a compile again (secretaries and forums.manage)
+     */
+    mayCompile?: boolean;
+    /**
+     * The caller may see someone's book (an officer recused from no item)
+     */
+    mayPreview?: boolean;
+    meetingId?: string;
+    /**
+     * The caller's own book, when they read the meeting
+     */
+    myBookId?: string | null;
+    /**
+     * The caller's own copy of their book now, once it is READY: "Open the book" opens it
+     */
+    myCopyId?: string | null;
+    /**
+     * The organisation's page cap per book (TOO_MANY_PAGES)
+     */
+    pageCap?: number;
+    /**
+     * Pages done over the wanted books
+     */
+    pagesDone?: number;
+    /**
+     * Pages over the wanted books (estimates until READY)
+     */
+    pagesTotal?: number;
+    /**
+     * Why the meeting's last plan was refused: TOO_MANY_VIEWS or PLAN_TOO_LARGE
+     */
+    planError?: string | null;
+    /**
+     * The latest published revision; absent before the first
+     */
+    revision?: number | null;
+    state?: 'NONE' | 'PLANNING' | 'WAITING' | 'COMPILING' | 'READY' | 'PARTLY_FAILED' | 'FAILED';
+    /**
+     * Those of them the caller may read, with their titles (the others are only counted)
+     */
+    unavailable?: Array<UnavailablePaperResponse>;
+    /**
+     * Papers the READY books show as "could not be included", counted once each
+     */
+    unavailablePapers?: number;
+    /**
+     * Papers of WAITING books still waiting for their PDF rendition
+     */
+    waitingPapers?: number;
+};
+
+/**
+ * One version of a meeting's board book: the book of the readers whose views are equal (design E01 §1.1)
+ */
+export type BookVersionResponse = {
+    bookId?: string;
+    /**
+     * The revision the book was first built for: kept across revisions that leave its plan unchanged
+     */
+    builtForRevision?: number;
+    /**
+     * Its readers' copies, once the book is READY (E02)
+     */
+    copies?: CopyCountsResponse | null;
+    /**
+     * Why the book FAILED: TOO_MANY_PAGES, TIME_LIMIT, SPOOL_FULL, GAVE_UP
+     */
+    error?: string | null;
+    /**
+     * READY and within what the caller sees of the meeting: they may open it
+     */
+    mayOpen?: boolean;
+    /**
+     * The caller's own book
+     */
+    mine?: boolean;
+    /**
+     * The book's pages (an estimate from the plan until it is READY)
+     */
+    pages?: number;
+    /**
+     * Pages done so far while compiling; equal to pages once READY
+     */
+    pagesDone?: number;
+    /**
+     * Who reads this book now; absent for an officer recused from an item of the meeting
+     */
+    readerIds?: Array<string> | null;
+    /**
+     * How many of the meeting's readers read this book now
+     */
+    readers?: number;
+    state?: 'PLANNING' | 'PENDING' | 'WAITING' | 'COMPILING' | 'READY' | 'FAILED';
+    /**
+     * Papers shown as "could not be included"
+     */
+    unavailablePapers?: number;
 };
 
 export type BoxItem = {
@@ -1162,6 +1747,99 @@ export type CopiesView = {
     memoVersion: number;
 };
 
+/**
+ * A changed line of the caller's book (E03 design §3), with its title from that book
+ */
+export type CopyChangedItemResponse = {
+    /**
+     * Its first page in this book; absent for an item without papers
+     */
+    firstPage?: number | null;
+    /**
+     * ADDED, NOW_IN_BOOK, NOW_PLACEHOLDER, RETITLED, MOVED, PAPER_ADDED, PAPER_REPLACED, PAPER_REMOVED
+     */
+    flags?: Array<string>;
+    /**
+     * The item, only for a line the reader sees as an item or a title
+     */
+    itemId?: string | null;
+    number?: string;
+    /**
+     * The number it had before (MOVED)
+     */
+    oldNumber?: string | null;
+    /**
+     * Papers that left the line (PAPER_REMOVED)
+     */
+    papersRemoved?: number;
+    /**
+     * Its title in this book; absent for a hidden line
+     */
+    title?: string | null;
+};
+
+/**
+ * What changed since the caller's previous version of their book (E02's change, as of this book)
+ */
+export type CopyChangesResponse = {
+    /**
+     * The meeting's date, time, place or mode changed
+     */
+    details?: boolean;
+    /**
+     * The revision of the previous version
+     */
+    fromRevision?: number | null;
+    items?: Array<CopyChangedItemResponse>;
+    /**
+     * Lines no longer in the book (counted, never named)
+     */
+    removed?: number;
+};
+
+/**
+ * The copies wanted of READY books (E02 design §4): one per reader of the book, marked with their name
+ */
+export type CopyCountsResponse = {
+    failed?: number;
+    making?: number;
+    /**
+     * Waiting to be made, including copies not issued yet
+     */
+    pending?: number;
+    ready?: number;
+    /**
+     * Readers of READY books: each should have a copy
+     */
+    wanted?: number;
+};
+
+/**
+ * A watermarked copy of a board book and its items map (E03 design §3)
+ */
+export type CopyDetailResponse = {
+    /**
+     * What changed since the previous version; absent for a first copy
+     */
+    changes?: CopyChangesResponse | null;
+    /**
+     * The 8-character code printed on every page
+     */
+    code?: string | null;
+    copyId?: string;
+    /**
+     * Its owner's copy of their book now (false for an earlier version)
+     */
+    current?: boolean;
+    issuedAt?: string;
+    items?: Array<BookLineResponse>;
+    pages?: number;
+    /**
+     * The revision its book was first built for, as printed on it
+     */
+    revision?: number;
+};
+
 export type CopyRecipient = {
     id?: string;
     kind?: 'USER' | 'POSITION' | 'LIST';
@@ -1171,6 +1849,33 @@ export type CopyRecipient = {
 export type CopyReportResponse = {
     dropped: Array<PersonResponse>;
     skipped: Array<string>;
+};
+
+/**
+ * Someone's copy of their book now: its state and, once made, the code printed on it
+ */
+export type CopyResponse = {
+    /**
+     * The 8-character code printed on every page, once the copy is made
+     */
+    code?: string | null;
+    copyId?: string;
+    /**
+     * PENDING, MAKING, READY, FAILED or SKIPPED
+     */
+    state?: string;
+};
+
+/**
+ * An older copy of someone's book, still within their view and the caller's: it opens
+ */
+export type CopyVersionResponse = {
+    copyId?: string;
+    issuedAt?: string;
+    /**
+     * The revision its book was first built for, as printed on it
+     */
+    revision?: number;
 };
 
 export type CopyView = {
@@ -1985,6 +2690,7 @@ export type ForumTypeResponse = {
 export type ForumTypeSettingsRequest = {
     actions?: ActionsPolicy;
     agenda?: AgendaPolicy;
+    book?: BookPolicy;
     defaultClassificationId?: string | null;
     description?: string | null;
     meetings?: MeetingPolicy;
@@ -2002,6 +2708,7 @@ export type ForumTypeSettingsRequest = {
 export type ForumTypeVersionResponse = {
     actions: ActionsPolicy;
     agenda: AgendaPolicy;
+    book: BookPolicy;
     createdAt: string;
     createdBy?: PersonRef | null;
     defaultClassificationId?: string | null;
@@ -3777,6 +4484,33 @@ export type MyBallotResponse = {
     forUserId?: string | null;
     how: 'IN_APP' | 'SHOW_OF_HANDS' | 'PHONE' | 'EMAIL' | 'PAPER';
     recordedBy?: string | null;
+};
+
+/**
+ * The meeting's book policy (E03 design §1.1): what members may do with their copy, and the viewer's idle limit
+ */
+export type MyBookPolicyResponse = {
+    /**
+     * The viewer closes the book after this many minutes without use (5 to 60)
+     */
+    idleMinutes?: number;
+    members?: 'READ_ONLY' | 'PRINT' | 'PRINT_AND_DOWNLOAD';
+};
+
+/**
+ * The caller's board book of a meeting (E03 design §3): its state, their current copy, earlier versions, the policy
+ */
+export type MyBookResponse = {
+    /**
+     * Their current copy, when READY
+     */
+    copy?: CopyDetailResponse | null;
+    policy?: MyBookPolicyResponse;
+    state?: 'NONE' | 'PREPARING' | 'READY';
+    /**
+     * Their earlier copies still within their view, newest first
+     */
+    versions?: Array<CopyVersionResponse>;
 };
 
 export type MyClearance = {
@@ -6143,6 +6877,14 @@ export type TypeCommitteeRef = {
 export type TypeCommitteesView = {
     committees: Array<TypeCommitteeRef>;
     restricted: number;
+};
+
+/**
+ * A paper a book shows as "could not be included" that the caller may read, with its title
+ */
+export type UnavailablePaperResponse = {
+    paperId?: string;
+    title?: string;
 };
 
 export type UnmetCondition = {
@@ -12469,6 +13211,347 @@ export type VoidMeetingAttendanceResponses = {
 };
 
 export type VoidMeetingAttendanceResponse = VoidMeetingAttendanceResponses[keyof VoidMeetingAttendanceResponses];
+
+export type GetBookStatusData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book';
+};
+
+export type GetBookStatusResponses = {
+    /**
+     * OK
+     */
+    200: BookStatusResponse;
+};
+
+export type GetBookStatusResponse = GetBookStatusResponses[keyof GetBookStatusResponses];
+
+export type ListBookAnnotationsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query: {
+        copy: string;
+    };
+    url: '/api/v1/meetings/{meetingId}/book/annotations';
+};
+
+export type ListBookAnnotationsResponses = {
+    /**
+     * OK
+     */
+    200: AnnotationListResponse;
+};
+
+export type ListBookAnnotationsResponse = ListBookAnnotationsResponses[keyof ListBookAnnotationsResponses];
+
+export type GetBookAnnotationFeedData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: {
+        after?: number;
+        limit?: number;
+    };
+    url: '/api/v1/meetings/{meetingId}/book/annotations/ops';
+};
+
+export type GetBookAnnotationFeedResponses = {
+    /**
+     * OK
+     */
+    200: AnnotationFeedResponse;
+};
+
+export type GetBookAnnotationFeedResponse = GetBookAnnotationFeedResponses[keyof GetBookAnnotationFeedResponses];
+
+export type ApplyBookAnnotationOpsData = {
+    body: AnnotationOpsRequest;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/annotations/ops';
+};
+
+export type ApplyBookAnnotationOpsResponses = {
+    /**
+     * OK
+     */
+    200: AnnotationOpsResponse;
+};
+
+export type ApplyBookAnnotationOpsResponse = ApplyBookAnnotationOpsResponses[keyof ApplyBookAnnotationOpsResponses];
+
+export type ListBookAnnotationRecipientsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/annotations/recipients';
+};
+
+export type ListBookAnnotationRecipientsResponses = {
+    /**
+     * OK
+     */
+    200: AnnotationRecipientsResponse;
+};
+
+export type ListBookAnnotationRecipientsResponse = ListBookAnnotationRecipientsResponses[keyof ListBookAnnotationRecipientsResponses];
+
+export type GetBookAsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        userId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/as/{userId}';
+};
+
+export type GetBookAsResponses = {
+    /**
+     * OK
+     */
+    200: BookAsResponse;
+};
+
+export type GetBookAsResponse = GetBookAsResponses[keyof GetBookAsResponses];
+
+export type GetBookContentData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        bookId: string;
+    };
+    query?: {
+        as?: string;
+    };
+    url: '/api/v1/meetings/{meetingId}/book/books/{bookId}/content';
+};
+
+export type GetBookContentResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetBookChangesData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query: {
+        revision: number;
+    };
+    url: '/api/v1/meetings/{meetingId}/book/changes';
+};
+
+export type GetBookChangesResponses = {
+    /**
+     * OK
+     */
+    200: BookChangesResponse;
+};
+
+export type GetBookChangesResponse = GetBookChangesResponses[keyof GetBookChangesResponses];
+
+export type CompileBookData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/compile';
+};
+
+export type CompileBookResponses = {
+    /**
+     * OK
+     */
+    200: BookStatusResponse;
+};
+
+export type CompileBookResponse = CompileBookResponses[keyof CompileBookResponses];
+
+export type GetBookCopyData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        copyId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}';
+};
+
+export type GetBookCopyResponses = {
+    /**
+     * OK
+     */
+    200: CopyDetailResponse;
+};
+
+export type GetBookCopyResponse = GetBookCopyResponses[keyof GetBookCopyResponses];
+
+export type DownloadAnnotatedBookCopyData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        copyId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated';
+};
+
+export type DownloadAnnotatedBookCopyResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type PrepareAnnotatedBookCopyData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        copyId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated';
+};
+
+export type PrepareAnnotatedBookCopyResponses = {
+    /**
+     * OK
+     */
+    200: AnnotatedCopyResponse;
+};
+
+export type PrepareAnnotatedBookCopyResponse = PrepareAnnotatedBookCopyResponses[keyof PrepareAnnotatedBookCopyResponses];
+
+export type GetAnnotatedBookCopyData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        copyId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated/status';
+};
+
+export type GetAnnotatedBookCopyResponses = {
+    /**
+     * OK
+     */
+    200: AnnotatedCopyResponse;
+};
+
+export type GetAnnotatedBookCopyResponse = GetAnnotatedBookCopyResponses[keyof GetAnnotatedBookCopyResponses];
+
+export type GetBookCopyContentData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        copyId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/content';
+};
+
+export type GetBookCopyContentResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type DownloadBookCopyData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        copyId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/download';
+};
+
+export type DownloadBookCopyResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type PrintBookCopyData = {
+    body: BookPrintRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+        copyId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/prints';
+};
+
+export type PrintBookCopyResponses = {
+    /**
+     * OK
+     */
+    200: BookPrintResponse;
+};
+
+export type PrintBookCopyResponse = PrintBookCopyResponses[keyof PrintBookCopyResponses];
+
+export type SearchBookCopyData = {
+    body: BookSearchRequest;
+    path: {
+        meetingId: string;
+        copyId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/search';
+};
+
+export type SearchBookCopyResponses = {
+    /**
+     * OK
+     */
+    200: BookSearchResponse;
+};
+
+export type SearchBookCopyResponse = SearchBookCopyResponses[keyof SearchBookCopyResponses];
+
+export type GetMyBookData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/mine';
+};
+
+export type GetMyBookResponses = {
+    /**
+     * OK
+     */
+    200: MyBookResponse;
+};
+
+export type GetMyBookResponse = GetMyBookResponses[keyof GetMyBookResponses];
 
 export type GetMeetingCalendarFileData = {
     body?: never;

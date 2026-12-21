@@ -6,6 +6,7 @@ import com.memo.common.review.ReviewState
 import com.memo.common.tenant.TenantDsl
 import com.memo.forum.ActionsPolicy
 import com.memo.forum.AgendaPolicy
+import com.memo.forum.BookPolicy
 import com.memo.forum.ForumRetention
 import com.memo.forum.MeetingPolicy
 import com.memo.forum.MemberAttribute
@@ -48,6 +49,8 @@ data class ForumTypeSettings(
     val actions: ActionsPolicy = ActionsPolicy(),
     /** Pass rules, circulations, written consent, step-up, on-behalf and the secret ballot (Phase 5 E05, ADR-0076). */
     val voting: VotingPolicy = VotingPolicy(),
+    /** What members may do with their board book copy, and the viewer's idle limit (Phase 5 E03, design E03 §1.1). */
+    val book: BookPolicy = BookPolicy(),
 )
 
 /** A forum type's identity. */

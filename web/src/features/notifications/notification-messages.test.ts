@@ -318,6 +318,30 @@ describe('the second line (redesign E06 §4.2, ADR-0074)', () => {
   })
 })
 
+describe('the board book (Phase 5 E02, design E02 §4.3)', () => {
+  it('tells a reader their copy is ready, with the revision and never a title', () => {
+    expect(notificationText(english, 'MEETING_BOOK_READY', { ...meeting, revision: '2' })).toBe(
+      'Your board book for Board Risk Committee on 2026-12-28 is ready, revision 2, marked with your name',
+    )
+    expect(templateLabel(english, 'BOOK_READY')).toBe('Board book ready')
+    expect(notificationText(arabic, 'MEETING_BOOK_READY', { ...meeting, revision: '2' })).toContain(
+      'Board Risk Committee',
+    )
+  })
+})
+
+describe('shared notes on a board book (Phase 5 E04, design E04 §6 A6)', () => {
+  it('names who shared, the committee and the date, never the notes', () => {
+    expect(notificationText(english, 'MEETING_BOOK_NOTES_SHARED', { ...meeting, author: 'Ana Silva' })).toBe(
+      'Ana Silva shared notes with you on the board book for Board Risk Committee on 2026-12-28',
+    )
+    expect(templateLabel(english, 'BOOK_NOTES_SHARED')).toBe('Notes shared on a board book')
+    expect(notificationText(arabic, 'MEETING_BOOK_NOTES_SHARED', { ...meeting, author: 'Ana Silva' })).toContain(
+      'Ana Silva',
+    )
+  })
+})
+
 describe('circulation notifications (Phase 5 E05 T7)', () => {
   const circulation = {
     committee: 'Board Risk Committee',

@@ -10,11 +10,12 @@ const LIVE_STREAM = '/api/v1/live'
 const QUIET_MS = 500
 
 /**
- * The app's own files (`/assets/`, hashed, served by the local preview) answer in milliseconds. The browser sometimes
- * drops a request for one, a module it already preloaded, with no answer, finish or failure event, so one still open
- * after [ASSET_GRACE_MS] is taken as dropped (master CI after PR #407: shell and home chunks "open" for 30 s).
+ * The browser sometimes drops a request with no answer, finish or failure event: a module it had preloaded (master CI
+ * after PR #407: the shell and home chunks "open" for 30 s) or an API read the page had already answered (PR #408:
+ * `/inbox/summary`, its count on screen). Everything here comes from the local stack in well under a second, so a
+ * request still open after [DROPPED_MS] is taken as dropped.
  */
-const ASSET_GRACE_MS = 5_000
+const DROPPED_MS = 10_000
 
 const inflight = new WeakMap<Page, Map<Request, number>>()
 
@@ -22,13 +23,9 @@ function longLived(request: Request): boolean {
   return new URL(request.url()).pathname === LIVE_STREAM
 }
 
-function asset(request: Request): boolean {
-  return new URL(request.url()).pathname.startsWith('/assets/')
-}
-
-/** Forgets the asset requests open longer than [ASSET_GRACE_MS]; see there. */
-function forgetDroppedAssets(open: Map<Request, number>, now: number): void {
-  for (const [request, since] of open) if (asset(request) && now - since > ASSET_GRACE_MS) open.delete(request)
+/** Forgets the requests open longer than [DROPPED_MS]; see there. */
+function forgetDropped(open: Map<Request, number>, now: number): void {
+  for (const [request, since] of open) if (now - since > DROPPED_MS) open.delete(request)
 }
 
 /**
@@ -71,7 +68,7 @@ export async function networkSettled(page: Page, options: { timeout?: number } =
   let quietSince = Date.now()
   for (;;) {
     const now = Date.now()
-    forgetDroppedAssets(open, now)
+    forgetDropped(open, now)
     if (open.size > 0) quietSince = now
     else if (now - quietSince >= QUIET_MS) return
     if (now >= deadline) {

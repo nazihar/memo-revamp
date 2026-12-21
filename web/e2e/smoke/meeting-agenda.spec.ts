@@ -136,7 +136,12 @@ test.describe('as the company secretary', () => {
     const moving = page.getByRole('dialog', { name: `Move ${noting} to another section` })
     await chooseOption(moving.getByRole('combobox', { name: /^Section/ }), 'For decision')
     await moving.getByRole('radio', { name: 'At the end' }).check()
-    await moving.getByRole('button', { name: 'Move' }).press('Enter')
+    // Press Move only once it holds the focus: on PR #408 CI an Enter sent while the dialog was still settling after the
+    // section list and the radio went elsewhere, and nothing moved.
+    const move = moving.getByRole('button', { name: 'Move' })
+    await move.focus()
+    await expect(move).toBeFocused()
+    await page.keyboard.press('Enter')
     await expect(said(page)).toContainText(`, ${noting}, moved to position 2 in For decision.`)
     await expect(menu(page, noting)).toBeFocused()
     await command(page, noting, 'Make a sub-item of the item above')

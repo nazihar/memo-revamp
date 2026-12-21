@@ -10,6 +10,7 @@ import com.memo.live.internal.LiveHub
 import com.memo.live.internal.LiveTopics
 import com.memo.minutes.DecisionRecorded
 import com.memo.minutes.ItemNotesSaved
+import com.memo.notification.NotificationsChanged
 import com.memo.testsupport.LiveCapture
 import com.memo.voting.BallotCast
 import com.memo.voting.VoteCancelled
@@ -43,7 +44,8 @@ internal class LiveLeakProbe(
 
     /**
      * [userId]'s stream on [meetingId] while a declaration, votes (opened, cast, closed, cancelled), a decision and notes change
-     * on each of [items], and the meeting moves to [current]: only the meeting's topic's kinds arrive (never the notes), with
+     * on each of [items], the user's notifications change and the meeting moves to [current]: only the meeting's topic's kinds and
+     * the user's bell arrive (never the notes), with
      * no id but the meeting's, [current]'s and the stream's own, and none of [canaries].
      */
     fun probe(
@@ -70,6 +72,8 @@ internal class LiveLeakProbe(
                 events.decisionRecorded(DecisionRecorded(t, meetingId, item, UUID.randomUUID(), 1))
                 events.notesSaved(ItemNotesSaved(t, meetingId, item, 1))
             }
+            // The user's own topic: the bell's hint names nobody (E07 T3).
+            events.notificationsChanged(NotificationsChanged(t, userId))
             events.itemProgressed(ItemProgressed(t, meetingId, current, 1))
             // The progress hint goes last in the same flush or a later one: once it is here, so is everything before it.
             stream.await("meeting.progress", timeout = Duration.ofSeconds(5))
@@ -84,6 +88,7 @@ internal class LiveLeakProbe(
                 "meeting.votes",
                 "meeting.decisions",
                 "meeting.progress",
+                "user.notifications",
             )
             val ids = UUID_FORM.findAll(stream.text).map { it.value }.toSet()
             val streamId =

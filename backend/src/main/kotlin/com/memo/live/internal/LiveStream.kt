@@ -4,6 +4,7 @@ import com.memo.common.tenant.TenantId
 import com.memo.live.LiveMessage
 import com.memo.live.LiveTopic
 import java.io.IOException
+import java.time.Duration
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -27,10 +28,17 @@ internal data class LiveOwner(
     val userId: UUID,
 )
 
+/** The session a stream belongs to: its [key] (never its id) and how long it has until its absolute end. */
+internal data class LiveSession(
+    val key: UUID,
+    val remaining: Duration,
+)
+
 /**
  * One browser tab's stream on this node (design E07 §1.1): its topics, fixed at open; its queue; and its writer, which
  * [run] is, on a virtual thread of its own. Only the writer writes to the sink. [deadlineNanos] is when it ends with
- * `bye LIFETIME`.
+ * `bye` [deadlineReason]: LIFETIME, or SESSION_ENDED when its session's absolute end comes first. [session] is the session's
+ * key: `session.ended` on it closes the stream on every node (E07 T3).
  */
 internal class LiveStream(
     val id: UUID,
@@ -39,9 +47,14 @@ internal class LiveStream(
     private val sink: LiveSink,
     private val heartbeatNanos: Long,
     private val deadlineNanos: Long,
+    private val deadlineReason: ByeReason,
     private val jitter: LiveJitter,
+    val session: UUID? = null,
 ) {
     private val queue = LiveQueue()
+
+    /** Where the hub finds it: its topics, and its session's internal topic. */
+    val routes: List<LiveTopic> = topics + listOfNotNull(session?.let(LiveTopic::session))
 
     /** When the current write started ([System.nanoTime]), or 0 between writes: the hub's watchdog reads it. */
     @Volatile var writingSince: Long = 0L
@@ -83,7 +96,7 @@ internal class LiveStream(
             var nextBeat = System.nanoTime() + heartbeatNanos
             while (ended == null && !abandoned) {
                 val now = System.nanoTime()
-                if (now >= deadlineNanos) queue.close(LiveFrame.Bye(ByeReason.LIFETIME, jitter.soonRetryMs()))
+                if (now >= deadlineNanos) queue.close(LiveFrame.Bye(deadlineReason, jitter.soonRetryMs()))
                 val frame = queue.take(minOf(nextBeat, deadlineNanos) - now)
                 when {
                     abandoned -> {
@@ -142,7 +155,7 @@ internal class LiveRegistry {
         perUser: Int,
     ): List<LiveStream> {
         all.add(stream)
-        stream.topics.forEach { byTopic.computeIfAbsent(stream.owner.tenant to it) { ConcurrentHashMap.newKeySet() }.add(stream) }
+        stream.routes.forEach { byTopic.computeIfAbsent(stream.owner.tenant to it) { ConcurrentHashMap.newKeySet() }.add(stream) }
         val mine = byUser.computeIfAbsent(stream.owner) { mutableListOf() }
         return synchronized(mine) {
             mine.add(stream)
@@ -153,7 +166,7 @@ internal class LiveRegistry {
     /** Removes [stream]; false if it was gone already. */
     fun remove(stream: LiveStream): Boolean {
         if (!all.remove(stream)) return false
-        stream.topics.forEach { topic ->
+        stream.routes.forEach { topic ->
             byTopic.computeIfPresent(stream.owner.tenant to topic) { _, set -> set.apply { remove(stream) }.ifEmpty { null } }
         }
         byUser.computeIfPresent(stream.owner) { _, list -> synchronized(list) { list.apply { remove(stream) }.ifEmpty { null } } }

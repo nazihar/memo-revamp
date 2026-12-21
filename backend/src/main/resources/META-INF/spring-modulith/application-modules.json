@@ -675,10 +675,16 @@
       "target" : "common",
       "types" : [ "EVENT_LISTENER", "USES_COMPONENT" ]
     }, {
+      "target" : "identity",
+      "types" : [ "EVENT_LISTENER", "USES_COMPONENT" ]
+    }, {
       "target" : "meeting",
       "types" : [ "EVENT_LISTENER", "USES_COMPONENT" ]
     }, {
       "target" : "minutes",
+      "types" : [ "EVENT_LISTENER" ]
+    }, {
+      "target" : "notification",
       "types" : [ "EVENT_LISTENER" ]
     }, {
       "target" : "voting",

@@ -17,6 +17,7 @@ import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
 import com.memo.testsupport.anActiveUser
 import com.memo.testsupport.onHost
+import com.memo.testsupport.postJson
 import com.memo.testsupport.sendJson
 import com.memo.testsupport.signIn
 import jakarta.servlet.http.Cookie
@@ -27,6 +28,8 @@ import org.junit.jupiter.api.TestInstance
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
+import org.springframework.test.context.event.ApplicationEvents
+import org.springframework.test.context.event.RecordApplicationEvents
 import org.springframework.test.web.servlet.assertj.MockMvcTester
 import org.springframework.test.web.servlet.assertj.MvcTestResult
 import tools.jackson.databind.json.JsonMapper
@@ -34,6 +37,7 @@ import java.sql.DriverManager
 
 /** In-app notifications, preferences and their API (ADR-0030; test plan T1, T5). */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@RecordApplicationEvents
 class NotificationsIT : IntegrationTest() {
     @Autowired lateinit var mvc: MockMvcTester
 
@@ -48,6 +52,8 @@ class NotificationsIT : IntegrationTest() {
     @Autowired lateinit var notifications: Notifications
 
     @Autowired lateinit var json: JsonMapper
+
+    @Autowired lateinit var events: ApplicationEvents
 
     private val tenant: TestTenant by lazy { registry.aTestTenant(transactions, settings, "notify", mfaRequired = false) }
 
@@ -142,6 +148,50 @@ class NotificationsIT : IntegrationTest() {
         assertThat(
             count("select count(*) from notification_mail_outbox where to_address = '${other.email}' and template = 'ROLE_GRANTED'"),
         ).isEqualTo(1)
+    }
+
+    /** E07 T3: the user topic's source; the hint itself (after commit, never on a rollback) is `LiveNotificationsIT`'s. */
+    @Test
+    fun `writing in-app items and reading them publish NotificationsChanged once per recipient, ids only`() {
+        val (user, password) = aUser()
+        val (other, _) = aUser()
+        val (mailOnly, mailOnlyPassword) = aUser()
+        mvc.sendJson(
+            HttpMethod.PUT,
+            tenant,
+            "/api/v1/me/notification-preferences",
+            session(mailOnly, mailOnlyPassword),
+            """[{"category":"ADMINISTRATION","channel":"IN_APP","enabled":false}]""",
+        )
+        val granted = mapOf("organisation" to "Bank", "role" to "Auditor")
+
+        fun changed() = events.stream(NotificationsChanged::class.java).toList()
+
+        transactions.inTenant(tenant.id) {
+            ActorContext.asSystem("test") {
+                notifications.notifyAll(
+                    listOf(
+                        NotificationRequest(user.recipient(), NotificationKind.ROLE_GRANTED, granted),
+                        NotificationRequest(user.recipient(), NotificationKind.ROLE_GRANTED, granted + ("role" to "Reviewer")),
+                        NotificationRequest(other.recipient(), NotificationKind.ROLE_GRANTED, granted),
+                        NotificationRequest(mailOnly.recipient(), NotificationKind.ROLE_GRANTED, granted),
+                    ),
+                )
+                notifications.notify(mailOnly.recipient(), NotificationKind.ROLE_GRANTED, granted)
+            }
+        }
+        assertThat(changed()).containsExactly(
+            NotificationsChanged(tenant.id.value, user.id.value),
+            NotificationsChanged(tenant.id.value, other.id.value),
+        )
+
+        events.clear()
+        val cookie = session(user, password)
+        assertThat(mvc.postJson(tenant, "/api/v1/me/notifications/read-all", cookie)).hasStatus(HttpStatus.NO_CONTENT)
+        assertThat(mvc.postJson(tenant, "/api/v1/me/notifications/read-all", cookie)).hasStatus(HttpStatus.NO_CONTENT)
+        assertThat(
+            changed(),
+        ).describedAs("the second found nothing unread").containsExactly(NotificationsChanged(tenant.id.value, user.id.value))
     }
 
     @Test

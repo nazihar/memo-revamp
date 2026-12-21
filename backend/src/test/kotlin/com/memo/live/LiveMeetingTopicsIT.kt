@@ -237,7 +237,7 @@ class LiveMeetingTopicsIT : VotingFixture() {
         all.forEach { capture ->
             capture.hints().forEach { hint ->
                 assertThat(body(hint).keys).describedAs(hint.toString()).isSubsetOf(FIELDS.getValue(hint.name))
-                assertThat(body(hint)["meetingId"]).isEqualTo(m.toString())
+                if (hint.name != "user.notifications") assertThat(body(hint)["meetingId"]).isEqualTo(m.toString())
             }
             assertThat(capture.text).doesNotContain(CANARY_MOTION, CANARY_NOTES, CANARY_NATURE, CREDIT, APPETITE)
         }
@@ -288,6 +288,8 @@ class LiveMeetingTopicsIT : VotingFixture() {
                 "meeting.votes" to setOf("meetingId"),
                 "meeting.decisions" to setOf("meetingId"),
                 "meeting.notes" to setOf("meetingId", "itemId", "seq"),
+                // The user's own bell (E07 T3), when a step notifies them: no field at all.
+                "user.notifications" to emptySet(),
             )
     }
 }

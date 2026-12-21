@@ -6,6 +6,8 @@ import com.memo.common.context.ActorContext
 import com.memo.common.ratelimit.RateLimit
 import com.memo.common.ratelimit.RateLimiter
 import com.memo.common.tenant.TenantContext
+import com.memo.common.web.ProblemTypes
+import com.memo.identity.SessionKeys
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.Content
@@ -29,6 +31,8 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import java.time.Clock
+import java.time.Duration
 import java.util.UUID
 
 /**
@@ -48,6 +52,8 @@ internal class LiveController(
     private val properties: LiveProperties,
     private val limiter: RateLimiter,
     private val topics: LiveTopics,
+    private val sessions: SessionKeys,
+    private val clock: Clock,
 ) {
     @GetMapping("/api/v1/live")
     @SignedIn
@@ -94,13 +100,19 @@ internal class LiveController(
         val granted = topics.of(user, meeting)
         if (!acceptsEventStream(request.getHeader(HttpHeaders.ACCEPT))) throw LiveNotAcceptableException()
         limiter.consume(RateLimit.LIVE_OPEN_PER_USER, "$tenant:$user")
-        hub.open(LiveOwner(tenant, user), granted) {
+        hub.open(LiveOwner(tenant, user), granted, session(request)) {
             response.contentType = "$TEXT_EVENT_STREAM;charset=UTF-8"
             response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store")
             // nginx honours it whatever its location says (design E07 §3); other proxies are in T5's runbook.
             response.setHeader("X-Accel-Buffering", "no")
             ServletLiveSink(request.startAsync(request, response).apply { timeout = hub.asyncTimeoutMs })
         }
+    }
+
+    /** The session's key, so the stream closes when the session ends on any node (E07 T3); ended meanwhile: 401. */
+    private fun session(request: HttpServletRequest): LiveSession {
+        val session = sessions.current(request) ?: throw LiveSessionEndedException()
+        return LiveSession(session.key, Duration.between(clock.instant(), session.expiresAt))
     }
 
     companion object {
@@ -157,6 +169,9 @@ internal class ServletLiveSink(
 /** `memo.live.enabled=false`: the clients poll. */
 internal class LiveOffException : RuntimeException("live updates are off")
 
+/** The session ended between the security chain's check and the stream's open: the same 401 the chain gives. */
+internal class LiveSessionEndedException : RuntimeException("session ended")
+
 /** A request that does not take an event stream (a JSON client): refused before the stream opens. */
 internal class LiveNotAcceptableException : RuntimeException("not an event-stream request")
 
@@ -167,6 +182,14 @@ internal class LiveProblems {
     @ExceptionHandler(LiveOffException::class)
     fun off(): ResponseEntity<ProblemDetail> =
         ResponseEntity.status(HttpStatus.NOT_FOUND).body(ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Not found"))
+
+    @ExceptionHandler(LiveSessionEndedException::class)
+    fun sessionEnded(): ResponseEntity<ProblemDetail> =
+        ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+            ProblemTypes.of(HttpStatus.UNAUTHORIZED, ProblemTypes.SESSION_ENDED, SESSION_ENDED).apply {
+                setProperty("reason", ProblemTypes.SESSION_ENDED_REASON)
+            },
+        )
 
     @ExceptionHandler(LiveNotAcceptableException::class)
     fun notAcceptable(): ResponseEntity<ProblemDetail> =
@@ -183,5 +206,6 @@ internal class LiveProblems {
 
     private companion object {
         const val BUSY = "Live updates are busy on this server. Try again later."
+        const val SESSION_ENDED = "Your session ended."
     }
 }

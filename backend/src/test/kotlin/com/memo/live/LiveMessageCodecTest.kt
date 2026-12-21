@@ -74,6 +74,25 @@ class LiveMessageCodecTest {
         assertThat(LiveMessage(tenant, LiveTopic.meeting(meeting), LiveKind.MEETING_VOTES).body()).isEqualTo("""{"meetingId":"$meeting"}""")
         // The user topic's id is the user's own: never sent back.
         assertThat(LiveMessage(tenant, LiveTopic.user(meeting), LiveKind.USER_NOTIFICATIONS).body()).isEqualTo("{}")
+        // Never written to a browser (it closes the session's streams), and would name nothing if it were.
+        assertThat(LiveMessage(tenant, LiveTopic.session(meeting), LiveKind.SESSION_ENDED).body()).isEqualTo("{}")
+    }
+
+    @Test
+    fun `session_ended travels on the session's internal topic only, with no field`() {
+        val key = UUID.randomUUID()
+        val ended = LiveMessage(tenant, LiveTopic.session(key), LiveKind.SESSION_ENDED)
+        assertThat(ended.encode()).isEqualTo("v1|$tenant|session:$key|session.ended||")
+        assertThat(LiveMessage.decode(ended.encode())).isEqualTo(LiveDecoded.Accepted(ended))
+        val refused =
+            listOf(
+                "v1|$tenant|user:$key|session.ended||",
+                "v1|$tenant|session:$key|session.ended|$item|",
+                "v1|$tenant|session:$key|session.ended||1",
+                "v1|$tenant|session:$key|user.notifications||",
+                "v1|$tenant|session:$key|meeting.votes||",
+            )
+        refused.forEach { assertThat(LiveMessage.decode(it)).describedAs(it).isEqualTo(LiveDecoded.Rejected("fields")) }
     }
 
     @Test

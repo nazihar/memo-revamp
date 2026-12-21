@@ -15,9 +15,15 @@ enum class LiveTopicType(
 
     /** A meeting's officers (secretaries and managers): the notes per item. */
     OFFICERS("officers"),
+
+    /**
+     * One session's streams, on every node: only `session.ended` is sent on it, which closes them. Internal: never opened by
+     * a browser, never in `hello.topics`; its id is the session's key (the identity module's `SessionKeys.of`).
+     */
+    SESSION("session"),
 }
 
-/** A topic: `user:<id>`, `meeting:<id>` or `officers:<id>`. Topics are always keyed by tenant as well ([LiveMessage.tenant]). */
+/** A topic: `user:<id>`, `meeting:<id>`, `officers:<id>` or the internal `session:<key>`; always keyed by tenant too. */
 data class LiveTopic(
     val type: LiveTopicType,
     val id: UUID,
@@ -30,6 +36,8 @@ data class LiveTopic(
         fun meeting(meetingId: UUID): LiveTopic = LiveTopic(LiveTopicType.MEETING, meetingId)
 
         fun officers(meetingId: UUID): LiveTopic = LiveTopic(LiveTopicType.OFFICERS, meetingId)
+
+        fun session(sessionKey: UUID): LiveTopic = LiveTopic(LiveTopicType.SESSION, sessionKey)
 
         /** The topic [text] names in the canonical form [toString] writes, or null. */
         internal fun parse(text: String): LiveTopic? {
@@ -62,6 +70,9 @@ enum class LiveKind(
     MEETING_VOTES("meeting.votes", LiveTopicType.MEETING),
     MEETING_DECISIONS("meeting.decisions", LiveTopicType.MEETING),
     MEETING_NOTES("meeting.notes", LiveTopicType.OFFICERS, itemId = true, counter = "seq"),
+
+    /** The session ended: its streams say `bye SESSION_ENDED` and close. Never written to a browser as a hint. */
+    SESSION_ENDED("session.ended", LiveTopicType.SESSION),
     ;
 
     companion object {
@@ -95,7 +106,7 @@ data class LiveMessage(
     /** The event's JSON body: the topic's meeting, the item and the number, as the kind names them; `{}` for a user hint. */
     internal fun body(): String =
         buildList {
-            if (topic.type != LiveTopicType.USER) add("\"meetingId\":\"${topic.id}\"")
+            if (topic.type == LiveTopicType.MEETING || topic.type == LiveTopicType.OFFICERS) add("\"meetingId\":\"${topic.id}\"")
             itemId?.let { add("\"itemId\":\"$it\"") }
             n?.let { add("\"${kind.counter}\":$it") }
         }.joinToString(",", "{", "}")

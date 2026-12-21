@@ -51,6 +51,7 @@ data class SessionClient(
 @Component
 class SessionStore(
     private val jsonMapper: JsonMapper,
+    private val endings: SessionEndings,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -63,20 +64,23 @@ class SessionStore(
 
     /**
      * Signs [principal] in on a brand-new session: any previous session is invalidated, so the id always changes
-     * (session fixation, ASVS V7.2).
+     * (session fixation, ASVS V7.2). The previous session's live streams close ([SessionEndings]).
      */
     fun start(
         request: HttpServletRequest,
         principal: SessionPrincipal,
         idleTimeout: Duration,
     ) {
-        request.getSession(false)?.invalidate()
+        endings.invalidate(request)
         val session = request.getSession(true)
         session.maxInactiveInterval = idleTimeout.toSeconds().toInt()
         write(session, principal)
         val client = ActorContext.currentOrNull()?.client
         session.setAttribute(CLIENT, jsonMapper.writeValueAsString(SessionClient(client?.ip, client?.userAgent, principal.authenticatedAt)))
     }
+
+    /** Signs out: the request's session ends, and so do its live streams on every node ([SessionEndings]). */
+    fun end(request: HttpServletRequest) = endings.invalidate(request)
 
     fun client(json: String?): SessionClient? =
         json?.let { runCatching { jsonMapper.readValue(it, SessionClient::class.java) }.getOrNull() }

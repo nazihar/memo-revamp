@@ -3,6 +3,7 @@ package com.memo.live
 import com.memo.common.ratelimit.RateLimit
 import com.memo.common.ratelimit.RateLimiter
 import com.memo.common.tenant.TenantTransactions
+import com.memo.identity.SessionKeys
 import com.memo.identity.UserAccounts
 import com.memo.live.internal.LiveController
 import com.memo.live.internal.LiveHub
@@ -13,10 +14,9 @@ import com.memo.tenancy.TenantRegistry
 import com.memo.tenancy.TenantSettings
 import com.memo.testsupport.AppRoleJdbc
 import com.memo.testsupport.Latency
+import com.memo.testsupport.LiveServerTest
 import com.memo.testsupport.SseClient
 import com.memo.testsupport.SseEvent
-import com.memo.testsupport.TestActorExtension
-import com.memo.testsupport.TestDatabase
 import com.memo.testsupport.TestTenant
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
@@ -29,43 +29,26 @@ import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.system.CapturedOutput
-import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.boot.test.web.server.LocalServerPort
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.http.MediaType
-import org.springframework.test.context.DynamicPropertyRegistry
-import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.web.servlet.assertj.MockMvcTester
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
+import java.time.Clock
 import java.time.Duration
 import java.util.UUID
 
 /**
  * The live channel end to end on a real server (E07 T1, ADR-0079): a socket client reads the stream as a browser would.
- * Short heartbeat, lifetime and caps (the properties below) keep each case to seconds; the defaults are LiveProperties'.
+ * Short heartbeat, lifetime and caps ([LiveServerTest]) keep each case to seconds; the defaults are LiveProperties'.
  */
-@SpringBootTest(
-    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = [
-        "memo.live.heartbeat=1s",
-        "memo.live.lifetime=8s",
-        "memo.live.lifetime-jitter=500ms",
-        "memo.live.max-streams=8",
-        "memo.live.max-streams-per-user=3",
-        "memo.cache.listener.name=live-it-listener",
-        "db-scheduler.polling-interval=500ms",
-        "memo.search.backfill-sweep=false",
-        "memo.workflow.holder-sweep=false",
-    ],
-)
-@AutoConfigureMockMvc
-@ExtendWith(TestActorExtension::class, OutputCaptureExtension::class)
-class LiveStreamIT {
+class LiveStreamIT : LiveServerTest() {
     @LocalServerPort var port: Int = 0
+
+    @Autowired lateinit var sessionKeys: SessionKeys
+
+    @Autowired lateinit var clock: Clock
 
     @Autowired lateinit var mvc: MockMvcTester
 
@@ -272,18 +255,10 @@ class LiveStreamIT {
         val off =
             MockMvcTester.create(
                 MockMvcBuilders
-                    .standaloneSetup(LiveController(hub, LiveProperties(enabled = false), limiter, liveTopics))
+                    .standaloneSetup(LiveController(hub, LiveProperties(enabled = false), limiter, liveTopics, sessionKeys, clock))
                     .setControllerAdvice(LiveProblems())
                     .build(),
             )
         assertThat(off.get().uri("/api/v1/live").exchange()).hasStatus(404)
-    }
-
-    companion object {
-        @JvmStatic
-        @DynamicPropertySource
-        fun databaseProperties(registry: DynamicPropertyRegistry) {
-            TestDatabase.properties().forEach { (key, value) -> registry.add(key) { value } }
-        }
     }
 }

@@ -1,5 +1,6 @@
 package com.memo.live.internal
 
+import com.memo.live.LiveKind
 import com.memo.live.LiveMessage
 import com.memo.live.LiveTopic
 import io.micrometer.core.instrument.Counter
@@ -55,11 +56,13 @@ internal class LiveHub(
     /**
      * Opens a stream for [owner] on [topics]: within the caps, it takes the sink from [sink] (which starts the response),
      * registers the stream, writes the opening and starts the writer. The owner's oldest streams beyond their cap get
-     * `bye REPLACED`.
+     * `bye REPLACED`. With a [session], the stream closes when that session ends ([dispatch] of `session.ended`) or reaches
+     * its absolute end, whichever comes first.
      */
     fun open(
         owner: LiveOwner,
         topics: List<LiveTopic>,
+        session: LiveSession? = null,
         sink: () -> LiveSink,
     ): LiveStream {
         if (!running) refuse()
@@ -68,7 +71,7 @@ internal class LiveHub(
             refuse()
         }
         val stream =
-            runCatching { newStream(owner, topics, sink()) }.getOrElse {
+            runCatching { newStream(owner, topics, session, sink()) }.getOrElse {
                 count.decrementAndGet()
                 throw it
             }
@@ -89,10 +92,17 @@ internal class LiveHub(
         return stream
     }
 
-    /** Hands [message] to the streams of its tenant and topic; returns how many took it. */
+    /**
+     * Hands [message] to the streams of its tenant and topic; returns how many took it. `session.ended` is not handed on:
+     * the session's streams say `bye SESSION_ENDED` and close, and the client's reconnect then gets 401 `session-ended`.
+     */
     fun dispatch(message: LiveMessage): Int {
         val streams = registry.subscribers(message.tenant, message.topic)
-        streams.forEach { metrics.offered(it.deliver(message)) }
+        if (message.kind == LiveKind.SESSION_ENDED) {
+            streams.forEach { it.close(ByeReason.SESSION_ENDED, jitter.soonRetryMs()) }
+        } else {
+            streams.forEach { metrics.offered(it.deliver(message)) }
+        }
         return streams.size
     }
 
@@ -129,17 +139,24 @@ internal class LiveHub(
     private fun newStream(
         owner: LiveOwner,
         topics: List<LiveTopic>,
+        session: LiveSession?,
         sink: LiveSink,
     ): LiveStream {
-        val lifetimeMs = jitter.lifetimeMs(properties.lifetime.toMillis(), properties.lifetimeJitter.toMillis())
+        val lifetime =
+            TimeUnit.MILLISECONDS.toNanos(
+                jitter.lifetimeMs(properties.lifetime.toMillis(), properties.lifetimeJitter.toMillis()),
+            )
+        val sessionEnds = session?.remaining?.toNanos()?.takeIf { it < lifetime }
         return LiveStream(
             UUID.randomUUID(),
             owner,
             topics,
             sink,
             properties.heartbeat.toNanos(),
-            System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(lifetimeMs),
+            System.nanoTime() + (sessionEnds ?: lifetime),
+            if (sessionEnds != null) ByeReason.SESSION_ENDED else ByeReason.LIFETIME,
             jitter,
+            session?.key,
         )
     }
 

@@ -95,12 +95,19 @@ class Presenters(
         meeting: MeetingRow,
         present: Set<UUID>,
     ): Boolean {
-        if (meeting.status != MeetingStatus.IN_PROGRESS) return false
-        val actor = actorOrNull() ?: return false
+        val actor = actorOrNull()
         // A member, an alternate or a guest: no seat read.
-        if (!access.manages(meeting.forumId) && !PresenterRule.maySeat(access.role(meeting.forumId))) return false
-        val seats = directory.membersOn(meeting.forumId).associate { it.userId to it.role }
-        return PresenterRule.role(actor, access.managesAll(), seats, present) != null
+        val candidate =
+            actor != null &&
+                meeting.status == MeetingStatus.IN_PROGRESS &&
+                (access.manages(meeting.forumId) || PresenterRule.maySeat(access.role(meeting.forumId)))
+        return candidate &&
+            PresenterRule.role(
+                checkNotNull(actor),
+                access.managesAll(),
+                directory.membersOn(meeting.forumId).associate { it.userId to it.role },
+                present,
+            ) != null
     }
 
     /** The capacity shown for [userId], who moved [meeting]'s item: their seat in the committee today. */

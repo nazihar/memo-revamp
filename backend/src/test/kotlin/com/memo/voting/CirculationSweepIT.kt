@@ -62,7 +62,12 @@ class CirculationSweepIT : CirculationFixture() {
         Audit.assertAudited(tenant.id, "vote.ballot_seal_broken", secret.id.toString())
         assertThat(row(c.id).status).describedAs("a vote is still open").isEqualTo(MeetingStatus.SCHEDULED)
 
-        assertThat(sweepAt(Instant.now()).closed).describedAs("the closed one is not closed again").isZero()
+        val again = sweepAt(Instant.now())
+        assertThat(again.closed).describedAs("the closed one is not closed again").isZero()
+        assertThat(again.failed).describedAs("the broken one is tried again").isEqualTo(1)
+        assertThat(Audit.entries(tenant.id).count { it.action == "vote.ballot_seal_broken" && it.objectId == secret.id.toString() })
+            .describedAs("the alarm is audited once per vote, not on every pass")
+            .isEqualTo(1)
         assertThat(transactions.readInTenant(tenant.id) { voteStore.find(open.id) }?.result?.outcome).isEqualTo(PassOutcome.CARRIED)
     }
 

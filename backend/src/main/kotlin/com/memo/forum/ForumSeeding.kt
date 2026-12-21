@@ -31,11 +31,14 @@ enum class SeedPreset(
 
 /**
  * What a seeder changes in a committee type's published settings (Phase 4 E06 T12): how its minutes are approved and
- * whether a missing quorum may be overridden with a reason. Null leaves a setting as it is.
+ * whether a missing quorum may be overridden with a reason; whether its votes may be secret and whether it may act by
+ * written consent (Phase 5 E05 T10). Null leaves a setting as it is.
  */
 data class SeedTypeChange(
     val minutesApproval: MinutesApproval? = null,
     val quorumOverride: QuorumOverride? = null,
+    val secretBallot: SecretBallot? = null,
+    val writtenConsent: Boolean? = null,
 )
 
 /** A member a seeder adds: a person or a position, with its role and attributes. */
@@ -86,6 +89,11 @@ class ForumSeeding(
             settings?.copy(
                 minutes = change.minutesApproval?.let { settings.minutes.copy(approval = it) } ?: settings.minutes,
                 meetings = change.quorumOverride?.let { settings.meetings.copy(quorumOverride = it) } ?: settings.meetings,
+                voting =
+                    settings.voting.copy(
+                        secretBallot = change.secretBallot ?: settings.voting.secretBallot,
+                        writtenConsent = change.writtenConsent ?: settings.voting.writtenConsent,
+                    ),
             )
         val open = type != null && versions.versions(type.id).any { it.state.open }
         val changed = wanted != null && wanted != settings && !open

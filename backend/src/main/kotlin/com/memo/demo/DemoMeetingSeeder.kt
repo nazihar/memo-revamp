@@ -78,6 +78,7 @@ class DemoMeetingSeeder(
     private val e06Held: DemoHeldRiskReviewSeeder,
     private val e06: DemoMinutesSeeder,
     private val e07: DemoActionsSeeder,
+    private val e05Voting: DemoVotingSeeder,
     private val memos: MemoSeeding,
     private val memoAccess: MemoAccessSeeding,
     private val forums: ForumSeeding,
@@ -108,6 +109,7 @@ class DemoMeetingSeeder(
                 ?: e05.heldCreditReview(ids, credit, today, meghnaSubmission(ids))
         e06.seed(ids, heldRisk, held)
         e07.seed(ids, risk to credit, heldRisk, held, riskMeeting)
+        e05Voting.seed(ids, risk, forumId(ids, DemoForumSeeder.BOARD))
         log.info("Demo meetings seeded")
         return Seeded(riskMeeting, creditMeeting, held, heldRisk)
     }

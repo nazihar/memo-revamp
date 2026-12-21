@@ -9,6 +9,7 @@ import com.memo.forum.ForumRole
 import com.memo.forum.ForumSeeding
 import com.memo.forum.MinutesApproval
 import com.memo.forum.QuorumOverride
+import com.memo.forum.SecretBallot
 import com.memo.forum.SeedMember
 import com.memo.forum.SeedPreset
 import com.memo.forum.SeedTypeChange
@@ -45,8 +46,8 @@ class DemoForumSeeder(
         val admin = ActorContext.asSystem("demo-forums") { transactions.inTenant(DemoTenant.ID) { person(ADMIN) } }
         asUser(admin) {
             transactions.inTenant(DemoTenant.ID) {
-                val board = forums.ensureType("BOARD", "Board", SeedPreset.BOARD)
-                val boardCommittee = forums.ensureType("BC", "Board committee", SeedPreset.BOARD_COMMITTEE)
+                val board = forums.ensureType(BOARD_TYPE, "Board", SeedPreset.BOARD)
+                val boardCommittee = forums.ensureType(BOARD_COMMITTEE, "Board committee", SeedPreset.BOARD_COMMITTEE)
                 val management = forums.ensureType(MANAGEMENT, "Management committee", SeedPreset.MANAGEMENT_COMMITTEE)
                 forums.ensureForum(BOARD, "BOD", "Board of Directors", "Board", board)
                 forums.ensureForum(RISK, "BRC", "Board Risk Committee", "Risk", boardCommittee, BOARD)
@@ -60,10 +61,11 @@ class DemoForumSeeder(
                 forums.ensureAlternate(RISK, person(DIRECTOR), person(HEAD_CREDIT))
             }
         }
-        val proposed = asUser(admin) { transactions.inTenant(DemoTenant.ID) { forums.proposeTypeChange(MANAGEMENT, MANAGEMENT_CHANGE) } }
-        if (proposed != null) {
-            val checker = ActorContext.asSystem("demo-forums") { transactions.inTenant(DemoTenant.ID) { person(REVIEWER) } }
-            asUser(checker) { transactions.inTenant(DemoTenant.ID) { forums.approveVersion(MANAGEMENT, proposed) } }
+        val checker = ActorContext.asSystem("demo-forums") { transactions.inTenant(DemoTenant.ID) { person(REVIEWER) } }
+        val changes = listOf(MANAGEMENT to MANAGEMENT_CHANGE, BOARD_COMMITTEE to BOARD_COMMITTEE_CHANGE, BOARD_TYPE to BOARD_CHANGE)
+        changes.forEach { (code, change) ->
+            val proposed = asUser(admin) { transactions.inTenant(DemoTenant.ID) { forums.proposeTypeChange(code, change) } }
+            if (proposed != null) asUser(checker) { transactions.inTenant(DemoTenant.ID) { forums.approveVersion(code, proposed) } }
         }
     }
 
@@ -147,6 +149,15 @@ class DemoForumSeeder(
         /** The management committee type's settings since E06 T12 (see the class). */
         val MANAGEMENT_CHANGE =
             SeedTypeChange(minutesApproval = MinutesApproval.BY_CIRCULATION, quorumOverride = QuorumOverride.WITH_REASON)
+
+        const val BOARD_TYPE = "BOARD"
+        const val BOARD_COMMITTEE = "BC"
+
+        /** Phase 5 E05 T10: the board committees' votes may be secret (the demo's secret ballot on the risk committee). */
+        val BOARD_COMMITTEE_CHANGE = SeedTypeChange(secretBallot = SecretBallot.ALLOWED)
+
+        /** Phase 5 E05 T10: the board may act by written consent (its preset says so; a type published before E05 did not). */
+        val BOARD_CHANGE = SeedTypeChange(writtenConsent = true)
         const val SECRETARY = "secretary@demo.example"
         const val BOARD_MEMBER = "board.member@demo.example"
         const val DIRECTOR = "director@demo.example"

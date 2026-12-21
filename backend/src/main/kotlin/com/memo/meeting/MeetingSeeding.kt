@@ -5,6 +5,8 @@ import com.memo.common.tenant.TenantTransactions
 import com.memo.meeting.internal.AgendaLateness
 import com.memo.meeting.internal.AgendaOrigin
 import com.memo.meeting.internal.AgendaStart
+import com.memo.meeting.internal.CirculationInput
+import com.memo.meeting.internal.CirculationLifecycle
 import com.memo.meeting.internal.ConsentRequests
 import com.memo.meeting.internal.MeetingGuests
 import com.memo.meeting.internal.MeetingInput
@@ -34,6 +36,7 @@ class MeetingSeeding(
     private val consent: ConsentRequests,
     private val members: MemberAgendas,
     private val lateness: AgendaLateness,
+    private val circulations: CirculationLifecycle,
     private val transactions: TenantTransactions,
 ) {
     /** The forum's meeting titled [title] in any state, if there is one. */
@@ -118,6 +121,28 @@ class MeetingSeeding(
         number: Int,
     ) {
         tx { members.seen(meetingId, number) }
+    }
+
+    /**
+     * A draft circulation of [forumId] (Phase 5 E05 T10): its [form], [title] and [deadline] on [zone]'s clock, its agenda
+     * started from the committee's template. Items, the chair's answer and sending it out are the agenda's and [circulate]'s.
+     */
+    fun createCirculation(
+        forumId: UUID,
+        form: CirculationForm,
+        title: String,
+        deadline: LocalDateTime,
+        zone: String,
+    ): UUID =
+        tx {
+            val circulation = circulations.create(forumId, CirculationInput(form, title, deadline, zone, null))
+            starts.start(circulation.id, AgendaOrigin.TEMPLATE, null)
+            circulation.id
+        }
+
+    /** Sends the draft circulation out: its votes open (the voting module, in the same transaction). */
+    fun circulate(meetingId: UUID) {
+        tx { circulations.circulate(meetingId, meeting(meetingId).version, null) }
     }
 
     private fun meeting(id: UUID) = checkNotNull(meetings.find(id)) { "meeting $id" }

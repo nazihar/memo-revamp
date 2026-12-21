@@ -41,3 +41,10 @@ Written 2026-12-21 on `phase5/rooms` (from master f3cfab93). Nothing is built. T
 - **The `sits` refactor touches circulations.** Mitigated by `MeetingKindGuardsIT` (each guard × each kind) and the E05 suites run in T2.
 - **Two unmerged lanes underneath.** Their "As built" notes may change before merge; T2 re-reads them after merging master.
 - **Board review timing.** T1 needs E03/E04's viewer boards; if they are not on master, T1 draws from the boards lane's branch.
+
+## Lead's decisions (2026-12-21, under the delegated gate)
+- **ADR-0083:** a review room is a meeting of kind REVIEW, with advisory sign-offs in a small `room` module. Accepted as the plan's direction (the ADR stays proposed until E09 closes).
+- **Q1:** building starts once both the book and the voting lanes are on master. T1 (boards) can start once the E03/E04 viewer boards are reviewed.
+- **Q2, Q3, Q4, Q6, Q7:** as recommended. The E08 planner has been told about `/me/review-rooms`.
+- **Q5 (who sees other invitees' sign-offs):** officers only for now; asked of the owner at the E09 board review.
+- Migration numbers are renumbered at merge; the room policy on the committee type and no chair's agreement to open: accepted.

@@ -33,7 +33,8 @@ package com.memo.meeting
  * meeting for the canaries of the people it is for. Phase 5 E02 T3 added the readers' copies (COPY): the copies' progress,
  * what changed, someone's copy and older versions, a copy's PDF (officer probes); both suites make copies of revision 1
  * before the planted declarations and changes, then of the latest revision, and read every copy and change for canaries.
- * Phase 5 E03 T3 opened the copies to their owners (COPY): their own book (`mine`), a copy's detail and its PDF.
+ * Phase 5 E03 T3 opened the copies to their owners (COPY): their own book (`mine`), a copy's detail and its PDF. E03 T4
+ * added search, print and download of one's own copy.
  */
 object PaperSurfaceRegistry {
     enum class Surface(
@@ -118,7 +119,9 @@ object PaperSurfaceRegistry {
                 "is within its owner's view now, a change names no line that left a book, and the stored summaries and the " +
                 "book.copy.* audit details hold ids, numbers, codes and counts only; a recused officer gets counts only. E03 T3: " +
                 "members read their own book (mine: state, current copy, items map, what changed, earlier versions) and open their " +
-                "own copies, the current one and earlier ones while within their view now; an item's id only on a line they see",
+                "own copies, the current one and earlier ones while within their view now; an item's id only on a line they see. " +
+                "E03 T4: search, print and download of one's own copy only, hits from its own book, print and download audits " +
+                "with ids, numbers and the code",
         ),
     }
 
@@ -139,6 +142,10 @@ object PaperSurfaceRegistry {
             "GET /api/v1/meetings/{meetingId}/book/mine" to Surface.COPY,
             "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}" to Surface.COPY,
             "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/content" to Surface.COPY,
+            // Phase 5 E03 T4: search, print and download of one's own copy (hits from that copy's own book only).
+            "POST /api/v1/meetings/{meetingId}/book/copies/{copyId}/search" to Surface.COPY,
+            "POST /api/v1/meetings/{meetingId}/book/copies/{copyId}/prints" to Surface.COPY,
+            "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/download" to Surface.COPY,
             "POST /api/v1/meetings/{meetingId}/items/{itemId}/declarations" to Surface.DECLARATIONS,
             "POST /api/v1/meetings/{meetingId}/declarations/{declarationId}/intent" to Surface.DECLARATIONS,
             "POST /api/v1/meetings/{meetingId}/declarations/{declarationId}/ruling" to Surface.DECLARATIONS,

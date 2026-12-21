@@ -874,6 +874,15 @@ class PaperLeakIT : RecusalFixture() {
                     assertThat(read("$base/copies/${current.id}/content", person.session)).hasStatusOk()
                     val text = bookLeaks.copyText(tenant.id, current)
                     p.canaries(person).forEach { assertThat(text).describedAs("a canary in their copy").doesNotContain(it) }
+                    // E03 T4: search in their copy finds no canary of theirs; a print is recorded (PRINT, the default), its
+                    // audit checked below with every book.copy.* entry.
+                    p.canaries(person).forEach { q ->
+                        val found = searchCopy(base, current.id, person, q)
+                        assertThat(found).describedAs("search of their copy").hasStatusOk()
+                        assertThat(found.json()["hits"].list()).describedAs("a canary found in their copy").isEmpty()
+                    }
+                    assertThat(send(HttpMethod.POST, "$base/copies/${current.id}/prints", person, """{"from":1,"to":1}"""))
+                        .hasStatus(HttpStatus.CREATED)
                 } else if (mine.response.status == HttpStatus.OK.value()) {
                     assertThat(mine.json()["state"].asString()).isNotEqualTo("READY")
                 }
@@ -884,6 +893,12 @@ class PaperLeakIT : RecusalFixture() {
                     if (withheld) {
                         assertThat(listed).describedAs("a withheld copy listed").doesNotContain(other.id.toString())
                         answers.forEach { assertThat(it).describedAs(it.mvcResult.request.requestURI).hasStatus(HttpStatus.NOT_FOUND) }
+                        // E03 T4: nor searched, printed or downloaded.
+                        listOf(
+                            searchCopy(base, other.id, person, "canary"),
+                            send(HttpMethod.POST, "$base/copies/${other.id}/prints", person, """{"from":1,"to":1}"""),
+                            read("$base/copies/${other.id}/download", person.session),
+                        ).forEach { assertThat(it).describedAs(it.mvcResult.request.requestURI).hasStatus(HttpStatus.NOT_FOUND) }
                     }
                     p.canaries(person).forEach { assertThat(answers.first().response.contentAsString).doesNotContain(it) }
                 }
@@ -999,6 +1014,14 @@ class PaperLeakIT : RecusalFixture() {
             assertThat(body).describedAs("a canary in ${result.mvcResult.request.requestURI}").doesNotContain(it)
         }
     }
+
+    /** E03 T4: [person]'s search of copy [copyId] for [q] (the words in the body). */
+    private fun searchCopy(
+        base: String,
+        copyId: UUID,
+        person: Person,
+        q: String,
+    ): MvcTestResult = send(HttpMethod.POST, "$base/copies/$copyId/search", person, """{"q":${json.writeValueAsString(q)}}""")
 
     private companion object {
         const val CANARY_HIDDEN = "CANARY hidden title"

@@ -23,6 +23,8 @@ data class BookStatusRow(
     val error: String?,
     val fileVersionId: UUID?,
     val version: Long,
+    /** The book's text for search, one JSON line a page (E03 T4); null until READY. */
+    val textFileVersionId: UUID?,
 )
 
 /** The officers' reads of a meeting's books (E01 T4), inside a tenant transaction: ids, states and counts, no content. */
@@ -95,6 +97,7 @@ class BookReads(
                 BOOK.ERROR,
                 BOOK.FILE_VERSION_ID,
                 BOOK.VERSION,
+                BOOK.TEXT_FILE_VERSION_ID,
             ).from(BOOK)
             .where(condition)
             .orderBy(BOOK.ID)
@@ -112,6 +115,7 @@ class BookReads(
             error = record[BOOK.ERROR],
             fileVersionId = record[BOOK.FILE_VERSION_ID],
             version = record[BOOK.VERSION]!!,
+            textFileVersionId = record[BOOK.TEXT_FILE_VERSION_ID],
         )
 }
 

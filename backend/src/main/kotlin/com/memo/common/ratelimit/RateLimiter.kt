@@ -79,6 +79,16 @@ enum class RateLimit(
     // "Compile again" of a meeting's board book by one person (Phase 5 design E01 §4, threat model D2): each plans the
     // meeting and may start a compile run of every failed book.
     BOOK_COMPILE_PER_USER(10, Duration.ofHours(1)),
+
+    // A member's searches of their board book copy (Phase 5 design E03 §3, threat model D1): each decrypts and scans the
+    // book's text, up to 1,500 pages and more.
+    BOOK_SEARCH_PER_USER(60, Duration.ofMinutes(1)),
+
+    // Recorded prints of one's own board book copy (Phase 5 design E03 §3, threat model D1): each up to 300 pages.
+    BOOK_PRINT_PER_USER(20, Duration.ofHours(1)),
+
+    // Downloads of one's own board book copy (Phase 5 design E03 §3, threat model D1): each the whole copy.
+    BOOK_DOWNLOAD_PER_USER(10, Duration.ofHours(1)),
     ;
 
     internal val configuration: BucketConfiguration by lazy {

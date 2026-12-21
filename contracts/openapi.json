@@ -2593,6 +2593,85 @@
         },
         "type" : "object"
       },
+      "BookPrintRequest" : {
+        "description" : "The pages of one's own current copy about to be printed (E03 design §3), recorded before they are drawn",
+        "properties" : {
+          "from" : {
+            "description" : "The first page, from 1",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "to" : {
+            "description" : "The last page, at most the copy's pages and at most 300 pages from the first",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "BookPrintResponse" : {
+        "description" : "A recorded print: the pages it covers",
+        "properties" : {
+          "pages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "BookSearchHitResponse" : {
+        "description" : "A search hit: the page, and the words found with some text either side, as the page has them",
+        "properties" : {
+          "after" : {
+            "type" : "string"
+          },
+          "before" : {
+            "type" : "string"
+          },
+          "match" : {
+            "type" : "string"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "BookSearchRequest" : {
+        "description" : "A search of one's own copy (E03 design §3): the words travel in the body, never in an address",
+        "properties" : {
+          "q" : {
+            "description" : "The words, 2 to 100 characters; case, accents and spacing do not matter",
+            "maxLength" : 100,
+            "minLength" : 2,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BookSearchResponse" : {
+        "description" : "A search's hits in page order (E03 design §3)",
+        "properties" : {
+          "hits" : {
+            "description" : "At most 100 hits, in page order",
+            "items" : {
+              "$ref" : "#/components/schemas/BookSearchHitResponse"
+            },
+            "type" : "array"
+          },
+          "total" : {
+            "description" : "The hits listed",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "truncated" : {
+            "description" : "There may be more hits than listed: more than 100, or the search ran out of time",
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
       "BookStatusResponse" : {
         "description" : "A meeting's board book for its officers (design E01 §4): the state, the progress and each version",
         "properties" : {
@@ -30037,6 +30116,134 @@
           }
         },
         "summary" : "A reader's watermarked copy (supports Range): its owner's own, current or earlier, while its book is within their view now (E03); for an officer (E02) also someone's, when recused from no item and the book is within what both its owner and the caller see now; opened audited once per session",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/copies/{copyId}/download" : {
+      "get" : {
+        "operationId" : "downloadBookCopy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "copyId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Downloads one's own current copy as board-book-revision-n.pdf, recorded first (E03): 403 DOWNLOAD_NOT_ALLOWED unless the book policy allows print and download, and for an earlier version; 404 for anyone else's copy; 10 an hour per person",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/copies/{copyId}/prints" : {
+      "post" : {
+        "operationId" : "printBookCopy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "copyId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookPrintRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookPrintResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Records a print of one's own current copy before its pages are drawn (E03): 201; 403 PRINT_NOT_ALLOWED when the book policy does not allow it or for an earlier version; 422 PAGE_RANGE outside the copy or over 300 pages; 404 for anyone else's copy; 20 an hour per person",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/copies/{copyId}/search" : {
+      "post" : {
+        "operationId" : "searchBookCopy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "copyId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookSearchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookSearchResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Searches one's own copy, current or earlier while served (E03): at most 100 hits with their pages; the words in the body, never logged; 422 QUERY_LENGTH outside 2 to 100 characters; 404 for anyone else's copy; 60 a minute per person",
         "tags" : [ "book" ]
       }
     },

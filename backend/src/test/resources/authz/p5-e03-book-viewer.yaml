@@ -10,3 +10,15 @@ endpoints:
   - { endpoint: "GET /api/v1/meetings/{meetingId}/book/mine", rule: signedIn }
   # A copy's detail: its owner while served, officers as E02; anyone else's copy 404.
   - { endpoint: "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}", rule: signedIn }
+  # E03 T4, on one's own copy only (any other copy 404, an officer's preview included): search, current or earlier while
+  # served (60 a minute); a print recorded before it is drawn, the current copy within the book policy and 300 pages (20 an
+  # hour); a download of the current copy within the policy (10 an hour). Every cell is BookSearchPrintIT; search hits and
+  # the 404s of withheld copies are also the leak suites' COPY surface.
+  - endpoint: "POST /api/v1/meetings/{meetingId}/book/copies/{copyId}/search"
+    rule: signedIn
+    body: { q: "liquidity" }
+  - endpoint: "POST /api/v1/meetings/{meetingId}/book/copies/{copyId}/prints"
+    rule: signedIn
+    headers: { Idempotency-Key: "{random}" }
+    body: { from: 1, to: 1 }
+  - { endpoint: "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/download", rule: signedIn }

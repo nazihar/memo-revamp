@@ -104,6 +104,26 @@ Base `/api/v1/meetings/{meetingId}/book`. Problem Details. 404 for a meeting the
   - Response names: `MyBookResponse` (`state`, `copy`, `versions` as E02's `CopyVersionResponse`, `policy`), `CopyDetailResponse`, `BookLineResponse`, `CopyChangesResponse`, `CopyChangedItemResponse`, `MyBookPolicyResponse` (`members`: `MemberBookUse`).
   - **The policy is a seam until T2:** `book/api/BookPolicies.of(meetingId)` answers the default (PRINT, 15) for every meeting. T2 replaces its body with the meeting's pinned committee type version.
   - `memo.book.copy-notices` is on by default (`application.yml`, `MEMO_BOOK_COPYNOTICES`); the notice links to `/meetings/{id}?copy=mine`.
+- **As built (T4):**
+  - `MemberBookController`: `searchBookCopy` (`POST …/copies/{copyId}/search`), `printBookCopy` (`POST …/copies/{copyId}/prints`), `downloadBookCopy` (`GET …/copies/{copyId}/download`). All three act only on the caller's own copy, through `MyBookReads.own` (owner = caller, READY, served by the rule with their view now, and `current` = the copy's book key is their key now). Anyone else's copy, an officer's preview included, is 404 before anything of its owner is read.
+  - **Search** (`book/api/BookSearch`, `SearchScan`):
+    - One streaming decrypt of the book's `book.text` through `FileContents`, outside any transaction. The text is fed line by line to the scan, which stops the stream after the 101st match or after 2 s.
+    - Folding: NFKD; combining and enclosing marks removed, which also makes Arabic vowel marks and the hamza on alef not matter; case folded (upper, then lower, so ß matches ss); format characters (soft hyphen, ZWJ/ZWNJ) and the Arabic tatweel removed; every run of white space is one space.
+    - `q` is 2–100 characters (code points, trimmed), else 422 `QUERY_LENGTH` on the field `q`, never echoed.
+    - Hits are cut from the page as written, 60 characters either side, never splitting a character. `total` is the hits listed (≤ 100); `truncated` means more matches exist, or the 2 s limit stopped the scan.
+    - Not audited. The Micrometer timer `memo.book.search` carries no tags.
+  - **Print** (`book/api/CopyPrints`):
+    - The order of answers: 404 (not theirs or not served), then 403 `PRINT_NOT_ALLOWED` (policy READ_ONLY, or an earlier version; the detail says which), then 422 `PAGE_RANGE` (field `to`: outside 1..pages, or more than 300), then 429, then the idempotent record.
+    - The checks run once in a read transaction before the rate is counted, and again with the audit in one write transaction.
+    - `Idempotency-Key` is required; the same key with another range gets 422.
+    - `book.copy.printed` holds meetingId, bookId, ownerId, code, revision, from, to and pages.
+  - **Download:**
+    - The same checks with 403 `DOWNLOAD_NOT_ALLOWED` (policy not PRINT_AND_DOWNLOAD, or an earlier version).
+    - `book.copy.downloaded` (meetingId, bookId, ownerId, code, revision, bytes) is recorded before the stream.
+    - It streams through `BookStreams.stream(…, attachment)` as `attachment; filename="board-book-revision-{n}.pdf"`. The whole file is sent every time: `Range`, `If-Range` and `If-None-Match` are ignored, so one request is one recorded download. Reading it also counts as an open (`book.copy.opened`, once per session).
+    - `FileServing.serve` gained an `attachment` argument (the files seam, used only by `BookStreams`).
+  - **Rates:** `BOOK_SEARCH_PER_USER` 60 a minute, `BOOK_PRINT_PER_USER` 20 an hour, `BOOK_DOWNLOAD_PER_USER` 10 an hour. They are counted only once the copy is the caller's and the use is allowed, so a 404, 403 or 422 costs nothing.
+  - **Policy:** still the seam `BookPolicies.of`. Its `pinned` map is written only by tests, until T2. `MemberBookUse.mayPrint` and `mayDownload` say what each policy allows.
 
 ### 3.1 Authorisation matrix (new cells)
 | Caller | mine | copy detail: own | copy detail: someone's | search / print / download: own current | search: own earlier | print, download: earlier or someone's |
@@ -172,6 +192,7 @@ Base `/api/v1/meetings/{meetingId}/book`. Problem Details. 404 for a meeting the
 No background jobs are added.
 
 - **As built (T3), `mine`:** p95 **40–71 ms** over four runs with more than 60 readers (budget 150 ms; `MemberBookApiIT`, on the shared dev machine), in **21 statements**, not 6. The design counted the reader's view as one statement; the real path is the meeting module's 404 (5 statements), the latest revision for the reader's plan key (6), the reader's view by the one paper rule (5), the classification levels (1), and the book's own reads (5: books, the reader's copies, their plans, the items map, the change). None of them grows with the readers. The test holds `mine` to 21 statements and to twice the budget.
+- **As built (T4), search:** p95 **270–308 ms** (two runs) over 1,500 pages of 3,000 characters (4.5 million characters, stored encrypted as the compile stores a book's text; words on no page, so every search reads the whole text; `BookSearchPrintIT`, held to twice the budget). The scan alone is about 60 ms. Most of the rest was the object store: the files module read a whole version in 128 KiB ranged requests (36 for this text, p95 502 ms). `FileContents.write`, the owner's whole read, now asks 2 MiB a request (`Downloads.WHOLE_READ_CHUNK`). The papers fetched by the compile take the same path. Range serving keeps 128 KiB. The nightly volume run still has no search over a compiled 1,500-page copy; the synthetic text stands in for it.
 
 ## 6. Screens (boards first: owner review before T5 and T6)
 The boards are drawn in T1 (`BookViewer`, `BookViewerPhone`, and additions to `Meeting`/`MeetingPhone` and `CommitteeType`/`CommitteeTypePhone`):

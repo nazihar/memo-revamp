@@ -179,12 +179,14 @@ internal class Downloads(
     /**
      * Writes [length] plaintext bytes from [first] to [out]. A segment that fails authentication aborts the response (the
      * client sees a broken transfer, never wrong bytes) and is audited; a client that goes away just ends the copy.
+     * [chunk] is the ciphertext fetched per request: two segments for ranges, more for a whole read ([WHOLE_READ_CHUNK]).
      */
     fun stream(
         readable: Readable,
         first: Long,
         length: Long,
         out: OutputStream,
+        chunk: Int = READ_CHUNK,
     ) {
         val tenant = TenantContext.current()
         val stored = readable.stored
@@ -194,7 +196,7 @@ internal class Downloads(
                 stored.objectKey,
                 stored.objectVersion,
                 stored.ciphertextBytes,
-                READ_CHUNK,
+                chunk,
             )
         val plaintext =
             try {
@@ -262,6 +264,12 @@ internal class Downloads(
         /** Ranged reads of two ciphertext segments: a 64 KiB plaintext range never needs more than one request. */
         private const val READ_CHUNK = 2 * TenantKeysets.SEGMENT_BYTES
         private const val COPY_BUFFER = 64 * 1024
+
+        /**
+         * Ranged reads of 32 segments (2 MiB) for an owner reading a whole version ([OwnerContents]): a 4.5 MB board book
+         * text in three requests rather than 36 (Phase 5 E03 T4, search within 500 ms at 1,500 pages).
+         */
+        const val WHOLE_READ_CHUNK = 32 * TenantKeysets.SEGMENT_BYTES
         val OPEN_WINDOW: Duration = Duration.ofMinutes(30)
     }
 }

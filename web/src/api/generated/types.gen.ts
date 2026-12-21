@@ -863,6 +863,65 @@ export type BookLineResponse = {
 };
 
 /**
+ * The pages of one's own current copy about to be printed (E03 design §3), recorded before they are drawn
+ */
+export type BookPrintRequest = {
+    /**
+     * The first page, from 1
+     */
+    from?: number;
+    /**
+     * The last page, at most the copy's pages and at most 300 pages from the first
+     */
+    to?: number;
+};
+
+/**
+ * A recorded print: the pages it covers
+ */
+export type BookPrintResponse = {
+    pages?: number;
+};
+
+/**
+ * A search hit: the page, and the words found with some text either side, as the page has them
+ */
+export type BookSearchHitResponse = {
+    after?: string;
+    before?: string;
+    match?: string;
+    page?: number;
+};
+
+/**
+ * A search of one's own copy (E03 design §3): the words travel in the body, never in an address
+ */
+export type BookSearchRequest = {
+    /**
+     * The words, 2 to 100 characters; case, accents and spacing do not matter
+     */
+    q?: string;
+};
+
+/**
+ * A search's hits in page order (E03 design §3)
+ */
+export type BookSearchResponse = {
+    /**
+     * At most 100 hits, in page order
+     */
+    hits?: Array<BookSearchHitResponse>;
+    /**
+     * The hits listed
+     */
+    total?: number;
+    /**
+     * There may be more hits than listed: more than 100, or the search ran out of time
+     */
+    truncated?: boolean;
+};
+
+/**
  * A meeting's board book for its officers (design E01 §4): the state, the progress and each version
  */
 export type BookStatusResponse = {
@@ -12406,6 +12465,64 @@ export type GetBookCopyContentResponses = {
      */
     200: unknown;
 };
+
+export type DownloadBookCopyData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        copyId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/download';
+};
+
+export type DownloadBookCopyResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type PrintBookCopyData = {
+    body: BookPrintRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+        copyId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/prints';
+};
+
+export type PrintBookCopyResponses = {
+    /**
+     * OK
+     */
+    200: BookPrintResponse;
+};
+
+export type PrintBookCopyResponse = PrintBookCopyResponses[keyof PrintBookCopyResponses];
+
+export type SearchBookCopyData = {
+    body: BookSearchRequest;
+    path: {
+        meetingId: string;
+        copyId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/search';
+};
+
+export type SearchBookCopyResponses = {
+    /**
+     * OK
+     */
+    200: BookSearchResponse;
+};
+
+export type SearchBookCopyResponse = SearchBookCopyResponses[keyof SearchBookCopyResponses];
 
 export type GetMyBookData = {
     body?: never;

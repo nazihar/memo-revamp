@@ -466,7 +466,9 @@ abstract class RecusalLeakFixture : RecusalFixture() {
      * a recused member gets 404 from what changed and every copy but their own; a recused officer reads what changed as counts only and
      * opens their own copy of the latest revision, never their first nor the control's; the stored summaries and the
      * `book.copy.*` audit details hold no canary. E03 T3: everyone opens their own book (`mine`) and current copy, naming no
-     * canary, and neither lists nor opens their first copy; a recused member gets 404 for anyone else's copy.
+     * canary, and neither lists nor opens their first copy; a recused member gets 404 for anyone else's copy. E03 T4: search in
+     * their own copy finds no canary of theirs; their first copy, and anyone else's, is neither searched, printed nor
+     * downloaded (404).
      */
     protected fun copyProbe(
         p: Planted,
@@ -486,10 +488,10 @@ abstract class RecusalLeakFixture : RecusalFixture() {
             assertThat(bookLeaks.copyText(tenant.id, copy)).describedAs("the control: $v's first copy").contains(CANARY_CONTENT)
             assertThat(listed).describedAs("$v's first copy listed").doesNotContain(copy.id.toString())
             assertThat(read("$base/copies/${copy.id}/content", secretary2.session)).hasStatus(HttpStatus.NOT_FOUND)
-            // E03 T3: nor to its owner, its detail or its PDF.
-            listOf("$base/copies/${copy.id}", "$base/copies/${copy.id}/content").forEach { uri ->
-                val answer = read(uri, person.session)
-                assertThat(answer).describedAs("$v's first copy: $uri").hasStatus(HttpStatus.NOT_FOUND)
+            // E03 T3: nor to its owner, its detail or its PDF; E03 T4: nor searched, printed or downloaded (the late
+            // declaration while their copy was open).
+            withheld(base, copy.id, person).forEach { answer ->
+                assertThat(answer).describedAs("$v's first copy: ${answer.mvcResult.request.requestURI}").hasStatus(HttpStatus.NOT_FOUND)
                 clean(person, answer, statusBelow = 500)
             }
         }
@@ -504,9 +506,8 @@ abstract class RecusalLeakFixture : RecusalFixture() {
             assertThat(read("$base/copies/${current.id}/content", person.session)).hasStatusOk()
             val ofControl = copies.single { it.userId == control.id && it.bookId == bookLeaks.bookOf(tenant.id, p.meeting.id, control.id) }
             (first + ofControl).forEach { copy ->
-                listOf("$base/copies/${copy.id}", "$base/copies/${copy.id}/content").forEach { uri ->
-                    val answer = read(uri, person.session)
-                    assertThat(answer).describedAs("$uri to $v").hasStatus(HttpStatus.NOT_FOUND)
+                withheld(base, copy.id, person).forEach { answer ->
+                    assertThat(answer).describedAs("${answer.mvcResult.request.requestURI} to $v").hasStatus(HttpStatus.NOT_FOUND)
                     clean(person, answer, statusBelow = 500)
                 }
             }
@@ -514,9 +515,7 @@ abstract class RecusalLeakFixture : RecusalFixture() {
             // Anyone else's copy (E03 T3: their own current one opens, above).
             val others = copies.filter { it.userId != person.id }
             val answers =
-                others.flatMap {
-                    listOf(read("$base/copies/${it.id}", person.session), read("$base/copies/${it.id}/content", person.session))
-                }
+                others.flatMap { withheld(base, it.id, person) }
             (changes + answers).forEach { answer ->
                 assertThat(answer).describedAs(answer.mvcResult.request.requestURI).hasStatus(HttpStatus.NOT_FOUND)
                 clean(person, answer, statusBelow = 500)
@@ -546,7 +545,35 @@ abstract class RecusalLeakFixture : RecusalFixture() {
         ).doesNotContainAnyElementsOf(first.map { it.id.toString() })
         clean(person, read("$base/copies/${current.id}", person.session))
         assertThat(read("$base/copies/${current.id}/content", person.session)).hasStatusOk()
+        // E03 T4: search in their own copy finds no canary of theirs.
+        canaries(person).forEach { q ->
+            val found = search(base, current.id, person, q)
+            clean(person, found)
+            assertThat(found.json()["hits"].list()).describedAs("a canary found in their copy").isEmpty()
+        }
     }
+
+    /** E03 T4: [person]'s search of copy [copyId] for [q]. */
+    private fun search(
+        base: String,
+        copyId: UUID,
+        person: Person,
+        q: String,
+    ): MvcTestResult = send(HttpMethod.POST, "$base/copies/$copyId/search", person, """{"q":${json.writeValueAsString(q)}}""")
+
+    /** [person]'s answers for copy [copyId] (E03 T3): its detail and PDF; E03 T4: its search, print and download. */
+    private fun withheld(
+        base: String,
+        copyId: UUID,
+        person: Person,
+    ): List<MvcTestResult> =
+        listOf(
+            read("$base/copies/$copyId", person.session),
+            read("$base/copies/$copyId/content", person.session),
+            search(base, copyId, person, "canary"),
+            send(HttpMethod.POST, "$base/copies/$copyId/prints", person, """{"from":1,"to":1}"""),
+            read("$base/copies/$copyId/download", person.session),
+        )
 
     /**
      * Phase 5 E02 T3, the copies' officer probes: the recused secretary reads what changed as counts only and finds the

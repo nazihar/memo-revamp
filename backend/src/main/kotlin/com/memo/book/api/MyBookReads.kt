@@ -19,6 +19,17 @@ import com.memo.meeting.Visibility
 import org.springframework.stereotype.Component
 import java.util.UUID
 
+/** A member's own served copy (E03 T4) with its book, and whether it is the copy of their book now ([current]). */
+data class OwnCopy(
+    val copy: CopyViewRow,
+    val book: BookStatusRow,
+    val current: Boolean,
+) {
+    /** The copy to stream (the download), with what its audit names. */
+    fun served(meetingId: UUID): ServedCopy =
+        ServedCopy(copy.id, meetingId, copy.bookId, copy.userId, copy.code, checkNotNull(copy.fileVersionId))
+}
+
 /**
  * The members' board book (E03 design §3, §4.3), inside a tenant transaction for someone [BookAccess] let see the meeting:
  * their book now (`mine`), a copy's detail, and the copy to stream. Members read only their own copies: their current one
@@ -103,6 +114,27 @@ class MyBookReads(
         val own = copy?.takeIf { it.userId == caller.userId }?.let { planner.readerOf(meetingId, caller.userId) }
         if (copy == null || own == null || !serves(reads.plan(copy.bookId), own.view)) throw BookNotFoundException("copy")
         return copy to own
+    }
+
+    /**
+     * Copy [copyId] of [meetingId] when it is [userId]'s own, READY and its book within their view now, as [served] has it
+     * for a member; with its book and whether it is their current copy (E03 T4: search, print and download, invariants 2
+     * and 4). Anyone else's copy, an officer's preview included (threat model E1), or one no longer served: the same 404,
+     * before anything of its owner is read.
+     */
+    fun own(
+        meetingId: UUID,
+        userId: UUID,
+        copyId: UUID,
+    ): OwnCopy {
+        val copy =
+            copies.one(meetingId, copyId)?.takeIf {
+                it.state == CopyState.READY && it.fileVersionId != null && it.userId == userId
+            }
+        val reader = copy?.let { planner.readerOf(meetingId, userId) }
+        if (copy == null || reader == null || !serves(reads.plan(copy.bookId), reader.view)) throw BookNotFoundException("copy")
+        val book = reads.one(meetingId, copy.bookId) ?: throw BookNotFoundException("copy")
+        return OwnCopy(copy, book, current = book.contentKey == reader.key)
     }
 
     private fun detail(

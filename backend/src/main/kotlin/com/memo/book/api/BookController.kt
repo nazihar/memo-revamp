@@ -15,8 +15,10 @@ import com.memo.system.Idempotency
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletRequestWrapper
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.http.CacheControl
+import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
@@ -26,6 +28,8 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import java.util.Collections
+import java.util.Enumeration
 import java.util.UUID
 
 /**
@@ -55,12 +59,15 @@ class BookStreams(
 
     /**
      * Streams a reader's watermarked copy (E02 design §4), the open audited once (`book.copy.opened`: the copy, its book,
-     * its owner and its code).
+     * its owner and its code). With [attachment] (E03 T4, one's own current copy downloaded, [CopyPrints.download]): as an
+     * attachment of that name, whole, ignoring any range or validator, so each download is the one it recorded; reading it
+     * counts as opening it.
      */
     fun stream(
         copy: ServedCopy,
         request: HttpServletRequest,
         response: HttpServletResponse,
+        attachment: String? = null,
     ) {
         val details =
             mapOf(
@@ -70,8 +77,24 @@ class BookStreams(
                 "code" to copy.code,
             )
         val audit = OpenAudit("book.copy.opened", COPY_TYPE, copy.copyId.toString(), details)
-        val outcome = serving.serve(copy.fileVersionId, ServedContent.ORIGINAL, request, response, audit)
+        val asked = if (attachment == null) request else WholeRequest(request)
+        val outcome = serving.serve(copy.fileVersionId, ServedContent.ORIGINAL, asked, response, audit, attachment)
         if (outcome != ServeOutcome.SERVED) throw BookNotFoundException("copy")
+    }
+
+    /** [request] without its range and validators: the whole content, every time. */
+    private class WholeRequest(
+        request: HttpServletRequest,
+    ) : HttpServletRequestWrapper(request) {
+        override fun getHeader(name: String): String? =
+            if (IGNORED.any { it.equals(name, ignoreCase = true) }) null else super.getHeader(name)
+
+        override fun getHeaders(name: String): Enumeration<String> =
+            if (IGNORED.any { it.equals(name, ignoreCase = true) }) Collections.emptyEnumeration() else super.getHeaders(name)
+
+        private companion object {
+            val IGNORED = listOf(HttpHeaders.RANGE, HttpHeaders.IF_RANGE, HttpHeaders.IF_NONE_MATCH)
+        }
     }
 
     companion object {

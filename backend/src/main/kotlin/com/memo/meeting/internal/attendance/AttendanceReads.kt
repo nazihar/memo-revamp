@@ -299,7 +299,7 @@ internal class NameBook(
     private val asked = HashSet<UUID>()
 
     fun of(ids: Collection<UUID>): Map<UUID, String> {
-        val missing = ids.filterTo(HashSet()) { it !in asked }
+        val missing = ids.filter { it !in asked }.toSet()
         if (missing.isNotEmpty()) {
             known.putAll(users.names(missing))
             asked.addAll(missing)

@@ -207,6 +207,7 @@ const seat = (memberId: string, userId: string, name: string, extra: Partial<Quo
     remote: false,
     recused: false,
     steppedOut: false,
+    notVoting: false,
     ...extra,
   }) satisfies QuorumSeatResponse
 
@@ -227,7 +228,7 @@ const register = (extra: Partial<AttendanceResponse> = {}): AttendanceResponse =
   status: 'IN_PROGRESS',
   canRecord: true,
   correcting: false,
-  itemInProgress: { itemId: 'i3', startedAt: '2026-12-12T04:30:00Z' },
+  itemInProgress: { itemId: 'i3', startedAt: '2026-12-12T04:30:00Z', seq: 1 },
   counts: { inPerson: 4, remote: 1, apologies: 1, expected: 2, left: 0, absent: 0, total: 8 },
   people,
   events,
@@ -392,9 +393,9 @@ function setup(options: Setup = {}) {
       write('/progress', request, (body) => {
         state.register = {
           ...state.register,
-          itemInProgress: { itemId: String(body.itemId), startedAt: '2026-12-12T05:00:00Z' },
+          itemInProgress: { itemId: String(body.itemId), startedAt: '2026-12-12T05:00:00Z', seq: 2 },
         }
-        return HttpResponse.json({ itemId: body.itemId, startedAt: '2026-12-12T05:00:00Z' })
+        return HttpResponse.json({ itemId: body.itemId, startedAt: '2026-12-12T05:00:00Z', seq: 2 })
       }),
     ),
   )

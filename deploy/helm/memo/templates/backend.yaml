@@ -69,6 +69,10 @@ spec:
               value: {{ .Values.files.maxUploadBytes | int64 | quote }}
             - name: MEMO_FILES_CONCURRENT_UPLOADS
               value: {{ .Values.files.concurrentUploads | int64 | quote }}
+            - name: MEMO_LIVE_ENABLED
+              value: {{ .Values.live.enabled | quote }}
+            - name: MEMO_LIVE_MAX_STREAMS
+              value: {{ .Values.live.maxStreams | int64 | quote }}
             - name: MEMO_SMTP_HOST
               value: {{ .Values.integrations.smtpHost | quote }}
             - name: MEMO_SMTP_PORT

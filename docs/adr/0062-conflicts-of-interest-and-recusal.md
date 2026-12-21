@@ -74,3 +74,12 @@ Chosen option 3.
 - EBA/GL/2021/05: <https://www.eba.europa.eu/sites/default/files/document_library/Publications/Guidelines/2021/1016721/Final%20report%20on%20Guidelines%20on%20internal%20governance%20under%20CRD.pdf> (accessed 2026-11-18).
 - CGI, *Minute taking* (2017): <https://cgi.org.uk/media/mpjeexxj/minute-taking.pdf> (accessed 2026-11-18).
 - ADR-0057 (quorum), ADR-0059 (submissions), ADR-0061 (the paper-access rule and its hook).
+
+## Amendment (2026-12-20, Phase 5 E05, proposed with ADR-0076)
+**"Stays but does not vote"** (moved here from Phase 4):
+- A declarant may state the intent STAY_NO_VOTE, and the chair may rule STAY_NO_VOTE. The declaration state becomes NOT_VOTING.
+- A declaration with the intent STAY_NO_VOTE waits for the chair's ruling as AWAITING_RULING, so it is recused until the chair rules (fail-closed).
+- NOT_VOTING is not effective for papers: the member keeps the papers and the discussion. It is effective for votes and for the item's quorum (model articles art 14(1)).
+- `Recusals` gains `notVoting(item)`, and `DeclarationChanged` covers it.
+
+A declaration that makes someone who has already voted on an open vote recused or NOT_VOTING cancels that vote. Votes join the leak suite as the surface VOTES: a recused member sees nothing of a vote on their item. Migration `meeting/V11__stay_no_vote.sql` (expand).

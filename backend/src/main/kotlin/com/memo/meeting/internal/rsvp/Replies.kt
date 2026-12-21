@@ -19,6 +19,7 @@ import com.memo.meeting.internal.MeetingNotifier
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.MeetingStore
 import com.memo.meeting.internal.actorOrNull
+import com.memo.meeting.internal.requireMeeting
 import com.memo.meeting.internal.requireNoProblems
 import com.memo.notification.NotificationKind
 import com.memo.workflow.WorkingDays
@@ -76,6 +77,7 @@ class Replies(
         val actor = actorOrNull()
         val capacity = actor?.let { RsvpRules.capacity(audience.rowsOf(meeting.id, it)) }
         if (actor == null || capacity == null) throw ForbiddenException(null)
+        meeting.requireMeeting("replies")
         RsvpRules.window(meeting.status)
         val row = apply(meeting, actor, actor, capacity, version, input.copy(how = RsvpHow.IN_APP, howNote = null))
         return reads.mine(meeting, actor, capacity, audience.rowsOf(meeting.id, actor), row)
@@ -95,6 +97,7 @@ class Replies(
         val seen = guard.requireManaged(meetingId)
         val actor = actorOrNull() ?: throw ForbiddenException(Permission.FORUMS_MANAGE)
         val meeting = meetings.lock(seen.id) ?: throw MeetingNotFoundException()
+        meeting.requireMeeting("replies")
         RsvpRules.window(meeting.status)
         val capacity = RsvpRules.capacity(audience.rowsOf(meeting.id, userId))
         requireNoProblems(

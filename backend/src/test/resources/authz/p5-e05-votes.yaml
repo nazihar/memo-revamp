@@ -1,0 +1,63 @@
+# Phase 5 E05 T3: votes in the meeting with open ballots (design E05 §3, §4; ADR-0076, ADR-0062). Rules: rules.yaml.
+# Meeting, item and vote ids are random here, so every subject allowed through is answered 404 before any role check, the
+# step-up of a ballot included; "the votes waiting for me" answers every signed-in user. Who may do what on a real meeting
+# (the secretary, a member, the recused director, an alternate, a reader, the second factor) is VotesIT; another tenant
+# VotingCrossTenantIT.
+#
+# Recusal columns (E04 T5's leak suite, RecusalLeakIT): the status on the planted (scheduled) meeting for a member recused
+# from the item, one awaiting the chair's ruling, a recused secretary and a recused chair, on a vote prepared on the item
+# ({voteId}) with the resolution canary for its motion. Nobody recused learns the vote exists (404), and the recused
+# secretary who would run it is refused (403 `RECUSED`); a meeting's votes answer without it. Members not voting on the
+# item (T2's STAY_NO_VOTE) read the vote and are refused a ballot (403 `NOT_ELIGIBLE`): VotesIT and EligibilityTest, as the
+# columns are the four recused viewers.
+#
+# T5 (secret ballots) adds no endpoint and changes no one's access: the same rows hold for a secret vote. What differs is
+# what is answered (no choice, counts only) and the on-behalf refusal (409 `SECRET_BALLOT`): SecretBallotIT and
+# SecretBallotPrivacyIT.
+epic: P5-E05
+endpoints:
+  - endpoint: "POST /api/v1/meetings/{meetingId}/items/{itemId}/votes"
+    rule: signedIn
+    body: { motionText: "That the facility be approved.", carriedOutcome: "APPROVED" }
+    headers: { Idempotency-Key: "{random}" }
+    recusal: { recused: 404, awaiting: 404, recusedSecretary: 403, recusedChair: 404 }
+  - endpoint: "GET /api/v1/meetings/{meetingId}/votes"
+    rule: signedIn
+    recusal: { recused: 200, awaiting: 200, recusedSecretary: 200, recusedChair: 200 }
+  - { endpoint: "GET /api/v1/me/votes", rule: signedIn }
+  - endpoint: "GET /api/v1/votes/{voteId}"
+    rule: signedIn
+    recusal: { recused: 404, awaiting: 404, recusedSecretary: 404, recusedChair: 404 }
+  - endpoint: "PUT /api/v1/votes/{voteId}"
+    rule: signedIn
+    body: { motionText: "That the facility be approved.", carriedOutcome: "APPROVED" }
+    headers: { Idempotency-Key: "{random}", If-Match: "\"0\"" }
+    recusal: { recused: 404, awaiting: 404, recusedSecretary: 403, recusedChair: 404 }
+  - endpoint: "POST /api/v1/votes/{voteId}/open"
+    rule: signedIn
+    headers: { Idempotency-Key: "{random}", If-Match: "\"0\"" }
+    recusal: { recused: 404, awaiting: 404, recusedSecretary: 403, recusedChair: 404 }
+  - endpoint: "POST /api/v1/votes/{voteId}/close"
+    rule: signedIn
+    headers: { Idempotency-Key: "{random}", If-Match: "\"0\"" }
+    recusal: { recused: 404, awaiting: 404, recusedSecretary: 403, recusedChair: 404 }
+  - endpoint: "POST /api/v1/votes/{voteId}/casting"
+    rule: signedIn
+    body: { choice: "FOR" }
+    headers: { Idempotency-Key: "{random}", If-Match: "\"0\"" }
+    recusal: { recused: 404, awaiting: 404, recusedSecretary: 404, recusedChair: 404 }
+  - endpoint: "POST /api/v1/votes/{voteId}/cancel"
+    rule: signedIn
+    body: { reason: "The motion was worded wrongly" }
+    headers: { Idempotency-Key: "{random}", If-Match: "\"0\"" }
+    recusal: { recused: 404, awaiting: 404, recusedSecretary: 403, recusedChair: 404 }
+  - endpoint: "POST /api/v1/votes/{voteId}/ballots"
+    rule: signedIn
+    body: { choice: "FOR" }
+    headers: { Idempotency-Key: "{random}" }
+    recusal: { recused: 404, awaiting: 404, recusedSecretary: 404, recusedChair: 404 }
+  - endpoint: "POST /api/v1/votes/{voteId}/ballots/on-behalf"
+    rule: signedIn
+    body: { userId: "{control}", choice: "FOR", how: "SHOW_OF_HANDS" }
+    headers: { Idempotency-Key: "{random}" }
+    recusal: { recused: 404, awaiting: 404, recusedSecretary: 403, recusedChair: 404 }

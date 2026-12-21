@@ -14,6 +14,7 @@ import com.memo.forum.Outcome
 import com.memo.forum.QuorumRule
 import com.memo.forum.SubmissionPolicy
 import com.memo.forum.TermPolicy
+import com.memo.forum.VotingPolicy
 import com.memo.jooq.tables.records.ForumTypeRecord
 import com.memo.jooq.tables.references.FORUM_TYPE
 import org.jooq.exception.IntegrityConstraintViolationException
@@ -45,6 +46,8 @@ data class ForumTypeSettings(
     val minutes: MinutesPolicy = MinutesPolicy(),
     /** Action items: RAG, due-date changes, verification, evidence, the default due date, update requests (E07 §1.13). */
     val actions: ActionsPolicy = ActionsPolicy(),
+    /** Pass rules, circulations, written consent, step-up, on-behalf and the secret ballot (Phase 5 E05, ADR-0076). */
+    val voting: VotingPolicy = VotingPolicy(),
 )
 
 /** A forum type's identity. */

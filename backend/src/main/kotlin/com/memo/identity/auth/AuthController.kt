@@ -179,7 +179,7 @@ class AuthController(
         transactions.inTenant(TenantContext.current()) {
             audit.record("identity.session.revoked", "identity.user", principal.userId.toString(), after = mapOf("reason" to "logout"))
         }
-        request.getSession(false)?.invalidate()
+        store.end(request)
         csrfTokens.saveToken(null, request, response)
         return ResponseEntity.noContent().build()
     }

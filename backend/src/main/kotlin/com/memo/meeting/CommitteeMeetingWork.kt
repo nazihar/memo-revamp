@@ -55,6 +55,7 @@ class CommitteeMeetingWork(
                 .where(
                     m.FORUM_ID.`in`(forumIds.toSet()),
                     m.STATUS.`in`(MeetingStatus.DRAFT.name, MeetingStatus.SCHEDULED.name),
+                    m.KIND.ne(MeetingKind.CIRCULATION.name),
                     m.STARTS_AT.gt(OffsetDateTime.now(clock).withOffsetSameInstant(ZoneOffset.UTC)),
                 ).orderBy(m.FORUM_ID, m.STARTS_AT, m.ID)
                 .asTable("next")

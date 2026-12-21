@@ -5,6 +5,7 @@ import com.memo.forum.MinutesLanguage
 import com.memo.forum.MinutesTemplateTags
 import com.memo.forum.MinutesTemplates
 import com.memo.forum.OutcomeKind
+import com.memo.forum.QuorumRule
 import com.memo.forum.SubmissionPurpose
 import com.memo.meeting.AgendaItemDetails
 import com.memo.meeting.AgendaItemKind
@@ -28,15 +29,22 @@ import com.memo.meeting.MeetingRef
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.QuorumChangeKind
 import com.memo.meeting.QuorumChangeRecord
+import com.memo.meeting.QuorumSnapshot
+import com.memo.meeting.QuorumSnapshotInputs
+import com.memo.meeting.QuorumSnapshotPresence
+import com.memo.meeting.QuorumSnapshotSeat
+import com.memo.minutes.CastingVote
 import com.memo.minutes.MinutesActionLine
 import com.memo.templating.internal.PoiDocxControls
 import com.memo.templating.internal.PoiTlFiller
 import com.memo.testsupport.Docx
-import net.jqwik.api.Arbitraries
-import net.jqwik.api.Arbitrary
-import net.jqwik.api.ForAll
-import net.jqwik.api.Property
-import net.jqwik.api.Provide
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.char
+import io.kotest.property.arbitrary.list
+import io.kotest.property.arbitrary.map
+import io.kotest.property.arbitrary.of
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.apache.poi.xwpf.usermodel.XWPFDocument
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -48,9 +56,9 @@ import java.util.UUID
  * The draft's data (design E06 §1.7; test plan T5): the meeting's values in its zone, the attendance tables, one block per
  * minuted item in agenda order with its control, the declaration and "took no part" sentences (with the alternate standing
  * in for the recused member), the decision's vote, dissent, conditions and number, the notes, and E07's actions. The
- * property (the test plan's fuzz target, run as jqwik here) fills the built-in template with names, titles, notes and text
- * carrying XML metacharacters, control characters and 10,000-character notes: the document parses, has one control per
- * item and nothing injected.
+ * property (the test plan's fuzz target, run as a Kotest property here) fills the built-in template with names, titles,
+ * notes and text carrying XML metacharacters, control characters and 10,000-character notes: the document parses, has one
+ * control per item and nothing injected.
  */
 class MinutesTemplateDataTest {
     private val zone = ZoneId.of("Asia/Dhaka")
@@ -99,6 +107,7 @@ class MinutesTemplateDataTest {
         assertThat(first["item.outcome"]).isEqualTo("APPROVED WITH CONDITIONS")
         assertThat(first["item.conditions"]).isEqualTo("1. Security perfected.\n2. Quarterly report.")
         assertThat(first["item.vote"]).isEqualTo("For 2, against 1, abstaining 0")
+        assertThat(first["item.vote.method"] to first["item.vote.casting"]).isEqualTo("" to "")
         assertThat(first["item.dissent"]).isEqualTo("Ms S. Karim asked that their dissent be recorded: the tenor is too long.")
         assertThat(first["item.notes"]).isEqualTo("Members challenged the outlook.")
         assertThat(first["item.actionCount"]).isEqualTo("1")
@@ -116,43 +125,144 @@ class MinutesTemplateDataTest {
     }
 
     @Test
+    fun `an electronic vote says so, and a casting vote stands beside the counts`() {
+        val base = source()
+        val voted =
+            base.copy(
+                decisions =
+                    base.decisions.mapValues { (_, d) ->
+                        d.copy(entry = d.entry.copy(voteMode = VoteMode.ELECTRONIC, voteId = UUID.randomUUID(), casting = CastingVote.FOR))
+                    },
+            )
+        val first =
+            MinutesTemplateData
+                .of(voted)
+                .blocks
+                .getValue(MinutesTemplateTags.ITEMS)
+                .first()
+                .values
+        assertThat(first["item.vote.method"]).isEqualTo("Decided by electronic vote.")
+        assertThat(first["item.vote"]).isEqualTo("For 2, against 1, abstaining 0")
+        assertThat(first["item.vote.casting"]).isEqualTo("The votes being equal, the chair gave a casting vote for the motion.")
+        val secret =
+            voted.copy(
+                decisions =
+                    voted.decisions.mapValues { (_, d) ->
+                        d.copy(entry = d.entry.copy(secretBallot = true, dissent = emptyList()))
+                    },
+            )
+        val second =
+            MinutesTemplateData
+                .of(secret)
+                .blocks
+                .getValue(MinutesTemplateTags.ITEMS)
+                .first()
+                .values
+        assertThat(second["item.vote.method"]).isEqualTo("Decided by electronic vote, by secret ballot.")
+        assertThat(second["item.dissent"]).isEmpty()
+    }
+
+    @Test
+    fun `a member who stayed for the item without a vote is named in the declarations and in the item's not-voting tag`() {
+        val snapshotId = UUID.randomUUID()
+        val stayed = declaration(member, "Shareholder.").copy(intent = DeclarationIntent.STAY_NO_VOTE, state = DeclarationState.NOT_VOTING)
+        val base = source()
+        val data =
+            MinutesTemplateData.of(
+                base.copy(
+                    declarations = listOf(stayed),
+                    decisions = base.decisions.mapValues { (_, d) -> d.copy(entry = d.entry.copy(snapshotId = snapshotId)) },
+                    snapshots = mapOf(snapshotId to snapshot(snapshotId, silent = member)),
+                ),
+            )
+        val first =
+            data.blocks
+                .getValue(MinutesTemplateTags.ITEMS)
+                .first()
+                .values
+        assertThat(first["item.declarations"])
+            .isEqualTo("Ms S. Karim declared an interest (Shareholder) and stayed for the discussion but did not vote.")
+        assertThat(first["item.notVoting"]).isEqualTo("Ms S. Karim: present for the discussion; did not vote.")
+        assertThat(first["item.quorum"]).isEqualTo("The meeting was not quorate (1 of 4 voting members, 3 needed).")
+        // Without a not-voting seat the tag is blank, so its section disappears.
+        val none = MinutesTemplateData.of(base.copy(snapshots = mapOf(snapshotId to snapshot(snapshotId, silent = null))))
+        assertThat(
+            none.blocks
+                .getValue(MinutesTemplateTags.ITEMS)
+                .first()
+                .values["item.notVoting"],
+        ).isEmpty()
+    }
+
+    /** A snapshot of the loan with the chair, [member] and Mr T. Hossain present, [silent] (if any) not voting. */
+    private fun snapshot(
+        id: UUID,
+        silent: UUID?,
+    ): QuorumSnapshot {
+        val people = listOf(chair, member, recused, absent)
+        val inputs =
+            QuorumSnapshotInputs(
+                MEETING,
+                loan.id,
+                START,
+                FORUM,
+                1,
+                QuorumRule(),
+                people.map { QuorumSnapshotSeat(it, it, if (it == chair) ForumRole.CHAIR else ForumRole.MEMBER, true, emptyList()) },
+                listOf(chair, member, recused).map { QuorumSnapshotPresence(it, it, false, false, it == recused, it == silent) },
+                listOf(recused),
+                emptyList(),
+            )
+        return QuorumSnapshot(id, MEETING, loan.id, START, inputs, inputs.evaluate(), null, false, inputs.sha256(), chair, START)
+    }
+
+    @Test
+    fun `the circular resolutions since the previous meeting fill the circulars table, and none leave it out`() {
+        assertThat(MinutesTemplateData.of(source()).let { it.values["circulars.count"] to it.rows["circulars"] })
+            .isEqualTo("" to emptyList<Map<String, String>>())
+        val lines =
+            listOf(
+                CircularLine("BRC/2026/014", "BRC C1/2026", "Renewal of the insurance cover", "APPROVED"),
+                CircularLine("BRC/2026/015", "BRC C1/2026", "", ""),
+            )
+        val data = MinutesTemplateData.of(source().copy(circulars = lines))
+        assertThat(data.values["circulars.count"]).isEqualTo("2")
+        assertThat(data.rows.getValue("circulars").map { listOf(it["number"], it["circulation"], it["title"], it["outcome"]) })
+            .containsExactly(
+                listOf("BRC/2026/014", "BRC C1/2026", "Renewal of the insurance cover", "APPROVED"),
+                listOf("BRC/2026/015", "BRC C1/2026", "", ""),
+            )
+        assertThat(MinutesTemplateData.kind(MeetingKind.CIRCULATION)).isEqualTo("Circulation")
+    }
+
+    @Test
     fun `characters XML cannot carry are dropped, markup stays text`() {
         assertThat(MinutesTemplateData.clean("a\u0000b\u0007c\td\r\ne￾f")).isEqualTo("abc\td\nef")
         assertThat(MinutesTemplateData.clean("<w:p>{{item.notes}} & 😀")).isEqualTo("<w:p>{{item.notes}} & 😀")
     }
 
-    @Property(tries = 25)
-    fun `any names, titles, notes and text fill the built-in template into one control per item`(
-        @ForAll("hostile") title: String,
-        @ForAll("hostile") name: String,
-        @ForAll("long") notes: String,
-    ) {
-        val data = MinutesTemplateData.of(source(title = title, name = name, notes = notes))
-        val filled = filler.fill(template.inputStream(), data)
-        XWPFDocument(filled.inputStream()).use { assertThat(it.paragraphs).isNotEmpty() }
-        val found = controls.scan(filled.inputStream())
-        assertThat(found.map { it.tag }).containsExactly(MinutesStructure.tag(loan.id), MinutesStructure.tag(report.id))
-        assertThat(found).allSatisfy { assertThat(it.bodyLevel && it.lock == "sdtLocked").isTrue() }
-        assertThat(Docx.text(filled)).contains(MinutesTemplateData.clean(title).trim().take(PROBE))
-    }
+    @Test
+    fun `any names, titles, notes and text fill the built-in template into one control per item`() =
+        runBlocking<Unit> {
+            checkAll(25, hostile, hostile, long) { title, name, notes ->
+                val data = MinutesTemplateData.of(source(title = title, name = name, notes = notes))
+                val filled = filler.fill(template.inputStream(), data)
+                XWPFDocument(filled.inputStream()).use { assertThat(it.paragraphs).isNotEmpty() }
+                val found = controls.scan(filled.inputStream())
+                assertThat(found.map { it.tag }).containsExactly(MinutesStructure.tag(loan.id), MinutesStructure.tag(report.id))
+                assertThat(found).allSatisfy { assertThat(it.bodyLevel && it.lock == "sdtLocked").isTrue() }
+                assertThat(Docx.text(filled)).contains(MinutesTemplateData.clean(title).trim().take(PROBE))
+            }
+        }
 
-    @Provide
-    fun hostile(): Arbitrary<String> =
-        Arbitraries
-            .strings()
-            .withChars("<>&\"'{}[]?/=\u0000\u0001\u0008\u000B\u001F￾\uD800")
-            .withCharRange('a', 'z')
-            .ofMinLength(1)
-            .ofMaxLength(80)
-            .map { "T$it" }
+    /** "T" and 1 to 80 characters: a to z and XML metacharacters, controls, a noncharacter and a lone surrogate. */
+    private val hostile: Arb<String> =
+        Arb
+            .list(Arb.of(("<>&\"'{}[]?/=\u0000\u0001\u0008\u000B\u001F￾\uD800" + ('a'..'z').joinToString("")).toList()), 1..80)
+            .map { "T" + String(it.toCharArray()) }
 
-    @Provide
-    fun long(): Arbitrary<String> =
-        Arbitraries
-            .strings()
-            .withCharRange(' ', '~')
-            .ofMinLength(0)
-            .ofMaxLength(10_000)
+    /** Up to 10,000 printable ASCII characters. */
+    private val long: Arb<String> = Arb.list(Arb.char(' '..'~'), 0..10_000).map { String(it.toCharArray()) }
 
     private fun item(
         number: String?,

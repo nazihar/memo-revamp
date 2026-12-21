@@ -90,6 +90,7 @@ class ConsentRequests(
                 ?.let { revisions.snapshot(it.id).body() }
                 ?.let { body -> body.items.firstOrNull { it.itemId == itemId }?.let { it to body } }
         if (head == null || item == null) throw MeetingNotFoundException("item")
+        meeting.requireMeeting("discussion to ask for")
         if (!agendas.asks(meeting, viewer)) throw ForbiddenException(Permission.FORUMS_MANAGE)
         val (found, body) = item
         val consent = body.sections.any { it.sectionId == found.sectionId && it.kind == AgendaSectionKind.CONSENT }

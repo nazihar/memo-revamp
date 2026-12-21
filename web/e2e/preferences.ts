@@ -23,10 +23,14 @@ async function openChoices(page: Page, what: 'language' | 'theme') {
 export async function chooseLanguage(page: Page, language: string) {
   await openChoices(page, 'language')
   await page.getByRole('menuitemradio', { name: language }).click()
+  // Closing, the menu gives the focus back to its button: let it go before the caller moves the focus on (a focus set
+  // right after the click was taken back, the run of PR #407).
+  await expect(page.getByRole('menu')).toHaveCount(0)
 }
 
 /** Switches the theme to [theme] ("System", "Light", "Dark", or their Arabic names). */
 export async function chooseTheme(page: Page, theme: string) {
   await openChoices(page, 'theme')
   await page.getByRole('menuitemradio', { name: theme }).click()
+  await expect(page.getByRole('menu')).toHaveCount(0)
 }

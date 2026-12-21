@@ -5,6 +5,7 @@ import { expectVisibleFocus, lookOf, sideways, stopsFromTop, stopsInMain } from 
 import { addressOf, PAGES, type Api, type PageRoute, type Who } from '../routes'
 import { storageStateFor, type Role } from '../roles'
 import type { MinutesResponse } from '../../src/api/generated/types.gen'
+import { networkSettled, newTrackedPage } from '../settled'
 
 /**
  * The app sweep (redesign E10 T2, exit criterion 3): every page route of `e2e/routes.ts`, opened as the person it is
@@ -102,12 +103,12 @@ async function enrolmentPage(
   locale: string,
 ): Promise<{ page: Page; csp: string[] }> {
   const context = await browser.newContext({ storageState: await storageStateFor('user'), viewport })
-  const page = await context.newPage()
+  const page = await newTrackedPage(context)
   const csp = await watchCsp(page)
   await lookOf(page, theme, locale)
   await answerEnrolmentStart(page)
   await page.goto(ENROLMENT)
-  await page.waitForLoadState('networkidle')
+  await networkSettled(page)
   await assertNoA11yViolations(page)
   return { page, csp }
 }
@@ -137,7 +138,7 @@ async function open(page: Page, route: PageRoute, visit: (address: string) => Pr
     await page.frameLocator(route.embedded).locator('body').waitFor({ state: 'attached' })
     // Where the network does go idle (the local stack, CI), the editor has loaded by then, so it does not take the focus
     // in the middle of the keyboard walk; on dev it never does, so the wait is short and its end not an error.
-    await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined)
+    await networkSettled(page, { timeout: 10_000 }).catch(() => undefined)
   }
   await assertNoA11yViolations(page, [insideFrame(route.embedded)])
   return address
@@ -228,7 +229,7 @@ test.describe('every page in two looks (E10 T2)', () => {
           for (const route of pagesOf(who)) {
             const address = await addressOf(route, api)
             await page.goto(address)
-            await page.waitForLoadState('networkidle')
+            await networkSettled(page)
             await assertNoA11yViolations(page)
             await expectLook(page, look, address)
           }
@@ -304,7 +305,7 @@ for (const locale of ['en', 'ar'] as const) {
         await lookOf(page, 'light', locale)
         for (const route of GAPS.filter((p) => p.who === 'visitor')) {
           await page.goto(route.path)
-          await page.waitForLoadState('networkidle')
+          await networkSettled(page)
           await expect(page.getByRole('heading', { level: 1 }).first(), route.path).toBeVisible()
           if (zoom) expect(await sideways(page), `${route.path} scrolls sideways`).toBe(0)
           expectVisibleFocus(await stopsFromTop(page, 40), 1)
@@ -322,7 +323,7 @@ test.describe('the operator console’s skip link (E10 T2)', () => {
     const page = await operatorPage(browser, baseURL)
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/platform')
-    await page.waitForLoadState('networkidle')
+    await networkSettled(page)
     const stops = await stopsInMain(page, 80)
     expect(stops[0]?.where, 'the first stop after the skip link is in the page').toBe('main')
     expectVisibleFocus(stops, 3)

@@ -112,3 +112,13 @@ A new terminology term `forum` ("committee", "committees" in English) labels the
 - **Option 2:** + one screen; − duplication and drift across committees; no review of policy.
 - **Option 3:** + no new access code; − no terms, voting, alternates or history; leaks forum semantics into authz.
 - **Option 4:** + four eyes on access; − friction on the commonest task, with no source asking for it; the board's own resolution already approves appointments.
+
+## Amendment (2026-12-20, Phase 5 E05, proposed with ADR-0076)
+The committee type version gains a `voting` policy (expand-only `forum/V10__voting_policy.sql`, a nullable `jsonb`; null means the defaults). It holds:
+- the pass rule for meetings and for circulars, with the circulars' quorum of votes, default deadline, maximum days and reminder;
+- whether written consent and approvals between meetings are allowed;
+- `secretBallot` NEVER (default) or ALLOWED;
+- `tie` (NOT_CARRIED or CHAIR_CASTING);
+- `stepUpToVote` (default true) and `onBehalf` (default true).
+
+It is reviewed like every other policy field (maker-checker) and pinned per meeting. `voting` on a membership row keeps its meaning: only voting seats vote.

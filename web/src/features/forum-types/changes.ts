@@ -5,6 +5,7 @@ import { meaningLabels } from './labels'
 import { ft, ftt, ftv } from './messages'
 import { quorumSentence } from './quorum-words'
 import { OUTCOME_KINDS, same, type TypeSettings } from './settings'
+import { votingChanges } from './voting-changes'
 
 /** One line of the changes view (flow J7): what changed, and its value before and after (one side for added or removed). */
 export interface Change {
@@ -146,6 +147,7 @@ export function changesBetween(
   scalar('quorumOverride', intl.formatMessage(ft.whatQuorumOverride), override(before), override(after))
   minutesChanges(intl, before, after, text, changes)
   actionsChanges(intl, before, after, yesNo, changes)
+  votingChanges(intl, before, after, yesNo, changes)
   return changes
 }
 

@@ -3,6 +3,7 @@ import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from '@playwright/test'
 import { demoSecret, enterCode, withLock } from './auth'
+import { newTrackedPage } from './settled'
 import { expect, test } from './fixtures'
 
 /**
@@ -22,7 +23,7 @@ export function originFor(baseURL: string, label: string): string {
 export async function freshPage(browser: Browser, origin: string): Promise<Page> {
   // Explicitly empty: a new organisation's host has no cookies anyway, but no role's state may leak in.
   const context = await browser.newContext({ baseURL: origin, storageState: { cookies: [], origins: [] } })
-  return context.newPage()
+  return newTrackedPage(context)
 }
 
 /** The operator signs in on the console's host: the password, then the code; Organisations opens (redesign E08 T1). */
@@ -53,7 +54,7 @@ export async function operatorPage(browser: Browser, baseURL: string | undefined
     // Checked in the browser (Node does not resolve `*.localhost` everywhere): signed in, the console opens Organisations.
     if (existsSync(file)) {
       const context = await browser.newContext({ baseURL: origin, storageState: file })
-      const page = await context.newPage()
+      const page = await newTrackedPage(context)
       await page.goto('/platform')
       const heading = page.getByRole('heading', { level: 1, name: /^(Organisations|Operator sign-in)$/ })
       if ((await heading.textContent()) === 'Organisations') return page

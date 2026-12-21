@@ -209,16 +209,19 @@ object ResolutionFormats {
         date: LocalDate,
     ): String = NumberFormats.period(format(numbering), date)
 
-    /** Resolution [sequence] of the committee [committeeCode] at its meeting number [meetingNumber], held on [date]. */
+    /**
+     * Resolution [sequence] of the committee [committeeCode] at its meeting number [meetingNumber] as written (`3`, or `C3`
+     * for a circulation, Phase 5 E05), held on [date].
+     */
     fun render(
         numbering: ResolutionNumbering,
         committeeCode: String,
-        meetingNumber: Int?,
+        meetingNumber: String?,
         date: LocalDate,
         sequence: Long,
     ): String =
         NumberFormats.render(format(numbering), date, sequence) { code ->
-            if (code == COMMITTEE) committeeCode else checkNotNull(meetingNumber) { "the number needs the meeting's number" }.toString()
+            if (code == COMMITTEE) committeeCode else checkNotNull(meetingNumber) { "the number needs the meeting's number" }
         }
 
     /** What resolution numbers of [committeeCode] look like apart from what varies (two formats overlap when equal). */

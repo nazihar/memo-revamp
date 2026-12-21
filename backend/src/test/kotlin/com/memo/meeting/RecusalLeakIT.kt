@@ -7,6 +7,9 @@ import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
 import com.memo.common.context.ActorScope
 import com.memo.common.tenant.TenantContext
+import com.memo.live.internal.LiveEvents
+import com.memo.live.internal.LiveHub
+import com.memo.live.internal.LiveTopics
 import com.memo.meeting.PaperSurfaceRegistry.Channel
 import com.memo.meeting.PaperSurfaceRegistry.Surface
 import com.memo.meeting.internal.RulingInput
@@ -60,7 +63,7 @@ import java.util.zip.ZipInputStream
  * surface or channel without its probe here, an item or paper endpoint without recusal columns, an officer endpoint without
  * columns or an officer probe, and a placeholder of a later epic ([PaperSurfaceRegistry.pending]) whose endpoints exist.
  */
-class RecusalLeakIT : RecusalActionsFixture() {
+class RecusalLeakIT : RecusalVotesFixture() {
     @Autowired
     @Qualifier("requestMappingHandlerMapping")
     lateinit var mapping: RequestMappingHandlerMapping
@@ -74,6 +77,14 @@ class RecusalLeakIT : RecusalActionsFixture() {
     @Autowired lateinit var decisionReads: DecisionReads
 
     @Autowired lateinit var numbers: ResolutionNumbers
+
+    @Autowired internal lateinit var liveHub: LiveHub
+
+    @Autowired internal lateinit var liveTopics: LiveTopics
+
+    @Autowired internal lateinit var liveEvents: LiveEvents
+
+    private val live by lazy { LiveLeakProbe(liveHub, liveTopics, liveEvents, tenant.id) }
 
     // 1. Canaries and status, surface by surface
 
@@ -108,6 +119,8 @@ class RecusalLeakIT : RecusalActionsFixture() {
         assertThat(register).hasStatusOk()
         assertThat(register.response.contentAsString).contains(*declarants().map { natureOf(it) }.toTypedArray())
         assertThat(read("/api/v1/files/${p.files[0]}", secretary2.session).response.contentAsString).contains(CANARY_FILE)
+        // The other secretary, recused from nothing, opens the officers' topic too (the recused secretary never does).
+        assertThat(live.topicsOf(secretary2.id, p.meeting.id)).contains("officers:${p.meeting.id}")
         assertThat(extractedText(p.files[0])).contains(CANARY_FILE)
         assertThat(notified(vice, "MEETING_RULING_NEEDED")).isEqualTo(2)
         assertThat(notified(secretary2, "MEETING_DISCUSSION_REQUESTED")).isEqualTo(1)
@@ -228,6 +241,15 @@ class RecusalLeakIT : RecusalActionsFixture() {
             Surface.MINUTES_COPIES to { p, v -> minutesCopyCalls(p, v.person()).forEach { clean(v.person(), it, statusBelow = 500) } },
             // E06 T8: the certified extracts of a resolution (none of the planted ones is issued), and one extract.
             Surface.EXTRACTS to { _, v -> extractReads(v.person()).forEach { clean(v.person(), it, statusBelow = 500) } },
+            // Phase 5 E05 T3: the vote on the item (its motion a canary) does not exist for anyone recused from it.
+            Surface.VOTES to { p, v -> votesProbe(p, v.person()) },
+            // Phase 5 E07 T2: the live stream: the meeting's topic and never the officers' (the notes), ids only, the recused
+            // item's never but as the current item.
+            Surface.LIVE to { p, v ->
+                val person = v.person()
+                assertThat(live.topicsOf(person.id, p.meeting.id)).containsExactly("user:${person.id}", "meeting:${p.meeting.id}")
+                live.probe(person.id, p.meeting.id, p.both, current = p.item, canaries = canaries(person))
+            },
         )
 
     /** The generic files endpoints for every version of a paper's [file]: 403 or 404, naming nothing. */
@@ -544,6 +566,7 @@ class RecusalLeakIT : RecusalActionsFixture() {
                 .replace("{declarationId}", p.observed.id.toString())
                 .replace("{forumId}", brc.toString())
                 .let { if ("{actionId}" in it) it.replace("{actionId}", actionsOf(p).draft.toString()) else it }
+                .let { if ("{voteId}" in it) it.replace("{voteId}", voteOf(p).toString()) else it }
                 .replace("{requestId}", UUID.randomUUID().toString())
         val query = row.query?.let { "?" + substituted(p, it) }.orEmpty()
         if (row.method == "GET") return read(path + query, viewer.person().session)
@@ -676,6 +699,16 @@ class RecusalLeakIT : RecusalActionsFixture() {
                 { p -> send(HttpMethod.POST, "${base(p)}/minutes/draft", secretary, """{"replaceEdits":true}""") },
             // The minutes' circulation and the preview "as" (E06 T6): the recused secretary is refused or finds nothing.
             *minutesOfficerProbes().toList().toTypedArray(),
+            // A circulation's sending out, withdrawal and "Remind now" (Phase 5 E05 T6, T7): on this meeting, 409
+            // `NOT_CIRCULATION`, naming nothing.
+            "POST /api/v1/meetings/{meetingId}/remind-voters" to
+                { p -> send(HttpMethod.POST, "${base(p)}/remind-voters", secretary) },
+            "POST /api/v1/meetings/{meetingId}/circulate" to
+                { p -> send(HttpMethod.POST, "${base(p)}/circulate", secretary, "{}", versioned(meetingVersion(p))) },
+            "POST /api/v1/meetings/{meetingId}/withdraw" to
+                { p ->
+                    send(HttpMethod.POST, "${base(p)}/withdraw", secretary, """{"reason":"Superseded"}""", versioned(meetingVersion(p)))
+                },
             "POST /api/v1/meetings/{meetingId}/end" to
                 { p -> send(HttpMethod.POST, "${base(p)}/end", secretary, "{}", versioned(meetingVersion(p))) },
             "POST /api/v1/meetings/{meetingId}/cancel" to

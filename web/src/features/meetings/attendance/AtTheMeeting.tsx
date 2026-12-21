@@ -4,6 +4,7 @@ import { getMeetingAttendanceOptions } from '@/api/generated/@tanstack/react-que
 import type { MeetingResponse } from '@/api/generated/types.gen'
 import { CircleCheck, Clock3, TriangleAlert } from 'lucide-react'
 import { StateBanner } from '@/components/page/StateBanner'
+import { useLiveInterval } from '@/lib/live/live'
 import { sm } from '../page/messages'
 import { am, amv } from './messages'
 import { clock, LIVE_REFRESH_MS, type Person } from './words'
@@ -11,15 +12,17 @@ import { clock, LIVE_REFRESH_MS, type Person } from './words'
 /**
  * The meeting page during the meeting for its audience (flows V2 and Y1): how the secretary has recorded the viewer
  * ("You are recorded as present (online)", "You sent your apologies") and, for members and alternates, whether the
- * meeting is quorate, in a sentence ("The meeting is quorate." or "The meeting is waiting for quorum."); refreshed every
- * 15 seconds. Nothing to do here: the secretary records who attends. Said in the page's banner (the `Meeting` boards,
- * 2026-12-16), in place of "Will you attend?".
+ * meeting is quorate, in a sentence ("The meeting is quorate." or "The meeting is waiting for quorum."); refreshed as
+ * soon as the register changes while the live channel is live (E07 T4), every 15 seconds otherwise. Nothing to do here:
+ * the secretary records who attends. Said in the page's banner (the `Meeting` boards, 2026-12-16), in place of "Will
+ * you attend?".
  */
 export function AtTheMeeting({ meeting: m }: { meeting: MeetingResponse }) {
   const intl = useIntl()
+  const refetchInterval = useLiveInterval(LIVE_REFRESH_MS, m.id)
   const register = useQuery({
     ...getMeetingAttendanceOptions({ path: { meetingId: m.id } }),
-    refetchInterval: LIVE_REFRESH_MS,
+    refetchInterval,
   })
   const mine = register.data?.mine
   const quorum = register.data?.quorum

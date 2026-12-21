@@ -1,12 +1,13 @@
 package com.memo.workflow.calendar
 
-import net.jqwik.api.Arbitraries
-import net.jqwik.api.Arbitrary
-import net.jqwik.api.Example
-import net.jqwik.api.ForAll
-import net.jqwik.api.Property
-import net.jqwik.api.Provide
+import com.memo.testsupport.PropertyRuns
+import com.memo.testsupport.subsetOf
+import com.memo.workflow.calendar.WorkingDaysBeforeProperties.Companion.days
+import io.kotest.property.Arb
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import java.time.DayOfWeek
 import java.time.DayOfWeek.FRIDAY
 import java.time.DayOfWeek.MONDAY
@@ -25,7 +26,7 @@ class WorkingWeekEndProperties {
     private val sundayToThursday = setOf(SUNDAY, MONDAY, TUESDAY, WEDNESDAY, THURSDAY)
     private val mondayToFriday = setOf(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY)
 
-    @Example
+    @Test
     fun sundayToThursdayEndsOnThursdayAndTheWeekendLooksAhead() {
         // 2026-12-01 is a Tuesday.
         assertThat(WorkingDayRules.weekEnd(LocalDate.of(2026, 12, 1), sundayToThursday)).isEqualTo(LocalDate.of(2026, 12, 3))
@@ -34,43 +35,40 @@ class WorkingWeekEndProperties {
         assertThat(WorkingDayRules.weekEnd(LocalDate.of(2026, 12, 5), sundayToThursday)).isEqualTo(LocalDate.of(2026, 12, 10))
     }
 
-    @Example
+    @Test
     fun mondayToFridayEndsOnFriday() {
         assertThat(WorkingDayRules.weekEnd(LocalDate.of(2026, 12, 1), mondayToFriday)).isEqualTo(LocalDate.of(2026, 12, 4))
         assertThat(WorkingDayRules.weekEnd(LocalDate.of(2026, 12, 6), mondayToFriday)).isEqualTo(LocalDate.of(2026, 12, 11))
     }
 
-    @Example
+    @Test
     fun theLongestRunOfDaysOffIsTheWeekend() {
         // Wednesday off mid-week; Friday and Saturday are the weekend, so the week still ends on Thursday.
         val week = setOf(SUNDAY, MONDAY, TUESDAY, THURSDAY)
         assertThat(WorkingDayRules.weekEnd(LocalDate.of(2026, 11, 29), week)).isEqualTo(LocalDate.of(2026, 12, 3))
     }
 
-    @Example
+    @Test
     fun withoutAWeekendTheWeekIsTheIsoWeek() {
         assertThat(WorkingDayRules.weekEnd(LocalDate.of(2026, 12, 1), DayOfWeek.entries.toSet())).isEqualTo(LocalDate.of(2026, 12, 6))
         assertThat(WorkingDayRules.weekEnd(LocalDate.of(2026, 12, 1), emptySet())).isEqualTo(LocalDate.of(2026, 12, 6))
     }
 
-    @Property
-    fun theEndIsAWorkingDayBeforeADayOffWithinSixDays(
-        @ForAll("weeks") week: Set<DayOfWeek>,
-        @ForAll("days") date: LocalDate,
-    ) {
-        val end = WorkingDayRules.weekEnd(date, week)
-        assertThat(end).isBetween(date, date.plusDays(6))
-        assertThat(end.dayOfWeek).isIn(week)
-        assertThat(end.plusDays(1).dayOfWeek).isNotIn(week)
-        // Every day of the week up to the end gives the same end.
-        generateSequence(date) { it.plusDays(1) }
-            .takeWhile { !it.isAfter(end) }
-            .forEach { assertThat(WorkingDayRules.weekEnd(it, week)).isEqualTo(end) }
-    }
+    @Test
+    fun theEndIsAWorkingDayBeforeADayOffWithinSixDays() =
+        runBlocking<Unit> {
+            checkAll(PropertyRuns.iterations, weeks, days) { week, date ->
+                val end = WorkingDayRules.weekEnd(date, week)
+                assertThat(end).isBetween(date, date.plusDays(6))
+                assertThat(end.dayOfWeek).isIn(week)
+                assertThat(end.plusDays(1).dayOfWeek).isNotIn(week)
+                // Every day of the week up to the end gives the same end.
+                generateSequence(date) { it.plusDays(1) }
+                    .takeWhile { !it.isAfter(end) }
+                    .forEach { assertThat(WorkingDayRules.weekEnd(it, week)).isEqualTo(end) }
+            }
+        }
 
-    @Provide
-    fun weeks(): Arbitrary<Set<DayOfWeek>> = Arbitraries.subsetOf(*DayOfWeek.entries.toTypedArray()).ofMinSize(1).ofMaxSize(6)
-
-    @Provide
-    fun days(): Arbitrary<LocalDate> = Arbitraries.integers().between(0, 2 * 366).map { LocalDate.of(2026, 1, 1).plusDays(it.toLong()) }
+    /** One to six working days, so every week has a weekend. */
+    private val weeks: Arb<Set<DayOfWeek>> = Arb.subsetOf(DayOfWeek.entries, 1..6)
 }

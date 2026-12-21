@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '../../fixtures'
 import { nav } from '../../shell'
+import { networkSettled } from '../../settled'
 
 /**
  * The application frame (redesign E03 T1, design §3): the sidebar at 240 / 56 px with the remembered toggle, the
@@ -40,7 +41,7 @@ test.describe('wide screens', () => {
     await expect(page.getByText('Patterns', { exact: true }).last()).toBeVisible()
 
     await page.reload()
-    await page.waitForLoadState('networkidle')
+    await networkSettled(page)
     await expect(page.getByRole('button', { name: 'Toggle navigation' })).toHaveAttribute('aria-expanded', 'false')
     await page.getByRole('button', { name: 'Toggle navigation' }).click()
     await expect.poll(() => width(page, 'Main navigation')).toBe(240)

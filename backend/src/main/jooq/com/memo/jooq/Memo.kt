@@ -159,6 +159,9 @@ import com.memo.jooq.tables.TenancySetting
 import com.memo.jooq.tables.TenancySettingView
 import com.memo.jooq.tables.TenancyTenant
 import com.memo.jooq.tables.TenancyTerm
+import com.memo.jooq.tables.VotingBallot
+import com.memo.jooq.tables.VotingReminder
+import com.memo.jooq.tables.VotingVote
 import com.memo.jooq.tables.WorkflowAction
 import com.memo.jooq.tables.WorkflowCalendar
 import com.memo.jooq.tables.WorkflowCalendarDay
@@ -1587,6 +1590,21 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
     val TENANCY_TERM: TenancyTerm get() = TenancyTerm.TENANCY_TERM
 
     /**
+     * The table <code>memo.voting_ballot</code>.
+     */
+    val VOTING_BALLOT: VotingBallot get() = VotingBallot.VOTING_BALLOT
+
+    /**
+     * The table <code>memo.voting_reminder</code>.
+     */
+    val VOTING_REMINDER: VotingReminder get() = VotingReminder.VOTING_REMINDER
+
+    /**
+     * The table <code>memo.voting_vote</code>.
+     */
+    val VOTING_VOTE: VotingVote get() = VotingVote.VOTING_VOTE
+
+    /**
      * The table <code>memo.workflow_action</code>.
      */
     val WORKFLOW_ACTION: WorkflowAction get() = WorkflowAction.WORKFLOW_ACTION
@@ -1825,6 +1843,9 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         TenancySettingView.TENANCY_SETTING_VIEW,
         TenancyTenant.TENANCY_TENANT,
         TenancyTerm.TENANCY_TERM,
+        VotingBallot.VOTING_BALLOT,
+        VotingReminder.VOTING_REMINDER,
+        VotingVote.VOTING_VOTE,
         WorkflowAction.WORKFLOW_ACTION,
         WorkflowCalendar.WORKFLOW_CALENDAR,
         WorkflowCalendarDay.WORKFLOW_CALENDAR_DAY,

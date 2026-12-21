@@ -7,8 +7,11 @@ import org.springframework.stereotype.Component
 import java.time.Instant
 import java.util.UUID
 
-/** What the declarant intends (design E04 §1.1): leave the room for the item (the default), or ask the chair. */
-enum class DeclarationIntent { LEAVE, ASK_CHAIR }
+/**
+ * What the declarant intends (design E04 §1.1): leave the room for the item (the default), ask the chair, or ask the chair
+ * to let them stay for the discussion without voting (STAY_NO_VOTE, ADR-0062's Phase 5 amendment).
+ */
+enum class DeclarationIntent { LEAVE, ASK_CHAIR, STAY_NO_VOTE }
 
 /** Where a declaration came from (design E04 §1.1). REGISTER is reserved for a standing register (Phase 4 Q6). */
 enum class DeclarationSource { SELF, ON_BEHALF, MEMO, EARLIER_MEETING, REGISTER }
@@ -30,11 +33,16 @@ enum class DeclarationHow {
     val recorded: Boolean get() = this != IN_APP && this != SYSTEM
 }
 
-/** Where a declaration stands (design E04 §1.2). RECUSED and AWAITING_RULING are effective: the person is recused. */
+/**
+ * Where a declaration stands (design E04 §1.2). RECUSED and AWAITING_RULING are effective: the person is recused.
+ * NOT_VOTING (ADR-0062's Phase 5 amendment) keeps the papers and the discussion but not the vote, and counts for the item's
+ * quorum as a recused member does.
+ */
 enum class DeclarationState {
     RECUSED,
     AWAITING_RULING,
     TAKING_PART,
+    NOT_VOTING,
     WITHDRAWN,
     ;
 
@@ -42,8 +50,8 @@ enum class DeclarationState {
     val effective: Boolean get() = this == RECUSED || this == AWAITING_RULING
 }
 
-/** The chair's ruling: the declarant must leave the room for the item, or may take part. */
-enum class RulingOutcome { LEAVE, TAKE_PART }
+/** The chair's ruling: the declarant must leave the room for the item, may take part, or may stay without voting. */
+enum class RulingOutcome { LEAVE, TAKE_PART, STAY_NO_VOTE }
 
 /** The chair's latest ruling on a declaration, as other modules read it. */
 data class DeclarationRuling(
@@ -82,7 +90,8 @@ data class DeclarationRef(
  * actions: a person is recused from an item when they hold an effective declaration (RECUSED or AWAITING_RULING) on it or
  * on its parent, or stands in as the alternate of someone who does (ADR-0064, design E05 §1.5: the alternate is recused
  * wherever the member is). Read now, not at publication. Inside a tenant transaction; no access decision is made here.
- * Changes are told by [DeclarationChanged]; an alternate asked or released changes the answers too.
+ * Changes are told by [DeclarationChanged]; an alternate asked or released changes the answers too. Phase 5 E05 adds who
+ * stays but does not vote ([notVoting]).
  */
 @Component
 class Recusals(
@@ -98,6 +107,33 @@ class Recusals(
 
     /** The people recused from [itemId]: effective declarations on it or on its parent. */
     fun recusedFrom(itemId: UUID): Set<UUID> = recusals.recusedOn(listOfNotNull(itemId, items.find(itemId)?.parentId))
+
+    /**
+     * The people who stay for the discussion of [itemId] but may not vote on it (ADR-0062 and ADR-0064 amended): a
+     * NOT_VOTING declaration on it or on its parent, and the alternate standing in for such a declarant; never anyone
+     * recused from it, as recusal is the stronger. They keep the papers; for the item's quorum they count as a recused
+     * member does.
+     */
+    fun notVoting(itemId: UUID): Set<UUID> {
+        val scope = listOfNotNull(itemId, items.find(itemId)?.parentId)
+        return recusals.notVotingOn(scope) - recusals.recusedOn(scope)
+    }
+
+    /** The people not voting on each item of [meetingId] (as [notVoting], a sub-item inheriting its parent's), when any. */
+    fun notVotingOfMeeting(meetingId: UUID): Map<UUID, Set<UUID>> {
+        val declared =
+            recusals
+                .notVoting(meetingId)
+                .groupBy({ it.first }, { it.second })
+                .mapValues { it.value.toSet() }
+        if (declared.isEmpty()) return emptyMap()
+        val parents = items.live(meetingId).associate { it.id to it.parentId }
+        val recused = ofMeeting(meetingId)
+        return (parents.keys + declared.keys)
+            .associateWith { item ->
+                declared[item].orEmpty() + parents[item]?.let { declared[it] }.orEmpty() - recused[item].orEmpty()
+            }.filterValues { it.isNotEmpty() }
+    }
 
     /**
      * The people recused from each item of [meetingId] (the draft's items, a sub-item inheriting its parent's, and any item

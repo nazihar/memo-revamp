@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import { expect, test } from '../fixtures'
+import { networkSettled } from '../settled'
 
 /**
  * Visual regression (nightly) of the busiest administration pages (redesign E10 T3, decision 4): Overview, Users,
@@ -47,7 +48,7 @@ async function setUp(page: Page, role: string, theme: string, locale: string) {
 
 async function settle(page: Page) {
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
-  await page.waitForLoadState('networkidle')
+  await networkSettled(page)
 }
 
 for (const shown of data.pages) {

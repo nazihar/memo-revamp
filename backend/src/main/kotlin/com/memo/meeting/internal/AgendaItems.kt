@@ -6,8 +6,11 @@ import com.memo.common.web.refuseIf
 import com.memo.forum.AgendaLimits
 import com.memo.forum.StandingKind
 import com.memo.forum.SubmissionPurpose
+import com.memo.meeting.ItemVotes
 import com.memo.meeting.MeetingStatus
+import com.memo.meeting.NoItemVotes
 import com.memo.memo.MemoPapers
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.stereotype.Service
 import java.util.UUID
 
@@ -59,6 +62,7 @@ class AgendaItems(
     private val people: AgendaPeople,
     private val memoPapers: MemoPapers,
     private val ids: IdGenerator,
+    private val votes: ObjectProvider<ItemVotes>,
 ) {
     fun add(
         meetingId: UUID,
@@ -138,6 +142,10 @@ class AgendaItems(
     ) {
         // The submission of a SUBMISSION item is unplaced: its row is locked before the agenda (design E03 §1.8).
         val edit = guard.edit(meetingId, version, submissions = listOfNotNull(items.find(itemId)?.submissionId))
+        // E05: an item with a vote being prepared, open or waiting for the casting vote stays (design E05 §2).
+        refuseIf(votes.getIfAvailable { NoItemVotes }.activeOn(listOf(itemId)).isNotEmpty(), "VOTE_OPEN") {
+            "This item has a vote: cancel the vote first."
+        }
         writes.removeItem(edit, edit.item(itemId), RemovalReason.REMOVED)
         guard.done(meetingId)
     }

@@ -42,6 +42,15 @@ export const API_ORIGIN = 'http://localhost:3000'
 /** The public status: the overall state only (ADR-0016 amendment 2026-12-12). */
 export const healthyResponse: Health = { status: 'UP', checkedAt: '2026-10-14T10:00:00Z' }
 
+/**
+ * The live channel (E07 T4) as a server with live updates switched off answers it: 404, so the frame's live client polls
+ * and opens nothing more. The client's own tests drive a fake stream (`lib/live/client.test.ts`).
+ */
+export const liveOffHandler = () =>
+  http.get(`${API_ORIGIN}/api/v1/live`, () =>
+    HttpResponse.json({ type: 'about:blank', title: 'Not Found', status: 404, detail: 'Not found' }, { status: 404 }),
+  )
+
 /** Handlers are typed from the generated API types, so mocks cannot drift from the contract (TESTING_STRATEGY §4). */
 export const healthHandler = (body: Health = healthyResponse, status = 200) =>
   http.get(`${API_ORIGIN}/api/v1/health`, () => HttpResponse.json<Health>(body, { status }))
@@ -297,6 +306,7 @@ export const server = setupServer(
   myMemosHandler(),
   inboxSummaryHandler(),
   healthHandler(),
+  liveOffHandler(),
   platformHealthHandler(),
   sessionHandler(),
   csrfHandler(),

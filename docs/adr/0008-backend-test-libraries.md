@@ -19,3 +19,9 @@ deciders: product owner (delegated), agent
 
 ### Confirmation
 `docs/dependencies.md` rows; a jqwik property test on `IdGenerator` ordering in the PR stage.
+
+## Amendment — 2026-12-20 (property tests move to Kotest property, Phase 5 E05 L7)
+- **Property-based: Kotest property 6.3.0** (`io.kotest:kotest-property`, Apache-2.0, dev-only) from 2026-12-20, by the owner's decision (E05 L7). From 1.10, jqwik's maintainer asks AI coding agents not to use it, and agents write most of this repository's tests.
+- The tests stay ordinary JUnit 5 tests that call `checkAll`. Kotest's framework engine is not used, and AssertJ remains the only assertion style. The count is `PropertyRuns.iterations`: 1,000 in the PR stage and 100,000 nightly (`-PpropertyIterations`). A test that had an explicit count keeps it.
+- E05 T1b converted all 28 jqwik test files and removed jqwik from the catalogue, the build, the nightly (`-PjqwikTries`) and `docs/dependencies.md`. None of them used jqwik's stateful action chains: the workflow invariants are scripts of moves inside one property. So the reason Kotest was rejected above no longer applies.
+- The Confirmation's `IdGenerator` ordering test is now a Kotest property (`IdGeneratorProperties`).

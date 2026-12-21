@@ -100,7 +100,8 @@ internal class LiveController(
         val granted = topics.of(user, meeting)
         if (!acceptsEventStream(request.getHeader(HttpHeaders.ACCEPT))) throw LiveNotAcceptableException()
         limiter.consume(RateLimit.LIVE_OPEN_PER_USER, "$tenant:$user")
-        hub.open(LiveOwner(tenant, user), granted, session(request)) {
+        // The session once more after the stream is registered: one that ended meanwhile closes it at once (E07 T4).
+        hub.open(LiveOwner(tenant, user), granted, session(request), { sessions.current(request) != null }) {
             response.contentType = "$TEXT_EVENT_STREAM;charset=UTF-8"
             response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store")
             // nginx honours it whatever its location says (design E07 §3); other proxies are in T5's runbook.

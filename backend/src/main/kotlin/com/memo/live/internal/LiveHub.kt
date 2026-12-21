@@ -58,11 +58,17 @@ internal class LiveHub(
      * registers the stream, writes the opening and starts the writer. The owner's oldest streams beyond their cap get
      * `bye REPLACED`. With a [session], the stream closes when that session ends ([dispatch] of `session.ended`) or reaches
      * its absolute end, whichever comes first.
+     *
+     * [sessionAlive] is asked once more right after the stream is registered under its session (E07 T4): a session that
+     * ended between the caller's read and the registration sent its `session.ended` before the hub could route it here,
+     * so the stream says `bye SESSION_ENDED` at once instead of living out its lifetime. A session that ends after this
+     * check finds the stream registered.
      */
     fun open(
         owner: LiveOwner,
         topics: List<LiveTopic>,
         session: LiveSession? = null,
+        sessionAlive: () -> Boolean = { true },
         sink: () -> LiveSink,
     ): LiveStream {
         if (!running) refuse()
@@ -76,6 +82,7 @@ internal class LiveHub(
                 throw it
             }
         registry.add(stream, properties.maxStreamsPerUser).forEach { it.close(ByeReason.REPLACED, jitter.soonRetryMs()) }
+        if (session != null && !sessionAlive()) stream.close(ByeReason.SESSION_ENDED, jitter.soonRetryMs())
         try {
             stream.open(properties.lifetime.toMillis(), jitter.reconnectMs())
         } catch (_: IOException) {

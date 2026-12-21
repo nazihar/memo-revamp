@@ -227,6 +227,46 @@ class LiveSessionEndIT : LiveServerTest() {
         }
     }
 
+    /**
+     * The race T3 left (E07 T4): the stream read its session, then the session ended and its `session.ended` was routed
+     * before the stream was registered. The hub asks again once registered, and the stream ends at once instead of living
+     * out its lifetime; without that second look it would stay open.
+     */
+    @Test
+    fun `a session that ends while its stream is opening ends that stream at once`() {
+        val person = aPerson()
+        val session = signIn(person)
+        val key = keyOf(session)
+        // A stream already on B under the session tells when B has heard the session end.
+        val heard = openOnB(person, session)
+        assertThat(mvc.postJson(tenant, "/api/v1/auth/logout", session)).hasStatus(HttpStatus.NO_CONTENT)
+        assertEndedOnB(heard)
+
+        val alive = { sessionExists(session) }
+        val late = Frames()
+        hubB.open(LiveOwner(tenant.id, person.id), listOf(LiveTopic.user(person.id)), LiveSession(key, Duration.ofHours(1)), alive) {
+            late
+        }
+        assertThat(late.next(Duration.ofSeconds(2))).contains("event: hello")
+        assertEndedOnB(late)
+
+        val unchecked = Frames()
+        hubB.open(LiveOwner(tenant.id, person.id), listOf(LiveTopic.user(person.id)), LiveSession(key, Duration.ofHours(1))) {
+            unchecked
+        }
+        assertThat(unchecked.next(Duration.ofSeconds(2))).contains("event: hello")
+        assertThat(unchecked.next(Duration.ofMillis(1500))).describedAs("without the second look").isNull()
+        assertThat(unchecked.completed).isFalse()
+    }
+
+    private fun sessionExists(session: Cookie): Boolean =
+        AppRoleJdbc.connect { c ->
+            c.prepareStatement("select 1 from identity_http_session where session_id = ?").use {
+                it.setString(1, sessionIdOf(session))
+                it.executeQuery().use { rs -> rs.next() }
+            }
+        }
+
     @Test
     fun `a stream opened before a step-up ends with the session, whose id changed meanwhile`() {
         val person = aPerson()

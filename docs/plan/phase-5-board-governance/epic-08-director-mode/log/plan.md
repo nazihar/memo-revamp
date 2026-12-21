@@ -68,3 +68,10 @@ The plan was written by the planner session for the **director** lane (`phase5/d
 - **Migration number:** `forum/V<n>__director_mode.sql`, after the voting (`V10`) and book (`V11`) forum migrations; the lead renumbers at merge.
 - **Overlap with the E05 boards' question 1** ("Sizes": 44 px and 17 px in the room, or the kit's sizes). Director mode gives directors the larger scale whatever the owner answers there.
 - **Review rooms (E09; the lead, 2026-12-21):** E09 provides `GET /me/review-rooms`. Whichever of E08 and E09 is built second adds review rooms to director mode: a Home row, the list in Votes and signatures, and the room page opted in. This is recorded in `tasks.md` ("Dependency on E09"). E08 designs no room screens of its own.
+
+## Lead's decisions (2026-12-21, under the delegated gate)
+- **ADR-0082:** director mode is a way of showing the same app (same routes, API and permissions; the server never uses the mode for access). Accepted as the direction; the ADR stays proposed until E08 closes.
+- **Q1–Q4, Q6–Q8:** as recommended (the choice on the server; Home and Board books from existing reads, with a batched `GET /me/books` only if Home is over 600 ms on dev; the chair's cards stay, officer tabs via "Open in the full app"; on by default for people who only sit on committees, with a one-time intro card; no admin setting in E08; book following in the full app too; 16 px root below 640 px).
+- **Q5 (font):** keep Geist for now; asked of the owner at the E08 board review.
+- **Boards:** D1–D7 are drawn now in `E:/memo-p5-boards` (branch `phase5/boards`) next to the E03/E04/E05/E07 boards, so the owner can review them in the same sitting. If the owner changes those boards, D1–D7 follow.
+- **T2 now** on this branch; the `forum → authz` dependency is accepted. Migration renumbered at merge. The ADR index gaps clear as the lanes merge.

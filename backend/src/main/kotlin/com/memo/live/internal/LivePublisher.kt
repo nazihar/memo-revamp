@@ -79,12 +79,21 @@ internal class LivePublisher(
     override fun publish(message: LiveMessage) {
         if (!properties.enabled) return
         val payload = message.encode()
-        if (!TransactionSynchronizationManager.isSynchronizationActive()) return enqueue(payload)
-        TransactionSynchronizationManager.registerSynchronization(
-            object : TransactionSynchronization {
-                override fun afterCommit() = enqueue(payload)
-            },
-        )
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) return enqueue(listOf(payload))
+        // A transaction's hints are queued together when it commits, so one flush sends them all and folds the repeats
+        // (a register of arrivals is one `meeting.attendance`, E07 T2).
+        val batch =
+            TransactionSynchronizationManager.getSynchronizations().firstNotNullOfOrNull { (it as? Batch)?.takeIf { b -> b.of === this } }
+                ?: Batch().also(TransactionSynchronizationManager::registerSynchronization)
+        batch.payloads += payload
+    }
+
+    /** The hints of one transaction, queued when it commits and never when it rolls back. */
+    private inner class Batch : TransactionSynchronization {
+        val of: LivePublisher get() = this@LivePublisher
+        val payloads = mutableListOf<String>()
+
+        override fun afterCommit() = enqueue(payloads)
     }
 
     /** Sends everything waiting now; returns how many notifications went out. */
@@ -124,13 +133,15 @@ internal class LivePublisher(
 
     override fun getPhase(): Int = PHASE
 
-    private fun enqueue(payload: String) =
+    private fun enqueue(payloads: List<String>) =
         lock.withLock {
-            if (waiting.size >= CAPACITY) {
-                waiting.removeFirst()
-                dropped.increment()
+            payloads.forEach { payload ->
+                if (waiting.size >= CAPACITY) {
+                    waiting.removeFirst()
+                    dropped.increment()
+                }
+                waiting.addLast(payload)
             }
-            waiting.addLast(payload)
         }
 
     private fun loop() {

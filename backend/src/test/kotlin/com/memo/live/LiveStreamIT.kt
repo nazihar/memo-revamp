@@ -8,6 +8,7 @@ import com.memo.live.internal.LiveController
 import com.memo.live.internal.LiveHub
 import com.memo.live.internal.LiveProblems
 import com.memo.live.internal.LiveProperties
+import com.memo.live.internal.LiveTopics
 import com.memo.tenancy.TenantRegistry
 import com.memo.tenancy.TenantSettings
 import com.memo.testsupport.AppRoleJdbc
@@ -81,6 +82,8 @@ class LiveStreamIT {
     @Autowired internal lateinit var hub: LiveHub
 
     @Autowired lateinit var limiter: RateLimiter
+
+    @Autowired internal lateinit var liveTopics: LiveTopics
 
     private val tenant: TestTenant by lazy { registry.aTestTenant(transactions, settings, "live", mfaRequired = false) }
 
@@ -269,7 +272,7 @@ class LiveStreamIT {
         val off =
             MockMvcTester.create(
                 MockMvcBuilders
-                    .standaloneSetup(LiveController(hub, LiveProperties(enabled = false), limiter))
+                    .standaloneSetup(LiveController(hub, LiveProperties(enabled = false), limiter, liveTopics))
                     .setControllerAdvice(LiveProblems())
                     .build(),
             )

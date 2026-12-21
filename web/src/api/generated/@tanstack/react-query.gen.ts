@@ -6747,7 +6747,9 @@ export const getMeetingPaperContentOptions = (options: Options<GetMeetingPaperCo
 });
 
 /**
- * "Now: item n": the item in progress (secretaries)
+ * "Now: item n": the item in progress (secretaries and the chair presiding)
+ *
+ * Secretaries, forums.manage, and the chair recorded present (the vice-chair when the chair is not): 403 NOT_PRESENTER for anyone else. `If-Match: "<seq>"` (optional) is the number of moves the client last saw: 409 PROGRESS_MOVED with the current `itemId` and `seq` when the meeting has moved since. Moving to the item already in progress answers it unchanged.
  */
 export const setMeetingItemInProgressMutation = (options?: Partial<Options<SetMeetingItemInProgressData>>): UseMutationOptions<SetMeetingItemInProgressResponse, DefaultError, Options<SetMeetingItemInProgressData>> => {
     const mutationOptions: UseMutationOptions<SetMeetingItemInProgressResponse, DefaultError, Options<SetMeetingItemInProgressData>> = {

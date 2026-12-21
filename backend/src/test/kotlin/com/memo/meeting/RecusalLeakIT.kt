@@ -7,6 +7,9 @@ import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
 import com.memo.common.context.ActorScope
 import com.memo.common.tenant.TenantContext
+import com.memo.live.internal.LiveEvents
+import com.memo.live.internal.LiveHub
+import com.memo.live.internal.LiveTopics
 import com.memo.meeting.PaperSurfaceRegistry.Channel
 import com.memo.meeting.PaperSurfaceRegistry.Surface
 import com.memo.meeting.internal.RulingInput
@@ -75,6 +78,14 @@ class RecusalLeakIT : RecusalVotesFixture() {
 
     @Autowired lateinit var numbers: ResolutionNumbers
 
+    @Autowired internal lateinit var liveHub: LiveHub
+
+    @Autowired internal lateinit var liveTopics: LiveTopics
+
+    @Autowired internal lateinit var liveEvents: LiveEvents
+
+    private val live by lazy { LiveLeakProbe(liveHub, liveTopics, liveEvents, tenant.id) }
+
     // 1. Canaries and status, surface by surface
 
     @Test
@@ -108,6 +119,8 @@ class RecusalLeakIT : RecusalVotesFixture() {
         assertThat(register).hasStatusOk()
         assertThat(register.response.contentAsString).contains(*declarants().map { natureOf(it) }.toTypedArray())
         assertThat(read("/api/v1/files/${p.files[0]}", secretary2.session).response.contentAsString).contains(CANARY_FILE)
+        // The other secretary, recused from nothing, opens the officers' topic too (the recused secretary never does).
+        assertThat(live.topicsOf(secretary2.id, p.meeting.id)).contains("officers:${p.meeting.id}")
         assertThat(extractedText(p.files[0])).contains(CANARY_FILE)
         assertThat(notified(vice, "MEETING_RULING_NEEDED")).isEqualTo(2)
         assertThat(notified(secretary2, "MEETING_DISCUSSION_REQUESTED")).isEqualTo(1)
@@ -230,6 +243,13 @@ class RecusalLeakIT : RecusalVotesFixture() {
             Surface.EXTRACTS to { _, v -> extractReads(v.person()).forEach { clean(v.person(), it, statusBelow = 500) } },
             // Phase 5 E05 T3: the vote on the item (its motion a canary) does not exist for anyone recused from it.
             Surface.VOTES to { p, v -> votesProbe(p, v.person()) },
+            // Phase 5 E07 T2: the live stream: the meeting's topic and never the officers' (the notes), ids only, the recused
+            // item's never but as the current item.
+            Surface.LIVE to { p, v ->
+                val person = v.person()
+                assertThat(live.topicsOf(person.id, p.meeting.id)).containsExactly("user:${person.id}", "meeting:${p.meeting.id}")
+                live.probe(person.id, p.meeting.id, p.both, current = p.item, canaries = canaries(person))
+            },
         )
 
     /** The generic files endpoints for every version of a paper's [file]: 403 or 404, naming nothing. */

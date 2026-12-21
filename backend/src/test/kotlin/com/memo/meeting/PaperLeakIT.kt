@@ -10,6 +10,9 @@ import com.memo.common.crypto.DataKeys
 import com.memo.common.tenant.TenantContext
 import com.memo.forum.internal.ForumMemberStore
 import com.memo.forum.internal.MemberEdit
+import com.memo.live.internal.LiveEvents
+import com.memo.live.internal.LiveHub
+import com.memo.live.internal.LiveTopics
 import com.memo.meeting.PaperSurfaceRegistry.Surface
 import com.memo.meeting.internal.ItemChange
 import com.memo.meeting.internal.MeetingRow
@@ -97,6 +100,14 @@ class PaperLeakIT : RecusalFixture() {
     @Autowired lateinit var decisionIndex: DecisionIndex
 
     @Autowired lateinit var voteStore: VoteStore
+
+    @Autowired internal lateinit var liveHub: LiveHub
+
+    @Autowired internal lateinit var liveTopics: LiveTopics
+
+    @Autowired internal lateinit var liveEvents: LiveEvents
+
+    private val liveProbe by lazy { LiveLeakProbe(liveHub, liveTopics, liveEvents, tenant.id) }
 
     /** d1's alternate, standing in for them at the planted meeting. */
     lateinit var alt: Person
@@ -811,6 +822,13 @@ class PaperLeakIT : RecusalFixture() {
                         ).forEach { assertThat(one.response.contentAsString).describedAs("the vote on $item").doesNotContain(it) }
                 }
             },
+            // Phase 5 E07 T2: the live stream of the meeting: its topic, never the officers'; hints with no id but the meeting's
+            // and the current item's, whatever changes on the items they may not read.
+            Surface.LIVE to { p, person ->
+                assertThat(liveProbe.topicsOf(person.id, p.meeting.id)).containsExactly("user:${person.id}", "meeting:${p.meeting.id}")
+                val items = listOf(p.restricted, p.hidden, p.camera, p.confidential, p.recused, p.recusedHidden)
+                liveProbe.probe(person.id, p.meeting.id, items, current = p.consent, canaries = p.canaries(person))
+            },
             Surface.EXTRACTS to { p, person ->
                 p.resolutions.forEach { (item, resolution) ->
                     val list = read("/api/v1/resolutions/$resolution/extracts", person.session)
@@ -927,6 +945,7 @@ class PaperLeakIT : RecusalFixture() {
                 "com.memo.search.internal.decision",
                 "com.memo.analytics",
                 "com.memo.voting",
+                "com.memo.live",
             )
     }
 }

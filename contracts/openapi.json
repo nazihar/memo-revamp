@@ -7759,6 +7759,19 @@
         "required" : [ "itemId", "seq", "text" ],
         "type" : "object"
       },
+      "ItemProgressByResponse" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "role" : {
+            "enum" : [ "SECRETARY", "MANAGER", "CHAIR", "VICE_CHAIR" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "role" ],
+        "type" : "object"
+      },
       "ItemProgressRequest" : {
         "properties" : {
           "itemId" : {
@@ -7770,16 +7783,27 @@
       },
       "ItemProgressResponse" : {
         "properties" : {
+          "by" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ItemProgressByResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "itemId" : {
             "format" : "uuid",
             "type" : "string"
+          },
+          "seq" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "startedAt" : {
             "format" : "date-time",
             "type" : "string"
           }
         },
-        "required" : [ "itemId", "startedAt" ],
+        "required" : [ "itemId", "seq", "startedAt" ],
         "type" : "object"
       },
       "JsonNode" : {
@@ -28006,6 +28030,16 @@
       "get" : {
         "description" : "Opens with a padding comment, `retry:` and `event: hello` `{streamId, topics, heartbeatMs, lifetimeMs}`. Then `event: heartbeat` every heartbeatMs; the hints `user.notifications`, `meeting.state`, `meeting.agenda`, `meeting.attendance`, `meeting.progress`, `meeting.declarations`, `meeting.votes`, `meeting.decisions` and `meeting.notes`, each a small JSON body of ids; `event: resync` `{}` (refetch every live query); and at the end `event: bye` `{reason, retryMs}` with reason LIFETIME, SHUTDOWN, SESSION_ENDED or REPLACED. On a hint the client refetches through the normal endpoints. Not for the generated client: browsers open it with EventSource.",
         "operationId" : "openLiveStream",
+        "parameters" : [ {
+          "description" : "A meeting the viewer may read: its audience's hints too, and its officers' (the notes per item) for those who keep its notes. 404 when the viewer does not see it, before any byte of the stream.",
+          "in" : "query",
+          "name" : "meeting",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "200" : {
             "content" : {
@@ -28018,7 +28052,7 @@
             "description" : "The event stream"
           },
           "404" : {
-            "description" : "Live updates are switched off on this server: poll instead"
+            "description" : "Live updates are switched off on this server (poll instead), or the meeting is not one the viewer sees"
           },
           "406" : {
             "description" : "The request does not accept text/event-stream"
@@ -32117,6 +32151,7 @@
     },
     "/api/v1/meetings/{meetingId}/progress" : {
       "post" : {
+        "description" : "Secretaries, forums.manage, and the chair recorded present (the vice-chair when the chair is not): 403 NOT_PRESENTER for anyone else. `If-Match: \"<seq>\"` (optional) is the number of moves the client last saw: 409 PROGRESS_MOVED with the current `itemId` and `seq` when the meeting has moved since. Moving to the item already in progress answers it unchanged.",
         "operationId" : "setMeetingItemInProgress",
         "parameters" : [ {
           "in" : "path",
@@ -32130,6 +32165,13 @@
           "in" : "header",
           "name" : "Idempotency-Key",
           "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
           "schema" : {
             "type" : "string"
           }
@@ -32156,7 +32198,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "\"Now: item n\": the item in progress (secretaries)",
+        "summary" : "\"Now: item n\": the item in progress (secretaries and the chair presiding)",
         "tags" : [ "meeting" ]
       }
     },

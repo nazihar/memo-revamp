@@ -41,6 +41,7 @@ class AttendanceReads(
     private val live: LiveQuorum,
     private val users: UserSummaries,
     private val items: ItemStore,
+    private val presenters: Presenters,
 ) {
     fun register(meetingId: UUID): AttendanceResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
@@ -58,7 +59,7 @@ class AttendanceReads(
             status = meeting.status,
             canRecord = officer && access.manages(meeting.forumId) && meeting.status in OPEN,
             correcting = meeting.status == MeetingStatus.HELD,
-            itemInProgress = log.progress(meeting.id).lastOrNull()?.let { ItemProgressResponse(it.itemId, it.startedAt) },
+            itemInProgress = log.progress(meeting.id).let { rows -> rows.lastOrNull()?.let { progressOf(meeting, it, rows.size) } },
             counts = counts(people),
             mine = people.firstOrNull { it.userId == actor },
             people = if (officer) people else null,
@@ -109,6 +110,35 @@ class AttendanceReads(
             person = person,
             quorum = checkNotNull(quorumView(now, true, relation)),
         )
+    }
+
+    /**
+     * What a move answers (design E07 §3): progress row [progressId] of [meetingId] (or, for a move stored before E07, the
+     * latest of [itemId]), with its number among the moves and who made it.
+     */
+    fun progressed(
+        meetingId: UUID,
+        progressId: UUID?,
+        itemId: UUID,
+    ): ItemProgressResponse {
+        val (meeting, _) = guard.requireVisible(meetingId)
+        val rows = log.progress(meeting.id)
+        val index = rows.indexOfLast { if (progressId != null) it.id == progressId else it.itemId == itemId }
+        check(index >= 0) { "progress $progressId of $meetingId" }
+        return progressOf(meeting, rows[index], index + 1)
+    }
+
+    /** "Now: item n": [row], the [seq]th move, and who made it ("Moved by the chair"). */
+    private fun progressOf(
+        meeting: MeetingRow,
+        row: ItemProgressRow,
+        seq: Int,
+    ): ItemProgressResponse {
+        val by =
+            row.recordedBy?.let { user ->
+                ItemProgressByResponse(users.names(listOf(user))[user] ?: "", presenters.shown(meeting, user))
+            }
+        return ItemProgressResponse(row.itemId, row.startedAt, seq, by)
     }
 
     /** Everyone on the register, and the audience not on it yet (EXPECTED, no version), by capacity and name. */

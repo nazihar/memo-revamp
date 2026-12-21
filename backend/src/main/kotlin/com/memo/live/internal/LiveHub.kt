@@ -49,6 +49,9 @@ internal class LiveHub(
 
     val size: Int get() = registry.size
 
+    /** The streams open on this node now. */
+    val streams: Collection<LiveStream> get() = registry.all()
+
     /**
      * Opens a stream for [owner] on [topics]: within the caps, it takes the sink from [sink] (which starts the response),
      * registers the stream, writes the opening and starts the writer. The owner's oldest streams beyond their cap get

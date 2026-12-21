@@ -34,17 +34,6 @@
     "shared" : false,
     "type" : "closed"
   },
-  "live" : {
-    "basePackage" : "com.memo.live",
-    "dependencies" : [ {
-      "target" : "common",
-      "types" : [ "USES_COMPONENT" ]
-    } ],
-    "displayName" : "Live",
-    "nested" : [ ],
-    "shared" : false,
-    "type" : "closed"
-  },
   "system" : {
     "basePackage" : "com.memo.system",
     "dependencies" : [ {
@@ -676,6 +665,26 @@
       "types" : [ "USES_COMPONENT" ]
     } ],
     "displayName" : "Demo data",
+    "nested" : [ ],
+    "shared" : false,
+    "type" : "closed"
+  },
+  "live" : {
+    "basePackage" : "com.memo.live",
+    "dependencies" : [ {
+      "target" : "common",
+      "types" : [ "EVENT_LISTENER", "USES_COMPONENT" ]
+    }, {
+      "target" : "meeting",
+      "types" : [ "EVENT_LISTENER", "USES_COMPONENT" ]
+    }, {
+      "target" : "minutes",
+      "types" : [ "EVENT_LISTENER" ]
+    }, {
+      "target" : "voting",
+      "types" : [ "DEFAULT" ]
+    } ],
+    "displayName" : "Live",
     "nested" : [ ],
     "shared" : false,
     "type" : "closed"

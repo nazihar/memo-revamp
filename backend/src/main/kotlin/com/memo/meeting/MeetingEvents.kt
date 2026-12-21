@@ -74,3 +74,15 @@ data class AttendanceChanged(
     override val tenantId: UUID,
     val meetingId: UUID,
 ) : TenantScopedEvent
+
+/**
+ * The item in progress moved (ADR-0064 amended by ADR-0079, design E07 §1.3): [itemId] is now current, and [seq] is the
+ * number of moves so far (the meeting's progress rows). Published in the moving transaction for E07's live hint
+ * (`meeting.progress`); a move to the item already in progress publishes nothing. Ids only (ADR-0017).
+ */
+data class ItemProgressed(
+    override val tenantId: UUID,
+    val meetingId: UUID,
+    val itemId: UUID,
+    val seq: Int,
+) : TenantScopedEvent

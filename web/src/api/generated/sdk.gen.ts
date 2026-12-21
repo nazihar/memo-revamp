@@ -2925,7 +2925,9 @@ export const withdrawMinutes = <ThrowOnError extends boolean = false>(options: O
 export const getMeetingPaperContent = <ThrowOnError extends boolean = false>(options: Options<GetMeetingPaperContentData, ThrowOnError>): RequestResult<GetMeetingPaperContentResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetMeetingPaperContentResponses, unknown, ThrowOnError>({ url: '/api/v1/meetings/{meetingId}/papers/{paperId}/content', ...options });
 
 /**
- * "Now: item n": the item in progress (secretaries)
+ * "Now: item n": the item in progress (secretaries and the chair presiding)
+ *
+ * Secretaries, forums.manage, and the chair recorded present (the vice-chair when the chair is not): 403 NOT_PRESENTER for anyone else. `If-Match: "<seq>"` (optional) is the number of moves the client last saw: 409 PROGRESS_MOVED with the current `itemId` and `seq` when the meeting has moved since. Moving to the item already in progress answers it unchanged.
  */
 export const setMeetingItemInProgress = <ThrowOnError extends boolean = false>(options: Options<SetMeetingItemInProgressData, ThrowOnError>): RequestResult<SetMeetingItemInProgressResponses, unknown, ThrowOnError> => (options.client ?? client).post<SetMeetingItemInProgressResponses, unknown, ThrowOnError>({
     url: '/api/v1/meetings/{meetingId}/progress',

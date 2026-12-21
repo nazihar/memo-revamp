@@ -2499,12 +2499,19 @@ export type ItemNoteResponse = {
     text: string;
 };
 
+export type ItemProgressByResponse = {
+    name: string;
+    role: 'SECRETARY' | 'MANAGER' | 'CHAIR' | 'VICE_CHAIR';
+};
+
 export type ItemProgressRequest = {
     itemId?: string;
 };
 
 export type ItemProgressResponse = {
+    by?: ItemProgressByResponse | null;
     itemId: string;
+    seq: number;
     startedAt: string;
 };
 
@@ -11052,13 +11059,18 @@ export type ListWatchingResponse = ListWatchingResponses[keyof ListWatchingRespo
 export type OpenLiveStreamData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * A meeting the viewer may read: its audience's hints too, and its officers' (the notes per item) for those who keep its notes. 404 when the viewer does not see it, before any byte of the stream.
+         */
+        meeting?: string;
+    };
     url: '/api/v1/live';
 };
 
 export type OpenLiveStreamErrors = {
     /**
-     * Live updates are switched off on this server: poll instead
+     * Live updates are switched off on this server (poll instead), or the meeting is not one the viewer sees
      */
     404: unknown;
     /**
@@ -13185,6 +13197,7 @@ export type SetMeetingItemInProgressData = {
     body: ItemProgressRequest;
     headers: {
         'Idempotency-Key': string;
+        'If-Match'?: string;
     };
     path: {
         meetingId: string;

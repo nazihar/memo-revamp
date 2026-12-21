@@ -14,11 +14,15 @@ data class VoteOpened(
     val itemId: UUID,
 ) : TenantScopedEvent
 
-/** A ballot was cast on [voteId] for [seatId]: no user and no choice (threat I2). */
+/**
+ * A ballot was cast on [voteId] for [seatId]: no user and no choice (threat I2). [meetingId] is the vote's meeting, for
+ * E07's `meeting.votes` hint (added in E07 T2); [seatId] never leaves the server.
+ */
 data class BallotCast(
     override val tenantId: UUID,
     val voteId: UUID,
     val seatId: UUID,
+    val meetingId: UUID,
 ) : TenantScopedEvent
 
 data class VoteClosed(

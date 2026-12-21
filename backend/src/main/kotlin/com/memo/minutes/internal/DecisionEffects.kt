@@ -4,6 +4,7 @@ import com.memo.audit.AuditLog
 import com.memo.common.tenant.TenantContext
 import com.memo.meeting.QuorumSnapshot
 import com.memo.minutes.DecisionRecorded
+import com.memo.minutes.ItemNotesSaved
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Component
 import java.util.UUID
@@ -83,14 +84,19 @@ class DecisionEffects(
         after = mapOf("sectionId" to sectionId.toString(), "batchId" to batchId.toString(), "items" to itemIds.map { it.toString() }),
     )
 
-    /** A version of the notes on an item was saved (design E06 §1.2): its number and hash, never the text. */
-    fun notesSaved(row: NoteRow) =
+    /**
+     * A version of the notes on an item was saved (design E06 §1.2): its number and hash, never the text; and
+     * [ItemNotesSaved] for E07's officers' hint.
+     */
+    fun notesSaved(row: NoteRow) {
         audit.record(
             "minutes.notes.saved",
             OBJECT_TYPE,
             row.meetingId.toString(),
             after = mapOf("itemId" to row.itemId.toString(), "seq" to row.seq, "sha256" to DecisionRules.sha256(row.text)),
         )
+        events.publishEvent(ItemNotesSaved(TenantContext.current().value, row.meetingId, row.itemId, row.seq))
+    }
 
     companion object {
         /** The decisions are audited on their meeting, as the rest of its record is. */

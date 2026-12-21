@@ -32,7 +32,8 @@ package com.memo.meeting
  * votes waiting for me and casting a ballot), preparing a vote on an item (recusal columns), and changing, opening, closing
  * and cancelling one and recording a ballot on a member's behalf (recusal columns on a vote planted on the item); its
  * module is `com.memo.voting`. Phase 5 E05 T6 added sending out and withdrawing a circulation (officers); its page is the
- * MEETING surface, probed with a canary item by CirculationGuardsIT.
+ * MEETING surface, probed with a canary item by CirculationGuardsIT. Phase 5 E07 T2 added the live stream (LIVE: the topics a
+ * meeting grants and the hints the recused item's changes become); its module is `com.memo.live`.
  */
 object PaperSurfaceRegistry {
     enum class Surface(
@@ -109,6 +110,11 @@ object PaperSurfaceRegistry {
                 "and the chair's casting vote: only on an item the viewer sees in full and is not recused from (404 otherwise, " +
                 "the vote's existence included); progress names for officers only, nobody's choice before close; the motion is the " +
                 "item's content",
+        ),
+        LIVE(
+            "The live stream with a meeting (Phase 5 E07 T2, ADR-0079): the audience's topic for anyone who sees the meeting, the " +
+                "officers' (the notes per item) only for secretaries recused from nothing; hints are kinds and ids, the meeting's and " +
+                "the current item's only: never a vote, user, seat or declaration's item, never text",
         ),
     }
 
@@ -206,6 +212,8 @@ object PaperSurfaceRegistry {
             "POST /api/v1/votes/{voteId}/ballots" to Surface.VOTES,
             // T4: the chair's casting vote on a tie, by the same rule as a ballot.
             "POST /api/v1/votes/{voteId}/casting" to Surface.VOTES,
+            // Phase 5 E07 T2: the live stream, with a meeting: its topics are the audience's, its hints ids only.
+            "GET /api/v1/live" to Surface.LIVE,
         )
 
     /**
@@ -272,7 +280,8 @@ object PaperSurfaceRegistry {
                 "POST /api/v1/meetings/{meetingId}/attendance/arrivals" to
                     "marking arrivals at once (E05 T4): secretaries and forums.manage",
                 "POST /api/v1/meetings/{meetingId}/attendance/events/{eventId}/void" to "voiding an attendance event (E05 T4): secretaries",
-                "POST /api/v1/meetings/{meetingId}/progress" to "the item in progress (E05 T4): secretaries and forums.manage",
+                "POST /api/v1/meetings/{meetingId}/progress" to
+                    "the item in progress (E05 T4, E07 T2): secretaries, forums.manage and the chair presiding; the mover's name and role",
                 "GET /api/v1/meetings/{meetingId}/quorum/changes" to "the quorum lost and restored (E05 T4): officers",
                 "GET /api/v1/meetings/{meetingId}/quorum/forecast" to
                     "the forecast from the replies (E05 T5): officers, numbers only (QUORUM probe)",
@@ -378,6 +387,7 @@ object PaperSurfaceRegistry {
             "com.memo.search",
             "com.memo.analytics",
             "com.memo.voting",
+            "com.memo.live",
         )
 
     /**

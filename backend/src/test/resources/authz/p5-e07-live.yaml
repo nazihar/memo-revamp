@@ -1,10 +1,19 @@
-# Phase 5 E07 T1: the live channel (design E07 §3, §4; ADR-0079). Rules: rules.yaml.
-# The stream is the signed-in user's own (the user topic); anyone else gets 401 before any byte of it. The cells ask for
-# JSON, so an allowed subject is answered 406 (the stream wants `Accept: text/event-stream`) instead of a stream that
+# Phase 5 E07: the live channel (design E07 §3, §4; ADR-0079). Rules: rules.yaml.
+# T1: the stream is the signed-in user's own (the user topic); anyone else gets 401 before any byte of it. The cells ask
+# for JSON, so an allowed subject is answered 406 (the stream wants `Accept: text/event-stream`) instead of a stream that
 # would hold the request open for its lifetime. What a stream carries, across tenants and users, is LiveStreamIT and
-# LiveTwoNodesIT; T2 adds the meeting and officers topics (`?meeting=`) and their rows here.
+# LiveTwoNodesIT.
+# T2: with a meeting (`?meeting=`), the topics are checked before the `Accept`: a meeting the subject does not see (here a
+# meeting nobody has, so every signed-in subject) is the meeting's own 404, before any byte. Who gets the meeting's and the
+# officers' topics on a real meeting (members, secretaries, the chair, the recused, forum.read, someone outside, another
+# tenant) is LiveMeetingTopicsIT; the recused viewers' topics and hints are the LIVE surface of RecusalLeakIT and PaperLeakIT.
 epic: P5-E07
 endpoints:
   - endpoint: GET /api/v1/live
     rule: signedIn
     headers: { Accept: application/json }
+  - endpoint: GET /api/v1/live
+    rule: signedIn
+    query: "meeting=0f6e1c2a-7b3d-4e59-9a41-2c8d5e7f9b10"
+    headers: { Accept: application/json }
+    expect: { user: 404, tenantAdmin: 404, tenantAdminStale: 404 }

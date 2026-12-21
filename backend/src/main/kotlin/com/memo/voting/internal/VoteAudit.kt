@@ -114,7 +114,7 @@ class VoteAudit(
             val extra = mapOf("recordedBy" to ballot.recordedBy.toString(), "noteSha256" to ballot.note?.let(::sha256))
             record("ballot.recorded_on_behalf", vote, details + extra)
         }
-        events.publishEvent(BallotCast(tenant(), vote.id, ballot.seatMemberId))
+        events.publishEvent(BallotCast(tenant(), vote.id, ballot.seatMemberId, vote.meetingId))
     }
 
     private fun record(

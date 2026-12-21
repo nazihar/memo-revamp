@@ -6,8 +6,8 @@ import com.memo.common.context.ActorContext
 import com.memo.common.ratelimit.RateLimit
 import com.memo.common.ratelimit.RateLimiter
 import com.memo.common.tenant.TenantContext
-import com.memo.live.LiveTopic
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse
@@ -26,11 +26,14 @@ import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import java.util.UUID
 
 /**
- * `GET /api/v1/live` (ADR-0079, design E07 §3): the signed-in tab's event stream. It checks the switch, the open rate and
+ * `GET /api/v1/live` (ADR-0079, design E07 §3): the signed-in tab's event stream. It checks the switch, the topics
+ * ([LiveTopics]: the meeting's 404 before any byte), the open rate and
  * the node's cap, then starts the servlet's async mode and hands the response to the hub, so no request thread and no
  * database connection is held while the stream is open. The stream touches the session only here, when it opens.
  *
@@ -44,6 +47,7 @@ internal class LiveController(
     private val hub: LiveHub,
     private val properties: LiveProperties,
     private val limiter: RateLimiter,
+    private val topics: LiveTopics,
 ) {
     @GetMapping("/api/v1/live")
     @SignedIn
@@ -64,22 +68,33 @@ internal class LiveController(
                 description = "The event stream",
                 content = [Content(mediaType = TEXT_EVENT_STREAM, schema = Schema(type = "string"))],
             ),
-            ApiResponse(responseCode = "404", description = "Live updates are switched off on this server: poll instead"),
+            ApiResponse(
+                responseCode = "404",
+                description = "Live updates are switched off on this server (poll instead), or the meeting is not one the viewer sees",
+            ),
             ApiResponse(responseCode = "406", description = "The request does not accept text/event-stream"),
             ApiResponse(responseCode = "429", description = "Too many streams opened (30 a minute); see Retry-After"),
             ApiResponse(responseCode = "503", description = "This server holds all the streams it can; see Retry-After"),
         ],
     )
     fun open(
+        @Parameter(
+            description =
+                "A meeting the viewer may read: its audience's hints too, and its officers' (the notes per item) for those " +
+                    "who keep its notes. 404 when the viewer does not see it, before any byte of the stream.",
+        )
+        @RequestParam(required = false) meeting: UUID?,
         request: HttpServletRequest,
         response: HttpServletResponse,
     ) {
         if (!properties.enabled) throw LiveOffException()
-        if (!acceptsEventStream(request.getHeader(HttpHeaders.ACCEPT))) throw LiveNotAcceptableException()
         val tenant = TenantContext.current()
         val user = (ActorContext.current().actor as? Actor.User)?.userId ?: error("signed-in user expected")
+        // The meeting's 404 first, so a JSON client (the authorisation matrix) learns what a browser would.
+        val granted = topics.of(user, meeting)
+        if (!acceptsEventStream(request.getHeader(HttpHeaders.ACCEPT))) throw LiveNotAcceptableException()
         limiter.consume(RateLimit.LIVE_OPEN_PER_USER, "$tenant:$user")
-        hub.open(LiveOwner(tenant, user), listOf(LiveTopic.user(user))) {
+        hub.open(LiveOwner(tenant, user), granted) {
             response.contentType = "$TEXT_EVENT_STREAM;charset=UTF-8"
             response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store")
             // nginx honours it whatever its location says (design E07 §3); other proxies are in T5's runbook.

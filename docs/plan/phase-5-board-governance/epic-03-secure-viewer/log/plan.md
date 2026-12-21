@@ -65,3 +65,6 @@ Written 2026-12-21 on `phase5/book`, after E02 closed (`log/T05.md` of E02). The
 - **Q7, order:** T2 waits until the voting lane's E05 backend is on master; the book lane then merges master and renumbers its migration. Until then: T1 (boards), T3, T4.
 - **Q8:** draw the E03 boards now; E04 is planned meanwhile. If E04's boards are ready by then, the owner reviews both together; E03's review does not wait for them.
 - The planner's own choices (search by POST, print and download only on one's own current copy, a failed copy shows as "being prepared", audit only, `?copy=mine&item=`/`&page=` for E07/E08) are accepted.
+
+## Owner board review (2026-12-21)
+- The owner accepted the boards and every question as recommended. Screen tasks may start.

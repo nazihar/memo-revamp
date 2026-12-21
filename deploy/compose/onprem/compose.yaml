@@ -41,8 +41,6 @@ x-backend-env: &backend-env
   MEMO_DOCEDIT_INTERNAL_URL: http://backend:8082
   # Text of documents (ADR-0045) with the `documents` profile: MEMO_TIKA_URL=http://tika:9998 turns it on.
   MEMO_TIKA_URL: ${MEMO_TIKA_URL:-}
-  # Signing (ADR-0077): `none` (off) unless a CA is connected; `software` only on dev/staging with the demo seed.
-  MEMO_SIGNING_PROVIDER: ${MEMO_SIGNING_PROVIDER:-none}
   # `clamav` with the antivirus profile; without a scanner every upload is refused (ADR-0029).
   MEMO_CLAMAV_HOST: ${MEMO_CLAMAV_HOST:-}
   LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
@@ -159,6 +157,9 @@ services:
       MEMO_S3_ACCESS_KEY: ${S3_APP_ACCESS_KEY:?}
       MEMO_S3_SECRET_KEY: ${S3_APP_SECRET_KEY:?}
       MEMO_DEMO_SEED: ${MEMO_DEMO_SEED:-false}
+      # Signing (ADR-0077): `none` (off) unless a CA is connected; `software` only on dev/staging with the demo seed.
+      # Backend only: the migrate run has no demo seed, and the software provider refuses to start without it.
+      MEMO_SIGNING_PROVIDER: ${MEMO_SIGNING_PROVIDER:-none}
       MEMO_DEMO_PASSWORD: ${MEMO_DEMO_PASSWORD:-}
       MEMO_DEMO_TOTP_SECRET: ${MEMO_DEMO_TOTP_SECRET:-}
       MEMO_VOLUME_V2: ${MEMO_VOLUME_V2:-false}

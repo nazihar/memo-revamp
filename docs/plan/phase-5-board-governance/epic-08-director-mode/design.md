@@ -18,7 +18,8 @@
   - offline reading (6b);
   - SSO or passkeys (Phase 7);
   - search in the frame (the book's own search stays in the viewer);
-  - administrators setting the mode for someone (log Q6).
+  - administrators setting the mode for someone (log Q6);
+  - review rooms: E08 designs none. Whichever of E08 and E09 is built second adds them to director mode from E09's `GET /me/review-rooms` (tasks.md, "Dependency on E09").
 
 ## 1. Domain model
 

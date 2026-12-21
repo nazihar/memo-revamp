@@ -134,3 +134,12 @@
 - T1 → T2 → T3 → T4 → T5 → T6 on one branch.
 - T2 can be built before T1's review.
 - T4 and T5 both need T3. T4 → T5 is the order on one branch (they touch different folders, so a second builder could take T5 after T3 if the lead wants).
+
+## Dependency on E09 (review rooms; the lead, 2026-12-21)
+- E09 provides `GET /me/review-rooms` (open rooms where the user is invited, by `closesAt`, with a pending count). A room is a meeting of kind REVIEW (ADR-0083); see `epic-09-review-rooms/design.md` §3.
+- **Whichever of E08 and E09 is built second adds review rooms to director mode:**
+  - a "Review by {date}" row in Home's "Waiting for you";
+  - the rooms listed in Votes and signatures (or a sixth place, as the owner's board review decides);
+  - the room page opted in to the director frame (`staticData.director`).
+- If E08 is second, this is a line in T4 (the rows) and T5 (the room page at director scale), and the boards in T1 draw it.
+- If E09 is second, E09 does it. E08 designs no room screens of its own.

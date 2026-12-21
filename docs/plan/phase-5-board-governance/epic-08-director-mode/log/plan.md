@@ -67,3 +67,4 @@ The plan was written by the planner session for the **director** lane (`phase5/d
 - **Module dependency:** `forum → authz` is new (for `Policy.grants()`). authz does not depend on forum. If the lead prefers, `identity` could expose "has any role" instead; T2 can switch.
 - **Migration number:** `forum/V<n>__director_mode.sql`, after the voting (`V10`) and book (`V11`) forum migrations; the lead renumbers at merge.
 - **Overlap with the E05 boards' question 1** ("Sizes": 44 px and 17 px in the room, or the kit's sizes). Director mode gives directors the larger scale whatever the owner answers there.
+- **Review rooms (E09; the lead, 2026-12-21):** E09 provides `GET /me/review-rooms`. Whichever of E08 and E09 is built second adds review rooms to director mode: a Home row, the list in Votes and signatures, and the room page opted in. This is recorded in `tasks.md` ("Dependency on E09"). E08 designs no room screens of its own.

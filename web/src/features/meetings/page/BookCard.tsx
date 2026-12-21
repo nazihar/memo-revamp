@@ -1,7 +1,7 @@
 import { BookOpen, ChevronDown, UserRound } from 'lucide-react'
 import { useEffect, useId } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
-import type { MeetingResponse } from '@/api/generated/types.gen'
+import type { MeetingResponse, MyBookResponse } from '@/api/generated/types.gen'
 import { issuedOn, policyLine } from '@/components/doc-viewer/book-viewer-messages'
 import { Button } from '@/components/ui/button'
 import { CardFrame } from '@/features/memo/aside/state-card'
@@ -42,6 +42,40 @@ const mcv = defineMessages<{
   earlierLine: { id: 'meetingPage.book.mine.earlierLine', defaultMessage: 'Revision {revision} · issued {date}' },
   openEarlier: { id: 'meetingPage.book.mine.openEarlier', defaultMessage: 'Open revision {revision}' },
 })
+
+/**
+ * The book's line for a reader (E03's words): "Revision 2 · 50 pages · issued …" and the items changed since their
+ * previous version, or "Your book is being prepared…"; nothing before there is a book. Director mode's Home and Board
+ * books show it with their own Open the book (Phase 5 E08 T4). The `meetingPage` catalogue part must be loaded.
+ */
+export function BookLine({ mine, className }: { mine: MyBookResponse | undefined; className?: string }) {
+  const intl = useIntl()
+  if (!mine?.state || mine.state === 'NONE') return null
+  if (mine.state === 'PREPARING' || !mine.copy) {
+    return <p className={className}>{intl.formatMessage(mc.preparing)}</p>
+  }
+  const copy = mine.copy
+  const numbers = changedNumbers(copy)
+  return (
+    <div className={className}>
+      <p className="font-medium">
+        {intl.formatMessage(mcv.ready, {
+          revision: copy.revision ?? 0,
+          pages: copy.pages ?? 0,
+          date: issuedOn(intl, copy.issuedAt),
+        })}
+      </p>
+      {numbers.length ? (
+        <p className="text-text-2">
+          {intl.formatMessage(mcv.changed, {
+            count: numbers.length,
+            items: intl.formatList(numbers, { type: 'conjunction' }),
+          })}
+        </p>
+      ) : null}
+    </div>
+  )
+}
 
 const LINK = 'w-fit cursor-pointer text-sm underline underline-offset-2 hover:text-foreground max-sm:min-h-11'
 

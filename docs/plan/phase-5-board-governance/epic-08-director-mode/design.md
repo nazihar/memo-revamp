@@ -202,6 +202,14 @@ The words are plain. Every action is a visible, labelled button. Targets are at 
 - Opted in: `/`, the meeting page, its minutes, a resolution, an action, Notifications and notification settings, and the places under `/director`.
 - Words: `directorFrame.*` in core; the places' `director.*` in the `director` catalogue part, which director Home loads with its own `CatalogueGate` (its address is the full app's `/`).
 
+**As built (T4):**
+- The places are in `features/director/places/`, from existing reads only: `/me/meetings`, `/me/votes` (E05's `useVotesWaiting`, moved to `voting/votes-waiting.ts`), `/me/signatures?state=WAITING`, `/me/actions` (tab `MINE`), `book/mine` per meeting, and E07's `useCurrentItem` for a meeting in progress. Each section reads on its own and fails on its own.
+- Waiting for you: votes, signatures, replies, minutes (`minutes.myAction`), then one actions line (overdue, or due within seven days).
+- Board books lists meetings with a published agenda and a book for the reader; Show earlier meetings moves `from` back 90 days.
+- My actions' Done is what the person marked as done until it is verified (the read has open actions only).
+- My account reuses the security page's sections; choosing the full app switches the frame and the saved line follows the place.
+- Home's data p95 was 493 ms locally (not dev) with 7 upcoming meetings (log/T04.md).
+
 ## 7. The book follows the meeting (E07 L4)
 - **When:** the viewer is open on the reader's current copy, and `useCurrentItem(meetingId)` reports an item in progress.
 - **Following:** on by default when the viewer opens during the meeting. When the item changes, `goToItem(itemId)` (E03) moves to its first page, and a polite live region says "Now: item 6". Focus never moves.

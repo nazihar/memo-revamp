@@ -1,0 +1,366 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type {
+  ActionSummary,
+  DirectorMode,
+  DirectorModeRequest,
+  MeetingResponse,
+  MeetingSummaryResponse,
+  Me,
+  MySession,
+  MyBookResponse,
+  MySignaturesPage,
+  MyVotesResponse,
+} from '@/api/generated/types.gen'
+import {
+  API_ORIGIN,
+  directorModeHandler,
+  myActionsHandler,
+  myMeetingsHandler,
+  server,
+  sessionHandler,
+  signedInSession,
+} from '@/test/msw'
+import { expectNoA11yViolations, renderRoute } from '@/test/render'
+
+const API = `${API_ORIGIN}/api/v1`
+
+vi.mock('@/features/meetings/time', async (original) => ({
+  ...(await original<typeof import('@/features/meetings/time')>()),
+  viewerZone: () => 'Asia/Dhaka',
+}))
+
+const director: DirectorMode = { choice: 'AUTO', on: true, available: true, byDefault: true }
+
+const summary = (over: Partial<MeetingSummaryResponse>): MeetingSummaryResponse => ({
+  id: 'm1',
+  forumId: 'f1',
+  forumCode: 'BRD',
+  forumName: 'Board of Directors',
+  kind: 'ORDINARY',
+  label: 'BRD 12/2026',
+  status: 'SCHEDULED',
+  relation: 'MEMBER',
+  timeZone: 'Asia/Dhaka',
+  startsAt: '2026-11-30T04:00:00Z',
+  endsAt: '2026-11-30T07:00:00Z',
+  localStartsAt: '2026-11-30T10:00:00',
+  localEndsAt: '2026-11-30T13:00:00',
+  mode: 'IN_PERSON',
+  agendaRevision: 2,
+  ...over,
+})
+
+const action = (over: Partial<ActionSummary>): ActionSummary => ({
+  id: 'a1',
+  committee: 'Board of Directors',
+  forumId: 'f1',
+  dueRevisions: 0,
+  priority: 'NORMAL',
+  rag: { colour: 'GREEN', word: 'ON_TRACK' },
+  reference: 'BRD-A-7',
+  sourceKind: 'DECISION',
+  sourceLabel: 'BRD 10/2026',
+  status: 'OPEN',
+  title: 'Send the revised credit policy',
+  version: 1,
+  dueDate: '2026-11-27',
+  ...over,
+})
+
+/** A circulation that waits for the reader's vote, as `GET /me/votes` and the meeting's read give it. */
+const circulation: MeetingResponse = {
+  ...summary({ id: 'c1', kind: 'CIRCULATION', form: 'APPROVAL', label: 'BRD C3/2026', title: 'Year-end limits' }),
+  canManage: false,
+  classificationId: 'k1',
+  guests: [],
+  typeVersion: 1,
+  version: 3,
+  endsAt: '2026-11-26T11:00:00Z',
+}
+const votes: MyVotesResponse = {
+  items: [
+    {
+      voteId: 'v1',
+      meetingId: 'c1',
+      itemId: 'i1',
+      forumId: 'f1',
+      kind: 'CIRCULATION',
+      form: 'APPROVAL',
+      openedAt: '2026-11-21T05:00:00Z',
+      deadlineAt: '2026-11-26T11:00:00Z',
+    },
+  ],
+}
+const signatures: MySignaturesPage = {
+  items: [
+    {
+      meetingId: 'm0',
+      openedAt: '2026-11-20T05:00:00Z',
+      requestId: 'r1',
+      role: 'CHAIR',
+      slotId: 's1',
+      subject: { id: 'x1', kind: 'MINUTES_RECORD', label: 'BRD 10/2026' },
+    },
+  ],
+}
+
+const ready: MyBookResponse = {
+  state: 'READY',
+  copy: { copyId: 'cp1', revision: 2, pages: 64, issuedAt: '2026-11-22T06:00:00Z', current: true, items: [] },
+  versions: [],
+  policy: { members: 'READ_ONLY', idleMinutes: 15 },
+}
+
+function reads(
+  over: {
+    meetings?: MeetingSummaryResponse[]
+    votes?: MyVotesResponse
+    signatures?: MySignaturesPage | 'fail'
+    actions?: ActionSummary[]
+  } = {},
+) {
+  server.use(
+    myMeetingsHandler(over.meetings ?? []),
+    myActionsHandler({ items: over.actions ?? [] }),
+    http.get(`${API}/me/votes`, () => HttpResponse.json<MyVotesResponse>(over.votes ?? { items: [] })),
+    http.get(`${API}/meetings/c1`, () => HttpResponse.json<MeetingResponse>(circulation)),
+    http.get(`${API}/me/signatures`, () =>
+      over.signatures === 'fail'
+        ? HttpResponse.json({ status: 500, title: 'Server error' }, { status: 500 })
+        : HttpResponse.json<MySignaturesPage>(over.signatures ?? { items: [] }),
+    ),
+    http.get(`${API}/meetings/:meetingId/book/mine`, ({ params }) =>
+      HttpResponse.json<MyBookResponse>(params.meetingId === 'm9' ? { state: 'NONE' } : ready),
+    ),
+  )
+}
+
+/** My account's own reads: the person and their devices. */
+function account() {
+  server.use(
+    http.get(`${API}/me`, () =>
+      HttpResponse.json<Me>({
+        id: 'u1',
+        displayName: 'Nadia Karim',
+        email: 'nadia@bank.example',
+        mfaEnrolled: true,
+        tenantAdmin: false,
+      }),
+    ),
+    http.get(`${API}/me/sessions`, () => HttpResponse.json<MySession[]>([])),
+  )
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-24T05:00:00Z'))
+  server.use(sessionHandler({ ...signedInSession(), today: '2026-11-24' }), directorModeHandler(director))
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  document.documentElement.removeAttribute('data-mode')
+})
+
+const waiting = () => screen.findByRole('list', { name: 'Waiting for you' }, { timeout: 10_000 })
+
+describe('director Home (E08 T4, board D2)', () => {
+  it('lists what waits most pressing first: votes, signatures, replies, minutes, then actions', async () => {
+    reads({
+      votes,
+      signatures,
+      actions: [action({ dueDate: '2026-11-20', rag: { colour: 'RED', word: 'OVERDUE' } })],
+      meetings: [
+        summary({ id: 'm2', rsvp: { canAnswer: true, stale: false, alternateAttends: false, capacity: 'MEMBER' } }),
+        summary({
+          id: 'm0',
+          label: 'BRD 10/2026',
+          status: 'HELD',
+          startsAt: '2026-10-20T04:00:00Z',
+          endsAt: '2026-10-20T07:00:00Z',
+          minutes: { myAction: 'CONFIRM', state: 'CIRCULATED' },
+        }),
+      ],
+    })
+    const { container } = renderRoute('/')
+    const list = await waiting()
+    await waitFor(() => {
+      expect(within(list).getAllByRole('listitem')).toHaveLength(5)
+    })
+    const rows = within(list).getAllByRole('listitem')
+    expect(rows[0]).toHaveTextContent(/^Vote.*Vote on the approval BRD C3\/2026 of Board of Directors by Thu, Nov 26/)
+    expect(rows[1]).toHaveTextContent('Sign the minutes: BRD 10/2026')
+    expect(within(rows[1]!).getByRole('link', { name: 'Sign BRD 10/2026' })).toHaveAttribute(
+      'href',
+      '/meetings/m0/minutes',
+    )
+    expect(rows[2]).toHaveTextContent('Will you attend')
+    // The chair's minutes row: approve, with Open to the minutes page.
+    expect(rows[3]).toHaveTextContent('Approve the minutes of')
+    expect(within(rows[3]!).getByRole('link', { name: /The minutes of/ })).toHaveAttribute(
+      'href',
+      '/meetings/m0/minutes',
+    )
+    expect(rows[4]).toHaveTextContent('1 of your actions is overdue')
+    expect(within(rows[4]!).getByRole('link', { name: 'My actions' })).toHaveAttribute('href', '/director/actions')
+
+    const next = await screen.findByRole('list', { name: 'Your next meetings' })
+    expect(await within(next).findByText(/^Revision 2 · 64 pages · issued/)).toBeInTheDocument()
+    expect(within(next).getByRole('link', { name: /Open the book of/ })).toHaveAttribute(
+      'href',
+      '/meetings/m2?copy=mine',
+    )
+    await expectNoA11yViolations(container)
+  })
+
+  it('says when nothing waits and no meeting is coming up', async () => {
+    reads()
+    renderRoute('/')
+    expect(await screen.findByText('Nothing is waiting for you.', {}, { timeout: 10_000 })).toBeInTheDocument()
+    expect(await screen.findByText('No meetings are coming up.')).toBeInTheDocument()
+  })
+
+  it('shows a failed read as the section’s error with Try again, and the other sections still show', async () => {
+    reads({ signatures: 'fail', meetings: [summary({ id: 'm2' })] })
+    renderRoute('/')
+    const section = await screen.findByRole('region', { name: 'Waiting for you' }, { timeout: 10_000 })
+    expect(await within(section).findByText('What is waiting for you could not be loaded.')).toBeInTheDocument()
+    expect(within(section).getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+    expect(await screen.findByRole('list', { name: 'Your next meetings' })).toBeInTheDocument()
+  })
+})
+
+describe('Board books (E08 T4, board D3)', () => {
+  it('lists the books coming up and in the past 30 days; Show earlier meetings moves from back 90 days', async () => {
+    const froms: (string | null)[] = []
+    reads()
+    server.use(
+      http.get(`${API}/me/meetings`, ({ request }) => {
+        froms.push(new URL(request.url).searchParams.get('from'))
+        return HttpResponse.json<MeetingSummaryResponse[]>([
+          summary({ id: 'm1', label: 'BRD 12/2026' }),
+          summary({ id: 'm9', label: 'BRD 13/2026' }),
+          summary({
+            id: 'm0',
+            label: 'BRD 11/2026',
+            status: 'HELD',
+            startsAt: '2026-11-10T04:00:00Z',
+            endsAt: '2026-11-10T07:00:00Z',
+          }),
+        ])
+      }),
+    )
+    const user = userEvent.setup()
+    const { container } = renderRoute('/director/books')
+    const coming = await screen.findByRole('list', { name: 'Coming up' }, { timeout: 10_000 })
+    expect(
+      await within(coming).findByRole('link', { name: 'Open the book of Board of Directors — BRD 12/2026' }),
+    ).toHaveAttribute('href', '/meetings/m1?copy=mine')
+    // No book for this reader: no row.
+    expect(within(coming).getAllByRole('listitem')).toHaveLength(1)
+    const past = screen.getByRole('list', { name: 'Past 30 days' })
+    expect(
+      await within(past).findByRole('link', { name: 'Open the book of Board of Directors — BRD 11/2026' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Showing meetings since October 25, 2026.')).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+
+    await user.click(screen.getByRole('button', { name: 'Show earlier meetings' }))
+    expect(await screen.findByRole('heading', { name: 'Past 120 days' })).toBeInTheDocument()
+    expect(froms.at(-1)).toBe('2026-07-27')
+    expect(froms[0]).toBeNull()
+  })
+})
+
+describe('Votes and signatures (E08 T4, board D4)', () => {
+  it('says when nothing waits', async () => {
+    reads()
+    renderRoute('/director/votes')
+    expect(
+      await screen.findByText('No votes or signatures are waiting for you.', {}, { timeout: 10_000 }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows the votes card and the signatures waiting', async () => {
+    reads({ votes, signatures })
+    const { container } = renderRoute('/director/votes')
+    expect(
+      await screen.findByRole('region', { name: 'Votes waiting for you' }, { timeout: 10_000 }),
+    ).toBeInTheDocument()
+    const signs = await screen.findByRole('list', { name: 'Signatures waiting' })
+    expect(within(signs).getByRole('link', { name: 'Sign BRD 10/2026' })).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+  })
+})
+
+describe('My actions (E08 T4, board D5)', () => {
+  it('lists open actions as cards and those marked done under Done', async () => {
+    reads({
+      actions: [
+        action({}),
+        action({
+          id: 'a2',
+          title: 'Brief the auditors',
+          status: 'DONE_PENDING',
+          rag: { colour: 'BLUE', word: 'TO_VERIFY' },
+        }),
+      ],
+    })
+    const user = userEvent.setup()
+    const { container } = renderRoute('/director/actions')
+    const open = await screen.findByRole('list', { name: 'Open' }, { timeout: 10_000 })
+    expect(within(open).getAllByRole('listitem')).toHaveLength(1)
+    expect(within(open).getByRole('link', { name: 'Open Send the revised credit policy' })).toHaveAttribute(
+      'href',
+      '/actions/a1',
+    )
+    await expectNoA11yViolations(container)
+    await user.click(screen.getByRole('tab', { name: 'Done' }))
+    const done = await screen.findByRole('list', { name: 'Done' })
+    expect(within(done).getByText('Brief the auditors')).toBeInTheDocument()
+  })
+})
+
+describe('My account (E08 T4, board D6)', () => {
+  it('saves The full app at once, says so, and the frame switches', async () => {
+    const puts: DirectorModeRequest['choice'][] = []
+    reads()
+    account()
+    server.use(
+      http.put(`${API}/me/director-mode`, async ({ request }) => {
+        const { choice } = (await request.json()) as DirectorModeRequest
+        puts.push(choice)
+        return HttpResponse.json<DirectorMode>({ ...director, choice, on: choice !== 'OFF' })
+      }),
+    )
+    const user = userEvent.setup()
+    const { container } = renderRoute('/director/account')
+    const looks = await screen.findByRole('group', { name: 'How memo looks for you' }, { timeout: 10_000 })
+    expect(within(looks).getByRole('radio', { name: /Let memo choose/ })).toBeChecked()
+    await expectNoA11yViolations(container)
+    expect(screen.getByRole('navigation', { name: 'Places' })).toBeInTheDocument()
+    await user.click(within(looks).getByRole('radio', { name: /The full app/ }))
+    // The place mounts again in the full frame; the line and the focus come with it.
+    await waitFor(() => {
+      expect(screen.queryByRole('navigation', { name: 'Places' })).toBeNull()
+    })
+    expect(puts).toEqual(['OFF'])
+    expect(await screen.findByText('Saved. memo now shows the full app.')).toHaveAttribute('role', 'status')
+    await waitFor(() => {
+      expect(screen.getByRole('radio', { name: /The full app/ })).toHaveFocus()
+    })
+  })
+
+  it('does not offer Let memo choose to someone memo would show the full app', async () => {
+    reads()
+    account()
+    server.use(directorModeHandler({ choice: 'ON', on: true, available: true, byDefault: false }))
+    renderRoute('/director/account')
+    const looks = await screen.findByRole('group', { name: 'How memo looks for you' }, { timeout: 10_000 })
+    expect(within(looks).getAllByRole('radio')).toHaveLength(2)
+    expect(within(looks).getByRole('radio', { name: /Director mode/ })).toBeChecked()
+  })
+})

@@ -1,5 +1,6 @@
 package com.memo.book.annotate
 
+import com.memo.meeting.Visibility
 import java.time.Instant
 import java.util.UUID
 
@@ -23,13 +24,16 @@ internal class Working(
     /** Whether its folded state changed in this batch. */
     var changed = row == null
 
+    /** Its audience now: private once deleted. */
+    fun audience(): AnnotationAudience = folded.fields.audience?.takeUnless { folded.deleted } ?: AnnotationAudience.PRIVATE
+
     /** Its row once the batch is done, [now] the time of any change. */
     fun toRow(
         author: AnnotationAuthor,
         now: Instant,
     ): AnnotationRow {
         val fields = folded.fields
-        val audience = fields.audience ?: AnnotationAudience.PRIVATE
+        val audience = audience()
         return AnnotationRow(
             id = id,
             meetingId = author.meetingId,
@@ -46,6 +50,7 @@ internal class Working(
             createdAt = createdAt,
             updatedAt = if (changed) now else row?.updatedAt ?: now,
             version = row?.version?.let { if (changed) it + 1 else it } ?: 0,
+            members = audience.members,
         )
     }
 
@@ -58,12 +63,13 @@ internal class Working(
     }
 }
 
-/** What a batch did: each operation's outcome, the annotations it touched and its counts for the audit. */
+/** What a batch did: each operation's outcome, the annotations it touched, its audit counts and its changes of audience. */
 internal data class BatchOutcome(
     val results: List<AnnotationOpResultResponse>,
     val touched: List<AnnotationRow>,
     val counts: Map<String, Any?>,
     val applied: Int,
+    val shares: List<ShareChange>,
 )
 
 /**
@@ -71,8 +77,10 @@ internal data class BatchOutcome(
  * `FOR UPDATE` ([log]; null when the meeting has no book yet, so nothing can be applied). Each operation stands alone, in
  * order: a received id is DUPLICATE with the same body, else `OP_CONFLICT`; a CREATE resolves its anchor from its served
  * copy's page; any other operation is on the author's own annotation within their view now, else `UNKNOWN_ANNOTATION`
- * (no hint that it exists), and clocked after its CREATE. The fold runs in memory; the rows and operations are written
- * once at the end, set-based, and a deleted annotation's payloads are cleared (lead's Q2).
+ * (no hint that it exists), and clocked after its CREATE; a SHARE sets an audience of readers who see its PAPER anchor's
+ * item (`NOT_A_READER`; a BOOK_PAGE one is `NOT_SHAREABLE`), its members once each in id order. The fold runs in memory;
+ * the rows, operations and named members are written once at the end, set-based, and a deleted annotation's payloads are
+ * cleared (lead's Q2).
  */
 internal class AnnotationBatch(
     private val author: AnnotationAuthor,
@@ -80,6 +88,8 @@ internal class AnnotationBatch(
     private val logs: AnnotationLogStore,
     private val log: LogRow?,
     private val now: Instant,
+    /** What each named member who reads the meeting sees now ([AnnotationShares.readers]), asked once for a batch's SHAREs. */
+    private val readers: (Collection<UUID>) -> Map<UUID, Visibility>,
 ) {
     private var seq = log?.opSeq ?: 0
     private var live = log?.annotations ?: 0
@@ -91,6 +101,10 @@ internal class AnnotationBatch(
     private val newOps = mutableListOf<NewOp>()
     private val entries = mutableMapOf<UUID, List<EntryRow>>()
     private val counts = sortedMapOf<String, Int>()
+    private var views = emptyMap<UUID, Visibility>()
+
+    /** A named member's view now; null for someone who may not be named (not a reader, or the author). */
+    private val named: (UUID) -> Visibility? = { id -> views[id]?.takeIf { id != author.userId } }
 
     /** Applies [ops] in order and writes what they did. */
     fun run(ops: List<AnnotationOpRequest>): BatchOutcome {
@@ -100,6 +114,8 @@ internal class AnnotationBatch(
         }
         stored = logs.counts(own.keys)
         received += logs.hashes(ops.map { it.opId }.toSet())
+        val named = ops.filter { it.kind == AnnotationOpKind.SHARE }.flatMap { it.audience?.members.orEmpty() }.toSet()
+        views = if (named.isEmpty()) emptyMap() else readers(named - author.userId)
         val results = ops.map(::one)
         write()
         val touched = working.values.filter { it.pending.isNotEmpty() }.map { it.toRow(author, now) }
@@ -111,7 +127,7 @@ internal class AnnotationBatch(
                 "duplicates" to results.count { it.status == AnnotationOpStatus.DUPLICATE },
                 "rejected" to results.count { it.status == AnnotationOpStatus.REJECTED },
             ) + counts
-        return BatchOutcome(results, touched, summary, applied)
+        return BatchOutcome(results, touched, summary, applied, shareChanges())
     }
 
     /** One operation: a received id is DUPLICATE with the same body, else `OP_CONFLICT`; a new one is applied or refused. */
@@ -187,8 +203,8 @@ internal class AnnotationBatch(
         hash: String,
     ): String? {
         val target = workingOf(op.annotationId)
-        val fields = AnnotationJson.fieldsOf(op)
-        val code = if (target == null) UNKNOWN_ANNOTATION else refusal(op, fields, target)
+        val fields = AnnotationJson.fieldsOf(op).let { f -> f.audience?.let { f.copy(audience = it.normalised()) } ?: f }
+        val code = if (target == null) UNKNOWN_ANNOTATION else refusal(op, fields, target, named)
         if (code != null || target == null) return code
         val fold = FoldOp(op.opId, op.kind, op.clock, op.device, fields)
         val deleted = target.folded.deleted
@@ -232,8 +248,21 @@ internal class AnnotationBatch(
         val changed = all.filter { it.row != null && it.changed }
         check(store.update(changed.map { it.toRow(author, now) })) { "an annotation changed under its author's lock" }
         logs.clear(changed.filter { it.folded.deleted }.map { it.id })
+        store.rewriteMembers(
+            changed
+                .associate { it.id to (checkNotNull(it.row).members to it.audience().members) }
+                .filterValues { it.first != it.second },
+            now,
+        )
         logs.save(author.meetingId, author.userId, LogRow(seq, live))
     }
+
+    /** The annotations whose audience the batch changed: from their row's to their fold's (private once deleted). */
+    private fun shareChanges(): List<ShareChange> =
+        working.values
+            .filter { it.row != null && it.changed }
+            .map { w -> ShareChange(w.id, w.anchor, checkNotNull(w.row).audience(), w.audience()) }
+            .filter { it.before != it.after }
 
     companion object {
         const val COPY_NOT_SERVED = "COPY_NOT_SERVED"
@@ -244,6 +273,10 @@ internal class AnnotationBatch(
         const val NOT_SHAREABLE = "NOT_SHAREABLE"
         const val TOO_MANY = "TOO_MANY"
         const val BODY = "BODY"
+        const val NOT_A_READER = "NOT_A_READER"
+
+        /** Named members of one audience (design §1.1). */
+        const val MAX_MEMBERS = 50
 
         /** Live annotations per author and meeting (design §4). */
         const val MAX_LIVE = 5_000
@@ -252,29 +285,45 @@ internal class AnnotationBatch(
         const val MAX_OPS = 1_000
 
         /**
-         * Why change [op] setting [fields] is refused on [target], or null. Past [MAX_OPS] operations, only the DELETE of an
+         * Why change [op] setting [fields] is refused on [target], or null; [reader] is a named member's view now, null for
+         * someone who may not be named (not a reader, or the author). Past [MAX_OPS] operations, only the DELETE of an
          * annotation not yet deleted is still taken, so a note at its limit can always be removed.
          */
         private fun refusal(
             op: AnnotationOpRequest,
             fields: AnnotationFields,
             target: Working,
-        ): String? =
-            when {
+            reader: (UUID) -> Visibility?,
+        ): String? {
+            val shape =
+                when (op.kind) {
+                    AnnotationOpKind.UPDATE -> BODY.takeUnless { AnnotationBody.validUpdate(target.type, fields) }
+                    AnnotationOpKind.DELETE -> BODY.takeUnless { fields.none }
+                    AnnotationOpKind.SHARE -> share(fields, target, reader)
+                    AnnotationOpKind.CREATE -> null
+                }
+            return when {
                 op.copyId != null || op.page != null || op.type != null -> BODY
-
-                op.kind == AnnotationOpKind.UPDATE && !AnnotationBody.validUpdate(target.type, fields) -> BODY
-
-                op.kind == AnnotationOpKind.DELETE && !fields.none -> BODY
-
-                // Sharing arrives with T3 (design §1.2 invariants 3, 4, 7): until then no annotation is shareable.
-                op.kind == AnnotationOpKind.SHARE -> NOT_SHAREABLE
-
+                shape != null -> shape
                 op.clock <= target.createdClock -> CLOCK
-
                 target.ops >= MAX_OPS && (op.kind != AnnotationOpKind.DELETE || target.folded.deleted) -> TOO_MANY
-
                 else -> null
             }
+        }
+
+        /** Why SHARE setting [fields] is refused on [target]: an audience only, of at most 50 readers who see its PAPER anchor's item. */
+        private fun share(
+            fields: AnnotationFields,
+            target: Working,
+            reader: (UUID) -> Visibility?,
+        ): String? {
+            val audience = fields.audience
+            return when {
+                audience == null || fields.anyContent || audience.members.size > MAX_MEMBERS -> BODY
+                target.anchor.kind != AnchorKind.PAPER -> NOT_SHAREABLE
+                audience.members.any { reader(it)?.holds(target.anchor) != true } -> NOT_A_READER
+                else -> null
+            }
+        }
     }
 }

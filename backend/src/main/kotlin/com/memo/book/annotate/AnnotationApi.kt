@@ -45,7 +45,11 @@ data class AnnotationOpRequest(
     val text: String? = null,
     @field:Schema(description = "The highlighted words, at most 1,000 characters")
     val quote: String? = null,
-    @field:Schema(description = "SHARE: the whole audience (sharing arrives with E04 T3)")
+    @field:Schema(
+        description =
+            "SHARE: the whole audience, at most 50 readers who see the item now and the secretary; empty withdraws. Only a mark on a " +
+                "paper page can be shared",
+    )
     val audience: AnnotationAudience? = null,
 )
 
@@ -174,4 +178,20 @@ data class AnnotationFeedOpResponse(
 data class AnnotationFeedResponse(
     val ops: List<AnnotationFeedOpResponse>,
     val next: Long? = null,
+)
+
+@Schema(description = "A reader of the meeting a note can be shared with")
+data class AnnotationRecipientResponse(
+    val userId: UUID,
+    val name: String,
+)
+
+@Schema(
+    description =
+        "Whom the caller may share a note with (E04 T3): the meeting's other readers by name (a note is shared only with those " +
+            "who see its item), and whether the meeting has a secretary in office but the caller",
+)
+data class AnnotationRecipientsResponse(
+    val members: List<AnnotationRecipientResponse>,
+    val secretary: Boolean,
 )

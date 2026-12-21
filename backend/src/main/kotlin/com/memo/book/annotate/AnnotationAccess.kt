@@ -11,7 +11,6 @@ import com.memo.book.store.BookStatusRow
 import com.memo.book.store.CopyReads
 import com.memo.book.store.CopyState
 import com.memo.book.store.CopyViewRow
-import com.memo.meeting.LineAccess
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -57,9 +56,7 @@ class AnnotationAuthor(
     fun sees(anchor: Anchor): Boolean =
         when (anchor.kind) {
             AnchorKind.PAPER -> {
-                val view = reader.view
-                val item = checkNotNull(anchor.itemId)
-                view.lines[item] == LineAccess.FULL && item !in view.recused && anchor.paperId in view.papers
+                reader.view.holds(anchor)
             }
 
             AnchorKind.BOOK_PAGE -> {

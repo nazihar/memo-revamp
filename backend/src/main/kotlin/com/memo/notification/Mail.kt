@@ -60,6 +60,8 @@ import java.util.UUID
  *   committee's next papers; never the action's title or text)
  * - BOOK_READY: name, organisation, committee, date (the meeting's), link (a reader's copy of the board book is ready; never a
  *   title, Phase 5 E02)
+ * - BOOK_NOTES_SHARED: name, organisation, author (who shared), committee, date (the meeting's), link (a member shared notes
+ *   on their board book with the recipient; never the notes, a page or a title, Phase 5 E04)
  */
 enum class MailTemplate {
     INVITATION,
@@ -126,6 +128,7 @@ enum class MailTemplate {
     ACTIONS_DIGEST,
     ACTION_UPDATE_REQUESTED,
     BOOK_READY,
+    BOOK_NOTES_SHARED,
 }
 
 /** One email for [Mail.enqueueAll]: as [Mail.enqueue]'s arguments. */

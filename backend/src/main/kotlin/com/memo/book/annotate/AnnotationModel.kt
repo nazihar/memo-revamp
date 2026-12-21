@@ -30,6 +30,9 @@ data class AnnotationAudience(
 ) {
     val empty: Boolean get() = members.isEmpty() && !secretary
 
+    /** The same audience with each member once, in id order (as `book_annotation_recipient` lists them). */
+    fun normalised(): AnnotationAudience = AnnotationAudience(members.distinct().sortedBy { it.toString() }, secretary)
+
     companion object {
         val PRIVATE = AnnotationAudience()
     }

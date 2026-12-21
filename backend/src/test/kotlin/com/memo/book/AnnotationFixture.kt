@@ -86,6 +86,9 @@ abstract class AnnotationFixture : BookFixture() {
             copy: BookCopyRecord? = null,
         ): MvcTestResult = send(HttpMethod.POST, "$base/annotations/ops", person, batch(ops.toList(), copy))
 
+        /** Whom [person] may share a note with. */
+        fun recipients(person: Person): MvcTestResult = read("$base/annotations/recipients", person.session)
+
         fun feed(
             person: Person,
             after: Long = 0,
@@ -161,6 +164,19 @@ abstract class AnnotationFixture : BookFixture() {
         this["results"].list().map { it["status"].asString() to it["code"]?.takeIf { c -> !c.isNull }?.asString() }
 
     protected fun JsonNode.mine(): Map<String, JsonNode> = this["mine"].list().associateBy { it["id"].asString() }
+
+    protected fun JsonNode.shared(): Map<String, JsonNode> = this["shared"].list().associateBy { it["id"].asString() }
+
+    /** A SHARE of [annotationId] with [members] by name and, with [secretary], the secretaries in office (E04 T3). */
+    protected fun share(
+        annotationId: UUID,
+        clock: Long,
+        vararg members: Person,
+        secretary: Boolean = false,
+    ): String {
+        val named = members.joinToString(",") { "\"${it.id}\"" }
+        return op(UUID.randomUUID(), annotationId, "SHARE", clock, ""","audience":{"members":[$named],"secretary":$secretary}""")
+    }
 
     protected fun op(
         opId: UUID,

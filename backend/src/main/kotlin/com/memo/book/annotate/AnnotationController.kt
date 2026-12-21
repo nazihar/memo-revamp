@@ -20,11 +20,11 @@ import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
 
 /**
- * A member's own annotations on their board book (E04 design §3; ADR-0081): the list for one of their copies, a batch of
- * operations, and their feed of operations (6b). Readers of the meeting only, on their own annotations and copies: 404
- * for a meeting the caller does not see or read, and for anyone else's copy; no endpoint names another person, so an
- * officer's preview, an administrator or an operator never reaches anyone's annotations (invariant 5). `Cache-Control:
- * no-store` on every answer. Sharing (T3) and export (T4) come later.
+ * A member's own annotations on their board book (E04 design §3; ADR-0081): the list for one of their copies (with the
+ * notes shared with them, T3), a batch of operations (sharing among them), their feed of operations (6b), and whom they
+ * may share with. Readers of the meeting only, on their own annotations and copies: 404 for a meeting the caller does not
+ * see or read, and for anyone else's copy; no endpoint names another person, so an officer's preview, an administrator or an
+ * operator never reaches anyone's annotations (invariant 5). `Cache-Control: no-store` on every answer. Export is T4.
  */
 @RestController
 @Tag(name = "book")
@@ -60,6 +60,19 @@ class AnnotationController(
         @PathVariable meetingId: UUID,
         @RequestBody body: AnnotationOpsRequest,
     ): ResponseEntity<AnnotationOpsResponse> = fresh(ops.apply(meetingId, body))
+
+    @GetMapping("/api/v1/meetings/{meetingId}/book/annotations/recipients")
+    @SignedIn
+    @Operation(
+        operationId = "listBookAnnotationRecipients",
+        summary =
+            "Whom the caller may share a note with (E04): the meeting's other readers by name, and whether it has a secretary " +
+                "in office but them; a note reaches only those who see its item; 404 for a meeting the caller does not read",
+    )
+    fun recipients(
+        @PathVariable meetingId: UUID,
+    ): ResponseEntity<AnnotationRecipientsResponse> =
+        fresh(transactions.readInTenant(TenantContext.current()) { reads.recipients(meetingId) })
 
     @GetMapping("/api/v1/meetings/{meetingId}/book/annotations/ops")
     @SignedIn

@@ -249,6 +249,11 @@ enum class NotificationKind(
     // `link` (the meeting page with the book open, `?copy=mine`) and, in the app, `revision` (the book's). Never a title.
     // On by default since E03 (`memo.book.copy-notices`).
     MEETING_BOOK_READY(NotificationCategory.WORKFLOW, MailTemplate.BOOK_READY),
+
+    // A member shared notes on their board book with the recipient (Phase 5 E04, design E04 §2), in the app and by email, once
+    // per batch of shares. Parameters `author` (who shared), `committee`, `date` (the meeting's), `organisation` and `link`
+    // (the meeting page with the book open at its Notes panel). Never the notes' words, a page or a title.
+    MEETING_BOOK_NOTES_SHARED(NotificationCategory.WORKFLOW, MailTemplate.BOOK_NOTES_SHARED),
 }
 
 /** Who receives a notification; the producer already holds the user, so `notification` never looks people up. */

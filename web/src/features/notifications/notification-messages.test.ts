@@ -307,3 +307,15 @@ describe('the board book (Phase 5 E02, design E02 §4.3)', () => {
     )
   })
 })
+
+describe('shared notes on a board book (Phase 5 E04, design E04 §6 A6)', () => {
+  it('names who shared, the committee and the date, never the notes', () => {
+    expect(notificationText(english, 'MEETING_BOOK_NOTES_SHARED', { ...meeting, author: 'Ana Silva' })).toBe(
+      'Ana Silva shared notes with you on the board book for Board Risk Committee on 2026-12-28',
+    )
+    expect(templateLabel(english, 'BOOK_NOTES_SHARED')).toBe('Notes shared on a board book')
+    expect(notificationText(arabic, 'MEETING_BOOK_NOTES_SHARED', { ...meeting, author: 'Ana Silva' })).toContain(
+      'Ana Silva',
+    )
+  })
+})

@@ -9,15 +9,17 @@ import java.util.UUID
 
 /**
  * The author's reads of their annotations (E04 design §3, §4), inside a tenant transaction: the list for one of their own
- * served copies (their annotations placed in it, and those it does not carry "on an earlier version"), and their feed of
- * operations for 6b. Only what is within their view now (invariant 2): a hidden annotation is left out of both entirely,
- * until access returns. Never anyone else's: there is no endpoint that names another person (invariant 5).
+ * served copies (their annotations placed in it, those it does not carry "on an earlier version", and the notes shared with
+ * them in their current copy, [AnnotationShares]), their feed of operations for 6b, and whom they may share with. Only what
+ * is within their view now (invariant 2): a hidden annotation is left out entirely, until access returns. Never anyone
+ * else's but as a recipient: there is no endpoint that names another person (invariant 5).
  */
 @Component
 class AnnotationReads(
     private val access: AnnotationAccess,
     private val store: AnnotationStore,
     private val logs: AnnotationLogStore,
+    private val shares: AnnotationShares,
 ) {
     /** The caller's annotations for their copy [copyId] of [meetingId]; 404 for a copy that is not theirs or not served. */
     fun list(
@@ -38,11 +40,13 @@ class AnnotationReads(
                     .sortedWith(
                         compareBy({ pages[it.id] }, { it.id.toString() }),
                     ).map { AnnotationViews.annotation(it, pages[it.id]) },
-            // Shared notes arrive with T3 (invariant 3); none on an earlier copy.
-            shared = emptyList(),
+            shared = shares.shared(author, copy, entries),
             elsewhere = others.sortedBy { it.id.toString() }.map { elsewhere(it, author, plans) },
         )
     }
+
+    /** Whom the caller may share a note of [meetingId] with (design §3); 404 when they do not read it. */
+    fun recipients(meetingId: UUID): AnnotationRecipientsResponse = shares.recipients(access.author(meetingId))
 
     /** The caller's operations on [meetingId] after position [after], at most [limit] (1 to 500) scanned. */
     fun feed(
@@ -123,6 +127,22 @@ object AnnotationViews {
             clock = row.clock,
             device = row.device,
             payload = row.payload?.let(::payload),
+        )
+
+    /** [row], shared with the caller by [name], as they read it at [page] of their current copy: never its audience. */
+    fun shared(
+        row: AnnotationRow,
+        page: Int,
+        name: String,
+    ): AnnotationSharedResponse =
+        AnnotationSharedResponse(
+            id = row.id,
+            type = row.type,
+            colour = row.colour,
+            page = page,
+            body = body(row.folded().fields),
+            author = AnnotationAuthorResponse(row.userId, name),
+            updatedAt = row.updatedAt,
         )
 
     private fun body(fields: AnnotationFields): AnnotationBodyResponse =

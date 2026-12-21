@@ -43645,6 +43645,12 @@
       "value": "Daily digest of committee actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "mail.template.bookNotesShared": [
+    {
+      "type": 0,
+      "value": "Notes shared on a board bookSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "mail.template.bookReady": [
     {
       "type": 0,
@@ -69366,6 +69372,32 @@
     {
       "type": 0,
       "value": " in their placeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.meetingBookNotesShared": [
+    {
+      "type": 1,
+      "value": "author"
+    },
+    {
+      "type": 0,
+      "value": " shared notes with you on the board book for "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notificationKinds.meetingBookReady": [

@@ -180,6 +180,24 @@ class PaperLeakIT : RecusalFixture() {
                 }
             val made = send(HttpMethod.POST, "$base/annotations/ops", secretary2, """{"ops":[$ops]}""")
             assertThat(made.json()["results"].list().map { it["status"].asString() }).containsOnly("APPLIED")
+            // E04 T3: the restricted note shared with the chair and the secretary; d3, who may not read the paper, may not be
+            // named; the cover note cannot be shared. The chair then reads it in their copy.
+            val (onPaper, onCover) = ids
+            val shares =
+                listOf(
+                    onPaper to """{"members":["${d3.id}"],"secretary":false}""",
+                    onPaper to """{"members":["${chair.id}"],"secretary":true}""",
+                    onCover to """{"members":[],"secretary":true}""",
+                ).joinToString(",") { (id, audience) ->
+                    """{"opId":"${UUID.randomUUID()}","annotationId":"$id","kind":"SHARE","clock":2,"device":"${UUID.randomUUID()}",""" +
+                        """"audience":$audience}"""
+                }
+            val shared = send(HttpMethod.POST, "$base/annotations/ops", secretary2, """{"ops":[$shares]}""")
+            assertThat(shared.json()["results"].list().map { it["code"]?.takeUnless { c -> c.isNull }?.asString() })
+                .containsExactly("NOT_A_READER", null, "NOT_SHAREABLE")
+            val ofChair = copies.single { it.userId == chair.id && it.bookId == bookLeaks.bookOf(tenant.id, meeting.id, chair.id) }
+            val chairs = read("$base/annotations?copy=${ofChair.id}", chair.session).json()["shared"].list()
+            assertThat(chairs.map { it["id"].asString() }).containsExactly(onPaper.toString())
             copy to ids
         }
 
@@ -1068,7 +1086,9 @@ class PaperLeakIT : RecusalFixture() {
             assertThat(changed).hasStatus(HttpStatus.NOT_FOUND)
         }
         val feed = read("$base/annotations/ops", person.session)
-        val answers = listOfNotNull(onTheirs, changed, feed, current?.let { read("$base/annotations?copy=${it.id}", person.session) })
+        val recipients = read("$base/annotations/recipients", person.session)
+        val answers =
+            listOfNotNull(onTheirs, changed, feed, recipients, current?.let { read("$base/annotations?copy=${it.id}", person.session) })
         if (current != null) answers.drop(2).forEach { assertThat(it).hasStatusOk() }
         answers.forEach { answer ->
             assertThat(answer.response.status).describedAs(answer.mvcResult.request.requestURI).isIn(200, 404)

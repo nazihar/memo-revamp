@@ -16,3 +16,5 @@ endpoints:
     body: { ops: [ { opId: "{random}", annotationId: "{random}", kind: DELETE, clock: 1, device: "{random}" } ] }
   # The caller's own feed of operations (6b).
   - { endpoint: "GET /api/v1/meetings/{meetingId}/book/annotations/ops", rule: signedIn }
+  # E04 T3: whom the caller may share a note with (the meeting's other readers by name, and the secretary).
+  - { endpoint: "GET /api/v1/meetings/{meetingId}/book/annotations/recipients", rule: signedIn }

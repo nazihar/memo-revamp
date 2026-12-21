@@ -19,6 +19,7 @@ import com.memo.testsupport.Audit
 import com.memo.testsupport.Latency
 import com.memo.testsupport.Person
 import com.memo.testsupport.SqlRecorder
+import com.memo.testsupport.TestDatabase
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
 import com.memo.testsupport.anActiveUser
@@ -242,7 +243,7 @@ class AnnotationApiIT : AnnotationFixture() {
                     "INK",
                 ),
                 create(UUID.randomUUID(), copy, page, ""","rects":[[1,1,1,1]]""", colour = "BLACK"),
-                op(UUID.randomUUID(), note, "SHARE", 42, ""","audience":{"members":[],"secretary":true}"""),
+                op(UUID.randomUUID(), note, "SHARE", 42, ""","audience":{"members":["${outsider.id}"],"secretary":false}"""),
                 op(UUID.randomUUID(), note, "DELETE", 43, ""","text":"x""""),
             )
         assertThat(refused).hasStatusOk()
@@ -258,7 +259,7 @@ class AnnotationApiIT : AnnotationFixture() {
             "REJECTED" to "BODY",
             "REJECTED" to "BODY",
             "REJECTED" to "BODY",
-            "REJECTED" to "NOT_SHAREABLE",
+            "REJECTED" to "NOT_A_READER",
             "REJECTED" to "BODY",
         )
         assertThat(refused.json()["annotations"].list()).isEmpty()
@@ -558,6 +559,8 @@ class AnnotationApiIT : AnnotationFixture() {
         }
         assertThat(b.list(d3, copy).json()["mine"].list()).hasSize(OWN)
 
+        // The rows committed: their statistics and visibility maps set, so the planner and autovacuum do not move under the timing.
+        TestDatabase.settle("book_annotation", "book_annotation_recipient", "book_annotation_op", "book_annotation_log")
         val (_, statements) = sqlRecorder.record { assertThat(b.list(d3, copy)).hasStatusOk() }
         val list = Latency.p95(WARM_UP, RUNS) { assertThat(b.list(d3, copy)).hasStatusOk() }
         val feed = Latency.p95(WARM_UP, RUNS) { assertThat(b.feed(d3, 0, 500)).hasStatusOk() }
@@ -594,7 +597,7 @@ class AnnotationApiIT : AnnotationFixture() {
         const val FEED_BUDGET_MS = 200L
         const val BATCH_BUDGET_MS = 300L
 
-        /** Measured: the meeting's 404, the reader's book and view, their copies, books and plans (as `mine`), the parts, the rows. */
-        const val MAX_STATEMENTS = 21
+        /** Measured: the meeting's 404, the reader's book and view, copies, books and plans (as `mine`), parts, rows, shared (T3). */
+        const val MAX_STATEMENTS = 22
     }
 }

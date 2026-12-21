@@ -677,7 +677,7 @@ export type AnnotationOpRequest = {
      */
     annotationId?: string;
     /**
-     * SHARE: the whole audience (sharing arrives with E04 T3)
+     * SHARE: the whole audience, at most 50 readers who see the item now and the secretary; empty withdraws. Only a mark on a paper page can be shared
      */
     audience?: AnnotationAudience | null;
     /**
@@ -760,6 +760,22 @@ export type AnnotationOpsRequest = {
 export type AnnotationOpsResponse = {
     annotations?: Array<AnnotationResponse>;
     results?: Array<AnnotationOpResultResponse>;
+};
+
+/**
+ * A reader of the meeting a note can be shared with
+ */
+export type AnnotationRecipientResponse = {
+    name?: string;
+    userId?: string;
+};
+
+/**
+ * Whom the caller may share a note with (E04 T3): the meeting's other readers by name (a note is shared only with those who see its item), and whether the meeting has a secretary in office but the caller
+ */
+export type AnnotationRecipientsResponse = {
+    members?: Array<AnnotationRecipientResponse>;
+    secretary?: boolean;
 };
 
 /**
@@ -12661,6 +12677,24 @@ export type ApplyBookAnnotationOpsResponses = {
 };
 
 export type ApplyBookAnnotationOpsResponse = ApplyBookAnnotationOpsResponses[keyof ApplyBookAnnotationOpsResponses];
+
+export type ListBookAnnotationRecipientsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/book/annotations/recipients';
+};
+
+export type ListBookAnnotationRecipientsResponses = {
+    /**
+     * OK
+     */
+    200: AnnotationRecipientsResponse;
+};
+
+export type ListBookAnnotationRecipientsResponse = ListBookAnnotationRecipientsResponses[keyof ListBookAnnotationRecipientsResponses];
 
 export type GetBookAsData = {
     body?: never;

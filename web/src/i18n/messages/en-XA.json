@@ -75541,6 +75541,20 @@
       "value": "]"
     }
   ],
+  "mail.template.bookNotesShared": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧḗḗş şħȧȧřḗḗḓ ǿǿƞ ȧȧ ƀǿǿȧȧřḓ ƀǿǿǿǿķ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "mail.template.bookReady": [
     {
       "type": 0,
@@ -119734,6 +119748,36 @@
     {
       "type": 0,
       "value": " īƞ ŧħḗḗīř ƥŀȧȧƈḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "notificationKinds.meetingBookNotesShared": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "author"
+    },
+    {
+      "type": 0,
+      "value": " şħȧȧřḗḗḓ ƞǿǿŧḗḗş ẇīŧħ ẏǿǿŭŭ ǿǿƞ ŧħḗḗ ƀǿǿȧȧřḓ ƀǿǿǿǿķ ƒǿǿř "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
     },
     {
       "type": 0,

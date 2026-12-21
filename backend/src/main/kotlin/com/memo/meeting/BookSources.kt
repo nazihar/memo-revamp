@@ -2,6 +2,7 @@ package com.memo.meeting
 
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumRef
+import com.memo.forum.ForumRole
 import com.memo.meeting.internal.AudienceStore
 import com.memo.meeting.internal.ItemKind
 import com.memo.meeting.internal.MeetingGuard
@@ -230,19 +231,51 @@ class BookSources(
     /** [meetingId]'s officers in office (secretaries, the chair, the vice-chair without a chair): their books compile first. */
     fun officers(meetingId: UUID): Set<UUID> = meetings.find(meetingId)?.let { viewers.officers(it.forumId) }.orEmpty()
 
+    /**
+     * [meetingId]'s secretaries in office today: "the secretary" a member's note is shared with (Phase 5 E04 design §1.1),
+     * resolved whenever it is read, so one appointed later is among them and one removed is not.
+     */
+    fun secretaries(meetingId: UUID): Set<UUID> =
+        meetings
+            .find(meetingId)
+            ?.let { meeting -> directory.membersOn(meeting.forumId).filter { it.role == ForumRole.SECRETARY }.map { it.userId } }
+            .orEmpty()
+            .toSet()
+
+    /**
+     * What each of [users] who reads [meetingId] today (the audience and the officers in office, as [readers]) sees of its
+     * latest revision now, by user id; the others are left out. Shared notes (Phase 5 E04 design §1.2 invariants 3 and 7):
+     * a recipient named when sharing, an author when read. Empty for a meeting with no published revision, or cancelled.
+     */
+    fun readerViews(
+        meetingId: UUID,
+        users: Collection<UUID>,
+    ): Map<UUID, Visibility> {
+        val meeting = meetings.find(meetingId)?.takeIf { it.status !in NO_BOOK && users.isNotEmpty() }
+        val head = meeting?.let { revisions.heads(meetingId).lastOrNull() }
+        if (meeting == null || head == null) return emptyMap()
+        return judged(viewers.ofAll(meeting, users.distinct()).values.filter { it.officer || it.inAudience }, head.id)
+    }
+
     private fun views(
         meeting: MeetingRow,
         revisionId: UUID,
         users: Collection<UUID>,
     ): Map<UUID, Visibility> {
         if (users.isEmpty()) return emptyMap()
-        val people = viewers.ofAll(meeting, users.distinct()).values
-        return people.chunked(VIEWERS_PER_QUERY).fold(emptyMap()) { all, chunk ->
+        return judged(viewers.ofAll(meeting, users.distinct()).values, revisionId)
+    }
+
+    /** What each of [people] sees of revision [revisionId]: the paper rule's two statements per fifty people. */
+    private fun judged(
+        people: Collection<PaperViewer>,
+        revisionId: UUID,
+    ): Map<UUID, Visibility> =
+        people.chunked(VIEWERS_PER_QUERY).fold(emptyMap()) { all, chunk ->
             val lines = paperAccess.linesOf(chunk, revisionId)
             val papers = paperAccess.papersOf(chunk, revisionId)
             all + chunk.associate { viewer -> viewer.userId to lines.getValue(viewer.userId).copy(papers = papers.getValue(viewer.userId)) }
         }
-    }
 
     private companion object {
         /** A meeting with no book: not scheduled yet, or cancelled. */

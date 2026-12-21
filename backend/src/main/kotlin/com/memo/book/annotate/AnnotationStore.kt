@@ -30,12 +30,16 @@ data class AnnotationRow(
     val createdAt: Instant,
     val updatedAt: Instant,
     val version: Long,
+    /** The named members it is shared with (`book_annotation_recipient`, in id order); empty when private. */
+    val members: List<UUID> = emptyList(),
 ) {
-    /** Its folded state (T2: private; T3 reads the named members from `book_annotation_recipient`). */
+    /** Its audience: its named members and the secretary flag (private once deleted). */
+    fun audience(): AnnotationAudience = AnnotationAudience(members, shareSecretary)
+
+    /** Its folded state, with its audience. */
     fun folded(): Folded {
         val fields = body?.let { AnnotationJson.fields(it, colour) } ?: AnnotationFields(colour = colour)
-        val audience = AnnotationAudience(secretary = shareSecretary)
-        return Folded(fields.copy(colour = colour, audience = audience), deletedAt != null, head)
+        return Folded(fields.copy(colour = colour, audience = audience()), deletedAt != null, head)
     }
 }
 
@@ -61,8 +65,9 @@ data class EntryRow(
 @Repository
 class AnnotationStore(
     private val tenantDsl: TenantDsl,
+    private val shares: AnnotationShareStore,
 ) {
-    /** The annotations of [ids], whoever made them (an id already taken, or the author's own to change). */
+    /** The annotations of [ids], whoever made them (an id already taken, or the author's own to change), with their members. */
     fun byIds(ids: Collection<UUID>): List<AnnotationRow> =
         if (ids.isEmpty()) {
             emptyList()
@@ -72,9 +77,10 @@ class AnnotationStore(
                 .selectFrom(BOOK_ANNOTATION)
                 .where(BOOK_ANNOTATION.ID.`in`(ids))
                 .fetch(::row)
+                .let(shares::withMembers)
         }
 
-    /** [userId]'s live annotations of [meetingId] (one statement, the author index). */
+    /** [userId]'s live annotations of [meetingId] with their named members (the author index, and one more when any is shared). */
     fun ofAuthor(
         meetingId: UUID,
         userId: UUID,
@@ -85,6 +91,7 @@ class AnnotationStore(
             .where(BOOK_ANNOTATION.MEETING_ID.eq(meetingId), BOOK_ANNOTATION.USER_ID.eq(userId), BOOK_ANNOTATION.DELETED_AT.isNull)
             .orderBy(BOOK_ANNOTATION.ID)
             .fetch(::row)
+            .let(shares::withMembers)
 
     /** Inserts [rows] as their first fold left them, in one batch. */
     fun insert(rows: List<AnnotationRow>) {
@@ -139,6 +146,12 @@ class AnnotationStore(
         return dsl.batch(queries).execute().all { it == 1 }
     }
 
+    /** Rewrites the named members of the annotations in [changes] (id to the members before and after), at [now]. */
+    fun rewriteMembers(
+        changes: Map<UUID, Pair<List<UUID>, List<UUID>>>,
+        now: Instant,
+    ) = shares.rewrite(changes, now)
+
     /** Book [bookId]'s parts in order (the anchor of a page, and where a paper's pages are). */
     fun entries(bookId: UUID): List<EntryRow> =
         tenantDsl
@@ -167,31 +180,34 @@ class AnnotationStore(
         updatedAt = row.updatedAt.atOffset(ZoneOffset.UTC)
     }
 
-    private fun row(record: BookAnnotationRecord): AnnotationRow =
-        AnnotationRow(
-            id = record.id,
-            meetingId = record.meetingId,
-            userId = record.userId,
-            type = AnnotationType.valueOf(record.type),
-            anchor =
-                Anchor(
-                    kind = AnchorKind.valueOf(record.anchorKind),
-                    madeOnBookId = record.madeOnBookId,
-                    madeOnPage = record.madeOnPage,
-                    itemId = record.itemId,
-                    paperId = record.paperId,
-                    fileVersionId = record.fileVersionId,
-                    paperPage = record.paperPage,
-                ),
-            colour = AnnotationColour.valueOf(record.colour),
-            body = record.body?.data(),
-            shared = record.shared ?: false,
-            shareSecretary = record.shareSecretary ?: false,
-            deletedAt = record.deletedAt?.toInstant(),
-            head = OpKey(record.clock, record.device, record.opId),
-            createdClock = record.createdClock,
-            createdAt = record.createdAt.toInstant(),
-            updatedAt = record.updatedAt.toInstant(),
-            version = record.version ?: 0,
-        )
+    companion object {
+        /** The row of [record], without its named members ([AnnotationShareStore.withMembers] reads them). */
+        fun row(record: BookAnnotationRecord): AnnotationRow =
+            AnnotationRow(
+                id = record.id,
+                meetingId = record.meetingId,
+                userId = record.userId,
+                type = AnnotationType.valueOf(record.type),
+                anchor =
+                    Anchor(
+                        kind = AnchorKind.valueOf(record.anchorKind),
+                        madeOnBookId = record.madeOnBookId,
+                        madeOnPage = record.madeOnPage,
+                        itemId = record.itemId,
+                        paperId = record.paperId,
+                        fileVersionId = record.fileVersionId,
+                        paperPage = record.paperPage,
+                    ),
+                colour = AnnotationColour.valueOf(record.colour),
+                body = record.body?.data(),
+                shared = record.shared ?: false,
+                shareSecretary = record.shareSecretary ?: false,
+                deletedAt = record.deletedAt?.toInstant(),
+                head = OpKey(record.clock, record.device, record.opId),
+                createdClock = record.createdClock,
+                createdAt = record.createdAt.toInstant(),
+                updatedAt = record.updatedAt.toInstant(),
+                version = record.version ?: 0,
+            )
+    }
 }

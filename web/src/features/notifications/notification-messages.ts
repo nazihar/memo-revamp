@@ -282,6 +282,7 @@ const kindsWithValues = defineMessages<{
   actionSentBack: { committee: string; reference: string; date: string }
   actionUpdateRequested: { committee: string; reference: string; deadline: string; when: string }
   meetingBookReady: { committee: string; date: string; revision: string }
+  meetingBookNotesShared: { author: string; committee: string; date: string }
 }>({
   signInAlert: { id: 'notificationKinds.signInAlert', defaultMessage: 'New sign-in to your account from {device}' },
   roleGranted: { id: 'notificationKinds.roleGranted', defaultMessage: 'You were given the role {role}' },
@@ -597,6 +598,10 @@ const kindsWithValues = defineMessages<{
     id: 'notificationKinds.meetingBookReady',
     defaultMessage: 'Your board book for {committee} on {date} is ready, revision {revision}, marked with your name',
   },
+  meetingBookNotesShared: {
+    id: 'notificationKinds.meetingBookNotesShared',
+    defaultMessage: '{author} shared notes with you on the board book for {committee} on {date}',
+  },
 })
 
 const kinds = defineMessages({
@@ -889,6 +894,11 @@ export function notificationText(intl: IntlShape, kind: string, params: Record<s
         deadline: params.deadline ?? '',
         when: params.when ?? '',
       })
+    case 'MEETING_BOOK_NOTES_SHARED':
+      return intl.formatMessage(kindsWithValues.meetingBookNotesShared, {
+        ...meetingValues(params),
+        author: params.author ?? '',
+      })
     case 'MEETING_BOOK_READY':
       return intl.formatMessage(kindsWithValues.meetingBookReady, {
         ...meetingValues(params),
@@ -1023,6 +1033,7 @@ const mailTemplates = defineMessages({
     defaultMessage: 'Committee action update asked for',
   },
   BOOK_READY: { id: 'mail.template.bookReady', defaultMessage: 'Board book ready' },
+  BOOK_NOTES_SHARED: { id: 'mail.template.bookNotesShared', defaultMessage: 'Notes shared on a board book' },
 })
 
 const templateMessages: Record<string, MessageDescriptor | undefined> = mailTemplates

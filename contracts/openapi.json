@@ -2103,7 +2103,7 @@
             "type" : "string"
           },
           "audience" : {
-            "description" : "SHARE: the whole audience (sharing arrives with E04 T3)",
+            "description" : "SHARE: the whole audience, at most 50 readers who see the item now and the secretary; empty withdraws. Only a mark on a paper page can be shared",
             "oneOf" : [ {
               "$ref" : "#/components/schemas/AnnotationAudience"
             }, {
@@ -2235,6 +2235,34 @@
               "$ref" : "#/components/schemas/AnnotationOpResultResponse"
             },
             "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationRecipientResponse" : {
+        "description" : "A reader of the meeting a note can be shared with",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationRecipientsResponse" : {
+        "description" : "Whom the caller may share a note with (E04 T3): the meeting's other readers by name (a note is shared only with those who see its item), and whether the meeting has a secretary in office but the caller",
+        "properties" : {
+          "members" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationRecipientResponse"
+            },
+            "type" : "array"
+          },
+          "secretary" : {
+            "type" : "boolean"
           }
         },
         "type" : "object"
@@ -30532,6 +30560,34 @@
           }
         },
         "summary" : "Applies 1 to 100 operations to the caller's own annotations (E04): each APPLIED, DUPLICATE (its opId again) or REJECTED with a code; the folded state of the annotations changed; 422 for a malformed batch; 120 batches a minute per person",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/annotations/recipients" : {
+      "get" : {
+        "operationId" : "listBookAnnotationRecipients",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnotationRecipientsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Whom the caller may share a note with (E04): the meeting's other readers by name, and whether it has a secretary in office but them; a note reaches only those who see its item; 404 for a meeting the caller does not read",
         "tags" : [ "book" ]
       }
     },

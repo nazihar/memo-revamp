@@ -64,6 +64,7 @@ Chosen: options 1, (a) and (i).
   - The server keeps the folded row. The author's feed has a gapless sequence per author and meeting, for 6b.
 - **Sharing:**
   - The audience is `{members[], secretary}`, and an empty one means private.
+  - Named members must be readers of the meeting who see the mark's item when it is shared, never its author; "the secretary" is whoever is in office when read. There is no sharing with the whole meeting.
   - A recipient sees a shared mark only if all of these hold:
     - it is placed in their current copy (so within their view);
     - the author is still a reader;

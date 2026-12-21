@@ -17,13 +17,15 @@ import java.util.UUID
  * not read; 120 batches a minute per person, counted once the meeting is known to be theirs to see. One
  * `book.annotations.changed` per batch that applied anything: the meeting and the counts by kind and type, never a page,
  * an anchor, text or geometry (invariant 6). The answer names each operation's outcome and the folded state of the
- * annotations it changed, placed in the copy the batch names.
+ * annotations it changed, placed in the copy the batch names. A SHARE names readers who see the item ([AnnotationShares]);
+ * each change of audience is audited and its new recipients told once ([AnnotationShares.record], T3).
  */
 @Component
 class AnnotationOps(
     private val access: AnnotationAccess,
     private val store: AnnotationStore,
     private val logs: AnnotationLogStore,
+    private val shares: AnnotationShares,
     private val audit: AuditLog,
     private val limiter: RateLimiter,
     private val transactions: TenantTransactions,
@@ -43,10 +45,12 @@ class AnnotationOps(
         return transactions.inTenant(tenant) {
             val author = access.author(meetingId)
             val log = logs.lock(meetingId, author.userId)
-            val outcome = AnnotationBatch(author, store, logs, log, clock.instant()).run(request.ops)
+            val readers = { users: Collection<UUID> -> shares.readers(meetingId, users) }
+            val outcome = AnnotationBatch(author, store, logs, log, clock.instant(), readers).run(request.ops)
             if (outcome.applied > 0) {
                 audit.record(AUDIT_ACTION, AUDIT_TYPE, meetingId.toString(), after = outcome.counts)
             }
+            shares.record(author, outcome.shares)
             val copy = request.copyId?.let(author::copy)
             val entries = copy?.let { store.entries(it.copy.bookId) }.orEmpty()
             AnnotationOpsResponse(

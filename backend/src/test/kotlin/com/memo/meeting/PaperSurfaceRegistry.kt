@@ -36,7 +36,8 @@ package com.memo.meeting
  * Phase 5 E03 T3 opened the copies to their owners (COPY): their own book (`mine`), a copy's detail and its PDF. E03 T4
  * added search, print and download of one's own copy. Phase 5 E04 T2 added the members' own annotations (ANNOTATION): the
  * list for one's own copy, the operations and the feed; both suites probe that nobody reads anyone else's, and that a late
- * declaration hides one's own marks on the item.
+ * declaration hides one's own marks on the item. E04 T3 added sharing: the recipients list, and notes shared with a reader,
+ * which a declaration by the author or by the recipient ends at the next read.
  */
 object PaperSurfaceRegistry {
     enum class Surface(
@@ -129,7 +130,11 @@ object PaperSurfaceRegistry {
             "A member's own annotations on their board book (Phase 5 E04 T2): the list for one of their own served copies, their " +
                 "operations and their feed; never anyone else's (no endpoint names another person, an officer's preview included); " +
                 "an annotation whose item they are recused from, or whose paper they may no longer read, hidden entirely from the " +
-                "list, the feed and the operations until access returns; the book.annotations.changed audit with counts only",
+                "list, the feed and the operations until access returns; the book.annotations.changed audit with counts only. " +
+                "E04 T3: notes shared with a reader, by name or with the secretary, only in their current copy, within their view " +
+                "and while the author reads the meeting and is not recused from the item (both ways, at every read); named members " +
+                "must see the item; the recipients list names readers only; the notice names the author, committee and date only; " +
+                "the book.annotation.shared audit with ids only",
         ),
     }
 
@@ -158,6 +163,8 @@ object PaperSurfaceRegistry {
             "GET /api/v1/meetings/{meetingId}/book/annotations" to Surface.ANNOTATION,
             "POST /api/v1/meetings/{meetingId}/book/annotations/ops" to Surface.ANNOTATION,
             "GET /api/v1/meetings/{meetingId}/book/annotations/ops" to Surface.ANNOTATION,
+            // Phase 5 E04 T3: whom one may share a note with (the meeting's other readers by name, and the secretary).
+            "GET /api/v1/meetings/{meetingId}/book/annotations/recipients" to Surface.ANNOTATION,
             "POST /api/v1/meetings/{meetingId}/items/{itemId}/declarations" to Surface.DECLARATIONS,
             "POST /api/v1/meetings/{meetingId}/declarations/{declarationId}/intent" to Surface.DECLARATIONS,
             "POST /api/v1/meetings/{meetingId}/declarations/{declarationId}/ruling" to Surface.DECLARATIONS,

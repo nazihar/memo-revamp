@@ -1,13 +1,19 @@
 package com.memo.memo.internal
 
+import com.memo.testsupport.PropertyRuns
 import com.memo.workflow.ActionKind
-import net.jqwik.api.Arbitraries
-import net.jqwik.api.Arbitrary
-import net.jqwik.api.Combinators
-import net.jqwik.api.ForAll
-import net.jqwik.api.Property
-import net.jqwik.api.Provide
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.bind
+import io.kotest.property.arbitrary.boolean
+import io.kotest.property.arbitrary.choose
+import io.kotest.property.arbitrary.constant
+import io.kotest.property.arbitrary.int
+import io.kotest.property.arbitrary.list
+import io.kotest.property.arbitrary.of
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import java.time.Instant
 import java.util.UUID
 
@@ -34,18 +40,19 @@ class MemoNewsPropertyTest {
         val repeat: Boolean,
     )
 
-    @Property
-    fun unreadExactlyWhenTheNextVisitListsAChange(
-        @ForAll("histories") steps: List<Any>,
-    ) {
-        val memo = Model(people)
-        steps.forEach { step ->
-            when (step) {
-                is Change -> memo.change(step)
-                is Visit -> memo.visit(step)
+    @Test
+    fun unreadExactlyWhenTheNextVisitListsAChange() =
+        runBlocking<Unit> {
+            checkAll(PropertyRuns.iterations, histories) { steps ->
+                val memo = Model(people)
+                steps.forEach { step ->
+                    when (step) {
+                        is Change -> memo.change(step)
+                        is Visit -> memo.visit(step)
+                    }
+                }
             }
         }
-    }
 
     /** One memo: its news, each person's marker, and the changes the card would list (by whom, when). */
     private class Model(
@@ -97,27 +104,15 @@ class MemoNewsPropertyTest {
         }
     }
 
-    @Provide
-    fun histories(): Arbitrary<List<Any>> {
-        val person = Arbitraries.integers().between(0, PEOPLE - 1)
-        val action =
-            Combinators.combine(person, Arbitraries.of(*ActionKind.entries.toTypedArray())).`as` { p, k -> Change(p, k, null) }
-        val other = Combinators.combine(person, Arbitraries.of(*Other.entries.toTypedArray())).`as` { p, o -> Change(p, null, o) }
-        val system = Arbitraries.just(Change(null, null, Other.CLOSE))
-        val visit = Combinators.combine(person, Arbitraries.of(true, false)).`as` { p, r -> Visit(p, r) }
-        return Arbitraries
-            .frequencyOf(
-                net.jqwik.api.Tuple
-                    .of(4, action.map { it as Any }),
-                net.jqwik.api.Tuple
-                    .of(2, other.map { it as Any }),
-                net.jqwik.api.Tuple
-                    .of(1, system.map { it as Any }),
-                net.jqwik.api.Tuple
-                    .of(4, visit.map { it as Any }),
-            ).list()
-            .ofMaxSize(MAX_STEPS)
-    }
+    private val histories: Arb<List<Any>> =
+        run {
+            val person = Arb.int(0..PEOPLE - 1)
+            val action = Arb.bind(person, Arb.of(*ActionKind.entries.toTypedArray())) { p, k -> Change(p, k, null) }
+            val other = Arb.bind(person, Arb.of(*Other.entries.toTypedArray())) { p, o -> Change(p, null, o) }
+            val system = Arb.constant(Change(null, null, Other.CLOSE))
+            val visit = Arb.bind(person, Arb.boolean()) { p, r -> Visit(p, r) }
+            Arb.list(Arb.choose<Any>(4 to action, 2 to other, 1 to system, 4 to visit), 0..MAX_STEPS)
+        }
 
     private companion object {
         const val PEOPLE = 4

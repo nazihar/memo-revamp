@@ -15,6 +15,7 @@ import { WITH_ACTIONS } from '@/features/actions/officer/shared'
 import { DecisionsPanel } from '@/features/decisions/DecisionsPanel'
 import { dm } from '@/features/decisions/messages'
 import { MinutesCard } from '@/features/minutes/MinutesCard'
+import { useLiveMeeting } from '@/lib/live/live'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { AttendancePanel } from './attendance/AttendancePanel'
@@ -74,6 +75,8 @@ function ReaderBook({ meeting }: { meeting: MeetingResponse }) {
 export function MeetingPage({ meetingId }: { meetingId: string }) {
   const intl = useIntl()
   const phone = usePhone()
+  // While the page is open the live stream holds the meeting's topic (E07 T4): its screens refresh as it changes.
+  useLiveMeeting(meetingId)
   const meeting = useQuery(getMeetingOptions({ path: { meetingId } }))
   const chairSeat = useChairSeat(meeting.data)
   if (meeting.isPending) return <LoadingState />

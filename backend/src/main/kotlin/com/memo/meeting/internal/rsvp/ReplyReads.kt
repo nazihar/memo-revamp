@@ -4,6 +4,7 @@ import com.memo.common.authz.ForbiddenException
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumPolicies
 import com.memo.identity.UserSummaries
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.internal.AudienceRow
 import com.memo.meeting.internal.AudienceSource
@@ -13,6 +14,7 @@ import com.memo.meeting.internal.MeetingGuard
 import com.memo.meeting.internal.MeetingRelation
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.actorOrNull
+import com.memo.meeting.internal.requireMeeting
 import com.memo.workflow.WorkingDays
 import org.springframework.stereotype.Component
 import java.time.LocalDate
@@ -38,6 +40,7 @@ class ReplyReads(
     /** The actor's own "Will you attend?" for [meetingId]; 403 when they do not answer it (no seat, guest or stand-in). */
     fun mine(meetingId: UUID): MyRsvpResponse {
         val (meeting, _) = guard.requireVisible(meetingId)
+        meeting.requireMeeting("replies")
         val actor = actorOrNull()
         val rows = actor?.let { audience.rowsOf(meeting.id, it) }.orEmpty()
         val capacity = RsvpRules.capacity(rows)
@@ -48,6 +51,7 @@ class ReplyReads(
     /** The replies of [meetingId]: every answer for the officers; the counts for the people who answer it. */
     fun list(meetingId: UUID): RepliesResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
+        meeting.requireMeeting("replies")
         val officer = relation == MeetingRelation.OFFICER
         val answers = officer || actorOrNull()?.let { RsvpRules.capacity(audience.rowsOf(meeting.id, it)) } != null
         if (!answers) throw ForbiddenException(null)
@@ -63,6 +67,7 @@ class ReplyReads(
         val rows = if (user == null || meetings.isEmpty()) emptyMap() else audience.rowsOf(meetings.map { it.id }, user)
         val answers = if (user == null) emptyMap() else store.mine(rows.keys, user)
         return meetings
+            .filter { it.kind != MeetingKind.CIRCULATION }
             .mapNotNull { meeting ->
                 RsvpRules.capacity(rows[meeting.id].orEmpty())?.let { capacity ->
                     val answer = answers[meeting.id]

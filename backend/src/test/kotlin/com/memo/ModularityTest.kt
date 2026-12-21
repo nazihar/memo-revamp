@@ -50,6 +50,7 @@ class ModularityTest {
                 "demo",
                 "platform",
                 "branding",
+                "live",
                 "common",
             )
     }

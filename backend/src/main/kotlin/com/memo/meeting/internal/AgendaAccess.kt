@@ -11,6 +11,8 @@ import com.memo.forum.ForumRole
 import com.memo.forum.SubmissionPlacements
 import com.memo.identity.UserStatus
 import com.memo.identity.UserSummaries
+import com.memo.meeting.MeetingKind
+import com.memo.meeting.MeetingStatus
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -130,6 +132,10 @@ class AgendaGuard(
         val locked = checkNotNull(agenda)
         if (locked.version != version) throw ConcurrentModificationException("agenda ${meeting.id}", version)
         val current = meetings.find(meeting.id) ?: throw MeetingNotFoundException()
+        // A circulation goes out once (Phase 5 E05): its items and papers stay as they were circulated.
+        refuseIf(current.kind == MeetingKind.CIRCULATION && current.status == MeetingStatus.SCHEDULED, "CIRCULATED") {
+            "This circulation has gone out: its items and papers no longer change."
+        }
         AgendaRules.requireChange(current.status, tabled)
         val rows = rowsOf(locked)
         return AgendaEdit(current, rows, recused(rows))

@@ -7,14 +7,17 @@ import com.memo.workflow.definition.Definition
 import com.memo.workflow.definition.ParallelMode
 import com.memo.workflow.definition.StepDef
 import com.memo.workflow.definition.StepType
-import net.jqwik.api.Arbitraries
-import net.jqwik.api.Arbitrary
-import net.jqwik.api.Combinators
-import net.jqwik.api.ForAll
-import net.jqwik.api.Property
-import net.jqwik.api.Provide
-import net.jqwik.api.statistics.Statistics
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.bind
+import io.kotest.property.arbitrary.enum
+import io.kotest.property.arbitrary.flatMap
+import io.kotest.property.arbitrary.int
+import io.kotest.property.arbitrary.list
+import io.kotest.property.arbitrary.of
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import java.util.UUID
 
 /**
@@ -35,11 +38,16 @@ class ParallelProperties {
         val choices: List<Choice>,
     )
 
-    @Suppress("ktlint:standard:function-naming")
-    @Property(tries = 1_000)
-    fun `parallel steps settle exactly when the rule table says`(
-        @ForAll("cases") case: Case,
-    ) {
+    @Test
+    fun `parallel steps settle exactly when the rule table says`() =
+        runBlocking<Unit> {
+            checkAll(1_000, cases) { case ->
+                settlesAsTheRuleTableSays(case)
+                collect("outcome", oracle(case))
+            }
+        }
+
+    private fun settlesAsTheRuleTableSays(case: Case) {
         val people = (1..case.holders).map { UUID(0, it.toLong()) }
         val node =
             StepDef(
@@ -74,7 +82,6 @@ class ParallelProperties {
             }
         }
         val expected = oracle(case)
-        Statistics.label("outcome").collect(expected)
         assertThat(state.status).isEqualTo(expected)
         assertThat(roundsEnded).isLessThanOrEqualTo(1)
         if (state.status != InstanceStatus.RUNNING) assertThat(state.openTasks).isEmpty()
@@ -110,20 +117,14 @@ class ParallelProperties {
         return after.firstOrNull { it != InstanceStatus.RUNNING } ?: InstanceStatus.RUNNING
     }
 
-    @Provide
-    fun cases(): Arbitrary<Case> =
-        Arbitraries.integers().between(2, 5).flatMap { holders ->
-            Combinators
-                .combine(
-                    Arbitraries.of(*ParallelMode.entries.toTypedArray()),
-                    Arbitraries.integers().between(1, holders),
-                    Arbitraries
-                        .integers()
-                        .between(0, holders - 1)
-                        .list()
-                        .ofMinSize(1)
-                        .ofMaxSize(holders * 2),
-                    Arbitraries.of(Choice.APPROVE, Choice.APPROVE, Choice.REJECT, Choice.RETURN).list().ofSize(holders * 2),
-                ).`as` { mode, n, order, choices -> Case(mode, holders, n, order, choices) }
+    private val cases: Arb<Case> =
+        Arb.int(2..5).flatMap { holders ->
+            Arb.bind(
+                Arb.enum<ParallelMode>(),
+                Arb.int(1..holders),
+                Arb.list(Arb.int(0..holders - 1), 1..holders * 2),
+                // Approve twice as likely as reject or return.
+                Arb.list(Arb.of(Choice.APPROVE, Choice.APPROVE, Choice.REJECT, Choice.RETURN), holders * 2..holders * 2),
+            ) { mode, n, order, choices -> Case(mode, holders, n, order, choices) }
         }
 }

@@ -146,8 +146,7 @@ function handlers(visit: MemoVisitView | number, visits: unknown[] = []) {
   ]
 }
 
-const heading = () =>
-  screen.findByRole('heading', { level: 1, name: 'Credit line renewal for Meghna Agro' }, { timeout: 5000 })
+const heading = () => screen.findByRole('heading', { level: 1, name: 'Credit line renewal for Meghna Agro' })
 
 describe('since you last looked (redesign E05 T14)', () => {
   it('lists what others changed since the last look, as design §9.2 says', async () => {

@@ -36,6 +36,8 @@ data class QuorumAt(
     /** The people present at [at] who stepped out of [itemId]; empty for the meeting. */
     val steppedOut: Set<UUID>,
     val result: QuorumResult,
+    /** The people who stay for [itemId] but do not vote on it (Phase 5 E05), none of them recused; empty for the meeting. */
+    val notVoting: Set<UUID> = emptySet(),
 )
 
 /**
@@ -71,10 +73,11 @@ class LiveQuorum(
                 .toMap()
         val present = presentAt(events, at)
         val recused = itemId?.let { recusals.recusedFrom(it) }.orEmpty()
+        val notVoting = itemId?.let { recusals.notVoting(it) }.orEmpty()
         val steppedOut = if (itemId == null) emptySet() else present.filterValues { it.steppedOutOf == itemId }.keys
-        val seats = PresenceBuilder.build(roster, standIns, present, itemId, recused)
+        val seats = PresenceBuilder.build(roster, standIns, present, itemId, recused, notVoting)
         val result = Quorum.evaluate(rule, PresenceBuilder.seats(roster), PresenceBuilder.attendance(seats))
-        return QuorumAt(at, itemId, rule, roster, seats, recused, steppedOut, result)
+        return QuorumAt(at, itemId, rule, roster, seats, recused, steppedOut, result, notVoting)
     }
 
     /** The pinned type version's quorum rule (ADR-0060); the defaults when the version cannot be read. */

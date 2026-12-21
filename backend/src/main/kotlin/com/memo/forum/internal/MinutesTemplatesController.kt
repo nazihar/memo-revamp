@@ -172,8 +172,8 @@ class MinutesTemplatesController(
         val numbering = body.numbering
         return ResolutionNumberingPreview(
             listOf(
-                ResolutionFormats.render(numbering, code, meeting, today, ResolutionFormats.EXAMPLE_SEQUENCE),
-                ResolutionFormats.render(numbering, code, 1, nextPeriod(numbering, today), 1),
+                ResolutionFormats.render(numbering, code, "$meeting", today, ResolutionFormats.EXAMPLE_SEQUENCE),
+                ResolutionFormats.render(numbering, code, "1", nextPeriod(numbering, today), 1),
             ),
             emptyList(),
         )

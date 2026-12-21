@@ -11,6 +11,7 @@ import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumPolicies
 import com.memo.forum.SubmissionPlacements
 import com.memo.identity.UserSummaries
+import com.memo.meeting.MeetingKind
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Service
 import java.util.UUID
@@ -243,6 +244,10 @@ class AgendaStart(
     ): CopyReport? {
         val meeting = guard.requireManaged(meetingId)
         AgendaRules.requireChange(meeting.status)
+        // A circulation's agenda starts with one section for its resolutions (Phase 5 E05): no standing business to copy.
+        refuseIf(from == AgendaOrigin.MEETING && meeting.kind == MeetingKind.CIRCULATION, "CIRCULATION") {
+            "A circulation's agenda starts from its own section, not from a meeting."
+        }
         val source = if (from == AgendaOrigin.MEETING) source(meeting, sourceId) else null
         refuseIf(!agendas.insert(meeting.id, from, source?.agenda?.meetingId, actorOrNull()), "AGENDA_STARTED") {
             "This meeting's agenda has already been started."
@@ -292,6 +297,10 @@ class AgendaStart(
     }
 
     private fun fromTemplate(meeting: MeetingRow): CopyReport? {
+        if (meeting.kind == MeetingKind.CIRCULATION) {
+            sections.insert(SectionRow(ids.next(), meeting.id, 0, CIRCULATION_SECTION, AgendaSectionKind.STANDARD, false, true))
+            return null
+        }
         template(meeting).sections.forEachIndexed { i, section ->
             val id = ids.next()
             sections.insert(
@@ -492,3 +501,6 @@ class AgendaSections(
         }
     }
 }
+
+/** The one section a circulation's agenda starts with (Phase 5 E05): it receives submissions. */
+private const val CIRCULATION_SECTION = "For resolution"

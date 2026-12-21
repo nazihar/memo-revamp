@@ -270,11 +270,7 @@ describe('approvals dashboard', () => {
     const { router } = renderRoute('/dashboards/approvals?scope=unit:u9')
 
     expect(
-      await screen.findByText(
-        'You may not see the figures of this unit. Choose Me or a unit you oversee.',
-        {},
-        { timeout: 5000 },
-      ),
+      await screen.findByText('You may not see the figures of this unit. Choose Me or a unit you oversee.'),
     ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Show my figures' }))
     await waitFor(() => {
@@ -288,7 +284,7 @@ describe('approvals dashboard', () => {
       me: { ...mine, throughput: mine.throughput.map((w) => ({ ...w, created: w.completed - 1 })) },
     })
     renderRoute('/dashboards/approvals?weeks=4')
-    await screen.findByText(/^Showing: Me, /, {}, { timeout: 5000 })
+    await screen.findByText(/^Showing: Me, /)
     expect(tiles()[2]).toEqual(['Decided', '54', 'in the last 4 weeks'])
     expect(tiles()[3]).toEqual(['Created', '42', 'in the last 4 weeks · 12 fewer than decided'])
   })
@@ -318,7 +314,7 @@ describe('approvals dashboard', () => {
       server.use(http.get(`${API_ORIGIN}/api/v1/inbox/team`, () => HttpResponse.json<TeamPage>(team)))
       dashboardHandler({ me: mine, 'unit:u1': credit })
       renderRoute('/dashboards/approvals?scope=unit:u1')
-      await screen.findByText(/^Showing: Credit Division, /, {}, { timeout: 5000 })
+      await screen.findByText(/^Showing: Credit Division, /)
 
       const age = figure('Pending by age')
       const surface = await waitFor(() => {
@@ -365,7 +361,7 @@ describe('approvals dashboard', () => {
       server.use(http.get(`${API_ORIGIN}/api/v1/inbox/team`, () => HttpResponse.json<TeamPage>(team)))
       dashboardHandler({ me: mine, 'unit:u1': credit })
       renderRoute('/dashboards/approvals?scope=unit:u1')
-      await screen.findByText(/^Showing: Credit Division, /, {}, { timeout: 5000 })
+      await screen.findByText(/^Showing: Credit Division, /)
 
       const people = figure('Pending by person')
       await waitFor(() => {
@@ -385,7 +381,7 @@ describe('approvals dashboard', () => {
     const user = userEvent.setup()
     const queries = dashboardHandler({ me: mine })
     const { router } = renderRoute('/dashboards/approvals')
-    const period = await screen.findByRole('tablist', { name: 'Period' }, { timeout: 5000 })
+    const period = await screen.findByRole('tablist', { name: 'Period' })
     await user.click(within(period).getByRole('tab', { name: 'Last 4 weeks' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ weeks: 4 })
@@ -400,7 +396,7 @@ describe('approvals dashboard', () => {
     const user = userEvent.setup()
     const queries = dashboardHandler({ me: mine })
     const { container, router } = renderRoute('/dashboards/approvals')
-    expect(await screen.findByText(/^Showing: Me, /, {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText(/^Showing: Me, /)).toBeInTheDocument()
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'View list' })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Show as table' })).toHaveLength(3)

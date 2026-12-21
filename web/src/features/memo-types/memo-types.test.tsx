@@ -15,6 +15,7 @@ import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedI
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { againstVersion, typeChanges } from './changes'
 import { settingsOf } from './settings'
+import { expectFocused } from '@/test/focus'
 
 const type: MemoType = {
   id: 't1',
@@ -175,7 +176,7 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
     server.use(...handlers(() => [published], undefined, [type, leave]))
     const { container } = renderRoute('/admin/memo-types')
 
-    const row = await screen.findByRole('row', { name: /Credit proposal/ }, { timeout: 5000 })
+    const row = await screen.findByRole('row', { name: /Credit proposal/ })
     const cells = within(row)
     expect(cells.getByText('CP')).toBeInTheDocument()
     expect(cells.getByText('v1')).toBeInTheDocument()
@@ -209,7 +210,7 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
     )
     const { container } = renderRoute('/admin/memo-types')
 
-    await user.click(await screen.findByRole('button', { name: 'Actions for Credit proposal' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Actions for Credit proposal' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Switch off' }))
     const dialog = await screen.findByRole('dialog', { name: 'Switch off Credit proposal?' })
     expect(within(dialog).getByText(/Memos already written keep it/)).toBeInTheDocument()
@@ -238,9 +239,7 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
     )
     const { container } = renderRoute('/admin/memo-types/t1?version=2')
 
-    expect(await screen.findByRole('combobox', { name: 'Version' }, { timeout: 5000 })).toHaveTextContent(
-      'Version 2 · Draft',
-    )
+    expect(await screen.findByRole('combobox', { name: 'Version' })).toHaveTextContent('Version 2 · Draft')
     const name = screen.getByRole('textbox', { name: /Name/ })
     await user.clear(name)
     await user.type(name, 'Credit proposals')
@@ -281,7 +280,7 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
       ),
     )
     renderRoute('/admin/memo-types/t1?version=2')
-    await user.click(await screen.findByRole('button', { name: 'Submit for review' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Submit for review' }))
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Submit' }))
     const bar = await screen.findByRole('alert')
     expect(bar).toHaveTextContent('Preview the template before submitting the version. It is on the Form tab.')
@@ -304,7 +303,7 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
     )
     const { container } = renderRoute('/admin/memo-types')
 
-    await user.click(await screen.findByRole('button', { name: 'New memo type' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'New memo type' }))
     const dialog = await screen.findByRole('dialog', { name: 'New memo type' })
     expect(within(dialog).getByText(/It starts as a draft/)).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Create draft' }))
@@ -317,7 +316,7 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
     expect(within(dialog).getByRole('textbox', { name: /Code/ })).toHaveValue('LR')
     await user.click(within(dialog).getByRole('button', { name: 'Create draft' }))
     expect(await within(dialog).findByText('This code is taken.')).toBeInTheDocument()
-    expect(within(dialog).getByRole('textbox', { name: /Code/ })).toHaveFocus()
+    await expectFocused(within(dialog).getByRole('textbox', { name: /Code/ }))
     await expectNoA11yViolations(container)
   }, 20_000)
 
@@ -325,7 +324,7 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
     const user = userEvent.setup()
     server.use(...handlers(() => [draft, published]))
     renderRoute('/admin/memo-types/t1?version=2')
-    await user.click(await screen.findByRole('tab', { name: 'Numbering' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: 'Numbering' }))
     const example = screen.getByRole('region', { name: 'Example' })
     // Now and at the start of the next period (a series that never restarts reads the same).
     expect(await within(example).findAllByText('CR/0001', {}, { timeout: 3000 })).toHaveLength(2)
@@ -348,7 +347,7 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
     )
     const { container } = renderRoute('/admin/memo-types/t1?version=2')
 
-    const table = await screen.findByRole('table', { name: 'Changes in this version' }, { timeout: 5000 })
+    const table = await screen.findByRole('table', { name: 'Changes in this version' })
     const row = within(table).getByRole('row', { name: /Field “Loan amount”/ })
     expect(within(row).getByText('Changed')).toBeInTheDocument()
     expect(within(row).getByText(/^“Facility amount”/)).toBeInTheDocument()
@@ -384,9 +383,7 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
     )
     const { container } = renderRoute('/admin/memo-types/t1')
 
-    expect(await screen.findByRole('combobox', { name: 'Version' }, { timeout: 5000 })).toHaveTextContent(
-      'Version 1 · Published',
-    )
+    expect(await screen.findByRole('combobox', { name: 'Version' })).toHaveTextContent('Version 1 · Published')
     expect(screen.getByText('Only a draft can change. Start a new draft to change it.')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: /Name/ })).toBeDisabled()
     expect(screen.queryByRole('button', { name: 'Add a unit' })).not.toBeInTheDocument()
@@ -409,7 +406,7 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
     const user = userEvent.setup()
     server.use(...handlers(() => [draft, published]))
     renderRoute('/admin/memo-types/t1?version=2')
-    await user.click(await screen.findByRole('tab', { name: 'Form' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: 'Form' }))
     await user.click(screen.getByRole('button', { name: 'Actions for Facility amount' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Edit' }))
     const dialog = await screen.findByRole('dialog', { name: 'Edit field' })

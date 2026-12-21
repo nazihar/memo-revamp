@@ -21,6 +21,12 @@ enum class MeetingChange {
 
     /** Its minutes were confirmed by the chair (E06, ADR-0066): HELD → MINUTES_APPROVED; attendance and declarations freeze. */
     MINUTES_APPROVED,
+
+    /** A circulation went out (Phase 5 E05): DRAFT → SCHEDULED, its agenda's revision 1 published and numbered. */
+    CIRCULATED,
+
+    /** A circulation's decisions were numbered, released and made final: HELD → CLOSED (it has no minutes). */
+    CLOSED,
 }
 
 /**
@@ -46,8 +52,9 @@ data class AgendaPublished(
 /**
  * A declaration of interest changed (ADR-0062, design E04 §2): made, its intent changed, ruled on or withdrawn, published
  * in the changing transaction once per change. [recused] is whether [userId] is now recused from [itemId] by it (an
- * effective declaration: RECUSED or AWAITING_RULING). E05 refreshes live quorum, E06 its decision screen, E08 its search
- * rows; they read the rest through [Recusals]. Ids only (ADR-0017).
+ * effective declaration: RECUSED or AWAITING_RULING); [notVoting] whether they now stay for it without voting (NOT_VOTING,
+ * ADR-0062 amended in Phase 5). E05 refreshes live quorum and cancels a vote the declarant cast, E06 its decision screen,
+ * E08 its search rows; they read the rest through [Recusals]. Ids only (ADR-0017).
  */
 data class DeclarationChanged(
     override val tenantId: UUID,
@@ -55,6 +62,7 @@ data class DeclarationChanged(
     val itemId: UUID,
     val userId: UUID,
     val recused: Boolean,
+    val notVoting: Boolean = false,
 ) : TenantScopedEvent
 
 /**
@@ -65,4 +73,16 @@ data class DeclarationChanged(
 data class AttendanceChanged(
     override val tenantId: UUID,
     val meetingId: UUID,
+) : TenantScopedEvent
+
+/**
+ * The item in progress moved (ADR-0064 amended by ADR-0079, design E07 §1.3): [itemId] is now current, and [seq] is the
+ * number of moves so far (the meeting's progress rows). Published in the moving transaction for E07's live hint
+ * (`meeting.progress`); a move to the item already in progress publishes nothing. Ids only (ADR-0017).
+ */
+data class ItemProgressed(
+    override val tenantId: UUID,
+    val meetingId: UUID,
+    val itemId: UUID,
+    val seq: Int,
 ) : TenantScopedEvent

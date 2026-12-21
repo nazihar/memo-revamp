@@ -39,7 +39,7 @@ describe('account menu', () => {
   it('has no separate language or theme menu in the top bar for a signed-in person', async () => {
     server.use(sessionHandler(signedInSession()))
     renderRoute('/')
-    await screen.findByRole('button', { name: 'Account menu, Nadia Karim' }, { timeout: 5000 })
+    await screen.findByRole('button', { name: 'Account menu, Nadia Karim' })
     const bar = screen.getByRole('banner')
     expect(within(bar).queryByRole('button', { name: /Change language/ })).not.toBeInTheDocument()
     expect(within(bar).queryByRole('button', { name: /Change theme/ })).not.toBeInTheDocument()
@@ -58,7 +58,7 @@ describe('account menu', () => {
     server.use(sessionHandler(signedInSession()))
     renderRoute('/')
 
-    await user.click(await screen.findByRole('button', { name: 'Account menu, Nadia Karim' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Account menu, Nadia Karim' }))
     await user.click(await screen.findByRole('menuitemradio', { name: 'Dark' }))
     expect(document.documentElement).toHaveClass('dark')
     expect(localStorage.getItem('memo.theme')).toBe('dark')
@@ -91,7 +91,7 @@ describe('account menu', () => {
     )
     const { router } = renderRoute('/')
 
-    await user.click(await screen.findByRole('button', { name: 'Account menu, Nadia Karim' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Account menu, Nadia Karim' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Sign out' }))
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/login')

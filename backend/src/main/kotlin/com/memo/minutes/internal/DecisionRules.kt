@@ -107,7 +107,10 @@ object DecisionRules {
             )
     }
 
-    /** The people present for the item in a voting seat (or standing in for one) and not recused: who may vote. */
+    /**
+     * The people present for the item in a voting seat (or standing in for one), not recused and not staying without a vote
+     * (Phase 5 E05, `notVoting`): who may vote.
+     */
     fun voters(inputs: QuorumSnapshotInputs): Set<UUID> {
         val voting =
             inputs.roster
@@ -115,7 +118,7 @@ object DecisionRules {
                 .map { it.memberId }
                 .toSet()
         return inputs.presence
-            .filter { it.memberId in voting && !it.recused }
+            .filter { it.memberId in voting && !it.recused && !it.notVoting }
             .map { it.userId }
             .toSet()
     }
@@ -135,17 +138,19 @@ object DecisionRules {
      * The windows (design E06 §1.1): decisions change while the meeting is in progress or held (409 `WRONG_STATE` before it
      * starts and for a cancelled one), never once the minutes are approved (409 `FROZEN`); a change once the minutes are out
      * of the draft needs [returnToDraft] (409 `MINUTES_IN_REVIEW`). True when the change sends the minutes back to the draft.
+     * A circulation's vote ([circulating], Phase 5 E05 T7) decides its item while the circulation is out (SCHEDULED).
      */
     fun window(
         status: MeetingStatus,
         stage: MinutesStage?,
         decision: DecisionRow?,
         returnToDraft: Boolean,
+        circulating: Boolean = false,
     ): Boolean {
         refuseIf(status in FINAL || stage == MinutesStage.APPROVED || decision?.finalAt != null, "FROZEN") {
             "The minutes have been approved: the decisions are final."
         }
-        refuseIf(status !in DECIDING, "WRONG_STATE") {
+        refuseIf(status !in DECIDING && !(circulating && status == MeetingStatus.SCHEDULED), "WRONG_STATE") {
             "Decisions are recorded while the meeting is in progress, and corrected once it is held."
         }
         val inReview = stage?.inReview == true
@@ -228,6 +233,7 @@ object DecisionRules {
                 .toSet()
         return when {
             userId in inputs.recused || seat?.recused == true -> "RECUSED_NAMED"
+            seat?.notVoting == true -> "NOT_VOTING_NAMED"
             seat != null -> "NOT_VOTING".takeIf { seat.memberId !in voting }
             userId in inputs.steppedOut || inputs.roster.any { it.userId == userId } -> "NOT_PRESENT"
             else -> "NOT_VOTING"
@@ -237,6 +243,7 @@ object DecisionRules {
     private fun String.words(): String =
         when (this) {
             "RECUSED_NAMED" -> "They declared an interest in this item and took no part."
+            "NOT_VOTING_NAMED" -> "They declared an interest in this item: present for the discussion, they did not vote."
             "NOT_PRESENT" -> "They were not present for this item."
             else -> "They do not hold a voting seat on this committee."
         }
@@ -271,7 +278,7 @@ object DecisionChecks {
                 namedProblems(dissent, abstentions)
         if (outcome == null || problems.isNotEmpty()) return null to problems
         val kind = outcome.kind
-        val vote = input.voteMode == VoteMode.VOTE
+        val vote = input.voteMode != VoteMode.CONSENSUS
         return DecisionContent(
             outcome = outcome,
             text = text,

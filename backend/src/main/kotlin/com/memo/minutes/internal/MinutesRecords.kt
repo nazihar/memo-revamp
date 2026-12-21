@@ -17,6 +17,9 @@ import com.memo.memo.RecordPdfPart
 import com.memo.memo.RecordPdfRequest
 import com.memo.memo.RecordPdfRetry
 import com.memo.memo.RecordPdfs
+import com.memo.signature.SignatureRequests
+import com.memo.signature.SignatureSubject
+import com.memo.signature.SignatureSubjectKind
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Service
@@ -107,6 +110,7 @@ class MinutesRecords(
     private val uploads: FileUploads,
     private val copies: ApprovedCopies,
     private val failures: RecordFailures,
+    private val signatures: SignatureRequests,
     private val jobs: MinutesJobs,
     private val transactions: TenantTransactions,
     private val ids: IdGenerator,
@@ -282,7 +286,10 @@ class MinutesRecords(
                     "retainUntil" to stored.retainUntil?.toString(),
                 ),
         )
-        // E06 T8: a corrected version becomes the record of reference; the one before stays locked and readable.
+        // Phase 5 E06: signatures open on the new version (signing on and the policy listing roles), in this transaction.
+        val signing = signatures.open(SignatureSubject(SignatureSubjectKind.MINUTES_RECORD, record.id))
+        // E06 T8: a corrected version becomes the record of reference; the one before stays locked and readable. Its open
+        // signatures are superseded by the new version's (Phase 5 E06).
         records
             .of(record.meetingId)
             .filter { it.recordVersion < record.recordVersion && it.state == RecordState.READY }
@@ -294,6 +301,7 @@ class MinutesRecords(
                     record.meetingId.toString(),
                     after = mapOf("recordVersion" to earlier.recordVersion, "by" to record.recordVersion, "sha256" to earlier.sha256),
                 )
+                signatures.supersede(SignatureSubject(SignatureSubjectKind.MINUTES_RECORD, earlier.id), signing)
             }
         // The readers' approved copies follow the record.
         store.find(record.meetingId)?.let(copies::request)

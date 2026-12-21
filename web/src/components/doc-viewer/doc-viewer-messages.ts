@@ -2,11 +2,12 @@ import { defineMessages } from 'react-intl'
 import type { TermValues } from '@/features/terms/terms'
 
 /**
- * What the viewer shows (redesign E09 T3, design §5): a paper, a reader's copy, the record, the template's sample, or a
- * meeting's board book (Phase 5 E01 T5), the one use with the PDF's outline beside the pages; or the reader's own copy
- * of their board book in the book viewer (`myBook`, Phase 5 E03 T5), with its outline too.
+ * What the viewer shows (redesign E09 T3, design §5): a paper, a reader's copy, the record or the template's sample; and
+ * a signed extract (Phase 5 E06 T5), opened from the resolution's page; a meeting's board book (Phase 5 E01 T5), the one
+ * use with the PDF's outline beside the pages; or the reader's own copy of their board book in the book viewer (`myBook`,
+ * Phase 5 E03 T5), with its outline too.
  */
-export type DocUse = 'paper' | 'copy' | 'record' | 'template' | 'book' | 'myBook'
+export type DocUse = 'paper' | 'copy' | 'record' | 'template' | 'extract' | 'book' | 'myBook'
 
 /** The viewer's own words, in the `docViewer` catalogue part (the meeting pages and the committee type editor). */
 export const dv = defineMessages({
@@ -25,10 +26,11 @@ export const dvPage = defineMessages<Record<'page' | 'counter', { page: number; 
 })
 
 /** Back, in each use's words; the template's names the organisation's committee (ADR-0032). */
-const backs = defineMessages<Record<'agenda' | 'minutes' | 'committeeType' | 'meeting', TermValues>>({
+const backs = defineMessages<Record<'agenda' | 'minutes' | 'committeeType' | 'resolution' | 'meeting', TermValues>>({
   agenda: { id: 'docViewer.back.agenda', defaultMessage: 'Back to the agenda' },
   minutes: { id: 'docViewer.back.minutes', defaultMessage: 'Back to the minutes' },
   committeeType: { id: 'docViewer.back.committeeType', defaultMessage: 'Back to the {forum} type' },
+  resolution: { id: 'docViewer.back.resolution', defaultMessage: 'Back to the resolution' },
   meeting: { id: 'docViewer.back.meeting', defaultMessage: 'Back to the meeting' },
 })
 
@@ -47,6 +49,7 @@ const words = defineMessages({
     defaultMessage: 'The paper could not be shown. Try again, or ask the secretary.',
   },
   openingMinutes: { id: 'docViewer.minutes.loading', defaultMessage: 'Opening the minutes…' },
+  openingExtract: { id: 'docViewer.extract.loading', defaultMessage: 'Opening the extract…' },
   copyMaking: {
     id: 'docViewer.copy.making',
     defaultMessage: 'The copy is being made. It opens by itself when it is ready.',
@@ -142,6 +145,7 @@ export const wordsOf: Record<DocUse, UseWords> = {
     notAvailable: words.myBookGone,
     failed: words.myBookFailed,
   },
+  extract: { ...minutes, back: backs.resolution, opening: words.openingExtract },
 }
 
 /** Why a copy could not be had, in words of its own (instead of the use's "failed"). */

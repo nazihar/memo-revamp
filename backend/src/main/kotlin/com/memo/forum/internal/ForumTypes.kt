@@ -109,7 +109,7 @@ class ForumTypes(
                         s.items.joinToString("; ") { "${it.title} (${it.standingKind ?: "ITEM"}, ${it.purpose}, ${it.minutes ?: "-"})" }
                 }
 
-        /** The minutes policy in one line: approval and its days, when memos move on, the numbering, the template. */
+        /** The minutes policy in one line: approval and its days, when memos move on, the numbering, the template, who signs. */
         fun minutesSummary(policy: MinutesPolicy): String {
             val numbering = policy.resolutionNumbering
             val parts =
@@ -123,7 +123,8 @@ class ForumTypes(
             return "approval=${policy.approval}; circulationWorkingDays=${policy.circulationWorkingDays}; " +
                 "draftWorkingDays=${policy.draftWorkingDays}; memoResumes=${policy.memoResumes}; " +
                 "resolutionNumbering=$parts ${numbering.reset} fy${numbering.fyStartMonth}; " +
-                "template=${policy.templateFileId ?: "built-in"}"
+                "template=${policy.templateFileId ?: "built-in"}; " +
+                "signing=minutes:${policy.signing.minutes.joinToString(",")} extracts:${policy.signing.extracts.joinToString(",")}"
         }
 
         /** What the audit log records of a version: every policy setting, compactly. */
@@ -141,6 +142,7 @@ class ForumTypes(
                 "meetings" to settings.meetings.toString(),
                 "minutes" to minutesSummary(settings.minutes),
                 "actions" to settings.actions.toString(),
+                "voting" to settings.voting.toString(),
             )
     }
 }

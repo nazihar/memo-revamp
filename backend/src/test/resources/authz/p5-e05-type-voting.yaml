@@ -1,0 +1,8 @@
+# Phase 5 E05 T1: the committee type's voting policy (ADR-0076, design E05 §1.3, §3). Rules: rules.yaml. The policy itself
+# travels with the type version (p4-e01-forums.yaml), maker-checker under forum.types.manage and forum.types.approve; this
+# is the Voting tab's own endpoint: the pass rule's worked example on a sample vote, nothing read or saved.
+epic: P5-E05
+endpoints:
+  - endpoint: POST /api/v1/forums/voting-preview
+    rule: tenantAdmin
+    body: { rule: {}, tally: { votesFor: 2, votesAgainst: 1 }, eligible: 5 }

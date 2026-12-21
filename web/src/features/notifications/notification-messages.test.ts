@@ -203,6 +203,28 @@ describe('action reminders, escalation and closure (design E07 §1.8, §1.9)', (
   })
 })
 
+describe('signature notices (Phase 5 E06, design E06 §2): the document kind, the committee, the date and the role', () => {
+  const signing = { committee: 'Board Risk Committee', date: '2026-12-12', document: 'MINUTES_RECORD', request: 'r1' }
+
+  it('names the role and never a title', () => {
+    expect(notificationText(english, 'SIGNATURE_REQUESTED', { ...signing, role: 'CHAIR' })).toBe(
+      'The minutes record of Board Risk Committee on 2026-12-12 is ready for your signature as chair',
+    )
+    expect(
+      notificationText(english, 'SIGNATURE_REQUESTED', { ...signing, document: 'RESOLUTION_EXTRACT', role: 'ISSUER' }),
+    ).toBe('A certified extract of Board Risk Committee on 2026-12-12 is ready for your signature as its issuer')
+    expect(notificationText(english, 'SIGNATURE_COMPLETED', signing)).toBe(
+      'The minutes record of Board Risk Committee on 2026-12-12 is signed by everyone',
+    )
+    expect(templateLabel(english, 'SIGNATURE_REQUESTED')).toBe('Document to sign')
+  })
+
+  it('read in Arabic', () => {
+    expect(notificationText(arabic, 'SIGNATURE_REQUESTED', { ...signing, role: 'SECRETARY' })).toContain('2026-12-12')
+    expect(notificationText(arabic, 'SIGNATURE_COMPLETED', signing)).toContain('Board Risk Committee')
+  })
+})
+
 describe('the second line (redesign E06 §4.2, ADR-0074)', () => {
   const base: NotificationView = {
     id: 'n1',
@@ -317,5 +339,30 @@ describe('shared notes on a board book (Phase 5 E04, design E04 §6 A6)', () => 
     expect(notificationText(arabic, 'MEETING_BOOK_NOTES_SHARED', { ...meeting, author: 'Ana Silva' })).toContain(
       'Ana Silva',
     )
+  })
+})
+
+describe('circulation notifications (Phase 5 E05 T7)', () => {
+  const circulation = {
+    committee: 'Board Risk Committee',
+    circulation: 'BRC C1/2026',
+    deadline: '2026-12-28 17:00 Asia/Dhaka',
+  }
+
+  it('name the committee, the circulation and its deadline, never an item', () => {
+    expect(notificationText(english, 'VOTE_TO_CAST', circulation)).toBe(
+      'Board Risk Committee asks for your vote on circulation BRC C1/2026 by 2026-12-28 17:00 Asia/Dhaka',
+    )
+    expect(notificationText(english, 'VOTE_REMINDER', circulation)).toBe(
+      'Reminder: your vote on circulation BRC C1/2026 of Board Risk Committee closes at 2026-12-28 17:00 Asia/Dhaka',
+    )
+    expect(notificationText(english, 'CIRCULATION_WITHDRAWN', circulation)).toBe(
+      'Circulation BRC C1/2026 of Board Risk Committee was withdrawn: no vote on it is needed',
+    )
+  })
+
+  it('read in Arabic', () => {
+    expect(notificationText(arabic, 'VOTE_TO_CAST', circulation)).toContain('BRC C1/2026')
+    expect(notificationText(arabic, 'CIRCULATION_WITHDRAWN', circulation)).toContain('سُحب التعميم')
   })
 })

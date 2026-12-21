@@ -16,6 +16,7 @@ import type {
 } from '@/api/generated/types.gen'
 import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute, renderWithProviders } from '@/test/render'
+import { expectFocused } from '@/test/focus'
 import { ToastProvider } from '@/components/ui/toast'
 import { media } from '@/test/setup'
 import { MoveUnitDialog } from './OrgDialogs'
@@ -69,7 +70,7 @@ describe('org directory', () => {
     const { container } = renderRoute('/org?unit=crd')
 
     // The route chunk is compiled on first use during the run, so the first query waits longer.
-    expect(await screen.findByRole('tree', { name: 'Units' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('tree', { name: 'Units' })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { level: 2, name: /Credit Division/ })).toBeInTheDocument()
     const table = await screen.findByRole('table', { name: 'Positions of the unit' })
     expect(within(table).getByRole('link', { name: 'Credit Officer' })).toHaveAttribute('href', '/org/positions/p1')
@@ -98,7 +99,7 @@ describe('org directory', () => {
     )
     renderRoute('/org?unit=crd')
 
-    await user.click(await screen.findByRole('button', { name: 'Add position' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Add position' }))
     const dialog = await screen.findByRole('dialog', { name: 'New position in Credit Division' })
     await user.type(within(dialog).getByLabelText(/Title/), 'Head of Credit')
     await user.click(within(dialog).getByRole('checkbox', { name: 'Head of the unit' }))
@@ -115,7 +116,7 @@ describe('org directory', () => {
     orgBackend(true)
     renderRoute('/org?unit=crd')
 
-    await user.click(await screen.findByRole('button', { name: 'More for this unit' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'More for this unit' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Close' }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByLabelText(/Closes on/)).toHaveValue('9 Nov 2026')
@@ -140,7 +141,7 @@ describe('organisation (redesign E06 T8)', () => {
   it('opens the first top unit when the address names none, and the address says so', async () => {
     moreBackend(false)
     const { router } = renderRoute('/org')
-    expect(await screen.findByRole('heading', { level: 2, name: /Head Office/ }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: /Head Office/ })).toBeInTheDocument()
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ unit: 'hq' })
     })
@@ -150,7 +151,7 @@ describe('organisation (redesign E06 T8)', () => {
     const user = userEvent.setup()
     moreBackend(true)
     renderRoute('/org?unit=crd')
-    const headingEl = await screen.findByRole('heading', { level: 2, name: /Credit Division/ }, { timeout: 5000 })
+    const headingEl = await screen.findByRole('heading', { level: 2, name: /Credit Division/ })
     const panel = headingEl.closest('article')!
     // E06-D18: no counted terms.
     await waitFor(() => {
@@ -181,7 +182,7 @@ describe('organisation (redesign E06 T8)', () => {
       ),
     )
     renderRoute('/org?unit=crd')
-    await user.click(await screen.findByRole('button', { name: 'More for this unit' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'More for this unit' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Rename' }))
     const dialog = await screen.findByRole('dialog', { name: 'Rename' })
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
@@ -206,7 +207,7 @@ describe('organisation (redesign E06 T8)', () => {
       ),
     )
     renderRoute('/org?unit=crd')
-    await user.click(await screen.findByRole('button', { name: 'More for this unit' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'More for this unit' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Rename' }))
     const dialog = await screen.findByRole('dialog', { name: 'Rename' })
     const before = reads
@@ -220,7 +221,7 @@ describe('organisation (redesign E06 T8)', () => {
     const user = userEvent.setup()
     moreBackend(true)
     const { router } = renderRoute('/org?unit=crd')
-    await screen.findByRole('heading', { level: 2, name: /Credit Division/ }, { timeout: 5000 })
+    await screen.findByRole('heading', { level: 2, name: /Credit Division/ })
     expect(screen.queryByRole('tree')).not.toBeInTheDocument()
     expect(screen.getByRole('searchbox', { name: 'Search units' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Head Office' })).toHaveAttribute('href', '/org?unit=hq')
@@ -292,9 +293,7 @@ describe('position (redesign E06 T8)', () => {
   it('shows the code, the unit path, Vacant since, and Reports to as a link', async () => {
     positionBackend(false, [rezaul])
     const { container } = renderRoute('/org/positions/p1')
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Credit Risk Manager' }, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Credit Risk Manager' })).toBeInTheDocument()
     expect(screen.getByText(/^Code CR-M1 · Since .*2026$/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to Credit Division' })).toHaveAttribute('href', '/org?unit=crd')
     expect(screen.getByText(/^Vacant since .*2026$/)).toBeInTheDocument()
@@ -340,7 +339,7 @@ describe('position (redesign E06 T8)', () => {
       ],
     )
     renderRoute('/org/positions/p1')
-    await user.click(await screen.findByRole('button', { name: 'Change history' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Change history' }))
     const table = await screen.findByRole('table', { name: 'Changes, newest first' })
     expect(await within(table).findByText(/^Rezaul Karim’s assignment ended, until .*2026$/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Show more' }))
@@ -359,7 +358,7 @@ describe('position (redesign E06 T8)', () => {
       ),
     )
     renderRoute('/org/positions/p1')
-    const row = (await screen.findByRole('cell', { name: 'Rezaul Karim' }, { timeout: 5000 })).closest('tr')!
+    const row = (await screen.findByRole('cell', { name: 'Rezaul Karim' })).closest('tr')!
     await user.click(within(row).getByRole('button', { name: 'Actions for Rezaul Karim' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Cancel record' }))
     const dialog = await screen.findByRole('dialog', { name: 'Cancel Rezaul Karim’s record?' })
@@ -465,7 +464,7 @@ describe('people picker (the directory Combobox)', () => {
     )
     renderPicker()
     await user.click(screen.getByRole('combobox', { name: 'Who' }))
-    await screen.findByRole('combobox', { name: 'Search people' })
+    await expectFocused(screen.findByRole('combobox', { name: 'Search people' }))
     await user.keyboard('Le')
     // After the pause the search for "Le" is sent; typing on starts the next one.
     await new Promise((resolve) => setTimeout(resolve, 500))
@@ -491,7 +490,7 @@ describe('people picker (the directory Combobox)', () => {
     const trigger = screen.getByRole('combobox', { name: 'Who' })
     expect(trigger).toHaveTextContent('Leila Haddad')
     await user.click(trigger)
-    await screen.findByRole('combobox', { name: 'Search people' })
+    await expectFocused(screen.findByRole('combobox', { name: 'Search people' }))
     await user.keyboard('Zz')
     expect(await screen.findByText('Nobody found.')).toBeInTheDocument()
     await user.keyboard('{Backspace}x')
@@ -511,7 +510,7 @@ describe('people picker (the directory Combobox)', () => {
     server.use(http.get(searchUrl, () => HttpResponse.json<DirectorySearchResult>(leilas)))
     renderPicker()
     await user.click(screen.getByRole('combobox', { name: 'Who' }))
-    await screen.findByRole('combobox', { name: 'Search people' })
+    await expectFocused(screen.findByRole('combobox', { name: 'Search people' }))
     await user.keyboard('Lei')
     await screen.findAllByRole('option')
     await expectNoA11yViolations(document.body)

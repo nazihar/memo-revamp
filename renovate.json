@@ -19,7 +19,7 @@
     { "matchPackageNames": ["@tanstack/**"], "groupName": "tanstack" },
     { "matchPackageNames": ["react", "react-dom", "@types/react", "@types/react-dom"], "groupName": "react" },
     { "matchPackageNames": ["eslint", "@eslint/**", "typescript-eslint", "eslint-plugin-**", "@tanstack/eslint-plugin-query", "eslint-config-prettier", "prettier", "globals", "com.pinterest.ktlint{/,}**", "org.jlleitschuh.gradle.ktlint{/,}**", "dev.detekt{/,}**"], "groupName": "lint tools" },
-    { "matchPackageNames": ["vitest", "@vitest/**", "@testing-library/**", "msw", "jsdom", "@playwright/test", "@axe-core/playwright", "axe-core", "net.jqwik{/,}**", "io.mockk{/,}**", "org.testcontainers{/,}**"], "groupName": "test tools" },
+    { "matchPackageNames": ["vitest", "@vitest/**", "@testing-library/**", "msw", "jsdom", "@playwright/test", "@axe-core/playwright", "axe-core", "io.kotest{/,}**", "io.mockk{/,}**", "org.testcontainers{/,}**"], "groupName": "test tools" },
     { "matchManagers": ["github-actions"], "groupName": "ci actions" },
     { "matchDatasources": ["docker"], "groupName": "container images" },
     { "matchPackageNames": ["org.apache.tomcat.embed:tomcat-embed-core", "com.fasterxml.jackson:jackson-bom", "tools.jackson:jackson-bom"], "groupName": "security overrides", "labels": ["dependencies", "security"], "description": "Remove these overrides once Spring Boot manages >= the patched versions (gradle/libs.versions.toml)." }

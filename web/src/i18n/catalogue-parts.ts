@@ -41,6 +41,7 @@ export type CataloguePart =
   | 'actionLinks'
   | 'decisions'
   | 'resolutions'
+  | 'signatures'
   | 'forumMinutes'
   | 'actionsOfficer'
   | 'forumActions'

@@ -11,6 +11,7 @@ import type {
   TeamPage,
 } from '../../src/api/generated/types.gen'
 import { expect, test } from '../fixtures'
+import { networkSettled } from '../settled'
 
 /**
  * Visual regression (nightly) of E06's account pages (redesign E06 §10, re-rendered at T10): Notifications with its day
@@ -341,7 +342,7 @@ for (const variant of [variants[0], variants[3]]) {
     // The pointer off the last button, and every figure's layout settled, so two shots in a row match.
     await page.mouse.move(0, 0)
     await expect(toggles).toHaveCount(0)
-    await page.waitForLoadState('networkidle')
+    await networkSettled(page)
     await app.checkA11y()
     await expect(page).toHaveScreenshot(`dashboard-tables-${variant.name}.png`, { fullPage: true, timeout: 15_000 })
   })

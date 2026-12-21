@@ -96,3 +96,11 @@ Chosen option 3.
 - A person sees their own annotation only while its anchor is within their view now. After a declaration on an item, their marks on its papers are hidden entirely, not listed as "on an earlier version".
 - A shared annotation reaches a recipient only when it is placed in the recipient's current copy (so within their view), and while its author is a reader and is not recused from the item. A declaration by either side ends the sharing at the next read.
 - `RecusalLeakIT` and `PaperLeakIT` probe the ANNOTATION surface: the copy's list (own, shared, earlier), the feed, the operations' answers, the share notice and the `book.annotation*` audit details.
+## Amendment (2026-12-20, Phase 5 E05, proposed with ADR-0076)
+**"Stays but does not vote"** (moved here from Phase 4):
+- A declarant may state the intent STAY_NO_VOTE, and the chair may rule STAY_NO_VOTE. The declaration state becomes NOT_VOTING.
+- A declaration with the intent STAY_NO_VOTE waits for the chair's ruling as AWAITING_RULING, so it is recused until the chair rules (fail-closed).
+- NOT_VOTING is not effective for papers: the member keeps the papers and the discussion. It is effective for votes and for the item's quorum (model articles art 14(1)).
+- `Recusals` gains `notVoting(item)`, and `DeclarationChanged` covers it.
+
+A declaration that makes someone who has already voted on an open vote recused or NOT_VOTING cancels that vote. Votes join the leak suite as the surface VOTES: a recused member sees nothing of a vote on their item. Migration `meeting/V11__stay_no_vote.sql` (expand).

@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
 import { posix } from 'node:path'
 import { fileURLToPath, pathToFileURL, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
@@ -526,5 +527,10 @@ export default defineConfig({
     // The first test of a file that renders the route tree loads every route's module; with one worker per core that
     // took more than the default 5 s on a loaded 14-core machine (E05 T7), failing tests at random.
     testTimeout: 15_000,
+    // On CI a worker per core. Vitest's default leaves one core to its main process; on a two-core runner that ran one
+    // test file at a time (10 to 15 minutes, PR #405). CI also splits the files over four jobs. Elsewhere 30% of the
+    // cores (4 of 14): the development machine is shared by up to three builders, and a worker per core there left
+    // screen tests waiting more than 10 s for their first page (14 to 61 failures a run; 4 workers ran clean).
+    maxWorkers: process.env.CI ? availableParallelism() : '30%',
   },
 })

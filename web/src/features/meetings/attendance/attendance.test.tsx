@@ -26,6 +26,7 @@ import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedI
 import { expectNoA11yViolations, renderRoute, renderWithProviders } from '@/test/render'
 import { media } from '@/test/setup'
 import { QuorumOverrideDialog } from './QuorumOverrideDialog'
+import { expectFocused } from '@/test/focus'
 
 const API = `${API_ORIGIN}/api/v1`
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
@@ -206,6 +207,7 @@ const seat = (memberId: string, userId: string, name: string, extra: Partial<Quo
     remote: false,
     recused: false,
     steppedOut: false,
+    notVoting: false,
     ...extra,
   }) satisfies QuorumSeatResponse
 
@@ -226,7 +228,7 @@ const register = (extra: Partial<AttendanceResponse> = {}): AttendanceResponse =
   status: 'IN_PROGRESS',
   canRecord: true,
   correcting: false,
-  itemInProgress: { itemId: 'i3', startedAt: '2026-12-12T04:30:00Z' },
+  itemInProgress: { itemId: 'i3', startedAt: '2026-12-12T04:30:00Z', seq: 1 },
   counts: { inPerson: 4, remote: 1, apologies: 1, expected: 2, left: 0, absent: 0, total: 8 },
   people,
   events,
@@ -391,9 +393,9 @@ function setup(options: Setup = {}) {
       write('/progress', request, (body) => {
         state.register = {
           ...state.register,
-          itemInProgress: { itemId: String(body.itemId), startedAt: '2026-12-12T05:00:00Z' },
+          itemInProgress: { itemId: String(body.itemId), startedAt: '2026-12-12T05:00:00Z', seq: 2 },
         }
-        return HttpResponse.json({ itemId: body.itemId, startedAt: '2026-12-12T05:00:00Z' })
+        return HttpResponse.json({ itemId: body.itemId, startedAt: '2026-12-12T05:00:00Z', seq: 2 })
       }),
     ),
   )
@@ -588,7 +590,7 @@ describe('The attendance register (Phase 4 E05 T8, flow X)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Record the correction' }))
     const what = within(dialog).getByRole('textbox', { name: /What is wrong\?/ })
     expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
-    expect(what).toHaveFocus()
+    await expectFocused(what)
     expect(sent).toHaveLength(0)
 
     await user.type(what, 'R. Das arrived at 10:20, during item 1')
@@ -1118,7 +1120,7 @@ describe('Recording a decision without quorum (Phase 4 E05 T8, flow Y3, for E06)
     await user.click(within(dialog).getByRole('button', { name: 'Record without quorum' }))
     const reason = within(dialog).getByRole('textbox', { name: /Reason/ })
     expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
-    expect(reason).toHaveFocus()
+    await expectFocused(reason)
     expect(onRecord).not.toHaveBeenCalled()
     await expectNoA11yViolations(container)
 

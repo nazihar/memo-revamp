@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 import { as, at, isPhone } from '../../finding-account'
 import { expectVisibleFocus, focused, LOOKS, lookOf, settled, sideways, type Stop, stopsInMain } from '../../focus'
 import { expect, test } from '../../fixtures'
+import { networkSettled } from '../../settled'
 
 /**
  * E06's pages at 1280 and 390 px (redesign E06, design §3.2 and §10, test plan): each page opens under the real CSP
@@ -49,7 +50,7 @@ async function openPosition(page: Page) {
   // A table on desktop, cards on a phone: the first position's link either way.
   await page.getByRole('article').locator('a[href^="/org/positions/"]').first().click()
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15_000 })
-  await page.waitForLoadState('networkidle')
+  await networkSettled(page)
 }
 
 /** Each combination runs as two tests (signed in, signed out) so the CI shards can balance them. */

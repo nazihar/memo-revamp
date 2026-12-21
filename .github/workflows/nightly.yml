@@ -33,9 +33,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
         with:
           cache-read-only: true
-      # Long property runs (TESTING_STRATEGY §2): properties without an explicit `tries` use 1000 instead of the default.
+      # Long property runs (TESTING_STRATEGY §2): Kotest property tests without an explicit count run 100,000 iterations
+      # instead of 1,000.
       - if: ${{ github.event_name != 'workflow_dispatch' || inputs.backend-tests }}
-        run: ./gradlew :backend:bootJar :backend:test -PjqwikTries=1000 -PauditVolume=200000 --console=plain
+        run: ./gradlew :backend:bootJar :backend:test -PpropertyIterations=100000 -PauditVolume=200000 --console=plain
       - if: ${{ github.event_name == 'workflow_dispatch' && !inputs.backend-tests }}
         run: ./gradlew :backend:bootJar --console=plain
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -266,7 +267,7 @@ jobs:
           retention-days: 14
 
   fuzz:
-    name: Jazzer fuzzing (upload path, workflow definitions, import sheets, meeting invitations, book papers, time-boxed)
+    name: Jazzer fuzzing (upload path, workflow definitions, import sheets, meeting invitations, book papers, voting policy, time-boxed)
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -298,6 +299,8 @@ jobs:
           ./gradlew :backend:test --tests "com.memo.meeting.internal.ical.InviteWriterFuzz.write" --console=plain
           # Board book papers through the sanitiser (Phase 5 E01 T1, threat model T1 and D1).
           ./gradlew :backend:test --tests "com.memo.book.compile.PaperSanitiserFuzzTest.sanitise" --console=plain
+          # Committee types' voting policy and the pass rules (ADR-0076, test plan E05 T1, threat T6).
+          ./gradlew :backend:test --tests "com.memo.forum.VotingPolicyFuzz.policy" --console=plain
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -308,6 +311,7 @@ jobs:
             backend/src/test/resources/com/memo/imports/internal/sheet/ImportSheetFuzzTestInputs/**
             backend/src/test/resources/com/memo/meeting/internal/ical/InviteWriterFuzzInputs/**
             backend/src/test/resources/com/memo/book/compile/PaperSanitiserFuzzTestInputs/**
+            backend/src/test/resources/com/memo/forum/VotingPolicyFuzzInputs/**
             backend/.cifuzz-corpus/**
           retention-days: 14
 

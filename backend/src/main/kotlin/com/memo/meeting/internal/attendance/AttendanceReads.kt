@@ -18,6 +18,7 @@ import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.actorOrNull
 import com.memo.meeting.internal.quorum.LiveQuorum
 import com.memo.meeting.internal.quorum.QuorumAt
+import com.memo.meeting.internal.requireMeeting
 import org.springframework.stereotype.Component
 import java.time.Instant
 import java.util.UUID
@@ -40,9 +41,11 @@ class AttendanceReads(
     private val live: LiveQuorum,
     private val users: UserSummaries,
     private val items: ItemStore,
+    private val presenters: Presenters,
 ) {
     fun register(meetingId: UUID): AttendanceResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
+        meeting.requireMeeting("attendance register")
         if (relation == MeetingRelation.READER) throw ForbiddenException(null)
         val officer = relation == MeetingRelation.OFFICER
         val events = store.events(meeting.id)
@@ -56,7 +59,7 @@ class AttendanceReads(
             status = meeting.status,
             canRecord = officer && access.manages(meeting.forumId) && meeting.status in OPEN,
             correcting = meeting.status == MeetingStatus.HELD,
-            itemInProgress = log.progress(meeting.id).lastOrNull()?.let { ItemProgressResponse(it.itemId, it.startedAt) },
+            itemInProgress = log.progress(meeting.id).let { rows -> rows.lastOrNull()?.let { progressOf(meeting, it, rows.size) } },
             counts = counts(people),
             mine = people.firstOrNull { it.userId == actor },
             people = if (officer) people else null,
@@ -75,6 +78,7 @@ class AttendanceReads(
         itemId: UUID? = null,
     ): LiveQuorumResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
+        meeting.requireMeeting("attendance register")
         if (itemId != null && items.find(itemId)?.meetingId != meeting.id) throw MeetingNotFoundException("item")
         val officer = relation == MeetingRelation.OFFICER
         return quorumView(live.evaluate(meeting, at, itemId), officer, relation) ?: throw ForbiddenException(null)
@@ -83,6 +87,7 @@ class AttendanceReads(
     /** The quorum reached, lost and restored, of the meeting and of the items in progress, oldest first: officers only. */
     fun changes(meetingId: UUID): List<QuorumChangeResponse> {
         val (meeting, relation) = guard.requireVisible(meetingId)
+        meeting.requireMeeting("attendance register")
         if (relation != MeetingRelation.OFFICER) throw ForbiddenException(null)
         return log.changes(meeting.id, level = null).map {
             QuorumChangeResponse(it.id, it.level, it.kind, it.at, it.itemId, it.needed, it.present, it.unmet, it.causeEventId)
@@ -95,6 +100,7 @@ class AttendanceReads(
         recorded: Recorded,
     ): RecordedAttendanceResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
+        meeting.requireMeeting("attendance register")
         val events = store.events(meeting.id)
         val now = live.evaluate(meeting, events = events)
         val person = people(meeting, events, now).single { it.userId == recorded.row.userId }
@@ -104,6 +110,35 @@ class AttendanceReads(
             person = person,
             quorum = checkNotNull(quorumView(now, true, relation)),
         )
+    }
+
+    /**
+     * What a move answers (design E07 §3): progress row [progressId] of [meetingId] (or, for a move stored before E07, the
+     * latest of [itemId]), with its number among the moves and who made it.
+     */
+    fun progressed(
+        meetingId: UUID,
+        progressId: UUID?,
+        itemId: UUID,
+    ): ItemProgressResponse {
+        val (meeting, _) = guard.requireVisible(meetingId)
+        val rows = log.progress(meeting.id)
+        val index = rows.indexOfLast { if (progressId != null) it.id == progressId else it.itemId == itemId }
+        check(index >= 0) { "progress $progressId of $meetingId" }
+        return progressOf(meeting, rows[index], index + 1)
+    }
+
+    /** "Now: item n": [row], the [seq]th move, and who made it ("Moved by the chair"). */
+    private fun progressOf(
+        meeting: MeetingRow,
+        row: ItemProgressRow,
+        seq: Int,
+    ): ItemProgressResponse {
+        val by =
+            row.recordedBy?.let { user ->
+                ItemProgressByResponse(users.names(listOf(user))[user] ?: "", presenters.shown(meeting, user))
+            }
+        return ItemProgressResponse(row.itemId, row.startedAt, seq, by)
     }
 
     /** Everyone on the register, and the audience not on it yet (EXPECTED, no version), by capacity and name. */
@@ -199,6 +234,7 @@ class AttendanceReads(
                         remote = by?.remote ?: false,
                         recused = seat.userId in quorum.recused,
                         steppedOut = seat.userId in quorum.steppedOut,
+                        notVoting = seat.userId in quorum.notVoting,
                     )
                 }
             } else {

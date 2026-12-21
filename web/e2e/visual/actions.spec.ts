@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import { expect, test } from '../fixtures'
+import { networkSettled } from '../settled'
 
 /**
  * Visual regression (nightly) of the Phase 4 E07 action page as its owner sees it (flow AL, T12): the demo's BRC A1 of
@@ -49,7 +50,7 @@ for (const variant of variants) {
     await setUp(page, variant.theme, variant.locale)
     await app.visit(`/actions/${data.actionId}`)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await page.waitForLoadState('networkidle')
+    await networkSettled(page)
     await expect(page).toHaveScreenshot(`action-owner-${variant.name}.png`, { fullPage: true })
   })
 }
@@ -61,7 +62,7 @@ test.describe('phone', () => {
     await setUp(page, 'light', 'en')
     await app.visit(`/actions/${data.actionId}`)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await page.waitForLoadState('networkidle')
+    await networkSettled(page)
     await expect(page).toHaveScreenshot('phone-action-owner.png', { fullPage: true })
   })
 })

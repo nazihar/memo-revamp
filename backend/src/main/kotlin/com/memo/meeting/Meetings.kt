@@ -19,8 +19,15 @@ enum class MeetingStatus {
     CANCELLED,
 }
 
-/** A label only: ordinary and special meetings share one number series. */
-enum class MeetingKind { ORDINARY, SPECIAL }
+/**
+ * Ordinary and special meetings are labels only and share one number series. A circulation (Phase 5 E05, ADR-0060 amended)
+ * is decided in writing between meetings: it has its own number series ("BRC C1/2026") and none of the meeting-only
+ * features (invitations, replies, the register, live quorum, minutes).
+ */
+enum class MeetingKind { ORDINARY, SPECIAL, CIRCULATION }
+
+/** The kind of written decision a circulation asks for (Phase 5 E05 design §1.1). */
+enum class CirculationForm { CIRCULAR_RESOLUTION, APPROVAL, WRITTEN_CONSENT }
 
 enum class MeetingMode { IN_PERSON, ONLINE, HYBRID }
 
@@ -44,7 +51,12 @@ data class MeetingRef(
     val number: Int? = null,
     /** Where it is held (in person or hybrid), as the secretary wrote it; null when not given. */
     val location: String? = null,
-)
+    /** A circulation's form; null for a meeting. */
+    val form: CirculationForm? = null,
+) {
+    /** The meeting's number as resolution numbers write it: `3`, or `C3` for a circulation; null before it has one. */
+    val numberText: String? get() = number?.let { if (kind == MeetingKind.CIRCULATION) "C$it" else "$it" }
+}
 
 /**
  * Meetings for other modules (design E03 §2): find one, a forum's, and those a user is in the audience of. Inside a
@@ -57,8 +69,12 @@ class Meetings(
 ) {
     fun find(id: UUID): MeetingRef? = store.find(id)?.ref()
 
-    /** The forum's meetings, oldest first. */
-    fun ofForum(forumId: UUID): List<MeetingRef> = store.ofForum(forumId).map { it.ref() }
+    /** The forum's meetings, oldest first; its circulations are not meetings (Phase 5 E05: [circulationsOf]). */
+    fun ofForum(forumId: UUID): List<MeetingRef> = store.ofForum(forumId).filter { it.kind != MeetingKind.CIRCULATION }.map { it.ref() }
+
+    /** The forum's circulations, oldest first. */
+    fun circulationsOf(forumId: UUID): List<MeetingRef> =
+        store.ofForum(forumId).filter { it.kind == MeetingKind.CIRCULATION }.map { it.ref() }
 
     /** The meetings [userId] is in the audience of (as a member, guest or item attendee), oldest first. */
     fun meetingsOf(userId: UUID): List<MeetingRef> = store.findAll(audience.meetingsOf(userId)).map { it.ref() }
@@ -72,4 +88,4 @@ class Meetings(
 }
 
 internal fun MeetingRow.ref() =
-    MeetingRef(id, forumId, typeVersion, kind, title, startsAt, endsAt, zone, mode, classificationId, label, status, number, location)
+    MeetingRef(id, forumId, typeVersion, kind, title, startsAt, endsAt, zone, mode, classificationId, label, status, number, location, form)

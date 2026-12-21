@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import { expect, test } from '../fixtures'
+import { networkSettled } from '../settled'
 
 /**
  * Visual regression (nightly) of the officers' "Board book" panel (Phase 5 E01 T5, design §6; taken in T6): the
@@ -179,7 +180,7 @@ async function panelOf(page: Page, title: string, changesTitle?: string) {
     await panel.getByText(changesTitle).click()
     await expect(panel.getByRole('listitem').first()).toBeVisible()
   }
-  await page.waitForLoadState('networkidle')
+  await networkSettled(page)
   return panel
 }
 

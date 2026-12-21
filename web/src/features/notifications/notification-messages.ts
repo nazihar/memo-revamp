@@ -283,6 +283,14 @@ const kindsWithValues = defineMessages<{
   actionUpdateRequested: { committee: string; reference: string; deadline: string; when: string }
   meetingBookReady: { committee: string; date: string; revision: string }
   meetingBookNotesShared: { author: string; committee: string; date: string }
+  voteCancelledByRecusal: { committee: string; date: string }
+  voteResult: { committee: string; date: string }
+  ballotRecordedForYou: { committee: string; date: string }
+  voteToCast: { committee: string; circulation: string; deadline: string }
+  voteReminder: { committee: string; circulation: string; deadline: string }
+  circulationWithdrawn: { committee: string; circulation: string }
+  signatureRequested: { committee: string; date: string; document: string; role: string }
+  signatureCompleted: { committee: string; date: string; document: string }
 }>({
   signInAlert: { id: 'notificationKinds.signInAlert', defaultMessage: 'New sign-in to your account from {device}' },
   roleGranted: { id: 'notificationKinds.roleGranted', defaultMessage: 'You were given the role {role}' },
@@ -395,7 +403,7 @@ const kindsWithValues = defineMessages<{
   meetingDeclarationRuled: {
     id: 'notificationKinds.meetingDeclarationRuled',
     defaultMessage:
-      '{outcome, select, TAKE_PART {The chair ruled that you may take part in item {item} of {committee} on {date}} other {The chair ruled that you leave the room for item {item} of {committee} on {date}}}',
+      '{outcome, select, TAKE_PART {The chair ruled that you may take part in item {item} of {committee} on {date}} STAY_NO_VOTE {The chair ruled that you may stay for item {item} of {committee} on {date} but not vote} other {The chair ruled that you leave the room for item {item} of {committee} on {date}}}',
   },
   meetingDeclarationsDue: {
     id: 'notificationKinds.meetingDeclarationsDue',
@@ -602,6 +610,42 @@ const kindsWithValues = defineMessages<{
     id: 'notificationKinds.meetingBookNotesShared',
     defaultMessage: '{author} shared notes with you on the board book for {committee} on {date}',
   },
+  voteCancelledByRecusal: {
+    id: 'notificationKinds.voteCancelledByRecusal',
+    defaultMessage:
+      'A vote at the meeting of {committee} on {date} was cancelled: someone who had voted declared an interest. Open the vote again',
+  },
+  voteResult: {
+    id: 'notificationKinds.voteResult',
+    defaultMessage: 'A vote at the meeting of {committee} on {date} has closed. See the result',
+  },
+  ballotRecordedForYou: {
+    id: 'notificationKinds.ballotRecordedForYou',
+    defaultMessage:
+      'The secretary recorded your vote at the meeting of {committee} on {date}. If you did not give it, tell the secretary at once',
+  },
+  voteToCast: {
+    id: 'notificationKinds.voteToCast',
+    defaultMessage: '{committee} asks for your vote on circulation {circulation} by {deadline}',
+  },
+  voteReminder: {
+    id: 'notificationKinds.voteReminder',
+    defaultMessage: 'Reminder: your vote on circulation {circulation} of {committee} closes at {deadline}',
+  },
+  circulationWithdrawn: {
+    id: 'notificationKinds.circulationWithdrawn',
+    defaultMessage: 'Circulation {circulation} of {committee} was withdrawn: no vote on it is needed',
+  },
+  signatureRequested: {
+    id: 'notificationKinds.signatureRequested',
+    defaultMessage:
+      '{document, select, RESOLUTION_EXTRACT {A certified extract} other {The minutes record}} of {committee} on {date} is ready for your signature{role, select, CHAIR { as chair} SECRETARY { as secretary} ISSUER { as its issuer} other {}}',
+  },
+  signatureCompleted: {
+    id: 'notificationKinds.signatureCompleted',
+    defaultMessage:
+      '{document, select, RESOLUTION_EXTRACT {A certified extract} other {The minutes record}} of {committee} on {date} is signed by everyone',
+  },
 })
 
 const kinds = defineMessages({
@@ -614,6 +658,15 @@ const kinds = defineMessages({
 /** The values of the meeting kinds: the committee and the meeting's date (never an item's title, ADR-0030). */
 function meetingValues(params: Record<string, string>): { committee: string; date: string } {
   return { committee: params.committee ?? '', date: params.date ?? '' }
+}
+
+/** The values of the circulation kinds: the committee, the circulation's number and its deadline (never an item, ADR-0076). */
+function circulationValues(params: Record<string, string>): {
+  committee: string
+  circulation: string
+  deadline: string
+} {
+  return { committee: params.committee ?? '', circulation: params.circulation ?? '', deadline: params.deadline ?? '' }
 }
 
 /** The values of the action kinds: the committee and the reference (never the action's title or text, design E07 §2.3). */
@@ -904,6 +957,29 @@ export function notificationText(intl: IntlShape, kind: string, params: Record<s
         ...meetingValues(params),
         revision: params.revision ?? '',
       })
+    case 'VOTE_CANCELLED_BY_RECUSAL':
+      return intl.formatMessage(kindsWithValues.voteCancelledByRecusal, meetingValues(params))
+    case 'VOTE_RESULT':
+      return intl.formatMessage(kindsWithValues.voteResult, meetingValues(params))
+    case 'BALLOT_RECORDED_FOR_YOU':
+      return intl.formatMessage(kindsWithValues.ballotRecordedForYou, meetingValues(params))
+    case 'VOTE_TO_CAST':
+      return intl.formatMessage(kindsWithValues.voteToCast, circulationValues(params))
+    case 'VOTE_REMINDER':
+      return intl.formatMessage(kindsWithValues.voteReminder, circulationValues(params))
+    case 'CIRCULATION_WITHDRAWN':
+      return intl.formatMessage(kindsWithValues.circulationWithdrawn, circulationValues(params))
+    case 'SIGNATURE_REQUESTED':
+      return intl.formatMessage(kindsWithValues.signatureRequested, {
+        ...meetingValues(params),
+        document: params.document ?? '',
+        role: params.role ?? '',
+      })
+    case 'SIGNATURE_COMPLETED':
+      return intl.formatMessage(kindsWithValues.signatureCompleted, {
+        ...meetingValues(params),
+        document: params.document ?? '',
+      })
     case 'PASSWORD_CHANGED':
       return intl.formatMessage(kinds.passwordChanged)
     case 'MFA_RESET':
@@ -1034,6 +1110,7 @@ const mailTemplates = defineMessages({
   },
   BOOK_READY: { id: 'mail.template.bookReady', defaultMessage: 'Board book ready' },
   BOOK_NOTES_SHARED: { id: 'mail.template.bookNotesShared', defaultMessage: 'Notes shared on a board book' },
+  SIGNATURE_REQUESTED: { id: 'mail.template.signatureRequested', defaultMessage: 'Document to sign' },
 })
 
 const templateMessages: Record<string, MessageDescriptor | undefined> = mailTemplates

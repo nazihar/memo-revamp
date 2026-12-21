@@ -114,6 +114,7 @@ const published: ForumTypeVersionResponse = {
   },
   minutes: {
     approval: 'AT_NEXT_MEETING',
+    signing: { minutes: ['CHAIR', 'SECRETARY'], extracts: ['ISSUER'] },
     circulationWorkingDays: 5,
     draftWorkingDays: 10,
     memoResumes: 'AT_MEETING_END',
@@ -140,6 +141,25 @@ const published: ForumTypeVersionResponse = {
     updateRequestWorkingDays: 5,
     definitionKey: 'action-item',
   },
+  voting: {
+    meeting: { threshold: { kind: 'MAJORITY' }, base: 'VOTES_CAST', abstentionsInBase: false, tie: 'NOT_CARRIED' },
+    circular: {
+      threshold: { kind: 'MAJORITY' },
+      base: 'ELIGIBLE_IN_OFFICE',
+      abstentionsInBase: false,
+      tie: 'NOT_CARRIED',
+    },
+    quorumOfVotes: { threshold: { kind: 'MAJORITY' }, minimum: 1 },
+    circularResolutions: true,
+    approvals: true,
+    writtenConsent: false,
+    deadlineDays: 7,
+    maxDeadlineDays: 30,
+    reminderHours: 24,
+    stepUpToVote: true,
+    onBehalf: true,
+    secretBallot: 'NEVER',
+  },
   retention: { years: 10, from: 'MEETING' },
   createdAt: '2026-11-18T08:00:00Z',
 }
@@ -160,6 +180,11 @@ const inReview: ForumTypeVersionResponse = {
     resolutionNumbering: { ...published.minutes.resolutionNumbering, reset: 'FINANCIAL_YEAR' },
   },
   actions: { ...published.actions, staleWorkingDays: 0, dueChange: 'OWNER_WITH_REASON', evidenceRequired: true },
+  voting: {
+    ...published.voting,
+    meeting: { ...published.voting.meeting, tie: 'CHAIR_CASTING' },
+    secretBallot: 'ALLOWED',
+  },
   submittedBy: { id: 'u2', name: 'Admin Two' },
   submittedAt: '2026-11-18T10:20:00Z',
 }
@@ -212,7 +237,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     server.use(...handlers([published]))
     const { container } = renderRoute('/admin/committee-types')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Committee types' }, { timeout: 5000 }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Committee types' }))
     const row = (await screen.findByRole('link', { name: 'Board committee' })).closest('tr')
     const cells = within(row as HTMLElement)
     expect(cells.getByText('BC')).toBeInTheDocument()
@@ -233,7 +258,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
       ),
     )
     renderRoute('/admin/committee-types')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Board types' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Board types' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'New board type' })).toBeInTheDocument()
   })
 
@@ -242,7 +267,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     server.use(...handlers([draft, published]))
     const { container } = renderRoute('/admin/committee-types/t1?version=3', { locale: 'ar' })
 
-    await user.click(await screen.findByRole('tab', { name: 'النصاب' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: 'النصاب' }))
     expect(document.documentElement.dir).toBe('rtl')
     expect(screen.getByText(/^أكثر من نصف الأعضاء الحاليين ذوي حق التصويت/)).toBeInTheDocument()
     await expectNoA11yViolations(container)
@@ -264,7 +289,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     server.use(...handlers([changed, published]))
     renderRoute('/admin/committee-types/t1?version=3')
 
-    await user.click(await screen.findByRole('tab', { name: /Changes/ }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: /Changes/ }))
     expect(screen.getByText('Agenda: the chair agrees it before it is first published')).toBeInTheDocument()
     expect(screen.getByText('Agenda section “Strategy”')).toBeInTheDocument()
     expect(document.body.textContent).toContain('Consent section, members only')
@@ -293,16 +318,14 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     )
     const { router } = renderRoute('/admin/committee-types')
 
-    await user.click(await screen.findByRole('button', { name: 'New committee type' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'New committee type' }))
     const dialog = await screen.findByRole('dialog', { name: 'New committee type' })
     await user.type(within(dialog).getByRole('textbox', { name: /Name/ }), 'Audit and risk')
     await user.type(within(dialog).getByRole('textbox', { name: /Code/ }), 'arc')
     await user.click(await within(dialog).findByRole('radio', { name: 'Board committee' }))
     await user.click(within(dialog).getByRole('button', { name: 'Create draft' }))
 
-    expect(await screen.findByRole('combobox', { name: 'Version' }, { timeout: 5000 })).toHaveTextContent(
-      'Version 1 · Draft',
-    )
+    expect(await screen.findByRole('combobox', { name: 'Version' })).toHaveTextContent('Version 1 · Draft')
     expect(bodies).toEqual([{ name: 'Audit and risk', code: 'ARC', preset: 'BOARD_COMMITTEE' }])
     expect(router.state.location.pathname).toBe('/admin/committee-types/t9')
   }, 20_000)
@@ -319,6 +342,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
       meetings: unknown
       minutes: unknown
       actions: unknown
+      voting: unknown
     }[] = []
     server.use(
       ...handlers([draft, published]),
@@ -330,7 +354,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     )
     const { container } = renderRoute('/admin/committee-types/t1?version=3')
 
-    const name = await screen.findByRole('textbox', { name: /Name/ }, { timeout: 5000 })
+    const name = await screen.findByRole('textbox', { name: /Name/ })
     await user.clear(name)
     await user.type(name, 'Board committees')
     await user.click(screen.getByRole('tab', { name: 'Quorum' }))
@@ -357,6 +381,8 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     expect(bodies[0]?.minutes).toEqual(draft.minutes)
     // And the actions policy (Phase 4 E07) until its tab comes (E07 T10).
     expect(bodies[0]?.actions).toEqual(draft.actions)
+    // And the voting policy (Phase 5 E05) until its tab comes (E05 T8).
+    expect(bodies[0]?.voting).toEqual(draft.voting)
     await expectNoA11yViolations(container)
   }, 20_000)
 
@@ -372,7 +398,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     )
     const { container } = renderRoute('/admin/committee-types/t1?version=3')
 
-    await user.click(await screen.findByRole('tab', { name: 'Terms' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: 'Terms' }))
     const papers = screen.getByRole('group', { name: 'Papers for meetings' })
     const deadline = within(papers).getByRole('spinbutton', { name: /Papers due/ })
     expect(deadline).toHaveValue(5)
@@ -409,7 +435,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     )
     const { container } = renderRoute('/admin/committee-types/t1?version=3')
 
-    await user.click(await screen.findByRole('tab', { name: 'Meetings' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: 'Meetings' }))
     const invitations = screen.getByRole('group', { name: 'Calendar invitations' })
     expect(invitations).toHaveAccessibleDescription(
       'Use a neutral title for committees whose name should not appear in people’s calendars.',
@@ -468,7 +494,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     server.use(...handlers([inReview, published], ['forum.types.approve']))
     renderRoute('/admin/committee-types/t1?version=3')
 
-    await user.click(await screen.findByRole('tab', { name: 'Meetings' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: 'Meetings' }))
     const neutral = screen.getByRole('radio', { name: 'A neutral title' })
     expect(neutral).toBeChecked()
     // The kit's radios are not form elements: they say they are disabled (and refuse a click).
@@ -488,7 +514,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     server.use(...handlers([draft, published], undefined, previews))
     const { container } = renderRoute('/admin/committee-types/t1?version=3')
 
-    await user.click(await screen.findByRole('tab', { name: 'Quorum' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: 'Quorum' }))
     expect(
       screen.getByText(
         'More than half of the voting members in office, and never fewer than 2, including the chair or a vice-chair, with a majority of them independent.',
@@ -537,9 +563,14 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     )
     const { container } = renderRoute('/admin/committee-types/t1?version=3')
 
-    expect(await screen.findByText(/^Submitted by Admin Two/, {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText(/^Submitted by Admin Two/)).toBeInTheDocument()
     expect(screen.getByText('Changes apply to every committee of this type from its next meeting.')).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Changes 8' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Changes 10' })).toHaveAttribute('aria-selected', 'true')
+    // The voting policy (Phase 5 E05 T1) until its tab comes (E05 T8).
+    expect(screen.getByText('Votes in meetings: on a tie')).toBeInTheDocument()
+    expect(screen.getByText('The chair has a casting vote')).toBeInTheDocument()
+    expect(screen.getByText('Secret ballot')).toBeInTheDocument()
+    expect(screen.getByText('Allowed')).toBeInTheDocument()
     expect(screen.getByText('What version 3 changes compared with version 2.')).toBeInTheDocument()
     expect(screen.getByText('Actions: “No recent update” after')).toBeInTheDocument()
     expect(screen.getByText('Off')).toBeInTheDocument()
@@ -636,7 +667,7 @@ describe('the committee type’s Minutes tab (Phase 4 E06 T10, flow AI)', () => 
     )
     const { container } = renderRoute('/admin/committee-types/t1?version=3')
     expect(partsForPath('/admin/committee-types/t1')).toContain('forumMinutes')
-    await user.click(await screen.findByRole('tab', { name: 'Minutes' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: 'Minutes' }))
     expect(
       screen.getByRole('radio', { name: 'At the next meeting (as “Minutes of the previous meeting”)' }),
     ).toBeChecked()
@@ -667,7 +698,7 @@ describe('the committee type’s Minutes tab (Phase 4 E06 T10, flow AI)', () => 
     expect(await screen.findAllByText('Meeting number')).toHaveLength(2)
     expect(screen.getByText('Save your other changes before uploading.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save' }))
-    await screen.findByText('Done.', {}, { timeout: 5000 }).catch(() => undefined)
+    await screen.findByText('Done.').catch(() => undefined)
     expect(saved[0]).toMatchObject({
       minutes: {
         approval: 'BY_CIRCULATION',
@@ -711,7 +742,7 @@ describe('the preview on every version (E09-b, redesign E11 T6)', () => {
       http.get(`${API_ORIGIN}/api/v1/files/f7/versions/fv7/renditions`, () => HttpResponse.json({ preview: 'PDF' })),
     )
     const { container } = renderRoute('/admin/committee-types/t1')
-    await user.click(await screen.findByRole('tab', { name: 'Minutes' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: 'Minutes' }))
     await user.click(await screen.findByRole('button', { name: 'Preview with a sample meeting' }))
     const viewer = await screen.findByRole('dialog', { name: 'The minutes template with a sample meeting' })
     expect(
@@ -739,10 +770,7 @@ describe('committee types on the admin kit (redesign E09 T12)', () => {
     )
     const { container } = renderRoute('/admin/committee-types')
 
-    expect(await screen.findByRole('tab', { name: 'All 3' }, { timeout: 5000 })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
+    expect(await screen.findByRole('tab', { name: 'All 3' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText(/^3 committee types\. Every change is reviewed/)).toBeInTheDocument()
     await user.click(screen.getByRole('tab', { name: 'Switched off 1' }))
     expect(screen.getByRole('link', { name: 'Board' })).toBeInTheDocument()
@@ -781,8 +809,8 @@ describe('committee types on the admin kit (redesign E09 T12)', () => {
     server.use(...handlers([published]))
     renderRoute('/admin/committee-types/t1')
 
-    expect(await screen.findByRole('link', { name: 'Back to Committee types' }, { timeout: 5000 })).toBeInTheDocument()
-    await user.click(await screen.findByRole('button', { name: 'Switch off' }, { timeout: 5000 }))
+    expect(await screen.findByRole('link', { name: 'Back to Committee types' })).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Switch off' }))
     expect(await screen.findByRole('dialog', { name: 'Switch off Board committee?' })).toHaveTextContent(
       'New committees cannot use this type. Those that do keep working.',
     )
@@ -802,9 +830,7 @@ describe('committee types on the admin kit (redesign E09 T12)', () => {
     )
     const { container } = renderRoute('/admin/committee-types/t1')
 
-    expect(await screen.findByRole('combobox', { name: 'Version' }, { timeout: 5000 })).toHaveTextContent(
-      'Version 2 · Published',
-    )
+    expect(await screen.findByRole('combobox', { name: 'Version' })).toHaveTextContent('Version 2 · Published')
     // Greyed, not hidden: the fields are disabled in a read-only fieldset; add and remove are gone.
     const name = screen.getByRole('textbox', { name: /Name/ })
     expect(name).toBeDisabled()
@@ -868,7 +894,7 @@ describe('committee types on the admin kit (redesign E09 T12)', () => {
     )
     renderRoute('/admin/committee-types/t1?version=3')
 
-    const name = await screen.findByRole('textbox', { name: /Name/ }, { timeout: 5000 })
+    const name = await screen.findByRole('textbox', { name: /Name/ })
     await user.type(name, ' 2')
     await user.click(screen.getByRole('button', { name: 'Save' }))
     const alert = await screen.findByText('Fix these before saving:')
@@ -900,7 +926,7 @@ describe('committee types on the admin kit (redesign E09 T12)', () => {
     )
     renderRoute('/admin/committee-types/t1?version=3')
 
-    await user.click(await screen.findByRole('tab', { name: 'Terms' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: 'Terms' }))
     const deadline = screen.getByRole('spinbutton', { name: /Papers due/ })
     expect(deadline).not.toHaveAttribute('min')
     await user.clear(deadline)
@@ -981,7 +1007,7 @@ describe('who a draft affects, the Committees column and Used by (redesign E11 T
     server.use(...handlers([published]))
     renderRoute('/admin/committee-types')
 
-    const row = (await screen.findByRole('link', { name: 'Board committee' }, { timeout: 5000 })).closest('tr')!
+    const row = (await screen.findByRole('link', { name: 'Board committee' })).closest('tr')!
     const headers = screen.getAllByRole('columnheader').map((h) => h.textContent)
     const column = headers.indexOf('Committees')
     expect(column).toBeGreaterThan(0)
@@ -1000,11 +1026,7 @@ describe('who a draft affects, the Committees column and Used by (redesign E11 T
     )
     const { container } = renderRoute('/admin/committee-types/t1?version=3')
 
-    const line = await screen.findByText(
-      'Impact: 3 committees from their next meeting · 1 warning',
-      {},
-      { timeout: 5000 },
-    )
+    const line = await screen.findByText('Impact: 3 committees from their next meeting · 1 warning')
     expect(asked).toEqual(['t1/3'])
     expect(
       screen.getByText(
@@ -1067,7 +1089,7 @@ describe('who a draft affects, the Committees column and Used by (redesign E11 T
     )
     const { container } = renderRoute('/admin/committee-types/t1?version=3', { locale: 'ar' })
 
-    const section = await screen.findByRole('region', { name: 'من يتأثر بهذا' }, { timeout: 5000 })
+    const section = await screen.findByRole('region', { name: 'من يتأثر بهذا' })
     expect(await within(section).findByText(/^تستخدم هذا النوع/)).toBeInTheDocument()
     expect(within(section).queryByRole('table')).not.toBeInTheDocument()
     expect(screen.getByText(/^الأثر:/)).toBeInTheDocument()
@@ -1091,9 +1113,7 @@ describe('who a draft affects, the Committees column and Used by (redesign E11 T
     )
     renderRoute('/admin/committee-types/t1')
 
-    expect(
-      await screen.findByText('Used by 1 committee: Board Risk Committee.', {}, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Used by 1 committee: Board Risk Committee.')).toBeInTheDocument()
     expect(screen.queryByText(/^Impact:/)).not.toBeInTheDocument()
     expect(screen.queryByText(/^Changes apply to every committee/)).not.toBeInTheDocument()
     expect(asked).toEqual([])

@@ -6,6 +6,7 @@ import com.memo.common.concurrency.ConcurrentModificationException
 import com.memo.common.id.IdGenerator
 import com.memo.common.web.FieldProblem
 import com.memo.common.web.PreconditionRequiredException
+import com.memo.common.web.refuseIf
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumPolicies
 import com.memo.forum.ForumStatus
@@ -14,12 +15,16 @@ import com.memo.forum.OutcomeKind
 import com.memo.meeting.AgendaItemKind
 import com.memo.meeting.AgendaItemRef
 import com.memo.meeting.MeetingAttendance
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.MeetingView
 import com.memo.meeting.MeetingViewers
 import com.memo.meeting.Meetings
 import com.memo.meeting.QuorumSnapshot
 import com.memo.meeting.QuorumSnapshots
+import com.memo.minutes.NoOpenVotes
+import com.memo.minutes.OpenVotes
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.stereotype.Service
 import java.time.Clock
 import java.time.Instant
@@ -62,6 +67,7 @@ class DecisionRecorder(
     private val previous: PreviousMinutes,
     private val ids: IdGenerator,
     private val clock: Clock,
+    private val openVotes: ObjectProvider<OpenVotes>,
 ) {
     /** Records or corrects the decision on [itemId]; [version] is the decision's (If-Match), required once it exists. */
     fun record(
@@ -77,10 +83,14 @@ class DecisionRecorder(
             if (version == null) throw PreconditionRequiredException()
             if (version != existing.version) throw ConcurrentModificationException("decision ${existing.id}", version)
         }
+        // Phase 5 E05: a decision written by a vote keeps its result (409 `VOTE_RESULT`); ELECTRONIC is never recorded by hand.
+        val locked = VoteDecisionRules.locked(current?.entry, input)
         // E03's lock order: the decision row, the submission's, then the meeting's (here, so its status is current: a meeting
         // marked as held meanwhile numbers and releases this decision at once; the snapshot takes the same lock).
         release.lockSubmissions(listOfNotNull(scene.submissionId))
         val status = meetings.locked(meetingId)?.status ?: scene.view.meeting.status
+        // E05: read under the meeting row, which opening a vote takes first: a vote opened meanwhile is seen, or waits.
+        requireNoOpenVote(listOf(itemId))
         val sendBack = DecisionRules.window(status, stages.stage(meetingId), existing, input.returnMinutesToDraft)
         val now = clock.instant().truncatedTo(ChronoUnit.MICROS)
         val (content, contentProblems) = DecisionChecks.content(input, scene.outcomes, scene.view.meeting.date())
@@ -97,7 +107,8 @@ class DecisionRecorder(
         val checked = checkNotNull(content)
         DecisionRules.released(existing, current?.entry, checked.outcome.kind)
         val snapshot = snapshot(scene, current, input, checkNotNull(decidedAt))
-        requireNoProblems(DecisionRules.people(checked, snapshot.inputs) + ratifies(scene, input, snapshot, existing?.id))
+        val people = if (locked) emptyList() else DecisionRules.people(checked, snapshot.inputs)
+        requireNoProblems(people + ratifies(scene, input, snapshot, existing?.id))
         val entry =
             entry(
                 decisionId = existing?.id ?: ids.next(),
@@ -111,7 +122,7 @@ class DecisionRecorder(
                 ratifiesDecisionId = input.ratifiesDecisionId,
                 // A "Minutes of the previous meeting" item approving: the minutes linked to it (T6).
                 approvesMinutesIds = previous.approvedBy(meetingId, scene.item, checked.outcome.kind),
-            )
+            ).let { VoteDecisionRules.carry(it, current?.entry) }
         write(scene, existing, entry)
         if (sendBack) stages.returnToDraft(meetingId, itemId)
         val recorded = checkNotNull(reads.current(itemId))
@@ -130,6 +141,8 @@ class DecisionRecorder(
         if (!view.manages) throw ForbiddenException(Permission.FORUMS_MANAGE)
         val item = view.agenda.item(itemId)?.takeIf { view.lines.containsKey(it.id) } ?: throw MinutesNotFoundException("item")
         requireFree(view, item)
+        // Phase 5 E05 T7: a circulation's items are decided by their votes alone, never by hand.
+        refuseIf(view.meeting.kind == MeetingKind.CIRCULATION, "CIRCULATION") { "A circulation's items are decided by their votes." }
         return DecisionScene(view, item, outcomes(view))
     }
 
@@ -148,6 +161,13 @@ class DecisionRecorder(
             throw ForbiddenException(null, "RECUSED", "You declared an interest in this item: another officer records its decision.")
         }
         if (!view.seesItem(item.id)) throw MinutesNotFoundException("item")
+    }
+
+    /** E05: an item whose electronic vote is open is decided by the vote, not by hand (409 `VOTE_OPEN`). */
+    fun requireNoOpenVote(itemIds: Collection<UUID>) {
+        refuseIf(openVotes.getIfAvailable { NoOpenVotes }.openOn(itemIds).isNotEmpty(), "VOTE_OPEN") {
+            "A vote on this item is open: it records the decision when it closes, or cancel it first."
+        }
     }
 
     /** When [itemId] was last started ("Now: item n", design E05 §1.6); null when it never was. */
@@ -173,7 +193,7 @@ class DecisionRecorder(
     ): QuorumSnapshot {
         val keep =
             current != null && !input.recheckQuorum && input.overrideReason == null && decidedAt == current.entry.decidedAt
-        val kept = if (keep) snapshots.find(checkNotNull(current).entry.snapshotId) else null
+        val kept = if (keep) checkNotNull(current).entry.snapshotId?.let(snapshots::find) else null
         return kept ?: snapshots.take(scene.meetingId, scene.item.id, decidedAt, input.overrideReason)
     }
 
@@ -226,7 +246,7 @@ class DecisionRecorder(
         return ours && target.entry.ratificationRequired && others.isEmpty()
     }
 
-    private fun write(
+    fun write(
         scene: DecisionScene,
         existing: DecisionRow?,
         entry: EntryRow,
@@ -261,11 +281,12 @@ class DecisionRecorder(
             decisionId: UUID,
             seq: Int,
             content: DecisionContent,
-            snapshot: QuorumSnapshot,
+            snapshot: QuorumSnapshot?,
             decidedAt: Instant,
             reason: String?,
             at: Instant,
             consentBatchId: UUID? = null,
+            recordedBy: UUID? = actorOrNull(),
         ) = EntryRow(
             decisionId = decisionId,
             seq = seq,
@@ -284,15 +305,15 @@ class DecisionRecorder(
             votesAbstain = content.votesAbstain,
             dissent = content.dissent,
             abstentions = content.abstentions,
-            tookNoPart = DecisionRules.tookNoPart(snapshot.inputs),
-            snapshotId = snapshot.id,
-            ratificationRequired = snapshot.ratificationRequired,
+            tookNoPart = snapshot?.let { DecisionRules.tookNoPart(it.inputs) }.orEmpty(),
+            snapshotId = snapshot?.id,
+            ratificationRequired = snapshot?.ratificationRequired == true,
             ratifiesDecisionId = null,
             decidedAt = decidedAt,
             consentBatchId = consentBatchId,
             correction = seq > 1,
             reason = reason,
-            recordedBy = checkNotNull(actorOrNull()) { "a decision is recorded by a signed-in user" },
+            recordedBy = checkNotNull(recordedBy) { "a decision is recorded by a signed-in user, or for one" },
             recordedAt = at,
         )
     }

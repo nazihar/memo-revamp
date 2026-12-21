@@ -160,8 +160,7 @@ function handlers(
   ]
 }
 
-const heading = () =>
-  screen.findByRole('heading', { level: 1, name: 'Credit line renewal for Meghna Agro' }, { timeout: 5000 })
+const heading = () => screen.findByRole('heading', { level: 1, name: 'Credit line renewal for Meghna Agro' })
 
 function region(name: string) {
   return screen.getByRole('region', { name })

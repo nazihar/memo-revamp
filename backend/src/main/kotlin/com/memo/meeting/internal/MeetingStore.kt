@@ -4,6 +4,7 @@ import com.memo.common.tenant.TenantDsl
 import com.memo.jooq.tables.records.MeetingRecord
 import com.memo.jooq.tables.references.MEETING
 import com.memo.jooq.tables.references.MEETING_AUDIENCE
+import com.memo.meeting.CirculationForm
 import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingMode
 import com.memo.meeting.MeetingStatus
@@ -41,6 +42,8 @@ data class MeetingRow(
     val createdBy: UUID?,
     val createdAt: Instant,
     val version: Long,
+    /** A circulation's form (Phase 5 E05); null for a meeting. */
+    val form: CirculationForm? = null,
 ) {
     /** The meeting's date: the day it starts, in its zone (the roster and the paper deadline are on this day). */
     val date: LocalDate get() = startsAt.atZone(zone).toLocalDate()
@@ -119,6 +122,8 @@ class MeetingStore(
                     MEETING.STARTS_AT.ge(utc(from)),
                     MEETING.STARTS_AT.lt(utc(to)),
                     MEETING.STATUS.`in`(HELD.map { it.name }),
+                    // A circulation is no meeting attended (Phase 5 E05): analytics leave it out.
+                    MEETING.KIND.ne(MeetingKind.CIRCULATION.name),
                 ).orderBy(MEETING.STARTS_AT, MEETING.ID)
                 .fetch { it.row() }
         }
@@ -201,6 +206,7 @@ class MeetingStore(
             MEETING.JOIN_DETAILS to row.joinDetails,
             MEETING.CLASSIFICATION_ID to row.classificationId,
             MEETING.STATUS_REASON to row.statusReason,
+            MEETING.FORM to row.form?.name,
         )
 
     companion object {
@@ -322,4 +328,5 @@ internal fun MeetingRecord.row() =
         createdBy = createdBy,
         createdAt = createdAt.toInstant(),
         version = version ?: 0,
+        form = form?.let(CirculationForm::valueOf),
     )

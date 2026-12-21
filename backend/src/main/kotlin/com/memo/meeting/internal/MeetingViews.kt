@@ -4,6 +4,7 @@ import com.memo.common.web.Cursors
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumRef
 import com.memo.identity.UserSummaries
+import com.memo.meeting.CirculationForm
 import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingMinutesSummaries
 import com.memo.meeting.MeetingMinutesSummary
@@ -66,6 +67,19 @@ data class MeetingResponse(
     val rsvp: MeetingRsvpResponse? = null,
     /** The invitation's state, for the officers only (design E05 §3); null for others and before scheduling. */
     val invitation: MeetingInvitationSummaryResponse? = null,
+    /** A circulation's form (Phase 5 E05); null for a meeting. A circulation runs from [startsAt] to its deadline, [endsAt]. */
+    val form: CirculationForm? = null,
+    /**
+     * What sending a circulation out warns about, per item (Phase 5 E05): `FEW_VOTERS` for a secret ballot fewer than three
+     * may vote on (its counts may tell each choice). Null on every other answer.
+     */
+    val warnings: List<ItemWarningResponse>? = null,
+)
+
+/** A warning on one item of the meeting: its [code] (`FEW_VOTERS`). */
+data class ItemWarningResponse(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val itemId: UUID,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val code: String,
 )
 
 /** When a meeting's invitations went out, for its officers (flow W1: "Invitations sent 12 Nov · last update 3 Dec"). */
@@ -109,6 +123,8 @@ data class MeetingSummaryResponse(
     val rsvp: MeetingRsvpResponse? = null,
     /** "My meetings" only: the meeting's minutes and what the viewer has to do with them (design E06 §3); null without minutes. */
     val minutes: MeetingMinutesSummary? = null,
+    /** A circulation's form (Phase 5 E05); null for a meeting. */
+    val form: CirculationForm? = null,
 )
 
 data class MeetingPageResponse(
@@ -176,6 +192,7 @@ class MeetingReads(
             version = meeting.version,
             rsvp = replies.summaries(listOf(meeting))[meeting.id],
             invitation = if (relation == MeetingRelation.OFFICER) invitations.summary(meeting.id) else null,
+            form = meeting.form,
         )
     }
 
@@ -257,6 +274,7 @@ class MeetingReads(
                     status = meeting.status,
                     relation = relation,
                     rsvp = rsvps[meeting.id],
+                    form = meeting.form,
                 )
             }
         }

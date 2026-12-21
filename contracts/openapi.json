@@ -1804,6 +1804,32 @@
         "required" : [ "committees", "from", "to" ],
         "type" : "object"
       },
+      "AnchorView" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "TEST", "CUSTOMER" ],
+            "type" : "string"
+          },
+          "notAfter" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "root" : {
+            "type" : "boolean"
+          },
+          "sha256" : {
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "AnnotatedCopyResponse" : {
         "description" : "One's own current copy with one's notes in it as PDF annotations (E04 T4), prepared in the background and kept only until downloaded or for an hour: NONE before any, PREPARING, READY to download until expiresAt, FAILED (prepare it again), DELETED once downloaded or after its hour",
         "properties" : {
@@ -2991,6 +3017,38 @@
         "required" : [ "itemId", "title" ],
         "type" : "object"
       },
+      "BallotRequest" : {
+        "properties" : {
+          "choice" : {
+            "enum" : [ "FOR", "AGAINST", "ABSTAIN" ],
+            "type" : "string"
+          },
+          "pad" : {
+            "description" : "Padding, never stored, so that every ballot body has the same length. On a secret ballot the choice's name and the pad are 16 characters together (FOR with 13, AGAINST or ABSTAIN with 9), else 422 `pad` `SHAPE`; otherwise ignored.",
+            "maxLength" : 16,
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "choice" ],
+        "type" : "object"
+      },
+      "BallotResponse" : {
+        "properties" : {
+          "cast" : {
+            "type" : "boolean"
+          },
+          "castAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "choice" : {
+            "enum" : [ "FOR", "AGAINST", "ABSTAIN" ],
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "cast", "castAt" ],
+        "type" : "object"
+      },
       "BookAsResponse" : {
         "description" : "Someone's board book now (the officers' preview \"as\", design E01 §4)",
         "properties" : {
@@ -3734,6 +3792,25 @@
         },
         "type" : "object"
       },
+      "CancelSignatureRequest" : {
+        "properties" : {
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
+      },
+      "CastingRequest" : {
+        "properties" : {
+          "choice" : {
+            "enum" : [ "FOR", "AGAINST", "ABSTAIN" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "choice" ],
+        "type" : "object"
+      },
       "CatalogueAttribute" : {
         "properties" : {
           "name" : {
@@ -3954,6 +4031,15 @@
           }
         },
         "required" : [ "flags", "id", "removed", "title" ],
+        "type" : "object"
+      },
+      "CirculateRequest" : {
+        "properties" : {
+          "deadline" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          }
+        },
         "type" : "object"
       },
       "ClassificationLevel" : {
@@ -4900,7 +4986,7 @@
           },
           "snapshotId" : {
             "format" : "uuid",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "text" : {
             "type" : [ "string", "null" ]
@@ -4919,7 +5005,7 @@
             "$ref" : "#/components/schemas/DecisionVoteResponse"
           }
         },
-        "required" : [ "abstentions", "conditions", "correction", "decidedAt", "dissent", "outcome", "outcomeLabel", "ratificationRequired", "recordedAt", "recordedBy", "resolution", "seq", "snapshotId", "tookNoPart", "vote" ],
+        "required" : [ "abstentions", "conditions", "correction", "decidedAt", "dissent", "outcome", "outcomeLabel", "ratificationRequired", "recordedAt", "recordedBy", "resolution", "seq", "tookNoPart", "vote" ],
         "type" : "object"
       },
       "DecisionExportRequest" : {
@@ -5128,7 +5214,7 @@
             "type" : [ "string", "null" ]
           },
           "voteMode" : {
-            "enum" : [ "CONSENSUS", "VOTE" ],
+            "enum" : [ "CONSENSUS", "VOTE", "ELECTRONIC" ],
             "type" : "string"
           },
           "votesAbstain" : {
@@ -5506,9 +5592,20 @@
       },
       "DecisionVoteResponse" : {
         "properties" : {
+          "casting" : {
+            "enum" : [ "FOR", "AGAINST" ],
+            "type" : [ "string", "null" ]
+          },
           "mode" : {
-            "enum" : [ "CONSENSUS", "VOTE" ],
+            "enum" : [ "CONSENSUS", "VOTE", "ELECTRONIC" ],
             "type" : "string"
+          },
+          "secretBallot" : {
+            "type" : "boolean"
+          },
+          "voteId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
           },
           "votesAbstain" : {
             "format" : "int32",
@@ -5523,7 +5620,7 @@
             "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "mode" ],
+        "required" : [ "mode", "secretBallot" ],
         "type" : "object"
       },
       "DeclarationLineResponse" : {
@@ -5533,11 +5630,11 @@
             "type" : "string"
           },
           "intent" : {
-            "enum" : [ "LEAVE", "ASK_CHAIR" ],
+            "enum" : [ "LEAVE", "ASK_CHAIR", "STAY_NO_VOTE" ],
             "type" : "string"
           },
           "state" : {
-            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "WITHDRAWN" ],
+            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "NOT_VOTING", "WITHDRAWN" ],
             "type" : "string"
           },
           "user" : {
@@ -5593,7 +5690,7 @@
             "type" : "string"
           },
           "intent" : {
-            "enum" : [ "LEAVE", "ASK_CHAIR" ],
+            "enum" : [ "LEAVE", "ASK_CHAIR", "STAY_NO_VOTE" ],
             "type" : "string"
           },
           "itemId" : {
@@ -5643,7 +5740,7 @@
             "type" : "string"
           },
           "state" : {
-            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "WITHDRAWN" ],
+            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "NOT_VOTING", "WITHDRAWN" ],
             "type" : "string"
           },
           "user" : {
@@ -5679,7 +5776,7 @@
             "type" : [ "string", "null" ]
           },
           "intent" : {
-            "enum" : [ "LEAVE", "ASK_CHAIR" ],
+            "enum" : [ "LEAVE", "ASK_CHAIR", "STAY_NO_VOTE" ],
             "type" : "string"
           },
           "nature" : {
@@ -5719,7 +5816,7 @@
             "type" : "string"
           },
           "intent" : {
-            "enum" : [ "LEAVE", "ASK_CHAIR" ],
+            "enum" : [ "LEAVE", "ASK_CHAIR", "STAY_NO_VOTE" ],
             "type" : "string"
           },
           "itemId" : {
@@ -5762,7 +5859,7 @@
             "type" : "string"
           },
           "state" : {
-            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "WITHDRAWN" ],
+            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "NOT_VOTING", "WITHDRAWN" ],
             "type" : "string"
           },
           "user" : {
@@ -6608,6 +6705,20 @@
         "required" : [ "id", "mediaType", "name", "sizeBytes" ],
         "type" : "object"
       },
+      "ExcludedResponse" : {
+        "properties" : {
+          "reason" : {
+            "enum" : [ "RECUSED", "NOT_VOTING", "NOT_PRESENT", "STEPPED_OUT", "NON_VOTING_SEAT", "NO_SEAT", "SEAT_TAKEN" ],
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason", "userId" ],
+        "type" : "object"
+      },
       "FacetView" : {
         "properties" : {
           "count" : {
@@ -7204,6 +7315,9 @@
           },
           "termPolicy" : {
             "$ref" : "#/components/schemas/TermPolicy"
+          },
+          "voting" : {
+            "$ref" : "#/components/schemas/VotingPolicy"
           }
         },
         "type" : "object"
@@ -7311,9 +7425,12 @@
           },
           "termPolicy" : {
             "$ref" : "#/components/schemas/TermPolicy"
+          },
+          "voting" : {
+            "$ref" : "#/components/schemas/VotingPolicy"
           }
         },
-        "required" : [ "actions", "agenda", "createdAt", "meetings", "memberAttributes", "minutes", "name", "number", "outcomes", "quorum", "revision", "state", "submissionPolicy", "termPolicy" ],
+        "required" : [ "actions", "agenda", "createdAt", "meetings", "memberAttributes", "minutes", "name", "number", "outcomes", "quorum", "revision", "state", "submissionPolicy", "termPolicy", "voting" ],
         "type" : "object"
       },
       "FoundInView" : {
@@ -8458,7 +8575,7 @@
       "IntentRequest" : {
         "properties" : {
           "intent" : {
-            "enum" : [ "LEAVE", "ASK_CHAIR" ],
+            "enum" : [ "LEAVE", "ASK_CHAIR", "STAY_NO_VOTE" ],
             "type" : "string"
           }
         },
@@ -8823,6 +8940,19 @@
         "required" : [ "itemId", "seq", "text" ],
         "type" : "object"
       },
+      "ItemProgressByResponse" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "role" : {
+            "enum" : [ "SECRETARY", "MANAGER", "CHAIR", "VICE_CHAIR" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "role" ],
+        "type" : "object"
+      },
       "ItemProgressRequest" : {
         "properties" : {
           "itemId" : {
@@ -8834,16 +8964,40 @@
       },
       "ItemProgressResponse" : {
         "properties" : {
+          "by" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ItemProgressByResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "itemId" : {
             "format" : "uuid",
             "type" : "string"
+          },
+          "seq" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "startedAt" : {
             "format" : "date-time",
             "type" : "string"
           }
         },
-        "required" : [ "itemId", "startedAt" ],
+        "required" : [ "itemId", "seq", "startedAt" ],
+        "type" : "object"
+      },
+      "ItemWarningResponse" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "itemId" ],
         "type" : "object"
       },
       "JsonNode" : {
@@ -9650,7 +9804,7 @@
             "type" : [ "string", "null" ]
           },
           "kind" : {
-            "enum" : [ "ORDINARY", "SPECIAL" ],
+            "enum" : [ "ORDINARY", "SPECIAL", "CIRCULATION" ],
             "type" : "string"
           },
           "location" : {
@@ -9801,9 +9955,17 @@
             "format" : "uuid",
             "type" : [ "string", "null" ]
           },
+          "deadline" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "endsAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
+          },
+          "form" : {
+            "enum" : [ "CIRCULAR_RESOLUTION", "APPROVAL", "WRITTEN_CONSENT" ],
+            "type" : [ "string", "null" ]
           },
           "joinDetails" : {
             "type" : [ "string", "null" ]
@@ -9812,7 +9974,7 @@
             "type" : [ "string", "null" ]
           },
           "kind" : {
-            "enum" : [ "ORDINARY", "SPECIAL" ],
+            "enum" : [ "ORDINARY", "SPECIAL", "CIRCULATION" ],
             "type" : "string"
           },
           "location" : {
@@ -9820,11 +9982,11 @@
           },
           "mode" : {
             "enum" : [ "IN_PERSON", "ONLINE", "HYBRID" ],
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "startsAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "timeZone" : {
             "type" : [ "string", "null" ]
@@ -9847,6 +10009,10 @@
           "endsAt" : {
             "format" : "date-time",
             "type" : "string"
+          },
+          "form" : {
+            "enum" : [ "CIRCULAR_RESOLUTION", "APPROVAL", "WRITTEN_CONSENT" ],
+            "type" : [ "string", "null" ]
           },
           "forumCode" : {
             "type" : "string"
@@ -9882,7 +10048,7 @@
             "type" : [ "string", "null" ]
           },
           "kind" : {
-            "enum" : [ "ORDINARY", "SPECIAL" ],
+            "enum" : [ "ORDINARY", "SPECIAL", "CIRCULATION" ],
             "type" : "string"
           },
           "label" : {
@@ -9942,6 +10108,12 @@
           "version" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "warnings" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ItemWarningResponse"
+            },
+            "type" : [ "array", "null" ]
           }
         },
         "required" : [ "canManage", "classificationId", "endsAt", "forumCode", "forumId", "forumName", "guests", "id", "kind", "localEndsAt", "localStartsAt", "mode", "relation", "startsAt", "status", "timeZone", "typeVersion", "version" ],
@@ -9984,6 +10156,10 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "form" : {
+            "enum" : [ "CIRCULAR_RESOLUTION", "APPROVAL", "WRITTEN_CONSENT" ],
+            "type" : [ "string", "null" ]
+          },
           "forumCode" : {
             "type" : "string"
           },
@@ -10002,7 +10178,7 @@
             "type" : [ "string", "null" ]
           },
           "kind" : {
-            "enum" : [ "ORDINARY", "SPECIAL" ],
+            "enum" : [ "ORDINARY", "SPECIAL", "CIRCULATION" ],
             "type" : "string"
           },
           "label" : {
@@ -10061,6 +10237,48 @@
           }
         },
         "required" : [ "endsAt", "forumCode", "forumId", "forumName", "id", "kind", "localEndsAt", "localStartsAt", "mode", "relation", "startsAt", "status", "timeZone" ],
+        "type" : "object"
+      },
+      "MeetingVoteLine" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "result" : {
+            "enum" : [ "CARRIED", "NOT_CARRIED", "NO_QUORUM" ],
+            "type" : [ "string", "null" ]
+          },
+          "state" : {
+            "enum" : [ "PREPARED", "OPEN", "AWAITING_CASTING_VOTE", "CLOSED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "voted" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "id", "itemId", "state", "version" ],
+        "type" : "object"
+      },
+      "MeetingVotesResponse" : {
+        "properties" : {
+          "votes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MeetingVoteLine"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "votes" ],
         "type" : "object"
       },
       "MemberAgendaResponse" : {
@@ -11983,12 +12201,15 @@
           "resolutionNumbering" : {
             "$ref" : "#/components/schemas/ResolutionNumbering"
           },
+          "signing" : {
+            "$ref" : "#/components/schemas/SigningPolicy"
+          },
           "templateFileId" : {
             "format" : "uuid",
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "approval", "circulationWorkingDays", "draftWorkingDays", "memoResumes", "resolutionNumbering" ],
+        "required" : [ "approval", "circulationWorkingDays", "draftWorkingDays", "memoResumes", "resolutionNumbering", "signing" ],
         "type" : "object"
       },
       "MinutesReasonRequest" : {
@@ -12060,6 +12281,13 @@
               "type" : "null"
             } ]
           },
+          "fullRecordSigned" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
           "redacted" : {
             "items" : {
               "$ref" : "#/components/schemas/MinutesRedactedItem"
@@ -12074,7 +12302,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "approvalId", "createdAt", "current", "failed", "redacted", "state", "version" ],
+        "required" : [ "approvalId", "createdAt", "current", "failed", "fullRecordSigned", "id", "redacted", "state", "version" ],
         "type" : "object"
       },
       "MinutesRedactedItem" : {
@@ -12664,6 +12892,32 @@
         "required" : [ "counts", "items", "keys", "markedDone", "parts", "tab", "total" ],
         "type" : "object"
       },
+      "MyBallotResponse" : {
+        "properties" : {
+          "castAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "choice" : {
+            "enum" : [ "FOR", "AGAINST", "ABSTAIN" ],
+            "type" : [ "string", "null" ]
+          },
+          "forUserId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "how" : {
+            "enum" : [ "IN_APP", "SHOW_OF_HANDS", "PHONE", "EMAIL", "PAPER" ],
+            "type" : "string"
+          },
+          "recordedBy" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "castAt", "how" ],
+        "type" : "object"
+      },
       "MyBookPolicyResponse" : {
         "description" : "The meeting's book policy (E03 design §1.1): what members may do with their copy, and the viewer's idle limit",
         "properties" : {
@@ -13060,6 +13314,158 @@
           }
         },
         "required" : [ "current", "id", "lastActiveAt" ],
+        "type" : "object"
+      },
+      "MySignatureItem" : {
+        "properties" : {
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "openedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "requestId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "role" : {
+            "enum" : [ "CHAIR", "SECRETARY", "ISSUER" ],
+            "type" : "string"
+          },
+          "slotId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "subject" : {
+            "$ref" : "#/components/schemas/SignatureSubjectView"
+          }
+        },
+        "required" : [ "meetingId", "openedAt", "requestId", "role", "slotId", "subject" ],
+        "type" : "object"
+      },
+      "MySignatureView" : {
+        "properties" : {
+          "canSign" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "slotId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "canSign" ],
+        "type" : "object"
+      },
+      "MySignaturesPage" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MySignatureItem"
+            },
+            "type" : "array"
+          },
+          "nextCursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "MySigningCertificateView" : {
+        "properties" : {
+          "issuer" : {
+            "type" : "string"
+          },
+          "notAfter" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "notBefore" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "serial" : {
+            "type" : "string"
+          },
+          "sha256" : {
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "test" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "issuer", "notAfter", "notBefore", "serial", "sha256", "subject", "test" ],
+        "type" : "object"
+      },
+      "MyVoteLine" : {
+        "properties" : {
+          "deadlineAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "form" : {
+            "enum" : [ "MOTION", "CIRCULAR_RESOLUTION", "APPROVAL", "WRITTEN_CONSENT" ],
+            "type" : "string"
+          },
+          "forumId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "MEETING", "CIRCULATION" ],
+            "type" : "string"
+          },
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "openedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "voteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "form", "forumId", "itemId", "kind", "meetingId", "openedAt", "voteId" ],
+        "type" : "object"
+      },
+      "MyVotesResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MyVoteLine"
+            },
+            "type" : "array"
+          },
+          "nextCursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "NameSignerRequest" : {
+        "properties" : {
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "userId" ],
         "type" : "object"
       },
       "Named" : {
@@ -13572,6 +13978,27 @@
         "required" : [ "numbering", "typeCode" ],
         "type" : "object"
       },
+      "OnBehalfRequest" : {
+        "properties" : {
+          "choice" : {
+            "enum" : [ "FOR", "AGAINST", "ABSTAIN" ],
+            "type" : "string"
+          },
+          "how" : {
+            "enum" : [ "IN_APP", "SHOW_OF_HANDS", "PHONE", "EMAIL", "PAPER" ],
+            "type" : "string"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "choice", "how", "userId" ],
+        "type" : "object"
+      },
       "OpenEditorRequest" : {
         "properties" : {
           "language" : {
@@ -13599,6 +14026,20 @@
           }
         },
         "required" : [ "config", "scriptUrl", "sessionId" ],
+        "type" : "object"
+      },
+      "OpenSignatureRequest" : {
+        "properties" : {
+          "subjectId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "subjectKind" : {
+            "enum" : [ "MINUTES_RECORD", "RESOLUTION_EXTRACT" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "subjectId", "subjectKind" ],
         "type" : "object"
       },
       "OrgAssignment" : {
@@ -14123,6 +14564,83 @@
           }
         },
         "required" : [ "meetings", "onTime", "withDeadline" ],
+        "type" : "object"
+      },
+      "PassResult" : {
+        "properties" : {
+          "base" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "carried" : {
+            "type" : "boolean"
+          },
+          "needed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "outcome" : {
+            "enum" : [ "CARRIED", "NOT_CARRIED", "NO_QUORUM" ],
+            "type" : "string"
+          },
+          "quorumOfVotes" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "reasons" : {
+            "items" : {
+              "enum" : [ "NO_BASE", "BELOW_NEEDED", "TIE", "NO_QUORUM_OF_VOTES", "NOT_UNANIMOUS", "NOT_QUORATE" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "tie" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "base", "needed", "outcome", "reasons", "tie" ],
+        "type" : "object"
+      },
+      "PassRule" : {
+        "properties" : {
+          "abstentionsInBase" : {
+            "type" : "boolean"
+          },
+          "base" : {
+            "enum" : [ "VOTES_CAST", "ELIGIBLE_PRESENT", "ELIGIBLE_IN_OFFICE" ],
+            "type" : "string"
+          },
+          "threshold" : {
+            "$ref" : "#/components/schemas/PassThreshold"
+          },
+          "tie" : {
+            "enum" : [ "NOT_CARRIED", "CHAIR_CASTING" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "abstentionsInBase", "base", "threshold", "tie" ],
+        "type" : "object"
+      },
+      "PassThreshold" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "denominator" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "kind" : {
+            "enum" : [ "MAJORITY", "TWO_THIRDS", "UNANIMITY", "FRACTION", "COUNT" ],
+            "type" : "string"
+          },
+          "numerator" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "kind" ],
         "type" : "object"
       },
       "PasswordResetCompletion" : {
@@ -14940,6 +15458,19 @@
         "required" : [ "basis", "needed", "present", "quorate", "unmet" ],
         "type" : "object"
       },
+      "QuorumOfVotes" : {
+        "properties" : {
+          "minimum" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "threshold" : {
+            "$ref" : "#/components/schemas/QuorumThreshold"
+          }
+        },
+        "required" : [ "minimum", "threshold" ],
+        "type" : "object"
+      },
       "QuorumPreviewRequest" : {
         "properties" : {
           "attributes" : {
@@ -15086,6 +15617,9 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "notVoting" : {
+            "type" : "boolean"
+          },
           "recused" : {
             "type" : "boolean"
           },
@@ -15103,7 +15637,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "byAlternate", "holder", "memberId", "recused", "remote", "role", "steppedOut", "voting" ],
+        "required" : [ "byAlternate", "holder", "memberId", "notVoting", "recused", "remote", "role", "steppedOut", "voting" ],
         "type" : "object"
       },
       "QuorumSnapshotResponse" : {
@@ -15819,6 +16353,20 @@
             } ]
           }
         },
+        "type" : "object"
+      },
+      "RemindVotersResponse" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "reminded" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "at", "reminded" ],
         "type" : "object"
       },
       "RenditionTotals" : {
@@ -16571,6 +17119,24 @@
         "required" : [ "conditions", "decisionId", "forumId", "forumName", "full", "id", "mayIssueExtract", "meetingDate", "meetingId", "number", "numberedAt", "outcome", "outcomeLabel", "state", "viewerRecused" ],
         "type" : "object"
       },
+      "ResultBallotResponse" : {
+        "properties" : {
+          "choice" : {
+            "enum" : [ "FOR", "AGAINST", "ABSTAIN" ],
+            "type" : "string"
+          },
+          "forUserId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "choice", "userId" ],
+        "type" : "object"
+      },
       "Retention" : {
         "properties" : {
           "from" : {
@@ -16918,7 +17484,7 @@
             "type" : "boolean"
           },
           "outcome" : {
-            "enum" : [ "LEAVE", "TAKE_PART" ],
+            "enum" : [ "LEAVE", "TAKE_PART", "STAY_NO_VOTE" ],
             "type" : "string"
           }
         },
@@ -16952,7 +17518,7 @@
             } ]
           },
           "outcome" : {
-            "enum" : [ "LEAVE", "TAKE_PART" ],
+            "enum" : [ "LEAVE", "TAKE_PART", "STAY_NO_VOTE" ],
             "type" : "string"
           }
         },
@@ -17519,6 +18085,264 @@
         "required" : [ "canRevoke", "grantedAt", "grantedBy", "id", "person", "reason" ],
         "type" : "object"
       },
+      "SignSlotRequest" : {
+        "properties" : {
+          "expectedHeadSha256" : {
+            "type" : "string"
+          },
+          "slotId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "expectedHeadSha256", "slotId" ],
+        "type" : "object"
+      },
+      "SignatureCertificateView" : {
+        "properties" : {
+          "issuer" : {
+            "type" : "string"
+          },
+          "notAfter" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "serial" : {
+            "type" : "string"
+          },
+          "sha256" : {
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "test" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "issuer", "notAfter", "serial", "sha256", "subject", "test" ],
+        "type" : "object"
+      },
+      "SignatureCheckView" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "revision" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "statuses" : {
+            "items" : {
+              "enum" : [ "VALID", "VALID_TEST", "CHANGED", "UNTRUSTED", "CANNOT_CHECK" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "at", "revision", "statuses" ],
+        "type" : "object"
+      },
+      "SignatureHeadView" : {
+        "properties" : {
+          "bytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "pages" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "revision" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sha256" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "bytes", "pages", "revision", "sha256" ],
+        "type" : "object"
+      },
+      "SignaturePerson" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ],
+        "type" : "object"
+      },
+      "SignatureRequestView" : {
+        "properties" : {
+          "cancelReason" : {
+            "type" : [ "string", "null" ]
+          },
+          "closedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "head" : {
+            "$ref" : "#/components/schemas/SignatureHeadView"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastCheck" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SignatureCheckView"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "level" : {
+            "enum" : [ "PADES_B_B" ],
+            "type" : "string"
+          },
+          "mine" : {
+            "$ref" : "#/components/schemas/MySignatureView"
+          },
+          "openedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "slots" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SignatureSlotView"
+            },
+            "type" : "array"
+          },
+          "state" : {
+            "enum" : [ "OPEN", "COMPLETE", "SUPERSEDED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "subject" : {
+            "$ref" : "#/components/schemas/SignatureSubjectView"
+          },
+          "supersededBy" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "head", "id", "level", "mine", "openedAt", "slots", "state", "subject", "version" ],
+        "type" : "object"
+      },
+      "SignatureSlotView" : {
+        "properties" : {
+          "certificate" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SignatureCertificateView"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "error" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "ordinal" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "role" : {
+            "enum" : [ "CHAIR", "SECRETARY", "ISSUER" ],
+            "type" : "string"
+          },
+          "signedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "signer" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SignaturePerson"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "state" : {
+            "enum" : [ "WAITING", "APPLYING", "SIGNED", "FAILED", "VOID" ],
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "VALID", "VALID_TEST", "CHANGED", "UNTRUSTED", "CANNOT_CHECK" ],
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "id", "ordinal", "role", "state" ],
+        "type" : "object"
+      },
+      "SignatureSubjectView" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "MINUTES_RECORD", "RESOLUTION_EXTRACT" ],
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "kind", "label" ],
+        "type" : "object"
+      },
+      "SigningPolicy" : {
+        "properties" : {
+          "extracts" : {
+            "items" : {
+              "enum" : [ "CHAIR", "SECRETARY", "ISSUER" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "minutes" : {
+            "items" : {
+              "enum" : [ "CHAIR", "SECRETARY", "ISSUER" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "extracts", "minutes" ],
+        "type" : "object"
+      },
+      "SigningStatusView" : {
+        "properties" : {
+          "anchors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnchorView"
+            },
+            "type" : "array"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "level" : {
+            "enum" : [ "PADES_B_B" ],
+            "type" : "string"
+          },
+          "provider" : {
+            "enum" : [ "NONE", "TEST" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "SimulatedPersonResponse" : {
         "properties" : {
           "actingFor" : {
@@ -17815,6 +18639,9 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "notVoting" : {
+            "type" : "boolean"
+          },
           "recused" : {
             "type" : "boolean"
           },
@@ -17832,7 +18659,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "attributes", "byAlternate", "holder", "memberId", "recused", "remote", "role", "steppedOut", "voting" ],
+        "required" : [ "attributes", "byAlternate", "holder", "memberId", "notVoting", "recused", "remote", "role", "steppedOut", "voting" ],
         "type" : "object"
       },
       "SnippetPart" : {
@@ -18335,6 +19162,24 @@
           }
         },
         "required" : [ "memoId", "subject" ],
+        "type" : "object"
+      },
+      "Tally" : {
+        "properties" : {
+          "votesAbstain" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "votesAgainst" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "votesFor" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "votesAbstain", "votesAgainst", "votesFor" ],
         "type" : "object"
       },
       "TaskRef" : {
@@ -19122,6 +19967,421 @@
         },
         "type" : "object"
       },
+      "VoteCancelRequest" : {
+        "properties" : {
+          "reason" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "VoteCancelResponse" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "declarant" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "kind" : {
+            "enum" : [ "BY_OFFICER", "VOTER_DECLARED", "MEETING_CANCELLED", "MEETING_ENDED" ],
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "at", "kind" ],
+        "type" : "object"
+      },
+      "VoteCloseRequest" : {
+        "properties" : {
+          "overrideReason" : {
+            "type" : [ "string", "null" ]
+          },
+          "returnMinutesToDraft" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "VoteMeResponse" : {
+        "properties" : {
+          "ballot" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MyBallotResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "casting" : {
+            "type" : "boolean"
+          },
+          "eligible" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "enum" : [ "RECUSED", "NOT_VOTING", "NOT_PRESENT", "STEPPED_OUT", "NON_VOTING_SEAT", "NO_SEAT", "SEAT_TAKEN" ],
+            "type" : [ "string", "null" ]
+          },
+          "seatVoted" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "casting", "eligible", "seatVoted" ],
+        "type" : "object"
+      },
+      "VoteProgressResponse" : {
+        "properties" : {
+          "excluded" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExcludedResponse"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "of" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "voted" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "voters" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VoterResponse"
+            },
+            "type" : [ "array", "null" ]
+          }
+        },
+        "required" : [ "of", "voted" ],
+        "type" : "object"
+      },
+      "VoteRequest" : {
+        "properties" : {
+          "carriedOutcome" : {
+            "enum" : [ "APPROVED", "APPROVED_WITH_CONDITIONS", "REJECTED", "DEFERRED", "RETURNED", "REFERRED", "NOTED", "WITHDRAWN" ],
+            "type" : "string"
+          },
+          "conditions" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "motionText" : {
+            "type" : [ "string", "null" ]
+          },
+          "notCarried" : {
+            "enum" : [ "REJECT", "NO_DECISION" ],
+            "type" : "string"
+          },
+          "secret" : {
+            "type" : "boolean"
+          },
+          "validUntil" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "carriedOutcome" ],
+        "type" : "object"
+      },
+      "VoteResponse" : {
+        "properties" : {
+          "cancelled" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/VoteCancelResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "carriedOutcome" : {
+            "enum" : [ "APPROVED", "APPROVED_WITH_CONDITIONS", "REJECTED", "DEFERRED", "RETURNED", "REFERRED", "NOTED", "WITHDRAWN" ],
+            "type" : "string"
+          },
+          "conditions" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "deadlineAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "form" : {
+            "enum" : [ "MOTION", "CIRCULAR_RESOLUTION", "APPROVAL", "WRITTEN_CONSENT" ],
+            "type" : "string"
+          },
+          "forumId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "MEETING", "CIRCULATION" ],
+            "type" : "string"
+          },
+          "me" : {
+            "$ref" : "#/components/schemas/VoteMeResponse"
+          },
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "motionText" : {
+            "type" : [ "string", "null" ]
+          },
+          "notCarried" : {
+            "enum" : [ "REJECT", "NO_DECISION" ],
+            "type" : "string"
+          },
+          "openedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "preparedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "progress" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/VoteProgressResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "result" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/VoteResultResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "rule" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PassRule"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "secret" : {
+            "type" : "boolean"
+          },
+          "state" : {
+            "enum" : [ "PREPARED", "OPEN", "AWAITING_CASTING_VOTE", "CLOSED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "tie" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/VoteTieResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "validUntil" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "warnings" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "carriedOutcome", "conditions", "form", "forumId", "id", "itemId", "kind", "me", "meetingId", "notCarried", "preparedAt", "secret", "state", "version", "warnings" ],
+        "type" : "object"
+      },
+      "VoteResultResponse" : {
+        "properties" : {
+          "ballots" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ResultBallotResponse"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "base" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "casting" : {
+            "enum" : [ "FOR", "AGAINST", "ABSTAIN" ],
+            "type" : [ "string", "null" ]
+          },
+          "closedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "decisionId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "eligible" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "needed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "outcome" : {
+            "enum" : [ "CARRIED", "NOT_CARRIED", "NO_QUORUM" ],
+            "type" : "string"
+          },
+          "tie" : {
+            "type" : "boolean"
+          },
+          "votesAbstain" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "votesAgainst" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "votesFor" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "base", "closedAt", "eligible", "needed", "outcome", "tie", "votesAbstain", "votesAgainst", "votesFor" ],
+        "type" : "object"
+      },
+      "VoteTieResponse" : {
+        "properties" : {
+          "base" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "chairId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "needed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "votesAbstain" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "votesAgainst" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "votesFor" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "base", "needed", "votesAbstain", "votesAgainst", "votesFor" ],
+        "type" : "object"
+      },
+      "VoterResponse" : {
+        "properties" : {
+          "castAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "forUserId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "voted" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "userId", "voted" ],
+        "type" : "object"
+      },
+      "VotingPolicy" : {
+        "properties" : {
+          "approvals" : {
+            "type" : "boolean"
+          },
+          "circular" : {
+            "$ref" : "#/components/schemas/PassRule"
+          },
+          "circularResolutions" : {
+            "type" : "boolean"
+          },
+          "deadlineDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "maxDeadlineDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "meeting" : {
+            "$ref" : "#/components/schemas/PassRule"
+          },
+          "onBehalf" : {
+            "type" : "boolean"
+          },
+          "quorumOfVotes" : {
+            "$ref" : "#/components/schemas/QuorumOfVotes"
+          },
+          "reminderHours" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "secretBallot" : {
+            "enum" : [ "NEVER", "ALLOWED" ],
+            "type" : "string"
+          },
+          "stepUpToVote" : {
+            "type" : "boolean"
+          },
+          "writtenConsent" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "approvals", "circular", "circularResolutions", "deadlineDays", "maxDeadlineDays", "meeting", "onBehalf", "quorumOfVotes", "reminderHours", "secretBallot", "stepUpToVote", "writtenConsent" ],
+        "type" : "object"
+      },
+      "VotingPreviewRequest" : {
+        "properties" : {
+          "eligible" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "quorumOfVotes" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/QuorumOfVotes"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "rule" : {
+            "$ref" : "#/components/schemas/PassRule"
+          },
+          "tally" : {
+            "$ref" : "#/components/schemas/Tally"
+          }
+        },
+        "required" : [ "eligible", "rule", "tally" ],
+        "type" : "object"
+      },
       "WatchSettings" : {
         "properties" : {
           "autoWatch" : {
@@ -19233,6 +20493,14 @@
           }
         },
         "required" : [ "count", "revisions", "since" ],
+        "type" : "object"
+      },
+      "WithdrawCirculationRequest" : {
+        "properties" : {
+          "reason" : {
+            "type" : [ "string", "null" ]
+          }
+        },
         "type" : "object"
       },
       "WithdrawDeclarationRequest" : {
@@ -25702,7 +26970,7 @@
           "name" : "state",
           "required" : false,
           "schema" : {
-            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "WITHDRAWN" ],
+            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "NOT_VOTING", "WITHDRAWN" ],
             "type" : "string"
           }
         }, {
@@ -25769,7 +27037,7 @@
           "name" : "state",
           "required" : false,
           "schema" : {
-            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "WITHDRAWN" ],
+            "enum" : [ "RECUSED", "AWAITING_RULING", "TAKING_PART", "NOT_VOTING", "WITHDRAWN" ],
             "type" : "string"
           }
         } ],
@@ -26440,6 +27708,35 @@
           }
         },
         "summary" : "Evaluate a quorum rule on sample members; nothing is saved",
+        "tags" : [ "forum" ]
+      }
+    },
+    "/api/v1/forums/voting-preview" : {
+      "post" : {
+        "operationId" : "previewVoting",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VotingPreviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PassResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Evaluate a pass rule on a sample vote; nothing is saved",
         "tags" : [ "forum" ]
       }
     },
@@ -28366,6 +29663,51 @@
         "tags" : [ "memo" ]
       }
     },
+    "/api/v1/live" : {
+      "get" : {
+        "description" : "Opens with a padding comment, `retry:` and `event: hello` `{streamId, topics, heartbeatMs, lifetimeMs}`. Then `event: heartbeat` every heartbeatMs; the hints `user.notifications`, `meeting.state`, `meeting.agenda`, `meeting.attendance`, `meeting.progress`, `meeting.declarations`, `meeting.votes`, `meeting.decisions` and `meeting.notes`, each a small JSON body of ids; `event: resync` `{}` (refetch every live query); and at the end `event: bye` `{reason, retryMs}` with reason LIFETIME, SHUTDOWN, SESSION_ENDED or REPLACED. On a hint the client refetches through the normal endpoints. Not for the generated client: browsers open it with EventSource.",
+        "operationId" : "openLiveStream",
+        "parameters" : [ {
+          "description" : "A meeting the viewer may read: its audience's hints too, and its officers' (the notes per item) for those who keep its notes. 404 when the viewer does not see it, before any byte of the stream.",
+          "in" : "query",
+          "name" : "meeting",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/event-stream" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "The event stream"
+          },
+          "403" : {
+            "description" : "Opened from another site (`Sec-Fetch-Site` other than same-origin): only this site's pages open it"
+          },
+          "404" : {
+            "description" : "Live updates are switched off on this server (poll instead), or the meeting is not one the viewer sees"
+          },
+          "406" : {
+            "description" : "The request's Accept does not name text/event-stream itself (no wildcard)"
+          },
+          "429" : {
+            "description" : "Too many streams opened (30 a minute); see Retry-After"
+          },
+          "503" : {
+            "description" : "This server holds all the streams it can; see Retry-After"
+          }
+        },
+        "summary" : "The tab's live updates: a server-sent event stream of hints that carry ids only (ADR-0079)",
+        "tags" : [ "live" ]
+      }
+    },
     "/api/v1/me" : {
       "get" : {
         "operationId" : "getMe",
@@ -28823,6 +30165,106 @@
         },
         "summary" : "Sign out one of my sessions",
         "tags" : [ "me" ]
+      }
+    },
+    "/api/v1/me/signatures" : {
+      "get" : {
+        "operationId" : "listMySignatures",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "state",
+          "required" : false,
+          "schema" : {
+            "default" : "WAITING",
+            "enum" : [ "WAITING", "APPLYING", "SIGNED", "FAILED", "VOID" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MySignaturesPage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My slots of open signature requests (WAITING by default), oldest first, a page at a time (cursor)",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/me/signing-certificate" : {
+      "get" : {
+        "operationId" : "getMySigningCertificate",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MySigningCertificateView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My active signing certificate (subject, issuer, serial, validity, test, fingerprint), never the key: 404 when I have none or signing is off",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/me/votes" : {
+      "get" : {
+        "operationId" : "getMyVotes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyVotesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The open votes I may cast now",
+        "tags" : [ "voting" ]
       }
     },
     "/api/v1/me/watch-settings" : {
@@ -31162,6 +32604,51 @@
         "tags" : [ "meeting" ]
       }
     },
+    "/api/v1/meetings/{meetingId}/circulate" : {
+      "post" : {
+        "description" : "Opens a vote on each motion prepared on it. The answer's `warnings` lists, per item, `FEW_VOTERS` where fewer than three may vote on a secret ballot (its counts may tell each choice), as opening such a vote in a meeting warns.",
+        "operationId" : "circulateMeeting",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CirculateRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeetingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Send a circulation out: its papers published and numbered, its members asked to declare their interests",
+        "tags" : [ "meeting" ]
+      }
+    },
     "/api/v1/meetings/{meetingId}/decisions" : {
       "get" : {
         "operationId" : "getMeetingDecisions",
@@ -31893,6 +33380,59 @@
         },
         "summary" : "Save the notes on an item as a new version (secretaries not recused)",
         "tags" : [ "minutes" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/items/{itemId}/votes" : {
+      "post" : {
+        "operationId" : "prepareVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Prepare a vote on an item's motion (secretaries)",
+        "tags" : [ "voting" ]
       }
     },
     "/api/v1/meetings/{meetingId}/minutes" : {
@@ -32954,6 +34494,7 @@
     },
     "/api/v1/meetings/{meetingId}/progress" : {
       "post" : {
+        "description" : "Secretaries, forums.manage, and the chair recorded present (the vice-chair when the chair is not): 403 NOT_PRESENTER for anyone else. `If-Match: \"<seq>\"` (optional) is the number of moves the client last saw: 409 PROGRESS_MOVED with the current `itemId` and `seq` when the meeting has moved since. Moving to the item already in progress answers it unchanged.",
         "operationId" : "setMeetingItemInProgress",
         "parameters" : [ {
           "in" : "path",
@@ -32967,6 +34508,13 @@
           "in" : "header",
           "name" : "Idempotency-Key",
           "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
           "schema" : {
             "type" : "string"
           }
@@ -32993,7 +34541,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "\"Now: item n\": the item in progress (secretaries)",
+        "summary" : "\"Now: item n\": the item in progress (secretaries and the chair presiding)",
         "tags" : [ "meeting" ]
       }
     },
@@ -33134,6 +34682,41 @@
         },
         "summary" : "A decision's recorded quorum (officers, forum.read)",
         "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/remind-voters" : {
+      "post" : {
+        "operationId" : "remindVoters",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RemindVotersResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Remind a circulation's members who have not voted (secretaries; at most once an hour)",
+        "tags" : [ "voting" ]
       }
     },
     "/api/v1/meetings/{meetingId}/reschedule" : {
@@ -33498,6 +35081,79 @@
           }
         },
         "summary" : "Mark a scheduled meeting as in progress",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/votes" : {
+      "get" : {
+        "operationId" : "getMeetingVotes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeetingVotesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A meeting's votes on the items I may read",
+        "tags" : [ "voting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/withdraw" : {
+      "post" : {
+        "operationId" : "withdrawCirculation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WithdrawCirculationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeetingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Withdraw a circulation, with a reason: its votes are cancelled and its submissions go back to the tray",
         "tags" : [ "meeting" ]
       }
     },
@@ -37242,6 +38898,371 @@
         "tags" : [ "search" ]
       }
     },
+    "/api/v1/signatures/anchors/{id}/certificate" : {
+      "get" : {
+        "operationId" : "downloadAnchorCertificate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/x-pem-file" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "The certificate"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "No such anchor in this organisation"
+          }
+        },
+        "summary" : "A trust anchor's certificate as PEM, to trust the test root in a PDF reader",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests" : {
+      "get" : {
+        "operationId" : "listSignatureRequests",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "subjectKind",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "MINUTES_RECORD", "RESOLUTION_EXTRACT" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "subjectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SignatureRequestView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A document's signature requests, the newest first (its readers)",
+        "tags" : [ "signature" ]
+      },
+      "post" : {
+        "operationId" : "openSignatureRequest",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OpenSignatureRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignatureRequestView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask for signatures on a made document (a secretary of the committee not recused, or forums.manage): 201; 409 SIGNING_OFF, NOT_READY, NOTHING_TO_SIGN, ALREADY_OPEN",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests/{id}" : {
+      "get" : {
+        "operationId" : "getSignatureRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignatureRequestView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One signature request: its slots, head and the viewer's part (ETag)",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests/{id}/cancel" : {
+      "post" : {
+        "operationId" : "cancelSignatureRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CancelSignatureRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignatureRequestView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cancel open signatures with a reason (the subject's managers; If-Match): 409 NOT_OPEN, BUSY; 412 when it moved on",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests/{id}/check" : {
+      "post" : {
+        "operationId" : "checkSignatureRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignatureRequestView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Check the document's signatures again (its readers; 10 a minute): 202, the result arrives as lastCheck; 429",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests/{id}/document" : {
+      "get" : {
+        "operationId" : "getSignatureDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "The newest signed revision of the document (PDF, supports Range and HEAD), for its readers",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests/{id}/sign" : {
+      "post" : {
+        "operationId" : "signSignatureRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SignSlotRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignatureRequestView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sign a slot (its signer; step-up in the approval window; If-Match): 202, the job applies it. 403 NOT_A_SIGNER, CANNOT_READ; 409 SIGNING_OFF, NO_CERTIFICATE, CERTIFICATE_NOT_VALID, NOT_OPEN, BUSY, ALREADY_SIGNED, ALREADY_SIGNER, HEAD_CHANGED; 412",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/requests/{id}/slots/{slotId}/signer" : {
+      "post" : {
+        "operationId" : "nameSignatureSigner",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "slotId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NameSignerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignatureRequestView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Name a signer for an open slot (the subject's managers): someone of the committee who reads the whole document; 409 NOT_OPEN, SLOT_TAKEN, ALREADY_SIGNER; 422 userId NOT_ELIGIBLE",
+        "tags" : [ "signature" ]
+      }
+    },
+    "/api/v1/signatures/status" : {
+      "get" : {
+        "operationId" : "signingStatus",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SigningStatusView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Whether signing is on, the signature level and the organisation's trust anchors",
+        "tags" : [ "signature" ]
+      }
+    },
     "/api/v1/tasks/{taskId}/answer" : {
       "post" : {
         "operationId" : "answerTask",
@@ -37831,6 +39852,378 @@
         },
         "summary" : "The organisation's own words for a language (overrides only)",
         "tags" : [ "terms" ]
+      }
+    },
+    "/api/v1/votes/{voteId}" : {
+      "get" : {
+        "operationId" : "getVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-None-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A vote with my standing, its progress while open and its result after close",
+        "tags" : [ "voting" ]
+      },
+      "put" : {
+        "operationId" : "editVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a prepared vote's motion (secretaries)",
+        "tags" : [ "voting" ]
+      }
+    },
+    "/api/v1/votes/{voteId}/ballots" : {
+      "post" : {
+        "operationId" : "castBallot",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BallotRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BallotResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cast my ballot on an open vote: final once cast",
+        "tags" : [ "voting" ]
+      }
+    },
+    "/api/v1/votes/{voteId}/ballots/on-behalf" : {
+      "post" : {
+        "operationId" : "recordBallotOnBehalf",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OnBehalfRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BallotResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Record a member's ballot given by a show of hands, phone, email or paper (secretaries)",
+        "tags" : [ "voting" ]
+      }
+    },
+    "/api/v1/votes/{voteId}/cancel" : {
+      "post" : {
+        "operationId" : "cancelVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VoteCancelRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cancel a vote with a reason (secretaries); its ballots count for nothing",
+        "tags" : [ "voting" ]
+      }
+    },
+    "/api/v1/votes/{voteId}/casting" : {
+      "post" : {
+        "operationId" : "castCastingVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CastingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Give the chair's casting vote on a tie, with a fresh second factor (the chair presiding, eligible for the item)",
+        "tags" : [ "voting" ]
+      }
+    },
+    "/api/v1/votes/{voteId}/close" : {
+      "post" : {
+        "operationId" : "closeVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VoteCloseRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Close an open vote: its result is written into the item's decision, or a tie waits for the chair (secretaries)",
+        "tags" : [ "voting" ]
+      }
+    },
+    "/api/v1/votes/{voteId}/open" : {
+      "post" : {
+        "operationId" : "openVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Open a prepared vote while the meeting is in progress (secretaries)",
+        "tags" : [ "voting" ]
       }
     }
   },

@@ -21,6 +21,7 @@ import { SectionLinksNav } from './SectionLinks'
 import { sectionLinksFor } from './sections'
 import { VersionedEditor, type VersionedEditorProps } from './VersionedEditor'
 import type { VersionInfo } from './version-model'
+import { expectFocused } from '@/test/focus'
 
 function renderKit(ui: ReactElement, stepUp: () => Promise<boolean> = () => Promise.resolve(true)) {
   const router = createRouter({
@@ -482,7 +483,7 @@ describe('versioned editor', () => {
     const button = within(dialog).getByRole('button', { name: 'Send back' })
     await user.click(button)
     expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
-    expect(within(dialog).getByRole('textbox', { name: /Remark/ })).toHaveFocus()
+    await expectFocused(within(dialog).getByRole('textbox', { name: /Remark/ }))
     expect(button).toBeEnabled()
     expect(onSendBack).not.toHaveBeenCalled()
     await user.type(within(dialog).getByRole('textbox', { name: /Remark/ }), 'Add two decimals.')

@@ -12,16 +12,18 @@ detekt = "2.0.0-alpha.6"
 foojay = "1.0.0"
 mockk = "1.14.11"
 jug = "5.2.0"
-jqwik = "1.10.2"
-# Property tests from Phase 5 on (owner, 2026-12-20: never new jqwik tests); test-only, verified 2026-12-20.
+# Property tests (owner, 2026-12-20, E05 L7): Kotest property, run from JUnit 5; it replaced jqwik in E05 T1b.
 kotest = "6.3.0"
 db-scheduler = "16.12.0"
-bouncycastle = "1.86"
+# Bouncy Castle 1.87: the version EU DSS 6.5.2 manages (Phase 5 E06, ADR-0077); also Argon2id (ADR-0023).
+bouncycastle = "1.87"
 bucket4j = "8.21.0"
 zxing = "3.5.4"
 tink = "1.24.0"
 tika = "4.2.0"
 pdfbox = "3.0.8"
+# PAdES signatures (ADR-0077, Phase 5 E06 T1, 2026-12-20): EU DSS embedded, through its BOM. 6.5.2 manages PDFBox 3.0.8.
+dss = "6.5.2"
 # PDF/A validation of final records (ADR-0053), under the MPL-2.0 option of its GPL/MPL dual licence; Greenfield parser.
 verapdf = "1.30.3"
 commons-compress = "1.28.0"
@@ -78,6 +80,14 @@ spring-modulith-starter-jdbc = { module = "org.springframework.modulith:spring-m
 db-scheduler-spring-boot-starter = { module = "com.github.kagkarlsson:db-scheduler-spring-boot-4-starter", version.ref = "db-scheduler" }
 caffeine = { module = "com.github.ben-manes.caffeine:caffeine" }
 bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
+bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
+dss-bom = { module = "eu.europa.ec.joinup.sd-dss:dss-bom", version.ref = "dss" }
+dss-pades-pdfbox = { module = "eu.europa.ec.joinup.sd-dss:dss-pades-pdfbox" }
+dss-cms-object = { module = "eu.europa.ec.joinup.sd-dss:dss-cms-object" }
+dss-validation = { module = "eu.europa.ec.joinup.sd-dss:dss-validation" }
+dss-policy-jaxb = { module = "eu.europa.ec.joinup.sd-dss:dss-policy-jaxb" }
+dss-utils-apache-commons = { module = "eu.europa.ec.joinup.sd-dss:dss-utils-apache-commons" }
+dss-crl-parser-x509crl = { module = "eu.europa.ec.joinup.sd-dss:dss-crl-parser-x509crl" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 tink = { module = "com.google.crypto.tink:tink", version.ref = "tink" }
 tika-core = { module = "org.apache.tika:tika-core", version.ref = "tika" }
@@ -110,7 +120,6 @@ json-schema-validator = { module = "com.networknt:json-schema-validator", versio
 testcontainers-junit = { module = "org.testcontainers:testcontainers-junit-jupiter" }
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
-jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
 kotest-property = { module = "io.kotest:kotest-property", version.ref = "kotest" }
 jazzer-junit = { module = "com.code-intelligence:jazzer-junit", version.ref = "jazzer" }
 biweekly = { module = "net.sf.biweekly:biweekly", version.ref = "biweekly" }

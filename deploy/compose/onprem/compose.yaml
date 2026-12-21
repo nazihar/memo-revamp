@@ -43,6 +43,8 @@ x-backend-env: &backend-env
   MEMO_TIKA_URL: ${MEMO_TIKA_URL:-}
   # `clamav` with the antivirus profile; without a scanner every upload is refused (ADR-0029).
   MEMO_CLAMAV_HOST: ${MEMO_CLAMAV_HOST:-}
+  # Live updates (ADR-0079): false when a proxy in front holds the event stream back; browsers then poll as before.
+  MEMO_LIVE_ENABLED: ${MEMO_LIVE_ENABLED:-true}
   LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
   MEMO_OTEL_EXPORT: ${MEMO_OTEL_EXPORT:-false}
   SPRING_PROFILES_ACTIVE: ${MEMO_SPRING_PROFILES:-prod}
@@ -156,6 +158,9 @@ services:
       MEMO_S3_ACCESS_KEY: ${S3_APP_ACCESS_KEY:?}
       MEMO_S3_SECRET_KEY: ${S3_APP_SECRET_KEY:?}
       MEMO_DEMO_SEED: ${MEMO_DEMO_SEED:-false}
+      # Signing (ADR-0077): `none` (off) unless a CA is connected; `software` only on dev/staging with the demo seed.
+      # Backend only: the migrate run has no demo seed, and the software provider refuses to start without it.
+      MEMO_SIGNING_PROVIDER: ${MEMO_SIGNING_PROVIDER:-none}
       MEMO_DEMO_PASSWORD: ${MEMO_DEMO_PASSWORD:-}
       MEMO_DEMO_TOTP_SECRET: ${MEMO_DEMO_TOTP_SECRET:-}
       MEMO_VOLUME_V2: ${MEMO_VOLUME_V2:-false}

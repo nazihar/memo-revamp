@@ -132,6 +132,7 @@ class ArchitectureRulesTest {
                 "Meeting" to "meeting",
                 "Minutes" to "minutes",
                 "Actions" to "actions",
+                "Signature" to "signature",
             )
         tableModules.forEach { (prefix, module) ->
             noClasses()

@@ -160,6 +160,10 @@ memo:
     password: ${MEMO_DEMO_PASSWORD:}
     # Base32 TOTP secret of the demo users (generated into .env); empty: they must enrol MFA themselves.
     totp-secret: ${MEMO_DEMO_TOTP_SECRET:}
+  signing:
+    # The certificate slot (ADR-0077): none (default, signing off) | software (test keys from the demo seeder; refused
+    # under the prod profile and without memo.demo.seed).
+    provider: ${MEMO_SIGNING_PROVIDER:none}
   volume:
     # Synthetic volume V2 for load environments (E05): a `volume` tenant with this many memos in review and their timers;
     # its users sign in with MEMO_DEMO_PASSWORD. Refused under the prod profile.
@@ -217,6 +221,11 @@ memo:
   # copies (Phase 5 E03); false turns the notice off.
   book:
     copy-notices: ${MEMO_BOOK_COPYNOTICES:true}
+  # Live updates (ADR-0079): one event stream per signed-in tab. Off, the clients poll as before (a proxy that holds the
+  # stream back; T5's runbook). The caps are per node; the rest of `memo.live.*` is in LiveProperties.
+  live:
+    enabled: ${MEMO_LIVE_ENABLED:true}
+    max-streams: ${MEMO_LIVE_MAX_STREAMS:2000}
   mail:
     host: ${MEMO_SMTP_HOST:}
     port: ${MEMO_SMTP_PORT:25}

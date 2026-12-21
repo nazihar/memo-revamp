@@ -62,6 +62,12 @@ import java.util.UUID
  *   title, Phase 5 E02)
  * - BOOK_NOTES_SHARED: name, organisation, author (who shared), committee, date (the meeting's), link (a member shared notes
  *   on their board book with the recipient; never the notes, a page or a title, Phase 5 E04)
+ * - BALLOT_RECORDED_FOR_YOU: name, organisation, committee, date (the meeting's), link (to the member a secretary recorded a
+ *   ballot for; never the item, the motion or the choice)
+ * - VOTE_TO_CAST, VOTE_REMINDER: name, organisation, committee, circulation (its number), deadline (on its clock), link
+ *   (never an item, a motion or a paper)
+ * - CIRCULATION_WITHDRAWN: name, organisation, committee, circulation, link (never its title or the reason)
+ * - SIGNATURE_REQUESTED: name, organisation, committee, date (the meeting's), link (to a signer; never a title, Phase 5 E06)
  */
 enum class MailTemplate {
     INVITATION,
@@ -129,6 +135,11 @@ enum class MailTemplate {
     ACTION_UPDATE_REQUESTED,
     BOOK_READY,
     BOOK_NOTES_SHARED,
+    BALLOT_RECORDED_FOR_YOU,
+    VOTE_TO_CAST,
+    VOTE_REMINDER,
+    CIRCULATION_WITHDRAWN,
+    SIGNATURE_REQUESTED,
 }
 
 /** One email for [Mail.enqueueAll]: as [Mail.enqueue]'s arguments. */

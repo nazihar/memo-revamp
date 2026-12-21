@@ -113,9 +113,17 @@ import com.memo.jooq.tables.OrgPosition
 import com.memo.jooq.tables.OrgReportingLine
 import com.memo.jooq.tables.OrgUnit
 import com.memo.jooq.tables.SearchSaved
+import com.memo.jooq.tables.Signature
+import com.memo.jooq.tables.SignatureCheck
+import com.memo.jooq.tables.SignatureCredential
+import com.memo.jooq.tables.SignatureRequest
+import com.memo.jooq.tables.SignatureTrustAnchor
 import com.memo.jooq.tables.SystemIdempotencyKey
 import com.memo.jooq.tables.TenancySetting
 import com.memo.jooq.tables.TenancyTerm
+import com.memo.jooq.tables.VotingBallot
+import com.memo.jooq.tables.VotingReminder
+import com.memo.jooq.tables.VotingVote
 import com.memo.jooq.tables.WorkflowAction
 import com.memo.jooq.tables.WorkflowDefinitionVersion
 import com.memo.jooq.tables.WorkflowDoaVersion
@@ -346,6 +354,7 @@ val MINUTES_CORRECTION_FORUM_IDX: Index = Internal.createIndex(DSL.name("minutes
 val MINUTES_CORRECTION_MEETING_IDX: Index = Internal.createIndex(DSL.name("minutes_correction_meeting_idx"), MinutesCorrection.MINUTES_CORRECTION, arrayOf(MinutesCorrection.MINUTES_CORRECTION.TENANT_ID, MinutesCorrection.MINUTES_CORRECTION.MEETING_ID, MinutesCorrection.MINUTES_CORRECTION.PROPOSED_AT), false)
 val MINUTES_DEADLINE_IDX: Index = Internal.createIndex(DSL.name("minutes_deadline_idx"), Minutes.MINUTES, arrayOf(Minutes.MINUTES.TENANT_ID, Minutes.MINUTES.STATE, Minutes.MINUTES.COMMENTS_UNTIL), false)
 val MINUTES_DECISION_ENTRY_RATIFIES_IDX: Index = Internal.createIndex(DSL.name("minutes_decision_entry_ratifies_idx"), MinutesDecisionEntry.MINUTES_DECISION_ENTRY, arrayOf(MinutesDecisionEntry.MINUTES_DECISION_ENTRY.TENANT_ID, MinutesDecisionEntry.MINUTES_DECISION_ENTRY.RATIFIES_DECISION_ID), false)
+val MINUTES_DECISION_ENTRY_VOTE_IDX: Index = Internal.createIndex(DSL.name("minutes_decision_entry_vote_idx"), MinutesDecisionEntry.MINUTES_DECISION_ENTRY, arrayOf(MinutesDecisionEntry.MINUTES_DECISION_ENTRY.TENANT_ID, MinutesDecisionEntry.MINUTES_DECISION_ENTRY.VOTE_ID), false)
 val MINUTES_DECISION_FORUM_IDX: Index = Internal.createIndex(DSL.name("minutes_decision_forum_idx"), MinutesDecision.MINUTES_DECISION, arrayOf(MinutesDecision.MINUTES_DECISION.TENANT_ID, MinutesDecision.MINUTES_DECISION.FORUM_ID), false)
 val MINUTES_DECISION_MEETING_IDX: Index = Internal.createIndex(DSL.name("minutes_decision_meeting_idx"), MinutesDecision.MINUTES_DECISION, arrayOf(MinutesDecision.MINUTES_DECISION.TENANT_ID, MinutesDecision.MINUTES_DECISION.MEETING_ID), false)
 val MINUTES_DECISION_SUBMISSION_IDX: Index = Internal.createIndex(DSL.name("minutes_decision_submission_idx"), MinutesDecision.MINUTES_DECISION, arrayOf(MinutesDecision.MINUTES_DECISION.TENANT_ID, MinutesDecision.MINUTES_DECISION.SUBMISSION_ID), false)
@@ -378,9 +387,25 @@ val ORG_UNIT_ANCESTORS_IDX: Index = Internal.createIndex(DSL.name("org_unit_ance
 val ORG_UNIT_TENANT_ENTITY_IDX: Index = Internal.createIndex(DSL.name("org_unit_tenant_entity_idx"), OrgUnit.ORG_UNIT, arrayOf(OrgUnit.ORG_UNIT.TENANT_ID, OrgUnit.ORG_UNIT.LEGAL_ENTITY_ID), false)
 val ORG_UNIT_TENANT_PARENT_IDX: Index = Internal.createIndex(DSL.name("org_unit_tenant_parent_idx"), OrgUnit.ORG_UNIT, arrayOf(OrgUnit.ORG_UNIT.TENANT_ID, OrgUnit.ORG_UNIT.PARENT_ID), false)
 val SEARCH_SAVED_OWNER_IDX: Index = Internal.createIndex(DSL.name("search_saved_owner_idx"), SearchSaved.SEARCH_SAVED, arrayOf(SearchSaved.SEARCH_SAVED.TENANT_ID, SearchSaved.SEARCH_SAVED.OWNER_ID, SearchSaved.SEARCH_SAVED.NAME), false)
+val SIGNATURE_CHECK_REQUEST_IDX: Index = Internal.createIndex(DSL.name("signature_check_request_idx"), SignatureCheck.SIGNATURE_CHECK, arrayOf(SignatureCheck.SIGNATURE_CHECK.TENANT_ID, SignatureCheck.SIGNATURE_CHECK.REQUEST_ID, SignatureCheck.SIGNATURE_CHECK.CHECKED_AT), false)
+val SIGNATURE_CREDENTIAL_ACTIVE_UK: Index = Internal.createIndex(DSL.name("signature_credential_active_uk"), SignatureCredential.SIGNATURE_CREDENTIAL, arrayOf(SignatureCredential.SIGNATURE_CREDENTIAL.TENANT_ID, SignatureCredential.SIGNATURE_CREDENTIAL.USER_ID), true)
+val SIGNATURE_CREDENTIAL_ANCHOR_IDX: Index = Internal.createIndex(DSL.name("signature_credential_anchor_idx"), SignatureCredential.SIGNATURE_CREDENTIAL, arrayOf(SignatureCredential.SIGNATURE_CREDENTIAL.TENANT_ID, SignatureCredential.SIGNATURE_CREDENTIAL.ANCHOR_ID), false)
+val SIGNATURE_CREDENTIAL_IDX: Index = Internal.createIndex(DSL.name("signature_credential_idx"), Signature.SIGNATURE, arrayOf(Signature.SIGNATURE.TENANT_ID, Signature.SIGNATURE.CREDENTIAL_ID), false)
+val SIGNATURE_CREDENTIAL_USER_IDX: Index = Internal.createIndex(DSL.name("signature_credential_user_idx"), SignatureCredential.SIGNATURE_CREDENTIAL, arrayOf(SignatureCredential.SIGNATURE_CREDENTIAL.TENANT_ID, SignatureCredential.SIGNATURE_CREDENTIAL.USER_ID), false)
+val SIGNATURE_REQUEST_LIVE_UK: Index = Internal.createIndex(DSL.name("signature_request_live_uk"), SignatureRequest.SIGNATURE_REQUEST, arrayOf(SignatureRequest.SIGNATURE_REQUEST.TENANT_ID, SignatureRequest.SIGNATURE_REQUEST.SUBJECT_KIND, SignatureRequest.SIGNATURE_REQUEST.SUBJECT_ID), true)
+val SIGNATURE_REQUEST_ORDINAL_UK: Index = Internal.createIndex(DSL.name("signature_request_ordinal_uk"), Signature.SIGNATURE, arrayOf(Signature.SIGNATURE.TENANT_ID, Signature.SIGNATURE.REQUEST_ID, Signature.SIGNATURE.ORDINAL), true)
+val SIGNATURE_REQUEST_SUBJECT_IDX: Index = Internal.createIndex(DSL.name("signature_request_subject_idx"), SignatureRequest.SIGNATURE_REQUEST, arrayOf(SignatureRequest.SIGNATURE_REQUEST.TENANT_ID, SignatureRequest.SIGNATURE_REQUEST.SUBJECT_KIND, SignatureRequest.SIGNATURE_REQUEST.SUBJECT_ID, SignatureRequest.SIGNATURE_REQUEST.OPENED_AT), false)
+val SIGNATURE_SIGNER_UK: Index = Internal.createIndex(DSL.name("signature_signer_uk"), Signature.SIGNATURE, arrayOf(Signature.SIGNATURE.TENANT_ID, Signature.SIGNATURE.REQUEST_ID, Signature.SIGNATURE.SIGNER_ID), true)
+val SIGNATURE_TRUST_ANCHOR_SHA256_UK: Index = Internal.createIndex(DSL.name("signature_trust_anchor_sha256_uk"), SignatureTrustAnchor.SIGNATURE_TRUST_ANCHOR, arrayOf(SignatureTrustAnchor.SIGNATURE_TRUST_ANCHOR.TENANT_ID, SignatureTrustAnchor.SIGNATURE_TRUST_ANCHOR.SHA256), true)
+val SIGNATURE_WAITING_IDX: Index = Internal.createIndex(DSL.name("signature_waiting_idx"), Signature.SIGNATURE, arrayOf(Signature.SIGNATURE.TENANT_ID, Signature.SIGNATURE.SIGNER_ID, Signature.SIGNATURE.CREATED_AT, Signature.SIGNATURE.ID), false)
 val SYSTEM_IDEMPOTENCY_KEY_TENANT_CREATED_IDX: Index = Internal.createIndex(DSL.name("system_idempotency_key_tenant_created_idx"), SystemIdempotencyKey.SYSTEM_IDEMPOTENCY_KEY, arrayOf(SystemIdempotencyKey.SYSTEM_IDEMPOTENCY_KEY.TENANT_ID, SystemIdempotencyKey.SYSTEM_IDEMPOTENCY_KEY.CREATED_AT), false)
 val TENANCY_SETTING_TENANT_KEY_UK: Index = Internal.createIndex(DSL.name("tenancy_setting_tenant_key_uk"), TenancySetting.TENANCY_SETTING, arrayOf(TenancySetting.TENANCY_SETTING.TENANT_ID, TenancySetting.TENANCY_SETTING.KEY), true)
 val TENANCY_TERM_TENANT_TERM_LOCALE_UK: Index = Internal.createIndex(DSL.name("tenancy_term_tenant_term_locale_uk"), TenancyTerm.TENANCY_TERM, arrayOf(TenancyTerm.TENANCY_TERM.TENANT_ID, TenancyTerm.TENANCY_TERM.TERM, TenancyTerm.TENANCY_TERM.LOCALE), true)
+val VOTING_BALLOT_USER_IDX: Index = Internal.createIndex(DSL.name("voting_ballot_user_idx"), VotingBallot.VOTING_BALLOT, arrayOf(VotingBallot.VOTING_BALLOT.TENANT_ID, VotingBallot.VOTING_BALLOT.USER_ID), false)
+val VOTING_REMINDER_DEADLINE_UK: Index = Internal.createIndex(DSL.name("voting_reminder_deadline_uk"), VotingReminder.VOTING_REMINDER, arrayOf(VotingReminder.VOTING_REMINDER.TENANT_ID, VotingReminder.VOTING_REMINDER.VOTE_ID, VotingReminder.VOTING_REMINDER.USER_ID), true)
+val VOTING_VOTE_ACTIVE_UK: Index = Internal.createIndex(DSL.name("voting_vote_active_uk"), VotingVote.VOTING_VOTE, arrayOf(VotingVote.VOTING_VOTE.TENANT_ID, VotingVote.VOTING_VOTE.ITEM_ID), true)
+val VOTING_VOTE_MEETING_IDX: Index = Internal.createIndex(DSL.name("voting_vote_meeting_idx"), VotingVote.VOTING_VOTE, arrayOf(VotingVote.VOTING_VOTE.TENANT_ID, VotingVote.VOTING_VOTE.MEETING_ID, VotingVote.VOTING_VOTE.ITEM_ID), false)
+val VOTING_VOTE_OPEN_IDX: Index = Internal.createIndex(DSL.name("voting_vote_open_idx"), VotingVote.VOTING_VOTE, arrayOf(VotingVote.VOTING_VOTE.TENANT_ID, VotingVote.VOTING_VOTE.STATE, VotingVote.VOTING_VOTE.DEADLINE_AT), false)
 val WORKFLOW_ACTION_TASK_IDX: Index = Internal.createIndex(DSL.name("workflow_action_task_idx"), WorkflowAction.WORKFLOW_ACTION, arrayOf(WorkflowAction.WORKFLOW_ACTION.TENANT_ID, WorkflowAction.WORKFLOW_ACTION.TASK_ID), false)
 val WORKFLOW_DEFINITION_VERSION_ONE_PUBLISHED_IDX: Index = Internal.createIndex(DSL.name("workflow_definition_version_one_published_idx"), WorkflowDefinitionVersion.WORKFLOW_DEFINITION_VERSION, arrayOf(WorkflowDefinitionVersion.WORKFLOW_DEFINITION_VERSION.TENANT_ID, WorkflowDefinitionVersion.WORKFLOW_DEFINITION_VERSION.DEFINITION_ID), true)
 val WORKFLOW_DEFINITION_VERSION_OPEN_IDX: Index = Internal.createIndex(DSL.name("workflow_definition_version_open_idx"), WorkflowDefinitionVersion.WORKFLOW_DEFINITION_VERSION, arrayOf(WorkflowDefinitionVersion.WORKFLOW_DEFINITION_VERSION.TENANT_ID, WorkflowDefinitionVersion.WORKFLOW_DEFINITION_VERSION.DEFINITION_ID), true)

@@ -17,12 +17,14 @@ data class UserSession(
 
 /**
  * Lists and revokes a user's sessions through Spring Session's principal index (ADR-0023). Sessions exist only in the
- * web application, so the repository is optional (migrate mode has none).
+ * web application, so the repository is optional (migrate mode has none). A revoked session's live streams close on every
+ * node ([SessionEndings], ADR-0079).
  */
 @Component
 class SessionRevocation(
     private val repository: ObjectProvider<FindByIndexNameSessionRepository<out Session>>,
     private val store: SessionStore,
+    private val endings: SessionEndings,
 ) {
     fun list(indexName: String): List<UserSession> =
         sessions(indexName).map { (id, session) ->
@@ -35,7 +37,7 @@ class SessionRevocation(
         keepSessionId: String? = null,
     ): Int {
         val ids = sessions(indexName).keys.filter { it != keepSessionId }
-        ids.forEach { repository.ifAvailable { r -> r.deleteById(it) } }
+        delete(ids)
         return ids.size
     }
 
@@ -45,8 +47,15 @@ class SessionRevocation(
         handle: String,
     ): Boolean {
         val id = sessions(indexName).keys.firstOrNull { handle(it) == handle }
-        id?.let { repository.ifAvailable { r -> r.deleteById(it) } }
+        id?.let { delete(listOf(it)) }
         return id != null
+    }
+
+    /** Deletes the sessions with [ids], then tells which ended (their keys are read while they still exist). */
+    private fun delete(ids: List<String>) {
+        val ended = endings.of(ids)
+        ids.forEach { repository.ifAvailable { r -> r.deleteById(it) } }
+        endings.publish(ended)
     }
 
     private fun sessions(indexName: String): Map<String, Session> = repository.ifAvailable?.findByPrincipalName(indexName).orEmpty()

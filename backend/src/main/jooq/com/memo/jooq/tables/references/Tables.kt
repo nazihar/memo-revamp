@@ -160,12 +160,20 @@ import com.memo.jooq.tables.SearchFindDecisions
 import com.memo.jooq.tables.SearchSaved
 import com.memo.jooq.tables.SearchSnippets
 import com.memo.jooq.tables.SearchUnindexed
+import com.memo.jooq.tables.Signature
+import com.memo.jooq.tables.SignatureCheck
+import com.memo.jooq.tables.SignatureCredential
+import com.memo.jooq.tables.SignatureRequest
+import com.memo.jooq.tables.SignatureTrustAnchor
 import com.memo.jooq.tables.SystemIdempotencyKey
 import com.memo.jooq.tables.SystemInfo
 import com.memo.jooq.tables.TenancySetting
 import com.memo.jooq.tables.TenancySettingView
 import com.memo.jooq.tables.TenancyTenant
 import com.memo.jooq.tables.TenancyTerm
+import com.memo.jooq.tables.VotingBallot
+import com.memo.jooq.tables.VotingReminder
+import com.memo.jooq.tables.VotingVote
 import com.memo.jooq.tables.WorkflowAction
 import com.memo.jooq.tables.WorkflowCalendar
 import com.memo.jooq.tables.WorkflowCalendarDay
@@ -1570,6 +1578,31 @@ fun SEARCH_UNINDEXED(
 )
 
 /**
+ * The table <code>memo.signature</code>.
+ */
+val SIGNATURE: Signature = Signature.SIGNATURE
+
+/**
+ * The table <code>memo.signature_check</code>.
+ */
+val SIGNATURE_CHECK: SignatureCheck = SignatureCheck.SIGNATURE_CHECK
+
+/**
+ * The table <code>memo.signature_credential</code>.
+ */
+val SIGNATURE_CREDENTIAL: SignatureCredential = SignatureCredential.SIGNATURE_CREDENTIAL
+
+/**
+ * The table <code>memo.signature_request</code>.
+ */
+val SIGNATURE_REQUEST: SignatureRequest = SignatureRequest.SIGNATURE_REQUEST
+
+/**
+ * The table <code>memo.signature_trust_anchor</code>.
+ */
+val SIGNATURE_TRUST_ANCHOR: SignatureTrustAnchor = SignatureTrustAnchor.SIGNATURE_TRUST_ANCHOR
+
+/**
  * The table <code>memo.system_idempotency_key</code>.
  */
 val SYSTEM_IDEMPOTENCY_KEY: SystemIdempotencyKey = SystemIdempotencyKey.SYSTEM_IDEMPOTENCY_KEY
@@ -1598,6 +1631,21 @@ val TENANCY_TENANT: TenancyTenant = TenancyTenant.TENANCY_TENANT
  * The table <code>memo.tenancy_term</code>.
  */
 val TENANCY_TERM: TenancyTerm = TenancyTerm.TENANCY_TERM
+
+/**
+ * The table <code>memo.voting_ballot</code>.
+ */
+val VOTING_BALLOT: VotingBallot = VotingBallot.VOTING_BALLOT
+
+/**
+ * The table <code>memo.voting_reminder</code>.
+ */
+val VOTING_REMINDER: VotingReminder = VotingReminder.VOTING_REMINDER
+
+/**
+ * The table <code>memo.voting_vote</code>.
+ */
+val VOTING_VOTE: VotingVote = VotingVote.VOTING_VOTE
 
 /**
  * The table <code>memo.workflow_action</code>.

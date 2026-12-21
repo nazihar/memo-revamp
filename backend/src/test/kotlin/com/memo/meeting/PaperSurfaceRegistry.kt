@@ -37,7 +37,12 @@ package com.memo.meeting
  * added search, print and download of one's own copy. Phase 5 E04 T2 added the members' own annotations (ANNOTATION): the
  * list for one's own copy, the operations and the feed; both suites probe that nobody reads anyone else's, and that a late
  * declaration hides one's own marks on the item. E04 T3 added sharing: the recipients list, and notes shared with a reader,
- * which a declaration by the author or by the recipient ends at the next read.
+ * which a declaration by the author or by the recipient ends at the next read. Phase 5 E05 T3 added the votes (VOTES: one
+ * vote, a meeting's votes, the votes waiting for me and casting a ballot), preparing a vote on an item (recusal columns), and changing, opening, closing
+ * and cancelling one and recording a ballot on a member's behalf (recusal columns on a vote planted on the item); its
+ * module is `com.memo.voting`. Phase 5 E05 T6 added sending out and withdrawing a circulation (officers); its page is the
+ * MEETING surface, probed with a canary item by CirculationGuardsIT. Phase 5 E07 T2 added the live stream (LIVE: the topics a
+ * meeting grants and the hints the recused item's changes become); its module is `com.memo.live`.
  */
 object PaperSurfaceRegistry {
     enum class Surface(
@@ -137,6 +142,17 @@ object PaperSurfaceRegistry {
                 "the book.annotation.shared audit with ids only. E04 T4: one's own current copy with one's own visible notes, only " +
                 "where the download rule allows it, prepared in the background, served once to its owner and deleted after the " +
                 "download or an hour; its state names no note; the book.annotations.exported audit with ids and counts only",
+        ),
+        VOTES(
+            "Votes in the meeting (Phase 5 E05 T3, T4): one vote, a meeting's votes, the votes waiting for me, casting a ballot " +
+                "and the chair's casting vote: only on an item the viewer sees in full and is not recused from (404 otherwise, " +
+                "the vote's existence included); progress names for officers only, nobody's choice before close; the motion is the " +
+                "item's content",
+        ),
+        LIVE(
+            "The live stream with a meeting (Phase 5 E07 T2, ADR-0079): the audience's topic for anyone who sees the meeting, the " +
+                "officers' (the notes per item) only for secretaries recused from nothing; hints are kinds and ids, the meeting's and " +
+                "the current item's only: never a vote, user, seat or declaration's item, never text",
         ),
     }
 
@@ -244,6 +260,16 @@ object PaperSurfaceRegistry {
             "GET /api/v1/analytics/committees" to Surface.ANALYTICS,
             "GET /api/v1/analytics/committees/{forumId}" to Surface.ANALYTICS,
             "GET /api/v1/analytics/committees/{forumId}/attendance/export" to Surface.ANALYTICS,
+            // Phase 5 E05 T3: votes by the meeting's one rule (VoteScenes): 404 to anyone who does not see the item in full or is
+            // recused from it; a ballot is the reader's own.
+            "GET /api/v1/votes/{voteId}" to Surface.VOTES,
+            "GET /api/v1/meetings/{meetingId}/votes" to Surface.VOTES,
+            "GET /api/v1/me/votes" to Surface.VOTES,
+            "POST /api/v1/votes/{voteId}/ballots" to Surface.VOTES,
+            // T4: the chair's casting vote on a tie, by the same rule as a ballot.
+            "POST /api/v1/votes/{voteId}/casting" to Surface.VOTES,
+            // Phase 5 E07 T2: the live stream, with a meeting: its topics are the audience's, its hints ids only.
+            "GET /api/v1/live" to Surface.LIVE,
         )
 
     /**
@@ -291,6 +317,13 @@ object PaperSurfaceRegistry {
                 "POST /api/v1/meetings/{meetingId}/guests",
                 "POST /api/v1/meetings/{meetingId}/guests/{userId}/remove",
             ).associateWith { "running the meeting: secretaries and forums.manage, answered with the meeting (no item content)" } +
+            listOf(
+                "POST /api/v1/meetings/{meetingId}/circulate",
+                "POST /api/v1/meetings/{meetingId}/withdraw",
+                "POST /api/v1/meetings/{meetingId}/remind-voters",
+            ).associateWith {
+                "running a circulation (Phase 5 E05 T6, T7): secretaries and forums.manage, answered with the meeting or a count"
+            } +
             mapOf(
                 "GET /api/v1/meetings/{meetingId}/invitations" to "the invitations panel (E05 T2): officers, people and delivery only",
                 "POST /api/v1/meetings/{meetingId}/invitations/resend" to "resending invitations (E05 T2): secretaries and forums.manage",
@@ -303,7 +336,8 @@ object PaperSurfaceRegistry {
                 "POST /api/v1/meetings/{meetingId}/attendance/arrivals" to
                     "marking arrivals at once (E05 T4): secretaries and forums.manage",
                 "POST /api/v1/meetings/{meetingId}/attendance/events/{eventId}/void" to "voiding an attendance event (E05 T4): secretaries",
-                "POST /api/v1/meetings/{meetingId}/progress" to "the item in progress (E05 T4): secretaries and forums.manage",
+                "POST /api/v1/meetings/{meetingId}/progress" to
+                    "the item in progress (E05 T4, E07 T2): secretaries, forums.manage and the chair presiding; the mover's name and role",
                 "GET /api/v1/meetings/{meetingId}/quorum/changes" to "the quorum lost and restored (E05 T4): officers",
                 "GET /api/v1/meetings/{meetingId}/quorum/forecast" to
                     "the forecast from the replies (E05 T5): officers, numbers only (QUORUM probe)",
@@ -386,7 +420,18 @@ object PaperSurfaceRegistry {
                 "POST /api/v1/meetings/{meetingId}/minutes/record/retry" to
                     "making a failed record again (the fix after E08 T10): secretaries not recused from any item; answered " +
                     "with the record's versions as the secretary reads them (officer probe)",
+                "POST /api/v1/meetings/{meetingId}/items/{itemId}/votes" to
+                    "preparing a vote on an item (Phase 5 E05 T3): secretaries not recused from it (recusal columns)",
             ) +
+            listOf(
+                "PUT /api/v1/votes/{voteId}",
+                "POST /api/v1/votes/{voteId}/open",
+                "POST /api/v1/votes/{voteId}/close",
+                "POST /api/v1/votes/{voteId}/cancel",
+                "POST /api/v1/votes/{voteId}/ballots/on-behalf",
+            ).associateWith {
+                "running a vote (Phase 5 E05 T3): secretaries not recused from its item, answered with the vote (recusal columns)"
+            } +
             mapOf(
                 "GET /api/v1/meetings/{meetingId}/book" to
                     "the board book's status (Phase 5 E01 T4): officers; ids and counts, readerIds only for an officer recused " +
@@ -413,6 +458,9 @@ object PaperSurfaceRegistry {
             "com.memo.search",
             "com.memo.analytics",
             "com.memo.book",
+            "com.memo.voting",
+            "com.memo.live",
+            "com.memo.signature",
         )
 
     /**
@@ -432,8 +480,33 @@ object PaperSurfaceRegistry {
                 "DELETE /api/v1/saved-searches/{id}",
             ).associateWith { "saved memo searches: their owner's criteria only, no result is stored" }
 
+    /**
+     * The signature module's endpoints (Phase 5 E06 T3 and T4, ADR-0077): the request surfaces, the signed document and its
+     * check are probed for a recused secretary and a recused member, with canaries, in
+     * [com.memo.signature.SignatureLeakIT]; the status endpoints carry no item.
+     */
+    val signatures: Map<String, String> =
+        listOf(
+            "GET /api/v1/signatures/requests/{id}",
+            "GET /api/v1/signatures/requests",
+            "GET /api/v1/me/signatures",
+            "POST /api/v1/signatures/requests",
+            "POST /api/v1/signatures/requests/{id}/cancel",
+            "POST /api/v1/signatures/requests/{id}/sign",
+            "POST /api/v1/signatures/requests/{id}/slots/{slotId}/signer",
+            "POST /api/v1/signatures/requests/{id}/check",
+            "GET /api/v1/signatures/requests/{id}/document",
+        ).associateWith { "signature requests: the document's own read rule, 404 to the recused (SignatureLeakIT)" } +
+            listOf(
+                "GET /api/v1/signatures/status",
+                "GET /api/v1/signatures/anchors/{id}/certificate",
+            ).associateWith { "signing's status and trust anchors (E06 T2): the installation's, no meeting data" } +
+            listOf(
+                "GET /api/v1/me/signing-certificate",
+            ).associateWith { "the signer's own certificate (E06 T6): their name and certificate, no meeting data" }
+
     /** Every endpoint registered here: the surfaces, the officers', the forum module's and the memo search's. */
-    val registered: Set<String> get() = endpoints.keys + officersOnly.keys + forum.keys + search.keys
+    val registered: Set<String> get() = endpoints.keys + officersOnly.keys + forum.keys + search.keys + signatures.keys
 
     /**
      * What reaches a person about an item beyond the meeting module's endpoints (test plan E04, "Surfaces"): each has a
@@ -477,6 +550,7 @@ object PaperSurfaceRegistry {
             "POST /api/v1/forums/{forumId}/members/{memberId}/change-role",
             "POST /api/v1/forums/{forumId}/members/{memberId}/withdraw",
             "POST /api/v1/forums/quorum-preview",
+            "POST /api/v1/forums/voting-preview",
         ).associateWith { "committees and their members: no meeting or item content" } +
             mapOf(
                 "GET /api/v1/forums/{forumId}/refer-targets" to

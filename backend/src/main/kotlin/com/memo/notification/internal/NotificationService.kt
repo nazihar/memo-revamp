@@ -14,6 +14,7 @@ import com.memo.notification.NotificationLog
 import com.memo.notification.NotificationRequest
 import com.memo.notification.NotificationResult
 import com.memo.notification.Notifications
+import com.memo.notification.NotificationsChanged
 import com.memo.notification.Recipient
 import com.memo.notification.SentNotification
 import org.flywaydb.core.api.callback.Callback
@@ -21,6 +22,7 @@ import org.flywaydb.core.api.callback.Context
 import org.flywaydb.core.api.callback.Event
 import org.jooq.JSONB
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Service
 import tools.jackson.core.type.TypeReference
@@ -103,7 +105,10 @@ private const val CHUNK = 1000
 /** A mandatory category (security) cannot be switched off: 409 `MANDATORY`. */
 internal class MandatoryCategoryException : RuntimeException("mandatory notification category")
 
-/** ADR-0030: the in-app item and the email, as the recipient's preferences allow, in the caller's transaction. */
+/**
+ * ADR-0030: the in-app item and the email, as the recipient's preferences allow, in the caller's transaction. Each call
+ * that writes in-app items publishes [NotificationsChanged] once per recipient (ADR-0079: the user's tabs are told).
+ */
 @Service
 internal class NotificationService(
     private val tenantDsl: TenantDsl,
@@ -112,6 +117,7 @@ internal class NotificationService(
     private val mail: Mail,
     private val json: JsonMapper,
     private val clock: Clock,
+    private val events: ApplicationEventPublisher,
 ) : Notifications {
     override fun notify(
         recipient: Recipient,
@@ -141,6 +147,7 @@ internal class NotificationService(
                 .set(NOTIFICATION_ITEM.LINK, link)
                 .set(NOTIFICATION_ITEM.CREATED_AT, OffsetDateTime.now(clock).withOffsetSameInstant(ZoneOffset.UTC))
                 .execute()
+            changed(listOf(recipient.userId))
         }
         val outboxId =
             if (template != null && enabled(NotificationChannel.EMAIL)) {
@@ -180,6 +187,7 @@ internal class NotificationService(
                     )
                 }.execute()
         }
+        changed(requests.zip(itemIds).filter { it.second != null }.map { it.first.recipient.userId })
         val mailed = requests.indices.filter { i -> requests[i].kind.email != null && enabled(requests[i], NotificationChannel.EMAIL) }
         val outbox =
             mail.enqueueAll(
@@ -192,6 +200,10 @@ internal class NotificationService(
         val outboxOf = mailed.zip(outbox).toMap()
         return requests.indices.map { i -> NotificationResult(itemIds[i], outboxOf[i]) }
     }
+
+    /** Once per recipient who got an in-app item: their bell changed (an email alone changes nothing there). */
+    private fun changed(users: Collection<UUID>) =
+        users.distinct().forEach { events.publishEvent(NotificationsChanged(tenantDsl.tenant().value, it)) }
 
     private companion object {
         val LINK = Regex("^/[A-Za-z0-9/_.~%?=&-]{0,499}$")

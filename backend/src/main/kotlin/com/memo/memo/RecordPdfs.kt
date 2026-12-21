@@ -125,3 +125,21 @@ interface RecordFixitySource {
         limit: Int,
     ): List<FixityRecord>
 }
+
+/** veraPDF's verdict on a file another module wrote (ADR-0053): whether it complies, the failed rules, and why none was reached. */
+data class PdfaVerdict(
+    val compliant: Boolean,
+    val failedRules: Map<String, Int>,
+    val validator: String,
+    /** Set when no verdict was reached (the pool busy, the time limit, an unreadable file); such a file does not comply. */
+    val error: String?,
+)
+
+/**
+ * The record machinery's PDF/A-2u check for other modules' files (Phase 5 E06: each signed revision of a record must stay
+ * PDF/A-2u, ADR-0077): veraPDF on its own small pool with its time limit. Never throws for a bad file. Call outside a
+ * transaction.
+ */
+interface RecordPdfaCheck {
+    fun check(file: Path): PdfaVerdict
+}

@@ -228,7 +228,7 @@ type User = ReturnType<typeof userEvent.setup>
 
 /** The action's actions: the toolbar's buttons, then what is under ⋯ (the menu is closed again). */
 async function actionNames(user: User): Promise<{ buttons: string[]; more: string[] }> {
-  const bar = await screen.findByRole('toolbar', { name: 'Action’s actions' }, { timeout: 5000 })
+  const bar = await screen.findByRole('toolbar', { name: 'Action’s actions' })
   const all = within(bar).getAllByRole('button')
   const menu = within(bar).queryByRole('button', { name: 'More actions for the action' })
   const buttons = all.filter((b) => b !== menu).map((b) => b.textContent)
@@ -241,7 +241,7 @@ async function actionNames(user: User): Promise<{ buttons: string[]; more: strin
 
 /** Presses one of the action's actions: a button in the toolbar, or an item under ⋯. */
 async function press(user: User, name: string) {
-  const bar = await screen.findByRole('toolbar', { name: 'Action’s actions' }, { timeout: 5000 })
+  const bar = await screen.findByRole('toolbar', { name: 'Action’s actions' })
   const button = within(bar).queryByRole('button', { name })
   if (button) {
     await user.click(button)
@@ -335,7 +335,7 @@ describe('Committee actions in the inbox (2026-12-15: like the other tabs)', () 
     const user = userEvent.setup()
     const { container, router } = renderRoute('/inbox')
     // The count is part of the tab's name (redesign E04 T5): given to the reader and to verify.
-    const tab = await screen.findByRole('tab', { name: 'Committee actions, 5' }, { timeout: 5000 })
+    const tab = await screen.findByRole('tab', { name: 'Committee actions, 5' })
     const tabs = screen.getAllByRole('tab').map((t) => t.getAttribute('aria-label') ?? t.textContent)
     expect(tabs.slice(0, 5)).toEqual(['Waiting for you', 'Drafts', 'Ongoing', 'Ended', 'Committee actions, 5'])
     await user.click(tab)
@@ -386,10 +386,10 @@ describe('Committee actions in the inbox (2026-12-15: like the other tabs)', () 
 
   it('adds no tab for a person with no actions, and says what would appear when opened by its address', async () => {
     const { router } = renderRoute('/inbox')
-    expect(await screen.findByRole('tab', { name: 'Waiting for you' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('tab', { name: 'Waiting for you' })).toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: /Committee actions/ })).toBeNull()
     await router.navigate({ to: '/inbox', search: { tab: 'actions' } })
-    expect(await screen.findByText('You have no committee actions.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('You have no committee actions.')).toBeInTheDocument()
     expect(
       screen.getByText('Actions a committee gives you, asks you to verify or names you on appear here.'),
     ).toBeInTheDocument()
@@ -414,7 +414,7 @@ describe('Committee actions in the inbox (2026-12-15: like the other tabs)', () 
     )
     const user = userEvent.setup()
     const { router } = renderRoute('/inbox?tab=actions')
-    expect(await screen.findByText('Nothing matches.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('Nothing matches.')).toBeInTheDocument()
     const toolbar = screen.getByRole('search', { name: 'Search and filter committee actions' })
     const clear = screen.getAllByRole('button', { name: 'Clear filters' }).filter((b) => !toolbar.contains(b))
     await user.click(clear[0]!)
@@ -446,8 +446,8 @@ describe('Committee actions in the inbox (2026-12-15: like the other tabs)', () 
     )
     const user = userEvent.setup()
     renderRoute('/inbox?tab=actions')
-    const table = await screen.findByRole('table', { name: 'Committee actions' }, { timeout: 5000 })
-    await within(table).findByRole('link', { name: 'Revise the liquidity contingency plan' }, { timeout: 5000 })
+    const table = await screen.findByRole('table', { name: 'Committee actions' })
+    await within(table).findByRole('link', { name: 'Revise the liquidity contingency plan' })
     expect(asked).toEqual([{ parts: ['MINE', 'TO_VERIFY'], limit: 50 }])
 
     await user.click(screen.getByRole('button', { name: 'Show more' }))
@@ -488,7 +488,7 @@ describe('Committee actions in the inbox (2026-12-15: like the other tabs)', () 
     )
     const user = userEvent.setup()
     const { container, router } = renderRoute('/inbox?tab=actions')
-    const table = await screen.findByRole('table', { name: 'Committee actions' }, { timeout: 5000 })
+    const table = await screen.findByRole('table', { name: 'Committee actions' })
     await within(table).findByRole('link', { name: 'Report covenant compliance quarterly' })
     const toolbar = screen.getByRole('search', { name: 'Search and filter committee actions' })
     // The toolbar is above the list.
@@ -587,11 +587,7 @@ describe('Committee actions in the inbox (2026-12-15: like the other tabs)', () 
       }),
     )
     renderRoute('/inbox?tab=actions&list=involved&forum=f1&rag=due_soon,overdue&sort=changed#q=liquidity')
-    const toolbar = await screen.findByRole(
-      'search',
-      { name: 'Search and filter committee actions' },
-      { timeout: 5000 },
-    )
+    const toolbar = await screen.findByRole('search', { name: 'Search and filter committee actions' })
     expect(within(toolbar).getByRole('searchbox', { name: 'Search actions' })).toHaveValue('liquidity')
     expect(within(toolbar).getByRole('button', { name: 'Your part: Involved' })).toBeInTheDocument()
     expect(within(toolbar).getByRole('button', { name: 'Status: Overdue, Due soon' })).toBeInTheDocument()
@@ -619,7 +615,7 @@ describe('Committee actions in the inbox (2026-12-15: like the other tabs)', () 
     )
     const user = userEvent.setup()
     const { container, router } = renderRoute('/inbox?tab=actions')
-    const cards = await screen.findByRole('list', { name: 'Committee actions' }, { timeout: 5000 })
+    const cards = await screen.findByRole('list', { name: 'Committee actions' })
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     const card = within(cards).getAllByRole('listitem')[0]!
     expect(within(card).getByRole('link', { name: 'Revise the liquidity contingency plan' })).toHaveAttribute(
@@ -660,13 +656,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
   it('says who, by when and from where, with the owner’s buttons and the timeline in words', async () => {
     actionPage()
     const { container } = renderRoute('/actions/a1')
-    expect(
-      await screen.findByRole(
-        'heading',
-        { level: 1, name: 'Revise the liquidity contingency plan' },
-        { timeout: 5000 },
-      ),
-    )
+    expect(await screen.findByRole('heading', { level: 1, name: 'Revise the liquidity contingency plan' }))
     expect(screen.getByRole('link', { name: 'Back to my actions' })).toHaveAttribute('href', '/inbox?tab=actions')
     expect(screen.getAllByText('BRC A9/2026')).toHaveLength(2)
     expect(screen.getByText('Due Nov 28, 2026')).toBeInTheDocument()
@@ -719,7 +709,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     answer('updates', () => action({ version: 5, confidence: 'AT_RISK', rag: { colour: 'AMBER', word: 'AT_RISK' } }))
     const user = userEvent.setup()
     renderRoute('/actions/a1')
-    await user.click(await screen.findByRole('button', { name: 'Post an update' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Post an update' }))
     const dialog = await screen.findByRole('dialog', { name: 'Post an update' })
 
     // Nothing written: the field says so and takes focus, and nothing is sent.
@@ -778,7 +768,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
             version: 5,
             pendingRequest: {
               id: 'r1',
-              newDate: '2026-12-20',
+              newDate: '2030-12-20',
               reason: 'Stress results delayed.',
               requestedAt: '2026-11-27T09:00:00Z',
               requestedBy: { id: 'u1', name: 'A. Karim' },
@@ -792,7 +782,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     expect(dialog).toHaveAccessibleDescription(
       'The committee secretary will be asked to agree. Until then the date stays November 28, 2026.',
     )
-    await user.type(within(dialog).getByLabelText(/New date/), '2026-12-20')
+    await user.type(within(dialog).getByLabelText(/New date/), '2030-12-20')
     await user.type(within(dialog).getByRole('textbox', { name: /Why/ }), 'Stress results delayed.')
     await user.click(within(dialog).getByRole('button', { name: 'Ask for this date' }))
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
@@ -805,13 +795,13 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
       await screen.findByText('Your request was sent. The date stays the same until it is agreed.'),
     ).toBeInTheDocument()
     expect(sent.map((s) => s.body)).toEqual([
-      { newDate: '2026-12-20', reason: 'Stress results delayed.' },
-      { newDate: '2026-12-20', reason: 'Stress results delayed.' },
+      { newDate: '2030-12-20', reason: 'Stress results delayed.' },
+      { newDate: '2030-12-20', reason: 'Stress results delayed.' },
     ])
     // One key per dialog: a retry of the same request is the same request.
     expect(sent[0]?.key).toBe(sent[1]?.key)
     const banner = screen.getByRole('region', { name: 'Where the action stands' })
-    expect(within(banner).getByText('A. Karim asked to move the date to Dec 20, 2026')).toBeInTheDocument()
+    expect(within(banner).getByText('A. Karim asked to move the date to Dec 20, 2030')).toBeInTheDocument()
     expect(within(banner).getByText('Until it is agreed, the action stays due Nov 28, 2026.')).toBeInTheDocument()
     expect(within(banner).getByText('“Stress results delayed.”')).toBeInTheDocument()
     expect(within(banner).queryByRole('button', { name: 'Answer the request' })).toBeNull()
@@ -839,7 +829,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     )
     const user = userEvent.setup()
     renderRoute('/actions/a1')
-    await user.click(await screen.findByRole('button', { name: 'Mark as done' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Mark as done' }))
     const dialog = await screen.findByRole('dialog', { name: 'Mark as done' })
     // A file upload makes it a long form: a side sheet at the end (E09 decision 4), the refusal inside it.
     expect(dialog).toHaveAttribute('data-side', 'right')
@@ -874,7 +864,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     answer('done', () => action({ version: 5, status: 'DONE_PENDING', rag: { colour: 'BLUE', word: 'TO_VERIFY' } }))
     const user = userEvent.setup()
     renderRoute('/actions/a1')
-    expect(await screen.findByText('Overdue by 3 working days', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('Overdue by 3 working days')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Mark as done' }))
     const dialog = await screen.findByRole('dialog', { name: 'Mark as done' })
     expect(
@@ -898,7 +888,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
   it('says “Overdue” without a number when no working day has passed since the due date', async () => {
     actionPage(action({ overdueWorkingDays: 0 }))
     renderRoute('/actions/a1')
-    expect(await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
     expect(screen.queryByText(/^Overdue by/)).toBeNull()
   })
 
@@ -915,7 +905,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     )
     const user = userEvent.setup()
     renderRoute('/actions/a1')
-    await user.click(await screen.findByRole('button', { name: 'Mark as done' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Mark as done' }))
     const dialog = await screen.findByRole('dialog', { name: 'Mark as done' })
     await user.type(within(dialog).getByRole('textbox', { name: /What was done/ }), 'Done.')
     await user.click(within(dialog).getByRole('button', { name: 'Mark as done' }))
@@ -954,7 +944,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
   it('shows a member the action and its timeline with no actions', async () => {
     actionPage(action({ can: can(), contributors: [] }))
     renderRoute('/actions/a1')
-    expect(await screen.findByRole('region', { name: 'Timeline' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Timeline' })).toBeInTheDocument()
     expect(screen.queryByRole('toolbar', { name: 'Action’s actions' })).toBeNull()
     expect(screen.getByRole('link', { name: 'Back to my actions' })).toBeInTheDocument()
   })
@@ -977,8 +967,6 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     expect(
       await screen.findByText(
         'You declared an interest in the item this action comes from. You see the action because you are named on it, but not the item or its papers.',
-        {},
-        { timeout: 5000 },
       ),
     ).toBeInTheDocument()
     expect(screen.getByText('BRC 3/2026, item 7')).toBeInTheDocument()
@@ -993,11 +981,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     server.use(http.get(`${API}/actions/a1`, () => HttpResponse.json({ status: 404 }, { status: 404 })))
     const { container } = renderRoute('/actions/a1')
     expect(
-      await screen.findByRole(
-        'heading',
-        { level: 1, name: 'This action is not there, or it is not yours to see.' },
-        { timeout: 5000 },
-      ),
+      await screen.findByRole('heading', { level: 1, name: 'This action is not there, or it is not yours to see.' }),
     ).toBeInTheDocument()
     expect(screen.getByText('The actions given to you are under My actions.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Go to My actions' })).toHaveAttribute('href', '/inbox?tab=actions')
@@ -1012,9 +996,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
       ),
     )
     renderRoute('/actions/a1')
-    expect(
-      await screen.findByText('This action is not there, or it is not yours to see.', {}, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('This action is not there, or it is not yours to see.')).toBeInTheDocument()
     expect(screen.queryByRole('toolbar', { name: 'Action’s actions' })).toBeNull()
   })
 
@@ -1022,7 +1004,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     actionPage()
     const user = userEvent.setup()
     renderRoute('/actions/a1')
-    const bar = await screen.findByRole('toolbar', { name: 'Action’s actions' }, { timeout: 5000 })
+    const bar = await screen.findByRole('toolbar', { name: 'Action’s actions' })
     expect(bar).not.toHaveAttribute('data-slot', 'decision-bar')
     await user.click(within(bar).getByRole('button', { name: 'Post an update' }))
     expect(await screen.findByRole('dialog', { name: 'Post an update' })).toHaveAttribute('data-side', 'right')
@@ -1033,7 +1015,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     actionPage()
     const user = userEvent.setup()
     renderRoute('/actions/a1')
-    await user.click(await screen.findByRole('button', { name: 'Mark as done' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Mark as done' }))
     const sheet = await screen.findByRole('dialog', { name: 'Mark as done' })
     // The phone's drawer, tall for a long form; no side sheet below 640 px.
     expect(sheet).not.toHaveAttribute('data-side')
@@ -1047,7 +1029,7 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     answer('verify', () => action({ version: 5, status: 'IN_PROGRESS', can: can() }))
     const user = userEvent.setup()
     renderRoute('/actions/a1')
-    await user.click(await screen.findByRole('button', { name: 'Verify' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Verify' }))
     const dialog = await screen.findByRole('dialog', { name: 'Verify the action' })
     await user.click(within(dialog).getByRole('radio', { name: 'No: send it back to the owner' }))
     await user.click(within(dialog).getByRole('button', { name: 'Confirm' }))
@@ -1221,7 +1203,7 @@ describe('follow-up memos (Phase 4 E07 T11, flow AP)', () => {
       }),
     )
     renderRoute('/actions/a1')
-    const memos = await screen.findByRole('region', { name: 'Follow-up memos' }, { timeout: 5000 })
+    const memos = await screen.findByRole('region', { name: 'Follow-up memos' })
     expect(within(memos).getByText('Approved')).toBeInTheDocument()
     expect(within(memos).getByText('Raised from this action')).toBeInTheDocument()
     expect(within(memos).getByText('A follow-up memo (you do not have access)')).toBeInTheDocument()
@@ -1236,7 +1218,7 @@ describe('in Arabic', () => {
   it('reads the action page right to left, with Arabic words', async () => {
     actionPage()
     const { container } = renderRoute('/actions/a1', { locale: 'ar' })
-    expect(await screen.findByRole('button', { name: 'انشر تحديثًا' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'انشر تحديثًا' })).toBeInTheDocument()
     expect(document.documentElement.dir).toBe('rtl')
     expect(screen.getAllByText('متأخر')[0]?.closest('[data-rag]')).toHaveAttribute('data-rag', 'RED')
     expect(screen.getByRole('region', { name: 'السجل الزمني' })).toBeInTheDocument()
@@ -1246,7 +1228,7 @@ describe('in Arabic', () => {
   it('reads Committee actions in Arabic', async () => {
     server.use(myActionsHandler(mine), myActionsQueryHandler(mine))
     const { container } = renderRoute('/inbox?tab=actions', { locale: 'ar' })
-    const table = await screen.findByRole('table', { name: 'إجراءات اللجان' }, { timeout: 5000 })
+    const table = await screen.findByRole('table', { name: 'إجراءات اللجان' })
     expect(await within(table).findByText('مسند إليك')).toBeInTheDocument()
     expect(within(table).getByRole('columnheader', { name: 'دورك' })).toBeInTheDocument()
     await expectNoA11yViolations(container)

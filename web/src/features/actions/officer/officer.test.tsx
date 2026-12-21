@@ -33,6 +33,7 @@ import {
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { typeInPicker } from '@/test/picker'
 import { officerFieldText, officerRefusal, reasonWords } from './problems'
+import { expectFocused } from '@/test/focus'
 
 const API = `${API_ORIGIN}/api/v1`
 
@@ -154,7 +155,7 @@ const decision: DecisionResponse = {
   ratificationRequired: false,
   viewerRecused: false,
   version: 3,
-  vote: { mode: 'CONSENSUS' },
+  vote: { mode: 'CONSENSUS', secretBallot: false },
   dissent: [],
   abstentions: [],
   tookNoPart: [],
@@ -421,7 +422,7 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
       }),
     )
     const { container } = renderRoute('/meetings/m1?tab=decisions')
-    const actions = await screen.findByRole('region', { name: /^Actions from this item/ }, { timeout: 8000 })
+    const actions = await screen.findByRole('region', { name: /^Actions from this item/ })
     // The draft already raised from condition 2, in words: draft, owner, date.
     expect(within(actions).getByText('(1 draft)')).toBeInTheDocument()
     expect(within(actions).getByText('Report covenant compliance quarterly')).toBeInTheDocument()
@@ -456,7 +457,7 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
     await user.click(within(form).getByRole('button', { name: 'Save and send to the owner' }))
 
     const said = await screen.findByText('BRC A1/2026 was sent to its owner.')
-    expect(said).toHaveFocus()
+    await expectFocused(said)
     expect(screen.queryByRole('dialog', { name: /New action/ })).not.toBeInTheDocument()
     const raise = sent.find((s) => s.path === '/meetings/m1/actions')
     expect(raise?.key).toMatch(/^[0-9a-f-]{36}$/)
@@ -491,7 +492,7 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
       }),
     )
     renderRoute('/meetings/m1?tab=decisions')
-    const actions = await screen.findByRole('region', { name: /^Actions from this item/ }, { timeout: 8000 })
+    const actions = await screen.findByRole('region', { name: /^Actions from this item/ })
     await user.click(within(actions).getByRole('button', { name: 'Add an action' }))
     const form = await screen.findByRole('dialog', { name: 'New action — from Item 5' })
     expect(
@@ -504,7 +505,7 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
     await user.click(within(form).getByRole('button', { name: 'Save as draft' }))
     const title = within(form).getByRole('textbox', { name: 'What is to be done' })
     expect(await within(form).findByText('Required.')).toBeInTheDocument()
-    expect(title).toHaveFocus()
+    await expectFocused(title)
     expect(sent).toHaveLength(0)
     await user.type(title, 'Board training on climate risk')
     await user.click(within(form).getByRole('button', { name: 'Save as draft' }))
@@ -571,7 +572,7 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
       }),
     )
     const { container } = renderRoute('/meetings/m1')
-    const section = await screen.findByRole('region', { name: 'Actions from this meeting' }, { timeout: 8000 })
+    const section = await screen.findByRole('region', { name: 'Actions from this meeting' })
     expect(within(section).getByText('1 action sent to its owner')).toBeInTheDocument()
     expect(within(section).getByText('2 draft actions not sent')).toBeInTheDocument()
     // A sent action opens on its page; a draft has Edit; every row says its colour or "Draft" in words.
@@ -582,7 +583,7 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
     await user.click(within(section).getByRole('button', { name: 'Send the 2 drafts to their owners' }))
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Send' }))
     const said = await within(section).findByText(/^1 sent\. 1 draft was not sent:/)
-    expect(said).toHaveFocus()
+    await expectFocused(said)
     expect(said).toHaveTextContent('Board training on climate risk: It has no owner or no due date.')
     expect(sent.filter((s) => s.path === '/meetings/m1/actions/issue')).toHaveLength(1)
   }, 40_000)
@@ -608,7 +609,7 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
     )
     renderRoute('/meetings/m1')
     // The step that moves the meeting on is in the header's toolbar (the `Meeting` boards, 2026-12-16).
-    const tools = await screen.findByRole('toolbar', { name: 'Meeting actions' }, { timeout: 8000 })
+    const tools = await screen.findByRole('toolbar', { name: 'Meeting actions' })
     await user.click(await within(tools).findByRole('button', { name: 'Mark as held' }))
     const dialog = await screen.findByRole('dialog')
     const tick = await within(dialog).findByRole('checkbox', {
@@ -632,7 +633,7 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
     })
     const user = userEvent.setup()
     renderRoute('/meetings/m1?tab=decisions')
-    await user.click(await screen.findByRole('button', { name: /^Item 5 — Credit facility/ }, { timeout: 8000 }))
+    await user.click(await screen.findByRole('button', { name: /^Item 5 — Credit facility/ }))
     const p = await screen.findByRole('region', { name: 'Item 5 — Credit facility — Karnaphuli Textiles Ltd' })
     // The decision is there in words, without the secretary's buttons.
     expect(await within(p).findByText('Quarterly covenant report to the committee.')).toBeInTheDocument()
@@ -644,7 +645,7 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
   it('a member sees no officer lists on the meeting page', async () => {
     meetingPage({ m: { ...meeting, relation: 'MEMBER', canManage: false } })
     renderRoute('/meetings/m1')
-    expect(await screen.findByRole('heading', { level: 1, name: /BRC 3\/2026/ }, { timeout: 8000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: /BRC 3\/2026/ })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Actions from this meeting' })).not.toBeInTheDocument()
   }, 30_000)
 })
@@ -691,7 +692,7 @@ function actionPage(view: ActionResponse) {
 
 /** The action's actions: the toolbar's buttons, then what is under ⋯ (the menu is closed again). */
 async function actionNames(user: ReturnType<typeof userEvent.setup>): Promise<{ buttons: string[]; more: string[] }> {
-  const bar = await screen.findByRole('toolbar', { name: 'Action’s actions' }, { timeout: 8000 })
+  const bar = await screen.findByRole('toolbar', { name: 'Action’s actions' })
   const menu = within(bar).queryByRole('button', { name: 'More actions for the action' })
   const buttons = within(bar)
     .getAllByRole('button')
@@ -706,7 +707,7 @@ async function actionNames(user: ReturnType<typeof userEvent.setup>): Promise<{ 
 
 /** Presses one of the action's actions: a button in the toolbar, or an item under ⋯. */
 async function press(user: ReturnType<typeof userEvent.setup>, name: string) {
-  const bar = await screen.findByRole('toolbar', { name: 'Action’s actions' }, { timeout: 8000 })
+  const bar = await screen.findByRole('toolbar', { name: 'Action’s actions' })
   const button = within(bar).queryByRole('button', { name })
   if (button) {
     await user.click(button)
@@ -766,7 +767,7 @@ describe('The officers’ actions on the action page (flow AN; one toolbar on th
     await user.type(within(dialog).getByRole('textbox', { name: 'Why it changes' }), 'A. Karim moved to Treasury Ops.')
     await user.click(within(dialog).getByRole('button', { name: 'Change the owner' }))
     const said = await screen.findByText('The owner was changed.')
-    expect(said).toHaveFocus()
+    await expectFocused(said)
     expect(sent).toEqual([
       expect.objectContaining({
         path: 'owner',
@@ -793,7 +794,7 @@ describe('The officers’ actions on the action page (flow AN; one toolbar on th
     expect(sent).toHaveLength(0)
     await user.click(within(dialog).getByRole('radio', { name: 'By phone' }))
     await user.click(within(dialog).getByRole('button', { name: 'Cancel the action' }))
-    expect(await screen.findByText('The action was cancelled.')).toHaveFocus()
+    await expectFocused(screen.findByText('The action was cancelled.'))
     expect(sent[0]?.body).toEqual({
       kind: 'RISK_ACCEPTED',
       reason: 'Superseded by the new risk appetite.',
@@ -835,7 +836,7 @@ describe('The officers’ actions on the action page (flow AN; one toolbar on th
     await user.click(within(dialog).getByRole('radio', { name: 'Amber: at risk' }))
     await user.type(within(dialog).getByRole('textbox', { name: 'Why it changes' }), 'Plan is with ALCO.')
     await user.click(within(dialog).getByRole('button', { name: 'Set the colour' }))
-    expect(await screen.findByText('The colour was set by hand.')).toHaveFocus()
+    await expectFocused(screen.findByText('The colour was set by hand.'))
     expect(sent.find((s) => s.path === 'rag')?.body).toEqual({ rag: 'AMBER', reason: 'Plan is with ALCO.' })
 
     await press(user, 'Keep out of the next report')
@@ -863,7 +864,7 @@ describe('The officers’ actions on the action page (flow AN; one toolbar on th
       ),
     ).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Answer' }))
-    expect(await screen.findByText('The new date was agreed. The owner is told.')).toHaveFocus()
+    await expectFocused(screen.findByText('The new date was agreed. The owner is told.'))
     expect(sent.find((s) => s.path === 'due-requests/r1/decide')).toMatchObject({
       body: { decision: 'AGREE' },
       ifMatch: '"5"',
@@ -875,7 +876,7 @@ describe('The officers’ actions on the action page (flow AN; one toolbar on th
     const { sent, answer } = actionPage(action())
     answer('updates', () => action({ version: 5 }))
     renderRoute('/actions/a9')
-    await user.click(await screen.findByRole('button', { name: 'Record an update for the owner' }, { timeout: 8000 }))
+    await user.click(await screen.findByRole('button', { name: 'Record an update for the owner' }))
     const dialog = await screen.findByRole('dialog', { name: 'Record an update for Head of Treasury (A. Karim)' })
     // What the owner said, how and how it is going: a side sheet, as the owner's own update (E09 decision 4).
     expect(dialog).toHaveAttribute('data-side', 'right')
@@ -885,7 +886,7 @@ describe('The officers’ actions on the action page (flow AN; one toolbar on th
     await user.click(within(dialog).getByRole('radio', { name: 'By phone' }))
     await user.click(within(dialog).getByRole('radio', { name: 'At risk' }))
     await user.click(within(dialog).getByRole('button', { name: 'Record the update' }))
-    expect(await screen.findByText('The update was recorded for the owner.')).toHaveFocus()
+    await expectFocused(screen.findByText('The update was recorded for the owner.'))
     expect(sent[0]?.body).toEqual({
       text: 'Draft with Treasury Ops.',
       onBehalfOf: 'u1',
@@ -897,7 +898,7 @@ describe('The officers’ actions on the action page (flow AN; one toolbar on th
   it('a recused secretary (ADR-0062) and a member get no officer actions: the server allows none', async () => {
     actionPage(action({ can: NOTHING, viewerRecused: false }))
     const { unmount } = renderRoute('/actions/a9')
-    expect(await screen.findByRole('heading', { name: 'Revise the liquidity contingency plan' }, { timeout: 8000 }))
+    expect(await screen.findByRole('heading', { name: 'Revise the liquidity contingency plan' }))
     expect(screen.queryByRole('toolbar', { name: 'Action’s actions' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to my actions' })).toBeInTheDocument()
     unmount()
@@ -925,7 +926,7 @@ describe('The officers’ actions on the action page (flow AN; one toolbar on th
     )
     answer('verify', () => action({ status: 'CLOSED', rag: { colour: 'GREY', word: 'CLOSED' }, can: NOTHING }))
     renderRoute('/actions/a9')
-    await user.click(await screen.findByRole('button', { name: 'Verify' }, { timeout: 8000 }))
+    await user.click(await screen.findByRole('button', { name: 'Verify' }))
     const dialog = await screen.findByRole('dialog')
     expect(await within(dialog).findByText('Done by A. Karim on Dec 2, 2026:')).toBeInTheDocument()
     expect(within(dialog).getByText('“Plan revised and approved by ALCO on 1 Dec.”')).toBeInTheDocument()
@@ -1026,7 +1027,7 @@ describe('The committee’s action tracker (flow AN)', () => {
     const user = userEvent.setup()
     const { asked } = trackerPage(tracker())
     const { container, router } = renderRoute('/committees/f1?tab=actions')
-    const region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' }, { timeout: 8000 })
+    const region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' })
     expect(router.state.location.search).toEqual({ tab: 'actions' })
     const rows = within(region).getAllByRole('row').slice(1)
     expect(rows).toHaveLength(2)
@@ -1119,7 +1120,7 @@ describe('The committee’s action tracker (flow AN)', () => {
       }),
     )
     renderRoute('/committees/f1?tab=actions')
-    const region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' }, { timeout: 8000 })
+    const region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' })
     expect(within(region).getAllByText('This committee has no actions yet.')).toHaveLength(1)
     expect(within(region).queryByRole('table')).not.toBeInTheDocument()
     await user.click(within(region).getByRole('button', { name: 'Status' }))
@@ -1143,14 +1144,11 @@ describe('The committee’s action tracker (flow AN)', () => {
       http.get(`${API}/forums/f1/actions/export`, () => problem(429, { type: 'urn:memo:problem:rate-limited' })),
     )
     const { unmount } = renderRoute('/committees/f1?tab=actions')
-    let region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' }, { timeout: 8000 })
+    let region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' })
     await user.click(within(region).getByRole('button', { name: 'Ask owners for an update' }))
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Ask' }))
     // The words render first and take the focus in an effect a moment later (the asking button has gone by then).
-    const asked = await within(region).findByText('4 owners were asked for an update.')
-    await waitFor(() => {
-      expect(asked).toHaveFocus()
-    })
+    await expectFocused(within(region).findByText('4 owners were asked for an update.'))
     // Once a day: the button gives way to the words.
     expect(within(region).queryByRole('button', { name: 'Ask owners for an update' })).not.toBeInTheDocument()
     expect(
@@ -1159,12 +1157,10 @@ describe('The committee’s action tracker (flow AN)', () => {
     unmount()
     // Another secretary asked a moment ago, after this page was read: the refusal in words.
     renderRoute('/committees/f1?tab=actions')
-    region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' }, { timeout: 8000 })
+    region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' })
     await user.click(within(region).getByRole('button', { name: 'Ask owners for an update' }))
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Ask' }))
-    expect(
-      await within(region).findByText('The owners were asked today already. You can ask again tomorrow.'),
-    ).toHaveFocus()
+    await expectFocused(within(region).findByText('The owners were asked today already. You can ask again tomorrow.'))
     expect(sent[0]?.key).not.toBe(sent[1]?.key)
     await user.click(within(region).getByRole('button', { name: 'Export' }))
     expect(
@@ -1186,7 +1182,7 @@ describe('The committee’s action tracker (flow AN)', () => {
       }),
     )
     renderRoute('/committees/f1?tab=actions')
-    const region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' }, { timeout: 8000 })
+    const region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' })
     await user.click(within(region).getByRole('button', { name: 'New action' }))
     const form = await screen.findByRole('dialog', { name: 'New action for the Board Risk Committee' })
     // No meeting is planned: the date is chosen, with quick picks.
@@ -1202,7 +1198,7 @@ describe('The committee’s action tracker (flow AN)', () => {
     await user.click(within(form).getByRole('button', { name: 'Add this person' }))
     expect(within(form).getByRole('button', { name: 'Remove R. Hasan' })).toBeInTheDocument()
     await user.click(within(form).getByRole('button', { name: 'Save as draft' }))
-    expect(await within(region).findByText('Saved as a draft: Circulate the revised policy.')).toHaveFocus()
+    await expectFocused(within(region).findByText('Saved as a draft: Circulate the revised policy.'))
     expect(sent[0]?.body).toMatchObject({
       title: 'Circulate the revised policy',
       sourceNote: 'Chair’s instruction of 3 December',
@@ -1227,7 +1223,7 @@ describe('The committee’s action tracker (flow AN)', () => {
       }),
     )
     renderRoute('/committees/f1?tab=actions')
-    const region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' }, { timeout: 8000 })
+    const region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' })
     await user.click(within(region).getByRole('button', { name: 'New action' }))
     const form = await screen.findByRole('dialog', { name: 'New action for the Board Risk Committee' })
     await user.type(within(form).getByRole('textbox', { name: 'What is to be done' }), 'Circulate the revised policy')
@@ -1237,14 +1233,14 @@ describe('The committee’s action tracker (flow AN)', () => {
     await user.click(first)
     expect(within(form).getByText('Due January 11, 2027.')).toBeInTheDocument()
     await user.click(within(form).getByRole('button', { name: 'Save as draft' }))
-    expect(await within(region).findByText('Saved as a draft: Circulate the revised policy.')).toHaveFocus()
+    await expectFocused(within(region).findByText('Saved as a draft: Circulate the revised policy.'))
     expect(sent[0]?.body).toMatchObject({ dueDate: '2027-01-11' })
   }, 40_000)
 
   it('says the owners were asked today instead of offering to ask again', async () => {
     trackerPage(tracker({ can: { raise: true, export: true, askForUpdates: false, askedToday: true } }))
     renderRoute('/committees/f1?tab=actions')
-    const region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' }, { timeout: 8000 })
+    const region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' })
     expect(
       within(region).getByText('Owners were asked for an update today. You can ask again tomorrow.'),
     ).toBeInTheDocument()
@@ -1258,22 +1254,20 @@ describe('The committee’s action tracker (flow AN)', () => {
       canManageMembers: false,
     })
     const { unmount } = renderRoute('/committees/f1?tab=actions')
-    const region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' }, { timeout: 8000 })
+    const region = await screen.findByRole('region', { name: 'Board Risk Committee — Actions' })
     expect(within(region).queryByRole('button', { name: 'New action' })).not.toBeInTheDocument()
     expect(within(region).queryByRole('button', { name: 'Export' })).not.toBeInTheDocument()
     expect(within(region).queryByRole('button', { name: 'Ask owners for an update' })).not.toBeInTheDocument()
     unmount()
     trackerPage(problem(404, {}), { ...forum, myRole: 'MEMBER' })
     renderRoute('/committees/f1?tab=actions')
-    expect(
-      await screen.findByText('There are no actions of this committee for you to see.', {}, { timeout: 8000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('There are no actions of this committee for you to see.')).toBeInTheDocument()
   }, 40_000)
 
   it('in Arabic, right to left, the tracker has no serious axe findings and its words are Arabic', async () => {
     trackerPage(tracker())
     const { container } = renderRoute('/committees/f1?tab=actions', { locale: 'ar' })
-    expect(await screen.findByRole('button', { name: 'الحالة' }, { timeout: 8000 })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'الحالة' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'إجراء جديد' })).toBeInTheDocument()
     expect(document.documentElement.dir).toBe('rtl')
     await expectNoA11yViolations(container)
@@ -1353,11 +1347,7 @@ describe('Closing at the meeting (flow AM2)', () => {
     const { container } = renderRoute('/meetings/m1/action-report')
     // The officer's ask is in the banner; the close is the report's primary action, in a dialog.
     expect(
-      await screen.findByText(
-        '2 actions are proposed to close: the committee is asked to agree',
-        {},
-        { timeout: 8000 },
-      ),
+      await screen.findByText('2 actions are proposed to close: the committee is asked to agree'),
     ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Close what the committee agreed' }))
     const region = await screen.findByRole('dialog', { name: 'Close what the committee agreed' })
@@ -1405,20 +1395,18 @@ describe('Closing at the meeting (flow AM2)', () => {
       }),
     )
     renderRoute('/meetings/m1/action-report')
-    await user.click(await screen.findByRole('button', { name: 'Close what the committee agreed' }, { timeout: 8000 }))
+    await user.click(await screen.findByRole('button', { name: 'Close what the committee agreed' }))
     const dialog = await screen.findByRole('dialog', { name: 'Close what the committee agreed' })
     await user.click(within(dialog).getByRole('checkbox', { name: 'Agreed to close BRC A9/2026' }))
     await user.click(within(dialog).getByRole('checkbox', { name: 'Agreed to close BRC A10/2026' }))
     await user.click(within(dialog).getByRole('button', { name: 'Close the actions the committee agreed (2)' }))
-    const said = await screen.findByText('2 actions were closed.', {}, { timeout: 8000 })
+    const said = await screen.findByText('2 actions were closed.')
     expect(said).toHaveAttribute('role', 'status')
     await waitFor(() => {
       expect(said).toHaveFocus()
     })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(
-      await screen.findByText('2 actions were closed as the committee agreed', {}, { timeout: 8000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('2 actions were closed as the committee agreed')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Close what the committee agreed' })).not.toBeInTheDocument()
   }, 40_000)
 
@@ -1438,7 +1426,7 @@ describe('Closing at the meeting (flow AM2)', () => {
     )
     const user = userEvent.setup()
     renderRoute('/meetings/m1/action-report')
-    await user.click(await screen.findByRole('button', { name: 'Close what the committee agreed' }, { timeout: 8000 }))
+    await user.click(await screen.findByRole('button', { name: 'Close what the committee agreed' }))
     const region = await screen.findByRole('dialog', { name: 'Close what the committee agreed' })
     expect(within(region).getByRole('checkbox', { name: 'Agreed to close BRC A9/2026' })).toBeInTheDocument()
     expect(within(region).queryByRole('checkbox', { name: 'Agreed to close BRC A10/2026' })).not.toBeInTheDocument()
@@ -1453,7 +1441,7 @@ describe('Closing at the meeting (flow AM2)', () => {
       ),
     )
     renderRoute('/meetings/m1/action-report')
-    expect(await screen.findByText('Revise the liquidity contingency plan', {}, { timeout: 8000 })).toBeInTheDocument()
+    expect(await screen.findByText('Revise the liquidity contingency plan')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Close what the committee agreed' })).not.toBeInTheDocument()
   }, 30_000)
 })
@@ -1473,6 +1461,7 @@ const version = (over: Partial<ForumTypeVersionResponse> = {}): ForumTypeVersion
   meetings: {},
   minutes: {
     approval: 'AT_NEXT_MEETING',
+    signing: { minutes: ['CHAIR', 'SECRETARY'], extracts: ['ISSUER'] },
     circulationWorkingDays: 5,
     draftWorkingDays: 10,
     memoResumes: 'AT_MEETING_END',
@@ -1488,6 +1477,25 @@ const version = (over: Partial<ForumTypeVersionResponse> = {}): ForumTypeVersion
     defaultDueWorkingDays: 20,
     updateRequestWorkingDays: 5,
     definitionKey: 'action-item',
+  },
+  voting: {
+    meeting: { threshold: { kind: 'MAJORITY' }, base: 'VOTES_CAST', abstentionsInBase: false, tie: 'NOT_CARRIED' },
+    circular: {
+      threshold: { kind: 'MAJORITY' },
+      base: 'ELIGIBLE_IN_OFFICE',
+      abstentionsInBase: false,
+      tie: 'NOT_CARRIED',
+    },
+    quorumOfVotes: { threshold: { kind: 'MAJORITY' }, minimum: 1 },
+    circularResolutions: true,
+    approvals: true,
+    writtenConsent: false,
+    deadlineDays: 7,
+    maxDeadlineDays: 30,
+    reminderHours: 24,
+    stepUpToVote: true,
+    onBehalf: true,
+    secretBallot: 'NEVER',
   },
   createdAt: '2026-11-18T08:00:00Z',
   ...over,
@@ -1549,7 +1557,7 @@ describe('The committee type’s Actions tab (flow AQ)', () => {
     const draft = version({ number: 3, state: 'DRAFT', revision: 5 })
     const { sent } = typePage([draft, version()], ['forum.types.manage'])
     const { container } = renderRoute('/admin/committee-types/t1?version=3')
-    await user.click(await screen.findByRole('tab', { name: 'Actions' }, { timeout: 8000 }))
+    await user.click(await screen.findByRole('tab', { name: 'Actions' }))
     const amber = screen.getByRole('spinbutton', { name: 'Amber when due within' })
     expect(amber).toHaveValue(10)
     expect(screen.getByRole('checkbox', { name: 'Use the “no recent update” rule' })).toBeChecked()
@@ -1617,7 +1625,7 @@ describe('The committee type’s Actions tab (flow AQ)', () => {
     })
     typePage([review, version()], ['forum.types.approve'])
     renderRoute('/admin/committee-types/t1?version=3')
-    await user.click(await screen.findByRole('tab', { name: 'Actions' }, { timeout: 8000 }))
+    await user.click(await screen.findByRole('tab', { name: 'Actions' }))
     expect(screen.getByRole('spinbutton', { name: 'Amber when due within' })).toBeDisabled()
     expect(screen.getByRole('checkbox', { name: 'Use the “no recent update” rule' })).not.toBeChecked()
     expect(screen.queryByRole('button', { name: 'Use these values' })).not.toBeInTheDocument()

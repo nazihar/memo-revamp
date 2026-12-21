@@ -60,7 +60,7 @@ class ResolutionNumbers(
         val date = meeting.date()
         val period = ResolutionFormats.period(numbering, date)
         val sequence = counters.next(forum.id, period)
-        val number = ResolutionFormats.render(numbering, forum.code, meeting.number, date, sequence)
+        val number = ResolutionFormats.render(numbering, forum.code, meeting.numberText, date, sequence)
         refuseIf(store.taken(number), "NUMBER_TAKEN") {
             "Resolution number $number is already taken in the organisation: check the committee type's numbering."
         }

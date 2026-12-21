@@ -45,12 +45,14 @@ class PaperAccessArchTest {
     }
 
     @Test
-    fun `only the meeting module, the minutes' file streams and the board book's stream serve a file through FileServing`() {
+    fun `only the meeting module, the minutes', signatures' and board book's streams serve a file through FileServing`() {
         noClasses()
             .that()
             .resideOutsideOfPackages("com.memo.meeting..", "com.memo.files..")
             .and()
             .haveNameNotMatching("""com\.memo\.(minutes\.internal\.MinutesFileStreams|book\.api\.BookStreams)(\$.*)?""")
+            .and()
+            .haveNameNotMatching("""com\.memo\.signature\.internal\.SignatureDocumentStreams(\$.*)?""")
             .should()
             .dependOnClassesThat()
             .haveFullyQualifiedName("com.memo.files.FileServing")

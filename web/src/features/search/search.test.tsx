@@ -164,7 +164,7 @@ describe('search page', () => {
     const bodies = searchHandler()
     const { container, router } = renderRoute('/search#q=rent%20schedule')
 
-    const link = await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    const link = await screen.findByRole('link', { name: 'Office lease extension' })
     expect(link).toHaveAttribute('href', '/memos/m1?from=search')
     expect(bodies).toEqual([sent('rent schedule')])
     expect(qOf(router.state.location.hash)).toBe('rent schedule')
@@ -199,7 +199,7 @@ describe('search page', () => {
     const user = userEvent.setup()
     searchHandler()
     const { router } = renderRoute('/search#q=rent')
-    const link = await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    const link = await screen.findByRole('link', { name: 'Office lease extension' })
     const article = link.closest('article')
     if (!article) throw new Error('no article')
     await user.click(within(article).getByText('Credit Division'))
@@ -211,7 +211,7 @@ describe('search page', () => {
   it('says "2,000+" when the count reaches the cap', async () => {
     searchHandler(() => HttpResponse.json(results({ count: 2000, capped: true })))
     renderRoute('/search#q=rent')
-    expect(await screen.findByRole('heading', { name: '2,000+ results' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '2,000+ results' })).toBeInTheDocument()
     expect(
       screen.getByText('Showing the best matches among the first 2,000. Add words or filters to narrow it.'),
     ).toBeInTheDocument()
@@ -221,7 +221,7 @@ describe('search page', () => {
     const user = userEvent.setup()
     const bodies = searchHandler()
     const { router } = renderRoute('/search#q=rent')
-    await screen.findByRole('heading', { name: '2 results' }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: '2 results' })
 
     // The filters apply as they change, after a pause: each applied change is a step of the history.
     await user.click(filterPanel().getByRole('checkbox', { name: 'In review (1)' }))
@@ -281,7 +281,7 @@ describe('search page', () => {
     const user = userEvent.setup()
     const bodies = searchHandler()
     const { router } = renderRoute('/search#q=rent')
-    await screen.findByRole('heading', { name: '2 results' }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: '2 results' })
     await user.click(screen.getByRole('button', { name: 'Sort: Relevance' }))
     await user.click(await screen.findByRole('menuitemradio', { name: 'Newest first' }))
     await waitFor(() => {
@@ -296,7 +296,7 @@ describe('search page', () => {
     const user = userEvent.setup()
     const bodies = searchHandler()
     renderRoute('/search#q=rent')
-    await screen.findByRole('heading', { name: '2 results' }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: '2 results' })
     await user.type(filterPanel().getByLabelText('Minimum'), '500')
     await user.type(filterPanel().getByLabelText('Maximum'), '100')
     // The checks run once the pause after the last change is over.
@@ -318,7 +318,7 @@ describe('search page', () => {
         : HttpResponse.json(results({ results: [lease], count: 2, cursor: 'next' })),
     )
     renderRoute('/search#q=rent')
-    await screen.findByRole('link', { name: /Office lease extension/ }, { timeout: 5000 })
+    await screen.findByRole('link', { name: /Office lease extension/ })
     await user.click(screen.getByRole('button', { name: 'Show more' }))
     expect(await screen.findByRole('link', { name: /Credit line renewal/ })).toBeInTheDocument()
     expect(bodies).toEqual([sent('rent'), sent('rent', { cursor: 'next' })])
@@ -331,7 +331,7 @@ describe('search page', () => {
       HttpResponse.json(results({ results: [], count: 0, facets: { status: [], type: [], unit: [], source: [] } })),
     )
     const { router } = renderRoute(`/search?status=${json(['REJECTED'])}#q=rent`)
-    expect(await screen.findByText('No memos match', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('No memos match')).toBeInTheDocument()
     expect(screen.getByText('Check the spelling, or remove filters.')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '0 results' })).toBeInTheDocument()
     // The chosen status still shows (and can be unticked) although nothing matches it now.
@@ -348,18 +348,14 @@ describe('search page', () => {
   it('says when there were too many searches in a minute', async () => {
     searchHandler(() => problem(429, { type: 'urn:memo:problem:rate-limited' }))
     renderRoute('/search#q=rent')
-    expect(
-      await screen.findByText('Too many searches in a minute. Try again shortly.', {}, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Too many searches in a minute. Try again shortly.')).toBeInTheDocument()
     expect(screen.getByRole('alert')).toHaveTextContent('Too many searches in a minute.')
   })
 
   it('says when a search took too long', async () => {
     searchHandler(() => problem(503, { reason: 'SEARCH_TIMEOUT' }))
     renderRoute('/search#q=rent')
-    expect(
-      await screen.findByText('That search took too long. Add words or filters.', {}, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('That search took too long. Add words or filters.')).toBeInTheDocument()
   })
 
   it('shows input errors at the field', async () => {
@@ -373,7 +369,7 @@ describe('search page', () => {
       }),
     )
     renderRoute('/search?from=2026-11-10&to=2026-11-01#q=a%20b%20c')
-    const query = await screen.findByLabelText('Words to find', {}, { timeout: 5000 })
+    const query = await screen.findByLabelText('Words to find')
     await waitFor(() => {
       expect(query).toHaveAccessibleDescription('Too many words. Keep the most telling ones.')
     })
@@ -388,7 +384,7 @@ describe('search page', () => {
     const user = userEvent.setup()
     const bodies = searchHandler()
     const { router } = renderRoute(`/search?status=${json(['IN_REVIEW'])}#q=rent`)
-    await screen.findByRole('heading', { name: '2 results' }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: '2 results' })
     const query = screen.getByLabelText('Words to find')
     await user.clear(query)
     await user.type(query, 'lease/annex & 100%{Enter}')
@@ -408,11 +404,7 @@ describe('search page', () => {
     const bodies = searchHandler()
     const { router } = renderRoute('/search?q=leaked')
     expect(
-      await screen.findByText(
-        'Type words from a memo’s details, notes or documents, or a memo number.',
-        {},
-        { timeout: 5000 },
-      ),
+      await screen.findByText('Type words from a memo’s details, notes or documents, or a memo number.'),
     ).toBeInTheDocument()
     // The words are dropped from the address too, by replacing the history entry.
     await waitFor(() => {
@@ -429,7 +421,7 @@ describe('search page', () => {
     const bodies = searchHandler()
     server.use(savedHandler([savedSearch, typed]))
     const { container, router } = renderRoute('/search')
-    const recent = await screen.findByRole('region', { name: 'Recent searches' }, { timeout: 5000 })
+    const recent = await screen.findByRole('region', { name: 'Recent searches' })
     expect(
       within(recent).getByText('The words you search for appear here until you close the page.'),
     ).toBeInTheDocument()
@@ -473,7 +465,7 @@ describe('search page', () => {
     const user = userEvent.setup()
     const bodies = searchHandler()
     const { router } = renderRoute('/search')
-    const query = await screen.findByLabelText('Words to find', {}, { timeout: 5000 })
+    const query = await screen.findByLabelText('Words to find')
     await user.type(query, 'r')
     await new Promise((resolve) => setTimeout(resolve, 400))
     expect(bodies).toEqual([])
@@ -515,7 +507,7 @@ describe('search page', () => {
       ),
     )
     const { container } = renderRoute('/search#q=lease')
-    const link = await screen.findByRole('link', { name: 'Office lease extension' }, { timeout: 5000 })
+    const link = await screen.findByRole('link', { name: 'Office lease extension' })
     expect(link.querySelector('mark')).toHaveTextContent('lease')
     const rows = screen.getAllByRole('article')
     expect(within(rows[0]!).queryByText(/^In (the details|.*:)$/)).not.toBeInTheDocument()
@@ -548,7 +540,7 @@ describe('search page', () => {
   it('reads in Arabic, right to left, with no axe findings', async () => {
     searchHandler()
     const { container } = renderRoute('/search#q=rent', { locale: 'ar' })
-    expect(await screen.findByRole('heading', { level: 1, name: 'البحث' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'البحث' })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'نتيجتان' })).toBeInTheDocument()
     expect(screen.getByText('في ملاحظة كتبها Demo Head of Credit:')).toBeInTheDocument()
     expect(document.documentElement).toHaveAttribute('dir', 'rtl')
@@ -578,7 +570,7 @@ describe('filters (design §4.1)', () => {
       ),
     )
     const { router } = renderRoute('/search#q=rent')
-    await screen.findByRole('heading', { name: '2 results' }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: '2 results' })
     expect(bodies).toHaveLength(1)
 
     await user.click(filterPanel().getByRole('checkbox', { name: 'In review (1)' }))
@@ -606,7 +598,7 @@ describe('filters (design §4.1)', () => {
     const user = userEvent.setup()
     const bodies = searchHandler()
     const { router } = renderRoute(`/search?status=${json(['APPROVED'])}#q=rent`)
-    await screen.findByRole('heading', { name: '2 results' }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: '2 results' })
     // 25 a batch on a phone; the field fills the width with Save beside it; Found in is in the sheet.
     expect(bodies).toEqual([sent('rent', { status: ['APPROVED'], limit: 25 })])
     expect(screen.queryByRole('complementary', { name: 'Filters' })).not.toBeInTheDocument()
@@ -657,7 +649,7 @@ describe('save this search', () => {
     const { router } = renderRoute(
       `/search?status=${json(['IN_REVIEW'])}&sort=%22newest%22&in=${json(['notes'])}#q=rent`,
     )
-    await user.click(await screen.findByRole('button', { name: 'Save this search' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Save this search' }))
     const dialog = await screen.findByRole('dialog', { name: 'Save this search' })
     const name = within(dialog).getByLabelText('Name')
     expect(name).toHaveAccessibleDescription(
@@ -751,7 +743,7 @@ describe('saved searches', () => {
     )
     const { container } = renderRoute('/search/saved')
 
-    const link = await screen.findByRole('link', { name: 'Credit memos this quarter' }, { timeout: 5000 })
+    const link = await screen.findByRole('link', { name: 'Credit memos this quarter' })
     expect(link.getAttribute('href')).toBe(`/search?status=${json(['IN_REVIEW'])}#q=credit`)
     // The kit table (the Saved boards, 2026-12-17): the name is the row's link; no Open button; Rename and Delete are
     // in the row's ⋯ menu, named for the search (owner feedback 2026-12-19).
@@ -817,7 +809,7 @@ describe('saved searches', () => {
   it('shows types and units by name, one no longer in use as such, newest first', async () => {
     server.use(savedHandler([savedSearch, typed]))
     renderRoute('/search/saved')
-    await screen.findByRole('link', { name: 'Credit renewals in review' }, { timeout: 5000 })
+    await screen.findByRole('link', { name: 'Credit renewals in review' })
     const names = screen
       .getAllByRole('link')
       .map((a) => a.textContent)
@@ -846,7 +838,7 @@ describe('saved searches', () => {
     }))
     server.use(savedHandler(many))
     const { container } = renderRoute('/search/saved')
-    const find = await screen.findByRole('searchbox', { name: 'Search saved searches' }, { timeout: 5000 })
+    const find = await screen.findByRole('searchbox', { name: 'Search saved searches' })
     expect(screen.getByText('12 of 50 saved · newest first')).toBeInTheDocument()
     await user.type(find, 'lease')
     expect(await screen.findByText('3 of 12 match')).toBeInTheDocument()
@@ -875,9 +867,7 @@ describe('saved searches', () => {
     const user = userEvent.setup()
     const bodies = searchHandler()
     const { router } = renderRoute('/search/saved')
-    await user.click(
-      await screen.findByRole('button', { name: 'Actions for Credit memos this quarter' }, { timeout: 5000 }),
-    )
+    await user.click(await screen.findByRole('button', { name: 'Actions for Credit memos this quarter' }))
     const sheet = await screen.findByRole('dialog', { name: 'Actions for Credit memos this quarter' })
     expect(within(sheet).getByRole('button', { name: 'Rename' })).toBeInTheDocument()
     expect(within(sheet).getByRole('button', { name: 'Delete' })).toBeInTheDocument()
@@ -895,7 +885,7 @@ describe('saved searches', () => {
     const user = userEvent.setup()
     const bodies = searchHandler()
     const { router } = renderRoute('/search/saved')
-    await user.click(await screen.findByRole('link', { name: 'Credit memos this quarter' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('link', { name: 'Credit memos this quarter' }))
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ status: ['IN_REVIEW'] })
     })
@@ -911,13 +901,13 @@ describe('saved searches', () => {
 describe('search palette', () => {
   const button = () => screen.getByRole('button', { name: /^Search memos/ })
   /** The search button loads after the session (routes/_shell.tsx). */
-  const opener = () => screen.findByRole('button', { name: /^Search memos/ }, { timeout: 5000 })
+  const opener = () => screen.findByRole('button', { name: /^Search memos/ })
   const palette = () => screen.getByRole('dialog', { name: 'Search memos' })
 
   it('opens with ⌘K, Ctrl K and "/", focus in the field; Escape closes it and focus returns to the button', async () => {
     const user = userEvent.setup()
     renderRoute('/search/saved')
-    await screen.findByRole('heading', { level: 1, name: 'Saved searches' }, { timeout: 5000 })
+    await screen.findByRole('heading', { level: 1, name: 'Saved searches' })
     await opener()
     expect(button()).toHaveTextContent('Search memos…Ctrl K')
     expect(button()).toHaveAttribute('aria-keyshortcuts', 'Control+K /')
@@ -953,7 +943,7 @@ describe('search palette', () => {
     )
     const bodies = searchHandler()
     const { router } = renderRoute('/search/saved')
-    await screen.findByRole('heading', { level: 1, name: 'Saved searches' }, { timeout: 5000 })
+    await screen.findByRole('heading', { level: 1, name: 'Saved searches' })
 
     await user.click(await opener())
     const dialog = within(await screen.findByRole('dialog', { name: 'Search memos' }))
@@ -1012,7 +1002,7 @@ describe('search palette', () => {
     )
     searchHandler()
     const { router } = renderRoute('/search/saved')
-    await screen.findByRole('heading', { level: 1, name: 'Saved searches' }, { timeout: 5000 })
+    await screen.findByRole('heading', { level: 1, name: 'Saved searches' })
 
     await user.click(await opener())
     await within(palette()).findByRole('option', { name: 'Credit memos this quarter' })
@@ -1037,7 +1027,7 @@ describe('search palette', () => {
     const user = userEvent.setup()
     searchHandler()
     renderRoute('/search#q=rent')
-    await screen.findByRole('heading', { name: '2 results' }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: '2 results' })
     const query = screen.getByLabelText('Words to find')
     await user.click(query)
     await user.keyboard('/{Control>}k{/Control}')
@@ -1056,7 +1046,7 @@ describe('search palette', () => {
     const user = userEvent.setup()
     searchHandler()
     const { router } = renderRoute('/search/saved')
-    await screen.findByRole('heading', { level: 1, name: 'Saved searches' }, { timeout: 5000 })
+    await screen.findByRole('heading', { level: 1, name: 'Saved searches' })
     expect(screen.queryByRole('button', { name: /^Search memos/ })).not.toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: 'Search memos' }))
     await waitFor(() => {
@@ -1068,7 +1058,7 @@ describe('search palette', () => {
   it('reads in Arabic, right to left', async () => {
     const user = userEvent.setup()
     renderRoute('/search/saved', { locale: 'ar' })
-    const opener = await screen.findByRole('button', { name: /^ابحث في المذكرات/ }, { timeout: 5000 })
+    const opener = await screen.findByRole('button', { name: /^ابحث في المذكرات/ })
     await user.click(opener)
     const dialog = await screen.findByRole('dialog', { name: 'البحث في المذكرات' })
     expect(await within(dialog).findByRole('option', { name: 'كل عمليات البحث المحفوظة' })).toBeInTheDocument()

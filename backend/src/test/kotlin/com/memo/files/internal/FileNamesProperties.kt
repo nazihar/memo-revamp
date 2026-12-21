@@ -1,25 +1,28 @@
 package com.memo.files.internal
 
-import net.jqwik.api.ForAll
-import net.jqwik.api.Property
+import com.memo.testsupport.anyString
+import io.kotest.property.Arb
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.text.Normalizer
 
 class FileNamesProperties {
-    @Suppress("ktlint:standard:function-naming")
-    @Property(tries = 500)
-    fun `a sanitised name has no path, no controls, at most 255 characters, and is never empty`(
-        @ForAll declared: String,
-    ) {
-        val name = FileNames.sanitise(declared, "pdf")
+    @Test
+    fun `a sanitised name has no path, no controls, at most 255 characters, and is never empty`() =
+        runBlocking<Unit> {
+            checkAll(500, Arb.anyString()) { declared ->
+                val name = FileNames.sanitise(declared, "pdf")
 
-        assertThat(name).isNotBlank().doesNotContain("/", "\\")
-        assertThat(name.length).isLessThanOrEqualTo(FileNames.MAX_LENGTH)
-        assertThat(name.none { Character.getType(it) == Character.CONTROL.toInt() || Character.getType(it) == Character.FORMAT.toInt() })
-            .isTrue()
-        assertThat(Normalizer.isNormalized(name, Normalizer.Form.NFC)).isTrue()
-    }
+                assertThat(name).isNotBlank().doesNotContain("/", "\\")
+                assertThat(name.length).isLessThanOrEqualTo(FileNames.MAX_LENGTH)
+                assertThat(
+                    name.none { Character.getType(it) == Character.CONTROL.toInt() || Character.getType(it) == Character.FORMAT.toInt() },
+                ).isTrue()
+                assertThat(Normalizer.isNormalized(name, Normalizer.Form.NFC)).isTrue()
+            }
+        }
 
     @Test
     fun `paths, controls and bidi overrides are removed, and long names keep their extension`() {

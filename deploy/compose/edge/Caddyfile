@@ -8,9 +8,11 @@
 
 (common) {
 	# Files (ADR-0029): streamed, never compressed (ranges and binary content), body limit = the platform upload ceiling.
+	# Live updates (ADR-0079): the event stream is never compressed either, or the encoder would hold its events back.
 	@files path /api/v1/files /api/v1/files/*
 	@other not path /api/v1/files /api/v1/files/*
-	encode @other zstd gzip
+	@compressible not path /api/v1/files /api/v1/files/* /api/v1/live
+	encode @compressible zstd gzip
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		-Server

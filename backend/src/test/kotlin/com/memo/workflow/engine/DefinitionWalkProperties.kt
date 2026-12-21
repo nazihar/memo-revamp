@@ -10,12 +10,16 @@ import com.memo.workflow.definition.Branch
 import com.memo.workflow.definition.Definition
 import com.memo.workflow.definition.StepDef
 import com.memo.workflow.definition.StepType
-import net.jqwik.api.Arbitraries
-import net.jqwik.api.Arbitrary
-import net.jqwik.api.ForAll
-import net.jqwik.api.Property
-import net.jqwik.api.Provide
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.flatMap
+import io.kotest.property.arbitrary.int
+import io.kotest.property.arbitrary.list
+import io.kotest.property.arbitrary.map
+import io.kotest.property.arbitrary.of
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import java.util.UUID
 
 /**
@@ -27,41 +31,47 @@ class DefinitionWalkProperties {
     private val initiator = UUID(0, 0)
     private val route = listOf(UUID(0, 7), UUID(0, 8))
 
-    @Suppress("ktlint:standard:function-naming")
-    @Property(tries = 500)
-    fun `approving every task walks any definition to the end`(
-        @ForAll("definitions") case: Case,
-    ) {
-        var nextId = 1_000L
-        val transition =
-            Transition(
-                TransitionContext({ UUID(1, nextId++) }, { null }, maxApprovers = 4, attributes = { mapOf("amount" to case.amount) }),
-                case.definition,
-            )
-        val routed = case.definition.steps.any { it.type == StepType.ROUTE }
-        var outcome = (transition.start(initiator, if (routed) route else emptyList()) as Decision.Accepted).outcome
-        val automatic = outcome.followUps.toMutableList()
-        var decisions = 0
-        while (outcome.state.status == InstanceStatus.RUNNING) {
-            val open = outcome.state.openTasks
-            assertThat(open).hasSize(1)
-            val (step, task) = outcome.state.findTask(open.single().id)!!
-            val node = case.definition.step(step.nodeId)
-            val expected = if (node.type == StepType.ROUTE) route[step.routeIndex!!] else node.assignee!!.userId
-            assertThat(task.assignee).isEqualTo(expected)
-            outcome = (transition.apply(outcome.state, Approve(task.assignee!!, task.id)) as Decision.Accepted).outcome
-            automatic += outcome.followUps
-            decisions++
-            check(decisions < MAX_DECISIONS) { "the walk does not end" }
+    @Test
+    fun `approving every task walks any definition to the end`() =
+        runBlocking<Unit> {
+            checkAll(500, definitions) { case ->
+                var nextId = 1_000L
+                val transition =
+                    Transition(
+                        TransitionContext(
+                            { UUID(1, nextId++) },
+                            { null },
+                            maxApprovers = 4,
+                            attributes = { mapOf("amount" to case.amount) },
+                        ),
+                        case.definition,
+                    )
+                val routed = case.definition.steps.any { it.type == StepType.ROUTE }
+                var outcome = (transition.start(initiator, if (routed) route else emptyList()) as Decision.Accepted).outcome
+                val automatic = outcome.followUps.toMutableList()
+                var decisions = 0
+                while (outcome.state.status == InstanceStatus.RUNNING) {
+                    val open = outcome.state.openTasks
+                    assertThat(open).hasSize(1)
+                    val (step, task) = outcome.state.findTask(open.single().id)!!
+                    val node = case.definition.step(step.nodeId)
+                    val expected = if (node.type == StepType.ROUTE) route[step.routeIndex!!] else node.assignee!!.userId
+                    assertThat(task.assignee).isEqualTo(expected)
+                    outcome = (transition.apply(outcome.state, Approve(task.assignee!!, task.id)) as Decision.Accepted).outcome
+                    automatic += outcome.followUps
+                    decisions++
+                    check(decisions < MAX_DECISIONS) { "the walk does not end" }
+                }
+                assertThat(outcome.state.status).isEqualTo(InstanceStatus.APPROVED)
+                assertThat(outcome.state.openTasks).isEmpty()
+                assertThat(automatic.map { it.kind })
+                    .allMatch { it in setOf(ActionKind.ROUTE, ActionKind.NOTIFY, ActionKind.ESCALATE_TO_FORUM) }
+                val kinds = mapOf(ActionKind.ROUTE to StepType.BRANCH, ActionKind.NOTIFY to StepType.NOTIFY)
+                automatic.filter { it.kind in kinds }.forEach { record ->
+                    assertThat(case.definition.step(record.details["step"] as String).type).isEqualTo(kinds.getValue(record.kind))
+                }
+            }
         }
-        assertThat(outcome.state.status).isEqualTo(InstanceStatus.APPROVED)
-        assertThat(outcome.state.openTasks).isEmpty()
-        assertThat(automatic.map { it.kind }).allMatch { it in setOf(ActionKind.ROUTE, ActionKind.NOTIFY, ActionKind.ESCALATE_TO_FORUM) }
-        val kinds = mapOf(ActionKind.ROUTE to StepType.BRANCH, ActionKind.NOTIFY to StepType.NOTIFY)
-        automatic.filter { it.kind in kinds }.forEach { record ->
-            assertThat(case.definition.step(record.details["step"] as String).type).isEqualTo(kinds.getValue(record.kind))
-        }
-    }
 
     data class Case(
         val definition: Definition,
@@ -69,14 +79,20 @@ class DefinitionWalkProperties {
     )
 
     /** A chain of 1–10 steps (review, approve, branch on the amount, notify, escalate, at most one route). */
-    @Provide
-    fun definitions(): Arbitrary<Case> =
-        Arbitraries.integers().between(1, 10).flatMap { size ->
-            Arbitraries
-                .of(StepType.REVIEW, StepType.APPROVE, StepType.BRANCH, StepType.NOTIFY, StepType.ESCALATE_TO_FORUM, StepType.ROUTE)
-                .list()
-                .ofSize(size)
-                .flatMap { types -> Arbitraries.integers().between(0, 2000).map { amount -> Case(build(types), amount) } }
+    private val definitions: Arb<Case> =
+        Arb.int(1..10).flatMap { size ->
+            Arb
+                .list(
+                    Arb.of(
+                        StepType.REVIEW,
+                        StepType.APPROVE,
+                        StepType.BRANCH,
+                        StepType.NOTIFY,
+                        StepType.ESCALATE_TO_FORUM,
+                        StepType.ROUTE,
+                    ),
+                    size..size,
+                ).flatMap { types -> Arb.int(0..2000).map { amount -> Case(build(types), amount) } }
         }
 
     private fun build(types: List<StepType>): Definition {

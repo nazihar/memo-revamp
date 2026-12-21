@@ -26,9 +26,9 @@ class ResolutionFormatTest {
     @Test
     fun `the default is BRC slash year slash three digits, restarting every calendar year`() {
         val numbering = ResolutionNumbering()
-        assertThat(ResolutionFormats.render(numbering, "BRC", 3, day, 14)).isEqualTo("BRC/2026/014")
-        assertThat(ResolutionFormats.render(numbering, "BRC", 1, LocalDate.of(2027, 1, 2), 1)).isEqualTo("BRC/2027/001")
-        assertThat(ResolutionFormats.render(numbering, "MCC", 9, day, 1234)).isEqualTo("MCC/2026/1234")
+        assertThat(ResolutionFormats.render(numbering, "BRC", "3", day, 14)).isEqualTo("BRC/2026/014")
+        assertThat(ResolutionFormats.render(numbering, "BRC", "1", LocalDate.of(2027, 1, 2), 1)).isEqualTo("BRC/2027/001")
+        assertThat(ResolutionFormats.render(numbering, "MCC", "9", day, 1234)).isEqualTo("MCC/2026/1234")
         assertThat(ResolutionFormats.period(numbering, day)).isEqualTo("2026")
         assertThat(ResolutionFormats.skeleton(numbering, "BRC")).isEqualTo("BRC/{year4}/{sequence}")
         assertThat(ResolutionFormats.problems(numbering, "n")).isEmpty()
@@ -53,8 +53,10 @@ class ResolutionFormatTest {
                 fyStartMonth = 7,
             )
         assertThat(ResolutionFormats.problems(numbering, "n")).isEmpty()
-        assertThat(ResolutionFormats.render(numbering, "ALCO", 12, day, 5)).isEqualTo("R-ALCO 12/2026-27-05")
-        assertThat(ResolutionFormats.render(numbering, "ALCO", 4, LocalDate.of(2026, 6, 30), 5)).isEqualTo("R-ALCO 4/2025-26-05")
+        assertThat(ResolutionFormats.render(numbering, "ALCO", "12", day, 5)).isEqualTo("R-ALCO 12/2026-27-05")
+        assertThat(ResolutionFormats.render(numbering, "ALCO", "4", LocalDate.of(2026, 6, 30), 5)).isEqualTo("R-ALCO 4/2025-26-05")
+        // A circulation's number in its own series (Phase 5 E05 T6).
+        assertThat(ResolutionFormats.render(numbering, "ALCO", "C3", day, 5)).isEqualTo("R-ALCO C3/2026-27-05")
         assertThat(ResolutionFormats.period(numbering, day)).isEqualTo("FY2026-27")
         assertThat(ResolutionFormats.period(numbering, LocalDate.of(2026, 6, 30))).isEqualTo("FY2025-26")
         assertThat(ResolutionFormats.skeleton(numbering, "ALCO")).isEqualTo("R-ALCO {meeting}/{fy-LONG}-{sequence}")

@@ -24,6 +24,7 @@ import {
 } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { media } from '@/test/setup'
+import { expectFocused } from '@/test/focus'
 
 const API = `${API_ORIGIN}/api/v1`
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
@@ -336,6 +337,7 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
       'actions',
       'actionLinks',
       'decisions',
+      'signatures',
       'actionsOfficer',
     ])
     // Times: the meeting's clock and the reader's own, with the city; in About this meeting, the day and the times.
@@ -524,7 +526,7 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
       expect(router.state.location.search).toEqual({})
     })
     expect(router.history.location.pathname).toBe('/meetings/m1')
-    expect(await screen.findByRole('button', { name: 'Paper: CR/HO-CR/2026-27/0042' })).toHaveFocus()
+    await expectFocused(screen.findByRole('button', { name: 'Paper: CR/HO-CR/2026-27/0042' }))
   }, 20_000)
 
   it('shows the agenda with a short message for a paper it does not carry', async () => {
@@ -909,7 +911,7 @@ describe('the meeting page’s frame (redesign E09 T5, design §4.2)', () => {
     server.use(...handlers())
     const { container } = renderRoute('/meetings/m1')
 
-    const title = await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })
+    const title = await screen.findByRole('heading', { level: 1 })
     const page = title.closest('section')
     expect(page).toHaveClass('text-sm')
     const back = screen.getByRole('link', { name: 'Back to Board Risk Committee' })
@@ -940,7 +942,7 @@ describe('the meeting page’s frame (redesign E09 T5, design §4.2)', () => {
     server.use(...handlers(undefined, { meeting: officer }))
     const desktop = renderRoute('/meetings/m1')
 
-    const tabs = await screen.findByRole('tablist', { name: 'Parts of the meeting page' }, { timeout: 5000 })
+    const tabs = await screen.findByRole('tablist', { name: 'Parts of the meeting page' })
     expect(tabs).toHaveAttribute('data-look', 'underline')
     expect(
       within(tabs)
@@ -964,9 +966,10 @@ describe('the meeting page’s frame (redesign E09 T5, design §4.2)', () => {
 
     media.phone = true
     renderRoute('/meetings/m1')
-    expect(
-      await screen.findByRole('tablist', { name: 'Parts of the meeting page' }, { timeout: 5000 }),
-    ).toHaveAttribute('data-look', 'pills')
+    expect(await screen.findByRole('tablist', { name: 'Parts of the meeting page' })).toHaveAttribute(
+      'data-look',
+      'pills',
+    )
     // On phones the next step is in a bar at the foot.
     const bar = screen.getByRole('toolbar', { name: 'Meeting actions' })
     expect(bar).toHaveAttribute('data-slot', 'decision-bar')
@@ -1011,9 +1014,7 @@ describe('the meeting page’s frame (redesign E09 T5, design §4.2)', () => {
     server.use(http.get(`${API}/meetings/m1`, () => HttpResponse.json({ status: 404 }, { status: 404 })))
     renderRoute('/meetings/m1')
     expect(
-      await screen.findByText('If you should see it, ask the committee’s secretary to add you.', undefined, {
-        timeout: 5000,
-      }),
+      await screen.findByText('If you should see it, ask the committee’s secretary to add you.'),
     ).toBeInTheDocument()
   }, 20_000)
 })

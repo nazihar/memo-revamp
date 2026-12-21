@@ -219,6 +219,11 @@ open class ForumTypeVersion(
      */
     val ACTIONS: TableField<ForumTypeVersionRecord, JSONB?> = createField(DSL.name("actions"), SQLDataType.JSONB, this, "")
 
+    /**
+     * The column <code>memo.forum_type_version.voting</code>.
+     */
+    val VOTING: TableField<ForumTypeVersionRecord, JSONB?> = createField(DSL.name("voting"), SQLDataType.JSONB, this, "")
+
     private constructor(alias: Name, aliased: Table<ForumTypeVersionRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<ForumTypeVersionRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<ForumTypeVersionRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -278,7 +283,8 @@ open class ForumTypeVersion(
         Internal.createCheck(this, DSL.name("forum_type_version_review_remark_check"), "(((length(review_remark) >= 1) AND (length(review_remark) <= 4000)))", true),
         Internal.createCheck(this, DSL.name("forum_type_version_state_check"), "((state = ANY (ARRAY['DRAFT'::text, 'IN_REVIEW'::text, 'PUBLISHED'::text, 'RETIRED'::text])))", true),
         Internal.createCheck(this, DSL.name("forum_type_version_submission_policy_check"), "(((submission_policy IS NULL) OR (jsonb_typeof(submission_policy) = 'object'::text)))", true),
-        Internal.createCheck(this, DSL.name("forum_type_version_term_policy_check"), "((jsonb_typeof(term_policy) = 'object'::text))", true)
+        Internal.createCheck(this, DSL.name("forum_type_version_term_policy_check"), "((jsonb_typeof(term_policy) = 'object'::text))", true),
+        Internal.createCheck(this, DSL.name("forum_type_version_voting_check"), "(((voting IS NULL) OR ((jsonb_typeof(voting) = 'object'::text) AND (octet_length((voting)::text) <= 8192))))", true)
     )
     override fun `as`(alias: String): ForumTypeVersion = ForumTypeVersion(DSL.name(alias), this)
     override fun `as`(alias: Name): ForumTypeVersion = ForumTypeVersion(alias, this)

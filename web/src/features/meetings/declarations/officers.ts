@@ -38,13 +38,15 @@ export function itemLabel(
   return number ? intl.formatMessage(omv.numbered, { number, title: shown }) : shown
 }
 
-/** "Leaving the room", "Waiting for a decision", "Taking part", "Withdrawn". */
+/** "Leaving the room", "Waiting for a decision", "Taking part", "Staying, not voting" (Phase 5), "Withdrawn". */
 export function stateWords(intl: IntlShape, state: State): string {
   switch (state) {
     case 'AWAITING_RULING':
       return intl.formatMessage(om.stateAwaiting)
     case 'TAKING_PART':
       return intl.formatMessage(om.stateTakingPart)
+    case 'NOT_VOTING':
+      return intl.formatMessage(om.stateNotVoting)
     case 'WITHDRAWN':
       return intl.formatMessage(om.stateWithdrawn)
     default:

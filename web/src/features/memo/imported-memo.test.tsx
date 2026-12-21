@@ -150,7 +150,7 @@ describe('an imported memo on the read page’s parts (redesign E05 T19, design 
     server.use(...handlers(memo))
     const { container } = renderRoute('/memos/m1')
 
-    const page = await screen.findByTestId('imported-memo', {}, { timeout: 5000 })
+    const page = await screen.findByTestId('imported-memo')
     expect(screen.getByTestId('imported-badge')).toHaveTextContent('Imported')
     expect(within(page).getByText('Approved (legacy status)')).toBeInTheDocument()
     const bar = screen.getByRole('note')
@@ -242,9 +242,7 @@ describe('an imported memo on the read page’s parts (redesign E05 T19, design 
       ),
     )
     renderRoute('/memos/m1')
-    expect(
-      await screen.findByText(/from “Head office 2015–2019” \(.?LEGACY-DMS.?\), row 214/, {}, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText(/from “Head office 2015–2019” \(.?LEGACY-DMS.?\), row 214/)).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Legacy details' })).toHaveTextContent(
       'R. K. Bansal (linked: Rakesh Bansal)',
     )
@@ -284,7 +282,7 @@ describe('an imported memo on the read page’s parts (redesign E05 T19, design 
     )
     const user = userEvent.setup()
     renderRoute('/memos/m1')
-    await user.click(await screen.findByRole('button', { name: 'Correct a legacy detail' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Correct a legacy detail' }))
     const dialog = await screen.findByRole('dialog', { name: 'Correct a legacy detail' })
     await user.click(within(dialog).getByRole('combobox', { name: /Detail/ }))
     await user.click(await screen.findByRole('option', { name: 'Decided on' }))
@@ -330,7 +328,7 @@ describe('an imported memo on the read page’s parts (redesign E05 T19, design 
   it('reads in Arabic, right to left, with the legacy number left to right and no axe findings', async () => {
     server.use(...handlers(memo))
     const { container } = renderRoute('/memos/m1', { locale: 'ar' })
-    expect(await screen.findByText('مستوردة', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('مستوردة')).toBeInTheDocument()
     expect(screen.getByRole('note')).toHaveTextContent('لم يتحقق منها هذا النظام')
     expect(screen.getByRole('tab', { name: /المستندات الأصلية/ })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'سجل الموافقات القديم' })).toBeInTheDocument()

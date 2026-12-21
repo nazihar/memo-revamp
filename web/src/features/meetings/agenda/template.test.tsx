@@ -127,6 +127,7 @@ describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
       meetings: { invitationTitle: 'NAME', replyDeadlineWorkingDays: 2, replyReminder: true, meetingReminder: true },
       minutes: {
         approval: 'AT_NEXT_MEETING',
+        signing: { minutes: ['CHAIR', 'SECRETARY'], extracts: ['ISSUER'] },
         circulationWorkingDays: 5,
         draftWorkingDays: 10,
         memoResumes: 'AT_MEETING_END',
@@ -146,6 +147,25 @@ describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
         defaultDueWorkingDays: 20,
         updateRequestWorkingDays: 5,
         definitionKey: 'action-item',
+      },
+      voting: {
+        meeting: { threshold: { kind: 'MAJORITY' }, base: 'VOTES_CAST', abstentionsInBase: false, tie: 'NOT_CARRIED' },
+        circular: {
+          threshold: { kind: 'MAJORITY' },
+          base: 'ELIGIBLE_IN_OFFICE',
+          abstentionsInBase: false,
+          tie: 'NOT_CARRIED',
+        },
+        quorumOfVotes: { threshold: { kind: 'MAJORITY' }, minimum: 1 },
+        circularResolutions: true,
+        approvals: true,
+        writtenConsent: false,
+        deadlineDays: 7,
+        maxDeadlineDays: 30,
+        reminderHours: 24,
+        stepUpToVote: true,
+        onBehalf: true,
+        secretBallot: 'NEVER',
       },
       createdAt: '2026-11-18T08:00:00Z',
     }
@@ -177,7 +197,7 @@ describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
     )
     renderRoute('/admin/committee-types/t1?version=3')
 
-    await user.click(await screen.findByRole('tab', { name: 'Agenda' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: 'Agenda' }))
     await user.click(screen.getByRole('checkbox', { name: /The chair agrees the agenda/ }))
     await user.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => {

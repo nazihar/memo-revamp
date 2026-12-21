@@ -1,6 +1,7 @@
 import { as, at } from '../../finding-account'
 import { sideways } from '../../focus'
 import { expect, test } from '../../fixtures'
+import { networkSettled } from '../../settled'
 
 /**
  * E06's pages at 1280 and 390 px (redesign E06, design §3.2 and §10, test plan): each page opens under the real CSP
@@ -61,7 +62,7 @@ test.describe('the Approvals dashboard as a unit head at 1280 px', () => {
     await expect(page).toHaveURL(/[?&]scope=me/)
     await expect(page.getByRole('figure', { name: 'Pending by person' })).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'View list' })).toHaveAttribute('href', /tab=tasks/)
-    await page.waitForLoadState('networkidle')
+    await networkSettled(page)
     await app.checkA11y()
   })
 })

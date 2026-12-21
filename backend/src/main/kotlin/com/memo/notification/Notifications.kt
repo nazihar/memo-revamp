@@ -254,6 +254,43 @@ enum class NotificationKind(
     // per batch of shares. Parameters `author` (who shared), `committee`, `date` (the meeting's), `organisation` and `link`
     // (the meeting page with the book open at its Notes panel). Never the notes' words, a page or a title.
     MEETING_BOOK_NOTES_SHARED(NotificationCategory.WORKFLOW, MailTemplate.BOOK_NOTES_SHARED),
+
+    // Votes (Phase 5 E05 T3, design E05 §8): a vote cancelled because someone who had voted then declared an interest in its
+    // item or was ruled not to vote (ADR-0076), to the committee's secretaries not recused from it, in the app only.
+    // Parameters `committee`, `date`, `organisation`, `link` (the meeting). Never the item or the motion.
+    VOTE_CANCELLED_BY_RECUSAL(NotificationCategory.WORKFLOW, null),
+
+    // Phase 5 E05 T4 (design E05 §8): a vote at a meeting closed with its result, to the committee's seats in office not
+    // recused from the item (but the officer who closed it), in the app only. Parameters `committee`, `date`, `organisation`,
+    // `link` (the meeting). Never the item, the motion or the result.
+    VOTE_RESULT(NotificationCategory.WORKFLOW, null),
+
+    // Phase 5 E05 T4 (threats S1, S2): the secretary recorded a member's ballot on their behalf (a show of hands, phone, email
+    // or paper), to that member at once, by email too. Parameters `committee`, `date`, `how`, `organisation`, `link`. Never
+    // the choice.
+    BALLOT_RECORDED_FOR_YOU(NotificationCategory.WORKFLOW, MailTemplate.BALLOT_RECORDED_FOR_YOU),
+
+    // Phase 5 E05 T7 (design E05 §8): a circulation went out, to the members who may vote on at least one of its items, by
+    // email too, once per circulation. Parameters `committee`, `circulation` (its number, `BRC C1/2026`), `deadline` (on
+    // the circulation's clock, `2026-12-24 17:00 Asia/Dhaka`), `deadlineAt` (ISO instant), `organisation`, `link` (the
+    // circulation). Never an item, a motion or a paper.
+    VOTE_TO_CAST(NotificationCategory.WORKFLOW, MailTemplate.VOTE_TO_CAST),
+
+    // Phase 5 E05 T7: the members who have not voted on every item they may vote on, before a circulation's deadline (the
+    // type's `reminderHours`; once per person and vote) or when its secretary asks ("Remind now", at most once an hour), by
+    // email too. Parameters as VOTE_TO_CAST.
+    VOTE_REMINDER(NotificationCategory.WORKFLOW, MailTemplate.VOTE_REMINDER),
+
+    // Phase 5 E05 T7 (the lead's decision on T6): a circulation withdrawn after it went out, to its audience, by email too.
+    // Parameters `committee`, `circulation` (its number), `date`, `organisation`, `link`. Never its title or the reason.
+    CIRCULATION_WITHDRAWN(NotificationCategory.WORKFLOW, MailTemplate.CIRCULATION_WITHDRAWN),
+
+    // Digital signatures (Phase 5 E06, design E06 §2): a document is ready for the recipient's signature (to each named signer,
+    // or to the committee's secretaries for an open slot; in the app and by email), and every slot is signed (to the
+    // secretaries, in the app). Parameters `request`, `document` (MINUTES_RECORD or RESOLUTION_EXTRACT), `role` (requested
+    // only), `committee`, `date` (the meeting's), `organisation`, `link`; never a title or the document's label.
+    SIGNATURE_REQUESTED(NotificationCategory.WORKFLOW, MailTemplate.SIGNATURE_REQUESTED),
+    SIGNATURE_COMPLETED(NotificationCategory.WORKFLOW, null),
 }
 
 /** Who receives a notification; the producer already holds the user, so `notification` never looks people up. */

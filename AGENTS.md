@@ -57,7 +57,7 @@ These are decided. Do not change them without writing an ADR (see §5, Step 2) a
 | Object storage | S3 API only (AWS SDK for Java). Default server: **SeaweedFS**. Bucket object lock enabled at creation for record buckets. Clients never talk to storage: **downloads stream through the backend** (decrypt + HTTP range); no presigned URLs to browsers or apps |
 | Office documents | **ONLYOFFICE Docs** (self-hosted) for in-browser .docx/.xlsx/.pptx editing and conversion; integrated via its Docs API (JWT-signed configs + callback handler) as a separate service |
 | PDF | Apache PDFBox (assembly, bookmarks, stamping, watermarking); Apache Tika (text extraction, type detection) |
-| Digital signatures | EU DSS (PAdES); internal CA (step-ca or EJBCA Community — decide by ADR) |
+| Digital signatures | EU DSS (PAdES); the CA is decided by ADR when the CA work starts (deferred from Phase 5, probably with Phase 7); it may be the client's own (e.g. Microsoft AD CS) |
 | Web | React + TypeScript (strict), **TanStack Router (SPA)**, TanStack Query/Table/Form/Virtual, shadcn/ui on Radix, React Flow (workflow builder), dnd-kit (agenda builder), PDF.js (viewer) |
 | API contract | REST, OpenAPI 3.1 generated from the backend (springdoc). Web client generated with `@hey-api/openapi-ts` (TanStack Query plugin) — pin the version, it is pre-1.0 |
 | Mobile | **Kotlin Multiplatform** shared core + native UI: SwiftUI (iPad/iPhone, PDFKit + PencilKit) and Jetpack Compose (Android) |

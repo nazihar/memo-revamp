@@ -15,6 +15,7 @@ import com.memo.common.tenant.TenantDsl
 import com.memo.common.tenant.TenantTransactions
 import com.memo.jooq.tables.references.MEETING
 import com.memo.jooq.tables.references.MEETING_AGENDA
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.MeetingSweepStep
 import com.memo.meeting.internal.invite.InvitationSafetyNet
@@ -54,6 +55,7 @@ class MeetingSweepStore(
                 MEETING.STARTS_AT.lt(MeetingStore.utc(horizon)),
                 MEETING.AGENDA_DUE_REMINDED_AT.isNull,
                 unpublished(),
+                meetingsOnly(),
             ).orderBy(MEETING.STARTS_AT, MEETING.ID)
             .limit(limit)
             .fetch { it.row() }
@@ -70,6 +72,7 @@ class MeetingSweepStore(
                 MEETING.STATUS.eq(MeetingStatus.SCHEDULED.name),
                 MEETING.ENDS_AT.lt(MeetingStore.utc(before)),
                 MEETING.NOT_HELD_REMINDED_AT.isNull,
+                meetingsOnly(),
             ).orderBy(MEETING.ENDS_AT, MEETING.ID)
             .limit(limit)
             .fetch { it.row() }
@@ -111,6 +114,7 @@ class MeetingSweepStore(
                 MEETING.STATUS.eq(MeetingStatus.SCHEDULED.name),
                 MEETING.STARTS_AT.gt(MeetingStore.utc(now)),
                 MEETING.STARTS_AT.lt(MeetingStore.utc(horizon)),
+                meetingsOnly(),
             ).orderBy(MEETING.STARTS_AT, MEETING.ID)
             .limit(limit)
             .fetch { it.row() }
@@ -149,6 +153,9 @@ class MeetingSweepStore(
             .where(MEETING.ID.eq(id))
             .execute()
     }
+
+    /** Not a circulation (Phase 5 E05): no paper deadline, no "not marked as held", no reply or meeting reminders. */
+    private fun meetingsOnly(): Condition = MEETING.KIND.ne(MeetingKind.CIRCULATION.name)
 
     /** The meeting has no published revision: no agenda yet, or a draft never published. */
     private fun unpublished(): Condition =

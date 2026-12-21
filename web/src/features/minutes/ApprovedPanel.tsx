@@ -24,6 +24,8 @@ import { useWithStepUp } from '@/features/auth/step-up-context'
 import { all, atMost, FormRefusal, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { CardFrame } from '@/features/memo/aside/state-card'
+import { sgv } from '@/features/signatures/messages'
+import { RedactedCopyLine, SignaturesCard } from '@/features/signatures/SignaturesCard'
 import { CopyViewer } from './CopyViewer'
 import { POLL_MS, useMinutesWrite } from './data'
 import { Row } from './DraftCard'
@@ -164,9 +166,12 @@ export function ApprovedPanel({
           </dl>
         ) : null}
         {current?.redacted.length ? (
-          <p className="border-t pt-3 text-meta text-muted-foreground">
-            {intl.formatMessage(mnv.yourCopyLeavesOut, { items: redactedWords(intl, current.redacted) })}
-          </p>
+          <div className="flex flex-col gap-1 border-t pt-3">
+            <p className="text-meta text-muted-foreground">
+              {intl.formatMessage(mnv.yourCopyLeavesOut, { items: redactedWords(intl, current.redacted) })}
+            </p>
+            <RedactedCopyLine fullRecordSigned={current.fullRecordSigned} />
+          </div>
         ) : null}
         <div ref={resultRef} tabIndex={-1} role="status" className="text-sm outline-none">
           {checkFailed ? <p>{intl.formatMessage(mn.failed)}</p> : null}
@@ -216,6 +221,17 @@ export function ApprovedPanel({
           </div>
         ) : null}
       </CardFrame>
+      {current && !current.redacted.length ? (
+        <SignaturesCard
+          kind="MINUTES_RECORD"
+          subjectId={current.id}
+          ready={current.state === 'READY' && Boolean(file)}
+          manager={page.viewerAccess === 'MANAGER' && !page.viewerRecused}
+          forumId={page.forumId}
+          what={intl.formatMessage(sgv.recordWhat, { version: current.version })}
+          title={`${meetingName} — ${intl.formatMessage(mnv.readVersion, { version: current.version })}`}
+        />
+      ) : null}
       <Corrections page={page} items={items} timeZone={timeZone} />
       {reading !== undefined ? (
         <CopyViewer

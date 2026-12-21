@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expectVisibleFocus, lookOf, LOOKS, sideways, stopsInMain } from '../../focus'
 import { expect, test } from '../../fixtures'
+import { networkSettled } from '../../settled'
 
 /**
  * The administration pages at desktop and phone widths (redesign E07, test plan): each page opens under the real CSP
@@ -80,7 +81,7 @@ function everyPage(width: number, look: Look) {
         // The names are the demo's own, in every language.
         await page.getByRole('main').getByRole('link', { name: detail.link, exact: true }).first().click()
         await expect(page.getByRole('heading', { level: 1, name: detail.link })).toBeVisible()
-        await page.waitForLoadState('networkidle')
+        await networkSettled(page)
         await app.checkA11y()
         await expectLook(page, look, `${detail.list} › ${detail.link}`)
       }
@@ -145,7 +146,7 @@ test.describe('the administration pages by keyboard (T12)', () => {
       await app.visit('/admin/memo-types')
       await page.getByRole('main').getByRole('link', { name: 'Credit proposal', exact: true }).click()
       await expect(page.getByRole('combobox', { name: words[locale].version, exact: true })).toBeVisible()
-      await page.waitForLoadState('networkidle')
+      await networkSettled(page)
       expectVisibleFocus(await stopsInMain(page, 80))
       // Security with unsaved changes: the Save bar shows and never covers the focused field.
       await app.visit('/admin/security')

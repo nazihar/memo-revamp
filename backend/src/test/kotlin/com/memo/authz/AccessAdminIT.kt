@@ -5,6 +5,7 @@ import com.memo.authz.internal.GrantAdmin
 import com.memo.authz.internal.RoleAdmin
 import com.memo.authz.internal.RoleCatalog
 import com.memo.common.authz.BuiltInRole
+import com.memo.common.authz.ForbiddenException
 import com.memo.common.authz.Permission
 import com.memo.common.authz.Policy
 import com.memo.common.authz.Resource
@@ -177,7 +178,16 @@ class AccessAdminIT : IntegrationTest() {
         pool.shutdown()
 
         assertThat(outcomes.count { it.isSuccess }).isEqualTo(1)
-        assertThat((outcomes.single { it.isFailure }.exceptionOrNull() as RefusedException).reason).isEqualTo("LAST_ADMIN")
+        // Overlapping, the second revoke finds no other administrator (the lock); one after the other, the second actor is
+        // no longer an administrator when it starts. Either way one administrator is left (seen as Forbidden on CI, #404).
+        when (val refused = outcomes.single { it.isFailure }.exceptionOrNull()) {
+            is RefusedException -> assertThat(refused.reason).isEqualTo("LAST_ADMIN")
+            else -> assertThat(refused).isInstanceOf(ForbiddenException::class.java)
+        }
+        val survivor = targets[outcomes.indexOfFirst { it.isSuccess }].first
+        val revoked = targets.map { it.first }.single { it != survivor }
+        assertThat(asUser(survivor, solo) { grants.grantsOf(survivor.id.value) }).hasSize(1)
+        assertThat(asUser(survivor, solo) { grants.grantsOf(revoked.id.value) }).isEmpty()
     }
 
     @Test

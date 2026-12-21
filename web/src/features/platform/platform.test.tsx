@@ -105,7 +105,7 @@ describe('the operator bar (redesign E03 T7)', () => {
     const user = userEvent.setup()
     signedIn()
     const { router } = renderRoute('/platform')
-    expect(await screen.findByRole('link', { name: 'Acme Bank' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Acme Bank' })).toBeInTheDocument()
     const bar = screen.getByRole('banner')
     expect(within(bar).queryByRole('navigation')).not.toBeInTheDocument()
     expect(within(bar).getByRole('button', { name: 'Sign out, Owner' })).toBeInTheDocument()
@@ -120,9 +120,7 @@ describe('the operator bar (redesign E03 T7)', () => {
       expect(router.state.location.pathname).toBe('/platform/audit')
     })
     // The audit route loads its page lazily: the test ends only once it is on screen.
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Platform audit' }, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Platform audit' })).toBeInTheDocument()
     await settled(router)
   })
 })

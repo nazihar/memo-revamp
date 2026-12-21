@@ -234,17 +234,34 @@ class MeetingItems(
         }
     }
 
+    /**
+     * The items of [meetingId]'s live draft (no breaks), unpublished, in its order: a draft circulation's, on which its
+     * secretaries prepare the motions before it goes out (Phase 5 E05 T7). Business content: the caller decides who reads it.
+     */
+    fun draftItems(meetingId: UUID): List<AgendaItemRef> =
+        live(sections.liveOf(listOf(meetingId))[meetingId].orEmpty(), items.liveOf(listOf(meetingId))[meetingId].orEmpty(), emptySet()) {
+            true
+        }
+
     /** The live items tabled at the meeting that the latest revision does not carry (officers see them). */
     private fun tabled(
         liveSections: List<SectionRow>,
         live: List<ItemRow>,
         carried: Set<UUID>,
         lifted: Set<UUID>,
+    ): List<AgendaItemRef> = live(liveSections, live, lifted) { it.late == Lateness.TABLED && it.id !in carried }
+
+    /** The live items [which] picks (never a break), as other modules read them, unpublished. */
+    private fun live(
+        liveSections: List<SectionRow>,
+        live: List<ItemRow>,
+        lifted: Set<UUID>,
+        which: (ItemRow) -> Boolean,
     ): List<AgendaItemRef> {
         val numbers = AgendaRules.numbers(liveSections, live)
         val consent = liveSections.filter { it.kind == AgendaSectionKind.CONSENT }.map { it.id }.toSet()
         val membersOnly = liveSections.filter { it.membersOnly }.map { it.id }.toSet()
-        return live.filter { it.late == Lateness.TABLED && it.kind != ItemKind.BREAK && it.id !in carried }.map { row ->
+        return live.filter { it.kind != ItemKind.BREAK && which(it) }.map { row ->
             AgendaItemRef(
                 id = row.id,
                 parentId = row.parentId,
@@ -262,7 +279,7 @@ class MeetingItems(
                 consent = row.sectionId in consent,
                 lifted = row.id in lifted,
                 published = false,
-                tabled = true,
+                tabled = row.late == Lateness.TABLED,
                 classificationId = row.classificationId,
                 membersOnly = row.sectionId in membersOnly,
             )
@@ -376,6 +393,21 @@ class MeetingViewers(
         return viewersOf.mapValues { (userId, viewer) ->
             view(meeting, userId, viewer, userId in secretaries, agenda, head?.let { lines.getValue(userId) })
         }
+    }
+
+    /**
+     * [meetingId] as a system step acting for [userId] decides it (Phase 5 E05 T7: a circulation's vote closed by the
+     * sweep writes its item's decision): every item of its agenda in full, nobody recused, run by them. No access decision
+     * is made here: the caller is the system. Null when there is no such meeting.
+     */
+    fun system(
+        meetingId: UUID,
+        userId: UUID,
+    ): MeetingView? {
+        val meeting = store.find(meetingId) ?: return null
+        val agenda = items.agenda(meetingId)
+        val lines = agenda.items.associate { it.id to LineAccess.FULL }
+        return MeetingView(meeting.ref(), userId, manages = true, officer = true, reader = false, agenda, lines, emptySet())
     }
 
     private fun view(meeting: MeetingRow): MeetingView {

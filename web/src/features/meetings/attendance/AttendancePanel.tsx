@@ -25,6 +25,7 @@ import { FormRefusal } from '@/components/ui/form'
 import { RowActions } from '@/components/page/RowActions'
 import { Table, TableBody, TableHead, TableHeader, TableRow, TableRowHead, TableCell } from '@/components/ui/table'
 import { meetingName } from '@/features/meetings/shared'
+import { useLiveInterval } from '@/lib/live/live'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { ROOM_HEADING } from '../page/room'
@@ -75,7 +76,8 @@ export function AttendancePanel({ meeting: m }: { meeting: MeetingResponse }) {
   const phone = usePhone()
   const path = { path: { meetingId: m.id } }
   const live = m.status === 'IN_PROGRESS'
-  const register = useQuery({ ...getMeetingAttendanceOptions(path), refetchInterval: live ? LIVE_REFRESH_MS : false })
+  const liveInterval = useLiveInterval(LIVE_REFRESH_MS, m.id)
+  const register = useQuery({ ...getMeetingAttendanceOptions(path), refetchInterval: live ? liveInterval : false })
   const agenda = useQuery(getMeetingAgendaOptions(path))
   // The meeting's declarations, for "Declared an interest in item n"; a reader the server refuses simply gets no lines.
   const declarations = useQuery(getMeetingDeclarationRegisterOptions(path))
@@ -85,7 +87,7 @@ export function AttendancePanel({ meeting: m }: { meeting: MeetingResponse }) {
   const itemQuorum = useQuery({
     ...getMeetingQuorumOptions({ ...path, query: { itemId: itemId ?? '' } }),
     enabled: live && itemId != null,
-    refetchInterval: LIVE_REFRESH_MS,
+    refetchInterval: liveInterval,
   })
   const writes = useAttendanceWrites(m.id)
   const [opened, setOpened] = useState<Opened>()

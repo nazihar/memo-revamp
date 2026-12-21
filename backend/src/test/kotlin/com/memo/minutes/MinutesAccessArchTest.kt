@@ -49,6 +49,8 @@ class MinutesAccessArchTest {
                     "ResolutionAccess",
                     "DecisionRecorder",
                     "ConsentDecisions",
+                    // Phase 5 E05 T4: a closed vote's decision, recorded like the others.
+                    "VoteDecisions",
                     "DecisionRelease",
                     "MinutesRelease",
                     "MinutesDraftSource",

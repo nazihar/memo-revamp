@@ -144,7 +144,7 @@ class DefinitionValidator(
         ) {
             val at = "/steps/$i"
             when (step.type) {
-                StepType.SIGN -> add(at, "NOT_AVAILABLE", "signing steps arrive in Phase 5")
+                StepType.SIGN -> add(at, "NOT_AVAILABLE", "Signing steps are not available yet")
                 StepType.PARALLEL -> parallel(at, step)
                 StepType.SUBWORKFLOW -> fragment(at, step)
                 else -> Unit

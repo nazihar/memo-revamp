@@ -15,8 +15,9 @@ const ATTENDANCE = ['getMeetingAttendance', 'getMeetingQuorum', 'getMeetingQuoru
 
 /**
  * The meeting's hints, for queries of that meeting (`path.meetingId`); a query with no meeting in its path (a vote by its
- * id, "votes waiting") is read again whichever meeting it belongs to. `meeting.notes` refetches nothing yet: the notes
- * editor keeps unsaved text, and its conflict handling comes with the live screens (T6).
+ * id, "votes waiting") is read again whichever meeting it belongs to. `meeting.notes` (the officers' topic) reads the open
+ * notes editor's item again: the editor takes the newer text when it has no unsaved change, and otherwise offers Show
+ * theirs or Keep mine (E07 T6, `NotesBox`).
  */
 const MEETING: Readonly<Record<string, readonly string[]>> = {
   'meeting.agenda': ['getMeetingAgenda', 'getMeeting'],
@@ -32,6 +33,7 @@ const MEETING: Readonly<Record<string, readonly string[]>> = {
   ],
   'meeting.votes': ['getMeetingVotes', 'getVote', 'getMyVotes'],
   'meeting.decisions': ['getMeetingDecisions', 'getItemDecisionHistory', 'getMeetingVotes'],
+  'meeting.notes': ['getItemNotes'],
 }
 
 /** Every query a hint may refetch: what `resync` and a reconnect read again. */

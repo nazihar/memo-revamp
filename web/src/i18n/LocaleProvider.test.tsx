@@ -112,9 +112,15 @@ describe('catalogue parts (redesign E06 T1)', () => {
     expect(partsForPath('/notifications')).toEqual(['notificationKinds', 'listKit'])
     expect(partsForPath('/me/notifications')).toEqual(['listKit', 'notificationSettings'])
     // Every page with a list loads the list kit's words (owner feedback 2026-12-19). No other page asks for these.
-    expect(partsForPath('/')).toEqual(['meetings', 'meetingReplies', 'home'])
+    expect(partsForPath('/')).toEqual(['meetings', 'meetingReplies', 'home', 'votesWaiting'])
     expect(partsForPath('/memos/m1')).not.toContain('signIn')
-    expect(partsForPath('/me/meetings')).toEqual(['meetings', 'meetingReplies', 'minutesToRead', 'listKit'])
+    expect(partsForPath('/me/meetings')).toEqual([
+      'meetings',
+      'meetingReplies',
+      'minutesToRead',
+      'listKit',
+      'votesWaiting',
+    ])
     expect(partsForPath('/organisation')).toEqual([])
     // The gallery shows the recovery code list.
     expect(partsForPath('/patterns')).toContain('signIn')

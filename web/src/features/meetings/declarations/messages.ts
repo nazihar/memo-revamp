@@ -25,6 +25,11 @@ export const dm = defineMessages({
     id: 'declarations.item.awaiting',
     defaultMessage: 'You asked the chair to decide whether you may take part.',
   },
+  lineAwaitingStay: {
+    id: 'declarations.item.awaitingStay',
+    defaultMessage:
+      'You asked to stay for the discussion without voting. Waiting for the chair’s decision; the papers are withheld until then.',
+  },
   lineTakingPart: {
     id: 'declarations.item.takingPart',
     defaultMessage: 'You declared an interest. The chair decided you may take part.',
@@ -59,6 +64,16 @@ export const dm = defineMessages({
   askChairHint: {
     id: 'declarations.declare.askChairHint',
     defaultMessage: 'Until the chair decides, the papers are withheld from you.',
+  },
+  // Phase 5 E05 T9 (board B7): the third choice.
+  stay: {
+    id: 'declarations.declare.stay',
+    defaultMessage: 'I ask the chair to let me stay for the discussion without voting.',
+  },
+  stayHint: {
+    id: 'declarations.declare.stayHint',
+    defaultMessage:
+      'The chair decides. If they agree, you keep the papers and stay for the discussion, but you do not vote. Until then, the papers are withheld from you.',
   },
   submit: { id: 'declarations.declare.submit', defaultMessage: 'Declare' },
   cancel: { id: 'declarations.cancel', defaultMessage: 'Cancel' },
@@ -111,6 +126,16 @@ export const dm = defineMessages({
   },
   askInstead: { id: 'declarations.mine.askInstead', defaultMessage: 'Ask the chair to decide instead' },
   leaveInstead: { id: 'declarations.mine.leaveInstead', defaultMessage: 'I will leave the room instead' },
+  stayInstead: { id: 'declarations.mine.stayInstead', defaultMessage: 'Stay without voting instead' },
+  stayInsteadNote: {
+    id: 'declarations.mine.stayInsteadNote',
+    defaultMessage:
+      '“Stay without voting instead” applies at once: it only narrows what you do, so the chair is not asked again. You keep the papers and do not vote on this item.',
+  },
+  staying: {
+    id: 'declarations.mine.staying',
+    defaultMessage: 'You stay for the discussion of this item, but you do not vote on it.',
+  },
   withdrawOpen: { id: 'declarations.mine.withdraw', defaultMessage: 'Withdraw this declaration' },
   close: { id: 'declarations.close', defaultMessage: 'Close' },
   closed: {

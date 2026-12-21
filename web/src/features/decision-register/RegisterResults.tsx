@@ -193,7 +193,11 @@ function phoneColumns(parts: Parts, committee: boolean): Column[] {
       id: 'exceptions',
       phone: { line: 2 },
       header: '',
-      cell: ({ row }) => exceptionWords(intl, row.original, today).join(' · '),
+      cell: ({ row }) =>
+        [
+          ...(row.original.voteMode === 'ELECTRONIC' ? [intl.formatMessage(drm.byVote)] : []),
+          ...exceptionWords(intl, row.original, today),
+        ].join(' · '),
     },
     { id: 'meeting', phone: { line: 3 }, header: '', cell: ({ row }) => meetingLink(parts, row.original, SMALL_LINK) },
     { id: 'date', phone: { line: 3 }, header: '', cell: ({ row }) => dayWords(intl, row.original.meetingDate) },
@@ -310,6 +314,7 @@ function outcomeCell({ intl, today }: Parts, row: DecisionRowView): ReactNode {
     return <span className={cn(MUTED, 'block w-52')}>{intl.formatMessage(drm.outcomeHidden)}</span>
   }
   const exceptions = exceptionWords(intl, row, today)
+  if (row.voteMode === 'ELECTRONIC') exceptions.unshift(intl.formatMessage(drm.byVote))
   return (
     <span className="flex w-52 flex-col items-start gap-1">
       {outcomeBadge(intl, row)}

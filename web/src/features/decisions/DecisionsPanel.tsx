@@ -20,6 +20,10 @@ import { LIVE_REFRESH_MS } from '@/features/meetings/attendance/words'
 import { ROOM_CARD, ROOM_HEADING } from '@/features/meetings/page/room'
 import { useLiveInterval } from '@/lib/live/live'
 import { cn } from '@/lib/utils'
+import { ACTIVE, itemVote, namesFrom, useMeetingVotes } from '@/features/voting/data'
+import { vm, vmv } from '@/features/voting/messages'
+import { VotePanel } from '@/features/voting/VotePanel'
+import type { MeetingVoteLine } from '@/api/generated/types.gen'
 import { ConsentDialog } from './ConsentDialog'
 import { DecisionForm } from './DecisionForm'
 import { DecisionText } from './DecisionText'
@@ -65,6 +69,8 @@ export function DecisionsPanel({ meeting: m }: { meeting: MeetingResponse }) {
     retry: false,
   })
   const policy = useDecisionPolicy(m)
+  // The items' votes (Phase 5 E05 T8, board B2): read again while the meeting runs.
+  const votes = useMeetingVotes(m.id, recording, live)
   const items = panelItems(agenda.data)
   const byItem = new Map((decisions.data?.decisions ?? []).map((d) => [d.itemId, d]))
   const progress = register.data?.itemInProgress
@@ -123,6 +129,7 @@ export function DecisionsPanel({ meeting: m }: { meeting: MeetingResponse }) {
             items={items.filter((i) => !i.consent)}
             current={current?.id}
             decisions={byItem}
+            votes={votes.data?.votes}
             meeting={m}
             onChoose={choose}
           />
@@ -156,6 +163,7 @@ export function DecisionsPanel({ meeting: m }: { meeting: MeetingResponse }) {
             meeting={m}
             item={current}
             decision={byItem.get(current.id)}
+            voteLine={itemVote(votes.data?.votes, current.id)}
             headingRef={headingRef}
             policy={policy}
             toBeRatified={ratifiable.data ?? []}
@@ -190,12 +198,14 @@ function ItemList({
   items,
   current,
   decisions,
+  votes,
   meeting,
   onChoose,
 }: {
   items: PanelItem[]
   current: string | undefined
   decisions: Map<string, DecisionResponse>
+  votes?: MeetingVoteLine[] | undefined
   meeting: MeetingResponse
   onChoose: (id: string) => void
 }) {
@@ -205,6 +215,7 @@ function ItemList({
     <ul className="flex flex-col gap-1.5">
       {items.map((i) => {
         const d = decisions.get(i.id)
+        const v = d ? undefined : itemVote(votes, i.id)
         return (
           <li key={i.id}>
             <button
@@ -228,7 +239,11 @@ function ItemList({
                   {itemName(intl, i)}
                   {i.lifted ? <span className="ms-1 font-normal">{intl.formatMessage(dm.lifted)}</span> : null}
                 </span>
-                <span className="text-sm text-muted-foreground">{stateLine(intl, d, meeting)}</span>
+                <span className="text-sm text-muted-foreground">
+                  {v && v.state !== 'CLOSED'
+                    ? intl.formatMessage(vmv.navLine, { state: v.state, voted: v.voted ?? 0 })
+                    : stateLine(intl, d, meeting)}
+                </span>
                 {d?.toBeRatified ? <span className="text-sm">{intl.formatMessage(dm.toBeRatified)}</span> : null}
               </span>
             </button>
@@ -244,6 +259,7 @@ function ItemPanel({
   meeting: m,
   item,
   decision,
+  voteLine,
   headingRef,
   policy,
   toBeRatified,
@@ -255,6 +271,7 @@ function ItemPanel({
   meeting: MeetingResponse
   item: PanelItem
   decision: DecisionResponse | undefined
+  voteLine: MeetingVoteLine | undefined
   headingRef: RefObject<HTMLHeadingElement | null>
   policy: ReturnType<typeof useDecisionPolicy>
   toBeRatified: ComponentProps<typeof DecisionForm>['toBeRatified']
@@ -283,8 +300,21 @@ function ItemPanel({
   })
   const frozen = decision?.state === 'FINAL'
   const purpose = purposeWords(intl, item.purpose)
-  // A first record is in the panel; a correction is a side sheet over it (E09 decision 5).
-  const editing = recording && !item.recused && !frozen && !decision
+  // A first record is in the panel; a correction is a side sheet over it (E09 decision 5). While a vote is under way the
+  // decision is the vote's (the server refuses one by hand, VOTE_OPEN); while the meeting runs, recording one without a
+  // vote is a disclosure under the vote panel (board B2).
+  const voteActive = voteLine != null && ACTIVE.includes(voteLine.state)
+  const editing = recording && !item.recused && !frozen && !decision && !voteActive
+  // A vote is for an item for decision (purpose DECISION or none, as the server counts motions); others are recorded as
+  // before, straight in the form.
+  const forDecision = item.purpose == null || item.purpose === 'DECISION'
+  const byHand = editing && live && m.canManage && forDecision
+  const showVote =
+    voteLine != null
+      ? voteActive || !decision || (voteLine.state === 'CLOSED' && decision.vote?.voteId === voteLine.id)
+      : byHand
+  const names = namesFrom(quorum.data, undefined)
+  const decisionLabel = decision ? policy.outcomes.find((o) => o.kind === decision.outcome)?.label : undefined
   const canCorrect = recording && !item.recused && !frozen && decision != null
   const clearRaise = useCallback(() => {
     setRaiseCondition(undefined)
@@ -302,10 +332,41 @@ function ItemPanel({
         <p>{intl.formatMessage(dmv.resolutionSought, { text: item.resolutionSought })}</p>
       ) : null}
       {item.recused ? <p className="rounded-md bg-muted/50 p-3">{intl.formatMessage(dm.recusedOfficer)}</p> : null}
-      {editing ? <QuorumLine item={item} quorum={quorum.data} pendingTime={!live && at == null} /> : null}
+      {editing || voteActive ? <QuorumLine item={item} quorum={quorum.data} pendingTime={!live && at == null} /> : null}
       {decision?.drifted ? <p>{intl.formatMessage(dm.drifted)}</p> : null}
+      {showVote ? (
+        <VotePanel
+          meeting={m}
+          item={item}
+          voteId={voteLine?.id}
+          quorum={quorum.data}
+          outcomes={policy.outcomes}
+          quorumOverride={policy.quorumOverride}
+          names={names}
+          decided={decision != null}
+          decisionLabel={decisionLabel}
+        />
+      ) : null}
 
-      {editing ? (
+      {byHand ? (
+        <details className="group/byhand border-t border-hover pt-2.5">
+          <summary className="cursor-pointer text-sm font-medium">{intl.formatMessage(vm.byHand)}</summary>
+          <div className="mt-3">
+            <DecisionForm
+              meeting={m}
+              item={item}
+              decision={decision}
+              outcomes={policy.outcomes}
+              quorum={quorum.data}
+              quorumOverride={policy.quorumOverride}
+              toBeRatified={toBeRatified}
+              {...(startedAt ? { startedAt } : {})}
+              minutesInReview={minutesInReview}
+              onDone={onRecorded}
+            />
+          </div>
+        </details>
+      ) : editing ? (
         <DecisionForm
           meeting={m}
           item={item}
@@ -323,6 +384,7 @@ function ItemPanel({
           <DecisionText
             decision={decision}
             timeZone={m.timeZone}
+            circulation={m.kind === 'CIRCULATION' ? (m.label ?? undefined) : undefined}
             {...(raising && decision.conditions.length
               ? {
                   conditionAction: (index: number) => (
@@ -365,7 +427,7 @@ function ItemPanel({
             </div>
           ) : null}
         </div>
-      ) : (
+      ) : voteActive ? null : (
         <p className="text-muted-foreground">{intl.formatMessage(dm.notYet)}</p>
       )}
       {correcting && decision && canCorrect ? (

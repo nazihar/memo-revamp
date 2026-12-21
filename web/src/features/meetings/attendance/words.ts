@@ -252,6 +252,8 @@ export function attendanceRefusal(intl: IntlShape, problem: unknown, name?: stri
   switch (problem.reason ?? field) {
     case 'WRONG_STATE':
       return intl.formatMessage(am.WRONG_STATE)
+    case 'PROGRESS_MOVED':
+      return intl.formatMessage(am.PROGRESS_MOVED)
     case 'FROZEN':
       return intl.formatMessage(am.FROZEN)
     case 'ALREADY_COUNTED':

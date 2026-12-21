@@ -206,6 +206,24 @@ erDiagram
 | A meeting of 15 members and 50 observers, one secretary action a second | refetch p95 within the endpoints' own budgets (attendance 80 ms, votes 50 ms) | ETag/304 where it exists; debounce 250 ms per key on the client |
 | Database | +0 pooled connections; listeners stay at 1 per node | the shared listener connection |
 
+**As built (T5, 2026-12-21):**
+- **The load stage:** `deploy/compose/onprem/compose.load.yaml` (with `MEMO_LOAD_NODES=2 ci/onprem-stack.sh up`) adds `backend-2`, which also answers to `backend`, so the web image's nginx (`proxy_pass http://backend:8080`) resolves both nodes and sends requests round robin. Each node is published on 127.0.0.1 (18101, 18102) and so is its JMX (18111, 18112; the actuator's `metrics` over JMX, the management port's HTTP endpoints stay closed). `perf/…/LiveSimulation.kt` (Gatling SSE) and the weekly `load.yml` job `live-load` run it twice: steady (3,900 user streams through the proxy, a meeting of 65 streams half on each node, the secretary moving once a second on node 1) and restart (1,900 streams, node 2 restarted). The simulation's streams behave as the page does (`retryMs` after `bye`; 1 s, 2 s … 30 s after a refused open; polling for 10 minutes after three failures in two minutes or 50 s of silence). Its summary (`live-*.json`) gives commit → event per node, reconnect times, each node's heap, streams and `NOTIFY` rate, and `pass`.
+- **Tuned:** a node at its cap (or stopping) now refuses an open **before any read** (`LiveHub.refuseWhenFull`, first thing in `LiveController.open`): the topics, the rate limit and the session were 4–5 database round trips per refused open. In a first run at 2 × 2,000 streams with a node restarted, the survivor's refusals queued 1,700+ requests on its pool of 10 connections, and opens failed with 500 (the session could not be read in time). The defaults stay: the cap 2,000 a node, 10 a user, heartbeat 20 s, lifetime 5 min ± 30 s, flush 50 ms.
+- **Measured locally** (one Windows workstation: both nodes at `-Xmx1g`, PostgreSQL, nginx and Gatling on it, two other builders working; `log/T05.md` has the runs):
+
+| What | Budget | Measured |
+|---|---|---|
+| Commit → event, 3,965 streams + 65 meeting clients (13,362 events) | p95 1 s, p99 2 s | same node p95 889 ms; **other node p95 930 ms, p99 1,334 ms**, max 2.2 s. Timed from the move's request, which itself took p50 379 ms, p95 917 ms on this machine: the hint arrives as the move's answer does. With 1,900 streams + 20 clients: p95 191 ms. |
+| Heap per node with ~1,980 streams (after a full GC) | +300 MB | +231 MB and +193 MB (an earlier run: +216, +222) |
+| CPU per node, ~1,980 streams idle | < 5 % of a core | 2.8 % and 5.3 % (80–86 % while 65 clients read the register and the quorum after every move) |
+| `NOTIFY` transactions; queue usage | ≤ 20 a second; ~0 | ≤ 1.0 a second (one move a second); 2.9 × 10⁻⁶ |
+| Node restart (939 streams on it, 1,900 in all) | live within 30 s; 5xx only 503 | p50 11.0 s, p95 19.6 s, max 20.7 s; the other node went from 954 to 1,881 streams in 21 s; no 5xx |
+| The listener connection killed under load | `resync`, no stuck stream | the node reconnected; each of its 953 streams got one `resync` and stayed open |
+| Register refetch after a hint | attendance p95 80 ms | **missed on this machine:** p95 941 ms with 65 clients (130 reads a second, nodes at 85 % CPU), 133 ms with 20 |
+
+- **Not shown locally, left to the weekly job:** the register refetch within 80 ms; 2 × 2,000 streams with a node restarted (one node cannot hold both nodes' streams at the cap: the restarted node's clients get 503 and poll until it is back, which the runbook says).
+- **Refetches after a reconnect** stay as T4 built them (1–4 reads per page); the simulation models the meeting page's two.
+
 ## 8. Background work
 - **There is no db-scheduler job.** The work is:
   - **the publisher thread per node:** flush every 50 ms;
@@ -253,6 +271,15 @@ erDiagram
 - No modal and no toast for connection changes.
 
 All of this is at 44 px targets and 17 px text, in English and Arabic (RTL). The axe checks cover the live region and the chip.
+
+**As built (T6, 2026-12-21; board B8):**
+- **Where:** `web/src/features/meetings/live/`. `LiveMeetingProvider` wraps the agenda column of a meeting IN_PROGRESS (not a circulation, not a reader, the latest revision, not a preview); the header shows `LiveStatus`.
+- **The presenter on the page** is `canManage`, or relation OFFICER with the viewer's own register line PRESENT. A vice-chair presiding while the chair is absent has relation MEMBER, so the page shows them the follower's view; the server still accepts their move (an additive `canPresent` would fix it; the contract is unchanged).
+- **L1:** the strip is sticky under the header; Previous and Next stay focusable when disabled; every item but the current one has "Make this the current item" (named "Make item 4 the current item"). On 409 the page refetches the register first, then shows "The chair moved to item 6." (`role="alert"`, the mover by role: chair, vice-chair, "Nasrin Akter, the secretary") and "Your move was not made". The presenter's own move reads "Moved by you, 10:42". The attendance tab's "Change the item" sends `If-Match` too.
+- **L2:** following is on unless a paper is open; a wheel, a touch move or a scroll key outside a field pauses it, as does opening a paper. A move scrolls the item to the top (smooth unless reduced motion; `scroll-mt-16` clears the header) and announces it politely; focus never moves. The chip sits at the bottom of the column (above the phone's tab bar); "Go to it" resumes, scrolls and focuses the item. The current item's card has `aria-current="step"`, a tint and the "Now" badge; the recused member's note shows on it.
+- **L3:** the notes editor stays in the Decisions tab's item panel (it opens on the item in progress; the side panel was not drawn). `meeting.notes` → `getItemNotes`. Newer notes with nothing unsaved are taken ("Updated by S. Ali just now"); with unsaved text, autosave stops and "S. Ali saved newer notes." offers Show theirs / Keep mine (saves with the new `seq`).
+- **L5:** "Live" only once the stream holds the meeting's topic; nothing while connecting; otherwise "Updates every 15 seconds", even while an open vote polls every 5 s.
+- **Measured (local):** a move reaches a follower's page in 0.5–0.7 s; a vote card shows 0.92–0.98 s after the open is answered (two reads after the hint).
 
 ## 10. Not in E07
 - **The book following the current item.** It waits for the book lane (L4).

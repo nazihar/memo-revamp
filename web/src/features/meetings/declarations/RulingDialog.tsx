@@ -14,16 +14,17 @@ import { fieldCode, fieldWords } from './words'
 const MAX_NOTE = 500
 const MAX_REASON = 500
 
-type Outcome = 'LEAVE' | 'TAKE_PART'
+type Outcome = 'LEAVE' | 'TAKE_PART' | 'STAY_NO_VOTE'
 
 /**
- * The rulings that change [state] (E04 §1.2): from a pending request either; otherwise the other way only. Staying
- * without a vote (Phase 5 E05) may be ruled either way; ruling to stay without a vote waits for its screen to be drawn.
+ * The rulings that change [state] (E04 §1.2, Phase 5 E05 board B7): from a pending request any of the three; otherwise
+ * the other two. In the board's order: take part, stay without voting, leave.
  */
 function outcomesFor(state: DeclarationResponse['state']): Outcome[] {
-  if (state === 'AWAITING_RULING' || state === 'NOT_VOTING') return ['LEAVE', 'TAKE_PART']
-  if (state === 'RECUSED') return ['TAKE_PART']
-  if (state === 'TAKING_PART') return ['LEAVE']
+  if (state === 'AWAITING_RULING') return ['TAKE_PART', 'STAY_NO_VOTE', 'LEAVE']
+  if (state === 'NOT_VOTING') return ['TAKE_PART', 'LEAVE']
+  if (state === 'RECUSED') return ['TAKE_PART', 'STAY_NO_VOTE']
+  if (state === 'TAKING_PART') return ['STAY_NO_VOTE', 'LEAVE']
   return []
 }
 
@@ -67,7 +68,13 @@ export function RulingDialog({
   const outcomes = outcomesFor(d.state)
   const form = useAppForm<{ outcome: Outcome | ''; how: How | ''; note: string }>({
     defaultValues: {
-      outcome: (outcomes.length === 1 ? outcomes[0] : undefined) ?? '',
+      // A request to stay without voting starts on what was asked (board B7); otherwise the officer chooses.
+      outcome:
+        (outcomes.length === 1
+          ? outcomes[0]
+          : d.state === 'AWAITING_RULING' && d.intent === 'STAY_NO_VOTE'
+            ? 'STAY_NO_VOTE'
+            : undefined) ?? '',
       how: '',
       note: '',
     },
@@ -113,7 +120,9 @@ export function RulingDialog({
       <p className="text-muted-foreground">
         {intl.formatMessage(omv.declaredOn, { date: when(intl, d.declaredAt, timeZone) })}
       </p>
-      {d.state === 'AWAITING_RULING' ? <p>{intl.formatMessage(omv.asks, { name })}</p> : null}
+      {d.state === 'AWAITING_RULING' ? (
+        <p>{intl.formatMessage(d.intent === 'STAY_NO_VOTE' ? omv.asksStay : omv.asks, { name })}</p>
+      ) : null}
       {chairDeclared ? <p>{intl.formatMessage(om.chairDeclared)}</p> : null}
       {onBehalf && ruler ? <p>{intl.formatMessage(omv.rulerIs, { name: ruler })}</p> : null}
     </div>
@@ -131,7 +140,20 @@ export function RulingDialog({
       )}
     </form.AppField>
   )
-  const label = (o: Outcome) => intl.formatMessage(o === 'LEAVE' ? om.ruleLeave : om.ruleTakePart)
+  const label = (o: Outcome) =>
+    intl.formatMessage(o === 'LEAVE' ? om.ruleLeave : o === 'STAY_NO_VOTE' ? om.ruleStayNoVote : om.ruleTakePart)
+  const outcomeField = (
+    <form.AppField name="outcome" validators={{ onDynamic: required }}>
+      {(field) => (
+        <field.RadioField
+          required
+          listClassName="gap-y-3"
+          label={intl.formatMessage(om.decisionLegend)}
+          options={outcomes.map((o) => ({ value: o, label: label(o) }))}
+        />
+      )}
+    </form.AppField>
+  )
 
   if (onBehalf) {
     return (
@@ -146,17 +168,7 @@ export function RulingDialog({
         onClose={onClose}
       >
         {facts}
-        <form.AppField name="outcome" validators={{ onDynamic: required }}>
-          {(field) => (
-            <field.RadioField
-              required
-              inline
-              listClassName="gap-x-4 gap-y-3"
-              label={intl.formatMessage(om.decisionLegend)}
-              options={outcomes.map((o) => ({ value: o, label: label(o) }))}
-            />
-          )}
-        </form.AppField>
+        {outcomeField}
         <form.AppField name="how" validators={{ onDynamic: required }}>
           {(field) => (
             <field.RadioField
@@ -173,27 +185,19 @@ export function RulingDialog({
     )
   }
 
-  // The person who rules: one button per decision, the one that keeps the papers withheld first.
-  const [primary, secondary] = outcomes.length === 2 ? (['TAKE_PART', 'LEAVE'] as const) : [outcomes[0], undefined]
+  // The person who rules chooses among the decisions and confirms with "Decide" (board B7).
   return (
     <FormDialog
       size="list"
       form={form}
       title={intl.formatMessage(omv.rulingTitle, { date: meetingDate })}
-      submitLabel={primary ? label(primary) : intl.formatMessage(dm.close)}
+      submitLabel={outcomes.length ? intl.formatMessage(om.decide) : intl.formatMessage(dm.close)}
       cancelLabel={intl.formatMessage(dm.cancel)}
-      {...(secondary
-        ? {
-            secondary: {
-              label: label(secondary),
-              onSubmit: (value: { how: How | ''; note: string }) => send(secondary, value),
-            },
-          }
-        : {})}
-      onSubmit={(value) => send(primary, value)}
+      onSubmit={(value) => send(value.outcome, value)}
       onClose={onClose}
     >
       {facts}
+      {outcomes.length ? outcomeField : null}
       {noteField}
     </FormDialog>
   )

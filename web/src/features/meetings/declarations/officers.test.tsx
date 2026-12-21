@@ -651,12 +651,18 @@ describe('managing declarations (Phase 4 E04 T7, flow T)', () => {
     expect(dialog).toHaveTextContent(
       'R. Khan asks whether they may take part. Until you decide, the papers are withheld from them.',
     )
-    const buttons = within(dialog)
-      .getAllByRole('button')
-      .map((b) => b.textContent)
-    expect(buttons).toEqual(expect.arrayContaining(['They should leave the room', 'They may take part']))
+    // The three decisions, as radios, confirmed by "Decide" (Phase 5 E05 board B7).
+    expect(within(dialog).getAllByRole('radio')).toHaveLength(3)
+    for (const name of [
+      'They may take part',
+      'They may stay for the discussion but not vote',
+      'They should leave the room',
+    ]) {
+      expect(within(dialog).getByRole('radio', { name })).not.toBeChecked()
+    }
     await user.type(within(dialog).getByRole('textbox', { name: /^Note/ }), 'Shareholding below 0.1%.')
-    await user.click(within(dialog).getByRole('button', { name: 'They should leave the room' }))
+    await user.click(within(dialog).getByRole('radio', { name: 'They should leave the room' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Decide' }))
     expect(
       await screen.findByText('R. Khan will leave the room for this item. They have been told.'),
     ).toBeInTheDocument()
@@ -701,7 +707,8 @@ describe('managing declarations (Phase 4 E04 T7, flow T)', () => {
     await user.click(within(treasury).getByRole('button', { name: 'Decide on S. Ali’s declaration, item 9' }))
     const dialog = await screen.findByRole('dialog', { name: /your decision is needed/ })
     expect(dialog).toHaveTextContent('The chair declared this interest, so the vice-chair decides.')
-    await user.click(within(dialog).getByRole('button', { name: 'They may take part' }))
+    await user.click(within(dialog).getByRole('radio', { name: 'They may take part' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Decide' }))
     await waitFor(() => {
       expect(sent).toHaveLength(1)
     })

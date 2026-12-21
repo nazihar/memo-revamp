@@ -10,6 +10,7 @@ import { meaningLabels } from './labels'
 import { ft, ftv, ftwv } from './messages'
 import { fmm } from './minutes-messages'
 import type { TypeSettings } from './settings'
+import { fvm } from './voting-messages'
 
 type Fields = Readonly<Partial<Record<string, MessageDescriptor>>>
 
@@ -56,6 +57,17 @@ const PARTS: Readonly<Record<string, { tab: MessageDescriptor; fields: Fields }>
       memoResumes: fmm.memoResumes,
       resolutionNumbering: fmm.numbers,
       templateFileId: fmm.template,
+    },
+  },
+  voting: {
+    tab: fvm.tab,
+    fields: {
+      meeting: fvm.meeting,
+      circular: fvm.between,
+      quorumOfVotes: fvm.responses,
+      deadlineDays: fvm.deadline,
+      maxDeadlineDays: fvm.deadline,
+      reminderHours: fvm.reminder,
     },
   },
   actions: {

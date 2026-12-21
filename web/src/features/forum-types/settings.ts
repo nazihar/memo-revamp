@@ -7,6 +7,7 @@ import type {
   MinutesPolicy,
   Outcome,
   QuorumRule,
+  QuorumThreshold,
   QuorumSampleMember,
   SubmissionPolicy,
   VotingPolicy,
@@ -72,8 +73,30 @@ export interface TypeSettings {
   minutes: MinutesPolicy
   /** Action items: RAG, due dates, verification, evidence, update requests, the workflow (Phase 4 E07), on the Actions tab (T10). */
   actions: ActionsPolicy
-  /** Pass rules, circulations, written consent and the secret ballot (Phase 5 E05, ADR-0076); as loaded until E05 T8. */
-  voting: VotingPolicy
+  /** Pass rules, circulations, written consent and the secret ballot (Phase 5 E05, ADR-0076), on the Voting tab (T8). */
+  voting: Voting
+}
+
+/** The voting policy as the editor holds it: the numbers being typed may be empty (null). */
+export interface Voting extends Omit<
+  VotingPolicy,
+  'deadlineDays' | 'maxDeadlineDays' | 'reminderHours' | 'quorumOfVotes'
+> {
+  deadlineDays: number | null
+  maxDeadlineDays: number | null
+  reminderHours: number | null
+  quorumOfVotes: { minimum: number | null; threshold: QuorumThreshold }
+}
+
+/** The voting policy as the API takes it; an empty number goes as -1, so the server names the field (RANGE). */
+export function votingRequest(v: Voting): VotingPolicy {
+  return {
+    ...v,
+    deadlineDays: v.deadlineDays ?? -1,
+    maxDeadlineDays: v.maxDeadlineDays ?? -1,
+    reminderHours: v.reminderHours ?? -1,
+    quorumOfVotes: { ...v.quorumOfVotes, minimum: v.quorumOfVotes.minimum ?? -1 },
+  }
 }
 
 /**
@@ -217,7 +240,7 @@ export function settingsRequest(s: TypeSettings): ForumTypeSettingsRequest {
     meetings: { ...s.meetings, replyDeadlineWorkingDays: s.meetings.replyDeadlineWorkingDays ?? -1 },
     minutes: s.minutes,
     actions: s.actions,
-    voting: s.voting,
+    voting: votingRequest(s.voting),
   }
 }
 

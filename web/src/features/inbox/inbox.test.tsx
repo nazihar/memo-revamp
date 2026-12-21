@@ -377,7 +377,7 @@ describe('the address', () => {
     expect(wordsHash('')).toBe('')
   })
 
-  it('has the two Inbox preference keys beside the theme, the language and the sidebar', () => {
+  it('has the two Inbox preference keys beside the theme, the language, the sidebar and the shared notes', () => {
     expect(Object.values(PREFERENCE_KEYS)).toEqual([
       'memo.theme',
       'memo.locale',
@@ -385,6 +385,7 @@ describe('the address', () => {
       'memo.readingPane',
       'memo.nextTask',
       'memo.editorNote',
+      'memo.sharedNotes',
     ])
   })
 })

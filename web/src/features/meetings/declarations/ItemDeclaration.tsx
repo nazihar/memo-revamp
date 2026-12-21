@@ -24,7 +24,9 @@ export function ItemDeclarationNote({ item }: { item: MemberItemResponse }) {
       ? dm.lineAwaiting
       : mine.state === 'TAKING_PART'
         ? dm.lineTakingPart
-        : dm.lineRecused
+        : mine.state === 'NOT_VOTING'
+          ? dm.lineNotVoting
+          : dm.lineRecused
   return <p className="text-sm text-text-2">{intl.formatMessage(note)}</p>
 }
 

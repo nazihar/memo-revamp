@@ -18,7 +18,7 @@ object MinutesTemplateTags {
         linkedMapOf(
             "meeting.committee" to "Committee",
             "meeting.label" to "Meeting (for example BRC 3/2026)",
-            "meeting.kind" to "Ordinary or special meeting",
+            "meeting.kind" to "Ordinary or special meeting, or a circulation",
             "meeting.date" to "Date",
             "meeting.start" to "Start time",
             "meeting.end" to "End time",
@@ -32,6 +32,7 @@ object MinutesTemplateTags {
             "minutes.approvedBy" to "Deprecated, always empty: the record's cover and stamp say who",
             "quorum.opening" to "The quorum when the meeting opened (a sentence)",
             "actions.count" to "How many actions the meeting agreed on no item (empty when none)",
+            "circulars.count" to "How many circular resolutions were made final since the previous meeting (empty when none)",
         )
 
     /** Table-row loops with their row fields: `{{present}}` in a table row, `[name]` in the row below. */
@@ -53,6 +54,13 @@ object MinutesTemplateTags {
             "quorumChanges" to linkedMapOf("at" to "Time", "item" to "During item", "text" to "What happened"),
             "resolutions" to linkedMapOf("number" to "Resolution number", "item" to "Item", "outcome" to "Outcome", "text" to "Text"),
             "actions" to ACTION_FIELDS + ("item" to "Item (always empty: an item's actions are in its block)"),
+            "circulars" to
+                linkedMapOf(
+                    "number" to "Resolution number",
+                    "circulation" to "Circulation (for example BRC C1/2026)",
+                    "title" to "Item title (empty when the item is restricted)",
+                    "outcome" to "Outcome (empty when the item is restricted)",
+                ),
         )
 
     /** The actions agreed on an item (E07, design E07 §11): a row loop inside the items block. */
@@ -76,9 +84,12 @@ object MinutesTemplateTags {
             "item.conditions" to "Conditions (numbered lines)",
             "item.validUntil" to "Valid until",
             "item.vote" to "Vote (empty when decided by consensus)",
+            "item.vote.method" to "How an electronic vote was taken (empty when recorded by hand)",
+            "item.vote.casting" to "The chair's casting vote on a tie (empty when none)",
             "item.dissent" to "Dissent recorded",
             "item.abstentions" to "Abstentions",
             "item.tookNoPart" to "Members who took no part",
+            "item.notVoting" to "Members present for the discussion who did not vote",
             "item.quorum" to "Quorum for the item (a sentence)",
             "item.ratification" to "Decided without a quorum, or ratifying an earlier decision",
             "item.arrivals" to "Who joined during the item",

@@ -28,7 +28,7 @@ export function DecisionText({
 }) {
   const intl = useIntl()
   const day = (date: string) => intl.formatDate(`${date}T12:00:00Z`, { dateStyle: 'long', timeZone: 'UTC' })
-  const vote = d.vote?.mode === 'VOTE' ? d.vote : undefined
+  const vote = d.vote && d.vote.mode !== 'CONSENSUS' ? d.vote : undefined
   const abstentions = d.abstentions ?? []
   return (
     <div className={cn('flex flex-col', small ? 'gap-1 text-sm leading-[21px]' : 'gap-1.5 text-base')}>

@@ -3,6 +3,7 @@ package com.memo.meeting.internal
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumRef
 import com.memo.forum.ForumRole
+import com.memo.meeting.MeetingKind
 import com.memo.notification.NotificationKind
 import com.memo.notification.Notifications
 import com.memo.notification.RecipientLookup
@@ -29,15 +30,24 @@ class MeetingNotifier(
 ) {
     /**
      * A scheduled meeting was called off: its audience is told, but for the people who hold its invitation ([invited]):
-     * the invitation reconciler tells them with the CANCEL file for their calendar (design E05 §1.1).
+     * the invitation reconciler tells them with the CANCEL file for their calendar (design E05 §1.1). A circulation withdrawn
+     * after it went out (Phase 5 E05 T7, the lead's decision on T6) tells the members it was sent to: its audience
+     * (CIRCULATION_WITHDRAWN, with its number, never its title or the reason). Who was told.
      */
     fun cancelled(
         meeting: MeetingRow,
         forum: ForumRef,
         invited: Set<UUID> = emptySet(),
-    ) {
+    ): Set<UUID> {
         val told = audience.audience(meeting.id).map { it.userId }.toSet() - setOfNotNull(actorOrNull()) - invited
-        told.forEach { notify(it, NotificationKind.MEETING_CANCELLED, meeting, forum) }
+        val (kind, details) =
+            if (meeting.kind == MeetingKind.CIRCULATION) {
+                NotificationKind.CIRCULATION_WITHDRAWN to mapOf("circulation" to meeting.label.orEmpty())
+            } else {
+                NotificationKind.MEETING_CANCELLED to emptyMap()
+            }
+        told.forEach { notify(it, kind, meeting, forum, details) }
+        return told
     }
 
     /**

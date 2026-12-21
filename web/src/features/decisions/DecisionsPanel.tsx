@@ -18,6 +18,7 @@ import { ItemActions, MakeActionButton } from '@/features/actions/officer/Meetin
 import { RAISING } from '@/features/actions/officer/shared'
 import { LIVE_REFRESH_MS } from '@/features/meetings/attendance/words'
 import { ROOM_CARD, ROOM_HEADING } from '@/features/meetings/page/room'
+import { useLiveInterval } from '@/lib/live/live'
 import { cn } from '@/lib/utils'
 import { ConsentDialog } from './ConsentDialog'
 import { DecisionForm } from './DecisionForm'
@@ -55,7 +56,8 @@ export function DecisionsPanel({ meeting: m }: { meeting: MeetingResponse }) {
   const recording = RECORDING.includes(m.status)
   const agenda = useQuery(getMeetingAgendaOptions(path))
   const decisions = useQuery(getMeetingDecisionsOptions(path))
-  const register = useQuery({ ...getMeetingAttendanceOptions(path), refetchInterval: live ? LIVE_REFRESH_MS : false })
+  const liveInterval = useLiveInterval(LIVE_REFRESH_MS, m.id)
+  const register = useQuery({ ...getMeetingAttendanceOptions(path), refetchInterval: live ? liveInterval : false })
   const minutes = useQuery({ ...getMinutesOptions(path), enabled: m.status !== 'IN_PROGRESS', retry: false })
   const ratifiable = useQuery({
     ...getDecisionsToBeRatifiedOptions({ path: { forumId: m.forumId } }),
@@ -270,13 +272,14 @@ function ItemPanel({
   const [raiseCondition, setRaiseCondition] = useState<number>()
   const raising = m.canManage && RAISING.includes(m.status) && !item.recused
   const live = m.status === 'IN_PROGRESS'
+  const liveInterval = useLiveInterval(LIVE_REFRESH_MS, m.id)
   const recording = RECORDING.includes(m.status)
   // The quorum for the item: now while the meeting runs; once held, at the time it was taken when known.
   const at = live ? undefined : (decision?.decidedAt ?? startedAt)
   const quorum = useQuery({
     ...getMeetingQuorumOptions({ path: { meetingId: m.id }, query: { itemId: item.id, ...(at ? { at } : {}) } }),
     enabled: recording && !item.recused && (live || at != null),
-    refetchInterval: live ? LIVE_REFRESH_MS : false,
+    refetchInterval: live ? liveInterval : false,
   })
   const frozen = decision?.state === 'FINAL'
   const purpose = purposeWords(intl, item.purpose)

@@ -162,6 +162,9 @@ import com.memo.jooq.tables.TenancySetting
 import com.memo.jooq.tables.TenancySettingView
 import com.memo.jooq.tables.TenancyTenant
 import com.memo.jooq.tables.TenancyTerm
+import com.memo.jooq.tables.VotingBallot
+import com.memo.jooq.tables.VotingReminder
+import com.memo.jooq.tables.VotingVote
 import com.memo.jooq.tables.WorkflowAction
 import com.memo.jooq.tables.WorkflowCalendar
 import com.memo.jooq.tables.WorkflowCalendarDay
@@ -1574,6 +1577,21 @@ val TENANCY_TENANT: TenancyTenant = TenancyTenant.TENANCY_TENANT
  * The table <code>memo.tenancy_term</code>.
  */
 val TENANCY_TERM: TenancyTerm = TenancyTerm.TENANCY_TERM
+
+/**
+ * The table <code>memo.voting_ballot</code>.
+ */
+val VOTING_BALLOT: VotingBallot = VotingBallot.VOTING_BALLOT
+
+/**
+ * The table <code>memo.voting_reminder</code>.
+ */
+val VOTING_REMINDER: VotingReminder = VotingReminder.VOTING_REMINDER
+
+/**
+ * The table <code>memo.voting_vote</code>.
+ */
+val VOTING_VOTE: VotingVote = VotingVote.VOTING_VOTE
 
 /**
  * The table <code>memo.workflow_action</code>.

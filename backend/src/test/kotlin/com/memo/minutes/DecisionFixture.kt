@@ -6,6 +6,7 @@ import com.memo.forum.MeetingPolicy
 import com.memo.forum.QuorumOverride
 import com.memo.forum.SubmissionPurpose
 import com.memo.forum.internal.ForumTypeLifecycle
+import com.memo.forum.internal.ForumTypeSettings
 import com.memo.identity.UserAccount
 import com.memo.meeting.AttendanceTestSupport
 import com.memo.meeting.MeetingKind
@@ -193,18 +194,13 @@ abstract class DecisionFixture : AttendanceTestSupport() {
         accounts.anActiveUser(transactions, tenant, aPassword()).also { seat(it, com.memo.forum.ForumRole.SECRETARY) }
 
     /** Publishes version 2 of the committee's type with `quorumOverride` WITH_REASON (reviewed by a second administrator). */
-    fun allowOverrides() {
+    fun allowOverrides() = publishType { it.copy(meetings = MeetingPolicy(quorumOverride = QuorumOverride.WITH_REASON)) }
+
+    /** Publishes version 2 of the committee's type with [change] made to its settings (reviewed by a second administrator). */
+    fun publishType(change: (ForumTypeSettings) -> ForumTypeSettings) {
         val checker = accounts.anActiveUser(transactions, tenant, aPassword(), tenantAdmin = true)
         val draft = asUser(admin) { typeVersions.newDraft(typeId) }
-        val saved =
-            asUser(admin) {
-                typeVersions.replace(
-                    typeId,
-                    2,
-                    draft.revision,
-                    draft.settings.copy(meetings = MeetingPolicy(quorumOverride = QuorumOverride.WITH_REASON)),
-                )
-            }
+        val saved = asUser(admin) { typeVersions.replace(typeId, 2, draft.revision, change(draft.settings)) }
         asUser(admin) { typeVersions.submit(typeId, 2, saved.revision) }
         asUser(checker) { typeVersions.approve(typeId, 2, null) }
     }

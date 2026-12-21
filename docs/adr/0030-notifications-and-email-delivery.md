@@ -60,3 +60,11 @@ Chosen option: **1**.
 - https://www.rfc-editor.org/rfc/rfc5321 (accessed 2026-11-05)
 - https://www.rfc-editor.org/rfc/rfc3463 (accessed 2026-11-05)
 - https://eclipse-ee4j.github.io/angus-mail/docs/api/org.eclipse.angus.mail/org/eclipse/angus/mail/smtp/package-summary.html (accessed 2026-11-05)
+
+## Amendment — 2026-12-21 (Phase 5 E07, proposed with ADR-0079)
+The follow-up "real-time delivery (Phase 5)" is ADR-0079:
+- `notification` publishes `NotificationsChanged(tenantId, userId)` in the producing transaction, and again when items are marked read.
+- The live channel turns it, after commit, into a content-free `user.notifications` message to that user's streams.
+- The bell, the notifications list, the Inbox summary and "votes waiting for you" refetch through their usual endpoints.
+
+The 60 s poll stays as the fallback. While live, they refetch every 5 minutes as a safety net. Emails and the outbox are unchanged.

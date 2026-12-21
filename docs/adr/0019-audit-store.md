@@ -44,7 +44,7 @@ Chosen option: **1**.
 
 ### Confirmation
 - `AuditSameTransactionIT`: rollback leaves neither the change nor the audit entry; commit leaves both.
-- `AuditChainVerifierProperties` (jqwik): any modification, deletion, insertion, reordering or truncation is detected.
+- `AuditChainVerifierProperties` (property test; jqwik until 2026-12-20, then Kotest property, ADR-0008): any modification, deletion, insertion, reordering or truncation is detected.
 - `AuditTamperIT`: a row altered with the owner role is reported at its `seq`; a deleted tail is caught by the head and by the anchor.
 - `AuditConcurrencyIT`: 32 concurrent writers produce a gapless chain without deadlock; flush latency is recorded.
 - `AuditAppendOnlyIT`: `UPDATE` and `DELETE` fail for the app role and, through the trigger, for the owner.

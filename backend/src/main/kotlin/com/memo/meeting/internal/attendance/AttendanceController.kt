@@ -146,22 +146,34 @@ class AttendanceController(
 
     @PostMapping("/api/v1/meetings/{meetingId}/progress")
     @SignedIn
-    @Operation(operationId = "setMeetingItemInProgress", summary = "\"Now: item n\": the item in progress (secretaries)")
+    @Operation(
+        operationId = "setMeetingItemInProgress",
+        summary = "\"Now: item n\": the item in progress (secretaries and the chair presiding)",
+        description =
+            "Secretaries, forums.manage, and the chair recorded present (the vice-chair when the chair is not): 403 " +
+                "NOT_PRESENTER for anyone else. `If-Match: \"<seq>\"` (optional) is the number of moves the client last saw: " +
+                "409 PROGRESS_MOVED with the current `itemId` and `seq` when the meeting has moved since. Moving to the " +
+                "item already in progress answers it unchanged.",
+    )
     fun progress(
         @PathVariable meetingId: UUID,
         @RequestHeader("Idempotency-Key") key: String,
+        @RequestHeader("If-Match", required = false) ifMatch: String?,
         @RequestBody body: ItemProgressRequest,
     ): ResponseEntity<ItemProgressResponse> {
         limit()
+        val expected = ifMatch?.let(::ifMatchVersion)
+        // The fingerprint of a request without If-Match is the one stored before E07, so a repeat across the upgrade replays.
+        val request = "$meetingId\n${body.itemId}" + expected?.let { "\n$it" }.orEmpty()
         val progress =
             transactions.inTenant(TenantContext.current()) {
                 val stored =
-                    idempotency.once("meeting.item.progress", key, fingerprint("$meetingId\n${body.itemId}")) {
-                        val row = attendance.progress(meetingId, body.itemId)
-                        "${row.itemId}|${row.startedAt}"
+                    idempotency.once("meeting.item.progress", key, fingerprint(request)) {
+                        val row = attendance.progress(meetingId, body.itemId, expectedSeq = expected).row
+                        "${row.itemId}|${row.startedAt}|${row.id}"
                     }
-                val (item, startedAt) = stored.split('|')
-                ItemProgressResponse(UUID.fromString(item), Instant.parse(startedAt))
+                val parts = stored.split('|')
+                reads.progressed(meetingId, parts.getOrNull(2)?.let(UUID::fromString), UUID.fromString(parts[0]))
             }
         return noStore(progress)
     }

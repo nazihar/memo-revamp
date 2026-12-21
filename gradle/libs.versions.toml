@@ -12,7 +12,8 @@ detekt = "2.0.0-alpha.6"
 foojay = "1.0.0"
 mockk = "1.14.11"
 jug = "5.2.0"
-jqwik = "1.10.2"
+# Property tests (owner, 2026-12-20, E05 L7): Kotest property, run from JUnit 5; it replaced jqwik in E05 T1b.
+kotest = "6.3.0"
 db-scheduler = "16.12.0"
 # Bouncy Castle 1.87: the version EU DSS 6.5.2 manages (Phase 5 E06, ADR-0077); also Argon2id (ADR-0023).
 bouncycastle = "1.87"
@@ -119,7 +120,7 @@ json-schema-validator = { module = "com.networknt:json-schema-validator", versio
 testcontainers-junit = { module = "org.testcontainers:testcontainers-junit-jupiter" }
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
-jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
+kotest-property = { module = "io.kotest:kotest-property", version.ref = "kotest" }
 jazzer-junit = { module = "com.code-intelligence:jazzer-junit", version.ref = "jazzer" }
 biweekly = { module = "net.sf.biweekly:biweekly", version.ref = "biweekly" }
 

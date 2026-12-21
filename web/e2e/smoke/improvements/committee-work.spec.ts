@@ -112,8 +112,11 @@ test.describe('Your committee work, as the committee secretary', () => {
     // By keyboard: the line opens the committee on its Papers tab, where the paper is accepted from its row's
     // Triage menu (a desktop table: phones show cards).
     await page.setViewportSize(WIDTHS[0])
-    await line.focus()
-    await expect(line).toBeFocused()
+    // The page may lay itself out again after the resize and take the focus with it (PR #408 CI): focus until it holds.
+    await expect(async () => {
+      await line.focus()
+      await expect(line).toBeFocused({ timeout: 1_000 })
+    }).toPass({ timeout: 10_000 })
     await line.press('Enter')
     await expect
       .poll(() => new URL(page.url()).pathname + new URL(page.url()).search)

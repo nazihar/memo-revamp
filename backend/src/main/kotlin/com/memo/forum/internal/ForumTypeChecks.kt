@@ -16,6 +16,7 @@ import com.memo.forum.ResolutionFormats
 import com.memo.forum.SigningPolicy
 import com.memo.forum.StandingKind
 import com.memo.forum.ThresholdKind
+import com.memo.forum.VotingChecks
 import com.memo.workflow.WorkflowDefinitions
 import org.springframework.stereotype.Component
 import tools.jackson.databind.json.JsonMapper
@@ -48,7 +49,8 @@ class ForumTypeChecks(
         ) + attributeProblems(settings) + QuorumChecks.problems(settings.quorum, settings.memberAttributes.map { it.key }.toSet()) +
             outcomeProblems(settings) + termProblems(settings) + submissionProblems(settings) +
             AgendaChecks.problems(settings.agenda) + agendaSize(settings) + meetingProblems(settings) +
-            MinutesChecks.problems(settings.minutes, json) + ActionsChecks.problems(settings.actions) + definitionProblems(settings)
+            MinutesChecks.problems(settings.minutes, json) + ActionsChecks.problems(settings.actions) + definitionProblems(settings) +
+            VotingChecks.problems(settings.voting)
     }
 
     /**

@@ -3,6 +3,7 @@ import { test as base, expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { keepSession, sessionsSaved, storageStateFor, type Role } from './roles'
+import { networkSettled, trackRequests } from './settled'
 
 /**
  * WebKit (Playwright 1.64's build) reports CSP violations for its own internals: an inline style in the shadow tree of
@@ -142,8 +143,10 @@ export const test = base.extend<Fixtures>({
     { scope: 'test', timeout: 120_000 },
   ],
 
-  // A step-up in the test moves the role's session to a new id; it is saved for the slot's next test.
+  // A step-up in the test moves the role's session to a new id; it is saved for the slot's next test. Each page's
+  // requests are counted from its start, so a visit can wait for them without the live stream (settled.ts).
   context: async ({ context, role }, use) => {
+    context.on('page', trackRequests)
     if (role !== 'anonymous') keepSession(context, role)
     await use(context)
     await sessionsSaved()
@@ -178,7 +181,7 @@ export const test = base.extend<Fixtures>({
     await use({
       visit: async (path) => {
         await page.goto(path)
-        await page.waitForLoadState('networkidle')
+        await networkSettled(page)
         await assertNoA11yViolations(page)
       },
       checkA11y: () => assertNoA11yViolations(page),

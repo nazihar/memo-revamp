@@ -24,7 +24,7 @@ data class ItemForecast(
     val itemId: UUID,
     val number: String?,
     val result: QuorumResult,
-    /** Counting members in office who are recused from the item (E04's "N members have declared an interest"). */
+    /** Counting members in office recused from the item or not voting on it (E04's "N members have declared an interest"). */
     val declared: Int,
     /** The people recused from the item. */
     val recused: Set<UUID>,
@@ -63,6 +63,7 @@ class QuorumForecast(
         val standIns = alternates.associate { checkNotNull(it.forMemberId) to it.userId }
         val present = expected(replies, alternates.map { it.userId })
         val recusedByItem = recusals.ofMeeting(meeting.id)
+        val notVotingByItem = recusals.notVotingOfMeeting(meeting.id)
         val items =
             revisions
                 .heads(meeting.id)
@@ -72,8 +73,10 @@ class QuorumForecast(
                 .filter { !it.removed && it.kind != ItemKind.BREAK }
                 .map { item ->
                     val recused = recusedByItem[item.itemId].orEmpty()
-                    val seats = PresenceBuilder.build(roster, standIns, present, item.itemId, recused)
-                    ItemForecast(item.itemId, item.number, evaluate(rule, roster, seats), declared(rule, roster, recused), recused)
+                    val notVoting = notVotingByItem[item.itemId].orEmpty()
+                    val seats = PresenceBuilder.build(roster, standIns, present, item.itemId, recused, notVoting)
+                    val declared = declared(rule, roster, recused + notVoting)
+                    ItemForecast(item.itemId, item.number, evaluate(rule, roster, seats), declared, recused)
                 }
         return Forecast(evaluate(rule, roster, PresenceBuilder.build(roster, standIns, present)), items)
     }
@@ -104,7 +107,7 @@ class QuorumForecast(
             return standing + yes
         }
 
-        /** Counting members in office ([rule]'s) who are among [recused]. */
+        /** Counting members in office ([rule]'s) who are among [recused] (or, Phase 5 E05, not voting: they do not count either). */
         fun declared(
             rule: QuorumRule,
             roster: List<ForumSeat>,

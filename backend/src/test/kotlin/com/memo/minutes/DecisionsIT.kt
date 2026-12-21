@@ -52,7 +52,7 @@ class DecisionsIT : DecisionFixture() {
 
         assertThat(recorded.entry.seq to recorded.entry.outcomeLabel).isEqualTo(1 to "Approved with conditions")
         assertThat(recorded.entry.tookNoPart).containsExactly(director.id.value)
-        val snapshot = checkNotNull(asUser(secretary) { snapshots.find(recorded.entry.snapshotId) })
+        val snapshot = checkNotNull(asUser(secretary) { snapshots.find(checkNotNull(recorded.entry.snapshotId)) })
         assertThat(snapshot.quorate to snapshot.itemId).isEqualTo(true to d.credit)
         assertThat(recorded.entry.ratificationRequired).isFalse()
         val audit = Audit.assertAudited(tenant.id, "minutes.decision.recorded", d.meeting.id.toString(), secretary.id.value.toString())

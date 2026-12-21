@@ -6,6 +6,7 @@ import com.memo.common.id.IdGenerator
 import com.memo.common.tenant.TenantContext
 import com.memo.common.web.FieldProblem
 import com.memo.common.web.PreconditionRequiredException
+import com.memo.common.web.RefusedException
 import com.memo.common.web.refuseIf
 import com.memo.forum.ForumDirectory
 import com.memo.meeting.AttendanceCapacity
@@ -14,6 +15,7 @@ import com.memo.meeting.AttendanceEventKind
 import com.memo.meeting.AttendanceMode
 import com.memo.meeting.AttendanceSource
 import com.memo.meeting.AttendanceState
+import com.memo.meeting.ItemProgressed
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.internal.AudienceSource
 import com.memo.meeting.internal.AudienceStore
@@ -26,6 +28,7 @@ import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.MeetingStore
 import com.memo.meeting.internal.RevisionStore
 import com.memo.meeting.internal.actorOrNull
+import com.memo.meeting.internal.requireMeeting
 import com.memo.meeting.internal.requireNoProblems
 import com.memo.meeting.internal.rsvp.RsvpAnswer
 import com.memo.meeting.internal.rsvp.RsvpRules
@@ -46,6 +49,12 @@ data class AttendanceInput(
     val note: String? = null,
     /** Required for a correction after the meeting was held. */
     val reason: String? = null,
+)
+
+/** The item in progress after a move ([seq]: how many moves the meeting has had, `If-Match` for the next one). */
+data class Progressed(
+    val row: ItemProgressRow,
+    val seq: Int,
 )
 
 /** An event written and the person's register row after it. */
@@ -75,6 +84,7 @@ class Attendance(
     private val rsvps: RsvpStore,
     private val store: AttendanceStore,
     private val quorum: QuorumChanges,
+    private val presenters: Presenters,
     private val ids: IdGenerator,
     private val audit: AuditLog,
     private val publisher: ApplicationEventPublisher,
@@ -223,7 +233,10 @@ class Attendance(
     }
 
     /**
-     * "Now: item n" (design E05 §1.6.1): the item must be on the latest published revision or tabled; while in progress.
+     * "Now: item n" (design E05 §1.6.1, E07 §1.3): the item must be on the latest published revision or tabled; while in
+     * progress; by a secretary, `forums.manage` or the presiding chair ([Presenters], 403 `NOT_PRESENTER`). [expectedSeq]
+     * is the client's `If-Match` (optional): the number of moves it last saw, else 409 `PROGRESS_MOVED` with the current
+     * item and number. A move to the item already in progress answers the current one: no row, no audit, no event.
      * [at] is null (now) from the API; a seeder recording a meeting after the fact (the demo's held meeting, E05 T10) gives
      * the time, within the meeting's window and not ahead of the server, as for an arrival (422 `TIME_OUT_OF_RANGE`).
      */
@@ -231,13 +244,22 @@ class Attendance(
         meetingId: UUID,
         itemId: UUID,
         at: Instant? = null,
-    ): ItemProgressRow {
-        val meeting = locked(meetingId)
+        expectedSeq: Long? = null,
+    ): Progressed {
+        val meeting = locked(meetingId, presenting = true)
         AttendanceRules.window(AttendanceEventKind.ARRIVED, meeting.status)
         refuseIf(
             meeting.status != MeetingStatus.IN_PROGRESS,
             "WRONG_STATE",
         ) { "The item in progress is set while the meeting is in progress." }
+        val role = presenters.require(meeting)
+        val before = log.progress(meeting.id)
+        val current = before.lastOrNull()
+        if (current?.itemId == itemId) return Progressed(current, before.size)
+        if (expectedSeq != null && expectedSeq != before.size.toLong()) {
+            val details = listOfNotNull("seq" to before.size, current?.let { "itemId" to it.itemId.toString() }).toMap()
+            throw RefusedException("PROGRESS_MOVED", "The meeting has moved to another item since you looked.", details)
+        }
         val now = clock.instant()
         requireNoProblems(
             listOfNotNull(
@@ -246,16 +268,26 @@ class Attendance(
             ),
         )
         val row = ItemProgressRow(ids.next(), meeting.id, itemId, at ?: now, actorOrNull())
+        val seq = before.size + 1
         log.insert(row)
         audit.record(
             "meeting.item.progressed",
             MeetingLifecycle.OBJECT_TYPE,
             meeting.id.toString(),
-            after = mapOf("progressId" to row.id.toString(), "itemId" to itemId.toString(), "at" to row.startedAt.toString()),
+            after =
+                mapOf(
+                    "progressId" to row.id.toString(),
+                    "itemId" to itemId.toString(),
+                    "at" to row.startedAt.toString(),
+                    "seq" to seq,
+                    "role" to role.name,
+                ),
         )
         quorum.progressed(meeting, row)
-        publisher.publishEvent(AttendanceChanged(TenantContext.current().value, meeting.id))
-        return row
+        val tenant = TenantContext.current().value
+        publisher.publishEvent(AttendanceChanged(tenant, meeting.id))
+        publisher.publishEvent(ItemProgressed(tenant, meeting.id, itemId, seq))
+        return Progressed(row, seq)
     }
 
     /** Event [eventId] recorded earlier (a repeated request), with its person's row now. */
@@ -268,9 +300,18 @@ class Attendance(
         return Recorded(event, checkNotNull(store.row(meeting.id, event.userId)))
     }
 
-    /** The meeting the actor runs, locked for this transaction (404, 403). */
-    private fun locked(meetingId: UUID): MeetingRow {
-        val seen = guard.requireManaged(meetingId)
+    /**
+     * The meeting the actor runs (or, [presenting], may present: [Presenters.requireCandidate]), locked for this
+     * transaction (404, 403).
+     */
+    private fun locked(
+        meetingId: UUID,
+        presenting: Boolean = false,
+    ): MeetingRow {
+        val seen =
+            if (presenting) guard.requireVisible(meetingId).first.also(presenters::requireCandidate) else guard.requireManaged(meetingId)
+        // A circulation has no register and no "Now: item n" (Phase 5 E05).
+        seen.requireMeeting("attendance register")
         return meetings.lock(seen.id) ?: throw MeetingNotFoundException()
     }
 

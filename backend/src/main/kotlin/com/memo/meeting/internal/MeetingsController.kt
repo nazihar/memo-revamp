@@ -3,8 +3,10 @@ package com.memo.meeting.internal
 import com.memo.common.authz.SignedIn
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
+import com.memo.common.web.FieldProblem
 import com.memo.common.web.etagOf
 import com.memo.common.web.ifMatchVersion
+import com.memo.meeting.CirculationForm
 import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingMode
 import com.memo.meeting.MeetingStatus
@@ -28,15 +30,21 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.UUID
 
+/**
+ * A new meeting, or (with `kind` CIRCULATION, Phase 5 E05) a circulation: its [form] and [deadline] instead of times, a
+ * mode, a place and a link.
+ */
 data class MeetingRequest(
     val kind: MeetingKind = MeetingKind.ORDINARY,
     val title: String? = null,
-    /** On the clock of [timeZone]. */
-    val startsAt: LocalDateTime,
-    val endsAt: LocalDateTime,
+    /** On the clock of [timeZone]; required for a meeting. */
+    val startsAt: LocalDateTime? = null,
+    /** Required for a meeting. */
+    val endsAt: LocalDateTime? = null,
     /** An IANA zone name such as `Asia/Dhaka`; null: the organisation's zone. */
     val timeZone: String? = null,
-    val mode: MeetingMode,
+    /** Required for a meeting. */
+    val mode: MeetingMode? = null,
     /** Required in person and hybrid. */
     val location: String? = null,
     /** An `https` link; required online and hybrid. */
@@ -45,6 +53,10 @@ data class MeetingRequest(
     val joinDetails: String? = null,
     /** Null: the committee's level; never below it. */
     val classificationId: UUID? = null,
+    /** A circulation's: what the members are asked for (allowed by the committee type's voting policy). */
+    val form: CirculationForm? = null,
+    /** A circulation's: when the answers are due, on the clock of [timeZone]; a day to the type's longest (at most 30 days). */
+    val deadline: LocalDateTime? = null,
 )
 
 data class MeetingEditRequest(
@@ -83,6 +95,7 @@ data class GuestRequest(
 @Tag(name = "meeting")
 class MeetingsController(
     private val lifecycle: MeetingLifecycle,
+    private val circulations: CirculationLifecycle,
     private val reads: MeetingReads,
     private val calls: MeetingCalls,
     private val idempotency: Idempotency,
@@ -115,12 +128,33 @@ class MeetingsController(
             calls.write {
                 val request = fingerprint("$forumId\n${json.writeValueAsString(body)}")
                 val id =
-                    idempotency.once("meeting.create", key, request) {
-                        lifecycle.create(forumId, body.input(), TimesInput(body.startsAt, body.endsAt, body.timeZone)).id.toString()
-                    }
+                    idempotency.once("meeting.create", key, request) { create(forumId, body).id.toString() }
                 reads.get(UUID.fromString(id))
             }
         return ResponseEntity.status(HttpStatus.CREATED).eTag(etagOf(created.version)).body(created)
+    }
+
+    /** A meeting, or a circulation (Phase 5 E05); 422 `REQUIRED` for a meeting's missing times or mode. */
+    private fun create(
+        forumId: UUID,
+        body: MeetingRequest,
+    ): MeetingRow {
+        if (body.kind == MeetingKind.CIRCULATION) {
+            return circulations.create(
+                forumId,
+                CirculationInput(body.form, body.title, body.deadline, body.timeZone, body.classificationId),
+            )
+        }
+        requireNoProblems(
+            listOfNotNull(
+                FieldProblem("startsAt", "REQUIRED", "Say when the meeting starts.").takeIf { body.startsAt == null },
+                FieldProblem("endsAt", "REQUIRED", "Say when the meeting ends.").takeIf { body.endsAt == null },
+                FieldProblem("mode", "REQUIRED", "Say how the meeting is held.").takeIf { body.mode == null },
+            ),
+        )
+        val place = MeetingPlace(body.title, checkNotNull(body.mode), body.location, body.joinUrl, body.joinDetails)
+        val times = TimesInput(checkNotNull(body.startsAt), checkNotNull(body.endsAt), body.timeZone)
+        return lifecycle.create(forumId, MeetingInput(body.kind, place, body.classificationId), times)
     }
 
     @GetMapping("/api/v1/meetings/{meetingId}")
@@ -263,12 +297,18 @@ class MeetingCalls(
     private val access: MeetingAccess,
     private val transactions: TenantTransactions,
 ) {
-    /** Runs [change] and answers the meeting with its new version as the ETag. */
-    fun changed(change: () -> MeetingRow): ResponseEntity<MeetingResponse> {
+    /**
+     * Runs [change] and answers the meeting with its new version as the ETag, with the [warnings] read after it in the same
+     * transaction (circulating: Phase 5 E05).
+     */
+    fun changed(
+        warnings: (MeetingRow) -> List<ItemWarningResponse>? = { null },
+        change: () -> MeetingRow,
+    ): ResponseEntity<MeetingResponse> {
         val meeting =
             write {
                 val row = change()
-                reads.detail(row, access.relation(row) ?: MeetingRelation.OFFICER)
+                reads.detail(row, access.relation(row) ?: MeetingRelation.OFFICER).copy(warnings = warnings(row))
             }
         return ResponseEntity.ok().eTag(etagOf(meeting.version)).body(meeting)
     }
@@ -277,5 +317,3 @@ class MeetingCalls(
 
     fun <T> write(block: () -> T): T = transactions.inTenant(TenantContext.current(), block)
 }
-
-private fun MeetingRequest.input() = MeetingInput(kind, MeetingPlace(title, mode, location, joinUrl, joinDetails), classificationId)

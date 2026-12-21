@@ -93,6 +93,8 @@ data class QuorumSeatResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val recused: Boolean,
     /** For an item: the holder is at the meeting but out of the room for it. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val steppedOut: Boolean,
+    /** For an item: the holder stays for it but does not vote on it (Phase 5 E05; counted as a recused holder is). */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val notVoting: Boolean,
 )
 
 /**
@@ -130,10 +132,21 @@ data class QuorumChangeResponse(
     val causeEventId: UUID?,
 )
 
-/** "Now: item n" from [startedAt]. */
+/** Who moved the meeting to the item: "Moved by the chair" (design E07 §3); the role is their seat in the committee today. */
+data class ItemProgressByResponse(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val name: String,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val role: PresenterRole,
+)
+
+/**
+ * "Now: item n" from [startedAt]. [seq] is how many moves the meeting has had: the next move sends it as `If-Match`
+ * (design E07 §1.3). [by] is null when nobody signed in moved it (a seeder).
+ */
 data class ItemProgressResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val itemId: UUID,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val startedAt: Instant,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val seq: Int,
+    val by: ItemProgressByResponse?,
 )
 
 /**

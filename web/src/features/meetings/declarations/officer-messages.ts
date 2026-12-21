@@ -31,6 +31,7 @@ export const om = defineMessages({
   stateRecused: { id: 'declarations.officer.state.recused', defaultMessage: 'Leaving the room' },
   stateAwaiting: { id: 'declarations.officer.state.awaiting', defaultMessage: 'Waiting for a decision' },
   stateTakingPart: { id: 'declarations.officer.state.takingPart', defaultMessage: 'Taking part' },
+  stateNotVoting: { id: 'declarations.officer.state.notVoting', defaultMessage: 'Staying, not voting' },
   stateWithdrawn: { id: 'declarations.officer.state.withdrawn', defaultMessage: 'Withdrawn' },
   originMemo: { id: 'declarations.officer.originMemo', defaultMessage: 'Carried over from the memo' },
   originMeeting: { id: 'declarations.officer.originMeeting', defaultMessage: 'Carried over from an earlier meeting' },
@@ -221,12 +222,12 @@ export const omv = defineMessages<{
   ruled: {
     id: 'declarations.officer.ruled',
     defaultMessage:
-      '{name} decided: {outcome, select, TAKE_PART {may take part} other {should leave the room}}, {date}.',
+      '{name} decided: {outcome, select, TAKE_PART {may take part} STAY_NO_VOTE {may stay for the discussion but not vote} other {should leave the room}}, {date}.',
   },
   ruledOnBehalf: {
     id: 'declarations.officer.ruledOnBehalf',
     defaultMessage:
-      '{name} decided: {outcome, select, TAKE_PART {may take part} other {should leave the room}}, {date}; recorded by {secretary} ({how, select, AT_MEETING {at the meeting} IN_PERSON {given in person} EMAIL {by email} PHONE {by phone} other {}}).',
+      '{name} decided: {outcome, select, TAKE_PART {may take part} STAY_NO_VOTE {may stay for the discussion but not vote} other {should leave the room}}, {date}; recorded by {secretary} ({how, select, AT_MEETING {at the meeting} IN_PERSON {given in person} EMAIL {by email} PHONE {by phone} other {}}).',
   },
   rulingNote: { id: 'declarations.officer.rulingNote', defaultMessage: 'Note: “{note}”' },
   alsoReads: {
@@ -274,7 +275,7 @@ export const omv = defineMessages<{
   ruledDone: {
     id: 'declarations.ruling.done',
     defaultMessage:
-      '{outcome, select, TAKE_PART {{name} may take part.} other {{name} will leave the room for this item.}} They have been told.',
+      '{outcome, select, TAKE_PART {{name} may take part.} STAY_NO_VOTE {{name} may stay for the discussion but not vote.} other {{name} will leave the room for this item.}} They have been told.',
   },
   recordRulingTitle: {
     id: 'declarations.ruling.recordTitle',

@@ -125,7 +125,7 @@ No other endpoint changes. Screen tasks never change the contract. If T4's timin
   - `CHECK (choice in ('AUTO','ON','OFF'))`.
 - This is an expand-only migration: no existing table changes.
 - Take `<n>` after the voting lane's `V10__voting_policy` and the book lane's `V11__book_policy` (check `git log --all` at build time); the lead renumbers at merge.
-  - As built (T2): `forum/V10__director_mode.sql`, the next after master's `V9`, as the lead asked. It collides with the voting lane's `V10__voting_policy` and is renumbered when the voting and book lanes merge.
+  - As built (T2): `forum/V13__director_mode.sql` (written as `V10`, renumbered at the master merge: voting holds `V10`, book `V11`, rooms `V12`).
 
 ## 5. Performance budgets
 | What | Budget | How |

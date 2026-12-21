@@ -16,9 +16,12 @@ const MAX_REASON = 500
 
 type Outcome = 'LEAVE' | 'TAKE_PART'
 
-/** The rulings that change [state] (E04 §1.2): from a pending request either; otherwise the other way only. */
+/**
+ * The rulings that change [state] (E04 §1.2): from a pending request either; otherwise the other way only. Staying
+ * without a vote (Phase 5 E05) may be ruled either way; ruling to stay without a vote waits for its screen to be drawn.
+ */
 function outcomesFor(state: DeclarationResponse['state']): Outcome[] {
-  if (state === 'AWAITING_RULING') return ['LEAVE', 'TAKE_PART']
+  if (state === 'AWAITING_RULING' || state === 'NOT_VOTING') return ['LEAVE', 'TAKE_PART']
   if (state === 'RECUSED') return ['TAKE_PART']
   if (state === 'TAKING_PART') return ['LEAVE']
   return []

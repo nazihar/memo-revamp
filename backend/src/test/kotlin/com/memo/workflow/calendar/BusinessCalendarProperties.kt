@@ -1,11 +1,14 @@
 package com.memo.workflow.calendar
 
-import net.jqwik.api.Arbitraries
-import net.jqwik.api.Arbitrary
-import net.jqwik.api.ForAll
-import net.jqwik.api.Property
-import net.jqwik.api.Provide
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.int
+import io.kotest.property.arbitrary.list
+import io.kotest.property.arbitrary.long
+import io.kotest.property.arbitrary.map
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -35,70 +38,57 @@ class BusinessCalendarProperties {
         )
     }
 
-    @Provide
-    fun starts(): Arbitrary<Instant> =
-        Arbitraries.longs().between(0, 365L * 24 * 60).map {
+    private val starts: Arb<Instant> =
+        Arb.long(0L..365L * 24 * 60).map {
             Instant.parse("2026-01-01T00:00:00Z").plusSeconds(it * 60)
         }
 
-    @Provide
-    fun minutes(): Arbitrary<Long> = Arbitraries.longs().between(0, 5L * 8 * 60)
+    private val minutes: Arb<Long> = Arb.long(0L..5L * 8 * 60)
 
-    @Provide
-    fun holidays(): Arbitrary<List<Int>> =
-        Arbitraries
-            .integers()
-            .between(0, 400)
-            .list()
-            .ofMaxSize(40)
+    private val holidays: Arb<List<Int>> = Arb.list(Arb.int(0..400), 0..40)
 
-    @Provide
-    fun zoneIndex(): Arbitrary<Int> = Arbitraries.integers().between(0, 3)
+    private val zoneIndex: Arb<Int> = Arb.int(0..3)
 
-    @Property(tries = 300)
-    fun dueLandsInAWorkingPeriodNeverBeforeTheStart(
-        @ForAll("starts") start: Instant,
-        @ForAll("minutes") minutes: Long,
-        @ForAll("holidays") holidays: List<Int>,
-        @ForAll("zoneIndex") zone: Int,
-    ) {
-        val calendar = calendar(zones[zone], holidays)
-        val due = checkNotNull(calendar.due(start, SlaDuration.ofMinutes(minutes), workingTime = true))
-        assertThat(due).isAfterOrEqualTo(start)
-        val local = due.atZone(calendar.zone)
-        val inside =
-            calendar.periods(local.toLocalDate()).any { !local.toLocalTime().isBefore(it.start) && !local.toLocalTime().isAfter(it.end) }
-        assertThat(inside).describedAs("due $local is inside a working period").isTrue()
-    }
+    @Test
+    fun dueLandsInAWorkingPeriodNeverBeforeTheStart() =
+        runBlocking<Unit> {
+            checkAll(300, starts, minutes, holidays, zoneIndex) { start, minutes, holidays, zone ->
+                val calendar = calendar(zones[zone], holidays)
+                val due = checkNotNull(calendar.due(start, SlaDuration.ofMinutes(minutes), workingTime = true))
+                assertThat(due).isAfterOrEqualTo(start)
+                val local = due.atZone(calendar.zone)
+                val inside =
+                    calendar.periods(local.toLocalDate()).any {
+                        !local.toLocalTime().isBefore(it.start) && !local.toLocalTime().isAfter(it.end)
+                    }
+                assertThat(inside).describedAs("due $local is inside a working period").isTrue()
+            }
+        }
 
-    @Property(tries = 300)
-    fun addingInTwoPartsEqualsAddingAtOnce(
-        @ForAll("starts") start: Instant,
-        @ForAll("minutes") first: Long,
-        @ForAll("minutes") second: Long,
-        @ForAll("holidays") holidays: List<Int>,
-        @ForAll("zoneIndex") zone: Int,
-    ) {
-        val calendar = calendar(zones[zone], holidays)
-        val once = checkNotNull(calendar.due(start, SlaDuration.ofMinutes(first + second), workingTime = true))
-        val half = checkNotNull(calendar.due(start, SlaDuration.ofMinutes(first), workingTime = true))
-        val twice = checkNotNull(calendar.due(half, SlaDuration.ofMinutes(second), workingTime = true))
-        // The end of one working period and the start of the next are the same moment in working time.
-        assertThat(calendar.nextWorkingMoment(twice)).isEqualTo(calendar.nextWorkingMoment(once))
-        assertThat(once).isAfterOrEqualTo(half)
-    }
+    @Test
+    fun addingInTwoPartsEqualsAddingAtOnce() =
+        runBlocking<Unit> {
+            checkAll(300, starts, minutes, minutes, holidays, zoneIndex) { start, first, second, holidays, zone ->
+                val calendar = calendar(zones[zone], holidays)
+                val once = checkNotNull(calendar.due(start, SlaDuration.ofMinutes(first + second), workingTime = true))
+                val half = checkNotNull(calendar.due(start, SlaDuration.ofMinutes(first), workingTime = true))
+                val twice = checkNotNull(calendar.due(half, SlaDuration.ofMinutes(second), workingTime = true))
+                // The end of one working period and the start of the next are the same moment in working time.
+                assertThat(calendar.nextWorkingMoment(twice)).isEqualTo(calendar.nextWorkingMoment(once))
+                assertThat(once).isAfterOrEqualTo(half)
+            }
+        }
 
-    @Property(tries = 200)
-    fun aWorkingDayLaterIsAWorkingDayAtAWorkingMoment(
-        @ForAll("starts") start: Instant,
-        @ForAll("holidays") holidays: List<Int>,
-        @ForAll("zoneIndex") zone: Int,
-    ) {
-        val calendar = calendar(zones[zone], holidays)
-        val due = checkNotNull(calendar.due(start, SlaDuration.ofDays(1), workingTime = true))
-        val date = due.atZone(calendar.zone).toLocalDate()
-        assertThat(calendar.isWorkingDay(date)).isTrue()
-        assertThat(date.dayOfWeek).isNotIn(DayOfWeek.FRIDAY, DayOfWeek.SATURDAY)
-        assertThat(due.atZone(calendar.zone).toLocalTime()).isBetween(LocalTime.of(9, 0), LocalTime.of(17, 0))
-    }
+    @Test
+    fun aWorkingDayLaterIsAWorkingDayAtAWorkingMoment() =
+        runBlocking<Unit> {
+            checkAll(200, starts, holidays, zoneIndex) { start, holidays, zone ->
+                val calendar = calendar(zones[zone], holidays)
+                val due = checkNotNull(calendar.due(start, SlaDuration.ofDays(1), workingTime = true))
+                val date = due.atZone(calendar.zone).toLocalDate()
+                assertThat(calendar.isWorkingDay(date)).isTrue()
+                assertThat(date.dayOfWeek).isNotIn(DayOfWeek.FRIDAY, DayOfWeek.SATURDAY)
+                assertThat(due.atZone(calendar.zone).toLocalTime()).isBetween(LocalTime.of(9, 0), LocalTime.of(17, 0))
+            }
+        }
 }

@@ -22,7 +22,7 @@
 | Layer | What it proves | Primary tools | Runs in |
 |---|---|---|---|
 | Unit | Pure domain logic (state machines, rules, numbering formats, validation) | JUnit 5, AssertJ or Kotest assertions, MockK (boundaries only) | PR |
-| Property-based | Invariants hold for many generated inputs and action sequences | jqwik or Kotest property testing | PR (short), nightly (long) |
+| Property-based | Invariants hold for many generated inputs and action sequences | Kotest property (`io.kotest:kotest-property`, ADR-0008), run from JUnit 5 tests: 1,000 iterations in the PR stage, 100,000 nightly (`-PpropertyIterations`) | PR (short), nightly (long) |
 | Module | A Spring Modulith module works in isolation; events published/consumed correctly | Spring Modulith `@ApplicationModuleTest`, Scenario API | PR |
 | Architecture | Module boundaries and layering rules hold | `ApplicationModules.verify()`, ArchUnit | PR |
 | Persistence & RLS | Queries, migrations, constraints and row-level security behave on real PostgreSQL | Testcontainers PostgreSQL, Flyway, jOOQ | PR |

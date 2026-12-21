@@ -117,6 +117,10 @@ object MinutesDefaultTemplates {
         val actionsArising: String,
         /** Reference, action, owner, due (in an item's table and the meeting's own). */
         val actionColumns: List<String>,
+        /** The circular resolutions noted (Phase 5 E05, L6): heading, introduction, then number, circulation, item, outcome. */
+        val circulars: String,
+        val circularsIntro: String,
+        val circularColumns: List<String>,
     )
 
     private val ENGLISH =
@@ -140,6 +144,9 @@ object MinutesDefaultTemplates {
             itemActions = "Actions agreed:",
             actionsArising = "Other actions arising",
             actionColumns = listOf("Reference", "Action", "Owner", "Due"),
+            circulars = "Resolutions passed by circulation",
+            circularsIntro = "The committee noted the following resolutions passed by circulation since its previous meeting:",
+            circularColumns = listOf("Resolution", "Circulation", "Item", "Outcome"),
         )
 
     private val ARABIC =
@@ -163,6 +170,9 @@ object MinutesDefaultTemplates {
             itemActions = "الإجراءات المتفق عليها:",
             actionsArising = "إجراءات أخرى مترتبة",
             actionColumns = listOf("المرجع", "الإجراء", "المسؤول", "تاريخ الاستحقاق"),
+            circulars = "القرارات المتخذة بالتمرير",
+            circularsIntro = "أحاطت اللجنة علماً بالقرارات التالية المتخذة بالتمرير منذ اجتماعها السابق:",
+            circularColumns = listOf("رقم القرار", "التمرير", "البند", "النتيجة"),
         )
 
     fun write(language: MinutesLanguage): ByteArray {
@@ -204,9 +214,7 @@ object MinutesDefaultTemplates {
                 p("{{item.conditions}}")
             }
             section("item.validUntil") { p(w.validUntil) }
-            listOf("item.vote", "item.dissent", "item.abstentions", "item.tookNoPart", "item.ratification", "item.quorum").forEach {
-                section(it) { p("{{$it}}") }
-            }
+            VOTE_SECTIONS.forEach { section(it) { p("{{$it}}") } }
             // E07's actions on the item (design E07 §11), shown only when there are some.
             section("item.actionCount") {
                 p(w.itemActions)
@@ -221,6 +229,14 @@ object MinutesDefaultTemplates {
                 table(
                     listOf(w.actionColumns[0] + "{{actions}}") + w.actionColumns.drop(1),
                     listOf("[reference]", "[action]", "[owner]", "[due]"),
+                )
+            }
+            section("circulars.count") {
+                p(w.circulars, bold = true)
+                p(w.circularsIntro)
+                table(
+                    listOf(w.circularColumns[0] + "{{circulars}}") + w.circularColumns.drop(1),
+                    listOf("[number]", "[circulation]", "[title]", "[outcome]"),
                 )
             }
             p(w.closed)
@@ -289,4 +305,18 @@ object MinutesDefaultTemplates {
 
     private const val TITLE = 16
     private const val HEADING = 13
+
+    // The decision lines under each item, in order: how it was decided, the count, the casting vote, then the people.
+    private val VOTE_SECTIONS =
+        listOf(
+            "item.vote.method",
+            "item.vote",
+            "item.vote.casting",
+            "item.dissent",
+            "item.abstentions",
+            "item.tookNoPart",
+            "item.notVoting",
+            "item.ratification",
+            "item.quorum",
+        )
 }

@@ -4,12 +4,14 @@ import com.google.crypto.tink.KeysetHandle
 import com.google.crypto.tink.StreamingAead
 import com.google.crypto.tink.streamingaead.StreamingAeadConfig2026
 import com.memo.common.tenant.TenantId
-import net.jqwik.api.Arbitraries
-import net.jqwik.api.Arbitrary
-import net.jqwik.api.Combinators
-import net.jqwik.api.ForAll
-import net.jqwik.api.Property
-import net.jqwik.api.Provide
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.bind
+import io.kotest.property.arbitrary.choice
+import io.kotest.property.arbitrary.flatMap
+import io.kotest.property.arbitrary.int
+import io.kotest.property.arbitrary.of
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.apache.commons.compress.utils.SeekableInMemoryByteChannel
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -61,33 +63,28 @@ class FileCipherProperties {
             buffer.array().copyOf(buffer.position())
         }
 
-    @Suppress("ktlint:standard:function-naming")
-    @Property(tries = 40)
-    fun `any range of any size decrypts to the plaintext slice`(
-        @ForAll("ranges") case: Triple<Int, Int, Int>,
-    ) {
-        val (size, start, length) = case
-        val plaintext = Random(size).nextBytes(size)
-        val ciphertext = encrypt(plaintext)
+    @Test
+    fun `any range of any size decrypts to the plaintext slice`() =
+        runBlocking<Unit> {
+            checkAll(40, ranges) { (size, start, length) ->
+                val plaintext = Random(size).nextBytes(size)
+                val ciphertext = encrypt(plaintext)
 
-        assertThat(readRange(ciphertext, start.toLong(), length)).isEqualTo(plaintext.copyOfRange(start, minOf(size, start + length)))
-        assertThat(ciphertext.size).isGreaterThan(size)
-    }
-
-    @Provide
-    fun ranges(): Arbitrary<Triple<Int, Int, Int>> {
-        val segment = TenantKeysets.SEGMENT_BYTES
-        val sizes =
-            Arbitraries.oneOf(
-                Arbitraries.of(0, 1, segment - 1, segment, segment + 1, 3 * segment),
-                Arbitraries.integers().between(0, 4 * segment),
-            )
-        return sizes.flatMap { size ->
-            Combinators
-                .combine(Arbitraries.integers().between(0, size), Arbitraries.integers().between(0, 2 * segment))
-                .`as` { start, length -> Triple(size, start, length) }
+                assertThat(readRange(ciphertext, start.toLong(), length))
+                    .isEqualTo(plaintext.copyOfRange(start, minOf(size, start + length)))
+                assertThat(ciphertext.size).isGreaterThan(size)
+            }
         }
-    }
+
+    private val ranges: Arb<Triple<Int, Int, Int>> =
+        TenantKeysets.SEGMENT_BYTES.let { segment ->
+            val sizes =
+                Arb.choice(
+                    Arb.of(0, 1, segment - 1, segment, segment + 1, 3 * segment),
+                    Arb.int(0..4 * segment),
+                )
+            sizes.flatMap { size -> Arb.bind(Arb.int(0..size), Arb.int(0..2 * segment)) { start, length -> Triple(size, start, length) } }
+        }
 
     @Test
     fun `a flipped byte, a truncated or reordered ciphertext fails to decrypt`() {

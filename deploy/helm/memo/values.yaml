@@ -64,6 +64,12 @@ files:
   # Ciphertext spools of uploads in progress (emptyDir): at least maxUploadBytes x concurrentUploads.
   spoolSizeLimit: 1Gi
 
+# Live updates (ADR-0079): one server-sent event stream per signed-in tab, held by a backend pod. Off, browsers poll as
+# before; switch it off when a proxy in front holds the stream back (the runbook, docs/runbooks/live-updates.md).
+live:
+  enabled: true
+  maxStreams: 2000        # per backend pod; the next stream gets 503 and the browser polls meanwhile
+
 observability:
   logFormat: ecs          # structured JSON logs (ADR-0016)
   otelExport: false       # OTLP export off unless a collector exists
@@ -94,6 +100,11 @@ ingress:
   className: ""
   host: memo.example.internal
   tlsSecret: ""           # existing TLS secret; TLS termination is the installation's choice
+  # The live stream (/api/v1/live) must pass unbuffered and stay open past its 20 s heartbeat. These are ingress-nginx's;
+  # another controller needs its own equivalents (the runbook). The web pods' nginx does the same behind the Ingress.
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "75"
 
 networkPolicy:
   enabled: true

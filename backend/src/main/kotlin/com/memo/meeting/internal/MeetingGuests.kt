@@ -36,7 +36,7 @@ class MeetingGuests(
         note: String?,
     ): MeetingRow {
         val meeting = guard.requireManaged(meetingId)
-        MeetingAction.GUESTS.next(meeting.status)
+        MeetingAction.GUESTS.next(meeting)
         val text = note?.trim()?.ifEmpty { null }
         val user = users.of(userId)?.takeIf { it.status == UserStatus.ACTIVE }
         val rank = clearances.rankOf(listOf(userId))[userId] ?: 0
@@ -67,7 +67,7 @@ class MeetingGuests(
         userId: UUID,
     ): MeetingRow {
         val meeting = guard.requireManaged(meetingId)
-        MeetingAction.GUESTS.next(meeting.status)
+        MeetingAction.GUESTS.next(meeting)
         if (!store.removeGuest(meeting.id, userId, actorOrNull())) throw MeetingNotFoundException("guest")
         audit.record(
             "meeting.guest_removed",

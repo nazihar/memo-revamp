@@ -1,35 +1,32 @@
 package com.memo.memo.internal.rendition
 
-import net.jqwik.api.Example
-import net.jqwik.api.ForAll
-import net.jqwik.api.Property
-import net.jqwik.api.constraints.StringLength
+import com.memo.testsupport.anyString
+import io.kotest.property.Arb
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.text.PDFTextStripper
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import java.io.ByteArrayOutputStream
 
 class PageRendererProperties {
     private val renderer = PdfBoxPageRenderer()
 
-    @Suppress("ktlint:standard:function-naming") // jqwik properties are tests: descriptive names, like @Test methods
-    @Property(tries = 40)
-    fun `any text renders without error, and the words the font has come back`(
-        @ForAll @StringLength(max = 600) text: String,
-    ) {
-        rendersAndComesBack(text)
-    }
+    @Test
+    fun `any text renders without error, and the words the font has come back`() =
+        runBlocking<Unit> {
+            checkAll(40, Arb.anyString(0..600)) { text -> rendersAndComesBack(text) }
+        }
 
     /** The stripper gives a ligature back as its letters (the nightly's 1,000 tries met one between two words). */
-    @Suppress("ktlint:standard:function-naming")
-    @Example
+    @Test
     fun `the words beside a ligature come back`() {
         rendersAndComesBack("0ﬂD")
     }
 
     /** A line break in the header (a memo subject) is drawn as a space; the font has no glyph for U+000A (CI, 2026-11-18). */
-    @Suppress("ktlint:standard:function-naming")
-    @Example
+    @Test
     fun `a line break in the header renders`() {
         rendersAndComesBack("Annual\nbudget review")
     }

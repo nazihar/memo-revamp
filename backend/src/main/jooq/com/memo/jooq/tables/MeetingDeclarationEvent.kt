@@ -183,7 +183,7 @@ open class MeetingDeclarationEvent(
         Internal.createCheck(this, DSL.name("meeting_declaration_event_how_check"), "((how = ANY (ARRAY['IN_APP'::text, 'SYSTEM'::text, 'AT_MEETING'::text, 'IN_PERSON'::text, 'EMAIL'::text, 'PHONE'::text])))", true),
         Internal.createCheck(this, DSL.name("meeting_declaration_event_kind_check"), "((kind = ANY (ARRAY['DECLARED'::text, 'INTENT_CHANGED'::text, 'RULED'::text, 'WITHDRAWN'::text])))", true),
         Internal.createCheck(this, DSL.name("meeting_declaration_event_note_check"), "(((length(note) >= 1) AND (length(note) <= 500)))", true),
-        Internal.createCheck(this, DSL.name("meeting_declaration_event_state_after_check"), "((state_after = ANY (ARRAY['RECUSED'::text, 'AWAITING_RULING'::text, 'TAKING_PART'::text, 'WITHDRAWN'::text])))", true)
+        Internal.createCheck(this, DSL.name("meeting_declaration_event_state_after_check"), "((state_after = ANY (ARRAY['RECUSED'::text, 'AWAITING_RULING'::text, 'TAKING_PART'::text, 'NOT_VOTING'::text, 'WITHDRAWN'::text])))", true)
     )
     override fun `as`(alias: String): MeetingDeclarationEvent = MeetingDeclarationEvent(DSL.name(alias), this)
     override fun `as`(alias: Name): MeetingDeclarationEvent = MeetingDeclarationEvent(alias, this)

@@ -8,7 +8,7 @@ import com.memo.jooq.tables.MeetingCounter
 
 import java.util.UUID
 
-import org.jooq.Record3
+import org.jooq.Record4
 import org.jooq.impl.UpdatableRecordImpl
 
 
@@ -34,20 +34,25 @@ open class MeetingCounterRecord private constructor() : UpdatableRecordImpl<Meet
         set(value): Unit = set(3, value)
         get(): Int = get(3) as Int
 
+    open var series: String?
+        set(value): Unit = set(4, value)
+        get(): String? = get(4) as String?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
 
-    override fun key(): Record3<UUID?, UUID?, Int?> = super.key() as Record3<UUID?, UUID?, Int?>
+    override fun key(): Record4<UUID?, UUID?, String?, Int?> = super.key() as Record4<UUID?, UUID?, String?, Int?>
 
     /**
      * Create a detached, initialised MeetingCounterRecord
      */
-    constructor(tenantId: UUID, forumId: UUID, year: Int, last: Int): this() {
+    constructor(tenantId: UUID, forumId: UUID, year: Int, last: Int, series: String? = null): this() {
         this.tenantId = tenantId
         this.forumId = forumId
         this.year = year
         this.last = last
+        this.series = series
         resetTouchedOnNotNull()
     }
 }

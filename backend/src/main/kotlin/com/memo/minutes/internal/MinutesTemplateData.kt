@@ -19,6 +19,7 @@ import com.memo.meeting.MeetingMode
 import com.memo.meeting.MeetingRef
 import com.memo.meeting.QuorumChangeKind
 import com.memo.meeting.QuorumSnapshot
+import com.memo.minutes.CastingVote
 import com.memo.minutes.MinutesActionLine
 import com.memo.templating.ControlMark
 import com.memo.templating.TemplateData
@@ -54,6 +55,16 @@ data class DraftSource(
     val notes: Map<UUID, String>,
     val actions: List<MinutesActionLine>,
     val names: Map<UUID, String>,
+    /** The circular resolutions the minutes note (Phase 5 E05, L6): made final since the previous meeting. */
+    val circulars: List<CircularLine> = emptyList(),
+)
+
+/** A circular resolution the minutes note: its number, its circulation's label, the item's title and the outcome. */
+data class CircularLine(
+    val number: String,
+    val circulation: String,
+    val title: String,
+    val outcome: String,
 )
 
 /**
@@ -77,7 +88,7 @@ object MinutesTemplateData {
             mapOf(
                 "meeting.committee" to source.committee,
                 "meeting.label" to meeting.label.orEmpty(),
-                "meeting.kind" to if (meeting.kind == MeetingKind.SPECIAL) "Special meeting" else "Ordinary meeting",
+                "meeting.kind" to kind(meeting.kind),
                 "meeting.date" to words.day(meeting.date()),
                 "meeting.start" to words.at(meeting.startsAt),
                 "meeting.end" to words.at(meeting.endsAt),
@@ -92,6 +103,7 @@ object MinutesTemplateData {
                 "minutes.approvedBy" to "",
                 "quorum.opening" to attendance.opening(),
                 "actions.count" to count(meetingActions(source).size),
+                "circulars.count" to count(source.circulars.size),
             )
         val rows =
             mapOf(
@@ -104,6 +116,7 @@ object MinutesTemplateData {
                 "resolutions" to resolutions.map { it.second },
                 // The meeting's own actions only: an item's are in its block (its `item.actions`), never outside it.
                 "actions" to meetingActions(source).map { action(it) + ("item" to "") },
+                "circulars" to source.circulars.map(::circular),
             )
         return TemplateData(
             values.mapValues { clean(it.value) },
@@ -137,6 +150,18 @@ object MinutesTemplateData {
      * else). Pure.
      */
     fun meetingActions(source: DraftSource): List<MinutesActionLine> = source.actions.filter { it.itemId == null }
+
+    /** The meeting's kind in words. */
+    fun kind(kind: MeetingKind): String =
+        when (kind) {
+            MeetingKind.ORDINARY -> "Ordinary meeting"
+            MeetingKind.SPECIAL -> "Special meeting"
+            MeetingKind.CIRCULATION -> "Circulation"
+        }
+
+    /** A row of the `circulars` table. */
+    private fun circular(c: CircularLine) =
+        mapOf("number" to c.number, "circulation" to c.circulation, "title" to c.title, "outcome" to c.outcome)
 
     /** A count as the template prints it: blank for none, so its section disappears. */
     fun count(n: Int): String = if (n > 0) n.toString() else ""
@@ -397,9 +422,12 @@ internal class ItemValues(
             "item.conditions" to entry.conditions.mapIndexed { i, c -> "${i + 1}. $c" }.joinToString("\n"),
             "item.validUntil" to entry.validUntil?.let(words::day).orEmpty(),
             "item.vote" to vote(entry),
+            "item.vote.method" to voteMethod(entry),
+            "item.vote.casting" to casting(entry),
             "item.dissent" to entry.dissent.joinToString("\n") { dissent(it) },
             "item.abstentions" to if (entry.abstentions.isEmpty()) "" else "${words.names(entry.abstentions)} abstained.",
             "item.tookNoPart" to tookNoPart(itemId, entry.tookNoPart),
+            "item.notVoting" to s.snapshots[entry.snapshotId]?.let { notVoting(it, words) }.orEmpty(),
             "item.quorum" to s.snapshots[entry.snapshotId]?.let(::quorum).orEmpty(),
             "item.ratification" to ratification(entry),
         )
@@ -420,13 +448,14 @@ internal class ItemValues(
                 val who = "${words.name(d.userId)} declared an interest (${d.nature.trim().trimEnd('.')})"
                 when (d.state) {
                     DeclarationState.TAKING_PART -> "$who; the chair ruled that they could take part."
+                    DeclarationState.NOT_VOTING -> "$who and stayed for the discussion but did not vote."
                     DeclarationState.AWAITING_RULING -> "$who and took no part while the chair's ruling was awaited."
                     else -> "$who and left the meeting for this item."
                 }
             }
 
     private fun vote(entry: EntryRow): String =
-        if (entry.voteMode != VoteMode.VOTE) {
+        if (entry.voteMode == VoteMode.CONSENSUS) {
             ""
         } else {
             listOfNotNull(
@@ -503,9 +532,12 @@ internal class ItemValues(
                 "item.conditions",
                 "item.validUntil",
                 "item.vote",
+                "item.vote.method",
+                "item.vote.casting",
                 "item.dissent",
                 "item.abstentions",
                 "item.tookNoPart",
+                "item.notVoting",
                 "item.quorum",
                 "item.ratification",
             )
@@ -514,3 +546,32 @@ internal class ItemValues(
 
 /** An action's row fields, in the meeting's `actions` loop and the item's `item.actions` loop (E07). */
 private fun action(a: MinutesActionLine) = mapOf("reference" to a.reference, "action" to a.action, "owner" to a.owner, "due" to a.due)
+
+/** Who stayed for the item but did not vote (Phase 5 E05), from the decision's snapshot: holders present, not voting. */
+private fun notVoting(
+    snapshot: QuorumSnapshot,
+    words: DraftWords,
+): String {
+    val people =
+        snapshot.inputs.presence
+            .filter { it.notVoting && !it.byAlternate }
+            .map { it.userId }
+            .distinct()
+    return if (people.isEmpty()) "" else "${words.names(people)}: present for the discussion; did not vote."
+}
+
+/** How an electronic vote was taken (Phase 5 E05): empty for a decision recorded by hand. */
+private fun voteMethod(entry: EntryRow): String =
+    when {
+        entry.voteMode != VoteMode.ELECTRONIC -> ""
+        entry.secretBallot -> "Decided by electronic vote, by secret ballot."
+        else -> "Decided by electronic vote."
+    }
+
+/** The chair's casting vote on a tie (Phase 5 E05): empty when none was given. */
+private fun casting(entry: EntryRow): String =
+    when (entry.casting) {
+        CastingVote.FOR -> "The votes being equal, the chair gave a casting vote for the motion."
+        CastingVote.AGAINST -> "The votes being equal, the chair gave a casting vote against the motion."
+        null -> ""
+    }

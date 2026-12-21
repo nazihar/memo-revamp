@@ -139,7 +139,7 @@ export function voters(quorum: LiveQuorumResponse | undefined): {
 } {
   const seats = quorum?.seats ?? []
   const eligible = seats
-    .filter((s) => s.voting && s.filledBy && !s.recused && !s.steppedOut)
+    .filter((s) => s.voting && s.filledBy && !s.recused && !s.notVoting && !s.steppedOut)
     .map((s) => ({ id: s.filledBy?.userId ?? s.holder.userId, name: s.filledBy?.name ?? s.holder.name }))
   const recused = seats
     .filter((s) => s.recused && s.filledBy && !s.byAlternate)

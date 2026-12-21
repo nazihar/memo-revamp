@@ -24,6 +24,7 @@ import com.memo.forum.QuorumRule
 import com.memo.forum.QuorumSeat
 import com.memo.forum.SubmissionPolicy
 import com.memo.forum.TermPolicy
+import com.memo.forum.VotingPolicy
 import com.memo.identity.UserSummaries
 import com.memo.workflow.DefinitionChoice
 import com.memo.workflow.WorkflowDefinitions
@@ -68,6 +69,8 @@ data class ForumTypeSettingsRequest(
     val minutes: MinutesPolicy = MinutesPolicy(),
     /** Action items (Phase 4 E07, design E07 §1.13); left out: the defaults. */
     val actions: ActionsPolicy = ActionsPolicy(),
+    /** Pass rules, circulations, written consent and the secret ballot (Phase 5 E05, ADR-0076); left out: the defaults. */
+    val voting: VotingPolicy = VotingPolicy(),
 )
 
 data class CreateForumTypeRequest(
@@ -95,6 +98,7 @@ data class ForumTypeVersionResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val meetings: MeetingPolicy,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val minutes: MinutesPolicy,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val actions: ActionsPolicy,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val voting: VotingPolicy,
     val createdBy: PersonRef?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val createdAt: Instant,
     val submittedBy: PersonRef?,
@@ -391,6 +395,7 @@ class ForumTypeResponses(
                 meetings = s.meetings,
                 minutes = s.minutes,
                 actions = s.actions,
+                voting = s.voting,
                 createdBy = named(v.createdBy),
                 createdAt = v.createdAt,
                 submittedBy = named(v.submittedBy),
@@ -422,6 +427,7 @@ internal fun ForumTypeSettingsRequest.settings() =
         meetings = meetings.copy(neutralTitle = meetings.neutralTitle.trim()),
         minutes = minutes,
         actions = actions.copy(definitionKey = actions.definitionKey.trim()),
+        voting = voting,
     )
 
 internal fun ForumTypeSettings.request() =
@@ -439,6 +445,7 @@ internal fun ForumTypeSettings.request() =
         meetings,
         minutes,
         actions,
+        voting,
     )
 
 private fun number(path: String): Int = path.toIntOrNull() ?: throw ForumNotFoundException("forum type version")

@@ -110,3 +110,18 @@ Chosen options A1, B2 and C1.
 - Bangladesh Bank BRPD notice, 4 August 2025, as reported: <https://www.tbsnews.net/economy/banking/bb-mandates-recording-dissenting-opinions-board-meetings-1204361>.
 - Companies Act 2006 ss.248–249: <https://www.legislation.gov.uk/ukpga/2006/46/section/249/data.htm>.
 - Related: ADR-0044 (memo numbering), ADR-0056 (outcomes), ADR-0058 and ADR-0059 (the waiting step and submissions), ADR-0060 (consent sections), ADR-0062 (recusal), ADR-0064 (snapshots and the override), ADR-0066 (minutes).
+
+## Amendment (2026-12-20, Phase 5 E05, proposed with ADR-0076)
+**Electronic votes write the decision** (this ADR's follow-up):
+- **Closing a vote writes the entry:**
+  - `vote_mode` ELECTRONIC, with `vote_id`, `secret_ballot` and the counts from the vote;
+  - an open ballot names every AGAINST voter as dissent and every ABSTAIN voter; a secret ballot names nobody;
+  - the outcome follows the result (the motion's outcome if carried; REJECTED, nothing, or for a circulation DEFERRED to the next meeting, if not).
+- **Locked:** a correction may change the text, conditions, valid-until and dissent reasons, never the outcome kind (409 `VOTE_RESULT`) or the vote fields.
+- No decision is recorded by hand while a vote on the item is open (409 `VOTE_OPEN`), through a `OpenVotes` port the voting module implements.
+- **Circulations:**
+  - their decisions take no quorum snapshot (`snapshot_id` may be null when `vote_id` is set);
+  - they are numbered and released when the circulation ends, and are final at once;
+  - `MEETING_NUMBER` renders as `C{n}`.
+
+Migration `minutes/V9__electronic_votes.sql` (expand). As built for meetings (E05 T4): the entry also keeps the chair's casting vote (`casting`), beside the counts and never in them; a database trigger refuses a correction that changes the vote's fields; the circulations' nullable `snapshot_id` waits for them (T6, T7).

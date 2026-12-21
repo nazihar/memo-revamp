@@ -180,3 +180,14 @@ data class DecisionRecorded(
     val decisionId: UUID,
     val seq: Int,
 ) : TenantScopedEvent
+
+/**
+ * Version [seq] of the secretary's notes on [itemId] was saved (design E06 §1.2, E07 §1.2), published in the saving
+ * transaction for E07's officers' hint (`meeting.notes`). Never the text. Ids only (ADR-0017).
+ */
+data class ItemNotesSaved(
+    override val tenantId: UUID,
+    val meetingId: UUID,
+    val itemId: UUID,
+    val seq: Int,
+) : TenantScopedEvent

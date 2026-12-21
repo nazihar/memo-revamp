@@ -13,6 +13,7 @@ import com.memo.meeting.internal.MeetingNotFoundException
 import com.memo.meeting.internal.MeetingRelation
 import com.memo.meeting.internal.actorOrNull
 import com.memo.meeting.internal.attendance.AttendancePersonRef
+import com.memo.meeting.internal.requireMeeting
 import io.swagger.v3.oas.annotations.media.Schema
 import org.springframework.stereotype.Component
 import java.time.Instant
@@ -64,6 +65,8 @@ data class SnapshotSeatResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val remote: Boolean,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val recused: Boolean,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val steppedOut: Boolean,
+    /** The holder stayed for the item but did not vote on it (Phase 5 E05); false in snapshots taken before. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val notVoting: Boolean,
 )
 
 /** The override of a snapshot: who recorded the decision without a quorum, and (for officers not recused) why. */
@@ -111,6 +114,7 @@ class QuorumReads(
 ) {
     fun forecast(meetingId: UUID): QuorumForecastResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
+        meeting.requireMeeting("quorum forecast")
         if (relation != MeetingRelation.OFFICER) throw ForbiddenException(null)
         val forecast = forecasts.of(meeting)
         val actor = actorOrNull()
@@ -181,6 +185,7 @@ class QuorumReads(
                 remote = by?.remote ?: false,
                 recused = seat.userId in snapshot.inputs.recused,
                 steppedOut = seat.userId in out,
+                notVoting = by?.notVoting == true && !by.byAlternate,
             )
         }
     }

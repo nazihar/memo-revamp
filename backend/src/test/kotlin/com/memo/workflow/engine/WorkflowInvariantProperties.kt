@@ -1,19 +1,22 @@
 package com.memo.workflow.engine
 
+import com.memo.testsupport.subsetOf
 import com.memo.workflow.ActionKind
 import com.memo.workflow.BlockedReason
 import com.memo.workflow.InstanceStatus
-import net.jqwik.api.Arbitraries
-import net.jqwik.api.Arbitrary
-import net.jqwik.api.Combinators
-import net.jqwik.api.ForAll
-import net.jqwik.api.Property
-import net.jqwik.api.Provide
-import net.jqwik.api.Tuple
-import net.jqwik.api.statistics.Statistics
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.bind
+import io.kotest.property.arbitrary.choice
+import io.kotest.property.arbitrary.choose
+import io.kotest.property.arbitrary.constant
+import io.kotest.property.arbitrary.int
+import io.kotest.property.arbitrary.list
+import io.kotest.property.arbitrary.map
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import java.util.UUID
-import java.util.function.Predicate
 
 /**
  * Random action sequences by random people never break the workflow invariants (design E01 §2, TESTING_STRATEGY §2):
@@ -28,12 +31,31 @@ class WorkflowInvariantProperties {
     /** Person 6 is never eligible, so blocked tasks and their reassignment are exercised. */
     private val ineligible = people.last()
 
-    @Suppress("ktlint:standard:function-naming")
-    @Property(tries = 1_000)
-    fun `random action sequences never break the invariants`(
-        @ForAll("routes") route: List<Int>,
-        @ForAll("scripts") script: List<Move>,
-    ) {
+    @Test
+    fun `random action sequences never break the invariants`() =
+        runBlocking<Unit> {
+            val finalStatus = mutableMapOf<InstanceStatus, Int>()
+            val roundsReached = mutableMapOf<Int, Int>()
+            checkAll(1_000, routes, scripts) { route, script ->
+                val state = run(route, script)
+                collect("final status", state.status)
+                collect("rounds reached", state.round.number.coerceAtMost(2))
+                finalStatus.merge(state.status, 1, Int::plus)
+                roundsReached.merge(state.round.number.coerceAtMost(2), 1, Int::plus)
+            }
+            // Cancellation is an administrator's command with its own tests (E03 T6); random scripts here never cancel.
+            (InstanceStatus.entries - InstanceStatus.CANCELLED).forEach { status ->
+                assertThat(finalStatus[status] ?: 0).describedAs("scripts ending %s", status).isGreaterThanOrEqualTo(MIN_CASES)
+            }
+            // Random scripts rarely chain several returns; many rounds are the next property's job.
+            assertThat(roundsReached[2] ?: 0).describedAs("scripts reaching a later round").isGreaterThanOrEqualTo(MIN_CASES)
+        }
+
+    /** Runs [script] on an instance started on [route], checking the invariants after every move; returns the final state. */
+    private fun run(
+        route: List<Int>,
+        script: List<Move>,
+    ): InstanceState {
         var nextId = 1_000L
         val transition =
             Transition(
@@ -54,28 +76,18 @@ class WorkflowInvariantProperties {
             }
             assertInvariants(state)
         }
-        Statistics.label("final status").collect(state.status)
-        Statistics.label("rounds reached").collect(state.round.number.coerceAtMost(2))
-        Statistics.label("final status").coverage { checker ->
-            // Cancellation is an administrator's command with its own tests (E03 T6); random scripts here never cancel.
-            (InstanceStatus.entries - InstanceStatus.CANCELLED).forEach { status ->
-                checker.check(status).count(
-                    Predicate { n: Int ->
-                        n >=
-                            MIN_CASES
-                    },
-                )
-            }
-        }
-        // Random scripts rarely chain several returns; many rounds are the next property's job.
-        Statistics.label("rounds reached").coverage { checker -> checker.check(2).count(Predicate { n: Int -> n >= MIN_CASES }) }
+        return state
     }
 
-    @Suppress("ktlint:standard:function-naming")
-    @Property(tries = 300)
-    fun `only the approvals of the last round count, however many rounds there were`(
-        @ForAll("routes") firstRoute: List<Int>,
-        @ForAll("cycles") cycles: List<Cycle>,
+    @Test
+    fun `only the approvals of the last round count, however many rounds there were`() =
+        runBlocking<Unit> {
+            checkAll(300, routes, cycles) { firstRoute, cycles -> onlyTheLastRoundCounts(firstRoute, cycles) }
+        }
+
+    private fun onlyTheLastRoundCounts(
+        firstRoute: List<Int>,
+        cycles: List<Cycle>,
     ) {
         var nextId = 1_000L
         val transition = Transition(TransitionContext({ UUID(1, nextId++) }, { null }, maxApprovers = 4))
@@ -120,15 +132,6 @@ class WorkflowInvariantProperties {
         assertThat(decision).isInstanceOf(Decision.Accepted::class.java)
         return (decision as Decision.Accepted).outcome.state
     }
-
-    @Provide
-    fun cycles(): Arbitrary<List<Cycle>> =
-        Combinators
-            .combine(Arbitraries.integers().between(0, 3), routes())
-            .`as` { approvals, route -> Cycle(approvals, route) }
-            .list()
-            .ofMinSize(1)
-            .ofMaxSize(5)
 
     private fun assertAcceptedWasAllowed(
         before: InstanceState,
@@ -214,46 +217,27 @@ class WorkflowInvariantProperties {
     private fun approvedBy(step: Step): UUID? =
         step.tasks.lastOrNull { it.state == TaskState.COMPLETED && it.outcome == ActionKind.APPROVE }?.assignee
 
-    @Provide
-    fun routes(): Arbitrary<List<Int>> =
-        Arbitraries
-            .integers()
-            .between(0, people.size - 1)
-            .list()
-            .ofMinSize(1)
-            .ofMaxSize(4)
-            .uniqueElements()
+    /** One to four distinct people, in random order. */
+    private val routes: Arb<List<Int>> = Arb.subsetOf(people.indices.toList(), 1..4).map { it.toList() }
 
-    @Provide
-    fun scripts(): Arbitrary<List<Move>> =
-        Combinators
-            .combine(
+    private val cycles: Arb<List<Cycle>> = Arb.list(Arb.bind(Arb.int(0..3), routes, ::Cycle), 1..5)
+
+    private val scripts: Arb<List<Move>> =
+        Arb.list(
+            Arb.bind(
                 // Approve, return and resubmit dominate; withdraw and reject end a script, so they are rarer.
-                Arbitraries.frequencyOf(
-                    Tuple.of(4, Arbitraries.just(0)),
-                    Tuple.of(3, Arbitraries.just(1)),
-                    Tuple.of(1, Arbitraries.just(2)),
-                    Tuple.of(1, Arbitraries.just(3)),
-                    Tuple.of(3, Arbitraries.just(4)),
-                    Tuple.of(1, Arbitraries.just(5)),
-                ),
+                Arb.choose(4 to 0, 3 to 1, 1 to 2, 1 to 3, 3 to 4, 1 to 5),
                 // Half biased toward the right person, a written remark and a valid route, so returns and later rounds
                 // happen often; the other half stays random, so refusals are exercised too.
-                Arbitraries.oneOf(Arbitraries.just(people.size + 1), Arbitraries.integers().between(0, people.size + 2)),
-                Arbitraries.oneOf(Arbitraries.just(2), Arbitraries.integers().between(0, 2)),
-                Arbitraries.oneOf(
-                    routes(),
-                    Arbitraries
-                        .integers()
-                        .between(0, people.size - 1)
-                        .list()
-                        .ofMaxSize(5),
-                ),
-                Arbitraries.integers().between(0, people.size - 1),
-                Arbitraries.frequency(Tuple.of(4, true), Tuple.of(1, false)),
-            ).`as` { kind, actor, remark, route, target, knownTask -> Move(kind, actor, remark, route, target, knownTask) }
-            .list()
-            .ofMaxSize(30)
+                Arb.choice(Arb.constant(people.size + 1), Arb.int(0..people.size + 2)),
+                Arb.choice(Arb.constant(2), Arb.int(0..2)),
+                Arb.choice(routes, Arb.list(Arb.int(0..people.size - 1), 0..5)),
+                Arb.int(0..people.size - 1),
+                Arb.choose(4 to true, 1 to false),
+                ::Move,
+            ),
+            0..30,
+        )
 
     /** Interprets a [Move] against the current state, so the script stays meaningful as the instance changes. */
     private fun Move.command(state: InstanceState): Command {

@@ -56,6 +56,11 @@ data class QuorumPresence(
     val byAlternate: Boolean = false,
     /** Recused from the item being decided (E04). */
     val recused: Boolean = false,
+    /**
+     * Present for the item but not voting on it (Phase 5 E05, ADR-0064 amended): counted exactly as a recused member is,
+     * only with the rule's `recusedCount`.
+     */
+    val notVoting: Boolean = false,
 )
 
 enum class UnmetKind { COUNT, ROLE, COMPOSITION }
@@ -152,5 +157,5 @@ object Quorum {
     ): Boolean =
         (rule.remoteCounts || !presence.remote) &&
             (rule.alternatesCount || !presence.byAlternate) &&
-            (rule.recusedCount || !presence.recused)
+            (rule.recusedCount || (!presence.recused && !presence.notVoting))
 }

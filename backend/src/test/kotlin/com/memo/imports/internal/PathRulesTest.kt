@@ -1,10 +1,14 @@
 package com.memo.imports.internal
 
-import net.jqwik.api.Arbitraries
-import net.jqwik.api.Arbitrary
-import net.jqwik.api.ForAll
-import net.jqwik.api.Property
-import net.jqwik.api.Provide
+import com.memo.testsupport.PropertyRuns
+import com.memo.testsupport.anyString
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.choice
+import io.kotest.property.arbitrary.list
+import io.kotest.property.arbitrary.map
+import io.kotest.property.arbitrary.of
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -55,26 +59,27 @@ class PathRulesTest {
         assertThat(PathRules.fold("Straße/X.PDF")).isEqualTo(PathRules.fold("STRASSE/x.pdf"))
     }
 
-    @Property
-    fun `any string normalises to a valid path that round-trips, or is refused`(
-        @ForAll("paths") raw: String,
-    ) {
-        val path = PathRules.normalise(raw) ?: return
-        assertThat(PathRules.normalise(path)).isEqualTo(path)
-        val segments = path.split('/')
-        assertThat(segments).noneMatch { it.isEmpty() || it == "." || it == ".." }
-        assertThat(path).doesNotContain("\\").doesNotStartWith("/")
-        assertThat(path.length).isLessThanOrEqualTo(PathRules.MAX_LENGTH)
-    }
+    @Test
+    fun `any string normalises to a valid path that round-trips, or is refused`() =
+        runBlocking<Unit> {
+            checkAll(PropertyRuns.iterations, paths) { raw ->
+                val path = PathRules.normalise(raw) ?: return@checkAll
+                assertThat(PathRules.normalise(path)).isEqualTo(path)
+                val segments = path.split('/')
+                assertThat(segments).noneMatch { it.isEmpty() || it == "." || it == ".." }
+                assertThat(path).doesNotContain("\\").doesNotStartWith("/")
+                assertThat(path.length).isLessThanOrEqualTo(PathRules.MAX_LENGTH)
+            }
+        }
 
-    @Provide
-    fun paths(): Arbitrary<String> {
-        val pieces = Arbitraries.of("a", "B", ".", "..", "/", "\\", "é", "e\u0301", "\u0000", "\u202E", " ", "x.pdf", "\uD800", "ß")
-        return Arbitraries.oneOf(
-            pieces.list().ofMaxSize(MAX_PIECES).map { it.joinToString("") },
-            Arbitraries.strings().all().ofMaxLength(MAX_CHARS),
-        )
-    }
+    private val paths: Arb<String> =
+        run {
+            val pieces = Arb.of("a", "B", ".", "..", "/", "\\", "é", "e\u0301", "\u0000", "\u202E", " ", "x.pdf", "\uD800", "ß")
+            Arb.choice(
+                Arb.list(pieces, 0..MAX_PIECES).map { it.joinToString("") },
+                Arb.anyString(0..MAX_CHARS),
+            )
+        }
 
     private companion object {
         const val MAX_PIECES = 30

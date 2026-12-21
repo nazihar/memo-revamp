@@ -43,6 +43,8 @@ x-backend-env: &backend-env
   MEMO_TIKA_URL: ${MEMO_TIKA_URL:-}
   # `clamav` with the antivirus profile; without a scanner every upload is refused (ADR-0029).
   MEMO_CLAMAV_HOST: ${MEMO_CLAMAV_HOST:-}
+  # Live updates (ADR-0079): false when a proxy in front holds the event stream back; browsers then poll as before.
+  MEMO_LIVE_ENABLED: ${MEMO_LIVE_ENABLED:-true}
   LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
   MEMO_OTEL_EXPORT: ${MEMO_OTEL_EXPORT:-false}
   SPRING_PROFILES_ACTIVE: ${MEMO_SPRING_PROFILES:-prod}

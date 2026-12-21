@@ -1,8 +1,10 @@
 package com.memo.identity.mfa
 
-import net.jqwik.api.ForAll
-import net.jqwik.api.Property
-import net.jqwik.api.constraints.IntRange
+import com.memo.testsupport.PropertyRuns
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.int
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -64,23 +66,24 @@ class TotpTest {
             .contains("issuer=Bank%20of%20Example", "digits=6", "period=30")
     }
 
-    @Property
-    fun recoveryCodesAreUniqueReadableAndNormalisable(
-        @ForAll @IntRange(min = 1, max = 3) rounds: Int,
-    ) {
-        repeat(rounds) {
-            val codes = RecoveryCodes.generate()
-            assertThat(codes).hasSize(RecoveryCodes.COUNT).doesNotHaveDuplicates()
-            assertThat(codes).allSatisfy { code ->
-                assertThat(code).hasSize(RecoveryCodes.LENGTH)
-                assertThat(code.all { it in RecoveryCodes.ALPHABET }).isTrue()
-                val shown = RecoveryCodes.display(code)
-                assertThat(shown).matches("[A-Z2-9]{5}-[A-Z2-9]{5}")
-                assertThat(RecoveryCodes.normalise(" ${shown.lowercase()} ")).isEqualTo(code)
-                assertThat(RecoveryCodes.looksLikeRecoveryCode(shown)).isTrue()
+    @Test
+    fun recoveryCodesAreUniqueReadableAndNormalisable() =
+        runBlocking<Unit> {
+            checkAll(PropertyRuns.iterations, Arb.int(1..3)) { rounds ->
+                repeat(rounds) {
+                    val codes = RecoveryCodes.generate()
+                    assertThat(codes).hasSize(RecoveryCodes.COUNT).doesNotHaveDuplicates()
+                    assertThat(codes).allSatisfy { code ->
+                        assertThat(code).hasSize(RecoveryCodes.LENGTH)
+                        assertThat(code.all { it in RecoveryCodes.ALPHABET }).isTrue()
+                        val shown = RecoveryCodes.display(code)
+                        assertThat(shown).matches("[A-Z2-9]{5}-[A-Z2-9]{5}")
+                        assertThat(RecoveryCodes.normalise(" ${shown.lowercase()} ")).isEqualTo(code)
+                        assertThat(RecoveryCodes.looksLikeRecoveryCode(shown)).isTrue()
+                    }
+                }
             }
         }
-    }
 
     @Test
     fun `the QR code is a plain SVG without scripts or links`() {

@@ -19,15 +19,21 @@ function longLived(request: Request): boolean {
  * Counts [page]'s requests in flight from now on, the live stream left out. The test fixtures call it when a page is
  * created; a page made in a test's own context is counted from its first [networkSettled] (call it right after
  * `newPage()` so its first navigation is seen too).
+ *
+ * A request is done when its answer arrives, finishes or fails. The browser drops a document's requests when the page
+ * loads another, often without telling: those still open are forgotten when the main frame starts a new document (a
+ * request seen open for half a minute by the first run of this helper on PR #407 had long been answered or dropped).
  */
 export function trackRequests(page: Page): void {
   if (inflight.has(page)) return
   const open = new Set<Request>()
   inflight.set(page, open)
   page.on('request', (request) => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) open.clear()
     if (!longLived(request)) open.add(request)
   })
   const done = (request: Request) => open.delete(request)
+  page.on('response', (response) => done(response.request()))
   page.on('requestfinished', done)
   page.on('requestfailed', done)
 }

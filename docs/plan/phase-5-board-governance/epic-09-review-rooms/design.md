@@ -1,0 +1,176 @@
+# E09 Review rooms — design
+
+> Step 3 of `AGENTS.md §5`. Decision: ADR-0083 (proposed). Research: `research.md`. Builds on the book lane as built (E01–E04: books per view, copies, `MyBookReads`, the viewer, `BookPolicy`, annotations and sharing) and the voting lane (E05: `MeetingKind.CIRCULATION`, its guards, `Circulations`, `StepUpCheck` for votes, the reminder pattern). Neither is on master yet: building starts when both are (log Q1).
+
+**Out of scope:** binding decisions in a room (use a meeting or a circulation); a sign-off register as a PDF record; rooms in director mode (E08 reads `/me/review-rooms`); discussion threads (shared annotations serve); reopening a closed room; guests from outside the tenant.
+
+## 1. Domain model
+
+### 1.1 Terms
+- **Room:** a meeting of kind `REVIEW` (ADR-0083) of one committee. Title required (shown only to its audience and officers). Classification, time zone. `starts_at` = opened, `ends_at` = closes. Mode ONLINE, no place or link (checked). Label from its own series: `MCC R1/2026`, `numberText` `R1`.
+- **Matter:** an agenda item of the room's one section, "For review" (STANDARD, never members-only). Its papers are uploaded (`meeting.paper`) or come from a placed submission. Restrictions, hidden titles and classifications work as for meetings. At most 20 items.
+- **Invitee:** a person the secretary invited (≤ 100). Any active user of the tenant cleared for the room's level (422 `NOT_CLEARED`); the committee's members in office are offered first (log Q2). Removing one ends their access at once; their sign-offs stay.
+- **Sign-off:** an invitee's position on one matter: `APPROVE`, `COMMENT` or `DECLINE`, with a comment (1–4,000 characters; required for COMMENT and DECLINE, optional for APPROVE). Append-only; a later one supersedes the earlier (log Q4). Records the revision it was given on.
+- **Room policy** (on the committee type version, pinned per room like `book` and `voting`): `rooms {maxDays 1–90 (30), reminderHours 0–168 (24), stepUpToSignOff (true)}`. Null reads as the defaults.
+
+### 1.2 Invariants
+1. A room's audience is its invitees only (source INVITEE). Roster members who are not invited see nothing of it, not even in lists (404).
+2. Non-officers read a room only while it is open (SCHEDULED). After close or withdrawal, invitees' views are empty: no lines, papers, book, copies or annotations (ADR-0061 amended).
+3. A sign-off is accepted only while the room is open, from an invitee who sees the matter FULL now (not recused, not restricted away, cleared). One per request; nobody signs off for another.
+4. Sign-offs are insert-only; the current one per `(room, item, invitee)` is the latest.
+5. Comments never leave the sign-off table except to their author and to officers not recused from the matter: not in logs, audit details (SHA-256 only), notices, emails or job payloads.
+6. A room never yields a decision, a vote or a resolution number (409 `REVIEW_ROOM` from votes and decisions).
+7. Emails and push name the committee, the room label and times only; never a title or a comment.
+
+### 1.3 Room states
+
+```mermaid
+stateDiagram-v2
+  [*] --> DRAFT: create (secretary)
+  DRAFT --> DRAFT: edit, matters and papers, invitees
+  DRAFT --> SCHEDULED: open (≥1 matter with a paper, ≥1 invitee, closesAt valid)
+  SCHEDULED --> SCHEDULED: extend, invite or remove, add or replace a paper (new revision)
+  SCHEDULED --> CLOSED: close by hand (secretary) / closesAt reached (system)
+  DRAFT --> CANCELLED: withdraw
+  SCHEDULED --> CANCELLED: withdraw (reason; invitees told)
+  CLOSED --> [*]
+  CANCELLED --> [*]
+```
+
+Shown as Draft, Open, Closed, Withdrawn. **Forbidden** (409 `WRONG_STATE` unless said): any meeting action on a room (409 `REVIEW_ROOM`) and a room action on a meeting or circulation (409 `NOT_REVIEW_ROOM`); open without matters, papers or invitees (409 `NO_PAPERS`, `NO_INVITEES`); extend to a time not later than now or beyond `maxDays` from opening (422 `closesAt` `RANGE`); anything from CLOSED or CANCELLED, reopening included; CLOSE from DRAFT. Every move is a guarded update on `(id, status, version)`.
+
+**Sign-off per (matter, invitee):** NONE → APPROVE | COMMENT | DECLINE → any of them again while open. Frozen at close. Forbidden: outside SCHEDULED (409 `ROOM_NOT_OPEN`), by a non-invitee (404), recused or restricted (403 `NOT_ELIGIBLE`), on another's behalf (no endpoint).
+
+### 1.4 ERD
+
+```mermaid
+erDiagram
+  meeting ||--o{ meeting_invitee : "invitees"
+  meeting ||--o{ meeting_audience : "INVITEE rows"
+  meeting ||--o{ room_signoff : ""
+  agenda_item ||--o{ room_signoff : "matter"
+  room_signoff ||--o| room_signoff : "supersedes"
+  meeting ||--o{ room_reminder : ""
+  meeting_invitee {
+    uuid id PK
+    uuid tenant_id
+    uuid meeting_id
+    uuid user_id
+    uuid added_by
+    timestamptz added_at
+    uuid removed_by
+    timestamptz removed_at
+  }
+  room_signoff {
+    uuid id PK
+    uuid tenant_id
+    uuid meeting_id
+    uuid item_id
+    uuid user_id
+    int revision
+    text choice "APPROVE COMMENT DECLINE"
+    text comment "<= 4000"
+    uuid supersedes_id
+    timestamptz step_up_at
+    text idempotency_key
+    timestamptz created_at
+  }
+  room_reminder {
+    uuid tenant_id
+    uuid meeting_id
+    uuid user_id
+    text kind "DEADLINE BY_HAND"
+    timestamptz sent_at
+  }
+```
+
+- `meeting.kind` gains REVIEW; `meeting_counter.series` gains REVIEW; `meeting_audience.source` gains INVITEE (check constraints widened). `forum_type_version.rooms jsonb` (≤ 1 KB).
+- `meeting_invitee`: unique `(tenant_id, meeting_id, user_id) WHERE removed_at IS NULL`; UPDATE only of the removal columns.
+- `room_signoff`: insert-only; unique `(tenant_id, supersedes_id)` so two sign-offs cannot supersede the same one (a race answers 409 `SIGNOFF_CONFLICT`); index `(tenant_id, meeting_id, item_id, user_id, created_at DESC)`; unique `(tenant_id, user_id, idempotency_key)`.
+- `room_reminder`: unique `(tenant_id, meeting_id, user_id, kind)` for DEADLINE (once per person); BY_HAND rows are a log.
+
+## 2. Modules and events
+- **`meeting`** (the room's meeting side, as E05 T6 did for circulations):
+  - `MeetingKind.REVIEW` and `MeetingKind.sits`. E05's `kind == CIRCULATION` / `!= CIRCULATION` guards become `!sits` / `sits` where the feature is meeting-only; the ones that are circulation-only stay. `Meetings.ofForum` lists sitting meetings; `Meetings.roomsOf(forumId)` the rooms.
+  - `RoomLifecycle` (create through `POST /forums/{f}/meetings` with `kind` REVIEW; open, extend, close, withdraw), `RoomInvitees`, the INVITEE audience, `PaperViewers` (an invitee is `member`, `membersOnly` false; `open` = SCHEDULED for a room), the counter series, the agenda's one section.
+  - Opening publishes revision 1 without the chair's agreement (a room is not an agenda for a sitting; the agreement policy does not apply) and sends the declarations prompt to invitees with matters (E05's circulate path).
+  - Close and withdraw send placed submissions back to the tray as DEFERRED (reason `ROOM_CLOSED`, `ROOM_WITHDRAWN`).
+  - Task `room-close` (instance `{meetingId}:{endsAt epoch}`), scheduled in the opening or extending transaction; it closes only if `ends_at` still matches and the room is SCHEDULED (idempotent). `MeetingSweep` catches any room past `ends_at` (missed timer).
+  - Published `ReviewRooms`: `room(meetingId)`, `invitees(meetingId)`, `eligible(meetingId, itemId, userId)` (FULL and not recused, by `PaperAccess`), `openRoomsOf(userId)`.
+  - `MeetingChange` gains ROOM_OPENED, ROOM_EXTENDED, ROOM_CLOSED (with `by`: HAND or DEADLINE), INVITEES (added and removed ids). CANCELLED is reused for a withdrawal.
+- **`book`:** `BookSources.readers` for a room is the invitees while open and the officers always, so a closed room plans the officers' books only and invitees' copies are no longer served (ADR-0078's rule does the rest). `PlanBuilder`'s cover for a room reads "Review room · Closes {date, time, zone}" in place of the mode; the plan gains `kind` only for rooms, so meeting keys do not change. `CopyNotices`: no notice for a room's first copy (the opening notice covers it); later versions use room wording.
+- **`room` (new module, `com.memo.room`):** `SignOffController`, `SignOffs` (eligibility through `ReviewRooms`, step-up, insert, audit, event), `RoomReads` (summary, tracker, mine), `RoomNotices`, `RoomReminders` (task `room-remind`, instance `{meetingId}:{endsAt epoch}`). Depends on `meeting`, `forum` (policy), `notification`, `audit`, `common`.
+- **`voting`, `minutes`:** a room refuses votes and hand decisions (409 `REVIEW_ROOM`), creates no minutes; the decision register, analytics and actions leave rooms out (`sits`).
+- **Events:** `RoomSignedOff(tenantId, meetingId, itemId, userId, signOffId)` in the sign-off transaction; `RoomNotices` listens. The tracker is re-read on E07's `changed` message for the meeting when the live channel is on master, else every 60 s.
+
+## 3. API
+Problem Details; 404 for a room the caller does not see; `Cache-Control: no-store`; `If-Match` on lifecycle changes; `Idempotency-Key` on every POST below. Contract regenerated in T2–T5 only.
+
+| Endpoint | Who | Payload → answer | Budget |
+|---|---|---|---|
+| `POST /forums/{f}/meetings` (`kind` REVIEW) | Secretary in office, `forums.manage` | `{kind, title, classificationId, timeZone, closesAt?}` → the meeting (DRAFT) | 150 ms |
+| Agenda builder and papers (existing) | As today | One section, no standing items, no members-only, no breaks; submissions may be placed | as today |
+| `GET/POST/DELETE /meetings/{m}/invitees[/{userId}]` | Officers read; secretary, `forums.manage` change | `{userIds[] ≤ 100}` → invitees `{userId, name, member: bool, addedAt, removedAt?}`. 422 `NOT_CLEARED`, `TOO_MANY`. In DRAFT or SCHEDULED | 150 ms |
+| `POST /meetings/{m}/open-room` | Secretary, `forums.manage` | `{closesAt}` → room. 409 `NO_PAPERS`, `NO_INVITEES`; 422 `closesAt` `RANGE` | 300 ms |
+| `POST /meetings/{m}/extend-room` | Secretary, `forums.manage` | `{closesAt}` (later, ≤ `maxDays` from opening) → room | 150 ms |
+| `POST /meetings/{m}/close-room` | Secretary, `forums.manage` | → room (CLOSED) | 300 ms |
+| `POST /meetings/{m}/withdraw` (E05's, extended) | Secretary, `forums.manage` | `{reason}` → CANCELLED | 300 ms |
+| `POST /meetings/{m}/remind-reviewers` | Secretary, `forums.manage` | → `{reminded, at}`. 409 `REMINDED_RECENTLY` within the hour | 300 ms |
+| `GET /meetings/{m}/room` | Officers; invitees (open: full; closed: their own sign-offs and item numbers only) | `{state, label, title, opensAt, closesAt, policy, items[] {itemId, number, title?, access, mayReview, mine?: {choice, comment?, revision, at}}, counts?, mayManage}` | 150 ms |
+| `POST /meetings/{m}/items/{i}/sign-offs` | An eligible invitee | `{choice, comment?}` + step-up → `{signOff}`. 409 `ROOM_NOT_OPEN`, `SIGNOFF_CONFLICT`; 403 `NOT_ELIGIBLE`, `STEP_UP_REQUIRED`; 422 `comment` `REQUIRED`/`LENGTH`. Rate `ROOM_SIGNOFF_PER_USER` 30 a minute | 150 ms |
+| `GET /meetings/{m}/room/sign-offs` | Officers not recused from the matter (rows of matters they are recused from left out) | `{items[] {itemId, number, rows[] {userId, name, state: PENDING \| APPROVE \| COMMENT \| DECLINE \| RECUSED \| REMOVED, comment?, revision?, at?, history[]}}}` | 200 ms (30 invitees × 10 matters) |
+| `GET /me/review-rooms` | Anyone | Open rooms where the caller is an invitee: `{rooms[] {meetingId, label, committee, closesAt, pending}}`, by `closesAt` | 150 ms |
+| `GET /forums/{f}/review-rooms?state=` | Officers: all; invitees: theirs while open | `{rooms[] {meetingId, label, title, state, closesAt, invitees, signedOff}}`, cursor | 150 ms |
+
+### 3.1 Authorisation matrix
+| Caller | create, invite, open, extend, close, withdraw, remind | room summary | papers, book, copies, annotations | sign off | tracker |
+|---|---|---|---|---|---|
+| Secretary in office | ✓ | ✓ | as officers (ADR-0075) | only if invited | ✓ (not matters they are recused from) |
+| Chair (vice-chair without one) | 403 | ✓ | as officers | only if invited | ✓ (same) |
+| `forums.manage` | ✓ | ✓ | as officers (clearance) | only if invited | ✓ (same) |
+| Invitee, room open | 403 | ✓ | their own copy, by policy | ✓ per matter seen FULL | 404 |
+| Invitee recused from a matter | 403 | ✓ (recused line) | without that matter | 403 `NOT_ELIGIBLE` on it | 404 |
+| Invitee, room closed or withdrawn; removed invitee | 404 for changes | own sign-offs only (closed); 404 when removed | 404 | 409 / 404 | 404 |
+| Committee member not invited, `forum.read`, outsider | 404 | 404 | 404 | 404 | 404 |
+| Another tenant | 404 | 404 | 404 | 404 | 404 |
+
+### 3.2 Audit events (ids, counts, hashes)
+`room.created`, `room.invitees.changed` (added, removed ids), `room.opened` (closesAt, invitees, revision), `room.extended` (from, to), `room.closed` (by HAND or DEADLINE, counts per choice), `room.withdrawn` (reason SHA-256), `room.signoff` (item, choice, revision, comment SHA-256, supersedes, step-up time), `room.reminded` (kind, count). Opening the book is `book.copy.opened` as today.
+
+### 3.3 Notices (`MEETING_` prefix for the meeting's second line, ADR-0074)
+- `MEETING_ROOM_OPENED` to invitees (email too): committee, label, closes at; link `/meetings/{id}`.
+- `MEETING_ROOM_EXTENDED`, `MEETING_ROOM_WITHDRAWN` to invitees (email too).
+- `MEETING_ROOM_REMINDER` to invitees with a pending matter they may review, `reminderHours` before close and by hand.
+- `MEETING_ROOM_SIGNED_OFF` to the secretaries in office not recused from the matter, not the signer: who signed off; the choice in-app only.
+- `MEETING_ROOM_CLOSED` to the secretaries in office: counts per choice and pending.
+- Templates in English and Arabic.
+
+### 3.4 RLS and migrations (expand only)
+- `meeting/V13__review_rooms.sql` (after voting's V12; the lead renumbers): widen the kind, series and source checks; `meeting_invitee`.
+- `forum/V12__rooms_policy.sql` (after book's V11): `forum_type_version.rooms`.
+- `room/V1__sign_offs.sql`: `room_signoff`, `room_reminder`.
+- Every table: `tenant_id` first in every key and index, composite foreign keys, RLS ENABLE + FORCE with the `(select current_setting('app.tenant_id', true))::uuid` policy; `memo_app` without DELETE; the grants above.
+
+## 4. Behaviour notes
+- **Late change while open:** a paper added or replaced makes a new revision; books and copies follow (E02), invitees get the copy notice in room words with "what changed". Sign-offs given on an earlier revision stay and show "on revision 1; the documents changed since" in the tracker and to the invitee.
+- **Invite while open:** the INVITEE row triggers the book plan (`MeetingChanged` INVITEES, E01's debounce) and the opening notice to the new invitee. **Remove:** the row is removed; access ends at once (the paper rule), copies stop being served.
+- **Close:** sign-offs freeze; `MEETING_ROOM_CLOSED`; submissions back to the tray; the book plan drops the invitees. Annotations stay in their tables, invisible to their authors (ADR-0081 invariant 2).
+- **Step-up:** `StepUpCheck` with ADR-0036's approval window when `stepUpToSignOff`; `step_up_at` kept.
+
+## 5. Performance and background work
+| What | Budget | How |
+|---|---|---|
+| `GET …/room` | < 150 ms | the meeting's 404 path, the caller's `Visibility` (one rule query), latest sign-offs by index |
+| Sign off | < 150 ms | eligibility (one rule query), one insert; the notice after commit |
+| Tracker, 30 × 10 | < 200 ms | sign-offs of the room in one statement, invitees, recusals (`Recusals`), names |
+| `/me/review-rooms` | < 150 ms | invitee rows of open rooms by `(tenant_id, user_id)`, pending counts in one grouped statement |
+| `room-close`, `room-remind` | idempotent; tenant in the payload (`TenantTask`), system actor `system:room` | instance keyed by `ends_at`; a stale instance does nothing; retries by db-scheduler's default backoff |
+
+## 6. Screens (boards first: the owner reviews T1 before T6 and T7)
+- **R1 Committee "Review rooms" tab** (officers): Open, Drafts, Closed; "New review room".
+- **R2 Room set-up** (draft): title, classification, closes at; Matters (upload a paper, "From the tray"); Invitees (committee members preselected, add others); "Open the room" with a summary.
+- **R3 Room page for an invitee:** label, "Closes in 2 days (23 Dec, 17:00)", each matter with "Read" (opens E03's viewer with E04's tools at the matter) and "Sign off"; the sign-off sheet (Approve / Comment / Decline, comment box, step-up); "You approved on revision 1" with "Change"; the closed state.
+- **R4 Tracker** (officers): matters × invitees with states, comments on demand, "Remind those pending", Extend, Close now, Withdraw.
+- **R5 Home "To review"** card and the notices' landing.
+- **R6 Committee type:** the "Review rooms" policy fields.
+- Desktop and phone; 44 px targets; plain words; no "…" on actions.

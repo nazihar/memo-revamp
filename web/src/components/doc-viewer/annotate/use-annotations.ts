@@ -2,14 +2,24 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { listBookAnnotationsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { applyBookAnnotationOps } from '@/api/generated/sdk.gen'
-import type { AnnotationElsewhereResponse, AnnotationInkStroke, AnnotationResponse } from '@/api/generated/types.gen'
+import type {
+  AnnotationAudience,
+  AnnotationElsewhereResponse,
+  AnnotationInkStroke,
+  AnnotationResponse,
+  AnnotationSharedResponse,
+} from '@/api/generated/types.gen'
 import type { FramePoint, FrameRect } from './frame'
-import { OpQueue, uuidv7, type Rejection, type Send } from './queue'
+import { OpQueue, uuidv7, type Op, type Rejection, type Send } from './queue'
 
 /**
  * The reader's own marks in the copy open (Phase 5 E04 T5): the copy's list (`listBookAnnotations`, once per copy),
  * then every change kept here first and sent through the in-memory operation queue (`queue.ts`). The marks the reader
  * sees are always this page's own state: the server's answers replace a mark only once nothing of it is waiting.
+ *
+ * Notes shared with the reader (E04 T6) come from the same list, read again every minute while the copy is the current
+ * one, so a note its author stops sharing leaves within 60 s (design §4). Sharing is sent at once, not queued: the
+ * share dialog waits for the server's answer (a refusal is said there).
  */
 
 export type Colour = 'YELLOW' | 'GREEN' | 'BLUE' | 'PINK' | 'RED' | 'BLACK'
@@ -28,10 +38,64 @@ export interface Mark {
   strokes?: Stroke[] | undefined
   text?: string | undefined
   quote?: string | undefined
-  /** Shared with someone (E04 T3; T6 shows with whom). */
+  /** Shared with someone (E04 T3). */
   shared: boolean
+  /** With whom: the named readers' ids and the secretary (E04 T6). */
+  audience: Audience
   updatedAt?: string | undefined
 }
+
+/** Who a mark is shared with: named readers (user ids) and the secretary; both empty is private. */
+export interface Audience {
+  members: string[]
+  secretary: boolean
+}
+
+export const PRIVATE: Audience = { members: [], secretary: false }
+
+/** A note someone shared with the reader, placed in their current copy (E04 T3): read only. */
+export interface SharedMark {
+  id: string
+  type: MarkType
+  page: number
+  colour: Colour
+  rects?: FrameRect[] | undefined
+  point?: FramePoint | undefined
+  strokes?: Stroke[] | undefined
+  text?: string | undefined
+  quote?: string | undefined
+  author: { id: string; name: string }
+  updatedAt?: string | undefined
+}
+
+/** The server's shared note as a mark of this copy (undefined when it lacks what drawing it needs). */
+export function sharedOf(a: AnnotationSharedResponse): SharedMark | undefined {
+  if (!a.id || !a.type || !a.colour || a.page === undefined) return undefined
+  const body = a.body ?? {}
+  return {
+    id: a.id,
+    type: a.type,
+    page: a.page,
+    colour: a.colour,
+    rects: (body.rects ?? undefined) as FrameRect[] | undefined,
+    point: (body.point ?? undefined) as FramePoint | undefined,
+    strokes: (body.strokes ?? undefined) as Stroke[] | undefined,
+    text: body.text ?? undefined,
+    quote: body.quote ?? undefined,
+    author: { id: a.author?.id ?? '', name: a.author?.name ?? '' },
+    updatedAt: a.updatedAt,
+  }
+}
+
+function audienceOf(given: AnnotationAudience | undefined): Audience {
+  return { members: [...(given?.members ?? [])], secretary: Boolean(given?.secretary) }
+}
+
+/**
+ * What became of a share: `APPLIED` (or the same share again), `REJECTED` with the server's code (`NOT_A_READER`,
+ * `NOT_SHAREABLE`, `BODY`), or `UNSENT` when it could not be sent (the network, a 5xx, 429).
+ */
+export type ShareResult = { status: 'APPLIED' } | { status: 'REJECTED'; code: string } | { status: 'UNSENT' }
 
 /**
  * - `saved`: the server has it as shown;
@@ -60,6 +124,7 @@ export function markOf(a: AnnotationResponse): Mark | undefined {
     text: body.text ?? undefined,
     quote: body.quote ?? undefined,
     shared: Boolean(audience && ((audience.members?.length ?? 0) > 0 || audience.secretary)),
+    audience: audienceOf(audience),
     updatedAt: a.updatedAt,
   }
 }
@@ -86,7 +151,7 @@ export class MarkStore {
 
   constructor(
     readonly copyId: string,
-    send: Send,
+    private readonly send: Send,
     private readonly now: () => number = Date.now,
   ) {
     this.queue = new OpQueue(
@@ -155,9 +220,9 @@ export class MarkStore {
   }
 
   /** A new mark on [page] of this copy: shown at once, then created. */
-  create(mark: Omit<Mark, 'id' | 'shared'> & { id?: string }): string {
+  create(mark: Omit<Mark, 'id' | 'shared' | 'audience'> & { id?: string }): string {
     const id = mark.id ?? this.newId()
-    const made: Mark = { ...mark, id, shared: false }
+    const made: Mark = { ...mark, id, shared: false, audience: PRIVATE }
     this.local.set(id, made)
     this.queue.push({
       kind: 'CREATE',
@@ -195,6 +260,52 @@ export class MarkStore {
       ...(patch.strokes ? { strokes: patch.strokes } : {}),
       ...(patch.text !== undefined ? { text: patch.text } : {}),
     })
+  }
+
+  /**
+   * Shares [id] with [audience] (the whole audience; empty stops sharing), sent at once with the queue's clock and
+   * device, so the share dialog can say a refusal. Only a mark the server has as shown is shared (the card offers Share
+   * once nothing of it waits). 401 and 404 go the viewer's way.
+   */
+  async share(id: string, audience: Audience): Promise<ShareResult> {
+    const mark = this.local.get(id)
+    if (!mark) return { status: 'REJECTED', code: 'UNKNOWN_ANNOTATION' }
+    const op: Op = {
+      kind: 'SHARE',
+      annotationId: id,
+      audience: { members: audience.members, secretary: audience.secretary },
+      opId: uuidv7(this.now()),
+      clock: this.queue.tick(),
+      device: this.queue.device,
+    }
+    let answer
+    try {
+      answer = await this.send(this.copyId, [op])
+    } catch (error) {
+      const status = (error as { status?: unknown } | null)?.status
+      if (status === 401 || status === 404) this.trouble(status)
+      if (status === 400 || status === 422) return { status: 'REJECTED', code: 'BODY' }
+      return { status: 'UNSENT' }
+    }
+    const result = (answer.results ?? []).find((r) => r.opId === op.opId)
+    if (result?.status === 'REJECTED') return { status: 'REJECTED', code: result.code ?? 'BODY' }
+    const shared = audience.members.length > 0 || audience.secretary
+    const now = this.local.get(id)
+    if (now)
+      this.local.set(id, {
+        ...now,
+        shared,
+        audience: { members: [...audience.members], secretary: audience.secretary },
+      })
+    const saved = this.saved.get(id)
+    if (saved)
+      this.saved.set(id, {
+        ...saved,
+        shared,
+        audience: { members: [...audience.members], secretary: audience.secretary },
+      })
+    this.changed()
+    return { status: 'APPLIED' }
   }
 
   /** Deletes [id] (its words go for good: lead's Q2). A mark never saved just goes. */
@@ -254,6 +365,8 @@ export interface Annotations {
   /** The list could not be read. */
   failed: boolean
   marks: Mark[]
+  /** Notes shared with the reader, placed in this copy (current copy only; read again every minute). */
+  shared: SharedMark[]
   elsewhere: AnnotationElsewhereResponse[]
   /** Something waits that could not be sent: "Not saved yet. We will keep trying." */
   failing: boolean
@@ -261,12 +374,21 @@ export interface Annotations {
   retry: () => void
 }
 
+/** The shared notes are read again this often while the current copy is open (design §4: a withdrawal within 60 s). */
+export const SHARED_POLL_MS = 60_000
+
 /**
  * The reader's marks in copy [copyId] of [meetingId]: the list read once, then kept here with every change sent
- * through the queue. [onTrouble] gets a 401 or 404 from the list or a batch (the viewer's way: signed out, or the copy
- * no longer available).
+ * through the queue; on the [current] copy the list is read again every minute for the notes shared with the reader.
+ * [onTrouble] gets a 401 or 404 from the list or a batch (the viewer's way: signed out, or the copy no longer
+ * available).
  */
-export function useAnnotations(meetingId: string, copyId: string, onTrouble: (status: number) => void): Annotations {
+export function useAnnotations(
+  meetingId: string,
+  copyId: string,
+  current: boolean,
+  onTrouble: (status: number) => void,
+): Annotations {
   const troubleTo = useRef(onTrouble)
   useEffect(() => {
     troubleTo.current = onTrouble
@@ -304,6 +426,7 @@ export function useAnnotations(meetingId: string, copyId: string, onTrouble: (st
     gcTime: 0,
     retry: false,
     refetchOnWindowFocus: false,
+    refetchInterval: current ? SHARED_POLL_MS : false,
   })
   const status = (list.error as { status?: unknown } | null)?.status
   useEffect(() => {
@@ -314,11 +437,18 @@ export function useAnnotations(meetingId: string, copyId: string, onTrouble: (st
     if (mine) store.load(mine)
   }, [mine, store])
   useSyncExternalStore(store.subscribe, store.version)
+  const sharedList = list.data?.shared
+  const shared = useMemo(
+    () => (sharedList ?? []).map(sharedOf).filter((m): m is SharedMark => m !== undefined),
+    [sharedList],
+  )
   return {
     store,
     ready: store.loaded,
-    failed: list.isError,
+    // A later read that fails keeps what was read (the next minute tries again).
+    failed: list.isError && !store.loaded,
     marks: store.marks(),
+    shared,
     elsewhere: list.data?.elsewhere ?? [],
     failing: store.queue.failing && store.queue.pending().length > 0,
     retry: () => {

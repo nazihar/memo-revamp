@@ -221,6 +221,27 @@ export const bp = defineMessages({
     defaultMessage: 'To print from your book, use Print in the book viewer. Each print is recorded.',
   },
   download: { id: 'docViewer.book.download', defaultMessage: 'Download' },
+  // E04 T6 (board A6): print and download with the reader's notes.
+  withNotes: { id: 'docViewer.book.print.withNotes', defaultMessage: 'Include my notes' },
+  withNotesHint: {
+    id: 'docViewer.book.print.withNotesHint',
+    defaultMessage:
+      'Your marks are drawn on the pages, and a last page, “My notes”, lists what your notes say. Notes shared with you are not printed.',
+  },
+  recordedNotes: {
+    id: 'docViewer.book.print.recordedNotes',
+    defaultMessage:
+      'Your name is printed on every page. Printing is recorded, and so is whether your notes were included.',
+  },
+  downloadAsIssued: {
+    id: 'docViewer.book.download.asIssued',
+    defaultMessage: 'Your copy as issued, with your name on every page.',
+  },
+  downloadWithNotes: { id: 'docViewer.book.download.withNotes', defaultMessage: 'Download with my notes' },
+  downloadWithNotesHint: {
+    id: 'docViewer.book.download.withNotesHint',
+    defaultMessage: 'Your copy with your notes in it, prepared for you first.',
+  },
 })
 
 export const bpv = defineMessages<{

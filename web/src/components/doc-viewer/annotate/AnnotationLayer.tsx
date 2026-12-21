@@ -6,9 +6,46 @@ import { cn } from '@/lib/utils'
 import type { PageView } from '../page-views'
 import { an, anv } from './annotate-messages'
 import { colourOf, type Tool } from './colours'
+import { AuthorBadge } from './NoteCard'
 import { FRAME, svgHeight, svgY, toFrame, type FramePoint, type FrameRect } from './frame'
+import { sharedPlace } from './shared-notes'
 import { StrokeRecorder, strokePath } from './tools'
-import type { Colour, Mark, Stroke } from './use-annotations'
+import type { Colour, Mark, SharedMark, Stroke } from './use-annotations'
+
+/**
+ * A note shared with the reader (board A2): the author's initials in a dashed circle, read only; it opens the note's
+ * card. 28 px target (44 px on phones).
+ */
+function SharedMarker({
+  mark,
+  phone,
+  label,
+  onOpen,
+}: {
+  mark: SharedMark
+  phone: boolean
+  label: string
+  onOpen: () => void
+}) {
+  const [x, y] = sharedPlace(mark)
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-haspopup="dialog"
+      data-shared-marker=""
+      data-mark-id={mark.id}
+      className={cn(
+        'pointer-events-auto absolute z-3 flex -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        phone ? 'size-11' : 'size-7',
+      )}
+      style={{ left: `${String(x / 100)}%`, top: `${String(y / 100)}%` }}
+      onClick={onOpen}
+    >
+      <AuthorBadge name={mark.author.name} />
+    </button>
+  )
+}
 
 /** A note's marker: a 22 px face in the note's colour, centred on its point, with a 28 px target (44 px on phones). */
 function Marker({
@@ -179,10 +216,13 @@ export interface FreshNote {
  * their colour over the words, drawings, and each note's marker (a button: Enter opens it, the arrow keys move it, a
  * pointer drags it). While Draw is on, a drawing surface takes the pointer; while Note is on, a click places a note.
  * The selection's bar ("Highlight", "Highlight and add a note") and a mark's card on desktop sit here too, by the words.
+ * Notes shared with the reader (E04 T6) are drawn in a dashed outline with the author's initials, read only, unless the
+ * reader hid them ([shared] empty).
  */
 export function AnnotationLayer({
   view,
   marks,
+  shared,
   moved,
   tool,
   colour,
@@ -193,6 +233,7 @@ export function AnnotationLayer({
   card,
   selection,
   onOpen,
+  onOpenShared,
   onMove,
   onMoved,
   onNoteKey,
@@ -207,6 +248,8 @@ export function AnnotationLayer({
 }: {
   view: PageView
   marks: readonly Mark[]
+  /** Notes shared with the reader on this page (none while they are hidden). */
+  shared: readonly SharedMark[]
   /** Notes being moved: their points until the move is saved. */
   moved: ReadonlyMap<string, FramePoint>
   tool: Tool
@@ -220,6 +263,7 @@ export function AnnotationLayer({
   /** The selection's bar, at the selection's first rectangle on this page. */
   selection?: FrameRect | undefined
   onOpen: (mark: Mark) => void
+  onOpenShared: (mark: SharedMark) => void
   onMove: (mark: Mark, point: FramePoint) => void
   onMoved: (mark: Mark) => void
   onNoteKey: (mark: Mark, event: KeyboardEvent<HTMLButtonElement>) => void
@@ -259,6 +303,13 @@ export function AnnotationLayer({
 
   const highlights = marks.filter((m) => m.type === 'HIGHLIGHT')
   const drawings = marks.filter((m) => m.type === 'INK')
+  const sharedHighlights = shared.filter((m) => m.type === 'HIGHLIGHT')
+  const sharedDrawings = shared.filter((m) => m.type === 'INK')
+  const sharedLabel = (m: SharedMark) =>
+    intl.formatMessage(
+      m.type === 'NOTE' ? anv.sharedNote : m.type === 'HIGHLIGHT' ? anv.sharedHighlight : anv.sharedDrawing,
+      { name: m.author.name },
+    )
   const notes = marks.filter((m) => m.type === 'NOTE' && m.point)
   const pct = (n: number) => `${String(n / 100)}%`
 
@@ -286,6 +337,24 @@ export function AnnotationLayer({
               />
             )),
           )}
+          {sharedHighlights.map((m) =>
+            (m.rects ?? []).map((r, i) => (
+              <rect
+                key={`${m.id}-${String(i)}`}
+                data-shared={m.id}
+                x={r[0]}
+                y={svgY(r[1], size)}
+                width={r[2]}
+                height={svgY(r[3], size)}
+                rx={8}
+                fill={colourOf(m.colour).fill}
+                stroke="#db2777"
+                strokeWidth={1.5}
+                strokeDasharray="4 3"
+                vectorEffect="non-scaling-stroke"
+              />
+            )),
+          )}
         </g>
       </svg>
       <svg
@@ -294,6 +363,21 @@ export function AnnotationLayer({
         preserveAspectRatio="none"
         className="absolute inset-0 size-full overflow-visible"
       >
+        {sharedDrawings.map((m) => (
+          <g key={m.id} data-shared={m.id} opacity={0.85}>
+            {(m.strokes ?? []).map((s, i) => (
+              <path
+                key={String(i)}
+                d={strokePath(s.points, size)}
+                fill="none"
+                stroke={colourOf(m.colour).ink}
+                strokeWidth={s.width}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            ))}
+          </g>
+        ))}
         {drawings.map((m) => (
           <g key={m.id} data-mark={m.id}>
             {(m.strokes ?? []).map((s, i) => (
@@ -339,6 +423,17 @@ export function AnnotationLayer({
           />
         )
       })}
+      {shared.map((m) => (
+        <SharedMarker
+          key={m.id}
+          mark={m}
+          phone={phone}
+          label={sharedLabel(m)}
+          onOpen={() => {
+            onOpenShared(m)
+          }}
+        />
+      ))}
       {fresh ? (
         <>
           <Marker

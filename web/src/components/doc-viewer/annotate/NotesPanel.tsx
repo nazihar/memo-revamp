@@ -1,16 +1,17 @@
 import { History, Lock } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import type { AnnotationElsewhereResponse, BookLineResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 import { itemAt } from '../book-tools'
 import { dv } from '../doc-viewer-messages'
 import type { OutlineEntry } from '../DocOutline'
 import { an, anv } from './annotate-messages'
-import { Swatch } from './NoteCard'
-import type { Mark, MarkState } from './use-annotations'
+import { AuthorBadge, Swatch } from './NoteCard'
+import type { Mark, MarkState, SharedMark } from './use-annotations'
 
 /** A version of the reader's book that "Open revision n" can open. */
 export interface OpenableVersion {
@@ -19,7 +20,7 @@ export interface OpenableVersion {
   current: boolean
 }
 
-type NotesTab = 'mine' | 'earlier'
+export type NotesTab = 'mine' | 'shared' | 'earlier'
 
 /** A small label beside a mark's kind: Shared, Not saved yet, Not saved. */
 function Chip({ tone, children }: { tone: 'neutral' | 'info' | 'warn' | 'danger'; children: string }) {
@@ -45,11 +46,17 @@ function Chip({ tone, children }: { tone: 'neutral' | 'info' | 'warn' | 'danger'
  *   the mark (the keyboard's way to every mark, board A5).
  * - **Earlier (n)**, "On an earlier version": marks this copy does not carry (made on a paper since replaced, or on the
  *   cover or contents), with the revision and "Open revision n" while that version is still the reader's.
- * E04 T6 adds "Shared with me" between them.
+ * - **Shared with me (n)** (E04 T6), between them: notes others shared with the reader, by author, with the switch "Show
+ *   notes shared with me on the pages" (a preference); choosing one goes to its page and opens its card. Shared notes
+ *   are shown in the current version only.
  */
 export function NotesPanel({
   marks,
   stateOf,
+  shared,
+  showShared,
+  current,
+  startTab,
   elsewhere,
   items,
   outline,
@@ -58,11 +65,20 @@ export function NotesPanel({
   failed,
   phone,
   onChoose,
+  onChooseShared,
+  onShowShared,
   onOpenVersion,
   onTryAgain,
 }: {
   marks: readonly Mark[]
   stateOf: (id: string) => MarkState
+  shared: readonly SharedMark[]
+  /** Shared notes are drawn on the pages (the switch). */
+  showShared: boolean
+  /** The reader's current copy (shared notes are shown in it only). */
+  current: boolean
+  /** The tab open at first. */
+  startTab?: NotesTab | undefined
   elsewhere: readonly AnnotationElsewhereResponse[]
   items: readonly BookLineResponse[]
   outline: readonly OutlineEntry[]
@@ -71,11 +87,14 @@ export function NotesPanel({
   failed: boolean
   phone: boolean
   onChoose: (mark: Mark) => void
+  onChooseShared: (mark: SharedMark) => void
+  onShowShared: (show: boolean) => void
   onOpenVersion: (version: OpenableVersion) => void
   onTryAgain: () => void
 }) {
   const intl = useIntl()
-  const [tab, setTab] = useState<NotesTab>('mine')
+  const [tab, setTab] = useState<NotesTab>(startTab ?? 'mine')
+  const switchId = useId()
 
   const groups: { page: number; head: string; marks: Mark[] }[] = []
   for (const mark of marks) {
@@ -155,6 +174,77 @@ export function NotesPanel({
       ) : (
         empty(intl.formatMessage(an.noneYet))
       )}
+    </div>
+  )
+
+  const byAuthor: { author: string; name: string; marks: SharedMark[] }[] = []
+  for (const mark of shared) {
+    const group = byAuthor.find((g) => g.author === mark.author.id)
+    if (group) group.marks.push(mark)
+    else byAuthor.push({ author: mark.author.id, name: mark.author.name, marks: [mark] })
+  }
+  const sharedRow = (mark: SharedMark) => (
+    <li key={mark.id}>
+      <button
+        type="button"
+        onClick={() => {
+          onChooseShared(mark)
+        }}
+        className={cn(
+          'flex w-full cursor-pointer flex-col gap-0.5 rounded-md px-2 py-1.5 text-start hover:bg-accent',
+          phone && 'min-h-11',
+        )}
+      >
+        <span className="flex flex-wrap items-center gap-1.5 text-meta">
+          <Swatch colour={mark.colour} className="size-2.5" />
+          <span className="font-semibold">{intl.formatMessage(an[`kind${mark.type}`])}</span>
+          <span className="text-muted-foreground">{intl.formatMessage(anv.sharedRowWhere, { page: mark.page })}</span>
+        </span>
+        {mark.quote ? (
+          <span dir="auto" className="text-meta text-text-2">
+            {intl.formatMessage(anv.quoted, { quote: mark.quote })}
+          </span>
+        ) : null}
+        {mark.text ? (
+          <span dir="auto" className="text-sm">
+            {mark.text}
+          </span>
+        ) : null}
+      </button>
+    </li>
+  )
+  const sharedTab = !ready ? null : (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-sm font-semibold">{intl.formatMessage(an.sharedWithMe)}</h3>
+      <div className={cn('flex items-center justify-between gap-3', phone && 'min-h-11')}>
+        <span id={switchId} className="text-sm">
+          {intl.formatMessage(an.showShared)}
+        </span>
+        <Switch
+          aria-labelledby={switchId}
+          checked={showShared}
+          onCheckedChange={(on) => {
+            onShowShared(on)
+          }}
+        />
+      </div>
+      {showShared ? null : <p className="text-xs text-muted-foreground">{intl.formatMessage(an.sharedHidden)}</p>}
+      {byAuthor.length ? (
+        <div aria-label={intl.formatMessage(an.notesSharedWithYou)} role="group" className="flex flex-col gap-3">
+          {byAuthor.map((g) => (
+            <section key={g.author} aria-label={g.name} className="flex flex-col gap-0.5">
+              <h4 className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                <AuthorBadge name={g.name} />
+                {g.name}
+              </h4>
+              <ul className="-mx-2 flex flex-col gap-0.5">{g.marks.map(sharedRow)}</ul>
+            </section>
+          ))}
+        </div>
+      ) : (
+        empty(intl.formatMessage(current ? an.noShared : an.sharedCurrentOnly))
+      )}
+      <p className="text-xs text-muted-foreground">{intl.formatMessage(an.sharedExplain)}</p>
     </div>
   )
 
@@ -239,9 +329,11 @@ export function NotesPanel({
         >
           <TabsList aria-label={intl.formatMessage(an.notes)} look={phone ? 'pills' : 'underline'}>
             <TabsTrigger value="mine">{intl.formatMessage(anv.mine, { count: marks.length })}</TabsTrigger>
+            <TabsTrigger value="shared">{intl.formatMessage(anv.sharedTab, { count: shared.length })}</TabsTrigger>
             <TabsTrigger value="earlier">{intl.formatMessage(anv.earlier, { count: elsewhere.length })}</TabsTrigger>
           </TabsList>
           <TabsContent value="mine">{mine}</TabsContent>
+          <TabsContent value="shared">{sharedTab}</TabsContent>
           <TabsContent value="earlier">{earlier}</TabsContent>
         </Tabs>
       )}

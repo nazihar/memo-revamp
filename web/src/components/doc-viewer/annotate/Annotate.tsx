@@ -10,8 +10,13 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useIntl } from 'react-intl'
+import { useQuery } from '@tanstack/react-query'
+import { listBookAnnotationRecipientsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { useConfirm } from '@/components/ui/confirm'
+import type { Refusal } from '@/components/ui/form'
 import { ToastContext } from '@/components/ui/toast-context'
+import { PREFERENCE_KEYS, readPreference, writePreference } from '@/lib/preferences'
+import { itemAt } from '../book-tools'
 import type { BookCopy } from '../book-viewer-panels'
 import type { OutlineEntry } from '../DocOutline'
 import type { PageViews } from '../page-views'
@@ -20,11 +25,15 @@ import { an, anv } from './annotate-messages'
 import { AnnotationLayer, type FreshNote } from './AnnotationLayer'
 import { allowed, FIRST_COLOUR, type Tool } from './colours'
 import { nudged, onRect, type FramePoint, type FrameRect } from './frame'
-import { NoteCard, type CardSubject } from './NoteCard'
-import { NotesPanel, type OpenableVersion } from './NotesPanel'
+import { ExportNotes } from './ExportNotes'
+import { NoteCard, SharedCard, type CardSubject } from './NoteCard'
+import { NotesPanel, type NotesTab, type OpenableVersion } from './NotesPanel'
+import { drawMarks, notesPage, notesPrint } from './print-notes'
+import { NotShareableDialog, ShareDialog } from './ShareDialog'
+import { audienceWords, recipientsOf, sharedPlace } from './shared-notes'
 import { fitsInDrawing, inkBounds, quoteOf, rangeRects, selectionHighlights, type PageHighlight } from './tools'
 import { ToolRow, ToolStrip } from './ToolRow'
-import { useAnnotations, type Colour, type Mark, type Stroke } from './use-annotations'
+import { useAnnotations, type Audience, type Colour, type Mark, type SharedMark, type Stroke } from './use-annotations'
 
 /** What the viewer asks of the annotations (they are a lazy chunk of their own). */
 export interface AnnotateApi {
@@ -36,11 +45,32 @@ export interface AnnotateApi {
   setTool: (tool: Tool) => void
   /** "Highlight this" (board A5): a search result's words, its [nth] match on [page], highlighted once drawn. */
   highlightHit: (page: number, words: string, nth: number) => void
+  /** Download with my notes (E04 T6, board A6): its dialog. */
+  downloadWithNotes: () => void
+  /** Print with my notes (E04 T6): the reader's marks on pages [from]–[to], to draw into the printed pages. */
+  printNotes: (from: number, to: number) => PrintNotes
+}
+
+/** What a print with notes adds: each page's image with the marks drawn, and the last page, "My notes", if any. */
+export interface PrintNotes {
+  decorate: (page: number, url: string) => Promise<string>
+  lastPage: (doc: Document) => HTMLElement | undefined
+}
+
+/** Whether notes shared with the reader are drawn on the pages (the panel's switch; shown unless turned off). */
+function sharedShown(): boolean {
+  return readPreference(PREFERENCE_KEYS.sharedNotes) !== 'hidden'
 }
 
 export interface AnnotateProps {
   meetingId: string
+  /** The meeting's name ("MCC 12/2026"), for the "My notes" page. */
+  meeting: string
   copy: BookCopy
+  /** The copy may be downloaded (Download with my notes). */
+  mayDownload: boolean
+  /** The book was opened at the Notes panel from its address (a share notice): Shared with me first, if any. */
+  notesFromLink: boolean
   phone: boolean
   pages: PageViews
   /** The page most in view (for Add a note to this page). */
@@ -51,6 +81,8 @@ export interface AnnotateProps {
   overlay: HTMLElement | null
   /** The Notes panel's body, while it is open. */
   panelSlot: HTMLElement | null
+  /** Under the bar: the download with notes' band. */
+  bandSlot: HTMLElement | null
   outline: readonly OutlineEntry[]
   versions: readonly OpenableVersion[]
   /** Moves the pages to [page] (on phones the panel's sheet closes). */
@@ -103,13 +135,17 @@ const MOVE_SAVE_MS = 700
 export default function Annotate(props: AnnotateProps) {
   const {
     meetingId,
+    meeting,
     copy,
+    mayDownload,
+    notesFromLink,
     phone,
     pages,
     page: pageInView,
     toolSlot,
     overlay,
     panelSlot,
+    bandSlot,
     outline,
     versions,
     goPage,
@@ -121,7 +157,7 @@ export default function Annotate(props: AnnotateProps) {
   const intl = useIntl()
   const toast = useContext(ToastContext)
   const [confirm, confirmDialog] = useConfirm()
-  const notes = useAnnotations(meetingId, copy.copyId, onTrouble)
+  const notes = useAnnotations(meetingId, copy.copyId, copy.current, onTrouble)
   const { store } = notes
   const views = useSyncExternalStore(pages.subscribe, pages.snapshot)
   const live = copy.current && notes.ready
@@ -133,10 +169,37 @@ export default function Annotate(props: AnnotateProps) {
   const [moved, setMoved] = useState<ReadonlyMap<string, FramePoint>>(() => new Map())
   const [selection, setSelection] = useState<{ highlights: PageHighlight[] }>()
   const [said, setSaid] = useState('')
+  // E04 T6: a shared note's card, the share dialog, the download with notes' dialog, and the switch.
+  const [sharedCard, setSharedCard] = useState<string>()
+  const [sharing, setSharing] = useState<string>()
+  const [notShareable, setNotShareable] = useState(false)
+  const [exportAsked, setExportAsked] = useState(false)
+  const [showShared, setShowShared] = useState(sharedShown)
+  // The Notes panel opened from a share notice starts at Shared with me, the first time it opens.
+  const [linkTab, setLinkTab] = useState<'waiting' | 'open' | 'used'>(notesFromLink ? 'waiting' : 'used')
   // Draw: this session's drawing on each page, and the strokes to undo (newest last).
   const drawing = useRef(new Map<number, string>())
   const [undo, setUndo] = useState<string[]>([])
   const moveTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
+  const shownCard = card ? store.get(card.id) : undefined
+  const recipientsQuery = useQuery({
+    ...listBookAnnotationRecipientsOptions({ path: { meetingId } }),
+    enabled: sharing !== undefined || Boolean(shownCard?.shared),
+    retry: false,
+    refetchOnWindowFocus: false,
+  })
+  const recipients = recipientsOf(recipientsQuery.data, recipientsQuery.isError)
+  const namesOf = (audience: Audience) =>
+    audienceWords(
+      audience,
+      recipients,
+      (items) => intl.formatList(items, { type: 'conjunction' }),
+      intl.formatMessage(an.theSecretary),
+    )
+  const sharingMark = sharing ? store.get(sharing) : undefined
+  const sharedNow = sharedCard ? notes.shared.find((m) => m.id === sharedCard) : undefined
+  if (linkTab === 'waiting' && notes.ready && panelSlot) setLinkTab('open')
+  if (linkTab === 'open' && !panelSlot) setLinkTab('used')
 
   const toolColour: Colour = tool === 'read' ? colours.highlight : colours[tool]
   const say = (text: string) => {
@@ -337,7 +400,57 @@ export default function Annotate(props: AnnotateProps) {
   // ---------------------------------------------------------------------------------------------------- cards
   const open = (mark: Mark) => {
     setFresh(undefined)
+    setSharedCard(undefined)
     setCard({ id: mark.id, editing: false })
+  }
+  const openShared = (mark: SharedMark) => {
+    setFresh(undefined)
+    setCard(undefined)
+    setSharedCard(mark.id)
+  }
+  const closeShared = () => {
+    const id = sharedCard
+    setSharedCard(undefined)
+    focusBack(id)
+  }
+  const toggleShared = (on: boolean) => {
+    setShowShared(on)
+    writePreference(PREFERENCE_KEYS.sharedNotes, on ? 'shown' : 'hidden')
+    if (!on) setSharedCard(undefined)
+  }
+
+  // ---------------------------------------------------------------------------------------------------- sharing
+  const askShare = (mark: Mark) => {
+    if (!itemAt(copy.items, mark.page)) {
+      setNotShareable(true)
+      return
+    }
+    setSharing(mark.id)
+  }
+  const share = async (mark: Mark, audience: Audience): Promise<Refusal | undefined> => {
+    const result = await store.share(mark.id, audience)
+    if (result.status === 'APPLIED') {
+      setSharing(undefined)
+      const names = namesOf(audience)
+      toast?.show(
+        !names
+          ? intl.formatMessage(an.stopped)
+          : mark.shared
+            ? intl.formatMessage(anv.shareChanged, { names })
+            : intl.formatMessage(anv.shareDone, { names }),
+      )
+      return undefined
+    }
+    if (result.status === 'REJECTED' && result.code === 'NOT_SHAREABLE') {
+      setSharing(undefined)
+      setNotShareable(true)
+      return undefined
+    }
+    if (result.status === 'REJECTED' && result.code === 'NOT_A_READER') {
+      void recipientsQuery.refetch()
+      return intl.formatMessage(an.notAReader)
+    }
+    return intl.formatMessage(an.shareUnsent)
   }
   const closeCard = () => {
     const id = card?.id
@@ -372,8 +485,15 @@ export default function Annotate(props: AnnotateProps) {
     )
   }
 
-  const shown = card ? store.get(card.id) : undefined
+  const shown = shownCard
   const cardNode = (() => {
+    if (sharedNow) {
+      return {
+        page: sharedNow.page,
+        at: sharedPlace(sharedNow),
+        node: <SharedCard key={`shared-${sharedNow.id}`} mark={sharedNow} phone={phone} onClose={closeShared} />,
+      }
+    }
     if (fresh?.stage === 'writing') {
       const subject: CardSubject = { type: 'NOTE', page: fresh.page, colour: colours.note }
       return {
@@ -444,10 +564,27 @@ export default function Annotate(props: AnnotateProps) {
             setCard(undefined)
             focusBack()
           }}
+          onShare={
+            copy.current && notes.ready && markState === 'saved'
+              ? () => {
+                  askShare(shown)
+                }
+              : undefined
+          }
+          sharedWith={shown.shared ? namesOf(shown.audience) : undefined}
         />
       ),
     }
   })()
+
+  /** A mark's place in words for the share dialog ("Highlight · page 14 · item 5"). */
+  const whereOf = (mark: Mark) => {
+    const kind = intl.formatMessage(an[`kind${mark.type}`])
+    const item = itemAt(copy.items, mark.page)
+    return item
+      ? intl.formatMessage(anv.previewWhereItem, { kind, page: mark.page, number: item.number })
+      : intl.formatMessage(anv.previewWhere, { kind, page: mark.page })
+  }
 
   // ---------------------------------------------------------------------------------------------------- the viewer's asks
   const ask = useRef<AnnotateApi | undefined>(undefined)
@@ -462,6 +599,10 @@ export default function Annotate(props: AnnotateProps) {
       if (card) {
         if (card.editing) setCard({ ...card, editing: false })
         else closeCard()
+        return 'handled'
+      }
+      if (sharedCard) {
+        closeShared()
         return 'handled'
       }
       if (selection) {
@@ -491,6 +632,28 @@ export default function Annotate(props: AnnotateProps) {
         toast?.show(intl.formatMessage(anv.highlightAdded, { page }))
       })
     },
+    downloadWithNotes: () => {
+      setExportAsked(true)
+    },
+    printNotes: (from, to) => {
+      const plan = notesPrint(store.marks(), from, to)
+      return {
+        decorate: (page, url) => drawMarks(url, plan.byPage.get(page) ?? [], plan.numbers),
+        lastPage: (doc) =>
+          plan.lines.length
+            ? notesPage(
+                doc,
+                intl.formatMessage(an.myNotes),
+                intl.formatMessage(anv.notesHead, { meeting, revision: copy.revision }),
+                plan.lines.map((l) =>
+                  l.quote
+                    ? intl.formatMessage(anv.notesLineQuoted, { n: l.n, page: l.page, quote: l.quote, text: l.text })
+                    : intl.formatMessage(anv.notesLine, { n: l.n, page: l.page, text: l.text }),
+                ),
+              )
+            : undefined,
+      }
+    },
   }
   useEffect(() => {
     ask.current = asks
@@ -500,6 +663,9 @@ export default function Annotate(props: AnnotateProps) {
       escape: () => ask.current?.escape() ?? 'none',
       setTool: (next) => ask.current?.setTool(next),
       highlightHit: (page, words, nth) => ask.current?.highlightHit(page, words, nth),
+      downloadWithNotes: () => ask.current?.downloadWithNotes(),
+      printNotes: (from, to) =>
+        ask.current?.printNotes(from, to) ?? { decorate: (_, url) => Promise.resolve(url), lastPage: () => undefined },
     }
     return () => {
       apiRef.current = undefined
@@ -513,6 +679,14 @@ export default function Annotate(props: AnnotateProps) {
     if (list) list.push(mark)
     else byPage.set(mark.page, [mark])
   }
+  const sharedByPage = new Map<number, SharedMark[]>()
+  if (showShared) {
+    for (const mark of notes.shared) {
+      const list = sharedByPage.get(mark.page)
+      if (list) list.push(mark)
+      else sharedByPage.set(mark.page, [mark])
+    }
+  }
   const portals = []
   for (const view of views.values()) {
     const onThis = byPage.get(view.page) ?? []
@@ -523,6 +697,7 @@ export default function Annotate(props: AnnotateProps) {
         <AnnotationLayer
           view={view}
           marks={onThis}
+          shared={sharedByPage.get(view.page) ?? []}
           moved={moved}
           tool={live ? tool : 'read'}
           colour={toolColour}
@@ -533,6 +708,7 @@ export default function Annotate(props: AnnotateProps) {
           card={!phone && cardNode?.page === view.page ? { at: cardNode.at, node: cardNode.node } : undefined}
           selection={selected}
           onOpen={open}
+          onOpenShared={openShared}
           onMove={(mark, point) => {
             moveNote(mark.id, point)
           }}
@@ -602,6 +778,7 @@ export default function Annotate(props: AnnotateProps) {
                     className="absolute inset-0 z-20 cursor-default bg-black/40"
                     onClick={() => {
                       if (fresh) setFresh(undefined)
+                      else if (sharedNow) closeShared()
                       else closeCard()
                     }}
                   />
@@ -618,8 +795,18 @@ export default function Annotate(props: AnnotateProps) {
       {panelSlot
         ? createPortal(
             <NotesPanel
+              key={notes.ready ? 'ready' : 'reading'}
               marks={notes.marks}
               stateOf={(id) => store.stateOf(id)}
+              shared={notes.shared}
+              showShared={showShared}
+              current={copy.current}
+              startTab={linkTab !== 'used' && notes.shared.length ? ('shared' satisfies NotesTab) : undefined}
+              onChooseShared={(mark) => {
+                goPage(mark.page)
+                openShared(mark)
+              }}
+              onShowShared={toggleShared}
               elsewhere={notes.elsewhere}
               items={copy.items}
               outline={outline}
@@ -638,6 +825,38 @@ export default function Annotate(props: AnnotateProps) {
           )
         : null}
       {confirmDialog}
+      {sharingMark ? (
+        <ShareDialog
+          mark={sharingMark}
+          where={whereOf(sharingMark)}
+          recipients={recipients}
+          phone={phone}
+          onShare={(audience) => share(sharingMark, audience)}
+          onClose={() => {
+            setSharing(undefined)
+          }}
+        />
+      ) : null}
+      {notShareable ? (
+        <NotShareableDialog
+          onClose={() => {
+            setNotShareable(false)
+          }}
+        />
+      ) : null}
+      {copy.current && mayDownload ? (
+        <ExportNotes
+          meetingId={meetingId}
+          copyId={copy.copyId}
+          revision={copy.revision}
+          notes={notes.marks.length}
+          asked={exportAsked}
+          bandSlot={bandSlot}
+          phone={phone}
+          onAsked={setExportAsked}
+          onTrouble={onTrouble}
+        />
+      ) : null}
     </>
   )
 }

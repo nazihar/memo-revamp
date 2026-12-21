@@ -1,7 +1,9 @@
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import type {
+  AnnotatedCopyResponse,
   AnnotationListResponse,
+  AnnotationRecipientsResponse,
   MyMemoPage,
   ApprovalsDashboard,
   BoxPage,
@@ -233,6 +235,19 @@ export const bookAnnotationsHandler = (body: Partial<AnnotationListResponse> = {
     HttpResponse.json<AnnotationListResponse>({ mine: [], shared: [], elsewhere: [], ...body }),
   )
 
+/**
+ * Whom a note can be shared with, and the reader's copy with notes (Phase 5 E04 T6): no one else, and none prepared,
+ * unless a test says so.
+ */
+export const bookAnnotationExtrasHandlers = () => [
+  http.get(`${API_ORIGIN}/api/v1/meetings/:meetingId/book/annotations/recipients`, () =>
+    HttpResponse.json<AnnotationRecipientsResponse>({ members: [], secretary: false }),
+  ),
+  http.get(`${API_ORIGIN}/api/v1/meetings/:meetingId/book/copies/:copyId/annotated/status`, () =>
+    HttpResponse.json<AnnotatedCopyResponse>({ state: 'NONE' }),
+  ),
+]
+
 /** The committee type's suggested due date (E07 follow-up): by the next meeting, with no date, unless a test says so. */
 export const suggestedDueHandler = (body: Partial<SuggestedDueResponse> = {}) =>
   http.get(`${API_ORIGIN}/api/v1/forums/:forumId/actions/suggested-due`, ({ params }) =>
@@ -346,6 +361,7 @@ export const server = setupServer(
   meetingActionsHandler(),
   meetingBookHandler(),
   bookAnnotationsHandler(),
+  ...bookAnnotationExtrasHandlers(),
   suggestedDueHandler(),
   memoVisitHandler(),
 )

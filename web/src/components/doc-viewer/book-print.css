@@ -62,4 +62,37 @@
   .book-print-pages img:last-child {
     break-after: auto;
   }
+
+  /* "My notes" (E04 T6): the reader's notes listed on a last page of their own. */
+  .book-print-notes {
+    break-before: page;
+    padding: 2cm;
+    font:
+      11pt/1.5 Georgia,
+      serif;
+    color: #000;
+  }
+
+  .book-print-notes-head {
+    margin: 0 0 12pt;
+    font:
+      9pt system-ui,
+      sans-serif;
+    color: #444;
+  }
+
+  .book-print-notes h1 {
+    margin: 0 0 10pt;
+    font-size: 16pt;
+  }
+
+  .book-print-notes ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .book-print-notes li {
+    margin: 0 0 6pt;
+  }
 }

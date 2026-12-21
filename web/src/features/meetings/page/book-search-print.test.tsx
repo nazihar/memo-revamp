@@ -414,7 +414,7 @@ describe('Print and download (board B4)', () => {
     expect(within(dialog).getByRole('radio', { name: /This item/ })).toBeChecked()
     expect(dialog).toHaveTextContent('Item 5 · Credit line renewal for Meghna Agro: pages 12–30 (19 pages)')
     expect(dialog).toHaveTextContent('The whole book50 pages')
-    expect(dialog).toHaveTextContent('Your name is printed on every page. Printing is recorded.')
+    expect(dialog).toHaveTextContent(/Your name is printed on every page\. Printing is recorded/)
     await expectNoA11yViolations(container.ownerDocument.body)
 
     // Pages out of the book: said under them, nothing recorded.
@@ -548,7 +548,10 @@ describe('Print and download (board B4)', () => {
       }),
     )
     const { user, viewer } = await openAt()
+    // With the reader's marks read, Download is a menu (E04 T6): the copy as issued, or with my notes.
+    await within(viewer).findByRole('group', { name: 'Mark the page' }, { timeout: 10_000 })
     await user.click(within(viewer).getByRole('button', { name: 'Download' }))
+    await user.click(await screen.findByRole('menuitem', { name: /Your copy as issued/ }))
     expect(clicked).toEqual([
       { href: '/api/v1/meetings/m1/book/copies/c2/download', download: 'board-book-revision-2.pdf' },
     ])

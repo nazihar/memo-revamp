@@ -45749,6 +45749,20 @@
       "value": "]"
     }
   ],
+  "docViewer.book.download.asIssued": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ƈǿǿƥẏ ȧȧş īşşŭŭḗḗḓ, ẇīŧħ ẏǿǿŭŭř ƞȧȧḿḗḗ ǿǿƞ ḗḗṽḗḗřẏ ƥȧȧɠḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "docViewer.book.download.downloading": [
     {
       "type": 0,
@@ -45765,6 +45779,34 @@
     {
       "type": 0,
       "value": ". Ŧħḗḗ ḓǿǿẇƞŀǿǿȧȧḓ īş řḗḗƈǿǿřḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.download.withNotes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿẇƞŀǿǿȧȧḓ ẇīŧħ ḿẏ ƞǿǿŧḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.download.withNotesHint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ƈǿǿƥẏ ẇīŧħ ẏǿǿŭŭř ƞǿǿŧḗḗş īƞ īŧ, ƥřḗḗƥȧȧřḗḗḓ ƒǿǿř ẏǿǿŭŭ ƒīřşŧ."
     },
     {
       "type": 0,
@@ -46765,6 +46807,20 @@
       "value": "]"
     }
   ],
+  "docViewer.book.print.recordedNotes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ƞȧȧḿḗḗ īş ƥřīƞŧḗḗḓ ǿǿƞ ḗḗṽḗḗřẏ ƥȧȧɠḗḗ. Ƥřīƞŧīƞɠ īş řḗḗƈǿǿřḓḗḗḓ, ȧȧƞḓ şǿǿ īş ẇħḗḗŧħḗḗř ẏǿǿŭŭř ƞǿǿŧḗḗş ẇḗḗřḗḗ īƞƈŀŭŭḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "docViewer.book.print.refused": [
     {
       "type": 0,
@@ -47037,6 +47093,34 @@
     {
       "type": 0,
       "value": "Ŧħḗḗ ẇħǿǿŀḗḗ ƀǿǿǿǿķ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.withNotes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īƞƈŀŭŭḓḗḗ ḿẏ ƞǿǿŧḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.book.print.withNotesHint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ḿȧȧřķş ȧȧřḗḗ ḓřȧȧẇƞ ǿǿƞ ŧħḗḗ ƥȧȧɠḗḗş, ȧȧƞḓ ȧȧ ŀȧȧşŧ ƥȧȧɠḗḗ, “Ḿẏ ƞǿǿŧḗḗş”, ŀīşŧş ẇħȧȧŧ ẏǿǿŭŭř ƞǿǿŧḗḗş şȧȧẏ. Ƞǿǿŧḗḗş şħȧȧřḗḗḓ ẇīŧħ ẏǿǿŭŭ ȧȧřḗḗ ƞǿǿŧ ƥřīƞŧḗḗḓ."
     },
     {
       "type": 0,
@@ -47871,6 +47955,20 @@
       "value": "]"
     }
   ],
+  "docViewer.notes.close": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀǿǿşḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "docViewer.notes.colour": [
     {
       "type": 0,
@@ -48255,6 +48353,390 @@
       "value": "]"
     }
   ],
+  "docViewer.notes.export.deleted": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƥřḗḗƥȧȧřḗḗḓ ƒīŀḗḗ īş ḓḗḗŀḗḗŧḗḗḓ ǿǿƞƈḗḗ ẏǿǿŭŭ ḓǿǿẇƞŀǿǿȧȧḓ īŧ, ǿǿř ȧȧƒŧḗḗř ȧȧƞ ħǿǿŭŭř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.dismiss": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓīşḿīşş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.download": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿẇƞŀǿǿȧȧḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.downloading": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿẇƞŀǿǿȧȧḓīƞɠ "
+    },
+    {
+      "type": 1,
+      "value": "file"
+    },
+    {
+      "type": 0,
+      "value": ". Ŧħḗḗ ḓǿǿẇƞŀǿǿȧȧḓ īş řḗḗƈǿǿřḓḗḗḓ. Ŧħḗḗ ƥřḗḗƥȧȧřḗḗḓ ƒīŀḗḗ īş ƞǿǿẇ ḓḗḗŀḗḗŧḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.expired": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƥřḗḗƥȧȧřḗḗḓ ƒīŀḗḗ ẇȧȧş ḓḗḗŀḗḗŧḗḗḓ ȧȧƒŧḗḗř ȧȧƞ ħǿǿŭŭř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.expiredMore": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥřḗḗƥȧȧřḗḗ īŧ ȧȧɠȧȧīƞ ẇħḗḗƞ ẏǿǿŭŭ ƞḗḗḗḗḓ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ƈǿǿƥẏ ẇīŧħ ƞǿǿŧḗḗş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ƥřḗḗƥȧȧřḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.failedMore": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧħīƞɠ ẇȧȧş ḓǿǿẇƞŀǿǿȧȧḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇḗḗ ƥřḗḗƥȧȧřḗḗ ẏǿǿŭŭř ƈǿǿƥẏ ǿǿƒ řḗḗṽīşīǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " ẇīŧħ ẏǿǿŭŭř "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƞǿǿŧḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƞǿǿŧḗḗş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " īƞ īŧ, ȧȧş ƈǿǿḿḿḗḗƞŧş ŧħȧȧŧ ƤḒƑ řḗḗȧȧḓḗḗřş şħǿǿẇ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.name": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ƞȧȧḿḗḗ īş ǿǿƞ ḗḗṽḗḗřẏ ƥȧȧɠḗḗ. Ḓǿǿẇƞŀǿǿȧȧḓīƞɠ īş řḗḗƈǿǿřḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.notAllowed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿẇƞŀǿǿȧȧḓīƞɠ īş ŧŭŭřƞḗḗḓ ǿǿƒƒ ƒǿǿř ŧħīş ƀǿǿǿǿķ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.ownOnly": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƞŀẏ ẏǿǿŭŭř ǿǿẇƞ ƞǿǿŧḗḗş ȧȧřḗḗ īƞƈŀŭŭḓḗḗḓ, ƞǿǿŧ ƞǿǿŧḗḗş şħȧȧřḗḗḓ ẇīŧħ ẏǿǿŭŭ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.prepare": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥřḗḗƥȧȧřḗḗ ŧħḗḗ ƒīŀḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.prepareAgain": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥřḗḗƥȧȧřḗḗ īŧ ȧȧɠȧȧīƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.preparing": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥřḗḗƥȧȧřīƞɠ ẏǿǿŭŭř ƈǿǿƥẏ ẇīŧħ ƞǿǿŧḗḗş…"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.preparingMore": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ƈȧȧƞ ķḗḗḗḗƥ řḗḗȧȧḓīƞɠ. Ŧħīş ƥȧȧɠḗḗ ŧḗḗŀŀş ẏǿǿŭŭ ẇħḗḗƞ īŧ īş řḗḗȧȧḓẏ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.ready": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ƈǿǿƥẏ ẇīŧħ ƞǿǿŧḗḗş īş řḗḗȧȧḓẏ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.readyMore": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "file"
+    },
+    {
+      "type": 0,
+      "value": " īş ḓḗḗŀḗḗŧḗḗḓ ǿǿƞƈḗḗ ẏǿǿŭŭ ḓǿǿẇƞŀǿǿȧȧḓ īŧ, ǿǿř ȧȧŧ "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.started": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥřḗḗƥȧȧřīƞɠ ẏǿǿŭŭř ƈǿǿƥẏ ẇīŧħ ƞǿǿŧḗḗş. Ẏǿǿŭŭ ƈȧȧƞ ķḗḗḗḗƥ řḗḗȧȧḓīƞɠ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿẇƞŀǿǿȧȧḓ ẇīŧħ ḿẏ ƞǿǿŧḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.tooMany": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ħȧȧṽḗḗ ƥřḗḗƥȧȧřḗḗḓ 10 ƒīŀḗḗş īƞ ŧħḗḗ ŀȧȧşŧ ħǿǿŭŭř. Ŧřẏ ȧȧɠȧȧīƞ ŀȧȧŧḗḗř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.tryAgain": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧřẏ ȧȧɠȧȧīƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.export.wait": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧ ƈȧȧƞ ŧȧȧķḗḗ ȧȧ ḿīƞŭŭŧḗḗ ƒǿǿř ȧȧ ŀǿǿƞɠ ƀǿǿǿǿķ. Ķḗḗḗḗƥ řḗḗȧȧḓīƞɠ: ŧħīş ƥȧȧɠḗḗ ŧḗḗŀŀş ẏǿǿŭŭ ẇħḗḗƞ īŧ īş řḗḗȧȧḓẏ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "docViewer.notes.group.page": [
     {
       "type": 0,
@@ -48633,6 +49115,20 @@
       "value": "]"
     }
   ],
+  "docViewer.notes.noShared": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ ǿǿƞḗḗ ħȧȧş şħȧȧřḗḗḓ ȧȧ ƞǿǿŧḗḗ ẇīŧħ ẏǿǿŭŭ īƞ ŧħīş ƀǿǿǿǿķ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "docViewer.notes.noneElsewhere": [
     {
       "type": 0,
@@ -48655,6 +49151,62 @@
     {
       "type": 0,
       "value": "Ƞǿǿ ƞǿǿŧḗḗş ẏḗḗŧ. Şḗḗŀḗḗƈŧ ŧḗḗẋŧ ŧǿǿ ħīɠħŀīɠħŧ īŧ, ǿǿř ƈħǿǿǿǿşḗḗ Ƞǿǿŧḗḗ ǿǿř Ḓřȧȧẇ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.notShareable.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧḗḗş ǿǿƞ ƈǿǿṽḗḗř ȧȧƞḓ ƈǿǿƞŧḗḗƞŧş ƥȧȧɠḗḗş ƈȧȧƞƞǿǿŧ ƀḗḗ şħȧȧřḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.notShareable.papers": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧḗḗş ǿǿƞ ŧħḗḗ ƥȧȧƥḗḗřş ƈȧȧƞ ƀḗḗ şħȧȧřḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.notShareable.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş ƞǿǿŧḗḗ ƈȧȧƞƞǿǿŧ ƀḗḗ şħȧȧřḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.notShareable.why": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħǿǿşḗḗ ƥȧȧɠḗḗş ȧȧřḗḗ ḿȧȧḓḗḗ ƒǿǿř ḗḗȧȧƈħ řḗḗȧȧḓḗḗř, şǿǿ ŧħḗḗẏ ȧȧřḗḗ ƞǿǿŧ ŧħḗḗ şȧȧḿḗḗ īƞ ȧȧƞǿǿŧħḗḗř ƥḗḗřşǿǿƞ’ş ƀǿǿǿǿķ. Ŧħḗḗ ƞǿǿŧḗḗ şŧȧȧẏş ẏǿǿŭŭřş, ǿǿƞ ŧħīş ṽḗḗřşīǿǿƞ."
     },
     {
       "type": 0,
@@ -48691,6 +49243,20 @@
     {
       "type": 0,
       "value": "Ƞǿǿŧḗḗ şȧȧṽḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.notesSharedWithYou": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧḗḗş şħȧȧřḗḗḓ ẇīŧħ ẏǿǿŭŭ"
     },
     {
       "type": 0,
@@ -48737,6 +49303,114 @@
     {
       "type": 1,
       "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.print.head": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɓǿǿȧȧřḓ ƀǿǿǿǿķ · "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": " · řḗḗṽīşīǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.print.line": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "n"
+    },
+    {
+      "type": 0,
+      "value": " · ƥȧȧɠḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "text"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.print.lineQuoted": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "n"
+    },
+    {
+      "type": 0,
+      "value": " · ƥȧȧɠḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " · “"
+    },
+    {
+      "type": 1,
+      "value": "quote"
+    },
+    {
+      "type": 0,
+      "value": "”: "
+    },
+    {
+      "type": 1,
+      "value": "text"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.print.myNotes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿẏ ƞǿǿŧḗḗş"
     },
     {
       "type": 0,
@@ -48835,6 +49509,576 @@
       "value": "]"
     }
   ],
+  "docViewer.notes.share": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħȧȧřḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.admin": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḿīƞīşŧřȧȧŧǿǿřş ƞḗḗṽḗḗř şḗḗḗḗ ƞǿǿŧḗḗş, şħȧȧřḗḗḓ ǿǿř ƞǿǿŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.changed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħȧȧřīƞɠ ƈħȧȧƞɠḗḗḓ. "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": " ƈȧȧƞ şḗḗḗḗ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.choose": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħǿǿǿǿşḗḗ ẇħǿǿ ƈȧȧƞ şḗḗḗḗ ŧħīş ƞǿǿŧḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.declare": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īƒ ẏǿǿŭŭ ḓḗḗƈŀȧȧřḗḗ ȧȧƞ īƞŧḗḗřḗḗşŧ īƞ ŧħīş īŧḗḗḿ, ŧħḗḗ ƥḗḗǿǿƥŀḗḗ ẏǿǿŭŭ şħȧȧřḗḗḓ īŧ ẇīŧħ şŧǿǿƥ şḗḗḗḗīƞɠ īŧ. Ȧƞẏǿǿƞḗḗ ẇħǿǿ ḓḗḗƈŀȧȧřḗḗş ȧȧƞ īƞŧḗḗřḗḗşŧ īƞ īŧ şŧǿǿƥş şḗḗḗḗīƞɠ īŧ ŧǿǿǿǿ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.done": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧḗḗ şħȧȧřḗḗḓ ẇīŧħ "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": ". Ŧħḗḗẏ ħȧȧṽḗḗ ƀḗḗḗḗƞ ŧǿǿŀḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.noReaders": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ ǿǿƞḗḗ ḗḗŀşḗḗ řḗḗȧȧḓş ŧħīş ƀǿǿǿǿķ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.notAReader": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şǿǿḿḗḗǿǿƞḗḗ ẏǿǿŭŭ ƈħǿǿşḗḗ ƈȧȧƞƞǿǿŧ şḗḗḗḗ ŧħīş īŧḗḗḿ ƞǿǿẇ. Ŭƞŧīƈķ ŧħḗḗḿ ȧȧƞḓ ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.onlyYou": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƞŀẏ ẏǿǿŭŭ ƈȧȧƞ şḗḗḗḗ ŧħīş ƞǿǿŧḗḗ ŭŭƞŧīŀ ẏǿǿŭŭ şħȧȧřḗḗ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.readers": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥḗḗǿǿƥŀḗḗ ẇħǿǿ řḗḗȧȧḓ ŧħīş ƀǿǿǿǿķ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.readersFailed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƥḗḗǿǿƥŀḗḗ ẇħǿǿ řḗḗȧȧḓ ŧħīş ƀǿǿǿǿķ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.readersLoading": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŀǿǿȧȧḓīƞɠ ŧħḗḗ ƥḗḗǿǿƥŀḗḗ ẇħǿǿ řḗḗȧȧḓ ŧħīş ƀǿǿǿǿķ…"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.secretary": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.secretaryHint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħǿǿḗḗṽḗḗř īş şḗḗƈřḗḗŧȧȧřẏ, ƞǿǿẇ ȧȧƞḓ ŀȧȧŧḗḗř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.stop": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şŧǿǿƥ şħȧȧřīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.stopped": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ şŧǿǿƥƥḗḗḓ şħȧȧřīƞɠ ŧħīş ƞǿǿŧḗḗ. Ǿƞŀẏ ẏǿǿŭŭ ƈȧȧƞ şḗḗḗḗ īŧ ƞǿǿẇ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.theSecretary": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħȧȧřḗḗ ŧħīş ƞǿǿŧḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.told": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗẏ ȧȧřḗḗ ŧǿǿŀḓ ŧħȧȧŧ ẏǿǿŭŭ şħȧȧřḗḗḓ ȧȧ ƞǿǿŧḗḗ ẇīŧħ ŧħḗḗḿ, ƞǿǿŧ ẇħȧȧŧ īŧ şȧȧẏş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.unsent": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƞǿǿŧḗḗ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ şħȧȧřḗḗḓ. Ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.where": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "kind"
+    },
+    {
+      "type": 0,
+      "value": " · ƥȧȧɠḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.whereItem": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "kind"
+    },
+    {
+      "type": 0,
+      "value": " · ƥȧȧɠḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " · īŧḗḗḿ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.who": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħǿǿ ƈȧȧƞ şḗḗḗḗ ŧħīş ƞǿǿŧḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.share.with": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħȧȧřḗḗḓ ẇīŧħ "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.shared.cardTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · ƥȧȧɠḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.shared.drawing": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "’ş ḓřȧȧẇīƞɠ, şħȧȧřḗḗḓ ẇīŧħ ẏǿǿŭŭ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.shared.highlight": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "’ş ħīɠħŀīɠħŧ, şħȧȧřḗḗḓ ẇīŧħ ẏǿǿŭŭ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.shared.note": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "’ş ƞǿǿŧḗḗ, şħȧȧřḗḗḓ ẇīŧħ ẏǿǿŭŭ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.shared.only": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħȧȧřḗḗḓ ẇīŧħ ẏǿǿŭŭ. Ǿƞŀẏ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ƈȧȧƞ ƈħȧȧƞɠḗḗ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.shared.where": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ƥȧȧɠḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.sharedCurrentOnly": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧḗḗş şħȧȧřḗḗḓ ẇīŧħ ẏǿǿŭŭ ȧȧřḗḗ şħǿǿẇƞ īƞ ẏǿǿŭŭř ƈŭŭřřḗḗƞŧ ṽḗḗřşīǿǿƞ ǿǿƞŀẏ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.sharedExplain": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗȧȧƈħ ƞǿǿŧḗḗ īş şḗḗḗḗƞ ǿǿƞŀẏ ƀẏ ŧħḗḗ ƥḗḗřşǿǿƞ ẇħǿǿ ẇřǿǿŧḗḗ īŧ ȧȧƞḓ ŧħḗḗ ƥḗḗǿǿƥŀḗḗ ŧħḗḗẏ şħȧȧřḗḗḓ īŧ ẇīŧħ. Şǿǿḿḗḗǿǿƞḗḗ ẇħǿǿ ḓḗḗƈŀȧȧřḗḗş ȧȧƞ īƞŧḗḗřḗḗşŧ īƞ ȧȧƞ īŧḗḗḿ şŧǿǿƥş şḗḗḗḗīƞɠ ŧħḗḗ ƞǿǿŧḗḗş ǿǿƞ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.sharedHidden": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħȧȧřḗḗḓ ƞǿǿŧḗḗş ȧȧřḗḗ ħīḓḓḗḗƞ ǿǿƞ ŧħḗḗ ƥȧȧɠḗḗş. Ŧħḗḗẏ ȧȧřḗḗ şŧīŀŀ ŀīşŧḗḗḓ ħḗḗřḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.sharedWithMe": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħȧȧřḗḗḓ ẇīŧħ ḿḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.showShared": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħǿǿẇ ƞǿǿŧḗḗş şħȧȧřḗḗḓ ẇīŧħ ḿḗḗ ǿǿƞ ŧħḗḗ ƥȧȧɠḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "docViewer.notes.strokeUndone": [
     {
       "type": 0,
@@ -48879,6 +50123,28 @@
     {
       "type": 0,
       "value": "Ḿīƞḗḗ ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "docViewer.notes.tab.shared": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħȧȧřḗḗḓ ẇīŧħ ḿḗḗ ("
     },
     {
       "type": 1,

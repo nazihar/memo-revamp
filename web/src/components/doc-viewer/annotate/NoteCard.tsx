@@ -1,14 +1,15 @@
-import { AlertTriangle, Clock, Copy, Lock, Pencil, Trash2, X } from 'lucide-react'
+import { AlertTriangle, Clock, Copy, Lock, Pencil, Share2, Trash2, Users, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
+import { initialsOf } from '@/components/ui/initials'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import { an, anv } from './annotate-messages'
 import { allowed, COLOURS, colourOf } from './colours'
-import type { Colour, MarkState, MarkType } from './use-annotations'
+import type { Colour, MarkState, MarkType, SharedMark } from './use-annotations'
 
 /** The most a note says (design §4). */
 export const MAX_TEXT = 4000
@@ -93,6 +94,8 @@ export function NoteCard({
   onClose,
   onCopy,
   onDiscard,
+  onShare,
+  sharedWith,
 }: {
   subject: CardSubject
   state: MarkState | 'new'
@@ -106,6 +109,10 @@ export function NoteCard({
   onClose: () => void
   onCopy: () => void
   onDiscard: () => void
+  /** Share (E04 T6): offered for a saved mark of the current copy. */
+  onShare?: (() => void) | undefined
+  /** Whom a shared mark is shared with, in words ("Ana Silva and the secretary"), once known. */
+  sharedWith?: string | undefined
 }) {
   const intl = useIntl()
   const titleId = useId()
@@ -261,7 +268,14 @@ export function NoteCard({
             <p className="text-xs text-muted-foreground">{intl.formatMessage(an.unsavedMore)}</p>
           </>
         ) : null}
-        {subject.shared ? null : (
+        {subject.shared ? (
+          sharedWith ? (
+            <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+              <Users aria-hidden="true" className="mt-px size-3.5 shrink-0" />
+              <span>{intl.formatMessage(anv.sharedWith, { names: sharedWith })}</span>
+            </p>
+          ) : null
+        ) : (
           <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
             <Lock aria-hidden="true" className="mt-px size-3.5 shrink-0" />
             <span>{intl.formatMessage(an.onlyYou)}</span>
@@ -272,6 +286,12 @@ export function NoteCard({
             <Pencil aria-hidden="true" />
             {intl.formatMessage(an.edit)}
           </Button>
+          {onShare ? (
+            <Button variant="outline" size={size} onClick={onShare}>
+              <Share2 aria-hidden="true" />
+              {intl.formatMessage(an.share)}
+            </Button>
+          ) : null}
           <Button variant="reject" size={size} onClick={onDelete}>
             <Trash2 aria-hidden="true" />
             {intl.formatMessage(an.delete)}
@@ -298,6 +318,74 @@ export function NoteCard({
       {head}
       {quote}
       {body}
+    </section>
+  )
+}
+
+/** A shared note's author: initials in a dashed circle (board A2). */
+export function AuthorBadge({ name }: { name: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-[#db2777] bg-[#fce7f3] font-sans text-[10px] font-bold text-[#9d174d]"
+    >
+      {initialsOf(name)}
+    </span>
+  )
+}
+
+/**
+ * The card of a note someone shared with the reader (board A2), read only: "Mahmud Karim · page 14", the highlighted
+ * words, the note, and "Shared with you. Only Mahmud Karim can change it."
+ */
+export function SharedCard({ mark, phone, onClose }: { mark: SharedMark; phone: boolean; onClose: () => void }) {
+  const intl = useIntl()
+  const titleId = useId()
+  const box = useRef<HTMLElement>(null)
+  useEffect(() => {
+    box.current?.focus()
+  }, [])
+  return (
+    <section
+      ref={box}
+      role="dialog"
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      className={cn(
+        'pointer-events-auto flex flex-col gap-2.5 bg-card text-card-foreground outline-none',
+        phone
+          ? 'absolute inset-x-0 bottom-0 z-21 max-h-[78%] overflow-y-auto rounded-t-2xl px-4 pt-2 pb-4 shadow-xl'
+          : 'w-[300px] rounded-[10px] border px-3.5 py-3 shadow-lg',
+      )}
+    >
+      {phone ? <span aria-hidden="true" className="h-1 w-10 self-center rounded-full bg-chip" /> : null}
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex min-w-0 items-center gap-2">
+          <AuthorBadge name={mark.author.name} />
+          <strong id={titleId} className="truncate text-sm font-semibold">
+            {intl.formatMessage(anv.sharedCardTitle, { name: mark.author.name, page: mark.page })}
+          </strong>
+        </span>
+        <Button
+          variant="ghost"
+          size={phone ? 'icon' : 'icon-sm'}
+          aria-label={intl.formatMessage(an.closeNote)}
+          onClick={onClose}
+        >
+          <X aria-hidden="true" />
+        </Button>
+      </div>
+      {mark.quote ? (
+        <p dir="auto" className="border-s-[3px] border-pink-300 ps-2 text-meta text-text-2">
+          {intl.formatMessage(anv.quoted, { quote: mark.quote })}
+        </p>
+      ) : null}
+      {mark.text ? (
+        <p dir="auto" className="text-sm whitespace-pre-wrap">
+          {mark.text}
+        </p>
+      ) : null}
+      <p className="text-xs text-muted-foreground">{intl.formatMessage(anv.sharedOnly, { name: mark.author.name })}</p>
     </section>
   )
 }

@@ -42,6 +42,7 @@ import { Dialog } from '@/components/ui/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
@@ -74,7 +75,7 @@ import { dv, dvPage, wordsOf } from './doc-viewer-messages'
 import type { OutlineEntry } from './DocOutline'
 import type { GoTo } from './DocPages'
 import { PageViews } from './page-views'
-import type { AnnotateApi } from './annotate/Annotate'
+import type { AnnotateApi, PrintNotes } from './annotate/Annotate'
 import { an } from './annotate/annotate-messages'
 import { useIdle } from './use-idle'
 import { fold } from './search-marks'
@@ -197,6 +198,9 @@ export function BookViewer(props: BookViewerProps) {
   const [toolSlot, setToolSlot] = useState<HTMLDivElement | null>(null)
   const [overlay, setOverlay] = useState<HTMLDivElement | null>(null)
   const [notesSlot, setNotesSlot] = useState<HTMLDivElement | null>(null)
+  const [bandSlot, setBandSlot] = useState<HTMLDivElement | null>(null)
+  // The book opened at the Notes panel from its address (a share notice links there, E04 T6).
+  const [notesFromLink] = useState(props.panel === 'notes')
 
   // Search (E03 T6): what was asked and found, kept while the copy is open; the words marked while it is shown.
   const [search, setSearch] = useState<BookSearch>(NO_SEARCH)
@@ -365,13 +369,13 @@ export function BookViewer(props: BookViewerProps) {
 
   // Print: recorded first (the server's 201), then the pages drawn into the print-only container with their progress,
   // then the browser's print dialog; the container is emptied when it closes (or the reader's next input).
-  const onPrint = async (range: PrintRange): Promise<Refusal | undefined> => {
+  const onPrint = async (range: PrintRange, withNotes: boolean): Promise<Refusal | undefined> => {
     if (!copy) return undefined
     try {
       await recordPrint.mutateAsync({
         path: { meetingId: copy.meetingId, copyId: copy.copyId },
         headers: { 'Idempotency-Key': newIdempotencyKey() },
-        body: { from: range.from, to: range.to },
+        body: { from: range.from, to: range.to, ...(withNotes ? { withNotes: true } : {}) },
       })
     } catch (error) {
       const status = isProblem(error) ? error.status : undefined
@@ -386,13 +390,16 @@ export function BookViewer(props: BookViewerProps) {
       throw error
     }
     setPrintStep('none')
-    void preparePrint(range)
+    // With notes (E04 T6): the reader's marks drawn into each page, and "My notes" last.
+    const notes = withNotes ? annotate.current?.printNotes(range.from, range.to) : undefined
+    void preparePrint(range, notes)
     return undefined
   }
-  const preparePrint = async (range: PrintRange) => {
+  const preparePrint = async (range: PrintRange, notes?: PrintNotes) => {
     const out = printOut.current
-    const drawPage = draw.current
-    if (!out || !drawPage) return
+    const plain = draw.current
+    if (!out || !plain) return
+    const drawPage = notes ? async (page: number) => notes.decorate(page, await plain(page)) : plain
     const stop = new AbortController()
     stopPreparing.current = stop
     const total = range.to - range.from + 1
@@ -410,6 +417,8 @@ export function BookViewer(props: BookViewerProps) {
       return
     }
     if (!ready || stop.signal.aborted) return
+    const last = notes?.lastPage(out.ownerDocument)
+    if (last) out.append(last)
     const html = out.ownerDocument.documentElement
     html.classList.add(BOOK_PRINTING)
     const finish = () => {
@@ -531,7 +540,36 @@ export function BookViewer(props: BookViewerProps) {
           {intl.formatMessage(bp.print)}
         </Button>
       ) : null}
-      {mayDownload ? (
+      {mayDownload && annotating ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="ghost" />}>
+            <Download aria-hidden="true" />
+            {intl.formatMessage(bp.download)}
+            <ChevronDown aria-hidden="true" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" aria-label={intl.formatMessage(bp.download)} className="w-[300px]">
+            <DropdownMenuItem onSelect={download} className="items-start">
+              <Download aria-hidden="true" className="mt-0.5" />
+              <span className="flex flex-col gap-px">
+                <span>{intl.formatMessage(bp.download)}</span>
+                <span className="text-xs text-muted-foreground">{intl.formatMessage(bp.downloadAsIssued)}</span>
+              </span>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => {
+                annotate.current?.downloadWithNotes()
+              }}
+              className="items-start"
+            >
+              <MessageSquareText aria-hidden="true" className="mt-0.5" />
+              <span className="flex flex-col gap-px">
+                <span>{intl.formatMessage(bp.downloadWithNotes)}</span>
+                <span className="text-xs text-muted-foreground">{intl.formatMessage(bp.downloadWithNotesHint)}</span>
+              </span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : mayDownload ? (
         <Button variant="ghost" onClick={download}>
           <Download aria-hidden="true" />
           {intl.formatMessage(bp.download)}
@@ -621,6 +659,16 @@ export function BookViewer(props: BookViewerProps) {
           <ResponsiveMenuItem onSelect={download}>
             <Download aria-hidden="true" />
             {intl.formatMessage(bp.download)}
+          </ResponsiveMenuItem>
+        ) : null}
+        {mayDownload && annotating ? (
+          <ResponsiveMenuItem
+            onSelect={() => {
+              annotate.current?.downloadWithNotes()
+            }}
+          >
+            <MessageSquareText aria-hidden="true" />
+            {intl.formatMessage(bp.downloadWithNotes)}
           </ResponsiveMenuItem>
         ) : null}
       </ResponsiveMenu>
@@ -771,6 +819,7 @@ export function BookViewer(props: BookViewerProps) {
       return (
         <>
           {copy.current && !phone ? <div ref={setToolSlot} className="contents" /> : null}
+          {copy.current ? <div ref={setBandSlot} className="contents" /> : null}
           {newer !== undefined && copy.current
             ? notice(
                 'info',
@@ -823,13 +872,17 @@ export function BookViewer(props: BookViewerProps) {
             <Annotate
               key={copy.copyId}
               meetingId={copy.meetingId}
+              meeting={meeting}
               copy={copy}
+              mayDownload={mayDownload}
+              notesFromLink={notesFromLink}
               phone={phone}
               pages={pageViews}
               page={shownAt?.page ?? 1}
               toolSlot={toolSlot}
               overlay={overlay}
               panelSlot={panel === 'notes' ? notesSlot : null}
+              bandSlot={bandSlot}
               outline={outline?.entries ?? []}
               versions={versions}
               goPage={(page) => {
@@ -850,6 +903,7 @@ export function BookViewer(props: BookViewerProps) {
               pages={copy.pages}
               at={shownAt?.page ?? 1}
               item={itemAt(copy.items, shownAt?.page ?? 1, outline?.entries)}
+              notes={annotating}
               onPrint={onPrint}
               onClose={() => {
                 setPrintStep('none')

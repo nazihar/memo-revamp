@@ -1,9 +1,10 @@
-import { Printer } from 'lucide-react'
+import { MessageSquareText, Printer } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useIntl } from 'react-intl'
 import { AlertDialog, Dialog } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { formMessages, type Refusal } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
@@ -23,12 +24,15 @@ export interface PrintRange {
 /**
  * "Print from your book" (Phase 5 E03 T6, board B4): This item (the one in view, with its pages), Pages from–to, or The
  * whole book (offered up to 300 pages); "Your name is printed on every page. Printing is recorded." Print records the
- * print first ([onPrint]: the server's 201, or its refusal in words); the viewer then prepares the pages.
+ * print first ([onPrint]: the server's 201, or its refusal in words); the viewer then prepares the pages. With the
+ * reader's marks read ([notes], E04 T6 board A6), "Include my notes" (off each time): the marks drawn on the pages and a
+ * last page, "My notes"; the record says whether they were included.
  */
 export function PrintDialog({
   pages,
   at,
   item,
+  notes = false,
   onPrint,
   onClose,
 }: {
@@ -36,7 +40,9 @@ export function PrintDialog({
   /** The page in view, for Pages when no item is. */
   at: number
   item: ItemPages | undefined
-  onPrint: (range: PrintRange) => Promise<Refusal | undefined>
+  /** "Include my notes" is offered (the reader's marks are read). */
+  notes?: boolean
+  onPrint: (range: PrintRange, withNotes: boolean) => Promise<Refusal | undefined>
   onClose: () => void
 }) {
   const intl = useIntl()
@@ -45,6 +51,7 @@ export function PrintDialog({
   const [from, setFrom] = useState(String(item?.from ?? at))
   const [to, setTo] = useState(String(item?.to ?? at))
   const [wrong, setWrong] = useState(false)
+  const [withNotes, setWithNotes] = useState(false)
   const fromInput = useRef<HTMLInputElement>(null)
   const whole = pages <= MAX_PRINT_PAGES
   const rangeWords = intl.formatMessage(bpv.range, { pages })
@@ -64,7 +71,7 @@ export function PrintDialog({
         : choice === 'whole'
           ? intl.formatMessage(bp.whole)
           : intl.formatMessage(bpv.pagesFromTo, range)
-    return onPrint({ ...range, label })
+    return onPrint({ ...range, label }, notes && withNotes)
   }
 
   const choiceRow = (value: PrintChoice, label: string, detail?: string) => (
@@ -161,10 +168,28 @@ export function PrintDialog({
             : null}
         </RadioGroup>
       </div>
+      {notes ? (
+        <Label className="items-start font-normal">
+          <Checkbox
+            checked={withNotes}
+            className="mt-0.5"
+            onCheckedChange={(on) => {
+              setWithNotes(on)
+            }}
+          />
+          <span className="flex min-w-0 flex-col gap-1">
+            <span className="flex items-center gap-1.5">
+              <MessageSquareText aria-hidden="true" className="size-4 text-muted-foreground" />
+              {intl.formatMessage(bp.withNotes)}
+            </span>
+            <span className="text-xs text-muted-foreground">{intl.formatMessage(bp.withNotesHint)}</span>
+          </span>
+        </Label>
+      ) : null}
       <div className="flex gap-2.5 rounded-md border bg-muted/50 p-3 text-sm">
         <Printer aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         <p className="flex flex-col gap-1">
-          <strong className="font-semibold">{intl.formatMessage(bp.recorded)}</strong>
+          <strong className="font-semibold">{intl.formatMessage(notes ? bp.recordedNotes : bp.recorded)}</strong>
           <span className="text-text-2">{intl.formatMessage(bp.recordedMore)}</span>
         </p>
       </div>

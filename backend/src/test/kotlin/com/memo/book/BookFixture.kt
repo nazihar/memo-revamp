@@ -20,11 +20,14 @@ import com.memo.book.store.BookRow
 import com.memo.book.store.BookStore
 import com.memo.common.context.ActorContext
 import com.memo.common.tenant.TenantContext
+import com.memo.forum.BookPolicy
 import com.memo.forum.ForumRole
+import com.memo.forum.MemberBookUse
 import com.memo.forum.internal.MemberInput
 import com.memo.jooq.tables.references.BOOK
 import com.memo.meeting.RecusalFixture
 import com.memo.meeting.internal.MeetingRow
+import com.memo.testsupport.AppRoleJdbc
 import com.memo.testsupport.Person
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -80,6 +83,36 @@ abstract class BookFixture : RecusalFixture() {
         builder.fetcher = renditionFetcher
         copyBuilder.fetcher = renditionFetcher
         copyBuilder.stamper = CopyStamper()
+    }
+
+    /**
+     * Sets the book policy (E03 T2) on the committee type version [meeting] pinned, committed, as an approved version
+     * would carry it. Each test has its own tenant, so the committee's other meetings in this test follow it too.
+     */
+    fun bookPolicy(
+        meeting: MeetingRow,
+        members: MemberBookUse,
+        idleMinutes: Int = BookPolicy.DEFAULT_IDLE_MINUTES,
+    ) {
+        AppRoleJdbc.connect { c ->
+            c.autoCommit = false
+            c.prepareStatement("select set_config('app.tenant_id', ?, true)").use {
+                it.setString(1, tenant.id.value.toString())
+                it.execute()
+            }
+            val sql =
+                "update forum_type_version set book = ?::jsonb " +
+                    "where number = ? and forum_type_id = (select forum_type_id from forum where id = ?)"
+            val updated =
+                c.prepareStatement(sql).use {
+                    it.setString(1, """{"members":"$members","idleMinutes":$idleMinutes}""")
+                    it.setInt(2, meeting.typeVersion)
+                    it.setObject(3, meeting.forumId)
+                    it.executeUpdate()
+                }
+            check(updated == 1) { "no pinned version" }
+            c.commit()
+        }
     }
 
     /** Plans [meeting]'s books as the `book-plan` job does: the system, in a tenant transaction. */

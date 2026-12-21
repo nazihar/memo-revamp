@@ -1176,6 +1176,11 @@ export type BookLineResponse = {
     pages?: number;
 };
 
+export type BookPolicy = {
+    idleMinutes: number;
+    members: 'READ_ONLY' | 'PRINT' | 'PRINT_AND_DOWNLOAD';
+};
+
 /**
  * The pages of one's own current copy about to be printed (E03 design §3), recorded before they are drawn
  */
@@ -2662,6 +2667,7 @@ export type ForumTypeResponse = {
 export type ForumTypeSettingsRequest = {
     actions?: ActionsPolicy;
     agenda?: AgendaPolicy;
+    book?: BookPolicy;
     defaultClassificationId?: string | null;
     description?: string | null;
     meetings?: MeetingPolicy;
@@ -2679,6 +2685,7 @@ export type ForumTypeSettingsRequest = {
 export type ForumTypeVersionResponse = {
     actions: ActionsPolicy;
     agenda: AgendaPolicy;
+    book: BookPolicy;
     createdAt: string;
     createdBy?: PersonRef | null;
     defaultClassificationId?: string | null;

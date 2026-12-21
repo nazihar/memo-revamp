@@ -10,6 +10,7 @@ import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
 import com.memo.common.web.FieldProblem
 import com.memo.files.Files
+import com.memo.forum.MemberBookUse
 import com.memo.system.Idempotency
 import io.swagger.v3.oas.annotations.media.Schema
 import org.springframework.stereotype.Component

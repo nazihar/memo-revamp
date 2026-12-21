@@ -1,8 +1,5 @@
 package com.memo.book
 
-import com.memo.book.api.BookPolicies
-import com.memo.book.api.MemberBookUse
-import com.memo.book.api.MyBookPolicyResponse
 import com.memo.book.compile.BookFixtures
 import com.memo.book.job.BookTextPurpose
 import com.memo.book.store.CopyState
@@ -11,6 +8,7 @@ import com.memo.common.ratelimit.RateLimit
 import com.memo.common.ratelimit.RateLimiter
 import com.memo.common.tenant.TenantContext
 import com.memo.files.GeneratedFiles
+import com.memo.forum.MemberBookUse
 import com.memo.jooq.tables.records.BookCopyRecord
 import com.memo.jooq.tables.references.BOOK_COPY
 import com.memo.meeting.internal.ItemChange
@@ -28,7 +26,6 @@ import com.memo.testsupport.signIn
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.text.PDFTextStripper
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.beans.factory.annotation.Autowired
@@ -53,18 +50,9 @@ import java.nio.file.Files as NioFiles
  */
 @ExtendWith(OutputCaptureExtension::class)
 class BookSearchPrintIT : BookFixture() {
-    @Autowired lateinit var policies: BookPolicies
-
     @Autowired lateinit var limiter: RateLimiter
 
     @Autowired lateinit var generated: GeneratedFiles
-
-    private val pinned = mutableListOf<UUID>()
-
-    @AfterEach
-    fun policiesBack() {
-        pinned.forEach { policies.pinned.remove(it) }
-    }
 
     /**
      * A published, compiled and copied meeting: item 5 with a 3-page "Delta Textiles" paper, item 6 with a "Liquidity
@@ -93,8 +81,7 @@ class BookSearchPrintIT : BookFixture() {
         }
 
         fun policy(members: MemberBookUse) {
-            policies.pinned[meeting.id] = MyBookPolicyResponse(members, 15)
-            pinned += meeting.id
+            bookPolicy(meeting, members)
         }
 
         /** Revision 2: item 6's paper replaced, planned, compiled and copied. */

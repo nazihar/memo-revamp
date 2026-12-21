@@ -3215,6 +3215,20 @@
         },
         "type" : "object"
       },
+      "BookPolicy" : {
+        "properties" : {
+          "idleMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "members" : {
+            "enum" : [ "READ_ONLY", "PRINT", "PRINT_AND_DOWNLOAD" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "idleMinutes", "members" ],
+        "type" : "object"
+      },
       "BookPrintRequest" : {
         "description" : "The pages of one's own current copy about to be printed (E03 design §3), recorded before they are drawn",
         "properties" : {
@@ -7272,6 +7286,9 @@
           "agenda" : {
             "$ref" : "#/components/schemas/AgendaPolicy"
           },
+          "book" : {
+            "$ref" : "#/components/schemas/BookPolicy"
+          },
           "defaultClassificationId" : {
             "format" : "uuid",
             "type" : [ "string", "null" ]
@@ -7329,6 +7346,9 @@
           },
           "agenda" : {
             "$ref" : "#/components/schemas/AgendaPolicy"
+          },
+          "book" : {
+            "$ref" : "#/components/schemas/BookPolicy"
           },
           "createdAt" : {
             "format" : "date-time",
@@ -7430,7 +7450,7 @@
             "$ref" : "#/components/schemas/VotingPolicy"
           }
         },
-        "required" : [ "actions", "agenda", "createdAt", "meetings", "memberAttributes", "minutes", "name", "number", "outcomes", "quorum", "revision", "state", "submissionPolicy", "termPolicy", "voting" ],
+        "required" : [ "actions", "agenda", "book", "createdAt", "meetings", "memberAttributes", "minutes", "name", "number", "outcomes", "quorum", "revision", "state", "submissionPolicy", "termPolicy", "voting" ],
         "type" : "object"
       },
       "FoundInView" : {

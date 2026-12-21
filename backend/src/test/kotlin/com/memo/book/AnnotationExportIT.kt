@@ -4,14 +4,12 @@ import com.memo.book.annotate.AnnotatedCopyJobs
 import com.memo.book.annotate.AnnotatedCopyRuns
 import com.memo.book.annotate.AnnotatedCopyScheduler
 import com.memo.book.annotate.AnnotationExport
-import com.memo.book.api.BookPolicies
-import com.memo.book.api.MemberBookUse
-import com.memo.book.api.MyBookPolicyResponse
 import com.memo.common.context.ActorContext
 import com.memo.common.ratelimit.RateLimit
 import com.memo.common.ratelimit.RateLimiter
 import com.memo.common.tenant.TenantContext
 import com.memo.files.Files
+import com.memo.forum.MemberBookUse
 import com.memo.jooq.tables.records.BookAnnotatedCopyRecord
 import com.memo.jooq.tables.records.BookCopyRecord
 import com.memo.jooq.tables.references.BOOK_ANNOTATED_COPY
@@ -55,8 +53,6 @@ import java.util.concurrent.TimeUnit
  */
 @ExtendWith(OutputCaptureExtension::class)
 class AnnotationExportIT : AnnotationFixture() {
-    @Autowired lateinit var policies: BookPolicies
-
     @Autowired lateinit var limiter: RateLimiter
 
     @Autowired lateinit var exportRuns: AnnotatedCopyRuns
@@ -65,18 +61,14 @@ class AnnotationExportIT : AnnotationFixture() {
 
     @Autowired lateinit var fileReads: Files
 
-    private val pinned = mutableListOf<UUID>()
-
     @AfterEach
     fun back() {
-        pinned.forEach { policies.pinned.remove(it) }
         exportRuns.export = AnnotationExport()
         exportScheduler.jobs = false
     }
 
     private fun Brc5.policy(members: MemberBookUse) {
-        policies.pinned[meeting.id] = MyBookPolicyResponse(members, 15)
-        pinned += meeting.id
+        bookPolicy(meeting, members)
     }
 
     private fun Brc5.start(
@@ -432,15 +424,10 @@ class AnnotationExportIT : AnnotationFixture() {
         exportScheduler.jobs = true
         assertThat(b.start(ofD3, d3)).hasStatus(HttpStatus.ACCEPTED)
         val id = exports(ofD3).single().id
-        // Test contexts share the scheduler table, the database and storage: any of them may take the run. The policy is
-        // pinned in this context only (BookPolicies, until E03 T2 stores it), so a run another context takes fails with
-        // DOWNLOAD_NOT_ALLOWED: either way the job ran in the tenant, as the system, and checked the rule again.
+        // Test contexts share the scheduler table, the database and storage: any of them may take the run. Since E03 T2 the
+        // policy is the pinned committee type version's, in the database, so whichever context runs it reads the same rule.
         await().atMost(Duration.ofMinutes(2)).pollInterval(Duration.ofMillis(200)).until { exports(ofD3).single().state != "PREPARING" }
-        val ran = exports(ofD3).single()
-        if (ran.state != "READY") {
-            assertThat(ran.state to ran.error).isEqualTo("FAILED" to "DOWNLOAD_NOT_ALLOWED")
-            return
-        }
+        assertThat(exports(ofD3).single().state).isEqualTo("READY")
         val purges =
             OwnerJdbc.connect { c ->
                 c.prepareStatement("select count(*) from system_scheduled_task where task_name = ? and task_instance = ?").use {

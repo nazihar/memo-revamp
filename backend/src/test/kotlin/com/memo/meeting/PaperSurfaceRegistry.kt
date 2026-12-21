@@ -38,8 +38,9 @@ package com.memo.meeting
  * list for one's own copy, the operations and the feed; both suites probe that nobody reads anyone else's, and that a late
  * declaration hides one's own marks on the item. E04 T3 added sharing: the recipients list, and notes shared with a reader,
  * which a declaration by the author or by the recipient ends at the next read. Phase 5 E05 T3 added the votes (VOTES: one
- * vote, a meeting's votes, the votes waiting for me and casting a ballot), preparing a vote on an item (recusal columns), and changing, opening, closing
- * and cancelling one and recording a ballot on a member's behalf (recusal columns on a vote planted on the item); its
+ * vote, a meeting's votes, the votes waiting for me and casting a ballot), preparing a vote on an item (recusal
+ * columns), and changing, opening, closing and cancelling one and recording a ballot on a member's behalf (recusal columns
+ * on a vote planted on the item); its
  * module is `com.memo.voting`. Phase 5 E05 T6 added sending out and withdrawing a circulation (officers); its page is the
  * MEETING surface, probed with a canary item by CirculationGuardsIT. Phase 5 E07 T2 added the live stream (LIVE: the topics a
  * meeting grants and the hints the recused item's changes become); its module is `com.memo.live`.

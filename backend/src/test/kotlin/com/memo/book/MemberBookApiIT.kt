@@ -458,8 +458,9 @@ class MemberBookApiIT : BookFixture() {
 
         /**
          * 21 measured in T3: the meeting module's 404 (5), the latest revision (6), the reader's view (5), the levels, and the
-         * book's own reads (5). The design's 6 counted the view as one statement (log/T03.md).
+         * book's own reads (5). The design's 6 counted the view as one statement (log/T03.md). T2's pinned policy adds 2: the
+         * meeting, and its committee's type version (one join).
          */
-        const val MAX_STATEMENTS = 21
+        const val MAX_STATEMENTS = 23
     }
 }

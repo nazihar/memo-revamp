@@ -24,7 +24,7 @@
 ## 1. Domain model
 
 ### 1.1 The choice
-`director_mode` (forum module): one row per person who has chosen. No row means `AUTO`.
+`forum_director_mode` (forum module; every table is named after its module, RlsMetaTest): one row per person who has chosen. No row means `AUTO`.
 
 | Column | Notes |
 |---|---|
@@ -34,14 +34,18 @@
 
 - **Invariants:** at most one row per person. Only the person writes their own row. The choice is never read for access (ADR-0082 §2).
 
-### 1.2 The rule (`DirectorModes.resolve(user)`)
-- **`available`:** the person holds a seat in office on at least one committee, in any role.
+### 1.2 The rule (`DirectorModes.resolve()`, for the signed-in user)
+- **`available`:** the person holds a seat in office on at least one committee, in any role: their own, their position's (held today), or one they are the alternate on.
 - **`byDefault`** (what `AUTO` gives): all four of these hold:
-  - a seat in office as CHAIR, VICE_CHAIR, MEMBER or an alternate;
-  - no SECRETARY seat in office;
+  - a seat in office as CHAIR, VICE_CHAIR or MEMBER, or the alternate on such a seat;
+  - no SECRETARY seat of their own in office;
   - no org position held today (`OrgDirectory.positionsOf`);
-  - no permission from any role (`Policy.grants()` for the user is empty, so no tenant administrator, org administrator or auditor).
+  - no permission from any role beyond the user role everyone holds implicitly (`Policy.grants()` is never empty: it always carries `directory.read` and `memo.create`), so no tenant administrator, org administrator or auditor.
 - **`on`:** `choice == ON`, or `choice == AUTO && byDefault`. `ON` without `available` resolves to off, because a person whose seats ended has nothing to show.
+- **As built (T2):**
+  - The rule is the pure `DirectorModeRule.resolve` in `forum/DirectorModes.kt`. It asks for the position and the grants only when the seats leave the answer open.
+  - `resolve()` takes no user id: `Policy` answers for the actor only, and only the person reads their own mode.
+  - The alternate on a secretary's, invitee's or observer's seat counts for `available` only. Standing invitees and observers may choose director mode but don't get it by default.
 
 ### 1.3 States
 ```mermaid
@@ -63,8 +67,8 @@ stateDiagram-v2
 ### 1.4 ERD
 ```mermaid
 erDiagram
-  user_account ||--o| director_mode : "chooses"
-  director_mode {
+  user_account ||--o| forum_director_mode : "chooses"
+  forum_director_mode {
     uuid tenant_id PK
     uuid user_id PK
     text choice "AUTO | ON | OFF"
@@ -74,8 +78,9 @@ erDiagram
 
 ## 2. Modules and events
 - **`forum`** (owner of the choice and the rule):
-  - `DirectorModes` (published API: `resolve(userId)`), `internal/DirectorModeStore`, `internal/DirectorModeController`;
-  - reads `OrgDirectory` (positions), `ForumDirectory` (seats), and authz's `Policy` (grants). `forum → authz` is a new module dependency; authz does not depend on forum, so there is no cycle. Modulith verify checks it.
+  - `DirectorModes` (published API: `resolve()` and `choose(choice)`, for the actor), `internal/DirectorModeStore`, `internal/DirectorModeController`;
+  - reads `OrgDirectory` (positions), the forum's own `forum_member` rows (seats, through `DirectorModeStore`, which also reads the alternate's), and `Policy` (grants).
+  - **As built (T2):** `Policy` lives in `com.memo.common.authz`, the open `common` module, which `forum` already uses. So there is **no new `forum → authz` dependency**, and the module metadata is unchanged.
 - **Events:** none published. The audit event goes through the outbox as usual.
 - **Web:**
   - `features/director/` holds the frame, the places and `useDirectorMode`;
@@ -86,7 +91,7 @@ erDiagram
 | Method and path | Body / response | Who | Errors |
 |---|---|---|---|
 | `GET /api/v1/me/director-mode` | `{choice: AUTO\|ON\|OFF, on, available, byDefault}`; `no-store` | signed in (self) | — |
-| `PUT /api/v1/me/director-mode` | `{choice}` → as GET | signed in (self); CSRF as every write | 422 `NOT_AVAILABLE` for `ON` without a seat in office; 422 `choice FORMAT` |
+| `PUT /api/v1/me/director-mode` | `{choice}` → as GET | signed in (self); CSRF as every write | 422 `choice NOT_AVAILABLE` for `ON` without a seat in office; 422 `choice INVALID` for a missing or unknown choice (the shared unreadable-body answer, which never echoes the value) |
 
 **Everything else is existing API, read by the new pages:**
 - `GET /me/meetings` (`from`): upcoming and recent meetings, with `rsvp`, `minutes` (what the viewer has to do), `agendaRevision`, `changesSinceSeen`;
@@ -110,6 +115,8 @@ No other endpoint changes. Screen tasks never change the contract. If T4's timin
 
 ### 4.2 Audit
 - `user.director_mode.changed`: `{from, to}`, the actor being the user. Not written when nothing changed.
+  - As built: object type `identity.user`, object id the user. `from` is in `before` and `to` in `after`.
+  - The write is one upsert that changes the row only when the choice differs, returning the replaced choice (PostgreSQL 18 `RETURNING old.choice`). So two identical PUTs at once audit once.
 - No read audits are added. The book's open audit (E02/E03) is unchanged.
 
 ### 4.3 RLS and migration
@@ -118,6 +125,7 @@ No other endpoint changes. Screen tasks never change the contract. If T4's timin
   - `CHECK (choice in ('AUTO','ON','OFF'))`.
 - This is an expand-only migration: no existing table changes.
 - Take `<n>` after the voting lane's `V10__voting_policy` and the book lane's `V11__book_policy` (check `git log --all` at build time); the lead renumbers at merge.
+  - As built (T2): `forum/V10__director_mode.sql`, the next after master's `V9`, as the lead asked. It collides with the voting lane's `V10__voting_policy` and is renumbered when the voting and book lanes merge.
 
 ## 5. Performance budgets
 | What | Budget | How |

@@ -32,6 +32,7 @@ import { MeetingBanner } from './page/MeetingBanner'
 import { pm, pmv, sm, smv } from './page/messages'
 import { useScheduleNotice } from './page/schedule-notice'
 import { MEETING_TABS, withTab, type MeetingTab } from './page/search'
+import { LiveStatus } from './live/LiveStatus'
 import { InvitationsPanel } from './replies/InvitationsPanel'
 import { rm } from './replies/messages'
 import { meetingName, whenLine } from './shared'
@@ -43,7 +44,8 @@ import { PageTitle } from '@/components/page/PageHeader'
  * `/meetings/$meetingId` (flow P, Phase 4 E03 T8; redesign E09 T5, design §4.2; the `Meeting` boards as redrawn on
  * 2026-12-17): the meeting page for everyone who may see it (the link notifications open), at the kit's sizes
  * (14 px text, 32 px buttons, as every page since 2026-12-17). From the top:
- * 1. "Back to {committee}", the meeting's number as the title with its status, and under it the committee, the date and
+ * 1. "Back to {committee}", the meeting's number as the title with its status (and, while it runs, "Live" or "Updates every 15
+ *    seconds", E07 T6), and under it the committee, the date and
  *    times on the meeting's clock (and the reader's own when it differs) and the place. Its actions on the right
  *    (`MeetingSteps`): for the secretaries the step that moves it on, "Agenda builder" and ⋯; for the people attending,
  *    "Join the meeting" and "Add to my calendar". On phones they are in a bar at the foot.
@@ -201,6 +203,7 @@ function Header({ meeting: m, actions }: { meeting: MeetingResponse; actions: Re
               {name}
             </PageTitle>
             <StatusBadge meeting={m} officer={m.relation === 'OFFICER'} />
+            {m.status === 'IN_PROGRESS' ? <LiveStatus meetingId={m.id} /> : null}
           </div>
           {/* Each part carries its dot in front; the dot that starts a line is clipped, so none dangles at a line's end. */}
           <p className="overflow-hidden text-base text-text-2 max-sm:text-sm">

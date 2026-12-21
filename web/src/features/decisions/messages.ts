@@ -201,6 +201,10 @@ export const dm = defineMessages({
     id: 'decisions.notes.closed',
     defaultMessage: 'Notes can no longer be changed: the minutes have left the draft.',
   },
+  notesUpdated: { id: 'decisions.notes.updated', defaultMessage: 'Updated by another secretary just now' },
+  notesNewer: { id: 'decisions.notes.newer', defaultMessage: 'Another secretary saved newer notes.' },
+  notesShowTheirs: { id: 'decisions.notes.showTheirs', defaultMessage: 'Show theirs' },
+  notesKeepMine: { id: 'decisions.notes.keepMine', defaultMessage: 'Keep mine' },
   // Consent
   decideConsent: { id: 'decisions.consent.decide', defaultMessage: 'Decide the consent items together' },
   decideConsentTitle: { id: 'decisions.consent.title', defaultMessage: 'Decide the consent items together' },
@@ -268,6 +272,8 @@ export const dmv = defineMessages<{
   correctTitle: { item: string }
   historyTitle: { item: string }
   saved: { time: string }
+  updatedBy: { name: string }
+  newerBy: { name: string }
   consentWill: { items: string; outcome: string; count: number }
   consentLifted: { items: string; count: number }
   consentDecided: { items: string; count: number }
@@ -363,6 +369,8 @@ export const dmv = defineMessages<{
   correctTitle: { id: 'decisions.correctTitle', defaultMessage: 'Correct the decision on {item}' },
   historyTitle: { id: 'decisions.historyTitle', defaultMessage: 'History of the decision on {item}' },
   saved: { id: 'decisions.notes.savedAt', defaultMessage: 'Saved at {time}' },
+  updatedBy: { id: 'decisions.notes.updatedBy', defaultMessage: 'Updated by {name} just now' },
+  newerBy: { id: 'decisions.notes.newerBy', defaultMessage: '{name} saved newer notes.' },
   consentWill: {
     id: 'decisions.consent.will',
     defaultMessage: '{count, plural, one {Item {items} will be {outcome}.} other {Items {items} will be {outcome}.}}',

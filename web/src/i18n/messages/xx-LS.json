@@ -22877,6 +22877,28 @@
       "value": "Not saved. It will be tried again as you type.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "decisions.notes.keepMine": [
+    {
+      "type": 0,
+      "value": "Keep mineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.notes.newer": [
+    {
+      "type": 0,
+      "value": "Another secretary saved newer notes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.notes.newerBy": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " saved newer notes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "decisions.notes.saved": [
     {
       "type": 0,
@@ -22903,10 +22925,36 @@
       "value": "Saving…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "decisions.notes.showTheirs": [
+    {
+      "type": 0,
+      "value": "Show theirsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "decisions.notes.unsaved": [
     {
       "type": 0,
       "value": "Not saved yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.notes.updated": [
+    {
+      "type": 0,
+      "value": "Updated by another secretary just nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.notes.updatedBy": [
+    {
+      "type": 0,
+      "value": "Updated by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " just nowSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisions.notesHint": [
@@ -46780,6 +46828,12 @@
       "value": "This person is not among the people this meeting is for.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingAttendance.problem.progressMoved": [
+    {
+      "type": 0,
+      "value": "Someone else moved the meeting to another item meanwhile. Your change was not made.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingAttendance.problem.stale": [
     {
       "type": 1,
@@ -48555,6 +48609,336 @@
     {
       "type": 0,
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.announce": [
+    {
+      "type": 0,
+      "value": "Now: item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.chairing": [
+    {
+      "type": 0,
+      "value": "You chair this meeting and are recorded as present, so you move the item in progress; so do the secretaries.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.chip": [
+    {
+      "type": 0,
+      "value": "Now: item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.follow": [
+    {
+      "type": 0,
+      "value": "Follow the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.followHint": [
+    {
+      "type": 0,
+      "value": "The page moves to the item in progress. It stops when you scroll or open a paper.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.goToIt": [
+    {
+      "type": 0,
+      "value": "Go to itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.make": [
+    {
+      "type": 0,
+      "value": "Make this the current itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.makeNamed": [
+    {
+      "type": 0,
+      "value": "Make item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": " the current itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.movedBy.chair": [
+    {
+      "type": 0,
+      "value": "Moved by the chair, "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.movedBy.name": [
+    {
+      "type": 0,
+      "value": "Moved by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.movedBy.viceChair": [
+    {
+      "type": 0,
+      "value": "Moved by the vice-chair, "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.movedBy.you": [
+    {
+      "type": 0,
+      "value": "Moved by you, "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.next": [
+    {
+      "type": 0,
+      "value": "Next itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.noneYet": [
+    {
+      "type": 0,
+      "value": "No item is in progress yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.now": [
+    {
+      "type": 0,
+      "value": "NowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.nowNumbered": [
+    {
+      "type": 0,
+      "value": "Now: item "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " — "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.nowTitle": [
+    {
+      "type": 0,
+      "value": "Now: "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.previous": [
+    {
+      "type": 0,
+      "value": "Previous itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.recused.line": [
+    {
+      "type": 0,
+      "value": "You will be asked to leave the room for this item. Its papers are not shown to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.recused.title": [
+    {
+      "type": 0,
+      "value": "This item is in progress now.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.refused.failed": [
+    {
+      "type": 0,
+      "value": "The item was not changed. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.refused.notPresenter": [
+    {
+      "type": 0,
+      "value": "Only the secretaries and the chair presiding move the meeting on.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.refused.wrongState": [
+    {
+      "type": 0,
+      "value": "The meeting is not in progress, so the item cannot be changed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.stale.chair": [
+    {
+      "type": 0,
+      "value": "The chair moved to item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.stale.line": [
+    {
+      "type": 0,
+      "value": "Your move was not made. The strip shows item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.stale.other": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " moved to item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.stale.secretary": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", the secretary, moved to item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.stale.viceChair": [
+    {
+      "type": 0,
+      "value": "The vice-chair moved to item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.status.live": [
+    {
+      "type": 0,
+      "value": "LiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.status.polling": [
+    {
+      "type": 0,
+      "value": "Updates every 15 secondsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.strip": [
+    {
+      "type": 0,
+      "value": "The item in progressSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingPage.membersOnly": [

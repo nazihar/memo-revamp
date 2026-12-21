@@ -254,6 +254,15 @@ erDiagram
 
 All of this is at 44 px targets and 17 px text, in English and Arabic (RTL). The axe checks cover the live region and the chip.
 
+**As built (T6, 2026-12-21; board B8):**
+- **Where:** `web/src/features/meetings/live/`. `LiveMeetingProvider` wraps the agenda column of a meeting IN_PROGRESS (not a circulation, not a reader, the latest revision, not a preview); the header shows `LiveStatus`.
+- **The presenter on the page** is `canManage`, or relation OFFICER with the viewer's own register line PRESENT. A vice-chair presiding while the chair is absent has relation MEMBER, so the page shows them the follower's view; the server still accepts their move (an additive `canPresent` would fix it; the contract is unchanged).
+- **L1:** the strip is sticky under the header; Previous and Next stay focusable when disabled; every item but the current one has "Make this the current item" (named "Make item 4 the current item"). On 409 the page refetches the register first, then shows "The chair moved to item 6." (`role="alert"`, the mover by role: chair, vice-chair, "Nasrin Akter, the secretary") and "Your move was not made". The presenter's own move reads "Moved by you, 10:42". The attendance tab's "Change the item" sends `If-Match` too.
+- **L2:** following is on unless a paper is open; a wheel, a touch move or a scroll key outside a field pauses it, as does opening a paper. A move scrolls the item to the top (smooth unless reduced motion; `scroll-mt-16` clears the header) and announces it politely; focus never moves. The chip sits at the bottom of the column (above the phone's tab bar); "Go to it" resumes, scrolls and focuses the item. The current item's card has `aria-current="step"`, a tint and the "Now" badge; the recused member's note shows on it.
+- **L3:** the notes editor stays in the Decisions tab's item panel (it opens on the item in progress; the side panel was not drawn). `meeting.notes` → `getItemNotes`. Newer notes with nothing unsaved are taken ("Updated by S. Ali just now"); with unsaved text, autosave stops and "S. Ali saved newer notes." offers Show theirs / Keep mine (saves with the new `seq`).
+- **L5:** "Live" only once the stream holds the meeting's topic; nothing while connecting; otherwise "Updates every 15 seconds", even while an open vote polls every 5 s.
+- **Measured (local):** a move reaches a follower's page in 0.5–0.7 s; a vote card shows 0.92–0.98 s after the open is answered (two reads after the hint).
+
 ## 10. Not in E07
 - **The book following the current item.** It waits for the book lane (L4).
 - Pushing content or counts.

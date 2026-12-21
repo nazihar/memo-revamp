@@ -29,6 +29,9 @@ import { DeclarationsProvider } from '@/features/meetings/declarations/Declarati
 import { DeclarationsPanel } from '@/features/meetings/declarations/DeclarationsPanel'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { usePhone } from '@/lib/use-media-query'
+import { FollowChip, FollowSwitch } from '../live/Follow'
+import { LiveMeetingProvider } from '../live/LiveMeeting'
+import { PresenterStrip } from '../live/PresenterStrip'
 import { AgendaView } from './AgendaView'
 import { lm } from './layout-messages'
 import { AboutMeeting, AgendaRevisions, FromThisMeeting, MeetingGuests } from './MeetingAside'
@@ -106,7 +109,8 @@ function refusal(intl: IntlShape, problem: unknown): string {
  * on its items declaring an interest (E04 T6, flow S) for everyone in the audience and the officers once the agenda is
  * published; a `forum.read` holder outside the audience declares nothing. The `Meeting` board's look (redesign E09
  * T5): the kit's sizes, 32 px buttons (44 px on phones); a refused consent request or withdrawal is said under its item,
- * never in a toast.
+ * never in a toast. While the meeting is in progress (E07 T6, board B8), the live mode wraps the column: the presenter
+ * strip for the secretaries and the presiding chair, "Follow the meeting" and the "Now" chip for everyone else.
  */
 export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; below?: ReactNode }) {
   const { id: meetingId, forumId, relation } = meeting
@@ -408,16 +412,40 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
       ) : null}
     </section>
   )
+  // The live meeting (E07 T6, board B8): while it runs, on the latest revision, for its audience and officers.
+  const liveOn =
+    meeting.status === 'IN_PROGRESS' &&
+    meeting.kind !== 'CIRCULATION' &&
+    relation !== 'READER' &&
+    latest &&
+    revision != null &&
+    !data.preview
+  const column = (
+    <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
+      {phone ? <DeclarationsPanel /> : null}
+      {liveOn ? (
+        <>
+          <PresenterStrip />
+          <FollowSwitch />
+        </>
+      ) : null}
+      {agendaPart}
+      {below}
+      {liveOn ? <FollowChip /> : null}
+    </div>
+  )
   return (
     <DeclarationsProvider agenda={data} enabled={relation !== 'READER' && revision != null && !data.preview}>
       <DecisionsProvider agenda={latest ? data : undefined}>
         <VotesProvider meeting={meeting}>
           <div className="flex flex-wrap items-start gap-6">
-            <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
-              {phone ? <DeclarationsPanel /> : null}
-              {agendaPart}
-              {below}
-            </div>
+            {liveOn ? (
+              <LiveMeetingProvider meeting={meeting} agenda={data} paperOpen={search.paper !== undefined}>
+                {column}
+              </LiveMeetingProvider>
+            ) : (
+              column
+            )}
             <aside
               aria-label={intl.formatMessage(lm.asideLabel)}
               className="flex max-w-[360px] min-w-0 flex-[1_1_300px] flex-col gap-4 max-sm:max-w-none print:hidden"

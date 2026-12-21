@@ -34,6 +34,8 @@ data class ForumTypePolicy(
     val actions: ActionsPolicy,
     /** Pass rules and the rest of voting (ADR-0076): a vote copies its rule from the version its meeting pinned. */
     val voting: VotingPolicy = VotingPolicy(),
+    /** Review rooms (Phase 5 E09): the longest stay, the deadline reminder and step-up to sign off. */
+    val rooms: RoomPolicy = RoomPolicy(),
     /** How long the meeting records of the type are kept (ADR-0056): the minutes' record is locked that long (E06 T7). */
     val retention: ForumRetention? = null,
 )
@@ -107,6 +109,7 @@ class ForumPolicies(
             agenda = settings.agenda,
             actions = settings.actions,
             voting = settings.voting,
+            rooms = settings.rooms,
             retention = settings.retention,
         )
 }

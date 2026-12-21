@@ -154,8 +154,8 @@ class MeetingSweepStore(
             .execute()
     }
 
-    /** Not a circulation (Phase 5 E05): no paper deadline, no "not marked as held", no reply or meeting reminders. */
-    private fun meetingsOnly(): Condition = MEETING.KIND.ne(MeetingKind.CIRCULATION.name)
+    /** Not a circulation (Phase 5 E05) nor a room (E09): no paper deadline, no "not marked as held", no reply or meeting reminders. */
+    private fun meetingsOnly(): Condition = MEETING.KIND.`in`(MeetingKind.SITTING)
 
     /** The meeting has no published revision: no agenda yet, or a draft never published. */
     private fun unpublished(): Condition =
@@ -200,6 +200,7 @@ class MeetingSweep(
     private val audit: AuditLog,
     private val clock: Clock,
     private val steps: ObjectProvider<MeetingSweepStep>,
+    private val rooms: ObjectProvider<RoomLifecycle>,
 ) {
     /**
      * Sends what is due in the current tenant; how many meetings had reminders sent. First schedules again any meeting
@@ -208,7 +209,9 @@ class MeetingSweep(
     fun sweep(): Int {
         invitations.rescheduleOverdue()
         val now = clock.instant()
-        val own = agendaDue() + notHeld() + meetingReminders.due(now) + reminders.due(now)
+        // Review rooms whose close timer was missed (Phase 5 E09) close first: they then send no reminder.
+        val closed = rooms.getIfAvailable()?.closeOverdue() ?: 0
+        val own = closed + agendaDue() + notHeld() + meetingReminders.due(now) + reminders.due(now)
         // Other modules' parts (E06: the minutes' deadlines and reminders), after the meeting's own.
         return own + steps.orderedStream().toList().sumOf { it.sweep(now) }
     }

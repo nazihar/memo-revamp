@@ -83,6 +83,7 @@ import com.memo.jooq.tables.MeetingRevisionItem
 import com.memo.jooq.tables.MeetingRevisionNotice
 import com.memo.jooq.tables.MeetingRevisionPaper
 import com.memo.jooq.tables.MeetingRevisionSection
+import com.memo.jooq.tables.MeetingRoomInvitee
 import com.memo.jooq.tables.MeetingRsvp
 import com.memo.jooq.tables.MeetingRsvpEvent
 import com.memo.jooq.tables.MeetingSection
@@ -141,6 +142,8 @@ import com.memo.jooq.tables.OrgLegalEntity
 import com.memo.jooq.tables.OrgPosition
 import com.memo.jooq.tables.OrgReportingLine
 import com.memo.jooq.tables.OrgUnit
+import com.memo.jooq.tables.RoomReminder
+import com.memo.jooq.tables.RoomSignoff
 import com.memo.jooq.tables.SearchDecisionStats
 import com.memo.jooq.tables.SearchDecisionUnindexed
 import com.memo.jooq.tables.SearchFind
@@ -611,6 +614,11 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
     val MEETING_REVISION_SECTION: MeetingRevisionSection get() = MeetingRevisionSection.MEETING_REVISION_SECTION
 
     /**
+     * The table <code>memo.meeting_room_invitee</code>.
+     */
+    val MEETING_ROOM_INVITEE: MeetingRoomInvitee get() = MeetingRoomInvitee.MEETING_ROOM_INVITEE
+
+    /**
      * The table <code>memo.meeting_rsvp</code>.
      */
     val MEETING_RSVP: MeetingRsvp get() = MeetingRsvp.MEETING_RSVP
@@ -904,6 +912,16 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.org_unit</code>.
      */
     val ORG_UNIT: OrgUnit get() = OrgUnit.ORG_UNIT
+
+    /**
+     * The table <code>memo.room_reminder</code>.
+     */
+    val ROOM_REMINDER: RoomReminder get() = RoomReminder.ROOM_REMINDER
+
+    /**
+     * The table <code>memo.room_signoff</code>.
+     */
+    val ROOM_SIGNOFF: RoomSignoff get() = RoomSignoff.ROOM_SIGNOFF
 
     /**
      * The table <code>memo.search_decision_stats</code>.
@@ -1766,6 +1784,7 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         MeetingRevisionNotice.MEETING_REVISION_NOTICE,
         MeetingRevisionPaper.MEETING_REVISION_PAPER,
         MeetingRevisionSection.MEETING_REVISION_SECTION,
+        MeetingRoomInvitee.MEETING_ROOM_INVITEE,
         MeetingRsvp.MEETING_RSVP,
         MeetingRsvpEvent.MEETING_RSVP_EVENT,
         MeetingSection.MEETING_SECTION,
@@ -1825,6 +1844,8 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         OrgPosition.ORG_POSITION,
         OrgReportingLine.ORG_REPORTING_LINE,
         OrgUnit.ORG_UNIT,
+        RoomReminder.ROOM_REMINDER,
+        RoomSignoff.ROOM_SIGNOFF,
         SearchDecisionStats.SEARCH_DECISION_STATS,
         SearchDecisionUnindexed.SEARCH_DECISION_UNINDEXED,
         SearchFind.SEARCH_FIND,

@@ -7,6 +7,7 @@ import com.memo.forum.AgendaLimits
 import com.memo.forum.StandingKind
 import com.memo.forum.SubmissionPurpose
 import com.memo.meeting.ItemVotes
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.NoItemVotes
 import com.memo.memo.MemoPapers
@@ -172,6 +173,7 @@ class AgendaItems(
                     .takeIf { standing != null && edit.rows.items.any { it.standingKind == standing } },
                 minutesProblem(input.minutes, parent != null),
                 AgendaRules.capProblem(edit.rows.sections.size, edit.rows.items.size + 1),
+                roomProblem(edit, input.kind),
             ),
         )
         val row =
@@ -320,3 +322,29 @@ class AgendaMoves(
             "minutes" to item.minutes,
         )
 }
+
+/** A review room's matters (Phase 5 E09): papers to review, never standing items or breaks, at most [ROOM_MAX_ITEMS]. */
+internal fun roomProblem(
+    edit: AgendaEdit,
+    kind: ItemKind,
+): FieldProblem? =
+    when {
+        edit.meeting.kind != MeetingKind.REVIEW -> {
+            null
+        }
+
+        kind == ItemKind.STANDING || kind == ItemKind.BREAK -> {
+            FieldProblem("kind", "REVIEW_ROOM", "A review room holds matters to review: no standing items or breaks.")
+        }
+
+        edit.rows.items.size + 1 > ROOM_MAX_ITEMS -> {
+            FieldProblem("items", "TOO_MANY", "A review room holds at most $ROOM_MAX_ITEMS matters.")
+        }
+
+        else -> {
+            null
+        }
+    }
+
+/** The most matters a review room holds (design E09 §1.1). */
+const val ROOM_MAX_ITEMS = 20

@@ -14,7 +14,8 @@ import java.util.UUID
 
 /**
  * Every allowed and forbidden transition of the meeting state machine (design E03 §1.1, test plan T1), and the
- * circulation's (Phase 5 E05 T6): its own actions on a circulation only, a meeting's on a meeting only.
+ * circulation's (Phase 5 E05 T6) and the review room's (Phase 5 E09 T3): their own actions on their own kind only, a
+ * meeting's on a meeting only.
  */
 class MeetingStateTest {
     private val allowed: Map<Pair<MeetingAction, MeetingStatus>, MeetingStatus> =
@@ -37,6 +38,12 @@ class MeetingStateTest {
             (MeetingAction.CIRCULATE to MeetingStatus.DRAFT) to MeetingStatus.SCHEDULED,
             (MeetingAction.END_CIRCULATION to MeetingStatus.SCHEDULED) to MeetingStatus.HELD,
             (MeetingAction.CLOSE_CIRCULATION to MeetingStatus.HELD) to MeetingStatus.CLOSED,
+            // Phase 5 E09 T3: a review room opens, is extended, closes; invitees change while it is a draft or open.
+            (MeetingAction.OPEN_ROOM to MeetingStatus.DRAFT) to MeetingStatus.SCHEDULED,
+            (MeetingAction.EXTEND_ROOM to MeetingStatus.SCHEDULED) to MeetingStatus.SCHEDULED,
+            (MeetingAction.CLOSE_ROOM to MeetingStatus.SCHEDULED) to MeetingStatus.CLOSED,
+            (MeetingAction.INVITE to MeetingStatus.DRAFT) to MeetingStatus.DRAFT,
+            (MeetingAction.INVITE to MeetingStatus.SCHEDULED) to MeetingStatus.SCHEDULED,
         )
 
     @Test
@@ -89,7 +96,7 @@ class MeetingStateTest {
         assertThat(MeetingAction.CANCEL.next(meeting)).isEqualTo(MeetingStatus.CANCELLED)
 
         val circulations = setOf(MeetingAction.CIRCULATE, MeetingAction.END_CIRCULATION, MeetingAction.CLOSE_CIRCULATION)
-        MeetingAction.entries.filter { it != MeetingAction.CANCEL }.forEach { action ->
+        MeetingAction.entries.filter { it.scope == ActionScope.MEETING || it.scope == ActionScope.CIRCULATION }.forEach { action ->
             val (refused, code) = if (action in circulations) meeting to "NOT_CIRCULATION" else circulation to "CIRCULATION"
             MeetingStatus.entries.forEach { status ->
                 assertThatThrownBy { action.next(refused.copy(status = status)) }
@@ -103,6 +110,44 @@ class MeetingStateTest {
         assertThatThrownBy { circulation.requireMeeting("replies") }
             .isInstanceOfSatisfying(RefusedException::class.java) { assertThat(it.reason).isEqualTo("CIRCULATION") }
         meeting.requireMeeting("replies")
+    }
+
+    @Test
+    fun `a review room takes only its own actions and the withdrawal, and its actions refuse every other kind`() {
+        val room = row(MeetingKind.REVIEW)
+        assertThat(MeetingAction.OPEN_ROOM.next(room)).isEqualTo(MeetingStatus.SCHEDULED)
+        assertThat(MeetingAction.CANCEL.next(room)).isEqualTo(MeetingStatus.CANCELLED)
+        assertThat(MeetingAction.CLOSE_ROOM.next(room.copy(status = MeetingStatus.SCHEDULED))).isEqualTo(MeetingStatus.CLOSED)
+        val own = MeetingAction.entries.filter { it.scope == ActionScope.ROOM }
+        assertThat(own).containsExactlyInAnyOrder(
+            MeetingAction.OPEN_ROOM,
+            MeetingAction.EXTEND_ROOM,
+            MeetingAction.CLOSE_ROOM,
+            MeetingAction.INVITE,
+        )
+        MeetingAction.entries.filter { it.scope == ActionScope.MEETING }.forEach { action ->
+            MeetingStatus.entries.forEach { status ->
+                assertThatThrownBy { action.next(room.copy(status = status)) }
+                    .describedAs("$action on a room $status")
+                    .isInstanceOfSatisfying(RefusedException::class.java) { assertThat(it.reason).isEqualTo("REVIEW_ROOM") }
+            }
+        }
+        listOf(MeetingKind.ORDINARY, MeetingKind.SPECIAL, MeetingKind.CIRCULATION).forEach { kind ->
+            own.forEach { action ->
+                assertThatThrownBy { action.next(row(kind)) }
+                    .describedAs("$action on a $kind")
+                    .isInstanceOfSatisfying(RefusedException::class.java) { assertThat(it.reason).isEqualTo("NOT_REVIEW_ROOM") }
+            }
+        }
+        // Closed or withdrawn, nothing moves it again: reopening included.
+        listOf(MeetingStatus.CLOSED, MeetingStatus.CANCELLED).forEach { status ->
+            (own + MeetingAction.CANCEL).forEach { action ->
+                assertThatThrownBy { action.next(room.copy(status = status)) }
+                    .isInstanceOfSatisfying(RefusedException::class.java) { assertThat(it.reason).isEqualTo("WRONG_STATE") }
+            }
+        }
+        assertThatThrownBy { room.requireMeeting("replies") }
+            .isInstanceOfSatisfying(RefusedException::class.java) { assertThat(it.reason).isEqualTo("REVIEW_ROOM") }
     }
 
     private fun row(kind: MeetingKind) =

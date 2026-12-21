@@ -50865,6 +50865,12 @@
       "value": "OrdinarySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetings.kind.review": [
+    {
+      "type": 0,
+      "value": "Review roomSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetings.kind.special": [
     {
       "type": 0,

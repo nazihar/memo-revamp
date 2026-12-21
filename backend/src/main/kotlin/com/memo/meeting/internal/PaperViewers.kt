@@ -4,6 +4,7 @@ import com.memo.common.authz.Clearances
 import com.memo.common.authz.Policy
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumRole
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.PaperViewer
 import com.memo.org.OrgDirectory
@@ -86,18 +87,34 @@ class PaperViewers(
         reader: Boolean,
         rows: List<AudienceRow>,
     ): PaperViewer {
+        val cleared =
+            access
+                .levels()
+                .filter { it.rank <= rank }
+                .map { it.id }
+                .toSet()
+        if (meeting.kind == MeetingKind.REVIEW) {
+            // A review room (E09 design §2): an invitee reads as a member (never members-only), and only while it is open.
+            return PaperViewer(
+                userId = userId,
+                officer = officer,
+                cleared = cleared,
+                member = rows.any { it.source == AudienceSource.INVITEE },
+                membersOnly = false,
+                guest = false,
+                attendee = false,
+                reader = false,
+                open = meeting.status == MeetingStatus.SCHEDULED,
+                guestsRead = false,
+            )
+        }
         val today = org.today()
         // An alternate standing in reads what the member reads (design E05 §1.5): their row carries the member's seat.
         val members = rows.filter { it.source in SEATED && inOffice(it.until, today) }
         return PaperViewer(
             userId = userId,
             officer = officer,
-            cleared =
-                access
-                    .levels()
-                    .filter { it.rank <= rank }
-                    .map { it.id }
-                    .toSet(),
+            cleared = cleared,
             member = members.isNotEmpty(),
             membersOnly = members.any { it.membersOnly },
             guest = rows.any { it.source == AudienceSource.GUEST },

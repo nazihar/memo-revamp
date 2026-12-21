@@ -83,6 +83,10 @@ enum class RateLimit(
     // Checks of a signed document's signatures by one person (Phase 5 E06 design §3, threat model D1): each runs DSS over the
     // whole document on the job pool.
     SIGNATURE_CHECK_PER_USER(10, Duration.ofMinutes(1)),
+
+    // Sign-offs in review rooms by one person (Phase 5 E09 design §3, threat model D1): an invitee working through a room's
+    // matters stays far below it.
+    ROOM_SIGNOFF_PER_USER(30, Duration.ofMinutes(1)),
     ;
 
     internal val configuration: BucketConfiguration by lazy {

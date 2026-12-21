@@ -12,6 +12,7 @@ import com.memo.forum.MemberAttribute
 import com.memo.forum.MinutesPolicy
 import com.memo.forum.Outcome
 import com.memo.forum.QuorumRule
+import com.memo.forum.RoomPolicy
 import com.memo.forum.SubmissionPolicy
 import com.memo.forum.TermPolicy
 import com.memo.forum.VotingPolicy
@@ -48,6 +49,8 @@ data class ForumTypeSettings(
     val actions: ActionsPolicy = ActionsPolicy(),
     /** Pass rules, circulations, written consent, step-up, on-behalf and the secret ballot (Phase 5 E05, ADR-0076). */
     val voting: VotingPolicy = VotingPolicy(),
+    /** Review rooms: the longest stay, the deadline reminder and step-up to sign off (Phase 5 E09, ADR-0083). */
+    val rooms: RoomPolicy = RoomPolicy(),
 )
 
 /** A forum type's identity. */

@@ -67,7 +67,7 @@ class ReplyReads(
         val rows = if (user == null || meetings.isEmpty()) emptyMap() else audience.rowsOf(meetings.map { it.id }, user)
         val answers = if (user == null) emptyMap() else store.mine(rows.keys, user)
         return meetings
-            .filter { it.kind != MeetingKind.CIRCULATION }
+            .filter { it.kind.sits }
             .mapNotNull { meeting ->
                 RsvpRules.capacity(rows[meeting.id].orEmpty())?.let { capacity ->
                     val answer = answers[meeting.id]

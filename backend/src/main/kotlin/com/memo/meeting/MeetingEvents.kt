@@ -27,6 +27,18 @@ enum class MeetingChange {
 
     /** A circulation's decisions were numbered, released and made final: HELD → CLOSED (it has no minutes). */
     CLOSED,
+
+    /** A review room opened (Phase 5 E09): DRAFT → SCHEDULED, revision 1 published and numbered ("MCC R1/2026"). */
+    ROOM_OPENED,
+
+    /** A review room's closing time moved later. */
+    ROOM_EXTENDED,
+
+    /** A review room closed, by hand or at its deadline ([RoomClosed] says which): SCHEDULED → CLOSED; sign-offs freeze. */
+    ROOM_CLOSED,
+
+    /** A review room's invitees changed ([RoomInviteesChanged] names them). */
+    INVITEES,
 }
 
 /**
@@ -85,4 +97,22 @@ data class ItemProgressed(
     val meetingId: UUID,
     val itemId: UUID,
     val seq: Int,
+) : TenantScopedEvent
+
+/**
+ * A review room's invitees changed (Phase 5 E09, design §2), in the changing transaction: [added] and [removed] user ids.
+ * The room module tells a person invited to an open room; the book plans their copy on [MeetingChange.INVITEES].
+ */
+data class RoomInviteesChanged(
+    override val tenantId: UUID,
+    val meetingId: UUID,
+    val added: List<UUID>,
+    val removed: List<UUID>,
+) : TenantScopedEvent
+
+/** A review room closed (Phase 5 E09), in the closing transaction: [byDeadline] when its time ran out, else by hand. */
+data class RoomClosed(
+    override val tenantId: UUID,
+    val meetingId: UUID,
+    val byDeadline: Boolean,
 ) : TenantScopedEvent

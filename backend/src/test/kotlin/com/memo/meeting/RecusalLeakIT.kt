@@ -709,6 +709,20 @@ class RecusalLeakIT : RecusalVotesFixture() {
                 { p ->
                     send(HttpMethod.POST, "${base(p)}/withdraw", secretary, """{"reason":"Superseded"}""", versioned(meetingVersion(p)))
                 },
+            // Running a review room (Phase 5 E09 T2, T3): on this meeting, 409 `NOT_REVIEW_ROOM`, naming nothing.
+            "POST /api/v1/meetings/{meetingId}/open-room" to
+                { p -> send(HttpMethod.POST, "${base(p)}/open-room", secretary, "{}", versioned(meetingVersion(p))) },
+            "POST /api/v1/meetings/{meetingId}/extend-room" to { p ->
+                val body = """{"closesAt":"${day(9)}T17:00:00"}"""
+                send(HttpMethod.POST, "${base(p)}/extend-room", secretary, body, versioned(meetingVersion(p)))
+            },
+            "POST /api/v1/meetings/{meetingId}/close-room" to
+                { p -> send(HttpMethod.POST, "${base(p)}/close-room", secretary, "{}", versioned(meetingVersion(p))) },
+            "GET /api/v1/meetings/{meetingId}/invitees" to { p -> read("${base(p)}/invitees", secretary.session) },
+            "POST /api/v1/meetings/{meetingId}/invitees" to
+                { p -> send(HttpMethod.POST, "${base(p)}/invitees", secretary, """{"userIds":["${d1.id}"]}""") },
+            "DELETE /api/v1/meetings/{meetingId}/invitees/{userId}" to
+                { p -> send(HttpMethod.DELETE, "${base(p)}/invitees/${d1.id}", secretary) },
             "POST /api/v1/meetings/{meetingId}/end" to
                 { p -> send(HttpMethod.POST, "${base(p)}/end", secretary, "{}", versioned(meetingVersion(p))) },
             "POST /api/v1/meetings/{meetingId}/cancel" to

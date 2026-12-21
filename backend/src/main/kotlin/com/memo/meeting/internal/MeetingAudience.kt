@@ -3,6 +3,7 @@ package com.memo.meeting.internal
 import com.memo.forum.ForumChanged
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumRole
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.internal.invite.MeetingInvitations
 import com.memo.meeting.internal.rsvp.Alternates
 import org.springframework.context.event.EventListener
@@ -25,8 +26,10 @@ class MeetingAudience(
     private val directory: ForumDirectory,
     private val invitations: MeetingInvitations,
     private val alternates: Alternates,
+    private val invitees: RoomInviteeStore,
 ) {
     fun recompute(meeting: MeetingRow) {
+        if (meeting.kind == MeetingKind.REVIEW) return room(meeting)
         val roster = directory.membersOn(meeting.forumId, meeting.date)
         val members =
             roster
@@ -51,6 +54,20 @@ class MeetingAudience(
         if (invited(members + guests) != before) invitations.audienceChanged(meeting)
         // An alternate stands in only while their member holds the seat and they hold none (design E05 §1.5).
         alternates.reconcile(meeting, roster)
+    }
+
+    /**
+     * A review room's audience is its invitees, never the roster (Phase 5 E09, design §1.2 invariant 1): no member, guest
+     * or alternate rows, no invitation.
+     */
+    private fun room(meeting: MeetingRow) {
+        val invited =
+            invitees.current(meeting.id).map {
+                AudienceRow(meeting.id, it.userId, AudienceSource.INVITEE, membersOnly = false, until = null)
+            }
+        store.replace(meeting.id, AudienceSource.MEMBER, emptyList())
+        store.replace(meeting.id, AudienceSource.GUEST, emptyList())
+        store.replace(meeting.id, AudienceSource.INVITEE, invited)
     }
 
     /** The people an invitation goes to, by source (design E05 §1.1): members and guests. */

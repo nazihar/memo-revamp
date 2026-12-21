@@ -280,6 +280,20 @@ enum class NotificationKind(
     // only), `committee`, `date` (the meeting's), `organisation`, `link`; never a title or the document's label.
     SIGNATURE_REQUESTED(NotificationCategory.WORKFLOW, MailTemplate.SIGNATURE_REQUESTED),
     SIGNATURE_COMPLETED(NotificationCategory.WORKFLOW, null),
+
+    // Review rooms (Phase 5 E09, design E09 §3.3), by email too. A room opened (to its invitees, and to one invited while it
+    // is open), its closing time moved later, it was withdrawn after it opened, a reminder to those with a matter pending
+    // (before it closes, or when its secretary asks): parameters `committee`, `room` (its number, `MCC R1/2026`), `closes`
+    // (on its clock, `2026-12-24 17:00 Asia/Dhaka`), `closesAt` (ISO instant), `organisation`, `link`. Someone signed off
+    // (to the secretaries not recused from the matter, never the signer): also `person` (their name), and in the app `item`
+    // (its number) and `choice`. It closed (to the secretaries): also `approve`, `comment`, `decline`, `pending` (counts).
+    // Never a title, a paper, a comment or the reason.
+    MEETING_ROOM_OPENED(NotificationCategory.WORKFLOW, MailTemplate.ROOM_OPENED),
+    MEETING_ROOM_EXTENDED(NotificationCategory.WORKFLOW, MailTemplate.ROOM_EXTENDED),
+    MEETING_ROOM_WITHDRAWN(NotificationCategory.WORKFLOW, MailTemplate.ROOM_WITHDRAWN),
+    MEETING_ROOM_REMINDER(NotificationCategory.WORKFLOW, MailTemplate.ROOM_REMINDER),
+    MEETING_ROOM_SIGNED_OFF(NotificationCategory.WORKFLOW, MailTemplate.ROOM_SIGNED_OFF),
+    MEETING_ROOM_CLOSED(NotificationCategory.WORKFLOW, MailTemplate.ROOM_CLOSED),
 }
 
 /** Who receives a notification; the producer already holds the user, so `notification` never looks people up. */

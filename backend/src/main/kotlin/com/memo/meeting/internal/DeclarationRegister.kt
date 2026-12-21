@@ -119,7 +119,7 @@ class DeclarationReviewStates(
         val rows = audience.audience(meeting.id)
         val members =
             rows
-                .filter { row -> row.source == AudienceSource.MEMBER && row.until?.isBefore(today) != true }
+                .filter { row -> row.source in COUNTED && row.until?.isBefore(today) != true }
                 .map { it.userId }
                 .toSet()
         val officers =
@@ -164,6 +164,9 @@ class DeclarationReviewStates(
 
     private companion object {
         val OFFICER_SEATS = setOf(ForumRole.SECRETARY, ForumRole.CHAIR, ForumRole.VICE_CHAIR)
+
+        /** The audience rows counted besides the officers: the members, and a review room's invitees (E09). */
+        val COUNTED = setOf(AudienceSource.MEMBER, AudienceSource.INVITEE)
 
         /** People judged in one statement (a `UNION ALL` of their conditions). */
         const val VIEWERS_PER_QUERY = 50

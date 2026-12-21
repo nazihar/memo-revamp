@@ -227,10 +227,17 @@ class MeetingLifecycle(
         requireNoProblems(listOfNotNull(problem))
         // Its submissions go back to the tray: their rows are locked before the meeting's and the agenda's (design E03 §1.8).
         placements.lockOn(before.id)
-        // A circulation is withdrawn (Phase 5 E05): its votes are cancelled by the voting module on the change.
-        val action = if (before.kind == MeetingKind.CIRCULATION) "circulation.withdrawn" else "meeting.cancelled"
+        // A circulation is withdrawn (Phase 5 E05): its votes are cancelled by the voting module on the change. A review room is
+        // withdrawn (E09): the room module tells its invitees on the change.
+        val action =
+            when (before.kind) {
+                MeetingKind.CIRCULATION -> "circulation.withdrawn"
+                MeetingKind.REVIEW -> "room.withdrawn"
+                else -> "meeting.cancelled"
+            }
         val saved = save(action, before, before.copy(status = status, statusReason = text), version)
         placing.released(saved)
+        if (before.kind == MeetingKind.REVIEW) return saved
         if (before.status == MeetingStatus.SCHEDULED && before.kind != MeetingKind.CIRCULATION) {
             // Those who hold the event are told by the reconciler, with the CANCEL file (design E05 §1.1).
             val invited = invitations.cancelled(saved)
@@ -277,6 +284,7 @@ class MeetingLifecycle(
                 "meeting.ended" to MeetingChange.ENDED,
                 "meeting.cancelled" to MeetingChange.CANCELLED,
                 "circulation.withdrawn" to MeetingChange.CANCELLED,
+                "room.withdrawn" to MeetingChange.CANCELLED,
                 "meeting.minutes_approved" to MeetingChange.MINUTES_APPROVED,
             )
 
@@ -294,7 +302,9 @@ class MeetingLifecycle(
                 "joinUrl" to meeting.joinUrl,
                 "classificationId" to meeting.classificationId.toString(),
                 "status" to meeting.status.name,
-                "statusReason" to meeting.statusReason,
+                // A room's withdrawal reason is kept out of the audit's details (design E09 §3.2): its SHA-256 only.
+                "statusReason" to
+                    if (meeting.kind == MeetingKind.REVIEW) meeting.statusReason?.let(DeclarationRules::sha256) else meeting.statusReason,
                 "form" to meeting.form?.name,
             )
     }

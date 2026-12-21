@@ -84,6 +84,7 @@ import com.memo.jooq.tables.MeetingRevisionItem
 import com.memo.jooq.tables.MeetingRevisionNotice
 import com.memo.jooq.tables.MeetingRevisionPaper
 import com.memo.jooq.tables.MeetingRevisionSection
+import com.memo.jooq.tables.MeetingRoomInvitee
 import com.memo.jooq.tables.MeetingRsvp
 import com.memo.jooq.tables.MeetingRsvpEvent
 import com.memo.jooq.tables.MeetingSection
@@ -143,6 +144,8 @@ import com.memo.jooq.tables.OrgLegalEntity
 import com.memo.jooq.tables.OrgPosition
 import com.memo.jooq.tables.OrgReportingLine
 import com.memo.jooq.tables.OrgUnit
+import com.memo.jooq.tables.RoomReminder
+import com.memo.jooq.tables.RoomSignoff
 import com.memo.jooq.tables.SearchDecisionStats
 import com.memo.jooq.tables.SearchDecisionUnindexed
 import com.memo.jooq.tables.SearchFind
@@ -594,6 +597,11 @@ val MEETING_REVISION_PAPER: MeetingRevisionPaper = MeetingRevisionPaper.MEETING_
 val MEETING_REVISION_SECTION: MeetingRevisionSection = MeetingRevisionSection.MEETING_REVISION_SECTION
 
 /**
+ * The table <code>memo.meeting_room_invitee</code>.
+ */
+val MEETING_ROOM_INVITEE: MeetingRoomInvitee = MeetingRoomInvitee.MEETING_ROOM_INVITEE
+
+/**
  * The table <code>memo.meeting_rsvp</code>.
  */
 val MEETING_RSVP: MeetingRsvp = MeetingRsvp.MEETING_RSVP
@@ -887,6 +895,16 @@ val ORG_REPORTING_LINE: OrgReportingLine = OrgReportingLine.ORG_REPORTING_LINE
  * The table <code>memo.org_unit</code>.
  */
 val ORG_UNIT: OrgUnit = OrgUnit.ORG_UNIT
+
+/**
+ * The table <code>memo.room_reminder</code>.
+ */
+val ROOM_REMINDER: RoomReminder = RoomReminder.ROOM_REMINDER
+
+/**
+ * The table <code>memo.room_signoff</code>.
+ */
+val ROOM_SIGNOFF: RoomSignoff = RoomSignoff.ROOM_SIGNOFF
 
 /**
  * The table <code>memo.search_decision_stats</code>.

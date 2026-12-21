@@ -33,7 +33,10 @@ package com.memo.meeting
  * and cancelling one and recording a ballot on a member's behalf (recusal columns on a vote planted on the item); its
  * module is `com.memo.voting`. Phase 5 E05 T6 added sending out and withdrawing a circulation (officers); its page is the
  * MEETING surface, probed with a canary item by CirculationGuardsIT. Phase 5 E07 T2 added the live stream (LIVE: the topics a
- * meeting grants and the hints the recused item's changes become); its module is `com.memo.live`.
+ * meeting grants and the hints the recused item's changes become); its module is `com.memo.live`. Phase 5 E09 T2, T3 added
+ * running a review room (opening, extending, closing, its invitees; officers, with officer probes). The room module's own
+ * endpoints (`com.memo.room`: the room page, the tracker and sign-offs) are not in [modules] yet: E09 T8 adds them with the
+ * ROOM surface and its probes.
  */
 object PaperSurfaceRegistry {
     enum class Surface(
@@ -267,6 +270,16 @@ object PaperSurfaceRegistry {
                 "POST /api/v1/meetings/{meetingId}/remind-voters",
             ).associateWith {
                 "running a circulation (Phase 5 E05 T6, T7): secretaries and forums.manage, answered with the meeting or a count"
+            } +
+            listOf(
+                "POST /api/v1/meetings/{meetingId}/open-room",
+                "POST /api/v1/meetings/{meetingId}/extend-room",
+                "POST /api/v1/meetings/{meetingId}/close-room",
+                "GET /api/v1/meetings/{meetingId}/invitees",
+                "POST /api/v1/meetings/{meetingId}/invitees",
+                "DELETE /api/v1/meetings/{meetingId}/invitees/{userId}",
+            ).associateWith {
+                "running a review room (Phase 5 E09 T2, T3): secretaries and forums.manage, answered with the meeting or people only"
             } +
             mapOf(
                 "GET /api/v1/meetings/{meetingId}/invitations" to "the invitations panel (E05 T2): officers, people and delivery only",

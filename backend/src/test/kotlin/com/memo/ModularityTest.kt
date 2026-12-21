@@ -39,6 +39,7 @@ class ModularityTest {
                 "meeting",
                 "book",
                 "voting",
+                "room",
                 "minutes",
                 "actions",
                 "signature",

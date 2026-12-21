@@ -143,6 +143,8 @@ class DecisionRecorder(
         requireFree(view, item)
         // Phase 5 E05 T7: a circulation's items are decided by their votes alone, never by hand.
         refuseIf(view.meeting.kind == MeetingKind.CIRCULATION, "CIRCULATION") { "A circulation's items are decided by their votes." }
+        // Phase 5 E09: a review room yields no decision (ADR-0083): its sign-offs are advice.
+        refuseIf(view.meeting.kind == MeetingKind.REVIEW, "REVIEW_ROOM") { "A review room yields no decision: its invitees sign off." }
         return DecisionScene(view, item, outcomes(view))
     }
 

@@ -8,6 +8,7 @@ import type {
   Outcome,
   QuorumRule,
   QuorumSampleMember,
+  RoomPolicy,
   SubmissionPolicy,
   VotingPolicy,
 } from '@/api/generated/types.gen'
@@ -74,6 +75,8 @@ export interface TypeSettings {
   actions: ActionsPolicy
   /** Pass rules, circulations, written consent and the secret ballot (Phase 5 E05, ADR-0076); as loaded until E05 T8. */
   voting: VotingPolicy
+  /** Review rooms: the longest stay, the deadline reminder, step-up to sign off (Phase 5 E09, ADR-0083); as loaded until E09 T6. */
+  rooms: RoomPolicy
 }
 
 /**
@@ -165,6 +168,7 @@ export function settingsOf(v: ForumTypeVersionResponse): TypeSettings {
     minutes: v.minutes,
     actions: v.actions,
     voting: v.voting,
+    rooms: v.rooms,
   }
 }
 
@@ -218,6 +222,7 @@ export function settingsRequest(s: TypeSettings): ForumTypeSettingsRequest {
     minutes: s.minutes,
     actions: s.actions,
     voting: s.voting,
+    rooms: s.rooms,
   }
 }
 

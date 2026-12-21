@@ -204,6 +204,9 @@ class InvitationVolumeIT : MeetingVolumeSupport() {
                 auditLog,
                 clock,
                 sweepSteps,
+                org.springframework.beans.factory.support
+                    .StaticListableBeanFactory()
+                    .getBeanProvider(com.memo.meeting.internal.RoomLifecycle::class.java),
             )
         measure("sweep pass (one tenant, 3,600 meetings)", SWEEP_BUDGET_MS, people.admin, write = true) { sweep.sweep() }
     }

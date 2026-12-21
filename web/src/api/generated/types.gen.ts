@@ -1935,6 +1935,20 @@ export type ForumRetention = {
     years?: number;
 };
 
+export type ForumRoomResponse = {
+    closesAt: string;
+    invitees?: number | null;
+    label?: string | null;
+    meetingId: string;
+    signedOff?: number | null;
+    state: 'DRAFT' | 'OPEN' | 'CLOSED' | 'WITHDRAWN';
+    title?: string | null;
+};
+
+export type ForumRoomsResponse = {
+    rooms: Array<ForumRoomResponse>;
+};
+
 export type ForumTypeImpactView = {
     committees: Array<CommitteeImpact>;
     restricted: number;
@@ -1971,6 +1985,7 @@ export type ForumTypeSettingsRequest = {
     outcomes?: Array<Outcome>;
     quorum?: QuorumRule;
     retention?: ForumRetention | null;
+    rooms?: RoomPolicy;
     submissionPolicy?: SubmissionPolicy;
     termPolicy?: TermPolicy;
     voting?: VotingPolicy;
@@ -1996,6 +2011,7 @@ export type ForumTypeVersionResponse = {
     reviewedAt?: string | null;
     reviewedBy?: PersonRef | null;
     revision: number;
+    rooms: RoomPolicy;
     state: 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED' | 'RETIRED';
     submissionPolicy: SubmissionPolicy;
     submittedAt?: string | null;
@@ -2801,7 +2817,7 @@ export type MeetingEditRequest = {
     classificationId?: string | null;
     joinDetails?: string | null;
     joinUrl?: string | null;
-    kind?: 'ORDINARY' | 'SPECIAL' | 'CIRCULATION';
+    kind?: 'ORDINARY' | 'SPECIAL' | 'CIRCULATION' | 'REVIEW';
     location?: string | null;
     mode?: 'IN_PERSON' | 'ONLINE' | 'HYBRID';
     title?: string | null;
@@ -2853,12 +2869,13 @@ export type MeetingPolicy = {
 
 export type MeetingRequest = {
     classificationId?: string | null;
+    closesAt?: string | null;
     deadline?: string | null;
     endsAt?: string | null;
     form?: 'CIRCULAR_RESOLUTION' | 'APPROVAL' | 'WRITTEN_CONSENT';
     joinDetails?: string | null;
     joinUrl?: string | null;
-    kind?: 'ORDINARY' | 'SPECIAL' | 'CIRCULATION';
+    kind?: 'ORDINARY' | 'SPECIAL' | 'CIRCULATION' | 'REVIEW';
     location?: string | null;
     mode?: 'IN_PERSON' | 'ONLINE' | 'HYBRID';
     startsAt?: string | null;
@@ -2879,7 +2896,7 @@ export type MeetingResponse = {
     invitation?: MeetingInvitationSummaryResponse | null;
     joinDetails?: string | null;
     joinUrl?: string | null;
-    kind: 'ORDINARY' | 'SPECIAL' | 'CIRCULATION';
+    kind: 'ORDINARY' | 'SPECIAL' | 'CIRCULATION' | 'REVIEW';
     label?: string | null;
     localEndsAt: string;
     localStartsAt: string;
@@ -2916,7 +2933,7 @@ export type MeetingSummaryResponse = {
     forumName: string;
     id: string;
     joinUrl?: string | null;
-    kind: 'ORDINARY' | 'SPECIAL' | 'CIRCULATION';
+    kind: 'ORDINARY' | 'SPECIAL' | 'CIRCULATION' | 'REVIEW';
     label?: string | null;
     lastSeenRevision?: number | null;
     localEndsAt: string;
@@ -3827,6 +3844,18 @@ export type MyPermission = {
     tenantWide: boolean;
 };
 
+export type MyRoomResponse = {
+    closesAt: string;
+    committee: string;
+    label?: string | null;
+    meetingId: string;
+    pending: number;
+};
+
+export type MyRoomsResponse = {
+    rooms: Array<MyRoomResponse>;
+};
+
 export type MyRsvpRequest = {
     alternateAttends?: boolean;
     answer?: 'IN_PERSON' | 'REMOTE' | 'APOLOGIES';
@@ -3864,6 +3893,13 @@ export type MySession = {
     lastActiveAt: string;
     signedInAt?: string | null;
     userAgent?: string | null;
+};
+
+export type MySignOffResponse = {
+    at: string;
+    choice: 'APPROVE' | 'COMMENT' | 'DECLINE';
+    comment?: string | null;
+    revision: number;
 };
 
 export type MySignatureItem = {
@@ -5012,6 +5048,11 @@ export type RemarkRequest = {
     remarkBody?: JsonNode | null;
 };
 
+export type RemindReviewersResponse = {
+    at: string;
+    reminded: number;
+};
+
 export type RemindVotersResponse = {
     at: string;
     reminded: number;
@@ -5327,6 +5368,61 @@ export type RoleRequest = {
     permissions: Array<string>;
 };
 
+export type RoomCountsResponse = {
+    approve: number;
+    comment: number;
+    decline: number;
+    pending: number;
+};
+
+export type RoomInviteeResponse = {
+    addedAt: string;
+    member: boolean;
+    name: string;
+    removedAt?: string | null;
+    userId: string;
+};
+
+export type RoomInviteesRequest = {
+    userIds?: Array<string>;
+};
+
+export type RoomInviteesResponse = {
+    invitees: Array<RoomInviteeResponse>;
+};
+
+export type RoomMatterResponse = {
+    access: 'FULL' | 'TITLE' | 'HIDDEN' | 'RECUSED';
+    itemId: string;
+    mayReview: boolean;
+    mine?: MySignOffResponse | null;
+    number?: string | null;
+    title?: string | null;
+};
+
+export type RoomPolicy = {
+    maxDays: number;
+    reminderHours: number;
+    stepUpToSignOff: boolean;
+};
+
+export type RoomSummaryResponse = {
+    closesAt: string;
+    counts?: RoomCountsResponse | null;
+    items: Array<RoomMatterResponse>;
+    label?: string | null;
+    mayManage: boolean;
+    meetingId: string;
+    opensAt?: string | null;
+    policy: RoomPolicy;
+    state: 'DRAFT' | 'OPEN' | 'CLOSED' | 'WITHDRAWN';
+    title?: string | null;
+};
+
+export type RoomTimeRequest = {
+    closesAt?: string | null;
+};
+
 export type RouteEntry = {
     group?: RouteGroup | null;
     positionId?: string | null;
@@ -5585,6 +5681,20 @@ export type ShareView = {
     id: string;
     person: Named;
     reason: string;
+};
+
+export type SignOffRequest = {
+    choice?: 'APPROVE' | 'COMMENT' | 'DECLINE';
+    comment?: string | null;
+};
+
+export type SignOffResponse = {
+    at: string;
+    choice: 'APPROVE' | 'COMMENT' | 'DECLINE';
+    comment?: string | null;
+    id: string;
+    itemId: string;
+    revision: number;
 };
 
 export type SignSlotRequest = {
@@ -6104,6 +6214,33 @@ export type TrackerAbilities = {
     askedToday: boolean;
     export: boolean;
     raise: boolean;
+};
+
+export type TrackerEntryResponse = {
+    at: string;
+    choice: 'APPROVE' | 'COMMENT' | 'DECLINE';
+    comment?: string | null;
+    revision: number;
+};
+
+export type TrackerMatterResponse = {
+    itemId: string;
+    number?: string | null;
+    rows: Array<TrackerRowResponse>;
+};
+
+export type TrackerResponse = {
+    items: Array<TrackerMatterResponse>;
+};
+
+export type TrackerRowResponse = {
+    at?: string | null;
+    comment?: string | null;
+    history: Array<TrackerEntryResponse>;
+    name: string;
+    revision?: number | null;
+    state: 'PENDING' | 'APPROVE' | 'COMMENT' | 'DECLINE' | 'RECUSED' | 'REMOVED';
+    userId: string;
 };
 
 export type TriageRequest = {
@@ -10838,6 +10975,26 @@ export type CheckResolutionRegisterResponses = {
 
 export type CheckResolutionRegisterResponse = CheckResolutionRegisterResponses[keyof CheckResolutionRegisterResponses];
 
+export type ListForumReviewRoomsData = {
+    body?: never;
+    path: {
+        forumId: string;
+    };
+    query?: {
+        state?: Array<'DRAFT' | 'OPEN' | 'CLOSED' | 'WITHDRAWN'>;
+    };
+    url: '/api/v1/forums/{forumId}/review-rooms';
+};
+
+export type ListForumReviewRoomsResponses = {
+    /**
+     * OK
+     */
+    200: ForumRoomsResponse;
+};
+
+export type ListForumReviewRoomsResponse = ListForumReviewRoomsResponses[keyof ListForumReviewRoomsResponses];
+
 export type ListForumSubmissionsData = {
     body?: never;
     path: {
@@ -11510,6 +11667,22 @@ export type RegenerateMyRecoveryCodesResponses = {
 };
 
 export type RegenerateMyRecoveryCodesResponse = RegenerateMyRecoveryCodesResponses[keyof RegenerateMyRecoveryCodesResponses];
+
+export type ListMyReviewRoomsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/review-rooms';
+};
+
+export type ListMyReviewRoomsResponses = {
+    /**
+     * OK
+     */
+    200: MyRoomsResponse;
+};
+
+export type ListMyReviewRoomsResponse = ListMyReviewRoomsResponses[keyof ListMyReviewRoomsResponses];
 
 export type ListMySessionsData = {
     body?: never;
@@ -12466,6 +12639,27 @@ export type CirculateMeetingResponses = {
 
 export type CirculateMeetingResponse = CirculateMeetingResponses[keyof CirculateMeetingResponses];
 
+export type CloseReviewRoomData = {
+    body?: never;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/close-room';
+};
+
+export type CloseReviewRoomResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type CloseReviewRoomResponse = CloseReviewRoomResponses[keyof CloseReviewRoomResponses];
+
 export type GetMeetingDecisionsData = {
     body?: never;
     path: {
@@ -12643,6 +12837,27 @@ export type EndMeetingResponses = {
 
 export type EndMeetingResponse = EndMeetingResponses[keyof EndMeetingResponses];
 
+export type ExtendReviewRoomData = {
+    body: RoomTimeRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/extend-room';
+};
+
+export type ExtendReviewRoomResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type ExtendReviewRoomResponse = ExtendReviewRoomResponses[keyof ExtendReviewRoomResponses];
+
 export type AddMeetingGuestData = {
     body: GuestRequest;
     path: {
@@ -12718,6 +12933,61 @@ export type ResendMeetingInvitationsResponses = {
 };
 
 export type ResendMeetingInvitationsResponse = ResendMeetingInvitationsResponses[keyof ResendMeetingInvitationsResponses];
+
+export type ListRoomInviteesData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/invitees';
+};
+
+export type ListRoomInviteesResponses = {
+    /**
+     * OK
+     */
+    200: RoomInviteesResponse;
+};
+
+export type ListRoomInviteesResponse = ListRoomInviteesResponses[keyof ListRoomInviteesResponses];
+
+export type AddRoomInviteesData = {
+    body: RoomInviteesRequest;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/invitees';
+};
+
+export type AddRoomInviteesResponses = {
+    /**
+     * OK
+     */
+    200: RoomInviteesResponse;
+};
+
+export type AddRoomInviteesResponse = AddRoomInviteesResponses[keyof AddRoomInviteesResponses];
+
+export type RemoveRoomInviteeData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        userId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/invitees/{userId}';
+};
+
+export type RemoveRoomInviteeResponses = {
+    /**
+     * OK
+     */
+    200: RoomInviteesResponse;
+};
+
+export type RemoveRoomInviteeResponse = RemoveRoomInviteeResponses[keyof RemoveRoomInviteeResponses];
 
 export type RecordItemDecisionData = {
     body: DecisionRequest;
@@ -12824,6 +13094,28 @@ export type SaveItemNotesResponses = {
 };
 
 export type SaveItemNotesResponse = SaveItemNotesResponses[keyof SaveItemNotesResponses];
+
+export type SignOffRoomMatterData = {
+    body: SignOffRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/items/{itemId}/sign-offs';
+};
+
+export type SignOffRoomMatterResponses = {
+    /**
+     * OK
+     */
+    200: SignOffResponse;
+};
+
+export type SignOffRoomMatterResponse = SignOffRoomMatterResponses[keyof SignOffRoomMatterResponses];
 
 export type PrepareVoteData = {
     body: VoteRequest;
@@ -13352,6 +13644,27 @@ export type WithdrawMinutesResponses = {
 
 export type WithdrawMinutesResponse = WithdrawMinutesResponses[keyof WithdrawMinutesResponses];
 
+export type OpenReviewRoomData = {
+    body?: RoomTimeRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/open-room';
+};
+
+export type OpenReviewRoomResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type OpenReviewRoomResponse = OpenReviewRoomResponses[keyof OpenReviewRoomResponses];
+
 export type GetMeetingPaperContentData = {
     body?: never;
     path: {
@@ -13470,6 +13783,24 @@ export type GetMeetingQuorumSnapshotResponses = {
 
 export type GetMeetingQuorumSnapshotResponse = GetMeetingQuorumSnapshotResponses[keyof GetMeetingQuorumSnapshotResponses];
 
+export type RemindRoomReviewersData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/remind-reviewers';
+};
+
+export type RemindRoomReviewersResponses = {
+    /**
+     * OK
+     */
+    200: RemindReviewersResponse;
+};
+
+export type RemindRoomReviewersResponse = RemindRoomReviewersResponses[keyof RemindRoomReviewersResponses];
+
 export type RemindVotersData = {
     body?: never;
     headers: {
@@ -13511,6 +13842,42 @@ export type RescheduleMeetingResponses = {
 };
 
 export type RescheduleMeetingResponse = RescheduleMeetingResponses[keyof RescheduleMeetingResponses];
+
+export type GetReviewRoomData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/room';
+};
+
+export type GetReviewRoomResponses = {
+    /**
+     * OK
+     */
+    200: RoomSummaryResponse;
+};
+
+export type GetReviewRoomResponse = GetReviewRoomResponses[keyof GetReviewRoomResponses];
+
+export type GetReviewRoomTrackerData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/room/sign-offs';
+};
+
+export type GetReviewRoomTrackerResponses = {
+    /**
+     * OK
+     */
+    200: TrackerResponse;
+};
+
+export type GetReviewRoomTrackerResponse = GetReviewRoomTrackerResponses[keyof GetReviewRoomTrackerResponses];
 
 export type GetMyMeetingRsvpData = {
     body?: never;

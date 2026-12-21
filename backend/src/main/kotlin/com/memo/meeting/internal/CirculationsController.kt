@@ -4,7 +4,6 @@ import com.memo.common.authz.SignedIn
 import com.memo.common.web.ifMatchVersion
 import com.memo.common.web.refuseIf
 import com.memo.meeting.ItemVotes
-import com.memo.meeting.MeetingKind
 import com.memo.meeting.NoItemVotes
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -72,7 +71,7 @@ class CirculationsController(
     @SignedIn
     @Operation(
         operationId = "withdrawCirculation",
-        summary = "Withdraw a circulation, with a reason: its votes are cancelled and its submissions go back to the tray",
+        summary = "Withdraw a circulation or a review room, with a reason: its votes are cancelled and its submissions go back to the tray",
     )
     fun withdraw(
         @PathVariable meetingId: UUID,
@@ -82,10 +81,8 @@ class CirculationsController(
         val version = ifMatchVersion(ifMatch)
         return calls.changed {
             val circulation = guard.requireManaged(meetingId)
-            refuseIf(
-                circulation.kind != MeetingKind.CIRCULATION,
-                "NOT_CIRCULATION",
-            ) { "Only a circulation is withdrawn; cancel a meeting." }
+            // A circulation or a review room (Phase 5 E09) is withdrawn; a meeting is cancelled.
+            refuseIf(circulation.kind.sits, "NOT_CIRCULATION") { "Only a circulation or a review room is withdrawn; cancel a meeting." }
             lifecycle.cancel(meetingId, version, body.reason)
         }
     }

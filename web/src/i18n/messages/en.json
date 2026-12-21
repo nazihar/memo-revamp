@@ -4975,6 +4975,7 @@
   "meetings.kind": "Kind",
   "meetings.kind.circulation": "Circulation",
   "meetings.kind.ordinary": "Ordinary",
+  "meetings.kind.review": "Review room",
   "meetings.kind.special": "Special",
   "meetings.kind.specialMeeting": "Special meeting",
   "meetings.list.cancelled": "Cancelled",

@@ -57,7 +57,7 @@ class MemberAgendas(
         val snapshot = revisions.snapshot(head.id)
         val visibility = papers.revision(viewer, head.id)
         val mayAsk =
-            head.number == latest && meeting.status == MeetingStatus.SCHEDULED && meeting.kind != MeetingKind.CIRCULATION &&
+            head.number == latest && meeting.status == MeetingStatus.SCHEDULED && meeting.kind.sits &&
                 asks(meeting, viewer)
         val whatChanged =
             if (head.number == latest && lastSeen != null && lastSeen < latest) {

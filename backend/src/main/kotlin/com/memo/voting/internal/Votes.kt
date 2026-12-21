@@ -61,6 +61,8 @@ class Votes(
         val (seen, _) = scenes.managedItem(meetingId, itemId)
         val meeting = locks.meeting(meetingId, emptyList()) ?: throw VoteNotFoundException("meeting")
         val view = seen.copy(meeting = meeting)
+        // Phase 5 E09: a review room yields no vote (ADR-0083): its invitees sign off.
+        refuseIf(meeting.kind == MeetingKind.REVIEW, "REVIEW_ROOM") { "A review room has no votes: its invitees sign off." }
         val circulation = meeting.kind == MeetingKind.CIRCULATION
         // A circulation's motions are prepared before it goes out (T7): circulating opens them.
         refuseIf(meeting.status !in if (circulation) DRAFTING else PREPARING, "WRONG_STATE") {

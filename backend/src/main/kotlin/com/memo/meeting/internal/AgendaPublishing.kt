@@ -67,8 +67,17 @@ class MeetingCounterStore(
     }
 }
 
-/** A committee's number series: its meetings ("BRC 3/2026"), and its circulations ("BRC C1/2026", Phase 5 E05). */
-enum class CounterSeries { MEETING, CIRCULATION }
+/**
+ * A committee's number series: its meetings ("BRC 3/2026"), its circulations ("BRC C1/2026", Phase 5 E05) and its review
+ * rooms ("MCC R1/2026", Phase 5 E09); [prefix] comes before the number in the label.
+ */
+enum class CounterSeries(
+    val prefix: String,
+) {
+    MEETING(""),
+    CIRCULATION("C"),
+    REVIEW("R"),
+}
 
 /**
  * Meeting numbers (ADR-0060, design E03 §1.1): taken when the agenda is first published, the next of the forum in the
@@ -89,9 +98,14 @@ class MeetingNumbering(
         if (meeting.number != null) return meeting
         val code = codes.lock(meeting.forumId)
         val year = meeting.date.year
-        val circulation = meeting.kind == MeetingKind.CIRCULATION
-        val number = counters.next(meeting.forumId, year, if (circulation) CounterSeries.CIRCULATION else CounterSeries.MEETING)
-        val label = if (circulation) "$code C$number/$year" else "$code $number/$year"
+        val series =
+            when (meeting.kind) {
+                MeetingKind.CIRCULATION -> CounterSeries.CIRCULATION
+                MeetingKind.REVIEW -> CounterSeries.REVIEW
+                else -> CounterSeries.MEETING
+            }
+        val number = counters.next(meeting.forumId, year, series)
+        val label = "$code ${series.prefix}$number/$year"
         check(meetings.number(meeting.id, number, year, label)) { "meeting ${meeting.id} was numbered meanwhile" }
         audit.record(
             "meeting.numbered",
@@ -158,10 +172,7 @@ class AgendaPublisher(
         circulating: Boolean = false,
     ): Int {
         val managed = meetingGuard.requireManaged(meetingId)
-        if (managed.kind == MeetingKind.CIRCULATION && !circulating) {
-            refuseIf(managed.status == MeetingStatus.SCHEDULED, "CIRCULATED") { "This circulation has gone out: it is not revised." }
-            refuseIf(managed.status == MeetingStatus.DRAFT, "CIRCULATION") { "A circulation's agenda goes out when it is circulated." }
-        }
+        if (!circulating) refuseOutOfTurn(managed)
         meetings.lock(meetingId)
         val edit = guard.edit(meetingId, version, tabled = true)
         val meeting = edit.meeting
@@ -223,6 +234,20 @@ class AgendaPublisher(
         return meeting to prepare(meeting, rows).copy(recused = guard.recused(rows))
     }
 
+    /**
+     * A circulation's agenda goes out once, by its circulation: 409 `CIRCULATION` before, `CIRCULATED` after (Phase 5 E05).
+     * A review room's revision 1 is published by opening it (E09); later ones as a meeting's, while it is open.
+     */
+    private fun refuseOutOfTurn(managed: MeetingRow) {
+        if (managed.kind == MeetingKind.CIRCULATION) {
+            refuseIf(managed.status == MeetingStatus.SCHEDULED, "CIRCULATED") { "This circulation has gone out: it is not revised." }
+            refuseIf(managed.status == MeetingStatus.DRAFT, "CIRCULATION") { "A circulation's agenda goes out when it is circulated." }
+        }
+        refuseIf(managed.kind == MeetingKind.REVIEW && managed.status == MeetingStatus.DRAFT, "REVIEW_ROOM") {
+            "A review room's papers are published when it opens."
+        }
+    }
+
     private fun prepare(
         meeting: MeetingRow,
         rows: AgendaRows,
@@ -254,8 +279,9 @@ class AgendaPublisher(
             snapshot = RevisionRules.flagged(next, before),
             nothingNew = before != null && next.sameAs(before),
             unreadable = unreadable,
+            // A review room is not the agenda of a sitting: it opens without the chair's agreement (Phase 5 E09).
             chairAgreementMissing =
-                previous == null && rows.agenda.chairAgreement == null &&
+                previous == null && rows.agenda.chairAgreement == null && meeting.kind != MeetingKind.REVIEW &&
                     lateness.policy(meeting).agenda.chairAgreement,
             awaiting = awaiting,
             version = rows.agenda.version,

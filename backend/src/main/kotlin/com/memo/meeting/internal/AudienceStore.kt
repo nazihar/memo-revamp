@@ -15,9 +15,9 @@ import java.util.UUID
 
 /**
  * Why someone is in a meeting's audience (design E03 §1.6): ALTERNATE is a seat's alternate standing in for a member who
- * sent apologies (design E05 §1.5).
+ * sent apologies (design E05 §1.5); INVITEE is a person invited to a review room (Phase 5 E09), its only audience.
  */
-enum class AudienceSource { MEMBER, GUEST, ATTENDEE, ALTERNATE }
+enum class AudienceSource { MEMBER, GUEST, ATTENDEE, ALTERNATE, INVITEE }
 
 /**
  * One person in a meeting's audience; [until] is a member's last day in office (null: open). An ALTERNATE row names the

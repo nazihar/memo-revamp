@@ -13,7 +13,6 @@ import com.memo.meeting.MeetingAttendance
 import com.memo.meeting.MeetingChange
 import com.memo.meeting.MeetingChanged
 import com.memo.meeting.MeetingItems
-import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingRef
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.MeetingView
@@ -71,7 +70,7 @@ class MinutesDrafts(
     fun unsaved(meeting: MeetingRef): MinutesRow? {
         val forum =
             directory.forum(meeting.forumId)?.takeIf {
-                meeting.status == MeetingStatus.HELD && meeting.kind != MeetingKind.CIRCULATION
+                meeting.status == MeetingStatus.HELD && meeting.kind.sits
             } ?: return null
         val policy = policies.version(forum.typeId, meeting.typeVersion)?.minutes ?: MinutesPolicy()
         val now = clock.instant().truncatedTo(ChronoUnit.MICROS)

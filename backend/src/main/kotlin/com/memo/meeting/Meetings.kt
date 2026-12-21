@@ -22,9 +22,25 @@ enum class MeetingStatus {
 /**
  * Ordinary and special meetings are labels only and share one number series. A circulation (Phase 5 E05, ADR-0060 amended)
  * is decided in writing between meetings: it has its own number series ("BRC C1/2026") and none of the meeting-only
- * features (invitations, replies, the register, live quorum, minutes).
+ * features (invitations, replies, the register, live quorum, minutes). A review room (Phase 5 E09, ADR-0083) is a
+ * time-boxed space where invited people read papers and sign off: its own series ("MCC R1/2026"), its invitees as its
+ * audience, and none of the meeting-only features either.
  */
-enum class MeetingKind { ORDINARY, SPECIAL, CIRCULATION }
+enum class MeetingKind(
+    /** Whether people sit together for it: the meeting-only features (invitations, replies, the register, quorum, minutes). */
+    val sits: Boolean,
+) {
+    ORDINARY(true),
+    SPECIAL(true),
+    CIRCULATION(false),
+    REVIEW(false),
+    ;
+
+    companion object {
+        /** The names of the kinds people sit for, as stored: a query's filter for the meeting-only features. */
+        val SITTING: List<String> = entries.filter { it.sits }.map { it.name }
+    }
+}
 
 /** The kind of written decision a circulation asks for (Phase 5 E05 design §1.1). */
 enum class CirculationForm { CIRCULAR_RESOLUTION, APPROVAL, WRITTEN_CONSENT }
@@ -54,8 +70,16 @@ data class MeetingRef(
     /** A circulation's form; null for a meeting. */
     val form: CirculationForm? = null,
 ) {
-    /** The meeting's number as resolution numbers write it: `3`, or `C3` for a circulation; null before it has one. */
-    val numberText: String? get() = number?.let { if (kind == MeetingKind.CIRCULATION) "C$it" else "$it" }
+    /** The meeting's number as resolution numbers write it: `3`, `C3` for a circulation, `R3` for a room; null before it has one. */
+    val numberText: String?
+        get() =
+            number?.let {
+                when (kind) {
+                    MeetingKind.CIRCULATION -> "C$it"
+                    MeetingKind.REVIEW -> "R$it"
+                    else -> "$it"
+                }
+            }
 }
 
 /**
@@ -69,12 +93,18 @@ class Meetings(
 ) {
     fun find(id: UUID): MeetingRef? = store.find(id)?.ref()
 
-    /** The forum's meetings, oldest first; its circulations are not meetings (Phase 5 E05: [circulationsOf]). */
-    fun ofForum(forumId: UUID): List<MeetingRef> = store.ofForum(forumId).filter { it.kind != MeetingKind.CIRCULATION }.map { it.ref() }
+    /**
+     * The forum's meetings, oldest first; its circulations (Phase 5 E05: [circulationsOf]) and review rooms (E09: [roomsOf])
+     * are not meetings.
+     */
+    fun ofForum(forumId: UUID): List<MeetingRef> = store.ofForum(forumId).filter { it.kind.sits }.map { it.ref() }
 
     /** The forum's circulations, oldest first. */
     fun circulationsOf(forumId: UUID): List<MeetingRef> =
         store.ofForum(forumId).filter { it.kind == MeetingKind.CIRCULATION }.map { it.ref() }
+
+    /** The forum's review rooms (Phase 5 E09), oldest first. */
+    fun roomsOf(forumId: UUID): List<MeetingRef> = store.ofForum(forumId).filter { it.kind == MeetingKind.REVIEW }.map { it.ref() }
 
     /** The meetings [userId] is in the audience of (as a member, guest or item attendee), oldest first. */
     fun meetingsOf(userId: UUID): List<MeetingRef> = store.findAll(audience.meetingsOf(userId)).map { it.ref() }

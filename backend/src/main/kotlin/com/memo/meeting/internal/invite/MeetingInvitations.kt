@@ -35,8 +35,8 @@ class MeetingInvitations(
 ) {
     /** DRAFT to SCHEDULED: the invitation at sequence 0, sent to everyone invitable after the debounce. */
     fun scheduled(meeting: MeetingRow) {
-        // A circulation is sent no invitation and no calendar file (Phase 5 E05).
-        if (meeting.kind == MeetingKind.CIRCULATION) return
+        // A circulation (Phase 5 E05) or a room (E09) is sent no invitation and no calendar file.
+        if (!meeting.kind.sits) return
         val now = clock.instant()
         store.create(meeting.id, UUID.randomUUID(), now, now.plus(DEBOUNCE))
         scheduler.at(meeting.id, now.plus(DEBOUNCE))
@@ -47,7 +47,7 @@ class MeetingInvitations(
         before: MeetingRow,
         after: MeetingRow,
     ) {
-        if (after.status != MeetingStatus.SCHEDULED || after.kind == MeetingKind.CIRCULATION) return
+        if (after.status != MeetingStatus.SCHEDULED || !after.kind.sits) return
         val changes = changes(before, after)
         if (changes.isEmpty()) {
             // A new classification can make someone no longer cleared: the reconciler uninvites them, at the same sequence.
@@ -62,7 +62,7 @@ class MeetingInvitations(
 
     /** The audience of a scheduled meeting changed (roster, guests, its date): newcomers are invited, leavers uninvited. */
     fun audienceChanged(meeting: MeetingRow) {
-        if (meeting.status != MeetingStatus.SCHEDULED || meeting.kind == MeetingKind.CIRCULATION) return
+        if (meeting.status != MeetingStatus.SCHEDULED || !meeting.kind.sits) return
         ensure(meeting)
         val due = clock.instant().plus(DEBOUNCE)
         store.touched(meeting.id, due)

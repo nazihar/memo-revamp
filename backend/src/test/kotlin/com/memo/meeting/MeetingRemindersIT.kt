@@ -80,9 +80,27 @@ class MeetingRemindersIT : AttendanceTestSupport() {
             .StaticListableBeanFactory()
             .getBeanProvider(MeetingSweepStep::class.java)
 
+    /** No review room closes here: RoomLifecycleIT has the sweep's part. */
+    private val noRooms =
+        org.springframework.beans.factory.support
+            .StaticListableBeanFactory()
+            .getBeanProvider(com.memo.meeting.internal.RoomLifecycle::class.java)
+
     private val clock = MutableClock()
     private val sweep by lazy {
-        MeetingSweep(sweepStore, lateness, notifier, access, safetyNet, meetingReminders, declarationReminders, auditLog, clock, sweepSteps)
+        MeetingSweep(
+            sweepStore,
+            lateness,
+            notifier,
+            access,
+            safetyNet,
+            meetingReminders,
+            declarationReminders,
+            auditLog,
+            clock,
+            sweepSteps,
+            noRooms,
+        )
     }
 
     override fun label() = "reminders"

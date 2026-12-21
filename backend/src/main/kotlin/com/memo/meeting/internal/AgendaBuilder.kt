@@ -244,10 +244,9 @@ class AgendaStart(
     ): CopyReport? {
         val meeting = guard.requireManaged(meetingId)
         AgendaRules.requireChange(meeting.status)
-        // A circulation's agenda starts with one section for its resolutions (Phase 5 E05): no standing business to copy.
-        refuseIf(from == AgendaOrigin.MEETING && meeting.kind == MeetingKind.CIRCULATION, "CIRCULATION") {
-            "A circulation's agenda starts from its own section, not from a meeting."
-        }
+        // A circulation's agenda starts with one section for its resolutions (Phase 5 E05), a room's with one for review (E09):
+        // no standing business to copy.
+        if (from == AgendaOrigin.MEETING) meeting.refuseUnlessSitting { "its agenda starts from its own section, not from a meeting" }
         val source = if (from == AgendaOrigin.MEETING) source(meeting, sourceId) else null
         refuseIf(!agendas.insert(meeting.id, from, source?.agenda?.meetingId, actorOrNull()), "AGENDA_STARTED") {
             "This meeting's agenda has already been started."
@@ -297,8 +296,9 @@ class AgendaStart(
     }
 
     private fun fromTemplate(meeting: MeetingRow): CopyReport? {
-        if (meeting.kind == MeetingKind.CIRCULATION) {
-            sections.insert(SectionRow(ids.next(), meeting.id, 0, CIRCULATION_SECTION, AgendaSectionKind.STANDARD, false, true))
+        if (!meeting.kind.sits) {
+            val title = if (meeting.kind == MeetingKind.REVIEW) ROOM_SECTION else CIRCULATION_SECTION
+            sections.insert(SectionRow(ids.next(), meeting.id, 0, title, AgendaSectionKind.STANDARD, false, true))
             return null
         }
         template(meeting).sections.forEachIndexed { i, section ->
@@ -437,6 +437,8 @@ class AgendaSections(
         position: Int?,
     ): UUID {
         val edit = guard.edit(meetingId, version)
+        // A review room has its one section, "For review" (Phase 5 E09).
+        refuseIf(edit.meeting.kind == MeetingKind.REVIEW, "REVIEW_ROOM") { "A review room has one section." }
         val (title, problem) = AgendaRules.title("title", input.title, AgendaLimits.MAX_SECTION_TITLE)
         requireNoProblems(listOfNotNull(problem, AgendaRules.capProblem(edit.rows.sections.size + 1, 0)))
         if (input.receivesSubmissions) unmarkReceiving(edit, null)
@@ -461,7 +463,7 @@ class AgendaSections(
         val edit = guard.edit(meetingId, version)
         val before = edit.section(sectionId)
         val (title, problem) = AgendaRules.title("title", input.title, AgendaLimits.MAX_SECTION_TITLE)
-        requireNoProblems(listOfNotNull(problem))
+        requireNoProblems(listOfNotNull(problem, roomSection(edit, input)))
         if (input.receivesSubmissions) unmarkReceiving(edit, sectionId)
         val after =
             before.copy(title = title, kind = input.kind, membersOnly = input.membersOnly, receivesSubmissions = input.receivesSubmissions)
@@ -504,3 +506,14 @@ class AgendaSections(
 
 /** The one section a circulation's agenda starts with (Phase 5 E05): it receives submissions. */
 private const val CIRCULATION_SECTION = "For resolution"
+
+/** A review room's one section (Phase 5 E09). */
+private const val ROOM_SECTION = "For review"
+
+/** A review room's section is never members only (Phase 5 E09): its audience is its invitees. */
+internal fun roomSection(
+    edit: AgendaEdit,
+    input: SectionInput,
+): FieldProblem? =
+    FieldProblem("membersOnly", "REVIEW_ROOM", "A review room is for its invitees: no part of it is for members only.")
+        .takeIf { edit.meeting.kind == MeetingKind.REVIEW && input.membersOnly }

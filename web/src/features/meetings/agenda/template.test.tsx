@@ -148,6 +148,7 @@ describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
         updateRequestWorkingDays: 5,
         definitionKey: 'action-item',
       },
+      rooms: { maxDays: 30, reminderHours: 24, stepUpToSignOff: true },
       voting: {
         meeting: { threshold: { kind: 'MAJORITY' }, base: 'VOTES_CAST', abstentionsInBase: false, tie: 'NOT_CARRIED' },
         circular: {

@@ -8,6 +8,7 @@ import { API_ORIGIN, passwordRulesHandler, server, sessionHandler, signedInSessi
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { media } from '@/test/setup'
 import { lastActiveWhen } from './last-active'
+import { expectFocused } from '@/test/focus'
 
 const me: Me = {
   id: '01900000-0000-7000-8000-0000000000aa',
@@ -228,7 +229,7 @@ describe('My security (redesign E06 T7)', () => {
     // Too short is said in the browser (owner feedback 2026-12-19): nothing is sent.
     await user.click(within(dialog).getByRole('button', { name: 'Change password' }))
     expect(await within(dialog).findByText('At least 15 characters.')).toBeInTheDocument()
-    expect(next).toHaveFocus()
+    await expectFocused(next)
 
     await user.clear(current)
     await user.type(current, 'not the old one')

@@ -94,7 +94,7 @@ describe('users', () => {
     usersBackend()
     renderRoute('/admin/users')
 
-    await user.click(await screen.findByRole('button', { name: 'Actions for Kamal Hasan' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Actions for Kamal Hasan' }))
     const items = await screen.findAllByRole('menuitem')
     expect(items.map((i) => i.textContent)).toEqual([
       'Open profile and access',
@@ -129,7 +129,7 @@ describe('users', () => {
     )
     renderRoute('/admin/users')
 
-    await user.click(await screen.findByRole('button', { name: 'Actions for Omar Haddad' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Actions for Omar Haddad' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Deactivate' }))
     const dialog = await screen.findByRole('dialog', { name: 'Deactivate Omar Haddad?' })
     expect(within(dialog).getByText('u2@bank.example')).toBeInTheDocument()
@@ -158,7 +158,7 @@ describe('users', () => {
     renderRoute('/admin/users')
 
     // Nobody yet: the dashed box offers the invitation too.
-    expect(await screen.findByText('Nobody can sign in yet.', undefined, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('Nobody can sign in yet.', undefined)).toBeInTheDocument()
     await user.click(screen.getAllByRole('button', { name: 'Invite user' })[0]!)
     const dialog = await screen.findByRole('dialog', { name: 'Invite a user' })
     const send = within(dialog).getByRole('button', { name: 'Send invitation' })

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { NumberRegisterView, NumberSeriesView } from '@/api/generated/types.gen'
 import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { expectFocused } from '@/test/focus'
 
 const credit: NumberSeriesView = {
   series: 'credit',
@@ -104,7 +105,7 @@ describe('memo numbering (redesign E07 T6)', () => {
     ) as HTMLElement
     await user.click(within(credit2025).getByRole('button', { name: 'Register' }))
     // The register chosen is where focus goes.
-    expect(await screen.findByRole('heading', { name: 'Register of credit · 2025' })).toHaveFocus()
+    await expectFocused(screen.findByRole('heading', { name: 'Register of credit · 2025' }))
     expect(await screen.findByText('1 number has no memo: CR/2025/0139')).toBeInTheDocument()
   }, 20_000)
 

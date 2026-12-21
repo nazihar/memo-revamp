@@ -136,9 +136,7 @@ describe('Administration → Import (Phase 3 E06 T9, flow L1–L2)', () => {
     )
     const { container, router } = renderRoute('/admin/imports')
 
-    const row = (await screen.findByRole('link', { name: 'Branch archive (rehearsal)' }, { timeout: 5000 })).closest(
-      'tr',
-    )!
+    const row = (await screen.findByRole('link', { name: 'Branch archive (rehearsal)' })).closest('tr')!
     expect(within(row).getByText('Dry run done')).toBeInTheDocument()
     expect(within(row).getByText('LEGACY-DMS')).toBeInTheDocument()
     expect(screen.getByText('Completed')).toBeInTheDocument()
@@ -194,7 +192,7 @@ describe('Administration → Import (Phase 3 E06 T9, flow L1–L2)', () => {
     )
     const { container } = renderRoute('/admin/imports')
     // The empty box (redesign E07 T11): what to do first, with the template and New batch.
-    expect(await screen.findByText('No import batches yet.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('No import batches yet.')).toBeInTheDocument()
     const empty = container.querySelector<HTMLElement>('[data-slot="admin-empty"]')!
     expect(empty).toHaveTextContent('Download the template and fill it in from the earlier system.')
     expect(within(empty).getByRole('link', { name: 'Download template' })).toHaveAttribute(
@@ -236,7 +234,7 @@ describe('the batch stepper (flow L3)', () => {
     )
     const { container } = renderRoute('/admin/imports/b1?step=metadata')
 
-    const steps = await screen.findByRole('navigation', { name: 'Steps of the import' }, { timeout: 5000 })
+    const steps = await screen.findByRole('navigation', { name: 'Steps of the import' })
     expect(
       within(steps)
         .getAllByRole('listitem')
@@ -264,7 +262,7 @@ describe('the batch stepper (flow L3)', () => {
       http.get(`${API_ORIGIN}/api/v1/admin/imports/b1`, () => HttpResponse.json(validated)),
     )
     const { container } = renderRoute('/admin/imports/b1?step=metadata', { locale: 'ar' })
-    const steps = await screen.findByRole('navigation', { name: 'خطوات الاستيراد' }, { timeout: 5000 })
+    const steps = await screen.findByRole('navigation', { name: 'خطوات الاستيراد' })
     expect(
       within(steps)
         .getAllByText(/البيانات الوصفية/)[0]!
@@ -294,7 +292,7 @@ describe('a batch that has ended (redesign E07 T11)', () => {
     )
     const { container } = renderRoute('/admin/imports/b1?step=metadata')
 
-    const note = await screen.findByText(/This batch can no longer change\./, {}, { timeout: 5000 })
+    const note = await screen.findByText(/This batch can no longer change\./)
     expect(note.closest('[data-slot="read-only-note"]')).toHaveTextContent(
       /^Closed .+: Journey checked This batch can no longer change\.$/,
     )
@@ -316,7 +314,7 @@ describe('a batch that has ended (redesign E07 T11)', () => {
     )
     renderRoute('/admin/imports/b1?step=metadata')
 
-    await user.click(await screen.findByRole('button', { name: 'Abandon batch' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Abandon batch' }))
     const dialog = await screen.findByRole('dialog', { name: 'Abandon this batch?' })
     await user.type(within(dialog).getByRole('textbox', { name: /Reason/ }), 'Wrong export')
     await user.click(within(dialog).getByRole('button', { name: 'Abandon batch' }))
@@ -380,7 +378,7 @@ describe('originals (flow L4)', () => {
       folderFile('HO/2016/CR-0042/annex.doc', 4),
       folderFile('HO/Thumbs.db', 2),
     ])
-    expect(await screen.findByText('Every file of the folder was sent.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('Every file of the folder was sent.')).toBeInTheDocument()
     expect(registered).toEqual([
       {
         files: [

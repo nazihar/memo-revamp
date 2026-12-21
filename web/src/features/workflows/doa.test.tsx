@@ -14,6 +14,7 @@ import { partForPath } from '@/i18n/catalogue-parts'
 import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { typeInPicker } from '@/test/picker'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { expectFocused } from '@/test/focus'
 
 const published: DoaVersionResponse = {
   number: 1,
@@ -89,7 +90,7 @@ describe('delegation of authority', () => {
     server.use(...handlers([published]))
     const { container } = renderRoute('/admin/workflow/doa')
 
-    expect(await screen.findByRole('heading', { name: 'Version 1' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Version 1' })).toBeInTheDocument()
     const table = screen.getByRole('table', { name: 'Versions, newest first' })
     expect(within(table).getByRole('button', { name: 'Showing version 1' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getAllByText('Published · in force').length).toBeGreaterThan(0)
@@ -121,7 +122,7 @@ describe('delegation of authority', () => {
     const { container } = renderRoute('/admin/workflow/doa')
 
     // The draft opens with its first rule open for change.
-    const name = await screen.findByRole('textbox', { name: /Name/ }, { timeout: 5000 })
+    const name = await screen.findByRole('textbox', { name: /Name/ })
     await user.clear(name)
     await user.type(name, 'Large credit')
     expect(screen.getByText('Unsaved changes. Save before submitting.')).toBeInTheDocument()
@@ -150,7 +151,7 @@ describe('delegation of authority', () => {
     )
     renderRoute('/admin/workflow/doa')
 
-    const name = await screen.findByRole('textbox', { name: /Name/ }, { timeout: 5000 })
+    const name = await screen.findByRole('textbox', { name: /Name/ })
     await user.clear(name)
     const needed = screen.getByRole('spinbutton', { name: 'Approvals needed' })
     await user.clear(needed)
@@ -161,7 +162,7 @@ describe('delegation of authority', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }))
     expect(await screen.findByText('Rule 1: Required.')).toBeInTheDocument()
     expect(name).toHaveAttribute('aria-invalid', 'true')
-    expect(name).toHaveFocus()
+    await expectFocused(name)
     expect(needed).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByText('Rule 1, group 1: Between 1 and 20.')).toBeInTheDocument()
     expect(bodies).toHaveLength(0)
@@ -194,7 +195,7 @@ describe('delegation of authority', () => {
     )
     const { container } = renderRoute('/admin/workflow/doa')
 
-    await screen.findByRole('textbox', { name: /Name/ }, { timeout: 5000 })
+    await screen.findByRole('textbox', { name: /Name/ })
     // Memo types, units and roles are Comboboxes; the member kind is a radio group (redesign E02 T6b).
     const [memoType] = screen.getAllByRole('combobox', { name: 'Memo type' })
     await user.click(memoType!)
@@ -244,7 +245,7 @@ describe('delegation of authority', () => {
     )
     renderRoute('/admin/workflow/doa')
 
-    await user.click(await screen.findByRole('button', { name: 'Submit for review' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Submit for review' }))
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Submit' }))
     expect(await screen.findByText('Rule 1, group 1: At least one member.')).toBeInTheDocument()
   }, 20_000)
@@ -262,7 +263,7 @@ describe('delegation of authority', () => {
     )
     renderRoute('/admin/workflow/doa?version=2')
 
-    await user.click(await screen.findByRole('button', { name: 'Approve and publish' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Approve and publish' }))
     const dialog = await screen.findByRole('dialog', { name: 'Publish version 2?' })
     expect(
       within(dialog).getByText(
@@ -313,7 +314,7 @@ describe('delegation of authority', () => {
     const user = userEvent.setup()
     renderRoute('/admin/workflow/doa')
 
-    const simulator = await screen.findByRole('region', { name: 'Who approves this?' }, { timeout: 5000 })
+    const simulator = await screen.findByRole('region', { name: 'Who approves this?' })
     await user.click(within(simulator).getByRole('button', { name: 'Simulate' }))
     expect(await within(simulator).findByText('Required.')).toBeInTheDocument()
 
@@ -345,7 +346,7 @@ describe('substitutions', () => {
     )
     renderRoute('/admin/workflow/substitutions')
 
-    await user.click((await screen.findAllByRole('button', { name: 'Add substitution' }, { timeout: 5000 }))[0]!)
+    await user.click((await screen.findAllByRole('button', { name: 'Add substitution' }))[0]!)
     const dialog = await screen.findByRole('dialog', { name: 'Add substitution' })
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
     expect(within(dialog).getAllByText('Required.')).toHaveLength(2)
@@ -378,11 +379,7 @@ describe('substitutions', () => {
     )
     const { container } = renderRoute('/admin/workflow/substitutions')
 
-    const cell = await screen.findByRole(
-      'rowheader',
-      { name: 'Bob Away substituted by Carol Cover' },
-      { timeout: 5000 },
-    )
+    const cell = await screen.findByRole('rowheader', { name: 'Bob Away substituted by Carol Cover' })
     const tr = cell.closest('tr') as HTMLElement
     expect(within(tr).getByText('In force')).toBeInTheDocument()
     await expectNoA11yViolations(container)

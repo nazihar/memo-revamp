@@ -10,7 +10,7 @@ import type { InboxSummary } from '@/api/generated/types.gen'
 import { AppShell } from './AppShell'
 
 /** Administration as section entries, the Dashboard's audience and the badge slot (redesign E03 T2, design §4). */
-const nav = () => screen.findByRole('navigation', { name: 'Main navigation' }, { timeout: 5000 })
+const nav = () => screen.findByRole('navigation', { name: 'Main navigation' })
 
 const linksOf = (group: HTMLElement) =>
   within(group)
@@ -48,7 +48,7 @@ describe('AppSidebar', () => {
     )
     const { container } = renderRoute('/admin/roles')
     const navigation = await nav()
-    await within(navigation).findByRole('link', { name: 'Users' }, { timeout: 5000 })
+    await within(navigation).findByRole('link', { name: 'Users' })
     expect(linksOf(group(navigation, 'Administration'))).toEqual([
       'Overview',
       'Users',
@@ -119,7 +119,7 @@ describe('AppSidebar', () => {
 
 /** The Inbox's badge (redesign E04 T11, design §5): the open tasks and the memos sent back, from `GET /inbox/summary`. */
 describe('the Inbox badge', () => {
-  const inbox = async (name: string | RegExp) => within(await nav()).findByRole('link', { name }, { timeout: 5000 })
+  const inbox = async (name: string | RegExp) => within(await nav()).findByRole('link', { name })
 
   it('names the Inbox with what waits for the person and shows the count; collapsed, the words stay and the icon has a dot', async () => {
     const user = userEvent.setup()
@@ -161,12 +161,10 @@ describe('the Inbox badge', () => {
   it('says it in Arabic, the count in the locale’s digits', async () => {
     server.use(sessionHandler(signedInSession()), inboxSummaryHandler({ tasks: 8 }))
     renderRoute('/patterns', { locale: 'ar' })
-    const navigation = await screen.findByRole('navigation', { name: 'التنقل الرئيسي' }, { timeout: 5000 })
-    const link = await within(navigation).findByRole(
-      'link',
-      { name: `صندوق الوارد، ${new Intl.NumberFormat('ar').format(8)} بانتظارك` },
-      { timeout: 5000 },
-    )
+    const navigation = await screen.findByRole('navigation', { name: 'التنقل الرئيسي' })
+    const link = await within(navigation).findByRole('link', {
+      name: `صندوق الوارد، ${new Intl.NumberFormat('ar').format(8)} بانتظارك`,
+    })
     expect(link.querySelector('[data-slot="sidebar-menu-badge"]')).toHaveTextContent(
       new Intl.NumberFormat('ar').format(8),
     )

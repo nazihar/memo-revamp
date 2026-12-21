@@ -228,13 +228,13 @@ const seat: MyForumResponse = {
 }
 
 /** The decisions' table (its caption) and its rows, without the header row. */
-const results = () => screen.findByRole('table', { name: 'Decisions' }, { timeout: 5000 })
+const results = () => screen.findByRole('table', { name: 'Decisions' })
 const rowsOf = async () =>
   within(await results())
     .getAllByRole('row')
     .slice(1)
 /** The line over the table that says how many were found, in which order (announced as it changes). */
-const summary = (text: string | RegExp) => screen.findByText(text, {}, { timeout: 5000 })
+const summary = (text: string | RegExp) => screen.findByText(text)
 const toolbar = () => within(screen.getByRole('search', { name: 'Search and filter decisions' }))
 const words = () => screen.getByRole('searchbox', { name: 'Search decisions' })
 
@@ -260,7 +260,7 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
     const { container } = renderRoute('/decisions')
 
     expect(partsForPath('/decisions')).toEqual(['listKit', 'decisionRegister'])
-    expect(await screen.findByRole('heading', { level: 1, name: 'Decisions' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Decisions' })).toBeInTheDocument()
     expect(screen.getByText('Search decisions and resolutions of the committees you can see.')).toBeInTheDocument()
     // In the menu for a seat in office.
     expect(
@@ -492,7 +492,7 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
       body.outcomes ? page([], { facets: { forums: [], outcomes: [], years: [] } }) : page([full, line, noted]),
     )
     const filtered = renderRoute('/decisions?outcome=DEFERRED')
-    expect(await screen.findByText('No decisions match.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('No decisions match.')).toBeInTheDocument()
     expect(screen.getByText('Try a wider date range or fewer filters.')).toBeInTheDocument()
     const clear = screen.getAllByRole('button', { name: 'Clear filters' })
     // The toolbar's and the empty state's.
@@ -506,9 +506,7 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
 
     searchHandler(() => page([], { facets: { forums: [], outcomes: [], years: [] } }))
     renderRoute('/decisions')
-    expect(
-      await screen.findByText('No decision has been recorded in your committees yet.', {}, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('No decision has been recorded in your committees yet.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
   })
 
@@ -516,9 +514,7 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
     scopeHandler(403)
     searchHandler(() => problem(403))
     renderRoute('/decisions')
-    expect(
-      await screen.findByText('You are not a member or officer of any committee.', {}, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('You are not a member or officer of any committee.')).toBeInTheDocument()
     expect(screen.getByText('The register is for committee members, officers and oversight.')).toBeInTheDocument()
     expect(screen.queryByRole('search', { name: 'Search and filter decisions' })).not.toBeInTheDocument()
   })
@@ -532,16 +528,12 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
     await summary('1 decision · newest first')
 
     await user.type(words(), 'one two three four five six seven eight nine ten eleven twelve thirteen')
-    expect(await screen.findByText('Use at most 12 words.', {}, { timeout: 5000 })).toHaveAttribute('role', 'alert')
+    expect(await screen.findByText('Use at most 12 words.')).toHaveAttribute('role', 'alert')
 
     next = problem(429)
     await user.type(words(), ' again')
     expect(
-      await screen.findByText(
-        'You have searched many times in the last minute. Wait a moment, then try again.',
-        {},
-        { timeout: 5000 },
-      ),
+      await screen.findByText('You have searched many times in the last minute. Wait a moment, then try again.'),
     ).toBeInTheDocument()
 
     next = problem(422, [{ field: 'forumIds', code: 'FORUM_OUT_OF_SCOPE' }])
@@ -551,8 +543,6 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
     expect(
       await screen.findByText(
         'This committee is not in your register. Choose one from the list, or reset the filters.',
-        {},
-        { timeout: 5000 },
       ),
     ).toHaveAttribute('role', 'alert')
   })
@@ -590,7 +580,7 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
     scopeHandler()
     searchHandler()
     const { container } = renderRoute('/decisions', { locale: 'ar' })
-    expect(await screen.findByRole('heading', { level: 1, name: 'القرارات' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'القرارات' })).toBeInTheDocument()
     await summary('3 قرارات · الأحدث أولًا')
     expect(document.documentElement.dir).toBe('rtl')
     expect(screen.getByText('أفصحت عن مصلحة')).toBeInTheDocument()
@@ -804,7 +794,7 @@ describe('Open in the register (design §1.6)', () => {
     )
     const { container } = renderRoute('/resolutions/r14')
     expect(partsForPath('/resolutions/r14')).toEqual(expect.arrayContaining(['resolutions', 'registerLinks']))
-    expect(await screen.findByRole('link', { name: 'Open in the register' }, { timeout: 5000 })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Open in the register' })).toHaveAttribute(
       'href',
       `/decisions?committee=${BRC}#q=BRC%2F2026%2F014`,
     )

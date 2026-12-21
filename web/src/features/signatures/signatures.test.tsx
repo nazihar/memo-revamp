@@ -316,7 +316,7 @@ describe('signing the minutes (Phase 5 E06 T5, flow S1)', () => {
     const { container } = renderRoute('/meetings/m1/minutes')
     expect(partsForPath('/meetings/m1/minutes')).toContain('signatures')
     expect(partsForPath('/resolutions/r14')).toContain('signatures')
-    const card = await screen.findByRole('region', { name: 'Signatures' }, { timeout: 8000 })
+    const card = await screen.findByRole('region', { name: 'Signatures' })
     expect(card).toHaveTextContent('Signed with test certificates. Not valid outside this demo.')
     const rows = within(card).getAllByRole('listitem')
     expect(rows[0]).toHaveTextContent(/^ChairDr F\. Karim\s?\(you\)Waiting$/)
@@ -343,7 +343,7 @@ describe('signing the minutes (Phase 5 E06 T5, flow S1)', () => {
     await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))
 
     // Signing…, then Signed with the time, and the card says the minutes are fully signed.
-    expect(await within(card).findByText('The minutes are fully signed.', {}, { timeout: 8000 })).toBeInTheDocument()
+    expect(await within(card).findByText('The minutes are fully signed.')).toBeInTheDocument()
     expect(within(card).getAllByRole('listitem')[0]).toHaveTextContent(/Signed Jan 10, 2027/)
     expect(within(card).queryByRole('button', { name: 'Sign the minutes' })).not.toBeInTheDocument()
     // The same call sent again after the step-up: one key, the version and the fingerprint the chair saw.
@@ -369,7 +369,7 @@ describe('signing the minutes (Phase 5 E06 T5, flow S1)', () => {
       }),
     )
     renderRoute('/meetings/m1/minutes')
-    const card = await screen.findByRole('region', { name: 'Signatures' }, { timeout: 8000 })
+    const card = await screen.findByRole('region', { name: 'Signatures' })
     await user.click(within(card).getByRole('button', { name: 'Sign the minutes' }))
     const dialog = await screen.findByRole('dialog', { name: 'Sign the minutes record' })
     await user.click(within(dialog).getByRole('button', { name: 'Sign' }))
@@ -404,7 +404,7 @@ describe('signing the minutes (Phase 5 E06 T5, flow S1)', () => {
       }),
     )
     renderRoute('/meetings/m1/minutes')
-    const card = await screen.findByRole('region', { name: 'Signatures' }, { timeout: 8000 })
+    const card = await screen.findByRole('region', { name: 'Signatures' })
     await user.click(within(card).getByRole('button', { name: 'Sign the minutes' }))
     const dialog = await screen.findByRole('dialog', { name: 'Sign the minutes record' })
     const before = reads.requests
@@ -422,7 +422,7 @@ describe('signing the minutes (Phase 5 E06 T5, flow S1)', () => {
   it('is absent when signing is off; a redacted copy says the full record is signed and the copy is not', async () => {
     minutesPage(() => [forChair()], { status: { enabled: false, provider: 'NONE', level: 'PADES_B_B', anchors: [] } })
     const first = renderRoute('/meetings/m1/minutes')
-    expect(await screen.findByRole('region', { name: 'The record' }, { timeout: 8000 })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'The record' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Signatures' })).not.toBeInTheDocument()
     first.unmount()
 
@@ -433,7 +433,7 @@ describe('signing the minutes (Phase 5 E06 T5, flow S1)', () => {
     })
     const reads = minutesPage(() => [forChair()], { records: [redacted] })
     renderRoute('/meetings/m1/minutes')
-    const recordCard = await screen.findByRole('region', { name: 'The record' }, { timeout: 8000 })
+    const recordCard = await screen.findByRole('region', { name: 'The record' })
     expect(
       await within(recordCard).findByText(
         'The full record is signed. Your copy leaves out items you may not read and is not signed.',
@@ -447,7 +447,7 @@ describe('signing the minutes (Phase 5 E06 T5, flow S1)', () => {
   it('reads in Arabic', async () => {
     minutesPage(() => [forChair()])
     renderRoute('/meetings/m1/minutes', { locale: 'ar' })
-    const card = await screen.findByRole('region', { name: 'التوقيعات' }, { timeout: 8000 })
+    const card = await screen.findByRole('region', { name: 'التوقيعات' })
     expect(within(card).getByRole('button', { name: 'توقيع المحضر' })).toBeInTheDocument()
     expect(card).toHaveTextContent('بالانتظار')
   }, 30_000)
@@ -587,7 +587,7 @@ describe('signature details (flow S3)', () => {
     await expectNoA11yViolations(container.ownerDocument.body)
 
     await user.click(within(sheet).getByRole('button', { name: 'Check signatures' }))
-    expect(await within(sheet).findByText('Checked just now.', {}, { timeout: 8000 })).toBeInTheDocument()
+    expect(await within(sheet).findByText('Checked just now.')).toBeInTheDocument()
     expect(within(sheet).getByRole('region', { name: 'Secretary: K. Secretary' })).toHaveTextContent(
       'Valid, test certificate',
     )
@@ -812,7 +812,7 @@ describe('an extract on the resolution page (flow S4)', () => {
       }),
     )
     const { container } = renderRoute('/resolutions/r14')
-    const extracts = await screen.findByRole('region', { name: 'Certified extracts' }, { timeout: 8000 })
+    const extracts = await screen.findByRole('region', { name: 'Certified extracts' })
     expect(await within(extracts).findByText('Waiting for your signature')).toBeInTheDocument()
     await expectNoA11yViolations(container)
     await user.click(within(extracts).getByRole('button', { name: 'Sign' }))
@@ -821,7 +821,7 @@ describe('an extract on the resolution page (flow S4)', () => {
       'You are signing the certified extract of resolution BRC/2026/014 (1 page, fingerprint c21b 3fa9).',
     )
     await user.click(within(dialog).getByRole('button', { name: 'Sign' }))
-    expect(await within(extracts).findByText('Signed by K. Secretary', {}, { timeout: 8000 })).toBeInTheDocument()
+    expect(await within(extracts).findByText('Signed by K. Secretary')).toBeInTheDocument()
     expect(within(extracts).getByRole('button', { name: 'Details' })).toBeInTheDocument()
   }, 30_000)
 })

@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it } from 'vitest'
 import { API_ORIGIN, passwordRulesHandler, server } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { expectFocused } from '@/test/focus'
 
 /** Opens the reset page as an emailed link does: the token in the fragment, which the page takes out of the address. */
 function openLink(token: string) {
@@ -87,7 +88,7 @@ describe('password reset (redesign E06 T6, the reset, sent, newpw and done scree
     expect(
       await screen.findByText('This password appears in known data breaches. Choose another one.'),
     ).toBeInTheDocument()
-    expect(screen.getByLabelText('New password')).toHaveFocus()
+    await expectFocused(screen.getByLabelText('New password'))
   })
 
   it('says the password changed and the person was signed out everywhere', async () => {

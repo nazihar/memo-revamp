@@ -150,10 +150,8 @@ describe('A committee’s Decisions tab (2026-12-15: the register filtered to th
     const { container } = renderRoute('/committees/f1?tab=resolutions')
     // Its words load with the committee page.
     expect(partsForPath('/committees/f1')).toEqual(expect.arrayContaining(['decisionRegister', 'listKit']))
-    const table = await screen.findByRole('table', { name: 'Decisions' }, { timeout: 5000 })
-    expect(
-      await within(table).findByText('Liquidity contingency plan, annual review', {}, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    const table = await screen.findByRole('table', { name: 'Decisions' })
+    expect(await within(table).findByText('Liquidity contingency plan, annual review')).toBeInTheDocument()
     expect(within(table).getByText('Quarterly risk report')).toBeInTheDocument()
     // The tab is the committee's: its decisions do not name it again.
     expect(within(table).queryByText('Board Risk Committee')).not.toBeInTheDocument()
@@ -183,9 +181,7 @@ describe('A committee’s Decisions tab (2026-12-15: the register filtered to th
     const user = userEvent.setup()
     const bodies = committee(brc, [], () => page([]))
     renderRoute('/committees/f1?tab=resolutions')
-    expect(
-      await screen.findByText('No decision of this committee has been recorded yet.', {}, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('No decision of this committee has been recorded yet.')).toBeInTheDocument()
     await user.type(screen.getByRole('searchbox', { name: 'Search decisions' }), 'nothing')
     expect(await screen.findByText('No decisions match.')).toBeInTheDocument()
     await waitFor(() => {
@@ -201,7 +197,7 @@ describe('A committee’s Decisions tab (2026-12-15: the register filtered to th
     const user = userEvent.setup()
     committee({ ...brc, myRole: 'SECRETARY' })
     renderRoute('/committees/f1?tab=resolutions')
-    await user.click(await screen.findByRole('button', { name: 'Check the numbers' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Check the numbers' }))
     expect(
       await screen.findByText('2026: resolutions 1 to 16 are all accounted for (15 in force, 1 void).'),
     ).toBeInTheDocument()
@@ -233,9 +229,7 @@ describe('A committee’s Decisions tab (2026-12-15: the register filtered to th
       }),
     )
     renderRoute('/committees/f1?tab=resolutions')
-    await user.click(
-      await screen.findByRole('button', { name: 'Set the starting resolution number' }, { timeout: 5000 }),
-    )
+    await user.click(await screen.findByRole('button', { name: 'Set the starting resolution number' }))
     const dialog = await screen.findByRole('dialog', { name: 'Set the starting resolution number' })
     expect(within(dialog).getByLabelText(/^Numbering period/)).toHaveValue(String(new Date().getFullYear()))
     // No number yet: said under the field, which takes focus; nothing is sent (redesign E02 T6c, the kit's form).

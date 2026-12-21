@@ -219,7 +219,7 @@ describe('the Meetings tab (Phase 4 E03 T6, flow N1)', () => {
     server.use(...handlers(brc, seen))
     const { container } = renderRoute('/committees/f1?tab=meetings')
 
-    expect(await screen.findByRole('tab', { name: 'Meetings', selected: true }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('tab', { name: 'Meetings', selected: true })).toBeInTheDocument()
     const table = await screen.findByRole('table', { name: 'Meetings of Board Risk Committee' })
     const brc3 = (await within(table).findByRole('link', { name: 'BRC 3/2026' })).closest('tr') as HTMLElement
     expect(brc3).toHaveTextContent('Sat, Dec 12, 2026')
@@ -260,7 +260,7 @@ describe('the Meetings tab (Phase 4 E03 T6, flow N1)', () => {
     server.use(...handlers({ ...brc, canManageMembers: false }))
     renderRoute('/committees/f1?tab=meetings')
 
-    const table = await screen.findByRole('table', { name: 'Meetings of Board Risk Committee' }, { timeout: 5000 })
+    const table = await screen.findByRole('table', { name: 'Meetings of Board Risk Committee' })
     expect(await within(table).findByRole('link', { name: 'BRC 3/2026' })).toBeInTheDocument()
     expect(within(table).queryByRole('link', { name: 'Board Risk Committee' })).toBeNull()
     expect(screen.queryByRole('link', { name: 'Schedule a meeting' })).toBeNull()
@@ -298,8 +298,8 @@ describe('scheduling a meeting (flow N2)', () => {
     )
     const { router } = renderRoute('/committees/f1?tab=meetings')
 
-    await user.click(await screen.findByRole('link', { name: 'Schedule a meeting' }, { timeout: 5000 }))
-    const sheet = await screen.findByRole('region', { name: 'New meeting of Board Risk Committee' }, { timeout: 5000 })
+    await user.click(await screen.findByRole('link', { name: 'Schedule a meeting' }))
+    const sheet = await screen.findByRole('region', { name: 'New meeting of Board Risk Committee' })
     expect(router.state.location.pathname).toBe('/committees/f1/meetings/new')
     expect(within(sheet).getByRole('heading', { level: 2, name: 'When' })).toBeInTheDocument()
     expect(within(sheet).getByRole('combobox', { name: /^Time zone/ })).toHaveTextContent(
@@ -367,7 +367,7 @@ describe('scheduling a meeting (flow N2)', () => {
     )
     renderRoute('/committees/f1/meetings/new')
 
-    const sheet = await screen.findByRole('region', { name: 'New meeting of Board Risk Committee' }, { timeout: 5000 })
+    const sheet = await screen.findByRole('region', { name: 'New meeting of Board Risk Committee' })
     await user.click(within(sheet).getByRole('radio', { name: 'Special' }))
     await user.type(within(sheet).getByRole('textbox', { name: /^Title/ }), 'Strategy day')
     await user.type(within(sheet).getByLabelText(/^Date/), '2027-01-14')
@@ -423,7 +423,7 @@ describe('scheduling a meeting (flow N2)', () => {
     )
     const { router } = renderRoute('/committees/f1/meetings/new')
 
-    const sheet = await screen.findByRole('region', { name: 'New meeting of Board Risk Committee' }, { timeout: 5000 })
+    const sheet = await screen.findByRole('region', { name: 'New meeting of Board Risk Committee' })
     await user.type(within(sheet).getByLabelText(/^Date/), '2027-01-14')
     await user.type(within(sheet).getByLabelText(/^From/), '10:00')
     await user.type(within(sheet).getByLabelText(/^To/), '12:00')
@@ -433,7 +433,7 @@ describe('scheduling a meeting (flow N2)', () => {
     await user.click(within(sheet).getByRole('button', { name: 'Schedule' }))
 
     // The draft's page, with what went wrong at its top; nothing in a toast, nothing in the address.
-    await screen.findByText('Not every guest was added', undefined, { timeout: 5000 })
+    await screen.findByText('Not every guest was added', undefined)
     const alerts = screen.getAllByRole('alert')
     expect(router.state.location.pathname).toBe('/meetings/m9')
     expect(router.state.location.searchStr).toBe('')
@@ -475,7 +475,7 @@ describe('scheduling a meeting (flow N2)', () => {
     )
     renderRoute('/committees/f1/meetings/new')
 
-    const sheet = await screen.findByRole('region', { name: 'New meeting of Board Risk Committee' }, { timeout: 5000 })
+    const sheet = await screen.findByRole('region', { name: 'New meeting of Board Risk Committee' })
     await user.click(within(sheet).getByRole('button', { name: 'Save as draft' }))
     expect(within(sheet).getByLabelText(/^Date/)).toHaveAccessibleDescription('Required.')
 
@@ -511,7 +511,7 @@ describe('scheduling a meeting (flow N2)', () => {
     )
     renderRoute('/committees/f1/meetings/new')
 
-    const sheet = await screen.findByRole('region', { name: 'New meeting of Board Risk Committee' }, { timeout: 5000 })
+    const sheet = await screen.findByRole('region', { name: 'New meeting of Board Risk Committee' })
     await user.type(within(sheet).getByLabelText(/^Date/), '2027-03-10')
     await user.type(within(sheet).getByLabelText(/^From/), '11:00')
     await user.type(within(sheet).getByLabelText(/^To/), '10:00')
@@ -543,7 +543,7 @@ describe('the meeting’s page (flow N2: reschedule, cancel, guests)', () => {
     )
     const { container } = renderRoute('/meetings/m1')
 
-    const title = await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })
+    const title = await screen.findByRole('heading', { level: 1 })
     // The number as the title; the committee, the date and the place under it (the `Meeting` boards, 2026-12-16).
     expect(title).toHaveTextContent('BRC 3/2026')
     const meta = title.closest('div')?.nextElementSibling
@@ -604,7 +604,7 @@ describe('the meeting’s page (flow N2: reschedule, cancel, guests)', () => {
     )
     renderRoute('/meetings/m1')
 
-    await user.click(await screen.findByRole('button', { name: 'More actions for BRC 3/2026' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'More actions for BRC 3/2026' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Cancel the meeting' }))
     const dialog = await screen.findByRole('dialog', { name: 'Cancel BRC 3/2026?' })
     expect(dialog).toHaveTextContent('Members will be told. Items from the queue go back to Ready for an agenda.')
@@ -652,7 +652,7 @@ describe('the meeting’s page (flow N2: reschedule, cancel, guests)', () => {
     )
     renderRoute('/meetings/m1')
 
-    const guests = await screen.findByRole('region', { name: 'Guests' }, { timeout: 5000 })
+    const guests = await screen.findByRole('region', { name: 'Guests' })
     expect(within(guests).getByText('N. Hossain')).toBeInTheDocument()
     expect(within(guests).getByText('Chief Financial Officer')).toBeInTheDocument()
 
@@ -690,11 +690,7 @@ describe('the meeting’s page (flow N2: reschedule, cancel, guests)', () => {
     )
     renderRoute('/meetings/m1')
 
-    expect(
-      await screen.findByText('The place and the link are shown to the people attending.', undefined, {
-        timeout: 5000,
-      }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('The place and the link are shown to the people attending.')).toBeInTheDocument()
     expect(screen.getByText('How').nextSibling).toHaveTextContent('Hybrid')
     expect(screen.queryByRole('link', { name: /Join the meeting/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /^More actions for/ })).toBeNull()
@@ -728,7 +724,7 @@ describe('my meetings (flow N3)', () => {
     )
     renderRoute('/')
 
-    const card = await screen.findByRole('region', { name: 'My meetings' }, { timeout: 5000 })
+    const card = await screen.findByRole('region', { name: 'My meetings' })
     // One row each (redesign E04 T10): the committee and the meeting's number, when and how, then Open meeting.
     const items = within(card).getAllByRole('article')
     expect(items).toHaveLength(2)
@@ -782,7 +778,7 @@ describe('my meetings (flow N3)', () => {
     )
     const { container, router } = renderRoute('/me/meetings')
 
-    const coming = await screen.findByRole('tab', { name: 'Coming up (2)' }, { timeout: 5000 })
+    const coming = await screen.findByRole('tab', { name: 'Coming up (2)' })
     expect(screen.getByRole('heading', { level: 1, name: 'Meetings' })).toBeInTheDocument()
     expect(coming).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: 'Past 30 days (1)' })).toBeInTheDocument()
@@ -847,7 +843,7 @@ describe('my meetings (flow N3)', () => {
     })
 
     await router.navigate({ to: '/committees' })
-    const row = (await screen.findByRole('link', { name: 'Board Risk Committee' }, { timeout: 5000 })).closest('tr')
+    const row = (await screen.findByRole('link', { name: 'Board Risk Committee' })).closest('tr')
     const next = await within(row as HTMLElement).findByRole('link', { name: /^\w{3}, \w{3} \d{1,2}, \d{4}$/ })
     expect(next).toHaveAttribute('href', '/meetings/a')
   }, 30_000)
@@ -872,7 +868,7 @@ describe('my meetings (flow N3)', () => {
     ]
     server.use(...handlers(), myMeetingsHandler(list), myForumsHandler([membership]))
     renderRoute('/committees')
-    const row = (await screen.findByRole('link', { name: 'Board Risk Committee' }, { timeout: 5000 })).closest('tr')
+    const row = (await screen.findByRole('link', { name: 'Board Risk Committee' })).closest('tr')
     const next = await within(row as HTMLElement).findByRole('link', { name: /^\w{3}, \w{3} \d{1,2}, \d{4}$/ })
     expect(next).toHaveAttribute('href', '/meetings/s')
   }, 20_000)
@@ -938,9 +934,7 @@ describe('meetings in Arabic', () => {
     server.use(...handlers())
     const { container } = renderRoute('/committees/f1?tab=meetings', { locale: 'ar' })
 
-    expect(
-      await screen.findByRole('tab', { name: 'الاجتماعات', selected: true }, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('tab', { name: 'الاجتماعات', selected: true })).toBeInTheDocument()
     expect(document.documentElement.dir).toBe('rtl')
     const table = await screen.findByRole('table', { name: 'اجتماعات Board Risk Committee' })
     const row = (await within(table).findByRole('link', { name: 'BRC 3/2026' })).closest('tr') as HTMLElement
@@ -950,7 +944,7 @@ describe('meetings in Arabic', () => {
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('link', { name: 'جدولة اجتماع' }))
-    const sheet = await screen.findByRole('region', { name: 'اجتماع جديد لـ Board Risk Committee' }, { timeout: 5000 })
+    const sheet = await screen.findByRole('region', { name: 'اجتماع جديد لـ Board Risk Committee' })
     expect(within(sheet).getByRole('heading', { level: 2, name: 'الموعد' })).toBeInTheDocument()
     expect(within(sheet).getByRole('link', { name: 'العودة إلى Board Risk Committee' })).toBeInTheDocument()
     expect(within(sheet).getByRole('combobox', { name: /^المنطقة الزمنية/ })).toHaveTextContent(

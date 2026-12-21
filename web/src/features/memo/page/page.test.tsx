@@ -204,7 +204,7 @@ describe('the memo page frame (redesign E05 T7)', { timeout: 20_000 }, () => {
       ),
     )
     const { router } = renderRoute('/memos/gone')
-    expect(await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
     await router.navigate({ to: '/memos/$memoId', params: { memoId: 'm1' }, search: { from: 'search' } })
 
     const back = await screen.findByRole('link', { name: 'Back to Search' })
@@ -229,11 +229,7 @@ describe('the memo page frame (redesign E05 T7)', { timeout: 20_000 }, () => {
       )
       const { container } = renderRoute('/memos/m1')
       expect(
-        await screen.findByRole(
-          'heading',
-          { level: 1, name: 'This memo does not exist, or you cannot see it.' },
-          { timeout: 5000 },
-        ),
+        await screen.findByRole('heading', { level: 1, name: 'This memo does not exist, or you cannot see it.' }),
       ).toBeInTheDocument()
       expect(screen.getByRole('link', { name: 'Go to Inbox' })).toBeInTheDocument()
       expect(screen.getByRole('link', { name: 'Search memos' })).toBeInTheDocument()
@@ -247,7 +243,7 @@ describe('the memo page frame (redesign E05 T7)', { timeout: 20_000 }, () => {
       http.get(`${API_ORIGIN}/api/v1/memos/m1`, () => new Promise<never>(() => undefined)),
     )
     renderRoute('/memos/m1')
-    expect(await screen.findByRole('status', { name: 'Loading' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('status', { name: 'Loading' })).toBeInTheDocument()
   })
 
   it('on a phone, a memo returned to someone else shows rows that open each part, with Back to the memo', async () => {

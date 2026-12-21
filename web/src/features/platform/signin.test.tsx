@@ -183,7 +183,7 @@ describe('operator sign-in (redesign E08 T1)', () => {
 
     await user.type(screen.getByLabelText(/Code/), '123456')
     await user.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(await screen.findByRole('link', { name: 'Acme Bank' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Acme Bank' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/platform')
     // Organisations has the console's bar again.
     expect(screen.getByRole('banner')).toHaveClass('platform-bar')
@@ -208,13 +208,13 @@ describe('operator sign-in (redesign E08 T1)', () => {
     expect(screen.getByRole('button', { name: 'Sign in as someone else' })).toBeInTheDocument()
     await user.type(screen.getByLabelText(/Code/), '123456')
     await user.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(await screen.findByRole('link', { name: 'Acme Bank' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Acme Bank' })).toBeInTheDocument()
   })
 
   it('an operator already signed in goes to Organisations', async () => {
     platformApi('AUTHENTICATED')
     const { router } = open('/platform/login')
-    expect(await screen.findByRole('link', { name: 'Acme Bank' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Acme Bank' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/platform')
   })
 })
@@ -304,7 +304,7 @@ describe('the operator’s link page (redesign E08 T1)', () => {
     })
     await user.type(screen.getByLabelText(/Code/), '123456')
     await user.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(await screen.findByRole('link', { name: 'Acme Bank' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Acme Bank' })).toBeInTheDocument()
     // Started once: a second start would replace the secret behind the QR code shown.
     expect(api.calls.start).toBe(1)
     expectPlatformOnly(api.paths)

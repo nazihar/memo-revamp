@@ -17,6 +17,7 @@ import type {
 import { partsForPath } from '@/i18n/catalogue-parts'
 import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { expectFocused } from '@/test/focus'
 
 const API = `${API_ORIGIN}/api/v1`
 
@@ -351,7 +352,7 @@ function setup(options: Setup = {}) {
 }
 
 async function panel() {
-  return screen.findByRole('region', { name: 'Item 5 — Term loan, Delta Textiles' }, { timeout: 5000 })
+  return screen.findByRole('region', { name: 'Item 5 — Term loan, Delta Textiles' })
 }
 
 describe('Recording decisions (Phase 4 E06 T10, flow AA)', () => {
@@ -360,10 +361,7 @@ describe('Recording decisions (Phase 4 E06 T10, flow AA)', () => {
     const { sent } = setup()
     const { container } = renderRoute('/meetings/m1?tab=decisions')
     expect(partsForPath('/meetings/m1')).toContain('decisions')
-    expect(await screen.findByRole('tab', { name: 'Decisions' }, { timeout: 5000 })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
+    expect(await screen.findByRole('tab', { name: 'Decisions' })).toHaveAttribute('aria-selected', 'true')
     const p = await panel()
     expect(screen.getByText('Now: Item 5 — Term loan, Delta Textiles')).toBeInTheDocument()
     expect(
@@ -701,7 +699,7 @@ describe('Recording decisions (Phase 4 E06 T10, flow AA)', () => {
     // Item 6: the server's 403 RECUSED is said in words.
     await user.click(screen.getByRole('button', { name: /^Item 6 — Working capital/ }))
     const six = await screen.findByRole('region', { name: 'Item 6 — Working capital, Karnaphuli' })
-    expect(within(six).getByRole('heading', { name: 'Item 6 — Working capital, Karnaphuli' })).toHaveFocus()
+    await expectFocused(within(six).getByRole('heading', { name: 'Item 6 — Working capital, Karnaphuli' }))
     await user.click(within(six).getByRole('radio', { name: 'Noted' }))
     await user.click(within(six).getByRole('button', { name: 'Record the decision' }))
     expect(
@@ -737,7 +735,7 @@ describe('Recording decisions (Phase 4 E06 T10, flow AA)', () => {
   it('in Arabic, right to left, the decision panel has no serious axe findings', async () => {
     setup({ decisions: [decision('i5')] })
     const { container } = renderRoute('/meetings/m1?tab=decisions', { locale: 'ar' })
-    expect(await screen.findByRole('tab', { name: 'القرارات' }, { timeout: 8000 })).toBeInTheDocument()
+    expect(await screen.findByRole('tab', { name: 'القرارات' })).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'تصحيح' })).toBeInTheDocument()
     expect(document.documentElement.dir).toBe('rtl')
     await expectNoA11yViolations(container)
@@ -769,9 +767,7 @@ describe('Decisions as members see them (flow AB)', () => {
       ],
     })
     const { container } = renderRoute('/meetings/m1')
-    expect(
-      await screen.findByText('APPROVED WITH CONDITIONS — Resolution BRC/2026/015', {}, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('APPROVED WITH CONDITIONS — Resolution BRC/2026/015')).toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: 'Decisions' })).not.toBeInTheDocument()
     expect(screen.getByText('Vote: for 3, against 1.')).toBeInTheDocument()
     expect(screen.getByText('Took no part: Demo Director.')).toBeInTheDocument()

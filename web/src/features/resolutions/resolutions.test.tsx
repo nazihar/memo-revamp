@@ -92,7 +92,7 @@ describe('One resolution and its extracts (flow AC2, AC3)', () => {
     expect(partsForPath('/resolutions/r14')).toContain('resolutions')
     // The Resolution board (2026-12-17): the item's title with the state, and under it the number, committee, meeting
     // and item.
-    const title = await screen.findByRole('heading', { level: 1, name: 'Term loan, Delta Textiles' }, { timeout: 5000 })
+    const title = await screen.findByRole('heading', { level: 1, name: 'Term loan, Delta Textiles' })
     expect(screen.getByText('In force')).toBeInTheDocument()
     const meta = title.closest('div')?.parentElement?.querySelector('p')
     expect(meta).toHaveTextContent('BRC/2026/014Resolution of the Board Risk CommitteeBRC 3/2026, Dec 12, 2026Item 5')
@@ -132,11 +132,7 @@ describe('One resolution and its extracts (flow AC2, AC3)', () => {
     await user.type(await within(stepUp).findByLabelText('Code'), '123456')
     await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))
 
-    const open = await screen.findByRole(
-      'link',
-      { name: /^Open the certified extract of Dec 14, 2026/ },
-      { timeout: 8000 },
-    )
+    const open = await screen.findByRole('link', { name: /^Open the certified extract of Dec 14, 2026/ })
     expect(open).toHaveAttribute('href', '/api/v1/resolutions/r14/extracts/x1/content')
     expect(open).toHaveTextContent('Open')
     await waitFor(() => {
@@ -157,7 +153,7 @@ describe('One resolution and its extracts (flow AC2, AC3)', () => {
       ),
     )
     renderRoute('/resolutions/r14')
-    await user.click(await screen.findByRole('button', { name: 'Issue a certified extract' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Issue a certified extract' }))
     const dialog = await screen.findByRole('dialog', { name: 'Issue a certified extract' })
     await user.click(within(dialog).getByRole('button', { name: 'Confirm with your authenticator' }))
     expect(
@@ -170,9 +166,7 @@ describe('One resolution and its extracts (flow AC2, AC3)', () => {
       HttpResponse.json({ type: 'about:blank', status: 403 }, { status: 403 }),
     )
     renderRoute('/resolutions/r14', { locale: 'ar' })
-    expect(
-      await screen.findByText('أعلنتَ عن مصلحة في هذا البند ولم تشارك فيه.', {}, { timeout: 8000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('أعلنتَ عن مصلحة في هذا البند ولم تشارك فيه.')).toBeInTheDocument()
     await waitFor(() => {
       expect(screen.queryByRole('heading', { name: 'المستخرجات المصدّقة' })).not.toBeInTheDocument()
     })
@@ -192,7 +186,7 @@ describe('One resolution and its extracts (flow AC2, AC3)', () => {
       () => [],
     )
     renderRoute('/resolutions/r14')
-    const banner = await screen.findByRole('region', { name: 'Where the resolution stands' }, { timeout: 5000 })
+    const banner = await screen.findByRole('region', { name: 'Where the resolution stands' })
     expect(banner).toHaveTextContent('Void since Dec 20, 2026')
     expect(banner).toHaveTextContent('It no longer has effect, and no extract can be issued.')
     expect(within(banner).getByText('Recorded against the wrong item.')).toBeInTheDocument()
@@ -207,7 +201,7 @@ describe('One resolution and its extracts (flow AC2, AC3)', () => {
     media.phone = true
     resolutionHandlers(resolution(), () => [])
     renderRoute('/resolutions/r14')
-    const bar = await screen.findByRole('toolbar', { name: 'Resolution actions' }, { timeout: 5000 })
+    const bar = await screen.findByRole('toolbar', { name: 'Resolution actions' })
     expect(bar).toHaveAttribute('data-slot', 'decision-bar')
     expect(within(bar).getByRole('button', { name: 'Issue a certified extract' })).toBeInTheDocument()
   }, 30_000)
@@ -222,11 +216,10 @@ describe('One resolution and its extracts (flow AC2, AC3)', () => {
     )
     const { container } = renderRoute('/resolutions/r14')
     expect(
-      await screen.findByRole(
-        'heading',
-        { level: 1, name: 'This resolution is not there, or it is not yours to see.' },
-        { timeout: 8000 },
-      ),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'This resolution is not there, or it is not yours to see.',
+      }),
     ).toBeInTheDocument()
     expect(screen.getByText('The decisions and resolutions you may see are in the register.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Go to Decisions' })).toHaveAttribute('href', '/decisions')

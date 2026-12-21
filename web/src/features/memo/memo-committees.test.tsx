@@ -120,7 +120,7 @@ describe('the memo and its committee (Phase 4 E02 T4, flow M2–M3)', { timeout:
   it('has no committee panel when the memo was never sent to one', async () => {
     memoPage([], { ...memo, withForum: null, holders: [{ id: 'u2', name: 'Demo Head of Credit' }] })
     renderRoute('/memos/m1')
-    expect(await screen.findByText('With Demo Head of Credit', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('With Demo Head of Credit')).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Committees' })).toBeNull()
     expect(screen.queryByText(/With the/)).toBeNull()
   }, 20_000)
@@ -128,7 +128,7 @@ describe('the memo and its committee (Phase 4 E02 T4, flow M2–M3)', { timeout:
   it('reads the panel in Arabic, right to left', async () => {
     memoPage([paper({ id: 's2' })])
     const { container } = renderRoute('/memos/m1', { locale: 'ar' })
-    expect(await screen.findByRole('region', { name: 'لجان' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'لجان' })).toBeInTheDocument()
     expect(screen.getAllByText('لدى Management Credit Committee').length).toBeGreaterThan(0)
     expect(screen.getByText('بانتظار الفرز')).toBeInTheDocument()
     expect(document.documentElement.dir).toBe('rtl')
@@ -167,7 +167,7 @@ describe('the memo and its committee (Phase 4 E02 T4, flow M2–M3)', { timeout:
     )
     renderRoute('/inbox?tab=progress')
     // Ongoing's "Where it is" names the committee (redesign E04 T5; the Inbox's tabs, 2026-12-14).
-    expect(await screen.findByText(/With Management Credit Committee/, {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText(/With Management Credit Committee/)).toBeInTheDocument()
   }, 20_000)
 
   it('names the committee on the note sheet when it returned the memo', async () => {
@@ -260,7 +260,7 @@ describe('the memo and its committee (Phase 4 E02 T4, flow M2–M3)', { timeout:
     )
     // The note sheet is its own tab, opened from the address (redesign E05 §4.3).
     const { container } = renderRoute('/memos/m1?tab=notes')
-    const panel = await screen.findByRole('region', { name: 'Committees' }, { timeout: 5000 })
+    const panel = await screen.findByRole('region', { name: 'Committees' })
     expect(
       await within(panel).findByText('Decided at MCC 4/2026 — Approved with conditions — MCC/2026/001'),
     ).toBeInTheDocument()

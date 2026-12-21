@@ -97,7 +97,7 @@ describe('workflow definitions', () => {
     server.use(...handlers([MANAGE]))
     const { container } = renderRoute('/admin/workflows')
 
-    const link = await screen.findByRole('link', { name: 'Purchase approval' }, { timeout: 5000 })
+    const link = await screen.findByRole('link', { name: 'Purchase approval' })
     expect(link).toHaveAttribute('href', '/admin/workflows/purchase')
     const row = link.closest('tr')
     expect(row).not.toBeNull()
@@ -116,7 +116,7 @@ describe('workflow definitions', () => {
     server.use(...handlers([MANAGE]))
     renderRoute('/admin/workflows')
 
-    await screen.findByRole('link', { name: 'Purchase approval' }, { timeout: 5000 })
+    await screen.findByRole('link', { name: 'Purchase approval' })
     await user.click(screen.getByRole('tab', { name: /^Sub-workflows \d+$/ }))
     expect(screen.getByRole('link', { name: 'Legal opinion' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Purchase approval' })).toBeNull()
@@ -151,7 +151,7 @@ describe('workflow definitions', () => {
     renderRoute('/admin/workflows/purchase')
 
     // The shell's bar for a version in review (redesign E07 T7): Send back and Approve and publish, no Save.
-    const bar = await screen.findByText('Check the changes, then publish it or send it back.', {}, { timeout: 5000 })
+    const bar = await screen.findByText('Check the changes, then publish it or send it back.')
     expect(screen.getByRole('button', { name: 'Approve and publish' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
     expect(bar).toBeInTheDocument()
@@ -194,7 +194,7 @@ describe('workflow definitions', () => {
     )
     renderRoute('/admin/workflows/purchase?version=2')
 
-    await user.click(await screen.findByRole('tab', { name: 'JSON' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: 'JSON' }))
     const editor = screen.getByRole('textbox', { name: /Definition/ })
     expect(editor).not.toHaveAttribute('readonly')
     await user.click(screen.getByRole('button', { name: 'Check' }))
@@ -230,7 +230,7 @@ describe('workflow definitions', () => {
     )
     renderRoute('/admin/workflows/purchase?version=2')
 
-    await user.click(await screen.findByRole('tab', { name: 'Steps' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: 'Steps' }))
     await user.click(screen.getByRole('combobox', { name: 'Add a step at the start' }))
     await user.click(await screen.findByRole('option', { name: 'Approval' }))
     await user.click(screen.getByRole('button', { name: 'Add' }))
@@ -336,7 +336,7 @@ describe('workflow definitions', () => {
     )
     renderRoute('/admin/workflows/purchase?version=2')
 
-    await user.click(await screen.findByRole('button', { name: 'Simulate' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Simulate' }))
     const panel = screen.getByRole('region', { name: 'Simulate' })
     await user.click(within(panel).getByRole('button', { name: 'Simulate' }))
     expect(await within(panel).findByText('Required.')).toBeInTheDocument()
@@ -390,7 +390,7 @@ describe('workflow definitions', () => {
     )
     renderRoute('/admin/workflows/purchase?version=1')
 
-    await user.click(await screen.findByRole('button', { name: 'Find memos' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Find memos' }))
     expect(await screen.findByRole('checkbox', { name: 'Select M-1' })).toBeChecked()
     expect(screen.getByText('Its current step is not in the new version')).toBeInTheDocument()
     expect(screen.getByText('M-2 · Restricted memo')).toBeInTheDocument()
@@ -407,7 +407,7 @@ describe('workflow definitions', () => {
     server.use(...handlers([MANAGE, APPROVE], version(1, 'PUBLISHED'), counted))
     const { container } = renderRoute('/admin/workflows/purchase?version=1')
 
-    expect(await screen.findByText('14 memos run on it.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('14 memos run on it.')).toBeInTheDocument()
     expect(
       screen.getByText('This workflow is built in and cannot change. Make a new workflow to use other steps.'),
     ).toBeInTheDocument()
@@ -433,7 +433,7 @@ describe('workflow definitions', () => {
     )
     renderRoute('/admin/workflows/purchase?version=1')
 
-    await user.click(await screen.findByRole('button', { name: 'Retire' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Retire' }))
     const dialog = await screen.findByRole('dialog', { name: 'Retire this version?' })
     await user.click(within(dialog).getByRole('button', { name: 'Retire' }))
     expect(await within(dialog).findByText('A memo type still uses this workflow.')).toBeInTheDocument()
@@ -442,7 +442,7 @@ describe('workflow definitions', () => {
   it('loads the admin part of the Arabic catalogue for admin pages', async () => {
     server.use(...handlers([MANAGE]))
     renderRoute('/admin/workflows', { locale: 'ar' })
-    expect(await screen.findByRole('heading', { name: 'مسارات العمل' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'مسارات العمل' })).toBeInTheDocument()
     expect(partForPath('/admin/workflows/purchase')).toBe('admin')
     expect(partForPath('/administrator')).toBe('core')
     expect(partForPath('/platform')).toBe('platform')
@@ -451,7 +451,7 @@ describe('workflow definitions', () => {
   it('loads the admin, workflow admin and builder parts of the Arabic catalogue for a definition', async () => {
     server.use(...handlers([APPROVE]))
     renderRoute('/admin/workflows/purchase?version=2', { locale: 'ar' })
-    expect(await screen.findByRole('tab', { name: 'المخطط' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('tab', { name: 'المخطط' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'المحاكاة' })).toHaveAttribute('aria-pressed', 'false')
     expect(partsForPath('/admin/workflows/purchase')).toEqual([
       'admin',

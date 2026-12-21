@@ -3,13 +3,13 @@ import { focusWhenGone } from './focus'
 
 /**
  * Where focus goes once a removed row has left the page (PR #404: on CI the server answered the removal before the
- * confirmation had finished closing, and focus was left on the page).
+ * confirmation had finished closing, and focus was left on the page; then the sheet took it back a frame later).
  */
 describe('focusWhenGone', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame'] })
     document.body.innerHTML = `
-      <div role="dialog" data-slot="sheet">
+      <div role="dialog" data-slot="sheet" id="sheet" tabindex="-1">
         <p id="lead" tabindex="-1">Papers</p>
         <button id="menu-1">Actions</button>
       </div>
@@ -41,6 +41,22 @@ describe('focusWhenGone', () => {
     byId('menu-1').remove()
     focusWhenGone('menu-1', [], 'lead')
     vi.advanceTimersByTime(100)
+    expect(document.activeElement).toBe(byId('lead'))
+  })
+
+  it('focuses the lead after the sheet has put focus on its popup at the next frame', () => {
+    byId('confirm').closest('[role="alertdialog"]')?.remove()
+    byId('menu-1').focus()
+    focusWhenGone('menu-1', [], 'lead')
+    // The row goes just before the builder looks again, and Base UI's sheet (restoreFocus "popup") puts focus on its
+    // popup at once and again at the next frame, which comes after the builder has looked (frames every 16 ms).
+    vi.advanceTimersByTime(49)
+    byId('menu-1').remove()
+    byId('sheet').focus()
+    requestAnimationFrame(() => {
+      byId('sheet').focus()
+    })
+    vi.advanceTimersByTime(30)
     expect(document.activeElement).toBe(byId('lead'))
   })
 

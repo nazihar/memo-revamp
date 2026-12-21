@@ -106,9 +106,7 @@ describe('memo view', () => {
     server.use(sessionHandler(signedInSession()), accessHandler([]), ...memoHandlers())
     const { container } = renderRoute('/memos/m1')
 
-    expect(
-      await screen.findByRole('heading', { name: 'Budget transfer to the treasury' }, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Budget transfer to the treasury' })).toBeInTheDocument()
     const document = screen.getByRole('region', { name: 'Document' })
     expect(within(document).getByText('budget.docx')).toBeInTheDocument()
     expect(within(document).getByText(/^Version 2 · .* · uploaded /)).toBeInTheDocument()
@@ -147,7 +145,7 @@ describe('memo view', () => {
     )
     const { container } = renderRoute('/memos/m1')
 
-    const watch = await screen.findByRole('button', { name: 'Watch' }, { timeout: 5000 })
+    const watch = await screen.findByRole('button', { name: 'Watch' })
     expect(watch).toHaveAttribute('aria-pressed', 'false')
     await user.click(watch)
     const watching = await screen.findByRole('button', { name: 'Watch', pressed: true })
@@ -166,9 +164,9 @@ describe('memo view', () => {
       watchStatusHandler({ watching: true, reason: 'ACTED' }),
     )
     renderRoute('/memos/m1')
-    expect(
-      await screen.findByRole('button', { name: 'Watch', pressed: true }, { timeout: 5000 }),
-    ).toHaveAccessibleDescription('You get its updates: you acted on it.')
+    expect(await screen.findByRole('button', { name: 'Watch', pressed: true })).toHaveAccessibleDescription(
+      'You get its updates: you acted on it.',
+    )
   })
 
   it('offers no Watch to the memo’s authors, who always follow it', async () => {
@@ -186,7 +184,7 @@ describe('memo view', () => {
     await waitFor(() => {
       expect(asked).toBe(true)
     })
-    await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })
+    await screen.findByRole('heading', { level: 1 })
     await new Promise((resolve) => setTimeout(resolve, 50))
     expect(screen.queryByRole('button', { name: /^Watch/ })).not.toBeInTheDocument()
   })
@@ -200,7 +198,7 @@ describe('document editor', () => {
       ...memoHandlers({ ...memo, allowedActions: ['APPROVE', 'VIEW_DOCUMENT'] }),
     )
     renderRoute('/memos/m1')
-    const open = await screen.findByRole('link', { name: 'Open' }, { timeout: 5000 })
+    const open = await screen.findByRole('link', { name: 'Open' })
     expect(open).toHaveAttribute('href', '/memos/m1/document?mode=view')
     expect(screen.queryByRole('link', { name: 'Edit in the browser' })).not.toBeInTheDocument()
   })
@@ -219,7 +217,7 @@ describe('E03 task actions', () => {
     const { container } = renderRoute('/memos/m1')
 
     // Recommend and Return in the card; the hand-ons in "More decisions", each with its hint (redesign E05 T11).
-    const actions = await screen.findByRole('toolbar', { name: 'Your decision' }, { timeout: 5000 })
+    const actions = await screen.findByRole('toolbar', { name: 'Your decision' })
     expect(
       within(actions)
         .getAllByRole('button')
@@ -257,7 +255,7 @@ describe('E04 work', () => {
     )
     const { container } = renderRoute('/memos/m1')
 
-    expect(await screen.findByText(/Others can act on this too/, {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText(/Others can act on this too/)).toBeInTheDocument()
     // Declare an interest is in "More decisions" (redesign E05 T11).
     const actions = screen.getByRole('toolbar', { name: 'Your decision' })
     expect(

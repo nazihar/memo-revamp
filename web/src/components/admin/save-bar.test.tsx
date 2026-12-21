@@ -11,6 +11,7 @@ import { ToastProvider } from '@/components/ui/toast'
 import { StepUpContext } from '@/features/auth/step-up-context'
 import { expectNoA11yViolations, renderWithProviders } from '@/test/render'
 import { SaveBarForm, type SaveBarFormProps } from './SaveBar'
+import { expectFocused } from '@/test/focus'
 
 function renderKit(ui: ReactElement, stepUp: () => Promise<boolean> = () => Promise.resolve(true)) {
   const router = createRouter({
@@ -89,7 +90,7 @@ describe('save bar', () => {
     await user.clear(name)
     await user.click(within(bar()!).getByRole('button', { name: 'Save' }))
     expect(await screen.findByText('Required.')).toBeInTheDocument()
-    expect(name).toHaveFocus()
+    await expectFocused(name)
     expect(onSave).not.toHaveBeenCalled()
   })
 
@@ -145,7 +146,7 @@ describe('save bar', () => {
     await user.type(name, ' Ltd')
     await user.click(within(bar()!).getByRole('button', { name: 'Save' }))
     expect(await screen.findByText('Another organisation has this name.')).toBeInTheDocument()
-    expect(name).toHaveFocus()
+    await expectFocused(name)
 
     await user.click(within(bar()!).getByRole('button', { name: 'Save' }))
     expect(await within(bar()!).findByText('Not done')).toBeInTheDocument()

@@ -78,7 +78,7 @@ describe('Organisations', () => {
     )
     const { container, router } = renderRoute('/platform')
 
-    const acmeLink = await screen.findByRole('link', { name: 'Acme Bank' }, { timeout: 5000 })
+    const acmeLink = await screen.findByRole('link', { name: 'Acme Bank' })
     const table = screen.getByRole('table', { name: 'Organisations, by address' })
     const acmeRow = acmeLink.closest('tr') as HTMLElement
     expect(within(acmeRow).getByText('acme.memo.example')).toBeInTheDocument()
@@ -123,7 +123,7 @@ describe('Organisations', () => {
     )
     renderRoute('/platform?tab=no-admin')
 
-    expect(await screen.findByRole('link', { name: 'Acme Bank' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Acme Bank' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'No administrator' })).toHaveAttribute('aria-selected', 'true')
     expect(cursors).toEqual([null, 'm'])
     expect(screen.queryByText('No organisations match.')).not.toBeInTheDocument()
@@ -139,7 +139,7 @@ describe('Organisations', () => {
     )
     const { router } = renderRoute('/platform?tab=active')
 
-    const search = await screen.findByRole('searchbox', { name: 'Search organisations' }, { timeout: 5000 })
+    const search = await screen.findByRole('searchbox', { name: 'Search organisations' })
     await user.type(search, 'zzz')
     expect(await screen.findByText('No organisations match.')).toBeInTheDocument()
     expect(screen.getByText('Try another name or address, or clear the filters.')).toBeInTheDocument()
@@ -157,7 +157,7 @@ describe('Organisations', () => {
   it('with no organisation at all, says so and offers New organisation', async () => {
     signedIn(http.get(`${API_ORIGIN}/api/v1/platform/tenants`, () => HttpResponse.json({ items: [] })))
     renderRoute('/platform')
-    expect(await screen.findByText('No organisations yet.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('No organisations yet.')).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'New organisation' })).toHaveLength(2)
   })
 
@@ -166,7 +166,7 @@ describe('Organisations', () => {
     signedIn(http.get(`${API_ORIGIN}/api/v1/platform/tenants`, () => HttpResponse.json({ items: [acme, beta] })))
     renderRoute('/platform')
 
-    const list = await screen.findByRole('list', { name: 'Organisations, by address' }, { timeout: 5000 })
+    const list = await screen.findByRole('list', { name: 'Organisations, by address' })
     expect(within(list).getByText('Administrator: No administrator yet')).toBeInTheDocument()
     expect(within(list).getByText('Administrator: Yes')).toBeInTheDocument()
     expect(within(list).getByText('beta.memo.example')).toBeInTheDocument()
@@ -195,7 +195,7 @@ describe('New organisation', () => {
     )
     const { container, router } = renderRoute('/platform/tenants/new')
 
-    const create = await screen.findByRole('button', { name: 'Create and invite' }, { timeout: 5000 })
+    const create = await screen.findByRole('button', { name: 'Create and invite' })
     const aside = screen.getByRole('complementary', { name: 'What happens' })
     expect(within(aside).getByText(/created at your-organisation\.memo\.example/)).toBeInTheDocument()
     expect(screen.getByRole('radiogroup', { name: /Default language/ })).toBeInTheDocument()
@@ -258,7 +258,7 @@ describe('New organisation', () => {
     )
     renderRoute('/platform/tenants/new')
 
-    await user.type(await screen.findByLabelText(/^Name/, {}, { timeout: 5000 }), 'Acme Again')
+    await user.type(await screen.findByLabelText(/^Name/), 'Acme Again')
     await user.type(screen.getByLabelText(/^Address/), 'acme')
     await user.type(screen.getByLabelText(/administrator’s name/), 'Rana Das')
     await user.type(screen.getByLabelText(/administrator’s email/), 'rana@acme.example')
@@ -282,7 +282,7 @@ describe('the organisation’s page', () => {
     signedIn(http.get(`${API_ORIGIN}/api/v1/platform/tenants/:id`, () => HttpResponse.json(acme)))
     const { container } = renderRoute('/platform/tenants/t-1')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Acme Bank' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Acme Bank' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to Organisations' })).toHaveAttribute('href', '/platform')
     expect(screen.getByText('acme.memo.example')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Copy the address' })).toBeInTheDocument()
@@ -313,9 +313,7 @@ describe('the organisation’s page', () => {
     )
     renderRoute('/platform/tenants/t-2')
 
-    expect(
-      await screen.findByText(/^Suspended since .*Nobody can sign in\./, {}, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText(/^Suspended since .*Nobody can sign in\./)).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Invite the first administrator' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Suspend' })).not.toBeInTheDocument()
 
@@ -348,7 +346,7 @@ describe('the organisation’s page', () => {
     )
     const { container } = renderRoute('/platform/tenants/t-1')
 
-    await user.click(await screen.findByRole('button', { name: 'Suspend' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Suspend' }))
     const dialog = await screen.findByRole('dialog', { name: 'Suspend this organisation?' })
     expect(within(dialog).getByText(/Nobody can sign in, everyone signed in is signed out/)).toBeInTheDocument()
     const typed = within(dialog).getByLabelText(/Type its address to confirm \(acme\)/)
@@ -386,7 +384,7 @@ describe('the organisation’s page', () => {
     )
     renderRoute('/platform/tenants/t-1')
 
-    await user.click(await screen.findByRole('button', { name: 'Rename' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Rename' }))
     const dialog = await screen.findByRole('dialog', { name: 'Rename' })
     expect(within(dialog).getByText('The address stays the same.')).toBeInTheDocument()
     const name = within(dialog).getByLabelText(/^Name/)
@@ -408,7 +406,7 @@ describe('the organisation’s page', () => {
     signedIn(http.get(`${API_ORIGIN}/api/v1/platform/tenants/:id`, () => HttpResponse.json(acme)))
     renderRoute('/platform/tenants/t-1')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Acme Bank' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Acme Bank' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Rename' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Actions for Acme Bank' }))
     const sheet = await screen.findByRole('dialog', { name: 'Actions for Acme Bank' })
@@ -445,7 +443,7 @@ describe('the organisation’s page', () => {
     )
     renderRoute('/platform/tenants/t-1')
 
-    const heading = await screen.findByRole('heading', { name: 'Invite the first administrator' }, { timeout: 5000 })
+    const heading = await screen.findByRole('heading', { name: 'Invite the first administrator' })
     const section = heading.parentElement!
     await user.type(within(section).getByLabelText(/administrator’s name/), 'Rana Das')
     await user.type(within(section).getByLabelText(/administrator’s email/), ' rana@acme.example ')
@@ -469,9 +467,6 @@ describe('the organisation’s page', () => {
       ),
     )
     renderRoute('/platform/tenants/t-404')
-    expect(await screen.findByRole('link', { name: 'Go to Organisations' }, { timeout: 5000 })).toHaveAttribute(
-      'href',
-      '/platform',
-    )
+    expect(await screen.findByRole('link', { name: 'Go to Organisations' })).toHaveAttribute('href', '/platform')
   })
 })

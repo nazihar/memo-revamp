@@ -2,11 +2,14 @@
 # Starts/stops the on-prem Compose profile with given images and generated secrets, for nightly DAST/perf runs.
 #   ci/onprem-stack.sh up <backend-image> <web-image> [port]   → web on http://127.0.0.1:<port> (default 18100)
 #   ci/onprem-stack.sh down
+# MEMO_LOAD_NODES=2 adds a second backend node behind the web proxy (compose.load.yaml, the weekly live load, E07 T5).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 DIR=$ROOT/deploy/compose/onprem
 STATE=$ROOT/build/onprem-stack
-dc() { docker compose -p memo-nightly -f "$DIR/compose.yaml" --env-file "$STATE/.env" "$@"; }
+FILES=(-f "$DIR/compose.yaml")
+if [ "${MEMO_LOAD_NODES:-1}" = 2 ]; then FILES+=(-f "$DIR/compose.load.yaml"); fi
+dc() { docker compose -p memo-nightly "${FILES[@]}" --env-file "$STATE/.env" "$@"; }
 
 case "${1:-}" in
   up)

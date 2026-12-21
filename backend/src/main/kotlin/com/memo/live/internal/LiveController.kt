@@ -98,6 +98,8 @@ internal class LiveController(
         response: HttpServletResponse,
     ) {
         if (!properties.enabled) throw LiveOffException()
+        // A full node says so before any read (the topics, the rate limit, the session): cheap under a reconnect storm.
+        hub.refuseWhenFull()
         val tenant = TenantContext.current()
         val user = (ActorContext.current().actor as? Actor.User)?.userId ?: error("signed-in user expected")
         // The meeting's 404 first, so a JSON client (the authorisation matrix) learns what a browser would.

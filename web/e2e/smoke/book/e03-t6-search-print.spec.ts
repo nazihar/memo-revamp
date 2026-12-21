@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { boardReadOnly } from '../../board-type'
+import { withBoardReadOnly } from '../../board-type'
 import { meetingWithPaper } from '../../books'
 import { at } from '../../committee-pages'
 import { assertNoA11yViolations, expect, test } from '../../fixtures'
@@ -15,8 +15,8 @@ import { pageAs } from '../../roles'
  *   `book.copy.printed` with the item's pages), its pages drawn into the print-only container for `window.print`
  *   (stubbed: the browser's dialog cannot be driven), and nothing of them left afterwards.
  * - **Read only:** a Board of Directors meeting, whose committee type (the demo's Board) lets members read only (the
- *   book policy, E03 T2; `boardReadOnly` makes it so if it is not): no Print, and Ctrl+P says "This book cannot be
- *   printed". The server's own refusal is covered by `BookSearchPrintIT`.
+ *   book policy, E03 T2; `withBoardReadOnly` makes it so for the step, then puts back the policy it found): no Print,
+ *   and Ctrl+P says "This book cannot be printed". The server's own refusal is covered by `BookSearchPrintIT`.
  * At 1440 px in English, by keyboard where the boards do, under axe and the CSP fixture.
  */
 
@@ -156,25 +156,26 @@ test.describe('search and print in a member’s board book at 1440 px (E03 T6)',
 
     // Read only: a Board of Directors meeting, whose committee type lets members read only (E03 T2): no Print, and
     // Ctrl+P says why.
-    await boardReadOnly(browser)
-    const board = await meetingWithPaper(office, `E2E book read only ${String(Date.now())}`, 'BOD')
-    await office.send(`/meetings/${board.id}/agenda/publish`, {}, { version: board.draft.version })
-    await copyReady(new MeetingApi(page), board.id)
-    const policy = await new MeetingApi(page).get<{ policy: { members: string } }>(`/meetings/${board.id}/book/mine`)
-    expect(policy.policy.members).toBe('READ_ONLY')
-    await app.visit(`/meetings/${board.id}?copy=mine`)
-    await expect(viewer.getByRole('group', { name: /^Page 1 of \d+$/ }).locator('canvas')).toBeVisible({
-      timeout: 30_000,
+    await withBoardReadOnly(browser, async () => {
+      const board = await meetingWithPaper(office, `E2E book read only ${String(Date.now())}`, 'BOD')
+      await office.send(`/meetings/${board.id}/agenda/publish`, {}, { version: board.draft.version })
+      await copyReady(new MeetingApi(page), board.id)
+      const policy = await new MeetingApi(page).get<{ policy: { members: string } }>(`/meetings/${board.id}/book/mine`)
+      expect(policy.policy.members).toBe('READ_ONLY')
+      await app.visit(`/meetings/${board.id}?copy=mine`)
+      await expect(viewer.getByRole('group', { name: /^Page 1 of \d+$/ }).locator('canvas')).toBeVisible({
+        timeout: 30_000,
+      })
+      await expect(viewer.getByRole('button', { name: 'Print' })).toHaveCount(0)
+      await expect(viewer.getByRole('button', { name: 'Download' })).toHaveCount(0)
+      await page.keyboard.press('Control+p')
+      const refused = page.getByRole('alertdialog', { name: 'This book cannot be printed' })
+      await expect(refused).toContainText(/Printing is turned off for the .+\./)
+      await assertNoA11yViolations(page)
+      await refused.getByRole('button', { name: 'Close' }).click()
+      await expect(refused).toBeHidden()
+      await expect(viewer).toBeVisible()
     })
-    await expect(viewer.getByRole('button', { name: 'Print' })).toHaveCount(0)
-    await expect(viewer.getByRole('button', { name: 'Download' })).toHaveCount(0)
-    await page.keyboard.press('Control+p')
-    const refused = page.getByRole('alertdialog', { name: 'This book cannot be printed' })
-    await expect(refused).toContainText(/Printing is turned off for the .+\./)
-    await assertNoA11yViolations(page)
-    await refused.getByRole('button', { name: 'Close' }).click()
-    await expect(refused).toBeHidden()
-    await expect(viewer).toBeVisible()
 
     await auditor.context().close()
     await secretary.context().close()

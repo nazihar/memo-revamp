@@ -1,3 +1,6 @@
+import { randomUUID } from 'node:crypto'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret, withLock } from './auth'
 import { expect } from './fixtures'
@@ -6,9 +9,10 @@ import { pageAs } from './roles'
 
 /**
  * The demo's Board committee type (Phase 5 E03 T6): only the Board of Directors uses it (`DemoForums`), and no other
- * journey creates its meetings, so the board book journeys keep it **read only** for members (the book policy on the
- * committee type, E03 T2). `e03-t6-book-policy` changes it through the editor and `e03-t6-search-print` opens a Board of
- * Directors meeting's book under it; both leave it read only, whichever runs first.
+ * journey creates its meetings, so the board book journeys hold it **read only** for members while they run (the book
+ * policy on the committee type, E03 T2; `withBoardReadOnly`). `e03-t6-book-policy` changes it through the editor and
+ * `e03-t6-search-print` opens a Board of Directors meeting's book under it; the last of them to end puts back the policy
+ * found before.
  */
 export const BOARD_TYPE = 'BOARD'
 
@@ -97,30 +101,81 @@ export async function publishAsReviewer(
   await reviewer.context().close()
 }
 
+/** The Board type's published book policy. */
+async function publishedBook(api: MeetingApi): Promise<{ type: TypeRow; book: TypeVersion['book'] }> {
+  const type = await boardType(api)
+  const published = await api.get<TypeVersion>(
+    `/admin/forum-types/${type.id}/versions/${String(type.publishedVersion)}`,
+  )
+  return { type, book: published.book }
+}
+
 /**
- * Makes the Board type's published book policy read only for members, if it is not: a draft with `READ_ONLY` (the idle
- * minutes kept), submitted by the administrator and published by the second one. One journey at a time.
+ * Publishes [book] as the Board type's book policy: a draft with it, submitted by the administrator and published by the
+ * second one.
  */
-export async function boardReadOnly(browser: Browser): Promise<void> {
+async function publishBook(browser: Browser, api: MeetingApi, typeId: string, book: TypeVersion['book']) {
+  const draft = await boardDraft(api, browser)
+  const base = `/admin/forum-types/${typeId}/versions/${String(draft.number)}`
+  const settings = Object.fromEntries(SETTINGS.map((key) => [key, draft[key]]))
+  const saved = await api.send<TypeVersion>(base, { ...settings, book }, { method: 'PUT', version: draft.revision })
+  await api.send(`${base}/submit`, {}, { version: saved.revision })
+  await publishAsReviewer(browser, typeId, draft.number)
+}
+
+/** Where the journeys holding the Board type read only note themselves, and the policy the first of them found. */
+const LOCKS = fileURLToPath(new URL('./.auth/locks/', import.meta.url))
+const HOLDERS = `${LOCKS}board-read-only/`
+const FOUND = `${LOCKS}board-book-found.json`
+/** A holder older than this is a worker that died: no journey holds the type this long. */
+const STALE_MS = 30 * 60_000
+
+/** The holders still running, stale ones dropped. */
+function holders(): string[] {
+  mkdirSync(HOLDERS, { recursive: true })
+  return readdirSync(HOLDERS).filter((name) => {
+    if (Date.now() - statSync(`${HOLDERS}${name}`).mtimeMs <= STALE_MS) return true
+    rmSync(`${HOLDERS}${name}`, { force: true })
+    return false
+  })
+}
+
+/**
+ * Runs [fn] with the Board type's published book policy read only for members (the idle minutes kept), and puts back
+ * the policy found before (the demo's Print, with its minutes) when the last journey holding it ends, pass or fail, so
+ * the demo's Board of Directors books are not left read only wherever the journeys run. Journeys holding it at the same
+ * time share it; the type is changed under one lock at a time.
+ */
+export async function withBoardReadOnly<T>(browser: Browser, fn: () => Promise<T>): Promise<T> {
+  const me = `${String(process.pid)}-${randomUUID()}`
   await withLock('board-type', async () => {
-    const admin: Page = await pageAs(browser, 'tenantAdmin')
+    const admin = await pageAs(browser, 'tenantAdmin')
     const api = new MeetingApi(admin)
-    const type = await boardType(api)
-    const published = await api.get<TypeVersion>(
-      `/admin/forum-types/${type.id}/versions/${String(type.publishedVersion)}`,
-    )
-    if (published.book.members !== 'READ_ONLY') {
-      const draft = await boardDraft(api, browser)
-      const base = `/admin/forum-types/${type.id}/versions/${String(draft.number)}`
-      const settings = Object.fromEntries(SETTINGS.map((key) => [key, draft[key]]))
-      const saved = await api.send<TypeVersion>(
-        base,
-        { ...settings, book: { ...draft.book, members: 'READ_ONLY' } },
-        { method: 'PUT', version: draft.revision },
-      )
-      await api.send(`${base}/submit`, {}, { version: saved.revision })
-      await publishAsReviewer(browser, type.id, draft.number)
+    const { type, book } = await publishedBook(api)
+    // Found read only with no journey holding it: left so by a run before this helper, so the demo's own Print is noted.
+    if (!existsSync(FOUND) && (book.members !== 'READ_ONLY' || holders().length === 0)) {
+      writeFileSync(FOUND, JSON.stringify(book.members === 'READ_ONLY' ? { ...book, members: 'PRINT' } : book))
     }
+    if (book.members !== 'READ_ONLY') await publishBook(browser, api, type.id, { ...book, members: 'READ_ONLY' })
+    mkdirSync(HOLDERS, { recursive: true })
+    writeFileSync(`${HOLDERS}${me}`, '')
     await admin.context().close()
   })
+  try {
+    return await fn()
+  } finally {
+    await withLock('board-type', async () => {
+      rmSync(`${HOLDERS}${me}`, { force: true })
+      if (holders().length > 0 || !existsSync(FOUND)) return
+      const found = JSON.parse(readFileSync(FOUND, 'utf8')) as TypeVersion['book']
+      const admin = await pageAs(browser, 'tenantAdmin')
+      const api = new MeetingApi(admin)
+      const { type, book } = await publishedBook(api)
+      if (book.members !== found.members || book.idleMinutes !== found.idleMinutes) {
+        await publishBook(browser, api, type.id, found)
+      }
+      rmSync(FOUND, { force: true })
+      await admin.context().close()
+    })
+  }
 }

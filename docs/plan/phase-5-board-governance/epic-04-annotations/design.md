@@ -289,6 +289,7 @@ Base `/api/v1/meetings/{meetingId}/book`, as E03:
 - **As built (T4):**
   - **Export:** a 1,500-page copy (CopyVolumeTest's, 1,531 pages, 12.3 MB) with **1,000 marks** (half highlights, three tenths notes, a fifth ink) written in **1,903, 2,021 and 2,247 ms**, live heap **25 MiB**, in a JVM of `-Xmx384m` (`AnnotationVolumeIT`, nightly; the file grew by 2.3 MB). Since the export is a job, "first byte" is the job's writing; the job's whole run adds the copy's fetch and the file's store, which E02's copy job pays alike.
   - **The suite's budget checks (the T3 flake):** `AnnotationShareIT`'s list failed about 3 runs in 10 under load. Timed inside: the service 119–144 ms, writing the 654 KB answer as JSON 6–8 ms, an empty request on the same machine 96 ms in a slow run, so the answer's size was not the cost and leaner rows would not have held it. The checks now follow TESTING_STRATEGY §7: the normal suite holds the lists at a fifth and a quarter of the volume (400 own and 100 shared; 500 own) to twice the budget, with the statement bounds of the volume (they do not grow with the marks); `AnnotationVolumeIT` (nightly, `book-volume` job) holds the design volume to twice the budget and records the p95 to `build/book-volume/annotations-*.json`. Measured there: 2,000 own **118 ms** (22 statements), 2,000 own and 500 shared **184 ms** (28 statements).
+- **As built (T5):** the first route is unchanged. `/` is 229,620 bytes by Lighthouse's count, from the same seven scripts (budget 256,000). The layer, tools, card and Notes panel are one lazy chunk, `Annotate-*.js` (40.7 kB, 13.2 kB gzip), which the viewer loads after it opens.
 
 No new background job unless Q1 chooses one. **As built (T4):** Q1 chose one: `book-annotated-copy` and `book-annotated-purge` (§3).
 
@@ -330,3 +331,22 @@ The boards are drawn in T1 on E03's `BookViewer`/`BookViewerPhone`, as new tweak
   - a rejected operation: "This note could not be saved: the page is no longer in your book.";
   - phones: the Notes panel is a bottom sheet, and the tools sit in the ⋯ menu.
 - **Kit:** the existing kit; en and ar (marks mirror nothing; geometry is the page's); polite announcements ("Highlight added on page 42", "Note shared with 2 people").
+- **As built (T5)** (A1, A2, A3 without Shared with me, A5, A7; `log/T05.md`):
+  - **The code** is in `components/doc-viewer/annotate/`, its own lazy chunk. `DocPages` reports each drawn page to `PageViews`: its frame, text layer, a marks element and its size. The layer draws into that element, so only pages near the screen carry marks.
+  - **Placement:** the frame is a fraction of PDF.js's viewport, checked against `convertToViewportPoint` for each rotation. Marks are placed in percentages, so they keep their place at 50–400 % (`ZOOMS` gains 4) and on rotated pages.
+  - **Highlights** multiply with the drawn page. `.doc-viewer-marks` has no stacking context, so the blend reaches the canvas.
+  - **The tools** sit in a row under the bar on desktop. On phones they are in the ⋯ menu, with a strip at the bottom.
+  - **A mark's card** works for all three kinds, with Edit and Delete (Delete asks first). It shows Not saved yet, and when refused, Copy the text and Discard.
+  - **Saving:** operations go through an in-memory queue:
+    - batches of up to 100, one at a time;
+    - UUIDv7 ids, a device id, and a clock of `max(last + 1, now)`;
+    - retries at 2, 4, 8… s, up to 30 s, and at once when the browser is back online;
+    - nothing in Web Storage.
+  - **The Notes panel** (`?panel=notes`): Mine, by page with the item's title, and Earlier, with "Open revision n". The list is read once per copy; T6 polls the shared marks.
+  - **Keyboard:**
+    - "Add a note to this page" places a note at the top right; the arrows move it and Enter writes it;
+    - a marker moves with the arrows, saved 700 ms after the last press;
+    - every mark can be reached from the panel;
+    - "Highlight this" sits under the chosen search result;
+    - Escape closes the annotations' things before the panel.
+  - **Only the current copy offers the tools.** An earlier copy shows its marks and lists them.

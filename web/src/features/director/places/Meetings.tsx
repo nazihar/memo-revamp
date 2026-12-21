@@ -147,7 +147,7 @@ export function LiveCard({ meeting: m }: { meeting: MeetingSummaryResponse }) {
         <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-status-ok-fg" />
         {number ? intl.formatMessage(dmv.liveNow, { item: number }) : intl.formatMessage(dmv.liveNowNone)}
       </p>
-      <h2 id={titleId} className="text-xl font-semibold" dir="auto">
+      <h2 id={titleId} className="text-title font-semibold" dir="auto">
         {fullName(intl, m)}
       </h2>
       <p className="text-base text-text-2">{whenLine(intl, m)}</p>

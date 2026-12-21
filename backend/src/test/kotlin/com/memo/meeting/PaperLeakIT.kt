@@ -1035,6 +1035,23 @@ class PaperLeakIT : RecusalFixture() {
                     }
                 }
             },
+            // Phase 5 E08 T6: director mode's pages, their reads together as the pages send them (one's own book may be 404).
+            Surface.DIRECTOR to { p, person ->
+                clean(p, person, read("/api/v1/me/director-mode", person.session))
+                listOf(
+                    "/api/v1/me/meetings",
+                    "/api/v1/me/meetings?from=${java.time.LocalDate.now().minusDays(DIRECTOR_BOOKS_DAYS)}",
+                    "/api/v1/me/votes",
+                    "/api/v1/me/signatures?state=WAITING",
+                    "/api/v1/me/actions?tab=MINE&limit=100",
+                    "/api/v1/meetings/${p.meeting.id}/book/mine",
+                ).forEach { uri ->
+                    val answer = read(uri, person.session)
+                    assertThat(answer.response.status).describedAs("status of $uri").isLessThan(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                    val body = answer.response.contentAsString
+                    p.canaries(person).forEach { assertThat(body).describedAs("a canary in $uri").doesNotContain(it) }
+                }
+            },
         )
 
     @Test
@@ -1175,6 +1192,8 @@ class PaperLeakIT : RecusalFixture() {
     ): MvcTestResult = send(HttpMethod.POST, "$base/copies/$copyId/search", person, """{"q":${json.writeValueAsString(q)}}""")
 
     private companion object {
+        /** Board books' "Show earlier meetings" once: 30 days, then 90 more (director mode, Phase 5 E08 T4). */
+        const val DIRECTOR_BOOKS_DAYS = 120L
         const val CANARY_HIDDEN = "CANARY hidden title"
         const val CANARY_DESCRIPTION = "CANARY description"
         const val CANARY_PAPER = "CANARY paper title"

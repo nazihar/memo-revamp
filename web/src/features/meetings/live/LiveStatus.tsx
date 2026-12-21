@@ -15,12 +15,12 @@ export function LiveStatus({ meetingId }: { meetingId: string }) {
   return (
     <span role="status" className="inline-flex print:hidden">
       {on ? (
-        <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-status-ok-fg">
+        <span className="inline-flex items-center gap-1.5 text-meta font-medium text-status-ok-fg">
           <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-status-ok-fg" />
           {intl.formatMessage(lvm.live)}
         </span>
       ) : live.state === 'connecting' ? null : (
-        <span className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5 text-meta text-muted-foreground">
           <Clock3 aria-hidden="true" className="size-3.5 shrink-0" />
           {intl.formatMessage(lvm.polling)}
         </span>

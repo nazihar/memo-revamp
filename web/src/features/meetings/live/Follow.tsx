@@ -53,7 +53,7 @@ export function FollowChip() {
         <span aria-hidden="true" className="before:content-['·']" />
         <button
           type="button"
-          className="h-[30px] cursor-pointer rounded-full bg-background px-3 text-[13px] font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring max-sm:h-11"
+          className="h-[30px] cursor-pointer rounded-full bg-background px-3 text-meta font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring max-sm:h-11"
           onClick={live.goToCurrent}
         >
           {intl.formatMessage(lvm.goToIt)}

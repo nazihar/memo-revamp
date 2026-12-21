@@ -46,6 +46,7 @@ test('only preference keys are kept in Web Storage; no tokens', async ({ app, pa
     'memo.nextTask',
     'memo.editorNote',
     'memo.sharedNotes',
+    'memo.directorIntro',
   ]
   expect(storage.local.filter((k) => !allowed.includes(k))).toEqual([])
   expect(storage.session).toEqual([])

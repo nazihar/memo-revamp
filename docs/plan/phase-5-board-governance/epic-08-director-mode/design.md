@@ -230,3 +230,11 @@ The words are plain. Every action is a visible, labelled button. Targets are at 
 
 ## 8. Background work
 None. The choice is written in the request. The follow is client-side over E07's existing hints.
+
+## 9. As built (T6): the close
+- **Seed:** the Board Audit Committee's direct action BAC A1, "Agree with the external auditor the points of this year's management letter", owned by Demo Board Member, open, due five days after the seed (`DemoActionsSeeder`, filling gaps by its title; `DemoMeetingsIT`). It gives My actions and Home's actions line something to show. It is on the audit committee so the BRC's action taken report (E07) is unchanged. No record was seeded for Demo Board Member to sign: that needs the BRC's held minutes approved and a record made by the document server; signing in director mode is shown as Demo Director on the MCC record (E06's seed).
+- **Leak suite:** director mode's pages are a surface of their own (`DIRECTOR` in `PaperSurfaceRegistry`), probed in `PaperLeakIT` and `RecusalLeakIT` with the reads the pages send (`/me/meetings`, also `from` 120 days back; `/me/votes`; `/me/signatures?state=WAITING`; `/me/actions?tab=MINE&limit=100`; `book/mine`; `/me/director-mode`). `GET`/`PUT /me/director-mode` are registered with the forum module's endpoints (no meeting or item content); the registry's meta-test failed without them.
+- **Journey:** `web/e2e/smoke/director/e08-director-cycle.spec.ts`. Signing there opens the sign dialog and cancels (sign-minutes.spec.ts signs the record); it skips where no record waits (no document server).
+- **Visual baselines:** director Home in light and dark LTR and light RTL at 1280 px and on a phone (`web/e2e/visual/director.spec.ts`, mocked API). The other places and the opted-in pages are covered by the e2e size and reflow checks, not by baselines.
+- **Home's data:** p95 493 ms locally (T4), under the 600 ms budget; dev does not run this branch, so the dev figure is taken after the merge (E10).
+- **Docs:** ADR-0082 accepted with the ADR-0072 amendment; runbook `director-mode.md`; ASVS rows V7, V8 and V16; `demo-notes.md`.

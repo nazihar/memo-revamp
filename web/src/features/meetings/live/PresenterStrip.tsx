@@ -64,7 +64,7 @@ export function PresenterStrip() {
         className="sticky top-14 z-[3] flex flex-col gap-x-4 gap-y-2.5 rounded-[10px] border border-info-border bg-card px-4 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.06)] sm:flex-row sm:items-center sm:justify-between print:hidden"
       >
         <div className="flex min-w-0 flex-col gap-0.5">
-          <p className="text-[15px] leading-[22px] font-semibold" dir="auto">
+          <p className="text-base leading-[22px] font-semibold" dir="auto">
             {item ? nowLine(intl, item) : intl.formatMessage(lvm.noneYet)}
           </p>
           {moved ? <p className="text-xs text-muted-foreground">{moved}</p> : null}

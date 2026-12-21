@@ -1,7 +1,7 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-21
-deciders: Claude (agent) under the delegated gate (Phase 5 Q1); the owner reviews the E08 boards before screens are built
+deciders: Claude (agent) under the delegated gate (Phase 5 Q1); the owner approved the E08 boards on 2026-12-21; accepted at E08 T6 (2026-12-22)
 ---
 
 # 0082 — Director mode: a per-person presentation mode of the same app, at a larger scale
@@ -83,5 +83,14 @@ Directors arrive mostly through notices and emails whose links point at the exis
   - reflow at 320 px.
 - The e2e journey `director/e08-director-cycle.spec.ts`.
 
-## Amendments expected
-- **ADR-0072** (design tokens): add a dated amendment naming the director scale (the root at 112.5% and the `touch:` sizes inside `[data-mode="director"]`) as the one exception to compact density. It is written at E08's close, as built.
+## Amendments
+- **ADR-0072** (design tokens): amended on 2026-12-22 (E08 T6) with the director scale as the one exception to compact density, as built.
+
+## Accepted at E08 T6 (2026-12-22)
+Built in E08 T2–T5 (`phase-5-board-governance/epic-08-director-mode/log/T02.md`–`T05.md`); the decision above holds. What the building settled:
+- **The choice:** `forum/V13__director_mode.sql` (`forum_director_mode`, RLS forced, no DELETE grant); `GET`/`PUT /api/v1/me/director-mode`; the rule's "no permission from any role" reads `Policy` in the open `common` module, so no new module dependency; `user.director_mode.changed {from, to}`, once per change. The leak suites register both endpoints and probe director mode's pages as a surface of their own (`DIRECTOR` in `PaperLeakIT` and `RecusalLeakIT`: the reads the pages send, with their queries, for every probed viewer).
+- **The routes that opt in:** Home (`/`, director Home in the frame), the four places under `/director/*`, the meeting page (the member's page, with Open in the full app at `?frame=full` for a chair or an officer; the chair keeps the Declarations tab), the minutes, a resolution, an action, Notifications and the notification settings. The places also open outside director mode, in the full frame.
+- **The scale:** as §3, with `touch:` matching `:where([data-mode="director"] *)`; nothing else in the kit changed. One component changed for it: `VotesWaiting`'s title link became an inline link in its line, so Vote is the row's control. Geist stays (Q5).
+- **Home** reads `/me/meetings`, `/me/votes`, `/me/signatures?state=WAITING`, `/me/actions` (MINE) and `book/mine` for the next three meetings, each on its own. Its data p95 was 493 ms locally (target 600 ms), so the batched read (`GET /me/books`) was not needed.
+- **Following** pauses on a page outside the item's pages only within 1.5 s of the reader using the pages (pages settling as they draw never pause it); a book opened at a place of the reader's choosing starts paused.
+- **The journey:** `web/e2e/smoke/director/e08-director-cycle.spec.ts` (Home, reply, the book and a note, a vote, My actions, a resolution; the sign dialog where a record waits) with T3–T5's specs; the visual baselines of director Home (`web/e2e/visual/director.spec.ts`, nightly).

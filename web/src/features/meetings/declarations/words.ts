@@ -41,6 +41,7 @@ export const reviewItemName = (intl: IntlShape, i: ReviewItemResponse): string =
 export function declaredWords(intl: IntlShape, state: State): string {
   if (state === 'AWAITING_RULING') return intl.formatMessage(dm.declaredAsking)
   if (state === 'TAKING_PART') return intl.formatMessage(dm.declaredTakingPart)
+  if (state === 'NOT_VOTING') return intl.formatMessage(dm.declaredNotVoting)
   return intl.formatMessage(dm.declaredLeaving)
 }
 
@@ -49,10 +50,12 @@ export function standingLine(intl: IntlShape, state: State, item: string, name?:
   if (name === undefined) {
     if (state === 'AWAITING_RULING') return intl.formatMessage(dmv.selfAwaiting, { item })
     if (state === 'TAKING_PART') return intl.formatMessage(dmv.selfTakingPart, { item })
+    if (state === 'NOT_VOTING') return intl.formatMessage(dmv.selfNotVoting, { item })
     return intl.formatMessage(dmv.selfRecused, { item })
   }
   if (state === 'AWAITING_RULING') return intl.formatMessage(dmv.otherAwaiting, { name, item })
   if (state === 'TAKING_PART') return intl.formatMessage(dmv.otherTakingPart, { name, item })
+  if (state === 'NOT_VOTING') return intl.formatMessage(dmv.otherNotVoting, { name, item })
   return intl.formatMessage(dmv.otherRecused, { name, item })
 }
 

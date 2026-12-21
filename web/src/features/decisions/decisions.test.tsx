@@ -148,6 +148,7 @@ const seat = (memberId: string, userId: string, name: string, extra: Partial<Quo
     remote: false,
     recused: false,
     steppedOut: false,
+    notVoting: false,
     ...extra,
   }) satisfies QuorumSeatResponse
 
@@ -176,7 +177,7 @@ const register: AttendanceResponse = {
   status: 'IN_PROGRESS',
   canRecord: true,
   correcting: false,
-  itemInProgress: { itemId: 'i5', startedAt: '2026-12-12T05:00:00Z' },
+  itemInProgress: { itemId: 'i5', startedAt: '2026-12-12T05:00:00Z', seq: 1 },
   counts: { inPerson: 5, remote: 0, apologies: 0, expected: 2, left: 0, absent: 0, total: 7 },
   people: [],
   events: [],
@@ -207,7 +208,7 @@ const decision = (itemId: string, extra: Partial<DecisionResponse> = {}): Decisi
   ratificationRequired: false,
   viewerRecused: false,
   version: 3,
-  vote: { mode: 'VOTE', votesFor: 3, votesAgainst: 1, votesAbstain: 0 },
+  vote: { mode: 'VOTE', votesFor: 3, votesAgainst: 1, votesAbstain: 0, secretBallot: false },
   dissent: [{ person: { id: 'u4', name: 'S. Ali' }, reason: 'Sector outlook' }],
   abstentions: [],
   tookNoPart: [{ id: 'u2', name: 'Demo Director' }],

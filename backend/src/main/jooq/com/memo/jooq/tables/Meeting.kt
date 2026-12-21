@@ -21,7 +21,6 @@ import com.memo.jooq.keys.MEETING_QUORUM_CHANGE__MEETING_QUORUM_CHANGE_TENANT_ID
 import com.memo.jooq.keys.MEETING_QUORUM_SNAPSHOT__MEETING_QUORUM_SNAPSHOT_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_REMINDER__MEETING_REMINDER_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_RSVP__MEETING_RSVP_TENANT_ID_MEETING_ID_FKEY
-import com.memo.jooq.keys.MEETING_TENANT_ID_FORUM_ID_NUMBER_YEAR_NUMBER_KEY
 import com.memo.jooq.keys.MEETING_TENANT_ID_ID_KEY
 import com.memo.jooq.tables.MeetingAgenda.MeetingAgendaPath
 import com.memo.jooq.tables.MeetingAttendance.MeetingAttendancePath
@@ -229,6 +228,11 @@ open class Meeting(
      */
     val NOT_HELD_REMINDED_AT: TableField<MeetingRecord, OffsetDateTime?> = createField(DSL.name("not_held_reminded_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6), this, "")
 
+    /**
+     * The column <code>memo.meeting.form</code>.
+     */
+    val FORM: TableField<MeetingRecord, String?> = createField(DSL.name("form"), SQLDataType.CLOB, this, "")
+
     private constructor(alias: Name, aliased: Table<MeetingRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<MeetingRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<MeetingRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -263,7 +267,7 @@ open class Meeting(
     override fun getSchema(): Schema? = if (aliased()) null else Memo.MEMO
     override fun getIndexes(): List<Index> = listOf(MEETING_FORUM_IDX, MEETING_STATUS_IDX, MEETING_STATUS_START_IDX)
     override fun getPrimaryKey(): UniqueKey<MeetingRecord> = MEETING_PKEY
-    override fun getUniqueKeys(): List<UniqueKey<MeetingRecord>> = listOf(MEETING_TENANT_ID_FORUM_ID_NUMBER_YEAR_NUMBER_KEY, MEETING_TENANT_ID_ID_KEY)
+    override fun getUniqueKeys(): List<UniqueKey<MeetingRecord>> = listOf(MEETING_TENANT_ID_ID_KEY)
 
     private lateinit var _meetingAgendaTenantIdMeetingIdFkey: MeetingAgendaPath
 
@@ -460,20 +464,23 @@ open class Meeting(
         get(): MeetingRsvpPath = meetingRsvp()
     override fun getChecks(): List<Check<MeetingRecord>> = listOf(
         Internal.createCheck(this, DSL.name("meeting_check"), "((ends_at > starts_at))", true),
-        Internal.createCheck(this, DSL.name("meeting_check1"), "((ends_at <= (starts_at + '7 days'::interval)))", true),
-        Internal.createCheck(this, DSL.name("meeting_check2"), "(((mode = 'ONLINE'::text) OR (location IS NOT NULL)))", true),
-        Internal.createCheck(this, DSL.name("meeting_check3"), "(((mode = 'IN_PERSON'::text) OR (join_url IS NOT NULL)))", true),
         Internal.createCheck(this, DSL.name("meeting_check4"), "((((number IS NULL) = (number_year IS NULL)) AND ((number IS NULL) = (label IS NULL))))", true),
         Internal.createCheck(this, DSL.name("meeting_check5"), "(((status = 'CANCELLED'::text) = (status_reason IS NOT NULL)))", true),
+        Internal.createCheck(this, DSL.name("meeting_circulation_place_check"), "(((kind <> 'CIRCULATION'::text) OR ((mode = 'ONLINE'::text) AND (location IS NULL) AND (join_url IS NULL) AND (join_details IS NULL))))", true),
+        Internal.createCheck(this, DSL.name("meeting_form_check"), "((form = ANY (ARRAY['CIRCULAR_RESOLUTION'::text, 'APPROVAL'::text, 'WRITTEN_CONSENT'::text])))", true),
+        Internal.createCheck(this, DSL.name("meeting_form_kind_check"), "(((kind = 'CIRCULATION'::text) = (form IS NOT NULL)))", true),
         Internal.createCheck(this, DSL.name("meeting_forum_type_version_check"), "((forum_type_version >= 1))", true),
         Internal.createCheck(this, DSL.name("meeting_join_details_check"), "(((length(join_details) >= 1) AND (length(join_details) <= 1000)))", true),
         Internal.createCheck(this, DSL.name("meeting_join_url_check"), "(((length(join_url) <= 2000) AND (join_url ~* '^https://'::text)))", true),
-        Internal.createCheck(this, DSL.name("meeting_kind_check"), "((kind = ANY (ARRAY['ORDINARY'::text, 'SPECIAL'::text])))", true),
+        Internal.createCheck(this, DSL.name("meeting_kind_check"), "((kind = ANY (ARRAY['ORDINARY'::text, 'SPECIAL'::text, 'CIRCULATION'::text])))", true),
         Internal.createCheck(this, DSL.name("meeting_label_check"), "(((length(label) >= 1) AND (length(label) <= 40)))", true),
+        Internal.createCheck(this, DSL.name("meeting_length_check"), "((ends_at <= (starts_at +\nCASE\n    WHEN (kind = 'CIRCULATION'::text) THEN '30 days'::interval\n    ELSE '7 days'::interval\nEND)))", true),
+        Internal.createCheck(this, DSL.name("meeting_link_check"), "(((kind = 'CIRCULATION'::text) OR (mode = 'IN_PERSON'::text) OR (join_url IS NOT NULL)))", true),
         Internal.createCheck(this, DSL.name("meeting_location_check"), "(((length(location) >= 1) AND (length(location) <= 500)))", true),
         Internal.createCheck(this, DSL.name("meeting_mode_check"), "((mode = ANY (ARRAY['IN_PERSON'::text, 'ONLINE'::text, 'HYBRID'::text])))", true),
         Internal.createCheck(this, DSL.name("meeting_number_check"), "((number >= 1))", true),
         Internal.createCheck(this, DSL.name("meeting_number_year_check"), "(((number_year >= 1900) AND (number_year <= 9999)))", true),
+        Internal.createCheck(this, DSL.name("meeting_place_check"), "(((kind = 'CIRCULATION'::text) OR (mode = 'ONLINE'::text) OR (location IS NOT NULL)))", true),
         Internal.createCheck(this, DSL.name("meeting_status_check"), "((status = ANY (ARRAY['DRAFT'::text, 'SCHEDULED'::text, 'IN_PROGRESS'::text, 'HELD'::text, 'MINUTES_APPROVED'::text, 'CLOSED'::text, 'CANCELLED'::text])))", true),
         Internal.createCheck(this, DSL.name("meeting_status_reason_check"), "(((length(status_reason) >= 1) AND (length(status_reason) <= 500)))", true),
         Internal.createCheck(this, DSL.name("meeting_time_zone_check"), "(((length(time_zone) >= 1) AND (length(time_zone) <= 64)))", true),

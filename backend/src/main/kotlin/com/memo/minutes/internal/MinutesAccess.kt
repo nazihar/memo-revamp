@@ -60,7 +60,17 @@ class MinutesAccess(
         val numbers = resolutions.inForce(shown.map { it.first.decision.id })
         val decisions =
             shown.map { (d, sight) ->
-                val drifted = corrected?.takeIf { it.isAfter(d.entry.recordedAt) }?.let { snapshots.drifted(d.entry.snapshotId)?.drifted }
+                val drifted =
+                    corrected
+                        ?.takeIf {
+                            it.isAfter(
+                                d.entry.recordedAt,
+                            )
+                        }?.let {
+                            d.entry.snapshotId
+                                ?.let(snapshots::drifted)
+                                ?.drifted
+                        }
                 response(view, d, sight, d.decision.id in ratified, names, drifted, numbers[d.decision.id])
             }
         return MeetingDecisionsResponse(meetingId, decisions)
@@ -201,7 +211,7 @@ class MinutesAccess(
             deferTo = e.deferTo,
             referToForumId = e.referToForumId,
             referReason = e.referReason,
-            vote = DecisionVoteResponse(e.voteMode, e.votesFor, e.votesAgainst, e.votesAbstain),
+            vote = DecisionVoteResponse.of(e),
             dissent = e.dissent.map { DecisionDissentResponse(person(it.userId), it.reason) },
             abstentions = e.abstentions.map(person),
             tookNoPart = e.tookNoPart.map(person),
@@ -230,7 +240,7 @@ class MinutesAccess(
             deferTo = e.deferTo,
             referToForumId = e.referToForumId,
             referReason = e.referReason,
-            vote = DecisionVoteResponse(e.voteMode, e.votesFor, e.votesAgainst, e.votesAbstain),
+            vote = DecisionVoteResponse.of(e),
             dissent = e.dissent.map { DecisionDissentResponse(person(it.userId), it.reason) },
             abstentions = e.abstentions.map(person),
             tookNoPart = e.tookNoPart.map(person),

@@ -1,0 +1,340 @@
+[
+  {
+    "inputs": {
+      "at": "2026-11-29T16:58:47.086170Z",
+      "rule": {
+        "basis": "IN_OFFICE",
+        "counts": "VOTING",
+        "minimum": 3,
+        "required": [
+          [
+            "CHAIR",
+            "VICE_CHAIR"
+          ]
+        ],
+        "threshold": {
+          "kind": "MAJORITY"
+        },
+        "composition": [],
+        "recusedCount": false,
+        "remoteCounts": true,
+        "alternatesCount": true
+      },
+      "itemId": "01a2283e-799a-7145-b610-85239868ada6",
+      "roster": [
+        {
+          "role": "CHAIR",
+          "userId": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+          "voting": true,
+          "memberId": "01a22829-c597-7133-a5c7-196a35224dd0",
+          "attributes": [
+            "management"
+          ]
+        },
+        {
+          "role": "VICE_CHAIR",
+          "userId": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+          "voting": true,
+          "memberId": "01a22829-c5b3-7028-b63c-8752f7eef1e6",
+          "attributes": [
+            "management"
+          ]
+        },
+        {
+          "role": "MEMBER",
+          "userId": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+          "voting": true,
+          "memberId": "01a22829-c5d7-7691-bbf3-6342e6f90c62",
+          "attributes": [
+            "management"
+          ]
+        },
+        {
+          "role": "MEMBER",
+          "userId": "01a19aa0-7cde-7737-8f90-561aa2ce01cf",
+          "voting": true,
+          "memberId": "01a22829-c5fa-70ae-bc84-e760ae461ac7",
+          "attributes": [
+            "management"
+          ]
+        },
+        {
+          "role": "SECRETARY",
+          "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+          "voting": false,
+          "memberId": "01a22829-c61f-74c0-8e49-314f2354afd5",
+          "attributes": []
+        }
+      ],
+      "typeId": "01a22829-c2a7-7748-a05b-df30180fd075",
+      "recused": [
+        "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d"
+      ],
+      "presence": [
+        {
+          "remote": false,
+          "userId": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+          "recused": false,
+          "memberId": "01a22829-c597-7133-a5c7-196a35224dd0",
+          "byAlternate": false
+        },
+        {
+          "remote": false,
+          "userId": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+          "recused": true,
+          "memberId": "01a22829-c5b3-7028-b63c-8752f7eef1e6",
+          "byAlternate": false
+        },
+        {
+          "remote": false,
+          "userId": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+          "recused": false,
+          "memberId": "01a22829-c5d7-7691-bbf3-6342e6f90c62",
+          "byAlternate": false
+        },
+        {
+          "remote": false,
+          "userId": "01a19aa0-7cde-7737-8f90-561aa2ce01cf",
+          "recused": false,
+          "memberId": "01a22829-c5fa-70ae-bc84-e760ae461ac7",
+          "byAlternate": false
+        },
+        {
+          "remote": false,
+          "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+          "recused": false,
+          "memberId": "01a22829-c61f-74c0-8e49-314f2354afd5",
+          "byAlternate": false
+        }
+      ],
+      "meetingId": "01a2283e-7589-71fd-a4ac-e58f4a3a21ae",
+      "steppedOut": [],
+      "typeVersion": 2
+    },
+    "sha256": "a5e31ab68e507df055879c78dce9412fd5be439f16cbb0702b3c97845b9be6a0"
+  },
+  {
+    "inputs": {
+      "at": "2026-11-19T08:45:00Z",
+      "rule": {
+        "basis": "IN_OFFICE",
+        "counts": "VOTING",
+        "minimum": 3,
+        "required": [
+          [
+            "CHAIR",
+            "VICE_CHAIR"
+          ]
+        ],
+        "threshold": {
+          "kind": "MAJORITY"
+        },
+        "composition": [],
+        "recusedCount": false,
+        "remoteCounts": true,
+        "alternatesCount": true
+      },
+      "itemId": "01a22831-512d-774f-b7c5-cb3655eeda0e",
+      "roster": [
+        {
+          "role": "CHAIR",
+          "userId": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+          "voting": true,
+          "memberId": "01a22829-c597-7133-a5c7-196a35224dd0",
+          "attributes": [
+            "management"
+          ]
+        },
+        {
+          "role": "VICE_CHAIR",
+          "userId": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+          "voting": true,
+          "memberId": "01a22829-c5b3-7028-b63c-8752f7eef1e6",
+          "attributes": [
+            "management"
+          ]
+        },
+        {
+          "role": "MEMBER",
+          "userId": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+          "voting": true,
+          "memberId": "01a22829-c5d7-7691-bbf3-6342e6f90c62",
+          "attributes": [
+            "management"
+          ]
+        },
+        {
+          "role": "MEMBER",
+          "userId": "01a19aa0-7cde-7737-8f90-561aa2ce01cf",
+          "voting": true,
+          "memberId": "01a22829-c5fa-70ae-bc84-e760ae461ac7",
+          "attributes": [
+            "management"
+          ]
+        },
+        {
+          "role": "SECRETARY",
+          "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+          "voting": false,
+          "memberId": "01a22829-c61f-74c0-8e49-314f2354afd5",
+          "attributes": []
+        }
+      ],
+      "typeId": "01a22829-c2a7-7748-a05b-df30180fd075",
+      "recused": [
+        "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d"
+      ],
+      "presence": [
+        {
+          "remote": false,
+          "userId": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+          "recused": false,
+          "memberId": "01a22829-c597-7133-a5c7-196a35224dd0",
+          "byAlternate": false
+        },
+        {
+          "remote": false,
+          "userId": "01a1c9b4-9ebc-7322-882a-06cefaa5c17a",
+          "recused": false,
+          "memberId": "01a22829-c5d7-7691-bbf3-6342e6f90c62",
+          "byAlternate": false
+        },
+        {
+          "remote": false,
+          "userId": "01a19aa0-7cde-7737-8f90-561aa2ce01cf",
+          "recused": false,
+          "memberId": "01a22829-c5fa-70ae-bc84-e760ae461ac7",
+          "byAlternate": false
+        },
+        {
+          "remote": false,
+          "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+          "recused": false,
+          "memberId": "01a22829-c61f-74c0-8e49-314f2354afd5",
+          "byAlternate": false
+        }
+      ],
+      "meetingId": "01a22831-50a9-7353-b486-0bdbed836b0e",
+      "steppedOut": [
+        "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d"
+      ],
+      "typeVersion": 2
+    },
+    "sha256": "ae9563bad77f0a7072402d7e207dd76e8d27823cfc97417ff09ce2340be7e6f7"
+  },
+  {
+    "inputs": {
+      "at": "2026-08-11T04:45:00Z",
+      "rule": {
+        "basis": "IN_OFFICE",
+        "counts": "VOTING",
+        "minimum": 2,
+        "required": [
+          [
+            "CHAIR",
+            "VICE_CHAIR"
+          ]
+        ],
+        "threshold": {
+          "kind": "MAJORITY"
+        },
+        "composition": [
+          {
+            "majority": true,
+            "attribute": "independent"
+          }
+        ],
+        "recusedCount": false,
+        "remoteCounts": true,
+        "alternatesCount": true
+      },
+      "itemId": "01a22831-950a-77c1-859b-982b941efffa",
+      "roster": [
+        {
+          "role": "CHAIR",
+          "userId": "01a22829-b881-7231-80e1-983a64b44484",
+          "voting": true,
+          "memberId": "01a22829-c444-7162-9d9b-81f35a77ff54",
+          "attributes": [
+            "independent",
+            "nonExecutive"
+          ]
+        },
+        {
+          "role": "MEMBER",
+          "userId": "01a19aa0-7c78-73a3-9e0f-274fb2a6531b",
+          "voting": true,
+          "memberId": "01a22829-c461-722f-9d3d-fe290b9b304e",
+          "attributes": [
+            "independent",
+            "nonExecutive"
+          ]
+        },
+        {
+          "role": "MEMBER",
+          "userId": "01a1c9b4-9f4a-7381-99cc-5448f01e7c14",
+          "voting": true,
+          "memberId": "01a22829-c48a-743c-a98b-3b21e890f1df",
+          "attributes": []
+        },
+        {
+          "role": "STANDING_INVITEE",
+          "userId": "01a19aa0-7cde-7737-8f90-561aa2ce01cf",
+          "voting": false,
+          "memberId": "01a22829-c4b7-7788-b91c-5913d859dc3c",
+          "attributes": []
+        },
+        {
+          "role": "SECRETARY",
+          "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+          "voting": false,
+          "memberId": "01a22829-c4db-7732-9bdd-dd7d0df9da0b",
+          "attributes": []
+        }
+      ],
+      "typeId": "01a22829-c28f-77cb-9127-1a1ff28bfcfe",
+      "recused": [],
+      "presence": [
+        {
+          "remote": false,
+          "userId": "01a22829-b881-7231-80e1-983a64b44484",
+          "recused": false,
+          "memberId": "01a22829-c444-7162-9d9b-81f35a77ff54",
+          "byAlternate": false
+        },
+        {
+          "remote": false,
+          "userId": "01a19aa0-7c78-73a3-9e0f-274fb2a6531b",
+          "recused": false,
+          "memberId": "01a22829-c461-722f-9d3d-fe290b9b304e",
+          "byAlternate": false
+        },
+        {
+          "remote": false,
+          "userId": "01a1c9b4-9dec-74e7-bf8b-eff5012ece6d",
+          "recused": false,
+          "memberId": "01a22829-c48a-743c-a98b-3b21e890f1df",
+          "byAlternate": true
+        },
+        {
+          "remote": false,
+          "userId": "01a19aa0-7cde-7737-8f90-561aa2ce01cf",
+          "recused": false,
+          "memberId": "01a22829-c4b7-7788-b91c-5913d859dc3c",
+          "byAlternate": false
+        },
+        {
+          "remote": false,
+          "userId": "01a22829-b82e-74bc-8d8d-3780b333eeed",
+          "recused": false,
+          "memberId": "01a22829-c4db-7732-9bdd-dd7d0df9da0b",
+          "byAlternate": false
+        }
+      ],
+      "meetingId": "01a22831-9480-706b-8b51-2abcc242eca5",
+      "steppedOut": [],
+      "typeVersion": 1
+    },
+    "sha256": "2d0f82e4ae53699ee540c33694ae69f407f1a1b13dee668d3bf65e6dd1feaab9"
+  }
+]

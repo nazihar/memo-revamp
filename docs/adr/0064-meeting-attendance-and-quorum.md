@@ -76,3 +76,19 @@ Chosen option 1.
 - Robert's Rules FAQ: <https://robertsrules.com/frequently-asked-questions/> (accessed 2026-11-18).
 - Companies (Model Articles) Regulations 2008, sch. 3, art. 25–26: <https://www.legislation.gov.uk/uksi/2008/3229/schedule/3> (accessed 2026-11-18, through search results).
 - ADR-0056 (forums and alternates), ADR-0057 (quorum rules, amended here), ADR-0062 (recusal), ADR-0063 (invitations and RSVP).
+
+## Amendment (2026-12-20, Phase 5 E05, proposed with ADR-0076)
+Per item, a person present is now in one of three states:
+- **takes part;**
+- **takes no part:** recused, or stepped out;
+- **present but not voting:** NOT_VOTING under ADR-0062's amendment.
+
+`QuorumSnapshotPresence` gains `notVoting`. A not-voting seat counts for the item's quorum exactly as a recused seat does (`recusedCount`), and the snapshot's canonical form includes it. Older snapshots read it as false, and their hashes are unchanged because the field is left out when false.
+
+## Amendment — 2026-12-21 (Phase 5 E07, proposed with ADR-0079)
+- **Live updates.** The register, the quorum and its changes update through the live channel (`meeting.attendance`, `meeting.progress`). The 15 s poll stays as the fallback. The Consequences' "real-time push comes in Phase 5" is this.
+- **Who moves the item in progress.** Besides the secretaries and `forums.manage`, the **presiding chair** may now move it: the chair, or the vice-chair when the chair is not recorded present.
+  - **The presenter needs nothing else:** the chair or vice-chair must be recorded PRESENT, and needs no step-up.
+  - **Recusal does not stop them:** the recused keep the item's number and title (ADR-0062), so moving to an item reveals nothing. The vice-chair moving the meeting past the item the chair is recused from is the usual case.
+  - **A move gives the last `seq` it saw as `If-Match`** (the count of the meeting's item-progress rows). A stale move gets 409 `PROGRESS_MOVED`, so two officers cannot step over each other.
+  - **The audit** event `meeting.item.progressed` gains the actor's `role` (SECRETARY, MANAGER, CHAIR or VICE_CHAIR).

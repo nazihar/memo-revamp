@@ -57,6 +57,12 @@ data class QuorumSnapshotPresence(
     val byAlternate: Boolean,
     /** The holder is recused from the item (counted only with the rule's `recusedCount`). */
     val recused: Boolean,
+    /**
+     * The holder stays for the item but does not vote on it (Phase 5 E05, ADR-0064 amended): counted as a recused seat is.
+     * Left out of the canonical form when false, so the snapshots stored before it re-hash unchanged; read as false from
+     * them.
+     */
+    val notVoting: Boolean = false,
 )
 
 /**
@@ -82,7 +88,7 @@ data class QuorumSnapshotInputs(
         Quorum.evaluate(
             rule,
             roster.map { QuorumSeat(it.memberId, it.role, it.voting, it.attributes.toSet()) },
-            presence.associate { it.memberId to QuorumPresence(it.remote, it.byAlternate, it.recused) },
+            presence.associate { it.memberId to QuorumPresence(it.remote, it.byAlternate, it.recused, it.notVoting) },
         )
 
     /** The canonical JSON (ADR-0019's form): keys sorted, lists sorted by id, the instant in microseconds. */
@@ -113,7 +119,7 @@ data class QuorumSnapshotInputs(
                             "remote" to it.remote,
                             "byAlternate" to it.byAlternate,
                             "recused" to it.recused,
-                        )
+                        ) + (if (it.notVoting) mapOf("notVoting" to true) else emptyMap())
                     },
                 "recused" to recused.map { it.toString() }.distinct().sorted(),
                 "steppedOut" to steppedOut.map { it.toString() }.distinct().sorted(),
@@ -148,7 +154,7 @@ data class QuorumSnapshotInputs(
                     .sortedBy { it.memberId.toString() },
             presence =
                 quorum.seats
-                    .map { QuorumSnapshotPresence(it.memberId, it.userId, it.remote, it.byAlternate, it.recused) }
+                    .map { QuorumSnapshotPresence(it.memberId, it.userId, it.remote, it.byAlternate, it.recused, it.notVoting) }
                     .sortedBy { it.memberId.toString() },
             recused = quorum.recused.sortedBy { it.toString() },
             steppedOut = quorum.steppedOut.sortedBy { it.toString() },

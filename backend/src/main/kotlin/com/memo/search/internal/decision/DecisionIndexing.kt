@@ -106,6 +106,11 @@ class DecisionIndexing(
     @EventListener
     fun onMeeting(event: MeetingChanged) {
         if (event.change in MEETING_COLUMNS) index.putItems(event.meetingId)
+        // A circulation closed (Phase 5 E05): its decisions were made final with it, as minutes approved make a meeting's.
+        if (event.change == MeetingChange.CLOSED) {
+            val at = decisions.of(event.meetingId).mapNotNull { it.finalAt }.minOrNull() ?: clock.instant()
+            index.putFinal(event.meetingId, at)
+        }
     }
 
     /**

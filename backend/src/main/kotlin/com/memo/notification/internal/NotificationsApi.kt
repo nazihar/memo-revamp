@@ -10,6 +10,7 @@ import com.memo.jooq.tables.references.NOTIFICATION_ITEM
 import com.memo.notification.NotificationCategory
 import com.memo.notification.NotificationChannel
 import com.memo.notification.NotificationContext
+import com.memo.notification.NotificationsChanged
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.ArraySchema
@@ -17,6 +18,7 @@ import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.jooq.Condition
 import org.jooq.impl.DSL
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
 import org.springframework.web.bind.annotation.GetMapping
@@ -93,13 +95,17 @@ internal data class NotificationFilter(
     }
 }
 
-/** The signed-in user's own notifications (ADR-0030): every query is limited to the actor, on top of tenant RLS. */
+/**
+ * The signed-in user's own notifications (ADR-0030): every query is limited to the actor, on top of tenant RLS. Marking
+ * read publishes [NotificationsChanged] when something was unread, so the user's other tabs are told (ADR-0079).
+ */
 @Component
 internal class Inbox(
     private val tenantDsl: TenantDsl,
     private val json: JsonMapper,
     private val contexts: NotificationContexts,
     private val clock: Clock,
+    private val events: ApplicationEventPublisher,
 ) {
     private val dsl get() = tenantDsl.current()
 
@@ -145,24 +151,32 @@ internal class Inbox(
     ): Boolean {
         val mine = dsl.fetchExists(NOTIFICATION_ITEM, NOTIFICATION_ITEM.ID.eq(id).and(NOTIFICATION_ITEM.USER_ID.eq(user)))
         if (mine) {
-            dsl
-                .update(NOTIFICATION_ITEM)
-                .set(NOTIFICATION_ITEM.READ_AT, now())
-                .where(NOTIFICATION_ITEM.ID.eq(id))
-                .and(NOTIFICATION_ITEM.USER_ID.eq(user))
-                .and(NOTIFICATION_ITEM.READ_AT.isNull)
-                .execute()
+            val read =
+                dsl
+                    .update(NOTIFICATION_ITEM)
+                    .set(NOTIFICATION_ITEM.READ_AT, now())
+                    .where(NOTIFICATION_ITEM.ID.eq(id))
+                    .and(NOTIFICATION_ITEM.USER_ID.eq(user))
+                    .and(NOTIFICATION_ITEM.READ_AT.isNull)
+                    .execute()
+            if (read > 0) changed(user)
         }
         return mine
     }
 
-    fun markAllRead(user: UUID): Int =
-        dsl
-            .update(NOTIFICATION_ITEM)
-            .set(NOTIFICATION_ITEM.READ_AT, now())
-            .where(NOTIFICATION_ITEM.USER_ID.eq(user))
-            .and(NOTIFICATION_ITEM.READ_AT.isNull)
-            .execute()
+    fun markAllRead(user: UUID): Int {
+        val read =
+            dsl
+                .update(NOTIFICATION_ITEM)
+                .set(NOTIFICATION_ITEM.READ_AT, now())
+                .where(NOTIFICATION_ITEM.USER_ID.eq(user))
+                .and(NOTIFICATION_ITEM.READ_AT.isNull)
+                .execute()
+        if (read > 0) changed(user)
+        return read
+    }
+
+    private fun changed(user: UUID) = events.publishEvent(NotificationsChanged(tenantDsl.tenant().value, user))
 
     private fun NotificationFilter.condition(): Condition {
         val n = NOTIFICATION_ITEM

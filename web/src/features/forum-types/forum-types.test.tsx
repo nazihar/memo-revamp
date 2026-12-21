@@ -141,6 +141,25 @@ const published: ForumTypeVersionResponse = {
     updateRequestWorkingDays: 5,
     definitionKey: 'action-item',
   },
+  voting: {
+    meeting: { threshold: { kind: 'MAJORITY' }, base: 'VOTES_CAST', abstentionsInBase: false, tie: 'NOT_CARRIED' },
+    circular: {
+      threshold: { kind: 'MAJORITY' },
+      base: 'ELIGIBLE_IN_OFFICE',
+      abstentionsInBase: false,
+      tie: 'NOT_CARRIED',
+    },
+    quorumOfVotes: { threshold: { kind: 'MAJORITY' }, minimum: 1 },
+    circularResolutions: true,
+    approvals: true,
+    writtenConsent: false,
+    deadlineDays: 7,
+    maxDeadlineDays: 30,
+    reminderHours: 24,
+    stepUpToVote: true,
+    onBehalf: true,
+    secretBallot: 'NEVER',
+  },
   retention: { years: 10, from: 'MEETING' },
   createdAt: '2026-11-18T08:00:00Z',
 }
@@ -161,6 +180,11 @@ const inReview: ForumTypeVersionResponse = {
     resolutionNumbering: { ...published.minutes.resolutionNumbering, reset: 'FINANCIAL_YEAR' },
   },
   actions: { ...published.actions, staleWorkingDays: 0, dueChange: 'OWNER_WITH_REASON', evidenceRequired: true },
+  voting: {
+    ...published.voting,
+    meeting: { ...published.voting.meeting, tie: 'CHAIR_CASTING' },
+    secretBallot: 'ALLOWED',
+  },
   submittedBy: { id: 'u2', name: 'Admin Two' },
   submittedAt: '2026-11-18T10:20:00Z',
 }
@@ -318,6 +342,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
       meetings: unknown
       minutes: unknown
       actions: unknown
+      voting: unknown
     }[] = []
     server.use(
       ...handlers([draft, published]),
@@ -356,6 +381,8 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     expect(bodies[0]?.minutes).toEqual(draft.minutes)
     // And the actions policy (Phase 4 E07) until its tab comes (E07 T10).
     expect(bodies[0]?.actions).toEqual(draft.actions)
+    // And the voting policy (Phase 5 E05) until its tab comes (E05 T8).
+    expect(bodies[0]?.voting).toEqual(draft.voting)
     await expectNoA11yViolations(container)
   }, 20_000)
 
@@ -538,7 +565,12 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
 
     expect(await screen.findByText(/^Submitted by Admin Two/)).toBeInTheDocument()
     expect(screen.getByText('Changes apply to every committee of this type from its next meeting.')).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Changes 8' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Changes 10' })).toHaveAttribute('aria-selected', 'true')
+    // The voting policy (Phase 5 E05 T1) until its tab comes (E05 T8).
+    expect(screen.getByText('Votes in meetings: on a tie')).toBeInTheDocument()
+    expect(screen.getByText('The chair has a casting vote')).toBeInTheDocument()
+    expect(screen.getByText('Secret ballot')).toBeInTheDocument()
+    expect(screen.getByText('Allowed')).toBeInTheDocument()
     expect(screen.getByText('What version 3 changes compared with version 2.')).toBeInTheDocument()
     expect(screen.getByText('Actions: “No recent update” after')).toBeInTheDocument()
     expect(screen.getByText('Off')).toBeInTheDocument()

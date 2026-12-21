@@ -3,6 +3,7 @@ import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { request, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
 import { apiSignIn, DEMO_USERS } from './auth'
+import { newTrackedPage } from './settled'
 
 /**
  * Per-role authenticated sessions as Playwright storage states (TESTING_STRATEGY §4, Phase 0 Q5). The demo
@@ -110,5 +111,5 @@ export async function sessionsSaved(): Promise<void> {
 export async function pageAs(browser: Browser, role: SignedInRole): Promise<Page> {
   const context = await browser.newContext({ storageState: await storageStateFor(role) })
   keepSession(context, role)
-  return context.newPage()
+  return newTrackedPage(context)
 }

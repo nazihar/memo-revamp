@@ -12,6 +12,7 @@ import type { LiveQuorumResponse, MeetingResponse } from '@/api/generated/types.
 import { Button } from '@/components/ui/button'
 import { StateBanner } from '@/components/page/StateBanner'
 import { STATE_EDGE } from '@/components/page/state-tones'
+import { useLiveInterval } from '@/lib/live/live'
 import { cn } from '@/lib/utils'
 import { sm } from '../page/messages'
 import { ItemQuorumDialog } from './ItemQuorumDialog'
@@ -22,22 +23,23 @@ import { agendaItems, clock, itemStart, itemWords, LIVE_REFRESH_MS, unmetWords }
 /**
  * The live quorum (flow Y1) for the officers of a meeting in progress, above the agenda and the register: the meeting's
  * quorum and the item in progress's in words ("Quorate — meeting: 5 of 7 present, 4 needed."), why an item is not
- * quorate, and since when the meeting is not; refreshed every 15 seconds. A change between quorate and not is announced
- * politely ("Quorum lost …", "Quorum restored …"); the state is always in words, with an icon, never in colour alone.
- * "Quorum by item" opens the per-item view (Y2). Said in the page's banner (the `Meeting` boards, 2026-12-16): the
+ * quorate, and since when the meeting is not; refreshed as soon as it changes while the live channel is live (E07 T4),
+ * every 15 seconds otherwise. A change between quorate and not is announced politely ("Quorum lost …", "Quorum
+ * restored …"); the state is always in words, with an icon, never in colour alone. "Quorum by item" opens the per-item view (Y2). Said in the page's banner (the `Meeting` boards, 2026-12-16): the
  * meeting's line as its title, the conditions not met and the item's line under it; red when quorum is lost.
  */
 export function QuorumBanner({ meeting: m }: { meeting: MeetingResponse }) {
   const intl = useIntl()
   const path = { path: { meetingId: m.id } }
-  const register = useQuery({ ...getMeetingAttendanceOptions(path), refetchInterval: LIVE_REFRESH_MS })
+  const refetchInterval = useLiveInterval(LIVE_REFRESH_MS, m.id)
+  const register = useQuery({ ...getMeetingAttendanceOptions(path), refetchInterval })
   const itemId = register.data?.itemInProgress?.itemId
   const item = useQuery({
     ...getMeetingQuorumOptions({ ...path, query: { itemId: itemId ?? '' } }),
     enabled: itemId != null,
-    refetchInterval: LIVE_REFRESH_MS,
+    refetchInterval,
   })
-  const changes = useQuery({ ...getMeetingQuorumChangesOptions(path), refetchInterval: LIVE_REFRESH_MS })
+  const changes = useQuery({ ...getMeetingQuorumChangesOptions(path), refetchInterval })
   const agenda = useQuery(getMeetingAgendaOptions(path))
   const { labels, rule } = useQuorumPolicy(m)
   const [opened, setOpened] = useState(false)

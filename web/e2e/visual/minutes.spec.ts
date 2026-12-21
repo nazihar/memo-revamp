@@ -7,6 +7,7 @@ import type {
   MinutesResponse,
 } from '../../src/api/generated/types.gen'
 import { expect, test } from '../fixtures'
+import { networkSettled } from '../settled'
 
 /**
  * Visual regression (nightly) of the Phase 4 E06 minutes page as a reader sees it (flow AF, T12): the demo's circulated
@@ -75,7 +76,7 @@ for (const variant of variants) {
     await setUp(page, variant.theme, variant.locale)
     await app.visit(`/meetings/${meetingId}/minutes`)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await page.waitForLoadState('networkidle')
+    await networkSettled(page)
     await expect(page).toHaveScreenshot(`minutes-reader-${variant.name}.png`, { fullPage: true })
   })
 }
@@ -87,7 +88,7 @@ test.describe('phone', () => {
     await setUp(page, 'light', 'en')
     await app.visit(`/meetings/${meetingId}/minutes`)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await page.waitForLoadState('networkidle')
+    await networkSettled(page)
     await expect(page).toHaveScreenshot('phone-minutes-reader.png', { fullPage: true })
   })
 })

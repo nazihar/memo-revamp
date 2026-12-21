@@ -7,6 +7,7 @@ import com.memo.jooq.tables.records.MinutesDecisionRecord
 import com.memo.jooq.tables.references.MINUTES_DECISION
 import com.memo.jooq.tables.references.MINUTES_DECISION_ENTRY
 import com.memo.jooq.tables.references.MINUTES_ITEM_NOTE
+import com.memo.minutes.CastingVote
 import org.jooq.Condition
 import org.jooq.JSONB
 import org.jooq.impl.DSL
@@ -18,8 +19,11 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.UUID
 
-/** How a decision was taken (design E06 §1.1): by consensus (no vote, the default), or by a vote with optional counts. */
-enum class VoteMode { CONSENSUS, VOTE }
+/**
+ * How a decision was taken (design E06 §1.1): by consensus (no vote, the default), by a vote with optional counts, or by an
+ * electronic vote in memo (Phase 5 E05, ADR-0065 amended): its counts and names come from the vote, and it is locked.
+ */
+enum class VoteMode { CONSENSUS, VOTE, ELECTRONIC }
 
 /** Where a DEFERRED item goes: a named meeting of the committee, a date, or "the next meeting". */
 data class DeferTarget(
@@ -69,7 +73,8 @@ data class EntryRow(
     val dissent: List<Dissent>,
     val abstentions: List<UUID>,
     val tookNoPart: List<UUID>,
-    val snapshotId: UUID,
+    /** The quorum snapshot it was taken with; null only for a circulation's vote (Phase 5 E05 T7: no room). */
+    val snapshotId: UUID?,
     val ratificationRequired: Boolean,
     val ratifiesDecisionId: UUID?,
     val decidedAt: Instant,
@@ -80,6 +85,12 @@ data class EntryRow(
     val recordedAt: Instant,
     /** On a "Minutes of the previous meeting" item: the meetings whose minutes it approves (AT_NEXT_MEETING, T6). */
     val approvesMinutesIds: List<UUID> = emptyList(),
+    /** Phase 5 E05: the electronic vote that wrote it (ELECTRONIC only); its result is locked against corrections. */
+    val voteId: UUID? = null,
+    /** The vote was a secret ballot: counts only, nobody named. */
+    val secretBallot: Boolean = false,
+    /** The chair's casting vote on a tie, if one decided it. */
+    val casting: CastingVote? = null,
 )
 
 /** A decision with its current entry. */
@@ -257,6 +268,9 @@ class DecisionStore(
             .set(e.RATIFICATION_REQUIRED, entry.ratificationRequired)
             .set(e.RATIFIES_DECISION_ID, entry.ratifiesDecisionId)
             .set(e.APPROVES_MINUTES_IDS, entry.approvesMinutesIds.toTypedArray<UUID?>())
+            .set(e.VOTE_ID, entry.voteId)
+            .set(e.SECRET_BALLOT, entry.secretBallot)
+            .set(e.CASTING, entry.casting?.name)
             .set(e.DECIDED_AT, entry.decidedAt.atOffset(ZoneOffset.UTC))
             .set(e.CONSENT_BATCH_ID, entry.consentBatchId)
             .set(e.CORRECTION, entry.correction)
@@ -413,6 +427,9 @@ private fun MinutesDecisionEntryRecord.entryRow(json: JsonMapper) =
         recordedBy = recordedBy,
         recordedAt = recordedAt.toInstant(),
         approvesMinutesIds = approvesMinutesIds.orEmpty().filterNotNull(),
+        voteId = voteId,
+        secretBallot = secretBallot == true,
+        casting = casting?.let(CastingVote::valueOf),
     )
 
 /** The secretary's notes per item (design E06 §1.2), append-only versions inside a tenant transaction. */

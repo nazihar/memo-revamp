@@ -93,6 +93,11 @@ open class MeetingCounter(
      */
     val LAST: TableField<MeetingCounterRecord, Int?> = createField(DSL.name("last"), SQLDataType.INTEGER.nullable(false), this, "")
 
+    /**
+     * The column <code>memo.meeting_counter.series</code>.
+     */
+    val SERIES: TableField<MeetingCounterRecord, String?> = createField(DSL.name("series"), SQLDataType.CLOB.nullable(false).defaultValue(DSL.field(DSL.raw("'MEETING'::text"), SQLDataType.CLOB)), this, "")
+
     private constructor(alias: Name, aliased: Table<MeetingCounterRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<MeetingCounterRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<MeetingCounterRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -115,6 +120,7 @@ open class MeetingCounter(
     override fun getPrimaryKey(): UniqueKey<MeetingCounterRecord> = MEETING_COUNTER_PKEY
     override fun getChecks(): List<Check<MeetingCounterRecord>> = listOf(
         Internal.createCheck(this, DSL.name("meeting_counter_last_check"), "((last >= 0))", true),
+        Internal.createCheck(this, DSL.name("meeting_counter_series_check"), "((series = ANY (ARRAY['MEETING'::text, 'CIRCULATION'::text])))", true),
         Internal.createCheck(this, DSL.name("meeting_counter_year_check"), "(((year >= 1900) AND (year <= 9999)))", true)
     )
     override fun `as`(alias: String): MeetingCounter = MeetingCounter(DSL.name(alias), this)

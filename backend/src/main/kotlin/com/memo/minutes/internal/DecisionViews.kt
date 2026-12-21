@@ -1,6 +1,7 @@
 package com.memo.minutes.internal
 
 import com.memo.forum.OutcomeKind
+import com.memo.minutes.CastingVote
 import com.memo.minutes.DecisionState
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
@@ -19,12 +20,27 @@ data class DecisionDissentResponse(
     val reason: String?,
 )
 
+/**
+ * How the decision was taken. ELECTRONIC (Phase 5 E05): the counts and the people named come from the vote [voteId], and a
+ * correction changes only the wording, conditions, validity and dissent reasons (board B6's locked block).
+ */
 data class DecisionVoteResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val mode: VoteMode,
     val votesFor: Int?,
     val votesAgainst: Int?,
     val votesAbstain: Int?,
-)
+    /** ELECTRONIC only: the vote that wrote the decision. */
+    val voteId: UUID? = null,
+    /** A secret ballot: counts only, nobody named. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val secretBallot: Boolean = false,
+    /** The chair's casting vote on a tie, when one decided it. */
+    val casting: CastingVote? = null,
+) {
+    companion object {
+        fun of(e: EntryRow) =
+            DecisionVoteResponse(e.voteMode, e.votesFor, e.votesAgainst, e.votesAbstain, e.voteId, e.secretBallot, e.casting)
+    }
+}
 
 /**
  * An item's decision as the viewer may see it (design E06 §1.9): in full for whoever sees the item in full (and
@@ -94,7 +110,8 @@ data class DecisionEntryResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val dissent: List<DecisionDissentResponse>,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val abstentions: List<DecisionPerson>,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val tookNoPart: List<DecisionPerson>,
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val snapshotId: UUID,
+    /** Null for a circulation's vote (Phase 5 E05 T7): taken outside a room, without a quorum snapshot. */
+    val snapshotId: UUID?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val ratificationRequired: Boolean,
     val ratifiesDecisionId: UUID?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val decidedAt: Instant,

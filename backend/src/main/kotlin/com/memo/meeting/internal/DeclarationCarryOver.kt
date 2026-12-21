@@ -19,7 +19,8 @@ import java.util.UUID
 /**
  * Declarations carried over (ADR-0062, design E04 §1.4), so a person never declares the same matter twice:
  *  - from an earlier placement of the same submission (deferred, removed, or its meeting cancelled), when it is placed
- *    again: RECUSED and AWAITING_RULING arrive RECUSED; TAKING_PART arrives AWAITING_RULING, as a ruling belongs to its
+ *    again: RECUSED and AWAITING_RULING arrive RECUSED; TAKING_PART and NOT_VOTING (Phase 5) arrive AWAITING_RULING, asking
+ *    the chair again (to take part, or to stay without a vote), as a ruling belongs to its
  *    meeting's chair; withdrawn ones do not carry. The declarant's words come with it (`source` EARLIER_MEETING);
  *  - from the memo's interests (SOD-4), at placement and again at each publication: RECUSED, with the fixed nature
  *    "Interest declared on memo {number}", never the memo's reason (`source` MEMO).
@@ -106,7 +107,13 @@ class DeclarationCarryOver(
         item: DeclarableItem,
         earlier: DeclarationRow,
     ): DeclarationRow {
-        val awaiting = earlier.state == DeclarationState.TAKING_PART
+        // A ruling belongs to its meeting's chair: taking part asks the chair again, and so does staying without a vote.
+        val intent =
+            when (earlier.state) {
+                DeclarationState.TAKING_PART -> DeclarationIntent.ASK_CHAIR
+                DeclarationState.NOT_VOTING -> DeclarationIntent.STAY_NO_VOTE
+                else -> DeclarationIntent.LEAVE
+            }
         return row(
             scene,
             item,
@@ -114,8 +121,8 @@ class DeclarationCarryOver(
             earlier.nature,
             DeclarationSource.EARLIER_MEETING,
             earlier.id,
-            if (awaiting) DeclarationIntent.ASK_CHAIR else DeclarationIntent.LEAVE,
-            if (awaiting) DeclarationState.AWAITING_RULING else DeclarationState.RECUSED,
+            intent,
+            DeclarationRules.initial(intent),
         )
     }
 

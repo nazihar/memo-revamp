@@ -141,7 +141,7 @@ class ForumTypeMinutesPolicyIT : MemoIntegrationTest() {
         asUser(admin) { lifecycle.replace(id, 2, next.revision, next.settings.copy(minutes = MinutesPolicy())) }
         assertThat(asUser(admin) { policies.version(id, 1) }?.minutes).describedAs("version 1 is unchanged").isEqualTo(policy)
         assertThat(asUser(admin) { policies.published(id) }?.minutes).isEqualTo(policy)
-        assertThat(ResolutionFormats.render(policy.resolutionNumbering, "BRC", 3, java.time.LocalDate.of(2026, 11, 19), 14))
+        assertThat(ResolutionFormats.render(policy.resolutionNumbering, "BRC", "3", java.time.LocalDate.of(2026, 11, 19), 14))
             .isEqualTo("BRC/3/26-14")
     }
 

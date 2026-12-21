@@ -15,20 +15,26 @@ import org.junit.jupiter.api.Test
  */
 class DeclarationStateTest {
     @Test
-    fun `a new declaration to leave is recused at once, and one asking the chair waits for a ruling`() {
+    fun `a new declaration to leave is recused at once, and one asking the chair or to stay without a vote waits for a ruling`() {
         assertThat(DeclarationRules.initial(DeclarationIntent.LEAVE)).isEqualTo(DeclarationState.RECUSED)
         assertThat(DeclarationRules.initial(DeclarationIntent.ASK_CHAIR)).isEqualTo(DeclarationState.AWAITING_RULING)
+        // Phase 5 E05 (ADR-0062 amended): recused until the chair rules, fail-closed.
+        assertThat(DeclarationRules.initial(DeclarationIntent.STAY_NO_VOTE)).isEqualTo(DeclarationState.AWAITING_RULING)
         assertThat(DeclarationState.entries.filter { it.effective })
             .containsExactly(DeclarationState.RECUSED, DeclarationState.AWAITING_RULING)
     }
 
     @Test
-    fun `the declarant asks the chair from recused, and chooses to leave from a pending ruling or from taking part`() {
+    fun `the declarant asks the chair from recused, leaves from any state that is not, and stops voting only while taking part`() {
         val allowed =
             mapOf(
                 (DeclarationState.RECUSED to DeclarationIntent.ASK_CHAIR) to DeclarationState.AWAITING_RULING,
                 (DeclarationState.AWAITING_RULING to DeclarationIntent.LEAVE) to DeclarationState.RECUSED,
                 (DeclarationState.TAKING_PART to DeclarationIntent.LEAVE) to DeclarationState.RECUSED,
+                // Phase 5 E05: asking to stay without a vote from recused waits for the chair; taking part, it only narrows.
+                (DeclarationState.RECUSED to DeclarationIntent.STAY_NO_VOTE) to DeclarationState.AWAITING_RULING,
+                (DeclarationState.TAKING_PART to DeclarationIntent.STAY_NO_VOTE) to DeclarationState.NOT_VOTING,
+                (DeclarationState.NOT_VOTING to DeclarationIntent.LEAVE) to DeclarationState.RECUSED,
             )
         DeclarationState.entries.forEach { state ->
             DeclarationIntent.entries.forEach { intent ->
@@ -43,13 +49,19 @@ class DeclarationStateTest {
     }
 
     @Test
-    fun `the chair's ruling moves a pending ruling either way, changes a recusal or a taking part, and nothing withdrawn`() {
+    fun `the chair's ruling moves a pending ruling any way, changes any other state but withdrawn, and never to the same state`() {
         val allowed =
             mapOf(
                 (DeclarationState.AWAITING_RULING to RulingOutcome.LEAVE) to DeclarationState.RECUSED,
                 (DeclarationState.AWAITING_RULING to RulingOutcome.TAKE_PART) to DeclarationState.TAKING_PART,
                 (DeclarationState.RECUSED to RulingOutcome.TAKE_PART) to DeclarationState.TAKING_PART,
                 (DeclarationState.TAKING_PART to RulingOutcome.LEAVE) to DeclarationState.RECUSED,
+                // Phase 5 E05: STAY_NO_VOTE gives NOT_VOTING from any of them, and NOT_VOTING is ruled either other way.
+                (DeclarationState.AWAITING_RULING to RulingOutcome.STAY_NO_VOTE) to DeclarationState.NOT_VOTING,
+                (DeclarationState.RECUSED to RulingOutcome.STAY_NO_VOTE) to DeclarationState.NOT_VOTING,
+                (DeclarationState.TAKING_PART to RulingOutcome.STAY_NO_VOTE) to DeclarationState.NOT_VOTING,
+                (DeclarationState.NOT_VOTING to RulingOutcome.LEAVE) to DeclarationState.RECUSED,
+                (DeclarationState.NOT_VOTING to RulingOutcome.TAKE_PART) to DeclarationState.TAKING_PART,
             )
         DeclarationState.entries.forEach { state ->
             RulingOutcome.entries.forEach { outcome ->

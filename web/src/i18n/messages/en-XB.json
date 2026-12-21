@@ -41471,6 +41471,20 @@
       "value": "‬"
     }
   ],
+  "declarations.item.notVoting": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on pǝɔʅɐɹǝp ɐu ıuʇǝɹǝsʇ. ⅄on sʇɐʎ ɟoɹ ʇɥǝ pısɔnssıou oɟ ʇɥıs ıʇǝɯ, qnʇ ʎon po uoʇ ʌoʇǝ ou ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "declarations.item.recused": [
     {
       "type": 0,
@@ -41959,6 +41973,20 @@
       "value": "‬"
     }
   ],
+  "declarations.mine.choseStayNoVote": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɔɥosǝ: I ɐsʞ ʇɥǝ ɔɥɐıɹ ʇo ʅǝʇ ɯǝ sʇɐʎ ɟoɹ ʇɥǝ pısɔnssıou ʍıʇɥonʇ ʌoʇıuƃ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "declarations.mine.closed": [
     {
       "type": 0,
@@ -42132,6 +42160,28 @@
     {
       "type": 0,
       "value": " ʇɥǝ ɔɥɐıɹ pǝɔıpǝp ʇɥɐʇ ʎon sɥonʅp ʅǝɐʌǝ ʇɥǝ ɹooɯ ɟoɹ ʇɥıs ıʇǝɯ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "declarations.mine.ruledStayNoVote": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ou "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " ʇɥǝ ɔɥɐıɹ pǝɔıpǝp ʇɥɐʇ ʎon ɯɐʎ sʇɐʎ ɟoɹ ʇɥǝ pısɔnssıou qnʇ uoʇ ʌoʇǝ."
     },
     {
       "type": 0,
@@ -43087,6 +43137,14 @@
             }
           ]
         },
+        "STAY_NO_VOTE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ɯɐʎ sʇɐʎ ɟoɹ ʇɥǝ pısɔnssıou qnʇ uoʇ ʌoʇǝ"
+            }
+          ]
+        },
         "other": {
           "value": [
             {
@@ -43136,6 +43194,14 @@
             {
               "type": 0,
               "value": "ɯɐʎ ʇɐʞǝ dɐɹʇ"
+            }
+          ]
+        },
+        "STAY_NO_VOTE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ɯɐʎ sʇɐʎ ɟoɹ ʇɥǝ pısɔnssıou qnʇ uoʇ ʌoʇǝ"
             }
           ]
         },
@@ -43263,6 +43329,20 @@
     {
       "type": 0,
       "value": "Mɐıʇıuƃ ɟoɹ ɐ pǝɔısıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "declarations.officer.state.notVoting": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sʇɐʎıuƃ, uoʇ ʌoʇıuƃ"
     },
     {
       "type": 0,
@@ -44755,6 +44835,20 @@
       "value": "‬"
     }
   ],
+  "declarations.review.notVoting": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡǝɔʅɐɹǝp — sʇɐʎıuƃ, uoʇ ʌoʇıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "declarations.review.since": [
     {
       "type": 0,
@@ -44899,6 +44993,18 @@
             {
               "type": 0,
               "value": " ɯɐʎ ʇɐʞǝ dɐɹʇ."
+            }
+          ]
+        },
+        "STAY_NO_VOTE": {
+          "value": [
+            {
+              "type": 1,
+              "value": "name"
+            },
+            {
+              "type": 0,
+              "value": " ɯɐʎ sʇɐʎ ɟoɹ ʇɥǝ pısɔnssıou qnʇ uoʇ ʌoʇǝ."
             }
           ]
         },
@@ -45151,6 +45257,32 @@
       "value": "‬"
     }
   ],
+  "declarations.standing.otherNotVoting": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " — pǝɔʅɐɹǝp ɐu ıuʇǝɹǝsʇ ıu ıʇǝɯ "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "; sʇɐʎs ɟoɹ ʇɥǝ pısɔnssıou, poǝs uoʇ ʌoʇǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "declarations.standing.otherRecused": [
     {
       "type": 0,
@@ -45211,6 +45343,28 @@
     {
       "type": 1,
       "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "declarations.standing.selfNotVoting": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on — pǝɔʅɐɹǝp ɐu ıuʇǝɹǝsʇ ıu ıʇǝɯ "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "; ʎon sʇɐʎ ɟoɹ ʇɥǝ pısɔnssıou ɐup po uoʇ ʌoʇǝ"
     },
     {
       "type": 0,
@@ -49777,6 +49931,541 @@
     {
       "type": 0,
       "value": "Mɥo sıƃus ʇɥǝ ɯıunʇǝs ɹǝɔoɹp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingApprovals": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ddɹoʌɐʅs qǝʇʍǝǝu ɯǝǝʇıuƃs ɐʅʅoʍǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingCircularResolutions": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄıɹɔnʅɐɹ ɹǝsoʅnʇıous ɐʅʅoʍǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingCircularRule": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑǝʇʍǝǝu ɯǝǝʇıuƃs: ɔɐɹɹıǝp qʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingDeadline": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑǝʇʍǝǝu ɯǝǝʇıuƃs: pǝɐpʅıuǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingDeadline.value": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " nuʅǝss ɔɥɐuƃǝp, ɐʇ ɯosʇ "
+    },
+    {
+      "type": 6,
+      "value": "max",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingMeetingRule": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ʌoʇǝs ıu ɯǝǝʇıuƃs: ɔɐɹɹıǝp qʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingMeetingTie": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ʌoʇǝs ıu ɯǝǝʇıuƃs: ou ɐ ʇıǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingOnBehalf": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɔɹǝʇɐɹıǝs ɯɐʎ ɹǝɔoɹp ɐ ɯǝɯqǝɹ’s ʌoʇǝ (odǝu qɐʅʅoʇs)"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingQuorumOfVotes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑǝʇʍǝǝu ɯǝǝʇıuƃs: ɹǝsdousǝs uǝǝpǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingQuorumOfVotes.value": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "MAJORITY": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Woɹǝ ʇɥɐu ɥɐʅɟ"
+            }
+          ]
+        },
+        "FRACTION": {
+          "value": [
+            {
+              "type": 1,
+              "value": "numerator"
+            },
+            {
+              "type": 0,
+              "value": "/"
+            },
+            {
+              "type": 1,
+              "value": "denominator"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "∀ʇ ʅǝɐsʇ "
+            },
+            {
+              "type": 1,
+              "value": "count"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " oɟ ʇɥǝ ǝʅıƃıqʅǝ ɯǝɯqǝɹs ıu oɟɟıɔǝ, uǝʌǝɹ ɟǝʍǝɹ ʇɥɐu "
+    },
+    {
+      "type": 1,
+      "value": "minimum"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingReminder": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑǝʇʍǝǝu ɯǝǝʇıuƃs: ɹǝɯıupǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingReminder.off": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Oɟɟ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingReminder.value": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "hours",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɥonɹ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɥonɹs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " qǝɟoɹǝ ʇɥǝ pǝɐpʅıuǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingRule.value": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "MAJORITY": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Woɹǝ ʇɥɐu ɥɐʅɟ"
+            }
+          ]
+        },
+        "TWO_THIRDS": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⊥ʍo ʇɥıɹps"
+            }
+          ]
+        },
+        "UNANIMITY": {
+          "value": [
+            {
+              "type": 0,
+              "value": "∀ʅʅ"
+            }
+          ]
+        },
+        "FRACTION": {
+          "value": [
+            {
+              "type": 1,
+              "value": "numerator"
+            },
+            {
+              "type": 0,
+              "value": "/"
+            },
+            {
+              "type": 1,
+              "value": "denominator"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "∀ʇ ʅǝɐsʇ "
+            },
+            {
+              "type": 1,
+              "value": "count"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " oɟ "
+    },
+    {
+      "type": 5,
+      "value": "base",
+      "options": {
+        "VOTES_CAST": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ʇɥǝ ʌoʇǝs ɔɐsʇ"
+            }
+          ]
+        },
+        "ELIGIBLE_PRESENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ʇɥǝ ǝʅıƃıqʅǝ ɯǝɯqǝɹs dɹǝsǝuʇ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ʇɥǝ ǝʅıƃıqʅǝ ɯǝɯqǝɹs ıu oɟɟıɔǝ"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 5,
+      "value": "abstentions",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 0,
+              "value": ", ɐqsʇǝuʇıous ɔonuʇǝp"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingSecret": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɔɹǝʇ qɐʅʅoʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingSecret.allowed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ʅʅoʍǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingSecret.never": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nǝʌǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingStepUp": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ʌoʇıuƃ uǝǝps ɐ ɟɹǝsɥ sǝɔoup ɟɐɔʇoɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingTie.chair": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɔɥɐıɹ ɥɐs ɐ ɔɐsʇıuƃ ʌoʇǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingTie.notCarried": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ɔɐɹɹıǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.votingWrittenConsent": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɹıʇʇǝu ɔousǝuʇ ɐʅʅoʍǝp"
     },
     {
       "type": 0,
@@ -87368,6 +88057,20 @@
       "value": "‬"
     }
   ],
+  "meetings.kind.circulation": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄıɹɔnʅɐʇıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "meetings.kind.ordinary": [
     {
       "type": 0,
@@ -117802,6 +118505,66 @@
       "value": "‬"
     }
   ],
+  "notificationKinds.ballotRecordedForYou": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ sǝɔɹǝʇɐɹʎ ɹǝɔoɹpǝp ʎonɹ ʌoʇǝ ɐʇ ʇɥǝ ɯǝǝʇıuƃ oɟ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ou "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ". Iɟ ʎon pıp uoʇ ƃıʌǝ ıʇ, ʇǝʅʅ ʇɥǝ sǝɔɹǝʇɐɹʎ ɐʇ ouɔǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notificationKinds.circulationWithdrawn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄıɹɔnʅɐʇıou "
+    },
+    {
+      "type": 1,
+      "value": "circulation"
+    },
+    {
+      "type": 0,
+      "value": " oɟ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ʍɐs ʍıʇɥpɹɐʍu: uo ʌoʇǝ ou ıʇ ıs uǝǝpǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "notificationKinds.decisionsReleaseFailed": [
     {
       "type": 0,
@@ -118415,6 +119178,38 @@
             {
               "type": 1,
               "value": "date"
+            }
+          ]
+        },
+        "STAY_NO_VOTE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⊥ɥǝ ɔɥɐıɹ ɹnʅǝp ʇɥɐʇ ʎon ɯɐʎ sʇɐʎ ɟoɹ ıʇǝɯ "
+            },
+            {
+              "type": 1,
+              "value": "item"
+            },
+            {
+              "type": 0,
+              "value": " oɟ "
+            },
+            {
+              "type": 1,
+              "value": "committee"
+            },
+            {
+              "type": 0,
+              "value": " ou "
+            },
+            {
+              "type": 1,
+              "value": "date"
+            },
+            {
+              "type": 0,
+              "value": " qnʇ uoʇ ʌoʇǝ"
             }
           ]
         },
@@ -120173,6 +120968,130 @@
     {
       "type": 0,
       "value": "Soɯǝʇɥıuƃ ɔɥɐuƃǝp ıu ʎonɹ ɐɔɔonuʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notificationKinds.voteCancelledByRecusal": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ ʌoʇǝ ɐʇ ʇɥǝ ɯǝǝʇıuƃ oɟ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ou "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " ʍɐs ɔɐuɔǝʅʅǝp: soɯǝouǝ ʍɥo ɥɐp ʌoʇǝp pǝɔʅɐɹǝp ɐu ıuʇǝɹǝsʇ. Odǝu ʇɥǝ ʌoʇǝ ɐƃɐıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notificationKinds.voteReminder": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɯıupǝɹ: ʎonɹ ʌoʇǝ ou ɔıɹɔnʅɐʇıou "
+    },
+    {
+      "type": 1,
+      "value": "circulation"
+    },
+    {
+      "type": 0,
+      "value": " oɟ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ɔʅosǝs ɐʇ "
+    },
+    {
+      "type": 1,
+      "value": "deadline"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notificationKinds.voteResult": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ ʌoʇǝ ɐʇ ʇɥǝ ɯǝǝʇıuƃ oɟ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ou "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " ɥɐs ɔʅosǝp. Sǝǝ ʇɥǝ ɹǝsnʅʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notificationKinds.voteToCast": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ɐsʞs ɟoɹ ʎonɹ ʌoʇǝ ou ɔıɹɔnʅɐʇıou "
+    },
+    {
+      "type": 1,
+      "value": "circulation"
+    },
+    {
+      "type": 0,
+      "value": " qʎ "
+    },
+    {
+      "type": 1,
+      "value": "deadline"
     },
     {
       "type": 0,

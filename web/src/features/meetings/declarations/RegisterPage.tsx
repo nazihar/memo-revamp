@@ -30,7 +30,7 @@ import { gm, gmv } from './register-messages'
 type State = DeclarationRegisterRowResponse['state']
 type Query = NonNullable<ListDeclarationsData['query']>
 
-const STATES: State[] = ['RECUSED', 'AWAITING_RULING', 'TAKING_PART', 'WITHDRAWN']
+const STATES: State[] = ['RECUSED', 'AWAITING_RULING', 'TAKING_PART', 'NOT_VOTING', 'WITHDRAWN']
 const OFFICER_SEATS = new Set(['SECRETARY', 'CHAIR', 'VICE_CHAIR'])
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 
@@ -39,6 +39,7 @@ const STATE_LOOK: Record<State, { tone: Tone; icon?: LucideIcon }> = {
   RECUSED: { tone: 'neutral', icon: LogOut },
   AWAITING_RULING: { tone: 'warn', icon: Clock3 },
   TAKING_PART: { tone: 'ok' },
+  NOT_VOTING: { tone: 'neutral' },
   WITHDRAWN: { tone: 'neutral', icon: Undo2 },
 }
 

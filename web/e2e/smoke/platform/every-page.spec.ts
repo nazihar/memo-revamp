@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test'
 import { assertNoA11yViolations, expect, test } from '../../fixtures'
 import { expectVisibleFocus, focused, lookOf, sideways, type Stop } from '../../focus'
 import { freshPage, operatorPage, originFor, watchCsp } from '../../platform'
+import { networkSettled } from '../../settled'
 
 /** The operator console (redesign E08) on its own host, as the demo operator; the helpers are in `../../platform`. */
 
@@ -41,7 +42,7 @@ async function expectLook(page: Page, look: Look, where: string) {
 
 async function visit(page: Page, look: Look, address: string) {
   await page.goto(address)
-  await page.waitForLoadState('networkidle')
+  await networkSettled(page)
   await expectLook(page, look, address)
   await assertNoA11yViolations(page)
 }
@@ -166,7 +167,7 @@ function byKeyboard(title: string, viewport: { width: number; height: number }) 
         '/platform/audit',
       ]) {
         await operator.goto(address)
-        await operator.waitForLoadState('networkidle')
+        await networkSettled(operator)
         expect(await sideways(operator), `${address} scrolls sideways`).toBe(0)
         expectVisibleFocus(await everyStop(operator), 3)
         expect(await sideways(operator), `${address} scrolls sideways once tabbed through`).toBe(0)
@@ -177,7 +178,7 @@ function byKeyboard(title: string, viewport: { width: number; height: number }) 
       await visitor.setViewportSize(viewport)
       await lookOf(visitor, look.theme, look.locale)
       await visitor.goto('/platform/login')
-      await visitor.waitForLoadState('networkidle')
+      await networkSettled(visitor)
       expectVisibleFocus(await everyStop(visitor), 3)
       expect(await sideways(visitor), 'the sign-in scrolls sideways').toBe(0)
       await visitor.context().close()

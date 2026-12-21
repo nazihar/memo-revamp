@@ -29,6 +29,7 @@ export const mm = defineMessages({
   hybridChoice: { id: 'meetings.mode.hybridChoice', defaultMessage: 'Both (hybrid)' },
   ORDINARY: { id: 'meetings.kind.ordinary', defaultMessage: 'Ordinary' },
   SPECIAL: { id: 'meetings.kind.special', defaultMessage: 'Special' },
+  CIRCULATION: { id: 'meetings.kind.circulation', defaultMessage: 'Circulation' },
   special: { id: 'meetings.kind.specialMeeting', defaultMessage: 'Special meeting' },
   // States
   // The meeting's page

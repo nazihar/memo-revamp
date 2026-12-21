@@ -40,13 +40,22 @@ object DeclarationRules {
 
     private val OPEN = setOf(MeetingStatus.DRAFT, MeetingStatus.SCHEDULED, MeetingStatus.IN_PROGRESS)
 
-    /** A new declaration's state: leaving is recused at once; asking the chair waits for a ruling. */
+    /** The states the declarant may leave the room from. */
+    private val LEAVING = setOf(DeclarationState.AWAITING_RULING, DeclarationState.TAKING_PART, DeclarationState.NOT_VOTING)
+
+    /**
+     * A new declaration's state: leaving is recused at once; asking the chair, or asking to stay without voting, waits for
+     * a ruling (recused meanwhile, fail-closed; ADR-0062 amended).
+     */
     fun initial(intent: DeclarationIntent): DeclarationState =
         if (intent == DeclarationIntent.LEAVE) DeclarationState.RECUSED else DeclarationState.AWAITING_RULING
 
     /**
-     * The state after the declarant changes their intent to [intent]: asking the chair from RECUSED waits for a ruling;
-     * choosing to leave from a pending ruling or from taking part is recused. Anything else is 409 `WRONG_STATE`.
+     * The state after the declarant changes their intent to [intent] (design E04 §1.2; Phase 5 E05 design §1.2):
+     *  - asking the chair, or asking to stay without voting, from RECUSED waits for a ruling;
+     *  - choosing to leave from a pending ruling, from taking part or from not voting is recused;
+     *  - choosing not to vote while taking part is NOT_VOTING at once: it only narrows what the chair allowed.
+     * Anything else is 409 `WRONG_STATE`.
      */
     fun afterIntent(
         state: DeclarationState,
@@ -58,20 +67,33 @@ object DeclarationRules {
                     DeclarationState.AWAITING_RULING.takeIf { state == DeclarationState.RECUSED }
                 }
 
+                DeclarationIntent.STAY_NO_VOTE -> {
+                    when (state) {
+                        DeclarationState.RECUSED -> DeclarationState.AWAITING_RULING
+                        DeclarationState.TAKING_PART -> DeclarationState.NOT_VOTING
+                        else -> null
+                    }
+                }
+
                 DeclarationIntent.LEAVE -> {
-                    DeclarationState.RECUSED.takeIf { state == DeclarationState.AWAITING_RULING || state == DeclarationState.TAKING_PART }
+                    DeclarationState.RECUSED.takeIf { state in LEAVING }
                 }
             }
         refuseIf(next == null, "WRONG_STATE") { "The declaration is ${state.name.lowercase()}: that does not change it." }
         return checkNotNull(next)
     }
 
-    /** The state after the chair's [outcome]: from a pending ruling either; otherwise only a change. */
+    /** The state after the chair's [outcome]: from a pending ruling any; otherwise only a change. */
     fun afterRuling(
         state: DeclarationState,
         outcome: RulingOutcome,
     ): DeclarationState {
-        val next = if (outcome == RulingOutcome.LEAVE) DeclarationState.RECUSED else DeclarationState.TAKING_PART
+        val next =
+            when (outcome) {
+                RulingOutcome.LEAVE -> DeclarationState.RECUSED
+                RulingOutcome.TAKE_PART -> DeclarationState.TAKING_PART
+                RulingOutcome.STAY_NO_VOTE -> DeclarationState.NOT_VOTING
+            }
         refuseIf(state == DeclarationState.WITHDRAWN || state == next, "WRONG_STATE") {
             "The declaration is ${state.name.lowercase()}: the ruling does not change it."
         }

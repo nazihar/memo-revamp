@@ -198,7 +198,9 @@ export function DecisionForm({
   const form = useAppForm<Values>({ defaultValues: valuesOf(item, decision, meeting.timeZone, startedAt) })
   const { ref, submit, busy, notDone } = useFormSubmit(form)
   const values = useSelector(form.store, (s) => s.values)
-  const [voteOpen, setVoteOpen] = useState(decision?.vote?.mode === 'VOTE')
+  // A decision written by an electronic vote (E05 T4) keeps its mode and counts: the server refuses a correction that changes them.
+  const electronic = decision?.vote?.mode === 'ELECTRONIC'
+  const [voteOpen, setVoteOpen] = useState(decision?.vote?.mode === 'VOTE' || electronic)
   const [peopleOpen, setPeopleOpen] = useState(Object.keys(values.people).length > 0)
   const [notQuorate, setNotQuorate] = useState<{ present: number; needed: number }>()
   const [overriding, setOverriding] = useState(false)
@@ -251,7 +253,7 @@ export function DecisionForm({
 
   const request = (v: Values, dissentList: Person[], abstainList: Person[], override?: string): DecisionRequest => {
     const outcome: OutcomeKind = released ? decision.outcome : v.outcome || 'NOTED'
-    const voting = voteOpen && [v.votes.for, v.votes.against, v.votes.abstain].some((x) => x.trim())
+    const voting = electronic || (voteOpen && [v.votes.for, v.votes.against, v.votes.abstain].some((x) => x.trim()))
     const time =
       held && v.time && (!correcting || timeChanged) ? joinLocal(meeting.localStartsAt.slice(0, 10), v.time) : undefined
     const decidedAt = time ? instantOf(time, meeting.timeZone) : undefined
@@ -271,7 +273,7 @@ export function DecisionForm({
           : null,
       referToForumId: outcome === 'REFERRED' ? v.referToForumId : null,
       referReason: outcome === 'REFERRED' ? v.referReason.trim() : null,
-      voteMode: voting ? 'VOTE' : 'CONSENSUS',
+      voteMode: electronic ? 'ELECTRONIC' : voting ? 'VOTE' : 'CONSENSUS',
       votesFor: voting ? (count(v.votes.for) ?? 0) : null,
       votesAgainst: voting ? (count(v.votes.against) ?? 0) : null,
       votesAbstain: voting ? (count(v.votes.abstain) ?? 0) : null,

@@ -100,3 +100,16 @@ Chosen option 1.
 - **Option 2:** + simplest; − drafts visible, no "what changed", nothing for books.
 - **Option 3:** + no copies; − every read is a range query, and drafts mix with history.
 - **Option 4:** + no new module; − one large module for every later epic, against `AGENTS.md §4`.
+
+## Amendment (2026-12-20, Phase 5 E05, proposed with ADR-0076)
+A meeting may be of kind **CIRCULATION**: a vote between meetings on an agenda built in the usual builder.
+- It has a form (CIRCULAR_RESOLUTION, WRITTEN_CONSENT or APPROVAL) and a deadline of 1–30 days in `ends_at`.
+- It has no place, mode or link.
+- Circulating it publishes revision 1 and opens the votes. It has no later revisions.
+- It is numbered in its own series per committee and year (`{code} C{n}/{year}`).
+- It ends HELD then CLOSED by the system when its votes close.
+- Invitations, RSVPs, attendance, live quorum, minutes and attendance analytics skip it.
+
+Migration `meeting/V12__circulations.sql` (expand): the kind value, the counter's series, and kind-aware checks.
+
+As built (2026-12-21, E05 T6): the mode is stored as ONLINE with no place, link or details (checked) rather than left empty, so every reader keeps a mode; the deadline is a day to the type version's `maxDeadlineDays` (at most 30); the chair still agrees revision 1, which circulating publishes without notice and follows with the declaration prompt; withdrawing uses the meeting's cancel underneath (audited `circulation.withdrawn`); CLOSED, reserved for meetings since Phase 4, is a circulation's final state, reached when the release job has numbered, released and made final its decisions. A meeting's actions on a circulation answer 409 `CIRCULATION`, and its own on a meeting 409 `NOT_CIRCULATION`.

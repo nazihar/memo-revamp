@@ -14,6 +14,7 @@ import com.memo.forum.Outcome
 import com.memo.forum.QuorumRule
 import com.memo.forum.SubmissionPolicy
 import com.memo.forum.TermPolicy
+import com.memo.forum.VotingPolicy
 import com.memo.jooq.tables.records.ForumTypeVersionRecord
 import com.memo.jooq.tables.references.FORUM_TYPE_VERSION
 import org.jooq.Field
@@ -186,6 +187,7 @@ private fun JsonMapper.settingsFields(settings: ForumTypeSettings): Map<Field<*>
         FORUM_TYPE_VERSION.MEETINGS to jsonb(settings.meetings),
         FORUM_TYPE_VERSION.MINUTES to jsonb(settings.minutes),
         FORUM_TYPE_VERSION.ACTIONS to jsonb(settings.actions),
+        FORUM_TYPE_VERSION.VOTING to jsonb(settings.voting),
     )
 
 private val ATTRIBUTES = object : TypeReference<List<MemberAttribute>>() {}
@@ -219,6 +221,7 @@ private fun JsonMapper.row(v: ForumTypeVersionRecord): ForumTypeVersionRow =
                 meetings = policy(v.meetings) { MeetingPolicy() },
                 minutes = policy(v.minutes) { MinutesPolicy() },
                 actions = policy(v.actions) { ActionsPolicy() },
+                voting = policy(v.voting) { VotingPolicy() },
             ),
         createdBy = v.createdBy,
         createdAt = v.createdAt.toInstant(),

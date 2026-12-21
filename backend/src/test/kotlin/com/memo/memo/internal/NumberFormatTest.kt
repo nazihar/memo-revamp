@@ -1,9 +1,10 @@
 package com.memo.memo.internal
 
-import net.jqwik.api.ForAll
-import net.jqwik.api.Property
-import net.jqwik.api.constraints.IntRange
-import net.jqwik.api.constraints.LongRange
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.int
+import io.kotest.property.arbitrary.long
+import io.kotest.property.checkAll
+import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -108,25 +109,25 @@ class NumberFormatTest {
         assertThat(NumberFormats.skeleton(credit, "CR")).isNotEqualTo(NumberFormats.skeleton(credit, "CF"))
     }
 
-    @Property(tries = 200)
-    fun `distinct sequences give distinct numbers`(
-        @ForAll @LongRange(min = 1, max = 99_999_999) a: Long,
-        @ForAll @LongRange(min = 1, max = 99_999_999) b: Long,
-    ) {
-        val date = LocalDate.of(2026, 11, 14)
-        val left = NumberFormats.render(credit, "CR", "HO", date, a)
-        val right = NumberFormats.render(credit, "CR", "HO", date, b)
-        assertThat(left == right).isEqualTo(a == b)
-    }
+    @Test
+    fun `distinct sequences give distinct numbers`() =
+        runBlocking<Unit> {
+            checkAll(200, Arb.long(1L..99_999_999L), Arb.long(1L..99_999_999L)) { a, b ->
+                val date = LocalDate.of(2026, 11, 14)
+                val left = NumberFormats.render(credit, "CR", "HO", date, a)
+                val right = NumberFormats.render(credit, "CR", "HO", date, b)
+                assertThat(left == right).isEqualTo(a == b)
+            }
+        }
 
-    @Property(tries = 200)
-    fun `the financial-year period changes exactly on the start month's first day`(
-        @ForAll @IntRange(min = 2000, max = 2098) year: Int,
-        @ForAll @IntRange(min = 1, max = 12) start: Int,
-    ) {
-        val numbering = credit.copy(fyStartMonth = start)
-        val first = LocalDate.of(year, start, 1)
-        assertThat(NumberFormats.period(numbering, first.minusDays(1))).isNotEqualTo(NumberFormats.period(numbering, first))
-        assertThat(NumberFormats.period(numbering, first)).isEqualTo(NumberFormats.period(numbering, first.plusMonths(11)))
-    }
+    @Test
+    fun `the financial-year period changes exactly on the start month's first day`() =
+        runBlocking<Unit> {
+            checkAll(200, Arb.int(2000..2098), Arb.int(1..12)) { year, start ->
+                val numbering = credit.copy(fyStartMonth = start)
+                val first = LocalDate.of(year, start, 1)
+                assertThat(NumberFormats.period(numbering, first.minusDays(1))).isNotEqualTo(NumberFormats.period(numbering, first))
+                assertThat(NumberFormats.period(numbering, first)).isEqualTo(NumberFormats.period(numbering, first.plusMonths(11)))
+            }
+        }
 }

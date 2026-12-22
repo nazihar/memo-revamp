@@ -7275,11 +7275,14 @@
             "enum" : [ "DRAFT", "OPEN", "CLOSED", "WITHDRAWN" ],
             "type" : "string"
           },
+          "timeZone" : {
+            "type" : "string"
+          },
           "title" : {
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "closesAt", "meetingId", "state" ],
+        "required" : [ "closesAt", "meetingId", "state", "timeZone" ],
         "type" : "object"
       },
       "ForumRoomsResponse" : {
@@ -13333,11 +13336,14 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "timeZone" : {
+            "type" : "string"
+          },
           "title" : {
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "closesAt", "committee", "meetingId", "pending" ],
+        "required" : [ "closesAt", "committee", "meetingId", "pending", "timeZone" ],
         "type" : "object"
       },
       "MyRoomsResponse" : {
@@ -17588,6 +17594,10 @@
             "enum" : [ "FULL", "TITLE", "HIDDEN", "RECUSED" ],
             "type" : "string"
           },
+          "changedInRevision" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "itemId" : {
             "format" : "uuid",
             "type" : "string"
@@ -17631,6 +17641,9 @@
       },
       "RoomSummaryResponse" : {
         "properties" : {
+          "canSeeSignOffs" : {
+            "type" : "boolean"
+          },
           "closesAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -17669,6 +17682,9 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "mySignOff" : {
+            "type" : "boolean"
+          },
           "opensAt" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]
@@ -17694,7 +17710,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "closesAt", "committee", "forumId", "items", "mayManage", "meetingId", "policy", "state", "timeZone" ],
+        "required" : [ "canSeeSignOffs", "closesAt", "committee", "forumId", "items", "mayManage", "meetingId", "mySignOff", "policy", "state", "timeZone" ],
         "type" : "object"
       },
       "RoomTimeRequest" : {

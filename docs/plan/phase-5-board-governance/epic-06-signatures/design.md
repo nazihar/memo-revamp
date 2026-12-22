@@ -259,6 +259,8 @@ Roles across: Chair (the confirmer), Vice-chair, Secretary, **recused Secretary*
 | Document read | first byte 500 ms | ADR-0029 streaming |
 | `/me/signatures` | 150 ms at 10,000 slots | Partial index `signature_waiting_idx` (the plan checked). T4: p95 69 ms, and the request view 71 ms, with 10,000 slots in the tenant (`SigningTimingIT`, in the normal suite) |
 
+**Measured at the close (E10 T2; weekly `load.yml` run 50991480266, `signing-timing`, a hosted runner; `epic-10-close-out/log/T02.md`):** the request view **p95 13 ms** and `/me/signatures` **7 ms** with 10,000 slots (budget 150 ms); `signature-apply` of a **500-page** record **1.8 s** (budget 30 s) and of a 2.2 MB, **40-page** record **0.56 s** (budget 5 s). All met.
+
 - **Jobs:** `signature-check` is a db-scheduler one-time task; `signature-apply` a step task (since the PR #404 review: a busy try reschedules itself, a dead execution is revived); `signature-stale` sweeps slots left APPLYING (§1.3). The payload carries `tenantId` and ids. T4: `signature-apply` runs outside a transaction under the request's advisory lock (§1.3), with its reads and its end each in a tenant transaction; `signature-check` reads in one, downloads and validates outside, and keeps the result in another.
 - **Fixity:** signed revisions join the weekly run through `RecordFixitySource`.
 - **Volume:** a board signs a few hundred documents a year, so the tables stay small.

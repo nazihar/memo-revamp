@@ -271,6 +271,8 @@ Base `/api/v1/meetings/{meetingId}/book`. The officer and ⊆-own-view rules are
 | `GET …/book/changes` | < 150 ms | The revision's copies joined to their changes; the `to` plans read once |
 | Copy content, first byte | < 100 ms | As E01 |
 
+- **Measured at the close (E10 T2; nightly run 50991474884, `book-volume`; CI run 50991401207 for `BookCopyIT`; `epic-10-close-out/log/T02.md`):** one copy of 1,531 pages **3.3 s**, live heap **47 MiB** (budgets 15 s and 128 MiB); 15 copies two at a time 21.9 s (slowest 4.6 s); with SeaweedFS, **15 copies READY 36.7 s** after the book (budget 120 s), each about **1.0×** its book (budget 1.1×); page 1 of a copy in PDF.js 6 requests, 423 KB. `issue` for 63 readers **89 and 106 ms** the first time on the two CI runs (budget 150 ms), p95 17–19 ms after. All met.
+
 - **As built (T2):** `BookVolumeIT` locally: 15 copies of a 1,507-page view READY 54.8 s after the book (each 5.8–8.9 s, 1.00× the book's size), on a machine shared with two other builders (`log/T02.md`).
 - **As built (T5):** the nightly steps run again locally at the close (`log/T05.md`): one copy of 1,531 pages 5.8 s with 45 MiB of live heap, 1.000× the book; 15 copies two at a time 33.6 s (slowest 7.4 s); with SeaweedFS, 15 copies READY 42.2 s after the book (each 3.7–8.4 s, 0.998× its size). `issue` for 63 readers (`BookCopyIT`): one insert, 26 statements, 200 ms the first time (one sample, over the 150 ms budget) and 56 ms p95 for every later issue (held to twice the budget, as the suite's other checks).
 

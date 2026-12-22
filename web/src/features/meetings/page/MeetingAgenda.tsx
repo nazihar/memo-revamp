@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 import { Info, Printer } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import {
   getAgendaDraftOptions,
@@ -44,6 +44,11 @@ import { countItems, lineName } from './words'
 import './print.css'
 
 const longDate = { day: 'numeric', month: 'long', year: 'numeric' } as const
+
+// The officers' Board book panel (Phase 5 E01 T5) loads only for them, in a chunk of its own.
+const BookPanel = lazy(() => import('./BookPanel'))
+// The readers' "Your board book" card (Phase 5 E03 T5), for everyone else, in a chunk of its own too.
+const BookCard = lazy(() => import('./BookCard'))
 
 /** The latest revision's query key: consent requests answer it. */
 const latestKey = (meetingId: string) => getMeetingAgendaQueryKey({ path: { meetingId } })
@@ -109,7 +114,8 @@ function refusal(intl: IntlShape, problem: unknown): string {
  * on its items declaring an interest (E04 T6, flow S) for everyone in the audience and the officers once the agenda is
  * published; a `forum.read` holder outside the audience declares nothing. The `Meeting` board's look (redesign E09
  * T5): the kit's sizes, 32 px buttons (44 px on phones); a refused consent request or withdrawal is said under its item,
- * never in a toast. While the meeting is in progress (E07 T6, board B8), the live mode wraps the column: the presenter
+ * never in a toast. Once the agenda is published, the "Board book" panel above it for the officers (Phase 5 E01 T5) and
+ * "Your board book" for everyone else (E03 T5). While the meeting is in progress (E07 T6, board B8), the live mode wraps the column: the presenter
  * strip for the secretaries and the presiding chair, "Follow the meeting" and the "Now" chip for everyone else.
  */
 export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; below?: ReactNode }) {
@@ -423,6 +429,16 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
   const column = (
     <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
       {phone ? <DeclarationsPanel /> : null}
+      {relation === 'OFFICER' && data.latestRevision ? (
+        <Suspense fallback={null}>
+          <BookPanel meeting={meeting} />
+        </Suspense>
+      ) : null}
+      {relation !== 'OFFICER' && data.latestRevision ? (
+        <Suspense fallback={null}>
+          <BookCard meeting={meeting} />
+        </Suspense>
+      ) : null}
       {liveOn ? (
         <>
           <PresenterStrip />

@@ -33,13 +33,15 @@ enum class SeedPreset(
 /**
  * What a seeder changes in a committee type's published settings (Phase 4 E06 T12): how its minutes are approved and
  * whether a missing quorum may be overridden with a reason; whether its votes may be secret and whether it may act by
- * written consent (Phase 5 E05 T10). Null leaves a setting as it is.
+ * written consent (Phase 5 E05 T10); its book policy (Phase 5 E03 T7). Null leaves a setting as it is.
  */
 data class SeedTypeChange(
     val minutesApproval: MinutesApproval? = null,
     val quorumOverride: QuorumOverride? = null,
     val secretBallot: SecretBallot? = null,
     val writtenConsent: Boolean? = null,
+    /** Phase 5 E03 T7: the book policy (the demo's Board type is read only for members). */
+    val book: BookPolicy? = null,
 )
 
 /** A member a seeder adds: a person or a position, with its role and attributes. */
@@ -97,6 +99,7 @@ class ForumSeeding(
                         secretBallot = change.secretBallot ?: settings.voting.secretBallot,
                         writtenConsent = change.writtenConsent ?: settings.voting.writtenConsent,
                     ),
+                book = change.book ?: settings.book,
             )
         val open = type != null && versions.versions(type.id).any { it.state.open }
         val differs = wanted != null && wanted != settings

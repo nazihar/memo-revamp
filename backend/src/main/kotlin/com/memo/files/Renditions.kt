@@ -138,4 +138,13 @@ interface FileRenditions {
      * them, E06 §8). A version or kind without a rendition is absent. In a tenant transaction.
      */
     fun states(versionIds: Collection<java.util.UUID>): Map<java.util.UUID, Map<RenditionKind, RenditionState>>
+
+    /**
+     * The page count of each DONE [kind] rendition of [versionIds] that has one, in one query (a board book's plan pins
+     * each paper's pages, E01 T2). A version without one is absent. In a tenant transaction.
+     */
+    fun pages(
+        versionIds: Collection<java.util.UUID>,
+        kind: RenditionKind = RenditionKind.PDF,
+    ): Map<java.util.UUID, Int>
 }

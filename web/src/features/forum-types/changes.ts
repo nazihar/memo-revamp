@@ -1,6 +1,7 @@
 import type { IntlShape } from 'react-intl'
 import type { VersionChange } from '@/components/admin/ChangesTable'
 import type { TermValues } from '@/features/terms/terms'
+import { bookChanges } from './book-changes'
 import { meaningLabels } from './labels'
 import { ft, ftt, ftv } from './messages'
 import { quorumSentence } from './quorum-words'
@@ -148,6 +149,7 @@ export function changesBetween(
   minutesChanges(intl, before, after, text, changes)
   actionsChanges(intl, before, after, yesNo, changes)
   votingChanges(intl, before, after, yesNo, changes)
+  bookChanges(intl, before, after, none, changes)
   return changes
 }
 

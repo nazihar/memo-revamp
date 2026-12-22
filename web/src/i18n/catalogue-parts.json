@@ -203,6 +203,11 @@
     "routes": ["/admin/committee-types"],
     "prefixes": ["forumActions"]
   },
+  "forumBook": {
+    "$comment": "The committee type's Board book section on the Meetings tab (Phase 5 E03 T6, board B6): what members may do with their copy, the idle limit, in words and what the settings do.",
+    "routes": ["/admin/committee-types"],
+    "prefixes": ["forumBook"]
+  },
   "adminKit": {
     "$comment": "The admin kit (redesign E07 T1): section links, admin lists, the versioned-editor shell and read-only mode, on every Administration page and in the gallery; also the operator console's Organisations (E08 T3).",
     "routes": ["/admin", "/patterns", "/platform"],

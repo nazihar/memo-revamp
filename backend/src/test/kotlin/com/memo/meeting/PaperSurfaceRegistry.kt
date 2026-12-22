@@ -28,9 +28,19 @@ package com.memo.meeting
  * officer probe). E07 T7 added the action taken report (ACTION_REPORT: on screen and as a PDF), holding an action
  * back from it (recusal columns) and "Ask owners for an update" (an officer probe). The E07 follow-up added the follow-up
  * memos to ACTION_REPORT's rows (joined per reader by the memo's read rule; [PaperLeakIT] plants one nobody probed reads)
- * and the suggested due date (an officer probe). Phase 5 E05 T3 added the votes (VOTES: one vote, a meeting's votes, the
- * votes waiting for me and casting a ballot), preparing a vote on an item (recusal columns), and changing, opening, closing
- * and cancelling one and recording a ballot on a member's behalf (recusal columns on a vote planted on the item); its
+ * and the suggested due date (an officer probe). Phase 5 E01 T4 added the board book (BOOK): its endpoints are the
+ * officers' (officer probes; `com.memo.book` in [modules]), and both suites read every compiled book of their planted
+ * meeting for the canaries of the people it is for. Phase 5 E02 T3 added the readers' copies (COPY): the copies' progress,
+ * what changed, someone's copy and older versions, a copy's PDF (officer probes); both suites make copies of revision 1
+ * before the planted declarations and changes, then of the latest revision, and read every copy and change for canaries.
+ * Phase 5 E03 T3 opened the copies to their owners (COPY): their own book (`mine`), a copy's detail and its PDF. E03 T4
+ * added search, print and download of one's own copy. Phase 5 E04 T2 added the members' own annotations (ANNOTATION): the
+ * list for one's own copy, the operations and the feed; both suites probe that nobody reads anyone else's, and that a late
+ * declaration hides one's own marks on the item. E04 T3 added sharing: the recipients list, and notes shared with a reader,
+ * which a declaration by the author or by the recipient ends at the next read. Phase 5 E05 T3 added the votes (VOTES: one
+ * vote, a meeting's votes, the votes waiting for me and casting a ballot), preparing a vote on an item (recusal
+ * columns), and changing, opening, closing and cancelling one and recording a ballot on a member's behalf (recusal columns
+ * on a vote planted on the item); its
  * module is `com.memo.voting`. Phase 5 E05 T6 added sending out and withdrawing a circulation (officers); its page is the
  * MEETING surface, probed with a canary item by CirculationGuardsIT. Phase 5 E07 T2 added the live stream (LIVE: the topics a
  * meeting grants and the hints the recused item's changes become); its module is `com.memo.live`.
@@ -105,6 +115,35 @@ object PaperSurfaceRegistry {
                 "Its export (E08 T3): the same rows as XLSX or PDF for officers and oversight (members 403), lines as " +
                 "\"Restricted item\", the number check without the reason of a void the viewer may not see in full",
         ),
+        BOOK(
+            "The board book (Phase 5 E01 T4): officers only in E01 (the status, the preview \"as\", a book's PDF, compile " +
+                "again; 404 to everyone else); a book carries nothing its readers' views withhold, in its pages, outline, " +
+                "metadata or text file, and the status and audit details hold ids and counts only; a recused officer gets no " +
+                "readerIds, no preview and only books within their own view",
+        ),
+        COPY(
+            "The readers' watermarked copies (Phase 5 E02 T3): officers only in E02 (the copies' progress in the status, " +
+                "someone's copy and older versions in the preview \"as\", what changed in a revision, a copy's PDF; 404 to " +
+                "everyone else); a copy carries nothing its owner's view withholds, an older one is served only while its book " +
+                "is within its owner's view now, a change names no line that left a book, and the stored summaries and the " +
+                "book.copy.* audit details hold ids, numbers, codes and counts only; a recused officer gets counts only. E03 T3: " +
+                "members read their own book (mine: state, current copy, items map, what changed, earlier versions) and open their " +
+                "own copies, the current one and earlier ones while within their view now; an item's id only on a line they see. " +
+                "E03 T4: search, print and download of one's own copy only, hits from its own book, print and download audits " +
+                "with ids, numbers and the code",
+        ),
+        ANNOTATION(
+            "A member's own annotations on their board book (Phase 5 E04 T2): the list for one of their own served copies, their " +
+                "operations and their feed; never anyone else's (no endpoint names another person, an officer's preview included); " +
+                "an annotation whose item they are recused from, or whose paper they may no longer read, hidden entirely from the " +
+                "list, the feed and the operations until access returns; the book.annotations.changed audit with counts only. " +
+                "E04 T3: notes shared with a reader, by name or with the secretary, only in their current copy, within their view " +
+                "and while the author reads the meeting and is not recused from the item (both ways, at every read); named members " +
+                "must see the item; the recipients list names readers only; the notice names the author, committee and date only; " +
+                "the book.annotation.shared audit with ids only. E04 T4: one's own current copy with one's own visible notes, only " +
+                "where the download rule allows it, prepared in the background, served once to its owner and deleted after the " +
+                "download or an hour; its state names no note; the book.annotations.exported audit with ids and counts only",
+        ),
         VOTES(
             "Votes in the meeting (Phase 5 E05 T3, T4): one vote, a meeting's votes, the votes waiting for me, casting a ballot " +
                 "and the chair's casting vote: only on an item the viewer sees in full and is not recused from (404 otherwise, " +
@@ -131,6 +170,24 @@ object PaperSurfaceRegistry {
             "GET /api/v1/meetings/{meetingId}" to Surface.MEETING,
             "GET /api/v1/forums/{forumId}/meetings" to Surface.MEETING,
             "GET /api/v1/meetings/{meetingId}/declarations/mine" to Surface.DECLARATIONS,
+            // Phase 5 E03 T3: the members' own book, a copy's detail and a copy's PDF (their own copies; officers as E02).
+            "GET /api/v1/meetings/{meetingId}/book/mine" to Surface.COPY,
+            "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}" to Surface.COPY,
+            "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/content" to Surface.COPY,
+            // Phase 5 E03 T4: search, print and download of one's own copy (hits from that copy's own book only).
+            "POST /api/v1/meetings/{meetingId}/book/copies/{copyId}/search" to Surface.COPY,
+            "POST /api/v1/meetings/{meetingId}/book/copies/{copyId}/prints" to Surface.COPY,
+            "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/download" to Surface.COPY,
+            // Phase 5 E04 T2: one's own annotations (the list for one's own copy, the operations, the feed); nobody else's.
+            "GET /api/v1/meetings/{meetingId}/book/annotations" to Surface.ANNOTATION,
+            "POST /api/v1/meetings/{meetingId}/book/annotations/ops" to Surface.ANNOTATION,
+            "GET /api/v1/meetings/{meetingId}/book/annotations/ops" to Surface.ANNOTATION,
+            // Phase 5 E04 T3: whom one may share a note with (the meeting's other readers by name, and the secretary).
+            "GET /api/v1/meetings/{meetingId}/book/annotations/recipients" to Surface.ANNOTATION,
+            // Phase 5 E04 T4: one's own copy with notes, by the download rule (start, state, the file once); nobody else's.
+            "POST /api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated" to Surface.ANNOTATION,
+            "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated/status" to Surface.ANNOTATION,
+            "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated" to Surface.ANNOTATION,
             "POST /api/v1/meetings/{meetingId}/items/{itemId}/declarations" to Surface.DECLARATIONS,
             "POST /api/v1/meetings/{meetingId}/declarations/{declarationId}/intent" to Surface.DECLARATIONS,
             "POST /api/v1/meetings/{meetingId}/declarations/{declarationId}/ruling" to Surface.DECLARATIONS,
@@ -375,7 +432,22 @@ object PaperSurfaceRegistry {
                 "POST /api/v1/votes/{voteId}/ballots/on-behalf",
             ).associateWith {
                 "running a vote (Phase 5 E05 T3): secretaries not recused from its item, answered with the vote (recusal columns)"
-            }
+            } +
+            mapOf(
+                "GET /api/v1/meetings/{meetingId}/book" to
+                    "the board book's status (Phase 5 E01 T4): officers; ids and counts, readerIds only for an officer recused " +
+                    "from no item (BOOK surface, officer probe)",
+                "GET /api/v1/meetings/{meetingId}/book/as/{userId}" to
+                    "someone's board book now (Phase 5 E01 T4): officers recused from no item, 403 RECUSED (officer probe)",
+                "GET /api/v1/meetings/{meetingId}/book/books/{bookId}/content" to
+                    "a board book's PDF (Phase 5 E01 T4): officers, a book within their own view only (BOOK surface, officer probe)",
+                "POST /api/v1/meetings/{meetingId}/book/compile" to
+                    "compile the board book again (Phase 5 E01 T4): secretaries and forums.manage; answered with the status " +
+                    "(officer probe); E02 T3 also puts failed copies back in line",
+                "GET /api/v1/meetings/{meetingId}/book/changes" to
+                    "what changed in a revision (Phase 5 E02 T3): officers; titles only from the new book and only when it is " +
+                    "within their own view, counts only for an officer recused from an item (COPY surface, officer probe)",
+            )
 
     /** The modules whose controllers must all be registered here (test plan E04, "Meta-test"); later epics add theirs. */
     val modules: List<String> =
@@ -386,6 +458,7 @@ object PaperSurfaceRegistry {
             "com.memo.actions",
             "com.memo.search",
             "com.memo.analytics",
+            "com.memo.book",
             "com.memo.voting",
             "com.memo.live",
             "com.memo.signature",

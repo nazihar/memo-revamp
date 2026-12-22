@@ -5,8 +5,10 @@ import com.memo.common.context.ActorContext
 import com.memo.common.context.ActorScope
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
+import com.memo.forum.BookPolicy
 import com.memo.forum.ForumRole
 import com.memo.forum.ForumSeeding
+import com.memo.forum.MemberBookUse
 import com.memo.forum.MinutesApproval
 import com.memo.forum.QuorumOverride
 import com.memo.forum.SecretBallot
@@ -35,6 +37,9 @@ import java.util.UUID
  * "at the next meeting") and a missing quorum may be overridden with a reason, to be ratified later (the override type of
  * the demo: Demo Head of Credit's connection drops during the credit review). Changed through a new version drafted by the
  * demo administrator and published by the second one, as the API would; meetings created before it keep their version.
+ *
+ * Phase 5 E03 T7: the Board type's book policy is read only for members (no print, no download), changed the same way; the
+ * board committees keep the default (print).
  */
 @Component
 class DemoForumSeeder(
@@ -61,11 +66,21 @@ class DemoForumSeeder(
                 forums.ensureAlternate(RISK, person(DIRECTOR), person(HEAD_CREDIT))
             }
         }
-        val checker = ActorContext.asSystem("demo-forums") { transactions.inTenant(DemoTenant.ID) { person(REVIEWER) } }
-        val changes = listOf(MANAGEMENT to MANAGEMENT_CHANGE, BOARD_COMMITTEE to BOARD_COMMITTEE_CHANGE, BOARD_TYPE to BOARD_CHANGE)
-        changes.forEach { (code, change) ->
-            val proposed = asUser(admin) { transactions.inTenant(DemoTenant.ID) { forums.proposeTypeChange(code, change) } }
-            if (proposed != null) asUser(checker) { transactions.inTenant(DemoTenant.ID) { forums.approveVersion(code, proposed) } }
+        change(admin, MANAGEMENT, MANAGEMENT_CHANGE)
+        change(admin, BOARD_COMMITTEE, BOARD_COMMITTEE_CHANGE)
+        change(admin, BOARD_TYPE, BOARD_CHANGE)
+    }
+
+    /** [change] to the type [code], drafted by [admin] and published by the second administrator, unless it already holds. */
+    private fun change(
+        admin: UUID,
+        code: String,
+        change: SeedTypeChange,
+    ) {
+        val proposed = asUser(admin) { transactions.inTenant(DemoTenant.ID) { forums.proposeTypeChange(code, change) } }
+        if (proposed != null) {
+            val checker = ActorContext.asSystem("demo-forums") { transactions.inTenant(DemoTenant.ID) { person(REVIEWER) } }
+            asUser(checker) { transactions.inTenant(DemoTenant.ID) { forums.approveVersion(code, proposed) } }
         }
     }
 
@@ -156,8 +171,11 @@ class DemoForumSeeder(
         /** Phase 5 E05 T10: the board committees' votes may be secret (the demo's secret ballot on the risk committee). */
         val BOARD_COMMITTEE_CHANGE = SeedTypeChange(secretBallot = SecretBallot.ALLOWED)
 
-        /** Phase 5 E05 T10: the board may act by written consent (its preset says so; a type published before E05 did not). */
-        val BOARD_CHANGE = SeedTypeChange(writtenConsent = true)
+        /**
+         * Phase 5 E05 T10: the board may act by written consent (its preset says so; a type published before E05 did not).
+         * Phase 5 E03 T7: members may only read the board's books in the viewer (no print, no download).
+         */
+        val BOARD_CHANGE = SeedTypeChange(writtenConsent = true, book = BookPolicy(members = MemberBookUse.READ_ONLY))
         const val SECRETARY = "secretary@demo.example"
         const val BOARD_MEMBER = "board.member@demo.example"
         const val DIRECTOR = "director@demo.example"

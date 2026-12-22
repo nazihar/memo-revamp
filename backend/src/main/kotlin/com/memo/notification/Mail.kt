@@ -58,6 +58,10 @@ import java.util.UUID
  * - ACTIONS_DIGEST: name, organisation, lines (the references by kind, in the recipient's language), link (My actions)
  * - ACTION_UPDATE_REQUESTED: name, organisation, committee, reference, date (the due date), link (to the holder, before the
  *   committee's next papers; never the action's title or text)
+ * - BOOK_READY: name, organisation, committee, date (the meeting's), link (a reader's copy of the board book is ready; never a
+ *   title, Phase 5 E02)
+ * - BOOK_NOTES_SHARED: name, organisation, author (who shared), committee, date (the meeting's), link (a member shared notes
+ *   on their board book with the recipient; never the notes, a page or a title, Phase 5 E04)
  * - BALLOT_RECORDED_FOR_YOU: name, organisation, committee, date (the meeting's), link (to the member a secretary recorded a
  *   ballot for; never the item, the motion or the choice)
  * - VOTE_TO_CAST, VOTE_REMINDER: name, organisation, committee, circulation (its number), deadline (on its clock), link
@@ -129,6 +133,8 @@ enum class MailTemplate {
     ACTION_SENT_BACK,
     ACTIONS_DIGEST,
     ACTION_UPDATE_REQUESTED,
+    BOOK_READY,
+    BOOK_NOTES_SHARED,
     BALLOT_RECORDED_FOR_YOU,
     VOTE_TO_CAST,
     VOTE_REMINDER,

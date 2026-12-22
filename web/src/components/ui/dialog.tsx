@@ -242,9 +242,10 @@ interface DialogProps {
   /**
    * A document viewer's own bar (`size="full"` only): `start` before the title (its way out, such as Back), `end` after
    * it in place of the close button, which is left out. The body is then neither padded nor scrolled: the viewer scrolls
-   * its pages itself. No description, footer or form with it.
+   * its pages itself. No description, footer or form with it. `after` follows the title (the book viewer's versions;
+   * E03 T5); `stacked` puts the title and `after` on a second row, under `start` and `end` (the book viewer on phones).
    */
-  bar?: { start: ReactNode; end?: ReactNode }
+  bar?: { start: ReactNode; end?: ReactNode; after?: ReactNode; stacked?: boolean }
   /** What takes the focus as it opens (Base UI's default: the first control in it). */
   initialFocus?: RefObject<HTMLElement | null>
   className?: string
@@ -294,15 +295,38 @@ export function Dialog({
 
   const sheet = side && size !== 'full' ? physical(side, direction) : undefined
   const viewer = bar && size === 'full'
-  const content = viewer ? (
-    <ModalLayer.Provider value={layer}>
-      <div className="flex shrink-0 items-center gap-3 border-b px-3 py-2 sm:px-4">
-        {bar.start}
-        <DialogPrimitive.Title className="min-w-0 flex-1 truncate text-base font-semibold">
+  const barTitle = viewer ? (
+    bar.after === undefined ? (
+      <DialogPrimitive.Title className="min-w-0 flex-1 truncate text-base font-semibold">{title}</DialogPrimitive.Title>
+    ) : (
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <DialogPrimitive.Title
+          className={cn('min-w-0 truncate font-semibold', bar.stacked ? 'flex-1 text-sm' : 'text-base')}
+        >
           {title}
         </DialogPrimitive.Title>
-        {bar.end}
+        {bar.after}
       </div>
+    )
+  ) : null
+  const content = viewer ? (
+    <ModalLayer.Provider value={layer}>
+      {bar.stacked ? (
+        <div className="flex shrink-0 flex-col gap-0.5 border-b px-3 pt-1 pb-2">
+          <div className="flex items-center gap-1">
+            {bar.start}
+            <span className="flex-1" />
+            {bar.end}
+          </div>
+          {barTitle}
+        </div>
+      ) : (
+        <div className="flex shrink-0 items-center gap-3 border-b px-3 py-2 sm:px-4">
+          {bar.start}
+          {barTitle}
+          {bar.end}
+        </div>
+      )}
       <div className="flex min-h-0 flex-1 flex-col">{children}</div>
     </ModalLayer.Provider>
   ) : (

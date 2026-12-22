@@ -31,7 +31,8 @@ data class ReportColumn(
 /**
  * A plain report to draw as PDF pages: a [title], a running [header] and a [footer] on every page, and [sections]. Text is
  * drawn exactly as given (no markup); characters the font lacks are drawn as a replacement and counted. [landscape] turns
- * the pages for wide tables; [pagesInWords] numbers them "Page n of N" rather than "n / N".
+ * the pages for wide tables; [pagesInWords] numbers them "Page n of N" rather than "n / N"; [numbered] false leaves the
+ * count out, for pages that go into a larger file numbered as a whole (a board book, Phase 5 E01).
  */
 data class ReportDocument(
     val title: String,
@@ -40,6 +41,7 @@ data class ReportDocument(
     val sections: List<ReportSection>,
     val landscape: Boolean = false,
     val pagesInWords: Boolean = false,
+    val numbered: Boolean = true,
 )
 
 /** How drawing went: the pages written, and the characters the font lacks. */

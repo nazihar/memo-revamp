@@ -9,6 +9,8 @@ import com.memo.common.tenant.TenantTransactions
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumRole
 import com.memo.forum.ForumSeeding
+import com.memo.forum.MemberBookUse.PRINT
+import com.memo.forum.MemberBookUse.READ_ONLY
 import com.memo.forum.Quorum
 import com.memo.forum.QuorumPresence
 import com.memo.forum.QuorumSeat
@@ -109,8 +111,16 @@ class DemoForumsIT : IntegrationTest() {
                     val rule = versions.published(risk.typeId)!!.settings.quorum
                     val result = Quorum.evaluate(rule, seats, seats.associate { it.memberId to QuorumPresence() })
                     assertThat(result.quorate).describedAs(result.toString()).isTrue()
+
+                    assertThat(listOf(DemoForumSeeder.BOARD, DemoForumSeeder.RISK).map(::bookUse)).containsExactly(READ_ONLY, PRINT)
                 }
             }
         }
     }
+
+    /** Phase 5 E03 T7: what members may do with the books of the committee [key] (the Board's are read only). */
+    private fun bookUse(key: String) =
+        versions
+            .published(directory.forumByKey(key)!!.typeId)!!
+            .settings.book.members
 }

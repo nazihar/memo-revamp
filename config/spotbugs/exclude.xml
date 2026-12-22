@@ -116,4 +116,14 @@
     <Class name="com.memo.common.cache.PgNotificationListener"/>
     <Bug pattern="SQL_INJECTION_JDBC,CT_CONSTRUCTOR_THROW"/>
   </Match>
+
+  <!--
+    The board books' spool (design E01 §3.2): its constructor makes the owner-only directory and deletes what a crash left
+    behind, before any compile run starts, so it may throw on an unwritable directory. A Spring singleton built once by the
+    container, never serialised or finalised, so a partially built instance cannot be reached; the context fails to start.
+  -->
+  <Match>
+    <Class name="com.memo.book.job.BookSpool"/>
+    <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+  </Match>
 </FindBugsFilter>

@@ -2,6 +2,11 @@ package com.memo.demo
 
 import com.memo.actions.ActionSeeding
 import com.memo.actions.internal.CommitteeWork
+import com.memo.book.copy.CopyPlanner
+import com.memo.book.copy.CopyRuns
+import com.memo.book.job.BookRuns
+import com.memo.book.plan.BookPlanner
+import com.memo.book.store.BookStore
 import com.memo.common.authz.AccessAdministration
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
@@ -21,6 +26,7 @@ import com.memo.meeting.AttendanceCapacity
 import com.memo.meeting.AttendanceMode
 import com.memo.meeting.AttendanceSeeding
 import com.memo.meeting.AttendanceState
+import com.memo.meeting.BookSources
 import com.memo.meeting.DeclarationHow
 import com.memo.meeting.DeclarationSeeding
 import com.memo.meeting.DeclarationSource
@@ -187,6 +193,20 @@ class DemoMeetingsIT : FilesIntegrationTest() {
 
     @Autowired lateinit var voteStore: VoteStore
 
+    @Autowired lateinit var bookPlanner: BookPlanner
+
+    @Autowired lateinit var bookRuns: BookRuns
+
+    @Autowired lateinit var bookStore: BookStore
+
+    @Autowired lateinit var copyPlanner: CopyPlanner
+
+    @Autowired lateinit var copyRuns: CopyRuns
+
+    @Autowired lateinit var bookSources: BookSources
+
+    @Autowired lateinit var bookSeeder: DemoBookSeeder
+
     @Test
     fun `the risk review is published twice and the credit committee has the proposal from its queue, once`() {
         val password = aPassword()
@@ -247,6 +267,7 @@ class DemoMeetingsIT : FilesIntegrationTest() {
             assertThat(history.seed()).isEqualTo(historyMeetings)
             assertThat(DemoHistoryRows.rows(historyMeetings)).isEqualTo(historyRows)
             assertOnce(seeded)
+            assertBookLateChange(seeded.riskReview)
         } finally {
             notices.jobs = true
             invitations.jobs = true
@@ -318,6 +339,52 @@ class DemoMeetingsIT : FilesIntegrationTest() {
             val both = arrayOf<Any>(seeded.riskReview, seeded.creditMeeting)
             assertThat(c.long("select count(*) from meeting_declaration where meeting_id in (?, ?)", *both)).isEqualTo(4)
             assertThat(c.long("select count(*) from meeting_declaration_review where meeting_id in (?, ?)", *both)).isOne()
+        }
+    }
+
+    /**
+     * Phase 5 E03/E04 T7: the risk review's books and copies made by hand, as the book jobs would; then the job's step marks
+     * Demo Director's copy, replaces the risk appetite paper and publishes the late change; the next copies show it.
+     */
+    private fun assertBookLateChange(meeting: UUID) {
+        makeCopies(meeting)
+        val before = checkNotNull(asSystem { transactions.inTenant(DemoTenant.ID) { bookSources.latest(meeting) } }).number
+        val task = DemoBookTask(DemoTenant.ID.value, meeting, clock.instant().plusSeconds(60))
+        assertThat(asSystem { bookSeeder.step(task) }).isNull()
+        val director = id(DemoMeetingSeeder.DIRECTOR)
+        val after = checkNotNull(asSystem { transactions.inTenant(DemoTenant.ID) { bookSources.latest(meeting) } })
+        assertThat(after.number).isEqualTo(before + 1)
+        makeCopies(meeting)
+        AppRoleJdbc.inTransaction(DemoTenant.ID) { c ->
+            val marks = arrayOf<Any>(meeting, director)
+            assertThat(c.long("select count(*) from book_annotation where meeting_id = ? and user_id = ?", *marks)).isEqualTo(4)
+            assertThat(c.long("select count(*) from book_annotation where meeting_id = ? and user_id = ? and share_secretary", *marks))
+                .isOne()
+            assertThat(
+                c.long(
+                    "select count(*) from book_copy where meeting_id = ? and user_id = ? and issued_for_revision = ? " +
+                        "and state = 'READY' and change_id is not null",
+                    meeting,
+                    director,
+                    after.number,
+                ),
+            ).describedAs("the director's copy of the late change, with what changed").isOne()
+        }
+        // Fills gaps only: with the marks there, a second run changes nothing.
+        assertThat(asSystem { bookSeeder.step(task) }).isNull()
+        assertThat(checkNotNull(asSystem { transactions.inTenant(DemoTenant.ID) { bookSources.latest(meeting) } }).number)
+            .isEqualTo(after.number)
+    }
+
+    /** [meeting]'s books planned and compiled, and its copies issued and made, as the book jobs do, each run to its end. */
+    private fun makeCopies(meeting: UUID) {
+        asSystem {
+            transactions.inTenant(DemoTenant.ID) { bookPlanner.plan(meeting) }
+            val planSeq = checkNotNull(transactions.inTenant(DemoTenant.ID) { bookStore.meeting(meeting) }).planSeq
+            generateSequence { bookRuns.run(meeting, planSeq) }.take(STEPS).count()
+            transactions.inTenant(DemoTenant.ID) { copyPlanner.issue(meeting) }
+            val copySeq = checkNotNull(transactions.inTenant(DemoTenant.ID) { bookStore.meeting(meeting) }).copySeq
+            generateSequence { copyRuns.run(meeting, copySeq) }.take(STEPS).count()
         }
     }
 
@@ -929,4 +996,9 @@ class DemoMeetingsIT : FilesIntegrationTest() {
      */
     private fun yearThenNumber(label: String): Int =
         label.substringAfter('/').toInt() * 10_000 + label.substringBefore('/').substringAfter(' ').toInt()
+
+    private companion object {
+        /** The most steps a compile or copy run takes here (each step is one job execution). */
+        const val STEPS = 50
+    }
 }

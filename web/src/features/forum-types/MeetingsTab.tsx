@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useTerms } from '@/features/terms/terms'
+import { BookSection } from './BookSection'
 import { ft, ftt } from './messages'
 import { NumberInput } from './NumberInput'
 import { type Meetings, type TypeSettings } from './settings'
@@ -15,8 +16,9 @@ import { type Meetings, type TypeSettings } from './settings'
  * The Meetings tab (Phase 4 E05 T8, flow Z, design E05 §1.8): what calendar invitations are called (the meeting's title
  * or the committee's name, or a neutral title for committees whose name should not appear in calendars), the reply
  * deadline and its reminder, the reminder the working day before, and whether a decision may be recorded without a
- * quorum (with a reason, to be ratified). Changed on a draft and reviewed by a second administrator like every other
- * part of the type; read-only unless the version is a draft ([onChange] set).
+ * quorum (with a reason, to be ratified); and the Board book section (Phase 5 E03 T6, board B6). Changed on a draft and
+ * reviewed by a second administrator like every other part of the type; read-only unless the version is a draft
+ * ([onChange] set).
  */
 export function MeetingsTab({
   settings,
@@ -135,6 +137,17 @@ export function MeetingsTab({
           {intl.formatMessage(ft.meetingsOverrideHint)}
         </p>
       </fieldset>
+      <BookSection
+        book={settings.book}
+        {...(onChange
+          ? {
+              onChange: (book: TypeSettings['book']) => {
+                onChange({ book })
+              },
+            }
+          : {})}
+        errors={errors}
+      />
     </ReadOnlyFieldset>
   )
 }

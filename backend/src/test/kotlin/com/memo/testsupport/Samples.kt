@@ -2,8 +2,11 @@ package com.memo.testsupport
 
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
+import org.apache.pdfbox.pdmodel.PDPageContentStream
 import org.apache.pdfbox.pdmodel.encryption.AccessPermission
 import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy
+import org.apache.pdfbox.pdmodel.font.PDType1Font
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.util.Base64
@@ -33,6 +36,25 @@ object Samples {
             }
             ByteArrayOutputStream().also { doc.save(it) }.toByteArray()
         }
+
+    /** A one-page PDF with [text] as its page's text (a canary in a paper's text layer, the leak suites' BOOK probes). */
+    fun textPdf(text: String): ByteArray =
+        PDDocument().use { doc ->
+            val page = PDPage()
+            doc.addPage(page)
+            PDPageContentStream(doc, page).use { cs ->
+                cs.beginText()
+                cs.setFont(PDType1Font(Standard14Fonts.FontName.HELVETICA), TEXT_SIZE)
+                cs.newLineAtOffset(TEXT_LEFT, TEXT_TOP)
+                cs.showText(text)
+                cs.endText()
+            }
+            ByteArrayOutputStream().also { doc.save(it) }.toByteArray()
+        }
+
+    private const val TEXT_SIZE = 12f
+    private const val TEXT_LEFT = 72f
+    private const val TEXT_TOP = 700f
 
     /** Starts like a PDF, then nothing a PDF parser can use. */
     val malformedPdf: ByteArray = "%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 9 0 R >>\nthis is not a pdf\n%%EOF\n".toByteArray()

@@ -88,6 +88,7 @@ The way the redesign's last rounds were built (#393–#397): locally, in one go,
 - **Boards first:** the boards for E03, E04, E05 and E08 are shown on the local preview and reviewed by the owner before they are built (§10 Q1).
 - **Dev updates when a lane merges**, not daily (the owner: fine).
 - **No idle days:** when the 5-hour usage limit stops work, the session schedules its own resume for when the limit resets instead of waiting for the owner.
+- **CodeGraph:** each worktree has its own CodeGraph index (kept out of git); builders run `codegraph sync .` at the start of a session and after merges, and use `codegraph explore` before grep or reading files (owner, 2026-12-20).
 
 ---
 

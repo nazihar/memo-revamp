@@ -80,17 +80,17 @@ test.describe('as the company secretary', () => {
     // DataTable's phone mode, redesign E02 T5), and the page does not scroll sideways (WCAG 1.4.10).
     await expect(page).toHaveURL(/[?&]tab=meetings\b/)
     await page.setViewportSize({ width: 320, height: 800 })
-    const cards = page.getByRole('list', { name: 'Meetings of Management Credit Committee' })
-    await expect(cards).toBeVisible()
-    // Four weeks out, the meeting can sit behind Show more once other journeys have scheduled sooner ones on this stack.
-    const card = cards.getByRole('listitem').filter({ hasText: meetingTitle })
-    const more = page.getByRole('button', { name: 'Show more' })
-    for (let i = 0; i < 20 && (await card.count()) === 0 && (await more.count()) > 0; i++) {
-      const shown = await cards.getByRole('listitem').count()
-      await more.click()
-      await expect(cards.getByRole('listitem')).not.toHaveCount(shown)
-    }
-    await expect(card).toBeVisible()
+    // The list shows ten at a time, soonest first; on a stack where other specs scheduled MCC meetings (the board book
+    // specs schedule theirs in the coming weeks too), this one may be in a later batch: Show more until it is listed.
+    const scheduled = page
+      .getByRole('list', { name: 'Meetings of Management Credit Committee' })
+      .getByRole('listitem')
+      .filter({ hasText: meetingTitle })
+    await expect(async () => {
+      if (!(await scheduled.isVisible()))
+        await page.getByRole('button', { name: 'Show more' }).click({ timeout: 2_000 })
+      await expect(scheduled).toBeVisible({ timeout: 2_000 })
+    }).toPass({ timeout: 20_000 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
       0,
     )

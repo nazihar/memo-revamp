@@ -183,7 +183,7 @@ class DemoVotingSeeder(
     private fun <T> asFresh(
         user: UUID,
         block: () -> T,
-    ): T = SeedSessions.freshlySignedIn(DemoTenant.ID.value, user) { asUser(user, block) }
+    ): T = SeedSessions.freshlySignedIn(DemoTenant.ID.value, user, clock) { asUser(user, block) }
 
     /** A board circulation the demo has. */
     data class Circulation(

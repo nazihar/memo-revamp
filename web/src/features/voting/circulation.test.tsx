@@ -402,11 +402,12 @@ describe('a circulation for its secretaries (Phase 5 E05 T8, board B5)', () => {
 })
 
 describe('creating a circulation (board B5)', () => {
-  it('creates a draft from the committee’s Meetings tab', async () => {
+  it('creates a draft from the committee’s Meetings tab, due a week from the organisation’s today', async () => {
     const user = userEvent.setup()
     const created: unknown[] = []
     server.use(
-      sessionHandler(sessionOf(SECRETARY)),
+      // The organisation's calendar, not the browser's (review voting 2 N6, E10 C12): its today is far from the browser's.
+      sessionHandler({ ...sessionOf(SECRETARY), today: '2031-03-15' }),
       accessHandler([]),
       csrfHandler(),
       myForumsHandler([]),
@@ -448,7 +449,7 @@ describe('creating a circulation (board B5)', () => {
       form: 'CIRCULAR_RESOLUTION',
       title: 'Temporary limit increases',
     })
-    expect((created[0] as { deadline: string }).deadline).toMatch(/^\d{4}-\d{2}-\d{2}T17:00:00$/)
+    expect((created[0] as { deadline: string }).deadline).toBe('2031-03-22T17:00:00')
   }, 60_000)
 })
 

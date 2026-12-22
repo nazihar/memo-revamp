@@ -10,7 +10,7 @@ const crumbs = defineMessages({
 /** One committee action (Phase 4 E07 T11, flow AL): the owner's, a contributor's, a member's or the verifier's view. */
 export const Route = createFileRoute('/_shell/_signedIn/actions/$actionId')({
   component: ActionRoute,
-  staticData: { crumb: crumbs.action },
+  staticData: { crumb: crumbs.action, director: true },
 })
 
 function ActionRoute() {

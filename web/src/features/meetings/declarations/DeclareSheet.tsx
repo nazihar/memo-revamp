@@ -95,7 +95,7 @@ export function DeclareSheet({
             listClassName="gap-2"
             itemClassName="items-start gap-3 rounded-md p-1"
             radioClassName="mt-1"
-            options={(['LEAVE', 'ASK_CHAIR'] as const).map((value) => ({
+            options={(['LEAVE', 'ASK_CHAIR', 'STAY_NO_VOTE'] as const).map((value) => ({
               value,
               label: (
                 <span className="flex flex-col">
@@ -105,11 +105,13 @@ export function DeclareSheet({
                         {intl.formatMessage(dm.leave)} {intl.formatMessage(dm.recommended)}
                       </>
                     ) : (
-                      intl.formatMessage(dm.askChair)
+                      intl.formatMessage(value === 'ASK_CHAIR' ? dm.askChair : dm.stay)
                     )}
                   </span>
                   <span className="text-muted-foreground">
-                    {intl.formatMessage(value === 'LEAVE' ? dm.leaveHint : dm.askChairHint)}
+                    {intl.formatMessage(
+                      value === 'LEAVE' ? dm.leaveHint : value === 'ASK_CHAIR' ? dm.askChairHint : dm.stayHint,
+                    )}
                   </span>
                 </span>
               ),

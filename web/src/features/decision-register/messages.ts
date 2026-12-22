@@ -106,6 +106,7 @@ type Plain =
   | 'stateFINAL'
   | 'stateVOID'
   | 'inForce'
+  | 'byVote'
   | 'outcomeAPPROVED'
   | 'outcomeAPPROVED_WITH_CONDITIONS'
   | 'outcomeREJECTED'
@@ -265,6 +266,8 @@ export const drm = defineMessages<Values>({
   stateFINAL: { id: 'decisionRegister.state.final', defaultMessage: 'Minutes approved' },
   stateVOID: { id: 'decisionRegister.state.void', defaultMessage: 'Void' },
   inForce: { id: 'decisionRegister.inForce', defaultMessage: 'In force' },
+  // A decision a vote wrote (Phase 5 E05 T8, board B6).
+  byVote: { id: 'decisionRegister.byVote', defaultMessage: 'By electronic vote' },
 
   // Outcomes (the meanings; a committee's own label is shown on its rows)
   outcomeAPPROVED: { id: 'decisionRegister.outcome.approved', defaultMessage: 'Approved' },

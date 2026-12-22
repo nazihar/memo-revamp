@@ -30,6 +30,7 @@ export type SignedInRole =
   | 'director'
   | 'headFinance'
   | 'secretary'
+  | 'boardMember'
 export type Role = 'anonymous' | SignedInRole
 
 function sessionFile(role: SignedInRole): string {

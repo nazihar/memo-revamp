@@ -48,6 +48,10 @@ import { Route as ShellSignedInAnalyticsCommitteesRouteImport } from './routes/_
 import { Route as ShellSignedInCommitteesIndexRouteImport } from './routes/_shell/_signedIn/committees.index'
 import { Route as ShellSignedInCommitteesForumIdRouteImport } from './routes/_shell/_signedIn/committees.$forumId'
 import { Route as ShellSignedInDashboardsApprovalsRouteImport } from './routes/_shell/_signedIn/dashboards.approvals'
+import { Route as ShellSignedInDirectorAccountRouteImport } from './routes/_shell/_signedIn/director.account'
+import { Route as ShellSignedInDirectorActionsRouteImport } from './routes/_shell/_signedIn/director.actions'
+import { Route as ShellSignedInDirectorBooksRouteImport } from './routes/_shell/_signedIn/director.books'
+import { Route as ShellSignedInDirectorVotesRouteImport } from './routes/_shell/_signedIn/director.votes'
 import { Route as ShellSignedInMeCommitteesRouteImport } from './routes/_shell/_signedIn/me.committees'
 import { Route as ShellSignedInMeMeetingsRouteImport } from './routes/_shell/_signedIn/me.meetings'
 import { Route as ShellSignedInMeNotificationsRouteImport } from './routes/_shell/_signedIn/me.notifications'
@@ -291,6 +295,30 @@ const ShellSignedInDashboardsApprovalsRoute =
   ShellSignedInDashboardsApprovalsRouteImport.update({
     id: '/dashboards/approvals',
     path: '/dashboards/approvals',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
+const ShellSignedInDirectorAccountRoute =
+  ShellSignedInDirectorAccountRouteImport.update({
+    id: '/director/account',
+    path: '/director/account',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
+const ShellSignedInDirectorActionsRoute =
+  ShellSignedInDirectorActionsRouteImport.update({
+    id: '/director/actions',
+    path: '/director/actions',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
+const ShellSignedInDirectorBooksRoute =
+  ShellSignedInDirectorBooksRouteImport.update({
+    id: '/director/books',
+    path: '/director/books',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
+const ShellSignedInDirectorVotesRoute =
+  ShellSignedInDirectorVotesRouteImport.update({
+    id: '/director/votes',
+    path: '/director/votes',
     getParentRoute: () => ShellSignedInRoute,
   } as any)
 const ShellSignedInMeCommitteesRoute =
@@ -560,6 +588,10 @@ export interface FileRoutesByFullPath {
   '/analytics/committees': typeof ShellSignedInAnalyticsCommitteesRouteWithChildren
   '/committees/$forumId': typeof ShellSignedInCommitteesForumIdRoute
   '/dashboards/approvals': typeof ShellSignedInDashboardsApprovalsRoute
+  '/director/account': typeof ShellSignedInDirectorAccountRoute
+  '/director/actions': typeof ShellSignedInDirectorActionsRoute
+  '/director/books': typeof ShellSignedInDirectorBooksRoute
+  '/director/votes': typeof ShellSignedInDirectorVotesRoute
   '/me/committees': typeof ShellSignedInMeCommitteesRoute
   '/me/meetings': typeof ShellSignedInMeMeetingsRoute
   '/me/notifications': typeof ShellSignedInMeNotificationsRoute
@@ -634,6 +666,10 @@ export interface FileRoutesByTo {
   '/admin/users': typeof ShellSignedInAdminUsersRoute
   '/committees/$forumId': typeof ShellSignedInCommitteesForumIdRoute
   '/dashboards/approvals': typeof ShellSignedInDashboardsApprovalsRoute
+  '/director/account': typeof ShellSignedInDirectorAccountRoute
+  '/director/actions': typeof ShellSignedInDirectorActionsRoute
+  '/director/books': typeof ShellSignedInDirectorBooksRoute
+  '/director/votes': typeof ShellSignedInDirectorVotesRoute
   '/me/committees': typeof ShellSignedInMeCommitteesRoute
   '/me/meetings': typeof ShellSignedInMeMeetingsRoute
   '/me/notifications': typeof ShellSignedInMeNotificationsRoute
@@ -713,6 +749,10 @@ export interface FileRoutesById {
   '/_shell/_signedIn/analytics/committees': typeof ShellSignedInAnalyticsCommitteesRouteWithChildren
   '/_shell/_signedIn/committees/$forumId': typeof ShellSignedInCommitteesForumIdRoute
   '/_shell/_signedIn/dashboards/approvals': typeof ShellSignedInDashboardsApprovalsRoute
+  '/_shell/_signedIn/director/account': typeof ShellSignedInDirectorAccountRoute
+  '/_shell/_signedIn/director/actions': typeof ShellSignedInDirectorActionsRoute
+  '/_shell/_signedIn/director/books': typeof ShellSignedInDirectorBooksRoute
+  '/_shell/_signedIn/director/votes': typeof ShellSignedInDirectorVotesRoute
   '/_shell/_signedIn/me/committees': typeof ShellSignedInMeCommitteesRoute
   '/_shell/_signedIn/me/meetings': typeof ShellSignedInMeMeetingsRoute
   '/_shell/_signedIn/me/notifications': typeof ShellSignedInMeNotificationsRoute
@@ -791,6 +831,10 @@ export interface FileRouteTypes {
     | '/analytics/committees'
     | '/committees/$forumId'
     | '/dashboards/approvals'
+    | '/director/account'
+    | '/director/actions'
+    | '/director/books'
+    | '/director/votes'
     | '/me/committees'
     | '/me/meetings'
     | '/me/notifications'
@@ -865,6 +909,10 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/committees/$forumId'
     | '/dashboards/approvals'
+    | '/director/account'
+    | '/director/actions'
+    | '/director/books'
+    | '/director/votes'
     | '/me/committees'
     | '/me/meetings'
     | '/me/notifications'
@@ -943,6 +991,10 @@ export interface FileRouteTypes {
     | '/_shell/_signedIn/analytics/committees'
     | '/_shell/_signedIn/committees/$forumId'
     | '/_shell/_signedIn/dashboards/approvals'
+    | '/_shell/_signedIn/director/account'
+    | '/_shell/_signedIn/director/actions'
+    | '/_shell/_signedIn/director/books'
+    | '/_shell/_signedIn/director/votes'
     | '/_shell/_signedIn/me/committees'
     | '/_shell/_signedIn/me/meetings'
     | '/_shell/_signedIn/me/notifications'
@@ -1266,6 +1318,34 @@ declare module '@tanstack/react-router' {
       path: '/dashboards/approvals'
       fullPath: '/dashboards/approvals'
       preLoaderRoute: typeof ShellSignedInDashboardsApprovalsRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/director/account': {
+      id: '/_shell/_signedIn/director/account'
+      path: '/director/account'
+      fullPath: '/director/account'
+      preLoaderRoute: typeof ShellSignedInDirectorAccountRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/director/actions': {
+      id: '/_shell/_signedIn/director/actions'
+      path: '/director/actions'
+      fullPath: '/director/actions'
+      preLoaderRoute: typeof ShellSignedInDirectorActionsRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/director/books': {
+      id: '/_shell/_signedIn/director/books'
+      path: '/director/books'
+      fullPath: '/director/books'
+      preLoaderRoute: typeof ShellSignedInDirectorBooksRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/director/votes': {
+      id: '/_shell/_signedIn/director/votes'
+      path: '/director/votes'
+      fullPath: '/director/votes'
+      preLoaderRoute: typeof ShellSignedInDirectorVotesRouteImport
       parentRoute: typeof ShellSignedInRoute
     }
     '/_shell/_signedIn/me/committees': {
@@ -1636,6 +1716,10 @@ interface ShellSignedInRouteChildren {
   ShellSignedInAnalyticsCommitteesRoute: typeof ShellSignedInAnalyticsCommitteesRouteWithChildren
   ShellSignedInCommitteesForumIdRoute: typeof ShellSignedInCommitteesForumIdRoute
   ShellSignedInDashboardsApprovalsRoute: typeof ShellSignedInDashboardsApprovalsRoute
+  ShellSignedInDirectorAccountRoute: typeof ShellSignedInDirectorAccountRoute
+  ShellSignedInDirectorActionsRoute: typeof ShellSignedInDirectorActionsRoute
+  ShellSignedInDirectorBooksRoute: typeof ShellSignedInDirectorBooksRoute
+  ShellSignedInDirectorVotesRoute: typeof ShellSignedInDirectorVotesRoute
   ShellSignedInMeCommitteesRoute: typeof ShellSignedInMeCommitteesRoute
   ShellSignedInMeMeetingsRoute: typeof ShellSignedInMeMeetingsRoute
   ShellSignedInMeNotificationsRoute: typeof ShellSignedInMeNotificationsRoute
@@ -1697,6 +1781,10 @@ const ShellSignedInRouteChildren: ShellSignedInRouteChildren = {
     ShellSignedInAnalyticsCommitteesRouteWithChildren,
   ShellSignedInCommitteesForumIdRoute: ShellSignedInCommitteesForumIdRoute,
   ShellSignedInDashboardsApprovalsRoute: ShellSignedInDashboardsApprovalsRoute,
+  ShellSignedInDirectorAccountRoute: ShellSignedInDirectorAccountRoute,
+  ShellSignedInDirectorActionsRoute: ShellSignedInDirectorActionsRoute,
+  ShellSignedInDirectorBooksRoute: ShellSignedInDirectorBooksRoute,
+  ShellSignedInDirectorVotesRoute: ShellSignedInDirectorVotesRoute,
   ShellSignedInMeCommitteesRoute: ShellSignedInMeCommitteesRoute,
   ShellSignedInMeMeetingsRoute: ShellSignedInMeMeetingsRoute,
   ShellSignedInMeNotificationsRoute: ShellSignedInMeNotificationsRoute,

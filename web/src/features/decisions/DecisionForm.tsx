@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSelector } from '@tanstack/react-form'
-import { ChevronDown, Plus, X } from 'lucide-react'
+import { ChevronDown, Lock, Plus, X } from 'lucide-react'
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import { listForumMeetingsOptions, listReferTargetsOptions } from '@/api/generated/@tanstack/react-query.gen'
@@ -60,7 +60,7 @@ import {
 /** The kit's "(optional)" for the two sections that open with a button (they are not fields, so no `optional` prop). */
 const kit = defineMessages({ optional: { id: 'form.optional', defaultMessage: '(optional)' } })
 
-const MAX_CONDITIONS = 20
+export const MAX_CONDITIONS = 20
 
 /** A person's part in the decision: they agreed (named nowhere), dissented or abstained. */
 type PersonKind = 'AGREED' | 'DISSENT' | 'ABSTAIN'
@@ -377,8 +377,13 @@ export function DecisionForm({
 
   const name = itemShort(intl, item)
 
+  // A decision a vote wrote (board B6): its outcome, counts, people and time are the vote's; the form says so.
+  const lockedOutcome = released || electronic
   const fields = (
     <>
+      {electronic ? (
+        <p className="rounded-md bg-muted/50 p-3 text-sm">{intl.formatMessage(dm.fromVoteCorrect)}</p>
+      ) : null}
       <form.AppField name="outcome" validators={{ onDynamic: required }}>
         {(field) => (
           <field.RadioField
@@ -386,12 +391,12 @@ export function DecisionForm({
             labelClassName="text-base font-semibold"
             required
             look="boxed"
-            disabled={released}
+            disabled={lockedOutcome}
             options={outcomes.map((o) => ({ value: o.kind, label: o.label }))}
             listClassName="grid gap-2 sm:grid-cols-2"
             itemClassName={cn(
               'items-center py-2.5 text-sm has-[[data-checked]]:bg-primary/5 has-[[data-checked]]:font-semibold',
-              released && 'cursor-not-allowed opacity-70',
+              lockedOutcome && 'cursor-not-allowed opacity-70',
             )}
             radioClassName="mt-0"
             describedBy={released ? `${formId}-released` : undefined}
@@ -548,7 +553,7 @@ export function DecisionForm({
         </form.AppField>
       ) : null}
 
-      {held ? (
+      {held && !electronic ? (
         <form.AppField name="time">
           {(field) => (
             <field.TimeField
@@ -561,27 +566,61 @@ export function DecisionForm({
         </form.AppField>
       ) : null}
 
-      <Disclosure
-        label={`${intl.formatMessage(dm.recordVote)} ${intl.formatMessage(kit.optional)}`}
-        open={voteOpen}
-        onToggle={() => {
-          setVoteOpen(!voteOpen)
-        }}
-      >
-        <form.AppField name="votes" validators={{ onDynamic: ({ value }) => voteProblem(value) }}>
-          {() => <VotesField eligible={eligible.length} seats={seats} approval={approval} />}
-        </form.AppField>
-      </Disclosure>
+      {electronic && decision.vote ? (
+        <>
+          <div className="flex flex-col gap-1">
+            <span className="text-sm font-medium">{intl.formatMessage(dm.recordVote)}</span>
+            <span className="flex min-h-9 items-center gap-2 rounded-lg border border-dashed bg-muted/50 px-2.5 text-sm text-text-2">
+              <Lock aria-hidden="true" className="size-3.5 shrink-0" />
+              {intl.formatMessage(dmv.vote, {
+                for: decision.vote.votesFor ?? 0,
+                against: decision.vote.votesAgainst ?? 0,
+                abstain: decision.vote.votesAbstain ?? 0,
+              })}
+            </span>
+          </div>
+          {(decision.dissent ?? []).map((x) => (
+            <form.AppField
+              key={x.person.id}
+              name={`people.${x.person.id}.reason`}
+              validators={{ onDynamic: atMost(MAX_DISSENT_REASON) }}
+            >
+              {(field) => (
+                <field.TextField
+                  label={`${intl.formatMessage(dm.dissentReason)} — ${x.person.name}`}
+                  optional
+                  dir="auto"
+                  controlClassName="touch:text-base"
+                />
+              )}
+            </form.AppField>
+          ))}
+        </>
+      ) : (
+        <>
+          <Disclosure
+            label={`${intl.formatMessage(dm.recordVote)} ${intl.formatMessage(kit.optional)}`}
+            open={voteOpen}
+            onToggle={() => {
+              setVoteOpen(!voteOpen)
+            }}
+          >
+            <form.AppField name="votes" validators={{ onDynamic: ({ value }) => voteProblem(value) }}>
+              {() => <VotesField eligible={eligible.length} seats={seats} approval={approval} />}
+            </form.AppField>
+          </Disclosure>
 
-      <Disclosure
-        label={`${intl.formatMessage(dm.people)} ${intl.formatMessage(kit.optional)}`}
-        open={peopleOpen}
-        onToggle={() => {
-          setPeopleOpen(!peopleOpen)
-        }}
-      >
-        <form.AppField name="people">{() => <People form={form} people={offered} />}</form.AppField>
-      </Disclosure>
+          <Disclosure
+            label={`${intl.formatMessage(dm.people)} ${intl.formatMessage(kit.optional)}`}
+            open={peopleOpen}
+            onToggle={() => {
+              setPeopleOpen(!peopleOpen)
+            }}
+          >
+            <form.AppField name="people">{() => <People form={form} people={offered} />}</form.AppField>
+          </Disclosure>
+        </>
+      )}
 
       <TookNoPart decision={decision} recused={recused} steppedOut={steppedOut} />
 
@@ -760,7 +799,7 @@ function useGroupError(): { error: string | undefined; errorId: string | undefin
  * The conditions, one line each, with "Add a condition" and a remove button per line: one field of the form (a list),
  * its error under the list and the lines it is about marked invalid.
  */
-function Conditions() {
+export function Conditions() {
   const intl = useIntl()
   const field = useFieldContext<string[]>()
   const conditions = field.state.value

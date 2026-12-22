@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { FormRefusal } from '@/components/ui/form'
 import { countsLine } from '@/features/actions/report-links'
 import { ItemDecisionLine } from '@/features/decisions/MemberDecisions'
+import { ItemVote } from '@/features/voting/item-votes'
 import {
   ItemDeclarationNote,
   ItemDeclareButton,
@@ -25,6 +26,9 @@ import { day, meetingOf } from '@/features/minutes/words'
 import { useTerms } from '@/features/terms/terms'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
+import { NowBadge, RecusedNow } from '../live/Follow'
+import { useLiveAgenda } from '../live/live-agenda'
+import { MakeCurrent } from '../live/PresenterStrip'
 import { lm } from './layout-messages'
 import { pm, pmv } from './messages'
 import { itemTitle, lineName } from './words'
@@ -175,6 +179,10 @@ function Item({
     ) : (
       title
     )
+  // The live meeting (E07 T6, board B8): the item in progress is marked "Now"; a presenter can move to any other.
+  const live = useLiveAgenda()
+  const now = live?.current?.itemId === item.id
+  const make = live ? <MakeCurrent itemId={item.id} className={phone ? '-mx-2 min-h-11 self-start' : '-my-1'} /> : null
   const declare = (
     <ItemDeclareButton
       item={item}
@@ -186,9 +194,13 @@ function Item({
   return (
     <>
       <li
+        data-agenda-item={item.id}
+        aria-current={now ? 'step' : undefined}
+        tabIndex={now ? -1 : undefined}
         className={cn(
-          'border-t border-hover px-4 py-3.5 break-inside-avoid first:border-t-0 sm:p-4',
+          'scroll-mt-16 border-t border-hover px-4 py-3.5 break-inside-avoid first:border-t-0 focus:outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:p-4',
           sub ? 'ps-8 sm:ps-[100px]' : 'sm:grid sm:grid-cols-[68px_1fr] sm:gap-4',
+          now && 'bg-info-bg print:bg-transparent',
         )}
       >
         {sub ? null : (
@@ -199,33 +211,44 @@ function Item({
         )}
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex items-start justify-between gap-3">
-            <h4 className="min-w-0 text-base leading-[22px] font-semibold">
-              {item.number
-                ? intl.formatMessage(lm.numbered, {
-                    number: (
-                      <span
-                        key="number"
-                        className={cn(
-                          'inline-block font-medium text-muted-foreground tabular-nums',
-                          sub ? 'min-w-8' : 'min-w-6',
-                        )}
-                      >
-                        {item.number}
-                      </span>
-                    ),
-                    title: <Fragment key="title">{heading}</Fragment>,
-                  })
-                : heading}
-            </h4>
-            {phone ? null : declare}
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+              <h4 className="min-w-0 text-base leading-[22px] font-semibold">
+                {item.number
+                  ? intl.formatMessage(lm.numbered, {
+                      number: (
+                        <span
+                          key="number"
+                          className={cn(
+                            'inline-block font-medium text-muted-foreground tabular-nums',
+                            sub ? 'min-w-8' : 'min-w-6',
+                          )}
+                        >
+                          {item.number}
+                        </span>
+                      ),
+                      title: <Fragment key="title">{heading}</Fragment>,
+                    })
+                  : heading}
+              </h4>
+              {now ? <NowBadge /> : null}
+            </div>
+            {phone ? null : (
+              <div className="flex shrink-0 items-center gap-1">
+                {make}
+                {declare}
+              </div>
+            )}
           </div>
           <Tags item={item} phone={phone} time={time} length={length} />
+          {now && item.recused ? <RecusedNow /> : null}
           {full ? <Details item={item} name={name} latest={latest} agenda={agenda} actions={actions} /> : null}
           {item.access === 'TITLE' && !item.recused ? (
             <p className="text-meta text-muted-foreground">{intl.formatMessage(lm.restrictedHint)}</p>
           ) : null}
           {item.access !== 'HIDDEN' ? <ItemDecisionLine itemId={item.id} /> : null}
+          <ItemVote item={item} />
           <ItemDeclarationNote item={item} />
+          {phone ? make : null}
           {phone ? declare : null}
         </div>
       </li>

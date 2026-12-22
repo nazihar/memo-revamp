@@ -8,6 +8,7 @@ import com.tngtech.archunit.core.importer.ImportOption
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.springframework.web.bind.annotation.RestController
 import java.nio.file.Files
@@ -31,6 +32,19 @@ class ArchitectureRulesTest {
             .should()
             .dependOnClassesThat()
             .resideInAnyPackage("org.jooq..", "com.memo.jooq..")
+            .check(classes)
+    }
+
+    @Test
+    fun `only the book module stores generated files`() {
+        // ADR-0029 amendment of ADR-0075: generated files skip the malware scan; only the board book's compile makes them.
+        noClasses()
+            .that()
+            .resideOutsideOfPackages("com.memo.book..", "com.memo.files..")
+            .should()
+            .dependOnClassesThat()
+            .haveFullyQualifiedName("com.memo.files.GeneratedFiles")
+            .because("generated files are stored without the scan: only the board book compile makes them (ADR-0075)")
             .check(classes)
     }
 
@@ -216,16 +230,17 @@ class ArchitectureRulesTest {
         // some do what no request may (an action issued as on a past day, overdue timers fired at once). Only the demo
         // seeders (started by `memo.demo.seed`, refused under `prod`) and the facades themselves may reach them.
         val seeding = """com\.memo\..*Seeding(\$.*)?"""
-        noClasses()
-            .that()
-            .resideOutsideOfPackage("com.memo.demo..")
-            .and()
-            .haveNameNotMatching(seeding)
-            .should()
-            .dependOnClassesThat()
-            .haveNameMatching(seeding)
-            .because("seeding facades skip the step-up and are for the demo tenant's seeders only (Phase 4 E08 T11)")
-            .check(classes)
+        val rule =
+            noClasses()
+                .that()
+                .resideOutsideOfPackage("com.memo.demo..")
+                .and()
+                .haveNameNotMatching(seeding)
+                .should()
+                .dependOnClassesThat()
+                .haveNameMatching(seeding)
+                .because("seeding facades skip the step-up and are for the demo tenant's seeders only (Phase 4 E08 T11)")
+        rule.check(classes)
         classes()
             .that()
             .haveFullyQualifiedName("com.memo.demo.DemoActionsSeeder")
@@ -234,6 +249,16 @@ class ArchitectureRulesTest {
             .haveNameMatching(seeding)
             .because("the pattern above names the facades the seeders use, so the rule cannot pass by matching none")
             .check(classes)
+        // Review L2: the fresh two-factor session a ballot's seed needs is a facade too, so a caller outside the demo fails.
+        classes()
+            .that()
+            .haveFullyQualifiedName("com.memo.demo.DemoVotingSeeder")
+            .should()
+            .dependOnClassesThat()
+            .haveFullyQualifiedName("com.memo.identity.SessionSeeding")
+            .check(classes)
+        val outside = ClassFileImporter().importClasses(SessionSeedingCaller::class.java, com.memo.identity.SessionSeeding::class.java)
+        assertThatThrownBy { rule.check(outside) }.isInstanceOf(AssertionError::class.java).hasMessageContaining("SessionSeeding")
     }
 
     @Test
@@ -362,13 +387,14 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    fun `only the import's purposes accept legacy formats, purge content or take the intake's upload rate`() {
+    fun `only the import's purposes accept legacy formats or take the intake's upload rate, and only they and copies with notes purge`() {
         // ADR-0055: OLE2 documents, RTF and TIFF only for the import's staging and imported originals; purging only for
-        // its staged copies. The start-up check names the keys (Purposes.verify); this keeps the declarations in place.
+        // its staged copies, and (ADR-0081, E04 T4) a member's copy with notes, deleted after its download or an hour.
+        // The start-up check names the keys (Purposes.verify); this keeps the declarations in place.
         val owners =
             mapOf(
                 "getAcceptsLegacyFormats" to listOf("com.memo.imports", "com.memo.memo"),
-                "getPurgeable" to listOf("com.memo.imports"),
+                "getPurgeable" to listOf("com.memo.imports", "com.memo.book.annotate.AnnotatedCopyPurpose"),
                 "getUploadRateLimit" to listOf("com.memo.imports"),
             )
         val purpose = com.memo.files.FilePurpose::class.java
@@ -382,7 +408,7 @@ class ArchitectureRulesTest {
                         .filterNot { method ->
                             method.methodCallsFromSelf.any { it.name == method.name && it.targetOwner.isAssignableTo(purpose) }
                         }.map { owner to it.name }
-                }.filterNot { (owner, method) -> owners.getValue(method).any { owner.packageName.startsWith(it) } }
+                }.filterNot { (owner, method) -> owners.getValue(method).any { owner.name.startsWith(it) } }
                 .map { (owner, method) -> "${owner.name}.$method" }
         assertThat(offenders).describedAs("purpose declarations outside the import's modules").isEmpty()
     }
@@ -407,4 +433,12 @@ class ArchitectureRulesTest {
             .because("the shared format code is pure (ADR-0044)")
             .check(classes)
     }
+}
+
+/** A class outside the demo that would sign someone in freshly (review L2): the seeding rule must refuse it. */
+private object SessionSeedingCaller {
+    @Suppress("unused")
+    fun caller(clock: java.time.Clock) =
+        com.memo.identity.SessionSeeding
+            .freshlySignedIn(java.util.UUID.randomUUID(), java.util.UUID.randomUUID(), clock) { 1 }
 }

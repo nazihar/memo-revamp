@@ -11,6 +11,7 @@ import com.memo.common.web.etagOf
 import com.memo.common.web.ifMatchVersion
 import com.memo.forum.ActionsPolicy
 import com.memo.forum.AgendaPolicy
+import com.memo.forum.BookPolicy
 import com.memo.forum.ForumRetention
 import com.memo.forum.ForumRole
 import com.memo.forum.MeetingPolicy
@@ -72,6 +73,8 @@ data class ForumTypeSettingsRequest(
     val actions: ActionsPolicy = ActionsPolicy(),
     /** Pass rules, circulations, written consent and the secret ballot (Phase 5 E05, ADR-0076); left out: the defaults. */
     val voting: VotingPolicy = VotingPolicy(),
+    /** What members may do with their board book copy, and the viewer's idle limit (Phase 5 E03); left out: the defaults. */
+    val book: BookPolicy = BookPolicy(),
     /** Review rooms (Phase 5 E09, ADR-0083); left out: the defaults. */
     val rooms: RoomPolicy = RoomPolicy(),
 )
@@ -102,6 +105,7 @@ data class ForumTypeVersionResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val minutes: MinutesPolicy,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val actions: ActionsPolicy,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val voting: VotingPolicy,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val book: BookPolicy,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val rooms: RoomPolicy,
     val createdBy: PersonRef?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val createdAt: Instant,
@@ -400,6 +404,7 @@ class ForumTypeResponses(
                 minutes = s.minutes,
                 actions = s.actions,
                 voting = s.voting,
+                book = s.book,
                 rooms = s.rooms,
                 createdBy = named(v.createdBy),
                 createdAt = v.createdAt,
@@ -433,6 +438,7 @@ internal fun ForumTypeSettingsRequest.settings() =
         minutes = minutes,
         actions = actions.copy(definitionKey = actions.definitionKey.trim()),
         voting = voting,
+        book = book,
         rooms = rooms,
     )
 
@@ -452,6 +458,7 @@ internal fun ForumTypeSettings.request() =
         minutes,
         actions,
         voting,
+        book,
         rooms,
     )
 

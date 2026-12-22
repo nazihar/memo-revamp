@@ -4,9 +4,11 @@ import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
 import com.memo.meeting.internal.AgendaGuard
 import com.memo.meeting.internal.DeclarationReviews
+import com.memo.meeting.internal.DeclarationRulings
 import com.memo.meeting.internal.DeclarationStore
 import com.memo.meeting.internal.Declarations
 import com.memo.meeting.internal.DeclareInput
+import com.memo.meeting.internal.RulingInput
 import org.springframework.stereotype.Service
 import java.util.UUID
 
@@ -19,6 +21,7 @@ import java.util.UUID
 @Service
 class DeclarationSeeding(
     private val declarations: Declarations,
+    private val rulings: DeclarationRulings,
     private val reviews: DeclarationReviews,
     private val store: DeclarationStore,
     private val guard: AgendaGuard,
@@ -63,6 +66,18 @@ class DeclarationSeeding(
         howNote: String?,
     ): UUID =
         tx { declarations.declare(meetingId, itemId, DeclareInput(nature, intent, onBehalfOf = userId, how = how, howNote = howNote)).id }
+
+    /** The bound chair rules [outcome] on [declarationId] of [meetingId] (Phase 5 E05 T10: "stay but do not vote"). */
+    fun rule(
+        meetingId: UUID,
+        declarationId: UUID,
+        outcome: RulingOutcome,
+    ) {
+        tx {
+            val declaration = checkNotNull(store.find(declarationId)) { "declaration $declarationId" }
+            rulings.rule(meetingId, declarationId, declaration.version, RulingInput(outcome))
+        }
+    }
 
     /** Whether the bound user has confirmed the review of any revision of [meetingId]. */
     fun reviewed(meetingId: UUID): Boolean = tx { reviews.mine(meetingId).reviewedRevision != null }

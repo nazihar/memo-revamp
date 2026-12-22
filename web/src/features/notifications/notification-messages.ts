@@ -281,6 +281,8 @@ const kindsWithValues = defineMessages<{
   actionEscalated: { committee: string; reference: string; date: string; holder: string }
   actionSentBack: { committee: string; reference: string; date: string }
   actionUpdateRequested: { committee: string; reference: string; deadline: string; when: string }
+  meetingBookReady: { committee: string; date: string; revision: string }
+  meetingBookNotesShared: { author: string; committee: string; date: string }
   voteCancelledByRecusal: { committee: string; date: string }
   voteResult: { committee: string; date: string }
   ballotRecordedForYou: { committee: string; date: string }
@@ -599,6 +601,14 @@ const kindsWithValues = defineMessages<{
   actionSentBack: {
     id: 'notificationKinds.actionSentBack',
     defaultMessage: 'Action {reference} of {committee}, due {date}, was sent back to you',
+  },
+  meetingBookReady: {
+    id: 'notificationKinds.meetingBookReady',
+    defaultMessage: 'Your board book for {committee} on {date} is ready, revision {revision}, marked with your name',
+  },
+  meetingBookNotesShared: {
+    id: 'notificationKinds.meetingBookNotesShared',
+    defaultMessage: '{author} shared notes with you on the board book for {committee} on {date}',
   },
   voteCancelledByRecusal: {
     id: 'notificationKinds.voteCancelledByRecusal',
@@ -937,6 +947,16 @@ export function notificationText(intl: IntlShape, kind: string, params: Record<s
         deadline: params.deadline ?? '',
         when: params.when ?? '',
       })
+    case 'MEETING_BOOK_NOTES_SHARED':
+      return intl.formatMessage(kindsWithValues.meetingBookNotesShared, {
+        ...meetingValues(params),
+        author: params.author ?? '',
+      })
+    case 'MEETING_BOOK_READY':
+      return intl.formatMessage(kindsWithValues.meetingBookReady, {
+        ...meetingValues(params),
+        revision: params.revision ?? '',
+      })
     case 'VOTE_CANCELLED_BY_RECUSAL':
       return intl.formatMessage(kindsWithValues.voteCancelledByRecusal, meetingValues(params))
     case 'VOTE_RESULT':
@@ -1088,6 +1108,8 @@ const mailTemplates = defineMessages({
     id: 'mail.template.actionUpdateRequested',
     defaultMessage: 'Committee action update asked for',
   },
+  BOOK_READY: { id: 'mail.template.bookReady', defaultMessage: 'Board book ready' },
+  BOOK_NOTES_SHARED: { id: 'mail.template.bookNotesShared', defaultMessage: 'Notes shared on a board book' },
   SIGNATURE_REQUESTED: { id: 'mail.template.signatureRequested', defaultMessage: 'Document to sign' },
 })
 

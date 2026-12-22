@@ -2,6 +2,7 @@ package com.memo.forum.internal
 
 import com.memo.forum.ActionsPolicy
 import com.memo.forum.AgendaPolicy
+import com.memo.forum.BookPolicy
 import com.memo.forum.DefaultDue
 import com.memo.forum.DueChange
 import com.memo.forum.ForumRetention
@@ -29,6 +30,7 @@ import com.memo.forum.VotingPolicy
  * when an action is marked as done (the IIA's evidence, research E07 §3.3), and management committees turn amber sooner,
  * give ten working days by default and let the owner move a date with a reason.
  * Voting (ADR-0076): every preset uses the defaults, except that a board may also act by written consent.
+ * The board book (Phase 5 E03): every preset lets members print and closes the book after 15 idle minutes.
  */
 enum class ForumTypePreset(
     val displayName: String,
@@ -53,6 +55,7 @@ enum class ForumTypePreset(
             termPolicy = TermPolicy(termMonths = 36, maxTerms = 3),
             agenda = AgendaPolicy(sections = STANDARD_AGENDA),
             voting = VotingPolicy.BOARD,
+            book = BookPolicy.BOARD,
         ),
     ),
     BOARD_COMMITTEE(

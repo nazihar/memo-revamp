@@ -132,6 +132,10 @@ export const am = defineMessages({
   correctAgain: { id: 'meetingAttendance.correct.again', defaultMessage: 'Record the right entry now' },
   correctSubmit: { id: 'meetingAttendance.correct.submit', defaultMessage: 'Record the correction' },
   // Refusals
+  PROGRESS_MOVED: {
+    id: 'meetingAttendance.problem.progressMoved',
+    defaultMessage: 'Someone else moved the meeting to another item meanwhile. Your change was not made.',
+  },
   WRONG_STATE: {
     id: 'meetingAttendance.problem.wrongState',
     defaultMessage:

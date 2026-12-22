@@ -45,10 +45,16 @@ export type CataloguePart =
   | 'forumMinutes'
   | 'actionsOfficer'
   | 'forumActions'
+  | 'forumBook'
   | 'adminKit'
   | 'signIn'
   | 'org'
   | 'notificationSettings'
+  | 'director'
+  | 'votingRule'
+  | 'voting'
+  | 'votingPolicy'
+  | 'votesWaiting'
 
 const routes = Object.entries(definition)
   .filter(([name]) => !name.startsWith('$'))

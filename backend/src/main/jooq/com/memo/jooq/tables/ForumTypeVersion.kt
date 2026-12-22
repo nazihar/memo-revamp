@@ -225,6 +225,11 @@ open class ForumTypeVersion(
     val VOTING: TableField<ForumTypeVersionRecord, JSONB?> = createField(DSL.name("voting"), SQLDataType.JSONB, this, "")
 
     /**
+     * The column <code>memo.forum_type_version.book</code>.
+     */
+    val BOOK: TableField<ForumTypeVersionRecord, JSONB?> = createField(DSL.name("book"), SQLDataType.JSONB, this, "")
+
+    /**
      * The column <code>memo.forum_type_version.rooms</code>.
      */
     val ROOMS: TableField<ForumTypeVersionRecord, JSONB?> = createField(DSL.name("rooms"), SQLDataType.JSONB, this, "")
@@ -274,6 +279,7 @@ open class ForumTypeVersion(
     override fun getChecks(): List<Check<ForumTypeVersionRecord>> = listOf(
         Internal.createCheck(this, DSL.name("forum_type_version_actions_check"), "(((actions IS NULL) OR ((jsonb_typeof(actions) = 'object'::text) AND (octet_length((actions)::text) <= 4096))))", true),
         Internal.createCheck(this, DSL.name("forum_type_version_agenda_check"), "(((agenda IS NULL) OR ((jsonb_typeof(agenda) = 'object'::text) AND (octet_length((agenda)::text) <= 65536))))", true),
+        Internal.createCheck(this, DSL.name("forum_type_version_book_check"), "(((book IS NULL) OR ((jsonb_typeof(book) = 'object'::text) AND (octet_length((book)::text) <= 1024))))", true),
         Internal.createCheck(this, DSL.name("forum_type_version_check"), "(((reviewed_by IS NULL) OR (reviewed_by <> submitted_by)))", true),
         Internal.createCheck(this, DSL.name("forum_type_version_check1"), "(((state <> 'PUBLISHED'::text) OR (published_at IS NOT NULL)))", true),
         Internal.createCheck(this, DSL.name("forum_type_version_description_check"), "(((length(description) >= 1) AND (length(description) <= 2000)))", true),

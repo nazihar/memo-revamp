@@ -1498,6 +1498,7 @@ const version = (over: Partial<ForumTypeVersionResponse> = {}): ForumTypeVersion
     onBehalf: true,
     secretBallot: 'NEVER',
   },
+  book: { members: 'PRINT', idleMinutes: 15 },
   createdAt: '2026-11-18T08:00:00Z',
   ...over,
 })

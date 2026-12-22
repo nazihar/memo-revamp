@@ -1,12 +1,4 @@
 {
-  "book" : {
-    "basePackage" : "com.memo.book",
-    "dependencies" : [ ],
-    "displayName" : "Board book",
-    "nested" : [ ],
-    "shared" : false,
-    "type" : "closed"
-  },
   "common" : {
     "basePackage" : "com.memo.common",
     "dependencies" : [ ],
@@ -447,6 +439,41 @@
     "shared" : false,
     "type" : "closed"
   },
+  "book" : {
+    "basePackage" : "com.memo.book",
+    "dependencies" : [ {
+      "target" : "audit",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "common",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "files",
+      "types" : [ "EVENT_LISTENER", "USES_COMPONENT" ]
+    }, {
+      "target" : "forum",
+      "types" : [ "EVENT_LISTENER", "USES_COMPONENT" ]
+    }, {
+      "target" : "meeting",
+      "types" : [ "EVENT_LISTENER", "USES_COMPONENT" ]
+    }, {
+      "target" : "memo",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "notification",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "system",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "tenancy",
+      "types" : [ "USES_COMPONENT" ]
+    } ],
+    "displayName" : "Board book",
+    "nested" : [ ],
+    "shared" : false,
+    "type" : "closed"
+  },
   "minutes" : {
     "basePackage" : "com.memo.minutes",
     "dependencies" : [ {
@@ -687,6 +714,9 @@
       "target" : "actions",
       "types" : [ "USES_COMPONENT" ]
     }, {
+      "target" : "book",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
       "target" : "common",
       "types" : [ "USES_COMPONENT" ]
     }, {
@@ -721,6 +751,9 @@
       "types" : [ "USES_COMPONENT" ]
     }, {
       "target" : "tenancy",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "voting",
       "types" : [ "USES_COMPONENT" ]
     }, {
       "target" : "workflow",

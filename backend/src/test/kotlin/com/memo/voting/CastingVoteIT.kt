@@ -1,5 +1,6 @@
 package com.memo.voting
 
+import com.memo.forum.ForumRole
 import com.memo.forum.OutcomeKind
 import com.memo.forum.PassOutcome
 import com.memo.forum.PassRule
@@ -78,7 +79,7 @@ class CastingVoteIT : VotingFixture() {
         Audit.assertAudited(tenant.id, "vote.awaiting_casting_vote", waiting.id.toString(), secretary.id.value.toString())
         val asChair = voteAs(chair, waiting.id)
         assertThat(asChair.me.casting).isTrue()
-        assertThat(asChair.tie?.chairId).isEqualTo(chair.id.value)
+        assertThat(asChair.tie?.chairId to asChair.tie?.chairRole).isEqualTo(chair.id.value to ForumRole.CHAIR)
         assertThat(asChair.tie?.let { it.votesFor to it.votesAgainst }).isEqualTo(3 to 3)
         assertThat(voteAs(others[0], waiting.id).me.casting).isFalse()
         // No more ballots, and the secretary cannot close it again.

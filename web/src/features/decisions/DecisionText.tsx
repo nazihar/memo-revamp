@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { CircleCheck } from 'lucide-react'
+import { CircleCheck, Lock } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import type { DecisionResponse } from '@/api/generated/types.gen'
@@ -18,9 +18,12 @@ export function DecisionText({
   timeZone,
   conditionAction,
   small = false,
+  circulation,
 }: {
   decision: DecisionResponse
   timeZone: string
+  /** The circulation's label when the decision was made by one ("Decided by circulation (MCC C3/2026)"). */
+  circulation?: string | undefined
   /** Beside each condition (E07 T10, flow AJ1): "Make this an action" for the secretaries. */
   conditionAction?: (index: number) => ReactNode
   /** On the agenda (the `Meeting` boards, 2026-12-17): at the item's 14 px, the outcome in the green box's colour. */
@@ -30,6 +33,40 @@ export function DecisionText({
   const day = (date: string) => intl.formatDate(`${date}T12:00:00Z`, { dateStyle: 'long', timeZone: 'UTC' })
   const vote = d.vote && d.vote.mode !== 'CONSENSUS' ? d.vote : undefined
   const abstentions = d.abstentions ?? []
+  // A decision an electronic vote wrote (Phase 5 E05 T8, board B6): its counts and names are the vote's, in a locked
+  // block for those who see the decision in full, one line on the members' agenda.
+  const electronic = vote?.mode === 'ELECTRONIC' ? vote : undefined
+  const how = circulation ? 'circulation' : electronic?.secretBallot ? 'secret' : 'open'
+  const counts = electronic
+    ? {
+        for: electronic.votesFor ?? 0,
+        against: electronic.votesAgainst ?? 0,
+        abstain: electronic.votesAbstain ?? 0,
+        casting: electronic.casting ?? 'none',
+      }
+    : undefined
+  const names = (
+    <>
+      {(d.dissent ?? []).map((x) => (
+        <p key={x.person.id}>
+          {x.reason
+            ? intl.formatMessage(dmv.dissentReason, { name: x.person.name, reason: x.reason })
+            : intl.formatMessage(dmv.dissent, { name: x.person.name })}
+        </p>
+      ))}
+      {abstentions.length ? (
+        <p>
+          {intl.formatMessage(dmv.abstained, {
+            names: intl.formatList(abstentions.map((a) => a.name)),
+            count: abstentions.length,
+          })}
+        </p>
+      ) : null}
+      {d.tookNoPart?.length ? (
+        <p>{intl.formatMessage(dmv.tookNoPart, { names: intl.formatList(d.tookNoPart.map((p) => p.name)) })}</p>
+      ) : null}
+    </>
+  )
   return (
     <div className={cn('flex flex-col', small ? 'gap-1 text-sm leading-[21px]' : 'gap-1.5 text-base')}>
       {d.viewerRecused ? <p className="font-medium">{intl.formatMessage(dm.recusedLine)}</p> : null}
@@ -60,7 +97,30 @@ export function DecisionText({
         </p>
       ) : null}
       {d.referReason && d.outcome === 'REFERRED' ? <p className="text-muted-foreground">{d.referReason}</p> : null}
-      {vote ? (
+      {counts && small ? (
+        <p className="text-meta text-text-2">
+          {intl.formatMessage(dmv.voteMemberLine, { how, label: circulation ?? '', ...counts })}
+        </p>
+      ) : counts ? (
+        <div className="flex flex-col gap-1.5 rounded-lg border bg-sidebar px-3.5 py-3 text-sm">
+          <p className="flex items-center gap-2 font-semibold">
+            <Lock aria-hidden="true" className="size-3.5 shrink-0 text-text-2" />
+            {intl.formatMessage(dmv.voteMethod, { how, label: circulation ?? '' })}
+          </p>
+          <p>
+            {intl.formatMessage(dmv.voteCounts, {
+              carried: d.outcome === 'REJECTED' ? 'no' : 'yes',
+              ...counts,
+            })}
+          </p>
+          {electronic?.casting ? <p>{intl.formatMessage(dmv.castingLine, { choice: electronic.casting })}</p> : null}
+          {names}
+          {electronic?.secretBallot ? (
+            <p className="text-meta text-text-2">{intl.formatMessage(dm.secretNamesNobody)}</p>
+          ) : null}
+          <p className="text-meta text-muted-foreground">{intl.formatMessage(dm.fromVote)}</p>
+        </div>
+      ) : vote ? (
         <p>
           {intl.formatMessage(dmv.vote, {
             for: vote.votesFor ?? 0,
@@ -69,24 +129,7 @@ export function DecisionText({
           })}
         </p>
       ) : null}
-      {(d.dissent ?? []).map((x) => (
-        <p key={x.person.id}>
-          {x.reason
-            ? intl.formatMessage(dmv.dissentReason, { name: x.person.name, reason: x.reason })
-            : intl.formatMessage(dmv.dissent, { name: x.person.name })}
-        </p>
-      ))}
-      {abstentions.length ? (
-        <p>
-          {intl.formatMessage(dmv.abstained, {
-            names: intl.formatList(abstentions.map((a) => a.name)),
-            count: abstentions.length,
-          })}
-        </p>
-      ) : null}
-      {d.tookNoPart?.length ? (
-        <p>{intl.formatMessage(dmv.tookNoPart, { names: intl.formatList(d.tookNoPart.map((p) => p.name)) })}</p>
-      ) : null}
+      {counts && !small ? null : names}
       {d.toBeRatified ? <p className="font-medium">{intl.formatMessage(dm.toBeRatifiedLine)}</p> : null}
       {d.recordedAt && d.recordedBy ? (
         <p className={cn('text-muted-foreground', small ? 'text-meta' : 'text-sm')}>

@@ -3,13 +3,18 @@ import { Link } from '@tanstack/react-router'
 import { ChevronRight, FilePlus2, UsersRound } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { useIntl } from 'react-intl'
-import { getMyCommitteeWorkOptions, listMyForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
+import {
+  getMyCommitteeWorkOptions,
+  getMyVotesOptions,
+  listMyForumsOptions,
+} from '@/api/generated/@tanstack/react-query.gen'
 import type { CommitteeWorkItem } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { useSession } from '@/features/auth/session'
 import { upcoming, useMyMeetings } from '@/features/meetings/mine'
 import { memoTitles } from '@/features/memo/memo-messages'
 import { useTerms } from '@/features/terms/terms'
+import { useLiveInterval } from '@/lib/live/live'
 import { orgToday } from '@/lib/org-today'
 import { usePhone } from '@/lib/use-media-query'
 import { AtAGlance } from './AtAGlance'
@@ -29,6 +34,12 @@ const MyMeetingsCard = lazy(() => import('@/features/meetings/MyMeetings').then(
 
 // The same for Your committee work (E11 T7): its card and words load only for a secretary with work waiting.
 const CommitteeWork = lazy(() => import('./CommitteeWork').then((m) => ({ default: m.CommitteeWork })))
+
+// And for Votes waiting for you (Phase 5 E05 T9): only while a vote waits for the person.
+const VotesWaiting = lazy(() => import('@/features/voting/VotesWaiting').then((m) => ({ default: m.VotesWaiting })))
+
+/** How often Home asks for the votes waiting when the live channel is down (a hint asks at once). */
+const WAITING_POLL_MS = 60_000
 
 /**
  * Home (redesign E04 T10, design §3; the Home and HomePhone boards): the organisation's date and "Good morning,
@@ -61,6 +72,7 @@ export function HomePage() {
         <>
           <NeedsDecision />
           <Work />
+          <Waiting />
           <Seat />
           <YourUnit compact />
           <YourMemos />
@@ -71,6 +83,7 @@ export function HomePage() {
           <div className="flex min-w-0 flex-col gap-5">
             <NeedsDecision />
             <Work />
+            <Waiting />
             <Seat />
             <YourMemos />
           </div>
@@ -82,6 +95,18 @@ export function HomePage() {
         </div>
       )}
     </div>
+  )
+}
+
+/** "Votes waiting for you" (Phase 5 E05 T9, board B4), above My meetings, only while a vote waits: its code loads then. */
+function Waiting() {
+  const interval = useLiveInterval(WAITING_POLL_MS)
+  const mine = useQuery({ ...getMyVotesOptions(), refetchInterval: interval })
+  if (!mine.data?.items.length) return null
+  return (
+    <Suspense fallback={null}>
+      <VotesWaiting />
+    </Suspense>
   )
 }
 

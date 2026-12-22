@@ -93,6 +93,17 @@ class ReportPagesTest {
         }
     }
 
+    @Test
+    fun `pages for a larger file carry no count of their own`() {
+        val out = ByteArrayOutputStream()
+        pages.render(sample().copy(numbered = false), out)
+        Loader.loadPDF(out.toByteArray()).use { pdf ->
+            val text = PDFTextStripper().getText(pdf)
+            assertThat(text).contains("Reconciliation report").doesNotContain("1 / ${pdf.numberOfPages}")
+            assertThat(text).doesNotContain("Page 1 of")
+        }
+    }
+
     private fun render(): ByteArray {
         val out = ByteArrayOutputStream()
         val result = pages.render(sample(), out)

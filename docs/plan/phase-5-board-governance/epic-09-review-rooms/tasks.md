@@ -38,7 +38,7 @@
 
 ### T3 — Room lifecycle (M)
 - **Goal:** open, extend, close by hand or at the deadline, withdraw; the book follows.
-- **Files:** `RoomLifecycle`, `RoomsController` (open-room, extend-room, close-room; withdraw extended), `MeetingAction` (OPEN_ROOM, EXTEND_ROOM, CLOSE_ROOM), task `room-close`, `MeetingSweep` catch-up, submissions back to the tray, the declarations prompt at opening; `forum/V12__rooms_policy.sql`, `RoomPolicy` with presets and checks; `book`: `BookSources.readers` for rooms, `PlanBuilder` cover for rooms, `CopyNotices` (no first-copy notice for a room).
+- **Files:** `RoomLifecycle`, `RoomsController` (open-room, extend-room, close-room; withdraw extended), `MeetingAction` (OPEN_ROOM, EXTEND_ROOM, CLOSE_ROOM), task `room-close`, `MeetingSweep` catch-up, submissions back to the tray, the declarations prompt at opening; `forum/V13__rooms_policy.sql` (written as V12; renumbered at the phase5/director merge), `RoomPolicy` with presets and checks; `book`: `BookSources.readers` for rooms, `PlanBuilder` cover for rooms, `CopyNotices` (no first-copy notice for a room).
 - **Acceptance:**
   - Given a draft with a matter, a paper and invitees, when the secretary opens it with `closesAt` in 3 days, then SCHEDULED, revision 1 published without the chair's agreement, invitees get the declarations prompt, and each invitee's copy is made (cover "Review room · Closes …").
   - Given no paper or no invitee, then 409 `NO_PAPERS` / `NO_INVITEES`; given `closesAt` beyond `maxDays`, then 422 `RANGE`.

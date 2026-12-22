@@ -3,6 +3,7 @@ package com.memo.voting.internal
 import com.memo.common.tenant.TenantDsl
 import com.memo.jooq.tables.references.VOTING_REMINDER
 import com.memo.jooq.tables.references.VOTING_VOTE
+import org.jooq.impl.DSL
 import org.springframework.stereotype.Repository
 import java.time.Instant
 import java.time.OffsetDateTime
@@ -11,6 +12,13 @@ import java.util.UUID
 
 /** Who a circulation's reminder is for (design §8): before the deadline, once per vote and person; or the secretary's nudge. */
 enum class ReminderKind { DEADLINE, NUDGE }
+
+/** An open circulation vote whose deadline reminders may be due: its meeting and item. */
+data class ClosingVote(
+    val id: UUID,
+    val meetingId: UUID,
+    val itemId: UUID,
+)
 
 /**
  * A circulation's open votes as the sweep reads them (design §8, T7), through `voting_vote_open_idx` (tenant, state,
@@ -26,37 +34,61 @@ class CirculationStore(
         limit: Int,
     ): List<UUID> = open(VOTING_VOTE.DEADLINE_AT.le(utc(now)), limit)
 
-    /** The open circulation votes whose deadline is after [now] and not after [until]: their reminders may be due. */
+    /**
+     * The open circulation votes whose deadline is after [now] and not after [until], with no DEADLINE reminder sent yet
+     * (review S7: a vote reminded once is not looked at again on every pass up to its deadline): their reminders may be due.
+     * Their meeting and item, which is all the reminder pass reads of them.
+     */
     fun closing(
         now: Instant,
         until: Instant,
         limit: Int,
-    ): List<UUID> = open(VOTING_VOTE.DEADLINE_AT.gt(utc(now)).and(VOTING_VOTE.DEADLINE_AT.le(utc(until))), limit)
+    ): List<ClosingVote> {
+        val v = VOTING_VOTE
+        val r = VOTING_REMINDER
+        return tenantDsl
+            .current()
+            .select(v.ID, v.MEETING_ID, v.ITEM_ID)
+            .from(v)
+            .where(
+                v.STATE.eq(VoteState.OPEN.name),
+                v.KIND.eq(VoteKind.CIRCULATION.name),
+                v.DEADLINE_AT.gt(utc(now)),
+                v.DEADLINE_AT.le(utc(until)),
+                DSL.notExists(
+                    DSL
+                        .selectOne()
+                        .from(r)
+                        .where(r.TENANT_ID.eq(v.TENANT_ID), r.VOTE_ID.eq(v.ID), r.KIND.eq(ReminderKind.DEADLINE.name)),
+                ),
+            ).orderBy(v.DEADLINE_AT, v.ID)
+            .limit(limit)
+            .fetch { ClosingVote(checkNotNull(it.value1()), checkNotNull(it.value2()), checkNotNull(it.value3())) }
+    }
 
     /**
-     * Records a [kind] reminder on [voteId] for each of [people] at [at]: the people it was new for (a DEADLINE reminder
-     * already sent is not sent again, whoever raced to send it).
+     * Records a [kind] reminder on [voteId] for each of [people] at [at], in one multi-row insert: the people it was new for
+     * (a DEADLINE reminder already sent is not sent again, whoever raced to send it).
      */
     fun remind(
         voteId: UUID,
         people: Collection<UUID>,
         kind: ReminderKind,
         at: Instant,
-    ): Set<UUID> =
-        people
-            .filter { person ->
-                val r = VOTING_REMINDER
-                tenantDsl
-                    .current()
-                    .insertInto(r)
-                    .set(r.TENANT_ID, tenantDsl.tenant().value)
-                    .set(r.VOTE_ID, voteId)
-                    .set(r.USER_ID, person)
-                    .set(r.KIND, kind.name)
-                    .set(r.SENT_AT, utc(at))
-                    .onConflictDoNothing()
-                    .execute() == 1
-            }.toSet()
+    ): Set<UUID> {
+        if (people.isEmpty()) return emptySet()
+        val r = VOTING_REMINDER
+        val tenant = tenantDsl.tenant().value
+        val sent = utc(at)
+        return tenantDsl
+            .current()
+            .insertInto(r, r.TENANT_ID, r.VOTE_ID, r.USER_ID, r.KIND, r.SENT_AT)
+            .valuesOfRows(people.distinct().map { DSL.row(tenant, voteId, it, kind.name, sent) })
+            .onConflictDoNothing()
+            .returning(r.USER_ID)
+            .fetch { it.userId }
+            .toSet()
+    }
 
     /** When the secretaries last nudged the voters of [voteIds] ("Remind now"); null when they never did. */
     fun lastNudge(voteIds: Collection<UUID>): Instant? {

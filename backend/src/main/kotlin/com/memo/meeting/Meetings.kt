@@ -1,6 +1,7 @@
 package com.memo.meeting
 
 import com.memo.meeting.internal.AudienceStore
+import com.memo.meeting.internal.MeetingListStore
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.MeetingStore
 import org.springframework.stereotype.Component
@@ -90,8 +91,12 @@ data class MeetingRef(
 class Meetings(
     private val store: MeetingStore,
     private val audience: AudienceStore,
+    private val lists: MeetingListStore,
 ) {
     fun find(id: UUID): MeetingRef? = store.find(id)?.ref()
+
+    /** [ids] that exist, oldest first, in one read. */
+    fun findAll(ids: Collection<UUID>): List<MeetingRef> = store.findAll(ids).map { it.ref() }
 
     /**
      * The forum's meetings, oldest first; its circulations (Phase 5 E05: [circulationsOf]) and review rooms (E09: [roomsOf])
@@ -108,6 +113,12 @@ class Meetings(
 
     /** The meetings [userId] is in the audience of (as a member, guest or item attendee), oldest first. */
     fun meetingsOf(userId: UUID): List<MeetingRef> = store.findAll(audience.meetingsOf(userId)).map { it.ref() }
+
+    /**
+     * Those of [meetingsOf] a vote may be open in now: the meetings in progress and the circulations out for votes, oldest
+     * first, filtered in the query (review S7: "Votes waiting for you" no longer reads every meeting ever attended).
+     */
+    fun liveMeetingsOf(userId: UUID): List<MeetingRef> = lists.liveOf(userId).map { it.ref() }
 
     /**
      * [id] with its row locked to the end of the transaction, as attendance and quorum snapshots lock it (E06: after the

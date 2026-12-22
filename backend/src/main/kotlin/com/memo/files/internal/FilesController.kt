@@ -139,10 +139,10 @@ internal class FilesController(
         return ResponseEntity.ok().eTag(etagOf(view.version)).body(view)
     }
 
-    /** The file, if it exists and the actor may read it under its purpose (unknown purpose: as if absent). */
+    /** The file, if it exists and the actor may read it under its purpose (unknown purpose or a generated one: as if absent). */
     private fun readable(fileId: UUID): FileInfo {
         val info = store.info(fileId)
-        val purpose = info?.let { purposes[it.purpose] } ?: throw FileNotFoundException()
+        val purpose = info?.let { purposes[it.purpose] }?.takeUnless { it.generated } ?: throw FileNotFoundException()
         if (!purpose.mayRead(info)) throw ForbiddenException(null)
         return info
     }

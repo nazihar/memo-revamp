@@ -1,5 +1,6 @@
 package com.memo.voting.internal
 
+import com.memo.forum.ForumRole
 import com.memo.forum.OutcomeKind
 import com.memo.forum.PassOutcome
 import com.memo.forum.PassRule
@@ -158,6 +159,8 @@ data class VoteTieResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val needed: Int,
     /** The chair, or the vice-chair presiding, who may give it now; null when nobody may (the vote can be cancelled). */
     val chairId: UUID?,
+    /** [chairId]'s seat: CHAIR, or VICE_CHAIR presiding in the chair's place ("the vice-chair gives a casting vote"). */
+    val chairRole: ForumRole? = null,
 )
 
 data class VoteCancelResponse(

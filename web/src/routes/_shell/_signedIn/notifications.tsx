@@ -11,7 +11,7 @@ const crumbs = defineMessages({
 export const Route = createFileRoute('/_shell/_signedIn/notifications')({
   validateSearch: parseNotificationsSearch,
   component: NotificationsRoute,
-  staticData: { crumb: crumbs.page },
+  staticData: { crumb: crumbs.page, director: true },
 })
 
 function NotificationsRoute() {

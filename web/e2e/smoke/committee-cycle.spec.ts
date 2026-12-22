@@ -18,7 +18,7 @@ import {
 } from '../cycle'
 import { pressAction } from '../committee-pages'
 import { expect, test } from '../fixtures'
-import { checkPageA11y } from '../meetings'
+import { checkPageA11y, recordByHand } from '../meetings'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 import { pickInDirectory } from '../picker'
@@ -145,6 +145,7 @@ test.describe('the committee cycle', () => {
     await press(agendaItem)
     const decision = page.getByRole('region', { name: ` — ${subject}` })
     await expect(decision).toContainText(/Quorate for Item \d+/)
+    await recordByHand(decision)
     await decision.getByRole('radio', { name: 'Approved with conditions' }).check()
     await decision
       .getByLabel(/^Resolution \(as it will be minuted\)/)

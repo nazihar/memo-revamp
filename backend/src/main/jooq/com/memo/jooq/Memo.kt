@@ -24,6 +24,16 @@ import com.memo.jooq.tables.AuthzClearance
 import com.memo.jooq.tables.AuthzGrant
 import com.memo.jooq.tables.AuthzRole
 import com.memo.jooq.tables.AuthzRolePermission
+import com.memo.jooq.tables.Book
+import com.memo.jooq.tables.BookAnnotatedCopy
+import com.memo.jooq.tables.BookAnnotation
+import com.memo.jooq.tables.BookAnnotationLog
+import com.memo.jooq.tables.BookAnnotationOp
+import com.memo.jooq.tables.BookAnnotationRecipient
+import com.memo.jooq.tables.BookChange
+import com.memo.jooq.tables.BookCopy
+import com.memo.jooq.tables.BookEntry
+import com.memo.jooq.tables.BookMeeting
 import com.memo.jooq.tables.DoceditSession
 import com.memo.jooq.tables.FilesFile
 import com.memo.jooq.tables.FilesPendingUpload
@@ -31,6 +41,7 @@ import com.memo.jooq.tables.FilesRendition
 import com.memo.jooq.tables.FilesTenantKeyset
 import com.memo.jooq.tables.FilesVersion
 import com.memo.jooq.tables.Forum
+import com.memo.jooq.tables.ForumDirectorMode
 import com.memo.jooq.tables.ForumMember
 import com.memo.jooq.tables.ForumReaderSync
 import com.memo.jooq.tables.ForumSubmission
@@ -319,6 +330,56 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
     val AUTHZ_ROLE_PERMISSION: AuthzRolePermission get() = AuthzRolePermission.AUTHZ_ROLE_PERMISSION
 
     /**
+     * The table <code>memo.book</code>.
+     */
+    val BOOK: Book get() = Book.BOOK
+
+    /**
+     * The table <code>memo.book_annotated_copy</code>.
+     */
+    val BOOK_ANNOTATED_COPY: BookAnnotatedCopy get() = BookAnnotatedCopy.BOOK_ANNOTATED_COPY
+
+    /**
+     * The table <code>memo.book_annotation</code>.
+     */
+    val BOOK_ANNOTATION: BookAnnotation get() = BookAnnotation.BOOK_ANNOTATION
+
+    /**
+     * The table <code>memo.book_annotation_log</code>.
+     */
+    val BOOK_ANNOTATION_LOG: BookAnnotationLog get() = BookAnnotationLog.BOOK_ANNOTATION_LOG
+
+    /**
+     * The table <code>memo.book_annotation_op</code>.
+     */
+    val BOOK_ANNOTATION_OP: BookAnnotationOp get() = BookAnnotationOp.BOOK_ANNOTATION_OP
+
+    /**
+     * The table <code>memo.book_annotation_recipient</code>.
+     */
+    val BOOK_ANNOTATION_RECIPIENT: BookAnnotationRecipient get() = BookAnnotationRecipient.BOOK_ANNOTATION_RECIPIENT
+
+    /**
+     * The table <code>memo.book_change</code>.
+     */
+    val BOOK_CHANGE: BookChange get() = BookChange.BOOK_CHANGE
+
+    /**
+     * The table <code>memo.book_copy</code>.
+     */
+    val BOOK_COPY: BookCopy get() = BookCopy.BOOK_COPY
+
+    /**
+     * The table <code>memo.book_entry</code>.
+     */
+    val BOOK_ENTRY: BookEntry get() = BookEntry.BOOK_ENTRY
+
+    /**
+     * The table <code>memo.book_meeting</code>.
+     */
+    val BOOK_MEETING: BookMeeting get() = BookMeeting.BOOK_MEETING
+
+    /**
      * The table <code>memo.docedit_session</code>.
      */
     val DOCEDIT_SESSION: DoceditSession get() = DoceditSession.DOCEDIT_SESSION
@@ -352,6 +413,11 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.forum</code>.
      */
     val FORUM: Forum get() = Forum.FORUM
+
+    /**
+     * The table <code>memo.forum_director_mode</code>.
+     */
+    val FORUM_DIRECTOR_MODE: ForumDirectorMode get() = ForumDirectorMode.FORUM_DIRECTOR_MODE
 
     /**
      * The table <code>memo.forum_member</code>.
@@ -1725,6 +1791,16 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         AuthzGrant.AUTHZ_GRANT,
         AuthzRole.AUTHZ_ROLE,
         AuthzRolePermission.AUTHZ_ROLE_PERMISSION,
+        Book.BOOK,
+        BookAnnotatedCopy.BOOK_ANNOTATED_COPY,
+        BookAnnotation.BOOK_ANNOTATION,
+        BookAnnotationLog.BOOK_ANNOTATION_LOG,
+        BookAnnotationOp.BOOK_ANNOTATION_OP,
+        BookAnnotationRecipient.BOOK_ANNOTATION_RECIPIENT,
+        BookChange.BOOK_CHANGE,
+        BookCopy.BOOK_COPY,
+        BookEntry.BOOK_ENTRY,
+        BookMeeting.BOOK_MEETING,
         DoceditSession.DOCEDIT_SESSION,
         FilesFile.FILES_FILE,
         FilesPendingUpload.FILES_PENDING_UPLOAD,
@@ -1732,6 +1808,7 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         FilesTenantKeyset.FILES_TENANT_KEYSET,
         FilesVersion.FILES_VERSION,
         Forum.FORUM,
+        ForumDirectorMode.FORUM_DIRECTOR_MODE,
         ForumMember.FORUM_MEMBER,
         ForumReaderSync.FORUM_READER_SYNC,
         ForumSubmission.FORUM_SUBMISSION,

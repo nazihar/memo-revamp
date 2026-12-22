@@ -7,7 +7,7 @@ import type { VersionProblems } from '@/components/admin/version-problems'
 import { all, atMost, between, formatFormError, formMessages, required, type FormError } from '@/components/ui/form'
 import { templateProblems } from '@/features/meetings/agenda/template-checks'
 import { ft } from './messages'
-import { MAX_REPLY_DAYS, shownNumber, type TypeSettings } from './settings'
+import { MAX_IDLE_MINUTES, MAX_REPLY_DAYS, MIN_IDLE_MINUTES, shownNumber, type TypeSettings } from './settings'
 
 type Check = (field: { value: unknown }) => FormError | undefined
 
@@ -98,6 +98,9 @@ export function typeProblems(intl: IntlShape, s: TypeSettings): VersionProblems 
   if (a.updateRequestWorkingDays !== 0) {
     check('actions/updateRequestWorkingDays', shownNumber(a.updateRequestWorkingDays), need(between(1, 20)))
   }
+
+  // The board book (Phase 5 E03): the idle minutes; the server also holds them to the organisation's sign-out.
+  check('book/idleMinutes', shownNumber(s.book.idleMinutes), need(between(MIN_IDLE_MINUTES, MAX_IDLE_MINUTES)))
 
   // The Agenda tab's standard agenda: its own checks, keyed by the same paths.
   for (const [field, problem] of Object.entries(templateProblems(intl, s.agenda))) {

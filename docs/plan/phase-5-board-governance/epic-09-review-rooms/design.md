@@ -147,7 +147,7 @@ Problem Details; 404 for a room the caller does not see; `Cache-Control: no-stor
 
 ### 3.4 RLS and migrations (expand only)
 - `meeting/V13__review_rooms.sql` (after voting's V12; the lead renumbers): widen the kind, series and source checks; `meeting_invitee`.
-- `forum/V12__rooms_policy.sql` (after book's V11): `forum_type_version.rooms`.
+- `forum/V13__rooms_policy.sql` (after book's V11 and director mode's V12): `forum_type_version.rooms`.
 - `room/V1__sign_offs.sql`: `room_signoff`, `room_reminder`.
 - Every table: `tenant_id` first in every key and index, composite foreign keys, RLS ENABLE + FORCE with the `(select current_setting('app.tenant_id', true))::uuid` policy; `memo_app` without DELETE; the grants above.
 
@@ -176,7 +176,7 @@ Problem Details; 404 for a room the caller does not see; `Cache-Control: no-stor
 - Desktop and phone; 44 px targets; plain words; no "…" on actions.
 
 ## As built (T2–T5, 2026-12-21)
-- **Tables.** The invitee table is `meeting_room_invitee`, not `meeting_invitee`: E05's calendar invitations already own `meeting_invitee` (the plan's name would have collided). Migrations: `meeting/V13__review_rooms.sql`, `forum/V12__rooms_policy.sql` (as the plan says: after the book lane's `forum/V11__book_policy.sql`; if this lane merges first, it renumbers to V11 and book to V12), `room/V1__sign_offs.sql`.
+- **Tables.** The invitee table is `meeting_room_invitee`, not `meeting_invitee`: E05's calendar invitations already own `meeting_invitee` (the plan's name would have collided). Migrations: `meeting/V13__review_rooms.sql`, `forum/V13__rooms_policy.sql` (written as V12 after the book lane's `forum/V11__book_policy.sql`; renumbered to V13 when this lane merged phase5/director, whose `forum/V12__director_mode.sql` took V12), `room/V1__sign_offs.sql`.
 - **Kinds.** `MeetingKind(sits)`; `MeetingKind.SITTING` filters queries. Every E05 `CIRCULATION` guard was reviewed: meeting-only features use `sits` (invitations, replies, register, quorum, minutes, next meetings, analytics, member agendas, the sweep's meeting parts, the paper deadline); circulation-only ones stay. `MeetingAction` has a `scope` (MEETING, CIRCULATION, ROOM, ANY); room actions OPEN_ROOM, EXTEND_ROOM, CLOSE_ROOM, INVITE. Meeting lists (`page`, my meetings, forum lists) leave rooms out.
 - **Access.** An INVITEE audience row makes the person a MEMBER of the room while it is SCHEDULED, never a READER; `PaperViewers` for a room: member = invitee, never members-only, guest, attendee or reader, `open` = SCHEDULED. Officers keep the meeting rule (they read a closed room).
 - **Lifecycle.** `RoomLifecycle` (create through `POST /forums/{f}/meetings` with `kind` REVIEW and `closesAt`; open, extend, close by hand or deadline); withdraw is E05's endpoint (`room.withdrawn`, the reason hashed in the audit, no meeting notice). Opening publishes revision 1 quietly (the room module tells invitees), numbers it `R`, prompts declarations and sets the `room-close` task `{meetingId}:{endsAt epoch}`; the hourly meeting sweep closes any open room past `ends_at`. `closesAt` is an hour to `rooms.maxDays` from opening. Close and withdraw send placed submissions back to the tray with E03's `placing.released` (reason MEETING_CANCELLED, not a new DEFERRED reason).

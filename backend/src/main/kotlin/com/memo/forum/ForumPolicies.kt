@@ -1,5 +1,6 @@
 package com.memo.forum
 
+import com.memo.forum.internal.BookPolicyStore
 import com.memo.forum.internal.ForumNotFoundException
 import com.memo.forum.internal.ForumPolicyResponse
 import com.memo.forum.internal.ForumRow
@@ -34,6 +35,8 @@ data class ForumTypePolicy(
     val actions: ActionsPolicy,
     /** Pass rules and the rest of voting (ADR-0076): a vote copies its rule from the version its meeting pinned. */
     val voting: VotingPolicy = VotingPolicy(),
+    /** What members may do with their board book copy, and the viewer's idle limit (Phase 5 E03): the meeting's pinned version's. */
+    val book: BookPolicy = BookPolicy(),
     /** Review rooms (Phase 5 E09): the longest stay, the deadline reminder and step-up to sign off. */
     val rooms: RoomPolicy = RoomPolicy(),
     /** How long the meeting records of the type are kept (ADR-0056): the minutes' record is locked that long (E06 T7). */
@@ -51,12 +54,22 @@ class ForumPolicies(
     private val directory: ForumDirectory,
     private val org: OrgDirectory,
     private val forums: ForumStore,
+    private val books: BookPolicyStore,
 ) {
     /** Version [number] of [typeId], in any state; null when there is no such version. */
     fun version(
         typeId: UUID,
         number: Int,
     ): ForumTypePolicy? = versions.version(typeId, number)?.policy()
+
+    /**
+     * The book policy of version [number] of the committee [forumId]'s type (E03 T2: a meeting's pinned version), in one
+     * statement; null when there is no such committee or version.
+     */
+    fun book(
+        forumId: UUID,
+        number: Int,
+    ): BookPolicy? = books.of(forumId, number)
 
     /** The version of [typeId] published now; null when none is. */
     fun published(typeId: UUID): ForumTypePolicy? = versions.published(typeId)?.policy()
@@ -109,6 +122,7 @@ class ForumPolicies(
             agenda = settings.agenda,
             actions = settings.actions,
             voting = settings.voting,
+            book = settings.book,
             rooms = settings.rooms,
             retention = settings.retention,
         )

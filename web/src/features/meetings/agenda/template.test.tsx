@@ -168,6 +168,7 @@ describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
         onBehalf: true,
         secretBallot: 'NEVER',
       },
+      book: { members: 'PRINT', idleMinutes: 15 },
       createdAt: '2026-11-18T08:00:00Z',
     }
     const bodies: { agenda?: AgendaPolicy }[] = []

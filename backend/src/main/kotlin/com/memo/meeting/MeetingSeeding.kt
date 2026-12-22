@@ -5,6 +5,8 @@ import com.memo.common.tenant.TenantTransactions
 import com.memo.meeting.internal.AgendaLateness
 import com.memo.meeting.internal.AgendaOrigin
 import com.memo.meeting.internal.AgendaStart
+import com.memo.meeting.internal.CirculationInput
+import com.memo.meeting.internal.CirculationLifecycle
 import com.memo.meeting.internal.ConsentRequests
 import com.memo.meeting.internal.MeetingGuests
 import com.memo.meeting.internal.MeetingInput
@@ -34,6 +36,7 @@ class MeetingSeeding(
     private val consent: ConsentRequests,
     private val members: MemberAgendas,
     private val lateness: AgendaLateness,
+    private val circulations: CirculationLifecycle,
     private val transactions: TenantTransactions,
 ) {
     /** The forum's meeting titled [title] in any state, if there is one. */
@@ -41,6 +44,12 @@ class MeetingSeeding(
         forumId: UUID,
         title: String,
     ): UUID? = tx { meetings.ofForum(forumId).firstOrNull { it.title == title }?.id }
+
+    /** The statuses of the forum's meetings (circulations included) titled [title]: none when there is none. */
+    fun statuses(
+        forumId: UUID,
+        title: String,
+    ): List<MeetingStatus> = tx { meetings.ofForum(forumId).filter { it.title == title }.map { it.status } }
 
     /** The days the forum's meetings start on, each in its own zone, in any state (Phase 4 E08 T8: the history's months). */
     fun dates(forumId: UUID): List<LocalDate> = tx { meetings.ofForum(forumId).map { it.date } }
@@ -118,6 +127,28 @@ class MeetingSeeding(
         number: Int,
     ) {
         tx { members.seen(meetingId, number) }
+    }
+
+    /**
+     * A draft circulation of [forumId] (Phase 5 E05 T10): its [form], [title] and [deadline] on [zone]'s clock, its agenda
+     * started from the committee's template. Items, the chair's answer and sending it out are the agenda's and [circulate]'s.
+     */
+    fun createCirculation(
+        forumId: UUID,
+        form: CirculationForm,
+        title: String,
+        deadline: LocalDateTime,
+        zone: String,
+    ): UUID =
+        tx {
+            val circulation = circulations.create(forumId, CirculationInput(form, title, deadline, zone, null))
+            starts.start(circulation.id, AgendaOrigin.TEMPLATE, null)
+            circulation.id
+        }
+
+    /** Sends the draft circulation out: its votes open (the voting module, in the same transaction). */
+    fun circulate(meetingId: UUID) {
+        tx { circulations.circulate(meetingId, meeting(meetingId).version, null) }
     }
 
     private fun meeting(id: UUID) = checkNotNull(meetings.find(id)) { "meeting $id" }

@@ -32,7 +32,7 @@ import java.util.UUID
 
 /**
  * A new meeting, or (with `kind` CIRCULATION, Phase 5 E05) a circulation: its [form] and [deadline] instead of times, a
- * mode, a place and a link.
+ * mode, a place and a link; or (with `kind` REVIEW, Phase 5 E09) a review room: its title and [closesAt].
  */
 data class MeetingRequest(
     val kind: MeetingKind = MeetingKind.ORDINARY,
@@ -57,6 +57,8 @@ data class MeetingRequest(
     val form: CirculationForm? = null,
     /** A circulation's: when the answers are due, on the clock of [timeZone]; a day to the type's longest (at most 30 days). */
     val deadline: LocalDateTime? = null,
+    /** A review room's (Phase 5 E09): when it closes, on the clock of [timeZone]; null: the type's longest stay. */
+    val closesAt: LocalDateTime? = null,
 )
 
 data class MeetingEditRequest(
@@ -96,6 +98,7 @@ data class GuestRequest(
 class MeetingsController(
     private val lifecycle: MeetingLifecycle,
     private val circulations: CirculationLifecycle,
+    private val rooms: RoomLifecycle,
     private val reads: MeetingReads,
     private val calls: MeetingCalls,
     private val idempotency: Idempotency,
@@ -134,17 +137,29 @@ class MeetingsController(
         return ResponseEntity.status(HttpStatus.CREATED).eTag(etagOf(created.version)).body(created)
     }
 
-    /** A meeting, or a circulation (Phase 5 E05); 422 `REQUIRED` for a meeting's missing times or mode. */
+    /** A meeting, a circulation (Phase 5 E05) or a review room (E09); 422 `REQUIRED` for a meeting's missing times or mode. */
     private fun create(
         forumId: UUID,
         body: MeetingRequest,
-    ): MeetingRow {
-        if (body.kind == MeetingKind.CIRCULATION) {
-            return circulations.create(
-                forumId,
-                CirculationInput(body.form, body.title, body.deadline, body.timeZone, body.classificationId),
-            )
+    ): MeetingRow =
+        when (body.kind) {
+            MeetingKind.CIRCULATION -> {
+                circulations.create(forumId, CirculationInput(body.form, body.title, body.deadline, body.timeZone, body.classificationId))
+            }
+
+            MeetingKind.REVIEW -> {
+                rooms.create(forumId, RoomInput(body.title, body.classificationId, body.timeZone, body.closesAt))
+            }
+
+            else -> {
+                createMeeting(forumId, body)
+            }
         }
+
+    private fun createMeeting(
+        forumId: UUID,
+        body: MeetingRequest,
+    ): MeetingRow {
         requireNoProblems(
             listOfNotNull(
                 FieldProblem("startsAt", "REQUIRED", "Say when the meeting starts.").takeIf { body.startsAt == null },

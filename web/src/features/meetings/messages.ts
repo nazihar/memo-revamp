@@ -30,6 +30,7 @@ export const mm = defineMessages({
   ORDINARY: { id: 'meetings.kind.ordinary', defaultMessage: 'Ordinary' },
   SPECIAL: { id: 'meetings.kind.special', defaultMessage: 'Special' },
   CIRCULATION: { id: 'meetings.kind.circulation', defaultMessage: 'Circulation' },
+  REVIEW: { id: 'meetings.kind.review', defaultMessage: 'Review room' },
   special: { id: 'meetings.kind.specialMeeting', defaultMessage: 'Special meeting' },
   // States
   // The meeting's page

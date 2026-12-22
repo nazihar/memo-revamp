@@ -102,6 +102,10 @@ export function typeProblems(intl: IntlShape, s: TypeSettings): VersionProblems 
   // The board book (Phase 5 E03): the idle minutes; the server also holds them to the organisation's sign-out.
   check('book/idleMinutes', shownNumber(s.book.idleMinutes), need(between(MIN_IDLE_MINUTES, MAX_IDLE_MINUTES)))
 
+  // Review rooms (Phase 5 E09 T6, board R6): the longest stay and the reminder (0 is off).
+  check('rooms/maxDays', shownNumber(s.rooms.maxDays), need(between(1, 90)))
+  check('rooms/reminderHours', shownNumber(s.rooms.reminderHours), need(between(0, 168)))
+
   // The Agenda tab's standard agenda: its own checks, keyed by the same paths.
   for (const [field, problem] of Object.entries(templateProblems(intl, s.agenda))) {
     if (!(field in found)) found[field] = problem

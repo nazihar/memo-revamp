@@ -285,6 +285,8 @@ Ids, counts and hashes only:
 | `GET …/book` | < 150 ms | One query on the book index, plus `viewOf` for the caller (T4: and every reader's key, for the readers per book: 36 statements, p95 111 ms) |
 | `GET …/content` | < 100 ms to the first byte | `viewOf` (one statement), then streaming (T4: p95 93 ms for a 64 KiB range) |
 
+- **Measured at the close (E10 T2; nightly run 50991474884, `book-volume` job, a hosted runner; `epic-10-close-out/log/T02.md`):** with SeaweedFS, the first book of a **511-page** meeting READY **5.2 s** after publishing (budget 60 s); of **1,531 pages 8.1 s** (budget 180 s; sanitise 0.8 s, assemble 2.2 s, text 5.0 s; live heap **97 MiB**, budget 256); the four views of a 15-member board **9.4 s** against 7.2 s for the first book (1.3×, budget 2×); page 1 in PDF.js **4 requests, 230 KB** at 500 pages and **5 requests, 351 KB** at 1,500 (budget 8 and 1 MB). All met.
+
 ## 6. Screens (officers; delegated, no owner board needed)
 The design canvas notes (`docs/design/web-ui/NOTES.md`, "Meeting pages") put the officers' Agenda tab first, with the agenda builder link. E01 adds one small panel and two lines there; no new route.
 

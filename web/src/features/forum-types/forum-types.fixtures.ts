@@ -137,6 +137,7 @@ export const published: ForumTypeVersionResponse = {
     secretBallot: 'NEVER',
   },
   book: { members: 'PRINT', idleMinutes: 15 },
+  rooms: { maxDays: 30, reminderHours: 24, stepUpToSignOff: true },
   retention: { years: 10, from: 'MEETING' },
   createdAt: '2026-11-18T08:00:00Z',
 }

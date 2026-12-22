@@ -28,6 +28,9 @@ import { usePhone } from '@/lib/use-media-query'
 import { AboutSheet } from './AboutSheet'
 import { CloneForumDialog, DissolveForumDialog, EditForumDialog } from './ForumDialogs'
 import { ForumFacts } from './ForumFacts'
+import { rm } from '@/features/rooms/messages'
+import { seesRoomsTab } from '@/features/rooms/data'
+import { RoomsTab } from '@/features/rooms/RoomsTab'
 import { FORUM_TABS, type ForumSearch, type ForumTab } from './forum-tabs'
 import { ChangeRoleDialog, EndDialog, RenewDialog, WithdrawDialog } from './MemberDialogs'
 import { MembersTab } from './MembersTab'
@@ -101,12 +104,15 @@ export function ForumPage({
   const decisions = seesCommitteeDecisions(f, access.data)
   // The action tracker (E07 T10, flow AN): its officers, members, forum.read and forums.manage; the server decides the rows.
   const tracker = Boolean(f.myRole) || f.canManage || holds(access.data, 'forum.read')
+  // Review rooms (Phase 5 E09 T6, board R1): every member and officer (owner Q6), the empty state when none is theirs.
+  const rooms = seesRoomsTab(f)
   const shown: ForumTab =
     search.tab &&
     FORUM_TABS.includes(search.tab) &&
     (search.tab !== 'submissions' || officer) &&
     (search.tab !== 'resolutions' || decisions) &&
-    (search.tab !== 'actions' || tracker)
+    (search.tab !== 'actions' || tracker) &&
+    (search.tab !== 'rooms' || rooms)
       ? search.tab
       : 'members'
   const goTab = (next: ForumTab) => {
@@ -232,6 +238,7 @@ export function ForumPage({
             </TabsTrigger>
           ) : null}
           {decisions ? <TabsTrigger value="resolutions">{intl.formatMessage(fm.tabDecisions)}</TabsTrigger> : null}
+          {rooms ? <TabsTrigger value="rooms">{intl.formatMessage(rm.tab)}</TabsTrigger> : null}
           {tracker ? <TabsTrigger value="actions">{intl.formatMessage(ao.tab)}</TabsTrigger> : null}
         </TabsList>
         <TabsContent value="members" className="pt-4">
@@ -259,6 +266,11 @@ export function ForumPage({
         {decisions ? (
           <TabsContent value="resolutions" className="pt-4">
             <DecisionsTab forum={f} />
+          </TabsContent>
+        ) : null}
+        {rooms ? (
+          <TabsContent value="rooms" className="pt-4">
+            <RoomsTab forum={f} />
           </TabsContent>
         ) : null}
         {tracker ? (

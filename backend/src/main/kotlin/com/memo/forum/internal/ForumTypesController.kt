@@ -23,6 +23,7 @@ import com.memo.forum.QuorumPresence
 import com.memo.forum.QuorumResult
 import com.memo.forum.QuorumRule
 import com.memo.forum.QuorumSeat
+import com.memo.forum.RoomPolicy
 import com.memo.forum.SubmissionPolicy
 import com.memo.forum.TermPolicy
 import com.memo.forum.VotingPolicy
@@ -74,6 +75,8 @@ data class ForumTypeSettingsRequest(
     val voting: VotingPolicy = VotingPolicy(),
     /** What members may do with their board book copy, and the viewer's idle limit (Phase 5 E03); left out: the defaults. */
     val book: BookPolicy = BookPolicy(),
+    /** Review rooms (Phase 5 E09, ADR-0083); left out: the defaults. */
+    val rooms: RoomPolicy = RoomPolicy(),
 )
 
 data class CreateForumTypeRequest(
@@ -103,6 +106,7 @@ data class ForumTypeVersionResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val actions: ActionsPolicy,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val voting: VotingPolicy,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val book: BookPolicy,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val rooms: RoomPolicy,
     val createdBy: PersonRef?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val createdAt: Instant,
     val submittedBy: PersonRef?,
@@ -401,6 +405,7 @@ class ForumTypeResponses(
                 actions = s.actions,
                 voting = s.voting,
                 book = s.book,
+                rooms = s.rooms,
                 createdBy = named(v.createdBy),
                 createdAt = v.createdAt,
                 submittedBy = named(v.submittedBy),
@@ -434,6 +439,7 @@ internal fun ForumTypeSettingsRequest.settings() =
         actions = actions.copy(definitionKey = actions.definitionKey.trim()),
         voting = voting,
         book = book,
+        rooms = rooms,
     )
 
 internal fun ForumTypeSettings.request() =
@@ -453,6 +459,7 @@ internal fun ForumTypeSettings.request() =
         actions,
         voting,
         book,
+        rooms,
     )
 
 private fun number(path: String): Int = path.toIntOrNull() ?: throw ForumNotFoundException("forum type version")

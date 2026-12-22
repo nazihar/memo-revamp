@@ -46,11 +46,11 @@ class AgendaLateness(
     fun forum(meeting: MeetingRow): ForumRef = checkNotNull(directory.forum(meeting.forumId)) { "forum ${meeting.forumId}" }
 
     /**
-     * The last day papers are on time; null when the calendar has no working day to count, and for a circulation, whose
-     * papers go out with it (Phase 5 E05).
+     * The last day papers are on time; null when the calendar has no working day to count, and for a circulation or a
+     * review room, whose papers go out with it (Phase 5 E05, E09).
      */
     fun deadline(meeting: MeetingRow): LocalDate? =
-        if (meeting.kind == MeetingKind.CIRCULATION) {
+        if (!meeting.kind.sits) {
             null
         } else {
             workingDays.before(meeting.date, policy(meeting).submission.deadlineWorkingDays)
@@ -206,6 +206,8 @@ class AgendaPlacing(
                 FieldProblem("minutes", "RANGE", "0 to ${AgendaLimits.MAX_MINUTES} minutes, and none on a sub-item.")
                     .takeIf { minutes != null && (subItem || minutes !in 0..AgendaLimits.MAX_MINUTES) },
                 AgendaRules.capProblem(edit.rows.sections.size, edit.rows.items.size + 1),
+                // A review room holds at most 20 matters, from the tray too (review S7).
+                roomProblem(edit, ItemKind.SUBMISSION),
             ),
         )
         return title

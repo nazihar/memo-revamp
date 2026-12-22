@@ -229,6 +229,11 @@ open class ForumTypeVersion(
      */
     val BOOK: TableField<ForumTypeVersionRecord, JSONB?> = createField(DSL.name("book"), SQLDataType.JSONB, this, "")
 
+    /**
+     * The column <code>memo.forum_type_version.rooms</code>.
+     */
+    val ROOMS: TableField<ForumTypeVersionRecord, JSONB?> = createField(DSL.name("rooms"), SQLDataType.JSONB, this, "")
+
     private constructor(alias: Name, aliased: Table<ForumTypeVersionRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<ForumTypeVersionRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<ForumTypeVersionRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -287,6 +292,7 @@ open class ForumTypeVersion(
         Internal.createCheck(this, DSL.name("forum_type_version_quorum_check"), "(((jsonb_typeof(quorum) = 'object'::text) AND (octet_length((quorum)::text) <= 16384)))", true),
         Internal.createCheck(this, DSL.name("forum_type_version_retention_check"), "(((retention IS NULL) OR (jsonb_typeof(retention) = 'object'::text)))", true),
         Internal.createCheck(this, DSL.name("forum_type_version_review_remark_check"), "(((length(review_remark) >= 1) AND (length(review_remark) <= 4000)))", true),
+        Internal.createCheck(this, DSL.name("forum_type_version_rooms_check"), "(((rooms IS NULL) OR ((jsonb_typeof(rooms) = 'object'::text) AND (octet_length((rooms)::text) <= 1024))))", true),
         Internal.createCheck(this, DSL.name("forum_type_version_state_check"), "((state = ANY (ARRAY['DRAFT'::text, 'IN_REVIEW'::text, 'PUBLISHED'::text, 'RETIRED'::text])))", true),
         Internal.createCheck(this, DSL.name("forum_type_version_submission_policy_check"), "(((submission_policy IS NULL) OR (jsonb_typeof(submission_policy) = 'object'::text)))", true),
         Internal.createCheck(this, DSL.name("forum_type_version_term_policy_check"), "((jsonb_typeof(term_policy) = 'object'::text))", true),

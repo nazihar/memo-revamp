@@ -33,3 +33,11 @@
 ## Residual risks for the lead
 - **I3:** timing of vote and declaration changes is visible to recused members of the meeting.
 - **A lost hint** if a node dies between commit and flush (≤ 50 ms). It recovers at the next reconnect or at the 5-minute safety refetch.
+
+## Reviewed at phase close (2026-12-22, E10 T5)
+- The threats and mitigations above hold as built, with the reviews' changes.
+- **PR #407:** a stream needs an explicit `text/event-stream` (406 otherwise) and `Sec-Fetch-Site` same-origin or absent (403) (SR5, S1); a session check that throws ends the stream as SESSION_ENDED (SR1); the registry cannot drop a stream off its topic, and a writer always frees its place (CR3, CR4; `LiveHubTest`).
+- **Voting part two:** the presenter rule is item-aware (S9): a recused chair does not move the meeting on that item.
+- **E10 T3:** a stream that ended without `bye` on CI (C25) and a session revoke racing a step-up's new id (C27, S2) were looked at; what they became is in `epic-10-close-out/log/T03.md`.
+- **D5:** the ASVS V13.1 row stays `partial` until the weekly `live-load` job has run on `master` (E10 T2).
+- The residual risks above (I3 timing, a lost hint) are unchanged.

@@ -85,7 +85,14 @@ class ItemVoters(
         itemId: UUID,
     ): ItemElectorate? {
         val meeting = meetings.find(meetingId) ?: return null
-        return if (meeting.kind == MeetingKind.CIRCULATION) circulation(meeting, itemId) else inRoom(meeting, itemId)
+        return when (meeting.kind) {
+            MeetingKind.CIRCULATION -> circulation(meeting, itemId)
+
+            // A review room has no electorate (Phase 5 E09): nobody votes in it.
+            MeetingKind.REVIEW -> null
+
+            else -> inRoom(meeting, itemId)
+        }
     }
 
     /**

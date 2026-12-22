@@ -2,6 +2,7 @@ package com.memo.signature
 
 import com.memo.common.context.ActorContext
 import com.memo.common.tenant.TenantContext
+import com.memo.files.GeneratedFiles
 import com.memo.memo.internal.rendition.Block
 import com.memo.memo.internal.rendition.PageDocument
 import com.memo.memo.internal.rendition.PdfBoxPageRenderer
@@ -17,6 +18,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
 import org.junit.jupiter.api.io.TempDir
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 import java.nio.file.Files
 import java.nio.file.Path
@@ -34,6 +36,8 @@ import java.util.UUID
  */
 class SigningTimingIT : SigningFlowFixture() {
     @TempDir lateinit var dir: Path
+
+    @Autowired lateinit var generated: GeneratedFiles
 
     @Test
     fun `the job signs a 40-page record within 5 s`() {
@@ -122,7 +126,7 @@ class SigningTimingIT : SigningFlowFixture() {
         val version =
             TenantContext.call(tenant.id) {
                 ActorContext.asSystem(SignedPdfPurpose.JOB) {
-                    uploads.uploadFile(SignedPdfPurpose.KEY, id, "source.pdf", pdf, UUID.randomUUID().toString())
+                    generated.store(SignedPdfPurpose.KEY, id, "source.pdf", pdf, null, UUID.randomUUID().toString())
                 }
             }
         val fileId = checkNotNull(transactions.readInTenant(tenant.id) { files.version(version) }).fileId

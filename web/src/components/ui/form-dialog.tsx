@@ -56,6 +56,11 @@ export interface FormDialogProps<TValues> {
   problemMessage?: (error: unknown) => Refusal
   /** On success, shows this toast ("Saved.") and closes the dialog. */
   saved?: string
+  /**
+   * What the submit depends on is still being read (who is pending, before Remind them): submit waits, disabled as
+   * while it is on its way. Never for a mistake (the first rule above).
+   */
+  waiting?: boolean
   onClose: () => void
   children?: ReactNode
 }
@@ -75,6 +80,7 @@ export function FormDialog<TValues = Record<string, never>>({
   onSubmit,
   problemMessage,
   saved,
+  waiting = false,
   onClose,
   children,
 }: FormDialogProps<TValues>) {
@@ -86,7 +92,7 @@ export function FormDialog<TValues = Record<string, never>>({
   const { ref, submit, busy, notDone } = useFormSubmit(form, problemMessage)
 
   const run = async (action: SubmitAction<TValues>) => {
-    if (busy) return
+    if (busy || waiting) return
     if ((await submit(action)) && saved !== undefined) {
       toast?.show(saved)
       onClose()
@@ -127,7 +133,12 @@ export function FormDialog<TValues = Record<string, never>>({
               {secondary.label}
             </Button>
           ) : null}
-          <Button type="submit" variant={destructive ? 'destructive' : (tone ?? 'default')} {...look} disabled={busy}>
+          <Button
+            type="submit"
+            variant={destructive ? 'destructive' : (tone ?? 'default')}
+            {...look}
+            disabled={busy || waiting}
+          >
             {submitLabel}
           </Button>
         </>

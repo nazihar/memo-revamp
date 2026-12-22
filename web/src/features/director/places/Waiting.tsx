@@ -1,13 +1,15 @@
 import { Link } from '@tanstack/react-router'
-import { BookOpen, CalendarDays, ListTodo, PenLine, Vote } from 'lucide-react'
+import { BookOpen, CalendarDays, ClipboardCheck, ListTodo, PenLine, Vote } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
-import type { MeetingSummaryResponse, MySignatureItem } from '@/api/generated/types.gen'
+import type { MeetingSummaryResponse, MyRoomResponse, MySignatureItem } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { CardReply } from '@/features/meetings/replies/CardReply'
 import { upcoming } from '@/features/meetings/mine'
 import { fullName } from '@/features/meetings/shared'
 import { viewerZone } from '@/features/meetings/time'
+import { useRoomsToReview } from '@/features/rooms/to-review'
+import { roomCloses } from '@/features/rooms/closes'
 import { useVotesWaiting, type VoteRow } from '@/features/voting/votes-waiting'
 import { dm, dmv } from './messages'
 import { actionsDue, asksReply, useMyOpenActions, useWaitingSignatures } from './reads'
@@ -37,6 +39,37 @@ type MinutesAction = keyof typeof MINUTES_WORDS
 function minutesAction(m: MeetingSummaryResponse): MinutesAction | undefined {
   const action = m.minutes?.myAction
   return action && action in MINUTES_WORDS ? (action as MinutesAction) : undefined
+}
+
+/** A review room's row: "Review by Thu 26 Nov, 17:00: MCC R2/2026 of Management Credit Committee" with Review. */
+export function ReviewRow({ room }: { room: MyRoomResponse }) {
+  const intl = useIntl()
+  const label = room.label ?? room.title ?? ''
+  return (
+    <PlaceRow
+      kind={
+        <>
+          <ClipboardCheck aria-hidden="true" />
+          {intl.formatMessage(dm.kindReview)}
+        </>
+      }
+      text={intl.formatMessage(dmv.reviewBy, {
+        label,
+        committee: room.committee,
+        // On the room's clock with its city, as on its page and Home (review S14).
+        when: roomCloses(intl, room),
+      })}
+      sub={room.title && room.label ? room.title : undefined}
+      action={
+        <Button
+          aria-label={intl.formatMessage(dmv.reviewAria, { name: label })}
+          render={<Link to="/meetings/$meetingId" params={{ meetingId: room.meetingId }} />}
+        >
+          {intl.formatMessage(dm.review)}
+        </Button>
+      }
+    />
+  )
 }
 
 /** A vote's row: "Vote on the circular resolution C3/2026 of MCC by Thu 24 Dec, 17:00" with Vote. */
@@ -184,7 +217,7 @@ function ActionsRow({ overdue, soon }: { overdue: number; soon: number }) {
 
 /**
  * "Waiting for you" on director Home (board D2), most pressing first, one sentence and one button per row: votes (a
- * vote open in a meeting, then circulations by deadline), signatures, replies, minutes, then the actions due. From
+ * vote open in a meeting, then circulations by deadline), review rooms by closing time (E09), signatures, replies, minutes, then the actions due. From
  * existing reads only (design §3), each read on its own; a read that fails shows the section's error with Try again,
  * and what the other reads gave still shows under it.
  */
@@ -197,9 +230,11 @@ export function WaitingForYou({
   const votes = useVotesWaiting()
   const signatures = useWaitingSignatures()
   const actions = useMyOpenActions()
-  const failed = [votes.query, signatures, actions, meetings].filter((q) => q.isError)
+  const rooms = useRoomsToReview()
+  const failed = [votes.query, rooms, signatures, actions, meetings].filter((q) => q.isError)
   const error = failed[0]?.error
-  const loading = votes.query.isPending || signatures.isPending || actions.isPending || !meetings.data
+  const loading =
+    votes.query.isPending || rooms.isPending || signatures.isPending || actions.isPending || !meetings.data
   const all = meetings.data ?? []
   const replies = upcoming(all).filter(asksReply)
   const minutes = all.flatMap((m) => {
@@ -209,6 +244,7 @@ export function WaitingForYou({
   const due = actionsDue(actions.data?.items ?? [])
   const rows: ReactNode[] = [
     ...votes.rows.map((row) => <VoteWaitingRow key={`v${row.key}`} row={row} />),
+    ...(rooms.data?.rooms ?? []).map((room) => <ReviewRow key={`rv${room.meetingId}`} room={room} />),
     ...(signatures.data?.items ?? []).map((item) => <SignatureRow key={`s${item.slotId}`} item={item} />),
     ...replies.map((m) => <ReplyRow key={`r${m.id}`} meeting={m} />),
     ...minutes.map(({ meeting, action }) => <MinutesRow key={`m${meeting.id}`} meeting={meeting} action={action} />),

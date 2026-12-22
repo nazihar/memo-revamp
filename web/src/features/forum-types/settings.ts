@@ -10,6 +10,7 @@ import type {
   QuorumRule,
   QuorumThreshold,
   QuorumSampleMember,
+  RoomPolicy,
   SubmissionPolicy,
   VotingPolicy,
 } from '@/api/generated/types.gen'
@@ -78,6 +79,8 @@ export interface TypeSettings {
   voting: Voting
   /** What members may do with their board book copy, and the viewer's idle limit (Phase 5 E03); on the Meetings tab (E03 T6). */
   book: BookPolicy
+  /** Review rooms: the longest stay, the deadline reminder, step-up to sign off (Phase 5 E09, ADR-0083); edited on its tab (E09 T6, board R6). */
+  rooms: RoomPolicy
 }
 
 /** The voting policy as the editor holds it: the numbers being typed may be empty (null). */
@@ -196,6 +199,7 @@ export function settingsOf(v: ForumTypeVersionResponse): TypeSettings {
     actions: v.actions,
     voting: v.voting,
     book: v.book,
+    rooms: v.rooms,
   }
 }
 
@@ -250,6 +254,7 @@ export function settingsRequest(s: TypeSettings): ForumTypeSettingsRequest {
     actions: s.actions,
     voting: votingRequest(s.voting),
     book: s.book,
+    rooms: s.rooms,
   }
 }
 

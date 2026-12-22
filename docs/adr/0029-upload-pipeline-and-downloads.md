@@ -86,5 +86,6 @@ Chosen option: **1**.
 ## Amendment — 2026-12-20 (ADR-0075, accepted with it at the close of E01)
 - **Generated files** are derived content made by our code from files that were already scanned, as renditions are. They are stored through a new `GeneratedFiles` entry point **without the clamd scan**.
 - Only a purpose flagged `generated` may use the entry point. The flag is limited to system-only purposes (`mayUpload` for `Actor.System` only, `mayRead` false). In Phase 5 these are `book.file` and `book.text`. An architecture test pins the callers to the `book` module.
+- As built at phase close (E10 T3, C12): also `book.copy`, `book.annotated` and `signature.signed-pdf` (a record purpose: the Object Lock retention applies as for an upload). `GeneratedFiles.storeVersion` adds a version to a generated file (a later signed revision). The architecture test allows the `book` and `signature` modules.
 - Everything else is unchanged: type detection by content, size and page limits from the caller, per-tenant encryption, random keys, SHA-256, `file.version.created` (with `generated: true`).
 - **Why:** a 1,500-page book exceeds clamd's 110 MB limit, which answers `Heuristics.Limits.Exceeded`. Rescanning our own assembly of scanned inputs adds no protection. Uploads keep "no switch to skip scanning".

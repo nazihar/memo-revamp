@@ -8,7 +8,8 @@ import java.util.UUID
 /**
  * What a copy's watermark says (E02 design §1.1): its owner's [name], the book's [label] (the meeting's, as its running
  * foot), the [revision] the book was first built for, the [issued] date and the copy's [code]. The name is drawn, never
- * stored or logged (invariant 7).
+ * stored or logged (invariant 7). [signInName] (the sign-in email's local part) is drawn instead of a name the font cannot
+ * draw (E10 C11, the owner's Q1 (a)): see [markName].
  */
 data class CopyMarks(
     val name: String,
@@ -16,12 +17,18 @@ data class CopyMarks(
     val revision: Int,
     val issued: LocalDate,
     val code: CopyCode,
+    val signInName: String? = null,
 ) {
     /** "{name} · {label} · Revision {n} · {issued} · Copy {code}", at the head of every page. */
     val header: String get() = BookWords.copyHeader(name, label, revision, issued, code.value)
 
-    /** Without the name or the label, so a log line holding the marks names nobody. */
-    override fun toString(): String = "CopyMarks(revision=$revision, issued=$issued, code=$code)"
+    /** The name, the sign-in name and the label redacted, so a log line holding the marks names nobody (invariant 7). */
+    override fun toString(): String =
+        "CopyMarks(name=$REDACTED, label=$REDACTED, revision=$revision, issued=$issued, code=$code, signInName=$REDACTED)"
+
+    private companion object {
+        const val REDACTED = "[redacted]"
+    }
 }
 
 /** The tag on a changed line's first page. */

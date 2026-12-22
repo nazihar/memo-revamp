@@ -25,3 +25,10 @@
 ## Residual risks
 - A full-app page reached by a typed address shows the full frame with a band. This is intended: the mode is not a sandbox.
 - The intro card shows again on a new browser.
+
+## Reviewed at phase close (2026-12-22, E10 T5)
+- The threats and mitigations above hold as built, with the review's changes (`log/review.md`).
+- **The review:** in the frame an officer gets the member's view of a meeting (S2); `PUT /me/director-mode` has a rate limit (N7, D2 above) and answers 403 for an actor that is not a user (N6); the table's UPDATE grant is limited to its columns (N8; `DirectorModeRlsIT`).
+- **N5 (frame width) and N13 (12 px phone labels):** not security; the owner decides them on walk 1 (E10 T6).
+- Review rooms in director mode come with E09, when rooms merge into `phase5/close`.
+- The residual risks above are unchanged.

@@ -17,6 +17,7 @@ import org.springframework.context.annotation.Lazy
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
 import java.time.Clock
+import java.time.Duration
 import java.util.UUID
 
 /** The `book-copy` job's data (ADR-0018): ids only; [copySeq] is the issue that asked for it. */
@@ -90,7 +91,14 @@ class CopyJobs {
     fun bookCopyTask(
         jobs: Jobs,
         runs: CopyRuns,
-    ): CustomTask<BookCopyTask> = jobs.tenantStepTask(TASK, BookCopyTask::class.java) { data, _ -> runs.run(data.meetingId, data.copySeq) }
+        switch: CopyScheduler,
+    ): CustomTask<BookCopyTask> =
+        jobs.tenantStepTask(TASK, BookCopyTask::class.java) { data, _ ->
+            // A node with the jobs off (`memo.book.copying=false`; a test context, which shares the scheduler table) puts the run
+            // back for a node that has them on, instead of making the copies with its own setup (E10 C29: on CI another
+            // context took a run, and the copies it left waited out the 5-minute lease).
+            if (switch.jobs) runs.run(data.meetingId, data.copySeq) else NOT_HERE
+        }
 
     @Bean
     fun bookCopyIssueTask(
@@ -105,5 +113,8 @@ class CopyJobs {
     companion object {
         const val TASK = "book-copy"
         const val ISSUE = "book-copy-issue"
+
+        /** When a node with the jobs off puts a run back. */
+        val NOT_HERE: Duration = Duration.ofSeconds(2)
     }
 }

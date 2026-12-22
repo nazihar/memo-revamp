@@ -90,6 +90,10 @@ enum class RateLimit(
     // Downloads of one's own board book copy (Phase 5 design E03 §3, threat model D1): each the whole copy.
     BOOK_DOWNLOAD_PER_USER(10, Duration.ofHours(1)),
 
+    // Fetches of a whole board book copy that are not the viewer's reads (PR #409 security review L1, Phase 5 E10 C9): the
+    // browser opening the address, a download manager, a script. Each is audited as book.copy.fetched.
+    BOOK_FETCH_PER_USER(20, Duration.ofHours(1)),
+
     // Batches of operations on one's own board book annotations (Phase 5 design E04 §3, threat model D1): each up to 100.
     ANNOTATION_OPS_PER_USER(120, Duration.ofMinutes(1)),
 
@@ -108,6 +112,10 @@ enum class RateLimit(
     // Changes of one's own director mode (Phase 5 E08 design §3, threat model): each real change is an audit row, so a
     // script toggling ON and OFF in a loop is refused from the 31st in a minute. A person never comes near it.
     DIRECTOR_MODE_WRITE_PER_USER(30, Duration.ofMinutes(1)),
+
+    // Sign-offs in review rooms by one person (Phase 5 E09 design §3, threat model D1): an invitee working through a room's
+    // matters stays far below it.
+    ROOM_SIGNOFF_PER_USER(30, Duration.ofMinutes(1)),
     ;
 
     internal val configuration: BucketConfiguration by lazy {

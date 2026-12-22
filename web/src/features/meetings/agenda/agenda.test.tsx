@@ -456,6 +456,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
       'actionsOfficer',
       'votingRule',
       'voting',
+      'rooms',
     ])
     expect(partsForPath('/meetings/m1')).toEqual([
       'meetings',
@@ -473,6 +474,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
       'actionsOfficer',
       'votingRule',
       'voting',
+      'rooms',
     ])
     expect(partsForPath('/admin/committee-types/t1')).toContain('agendaBuilder')
   })

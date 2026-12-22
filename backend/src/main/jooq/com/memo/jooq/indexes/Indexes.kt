@@ -70,6 +70,7 @@ import com.memo.jooq.tables.MeetingReaderState
 import com.memo.jooq.tables.MeetingRevisionItem
 import com.memo.jooq.tables.MeetingRevisionPaper
 import com.memo.jooq.tables.MeetingRevisionSection
+import com.memo.jooq.tables.MeetingRoomInvitee
 import com.memo.jooq.tables.MeetingRsvp
 import com.memo.jooq.tables.MeetingRsvpEvent
 import com.memo.jooq.tables.MeetingSection
@@ -112,6 +113,8 @@ import com.memo.jooq.tables.OrgAssignment
 import com.memo.jooq.tables.OrgPosition
 import com.memo.jooq.tables.OrgReportingLine
 import com.memo.jooq.tables.OrgUnit
+import com.memo.jooq.tables.RoomReminder
+import com.memo.jooq.tables.RoomSignoff
 import com.memo.jooq.tables.SearchSaved
 import com.memo.jooq.tables.Signature
 import com.memo.jooq.tables.SignatureCheck
@@ -196,6 +199,7 @@ val FILES_FILE_TENANT_OWNER_IDX: Index = Internal.createIndex(DSL.name("files_fi
 val FILES_PENDING_UPLOAD_TENANT_CREATED_IDX: Index = Internal.createIndex(DSL.name("files_pending_upload_tenant_created_idx"), FilesPendingUpload.FILES_PENDING_UPLOAD, arrayOf(FilesPendingUpload.FILES_PENDING_UPLOAD.TENANT_ID, FilesPendingUpload.FILES_PENDING_UPLOAD.CREATED_AT), false)
 val FILES_RENDITION_PENDING_IDX: Index = Internal.createIndex(DSL.name("files_rendition_pending_idx"), FilesRendition.FILES_RENDITION, arrayOf(FilesRendition.FILES_RENDITION.TENANT_ID, FilesRendition.FILES_RENDITION.CREATED_AT), false)
 val FILES_VERSION_TENANT_PROVISIONAL_IDX: Index = Internal.createIndex(DSL.name("files_version_tenant_provisional_idx"), FilesVersion.FILES_VERSION, arrayOf(FilesVersion.FILES_VERSION.TENANT_ID, FilesVersion.FILES_VERSION.UPLOADED_AT), false)
+val FILES_VERSION_TENANT_UNPURGED_IDX: Index = Internal.createIndex(DSL.name("files_version_tenant_unpurged_idx"), FilesVersion.FILES_VERSION, arrayOf(FilesVersion.FILES_VERSION.TENANT_ID, FilesVersion.FILES_VERSION.UPLOADED_AT), false)
 val FORUM_MEMBER_ALTERNATE_IDX: Index = Internal.createIndex(DSL.name("forum_member_alternate_idx"), ForumMember.FORUM_MEMBER, arrayOf(ForumMember.FORUM_MEMBER.TENANT_ID, ForumMember.FORUM_MEMBER.ALTERNATE_USER_ID), false)
 val FORUM_MEMBER_FORUM_IDX: Index = Internal.createIndex(DSL.name("forum_member_forum_idx"), ForumMember.FORUM_MEMBER, arrayOf(ForumMember.FORUM_MEMBER.TENANT_ID, ForumMember.FORUM_MEMBER.FORUM_ID, ForumMember.FORUM_MEMBER.STARTS_ON), false)
 val FORUM_MEMBER_POSITION_IDX: Index = Internal.createIndex(DSL.name("forum_member_position_idx"), ForumMember.FORUM_MEMBER, arrayOf(ForumMember.FORUM_MEMBER.TENANT_ID, ForumMember.FORUM_MEMBER.POSITION_ID), false)
@@ -291,6 +295,9 @@ val MEETING_REVISION_PAPER_ITEM_IDX: Index = Internal.createIndex(DSL.name("meet
 val MEETING_REVISION_PAPER_OF_ITEM_IDX: Index = Internal.createIndex(DSL.name("meeting_revision_paper_of_item_idx"), MeetingRevisionPaper.MEETING_REVISION_PAPER, arrayOf(MeetingRevisionPaper.MEETING_REVISION_PAPER.TENANT_ID, MeetingRevisionPaper.MEETING_REVISION_PAPER.ITEM_ID), false)
 val MEETING_REVISION_PAPER_PAPER_IDX: Index = Internal.createIndex(DSL.name("meeting_revision_paper_paper_idx"), MeetingRevisionPaper.MEETING_REVISION_PAPER, arrayOf(MeetingRevisionPaper.MEETING_REVISION_PAPER.TENANT_ID, MeetingRevisionPaper.MEETING_REVISION_PAPER.PAPER_ID, MeetingRevisionPaper.MEETING_REVISION_PAPER.REVISION_ID), false)
 val MEETING_REVISION_SECTION_SECTION_IDX: Index = Internal.createIndex(DSL.name("meeting_revision_section_section_idx"), MeetingRevisionSection.MEETING_REVISION_SECTION, arrayOf(MeetingRevisionSection.MEETING_REVISION_SECTION.TENANT_ID, MeetingRevisionSection.MEETING_REVISION_SECTION.SECTION_ID), false)
+val MEETING_ROOM_INVITEE_CURRENT_UK: Index = Internal.createIndex(DSL.name("meeting_room_invitee_current_uk"), MeetingRoomInvitee.MEETING_ROOM_INVITEE, arrayOf(MeetingRoomInvitee.MEETING_ROOM_INVITEE.TENANT_ID, MeetingRoomInvitee.MEETING_ROOM_INVITEE.MEETING_ID, MeetingRoomInvitee.MEETING_ROOM_INVITEE.USER_ID), true)
+val MEETING_ROOM_INVITEE_MEETING_IDX: Index = Internal.createIndex(DSL.name("meeting_room_invitee_meeting_idx"), MeetingRoomInvitee.MEETING_ROOM_INVITEE, arrayOf(MeetingRoomInvitee.MEETING_ROOM_INVITEE.TENANT_ID, MeetingRoomInvitee.MEETING_ROOM_INVITEE.MEETING_ID), false)
+val MEETING_ROOM_INVITEE_USER_IDX: Index = Internal.createIndex(DSL.name("meeting_room_invitee_user_idx"), MeetingRoomInvitee.MEETING_ROOM_INVITEE, arrayOf(MeetingRoomInvitee.MEETING_ROOM_INVITEE.TENANT_ID, MeetingRoomInvitee.MEETING_ROOM_INVITEE.USER_ID, MeetingRoomInvitee.MEETING_ROOM_INVITEE.MEETING_ID), false)
 val MEETING_RSVP_EVENT_IDX: Index = Internal.createIndex(DSL.name("meeting_rsvp_event_idx"), MeetingRsvpEvent.MEETING_RSVP_EVENT, arrayOf(MeetingRsvpEvent.MEETING_RSVP_EVENT.TENANT_ID, MeetingRsvpEvent.MEETING_RSVP_EVENT.MEETING_ID, MeetingRsvpEvent.MEETING_RSVP_EVENT.USER_ID, MeetingRsvpEvent.MEETING_RSVP_EVENT.AT), false)
 val MEETING_RSVP_USER_IDX: Index = Internal.createIndex(DSL.name("meeting_rsvp_user_idx"), MeetingRsvp.MEETING_RSVP, arrayOf(MeetingRsvp.MEETING_RSVP.TENANT_ID, MeetingRsvp.MEETING_RSVP.USER_ID, MeetingRsvp.MEETING_RSVP.MEETING_ID), false)
 val MEETING_SECTION_MEETING_IDX: Index = Internal.createIndex(DSL.name("meeting_section_meeting_idx"), MeetingSection.MEETING_SECTION, arrayOf(MeetingSection.MEETING_SECTION.TENANT_ID, MeetingSection.MEETING_SECTION.MEETING_ID, MeetingSection.MEETING_SECTION.POSITION), false)
@@ -386,6 +393,13 @@ val ORG_REPORTING_LINE_TENANT_REPORTS_TO_IDX: Index = Internal.createIndex(DSL.n
 val ORG_UNIT_ANCESTORS_IDX: Index = Internal.createIndex(DSL.name("org_unit_ancestors_idx"), OrgUnit.ORG_UNIT, arrayOf(OrgUnit.ORG_UNIT.ANCESTORS), false)
 val ORG_UNIT_TENANT_ENTITY_IDX: Index = Internal.createIndex(DSL.name("org_unit_tenant_entity_idx"), OrgUnit.ORG_UNIT, arrayOf(OrgUnit.ORG_UNIT.TENANT_ID, OrgUnit.ORG_UNIT.LEGAL_ENTITY_ID), false)
 val ORG_UNIT_TENANT_PARENT_IDX: Index = Internal.createIndex(DSL.name("org_unit_tenant_parent_idx"), OrgUnit.ORG_UNIT, arrayOf(OrgUnit.ORG_UNIT.TENANT_ID, OrgUnit.ORG_UNIT.PARENT_ID), false)
+val ROOM_REMINDER_DEADLINE_UK: Index = Internal.createIndex(DSL.name("room_reminder_deadline_uk"), RoomReminder.ROOM_REMINDER, arrayOf(RoomReminder.ROOM_REMINDER.TENANT_ID, RoomReminder.ROOM_REMINDER.MEETING_ID, RoomReminder.ROOM_REMINDER.USER_ID), true)
+val ROOM_REMINDER_ROOM_IDX: Index = Internal.createIndex(DSL.name("room_reminder_room_idx"), RoomReminder.ROOM_REMINDER, arrayOf(RoomReminder.ROOM_REMINDER.TENANT_ID, RoomReminder.ROOM_REMINDER.MEETING_ID, RoomReminder.ROOM_REMINDER.KIND, RoomReminder.ROOM_REMINDER.SENT_AT.desc()), false)
+val ROOM_SIGNOFF_FIRST_UK: Index = Internal.createIndex(DSL.name("room_signoff_first_uk"), RoomSignoff.ROOM_SIGNOFF, arrayOf(RoomSignoff.ROOM_SIGNOFF.TENANT_ID, RoomSignoff.ROOM_SIGNOFF.MEETING_ID, RoomSignoff.ROOM_SIGNOFF.ITEM_ID, RoomSignoff.ROOM_SIGNOFF.USER_ID), true)
+val ROOM_SIGNOFF_IDEMPOTENCY_UK: Index = Internal.createIndex(DSL.name("room_signoff_idempotency_uk"), RoomSignoff.ROOM_SIGNOFF, arrayOf(RoomSignoff.ROOM_SIGNOFF.TENANT_ID, RoomSignoff.ROOM_SIGNOFF.USER_ID, RoomSignoff.ROOM_SIGNOFF.IDEMPOTENCY_KEY), true)
+val ROOM_SIGNOFF_LATEST_IDX: Index = Internal.createIndex(DSL.name("room_signoff_latest_idx"), RoomSignoff.ROOM_SIGNOFF, arrayOf(RoomSignoff.ROOM_SIGNOFF.TENANT_ID, RoomSignoff.ROOM_SIGNOFF.MEETING_ID, RoomSignoff.ROOM_SIGNOFF.ITEM_ID, RoomSignoff.ROOM_SIGNOFF.USER_ID, RoomSignoff.ROOM_SIGNOFF.CREATED_AT.desc()), false)
+val ROOM_SIGNOFF_SUPERSEDES_UK: Index = Internal.createIndex(DSL.name("room_signoff_supersedes_uk"), RoomSignoff.ROOM_SIGNOFF, arrayOf(RoomSignoff.ROOM_SIGNOFF.TENANT_ID, RoomSignoff.ROOM_SIGNOFF.SUPERSEDES_ID), true)
+val ROOM_SIGNOFF_USER_IDX: Index = Internal.createIndex(DSL.name("room_signoff_user_idx"), RoomSignoff.ROOM_SIGNOFF, arrayOf(RoomSignoff.ROOM_SIGNOFF.TENANT_ID, RoomSignoff.ROOM_SIGNOFF.USER_ID, RoomSignoff.ROOM_SIGNOFF.MEETING_ID), false)
 val SEARCH_SAVED_OWNER_IDX: Index = Internal.createIndex(DSL.name("search_saved_owner_idx"), SearchSaved.SEARCH_SAVED, arrayOf(SearchSaved.SEARCH_SAVED.TENANT_ID, SearchSaved.SEARCH_SAVED.OWNER_ID, SearchSaved.SEARCH_SAVED.NAME), false)
 val SIGNATURE_CHECK_REQUEST_IDX: Index = Internal.createIndex(DSL.name("signature_check_request_idx"), SignatureCheck.SIGNATURE_CHECK, arrayOf(SignatureCheck.SIGNATURE_CHECK.TENANT_ID, SignatureCheck.SIGNATURE_CHECK.REQUEST_ID, SignatureCheck.SIGNATURE_CHECK.CHECKED_AT), false)
 val SIGNATURE_CREDENTIAL_ACTIVE_UK: Index = Internal.createIndex(DSL.name("signature_credential_active_uk"), SignatureCredential.SIGNATURE_CREDENTIAL, arrayOf(SignatureCredential.SIGNATURE_CREDENTIAL.TENANT_ID, SignatureCredential.SIGNATURE_CREDENTIAL.USER_ID), true)

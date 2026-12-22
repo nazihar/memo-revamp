@@ -29,6 +29,8 @@ class UserSummaries(
 ) : ActorNames {
     override fun names(users: Collection<UUID>): Map<UUID, String> = of(users).mapValues { it.value.displayName }
 
+    override fun signInNames(users: Collection<UUID>): Map<UUID, String> = of(users).mapValues { it.value.email.substringBefore('@') }
+
     fun of(ids: Collection<UUID>): Map<UUID, UserSummary> {
         if (ids.isEmpty()) return emptyMap()
         return tenantDsl

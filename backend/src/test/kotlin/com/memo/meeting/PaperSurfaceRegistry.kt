@@ -45,6 +45,10 @@ package com.memo.meeting
  * MEETING surface, probed with a canary item by CirculationGuardsIT. Phase 5 E07 T2 added the live stream (LIVE: the topics a
  * meeting grants and the hints the recused item's changes become); its module is `com.memo.live`. Phase 5 E08 T6 added
  * director mode (DIRECTOR: its pages' reads together, as the pages send them; the choice's own endpoints in [forum]).
+ * Phase 5 E09 T2, T3 added running a review room (opening, extending, closing, its invitees; officers, with officer
+ * probes). The room seams after the book lane added the room module (`com.memo.room` in [modules]) and its surface (ROOM:
+ * the room page, the tracker, signing off, my rooms and the committee's rooms; "Remind now" an officer's), probed on a
+ * planted room ([RoomPlanter]) with canaries in a hidden matter's title and paper and in a sign-off's comment.
  */
 object PaperSurfaceRegistry {
     enum class Surface(
@@ -161,6 +165,14 @@ object PaperSurfaceRegistry {
                 "the query the pages send (my meetings, and from 120 days back for Board books; the votes and the signatures " +
                 "waiting; my open actions; one's own book); the choice itself (GET /me/director-mode) names no meeting or item",
         ),
+        ROOM(
+            "Review rooms (Phase 5 E09, ADR-0083): the room page, the officers' tracker, signing off on a matter, my review rooms " +
+                "and the committee's rooms. 404 to anyone not invited (an uninvited member, forum.read, a guest) and to an invitee " +
+                "once the room has closed (but their own sign-offs); a matter by the one paper rule with recusal (a hidden title " +
+                "never, a recused matter as its line only, no sign-off on either); a comment to its author and to officers not " +
+                "recused from the matter only, the tracker leaving out matters the officer is recused from; the room's papers in " +
+                "its book by the same rule",
+        ),
     }
 
     /** The meeting module's endpoints that any person of the audience may call, and the surface each one is. */
@@ -194,6 +206,12 @@ object PaperSurfaceRegistry {
             "POST /api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated" to Surface.ANNOTATION,
             "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated/status" to Surface.ANNOTATION,
             "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated" to Surface.ANNOTATION,
+            // Phase 5 E09: the room module's reads and the invitees' sign-off (the ROOM surface, probed on a planted room).
+            "GET /api/v1/meetings/{meetingId}/room" to Surface.ROOM,
+            "GET /api/v1/meetings/{meetingId}/room/sign-offs" to Surface.ROOM,
+            "POST /api/v1/meetings/{meetingId}/items/{itemId}/sign-offs" to Surface.ROOM,
+            "GET /api/v1/me/review-rooms" to Surface.ROOM,
+            "GET /api/v1/forums/{forumId}/review-rooms" to Surface.ROOM,
             "POST /api/v1/meetings/{meetingId}/items/{itemId}/declarations" to Surface.DECLARATIONS,
             "POST /api/v1/meetings/{meetingId}/declarations/{declarationId}/intent" to Surface.DECLARATIONS,
             "POST /api/v1/meetings/{meetingId}/declarations/{declarationId}/ruling" to Surface.DECLARATIONS,
@@ -331,6 +349,21 @@ object PaperSurfaceRegistry {
             ).associateWith {
                 "running a circulation (Phase 5 E05 T6, T7): secretaries and forums.manage, answered with the meeting or a count"
             } +
+            listOf(
+                "POST /api/v1/meetings/{meetingId}/open-room",
+                "POST /api/v1/meetings/{meetingId}/extend-room",
+                "POST /api/v1/meetings/{meetingId}/close-room",
+                "GET /api/v1/meetings/{meetingId}/invitees",
+                "POST /api/v1/meetings/{meetingId}/invitees",
+                "DELETE /api/v1/meetings/{meetingId}/invitees/{userId}",
+            ).associateWith {
+                "running a review room (Phase 5 E09 T2, T3): secretaries and forums.manage, answered with the meeting or people only"
+            } +
+            mapOf(
+                "POST /api/v1/meetings/{meetingId}/remind-reviewers" to
+                    "\"Remind now\" in a review room (Phase 5 E09 T5): secretaries and forums.manage, answered with a count and a " +
+                    "time; matters the secretary is recused from left out (officer probe; the ROOM probes remind on a room)",
+            ) +
             mapOf(
                 "GET /api/v1/meetings/{meetingId}/invitations" to "the invitations panel (E05 T2): officers, people and delivery only",
                 "POST /api/v1/meetings/{meetingId}/invitations/resend" to "resending invitations (E05 T2): secretaries and forums.manage",
@@ -468,6 +501,7 @@ object PaperSurfaceRegistry {
             "com.memo.voting",
             "com.memo.live",
             "com.memo.signature",
+            "com.memo.room",
         )
 
     /**

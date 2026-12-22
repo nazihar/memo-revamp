@@ -50,3 +50,9 @@
   - Reads treat it as deleted.
   - A periodic purge of rows that are not live goes to E10.
 - **N2 (share notices):** sharing, unsharing and sharing again sends a notice each time, bounded by the rate limit (120 batches a minute). One notice an hour per author, recipient and meeting goes to E10.
+
+## Reviewed at phase close (2026-12-22, E10 T5)
+- The threats and mitigations above hold as built, with the PR #409 review's changes.
+- **L8, E10 T3:** a prepared copy with notes that outlived its hour (a crash before READY, or a lost purge job) is now purged by `BookPurgeSweep`: its object is deleted, its row and hash stay, and a live copy is untouched. The sweep runs per tenant with the tenant's context and fails closed without it. Test: `BookPurgeSweepIT` (with a cross-tenant case).
+- **N2 (share notices):** still bounded by the rate limit only. One notice an hour per author, recipient and meeting stays recorded with this epic.
+- The ASVS rows are unchanged; the purge sweep has a row of its own (V14).

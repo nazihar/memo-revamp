@@ -36,3 +36,9 @@
 - **I2:** the signer's own certificate is readable by them alone (`GET /me/signing-certificate`, certificate fields only, never the key; not audited as it is their own data).
 - **D1:** signing depends on ClamAV for now, since the signed revision is stored through the scanning upload pipeline: without clamd the slot fails `STORAGE` after its tries (availability, not integrity). The lead moves the store to the generated-files path when the lanes merge.
 - The ASVS references above are ASVS 5.0 sections; the rows are in `docs/security/asvs-checklist.md` (V2, V6, V8, V11 ×2, V13, V15, V16).
+
+## Reviewed at phase close (2026-12-22, E10 T5)
+- The threats and mitigations above hold as built.
+- **D1 (C12, E10 T3):** the signed revision is stored through the generated-files path, not the scanning upload, so signing no longer depends on ClamAV. The bytes are made by the job from a record already scanned. Tests: the signing tests (`SignatureApplyIT`, `PadesSigningIT`).
+- The residual risks above are unchanged: test certificates, keys in software, B-B with no trusted time. No CA and no TSA in Phase 5. Known and accepted in `docs/security/pen-test-scope.md` (Phase 5).
+- The reader check in Acrobat and Edge is the owner's, on walk 2 (E10 T6).

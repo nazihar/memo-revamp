@@ -178,3 +178,4 @@ Guava is pinned to 33.7.2-jre in `build-logic` (CVE-2026-102554), for the build 
 | pnpm/action-setup | v6.1.0 | MIT | pnpm |
 | actions/upload-artifact | v7.0.2 | MIT | Artefacts between jobs, reports |
 | actions/download-artifact | v8.0.2 | MIT | Artefacts between jobs |
+| actions/cache (restore, save) | v6.1.0 | MIT | The backend test shards' dependencies, resolved once by `backend-deps` (E10 C28) |

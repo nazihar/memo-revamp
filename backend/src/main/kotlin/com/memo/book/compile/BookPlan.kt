@@ -62,6 +62,11 @@ data class BookCover(
     val mode: String,
     val place: String?,
     val classification: String,
+    /**
+     * "REVIEW" for a review room (Phase 5 E09 design §2: its [mode] reads "Review room · Closes …"); null, and left out of
+     * the canonical form, for a meeting or a circulation, so their keys stay as they were.
+     */
+    val kind: String? = null,
 )
 
 /** A section with at least one visible line: its divider shows the [title] and, when set, "Members only". */
@@ -135,7 +140,7 @@ private object BookPlanJson {
             "mode" to nfc(cover.mode),
             "place" to cover.place?.let(::nfc),
             "classification" to nfc(cover.classification),
-        )
+        ) + (cover.kind?.let { mapOf("kind" to it) } ?: emptyMap())
 
     private fun line(
         line: PlanLine,
@@ -182,6 +187,7 @@ private object BookPlanJson {
                 mode = text(cover, "mode"),
                 place = optional(cover, "place"),
                 classification = text(cover, "classification"),
+                kind = optional(cover, "kind"),
             ),
             node.required("sections").values().map { section ->
                 PlanSection(

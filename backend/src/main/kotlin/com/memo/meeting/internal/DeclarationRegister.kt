@@ -119,7 +119,7 @@ class DeclarationReviewStates(
         val rows = audience.audience(meeting.id)
         val members =
             rows
-                .filter { row -> row.source == AudienceSource.MEMBER && row.until?.isBefore(today) != true }
+                .filter { row -> row.source in COUNTED && row.until?.isBefore(today) != true }
                 .map { it.userId }
                 .toSet()
         val officers =
@@ -165,6 +165,9 @@ class DeclarationReviewStates(
     private companion object {
         val OFFICER_SEATS = setOf(ForumRole.SECRETARY, ForumRole.CHAIR, ForumRole.VICE_CHAIR)
 
+        /** The audience rows counted besides the officers: the members, and a review room's invitees (E09). */
+        val COUNTED = setOf(AudienceSource.MEMBER, AudienceSource.INVITEE)
+
         /** People judged in one statement (a `UNION ALL` of their conditions). */
         const val VIEWERS_PER_QUERY = 50
     }
@@ -200,13 +203,15 @@ class DeclarationReminders(
 
     /**
      * Reminds the people of [agenda]'s meeting who have items to review and were not reminded of its latest revision,
-     * except the actor; marks each before telling them, and audits the meeting's reminder once. The people reminded.
+     * except the actor (with [only], those of them only: a review room's people invited while it is open); marks each
+     * before telling them, and audits the meeting's reminder once. The people reminded.
      */
     fun remind(
         meeting: MeetingRow,
         agenda: DeclarationAgenda,
         at: Instant,
         manual: Boolean,
+        only: Set<UUID>? = null,
     ): List<UUID> {
         val forum = directory.forum(meeting.forumId)
         if (agenda.latest == 0 || forum == null) return emptyList()
@@ -215,6 +220,7 @@ class DeclarationReminders(
             states
                 .of(agenda)
                 .filter { it.userId != actor && it.toReview.isNotEmpty() && (it.reminded ?: 0) < agenda.latest }
+                .filter { only == null || it.userId in only }
                 .map { it.userId }
                 .sorted()
                 .filter { store.remind(meeting.id, it, agenda.latest, at) }

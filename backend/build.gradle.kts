@@ -36,6 +36,31 @@ val ktlintCli: Configuration by configurations.creating {
     }
 }
 
+// CI's `backend-deps` job (E10 C28): resolves, once, what the test shards compile and run with, into the dependency cache
+// the shards restore. Four shards each downloading a changed lockfile's dependencies got 429 from Maven Central.
+tasks.register("resolveTestDependencies") {
+    description = "Resolves the dependencies the backend's tests compile and run with (CI's backend-deps job)."
+    group = "help"
+    val names =
+        listOf(
+            "compileClasspath",
+            "runtimeClasspath",
+            "testCompileClasspath",
+            "testRuntimeClasspath",
+            "annotationProcessor",
+            "testAnnotationProcessor",
+            "kotlinCompilerClasspath",
+            "kotlinBuildToolsApiClasspath",
+            "kotlinCompilerPluginClasspathMain",
+            "kotlinCompilerPluginClasspathTest",
+        )
+    val resolved: FileCollection = files(names.mapNotNull { configurations.findByName(it) })
+    inputs.files(resolved)
+    doLast {
+        logger.lifecycle("Resolved {} files", resolved.files.size)
+    }
+}
+
 tasks.register("printKtlintCliClasspath") {
     description = "Prints the ktlint CLI's classpath, one file a line, for the pre-commit hook."
     group = "verification"

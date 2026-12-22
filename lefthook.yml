@@ -1,18 +1,21 @@
 # Pre-commit stage (TESTING_STRATEGY §9): fast checks on staged files only. CI runs the full gates regardless.
 # Installed by `pnpm install` (root `prepare` script). Skip in an emergency with LEFTHOOK=0 — CI still enforces everything.
+# The web tools are run with node and their JS entry, not `pnpm exec`: on Windows `pnpm exec` goes through pnpm.cmd and
+# cmd.exe, whose command line stops at 8,191 characters, so a commit staging many files failed with "The command line is
+# too long". node takes the files directly (CreateProcess allows 32,767), as web/package.json's lint script runs eslint.
 pre-commit:
   parallel: true
   jobs:
     - name: web-format
       root: web/
       glob: '*.{ts,tsx,js,json,css,md,yml,yaml}'
-      run: pnpm exec prettier --check {staged_files}
+      run: node node_modules/prettier/bin/prettier.cjs --check {staged_files}
 
     - name: web-lint
       root: web/
       glob: '*.{ts,tsx}'
       # Generated files (routeTree.gen.ts) are ignored by the ESLint config; do not count that as a warning.
-      run: pnpm exec eslint --max-warnings 0 --no-warn-ignored {staged_files}
+      run: node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js --max-warnings 0 --no-warn-ignored {staged_files}
 
     - name: kotlin-lint
       glob: '*.{kt,kts}'

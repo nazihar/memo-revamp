@@ -69,7 +69,7 @@ class MemberBookController(
         summary =
             "Searches one's own copy, current or earlier while served (E03): at most 100 hits with their pages; the words in " +
                 "the body, never logged; 422 QUERY_LENGTH outside 2 to 100 characters; 404 for anyone else's copy; 60 a " +
-                "minute per person",
+                "minute per person; 429 BUSY with 2 of the person's searches running, 503 BUSY when the server runs 8",
     )
     fun search(
         @PathVariable meetingId: UUID,

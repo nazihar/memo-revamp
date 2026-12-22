@@ -361,10 +361,14 @@ class MeetingViewers(
      * [ofUser] for each of [users] (with their `asMember`) on [meetingId], the meeting, its agenda, its latest revision and
      * the people's seats, audience rows and clearances read once for them all, and the paper rule in one statement (E06's
      * copies are planned for every reader of the minutes at once, design E06 §8). Empty when there is no such meeting.
+     * [asOpenRoom] (Phase 5 E09, a review room's current invitees): each read as an invitee of the room while it was open,
+     * whatever its state now, so its tracker and closing counts still know who could review a matter (and who could not:
+     * clearance, restrictions and recusals apply as they did).
      */
     fun ofUsers(
         meetingId: UUID,
         users: Map<UUID, Boolean>,
+        asOpenRoom: Boolean = false,
     ): Map<UUID, MeetingView> {
         val meeting = store.find(meetingId) ?: return emptyMap()
         val seen = viewers.ofAll(meeting, users.keys)
@@ -379,7 +383,11 @@ class MeetingViewers(
         val viewersOf =
             users.mapValues { (userId, asMember) ->
                 val one = seen.getValue(userId)
-                if (asMember && !one.member) one.copy(member = true, membersOnly = false) else one
+                when {
+                    asOpenRoom && meeting.kind == MeetingKind.REVIEW -> one.copy(member = true, membersOnly = false, open = true)
+                    asMember && !one.member -> one.copy(member = true, membersOnly = false)
+                    else -> one
+                }
             }
         // The paper rule in one statement for up to fifty of them (the papers are not part of a view).
         val lines =

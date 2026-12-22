@@ -20,6 +20,7 @@ import com.memo.jooq.keys.MEETING_PKEY
 import com.memo.jooq.keys.MEETING_QUORUM_CHANGE__MEETING_QUORUM_CHANGE_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_QUORUM_SNAPSHOT__MEETING_QUORUM_SNAPSHOT_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_REMINDER__MEETING_REMINDER_TENANT_ID_MEETING_ID_FKEY
+import com.memo.jooq.keys.MEETING_ROOM_INVITEE__MEETING_ROOM_INVITEE_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_RSVP__MEETING_RSVP_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_TENANT_ID_ID_KEY
 import com.memo.jooq.tables.MeetingAgenda.MeetingAgendaPath
@@ -32,6 +33,7 @@ import com.memo.jooq.tables.MeetingItemProgress.MeetingItemProgressPath
 import com.memo.jooq.tables.MeetingQuorumChange.MeetingQuorumChangePath
 import com.memo.jooq.tables.MeetingQuorumSnapshot.MeetingQuorumSnapshotPath
 import com.memo.jooq.tables.MeetingReminder.MeetingReminderPath
+import com.memo.jooq.tables.MeetingRoomInvitee.MeetingRoomInviteePath
 import com.memo.jooq.tables.MeetingRsvp.MeetingRsvpPath
 import com.memo.jooq.tables.records.MeetingRecord
 
@@ -447,6 +449,22 @@ open class Meeting(
     val meetingReminder: MeetingReminderPath
         get(): MeetingReminderPath = meetingReminder()
 
+    private lateinit var _meetingRoomInvitee: MeetingRoomInviteePath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.meeting_room_invitee</code> table
+     */
+    fun meetingRoomInvitee(): MeetingRoomInviteePath {
+        if (!this::_meetingRoomInvitee.isInitialized)
+            _meetingRoomInvitee = MeetingRoomInviteePath(this, null, MEETING_ROOM_INVITEE__MEETING_ROOM_INVITEE_TENANT_ID_MEETING_ID_FKEY.inverseKey)
+
+        return _meetingRoomInvitee;
+    }
+
+    val meetingRoomInvitee: MeetingRoomInviteePath
+        get(): MeetingRoomInviteePath = meetingRoomInvitee()
+
     private lateinit var _meetingRsvp: MeetingRsvpPath
 
     /**
@@ -472,15 +490,16 @@ open class Meeting(
         Internal.createCheck(this, DSL.name("meeting_forum_type_version_check"), "((forum_type_version >= 1))", true),
         Internal.createCheck(this, DSL.name("meeting_join_details_check"), "(((length(join_details) >= 1) AND (length(join_details) <= 1000)))", true),
         Internal.createCheck(this, DSL.name("meeting_join_url_check"), "(((length(join_url) <= 2000) AND (join_url ~* '^https://'::text)))", true),
-        Internal.createCheck(this, DSL.name("meeting_kind_check"), "((kind = ANY (ARRAY['ORDINARY'::text, 'SPECIAL'::text, 'CIRCULATION'::text])))", true),
+        Internal.createCheck(this, DSL.name("meeting_kind_check"), "((kind = ANY (ARRAY['ORDINARY'::text, 'SPECIAL'::text, 'CIRCULATION'::text, 'REVIEW'::text])))", true),
         Internal.createCheck(this, DSL.name("meeting_label_check"), "(((length(label) >= 1) AND (length(label) <= 40)))", true),
-        Internal.createCheck(this, DSL.name("meeting_length_check"), "((ends_at <= (starts_at +\nCASE\n    WHEN (kind = 'CIRCULATION'::text) THEN '30 days'::interval\n    ELSE '7 days'::interval\nEND)))", true),
-        Internal.createCheck(this, DSL.name("meeting_link_check"), "(((kind = 'CIRCULATION'::text) OR (mode = 'IN_PERSON'::text) OR (join_url IS NOT NULL)))", true),
+        Internal.createCheck(this, DSL.name("meeting_length_check"), "((ends_at <= (starts_at +\nCASE kind\n    WHEN 'CIRCULATION'::text THEN '30 days'::interval\n    WHEN 'REVIEW'::text THEN '90 days'::interval\n    ELSE '7 days'::interval\nEND)))", true),
+        Internal.createCheck(this, DSL.name("meeting_link_check"), "(((kind = ANY (ARRAY['CIRCULATION'::text, 'REVIEW'::text])) OR (mode = 'IN_PERSON'::text) OR (join_url IS NOT NULL)))", true),
         Internal.createCheck(this, DSL.name("meeting_location_check"), "(((length(location) >= 1) AND (length(location) <= 500)))", true),
         Internal.createCheck(this, DSL.name("meeting_mode_check"), "((mode = ANY (ARRAY['IN_PERSON'::text, 'ONLINE'::text, 'HYBRID'::text])))", true),
         Internal.createCheck(this, DSL.name("meeting_number_check"), "((number >= 1))", true),
         Internal.createCheck(this, DSL.name("meeting_number_year_check"), "(((number_year >= 1900) AND (number_year <= 9999)))", true),
-        Internal.createCheck(this, DSL.name("meeting_place_check"), "(((kind = 'CIRCULATION'::text) OR (mode = 'ONLINE'::text) OR (location IS NOT NULL)))", true),
+        Internal.createCheck(this, DSL.name("meeting_place_check"), "(((kind = ANY (ARRAY['CIRCULATION'::text, 'REVIEW'::text])) OR (mode = 'ONLINE'::text) OR (location IS NOT NULL)))", true),
+        Internal.createCheck(this, DSL.name("meeting_room_place_check"), "(((kind <> 'REVIEW'::text) OR ((mode = 'ONLINE'::text) AND (location IS NULL) AND (join_url IS NULL) AND (join_details IS NULL))))", true),
         Internal.createCheck(this, DSL.name("meeting_status_check"), "((status = ANY (ARRAY['DRAFT'::text, 'SCHEDULED'::text, 'IN_PROGRESS'::text, 'HELD'::text, 'MINUTES_APPROVED'::text, 'CLOSED'::text, 'CANCELLED'::text])))", true),
         Internal.createCheck(this, DSL.name("meeting_status_reason_check"), "(((length(status_reason) >= 1) AND (length(status_reason) <= 500)))", true),
         Internal.createCheck(this, DSL.name("meeting_time_zone_check"), "(((length(time_zone) >= 1) AND (length(time_zone) <= 64)))", true),

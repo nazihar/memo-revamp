@@ -157,6 +157,7 @@ object MinutesTemplateData {
             MeetingKind.ORDINARY -> "Ordinary meeting"
             MeetingKind.SPECIAL -> "Special meeting"
             MeetingKind.CIRCULATION -> "Circulation"
+            MeetingKind.REVIEW -> "Review room"
         }
 
     /** A row of the `circulars` table. */

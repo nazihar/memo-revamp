@@ -1,6 +1,6 @@
 # External penetration test — scope
 
-> One external penetration test covers Phases 0–4 and Phase 1b. It runs after Phase 1b, before milestone M1 (Phase 4 Q2, 2026-11-18; Phase 3 Q4). Phase 3 E07 books the tester (Phase 3 Q5, open) and runs the test with its retest. Each phase adds its part of the scope here when it closes. Phase 1b E10 adds federated sign-in, passkeys, the token issuer, key management and break-glass. Phase 3 E07 adds the Phase 0–3 surfaces, using `asvs-checklist.md` as the inventory. Findings are mapped to rows of `asvs-checklist.md`. Every critical and high finding is fixed and retested before M1 (`TESTING_STRATEGY.md` §6).
+> One external penetration test covers Phases 0–4 and Phase 1b. It runs after Phase 1b, before milestone M1 (Phase 4 Q2, 2026-11-18; Phase 3 Q4). Phase 3 E07 books the tester (Phase 3 Q5, open) and runs the test with its retest. Each phase adds its part of the scope here when it closes. Phase 1b E10 adds federated sign-in, passkeys, the token issuer, key management and break-glass. Phase 3 E07 adds the Phase 0–3 surfaces, using `asvs-checklist.md` as the inventory. Findings are mapped to rows of `asvs-checklist.md`. Every critical and high finding is fixed and retested before M1 (`TESTING_STRATEGY.md` §6). Phase 5 adds its scope below; its test runs once, before the first client goes live (Phase 5 overview Q2 (b)), so M3 is declared with it carried.
 
 ## Phase 4: forums, meetings, minutes, resolutions and actions (written at phase close, 2026-11-28)
 
@@ -53,5 +53,65 @@ Also in scope, with lower priority:
 
 ### Not in this test
 - Mobile apps and the token issuer's clients (Phase 6a; the issuer itself is in 1b's part).
-- Board books, voting and signatures (Phase 5; their own pen test before M3, `TESTING_STRATEGY.md` §6).
+- Board books, voting and signatures (Phase 5). Their scope is the Phase 5 section below; Phase 5 Q2 (b) moved their test to one external test before the first client goes live.
 - The recorded run in real calendar clients (E05 T9). It is carried for the owner and is not a security test.
+
+## Phase 5: board books, the viewer, annotations, voting, signatures, live mode and director mode (written at phase close, 2026-12-22)
+
+Phase 5 chose one external test before the first client goes live (Phase 5 overview Q2 (b)). It is not run before M3: M3 is declared with it carried, as M1 and M2 were. This section is the scope for that test, written in E10 T5.
+
+### What the tester gets
+- **A test installation**: a copy of dev, never dev itself, with `MEMO_DEMO_SEED=true`, without the `prod` profile, and with `MEMO_SIGNING_PROVIDER=software` and the test root (runbook `signatures.md`). Signing is off on real installs; `software` is refused under `prod`.
+- **A second tenant** with its own administrator, as for Phase 4.
+- **Demo accounts** in their Phase 5 roles. The owner hands over the passwords and TOTP secrets out of band; they are never in this file.
+
+  | Account | Role in the demo cycle |
+  |---|---|
+  | `secretary@demo.example` | Secretary of the BRC and the MCC: compiles and publishes books, runs votes, asks for signatures |
+  | `board.member@demo.example` | Chair of the BRC: presides, casts the casting vote, signs the minutes |
+  | `director@demo.example` | BRC member in director mode, with the Phase 4 declarations (recused from "Term loan, Delta Textiles" and "Rupsha Steel"): reads their own copy, annotates, votes |
+  | `head.credit@demo.example` | An alternate: stands in for an absent member, and is recused with them |
+  | `admin@demo.example`, `reviewer@demo.example` | Tenant administrators: the maker and the checker of the committee type's book, voting and signing policy |
+  | `auditor@demo.example` | The oversight reader of the audit trail |
+- **The OpenAPI contract** (`contracts/openapi.json`), the matrices `backend/src/test/resources/authz/p5-*.yaml`, the leak-suite registry `PaperSurfaceRegistry` (the BOOK and DIRECTOR surfaces), the threat models (`docs/plan/phase-5-board-governance/epic-0*/threat-model.md`) and the runbooks `board-books.md`, `voting.md`, `live-updates.md`, `signatures.md` and `director-mode.md`. This is a white-box test.
+
+### The claims under test
+1. A member reads only their own watermarked copy, and only what they may read now.
+2. Nobody learns how anyone voted in a secret ballot.
+3. A vote counts once.
+4. A signature covers exactly what the signer saw.
+5. The live channel carries no content.
+
+The Phase 4 claim still holds and is still in scope: a recused or restricted person learns nothing about an item, now also through books, copies, notes, votes, signatures, live hints and director mode. The in-house evidence is the leak suites (`PaperLeakIT`, `RecusalLeakIT`, `SignatureLeakIT`), with the Phase 5 surfaces registered.
+
+### Areas
+
+| # | Area | What to attack | Where (endpoints, functions) | What it should resist | In-house evidence |
+|---|---|---|---|---|---|
+| 1 | **Books and copies** | Hostile PDFs fed to the compiler and sanitiser (active content, huge pages, deep nesting, annotation floods, layers); the spool on the node's disk; the officers' unwatermarked book; another member's copy; ranges; the watermark and copy code | `GET …/book`, `…/book/as/{userId}`, `…/book/books/{bookId}/content`, `…/book/changes`, `…/book/copies/{copyId}(/content)`, `POST …/book/compile` | An allow-list sanitiser per paper, with per-page time limits, file-backed PDFBox and a node cap on the spool. The officers' book needs a fresh step-up, and each fetch from its start is audited (`book.officer.opened`). A copy is its owner's (404 for anyone else's) and is served while the reader's view now allows it. Every page carries the reader's name and copy code; a name in another script prints as the Latin name or the sign-in name, never "?". The objects of expired copies with notes and of orphan generated versions are purged by `BookPurgeSweep`; rows and hashes stay | `BookSanitiserTest`, `PaperSanitiserFuzzTest`, `BookSpoolTest`, `BookTextReuseTest`, `BookApiIT`, `BookCopyApiIT`, `BookCopyIT`, `CopyStamperTest`, `BookPurgeSweepIT`, `GeneratedFilesIT`; matrices `p5-e01-book.yaml`, `p5-e02-book-copies.yaml` |
+| 2 | **The viewer** | Getting the file out under READ_ONLY or PRINT; print and download past the policy or for an earlier version; downloads started from another site; the idle and session close; search as a load or a leak | `GET …/book/mine`, `…/book/copies/{copyId}/content`, `POST …/copies/{copyId}/search`, `POST …/copies/{copyId}/prints`, `GET …/copies/{copyId}/download` | The policy is checked on the server. A whole-file GET of one's copy (no range, or `bytes=0-`) that is not a page's own fetch (`Sec-Fetch-Dest: empty`, `Sec-Fetch-Mode` `cors`/`same-origin`, which is how PDF.js asks) is audited as `book.copy.fetched` and limited to 20 an hour per person (429); the viewer's reads are never limited. Forged fetch headers pass as the viewer (deterrence, I5). Downloads refuse a `Sec-Fetch-Site` other than `same-origin` (403 `CROSS_SITE`). Search: 2 to 100 characters, 100 hits, 2 s a scan, 60 a minute, at most 2 in flight per person (429 `BUSY`) and 8 per node (503 with `Retry-After`); its words are in the body, never logged | `MemberBookApiIT`, `BookSearchPrintIT`, `BookSearchTest`; matrix `p5-e03-book-viewer.yaml`; web `book-search-print.test.tsx` |
+| 3 | **Annotations** | Reading or changing another person's notes; sharing to someone who must not see the item; learning others' declarations from a share's answer or the recipients list; the quota; the copy with notes | `GET`/`POST …/book/annotations(/ops)`, `…/book/annotations/recipients`, `POST`/`GET …/copies/{copyId}/annotated(/status)` | Notes are their author's. A share names any reader of the meeting and says nothing about who is recused; a recipient who does not see the item is never shown the note. A member's recipients list holds members, alternates and the secretary. 5 MB of stored operations per member and meeting (422 `QUOTA`). The copy with notes is its owner's, under the download policy, purged after its hour | `AnnotationApiIT`, `AnnotationShareIT`, `AnnotationGuardIT`, `AnnotationExportIT`, `BookPurgeSweepIT`; matrix `p5-e04-annotations.yaml` |
+| 4 | **Voting** | Linking a secret ballot's choice to its voter (database, audit, events, logs, idempotency rows, timing, counts); voting twice or for another seat; a stale step-up; voting while recused or staying without a vote; an alternate under recusal; tampering with the pass rule; the circulations' sweep | `POST /api/v1/meetings/{meetingId}/items/{itemId}/votes`, `PUT`/`GET /api/v1/votes/{voteId}`, `POST …/votes/{voteId}/open`, `…/ballots`, `…/ballots/on-behalf`, `…/casting`, `…/close`, `…/cancel`, `POST …/meetings/{meetingId}/remind-voters`, `GET /api/v1/me/votes` | A secret choice is sealed under a per-vote key wrapped by the KEK and opened only at close; no running counts; no choice in any audit, event or log. One ballot per seat and per person, final once cast, under one lock order. Ballots and the casting vote need a fresh step-up. The electorate is computed on the server, recusals included. The pass rule is reviewed policy, copied into the vote at open | `SecretBallotIT`, `SecretBallotPrivacyIT`, `BallotSealTest`, `VoteIntegrityConcurrencyIT`, `VoteLockOrderIT`, `VoteStateMachineTest`, `VotesIT`, `CastingVoteIT`, `EligibilityTest`, `CircularVotesIT`, `CirculationSweepIT`, `VotingCrossTenantIT`, `VotingPolicyFuzz`; matrices `p5-e05-votes.yaml`, `p5-e05-circulations.yaml`, `p5-e05-declarations.yaml`, `p5-e05-type-voting.yaml` |
+| 5 | **The live stream** | Subscribing to a meeting one does not see; opening a stream from another site; content in a hint; holding streams open past the session; exhausting a node with streams or slow readers; forging hints | `GET /api/v1/live` (`?meeting=`); the `memo_live` channel | Topics are checked at open (404 before any byte). 403 for a `Sec-Fetch-Site` other than `same-origin`, 406 without `text/event-stream`. Hints carry ids only and grant nothing: the client refetches through the normal endpoints. A stream ends with its session on every node. Caps per node (503) and per person, 30 opens a minute (429), bounded queues, a write timeout | `LiveStreamIT`, `LiveMeetingTopicsIT`, `LiveSessionEndIT`, `LiveTwoNodesIT`, `LiveNotificationsIT`, `LiveHubTest`, `LiveQueueTest`, `LiveMessageCodecTest`, `PresenterIT`; matrices `p5-e07-live.yaml`, `p5-e07-presenter.yaml` |
+| 6 | **Signatures** | Signing what one cannot read; signing a document that changed after it was shown (`expectedHeadSha256`); tampering with a signed revision; another person's slot; the `software` provider under `prod`; the wrapped keys | `POST /api/v1/signatures/requests`, `…/{id}/sign`, `…/{id}/slots/{slotId}/signer`, `…/{id}/check`, `…/{id}/cancel`, `GET …/{id}(/document)`, `GET /api/v1/me/signatures`, `GET /api/v1/me/signing-certificate` | A signer must read the whole document, checked again at sign time (403 `CANNOT_READ`). The signer signs the head they saw (`SOURCE_CHANGED`), with a fresh step-up that no setting turns off. Signers are serialised per request. Tampering shows in the check and the fixity run. Keys are wrapped by the KEK, bound to tenant and credential. `software` does not start under `prod` | `PadesSigningIT`, `SignatureApplyIT`, `SignatureReadingIT`, `SignatureConcurrencyIT`, `OfflineValidationIT`, `SoftwareCredentialsIT`, `SigningProviderStartupTest`, `SignatureLeakIT`, `SignatureCrossTenantIT`, `SignatureRlsIT`; matrix `p5-e06-signatures.yaml` |
+| 7 | **Director mode** | Reaching more, or other, data in director mode than in the full app; setting someone else's mode; flooding the audit with mode changes | `GET`/`PUT /api/v1/me/director-mode`; the director pages' reads | The mode is a way of showing the same app: the server reads it nowhere it decides access. A person sets only their own mode, 30 changes a minute (429) | `DirectorModeIT`, `DirectorModeRuleTest`, `DirectorModeArchTest`, `DirectorModeRlsIT`, `PaperLeakIT` (DIRECTOR surface); matrix `p5-e08-director.yaml` |
+| 8 | **Review rooms** | Added when rooms (E09) merge into `phase5/close`, before this lane's PR. | | | |
+
+Also in scope, with lower priority:
+- Cross-tenant access through every Phase 5 identifier (`VotingCrossTenantIT`, `SignatureCrossTenantIT`, the `p5-*` matrices' other-tenant cells).
+- Object references between meetings: a `copyId`, `voteId` or `itemId` from another meeting.
+- Session revocation and step-up rotation racing each other (a revoked session must not survive on its new id).
+
+### Known and accepted (not findings unless the tester shows more)
+- **Print and download are deterrence plus audit**, not prevention (ADR-0080, E03 threat model I5). A member who may read a copy can capture it: screenshots, print to PDF, or ranges reassembled by a script. The name and code on every page and the audit trail remain.
+- **L2:** an officer who opens someone's copy receives that member's marked bytes, so a leak of them names the member. The runbook's step to list every opener of a leaked copy (`book.copy.opened`) is mandatory.
+- **L3:** the watermark is the last text block of each page, in a font subset of its own, so a script can cut it out. Drawing it interleaved and as outlines is for later (with drawing other scripts, Q1 (b)).
+- **L7:** plaintext papers and PDFBox scratch live on the node's disk while a run lasts. The runbook requires a dedicated, encrypted filesystem for the spool.
+- **An officer who steps up can save the unwatermarked book** (E02 threat model I7). Each fetch from its start is audited with who and "as" whom.
+- **Signatures are PAdES B-B with test certificates and no timestamp.** No CA and no TSA in Phase 5; they come later together.
+- **Voting:** a secret ballot cannot be recounted after close. Timing of vote and declaration changes is visible to recused members of the meeting (E07 I3). The informational findings I1–I4 of the voting part-two security review were settled there (`epic-05-voting-approvals/log/review-voting2.md`).
+
+### Not in this test
+- The CA and the timestamp service (deferred from Phase 5).
+- Mobile apps (Phase 6).
+- The owner's reader check of signed PDFs in Acrobat and Edge (E10 T6). It is not a security test.

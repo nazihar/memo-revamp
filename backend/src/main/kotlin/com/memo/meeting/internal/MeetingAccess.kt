@@ -10,10 +10,13 @@ import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumPolicies
 import com.memo.forum.ForumRef
 import com.memo.forum.ForumRole
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
+import com.memo.meeting.Rooms
 import org.springframework.stereotype.Component
 import org.springframework.transaction.support.TransactionSynchronization
 import org.springframework.transaction.support.TransactionSynchronizationManager
+import java.time.Clock
 import java.util.UUID
 
 /** How the actor relates to a meeting (design E03 §4); null: the meeting is invisible to them (404). */
@@ -44,6 +47,7 @@ class MeetingAccess(
     private val directory: ForumDirectory,
     private val clearances: Clearances,
     private val audience: AudienceStore,
+    private val clock: Clock,
 ) {
     fun managesAll(): Boolean = policy.allows(Permission.FORUMS_MANAGE)
 
@@ -89,18 +93,54 @@ class MeetingAccess(
         val user = actorOrNull() ?: return emptyMap()
         val visible = meetings.filter { cleared(it) }
         val rows = audience.rowsOf(visible.map { it.id }, user)
+        val now = clock.instant()
         return visible
             .mapNotNull { meeting ->
                 val sources = rows[meeting.id].orEmpty().map { it.source }.toSet()
                 when {
-                    officer(meeting.forumId) -> MeetingRelation.OFFICER
-                    meeting.status == MeetingStatus.DRAFT -> null
-                    AudienceSource.MEMBER in sources -> MeetingRelation.MEMBER
-                    AudienceSource.ALTERNATE in sources -> MeetingRelation.ALTERNATE
-                    AudienceSource.GUEST in sources -> MeetingRelation.GUEST
-                    AudienceSource.ATTENDEE in sources -> MeetingRelation.ATTENDEE
-                    readsAll() -> MeetingRelation.READER
-                    else -> null
+                    officer(meeting.forumId) -> {
+                        MeetingRelation.OFFICER
+                    }
+
+                    meeting.status == MeetingStatus.DRAFT -> {
+                        null
+                    }
+
+                    // A review room (E09 design §0): its invitees read it as members while it is open (review S3: until its closing
+                    // time, whether or not the close has run); nobody else, not forum.read.
+                    meeting.kind == MeetingKind.REVIEW -> {
+                        MeetingRelation.MEMBER.takeIf {
+                            Rooms.open(
+                                meeting.status,
+                                meeting.endsAt,
+                                now,
+                            ) && AudienceSource.INVITEE in sources
+                        }
+                    }
+
+                    AudienceSource.MEMBER in sources -> {
+                        MeetingRelation.MEMBER
+                    }
+
+                    AudienceSource.ALTERNATE in sources -> {
+                        MeetingRelation.ALTERNATE
+                    }
+
+                    AudienceSource.GUEST in sources -> {
+                        MeetingRelation.GUEST
+                    }
+
+                    AudienceSource.ATTENDEE in sources -> {
+                        MeetingRelation.ATTENDEE
+                    }
+
+                    readsAll() -> {
+                        MeetingRelation.READER
+                    }
+
+                    else -> {
+                        null
+                    }
                 }?.let { meeting.id to it }
             }.toMap()
     }

@@ -47,7 +47,7 @@ internal object BookWords {
         revision: Int,
         issued: LocalDate,
         code: String,
-    ) = "$name · $label · ${revision(revision)} · ${ISSUED.format(issued)} · Copy $code"
+    ) = listOf(name, label, revision(revision), ISSUED.format(issued), "Copy $code").filter { it.isNotEmpty() }.joinToString(" · ")
 
     /**
      * The cover line of a copy that follows an earlier one: "Changed since your previous version: items 3 and 9", then
@@ -71,6 +71,18 @@ internal object BookWords {
     /** "3", "3 and 9", "3, 5 and 9". */
     private fun words(numbers: List<String>): String =
         if (numbers.size == 1) numbers.single() else "${numbers.dropLast(1).joinToString(", ")} and ${numbers.last()}"
+
+    /**
+     * The cover's mode line of a review room (Phase 5 E09 design §2), on its clock: "Review room · Closes Thursday 24
+     * December 2026, 17:00 (Asia/Dhaka)".
+     */
+    fun reviewRoom(
+        closes: Instant,
+        zone: String,
+    ): String {
+        val id = runCatching { ZoneId.of(zone) }.getOrDefault(ZoneId.of("UTC"))
+        return "Review room · Closes ${DAY.format(closes.atZone(id))} (${id.id})"
+    }
 
     fun revision(revision: Int) = "Revision $revision"
 

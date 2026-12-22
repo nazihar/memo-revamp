@@ -366,3 +366,25 @@ describe('circulation notifications (Phase 5 E05 T7)', () => {
     expect(notificationText(arabic, 'CIRCULATION_WITHDRAWN', circulation)).toContain('سُحب التعميم')
   })
 })
+
+describe('the mail log names every mail (Phase 5 E05 and E09)', () => {
+  it('names the votes and the review rooms, never the raw key', () => {
+    const names = {
+      BALLOT_RECORDED_FOR_YOU: 'Vote recorded for you',
+      VOTE_TO_CAST: 'Vote to cast on a circulation',
+      VOTE_REMINDER: 'Vote reminder',
+      CIRCULATION_WITHDRAWN: 'Circulation withdrawn',
+      ROOM_OPENED: 'Review room opened',
+      ROOM_EXTENDED: 'Review room extended',
+      ROOM_WITHDRAWN: 'Review room withdrawn',
+      ROOM_REMINDER: 'Review room reminder',
+      ROOM_SIGNED_OFF: 'Sign-off in a review room',
+      ROOM_CLOSED: 'Review room closed',
+      ROOM_PAPERS_CHANGED: 'Review room papers changed',
+    }
+    for (const [template, name] of Object.entries(names)) {
+      expect(templateLabel(english, template)).toBe(name)
+      expect(templateLabel(arabic, template)).not.toBe(template)
+    }
+  })
+})

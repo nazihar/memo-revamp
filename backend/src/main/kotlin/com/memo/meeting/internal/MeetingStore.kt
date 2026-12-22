@@ -44,6 +44,8 @@ data class MeetingRow(
     val version: Long,
     /** A circulation's form (Phase 5 E05); null for a meeting. */
     val form: CirculationForm? = null,
+    /** When the row last changed (read only: every update sets it); a withdrawn room's time of withdrawal. */
+    val updatedAt: Instant? = null,
 ) {
     /** The meeting's date: the day it starts, in its zone (the roster and the paper deadline are on this day). */
     val date: LocalDate get() = startsAt.atZone(zone).toLocalDate()
@@ -122,8 +124,8 @@ class MeetingStore(
                     MEETING.STARTS_AT.ge(utc(from)),
                     MEETING.STARTS_AT.lt(utc(to)),
                     MEETING.STATUS.`in`(HELD.map { it.name }),
-                    // A circulation is no meeting attended (Phase 5 E05): analytics leave it out.
-                    MEETING.KIND.ne(MeetingKind.CIRCULATION.name),
+                    // A circulation (Phase 5 E05) or a room (E09) is no meeting attended: analytics leave it out.
+                    MEETING.KIND.`in`(MeetingKind.SITTING),
                 ).orderBy(MEETING.STARTS_AT, MEETING.ID)
                 .fetch { it.row() }
         }
@@ -246,7 +248,7 @@ class MeetingListStore(
         return tenantDsl
             .current()
             .selectFrom(MEETING)
-            .where(MEETING.FORUM_ID.eq(forumId), inAudience, window.condition())
+            .where(MEETING.FORUM_ID.eq(forumId), notRoom(), inAudience, window.condition())
             .orderBy(MEETING.STARTS_AT, MEETING.ID)
             .limit(window.limit)
             .fetch { it.row() }
@@ -264,7 +266,7 @@ class MeetingListStore(
             tenantDsl
                 .current()
                 .selectFrom(MEETING)
-                .where(MEETING.FORUM_ID.`in`(forumIds), MEETING.ENDS_AT.ge(utc(from)))
+                .where(MEETING.FORUM_ID.`in`(forumIds), notRoom(), MEETING.ENDS_AT.ge(utc(from)))
                 .orderBy(MEETING.STARTS_AT, MEETING.ID)
                 .limit(limit)
                 .fetch { it.row() }
@@ -286,6 +288,7 @@ class MeetingListStore(
                 MEETING_AUDIENCE.USER_ID.eq(userId),
                 MEETING_AUDIENCE.REMOVED_AT.isNull,
                 MEETING.STATUS.ne(MeetingStatus.DRAFT.name),
+                notRoom(),
                 MEETING.ENDS_AT.ge(utc(from)),
             ).orderBy(MEETING.STARTS_AT, MEETING.ID)
             .limit(limit)
@@ -312,6 +315,9 @@ class MeetingListStore(
             ).orderBy(MEETING.STARTS_AT, MEETING.ID)
             .fetch { it.into(MEETING).row() }
             .distinctBy { it.id }
+
+    /** Review rooms (Phase 5 E09) are not in the meeting lists: they have their own (`/me/review-rooms`, a committee's). */
+    private fun notRoom(): Condition = MEETING.KIND.ne(MeetingKind.REVIEW.name)
 
     private fun MeetingWindow.condition(): Condition =
         DSL.and(
@@ -350,4 +356,5 @@ internal fun MeetingRecord.row() =
         createdAt = createdAt.toInstant(),
         version = version ?: 0,
         form = form?.let(CirculationForm::valueOf),
+        updatedAt = updatedAt.toInstant(),
     )

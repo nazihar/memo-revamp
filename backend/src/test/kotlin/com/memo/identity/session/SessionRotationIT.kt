@@ -5,12 +5,14 @@ import com.memo.testsupport.OwnerJdbc
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.session.FindByIndexNameSessionRepository
 import org.springframework.session.Session
 import org.springframework.session.SessionRepository
 import org.springframework.session.jdbc.JdbcIndexedSessionRepository
 import java.sql.Connection
 import java.time.Instant
 import java.time.temporal.ChronoUnit
+import java.util.UUID
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
@@ -18,10 +20,15 @@ import java.util.concurrent.TimeUnit
  * A step-up moves the session to a new id; a request that loaded the session before, and saves it after (a poll, a long
  * request), must not move it back (identity/V6's trigger; PR #409 CI: the board book's poll beside its step-up signed the
  * officer out, and a holder of the old cookie would have had the stepped-up session). Spring Session's own update
- * writes the id the request loaded.
+ * writes the id the request loaded. And a revoke that read the session before a step-up still ends it (E10 C27):
+ * sessions are deleted by their primary id.
  */
 class SessionRotationIT : IntegrationTest() {
     @Autowired lateinit var jdbcSessions: JdbcIndexedSessionRepository
+
+    @Autowired lateinit var revocation: SessionRevocation
+
+    @Autowired lateinit var endings: SessionEndings
 
     // Its session class is package-private: the repository through the interface it implements.
     @Suppress("UNCHECKED_CAST")
@@ -89,6 +96,42 @@ class SessionRotationIT : IntegrationTest() {
         }
         assertThat(sessions.findById(new)).describedAs("the stepped-up id").isNotNull()
         assertThat(sessions.findById(old)).describedAs("the old id").isNull()
+    }
+
+    @Test
+    fun `a revoke that read the session before a step-up still ends it, on its new id`() {
+        val principal = "${UUID.randomUUID()}:${UUID.randomUUID()}"
+        val id = aSession(principal)
+        val read = endings.ofPrincipal(principal)
+        val new = stepUp(id)
+        endings.end(read)
+        assertThat(sessions.findById(new)).describedAs("the stepped-up session").isNull()
+        assertThat(endings.ofPrincipal(principal)).isEmpty()
+    }
+
+    @Test
+    fun `a handle listed before a step-up revokes the session, and the current session is kept by its old id too`() {
+        val principal = "${UUID.randomUUID()}:${UUID.randomUUID()}"
+        val listed = aSession(principal)
+        val current = aSession(principal)
+        val other = aSession(principal)
+        val listedNow = stepUp(listed)
+        val currentNow = stepUp(current)
+        assertThat(revocation.revoke(principal, SessionRevocation.handle(listed))).describedAs("the old handle").isTrue()
+        assertThat(sessions.findById(listedNow)).isNull()
+        // The request still holds the id it loaded; its session moved on meanwhile and is kept all the same.
+        assertThat(revocation.revokeAll(principal, keepSessionId = current)).isOne()
+        assertThat(sessions.findById(currentNow)).describedAs("the current session").isNotNull()
+        assertThat(sessions.findById(other)).isNull()
+        assertThat(revocation.revoke(principal, SessionRevocation.handle(other))).describedAs("gone already").isFalse()
+    }
+
+    private fun aSession(principal: String): String {
+        val session = sessions.createSession()
+        session.setAttribute(SessionStore.PRINCIPAL, "{}")
+        session.setAttribute(FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME, principal)
+        sessions.save(session)
+        return session.id
     }
 
     private fun aSession(): String {

@@ -170,7 +170,7 @@ open class MeetingAudience(
     val meeting: MeetingPath by lazy { MeetingPath(this, MEETING_AUDIENCE__MEETING_AUDIENCE_TENANT_ID_MEETING_ID_FKEY, null) }
     override fun getChecks(): List<Check<MeetingAudienceRecord>> = listOf(
         Internal.createCheck(this, DSL.name("meeting_audience_alternate_check"), "((((source = 'ALTERNATE'::text) = (for_member_id IS NOT NULL)) AND ((source = 'ALTERNATE'::text) = (for_user_id IS NOT NULL))))", true),
-        Internal.createCheck(this, DSL.name("meeting_audience_source_check"), "((source = ANY (ARRAY['MEMBER'::text, 'GUEST'::text, 'ATTENDEE'::text, 'ALTERNATE'::text])))", true)
+        Internal.createCheck(this, DSL.name("meeting_audience_source_check"), "((source = ANY (ARRAY['MEMBER'::text, 'GUEST'::text, 'ATTENDEE'::text, 'ALTERNATE'::text, 'INVITEE'::text])))", true)
     )
     override fun `as`(alias: String): MeetingAudience = MeetingAudience(DSL.name(alias), this)
     override fun `as`(alias: Name): MeetingAudience = MeetingAudience(alias, this)

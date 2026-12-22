@@ -68,6 +68,14 @@ import java.util.UUID
  *   (never an item, a motion or a paper)
  * - CIRCULATION_WITHDRAWN: name, organisation, committee, circulation, link (never its title or the reason)
  * - SIGNATURE_REQUESTED: name, organisation, committee, date (the meeting's), link (to a signer; never a title, Phase 5 E06)
+ * - ROOM_OPENED, ROOM_EXTENDED, ROOM_REMINDER: name, organisation, committee, room (its number), closes (on its clock),
+ *   link (to an invitee; never a title, a matter or a paper, Phase 5 E09)
+ * - ROOM_WITHDRAWN: name, organisation, committee, room, link (never its title or the reason)
+ * - ROOM_SIGNED_OFF: name, organisation, committee, room, person (who signed off), link (to a secretary; never the matter,
+ *   the choice or the comment)
+ * - ROOM_CLOSED: name, organisation, committee, room, approve, comment, decline, pending (counts), link (to a secretary)
+ * - ROOM_PAPERS_CHANGED: name, organisation, committee, room, closes, link (a reader's copy of a review room's papers
+ *   after they changed; never a title, a matter or a paper)
  */
 enum class MailTemplate {
     INVITATION,
@@ -140,6 +148,13 @@ enum class MailTemplate {
     VOTE_REMINDER,
     CIRCULATION_WITHDRAWN,
     SIGNATURE_REQUESTED,
+    ROOM_OPENED,
+    ROOM_EXTENDED,
+    ROOM_WITHDRAWN,
+    ROOM_REMINDER,
+    ROOM_SIGNED_OFF,
+    ROOM_CLOSED,
+    ROOM_PAPERS_CHANGED,
 }
 
 /** One email for [Mail.enqueueAll]: as [Mail.enqueue]'s arguments. */

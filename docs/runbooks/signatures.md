@@ -15,7 +15,7 @@ memo signs the approved minutes' record and certified resolution extracts with *
 
 To switch on a dev or demo install:
 1. Set `MEMO_SIGNING_PROVIDER=software` next to `MEMO_DEMO_SEED=true` (and a non-`prod` profile, for example `dev-vm`). `pnpm dev` already sets it locally.
-2. **Make sure ClamAV runs.** Signing needs the malware scanner for now: the signed revision is stored through the upload pipeline, which scans it. Without clamd the store is refused (`SCAN_UNAVAILABLE`), the slot stays **Signing…** through its retries, then fails `STORAGE`. The dev VM (Compose profile `antivirus`) and on-prem installs run ClamAV; **`pnpm dev --core` does not, so it cannot sign** (run `pnpm dev` without `--core`, or start the backend with `MEMO_CLAMAV_HOST`/`MEMO_CLAMAV_PORT` pointing at a running clamd). A later change lets the job store its own output without the scan.
+2. ClamAV is not needed for signing (since E10 T3, C12): the signing job stores the signed revision through the generated-files path, without the scan, as the book jobs do. The bytes are the scanned record plus our own signature. `pnpm dev --core` can sign.
 3. Restart the backend. At start the demo seeder gives the demo signers certificates and signs the demo documents (below). Check `GET /api/v1/signatures/status`: `enabled: true`, `provider: TEST`, two anchors.
 
 ## The test PKI and the demo signers
@@ -58,7 +58,7 @@ The signer chooses **Sign the minutes** (or **Sign** on an extract), reads what 
 
 | Code | Cause | What to do |
 |---|---|---|
-| `STORAGE` | Storing the signed revision failed three times: object storage down, **ClamAV not running** (`SCAN_UNAVAILABLE`), or the document moved on during the upload | Bring SeaweedFS and clamd back (operator console, Status), then **Try again** |
+| `STORAGE` | Storing the signed revision failed three times: object storage down, or the document moved on during the store | Bring SeaweedFS back (operator console, Status), then **Try again** |
 | `SOURCE_CHANGED` | The stored document no longer has the SHA-256 the request recorded | Treat as an integrity incident: run the fixity check (below) and look at storage |
 | `PDFA_BROKEN` | The signed revision would not be PDF/A-2u (only checked when the source passed) | Report it with the request id; do not retry repeatedly |
 | `SIGNING_ERROR` | DSS did not judge the new signature valid, or the credential changed meanwhile | Restart (the demo seeder re-issues if a certificate is the cause) and **Try again**; report it if it repeats |

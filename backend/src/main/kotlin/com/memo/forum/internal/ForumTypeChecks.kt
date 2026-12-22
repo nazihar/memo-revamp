@@ -14,6 +14,7 @@ import com.memo.forum.QuorumBasis
 import com.memo.forum.QuorumRule
 import com.memo.forum.QuorumThreshold
 import com.memo.forum.ResolutionFormats
+import com.memo.forum.RoomChecks
 import com.memo.forum.SigningPolicy
 import com.memo.forum.StandingKind
 import com.memo.forum.ThresholdKind
@@ -64,7 +65,8 @@ class ForumTypeChecks(
             outcomeProblems(settings) + termProblems(settings) + submissionProblems(settings) +
             AgendaChecks.problems(settings.agenda) + agendaSize(settings) + meetingProblems(settings) +
             MinutesChecks.problems(settings.minutes, json) + ActionsChecks.problems(settings.actions) + definitionProblems(settings) +
-            VotingChecks.problems(settings.voting) + BookChecks.problems(settings.book, security.int(SecurityLimit.IDLE_MINUTES))
+            VotingChecks.problems(settings.voting) + BookChecks.problems(settings.book, security.int(SecurityLimit.IDLE_MINUTES)) +
+            RoomChecks.problems(settings.rooms)
     }
 
     /**

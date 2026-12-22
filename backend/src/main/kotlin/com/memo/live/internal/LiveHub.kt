@@ -48,7 +48,11 @@ internal class LiveHub(
             .plus(ASYNC_MARGIN)
             .toMillis()
 
-    val size: Int get() = registry.size
+    /**
+     * The places held on this node: a stream holds one from its open until its writer has ended. Counted, not the registry's
+     * size, which drops a moment before the place is given back (`LiveHubTest` reopened in that moment and got 503).
+     */
+    val size: Int get() = count.get()
 
     /** The streams open on this node now. */
     val streams: Collection<LiveStream> get() = registry.all()
@@ -218,7 +222,7 @@ internal class LiveHub(
             while (running) {
                 Thread.sleep(WATCH_EVERY.toMillis())
                 val now = System.nanoTime()
-                registry.all().filter { it.writingSince != 0L && now - it.writingSince > timeout }.forEach { stream ->
+                registry.all().filter { it.blocked(now, timeout) }.forEach { stream ->
                     stream.abandon()
                     finished(stream, BLOCKED)
                 }

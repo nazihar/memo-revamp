@@ -5,9 +5,9 @@ import com.memo.common.context.ActorContext
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantId
 import com.memo.common.tenant.TenantTransactions
-import com.memo.files.FileUploads
 import com.memo.files.FileVersionInfo
 import com.memo.files.Files
+import com.memo.files.GeneratedFiles
 import com.memo.identity.UserSummaries
 import com.memo.memo.RecordPdfaCheck
 import com.memo.signature.DocumentSigned
@@ -69,7 +69,8 @@ data class SignedOutput(
  *     its own);
  *  4. checks the head's bytes are a prefix of the output (`SIGNING_ERROR`), veraPDF 2u (`PDFA_BROKEN`), and DSS's verdict
  *     on the new signature (`SIGNING_ERROR` unless valid), and hashes the output;
- *  5. stores the output as the request's `signature.signed-pdf` file (a new version per revision; `STORAGE`);
+ *  5. stores the output as the request's `signature.signed-pdf` file (a new version per revision; `STORAGE`), through
+ *     the generated-files path without the malware scan: the output is the scanned record plus our own signature (E10 C12);
  *  6. in one transaction ([SignatureCompletion.signed]): the stored version's SHA-256 must be the output's (`STORAGE`
  *     otherwise), then the slot SIGNED, the head moved on, the check kept, audited; the request COMPLETE on its last slot.
  *
@@ -87,7 +88,7 @@ class SignatureApplier(
     private val signer: PadesSigner,
     private val validation: SignatureValidation,
     private val pdfa: RecordPdfaCheck,
-    private val uploads: FileUploads,
+    private val generated: GeneratedFiles,
     private val files: Files,
     private val locks: SigningLocks,
     private val users: UserSummaries,
@@ -205,7 +206,10 @@ class SignatureApplier(
         return HexFormat.of().formatHex(digest.digest())
     }
 
-    /** Revision 1 is a new file of the request; later revisions are new versions of it. As the signing job. */
+    /**
+     * Revision 1 is a new file of the request; later revisions are new versions of it. As the signing job, through
+     * [GeneratedFiles] (no scan: ADR-0029 amendment of ADR-0075, E10 C12).
+     */
     private fun store(
         job: ApplyJob,
         out: Path,
@@ -215,10 +219,10 @@ class SignatureApplier(
         return try {
             ActorContext.asSystem(SignedPdfPurpose.JOB) {
                 if (job.row.headRevision == 0) {
-                    uploads.uploadFile(SignedPdfPurpose.KEY, job.row.id.toString(), FILE_NAME, out, key)
+                    generated.store(SignedPdfPurpose.KEY, job.row.id.toString(), FILE_NAME, out, null, key)
                 } else {
                     val file = checkNotNull(transactions.readInTenant(tenant) { files.info(job.row.headFileId) }) { "signed file missing" }
-                    uploads.uploadVersionFile(file.id, file.version, FILE_NAME, out, key)
+                    generated.storeVersion(file.id, file.version, FILE_NAME, out, null, key)
                 }
             }
         } catch (

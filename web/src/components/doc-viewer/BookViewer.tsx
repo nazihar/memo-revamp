@@ -185,6 +185,29 @@ export function BookViewer(props: BookViewerProps) {
   }, [])
   const copy = view.state === 'reading' ? view.copy : undefined
   const reading = Boolean(copy)
+  // Opened while the copy still loads (`?copy=mine`), the dialog has no pages to focus first (E10 C26): the focus goes
+  // to them once they are there, if it is still on the body or on the dialog itself; not when the reader has moved it
+  // to a control meanwhile, nor when it is outside the viewer. Two frames on, after the dialog's focus manager has
+  // taken the focus back to itself (as `Annotate`'s focusBack waits).
+  const pagesFocused = useRef(false)
+  useEffect(() => {
+    if (!scroller) {
+      pagesFocused.current = false
+      return
+    }
+    if (pagesFocused.current) return
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        pagesFocused.current = true
+        const active = document.activeElement
+        const popup = scroller.closest('[role="dialog"]')
+        if (!active || active === document.body || (popup !== null && active === popup)) scroller.focus()
+      })
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+    }
+  }, [scroller])
   const [zoom, setZoom] = useState<Zoom>('fit')
   const [fit, setFit] = useState(1)
   const [shownAt, setShownAt] = useState<{ page: number; pages: number }>()
@@ -525,6 +548,8 @@ export function BookViewer(props: BookViewerProps) {
       <span className="sr-only">{intl.formatMessage(dvPage.page, shownAt)}</span>
     </span>
   ) : null
+  // Below 1,536 px the panels' toggles show their icons only (the name stays for assistive technology), so the title
+  // and the versions menu keep their room beside the follow chip (E10 T4: at 1,280 px they ran under it).
   const panelButton = (which: BookPanelName, icon: ReactNode, label: string, iconOnly = false) => (
     <Button
       variant="ghost"
@@ -538,7 +563,7 @@ export function BookViewer(props: BookViewerProps) {
       }}
     >
       {icon}
-      {iconOnly ? null : label}
+      {iconOnly ? null : <span className="max-2xl:sr-only">{label}</span>}
     </Button>
   )
   const desktopEnd = copy ? (

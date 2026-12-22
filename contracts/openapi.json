@@ -6864,6 +6864,30 @@
         },
         "type" : "object"
       },
+      "FileRenditionView" : {
+        "properties" : {
+          "error" : {
+            "type" : [ "string", "null" ]
+          },
+          "kind" : {
+            "enum" : [ "PDF", "TEXT" ],
+            "type" : "string"
+          },
+          "pages" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "state" : {
+            "enum" : [ "PENDING", "DONE", "FAILED", "NOT_POSSIBLE" ],
+            "type" : "string"
+          },
+          "truncated" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "kind", "state", "truncated" ],
+        "type" : "object"
+      },
       "FileRowTotals" : {
         "properties" : {
           "ambiguous" : {
@@ -7250,6 +7274,53 @@
         },
         "type" : "object"
       },
+      "ForumRoomResponse" : {
+        "properties" : {
+          "closesAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "invitees" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "label" : {
+            "type" : [ "string", "null" ]
+          },
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "signedOff" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "state" : {
+            "enum" : [ "DRAFT", "OPEN", "CLOSED", "WITHDRAWN" ],
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "closesAt", "meetingId", "state", "timeZone" ],
+        "type" : "object"
+      },
+      "ForumRoomsResponse" : {
+        "properties" : {
+          "rooms" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ForumRoomResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "rooms" ],
+        "type" : "object"
+      },
       "ForumTypeImpactView" : {
         "properties" : {
           "committees" : {
@@ -7377,6 +7448,9 @@
               "type" : "null"
             } ]
           },
+          "rooms" : {
+            "$ref" : "#/components/schemas/RoomPolicy"
+          },
           "submissionPolicy" : {
             "$ref" : "#/components/schemas/SubmissionPolicy"
           },
@@ -7475,6 +7549,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "rooms" : {
+            "$ref" : "#/components/schemas/RoomPolicy"
+          },
           "state" : {
             "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "RETIRED" ],
             "type" : "string"
@@ -7500,7 +7577,7 @@
             "$ref" : "#/components/schemas/VotingPolicy"
           }
         },
-        "required" : [ "actions", "agenda", "book", "createdAt", "meetings", "memberAttributes", "minutes", "name", "number", "outcomes", "quorum", "revision", "state", "submissionPolicy", "termPolicy", "voting" ],
+        "required" : [ "actions", "agenda", "book", "createdAt", "meetings", "memberAttributes", "minutes", "name", "number", "outcomes", "quorum", "revision", "rooms", "state", "submissionPolicy", "termPolicy", "voting" ],
         "type" : "object"
       },
       "FoundInView" : {
@@ -9874,7 +9951,7 @@
             "type" : [ "string", "null" ]
           },
           "kind" : {
-            "enum" : [ "ORDINARY", "SPECIAL", "CIRCULATION" ],
+            "enum" : [ "ORDINARY", "SPECIAL", "CIRCULATION", "REVIEW" ],
             "type" : "string"
           },
           "location" : {
@@ -10025,6 +10102,10 @@
             "format" : "uuid",
             "type" : [ "string", "null" ]
           },
+          "closesAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "deadline" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]
@@ -10044,7 +10125,7 @@
             "type" : [ "string", "null" ]
           },
           "kind" : {
-            "enum" : [ "ORDINARY", "SPECIAL", "CIRCULATION" ],
+            "enum" : [ "ORDINARY", "SPECIAL", "CIRCULATION", "REVIEW" ],
             "type" : "string"
           },
           "location" : {
@@ -10118,7 +10199,7 @@
             "type" : [ "string", "null" ]
           },
           "kind" : {
-            "enum" : [ "ORDINARY", "SPECIAL", "CIRCULATION" ],
+            "enum" : [ "ORDINARY", "SPECIAL", "CIRCULATION", "REVIEW" ],
             "type" : "string"
           },
           "label" : {
@@ -10248,7 +10329,7 @@
             "type" : [ "string", "null" ]
           },
           "kind" : {
-            "enum" : [ "ORDINARY", "SPECIAL", "CIRCULATION" ],
+            "enum" : [ "ORDINARY", "SPECIAL", "CIRCULATION", "REVIEW" ],
             "type" : "string"
           },
           "label" : {
@@ -13259,6 +13340,48 @@
         "required" : [ "key", "scopeUnitIds", "tenantWide" ],
         "type" : "object"
       },
+      "MyRoomResponse" : {
+        "properties" : {
+          "closesAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "committee" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : [ "string", "null" ]
+          },
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pending" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "closesAt", "committee", "meetingId", "pending", "timeZone" ],
+        "type" : "object"
+      },
+      "MyRoomsResponse" : {
+        "properties" : {
+          "rooms" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MyRoomResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "rooms" ],
+        "type" : "object"
+      },
       "MyRsvpRequest" : {
         "properties" : {
           "alternateAttends" : {
@@ -13384,6 +13507,27 @@
           }
         },
         "required" : [ "current", "id", "lastActiveAt" ],
+        "type" : "object"
+      },
+      "MySignOffResponse" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "choice" : {
+            "enum" : [ "APPROVE", "COMMENT", "DECLINE" ],
+            "type" : "string"
+          },
+          "comment" : {
+            "type" : [ "string", "null" ]
+          },
+          "revision" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "at", "choice", "revision" ],
         "type" : "object"
       },
       "MySignatureItem" : {
@@ -16425,6 +16569,20 @@
         },
         "type" : "object"
       },
+      "RemindReviewersResponse" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "reminded" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "at", "reminded" ],
+        "type" : "object"
+      },
       "RemindVotersResponse" : {
         "properties" : {
           "at" : {
@@ -17384,6 +17542,210 @@
         "required" : [ "name", "permissions" ],
         "type" : "object"
       },
+      "RoomCountsResponse" : {
+        "properties" : {
+          "approve" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "comment" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "decline" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pending" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "approve", "comment", "decline", "pending" ],
+        "type" : "object"
+      },
+      "RoomInviteeResponse" : {
+        "properties" : {
+          "addedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "member" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "removedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "addedAt", "member", "name", "userId" ],
+        "type" : "object"
+      },
+      "RoomInviteesRequest" : {
+        "properties" : {
+          "userIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "RoomInviteesResponse" : {
+        "properties" : {
+          "invitees" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RoomInviteeResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "invitees" ],
+        "type" : "object"
+      },
+      "RoomMatterResponse" : {
+        "properties" : {
+          "access" : {
+            "enum" : [ "FULL", "TITLE", "HIDDEN", "RECUSED" ],
+            "type" : "string"
+          },
+          "changedInRevision" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "mayReview" : {
+            "type" : "boolean"
+          },
+          "mine" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MySignOffResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "number" : {
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "access", "itemId", "mayReview" ],
+        "type" : "object"
+      },
+      "RoomPolicy" : {
+        "properties" : {
+          "maxDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reminderHours" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "stepUpToSignOff" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "maxDays", "reminderHours", "stepUpToSignOff" ],
+        "type" : "object"
+      },
+      "RoomSummaryResponse" : {
+        "properties" : {
+          "canSeeSignOffs" : {
+            "type" : "boolean"
+          },
+          "closesAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "committee" : {
+            "type" : "string"
+          },
+          "counts" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/RoomCountsResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "endedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "forumId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RoomMatterResponse"
+            },
+            "type" : "array"
+          },
+          "label" : {
+            "type" : [ "string", "null" ]
+          },
+          "mayManage" : {
+            "type" : "boolean"
+          },
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "mySignOff" : {
+            "type" : "boolean"
+          },
+          "opensAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "policy" : {
+            "$ref" : "#/components/schemas/RoomPolicy"
+          },
+          "reminded" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/RemindReviewersResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "state" : {
+            "enum" : [ "DRAFT", "OPEN", "CLOSED", "WITHDRAWN" ],
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "canSeeSignOffs", "closesAt", "committee", "forumId", "items", "mayManage", "meetingId", "mySignOff", "policy", "state", "timeZone" ],
+        "type" : "object"
+      },
+      "RoomTimeRequest" : {
+        "properties" : {
+          "closesAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "RouteEntry" : {
         "properties" : {
           "group" : {
@@ -18153,6 +18515,47 @@
           }
         },
         "required" : [ "canRevoke", "grantedAt", "grantedBy", "id", "person", "reason" ],
+        "type" : "object"
+      },
+      "SignOffRequest" : {
+        "properties" : {
+          "choice" : {
+            "enum" : [ "APPROVE", "COMMENT", "DECLINE" ],
+            "type" : "string"
+          },
+          "comment" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "SignOffResponse" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "choice" : {
+            "enum" : [ "APPROVE", "COMMENT", "DECLINE" ],
+            "type" : "string"
+          },
+          "comment" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "revision" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "at", "choice", "id", "itemId", "revision" ],
         "type" : "object"
       },
       "SignSlotRequest" : {
@@ -19692,6 +20095,96 @@
         "required" : [ "askForUpdates", "askedToday", "export", "raise" ],
         "type" : "object"
       },
+      "TrackerEntryResponse" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "choice" : {
+            "enum" : [ "APPROVE", "COMMENT", "DECLINE" ],
+            "type" : "string"
+          },
+          "comment" : {
+            "type" : [ "string", "null" ]
+          },
+          "revision" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "at", "choice", "revision" ],
+        "type" : "object"
+      },
+      "TrackerMatterResponse" : {
+        "properties" : {
+          "changedInRevision" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "number" : {
+            "type" : [ "string", "null" ]
+          },
+          "rows" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TrackerRowResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "itemId", "rows" ],
+        "type" : "object"
+      },
+      "TrackerResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TrackerMatterResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "TrackerRowResponse" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "comment" : {
+            "type" : [ "string", "null" ]
+          },
+          "history" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TrackerEntryResponse"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "revision" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "state" : {
+            "enum" : [ "PENDING", "APPROVE", "COMMENT", "DECLINE", "RECUSED", "REMOVED" ],
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "history", "name", "state", "userId" ],
+        "type" : "object"
+      },
       "TriageRequest" : {
         "properties" : {
           "reason" : {
@@ -19896,7 +20389,7 @@
           },
           "renditions" : {
             "items" : {
-              "$ref" : "#/components/schemas/RenditionView"
+              "$ref" : "#/components/schemas/FileRenditionView"
             },
             "type" : "array"
           }
@@ -29001,6 +29494,46 @@
         "tags" : [ "minutes" ]
       }
     },
+    "/api/v1/forums/{forumId}/review-rooms" : {
+      "get" : {
+        "operationId" : "listForumReviewRooms",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "forumId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "state",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "DRAFT", "OPEN", "CLOSED", "WITHDRAWN" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ForumRoomsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A committee's review rooms, newest first: all for its officers, the open ones I am invited to otherwise",
+        "tags" : [ "room" ]
+      }
+    },
     "/api/v1/forums/{forumId}/submissions" : {
       "get" : {
         "operationId" : "listForumSubmissions",
@@ -30260,6 +30793,25 @@
         },
         "summary" : "New recovery codes",
         "tags" : [ "me" ]
+      }
+    },
+    "/api/v1/me/review-rooms" : {
+      "get" : {
+        "operationId" : "listMyReviewRooms",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyRoomsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The open review rooms I am invited to, by closing time",
+        "tags" : [ "room" ]
       }
     },
     "/api/v1/me/sessions" : {
@@ -32519,7 +33071,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "A reader's watermarked copy (supports Range): its owner's own, current or earlier, while its book is within their view now (E03); for an officer (E02) also someone's, when recused from no item and the book is within what both its owner and the caller see now; opened audited once per session",
+        "summary" : "A reader's watermarked copy (supports Range): its owner's own, current or earlier, while its book is within their view now (E03); for an officer (E02) also someone's, when recused from no item and the book is within what both its owner and the caller see now; opened audited once per session. A whole fetch that is not a page's own read (no Range, and Sec-Fetch-Dest other than empty) is audited as book.copy.fetched, 20 an hour per person (429)",
         "tags" : [ "book" ]
       }
     },
@@ -32647,7 +33199,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Searches one's own copy, current or earlier while served (E03): at most 100 hits with their pages; the words in the body, never logged; 422 QUERY_LENGTH outside 2 to 100 characters; 404 for anyone else's copy; 60 a minute per person",
+        "summary" : "Searches one's own copy, current or earlier while served (E03): at most 100 hits with their pages; the words in the body, never logged; 422 QUERY_LENGTH outside 2 to 100 characters; 404 for anyone else's copy; 60 a minute per person; 429 BUSY with 2 of the person's searches running, 503 BUSY when the server runs 8",
         "tags" : [ "book" ]
       }
     },
@@ -32795,6 +33347,41 @@
           }
         },
         "summary" : "Send a circulation out: its papers published and numbered, its members asked to declare their interests",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/close-room" : {
+      "post" : {
+        "operationId" : "closeReviewRoom",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeetingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Close an open review room now: sign-offs freeze and invitees stop reading it",
         "tags" : [ "meeting" ]
       }
     },
@@ -33142,6 +33729,51 @@
         "tags" : [ "meeting" ]
       }
     },
+    "/api/v1/meetings/{meetingId}/extend-room" : {
+      "post" : {
+        "operationId" : "extendReviewRoom",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RoomTimeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeetingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Close an open review room later, within the committee type's longest stay",
+        "tags" : [ "meeting" ]
+      }
+    },
     "/api/v1/meetings/{meetingId}/guests" : {
       "post" : {
         "operationId" : "addMeetingGuest",
@@ -33285,6 +33917,106 @@
           }
         },
         "summary" : "Send the current invitation again (secretaries)",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/invitees" : {
+      "get" : {
+        "operationId" : "listRoomInvitees",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoomInviteesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A review room's invitees, removed ones too (its officers)",
+        "tags" : [ "meeting" ]
+      },
+      "post" : {
+        "operationId" : "addRoomInvitees",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RoomInviteesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoomInviteesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Invite people to a review room while it is a draft or open",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/invitees/{userId}" : {
+      "delete" : {
+        "operationId" : "removeRoomInvitee",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoomInviteesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Take an invitee off a review room: their access ends at once",
         "tags" : [ "meeting" ]
       }
     },
@@ -33529,6 +34261,59 @@
         },
         "summary" : "Save the notes on an item as a new version (secretaries not recused)",
         "tags" : [ "minutes" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/items/{itemId}/sign-offs" : {
+      "post" : {
+        "operationId" : "signOffRoomMatter",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SignOffRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignOffResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Approve, comment on or decline a matter of an open review room (an invitee who sees it in full)",
+        "tags" : [ "room" ]
       }
     },
     "/api/v1/meetings/{meetingId}/items/{itemId}/votes" : {
@@ -34595,6 +35380,50 @@
         "tags" : [ "minutes" ]
       }
     },
+    "/api/v1/meetings/{meetingId}/open-room" : {
+      "post" : {
+        "operationId" : "openReviewRoom",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RoomTimeRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeetingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Open a review room: its papers published to its invitees and numbered, until it closes",
+        "tags" : [ "meeting" ]
+      }
+    },
     "/api/v1/meetings/{meetingId}/papers/{paperId}/content" : {
       "get" : {
         "operationId" : "getMeetingPaperContent",
@@ -34833,6 +35662,34 @@
         "tags" : [ "meeting" ]
       }
     },
+    "/api/v1/meetings/{meetingId}/remind-reviewers" : {
+      "post" : {
+        "operationId" : "remindRoomReviewers",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RemindReviewersResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Remind the invitees of an open review room who have a matter pending (its secretaries, once an hour)",
+        "tags" : [ "room" ]
+      }
+    },
     "/api/v1/meetings/{meetingId}/remind-voters" : {
       "post" : {
         "operationId" : "remindVoters",
@@ -34911,6 +35768,62 @@
         },
         "summary" : "Move a meeting to other times (a reason once scheduled)",
         "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/room" : {
+      "get" : {
+        "operationId" : "getReviewRoom",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoomSummaryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A review room's summary: its matters, what the caller may review and their own sign-offs",
+        "tags" : [ "room" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/room/sign-offs" : {
+      "get" : {
+        "operationId" : "getReviewRoomTracker",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrackerResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Every invitee's sign-off on each matter of a review room (its officers)",
+        "tags" : [ "room" ]
       }
     },
     "/api/v1/meetings/{meetingId}/rsvp/mine" : {
@@ -35302,7 +36215,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Withdraw a circulation, with a reason: its votes are cancelled and its submissions go back to the tray",
+        "summary" : "Withdraw a circulation or a review room, with a reason: its votes are cancelled and its submissions go back to the tray",
         "tags" : [ "meeting" ]
       }
     },

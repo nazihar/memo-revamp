@@ -37,6 +37,8 @@ data class ForumTypePolicy(
     val voting: VotingPolicy = VotingPolicy(),
     /** What members may do with their board book copy, and the viewer's idle limit (Phase 5 E03): the meeting's pinned version's. */
     val book: BookPolicy = BookPolicy(),
+    /** Review rooms (Phase 5 E09): the longest stay, the deadline reminder and step-up to sign off. */
+    val rooms: RoomPolicy = RoomPolicy(),
     /** How long the meeting records of the type are kept (ADR-0056): the minutes' record is locked that long (E06 T7). */
     val retention: ForumRetention? = null,
 )
@@ -121,6 +123,7 @@ class ForumPolicies(
             actions = settings.actions,
             voting = settings.voting,
             book = settings.book,
+            rooms = settings.rooms,
             retention = settings.retention,
         )
 }

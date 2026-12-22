@@ -4,10 +4,13 @@ import com.memo.common.authz.Clearances
 import com.memo.common.authz.Policy
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumRole
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.PaperViewer
+import com.memo.meeting.Rooms
 import com.memo.org.OrgDirectory
 import org.springframework.stereotype.Component
+import java.time.Clock
 import java.time.LocalDate
 import java.util.UUID
 
@@ -24,6 +27,7 @@ class PaperViewers(
     private val audience: AudienceStore,
     private val directory: ForumDirectory,
     private val org: OrgDirectory,
+    private val clock: Clock,
 ) {
     /** The actor on [meeting]; null when nobody is signed in. */
     fun actor(meeting: MeetingRow): PaperViewer? = actors(listOf(meeting))[meeting.id]
@@ -86,18 +90,38 @@ class PaperViewers(
         reader: Boolean,
         rows: List<AudienceRow>,
     ): PaperViewer {
+        val cleared =
+            access
+                .levels()
+                .filter { it.rank <= rank }
+                .map { it.id }
+                .toSet()
+        if (meeting.kind == MeetingKind.REVIEW) {
+            // A review room (E09 design §2): an invitee reads as a member (never members-only), and only while it is open. Not
+            // in its audience otherwise, so a draft's or a closed room's readers are its officers only (BookSources.readers:
+            // no book or copy is planned for an invitee then, and their copies are no longer served, ADR-0083). Open ends at its
+            // closing time, whether or not the close has run (review S3).
+            val open = Rooms.open(meeting.status, meeting.endsAt, clock.instant())
+            return PaperViewer(
+                userId = userId,
+                officer = officer,
+                cleared = cleared,
+                member = open && rows.any { it.source == AudienceSource.INVITEE },
+                membersOnly = false,
+                guest = false,
+                attendee = false,
+                reader = false,
+                open = open,
+                guestsRead = false,
+            )
+        }
         val today = org.today()
         // An alternate standing in reads what the member reads (design E05 §1.5): their row carries the member's seat.
         val members = rows.filter { it.source in SEATED && inOffice(it.until, today) }
         return PaperViewer(
             userId = userId,
             officer = officer,
-            cleared =
-                access
-                    .levels()
-                    .filter { it.rank <= rank }
-                    .map { it.id }
-                    .toSet(),
+            cleared = cleared,
             member = members.isNotEmpty(),
             membersOnly = members.any { it.membersOnly },
             guest = rows.any { it.source == AudienceSource.GUEST },

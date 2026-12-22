@@ -1,0 +1,48 @@
+# Phase 5 E09 T2–T5: review rooms (design E09 §3, §3.1; ADR-0083). A room is created through the meetings endpoint with
+# `kind` REVIEW (p4-e03-meetings.yaml has the endpoint; its creation is RoomKindIT's) and withdrawn through E05's withdraw
+# (p5-e05-circulations.yaml). Meeting and committee ids are random here, so every subject allowed through is answered 404
+# before the officer or invitee check. Who may open, extend, close, invite and remind on a real room (the secretary; a
+# member, the chair and an invitee refused), who reads it and who signs off (an invitee who sees the matter in full) are
+# RoomKindIT, RoomLifecycleIT, SignOffIT and RoomNoticesIT, another tenant too. Others' sign-offs (the tracker, the
+# room's counts, the committee list's signedOff) are the committee's secretaries' and chair's only (the owner's decision
+# of 2026-12-22, review S9): `forums.manage` alone runs a room but gets 403 SECRETARIES_AND_CHAIR on the tracker
+# (RoomSignOffReadersIT); an invitee gets 404.
+epic: P5-E09
+endpoints:
+  - endpoint: "POST /api/v1/meetings/{meetingId}/open-room"
+    rule: signedIn
+    body: { closesAt: "2027-01-10T17:00:00" }
+    headers: { If-Match: "\"0\"" }
+  - endpoint: "POST /api/v1/meetings/{meetingId}/extend-room"
+    rule: signedIn
+    body: { closesAt: "2027-01-12T17:00:00" }
+    headers: { If-Match: "\"0\"" }
+  - endpoint: "POST /api/v1/meetings/{meetingId}/close-room"
+    rule: signedIn
+    headers: { If-Match: "\"0\"" }
+  - endpoint: "GET /api/v1/meetings/{meetingId}/invitees"
+    rule: signedIn
+  - endpoint: "POST /api/v1/meetings/{meetingId}/invitees"
+    rule: signedIn
+    body: { userIds: ["00000000-0000-0000-0000-000000000001"] }
+  - endpoint: "DELETE /api/v1/meetings/{meetingId}/invitees/{userId}"
+    rule: signedIn
+  - endpoint: "POST /api/v1/meetings/{meetingId}/remind-reviewers"
+    rule: signedIn
+  - endpoint: "GET /api/v1/meetings/{meetingId}/room"
+    rule: signedIn
+  # The secretaries and the chair in office only (review S9); `forums.manage` alone 403, an invitee 404.
+  - endpoint: "GET /api/v1/meetings/{meetingId}/room/sign-offs"
+    rule: signedIn
+  - endpoint: "POST /api/v1/meetings/{meetingId}/items/{itemId}/sign-offs"
+    rule: signedIn
+    body: { choice: "APPROVE" }
+    headers: { Idempotency-Key: "matrix-signoff" }
+    # The recusal suite's planted meeting is not a room: 404 for everyone. On a room, a recused invitee and a recused officer
+    # get 403 NOT_ELIGIBLE (RecusalLeakIT's ROOM probe).
+    recusal: { recused: 404, awaiting: 404, recusedSecretary: 404, recusedChair: 404 }
+  # Open rooms where the caller is an invitee: anyone signed in, an empty list for most.
+  - endpoint: "GET /api/v1/me/review-rooms"
+    rule: signedIn
+  - endpoint: "GET /api/v1/forums/{forumId}/review-rooms"
+    rule: signedIn

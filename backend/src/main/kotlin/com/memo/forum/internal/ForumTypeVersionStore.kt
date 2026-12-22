@@ -13,6 +13,7 @@ import com.memo.forum.MemberAttribute
 import com.memo.forum.MinutesPolicy
 import com.memo.forum.Outcome
 import com.memo.forum.QuorumRule
+import com.memo.forum.RoomPolicy
 import com.memo.forum.SubmissionPolicy
 import com.memo.forum.TermPolicy
 import com.memo.forum.VotingPolicy
@@ -190,6 +191,7 @@ private fun JsonMapper.settingsFields(settings: ForumTypeSettings): Map<Field<*>
         FORUM_TYPE_VERSION.ACTIONS to jsonb(settings.actions),
         FORUM_TYPE_VERSION.VOTING to jsonb(settings.voting),
         FORUM_TYPE_VERSION.BOOK to jsonb(settings.book),
+        FORUM_TYPE_VERSION.ROOMS to jsonb(settings.rooms),
     )
 
 private val ATTRIBUTES = object : TypeReference<List<MemberAttribute>>() {}
@@ -225,6 +227,7 @@ private fun JsonMapper.row(v: ForumTypeVersionRecord): ForumTypeVersionRow =
                 actions = policy(v.actions) { ActionsPolicy() },
                 voting = policy(v.voting) { VotingPolicy() },
                 book = policy(v.book) { BookPolicy() },
+                rooms = policy(v.rooms) { RoomPolicy() },
             ),
         createdBy = v.createdBy,
         createdAt = v.createdAt.toInstant(),

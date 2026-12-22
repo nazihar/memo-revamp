@@ -144,6 +144,7 @@ class ForumTypes(
                 "actions" to settings.actions.toString(),
                 "voting" to settings.voting.toString(),
                 "book" to settings.book.toString(),
+                "rooms" to settings.rooms.toString(),
             )
     }
 }

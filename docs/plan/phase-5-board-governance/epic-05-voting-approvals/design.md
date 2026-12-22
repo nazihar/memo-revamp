@@ -346,6 +346,8 @@ The decision entry written by a vote uses the existing `minutes.decision.recorde
 
 **As measured (T10, `VotingPerformanceIT` at 3,600 meetings on the shared workstation; `log/T10.md`):** no sequential scan; the meeting's votes, a closed vote, a ballot and the secret close within twice their budgets; an open secret vote read by a voter (129 ms), `/me/votes` (851 ms, 209 statements: an electorate read per open vote) and the sweep with nothing due (334 ms, 86 statements: a lookup per vote) over. The weekly `load.yml` job (`voting-volume`) is the measure; the two N+1 reads are carried.
 
+**Measured at the close (E10 T2; weekly `load.yml` run 50991480266, `voting-volume`, a hosted runner, 3,600 meetings; `epic-10-close-out/log/T02.md`):** no sequential scan. The meeting's votes **p95 8 ms** (budget 80); a vote, open or closed, **4–9 ms** (50); a ballot **7–8 ms** (150); closing a secret ballot of 15 **27 ms** (200); the sweep with nothing due **5 ms** (50); `/me/votes` **11 ms** for a member and **18 ms** for the director with 14 waiting (100). The two N+1 reads T10 carried now read electorates per meeting in one pass (S7 of the voting review, commit 35c12e6b). `/me/votes` for the secretary of 30 committees: **113 ms** against 100, and 112 ms in the second run (51006676769), within the suite's 2× limit (200): **accepted, 2026-12-22** (the lead, `log/T02.md`).
+
 ## 8. Background work
 - **`voting-circulation-sweep`** (recurring, every minute, per tenant, ADR-0018):
   - closes OPEN circulation votes past `deadline_at`, each in its own tenant transaction, guarded on `state = 'OPEN'` (idempotent; a retry finds it closed);

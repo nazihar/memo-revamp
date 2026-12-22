@@ -73,6 +73,8 @@ data class BookRevision(
     val sections: List<BookSection>,
     val items: List<BookItem>,
     val papers: List<BookPaper>,
+    /** A review room's cover and notices differ (Phase 5 E09 design §2); a meeting's and a circulation's do not. */
+    val kind: MeetingKind = MeetingKind.ORDINARY,
 )
 
 /**
@@ -134,13 +136,15 @@ class BookSources(
                 body.papers.map {
                     BookPaper(it.paperId, it.itemId, it.fileId, it.fileVersionId, it.title, it.pages, it.classificationId)
                 },
+            kind = meeting.kind,
         )
     }
 
     /**
      * Who reads [meetingId] today: the audience (members in office, and guests and item attendees until the minutes are
      * approved) and the officers in office (secretaries, the chair, the vice-chair without a chair). Another user's
-     * `forums.manage` is not read, as for the agenda's preview.
+     * `forums.manage` is not read, as for the agenda's preview. A review room's audience is its current invitees while it is
+     * open (Phase 5 E09, ADR-0083): a closed room is read by its officers only.
      */
     fun readers(meetingId: UUID): Set<UUID> {
         val meeting = meetings.find(meetingId) ?: return emptySet()
@@ -154,7 +158,9 @@ class BookSources(
     /**
      * [meetingId]'s readers who sit on its committee: the members (and alternates) of its audience and its officers in
      * office; no guest and no item attendee. Whom a member who is not an officer may name on a note (PR #409 security
-     * review M3): the meeting page shows them no more of the audience.
+     * review M3): the meeting page shows them no more of the audience. A review room has no seated audience (its invitees
+     * are INVITEE rows, Phase 5 E09), so an invitee who is not an officer may name its officers only: nobody but the officers
+     * learns who else is invited (design E09 §3.1, the sign-offs' Q5).
      */
     fun committeeReaders(meetingId: UUID): Set<UUID> {
         val meeting = meetings.find(meetingId) ?: return emptySet()

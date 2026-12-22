@@ -17,6 +17,7 @@ import com.memo.meeting.DeclarationHow
 import com.memo.meeting.DeclarationIntent
 import com.memo.meeting.DeclarationSource
 import com.memo.meeting.DeclarationState
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
 import com.memo.org.OrgDirectory
 import io.swagger.v3.oas.annotations.media.Schema
@@ -86,7 +87,9 @@ class DeclarationRegisterStore(
     /**
      * The declarations [scope] may list under [filter] (dates as [from]–[to] instants), after [after], at most [limit]:
      *  - of the committees in scope, in meetings at a level the actor is cleared for;
-     *  - outside the committees they are an officer of, only past DRAFT and on items published at least once;
+     *  - outside the committees they are an officer of, only past DRAFT and on items published at least once, and never
+     *    in a review room (Phase 5 E09: a room is its officers' and, while open, its invitees'; `forum.read` and the room's
+     *    own invitees do not find it here);
      *  - on an item (or its parent) the actor is recused from, only their own.
      */
     fun page(
@@ -123,7 +126,18 @@ class DeclarationRegisterStore(
                 from?.let { d.DECLARED_AT.ge(MeetingStore.utc(it)) },
                 to?.let { d.DECLARED_AT.lt(MeetingStore.utc(it)) },
                 if (scope.cleared.isEmpty()) DSL.falseCondition() else m.CLASSIFICATION_ID.`in`(scope.cleared),
-                if (scope.managesAll) null else d.FORUM_ID.`in`(scope.officerOf).or(m.STATUS.ne(MeetingStatus.DRAFT.name).and(published)),
+                if (scope.managesAll) {
+                    null
+                } else {
+                    d.FORUM_ID
+                        .`in`(scope.officerOf)
+                        .or(
+                            m.STATUS
+                                .ne(MeetingStatus.DRAFT.name)
+                                .and(published)
+                                .and(m.KIND.ne(MeetingKind.REVIEW.name)),
+                        )
+                },
                 d.USER_ID.eq(scope.actor).or(DSL.not(recused)),
                 after?.let { (at, id) -> DSL.row(d.DECLARED_AT, d.ID).lt(DSL.row(DSL.value(MeetingStore.utc(at)), DSL.value(id))) },
             )
@@ -238,7 +252,9 @@ data class DeclarationRegisterResponse(
 
 /**
  * The register of declarations across committees (design E04 §3, §4, flow U): for `forum.read` and `forums.manage`
- * holders every committee, for secretaries and chairs their own; everyone else is 403. Newest first, 50 a page. A title
+ * holders every committee, for secretaries and chairs their own; everyone else is 403. A review room's declarations
+ * (Phase 5 E09) are listed to its committee's officers and `forums.manage` only, never to `forum.read`. Newest first, 50
+ * a page. A title
  * shows by E03's title rule (an officer of the committee: cleared for the item, and not hidden from them by their own
  * recusal; anyone else: published, cleared, not hidden, not restricted and not members-only); the nature, the note on how
  * it was given and the ruling's note only with the title and when the viewer is not recused from the item, or on their

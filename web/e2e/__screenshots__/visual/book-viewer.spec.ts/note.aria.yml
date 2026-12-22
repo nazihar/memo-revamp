@@ -1,0 +1,8 @@
+- dialog "Your note · page 2":
+  - strong: Your note · page 2
+  - button "Close the note"
+  - paragraph: Ask treasury about the stress case
+  - paragraph: Only you can see this note.
+  - button "Edit"
+  - button "Share"
+  - button "Delete"

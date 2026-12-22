@@ -100,7 +100,7 @@ test.describe('as the company secretary', () => {
     const builder = page.url()
 
     // Start from the committee's standard agenda and place the paper from the tray.
-    await page.getByRole('button', { name: 'Start' }).click()
+    await page.getByRole('button', { name: 'Start', exact: true }).click()
     await expect(menu(page, 'Welcome and apologies')).toBeVisible()
     const place = page
       .getByRole('listitem')

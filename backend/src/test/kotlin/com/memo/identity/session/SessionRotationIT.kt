@@ -1,19 +1,24 @@
 package com.memo.identity.session
 
 import com.memo.testsupport.IntegrationTest
+import com.memo.testsupport.OwnerJdbc
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.session.Session
 import org.springframework.session.SessionRepository
 import org.springframework.session.jdbc.JdbcIndexedSessionRepository
+import java.sql.Connection
 import java.time.Instant
 import java.time.temporal.ChronoUnit
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 
 /**
- * A step-up moves the session to a new id; a request that loaded the session before, and saves it after (a poll, a live
- * stream), must not move it back (SessionRotation; PR #409 CI: the board book's poll beside its step-up signed the
- * officer out). Spring Session's own update wrote the old id back, so the new cookie found no session.
+ * A step-up moves the session to a new id; a request that loaded the session before, and saves it after (a poll, a long
+ * request), must not move it back (identity/V6's trigger; PR #409 CI: the board book's poll beside its step-up signed the
+ * officer out, and a holder of the old cookie would have had the stepped-up session). Spring Session's own update
+ * writes the id the request loaded.
  */
 class SessionRotationIT : IntegrationTest() {
     @Autowired lateinit var jdbcSessions: JdbcIndexedSessionRepository
@@ -33,7 +38,7 @@ class SessionRotationIT : IntegrationTest() {
     }
 
     @Test
-    fun `two step-ups while an older request runs, and the requests after them`() {
+    fun `two step-ups while older requests run, and the requests after them`() {
         val first = aSession()
         val stale = checkNotNull(sessions.findById(first))
         val second = stepUp(first)
@@ -52,16 +57,38 @@ class SessionRotationIT : IntegrationTest() {
     }
 
     @Test
-    fun `an older request never moves the last access back`() {
-        val id = aSession()
-        val older = checkNotNull(sessions.findById(id))
-        older.lastAccessedTime = Instant.now().minus(1, ChronoUnit.MINUTES)
-        val newer = checkNotNull(sessions.findById(id))
-        val now = Instant.now().plus(1, ChronoUnit.SECONDS)
-        newer.lastAccessedTime = now
-        sessions.save(newer)
-        sessions.save(older)
-        assertThat(checkNotNull(sessions.findById(id)).lastAccessedTime).isEqualTo(now.truncatedTo(ChronoUnit.MILLIS))
+    fun `a save that waits on the step-up's lock does not take the old id back`() {
+        val old = aSession()
+        val primary = OwnerJdbc.connect { c -> c.string("select primary_id from identity_http_session where session_id = ?", old) }
+        val new = RandomSessionIds().generate()
+        OwnerJdbc.connect { stepUp ->
+            stepUp.autoCommit = false
+            stepUp.prepareStatement("update identity_http_session set session_id = ? where primary_id = ?").use {
+                it.setString(1, new)
+                it.setString(2, primary)
+                assertThat(it.executeUpdate()).isOne()
+            }
+            // Spring Session's own update, by a request that loaded the session on its old id: it waits on the row lock.
+            val stale =
+                CompletableFuture.supplyAsync {
+                    OwnerJdbc.connect { c ->
+                        c.prepareStatement(SPRING_UPDATE).use {
+                            it.setString(1, old)
+                            it.setLong(2, Instant.now().toEpochMilli())
+                            it.setInt(3, 1_800)
+                            it.setLong(4, Instant.now().plusSeconds(1_800).toEpochMilli())
+                            it.setString(5, null)
+                            it.setString(6, primary)
+                            it.executeUpdate()
+                        }
+                    }
+                }
+            waitUntilBlocked(stepUp)
+            stepUp.commit()
+            assertThat(stale.get(10, TimeUnit.SECONDS)).isOne()
+        }
+        assertThat(sessions.findById(new)).describedAs("the stepped-up id").isNotNull()
+        assertThat(sessions.findById(old)).describedAs("the old id").isNull()
     }
 
     private fun aSession(): String {
@@ -71,11 +98,10 @@ class SessionRotationIT : IntegrationTest() {
         return session.id
     }
 
-    /** What SessionStore.upgrade does to the session, on a request of its own: a new id, the old one retired. */
+    /** What SessionStore.upgrade does to the session, on a request of its own. */
     private fun stepUp(id: String): String {
         val session = checkNotNull(sessions.findById(id))
         val new = session.changeSessionId()
-        session.setAttribute(SessionRotation.RETIRED, SessionRotation.retiredAfter(session.getAttribute(SessionRotation.RETIRED), id))
         sessions.save(session)
         return new
     }
@@ -84,5 +110,45 @@ class SessionRotationIT : IntegrationTest() {
     private fun touchAndSave(session: Session) {
         session.lastAccessedTime = Instant.now()
         sessions.save(session)
+    }
+
+    /** Until another backend waits on a lock that [holder]'s transaction holds. */
+    private fun waitUntilBlocked(holder: Connection) {
+        val pid =
+            holder.createStatement().use { s ->
+                s.executeQuery("select pg_backend_pid()").use {
+                    check(it.next())
+                    it.getInt(1)
+                }
+            }
+        val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+        while (System.nanoTime() < until) {
+            val waiting =
+                OwnerJdbc.connect { c ->
+                    c.prepareStatement("select count(*) from pg_stat_activity where ? = any (pg_blocking_pids(pid))").use {
+                        it.setInt(1, pid)
+                        it.executeQuery().use { r -> r.next() && r.getInt(1) > 0 }
+                    }
+                }
+            if (waiting) return
+            Thread.sleep(20)
+        }
+        error("the stale save never waited on the step-up")
+    }
+
+    private fun Connection.string(
+        sql: String,
+        arg: String,
+    ): String =
+        prepareStatement(sql).use {
+            it.setString(1, arg)
+            it.executeQuery().use { r -> check(r.next()) { "no row" }.let { r.getString(1) } }
+        }
+
+    private companion object {
+        /** JdbcIndexedSessionRepository's update, as it runs it (spring-session-jdbc 4.1.1). */
+        const val SPRING_UPDATE =
+            "UPDATE identity_http_session SET SESSION_ID = ?, LAST_ACCESS_TIME = ?, MAX_INACTIVE_INTERVAL = ?, EXPIRY_TIME = ?, " +
+                "PRINCIPAL_NAME = ? WHERE PRIMARY_ID = ?"
     }
 }

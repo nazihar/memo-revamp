@@ -6,7 +6,6 @@ import com.memo.common.web.AuthenticatedOperator
 import com.memo.common.web.StepUpRequiredException
 import com.memo.identity.session.Factor
 import com.memo.identity.session.SessionFactor
-import com.memo.identity.session.SessionRotation
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpSession
 import org.slf4j.LoggerFactory
@@ -115,7 +114,7 @@ class OperatorSessionStore(
         principal: OperatorPrincipal,
     ) {
         val session = requireNotNull(request.getSession(false)) { "no session to upgrade" }
-        SessionRotation.rotate(request)
+        request.changeSessionId()
         write(session, principal)
     }
 

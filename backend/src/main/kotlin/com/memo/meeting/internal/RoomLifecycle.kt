@@ -98,11 +98,13 @@ class RoomLifecycle(
         val policy = policies.rooms(forum.typeId, version)
         val zone = input.zone?.let(MeetingTimes::zone) ?: org.zone().takeIf { input.zone == null }
         val now = now()
+        // Read once: a smart cast on the property calls its getter twice, which SpotBugs reads as a null path.
+        val requested = input.closesAt
         val closes =
             when {
                 zone == null -> null
-                input.closesAt == null -> now.plus(Duration.ofDays(policy.maxDays.toLong())).truncatedTo(ChronoUnit.MINUTES)
-                else -> closingAt(input.closesAt, zone)
+                requested == null -> now.plus(Duration.ofDays(policy.maxDays.toLong())).truncatedTo(ChronoUnit.MINUTES)
+                else -> closingAt(requested, zone)
             }
         val title = with(MeetingFields) { input.title.clean() }
         val level = input.classificationId ?: guard.forumLevel(forum, version)

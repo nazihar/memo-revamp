@@ -32,3 +32,18 @@ The independent security review needs no question: Q2 of the overview chose (b),
 - **L2, L3, L7 and voting I1–I4** are recorded as known and accepted in the pen-test scope, not built. L3's interleaving and outlines come with Q1 (b) if it is chosen.
 - **Director places beyond Home** get no baselines (E08's decision stands).
 - **The retention purge of notes and books** stays with Phase 7's retention, per the runbook's order.
+
+## Owner's answers and lead decisions (2026-12-22)
+
+- **Q1, names in other scripts on the watermark: (a), decided by the owner** as recommended. The mark prints the person's name in Latin script when it has one, else their sign-in name (the email's local part), never "?". Built in T3 (C11).
+- **Q3, the screen-reader pass: (b), decided by the owner** as recommended. The agent records its keyboard pass and the ARIA snapshots (T4); a pass with a screen reader by a person is **carried** to a later phase (see "Carried" below).
+- **Q4, the walk: split in two, decided by the owner.**
+  - Walk 1, about 40 minutes: the book, voting and director mode, once #410 and #411 are on dev.
+  - Walk 2, about 20 minutes: review rooms and the close (the reader check included), at the end.
+- **Q2, rooms:** the lead decided that **rooms (E09) and the close ship as one PR**. `phase5/rooms` is merged into `phase5/close` when its screens are done, and the lane's single PR carries both. This replaces "rooms join when they merge".
+- **The lead's order (2026-12-22):** T3 and T5 start before the entry condition, on a branch brought up to `origin/phase5/director` (25bc2821: `master` with #409, voting part 2 (#410, open) and director E08 (#411, open)). T1, T2, T4 and T6 wait until everything is merged.
+
+## Carried (so far)
+
+- The independent security review (overview Q2 (b)): one external test before the first client goes live.
+- A screen-reader pass by a person (Q3 (b)).

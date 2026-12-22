@@ -2,16 +2,16 @@
 
 **One lane on `phase5/close`, one PR at the end** (owner's working rules). There are six tasks in three builder sessions, run in sequence. Each builder leaves a handoff note in `log/TNN.md`. Each task adds its e2e tests in a spec file of its own. "C" numbers refer to `design.md §1`.
 
-**Entry:** the book (#409), voting part 2 and director lanes are merged to `master`, deployed to dev, and merged into this branch. Rooms join when they merge (`log/plan.md` Q2).
+**Entry:** the book (#409), voting part 2 and director lanes are merged to `master`, deployed to dev, and merged into this branch. **Rooms (E09) and the close ship as one PR**: `phase5/rooms` is merged into this branch when its screens are done (lead, 2026-12-22, `log/plan.md`). T3 and T5 started early, before the entry condition (the lead's order); T1, T2, T4 and T6 wait for it.
 
 | Session | Task | What | Size | Owner? |
 |---|---|---|---|---|
 | 1 | T1 | The exit journey `board-cycle.spec` (C1, C2) | M | no |
 | 1 | T2 | Master-only runs, budgets and the journeys against dev (C3–C8) | M | no |
-| 2 | T3 | Hardening from the reviews (C9, C11–C13); security note in design §6 | M | Q1 decides C11 |
+| 2 | T3 | Hardening from the reviews (C9, C11–C13, C25–C28); security note in design §6 | M | no (Q1 answered: (a)) |
 | 2 | T4 | Visual fixture and baselines, P2 timing, nightly search timing, ARIA snapshots (C14, C16–C18) | M | no |
 | 3 | T5 | Pen-test scope, ASVS, threat models, runbooks index (C10, C21, C22) | S | no |
-| 3 | T6 | Demo script, the owner's walk, PR, retrospective, close (C18–C20, C23) | M | **yes: the walk** |
+| 3 | T6 | Demo script, the owner's two walks, PR, retrospective, close (C18–C20, C23) | M | **yes: the walks** |
 
 In session 1, start T2's runs first: they take hours and run in the background while T1 is built.
 
@@ -96,15 +96,17 @@ In session 1, start T2's runs first: they take hours and run in the background w
 - **Acceptance:** every test, matrix file and runbook a row cites exists (`git ls-files` check, written in the log). `node ci/check-adr-index.mjs` passes.
 - **Tests:** docs only. The check script output goes in `log/T05.md`.
 
-### T6 — Demo, the owner's walk, the PR and the close (M) — needs the owner
+### T6 — Demo, the owner's two walks, the PR and the close (M) — needs the owner
 - **Goal:** Phase 5 closes at M3, with the carried items stated.
 - **Steps:**
   1. `phase-5-board-governance/demo.md`, from the epics' demo notes, in Phase 4's shape (Show / Who, where / What to point out).
-  2. The agent's own pass over C18's flows, recorded in `ux-review.md`: by keyboard, plus the accessibility tree read from T4's ARIA snapshots. A pass with a real screen reader needs a person (Q3).
-  3. **The owner's walk on dev** (design §5), including the reader check (C19) and N5/N13 (C20). Feedback is built on this branch until the owner says it is done.
-  4. Open the lane's PR; it gets a code and security review. Merge it when green.
-  5. Run the master-only workflows by hand again, and run `board-cycle.spec` against dev.
-  6. Write `retrospective.md`: the status of each exit criterion with evidence, what changed against the plan, what the gates caught, and what is carried.
-  7. Record the exit in `overview.md §10`; update `STATUS.md`, MASTER_PLAN's M3 line and the phase log.
+  2. The agent's own pass over C18's flows, recorded in `ux-review.md`: by keyboard, plus the accessibility tree read from T4's ARIA snapshots. A pass with a screen reader by a person is carried (Q3 (b), the owner's answer).
+  3. **The owner's walk 1 on dev** (about 40 minutes, design §5 steps 1–5): the book, voting and director mode (N5/N13, C20), once #410 and #411 are on dev. It can run before T1, T2 and T4 are done.
+  4. **The owner's walk 2 on dev** (about 20 minutes, design §5 steps 6–9): review rooms and the close, with the reader check (C19), once rooms are merged into this branch and deployed to dev.
+  5. Feedback from either walk is built on this branch until the owner says it is done (no PR before that).
+  6. Open the lane's one PR (rooms and the close together); it gets a code and security review. Merge it when green.
+  7. Run the master-only workflows by hand again, and run `board-cycle.spec` against dev.
+  8. Write `retrospective.md`: the status of each exit criterion with evidence, what changed against the plan, what the gates caught, and what is carried.
+  9. Record the exit in `overview.md §10`; update `STATUS.md`, MASTER_PLAN's M3 line and the phase log.
 - **Acceptance:** each row of design §3 has its evidence or is marked carried with a reason. `master` is green on `ci`, nightly and `load` after the merge (run ids recorded).
 - **Tests:** none new.

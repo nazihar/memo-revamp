@@ -1,6 +1,6 @@
 # E10 Close-out — design
 
-> Short plan (owner's working rules, `overview.md §2`): this design and `tasks.md`; the security note is §6 here, since only T3 touches security. Written 2026-12-22 on `phase5/close` (from `master` 10daa473). E10 is one lane, one branch, one PR at the end. It runs after the book (#409), voting part 2 and director lanes are on `master`. Rooms (E09) join if they merge in time (`log/plan.md` Q2).
+> Short plan (owner's working rules, `overview.md §2`): this design and `tasks.md`; the security note is §6 here, since only T3 touches security. Written 2026-12-22 on `phase5/close` (from `master` 10daa473). E10 is one lane, one branch, one PR at the end. It runs after the book (#409), voting part 2 and director lanes are on `master`. Rooms (E09) and the close ship as one PR: `phase5/rooms` is merged into this branch when its screens are done (lead, 2026-12-22, `log/plan.md`).
 
 ## 1. What is carried in
 
@@ -21,7 +21,7 @@ Every item below was checked against the source. Where the source is cited:
 | C8 | The lanes' journeys against dev after the merges: `live/*`, voting, director, book, sign | `[d]epic-07…/log/T07.md:65-71`; `epic-08…/log/T06.md:8` | T2 |
 | C9 | Security low, recorded for E10: L1 (a whole-file GET is audited like a view; needs its own audit and a rate limit), L8 (a prepared copy with notes left after a crash; needs a purge sweep; also N3), L9 (search has no concurrency cap) | `[409]:114-120`, `:74` | T3 |
 | C10 | Security low, already handled by the runbook (L2: list every opener is mandatory; L7: a dedicated, encrypted filesystem is required) and L3 (the mark is a separable last text block; drawing it interleaved and as outlines). Voting I1–I4 settled in round 2 | `[409]:116-118`; `[v2]:45` | T5 (recorded as known and accepted) |
-| C11 | Non-Latin names print "?" in the watermark (the owner's answer is pending since E02 T1) | `[d]epic-02…/log/T01.md:76-78`, `log/T05.md:25`; `[409]:117`; ADR-0078 line 47 | T3 (by Q1) |
+| C11 | Non-Latin names print "?" in the watermark. The owner chose Q1 (a) on 2026-12-22: the Latin name when there is one, else the sign-in name, never "?" | `[d]epic-02…/log/T01.md:76-78`, `log/T05.md:25`; `[409]:117`; ADR-0078 line 47 | T3 |
 | C12 | Small fixes recorded for E10: N4 (key the storage idempotency keys on `version`), voting N6 (a circulation's default dates on `orgToday()`), `signature-apply` storing through the generated-files path instead of the scanning upload, the `RenditionView` schema clash | `[409]:75`; `[v2]:56`; `[d]epic-06…/log/T06.md:13`; `epic-02…/log/T05.md:136` | T3 |
 | C13 | Orphan stored file versions after a crash between store and READY (books and copies) | `[d]epic-01…/log/T06.md:14`; `epic-02…/log/T05.md:28` | T3 (with L8) |
 | C14 | Visual baselines the suite could not reach: the member's book card, the viewer (with a shared note, the share dialog, the band, the print dialog's checkbox), the committee type's Board book section, the voting card and panel, the live screens | `[d]epic-03…/log/T07.md:20`; `epic-04…/log/T07.md:10`; `epic-05…/log/T10.md:98`; `epic-07…/log/T07.md:74` | T4 |
@@ -34,7 +34,11 @@ Every item below was checked against the source. Where the source is cited:
 | C21 | The pen-test scope for the viewer, voting and signatures (Q2 (b)) | `overview.md:159`, `:187`, `:293` | T5 |
 | C22 | ASVS rows closed; threat models reviewed; runbooks (index) | `overview.md:160`, `:210` | T5 |
 | C23 | Demo script from the epics' demo notes; the owner's walk; retrospective; STATUS and MASTER_PLAN | `overview.md:160`, `:206-209`; demo notes in each epic | T6 |
-| C24 | E09 rooms: T6–T8 (screens, close) wait for the owner's board review | `[r]tasks.md:16-17`, `log/plan.md:3` | Q2 |
+| C24 | E09 rooms: T6–T8 (screens, close) wait for the owner's board review. Rooms and the close ship as one PR (lead, 2026-12-22) | `[r]tasks.md:16-17`, `log/plan.md:3` | merged in before T6 |
+| C25 | `LiveStreamIT` "a committed hint reaches the stream once, a rolled-back one never…" got the stream's end with no `bye` within 600 ms of the rollback on CI (PR #409 run 50963549586, backend shard 1); it passes locally | the lead, 2026-12-22 | T3 |
+| C26 | The book viewer opened from `?copy=mine` can leave keyboard focus on the page body: the pages are not there while the copy loads | the director merge (`book-follow.test.tsx` adjusted around it) | T3 |
+| C27 | Revoking a session (`SessionRevocation`, `SessionEndings`) deletes by `SESSION_ID`: a revoke that read id A while a step-up moved the session to B deletes nothing, and the session lives on as B. Delete by `PRIMARY_ID`, keeping identity/V6's `retired_ids` guard | the lead, 2026-12-22 | T3 |
+| C28 | CI: Maven Central answered 429 to the backend test shards whenever the lockfile changed (each shard resolves the dependencies itself). The shards resolve once | the lead, 2026-12-22 (several runs) | T3 |
 
 **Not for E10** (checked, left where they are):
 - The retention purge of notes, annotated copies and books waits for Phase 7's retention. The order is in the runbook. Source: `[d]epic-04…/log/T07.md:15-16` and the #409 body.
@@ -108,9 +112,9 @@ A Phase 5 section is added to `docs/security/pen-test-scope.md`, in the same sha
   - an officer who steps up can save the unwatermarked file (E02 I7).
 - **Not in this test:** the CA, the TSA, mobile.
 
-## 5. The owner's walkthrough (outline for T6, about 60 minutes on dev)
+## 5. The owner's walkthroughs (outline for T6, two walks on dev)
 
-Private windows for `secretary@`, `board.member@`, `director@`, `admin@`, and `head.credit@` for live mode. The steps follow the epics' demo notes, shortened:
+Private windows for `secretary@`, `board.member@`, `director@`, `admin@`, and `head.credit@` for live mode. The steps follow the epics' demo notes, shortened. The owner split the walk in two (2026-12-22): **walk 1** (steps 1–5, about 40 minutes) once #410 and #411 are on dev, and **walk 2** (steps 6–9, about 20 minutes) once rooms are merged, at the end.
 1. Publish, compile and copies; the mark on a page.
 2. Late change and "What changed".
 3. Director mode: Home, open the book, annotate and share (decide N5 and N13 here).
@@ -118,7 +122,7 @@ Private windows for `secretary@`, `board.member@`, `director@`, `admin@`, and `h
 5. A vote in the meeting, including a secret ballot; the circulations on Home.
 6. Sign the minutes, then Details.
 7. **The reader check:** download the signed PDF and the test root. Look at it in Acrobat and Edge before and after trusting the root, take screenshots, then remove the root.
-8. Review rooms, if merged.
+8. Review rooms.
 9. The owner's verdict on the cycle (exit criterion 1 under A1).
 
 Feedback goes in `ux-review.md`. Anything to build is built on this branch before the PR (the live-loop rule: no PR until the owner says feedback is done).

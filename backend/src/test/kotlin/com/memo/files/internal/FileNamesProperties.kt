@@ -20,6 +20,11 @@ class FileNamesProperties {
                 assertThat(
                     name.none { Character.getType(it) == Character.CONTROL.toInt() || Character.getType(it) == Character.FORMAT.toInt() },
                 ).isTrue()
+                // No lone surrogate: every high one is followed by a low one, and every low one follows a high one.
+                assertThat(name.indices.none { i -> name[i].isHighSurrogate() && !(i + 1 < name.length && name[i + 1].isLowSurrogate()) })
+                    .isTrue()
+                assertThat(name.indices.none { i -> name[i].isLowSurrogate() && !(i > 0 && name[i - 1].isHighSurrogate()) }).isTrue()
+                assertThat(name.last()).isNotIn(' ', '.')
                 assertThat(Normalizer.isNormalized(name, Normalizer.Form.NFC)).isTrue()
             }
         }
@@ -41,5 +46,17 @@ class FileNamesProperties {
         val name = FileNames.sanitise("\u08F7\u0000\u031C", "pdf")
         assertThat(name).isEqualTo("\u031C\u08F7")
         assertThat(Normalizer.isNormalized(name, Normalizer.Form.NFC)).isTrue()
+    }
+
+    @Test
+    fun `a lone surrogate is removed, and a shortened name never ends in a space or a dot (the close review's N7, N8)`() {
+        assertThat(FileNames.sanitise("\uD800.pdf", "pdf")).isEqualTo("pdf")
+        assertThat(FileNames.sanitise("report\uDC00 final.pdf", "pdf")).isEqualTo("report final.pdf")
+        assertThat(FileNames.sanitise("\uD83D\uDE00 smile.pdf", "pdf")).isEqualTo("\uD83D\uDE00 smile.pdf")
+        // No extension: the cut at 255 lands after "a" × 254 and a space; the space goes.
+        assertThat(FileNames.sanitise("a".repeat(254) + " b".repeat(20), "bin")).isEqualTo("a".repeat(254))
+        // An extension too long to keep: the cut lands on a dot, which goes.
+        val long = "b".repeat(254) + "." + "c".repeat(200)
+        assertThat(FileNames.sanitise(long, "bin")).isEqualTo("b".repeat(254))
     }
 }

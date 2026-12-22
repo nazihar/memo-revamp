@@ -43,6 +43,11 @@ data class RoomMatter(
     /** The person may sign off on it now. */
     val mayReview: Boolean,
     val mine: MySignOff?,
+    /**
+     * The revision in which the matter's papers last changed (or it was first published): a sign-off on an earlier revision
+     * was given on other papers (web review S5). Null in a draft.
+     */
+    val changedInRevision: Int? = null,
 )
 
 /** Sign-offs counted per choice over the current invitees and the matters, and the (matter, invitee) pairs still pending. */
@@ -55,16 +60,29 @@ data class RoomCounts(
 
 data class RoomSummary(
     val meetingId: UUID,
+    val forumId: UUID,
     val state: RoomState,
     val label: String?,
     val title: String?,
+    /** The committee's name. */
+    val committee: String,
+    /** The room's clock (its times are shown on it). */
+    val timeZone: String,
     val opensAt: Instant?,
     val closesAt: Instant,
+    /** When it was withdrawn or closed; null while a draft or open. */
+    val endedAt: Instant?,
     val policy: RoomPolicy,
     val items: List<RoomMatter>,
     /** The committee's secretaries' and chair's only (review S9: not `forums.manage` alone). */
     val counts: RoomCounts?,
     val mayManage: Boolean,
+    /** The last "Remind now": the secretaries' and chair's only (as [counts]), null when never. */
+    val reminded: Reminded? = null,
+    /** The caller may read others' sign-offs (the tracker, [counts], [reminded]): a secretary in office or the chair. */
+    val canSeeSignOffs: Boolean = false,
+    /** The caller is an invitee with a matter to sign off on now, or their own sign-offs to show (an invited officer too). */
+    val mySignOff: Boolean = false,
 )
 
 data class TrackerEntry(
@@ -89,11 +107,15 @@ data class TrackerMatter(
     val itemId: UUID,
     val number: String?,
     val rows: List<TrackerRow>,
+    /** As [RoomMatter.changedInRevision]. */
+    val changedInRevision: Int? = null,
 )
 
 data class MyRoom(
     val meetingId: UUID,
     val label: String?,
+    /** The room's title: its invitees see it while it is open. */
+    val title: String?,
     val committee: String,
     val closesAt: Instant,
     /** The matters they may review and have not signed off on. */
@@ -132,18 +154,22 @@ class RoomReads(
     private val recusals: Recusals,
     private val directory: ForumDirectory,
     private val users: UserSummaries,
+    private val reminders: RoomReminderStore,
 ) {
     fun summary(meetingId: UUID): RoomSummary {
         val me = actor()
         val room = rooms.room(meetingId) ?: throw RoomNotFoundException()
         val view = viewers.find(meetingId)
         if (view == null) {
-            // After the close (or its closing time) an invitee keeps their own sign-offs, with the matters' numbers only (§3).
-            if (state(room) != RoomState.CLOSED || !rooms.invited(meetingId, me)) throw RoomNotFoundException()
+            // After the close (or its closing time, review S3), or the withdrawal of an opened room, an invitee keeps their own
+            // sign-offs, with the matters' numbers only (design §3); a draft withdrawn was never theirs.
+            val ended = state(room) == RoomState.CLOSED || (room.status == MeetingStatus.CANCELLED && room.label != null)
+            if (!ended || !rooms.invited(meetingId, me)) throw RoomNotFoundException()
             return closedForInvitee(room, me)
         }
         val mine = latestOf(store.ofUser(me, listOf(meetingId)))
         val invited = rooms.invited(meetingId, me)
+        val changed = rooms.papersChangedIn(meetingId)
         val items =
             matters(view).map { item ->
                 val access = access(view, item.id)
@@ -155,19 +181,29 @@ class RoomReads(
                     access = access,
                     mayReview = rooms.eligible(view, item.id, invited),
                     mine = own?.let { MySignOff(it.choice, it.comment, it.revision, it.createdAt) },
+                    changedInRevision = changed[item.id],
                 )
             }
+        // Others' sign-offs: the secretaries' and the chair's (review S9); `forums.manage` alone runs the room without them.
+        val seesSignOffs = view.officer && rooms.seated(room.forumId)
         return RoomSummary(
             meetingId = room.id,
+            forumId = room.forumId,
             state = state(room),
             label = room.label,
             title = room.title,
+            committee = committee(room),
+            timeZone = room.timeZone.id,
             opensAt = room.startsAt.takeIf { room.status != MeetingStatus.DRAFT },
             closesAt = room.endsAt,
+            endedAt = rooms.endedAt(room.id),
             policy = signOffs.policy(room),
             items = items,
-            counts = if (view.officer && rooms.seated(room.forumId)) counts(room, view) else null,
+            counts = if (seesSignOffs) counts(room, view) else null,
             mayManage = view.manages,
+            reminded = if (seesSignOffs) reminders.lastReminded(room.id) else null,
+            canSeeSignOffs = seesSignOffs,
+            mySignOff = invited && items.any { it.mayReview || it.mine != null },
         )
     }
 
@@ -191,6 +227,7 @@ class RoomReads(
         // An officer recused from a matter does not see it here (ADR-0062).
         val seen = matters(view).filter { view.seesItem(it.id) && it.id !in view.recused }
         val reviewers = reviewers(room, all.filter { it.removedAt == null }.map { it.userId })
+        val changed = rooms.papersChangedIn(room.id)
         return seen.map { item ->
             TrackerMatter(
                 itemId = item.id,
@@ -226,6 +263,7 @@ class RoomReads(
                                     .map { TrackerEntry(it.choice, it.comment, it.revision, it.createdAt) },
                         )
                     },
+                changedInRevision = changed[item.id],
             )
         }
     }
@@ -243,7 +281,7 @@ class RoomReads(
             val view = views[room.id] ?: return@mapNotNull null
             // Every room listed is one they are a current invitee of (the list's own query).
             val pending = matters(view).count { rooms.eligible(view, it.id, invited = true) && latest[it.id to me] == null }
-            MyRoom(room.id, room.label, forums[room.forumId]?.name.orEmpty(), room.endsAt, pending)
+            MyRoom(room.id, room.label, room.title, forums[room.forumId]?.name.orEmpty(), room.endsAt, pending)
         }
     }
 
@@ -296,6 +334,7 @@ class RoomReads(
     ): RoomSummary {
         val own = store.ofUser(me, listOf(room.id))
         val latest = latestOf(own)
+        val changed = rooms.papersChangedIn(room.id)
         val numbers =
             viewers
                 .ofUser(room.id, me)
@@ -308,11 +347,29 @@ class RoomReads(
                 .sortedBy { it.createdAt }
                 .map {
                     val mine = MySignOff(it.choice, it.comment, it.revision, it.createdAt)
-                    RoomMatter(it.itemId, numbers[it.itemId], null, MatterAccess.HIDDEN, false, mine)
+                    RoomMatter(it.itemId, numbers[it.itemId], null, MatterAccess.HIDDEN, false, mine, changed[it.itemId])
                 }
         val policy = signOffs.policy(room)
-        return RoomSummary(room.id, RoomState.CLOSED, room.label, null, room.startsAt, room.endsAt, policy, items, null, false)
+        return RoomSummary(
+            meetingId = room.id,
+            forumId = room.forumId,
+            state = state(room),
+            label = room.label,
+            title = null,
+            committee = committee(room),
+            timeZone = room.timeZone.id,
+            opensAt = room.startsAt,
+            closesAt = room.endsAt,
+            endedAt = rooms.endedAt(room.id),
+            policy = policy,
+            items = items,
+            counts = null,
+            mayManage = false,
+            mySignOff = items.isNotEmpty(),
+        )
     }
+
+    private fun committee(room: MeetingRef): String = directory.forum(room.forumId)?.name.orEmpty()
 
     /**
      * The current invitees as the paper rule sees each of them reading the room while it is open (one statement per fifty):

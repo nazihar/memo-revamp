@@ -4612,6 +4612,7 @@ export type MyRoomResponse = {
     label?: string | null;
     meetingId: string;
     pending: number;
+    title?: string | null;
 };
 
 export type MyRoomsResponse = {
@@ -6155,6 +6156,7 @@ export type RoomInviteesResponse = {
 
 export type RoomMatterResponse = {
     access: 'FULL' | 'TITLE' | 'HIDDEN' | 'RECUSED';
+    changedInRevision?: number | null;
     itemId: string;
     mayReview: boolean;
     mine?: MySignOffResponse | null;
@@ -6169,15 +6171,22 @@ export type RoomPolicy = {
 };
 
 export type RoomSummaryResponse = {
+    canSeeSignOffs: boolean;
     closesAt: string;
+    committee: string;
     counts?: RoomCountsResponse | null;
+    endedAt?: string | null;
+    forumId: string;
     items: Array<RoomMatterResponse>;
     label?: string | null;
     mayManage: boolean;
     meetingId: string;
+    mySignOff: boolean;
     opensAt?: string | null;
     policy: RoomPolicy;
+    reminded?: RemindReviewersResponse | null;
     state: 'DRAFT' | 'OPEN' | 'CLOSED' | 'WITHDRAWN';
+    timeZone: string;
     title?: string | null;
 };
 
@@ -6986,6 +6995,7 @@ export type TrackerEntryResponse = {
 };
 
 export type TrackerMatterResponse = {
+    changedInRevision?: number | null;
     itemId: string;
     number?: string | null;
     rows: Array<TrackerRowResponse>;

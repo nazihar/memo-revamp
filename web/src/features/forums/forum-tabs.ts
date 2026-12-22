@@ -1,10 +1,10 @@
 /**
  * The committee page's tabs (2026-12-15: five); `?tab=meetings` opens the meetings, `?tab=submissions` the papers
- * (notifications, a paper's page), `?tab=resolutions` its decisions. The tab chosen goes in the address too, so a reload,
+ * (notifications, a paper's page), `?tab=resolutions` its decisions, `?tab=rooms` its review rooms (Phase 5 E09). The tab chosen goes in the address too, so a reload,
  * Back and a change of language keep it. History is now Members' second view (`?view=every`) and the policy is in
  * About (`?about=true`); the old `?tab=history` and `?tab=policy` lead there.
  */
-export const FORUM_TABS = ['members', 'meetings', 'submissions', 'resolutions', 'actions'] as const
+export const FORUM_TABS = ['members', 'meetings', 'submissions', 'resolutions', 'rooms', 'actions'] as const
 export type ForumTab = (typeof FORUM_TABS)[number]
 
 /** Members' views: who is in office on a date, or every term of office. */

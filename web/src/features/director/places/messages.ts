@@ -13,6 +13,8 @@ export const dm = defineMessages<{
   noMeetings: NoMessageValues
   allMeetings: NoMessageValues
   kindVote: NoMessageValues
+  kindReview: NoMessageValues
+  review: NoMessageValues
   kindSign: NoMessageValues
   kindReply: NoMessageValues
   kindMinutes: NoMessageValues
@@ -80,6 +82,8 @@ export const dm = defineMessages<{
   noMeetings: { id: 'director.home.noMeetings', defaultMessage: 'No meetings are coming up.' },
   allMeetings: { id: 'director.home.allMeetings', defaultMessage: 'All my meetings' },
   kindVote: { id: 'director.wait.kindVote', defaultMessage: 'Vote' },
+  kindReview: { id: 'director.wait.kindReview', defaultMessage: 'Review' },
+  review: { id: 'director.wait.review', defaultMessage: 'Review' },
   kindSign: { id: 'director.wait.kindSign', defaultMessage: 'Signature' },
   kindReply: { id: 'director.wait.kindReply', defaultMessage: 'Invitation' },
   kindMinutes: { id: 'director.wait.kindMinutes', defaultMessage: 'Minutes' },
@@ -180,6 +184,8 @@ export const dmv = defineMessages<{
   voteCirculation: { form: string; label: string; committee: string; when: string }
   voteMeeting: { title: string; meeting: string }
   voteAria: { title: string }
+  reviewBy: { label: string; committee: string; when: string }
+  reviewAria: { name: string }
   signMinutes: { label: string }
   signExtract: { label: string }
   signAria: { label: string }
@@ -213,6 +219,8 @@ export const dmv = defineMessages<{
   },
   voteMeeting: { id: 'director.wait.voteMeeting', defaultMessage: 'Vote now on {title} in {meeting}' },
   voteAria: { id: 'director.wait.voteAria', defaultMessage: 'Vote on {title}' },
+  reviewBy: { id: 'director.wait.reviewBy', defaultMessage: 'Review by {when}: {label} of {committee}' },
+  reviewAria: { id: 'director.wait.reviewAria', defaultMessage: 'Review {name}' },
   signMinutes: { id: 'director.wait.signMinutes', defaultMessage: 'Sign the minutes: {label}' },
   signExtract: { id: 'director.wait.signExtract', defaultMessage: 'Sign the resolution extract: {label}' },
   signAria: { id: 'director.wait.signAria', defaultMessage: 'Sign {label}' },

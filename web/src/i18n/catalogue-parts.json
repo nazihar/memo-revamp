@@ -248,6 +248,21 @@
     "routes": ["/", "/me/meetings"],
     "prefixes": ["votesWaiting"]
   },
+  "rooms": {
+    "$comment": "Review rooms (Phase 5 E09 T6 and T7, boards R1–R4): the committee's Review rooms tab, and a room's page for its officers (set-up, invitees, the tracker) and its invitees (reading and signing off).",
+    "routes": ["/committees", "/meetings"],
+    "prefixes": ["rooms"]
+  },
+  "roomsToReview": {
+    "$comment": "To review (Phase 5 E09 T7, board R5): the review rooms waiting for the reader, on Home and in director mode.",
+    "routes": ["/", "/director"],
+    "prefixes": ["roomsToReview"]
+  },
+  "roomPolicy": {
+    "$comment": "The committee type's Review rooms tab (Phase 5 E09 T6, board R6).",
+    "routes": ["/admin/committee-types"],
+    "prefixes": ["roomPolicy"]
+  },
   "director": {
     "prefixes": ["director"],
     "routes": ["/director"]

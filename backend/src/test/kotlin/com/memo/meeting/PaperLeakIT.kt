@@ -5,6 +5,7 @@ import com.memo.actions.internal.ActionMemoStore
 import com.memo.actions.internal.ActionStore
 import com.memo.actions.internal.ItemCopy
 import com.memo.actions.internal.MemoLinkKind
+import com.memo.common.authz.Permission
 import com.memo.common.context.ActorContext
 import com.memo.common.crypto.DataKeys
 import com.memo.common.tenant.TenantContext
@@ -1142,6 +1143,7 @@ class PaperLeakIT : RecusalFixture() {
                 runCatching { probe(planted, person) }.onFailure { throw AssertionError("surface $surface leaks to ${person.id}", it) }
             }
         }
+        roomManagerProbe(planted)
     }
 
     @Test
@@ -1279,6 +1281,40 @@ class PaperLeakIT : RecusalFixture() {
         }
         // Not invited: no room in their lists.
         if (!invited) assertThat(answers[3].json()["rooms"].list()).isEmpty()
+    }
+
+    /**
+     * Review S9 (the owner's decision of 2026-12-22): a holder of `forums.manage` with no seat on the committee runs the room
+     * but reads nobody's sign-off: the room page without counts, the last reminder or the flag, the tracker 403, the
+     * committee's list without the count of those who signed off; d2's comment is nowhere in what they are shown or told.
+     */
+    private fun roomManagerProbe(p: Planted) {
+        val manager = person(clearance = 1)
+        asUser(admin) { access.grantCustom(manager.id, "Committee managers", setOf(Permission.FORUMS_MANAGE)) }
+        val room = p.room
+        val summary = read("/api/v1/meetings/${room.id}/room", manager.session)
+        assertThat(summary).hasStatusOk()
+        assertThat(summary.json()["mayManage"].asBoolean()).isTrue()
+        assertThat(summary.json()["canSeeSignOffs"].asBoolean()).isFalse()
+        assertThat(listOf("counts", "reminded").filterNot { summary.json().absent(it) }).isEmpty()
+        val tracker = read("/api/v1/meetings/${room.id}/room/sign-offs", manager.session)
+        assertThat(tracker).hasStatus(HttpStatus.FORBIDDEN)
+        assertThat(tracker.json()["reason"].asString()).isEqualTo("SECRETARIES_AND_CHAIR")
+        val listed = read("/api/v1/forums/$brc/review-rooms", manager.session)
+        assertThat(
+            listed
+                .json()["rooms"]
+                .list()
+                .single { it["meetingId"].asString() == room.id.toString() }
+                .absent("signedOff"),
+        ).isTrue()
+        val notices =
+            AppRoleJdbc.inTransaction(tenant.id) { c ->
+                c.query("select params::text from notification_item where user_id = ?", manager.id) { it.getString(1) }
+            }
+        (listOf(summary, tracker, listed).map { it.response.contentAsString } + notices).forEach {
+            assertThat(it).describedAs("a sign-off's comment to forums.manage alone").doesNotContain(CANARY_ROOM_COMMENT)
+        }
     }
 
     /**

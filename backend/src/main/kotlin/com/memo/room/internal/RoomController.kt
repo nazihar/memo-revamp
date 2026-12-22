@@ -56,6 +56,11 @@ data class RoomMatterResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val access: MatterAccess,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val mayReview: Boolean,
     val mine: MySignOffResponse?,
+    /**
+     * The revision in which the matter's papers last changed (or it was first published); absent in a draft. A sign-off on
+     * an earlier revision was given on other papers.
+     */
+    val changedInRevision: Int?,
 )
 
 data class RoomCountsResponse(
@@ -67,16 +72,30 @@ data class RoomCountsResponse(
 
 data class RoomSummaryResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val meetingId: UUID,
+    /** The committee's id. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val forumId: UUID,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val state: RoomState,
     val label: String?,
     val title: String?,
+    /** The committee's name. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val committee: String,
+    /** The room's clock. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val timeZone: String,
     val opensAt: Instant?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val closesAt: Instant,
+    /** When it was withdrawn or closed; absent while a draft or open. */
+    val endedAt: Instant?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val policy: RoomPolicy,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val items: List<RoomMatterResponse>,
-    /** The officers' only. */
+    /** The secretaries' and chair's only. */
     val counts: RoomCountsResponse?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val mayManage: Boolean,
+    /** The last "Remind now" (the secretaries' and chair's only): when, and how many it reminded. */
+    val reminded: RemindReviewersResponse?,
+    /** The caller may read others' sign-offs: the tracker, `counts` and `reminded` (a secretary in office or the chair). */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val canSeeSignOffs: Boolean,
+    /** The caller is an invitee with a matter to sign off on now, or their own sign-offs to show (an invited officer too). */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val mySignOff: Boolean,
 )
 
 data class TrackerEntryResponse(
@@ -100,6 +119,8 @@ data class TrackerMatterResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val itemId: UUID,
     val number: String?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val rows: List<TrackerRowResponse>,
+    /** As the room summary's `changedInRevision`. */
+    val changedInRevision: Int?,
 )
 
 data class TrackerResponse(
@@ -109,6 +130,7 @@ data class TrackerResponse(
 data class MyRoomResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val meetingId: UUID,
     val label: String?,
+    val title: String?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val committee: String,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val closesAt: Instant,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val pending: Int,
@@ -227,6 +249,7 @@ class RoomController(
                                 r.history.map { TrackerEntryResponse(it.choice, it.comment, it.revision, it.at) },
                             )
                         },
+                        m.changedInRevision,
                     )
                 },
             ),
@@ -236,7 +259,11 @@ class RoomController(
     @SignedIn
     @Operation(operationId = "listMyReviewRooms", summary = "The open review rooms I am invited to, by closing time")
     fun mine(): ResponseEntity<MyRoomsResponse> =
-        ok(MyRoomsResponse(read { reads.mine() }.map { MyRoomResponse(it.meetingId, it.label, it.committee, it.closesAt, it.pending) }))
+        ok(
+            MyRoomsResponse(
+                read { reads.mine() }.map { MyRoomResponse(it.meetingId, it.label, it.title, it.committee, it.closesAt, it.pending) },
+            ),
+        )
 
     @GetMapping("/api/v1/forums/{forumId}/review-rooms")
     @SignedIn
@@ -263,11 +290,15 @@ class RoomController(
     private fun RoomSummary.response() =
         RoomSummaryResponse(
             meetingId = meetingId,
+            forumId = forumId,
             state = state,
             label = label,
             title = title,
+            committee = committee,
+            timeZone = timeZone,
             opensAt = opensAt,
             closesAt = closesAt,
+            endedAt = endedAt,
             policy = policy,
             items =
                 items.map { m ->
@@ -278,9 +309,13 @@ class RoomController(
                         m.access,
                         m.mayReview,
                         m.mine?.let { MySignOffResponse(it.choice, it.comment, it.revision, it.at) },
+                        m.changedInRevision,
                     )
                 },
             counts = counts?.let { RoomCountsResponse(it.approve, it.comment, it.decline, it.pending) },
             mayManage = mayManage,
+            reminded = reminded?.let { RemindReviewersResponse(it.reminded, it.at) },
+            canSeeSignOffs = canSeeSignOffs,
+            mySignOff = mySignOff,
         )
 }

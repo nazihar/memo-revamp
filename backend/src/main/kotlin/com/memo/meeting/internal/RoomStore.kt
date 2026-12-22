@@ -2,12 +2,19 @@ package com.memo.meeting.internal
 
 import com.memo.common.tenant.TenantDsl
 import com.memo.jooq.tables.references.MEETING
+import com.memo.jooq.tables.references.MEETING_REVISION
+import com.memo.jooq.tables.references.MEETING_REVISION_ITEM
 import com.memo.jooq.tables.references.MEETING_ROOM_INVITEE
 import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
+import org.jooq.impl.DSL
+import org.jooq.impl.SQLDataType
 import org.springframework.stereotype.Repository
 import java.time.Instant
 import java.util.UUID
+
+/** A revision item's changes that change its papers (`meeting_revision_item.changes`). */
+private val PAPER_CHANGES = listOf("ADDED", "PAPER_ADDED", "PAPER_REPLACED", "PAPER_REMOVED")
 
 /** Review rooms' own reads of the meeting table (Phase 5 E09), inside a tenant transaction. */
 @Repository
@@ -25,6 +32,31 @@ class RoomStore(
             .where(MEETING.ID.eq(id), MEETING.KIND.eq(MeetingKind.REVIEW.name))
             .forShare()
             .fetchOne { it.row() }
+
+    /**
+     * For each matter of room [meetingId], the number of the revision in which its papers last changed (a paper added,
+     * replaced or removed), or else the first revision it was published in: a sign-off on an earlier revision was given on
+     * other papers (web review S5). One statement over the room's published revisions.
+     */
+    fun papersChangedIn(meetingId: UUID): Map<UUID, Int> {
+        val ri = MEETING_REVISION_ITEM
+        val r = MEETING_REVISION
+        val changed =
+            DSL.max(r.NUMBER).filterWhere(
+                DSL.condition("{0} && {1}::text[]", ri.CHANGES, DSL.inline(PAPER_CHANGES.toTypedArray(), SQLDataType.CLOB.array())),
+            )
+        val first = DSL.min(r.NUMBER)
+        return tenantDsl
+            .current()
+            .select(ri.ITEM_ID, DSL.coalesce(changed, first))
+            .from(ri)
+            .join(r)
+            .on(r.TENANT_ID.eq(ri.TENANT_ID), r.ID.eq(ri.REVISION_ID))
+            .where(r.MEETING_ID.eq(meetingId))
+            .groupBy(ri.ITEM_ID)
+            .fetch()
+            .associate { checkNotNull(it.value1()) to checkNotNull(it.value2()) }
+    }
 
     /** Open review rooms whose closing time is at or before [at], soonest first: at most [limit]. */
     fun closingBy(

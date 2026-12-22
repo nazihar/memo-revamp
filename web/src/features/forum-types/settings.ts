@@ -79,7 +79,7 @@ export interface TypeSettings {
   voting: Voting
   /** What members may do with their board book copy, and the viewer's idle limit (Phase 5 E03); on the Meetings tab (E03 T6). */
   book: BookPolicy
-  /** Review rooms: the longest stay, the deadline reminder, step-up to sign off (Phase 5 E09, ADR-0083); as loaded until E09 T6. */
+  /** Review rooms: the longest stay, the deadline reminder, step-up to sign off (Phase 5 E09, ADR-0083); edited on its tab (E09 T6, board R6). */
   rooms: RoomPolicy
 }
 

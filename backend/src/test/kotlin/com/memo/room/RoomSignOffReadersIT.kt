@@ -36,6 +36,7 @@ class RoomSignOffReadersIT : RoomFixture() {
         assertThat(summary).hasStatusOk()
         assertThat(summary.json()["mayManage"].asBoolean()).isTrue()
         assertThat(summary.json().absent("counts")).isTrue()
+        assertThat(summary.json()["canSeeSignOffs"].asBoolean()).isFalse()
         val tracker = read("/api/v1/meetings/${room.id}/room/sign-offs", manager.session)
         assertThat(tracker).hasStatus(HttpStatus.FORBIDDEN)
         assertThat(tracker.reason()).isEqualTo("SECRETARIES_AND_CHAIR")
@@ -46,12 +47,17 @@ class RoomSignOffReadersIT : RoomFixture() {
         // Running it stays theirs.
         assertThat(post("/api/v1/meetings/${room.id}/remind-reviewers", manager.session)).hasStatusOk()
         assertThat(read("/api/v1/meetings/${room.id}/invitees", manager.session)).hasStatusOk()
+        // The last reminder (how many were still pending) is the seated officers' too.
+        assertThat(read("/api/v1/meetings/${room.id}/room", manager.session).json().absent("reminded")).isTrue()
 
         listOf(secretary, chair).forEach { seated ->
             val theirs = read("/api/v1/meetings/${room.id}/room/sign-offs", seated.session)
             assertThat(theirs).hasStatusOk()
             assertThat(theirs.response.contentAsString).contains("Canary-5512")
-            assertThat(read("/api/v1/meetings/${room.id}/room", seated.session).json()["counts"]["decline"].asInt()).isEqualTo(1)
+            val mine = read("/api/v1/meetings/${room.id}/room", seated.session).json()
+            assertThat(mine["counts"]["decline"].asInt()).isEqualTo(1)
+            assertThat(mine["canSeeSignOffs"].asBoolean()).isTrue()
+            assertThat(mine["reminded"]["reminded"].asInt()).isEqualTo(1)
             assertThat(read("/api/v1/forums/$brc/review-rooms", seated.session).json()["rooms"][0]["signedOff"].asInt()).isEqualTo(1)
         }
         // An invitee reads their own only.

@@ -79,6 +79,11 @@ class RoomNoticesIT : RoomFixture() {
         val first = post("/api/v1/meetings/${room.id}/remind-reviewers", secretary.session)
         assertThat(first).hasStatusOk()
         assertThat(first.json()["reminded"].asInt()).isEqualTo(1)
+        // The room's summary carries the last one to its officers (board R4: "1 person was reminded at …"), not to invitees.
+        val last = read("/api/v1/meetings/${room.id}/room", secretary.session).json()["reminded"]
+        assertThat(last["reminded"].asInt()).isEqualTo(1)
+        assertThat(last["at"].asString()).isEqualTo(first.json()["at"].asString())
+        assertThat(read("/api/v1/meetings/${room.id}/room", d2.session).json().absent("reminded")).isTrue()
         assertThat(post("/api/v1/meetings/${room.id}/remind-reviewers", secretary.session).reason()).isEqualTo("REMINDED_RECENTLY")
         assertThat(post("/api/v1/meetings/${room.id}/remind-reviewers", d1.session)).hasStatus(HttpStatus.FORBIDDEN)
         post("/api/v1/meetings/${room.id}/remind-reviewers", d3.session).notFound()

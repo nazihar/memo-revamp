@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { getMeetingOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { MeetingResponse } from '@/api/generated/types.gen'
+import { isProblem } from '@/api/http'
 import { BackLink } from '@/components/page/BackLink'
 import { LoadingState, pageStateFor } from '@/components/page/States'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -44,6 +45,10 @@ import { PageTitle } from '@/components/page/PageHeader'
 
 // The reader's book viewer (Phase 5 E03 T5) loads only when the address opens it (`?copy=`), with PDF.js after it.
 const MyBook = lazy(() => import('./page/MyBook'))
+
+// A review room's page (Phase 5 E09): its code loads only when a room is opened.
+const RoomPage = lazy(() => import('@/features/rooms/RoomPage').then((m) => ({ default: m.RoomPage })))
+const EndedRoom = lazy(() => import('@/features/rooms/RoomPage').then((m) => ({ default: m.EndedRoom })))
 
 /** The reader's own copy of the board book, open over the page whatever its tab while the address says `?copy=`. */
 function ReaderBook({ meeting }: { meeting: MeetingResponse }) {
@@ -89,7 +94,7 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
   const inFrame = useInDirectorFrame()
   if (meeting.isPending) return <LoadingState />
   if (meeting.isError) {
-    return pageStateFor(meeting.error, {
+    const state = pageStateFor(meeting.error, {
       onRetry: () => void meeting.refetch(),
       missing: {
         title: intl.formatMessage(mm.notFound),
@@ -97,8 +102,27 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
         actions: <Button render={<Link to="/me/meetings" />}>{intl.formatMessage(mm.goToMine)}</Button>,
       },
     })
+    // A review room its invitee no longer opens (closed, or withdrawn after it opened) still shows their sign-offs.
+    return isProblem(meeting.error) && meeting.error.status === 404 ? (
+      <Suspense fallback={<LoadingState />}>
+        <EndedRoom meetingId={meetingId} missing={state} />
+      </Suspense>
+    ) : (
+      state
+    )
   }
   const m = meeting.data
+  // A review room (Phase 5 E09, boards R2–R4) has its own page: set-up and tracker, or reading and signing off.
+  if (m.kind === 'REVIEW') {
+    return (
+      <section aria-labelledby="meeting-title" className="flex flex-col gap-5 text-sm">
+        <Suspense fallback={<LoadingState rows={4} />}>
+          <RoomPage meeting={m} />
+        </Suspense>
+        <ReaderBook meeting={m} />
+      </section>
+    )
+  }
   const officer = m.relation === 'OFFICER' && !inFrame
   // A circulation (Phase 5 E05 T8, board B5) has its own top, its agenda and declarations; nobody meets.
   const circulation = m.kind === 'CIRCULATION'

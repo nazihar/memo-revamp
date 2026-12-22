@@ -253,7 +253,7 @@ function SecretRow({ voting, off, set }: { voting: Voting; off: boolean; set: (n
 }
 
 /** A section of the tab: its heading, a lead and its rows. */
-function Section({
+export function Section({
   title,
   lead,
   first = false,
@@ -277,7 +277,7 @@ function Section({
 }
 
 /** A labelled row: the label on the left (above on phones), the controls, a hint and the server's problem. */
-function Row({
+export function Row({
   label,
   hint,
   error,
@@ -516,7 +516,7 @@ function ResponsesRow({
 }
 
 /** The rule read back in words (board B1's "In words"). */
-function Echo({ text }: { text: string }) {
+export function Echo({ text }: { text: string }) {
   const intl = useIntl()
   return (
     <div className="mt-1 flex flex-col gap-1.5 rounded-lg bg-muted/50 px-3 py-2.5">
@@ -713,7 +713,7 @@ function Choices<T extends string>({
 }
 
 /** A checkbox with its words and a hint under them. */
-function Tick({
+export function Tick({
   checked,
   disabled,
   label,

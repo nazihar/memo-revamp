@@ -13332,6 +13332,9 @@
           "pending" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "closesAt", "committee", "meetingId", "pending" ],
@@ -17585,6 +17588,10 @@
             "enum" : [ "FULL", "TITLE", "HIDDEN", "RECUSED" ],
             "type" : "string"
           },
+          "changedInRevision" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "itemId" : {
             "format" : "uuid",
             "type" : "string"
@@ -17628,8 +17635,14 @@
       },
       "RoomSummaryResponse" : {
         "properties" : {
+          "canSeeSignOffs" : {
+            "type" : "boolean"
+          },
           "closesAt" : {
             "format" : "date-time",
+            "type" : "string"
+          },
+          "committee" : {
             "type" : "string"
           },
           "counts" : {
@@ -17638,6 +17651,14 @@
             }, {
               "type" : "null"
             } ]
+          },
+          "endedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "forumId" : {
+            "format" : "uuid",
+            "type" : "string"
           },
           "items" : {
             "items" : {
@@ -17655,6 +17676,9 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "mySignOff" : {
+            "type" : "boolean"
+          },
           "opensAt" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]
@@ -17662,15 +17686,25 @@
           "policy" : {
             "$ref" : "#/components/schemas/RoomPolicy"
           },
+          "reminded" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/RemindReviewersResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "state" : {
             "enum" : [ "DRAFT", "OPEN", "CLOSED", "WITHDRAWN" ],
+            "type" : "string"
+          },
+          "timeZone" : {
             "type" : "string"
           },
           "title" : {
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "closesAt", "items", "mayManage", "meetingId", "policy", "state" ],
+        "required" : [ "canSeeSignOffs", "closesAt", "committee", "forumId", "items", "mayManage", "meetingId", "mySignOff", "policy", "state", "timeZone" ],
         "type" : "object"
       },
       "RoomTimeRequest" : {
@@ -20054,6 +20088,10 @@
       },
       "TrackerMatterResponse" : {
         "properties" : {
+          "changedInRevision" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "itemId" : {
             "format" : "uuid",
             "type" : "string"

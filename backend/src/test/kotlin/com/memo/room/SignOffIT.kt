@@ -100,7 +100,39 @@ class SignOffIT : RoomFixture() {
         assertThat(mine.absent("title")).isTrue()
         assertThat(mine["items"].size()).isEqualTo(1)
         assertThat(mine["items"][0].absent("title")).isTrue()
+        // Enough to say where and when it closed (T6/T7's closed page): the committee, the clock and the time.
+        assertThat(mine["forumId"].asString()).isEqualTo(brc.toString())
+        assertThat(mine["committee"].asString()).isEqualTo("Board Risk Committee")
+        assertThat(mine["timeZone"].asString()).isEqualTo(DHAKA)
+        assertThat(mine["endedAt"].asString()).isEqualTo(mine["closesAt"].asString())
         read("/api/v1/meetings/${room.id}/room", d3.session).notFound()
+    }
+
+    @Test
+    fun `withdrawn once open, an invitee keeps their sign-offs and when, never the reason, and a withdrawn draft is nobody's`() {
+        val (room, matters) = openRoom(CREDIT)
+        assertThat(signOff(d1, room, matters.single())).hasStatus(HttpStatus.CREATED)
+        val open = read("/api/v1/meetings/${room.id}/room", d1.session).json()
+        assertThat(open["title"].asString()).isNotBlank()
+        assertThat(open.absent("endedAt")).isTrue()
+        assertThat(read("/api/v1/me/review-rooms", d1.session).json()["rooms"][0]["title"].asString()).isEqualTo(open["title"].asString())
+
+        assertThat(roomAction("withdraw", room, """{"reason":"The borrower withdrew the request"}""")).hasStatusOk()
+        val mine = read("/api/v1/meetings/${room.id}/room", d1.session)
+        assertThat(mine.json()["state"].asString()).isEqualTo("WITHDRAWN")
+        assertThat(mine.json().absent("title")).isTrue()
+        assertThat(mine.json()["endedAt"].asString()).isNotBlank()
+        assertThat(mine.json()["items"][0]["mine"]["choice"].asString()).isEqualTo("APPROVE")
+        assertThat(mine.response.contentAsString).doesNotContain("borrower")
+        // d2 was invited and gave nothing: the state, no sign-offs. Others see nothing.
+        assertThat(read("/api/v1/meetings/${room.id}/room", d2.session).json()["items"].size()).isZero()
+        read("/api/v1/meetings/${room.id}/room", d3.session).notFound()
+        assertThat(read("/api/v1/meetings/${room.id}/room", secretary.session).json()["state"].asString()).isEqualTo("WITHDRAWN")
+
+        val (draft) = draftRoom(CREDIT)
+        assertThat(invite(draft, d1)).hasStatusOk()
+        assertThat(roomAction("withdraw", draft, """{"reason":"Not needed"}""")).hasStatusOk()
+        read("/api/v1/meetings/${draft.id}/room", d1.session).notFound()
     }
 
     @Test

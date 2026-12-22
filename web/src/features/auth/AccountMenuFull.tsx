@@ -26,7 +26,7 @@ import { AccountMenuFace } from './AccountMenuFace'
 import { useSession } from './session'
 import { useSignOut } from './sign-out'
 import { dfm } from '@/features/director/frame-messages'
-import { useChooseDirectorMode, useDirectorMode, useRouteOptsIn } from '@/features/director/mode'
+import { focusMainHeading, useChooseDirectorMode, useDirectorMode, useRouteOptsIn } from '@/features/director/mode'
 import { useToast } from '@/components/ui/toast-context'
 
 /** The theme choices in the account menu's order (E03 design §5). */
@@ -50,15 +50,14 @@ export default function AccountMenuFull({ defaultOpen }: DeferredMenuProps) {
   // Director mode (Phase 5 E08 T3): offered to someone with a seat who is not in it now; the frame switches at once, on
   // Home when this page has no place in it.
   const switchToDirector = () => {
-    choose.mutate(
-      { body: { choice: 'ON' } },
-      {
-        onSuccess: () => {
-          if (!optsIn) void navigate({ to: '/' })
-        },
-        onError: () => {
-          toast.show(intl.formatMessage(dfm.switchFailed), 'error')
-        },
+    // Not mutate's own callbacks: they do not run once the switch has unmounted the full frame and this menu.
+    choose.mutateAsync({ body: { choice: 'ON' } }).then(
+      async () => {
+        if (!optsIn) await navigate({ to: '/' })
+        focusMainHeading()
+      },
+      () => {
+        toast.show(intl.formatMessage(dfm.switchFailed), 'error')
       },
     )
   }

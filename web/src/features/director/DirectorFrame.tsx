@@ -16,7 +16,7 @@ import { useLiveInterval } from '@/lib/live/live'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { dfm } from './frame-messages'
-import { DirectorFrameContext, useChooseDirectorMode } from './mode'
+import { DirectorFrameContext, focusMainHeading, useChooseDirectorMode } from './mode'
 
 /** The five places of the frame (design §6 D1), in the boards' order. */
 const PLACES: readonly { to: string; label: MessageDescriptor; icon: LucideIcon }[] = [
@@ -99,15 +99,15 @@ function useLeaveDirectorMode() {
   return {
     pending: choose.isPending,
     leave: () => {
-      choose.mutate(
-        { body: { choice: 'OFF' } },
-        {
-          onSuccess: () => {
-            if (pathname.startsWith('/director')) void navigate({ to: '/' })
-          },
-          onError: () => {
-            toast.show(intl.formatMessage(dfm.switchFailed), 'error')
-          },
+      if (choose.isPending) return
+      // Not mutate's own callbacks: they do not run once the switch has unmounted this frame and its button.
+      choose.mutateAsync({ body: { choice: 'OFF' } }).then(
+        async () => {
+          if (pathname.startsWith('/director')) await navigate({ to: '/' })
+          focusMainHeading()
+        },
+        () => {
+          toast.show(intl.formatMessage(dfm.switchFailed), 'error')
         },
       )
     },
@@ -118,7 +118,8 @@ function FullAppButton({ className }: { className?: string }) {
   const intl = useIntl()
   const { leave, pending } = useLeaveDirectorMode()
   return (
-    <Button variant="outline" className={className} disabled={pending} onClick={leave}>
+    // aria-disabled, not disabled, while it saves: a disabled button would drop the focus before the frame switches.
+    <Button variant="outline" className={className} aria-disabled={pending} onClick={leave}>
       <PanelLeft aria-hidden="true" className="rtl:rotate-180" />
       {intl.formatMessage(dfm.fullApp)}
     </Button>

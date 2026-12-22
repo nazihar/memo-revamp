@@ -140,4 +140,41 @@ describe('the meeting page in director mode (E08 T5)', () => {
     })
     expect(router.state.location.pathname).toBe('/meetings/m1')
   }, 20_000)
+
+  it('shows a secretary the member’s view in the frame: their book card, no draft, book panel or guests', async () => {
+    backend()
+    const reads: string[] = []
+    server.use(
+      http.get(`${API}/meetings/m1`, () =>
+        HttpResponse.json<MeetingResponse>({ ...meeting, relation: 'OFFICER', canManage: true }),
+      ),
+      myForumsHandler([{ ...chair, role: 'SECRETARY' }]),
+      http.get(`${API}/meetings/m1/book/mine`, () => {
+        reads.push('book/mine')
+        return HttpResponse.json({ state: 'NONE' })
+      }),
+      http.get(`${API}/meetings/m1/book`, () => {
+        reads.push('book')
+        return HttpResponse.json({}, { status: 500 })
+      }),
+      http.get(`${API}/meetings/m1/agenda/draft`, () => {
+        reads.push('agenda/draft')
+        return HttpResponse.json({}, { status: 500 })
+      }),
+    )
+    const { container } = renderRoute('/meetings/m1')
+    await screen.findByRole('navigation', { name: 'Places' }, { timeout: 10_000 })
+    expect(await screen.findByRole('link', { name: 'Open in the full app' })).toHaveAttribute(
+      'href',
+      '/meetings/m1?frame=full',
+    )
+    await waitFor(() => {
+      expect(reads).toContain('book/mine')
+    })
+    expect(reads).not.toContain('agenda/draft')
+    expect(reads).not.toContain('book')
+    expect(screen.queryByRole('heading', { name: 'Guests' })).toBeNull()
+    expect(screen.queryByRole('tab')).toBeNull()
+    await expectNoA11yViolations(container)
+  }, 20_000)
 })

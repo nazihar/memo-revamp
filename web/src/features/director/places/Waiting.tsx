@@ -188,13 +188,17 @@ function ActionsRow({ overdue, soon }: { overdue: number; soon: number }) {
  * existing reads only (design §3), each read on its own; a read that fails shows the section's error with Try again,
  * and what the other reads gave still shows under it.
  */
-export function WaitingForYou({ meetings }: { meetings: { data?: MeetingSummaryResponse[]; error: unknown } }) {
+export function WaitingForYou({
+  meetings,
+}: {
+  meetings: { data?: MeetingSummaryResponse[]; error: unknown; isError: boolean; refetch: () => Promise<unknown> }
+}) {
   const intl = useIntl()
   const votes = useVotesWaiting()
   const signatures = useWaitingSignatures()
   const actions = useMyOpenActions()
-  const failed = [votes.query, signatures, actions].filter((q) => q.isError)
-  const error = failed[0]?.error ?? meetings.error
+  const failed = [votes.query, signatures, actions, meetings].filter((q) => q.isError)
+  const error = failed[0]?.error
   const loading = votes.query.isPending || signatures.isPending || actions.isPending || !meetings.data
   const all = meetings.data ?? []
   const replies = upcoming(all).filter(asksReply)
@@ -221,6 +225,7 @@ export function WaitingForYou({ meetings }: { meetings: { data?: MeetingSummaryR
       error={error}
       errorTitle={intl.formatMessage(dm.waitingError)}
       onRetry={retry}
+      partial={rows.length > 0}
       empty={!loading && !error && !rows.length ? intl.formatMessage(dm.nothingWaiting) : undefined}
     >
       <ul aria-label={intl.formatMessage(dm.waitingTitle)} className="flex flex-col gap-2.5">

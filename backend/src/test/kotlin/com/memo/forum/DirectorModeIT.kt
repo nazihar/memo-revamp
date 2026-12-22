@@ -2,9 +2,12 @@ package com.memo.forum
 
 import com.memo.common.authz.AccessAdministration
 import com.memo.common.authz.BuiltInRole
+import com.memo.common.authz.ForbiddenException
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
 import com.memo.common.context.ActorScope
+import com.memo.common.ratelimit.RateLimit
+import com.memo.common.ratelimit.RateLimiter
 import com.memo.common.tenant.TenantContext
 import com.memo.demo.DemoForumSeeder
 import com.memo.demo.DemoTenant
@@ -84,6 +87,8 @@ class DirectorModeIT : MemoIntegrationTest() {
     @Autowired lateinit var operators: OperatorMfa
 
     @Autowired lateinit var demoForums: DemoForumSeeder
+
+    @Autowired lateinit var limiter: RateLimiter
 
     private lateinit var type: UUID
     private lateinit var today: LocalDate
@@ -284,6 +289,31 @@ class DirectorModeIT : MemoIntegrationTest() {
         assertThat(elsewhere.response.status).isIn(404, 405)
         assertThat(mode(read(other))).isEqualTo("AUTO:true:true:true")
         assertThat(changes(member) + changes(other)).isEmpty()
+    }
+
+    @Test
+    fun `changes are limited per person, and one past the limit is 429 without a change`() {
+        val member = seated(ForumRole.MEMBER)
+        assertThat(choose(member, "OFF")).hasStatusOk()
+        // The rest of the person's bucket (30 a minute, refilled smoothly), taken at once so the refill cannot race it.
+        val subject = "${tenant.id}:${member.id}"
+        repeat(RateLimit.DIRECTOR_MODE_WRITE_PER_USER.capacity.toInt()) {
+            runCatching { limiter.consume(RateLimit.DIRECTOR_MODE_WRITE_PER_USER, subject) }
+        }
+        val refused = choose(member, "ON")
+        assertThat(refused).hasStatus(HttpStatus.TOO_MANY_REQUESTS)
+        assertThat(refused.response.getHeader("Retry-After")).isNotNull()
+        assertThat(mode(read(member))).isEqualTo("OFF:false:true:true")
+        assertThat(changes(member)).hasSize(1)
+    }
+
+    @Test
+    fun `an actor that is not a person is refused as forbidden, not as a server error`() {
+        val refused =
+            runCatching {
+                ActorContext.asSystem("test") { TenantContext.call(tenant.id) { transactions.readInTenant(tenant.id) { modes.resolve() } } }
+            }.exceptionOrNull()
+        assertThat(refused).isInstanceOf(ForbiddenException::class.java)
     }
 
     @Test

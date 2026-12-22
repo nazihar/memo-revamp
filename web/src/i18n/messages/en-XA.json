@@ -46407,6 +46407,34 @@
       "value": "]"
     }
   ],
+  "director.account.saveLanguageTheme": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şȧȧṽḗḗ ŀȧȧƞɠŭŭȧȧɠḗḗ ȧȧƞḓ ŧħḗḗḿḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "director.account.saveLooks": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şȧȧṽḗḗ ḿẏ ƈħǿǿīƈḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "director.account.savedAuto": [
     {
       "type": 0,

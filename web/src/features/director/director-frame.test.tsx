@@ -92,6 +92,10 @@ describe('the director frame (E08 T3)', () => {
     expect(screen.queryByRole('navigation', { name: 'Places' })).toBeNull()
     expect(document.documentElement.dataset.mode).toBeUndefined()
     expect(state.puts).toEqual(['OFF'])
+    // The focus goes to the new frame's page heading, not the body (review S4).
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+    })
     // No band: director mode is off now.
     expect(screen.queryByRole('region', { name: 'This page is part of the full app.' })).toBeNull()
     await user.click(account)
@@ -100,6 +104,31 @@ describe('the director frame (E08 T3)', () => {
       expect(places()).toBeInTheDocument()
     })
     expect(state.puts).toEqual(['OFF', 'ON'])
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+    })
+  })
+
+  it('reads the mode again after a refused switch, and stops offering it (review N2)', async () => {
+    const state = modeServer(offered)
+    server.use(
+      http.put(`${API_ORIGIN}/api/v1/me/director-mode`, () => {
+        // The last seat ended since the mode was read.
+        state.mode = { choice: 'AUTO', on: false, available: false, byDefault: false }
+        return HttpResponse.json(
+          { status: 422, title: 'Refused', errors: [{ field: 'choice', code: 'NOT_AVAILABLE' }] },
+          { status: 422 },
+        )
+      }),
+    )
+    const user = userEvent.setup()
+    renderRoute('/')
+    await user.click(await screen.findByRole('button', { name: /Account menu/ }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Use director mode' }))
+    expect(await screen.findByText('Your choice could not be saved. Try again.')).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: /Account menu/ }))
+    await screen.findByRole('menuitem', { name: 'My security' })
+    expect(screen.queryByRole('menuitem', { name: 'Use director mode' })).toBeNull()
   })
 
   it('offers Use director mode only to someone it is available to', async () => {

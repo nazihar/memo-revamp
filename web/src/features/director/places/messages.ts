@@ -63,6 +63,8 @@ export const dm = defineMessages<{
   savedOff: NoMessageValues
   savedAuto: NoMessageValues
   saveFailed: NoMessageValues
+  saveLooks: NoMessageValues
+  saveLanguageTheme: NoMessageValues
   detailsTitle: NoMessageValues
   name: NoMessageValues
   email: NoMessageValues
@@ -160,6 +162,8 @@ export const dm = defineMessages<{
   savedOff: { id: 'director.account.savedOff', defaultMessage: 'Saved. memo now shows the full app.' },
   savedAuto: { id: 'director.account.savedAuto', defaultMessage: 'Saved. memo chooses for you.' },
   saveFailed: { id: 'director.account.saveFailed', defaultMessage: 'Your choice could not be saved. Try again.' },
+  saveLooks: { id: 'director.account.saveLooks', defaultMessage: 'Save my choice' },
+  saveLanguageTheme: { id: 'director.account.saveLanguageTheme', defaultMessage: 'Save language and theme' },
   detailsTitle: { id: 'director.account.details', defaultMessage: 'Your details' },
   name: { id: 'director.account.name', defaultMessage: 'Name' },
   email: { id: 'director.account.email', defaultMessage: 'Email' },

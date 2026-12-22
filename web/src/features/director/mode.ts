@@ -29,7 +29,10 @@ export function useDirectorMode(signedIn = true) {
   return useQuery({ ...directorModeQuery(), enabled: signedIn })
 }
 
-/** Saves a choice (`PUT /me/director-mode`); the answer is the new state, so the frame switches without a reload. */
+/**
+ * Saves a choice (`PUT /me/director-mode`); the answer is the new state, so the frame switches without a reload. A refusal
+ * (422 `NOT_AVAILABLE` after the last seat ended) reads the mode again, so the menus stop offering it (review N2).
+ */
 export function useChooseDirectorMode() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -37,6 +40,30 @@ export function useChooseDirectorMode() {
     onSuccess: (mode: DirectorMode) => {
       queryClient.setQueryData(getMyDirectorModeQueryKey(), mode)
     },
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey: getMyDirectorModeQueryKey() })
+    },
+  })
+}
+
+/**
+ * After a frame switch, focus on the new frame's page heading (the `h1` in `#main`, else `#main`), so a screen reader
+ * says where the person now is (review S4). The old frame (with the control that was pressed) may still be there and the
+ * new page still loading, so for about a second of frames: whenever the focus has fallen to the body, it goes to the
+ * heading shown then. A focus the person has put somewhere is left alone.
+ */
+export function focusMainHeading(frames = 60) {
+  window.requestAnimationFrame(() => {
+    const active = document.activeElement
+    if (!active || active === document.body) {
+      const main = document.getElementById('main')
+      const target = main?.querySelector<HTMLElement>('h1') ?? main
+      if (target) {
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
+        target.focus()
+      }
+    }
+    if (frames > 0) focusMainHeading(frames - 1)
   })
 }
 

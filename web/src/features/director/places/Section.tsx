@@ -15,6 +15,7 @@ export function PlaceSection({
   errorTitle,
   onRetry,
   empty,
+  partial = false,
   children,
   className,
 }: {
@@ -26,6 +27,11 @@ export function PlaceSection({
   onRetry: () => void
   /** The empty line, shown when the section has nothing (and did not fail). */
   empty?: string | undefined
+  /**
+   * Some of the section's reads answered and some failed: the error with Try again shows above what did answer, instead
+   * of replacing it (design §5, review S1).
+   */
+  partial?: boolean
   children?: ReactNode
   className?: string
 }) {
@@ -34,7 +40,12 @@ export function PlaceSection({
       <h2 id={id} className="text-lg font-semibold">
         {title}
       </h2>
-      {error ? (
+      {error && partial ? (
+        <>
+          <SectionError title={errorTitle} error={error} onRetry={onRetry} />
+          {children}
+        </>
+      ) : error ? (
         <SectionError title={errorTitle} error={error} onRetry={onRetry} />
       ) : loading ? (
         <LoadingState rows={2} rowHeight={72} />

@@ -19,6 +19,7 @@
 | I3 | Older users on a shared or family computer leave the book or the account open | E03's idle close of the book (default 15 min) and the server's session limits are unchanged. Sign out is visible in the director bar. The intro card stores no personal data in Web Storage (`preferences.ts`, Semgrep) | V7.3, V14.3 |
 | I4 | The rule's inputs (positions, grants) are revealed to the user | The response gives only `on`, `available` and `byDefault`, never the positions or grants | V8.3 |
 | D1 | Home's fan-out multiplies requests at sign-in | Bounded: 5 reads and at most 3 `book/mine`, all per user and already rate-limited by the session. No polling beyond E07's | V2.4 |
+| D2 | A signed-in script toggles ON and OFF in a loop, and each change grows the hash-chained audit | `PUT /me/director-mode` takes a token from `DIRECTOR_MODE_WRITE_PER_USER` (30 a minute) before its transaction; the 31st is 429 with `Retry-After` (added after review) | V2.4 |
 | E1 | A person in director mode reaches a full-app page | Allowed: the full app's frame and its server checks apply. The mode only offers less | V8.2 |
 
 ## Residual risks

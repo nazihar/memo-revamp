@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   ActionSummary,
@@ -224,12 +224,45 @@ describe('director Home (E08 T4, board D2)', () => {
   })
 
   it('shows a failed read as the section’s error with Try again, and the other sections still show', async () => {
-    reads({ signatures: 'fail', meetings: [summary({ id: 'm2' })] })
+    reads({ signatures: 'fail', votes, meetings: [summary({ id: 'm2' })] })
     renderRoute('/')
     const section = await screen.findByRole('region', { name: 'Waiting for you' }, { timeout: 10_000 })
     expect(await within(section).findByText('What is waiting for you could not be loaded.')).toBeInTheDocument()
     expect(within(section).getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+    // What the other reads gave still shows under the error (review S1).
+    const list = await within(section).findByRole('list', { name: 'Waiting for you' })
+    expect(await within(list).findByText(/Vote on the approval BRD C3\/2026/)).toBeInTheDocument()
     expect(await screen.findByRole('list', { name: 'Your next meetings' })).toBeInTheDocument()
+  })
+
+  it('reads the meetings again on Try again when they alone failed (review S1)', async () => {
+    let fail = true
+    reads({ votes })
+    server.use(
+      http.get(`${API}/me/meetings`, () =>
+        fail
+          ? HttpResponse.json({ status: 500, title: 'Server error' }, { status: 500 })
+          : HttpResponse.json<MeetingSummaryResponse[]>([summary({ id: 'm2' })]),
+      ),
+    )
+    const user = userEvent.setup()
+    renderRoute('/')
+    const section = await screen.findByRole('region', { name: 'Waiting for you' }, { timeout: 10_000 })
+    expect(
+      await within(section).findByText('What is waiting for you could not be loaded.', {}, { timeout: 10_000 }),
+    ).toBeInTheDocument()
+    fail = false
+    await user.click(within(section).getByRole('button', { name: 'Try again' }))
+    await waitFor(() => {
+      expect(within(section).queryByText('What is waiting for you could not be loaded.')).toBeNull()
+    })
+    expect(await screen.findByRole('list', { name: 'Your next meetings' })).toBeInTheDocument()
+  })
+
+  it('leaves circulations out of Your next meetings (review N11)', async () => {
+    reads({ meetings: [summary({ id: 'c9', kind: 'CIRCULATION', label: 'BRD C4/2026' })] })
+    renderRoute('/')
+    expect(await screen.findByText('No meetings are coming up.', {}, { timeout: 10_000 })).toBeInTheDocument()
   })
 })
 
@@ -275,6 +308,45 @@ describe('Board books (E08 T4, board D3)', () => {
   })
 })
 
+describe('Board books: empty lines and the bound on book/mine (review S5)', () => {
+  it('says so when no meeting listed has a book for the reader, and reads at most 3 books at once', async () => {
+    let reading = 0
+    let most = 0
+    const asked: string[] = []
+    reads()
+    const held = Array.from({ length: 7 }, (_, n) =>
+      summary({
+        id: `p${n}`,
+        label: `BRD ${n + 1}/2026`,
+        status: 'HELD',
+        startsAt: `2026-11-${String(10 + n).padStart(2, '0')}T04:00:00Z`,
+        endsAt: `2026-11-${String(10 + n).padStart(2, '0')}T07:00:00Z`,
+      }),
+    )
+    server.use(
+      myMeetingsHandler([summary({ id: 'm9', label: 'BRD 13/2026' }), ...held]),
+      http.get(`${API}/meetings/:meetingId/book/mine`, async ({ params }) => {
+        reading += 1
+        most = Math.max(most, reading)
+        asked.push(String(params.meetingId))
+        await new Promise((resolve) => setTimeout(resolve, 30))
+        reading -= 1
+        return HttpResponse.json<MyBookResponse>({ state: 'NONE' })
+      }),
+    )
+    renderRoute('/director/books')
+    // The meeting coming up has no book for this reader: the empty line, not an empty list.
+    expect(
+      await screen.findByText('No book is ready for a meeting coming up.', {}, { timeout: 10_000 }),
+    ).toBeInTheDocument()
+    expect(await screen.findByText('No books in this period.', {}, { timeout: 10_000 })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Coming up' })).toBeNull()
+    expect(screen.queryByRole('list', { name: 'Past 30 days' })).toBeNull()
+    expect(new Set(asked).size).toBe(8)
+    expect(most).toBeLessThanOrEqual(3)
+  })
+})
+
 describe('Votes and signatures (E08 T4, board D4)', () => {
   it('says when nothing waits', async () => {
     reads()
@@ -282,6 +354,20 @@ describe('Votes and signatures (E08 T4, board D4)', () => {
     expect(
       await screen.findByText('No votes or signatures are waiting for you.', {}, { timeout: 10_000 }),
     ).toBeInTheDocument()
+  })
+
+  it('holds the votes’ place while they load, so the signatures do not show alone (review N3)', async () => {
+    reads({ signatures })
+    server.use(
+      http.get(`${API}/me/votes`, async () => {
+        await delay('infinite')
+        return HttpResponse.json<MyVotesResponse>({ items: [] })
+      }),
+    )
+    renderRoute('/director/votes')
+    const signs = await screen.findByRole('list', { name: 'Signatures waiting' }, { timeout: 10_000 })
+    expect(signs).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument()
   })
 
   it('shows the votes card and the signatures waiting', async () => {
@@ -327,7 +413,7 @@ describe('My actions (E08 T4, board D5)', () => {
 })
 
 describe('My account (E08 T4, board D6)', () => {
-  it('saves The full app at once, says so, and the frame switches', async () => {
+  it('selects with the radios and saves on Save my choice, says so, and the frame switches', async () => {
     const puts: DirectorModeRequest['choice'][] = []
     reads()
     account()
@@ -344,7 +430,17 @@ describe('My account (E08 T4, board D6)', () => {
     expect(within(looks).getByRole('radio', { name: /Let memo choose/ })).toBeChecked()
     await expectNoA11yViolations(container)
     expect(screen.getByRole('navigation', { name: 'Places' })).toBeInTheDocument()
+    // Arrowing through the radios only selects (WCAG 3.2.2, review S3): nothing is saved, the frame stays.
+    within(looks)
+      .getByRole('radio', { name: /Let memo choose/ })
+      .focus()
+    await user.keyboard('{ArrowUp}')
+    expect(within(looks).getByRole('radio', { name: /The full app/ })).toBeChecked()
+    await user.keyboard('{ArrowDown}')
     await user.click(within(looks).getByRole('radio', { name: /The full app/ }))
+    expect(puts).toEqual([])
+    expect(screen.getByRole('navigation', { name: 'Places' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Save my choice' }))
     // The place mounts again in the full frame; the line and the focus come with it.
     await waitFor(() => {
       expect(screen.queryByRole('navigation', { name: 'Places' })).toBeNull()
@@ -352,7 +448,33 @@ describe('My account (E08 T4, board D6)', () => {
     expect(puts).toEqual(['OFF'])
     expect(await screen.findByText('Saved. memo now shows the full app.')).toHaveAttribute('role', 'status')
     await waitFor(() => {
-      expect(screen.getByRole('radio', { name: /The full app/ })).toHaveFocus()
+      expect(screen.getByRole('button', { name: 'Save my choice' })).toHaveFocus()
+    })
+  })
+
+  it('does not offer Director mode to someone who may not choose it, and shows what they have (review N1)', async () => {
+    reads()
+    account()
+    // Chose ON, then the last seat ended: the full app is what they have.
+    server.use(directorModeHandler({ choice: 'ON', on: false, available: false, byDefault: false }))
+    renderRoute('/director/account')
+    const looks = await screen.findByRole('group', { name: 'How memo looks for you' }, { timeout: 10_000 })
+    expect(within(looks).queryByRole('radio', { name: /Director mode/ })).toBeNull()
+    expect(within(looks).getByRole('radio', { name: /The full app/ })).toBeChecked()
+    expect(screen.queryByRole('button', { name: 'Save my choice' })).toBeNull()
+  })
+
+  it('changes the language only on Save language and theme', async () => {
+    reads()
+    account()
+    const user = userEvent.setup()
+    renderRoute('/director/account')
+    const language = await screen.findByRole('radiogroup', { name: 'Language' }, { timeout: 10_000 })
+    await user.click(within(language).getByRole('radio', { name: 'العربية' }))
+    expect(document.documentElement.dir).not.toBe('rtl')
+    await user.click(screen.getByRole('button', { name: 'Save language and theme' }))
+    await waitFor(() => {
+      expect(document.documentElement.dir).toBe('rtl')
     })
   })
 

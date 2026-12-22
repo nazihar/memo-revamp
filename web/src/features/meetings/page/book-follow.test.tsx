@@ -311,4 +311,27 @@ describe('the book follows the meeting (E08 T5)', () => {
     expect(await within(chip).findByRole('button', { name: 'Go to it' })).toBeInTheDocument()
     expect(chip).toHaveTextContent('Now: item 6')
   }, 20_000)
+
+  it('opened before the meeting started, starts paused: the start does not move the pages (review N4)', async () => {
+    const state = { current: null as ItemProgressResponse | null }
+    let status: MeetingResponse['status'] = 'SCHEDULED'
+    backend(state)
+    server.use(http.get(`${API}/meetings/m1`, () => HttpResponse.json<MeetingResponse>({ ...meeting, status })))
+    const { router } = renderRoute('/meetings/m1?copy=mine')
+    const viewer = await viewerOf()
+    expect(await within(viewer).findByText('1 / 50')).toBeInTheDocument()
+    expect(within(viewer).queryByRole('group', { name: 'The meeting now' })).toBeNull()
+
+    status = 'IN_PROGRESS'
+    state.current = progress('i6', 1)
+    await act(async () => {
+      await router.options.context.queryClient.refetchQueries({
+        predicate: (query) => (query.queryKey[0] as { _id?: string } | undefined)?._id === 'getMeeting',
+      })
+    })
+    const chip = await within(viewer).findByRole('group', { name: 'The meeting now' }, { timeout: 10_000 })
+    expect(await within(chip).findByRole('button', { name: 'Go to it' })).toBeInTheDocument()
+    expect(chip).toHaveTextContent('Now: item 6')
+    expect(within(viewer).getByText('1 / 50')).toBeInTheDocument()
+  }, 20_000)
 })

@@ -20,6 +20,7 @@ import type {
 } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { ErrorState, LoadingState } from '@/components/page/States'
+import { useInDirectorFrame } from '@/features/director/mode'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/components/ui/form-dialog'
@@ -121,6 +122,14 @@ function refusal(intl: IntlShape, problem: unknown): string {
  */
 export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; below?: ReactNode }) {
   const { id: meetingId, forumId, relation } = meeting
+  // In director mode's frame an officer gets the member's view (design D7, review S2): their own book's card, no
+  // agenda-draft read, no guests, no running the votes. The officers' tools are one press away (Open in the full app).
+  const inFrame = useInDirectorFrame()
+  const officerTools = relation === 'OFFICER' && !inFrame
+  const asShown = useMemo(
+    () => (inFrame && meeting.canManage ? { ...meeting, canManage: false } : meeting),
+    [inFrame, meeting],
+  )
   const intl = useIntl()
   const phone = usePhone()
   const queryClient = useQueryClient()
@@ -144,7 +153,7 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
   // which paper each item carries, under the same item ids.
   const draft = useQuery({
     ...getAgendaDraftOptions({ path: { meetingId } }),
-    enabled: relation === 'OFFICER',
+    enabled: officerTools,
     retry: false,
   })
   const submissions = useMemo(() => {
@@ -430,12 +439,12 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
   const column = (
     <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
       {phone ? <DeclarationsPanel /> : null}
-      {relation === 'OFFICER' && data.latestRevision ? (
+      {officerTools && data.latestRevision ? (
         <Suspense fallback={null}>
           <BookPanel meeting={meeting} />
         </Suspense>
       ) : null}
-      {relation !== 'OFFICER' && data.latestRevision ? (
+      {!officerTools && data.latestRevision ? (
         <Suspense fallback={null}>
           <BookCard meeting={meeting} />
         </Suspense>
@@ -454,7 +463,7 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
   return (
     <DeclarationsProvider agenda={data} enabled={relation !== 'READER' && revision != null && !data.preview}>
       <DecisionsProvider agenda={latest ? data : undefined}>
-        <VotesProvider meeting={meeting}>
+        <VotesProvider meeting={asShown}>
           <div className="flex flex-wrap items-start gap-6">
             {liveOn ? (
               <LiveMeetingProvider meeting={meeting} agenda={data} paperOpen={search.paper !== undefined}>
@@ -477,7 +486,7 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
                   ) : undefined
                 }
               />
-              {relation === 'OFFICER' || meeting.canManage ? <MeetingGuests meeting={meeting} /> : null}
+              {officerTools || asShown.canManage ? <MeetingGuests meeting={meeting} /> : null}
             </aside>
           </div>
         </VotesProvider>

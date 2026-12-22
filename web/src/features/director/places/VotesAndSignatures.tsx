@@ -1,5 +1,6 @@
 import { useIntl } from 'react-intl'
 import { PageHeader } from '@/components/page/PageHeader'
+import { LoadingState } from '@/components/page/States'
 import { VotesWaiting } from '@/features/voting/VotesWaiting'
 import { useVotesWaiting } from '@/features/voting/votes-waiting'
 import { CatalogueGate } from '@/i18n/CatalogueGate'
@@ -39,7 +40,10 @@ function Votes() {
             <VotesWaiting />
           ) : votes.query.isSuccess ? (
             <Nothing>{intl.formatMessage(dm.noVotes)}</Nothing>
-          ) : null}
+          ) : (
+            // While `/me/votes` reads, its place holds (review N3): the signatures do not show alone first.
+            <LoadingState rows={2} rowHeight={72} />
+          )}
           <PlaceSection
             id="director-signatures"
             title={intl.formatMessage(dm.signaturesTitle)}

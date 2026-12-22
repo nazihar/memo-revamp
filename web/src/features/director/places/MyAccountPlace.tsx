@@ -1,8 +1,9 @@
 import { Link } from '@tanstack/react-router'
-import { useEffect, useId, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useIntl, type MessageDescriptor } from 'react-intl'
 import type { DirectorMode } from '@/api/generated/types.gen'
 import { PageHeader } from '@/components/page/PageHeader'
+import { Button } from '@/components/ui/button'
 import { ENDONYMS, localeMessages } from '@/components/shell/locale-menu'
 import { themeMessages } from '@/components/shell/theme-menu'
 import { useMe } from '@/features/auth/session'
@@ -61,20 +62,40 @@ function useSaid(): string | undefined {
   return text
 }
 
-/** Focus back on the chosen card when the switch left it nowhere (the place mounted again in the other frame). */
-function refocusChoice() {
+const SAVE_LOOKS = 'director-mode-save'
+
+/**
+ * Focus back on Save when the switch left it nowhere: the place mounted again in the other frame, or in the other
+ * language once its words loaded. Tries for about half a second of frames.
+ */
+function refocusSave(id: string, frames = 30) {
   window.requestAnimationFrame(() => {
-    if (document.activeElement && document.activeElement !== document.body) return
-    document.querySelector<HTMLInputElement>('input[name="director-mode"]:checked')?.focus()
+    const active = document.activeElement
+    const save = document.getElementById(id)
+    // The person moved on: leave their focus alone.
+    if (active && active !== document.body && active !== save) return
+    if (save && active !== save) save.focus()
+    if (frames > 0) refocusSave(id, frames - 1)
   })
+}
+
+/**
+ * What the person has now, as one of the offered choices (review N1): AUTO without a default of director mode is the
+ * full app, and ON after the last seat ended is the full app too (the server says `on` is false).
+ */
+function shownChoice(mode: DirectorMode): Choice {
+  if (mode.choice === 'AUTO') return mode.byDefault ? 'AUTO' : 'OFF'
+  if (mode.choice === 'ON') return mode.available ? 'ON' : 'OFF'
+  return 'OFF'
 }
 
 const CARD = 'flex flex-col gap-3 rounded-xl border bg-card p-5 text-card-foreground max-sm:p-4'
 
 /**
- * "How memo looks for you" (board D6): three radio cards; choosing saves at once (`PUT /me/director-mode`) and says so
- * in a status line, and the frame follows without a reload. "Let memo choose" is offered only where memo would choose
- * director mode; for someone else it is the full app's own default.
+ * "How memo looks for you" (board D6): radio cards and Save my choice. The radios only select (arrow keys never save or
+ * switch the frame, WCAG 3.2.2, review S3); Save sends `PUT /me/director-mode`, says so in a status line, and the frame
+ * follows without a reload. Director mode is offered only to someone who may choose it (review N1); "Let memo choose"
+ * only where memo would choose director mode, for someone else it is the full app's own default.
  */
 function HowMemoLooks() {
   const intl = useIntl()
@@ -82,31 +103,37 @@ function HowMemoLooks() {
   const mode = useDirectorMode()
   const choose = useChooseDirectorMode()
   const text = useSaid()
-  // Without a default of director mode, AUTO is the full app: it shows as that choice.
-  const current = mode.data?.choice === 'AUTO' && !mode.data.byDefault ? 'OFF' : mode.data?.choice
-  const offered = CHOICES.filter((c) => c.value !== 'AUTO' || mode.data?.byDefault)
-  const pick = (choice: (typeof CHOICES)[number]) => {
+  const [selected, setSelected] = useState<Choice>()
+  const current = mode.data ? shownChoice(mode.data) : undefined
+  const offered = CHOICES.filter(
+    (c) => (c.value !== 'ON' || mode.data?.available) && (c.value !== 'AUTO' || mode.data?.byDefault),
+  )
+  const value = selected ?? current
+  const save = () => {
+    const choice = CHOICES.find((c) => c.value === value)
+    if (!choice || choose.isPending) return
     setSaid(undefined)
     // Not mutate's own callbacks: they do not run once the switch has mounted the place again in the other frame.
     choose.mutateAsync({ body: { choice: choice.value } }).then(
       () => {
+        setSelected(undefined)
         setSaid(intl.formatMessage(choice.saved))
-        refocusChoice()
+        refocusSave(SAVE_LOOKS)
       },
       () => {
         setSaid(intl.formatMessage(dm.saveFailed))
-        refocusChoice()
+        refocusSave(SAVE_LOOKS)
       },
     )
   }
   return (
     <section aria-labelledby={titleId} className={CARD}>
-      <fieldset className="flex flex-col gap-2.5" disabled={choose.isPending || !mode.data}>
+      <fieldset className="flex flex-col gap-2.5" disabled={!mode.data} aria-busy={choose.isPending}>
         <legend id={titleId} className="mb-2.5 text-lg font-semibold">
           {intl.formatMessage(dm.looksTitle)}
         </legend>
         {offered.map((c) => {
-          const checked = current === c.value
+          const checked = value === c.value
           return (
             <label
               key={c.value}
@@ -121,7 +148,7 @@ function HowMemoLooks() {
                 value={c.value}
                 checked={checked}
                 onChange={() => {
-                  pick(c)
+                  setSelected(c.value)
                 }}
                 className="mt-1 size-5 shrink-0 accent-primary"
               />
@@ -133,6 +160,11 @@ function HowMemoLooks() {
           )
         })}
       </fieldset>
+      {offered.length > 1 ? (
+        <Button id={SAVE_LOOKS} className="w-fit" aria-disabled={choose.isPending || !mode.data} onClick={save}>
+          {intl.formatMessage(dm.saveLooks)}
+        </Button>
+      ) : null}
       <p role="status" className="min-h-6 text-base text-status-ok-fg">
         {text}
       </p>
@@ -217,24 +249,46 @@ function Segmented<T extends string>({
   )
 }
 
+const SAVE_LANGUAGE = 'director-language-save'
+
+/**
+ * Language and Theme as visible choices; Save language and theme applies them, so arrowing through the languages never
+ * turns the page to another language or direction on the way (WCAG 3.2.2, review S3).
+ */
 function LanguageAndTheme() {
   const intl = useIntl()
   const { locale, setLocale } = useLocale()
   const { theme, setTheme } = useTheme()
+  const [language, setLanguage] = useState(locale)
+  const [look, setLook] = useState(theme)
   return (
     <Card title={intl.formatMessage(dm.languageTheme)}>
       <Segmented
         label={intl.formatMessage(localeMessages.label)}
-        value={locale}
+        value={language}
         options={availableLocales().map((l) => ({ value: l, label: ENDONYMS[l], lang: formattingLocale(l) }))}
-        onChange={setLocale}
+        onChange={setLanguage}
       />
       <Segmented
         label={intl.formatMessage(themeMessages.label)}
-        value={theme}
+        value={look}
         options={THEMES.map((t) => ({ value: t, label: intl.formatMessage(themeMessages[t]) }))}
-        onChange={setTheme}
+        onChange={setLook}
       />
+      <Button
+        id={SAVE_LANGUAGE}
+        variant="outline"
+        className="w-fit"
+        onClick={() => {
+          setTheme(look)
+          if (language !== locale) {
+            setLocale(language)
+            refocusSave(SAVE_LANGUAGE)
+          }
+        }}
+      >
+        {intl.formatMessage(dm.saveLanguageTheme)}
+      </Button>
     </Card>
   )
 }

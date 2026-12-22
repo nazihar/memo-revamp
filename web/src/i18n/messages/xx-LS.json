@@ -26767,6 +26767,18 @@
       "value": "Your choice could not be saved. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "director.account.saveLanguageTheme": [
+    {
+      "type": 0,
+      "value": "Save language and themeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.saveLooks": [
+    {
+      "type": 0,
+      "value": "Save my choiceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "director.account.savedAuto": [
     {
       "type": 0,

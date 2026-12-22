@@ -40,7 +40,10 @@ function Home() {
   const meetings = useMyMeetings()
   const coming = upcoming(meetings.data ?? [])
   const live = coming.filter((m) => m.status === 'IN_PROGRESS')
-  const next = coming.filter((m) => m.status !== 'IN_PROGRESS' && m.status !== 'DRAFT').slice(0, 3)
+  // Circulations are not meetings to attend: they wait under "Waiting for you" as votes (review N11).
+  const next = coming
+    .filter((m) => m.kind !== 'CIRCULATION' && m.status !== 'IN_PROGRESS' && m.status !== 'DRAFT')
+    .slice(0, 3)
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">

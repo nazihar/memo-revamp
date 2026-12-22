@@ -12118,6 +12118,10 @@ export type SetMyDirectorModeErrors = {
      * choice NOT_AVAILABLE: ON without a seat in office on a committee; choice INVALID: not a choice
      */
     422: ProblemDetail;
+    /**
+     * More than 30 changes in a minute; Retry-After says when
+     */
+    429: ProblemDetail;
 };
 
 export type SetMyDirectorModeError = SetMyDirectorModeErrors[keyof SetMyDirectorModeErrors];

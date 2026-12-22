@@ -76,6 +76,8 @@ test.describe('the director frame (E08 T3)', () => {
     await expect(account).toBeVisible()
     await expect(places(page)).toBeHidden()
     await expect(band).toBeHidden()
+    // The focus goes to the new frame's page heading (review S4).
+    await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeFocused()
     await account.focus()
     await page.keyboard.press('Enter')
     const useDirector = page.getByRole('menuitem', { name: 'Use director mode' })
@@ -83,6 +85,7 @@ test.describe('the director frame (E08 T3)', () => {
     await useDirector.focus()
     await page.keyboard.press('Enter')
     await expectDirectorFrame(page)
+    await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeFocused()
     expect(await page.evaluate(() => (window as unknown as { memoSamePage?: boolean }).memoSamePage)).toBe(true)
     await app.checkA11y()
   })

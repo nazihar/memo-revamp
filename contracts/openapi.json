@@ -29953,6 +29953,16 @@
               }
             },
             "description" : "choice NOT_AVAILABLE: ON without a seat in office on a committee; choice INVALID: not a choice"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "More than 30 changes in a minute; Retry-After says when"
           }
         },
         "summary" : "Choose director mode, the full app, or let memo choose",

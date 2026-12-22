@@ -2621,6 +2621,8 @@
   "director.account.on": "Director mode (larger, simpler)",
   "director.account.onHint": "Five places, larger text and buttons. The pages you need for your committees.",
   "director.account.saveFailed": "Your choice could not be saved. Try again.",
+  "director.account.saveLanguageTheme": "Save language and theme",
+  "director.account.saveLooks": "Save my choice",
   "director.account.savedAuto": "Saved. memo chooses for you.",
   "director.account.savedOff": "Saved. memo now shows the full app.",
   "director.account.savedOn": "Saved. memo now shows director mode.",

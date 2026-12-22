@@ -2621,6 +2621,8 @@
   "director.account.on": "وضع المدير (أكبر وأبسط)",
   "director.account.onHint": "خمسة أقسام، ونص وأزرار أكبر. الصفحات التي تحتاجها للجانك.",
   "director.account.saveFailed": "تعذّر حفظ اختيارك. حاول مرة أخرى.",
+  "director.account.saveLanguageTheme": "حفظ اللغة والمظهر",
+  "director.account.saveLooks": "حفظ اختياري",
   "director.account.savedAuto": "تم الحفظ. يختار memo لك.",
   "director.account.savedOff": "تم الحفظ. يعرض memo الآن التطبيق الكامل.",
   "director.account.savedOn": "تم الحفظ. يعرض memo الآن وضع المدير.",

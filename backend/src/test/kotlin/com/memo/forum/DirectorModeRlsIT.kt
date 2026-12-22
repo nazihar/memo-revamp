@@ -92,6 +92,13 @@ class DirectorModeRlsIT : IntegrationTest() {
             val unknown = refused { c.update("update forum_director_mode set choice = 'MAYBE' where user_id = ?", user) }
             assertThat(unknown).isEqualTo(CHECK_VIOLATION)
         }
+        AppRoleJdbc.inTransaction(tenant) { c ->
+            val moved = refused { c.update("update forum_director_mode set user_id = ? where user_id = ?", UUID.randomUUID(), user) }
+            assertThat(moved).isEqualTo(PERMISSION_DENIED)
+        }
+        transactions.inTenant(tenant) { store.change(user, DirectorModeChoice.ON) }
+        assertThat(transactions.readInTenant(tenant) { store.choiceOf(user) }).isEqualTo(DirectorModeChoice.ON)
+        transactions.inTenant(tenant) { store.change(user, DirectorModeChoice.OFF) }
         assertThat(transactions.readInTenant(tenant) { store.choiceOf(user) }).isEqualTo(DirectorModeChoice.OFF)
     }
 

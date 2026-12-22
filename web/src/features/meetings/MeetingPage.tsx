@@ -125,7 +125,7 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
       className={cn('meeting-print flex flex-col gap-5 text-sm', phone && 'pb-20')}
     >
       {circulation ? (
-        <CirculationTop meeting={m} />
+        <CirculationTop meeting={inFrame && m.canManage ? { ...m, canManage: false } : m} />
       ) : (
         <>
           <Header

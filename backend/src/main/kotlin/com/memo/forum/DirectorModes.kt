@@ -2,6 +2,7 @@ package com.memo.forum
 
 import com.memo.audit.AuditLog
 import com.memo.common.authz.BuiltInRole
+import com.memo.common.authz.ForbiddenException
 import com.memo.common.authz.Policy
 import com.memo.common.authz.ScopedPermission
 import com.memo.common.context.Actor
@@ -129,7 +130,10 @@ class DirectorModes(
         return DirectorModeRule.resolve(choice, seats, today, { position != null }, { DirectorModeRule.beyondEveryone(policy.grants()) })
     }
 
-    private fun actor(): UUID = checkNotNull((ActorContext.current().actor as? Actor.User)?.userId) { "director mode is the user's own" }
+    /** The signed-in person; any other actor (a service, the platform) has no mode of its own: 403, not a 500. */
+    private fun actor(): UUID =
+        (ActorContext.current().actor as? Actor.User)?.userId
+            ?: throw ForbiddenException(null, detail = "Director mode is a signed-in person's own.")
 
     companion object {
         const val AUDIT_ACTION = "user.director_mode.changed"

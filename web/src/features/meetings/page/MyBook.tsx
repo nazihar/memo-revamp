@@ -154,7 +154,9 @@ export default function MyBook({ meeting }: { meeting: MeetingResponse }) {
   const followTo = useCallback((item: string) => {
     setAt({ item })
   }, [])
-  const [startFollowing] = useState(() => !search.item && !search.page)
+  // Opened before the meeting started, it starts paused (review N4): the start must not jump away from the page being
+  // read; the chip offers Go to it.
+  const [startFollowing] = useState(() => !search.item && !search.page && meeting.status === 'IN_PROGRESS')
   const follow = useFollowMeeting(meeting.id, copy, {
     live: meeting.status === 'IN_PROGRESS',
     startFollowing,

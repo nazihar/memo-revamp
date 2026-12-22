@@ -149,11 +149,11 @@ class BookStreams(
          * manager's first segment, or curl's `-r 0-…`) and `bytes=0-10,11-` all do; `bytes=-500` (a suffix) does not.
          */
         fun startsAtZero(range: String?): Boolean {
-            if (range == null) return true
-            val spec = range.trim()
-            if (!spec.startsWith("bytes=", ignoreCase = true)) return false
-            val first = spec.substring("bytes=".length).substringBefore(',').trim()
-            return first.contains('-') && first.substringBefore('-').trim().toLongOrNull() == 0L
+            val spec = range?.trim() ?: return true
+            val first = spec.substring(BYTES.length.coerceAtMost(spec.length)).substringBefore(',').trim()
+            return spec.startsWith(BYTES, ignoreCase = true) &&
+                first.contains('-') &&
+                first.substringBefore('-').trim().toLongOrNull() == 0L
         }
 
         /**
@@ -168,15 +168,20 @@ class BookStreams(
          * audit, threat model E03 I5). Phase 6's mobile app needs its own rule (runbook `board-books.md`).
          */
         fun wholeFetch(request: HttpServletRequest): WholeFetch {
-            if (!startsAtZero(request.getHeader(HttpHeaders.RANGE))) return WholeFetch.NO
             val dest = request.getHeader(SEC_FETCH_DEST)
             val mode = request.getHeader(SEC_FETCH_MODE)
-            if (dest == null && mode == null && request.getHeader(SEC_FETCH_SITE) == null) return WholeFetch.AUDITED
+            val noMetadata = dest == null && mode == null && request.getHeader(SEC_FETCH_SITE) == null
             val pageFetch = dest.equals("empty", ignoreCase = true) && PAGE_FETCH_MODES.any { it.equals(mode, ignoreCase = true) }
-            return if (pageFetch) WholeFetch.NO else WholeFetch.LIMITED
+            return when {
+                !startsAtZero(request.getHeader(HttpHeaders.RANGE)) -> WholeFetch.NO
+                noMetadata -> WholeFetch.AUDITED
+                pageFetch -> WholeFetch.NO
+                else -> WholeFetch.LIMITED
+            }
         }
 
         const val COPY_FETCHED = "book.copy.fetched"
+        private const val BYTES = "bytes="
         private const val SEC_FETCH_MODE = "Sec-Fetch-Mode"
         private const val SEC_FETCH_DEST = "Sec-Fetch-Dest"
         private const val SEC_FETCH_SITE = "Sec-Fetch-Site"

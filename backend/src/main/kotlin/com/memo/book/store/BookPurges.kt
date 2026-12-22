@@ -56,7 +56,13 @@ class BookPurges(
             .from(BOOK)
             .where(BOOK.ID.`in`(ids))
             .fetch()
-            .associate { (id, state, file, text) -> id!! to FileOwner(state == BookState.COMPILING.name, setOfNotNull(file, text)) }
+            .associate { row ->
+                row[BOOK.ID]!! to
+                    FileOwner(
+                        row[BOOK.STATE] == BookState.COMPILING.name,
+                        setOfNotNull(row[BOOK.FILE_VERSION_ID], row[BOOK.TEXT_FILE_VERSION_ID]),
+                    )
+            }
 
     /** The copies among [ids]: busy while pending or being made; the file they point to. */
     fun copies(ids: Collection<UUID>): Map<UUID, FileOwner> =

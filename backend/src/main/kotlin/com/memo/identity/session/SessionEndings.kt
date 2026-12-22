@@ -40,13 +40,16 @@ class SessionEndings(
 ) {
     /** The stored sessions now or once known by one of [sessionIds]: by the id first, then by the ids they have left. */
     fun find(sessionIds: Collection<String>): List<StoredSession> {
-        if (sessionIds.isEmpty()) return emptyList()
         val s = IDENTITY_HTTP_SESSION
-        val byId = select(s.SESSION_ID.`in`(sessionIds))
+        val byId = if (sessionIds.isEmpty()) emptyList() else select(s.SESSION_ID.`in`(sessionIds))
         val left = sessionIds - byId.map { it.sessionId }.toSet()
-        if (left.isEmpty()) return byId
         // Only when a step-up moved a session on since its id was read: no index, and the table holds live sessions only.
-        val moved = select(DSL.condition("{0} && {1}::text[]", s.RETIRED_IDS, DSL.array(*left.toTypedArray())))
+        val moved =
+            if (left.isEmpty()) {
+                emptyList()
+            } else {
+                select(DSL.condition("{0} && {1}::text[]", s.RETIRED_IDS, DSL.array(*left.toTypedArray())))
+            }
         return (byId + moved).distinctBy { it.primaryId }
     }
 

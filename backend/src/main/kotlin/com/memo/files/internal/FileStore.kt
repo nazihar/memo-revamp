@@ -56,6 +56,7 @@ internal data class StoredObject(
 )
 
 /** Tables of the files module; every method runs inside a tenant transaction (RLS). */
+@Suppress("TooManyFunctions") // The files module's one store behind its Files facade: one function per read or write.
 @Component
 internal class FileStore(
     private val tenantDsl: TenantDsl,

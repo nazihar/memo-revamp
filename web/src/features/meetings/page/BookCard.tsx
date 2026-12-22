@@ -90,11 +90,16 @@ const LINK = 'w-fit cursor-pointer text-sm underline underline-offset-2 hover:te
  * for readers only, in a chunk of its own.
  */
 /**
- * The viewer's code (the host, the viewer, DocPages with PDF.js and its worker), fetched once the card says the book is
- * ready, so Open the book waits only for the book's first pages (NFR P2). It is not in the first route's script.
+ * The viewer's code (the host, the viewer, DocPages with PDF.js and its worker, and the notes and marks: `Annotate`, which
+ * the viewer otherwise fetched only after the press, E10 T4), fetched once the card says the book is ready, so Open the
+ * book waits only for the book's first pages (NFR P2). It is not in the first route's script.
  */
 function warmViewer() {
-  void Promise.all([import('./MyBook'), import('@/components/doc-viewer/DocPages')]).catch(() => undefined)
+  void Promise.all([
+    import('./MyBook'),
+    import('@/components/doc-viewer/DocPages'),
+    import('@/components/doc-viewer/annotate/Annotate'),
+  ]).catch(() => undefined)
 }
 
 export default function BookCard({ meeting }: { meeting: MeetingResponse }) {

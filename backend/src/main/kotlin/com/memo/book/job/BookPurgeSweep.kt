@@ -173,7 +173,7 @@ class BookPurgeJobs {
         scheduler: ObjectProvider<SchedulerClient>,
         task: ObjectProvider<CustomTask<BookPurgeTenantTask>>,
     ): RecurringTask<Void> =
-        jobs.platformTask("$SWEEP-tenants", Schedules.daily(ZoneOffset.UTC, LocalTime.of(3, 40))) {
+        jobs.platformTask("$SWEEP-tenants", Schedules.daily(ZoneOffset.UTC, LocalTime.parse("03:40"))) {
             if (!BookPurgeSweep.jobs) return@platformTask
             // Instance id = tenant id, so overlapping sweeps collapse.
             val client = scheduler.getObject()

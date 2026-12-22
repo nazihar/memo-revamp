@@ -6,6 +6,7 @@ import com.memo.common.ratelimit.RateLimit
 import com.memo.common.ratelimit.RateLimiter
 import com.memo.forum.ForumRole
 import com.memo.forum.internal.MemberInput
+import com.memo.jooq.tables.records.BookCopyRecord
 import com.memo.meeting.internal.ItemChange
 import com.memo.meeting.internal.MeetingRow
 import com.memo.testsupport.Audit
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.http.HttpMethod
 import org.springframework.jdbc.core.JdbcTemplate
 import java.nio.file.Files
 import java.nio.file.Path
@@ -118,6 +120,36 @@ class BookVolumeIT : BookFixture() {
         Files.writeString(Path.of("build/book-volume/it-copies.json"), text)
         println("BookVolumeIT it-copies: $text")
         assertThat(all.minus(ready)).describedAs("the book READY to all 15 copies READY").isLessThan(Duration.ofSeconds(COPY_BUDGET_S))
+
+        searchTimed(meeting, copies, book.pagesTotal)
+    }
+
+    /**
+     * Search over a real 1,500-page copy (E10 C17; design E03 §5: p95 < 500 ms): a reader's own copy searched over HTTP
+     * for words on no page, so every search reads the whole of the book's stored text. The first searches warm the path
+     * and are not counted. The p95 goes to `build/book-volume/it-search.json`.
+     */
+    private fun searchTimed(
+        meeting: MeetingRow,
+        copies: List<BookCopyRecord>,
+        pages: Int?,
+    ) {
+        val reader = checkNotNull(listOf(d1, d2, d3).firstOrNull { p -> copies.any { it.userId == p.id } })
+        val copy = copies.first { it.userId == reader.id }
+        val uri = "/api/v1/meetings/${meeting.id}/book/copies/${copy.id}/search"
+        val timings =
+            (1..SEARCH_WARM + SEARCHES).map { n ->
+                val started = System.nanoTime()
+                assertThat(send(HttpMethod.POST, uri, reader, """{"q":"zqxv nowhere $n"}""")).hasStatusOk()
+                Duration.ofNanos(System.nanoTime() - started).toMillis()
+            }
+        val counted = timings.drop(SEARCH_WARM).sorted()
+        val p95 = counted[(counted.size * 95 + 99) / 100 - 1]
+        val text = json.writeValueAsString(mapOf("pages" to pages, "searches" to counted.size, "p95Ms" to p95, "ms" to counted))
+        Files.createDirectories(Path.of("build/book-volume"))
+        Files.writeString(Path.of("build/book-volume/it-search.json"), text)
+        println("BookVolumeIT it-search: $text")
+        assertThat(p95).describedAs("search p95 over a 1,500-page copy, ms").isLessThan(SEARCH_BUDGET_MS)
     }
 
     private fun copies(bookId: java.util.UUID) =
@@ -234,5 +266,10 @@ class BookVolumeIT : BookFixture() {
         /** Readers of one view, and the budget from its book READY to all their copies READY (design E02 §5). */
         const val COPIES = 15
         const val COPY_BUDGET_S = 120L
+
+        /** Searches timed after the warm-up ones, within the search rate limit of 60 a minute (design E03 §5). */
+        const val SEARCH_WARM = 3
+        const val SEARCHES = 30
+        const val SEARCH_BUDGET_MS = 500L
     }
 }

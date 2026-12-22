@@ -46,6 +46,11 @@ const NOTE = 'Ask treasury about the stress case'
 /** The copies line once every copy is made (E02 T4). */
 const MADE_COPIES = /\d+ cop(y|ies) made, each marked with its reader’s name/
 
+interface LateRequests {
+  version: number
+  requests: { itemId: string; paperId?: string | null }[]
+}
+
 interface Meeting {
   id: string
   version: number
@@ -168,11 +173,30 @@ test.describe('the board cycle (Phase 5 exit, E10 T1)', () => {
       const item = draft.sections.flatMap((s) => s.items).find((i) => i.title === ITEM)
       if (!item) throw new Error('no item')
       paper = await api.upload(created.id, 'liquidity-plan.pdf', bigPdf(12, 2_000))
-      draft = await api.send<Draft>(
+      await api.send<Draft>(
         `/meetings/${created.id}/agenda/items/${item.id}/papers`,
         { fileId: paper },
         { version: draft.version },
       )
+      // The meeting began ten minutes ago, so the paper is late: the chair (Demo Director) agrees it, and it is in
+      // revision 1's book. Without that, revision 1 leaves it out and step 2 would read it as added, not replaced.
+      const chair = await pageAs(browser, 'director')
+      try {
+        const chairApi = new MeetingApi(chair)
+        const late = await chairApi.get<LateRequests>(`/meetings/${created.id}/agenda/late-requests`)
+        let version = late.version
+        for (const request of late.requests) {
+          const answered = await chairApi.send<LateRequests>(
+            `/meetings/${created.id}/agenda/late-requests/decisions`,
+            { agree: true, itemId: request.itemId, paperId: request.paperId ?? null },
+            { version },
+          )
+          version = answered.version
+        }
+      } finally {
+        await chair.context().close()
+      }
+      draft = await api.get<Draft>(`/meetings/${created.id}/agenda/draft`)
       await api.send<Draft>(
         `/meetings/${created.id}/agenda/chair-agreement`,
         { onBehalf: true, note: 'In person' },
@@ -202,7 +226,7 @@ test.describe('the board cycle (Phase 5 exit, E10 T1)', () => {
       await expect(panel).toContainText(MADE_COPIES, { timeout: 180_000 })
       await press(panel.getByText('What changed in revision 2'))
       await expect(
-        panel.getByRole('listitem').filter({ hasText: new RegExp(`^Item [\\d.]+ · ${ITEM}: paper (replaced|added)$`) }),
+        panel.getByRole('listitem').filter({ hasText: new RegExp(`^Item [\\d.]+ · ${ITEM}: paper replaced$`) }),
       ).toHaveCount(1)
       await app.checkA11y()
     })
@@ -229,7 +253,7 @@ test.describe('the board cycle (Phase 5 exit, E10 T1)', () => {
 
         // What changed since their copy of revision 1.
         await press(viewer.getByRole('button', { name: 'What changed' }))
-        await expect(viewer).toContainText(new RegExp(`${ITEM}: paper (replaced|added)`))
+        await expect(viewer).toContainText(`${ITEM}: paper replaced`)
         await assertNoA11yViolations(director)
 
         // A highlight on the paper's last page, found by Search, from the keyboard.

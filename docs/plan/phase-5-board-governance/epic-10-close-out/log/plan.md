@@ -37,9 +37,7 @@ The independent security review needs no question: Q2 of the overview chose (b),
 
 - **Q1, names in other scripts on the watermark: (a), decided by the owner** as recommended. The mark prints the person's name in Latin script when it has one, else their sign-in name (the email's local part), never "?". Built in T3 (C11).
 - **Q3, the screen-reader pass: (b), decided by the owner** as recommended. The agent records its keyboard pass and the ARIA snapshots (T4); a pass with a screen reader by a person is **carried** to a later phase (see "Carried" below).
-- **Q4, the walk: split in two, decided by the owner.**
-  - Walk 1, about 40 minutes: the book, voting and director mode, once #410 and #411 are on dev.
-  - Walk 2, about 20 minutes: review rooms and the close (the reader check included), at the end.
+- **Q4, the walk: one walk.** First split in two by the owner; then, 2026-12-22, **one walk of about 60 minutes at the end** (the book, voting, signatures, live and director mode, review rooms and the close, the reader check included), with `demo.md` as the phase's single walk script.
 - **Q2, rooms:** the lead decided that **rooms (E09) and the close ship as one PR**. `phase5/rooms` is merged into `phase5/close` when its screens are done, and the lane's single PR carries both. This replaces "rooms join when they merge".
 - **The lead's order (2026-12-22):** T3 and T5 start before the entry condition, on a branch brought up to `origin/phase5/director` (25bc2821: `master` with #409, voting part 2 (#410, open) and director E08 (#411, open)). T1, T2, T4 and T6 wait until everything is merged.
 

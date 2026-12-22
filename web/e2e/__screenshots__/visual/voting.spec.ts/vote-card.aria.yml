@@ -1,0 +1,16 @@
+- region "Vote on item 5":
+  - heading "Vote on this item" [level=3]
+  - text: Open The motion
+  - paragraph: /That the committee approves the liquidity plan for \d+\./
+  - paragraph:
+    - text: "If carried:"
+    - strong: Approved
+    - text: "If not carried:"
+    - strong: No decision
+  - paragraph: Carried when more than half of the votes cast are For; abstentions are not counted. A tie is not carried.
+  - strong: How do you vote?
+  - group "Your vote":
+    - button "Vote For on item 5"
+    - button "Vote Against on item 5"
+    - button "Vote Abstain on item 5"
+  - paragraph: 0 of 3 have voted

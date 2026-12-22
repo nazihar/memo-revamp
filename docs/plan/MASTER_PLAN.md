@@ -213,7 +213,7 @@ Milestones:
 - **D1 — Pilot demo: simple sequential memo approval** (end of Phase 2's first slice; demo only, not production)
 - **M1 — Pilot memo go-live** (end of Phase 3; **includes an external pen test and ASVS L2 verification of Phases 0–3**)
 - **M2 — Committee meetings live** (end of Phase 4)
-- **M3 — Board-grade web** (end of Phase 5)
+- **M3 — Board-grade web** (end of Phase 5; declared 2026-12-23, when Phase 5 closed, with the independent security review carried to the one external pen test before the first client goes live)
 - **M4a — Mobile approver app** (end of Phase 6a)
 - **M4b — Mobile director app** (end of Phase 6b)
 - **M5 — Enterprise-ready / certification evidence** (end of Phase 7)
@@ -449,7 +449,7 @@ Minimal memo screens (create, inbox, memo view with history grouped by round) ar
 
 ---
 
-### Phase 5 — Board-grade governance → **Milestone M3**
+### Phase 5 — Board-grade governance → **Milestone M3** (closed 2026-12-23)
 
 **Goal:** Feature and security parity with leading board portals on the web, plus our pipeline advantage.
 

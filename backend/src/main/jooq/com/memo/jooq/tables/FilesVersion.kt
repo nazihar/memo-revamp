@@ -6,6 +6,7 @@ package com.memo.jooq.tables
 
 import com.memo.jooq.Memo
 import com.memo.jooq.indexes.FILES_VERSION_TENANT_PROVISIONAL_IDX
+import com.memo.jooq.indexes.FILES_VERSION_TENANT_UNPURGED_IDX
 import com.memo.jooq.keys.FILES_RENDITION__FILES_RENDITION_TENANT_ID_VERSION_ID_FKEY
 import com.memo.jooq.keys.FILES_VERSION_PKEY
 import com.memo.jooq.keys.FILES_VERSION_TENANT_ID_BUCKET_OBJECT_KEY_KEY
@@ -226,7 +227,7 @@ open class FilesVersion(
         override fun `as`(alias: Table<*>): FilesVersionPath = FilesVersionPath(alias.qualifiedName, this)
     }
     override fun getSchema(): Schema? = if (aliased()) null else Memo.MEMO
-    override fun getIndexes(): List<Index> = listOf(FILES_VERSION_TENANT_PROVISIONAL_IDX)
+    override fun getIndexes(): List<Index> = listOf(FILES_VERSION_TENANT_PROVISIONAL_IDX, FILES_VERSION_TENANT_UNPURGED_IDX)
     override fun getPrimaryKey(): UniqueKey<FilesVersionRecord> = FILES_VERSION_PKEY
     override fun getUniqueKeys(): List<UniqueKey<FilesVersionRecord>> = listOf(FILES_VERSION_TENANT_ID_BUCKET_OBJECT_KEY_KEY, FILES_VERSION_TENANT_ID_FILE_ID_NUMBER_KEY, FILES_VERSION_TENANT_ID_ID_KEY)
     override fun getReferences(): List<ForeignKey<FilesVersionRecord, *>> = listOf(FILES_VERSION__FILES_VERSION_TENANT_ID_FILE_ID_FKEY)

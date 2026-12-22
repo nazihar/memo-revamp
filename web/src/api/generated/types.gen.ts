@@ -4612,6 +4612,7 @@ export type MyRoomResponse = {
     label?: string | null;
     meetingId: string;
     pending: number;
+    title?: string | null;
 };
 
 export type MyRoomsResponse = {
@@ -6170,14 +6171,19 @@ export type RoomPolicy = {
 
 export type RoomSummaryResponse = {
     closesAt: string;
+    committee: string;
     counts?: RoomCountsResponse | null;
+    endedAt?: string | null;
+    forumId: string;
     items: Array<RoomMatterResponse>;
     label?: string | null;
     mayManage: boolean;
     meetingId: string;
     opensAt?: string | null;
     policy: RoomPolicy;
+    reminded?: RemindReviewersResponse | null;
     state: 'DRAFT' | 'OPEN' | 'CLOSED' | 'WITHDRAWN';
+    timeZone: string;
     title?: string | null;
 };
 

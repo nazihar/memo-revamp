@@ -67,16 +67,26 @@ data class RoomCountsResponse(
 
 data class RoomSummaryResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val meetingId: UUID,
+    /** The committee's id. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val forumId: UUID,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val state: RoomState,
     val label: String?,
     val title: String?,
+    /** The committee's name. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val committee: String,
+    /** The room's clock. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val timeZone: String,
     val opensAt: Instant?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val closesAt: Instant,
+    /** When it was withdrawn or closed; absent while a draft or open. */
+    val endedAt: Instant?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val policy: RoomPolicy,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val items: List<RoomMatterResponse>,
     /** The officers' only. */
     val counts: RoomCountsResponse?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val mayManage: Boolean,
+    /** The last "Remind now" (the officers' only): when, and how many it reminded. */
+    val reminded: RemindReviewersResponse?,
 )
 
 data class TrackerEntryResponse(
@@ -109,6 +119,7 @@ data class TrackerResponse(
 data class MyRoomResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val meetingId: UUID,
     val label: String?,
+    val title: String?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val committee: String,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val closesAt: Instant,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val pending: Int,
@@ -236,7 +247,11 @@ class RoomController(
     @SignedIn
     @Operation(operationId = "listMyReviewRooms", summary = "The open review rooms I am invited to, by closing time")
     fun mine(): ResponseEntity<MyRoomsResponse> =
-        ok(MyRoomsResponse(read { reads.mine() }.map { MyRoomResponse(it.meetingId, it.label, it.committee, it.closesAt, it.pending) }))
+        ok(
+            MyRoomsResponse(
+                read { reads.mine() }.map { MyRoomResponse(it.meetingId, it.label, it.title, it.committee, it.closesAt, it.pending) },
+            ),
+        )
 
     @GetMapping("/api/v1/forums/{forumId}/review-rooms")
     @SignedIn
@@ -263,11 +278,15 @@ class RoomController(
     private fun RoomSummary.response() =
         RoomSummaryResponse(
             meetingId = meetingId,
+            forumId = forumId,
             state = state,
             label = label,
             title = title,
+            committee = committee,
+            timeZone = timeZone,
             opensAt = opensAt,
             closesAt = closesAt,
+            endedAt = endedAt,
             policy = policy,
             items =
                 items.map { m ->
@@ -282,5 +301,6 @@ class RoomController(
                 },
             counts = counts?.let { RoomCountsResponse(it.approve, it.comment, it.decline, it.pending) },
             mayManage = mayManage,
+            reminded = reminded?.let { RemindReviewersResponse(it.reminded, it.at) },
         )
 }

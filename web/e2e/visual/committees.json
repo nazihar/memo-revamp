@@ -204,6 +204,11 @@
         "book": {
           "members": "PRINT",
           "idleMinutes": 15
+        },
+        "rooms": {
+          "maxDays": 30,
+          "reminderHours": 24,
+          "stepUpToSignOff": true
         }
       },
       "/forums/01a22829-c313-71c0-aba9-5c74eea90b3a": {
@@ -3272,6 +3277,11 @@
           "book": {
             "members": "PRINT",
             "idleMinutes": 15
+          },
+          "rooms": {
+            "maxDays": 30,
+            "reminderHours": 24,
+            "stepUpToSignOff": true
           }
         }
       ],
@@ -3577,6 +3587,11 @@
         "book": {
           "members": "PRINT",
           "idleMinutes": 15
+        },
+        "rooms": {
+          "maxDays": 30,
+          "reminderHours": 24,
+          "stepUpToSignOff": true
         }
       },
       "/terms?locale=ar": {
@@ -4046,6 +4061,11 @@
           "book": {
             "members": "PRINT",
             "idleMinutes": 15
+          },
+          "rooms": {
+            "maxDays": 30,
+            "reminderHours": 24,
+            "stepUpToSignOff": true
           }
         },
         {
@@ -4293,6 +4313,11 @@
           "book": {
             "members": "PRINT",
             "idleMinutes": 15
+          },
+          "rooms": {
+            "maxDays": 30,
+            "reminderHours": 24,
+            "stepUpToSignOff": true
           }
         },
         {
@@ -4540,6 +4565,11 @@
           "book": {
             "members": "PRINT",
             "idleMinutes": 15
+          },
+          "rooms": {
+            "maxDays": 30,
+            "reminderHours": 24,
+            "stepUpToSignOff": true
           }
         },
         {
@@ -4788,6 +4818,11 @@
           "book": {
             "members": "PRINT",
             "idleMinutes": 15
+          },
+          "rooms": {
+            "maxDays": 30,
+            "reminderHours": 24,
+            "stepUpToSignOff": true
           }
         },
         {
@@ -5025,6 +5060,11 @@
           "book": {
             "members": "PRINT",
             "idleMinutes": 15
+          },
+          "rooms": {
+            "maxDays": 30,
+            "reminderHours": 24,
+            "stepUpToSignOff": true
           }
         }
       ],
@@ -5293,6 +5333,11 @@
         "book": {
           "members": "PRINT",
           "idleMinutes": 15
+        },
+        "rooms": {
+          "maxDays": 30,
+          "reminderHours": 24,
+          "stepUpToSignOff": true
         }
       },
       "/admin/forum-types/01a22829-c2a7-7748-a05b-df30180fd075/versions/5/impact": {

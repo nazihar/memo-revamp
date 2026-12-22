@@ -13332,6 +13332,9 @@
           "pending" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "closesAt", "committee", "meetingId", "pending" ],
@@ -17632,12 +17635,23 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "committee" : {
+            "type" : "string"
+          },
           "counts" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/RoomCountsResponse"
             }, {
               "type" : "null"
             } ]
+          },
+          "endedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "forumId" : {
+            "format" : "uuid",
+            "type" : "string"
           },
           "items" : {
             "items" : {
@@ -17662,15 +17676,25 @@
           "policy" : {
             "$ref" : "#/components/schemas/RoomPolicy"
           },
+          "reminded" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/RemindReviewersResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "state" : {
             "enum" : [ "DRAFT", "OPEN", "CLOSED", "WITHDRAWN" ],
+            "type" : "string"
+          },
+          "timeZone" : {
             "type" : "string"
           },
           "title" : {
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "closesAt", "items", "mayManage", "meetingId", "policy", "state" ],
+        "required" : [ "closesAt", "committee", "forumId", "items", "mayManage", "meetingId", "policy", "state", "timeZone" ],
         "type" : "object"
       },
       "RoomTimeRequest" : {

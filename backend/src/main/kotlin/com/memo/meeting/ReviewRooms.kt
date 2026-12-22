@@ -62,6 +62,19 @@ class ReviewRooms(
             .sortedWith(compareBy({ it.endsAt }, { it.id }))
             .map { it.ref() }
 
+    /**
+     * When [meetingId] stopped being open: the time it was withdrawn (its last change, as nothing changes a withdrawn
+     * room) or closed (its closing time, which a close by hand brings forward); null while it is a draft or open.
+     */
+    fun endedAt(meetingId: UUID): Instant? =
+        store.find(meetingId)?.takeIf { it.kind == MeetingKind.REVIEW }?.let {
+            when (it.status) {
+                MeetingStatus.CANCELLED -> it.updatedAt
+                MeetingStatus.CLOSED -> it.endsAt
+                else -> null
+            }
+        }
+
     /** Open rooms closing by [until], soonest first (the deadline reminders): at most [limit]. */
     fun openClosingBy(
         until: Instant,

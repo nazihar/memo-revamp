@@ -44,6 +44,8 @@ data class MeetingRow(
     val version: Long,
     /** A circulation's form (Phase 5 E05); null for a meeting. */
     val form: CirculationForm? = null,
+    /** When the row last changed (read only: every update sets it); a withdrawn room's time of withdrawal. */
+    val updatedAt: Instant? = null,
 ) {
     /** The meeting's date: the day it starts, in its zone (the roster and the paper deadline are on this day). */
     val date: LocalDate get() = startsAt.atZone(zone).toLocalDate()
@@ -354,4 +356,5 @@ internal fun MeetingRecord.row() =
         createdAt = createdAt.toInstant(),
         version = version ?: 0,
         form = form?.let(CirculationForm::valueOf),
+        updatedAt = updatedAt.toInstant(),
     )

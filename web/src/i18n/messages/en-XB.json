@@ -47519,6 +47519,20 @@
       "value": "‬"
     }
   ],
+  "director.wait.kindReview": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "director.wait.kindSign": [
     {
       "type": 0,
@@ -47711,6 +47725,72 @@
     {
       "type": 0,
       "value": "?"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "director.wait.review": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "director.wait.reviewAria": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "director.wait.reviewBy": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ qʎ "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": " oɟ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
     },
     {
       "type": 0,
@@ -57654,6 +57734,150 @@
     {
       "type": 0,
       "value": "sʇɐɹʇıuƃ ɐƃɐıu ǝʌǝɹʎ ɔɐʅǝupɐɹ ʎǝɐɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.roomsMaxDays": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ ɹooɯs: ʅouƃǝsʇ ɐ ɹooɯ sʇɐʎs odǝu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.roomsMaxDays.value": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ɐɟʇǝɹ ıʇ odǝus"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.roomsReminder": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ ɹooɯs: ɹǝɯıupǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.roomsReminder.off": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Oɟɟ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.roomsReminder.value": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "hours",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɥonɹ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɥonɹs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " qǝɟoɹǝ ıʇ ɔʅosǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "forumTypes.changes.roomsStepUp": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ ɹooɯs: sıƃuıuƃ oɟɟ uǝǝps ɐ ɟɹǝsɥ sǝɔoup ɟɐɔʇoɹ"
     },
     {
       "type": 0,
@@ -131093,6 +131317,244 @@
       "value": "‬"
     }
   ],
+  "notificationKinds.roomClosed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "room"
+    },
+    {
+      "type": 0,
+      "value": " ɔʅosǝp: "
+    },
+    {
+      "type": 1,
+      "value": "approve"
+    },
+    {
+      "type": 0,
+      "value": " ɐddɹoʌǝp, "
+    },
+    {
+      "type": 1,
+      "value": "comment"
+    },
+    {
+      "type": 0,
+      "value": " ɔoɯɯǝuʇǝp, "
+    },
+    {
+      "type": 1,
+      "value": "decline"
+    },
+    {
+      "type": 0,
+      "value": " pǝɔʅıuǝp, "
+    },
+    {
+      "type": 1,
+      "value": "pending"
+    },
+    {
+      "type": 0,
+      "value": " dǝupıuƃ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notificationKinds.roomExtended": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "room"
+    },
+    {
+      "type": 0,
+      "value": " uoʍ ɔʅosǝs "
+    },
+    {
+      "type": 1,
+      "value": "closes"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notificationKinds.roomOpened": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " odǝuǝp ɹǝʌıǝʍ ɹooɯ "
+    },
+    {
+      "type": 1,
+      "value": "room"
+    },
+    {
+      "type": 0,
+      "value": ". Iʇ ɔʅosǝs "
+    },
+    {
+      "type": 1,
+      "value": "closes"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notificationKinds.roomReminder": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɯıupǝɹ: ʎon ɥɐʌǝ ɐ ɯɐʇʇǝɹ ʇo sıƃu oɟɟ ou ıu "
+    },
+    {
+      "type": 1,
+      "value": "room"
+    },
+    {
+      "type": 0,
+      "value": ", ʍɥıɔɥ ɔʅosǝs "
+    },
+    {
+      "type": 1,
+      "value": "closes"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notificationKinds.roomSignedOff": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": " sıƃuǝp oɟɟ ou ɯɐʇʇǝɹ "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": " oɟ "
+    },
+    {
+      "type": 1,
+      "value": "room"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 5,
+      "value": "choice",
+      "options": {
+        "APPROVE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "∀ddɹoʌǝp"
+            }
+          ]
+        },
+        "COMMENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ↄoɯɯǝuʇǝp"
+            }
+          ]
+        },
+        "DECLINE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ᗡǝɔʅıuǝp"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Sıƃuǝp oɟɟ"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notificationKinds.roomWithdrawn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ sǝɔɹǝʇɐɹʎ ʍıʇɥpɹǝʍ ɹǝʌıǝʍ ɹooɯ "
+    },
+    {
+      "type": 1,
+      "value": "room"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "notificationKinds.signInAlert": [
     {
       "type": 0,
@@ -146155,6 +146617,5470 @@
     {
       "type": 1,
       "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomPolicy.days": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡɐʎs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomPolicy.hours": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Honɹs qǝɟoɹǝ ıʇ ɔʅosǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomPolicy.keeps": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ ɹooɯ ʞǝǝds ʇɥǝ ɹnʅǝs ıʇ odǝuǝp ʍıʇɥ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomPolicy.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iuʌıʇǝp dǝodʅǝ ɹǝɐp dɐdǝɹs ɐup sıƃu oɟɟ ou ǝɐɔɥ ɯɐʇʇǝɹ qʎ ɐ pǝɐpʅıuǝ. ∀ sıƃu-oɟɟ ıs ɐpʌıɔǝ ʇo ʇɥǝ ɔoɯɯıʇʇǝǝ, uoʇ ɐ ʌoʇǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomPolicy.maxDays": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅂ouƃǝsʇ ɐ ɹooɯ sʇɐʎs odǝu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomPolicy.maxDaysAfter": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "pɐʎs ɐɟʇǝɹ ıʇ odǝus"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomPolicy.maxDaysHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "1 ʇo 90 pɐʎs. Ǝxʇǝupıuƃ ɐ ɹooɯ ɔɐuuoʇ ƃo qǝʎoup ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomPolicy.reminder": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɯıupǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomPolicy.reminderBefore": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ɥonɹs qǝɟoɹǝ ıʇ ɔʅosǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomPolicy.reminderHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "0 ʇo 168; 0 sǝups uo ɹǝɯıupǝɹ. Iʇ ƃoǝs ʇo ıuʌıʇǝǝs ʍıʇɥ ɐ ɯɐʇʇǝɹ dǝupıuƃ. ⊥ɥǝ sǝɔɹǝʇɐɹʎ ɔɐu ɐʅso ɹǝɯıup qʎ ɥɐup, ɐʇ ɯosʇ ouɔǝ ɐu ɥonɹ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomPolicy.stepUp": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄouɟıɹɯıuƃ ıʇ ıs ʎon"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomPolicy.stepUpCheck": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sıƃuıuƃ oɟɟ uǝǝps ɐ ɟɹǝsɥ sǝɔoup ɟɐɔʇoɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomPolicy.stepUpHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iuʌıʇǝǝs ǝuʇǝɹ ʇɥǝıɹ ɐnʇɥǝuʇıɔɐʇoɹ ɔopǝ ıɟ ʇɥǝʎ ɥɐʌǝ uoʇ ıu ʇɥǝ ʅɐsʇ 30 ɯıunʇǝs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomPolicy.tab": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ ɹooɯs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomPolicy.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ ɹooɯs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomPolicy.v.example": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝuǝp "
+    },
+    {
+      "type": 1,
+      "value": "opened"
+    },
+    {
+      "type": 0,
+      "value": " ʇo ɔʅosǝ "
+    },
+    {
+      "type": 1,
+      "value": "closes"
+    },
+    {
+      "type": 5,
+      "value": "reminder",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 0,
+              "value": " → ɹǝɯıupǝɹs ou "
+            },
+            {
+              "type": 1,
+              "value": "reminds"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "; ıʇ ɔɐu qǝ ǝxʇǝupǝp nd ʇo "
+    },
+    {
+      "type": 1,
+      "value": "latest"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomPolicy.v.inWords": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ ɹooɯ sʇɐʎs odǝu ɟoɹ ɐʇ ɯosʇ "
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ". "
+    },
+    {
+      "type": 6,
+      "value": "hours",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "No ɹǝɯıupǝɹ ƃoǝs qʎ ıʇsǝʅɟ."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Iuʌıʇǝǝs ʍıʇɥ ɐ ɯɐʇʇǝɹ dǝupıuƃ ɐɹǝ ɹǝɯıupǝp "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɥonɹ qǝɟoɹǝ ıʇ ɔʅosǝs."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Iuʌıʇǝǝs ʍıʇɥ ɐ ɯɐʇʇǝɹ dǝupıuƃ ɐɹǝ ɹǝɯıupǝp "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɥonɹs qǝɟoɹǝ ıʇ ɔʅosǝs."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 5,
+      "value": "stepUp",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Sıƃuıuƃ oɟɟ ɐsʞs ɟoɹ ɐ ɟɹǝsɥ sǝɔoup ɟɐɔʇoɹ."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Sıƃuıuƃ oɟɟ ɐsʞs ɟoɹ uo sǝɔoup ɟɐɔʇoɹ."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.actionsDraft": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ɔʇıous ɟoɹ ʇɥǝ pɹɐɟʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.addMatter": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀pp ɐ ɯɐʇʇǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.at": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.backHome": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑɐɔʞ ʇo Hoɯǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.backToRooms": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑɐɔʞ ʇo ᴚǝʌıǝʍ ɹooɯs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.before.noChair": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɔɥɐıɹ’s ɐƃɹǝǝɯǝuʇ ıs uǝǝpǝp. Iuʌıʇǝǝs ɐɹǝ ɐsʞǝp ʇo pǝɔʅɐɹǝ ɐuʎ ıuʇǝɹǝsʇ ʍɥǝu ıʇ odǝus."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.before.noInvitees": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noqopʎ ıuʌıʇǝp ʎǝʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.before.noMatters": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɯɐʇʇǝɹ ʎǝʇ: ɐpp ouǝ ʍıʇɥ ıʇs dɐdǝɹs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.before.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑǝɟoɹǝ ıʇ odǝus"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.change": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥɐuƃǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.choice.approve": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ddɹoʌǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.choice.approveHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on snddoɹʇ ʇɥǝ ɯɐʇʇǝɹ ɐs ıʇ sʇɐups. ∀ ɔoɯɯǝuʇ ıs odʇıouɐʅ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.choice.comment": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄoɯɯǝuʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.choice.commentHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɥɐʌǝ ɐ bnǝsʇıou oɹ ɐ ɔoupıʇıou ʇo ɹɐısǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.choice.decline": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡǝɔʅıuǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.choice.declineHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on po uoʇ snddoɹʇ ıʇ. Sɐʎ ʍɥʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.close": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.close.keep": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ӽǝǝd ıʇ odǝu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.close.submit": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝ ʇɥǝ ɹooɯ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.close.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝ ʇɥǝ ɹooɯ uoʍ?"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.closeNow": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝ uoʍ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.closed.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iuʌıʇǝǝs uo ʅouƃǝɹ sǝǝ ʇɥǝ poɔnɯǝuʇs; dʅɐɔǝp snqɯıssıous ʍǝuʇ qɐɔʞ ʇo ʇɥǝ ʇɹɐʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.closesOn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝs ou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.col.actions": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ɔʇıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.col.added": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ppǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.col.invitee": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iuʌıʇǝǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.col.invitees": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iuʌıʇǝǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.col.member": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄoɯɯıʇʇǝǝ ɯǝɯqǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.col.name": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nɐɯǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.col.room": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚooɯ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.col.signOffs": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sıƃu-oɟɟs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.col.state": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sʇɐʇǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.col.when": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥǝu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.continue": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄouʇıunǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.create.classification": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅɐssıɟıɔɐʇıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.create.classificationHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ʅoʍǝɹ ʇɥɐu ʇɥǝ ɔoɯɯıʇʇǝǝ’s ʅǝʌǝʅ, ɐup uoʇ ɥıƃɥǝɹ ʇɥɐu ʎonɹ oʍu ɔʅǝɐɹɐuɔǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.create.done": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡɹɐɟʇ ɔɹǝɐʇǝp. ∀pp ıʇs ɯɐʇʇǝɹs ɐup ıuʌıʇǝǝs, ʇɥǝu odǝu ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.create.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iuʌıʇǝp dǝodʅǝ ɹǝɐp ʇɥǝ dɐdǝɹs ɐup sıƃu oɟɟ ou ǝɐɔɥ ɯɐʇʇǝɹ qʎ ɐ pǝɐpʅıuǝ. Iʇ sʇɐɹʇs ɐs ɐ pɹɐɟʇ ouʅʎ ʇɥǝ oɟɟıɔǝɹs sǝǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.create.submit": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɹǝɐʇǝ ʇɥǝ pɹɐɟʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.create.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ıʇʅǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.create.titleHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎoɹ ǝxɐɯdʅǝ “⅄ǝɐɹ-ǝup ɔɹǝpıʇ dɹodosɐʅs”. Ouʅʎ ʇɥǝ ıuʌıʇǝǝs ɐup ʇɥǝ oɟɟıɔǝɹs sǝǝ ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.create.titleRequired": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁ıʌǝ ıʇ ɐ ʇıʇʅǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.dialog.comment": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄoɯɯǝuʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.dialog.commentHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝbnıɹǝp ɟoɹ Ↄoɯɯǝuʇ ɐup ᗡǝɔʅıuǝ. ∀ʇ ɯosʇ 4,000 ɔɥɐɹɐɔʇǝɹs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.dialog.commentOfficers": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ouʅʎ ʇɥǝ ɔoɯɯıʇʇǝǝ’s sǝɔɹǝʇɐɹıǝs ɐup ɔɥɐıɹ sǝǝ ʎonɹ ɔoɯɯǝuʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.dialog.commentRequired": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɹıʇǝ ɐ ɔoɯɯǝuʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.dialog.confirmNext": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nǝxʇ, ɔouɟıɹɯ ıʇ ıs ʎon. ⅄on ɔɐu ɔɥɐuƃǝ ʎonɹ sıƃu-oɟɟ nuʇıʅ ʇɥǝ ɹooɯ ɔʅosǝs; ǝɐɔɥ ouǝ ıs ʞǝdʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.dialog.yours": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ sıƃu-oɟɟ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.discard.done": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ pɹɐɟʇ ıs pısɔɐɹpǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.discard.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noqopʎ ʍɐs ʇoʅp oɟ ıʇ. Ԁʅɐɔǝp snqɯıssıous ƃo qɐɔʞ ʇo ʇɥǝ ʇɹɐʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.discard.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡısɔɐɹp ʇɥǝ pɹɐɟʇ?"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.discardDraft": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡısɔɐɹp ʇɥǝ pɹɐɟʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.draftName": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡɹɐɟʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.edit": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝpıʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.empty.closed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɔʅosǝp ɹǝʌıǝʍ ɹooɯs ʎǝʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.empty.drafts": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No pɹɐɟʇs. Sʇɐɹʇ ouǝ ʍıʇɥ Nǝʍ ɹǝʌıǝʍ ɹooɯ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.empty.member": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɹǝʌıǝʍ ɹooɯs ɟoɹ ʎon. Mɥǝu ʇɥǝ sǝɔɹǝʇɐɹʎ ɐsʞs ʎon ʇo ɹǝʌıǝʍ dɐdǝɹs, ʇɥǝ ɹooɯ sɥoʍs ɥǝɹǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.empty.open": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No odǝu ɹǝʌıǝʍ ɹooɯs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.extend": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝxʇǝup"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.forReview": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎoɹ ɹǝʌıǝʍ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.forYou": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ ɹooɯs ɟoɹ ʎon"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.fromTray": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎɹoɯ ʇɥǝ ʇɹɐʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invite.choose": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥoosǝ ɐʇ ʅǝɐsʇ ouǝ dǝɹsou."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invite.done": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iuʌıʇǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invite.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝʎ ɹǝɐp ʇɥǝ dɐdǝɹs ɐup sıƃu oɟɟ ou ǝɐɔɥ ɯɐʇʇǝɹ ʇɥǝʎ ɯɐʎ sǝǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invite.members": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄoɯɯıʇʇǝǝ ɯǝɯqǝɹs ıu oɟɟıɔǝ uoʇ ʎǝʇ ıuʌıʇǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invite.people": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁǝodʅǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invite.peopleHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɐuʎouǝ ıu ʇɥǝ oɹƃɐuısɐʇıou. ∀ʇ ɯosʇ 100 ıuʌıʇǝǝs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invite.submit": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iuʌıʇǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invite.tooMany": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ ɹooɯ ɥɐs ɐʇ ɯosʇ 100 ıuʌıʇǝǝs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invitePeople": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iuʌıʇǝ dǝodʅǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invitee.allDone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɥɐʌǝ sıƃuǝp oɟɟ ou ǝʌǝɹʎ ɯɐʇʇǝɹ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invitee.closedStays": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ sıƃu-oɟɟs sʇɐʎ ou ʇɥǝ ɹǝɔoɹp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invitee.copyNote": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ ɔodʎ oɟ ʇɥǝ dɐdǝɹs ɔɐɹɹıǝs ʎonɹ uɐɯǝ ou ǝʌǝɹʎ dɐƃǝ. Noʇǝs ʎon ɯɐʞǝ ıu ʇɥǝ ʌıǝʍǝɹ ɐɹǝ ʎonɹs, ɐs ıu ɐ qoɐɹp qooʞ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invitee.intro": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɐp ǝɐɔɥ ɯɐʇʇǝɹ ɐup sıƃu oɟɟ: ∀ddɹoʌǝ, Ↄoɯɯǝuʇ oɹ ᗡǝɔʅıuǝ. ∀ sıƃu-oɟɟ ıs ɐpʌıɔǝ ʇo ʇɥǝ ɔoɯɯıʇʇǝǝ, uoʇ ɐ ʌoʇǝ. ⅄on ɔɐu ɔɥɐuƃǝ ıʇ nuʇıʅ ʇɥǝ ɹooɯ ɔʅosǝs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invitee.noneGiven": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ƃɐʌǝ uo sıƃu-oɟɟ ıu ʇɥıs ɹooɯ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invitee.notYet": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɥɐʌǝ uoʇ sıƃuǝp oɟɟ ou ʇɥıs ɯɐʇʇǝɹ ʎǝʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invitee.officersOnly": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ouʅʎ ʇɥǝ ɔoɯɯıʇʇǝǝ’s sǝɔɹǝʇɐɹıǝs ɐup ɔɥɐıɹ sǝǝ ʎonɹ sıƃu-oɟɟs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invitee.recused": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on pǝɔʅɐɹǝp ɐu ıuʇǝɹǝsʇ ıu ʇɥıs ɯɐʇʇǝɹ, so ʎon po uoʇ sıƃu oɟɟ ou ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invitee.restricted": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝsʇɹıɔʇǝp ɯɐʇʇǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invitee.withdrawnStays": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀uʎ sıƃu-oɟɟs ʎon ƃɐʌǝ sʇɐʎ ou ʇɥǝ ɹǝɔoɹp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invitee.yours": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ sıƃu-oɟɟs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invitees.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝɐɔɥ sǝǝs ʇɥǝ ɹooɯ ʍɥıʅǝ ıʇ ıs odǝu ɐup sıƃus oɟɟ ou ǝɐɔɥ ɯɐʇʇǝɹ ʇɥǝʎ ɯɐʎ sǝǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invitees.none": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noqopʎ ıs ıuʌıʇǝp ʎǝʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.invitees.removing": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɯoʌıuƃ soɯǝouǝ ǝups ʇɥǝıɹ ɐɔɔǝss ɐʇ ouɔǝ; ʇɥǝıɹ sıƃu-oɟɟs sʇɐʎ ou ʇɥǝ ɹǝɔoɹp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.keep": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ӽǝǝd ıʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ ɹǝʌıǝʍ ɹooɯ ʅǝʇs ıuʌıʇǝp dǝodʅǝ ɹǝɐp ʇɥǝ dɐdǝɹs ıu ʇɥǝ sǝɔnɹǝ ʌıǝʍǝɹ ɐup sıƃu oɟɟ ou ǝɐɔɥ ɯɐʇʇǝɹ qʎ ɐ pǝɐpʅıuǝ. ∀ sıƃu-oɟɟ ıs ɐpʌıɔǝ ʇo ʇɥǝ ɔoɯɯıʇʇǝǝ, uoʇ ɐ ʌoʇǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.listFailed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɹǝʌıǝʍ ɹooɯs ɔonʅp uoʇ qǝ ʅoɐpǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.matter.add": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀pp ʇɥǝ ɯɐʇʇǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.matter.removeLead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iʇs dɐdǝɹs ɔoɯǝ oɟɟ ʇɥǝ ɹooɯ. ∀ snqɯıssıou ƃoǝs qɐɔʞ ʇo ʇɥǝ ʇɹɐʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.matter.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ıʇʅǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.matter.which": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐʇʇǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.matters.draftNote": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ouǝ sǝɔʇıou, Ⅎoɹ ɹǝʌıǝʍ: uo ɯǝɯqǝɹs-ouʅʎ ıʇǝɯs, sʇɐupıuƃ ıʇǝɯs oɹ qɹǝɐʞs. ∀ʇ ɯosʇ 20 ɯɐʇʇǝɹs. ∀ snqɯıssıou dʅɐɔǝp ɥǝɹǝ ƃoǝs qɐɔʞ ʇo ʇɥǝ ʇɹɐʎ ıɟ ʇɥǝ ɹooɯ ıs ʍıʇɥpɹɐʍu oɹ ɔʅosǝs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.matters.openNote": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ppıuƃ oɹ ɹǝdʅɐɔıuƃ ɐ dɐdǝɹ ʍɥıʅǝ ʇɥǝ ɹooɯ ıs odǝu ɯɐʞǝs ɐ uǝʍ ɹǝʌısıou. Iuʌıʇǝǝs ɐɹǝ ʇoʅp ʍɥɐʇ ɔɥɐuƃǝp; sıƃu-oɟɟs ou ʇɥǝ ǝɐɹʅıǝɹ ɹǝʌısıou sʇɐʎ ɐup ɐɹǝ ɯɐɹʞǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.matters.publish": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁnqʅısɥ ʇɥǝ ɔɥɐuƃǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.matters.unpublished": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ ɔɥɐuƃǝs ɐɹǝ uoʇ ʍıʇɥ ʇɥǝ ıuʌıʇǝǝs ʎǝʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.newRoom": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nǝʍ ɹǝʌıǝʍ ɹooɯ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.no": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.noMattersYet": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɯɐʇʇǝɹs ʎǝʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.noPaper": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No dɐdǝɹ ʎǝʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.notMember": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ɐ ɔoɯɯıʇʇǝǝ ɯǝɯqǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.notNumbered": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ unɯqǝɹǝp nuʇıʅ ıʇ odǝus"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.notReminded": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noqopʎ ɥɐs qǝǝu ɹǝɯıupǝp qʎ ɥɐup ʎǝʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.open.out3": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝʎ ɐɹǝ ʇoʅp qʎ ǝɯɐıʅ ɐup ıu ɯǝɯo, ɐup ɐsʞǝp ʇo sıƃu oɟɟ qʎ ʇɥǝ pǝɐpʅıuǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.open.out4": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɔɐu sʇıʅʅ ɐpp dɐdǝɹs, ıuʌıʇǝ dǝodʅǝ, ǝxʇǝup oɹ ɔʅosǝ ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.openRoom": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝu ʇɥǝ ɹooɯ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.openTitle": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝu ʇɥǝ ɹooɯ?"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.papers": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁɐdǝɹs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.parts": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁɐɹʇs oɟ ʇɥǝ ɹooɯ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.read": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɐp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.refused.closed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɹooɯ ɥɐs ɐʅɹǝɐpʎ ɔʅosǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.refused.conflict": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ sıƃu-oɟɟ ɔɥɐuƃǝp ıu ɐuoʇɥǝɹ ʍıupoʍ ɾnsʇ uoʍ. Ↄɥǝɔʞ ıʇ ɐup ʇɹʎ ɐƃɐıu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.refused.failed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥɐʇ pıp uoʇ ʍoɹʞ. ⊥ɹʎ ɐƃɐıu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.refused.forbidden": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɯɐʎ uoʇ po ʇɥıs ıu ʇɥıs ɹooɯ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.refused.moved": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Soɯǝouǝ ǝʅsǝ ɔɥɐuƃǝp ʇɥıs ɹooɯ ɾnsʇ uoʍ. Iʇ ɥɐs qǝǝu ɹǝʅoɐpǝp; ɔɥǝɔʞ ıʇ ɐup ʇɹʎ ɐƃɐıu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.refused.noInvitees": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iuʌıʇǝ ɐʇ ʅǝɐsʇ ouǝ dǝɹsou ɟıɹsʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.refused.noPapers": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝɐɔɥ ɯɐʇʇǝɹ uǝǝps ɐ dɐdǝɹ. ∀pp ouǝ, oɹ ɹǝɯoʌǝ ʇɥǝ ɯɐʇʇǝɹ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.refused.notEligible": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɯɐʎ uoʇ sıƃu oɟɟ ou ʇɥıs ɯɐʇʇǝɹ: ʎon pǝɔʅɐɹǝp ɐu ıuʇǝɹǝsʇ, oɹ ıʇ ıs uoʇ sɥoʍu ʇo ʎon ıu ɟnʅʅ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.refused.notSecretary": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɐɹǝ uoʇ ɐ sǝɔɹǝʇɐɹʎ oɟ ʇɥıs ɔoɯɯıʇʇǝǝ ıu oɟɟıɔǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.refused.range": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥoosǝ ɐ ʇıɯǝ ʅɐʇǝɹ ʇɥɐu uoʍ ɐup ʍıʇɥıu ʇɥǝ ʅouƃǝsʇ ʇɥǝ ʇʎdǝ ɐʅʅoʍs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.refused.roomClosed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɹooɯ ɥɐs ɔʅosǝp. ⅄onɹ sıƃu-oɟɟ ʍɐs uoʇ ɹǝɔoɹpǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.remind.nobody": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noqopʎ ɥɐs ɐ ɯɐʇʇǝɹ dǝupıuƃ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.remind.submit": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɯıup ʇɥǝɯ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.remind.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɯıup ʇɥosǝ dǝupıuƃ?"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.remindPending": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɯıup ʇɥosǝ dǝupıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.reminders": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɯıupǝɹs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.remove": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɯoʌǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.review": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.reviewRoom": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ ɹooɯ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.role.chair": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥɐıɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.role.member": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wǝɯqǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.role.observer": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Oqsǝɹʌǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.role.secretary": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɔɹǝʇɐɹʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.role.standingInvitee": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sʇɐupıuƃ ıuʌıʇǝǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.role.viceChair": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ʌıɔǝ-ɔɥɐıɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.signOff": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sıƃu oɟɟ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.signed.approve": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ddɹoʌǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.signed.comment": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄoɯɯǝuʇǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.signed.decline": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡǝɔʅıuǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.signed.pending": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁǝupıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.signed.recused": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡǝɔʅɐɹǝp ɐu ıuʇǝɹǝsʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.signed.removed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɯoʌǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.state.closed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.state.draft": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡɹɐɟʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.state.open": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.state.withdrawn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mıʇɥpɹɐʍu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.tab": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ ɹooɯs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.tab.signOffs": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sıƃu-oɟɟs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.tracker": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sıƃu-oɟɟs qʎ ıuʌıʇǝǝ ɐup ɯɐʇʇǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.tracker.changedSince": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ʇɥǝ poɔnɯǝuʇs ɔɥɐuƃǝp sıuɔǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.tracker.failed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ sıƃu-oɟɟs ɔonʅp uoʇ qǝ ʅoɐpǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.tracker.final": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎıuɐʅ: ʇɥǝ ɹooɯ ɥɐs ɔʅosǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.tracker.historyNote": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝɐɔɥ sıƃu-oɟɟ ıs ʞǝdʇ; ʇɥǝ ʅɐʇǝsʇ ouǝ sʇɐups. Ↄoɯɯǝuʇs ɐɹǝ sǝǝu ouʅʎ qʎ ʇɥǝ sǝɔɹǝʇɐɹıǝs ɐup ɔɥɐıɹ uoʇ ɹǝɔnsǝp ɟɹoɯ ʇɥǝ ɯɐʇʇǝɹ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.tracker.live": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ʇɹɐɔʞǝɹ ndpɐʇǝs qʎ ıʇsǝʅɟ. Ԁǝupıuƃ ɯǝɐus ʇɥǝ ıuʌıʇǝǝ ɯɐʎ sıƃu oɟɟ ɐup ɥɐs uoʇ ʎǝʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.tracker.noComments": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɔoɯɯǝuʇs ʎǝʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.tracker.none": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɯɐʇʇǝɹs ʇo ʇɹɐɔʞ ʎǝʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.trackerPhone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sıƃu-oɟɟs qʎ ıuʌıʇǝǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.tray.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎɹoɯ ʇɥǝ ʇɹɐʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.uploadPaper": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∩dʅoɐp ɐ dɐdǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.actionsFor": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ɔʇıous ɟoɹ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.actionsForMatter": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ɔʇıous ɟoɹ ɯɐʇʇǝɹ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.actionsForPerson": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ɔʇıous ɟoɹ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.added": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ppǝp "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.caption": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ ɹooɯs oɟ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.changeAria": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥɐuƃǝ ʎonɹ sıƃu-oɟɟ ou ɯɐʇʇǝɹ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.changedIn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥɐuƃǝp ıu ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.changedSinceLine": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on "
+    },
+    {
+      "type": 5,
+      "value": "choice",
+      "options": {
+        "APPROVE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ɐddɹoʌǝp"
+            }
+          ]
+        },
+        "COMMENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ɔoɯɯǝuʇǝp"
+            }
+          ]
+        },
+        "DECLINE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "pǝɔʅıuǝp"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "sıƃuǝp oɟɟ"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " ou ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ". ⊥ɥǝ poɔnɯǝuʇs ɔɥɐuƃǝp sıuɔǝ: ɹǝɐp ʇɥǝɯ ɐƃɐıu qǝɟoɹǝ ʎon ɔouɟıɹɯ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.cityTime": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "city"
+    },
+    {
+      "type": 0,
+      "value": " ʇıɯǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.closeLead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sıƃu-oɟɟs qǝɔoɯǝ ɟıuɐʅ ɐup ıuʌıʇǝǝs uo ʅouƃǝɹ sǝǝ ʇɥǝ poɔnɯǝuʇs."
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": []
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ıuʌıʇǝǝ ɥɐs ɐ ɯɐʇʇǝɹ dǝupıuƃ."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ıuʌıʇǝǝs ɥɐʌǝ ɐ ɯɐʇʇǝɹ dǝupıuƃ."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.closedAt": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝp "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 5,
+      "value": "by",
+      "options": {
+        "DEADLINE": {
+          "value": [
+            {
+              "type": 0,
+              "value": ", ɐʇ ʇɥǝ pǝɐpʅıuǝ"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.closedCallout": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs ɹooɯ ɔʅosǝp ou "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ". Iʇs poɔnɯǝuʇs ɐɹǝ uo ʅouƃǝɹ ɐʌɐıʅɐqʅǝ ʇo ʎon."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.closedDone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ıs ɔʅosǝp. Sıƃu-oɟɟs ɐɹǝ ɟıuɐʅ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.closedLine": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝp "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.closedOn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝp ou "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ". Sıƃu-oɟɟs ɐɹǝ ɟıuɐʅ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.closedTotals": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "approve"
+    },
+    {
+      "type": 0,
+      "value": " ɐddɹoʌǝp, "
+    },
+    {
+      "type": 1,
+      "value": "comment"
+    },
+    {
+      "type": 0,
+      "value": " ɔoɯɯǝuʇǝp, "
+    },
+    {
+      "type": 1,
+      "value": "decline"
+    },
+    {
+      "type": 0,
+      "value": " pǝɔʅıuǝp, "
+    },
+    {
+      "type": 1,
+      "value": "pending"
+    },
+    {
+      "type": 0,
+      "value": " dǝupıuƃ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.closes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝs "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.closesAfter": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝs "
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ɐɟʇǝɹ ıʇ odǝus"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.closesIn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝs "
+    },
+    {
+      "type": 1,
+      "value": "relative"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.closesOk": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝs "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ɐɟʇǝɹ ıʇ odǝus; ʇɥǝ ɔoɯɯıʇʇǝǝ ʇʎdǝ ɐʅʅoʍs ɐʇ ɯosʇ "
+    },
+    {
+      "type": 1,
+      "value": "max"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.counts": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐʇʇǝɹ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "approved"
+    },
+    {
+      "type": 0,
+      "value": " ɐddɹoʌǝp, "
+    },
+    {
+      "type": 1,
+      "value": "commented"
+    },
+    {
+      "type": 0,
+      "value": " ɔoɯɯǝuʇǝp, "
+    },
+    {
+      "type": 1,
+      "value": "declined"
+    },
+    {
+      "type": 0,
+      "value": " pǝɔʅıuǝp, "
+    },
+    {
+      "type": 1,
+      "value": "pending"
+    },
+    {
+      "type": 0,
+      "value": " dǝupıuƃ"
+    },
+    {
+      "type": 6,
+      "value": "recused",
+      "options": {
+        "=0": {
+          "value": []
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "; "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pǝɔʅɐɹǝp ɐu ıuʇǝɹǝsʇ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "; "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pǝɔʅɐɹǝp ɐu ıuʇǝɹǝsʇ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.createZone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "city"
+    },
+    {
+      "type": 0,
+      "value": " ʇıɯǝ. ⊥ɥǝ ɔoɯɯıʇʇǝǝ ʇʎdǝ sǝʇs ʇɥǝ ʅouƃǝsʇ ɐ ɹooɯ sʇɐʎs odǝu. ⅄on ɔɐu ɔɥɐuƃǝ ıʇ ʍɥǝu ʎon odǝu ʇɥǝ ɹooɯ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.done": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on "
+    },
+    {
+      "type": 5,
+      "value": "choice",
+      "options": {
+        "APPROVE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ɐddɹoʌǝp"
+            }
+          ]
+        },
+        "COMMENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ɔoɯɯǝuʇǝp"
+            }
+          ]
+        },
+        "DECLINE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "pǝɔʅıuǝp"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "sıƃuǝp oɟɟ"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " ou ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.extendDone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " uoʍ ɔʅosǝs ou "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ". ⊥ɥǝ ıuʌıʇǝǝs ʍǝɹǝ ʇoʅp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.extendHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "city"
+    },
+    {
+      "type": 0,
+      "value": " ʇıɯǝ. ⅂ɐʇǝɹ ʇɥɐu uoʍ ɐup ɐʇ ɯosʇ "
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pɐʎs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ɐɟʇǝɹ ıʇ odǝuǝp: qʎ "
+    },
+    {
+      "type": 1,
+      "value": "by"
+    },
+    {
+      "type": 0,
+      "value": ". ⊥ɥǝ ıuʌıʇǝǝs ɐɹǝ ʇoʅp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.extendNow": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʍ: ɔʅosǝs "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.extendTitle": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝxʇǝup "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "?"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.history": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐʇʇǝɹ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ": ɔoɯɯǝuʇs ɐup ɥısʇoɹʎ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.historyLine": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 5,
+      "value": "choice",
+      "options": {
+        "APPROVE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "∀ddɹoʌǝp"
+            }
+          ]
+        },
+        "COMMENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ↄoɯɯǝuʇǝp"
+            }
+          ]
+        },
+        "DECLINE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ᗡǝɔʅıuǝp"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Sıƃuǝp oɟɟ"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " ou ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.inviteNote": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄoɯɯıʇʇǝǝ ɯǝɯqǝɹs ıu oɟɟıɔǝ ɐɹǝ oɟɟǝɹǝp ɟıɹsʇ. ∀uʎouǝ ıu ʇɥǝ oɹƃɐuısɐʇıou ɔʅǝɐɹǝp ɟoɹ "
+    },
+    {
+      "type": 1,
+      "value": "level"
+    },
+    {
+      "type": 0,
+      "value": " ɔɐu qǝ ıuʌıʇǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.inviteesCount": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ıuʌıʇǝǝ."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ıuʌıʇǝǝs."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.inviteesOk": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ıuʌıʇǝǝ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ıuʌıʇǝǝs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 6,
+      "value": "members",
+      "options": {
+        "=0": {
+          "value": []
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɔoɯɯıʇʇǝǝ ɯǝɯqǝɹ ɐup "
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɔoɯɯıʇʇǝǝ ɯǝɯqǝɹs ɐup "
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 1,
+      "value": "others"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.inviteesOnlyMembers": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ıuʌıʇǝǝ: ɐ ɔoɯɯıʇʇǝǝ ɯǝɯqǝɹ."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ıuʌıʇǝǝs: ɐʅʅ ɔoɯɯıʇʇǝǝ ɯǝɯqǝɹs."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.inviteesTab": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iuʌıʇǝǝs ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.leftChanged": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐʇʇǝɹ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " ɔɥɐuƃǝp sıuɔǝ ʎon sıƃuǝp oɟɟ. ᴚǝɐp ıʇ ɐƃɐıu ɐup ɔouɟıɹɯ oɹ ɔɥɐuƃǝ ʎonɹ sıƃu-oɟɟ, qʎ "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.leftSome": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɥɐʌǝ "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯɐʇʇǝɹ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯɐʇʇǝɹs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ʇo sıƃu oɟɟ ou, qʎ "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.listClosed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝp ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.listDrafts": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡɹɐɟʇs ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.listOpen": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Odǝu ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.matterHead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐʇʇǝɹ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " — "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.matterN": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐʇʇǝɹ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.matterRemoved": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” ʍɐs ɹǝɯoʌǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.matters": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯɐʇʇǝɹ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯɐʇʇǝɹs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.mattersOk": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯɐʇʇǝɹ, ʍıʇɥ ıʇs dɐdǝɹs."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯɐʇʇǝɹs, ǝɐɔɥ ʍıʇɥ ıʇs dɐdǝɹs."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.mattersRevision": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯɐʇʇǝɹ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯɐʇʇǝɹs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.mattersTab": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐʇʇǝɹs ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.mineLine": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 5,
+      "value": "choice",
+      "options": {
+        "APPROVE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "∀ddɹoʌǝp"
+            }
+          ]
+        },
+        "COMMENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ↄoɯɯǝuʇǝp"
+            }
+          ]
+        },
+        "DECLINE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ᗡǝɔʅıuǝp"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Sıƃuǝp oɟɟ"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " ou ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.noPaperFor": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wɐʇʇǝɹ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " ɥɐs uo dɐdǝɹ. ∀pp ouǝ, oɹ ɹǝɯoʌǝ ʇɥǝ ɯɐʇʇǝɹ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.notCleared": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ıs uoʇ ɔʅǝɐɹǝp ɟoɹ "
+    },
+    {
+      "type": 1,
+      "value": "level"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.notClearedPlain": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Soɯǝouǝ ʎon ɔɥosǝ ıs uoʇ ɔʅǝɐɹǝp ɟoɹ "
+    },
+    {
+      "type": 1,
+      "value": "level"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.openDone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ıs odǝu. "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⊥ɥǝ ıuʌıʇǝǝ ʍɐs"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⊥ɥǝ "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ıuʌıʇǝǝs ʍǝɹǝ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ʇoʅp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.openOut1Draft": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌısıou 1 oɟ ʇɥǝ "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "ɯɐʇʇǝɹ ɐup ıʇs dɐdǝɹs ıs"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯɐʇʇǝɹs ɐup ʇɥǝıɹ dɐdǝɹs ıs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " dnqʅısɥǝp ɐup unɯqǝɹǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.openOut2": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⊥ɥǝ ıuʌıʇǝǝ ƃǝʇs ʇɥǝıɹ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ǝɐɔɥ oɟ ʇɥǝ "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ıuʌıʇǝǝs ƃǝʇs ʇɥǝıɹ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " oʍu ʍɐʇǝɹɯɐɹʞǝp ɔodʎ ɐup ıs ɐsʞǝp ʇo pǝɔʅɐɹǝ ɐuʎ ıuʇǝɹǝsʇ ɟıɹsʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.pages": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dɐƃǝ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dɐƃǝs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.pendingLine": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Noʇɥıuƃ ʍɐıʇıuƃ ɟoɹ ʎonɹ sıƃu-oɟɟ"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯɐʇʇǝɹ ʍɐıʇıuƃ ɟoɹ ʎonɹ sıƃu-oɟɟ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯɐʇʇǝɹs ʍɐıʇıuƃ ɟoɹ ʎonɹ sıƃu-oɟɟ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · Ↄʅosǝs "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "relative"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.personRemoved": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ʍɐs ɹǝɯoʌǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.quoted": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "text"
+    },
+    {
+      "type": 0,
+      "value": "”"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.readPaper": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɐp "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.recorded": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ sıƃu-oɟɟ ou ɯɐʇʇǝɹ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " ıs ɹǝɔoɹpǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.recusedOfficer": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on pǝɔʅɐɹǝp ɐu ıuʇǝɹǝsʇ ıu ɯɐʇʇǝɹ "
+    },
+    {
+      "type": 1,
+      "value": "numbers"
+    },
+    {
+      "type": 0,
+      "value": ", so ıʇs sıƃu-oɟɟs ɐɹǝ uoʇ sɥoʍu ʇo ʎon."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.remindDone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Noqopʎ uǝǝpǝp ɐ ɹǝɯıupǝɹ."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dǝɹsou ʍɐs ɹǝɯıupǝp."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dǝodʅǝ ʍǝɹǝ ɹǝɯıupǝp."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.remindLead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dǝɹsou ɥɐs"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dǝodʅǝ ɥɐʌǝ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ɐ ɯɐʇʇǝɹ dǝupıuƃ: "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": ". Ǝɐɔɥ ıs sǝuʇ ouǝ ɹǝɯıupǝɹ, qʎ ǝɯɐıʅ ɐup ıu ɯǝɯo."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.reminded": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dǝɹsou ʍɐs"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " dǝodʅǝ ʍǝɹǝ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ɹǝɯıupǝp ɐʇ "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.remindedRecently": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɹǝɯıupǝp ʇɥǝɯ ʅǝss ʇɥɐu ɐu ɥonɹ ɐƃo. ⅄on ɔɐu ɹǝɯıup ʇɥǝɯ ɐƃɐıu ɐɟʇǝɹ "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.remindersAuto": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ ɹǝɯıupǝɹ ƃoǝs qʎ ıʇsǝʅɟ "
+    },
+    {
+      "type": 6,
+      "value": "hours",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɥonɹ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɥonɹs"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " qǝɟoɹǝ ıʇ ɔʅosǝs ʇo ʇɥosǝ ʍıʇɥ ɐ ɯɐʇʇǝɹ dǝupıuƃ. ᴚǝɯıup ʇɥosǝ dǝupıuƃ ʍoɹʞs ɐʇ ɯosʇ ouɔǝ ɐu ɥonɹ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.remindersOff": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɹǝɯıupǝɹ ƃoǝs qʎ ıʇsǝʅɟ. ᴚǝɯıup ʇɥosǝ dǝupıuƃ ʍoɹʞs ɐʇ ɯosʇ ouɔǝ ɐu ɥonɹ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.removeMatter": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɯoʌǝ “"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "”?"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.removePerson": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɯoʌǝ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "?"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.reviewAria": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.revisionAt": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.signOffAria": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sıƃu oɟɟ ou ɯɐʇʇǝɹ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.signOffLead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": " · ɹǝʌısıou "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.signOffTitle": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sıƃu oɟɟ ou ɯɐʇʇǝɹ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.signedOf": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "signed"
+    },
+    {
+      "type": 0,
+      "value": " oɟ "
+    },
+    {
+      "type": 1,
+      "value": "of"
+    },
+    {
+      "type": 0,
+      "value": " sıƃuǝp oɟɟ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.unchoose": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɯoʌǝ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.withdrawTitle": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mıʇɥpɹɐʍ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "?"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.withdrawnCallout": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ sǝɔɹǝʇɐɹʎ ʍıʇɥpɹǝʍ ʇɥıs ɹooɯ ou "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ". Iʇs poɔnɯǝuʇs ɐɹǝ uo ʅouƃǝɹ ɐʌɐıʅɐqʅǝ ʇo ʎon."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.withdrawnDone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ıs ʍıʇɥpɹɐʍu. ⊥ɥǝ ıuʌıʇǝǝs ʍǝɹǝ ʇoʅp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.withdrawnLine": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mıʇɥpɹɐʍu "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.withdrawnOn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mıʇɥpɹɐʍu ou "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ": “"
+    },
+    {
+      "type": 1,
+      "value": "reason"
+    },
+    {
+      "type": 0,
+      "value": "”"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.v.zoneRange": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "city"
+    },
+    {
+      "type": 0,
+      "value": " ʇıɯǝ. Ⅎɹoɯ 1 ʇo "
+    },
+    {
+      "type": 1,
+      "value": "days"
+    },
+    {
+      "type": 0,
+      "value": " pɐʎs ɟɹoɯ uoʍ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.which": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥıɔɥ ɹǝʌıǝʍ ɹooɯs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.withdraw": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mıʇɥpɹɐʍ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.withdraw.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iuʌıʇǝǝs ʅosǝ ɐɔɔǝss ɐʇ ouɔǝ ɐup ɐɹǝ ʇoʅp. ⊥ɥǝıɹ sıƃu-oɟɟs sʇɐʎ ou ʇɥǝ ɹǝɔoɹp; dʅɐɔǝp snqɯıssıous ƃo qɐɔʞ ʇo ʇɥǝ ʇɹɐʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.withdraw.reason": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɐsou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.withdraw.reasonHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎoɹ ǝxɐɯdʅǝ “⊥ɥǝ qoɹɹoʍǝɹ ʍıʇɥpɹǝʍ ʇɥǝ ɹǝbnǝsʇ”. Ouʅʎ ʇɥǝ oɟɟıɔǝɹs sǝǝ ıʇ. ∀ʇ ɯosʇ 500 ɔɥɐɹɐɔʇǝɹs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.withdrawn.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iuʌıʇǝǝs ʍǝɹǝ ʇoʅp; ʇɥǝıɹ sıƃu-oɟɟs sʇɐʎ ou ʇɥǝ ɹǝɔoɹp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "rooms.yes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄ǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomsToReview.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ ɹooɯs ʎon ɐɹǝ ıuʌıʇǝp ʇo, ɔʅosıuƃ soouǝsʇ ɟıɹsʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomsToReview.review": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomsToReview.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥o ɹǝʌıǝʍ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomsToReview.v.pending": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Noʇɥıuƃ ʍɐıʇıuƃ ɟoɹ ʎonɹ sıƃu-oɟɟ"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯɐʇʇǝɹ ʍɐıʇıuƃ ɟoɹ ʎonɹ sıƃu-oɟɟ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ɯɐʇʇǝɹs ʍɐıʇıuƃ ɟoɹ ʎonɹ sıƃu-oɟɟ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · Ↄʅosǝs "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "relative"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "roomsToReview.v.reviewAria": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝʌıǝʍ "
+    },
+    {
+      "type": 1,
+      "value": "name"
     },
     {
       "type": 0,

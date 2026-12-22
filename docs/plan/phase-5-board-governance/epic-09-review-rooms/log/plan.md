@@ -48,3 +48,13 @@ Written 2026-12-21 on `phase5/rooms` (from master f3cfab93). Nothing is built. T
 - **Q2, Q3, Q4, Q6, Q7:** as recommended. The E08 planner has been told about `/me/review-rooms`.
 - **Q5 (who sees other invitees' sign-offs):** officers only for now; asked of the owner at the E09 board review.
 - Migration numbers are renumbered at merge; the room policy on the committee type and no chair's agreement to open: accepted.
+
+## Owner's answers at the board review (2026-12-22, all as recommended)
+1. **Who sees sign-offs:** the committee's secretaries and chair only; each invitee sees their own.
+2. **The withdrawal reason:** shown to the officers only; invitees are told the room was withdrawn, and when.
+3. **The words:** "Sign off", with Approve, Comment and Decline; "a sign-off is advice to the committee, not a vote".
+4. **Changing a sign-off:** a new one replaces the last until the room closes; the tracker keeps the history.
+5. **At the close:** invitees lose the documents and their notes; their sign-offs stay with them and with the officers.
+6. **The committee's Review rooms tab:** shown to every member, with the empty state when they have no room.
+7. **Who can be invited:** anyone cleared for the room's classification; the committee's members in office are offered first.
+8. **Reminders:** one automatic reminder `reminderHours` before the close to invitees with a matter pending; "Remind those pending" works at most once an hour.

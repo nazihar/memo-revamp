@@ -54,16 +54,25 @@ data class RoomCounts(
 
 data class RoomSummary(
     val meetingId: UUID,
+    val forumId: UUID,
     val state: RoomState,
     val label: String?,
     val title: String?,
+    /** The committee's name. */
+    val committee: String,
+    /** The room's clock (its times are shown on it). */
+    val timeZone: String,
     val opensAt: Instant?,
     val closesAt: Instant,
+    /** When it was withdrawn or closed; null while a draft or open. */
+    val endedAt: Instant?,
     val policy: RoomPolicy,
     val items: List<RoomMatter>,
     /** The officers' only. */
     val counts: RoomCounts?,
     val mayManage: Boolean,
+    /** The last "Remind now": the officers' only, null when never. */
+    val reminded: Reminded? = null,
 )
 
 data class TrackerEntry(
@@ -93,6 +102,8 @@ data class TrackerMatter(
 data class MyRoom(
     val meetingId: UUID,
     val label: String?,
+    /** The room's title: its invitees see it while it is open. */
+    val title: String?,
     val committee: String,
     val closesAt: Instant,
     /** The matters they may review and have not signed off on. */
@@ -125,14 +136,17 @@ class RoomReads(
     private val recusals: Recusals,
     private val directory: ForumDirectory,
     private val users: UserSummaries,
+    private val reminders: RoomReminderStore,
 ) {
     fun summary(meetingId: UUID): RoomSummary {
         val me = actor()
         val room = rooms.room(meetingId) ?: throw RoomNotFoundException()
         val view = viewers.find(meetingId)
         if (view == null) {
-            // After the close an invitee keeps their own sign-offs, with the matters' numbers only (design §3).
-            if (room.status != MeetingStatus.CLOSED || !rooms.invited(meetingId, me)) throw RoomNotFoundException()
+            // After the close (or the withdrawal of an opened room) an invitee keeps their own sign-offs, with the matters'
+            // numbers only (design §3); a draft withdrawn was never theirs.
+            val ended = room.status == MeetingStatus.CLOSED || (room.status == MeetingStatus.CANCELLED && room.label != null)
+            if (!ended || !rooms.invited(meetingId, me)) throw RoomNotFoundException()
             return closedForInvitee(room, me)
         }
         val mine = latestOf(store.ofUser(me, listOf(meetingId)))
@@ -151,15 +165,20 @@ class RoomReads(
             }
         return RoomSummary(
             meetingId = room.id,
+            forumId = room.forumId,
             state = state(room),
             label = room.label,
             title = room.title,
+            committee = committee(room),
+            timeZone = room.timeZone.id,
             opensAt = room.startsAt.takeIf { room.status != MeetingStatus.DRAFT },
             closesAt = room.endsAt,
+            endedAt = rooms.endedAt(room.id),
             policy = signOffs.policy(room),
             items = items,
             counts = if (view.officer) counts(room, view) else null,
             mayManage = view.manages,
+            reminded = if (view.officer) reminders.lastReminded(room.id) else null,
         )
     }
 
@@ -224,7 +243,7 @@ class RoomReads(
         return open.mapNotNull { room ->
             val view = views[room.id] ?: return@mapNotNull null
             val pending = matters(view).count { rooms.eligible(view, it.id) && latest[it.id to me] == null }
-            MyRoom(room.id, room.label, directory.forum(room.forumId)?.name.orEmpty(), room.endsAt, pending)
+            MyRoom(room.id, room.label, room.title, committee(room), room.endsAt, pending)
         }
     }
 
@@ -276,8 +295,25 @@ class RoomReads(
                     RoomMatter(it.itemId, numbers[it.itemId], null, MatterAccess.HIDDEN, false, mine)
                 }
         val policy = signOffs.policy(room)
-        return RoomSummary(room.id, RoomState.CLOSED, room.label, null, room.startsAt, room.endsAt, policy, items, null, false)
+        return RoomSummary(
+            meetingId = room.id,
+            forumId = room.forumId,
+            state = state(room),
+            label = room.label,
+            title = null,
+            committee = committee(room),
+            timeZone = room.timeZone.id,
+            opensAt = room.startsAt,
+            closesAt = room.endsAt,
+            endedAt = rooms.endedAt(room.id),
+            policy = policy,
+            items = items,
+            counts = null,
+            mayManage = false,
+        )
     }
+
+    private fun committee(room: MeetingRef): String = directory.forum(room.forumId)?.name.orEmpty()
 
     /** The current invitees as the paper rule sees each of them (one statement per fifty). */
     private fun reviewers(

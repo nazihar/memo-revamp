@@ -27423,6 +27423,12 @@
       "value": "InvitationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "director.wait.kindReview": [
+    {
+      "type": 0,
+      "value": "ReviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "director.wait.kindSign": [
     {
       "type": 0,
@@ -27535,6 +27541,56 @@
     {
       "type": 0,
       "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.review": [
+    {
+      "type": 0,
+      "value": "ReviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.reviewAria": [
+    {
+      "type": 0,
+      "value": "Review "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.reviewBy": [
+    {
+      "type": 0,
+      "value": "Review by "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "director.wait.sign": [
@@ -33046,6 +33102,102 @@
     {
       "type": 0,
       "value": "starting again every calendar yearSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.roomsMaxDays": [
+    {
+      "type": 0,
+      "value": "Review rooms: longest a room stays openSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.roomsMaxDays.value": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " after it opensSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.roomsReminder": [
+    {
+      "type": 0,
+      "value": "Review rooms: reminderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.roomsReminder.off": [
+    {
+      "type": 0,
+      "value": "OffSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.roomsReminder.value": [
+    {
+      "type": 6,
+      "value": "hours",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " hour"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " hours"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " before it closesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forumTypes.changes.roomsStepUp": [
+    {
+      "type": 0,
+      "value": "Review rooms: signing off needs a fresh second factorSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.changes.signing.chair": [
@@ -76481,6 +76633,196 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "notificationKinds.roomClosed": [
+    {
+      "type": 1,
+      "value": "room"
+    },
+    {
+      "type": 0,
+      "value": " closed: "
+    },
+    {
+      "type": 1,
+      "value": "approve"
+    },
+    {
+      "type": 0,
+      "value": " approved, "
+    },
+    {
+      "type": 1,
+      "value": "comment"
+    },
+    {
+      "type": 0,
+      "value": " commented, "
+    },
+    {
+      "type": 1,
+      "value": "decline"
+    },
+    {
+      "type": 0,
+      "value": " declined, "
+    },
+    {
+      "type": 1,
+      "value": "pending"
+    },
+    {
+      "type": 0,
+      "value": " pending.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.roomExtended": [
+    {
+      "type": 1,
+      "value": "room"
+    },
+    {
+      "type": 0,
+      "value": " now closes "
+    },
+    {
+      "type": 1,
+      "value": "closes"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.roomOpened": [
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " opened review room "
+    },
+    {
+      "type": 1,
+      "value": "room"
+    },
+    {
+      "type": 0,
+      "value": ". It closes "
+    },
+    {
+      "type": 1,
+      "value": "closes"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.roomReminder": [
+    {
+      "type": 0,
+      "value": "Reminder: you have a matter to sign off on in "
+    },
+    {
+      "type": 1,
+      "value": "room"
+    },
+    {
+      "type": 0,
+      "value": ", which closes "
+    },
+    {
+      "type": 1,
+      "value": "closes"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.roomSignedOff": [
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": " signed off on matter "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "room"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 5,
+      "value": "choice",
+      "options": {
+        "APPROVE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Approved"
+            }
+          ]
+        },
+        "COMMENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Commented"
+            }
+          ]
+        },
+        "DECLINE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Declined"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Signed off"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.roomWithdrawn": [
+    {
+      "type": 0,
+      "value": "The secretary withdrew review room "
+    },
+    {
+      "type": 1,
+      "value": "room"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "notificationKinds.signInAlert": [
     {
       "type": 0,
@@ -84375,6 +84717,3442 @@
     {
       "type": 1,
       "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomPolicy.days": [
+    {
+      "type": 0,
+      "value": "DaysSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomPolicy.hours": [
+    {
+      "type": 0,
+      "value": "Hours before it closesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomPolicy.keeps": [
+    {
+      "type": 0,
+      "value": "A room keeps the rules it opened with.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomPolicy.lead": [
+    {
+      "type": 0,
+      "value": "Invited people read papers and sign off on each matter by a deadline. A sign-off is advice to the committee, not a vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomPolicy.maxDays": [
+    {
+      "type": 0,
+      "value": "Longest a room stays openSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomPolicy.maxDaysAfter": [
+    {
+      "type": 0,
+      "value": "days after it opensSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomPolicy.maxDaysHint": [
+    {
+      "type": 0,
+      "value": "1 to 90 days. Extending a room cannot go beyond it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomPolicy.reminder": [
+    {
+      "type": 0,
+      "value": "ReminderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomPolicy.reminderBefore": [
+    {
+      "type": 0,
+      "value": "hours before it closesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomPolicy.reminderHint": [
+    {
+      "type": 0,
+      "value": "0 to 168; 0 sends no reminder. It goes to invitees with a matter pending. The secretary can also remind by hand, at most once an hour.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomPolicy.stepUp": [
+    {
+      "type": 0,
+      "value": "Confirming it is youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomPolicy.stepUpCheck": [
+    {
+      "type": 0,
+      "value": "Signing off needs a fresh second factorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomPolicy.stepUpHint": [
+    {
+      "type": 0,
+      "value": "Invitees enter their authenticator code if they have not in the last 30 minutes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomPolicy.tab": [
+    {
+      "type": 0,
+      "value": "Review roomsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomPolicy.title": [
+    {
+      "type": 0,
+      "value": "Review roomsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomPolicy.v.example": [
+    {
+      "type": 0,
+      "value": "Opened "
+    },
+    {
+      "type": 1,
+      "value": "opened"
+    },
+    {
+      "type": 0,
+      "value": " to close "
+    },
+    {
+      "type": 1,
+      "value": "closes"
+    },
+    {
+      "type": 5,
+      "value": "reminder",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 0,
+              "value": " → reminders on "
+            },
+            {
+              "type": 1,
+              "value": "reminds"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "; it can be extended up to "
+    },
+    {
+      "type": 1,
+      "value": "latest"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomPolicy.v.inWords": [
+    {
+      "type": 0,
+      "value": "A room stays open for at most "
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ". "
+    },
+    {
+      "type": 6,
+      "value": "hours",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "No reminder goes by itself."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Invitees with a matter pending are reminded "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " hour before it closes."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Invitees with a matter pending are reminded "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " hours before it closes."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 5,
+      "value": "stepUp",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Signing off asks for a fresh second factor."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Signing off asks for no second factor."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.actionsDraft": [
+    {
+      "type": 0,
+      "value": "Actions for the draftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.addMatter": [
+    {
+      "type": 0,
+      "value": "Add a matterSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.at": [
+    {
+      "type": 0,
+      "value": "AtSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.backHome": [
+    {
+      "type": 0,
+      "value": "Back to HomeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.backToRooms": [
+    {
+      "type": 0,
+      "value": "Back to Review roomsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.before.noChair": [
+    {
+      "type": 0,
+      "value": "No chair’s agreement is needed. Invitees are asked to declare any interest when it opens.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.before.noInvitees": [
+    {
+      "type": 0,
+      "value": "Nobody invited yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.before.noMatters": [
+    {
+      "type": 0,
+      "value": "No matter yet: add one with its papers.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.before.title": [
+    {
+      "type": 0,
+      "value": "Before it opensSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.change": [
+    {
+      "type": 0,
+      "value": "ChangeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.choice.approve": [
+    {
+      "type": 0,
+      "value": "ApproveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.choice.approveHint": [
+    {
+      "type": 0,
+      "value": "You support the matter as it stands. A comment is optional.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.choice.comment": [
+    {
+      "type": 0,
+      "value": "CommentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.choice.commentHint": [
+    {
+      "type": 0,
+      "value": "You have a question or a condition to raise.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.choice.decline": [
+    {
+      "type": 0,
+      "value": "DeclineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.choice.declineHint": [
+    {
+      "type": 0,
+      "value": "You do not support it. Say why.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.close": [
+    {
+      "type": 0,
+      "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.close.keep": [
+    {
+      "type": 0,
+      "value": "Keep it openSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.close.submit": [
+    {
+      "type": 0,
+      "value": "Close the roomSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.close.title": [
+    {
+      "type": 0,
+      "value": "Close the room now?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.closeNow": [
+    {
+      "type": 0,
+      "value": "Close nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.closed.lead": [
+    {
+      "type": 0,
+      "value": "Invitees no longer see the documents; placed submissions went back to the tray.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.closesOn": [
+    {
+      "type": 0,
+      "value": "Closes onSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.col.actions": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.col.added": [
+    {
+      "type": 0,
+      "value": "AddedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.col.invitee": [
+    {
+      "type": 0,
+      "value": "InviteeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.col.invitees": [
+    {
+      "type": 0,
+      "value": "InviteesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.col.member": [
+    {
+      "type": 0,
+      "value": "Committee memberSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.col.name": [
+    {
+      "type": 0,
+      "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.col.room": [
+    {
+      "type": 0,
+      "value": "RoomSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.col.signOffs": [
+    {
+      "type": 0,
+      "value": "Sign-offsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.col.state": [
+    {
+      "type": 0,
+      "value": "StateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.col.when": [
+    {
+      "type": 0,
+      "value": "WhenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.continue": [
+    {
+      "type": 0,
+      "value": "ContinueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.create.classification": [
+    {
+      "type": 0,
+      "value": "ClassificationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.create.classificationHint": [
+    {
+      "type": 0,
+      "value": "Not lower than the committee’s level, and not higher than your own clearance.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.create.done": [
+    {
+      "type": 0,
+      "value": "Draft created. Add its matters and invitees, then open it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.create.lead": [
+    {
+      "type": 0,
+      "value": "Invited people read the papers and sign off on each matter by a deadline. It starts as a draft only the officers see.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.create.submit": [
+    {
+      "type": 0,
+      "value": "Create the draftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.create.title": [
+    {
+      "type": 0,
+      "value": "TitleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.create.titleHint": [
+    {
+      "type": 0,
+      "value": "For example “Year-end credit proposals”. Only the invitees and the officers see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.create.titleRequired": [
+    {
+      "type": 0,
+      "value": "Give it a title.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.dialog.comment": [
+    {
+      "type": 0,
+      "value": "CommentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.dialog.commentHint": [
+    {
+      "type": 0,
+      "value": "Required for Comment and Decline. At most 4,000 characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.dialog.commentOfficers": [
+    {
+      "type": 0,
+      "value": "Only the committee’s secretaries and chair see your comment.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.dialog.commentRequired": [
+    {
+      "type": 0,
+      "value": "Write a comment.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.dialog.confirmNext": [
+    {
+      "type": 0,
+      "value": "Next, confirm it is you. You can change your sign-off until the room closes; each one is kept.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.dialog.yours": [
+    {
+      "type": 0,
+      "value": "Your sign-offSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.discard.done": [
+    {
+      "type": 0,
+      "value": "The draft is discarded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.discard.lead": [
+    {
+      "type": 0,
+      "value": "Nobody was told of it. Placed submissions go back to the tray.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.discard.title": [
+    {
+      "type": 0,
+      "value": "Discard the draft?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.discardDraft": [
+    {
+      "type": 0,
+      "value": "Discard the draftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.draftName": [
+    {
+      "type": 0,
+      "value": "DraftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.edit": [
+    {
+      "type": 0,
+      "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.empty.closed": [
+    {
+      "type": 0,
+      "value": "No closed review rooms yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.empty.drafts": [
+    {
+      "type": 0,
+      "value": "No drafts. Start one with New review room.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.empty.member": [
+    {
+      "type": 0,
+      "value": "No review rooms for you. When the secretary asks you to review papers, the room shows here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.empty.open": [
+    {
+      "type": 0,
+      "value": "No open review rooms.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.extend": [
+    {
+      "type": 0,
+      "value": "ExtendSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.forReview": [
+    {
+      "type": 0,
+      "value": "For reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.forYou": [
+    {
+      "type": 0,
+      "value": "Review rooms for youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.fromTray": [
+    {
+      "type": 0,
+      "value": "From the traySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invite.choose": [
+    {
+      "type": 0,
+      "value": "Choose at least one person.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invite.done": [
+    {
+      "type": 0,
+      "value": "Invited.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invite.lead": [
+    {
+      "type": 0,
+      "value": "They read the papers and sign off on each matter they may see.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invite.members": [
+    {
+      "type": 0,
+      "value": "Committee members in office not yet invitedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invite.people": [
+    {
+      "type": 0,
+      "value": "PeopleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invite.peopleHint": [
+    {
+      "type": 0,
+      "value": "Search anyone in the organisation. At most 100 invitees.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invite.submit": [
+    {
+      "type": 0,
+      "value": "InviteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invite.tooMany": [
+    {
+      "type": 0,
+      "value": "A room has at most 100 invitees.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invitePeople": [
+    {
+      "type": 0,
+      "value": "Invite peopleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invitee.allDone": [
+    {
+      "type": 0,
+      "value": "You have signed off on every matter.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invitee.closedStays": [
+    {
+      "type": 0,
+      "value": "Your sign-offs stay on the record.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invitee.copyNote": [
+    {
+      "type": 0,
+      "value": "Your copy of the papers carries your name on every page. Notes you make in the viewer are yours, as in a board book.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invitee.intro": [
+    {
+      "type": 0,
+      "value": "Read each matter and sign off: Approve, Comment or Decline. A sign-off is advice to the committee, not a vote. You can change it until the room closes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invitee.noneGiven": [
+    {
+      "type": 0,
+      "value": "You gave no sign-off in this room.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invitee.notYet": [
+    {
+      "type": 0,
+      "value": "You have not signed off on this matter yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invitee.officersOnly": [
+    {
+      "type": 0,
+      "value": "Only the committee’s secretaries and chair see your sign-offs.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invitee.recused": [
+    {
+      "type": 0,
+      "value": "You declared an interest in this matter, so you do not sign off on it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invitee.restricted": [
+    {
+      "type": 0,
+      "value": "Restricted matterSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invitee.withdrawnStays": [
+    {
+      "type": 0,
+      "value": "Any sign-offs you gave stay on the record.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invitee.yours": [
+    {
+      "type": 0,
+      "value": "Your sign-offsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invitees.lead": [
+    {
+      "type": 0,
+      "value": "Each sees the room while it is open and signs off on each matter they may see.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invitees.none": [
+    {
+      "type": 0,
+      "value": "Nobody is invited yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.invitees.removing": [
+    {
+      "type": 0,
+      "value": "Removing someone ends their access at once; their sign-offs stay on the record.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.keep": [
+    {
+      "type": 0,
+      "value": "Keep itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.lead": [
+    {
+      "type": 0,
+      "value": "A review room lets invited people read the papers in the secure viewer and sign off on each matter by a deadline. A sign-off is advice to the committee, not a vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.listFailed": [
+    {
+      "type": 0,
+      "value": "The review rooms could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.matter.add": [
+    {
+      "type": 0,
+      "value": "Add the matterSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.matter.removeLead": [
+    {
+      "type": 0,
+      "value": "Its papers come off the room. A submission goes back to the tray.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.matter.title": [
+    {
+      "type": 0,
+      "value": "TitleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.matter.which": [
+    {
+      "type": 0,
+      "value": "MatterSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.matters.draftNote": [
+    {
+      "type": 0,
+      "value": "One section, For review: no members-only items, standing items or breaks. At most 20 matters. A submission placed here goes back to the tray if the room is withdrawn or closes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.matters.openNote": [
+    {
+      "type": 0,
+      "value": "Adding or replacing a paper while the room is open makes a new revision. Invitees are told what changed; sign-offs on the earlier revision stay and are marked.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.matters.publish": [
+    {
+      "type": 0,
+      "value": "Publish the changesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.matters.unpublished": [
+    {
+      "type": 0,
+      "value": "Your changes are not with the invitees yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.newRoom": [
+    {
+      "type": 0,
+      "value": "New review roomSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.no": [
+    {
+      "type": 0,
+      "value": "NoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.noMattersYet": [
+    {
+      "type": 0,
+      "value": "No matters yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.noPaper": [
+    {
+      "type": 0,
+      "value": "No paper yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.notMember": [
+    {
+      "type": 0,
+      "value": "Not a committee memberSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.notNumbered": [
+    {
+      "type": 0,
+      "value": "Not numbered until it opensSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.notReminded": [
+    {
+      "type": 0,
+      "value": "Nobody has been reminded by hand yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.open.out3": [
+    {
+      "type": 0,
+      "value": "They are told by email and in memo, and asked to sign off by the deadline.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.open.out4": [
+    {
+      "type": 0,
+      "value": "You can still add papers, invite people, extend or close it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.openRoom": [
+    {
+      "type": 0,
+      "value": "Open the roomSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.openTitle": [
+    {
+      "type": 0,
+      "value": "Open the room?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.papers": [
+    {
+      "type": 0,
+      "value": "PapersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.parts": [
+    {
+      "type": 0,
+      "value": "Parts of the roomSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.read": [
+    {
+      "type": 0,
+      "value": "ReadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.refused.closed": [
+    {
+      "type": 0,
+      "value": "The room has already closed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.refused.conflict": [
+    {
+      "type": 0,
+      "value": "Your sign-off changed in another window just now. Check it and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.refused.failed": [
+    {
+      "type": 0,
+      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.refused.forbidden": [
+    {
+      "type": 0,
+      "value": "You may not do this in this room.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.refused.moved": [
+    {
+      "type": 0,
+      "value": "Someone else changed this room just now. It has been reloaded; check it and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.refused.noInvitees": [
+    {
+      "type": 0,
+      "value": "Invite at least one person first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.refused.noPapers": [
+    {
+      "type": 0,
+      "value": "Each matter needs a paper. Add one, or remove the matter.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.refused.notEligible": [
+    {
+      "type": 0,
+      "value": "You may not sign off on this matter: you declared an interest, or it is not shown to you in full.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.refused.notSecretary": [
+    {
+      "type": 0,
+      "value": "You are not a secretary of this committee in office.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.refused.range": [
+    {
+      "type": 0,
+      "value": "Choose a time later than now and within the longest the type allows.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.refused.roomClosed": [
+    {
+      "type": 0,
+      "value": "The room has closed. Your sign-off was not recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.remind.nobody": [
+    {
+      "type": 0,
+      "value": "Nobody has a matter pending.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.remind.submit": [
+    {
+      "type": 0,
+      "value": "Remind themSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.remind.title": [
+    {
+      "type": 0,
+      "value": "Remind those pending?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.remindPending": [
+    {
+      "type": 0,
+      "value": "Remind those pendingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.reminders": [
+    {
+      "type": 0,
+      "value": "RemindersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.remove": [
+    {
+      "type": 0,
+      "value": "RemoveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.review": [
+    {
+      "type": 0,
+      "value": "ReviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.reviewRoom": [
+    {
+      "type": 0,
+      "value": "Review roomSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.role.chair": [
+    {
+      "type": 0,
+      "value": "ChairSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.role.member": [
+    {
+      "type": 0,
+      "value": "MemberSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.role.observer": [
+    {
+      "type": 0,
+      "value": "ObserverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.role.secretary": [
+    {
+      "type": 0,
+      "value": "SecretarySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.role.standingInvitee": [
+    {
+      "type": 0,
+      "value": "Standing inviteeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.role.viceChair": [
+    {
+      "type": 0,
+      "value": "Vice-chairSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.signOff": [
+    {
+      "type": 0,
+      "value": "Sign offSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.signed.approve": [
+    {
+      "type": 0,
+      "value": "ApprovedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.signed.comment": [
+    {
+      "type": 0,
+      "value": "CommentedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.signed.decline": [
+    {
+      "type": 0,
+      "value": "DeclinedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.signed.pending": [
+    {
+      "type": 0,
+      "value": "PendingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.signed.recused": [
+    {
+      "type": 0,
+      "value": "Declared an interestSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.signed.removed": [
+    {
+      "type": 0,
+      "value": "RemovedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.state.closed": [
+    {
+      "type": 0,
+      "value": "ClosedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.state.draft": [
+    {
+      "type": 0,
+      "value": "DraftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.state.open": [
+    {
+      "type": 0,
+      "value": "OpenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.state.withdrawn": [
+    {
+      "type": 0,
+      "value": "WithdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.tab": [
+    {
+      "type": 0,
+      "value": "Review roomsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.tab.signOffs": [
+    {
+      "type": 0,
+      "value": "Sign-offsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.tracker": [
+    {
+      "type": 0,
+      "value": "Sign-offs by invitee and matterSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.tracker.changedSince": [
+    {
+      "type": 0,
+      "value": "the documents changed sinceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.tracker.failed": [
+    {
+      "type": 0,
+      "value": "The sign-offs could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.tracker.final": [
+    {
+      "type": 0,
+      "value": "Final: the room has closed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.tracker.historyNote": [
+    {
+      "type": 0,
+      "value": "Each sign-off is kept; the latest one stands. Comments are seen only by the secretaries and chair not recused from the matter.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.tracker.live": [
+    {
+      "type": 0,
+      "value": "The tracker updates by itself. Pending means the invitee may sign off and has not yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.tracker.noComments": [
+    {
+      "type": 0,
+      "value": "No comments yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.tracker.none": [
+    {
+      "type": 0,
+      "value": "No matters to track yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.trackerPhone": [
+    {
+      "type": 0,
+      "value": "Sign-offs by inviteeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.tray.title": [
+    {
+      "type": 0,
+      "value": "From the traySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.uploadPaper": [
+    {
+      "type": 0,
+      "value": "Upload a paperSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.actionsFor": [
+    {
+      "type": 0,
+      "value": "Actions for "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.actionsForMatter": [
+    {
+      "type": 0,
+      "value": "Actions for matter "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.actionsForPerson": [
+    {
+      "type": 0,
+      "value": "Actions for "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.added": [
+    {
+      "type": 0,
+      "value": "Added "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.caption": [
+    {
+      "type": 0,
+      "value": "Review rooms of "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.changeAria": [
+    {
+      "type": 0,
+      "value": "Change your sign-off on matter "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.changedIn": [
+    {
+      "type": 0,
+      "value": "Changed in revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.changedSinceLine": [
+    {
+      "type": 0,
+      "value": "You "
+    },
+    {
+      "type": 5,
+      "value": "choice",
+      "options": {
+        "APPROVE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "approved"
+            }
+          ]
+        },
+        "COMMENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "commented"
+            }
+          ]
+        },
+        "DECLINE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "declined"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "signed off"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " on revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ". The documents changed since: read them again before you confirm.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.cityTime": [
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "city"
+    },
+    {
+      "type": 0,
+      "value": " timeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.closeLead": [
+    {
+      "type": 0,
+      "value": "Sign-offs become final and invitees no longer see the documents."
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": []
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " invitee has a matter pending."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " invitees have a matter pending."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.closedAt": [
+    {
+      "type": 0,
+      "value": "Closed "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 5,
+      "value": "by",
+      "options": {
+        "DEADLINE": {
+          "value": [
+            {
+              "type": 0,
+              "value": ", at the deadline"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.closedCallout": [
+    {
+      "type": 0,
+      "value": "This room closed on "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ". Its documents are no longer available to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.closedDone": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " is closed. Sign-offs are final.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.closedLine": [
+    {
+      "type": 0,
+      "value": "Closed "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.closedOn": [
+    {
+      "type": 0,
+      "value": "Closed on "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ". Sign-offs are final.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.closedTotals": [
+    {
+      "type": 1,
+      "value": "approve"
+    },
+    {
+      "type": 0,
+      "value": " approved, "
+    },
+    {
+      "type": 1,
+      "value": "comment"
+    },
+    {
+      "type": 0,
+      "value": " commented, "
+    },
+    {
+      "type": 1,
+      "value": "decline"
+    },
+    {
+      "type": 0,
+      "value": " declined, "
+    },
+    {
+      "type": 1,
+      "value": "pending"
+    },
+    {
+      "type": 0,
+      "value": " pending.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.closes": [
+    {
+      "type": 0,
+      "value": "Closes "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.closesAfter": [
+    {
+      "type": 0,
+      "value": "Closes "
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " after it opensSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.closesIn": [
+    {
+      "type": 0,
+      "value": "Closes "
+    },
+    {
+      "type": 1,
+      "value": "relative"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.closesOk": [
+    {
+      "type": 0,
+      "value": "Closes "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " after it opens; the committee type allows at most "
+    },
+    {
+      "type": 1,
+      "value": "max"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.counts": [
+    {
+      "type": 0,
+      "value": "Matter "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "approved"
+    },
+    {
+      "type": 0,
+      "value": " approved, "
+    },
+    {
+      "type": 1,
+      "value": "commented"
+    },
+    {
+      "type": 0,
+      "value": " commented, "
+    },
+    {
+      "type": 1,
+      "value": "declined"
+    },
+    {
+      "type": 0,
+      "value": " declined, "
+    },
+    {
+      "type": 1,
+      "value": "pending"
+    },
+    {
+      "type": 0,
+      "value": " pending"
+    },
+    {
+      "type": 6,
+      "value": "recused",
+      "options": {
+        "=0": {
+          "value": []
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "; "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " declared an interest"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "; "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " declared an interest"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.createZone": [
+    {
+      "type": 1,
+      "value": "city"
+    },
+    {
+      "type": 0,
+      "value": " time. The committee type sets the longest a room stays open. You can change it when you open the room.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.done": [
+    {
+      "type": 0,
+      "value": "You "
+    },
+    {
+      "type": 5,
+      "value": "choice",
+      "options": {
+        "APPROVE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "approved"
+            }
+          ]
+        },
+        "COMMENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "commented"
+            }
+          ]
+        },
+        "DECLINE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "declined"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "signed off"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " on revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.extendDone": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " now closes on "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ". The invitees were told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.extendHint": [
+    {
+      "type": 1,
+      "value": "city"
+    },
+    {
+      "type": 0,
+      "value": " time. Later than now and at most "
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " after it opened: by "
+    },
+    {
+      "type": 1,
+      "value": "by"
+    },
+    {
+      "type": 0,
+      "value": ". The invitees are told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.extendNow": [
+    {
+      "type": 0,
+      "value": "Now: closes "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.extendTitle": [
+    {
+      "type": 0,
+      "value": "Extend "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.history": [
+    {
+      "type": 0,
+      "value": "Matter "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ": comments and historySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.historyLine": [
+    {
+      "type": 5,
+      "value": "choice",
+      "options": {
+        "APPROVE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Approved"
+            }
+          ]
+        },
+        "COMMENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Commented"
+            }
+          ]
+        },
+        "DECLINE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Declined"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Signed off"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " on revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.inviteNote": [
+    {
+      "type": 0,
+      "value": "Committee members in office are offered first. Anyone in the organisation cleared for "
+    },
+    {
+      "type": 1,
+      "value": "level"
+    },
+    {
+      "type": 0,
+      "value": " can be invited.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.inviteesCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " invitee."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " invitees."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.inviteesOk": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " invitee"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " invitees"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 6,
+      "value": "members",
+      "options": {
+        "=0": {
+          "value": []
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " committee member and "
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " committee members and "
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 1,
+      "value": "others"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.inviteesOnlyMembers": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " invitee: a committee member."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " invitees: all committee members."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.inviteesTab": [
+    {
+      "type": 0,
+      "value": "Invitees ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.leftChanged": [
+    {
+      "type": 0,
+      "value": "Matter "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " changed since you signed off. Read it again and confirm or change your sign-off, by "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.leftSome": [
+    {
+      "type": 0,
+      "value": "You have "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " matter"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " matters"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " to sign off on, by "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.listClosed": [
+    {
+      "type": 0,
+      "value": "Closed ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.listDrafts": [
+    {
+      "type": 0,
+      "value": "Drafts ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.listOpen": [
+    {
+      "type": 0,
+      "value": "Open ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.matterHead": [
+    {
+      "type": 0,
+      "value": "Matter "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " — "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.matterN": [
+    {
+      "type": 0,
+      "value": "Matter "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.matterRemoved": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” was removed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.matters": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " matter"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " matters"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.mattersOk": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " matter, with its papers."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " matters, each with its papers."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.mattersRevision": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " matter"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " matters"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.mattersTab": [
+    {
+      "type": 0,
+      "value": "Matters ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.mineLine": [
+    {
+      "type": 5,
+      "value": "choice",
+      "options": {
+        "APPROVE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Approved"
+            }
+          ]
+        },
+        "COMMENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Commented"
+            }
+          ]
+        },
+        "DECLINE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Declined"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Signed off"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " on revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.noPaperFor": [
+    {
+      "type": 0,
+      "value": "Matter "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " has no paper. Add one, or remove the matter.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.notCleared": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " is not cleared for "
+    },
+    {
+      "type": 1,
+      "value": "level"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.notClearedPlain": [
+    {
+      "type": 0,
+      "value": "Someone you chose is not cleared for "
+    },
+    {
+      "type": 1,
+      "value": "level"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.openDone": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " is open. "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "The invitee was"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "The "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " invitees were"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.openOut1Draft": [
+    {
+      "type": 0,
+      "value": "Revision 1 of the "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "matter and its papers is"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " matters and their papers is"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " published and numbered.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.openOut2": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "The invitee gets their"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Each of the "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " invitees gets their"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " own watermarked copy and is asked to declare any interest first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.pages": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " page"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pages"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.pendingLine": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Nothing waiting for your sign-off"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " matter waiting for your sign-off"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " matters waiting for your sign-off"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · Closes "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "relative"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.personRemoved": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " was removed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.quoted": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "text"
+    },
+    {
+      "type": 0,
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.readPaper": [
+    {
+      "type": 0,
+      "value": "Read "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.recorded": [
+    {
+      "type": 0,
+      "value": "Your sign-off on matter "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " is recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.recusedOfficer": [
+    {
+      "type": 0,
+      "value": "You declared an interest in matter "
+    },
+    {
+      "type": 1,
+      "value": "numbers"
+    },
+    {
+      "type": 0,
+      "value": ", so its sign-offs are not shown to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.remindDone": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Nobody needed a reminder."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person was reminded."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people were reminded."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.remindLead": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person has"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people have"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " a matter pending: "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": ". Each is sent one reminder, by email and in memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.reminded": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person was"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people were"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " reminded at "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.remindedRecently": [
+    {
+      "type": 0,
+      "value": "You reminded them less than an hour ago. You can remind them again after "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.remindersAuto": [
+    {
+      "type": 0,
+      "value": "A reminder goes by itself "
+    },
+    {
+      "type": 6,
+      "value": "hours",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " hour"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " hours"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " before it closes to those with a matter pending. Remind those pending works at most once an hour.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.remindersOff": [
+    {
+      "type": 0,
+      "value": "No reminder goes by itself. Remind those pending works at most once an hour.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.removeMatter": [
+    {
+      "type": 0,
+      "value": "Remove “"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "”?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.removePerson": [
+    {
+      "type": 0,
+      "value": "Remove "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.reviewAria": [
+    {
+      "type": 0,
+      "value": "Review "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.revisionAt": [
+    {
+      "type": 0,
+      "value": "revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.signOffAria": [
+    {
+      "type": 0,
+      "value": "Sign off on matter "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.signOffLead": [
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": " · revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.signOffTitle": [
+    {
+      "type": 0,
+      "value": "Sign off on matter "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.signedOf": [
+    {
+      "type": 1,
+      "value": "signed"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "of"
+    },
+    {
+      "type": 0,
+      "value": " signed offSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.unchoose": [
+    {
+      "type": 0,
+      "value": "Remove "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.withdrawTitle": [
+    {
+      "type": 0,
+      "value": "Withdraw "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.withdrawnCallout": [
+    {
+      "type": 0,
+      "value": "The secretary withdrew this room on "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ". Its documents are no longer available to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.withdrawnDone": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " is withdrawn. The invitees were told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.withdrawnLine": [
+    {
+      "type": 0,
+      "value": "Withdrawn "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.withdrawnOn": [
+    {
+      "type": 0,
+      "value": "Withdrawn on "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ": “"
+    },
+    {
+      "type": 1,
+      "value": "reason"
+    },
+    {
+      "type": 0,
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.zoneRange": [
+    {
+      "type": 1,
+      "value": "city"
+    },
+    {
+      "type": 0,
+      "value": " time. From 1 to "
+    },
+    {
+      "type": 1,
+      "value": "days"
+    },
+    {
+      "type": 0,
+      "value": " days from now.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.which": [
+    {
+      "type": 0,
+      "value": "Which review roomsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.withdraw": [
+    {
+      "type": 0,
+      "value": "WithdrawSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.withdraw.lead": [
+    {
+      "type": 0,
+      "value": "Invitees lose access at once and are told. Their sign-offs stay on the record; placed submissions go back to the tray.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.withdraw.reason": [
+    {
+      "type": 0,
+      "value": "ReasonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.withdraw.reasonHint": [
+    {
+      "type": 0,
+      "value": "For example “The borrower withdrew the request”. Only the officers see it. At most 500 characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.withdrawn.lead": [
+    {
+      "type": 0,
+      "value": "Invitees were told; their sign-offs stay on the record.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.yes": [
+    {
+      "type": 0,
+      "value": "YesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomsToReview.lead": [
+    {
+      "type": 0,
+      "value": "Review rooms you are invited to, closing soonest firstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomsToReview.review": [
+    {
+      "type": 0,
+      "value": "ReviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomsToReview.title": [
+    {
+      "type": 0,
+      "value": "To reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomsToReview.v.pending": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Nothing waiting for your sign-off"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " matter waiting for your sign-off"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " matters waiting for your sign-off"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · Closes "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "relative"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomsToReview.v.reviewAria": [
+    {
+      "type": 0,
+      "value": "Review "
+    },
+    {
+      "type": 1,
+      "value": "name"
     },
     {
       "type": 0,

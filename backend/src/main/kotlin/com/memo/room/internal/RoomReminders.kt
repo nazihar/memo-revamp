@@ -56,6 +56,20 @@ class RoomReminderStore(
             .onConflictDoNothing()
             .execute() == 1
 
+    /** The last "Remind now" on [meetingId]: when, and how many people it reminded; null when never. */
+    fun lastReminded(meetingId: UUID): Reminded? =
+        lastByHand(meetingId)?.let { at ->
+            Reminded(
+                tenantDsl.current().fetchCount(
+                    ROOM_REMINDER,
+                    ROOM_REMINDER.MEETING_ID.eq(meetingId),
+                    ROOM_REMINDER.KIND.eq(RoomReminderKind.BY_HAND.name),
+                    ROOM_REMINDER.SENT_AT.eq(at.atOffset(ZoneOffset.UTC)),
+                ),
+                at,
+            )
+        }
+
     /** When [meetingId]'s invitees were last reminded by hand; null when never. */
     fun lastByHand(meetingId: UUID): Instant? =
         tenantDsl

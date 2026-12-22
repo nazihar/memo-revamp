@@ -8,7 +8,7 @@ import com.memo.common.context.ActorContext
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantDsl
 import com.memo.common.tenant.TenantId
-import com.memo.files.FileUploads
+import com.memo.files.GeneratedFiles
 import com.memo.identity.UserSummaries
 import com.memo.memo.RecordPdfaCheck
 import com.memo.signature.internal.ApplyFailure
@@ -52,6 +52,8 @@ import javax.sql.DataSource
 @ExtendWith(OutputCaptureExtension::class)
 class SignatureApplyIT : SigningFlowFixture() {
     @Autowired lateinit var documents: SignableRegistry
+
+    @Autowired lateinit var generated: GeneratedFiles
 
     @Autowired lateinit var padesSigner: PadesSigner
 
@@ -191,7 +193,7 @@ class SignatureApplyIT : SigningFlowFixture() {
         assertThat(sign(id, slot, chair)).hasStatus(HttpStatus.ACCEPTED)
 
         // Storage down: the job throws back to the scheduler, the slot stays APPLYING; on the third try it is FAILED.
-        val down = applierWith(FlakyUploads(uploads, failures = Int.MAX_VALUE))
+        val down = applierWith(FlakyStore(generated, failures = Int.MAX_VALUE))
         repeat(2) { assertThat(runCatching { apply(id, slot, last = false, with = down) }.isFailure).isTrue() }
         assertThat(slotNode(view(id, chair), "CHAIR")["state"].asString()).isEqualTo("APPLYING")
         apply(id, slot, last = true, with = down)
@@ -203,7 +205,7 @@ class SignatureApplyIT : SigningFlowFixture() {
         // The signer tries again (a fresh authorisation); storage back after one failure: the retry stores it.
         steppedUp(chair)
         assertThat(sign(id, slot, chair)).hasStatus(HttpStatus.ACCEPTED)
-        val once = applierWith(FlakyUploads(uploads, failures = 1))
+        val once = applierWith(FlakyStore(generated, failures = 1))
         assertThat(runCatching { apply(id, slot, last = false, with = once) }.isFailure).isTrue()
         apply(id, slot, last = false, with = once)
         assertThat(slotNode(view(id, chair), "CHAIR")["state"].asString()).isEqualTo("SIGNED")
@@ -212,7 +214,7 @@ class SignatureApplyIT : SigningFlowFixture() {
         steppedUp(secretary)
         val secretarySlot = slotOf(view(id, secretary), "SECRETARY")
         assertThat(sign(id, secretarySlot, secretary)).hasStatus(HttpStatus.ACCEPTED)
-        val closing = applierWith(FlakyUploads(uploads, failures = 0) { supersede(id) })
+        val closing = applierWith(FlakyStore(generated, failures = 0) { supersede(id) })
         apply(id, secretarySlot, with = closing)
         assertThat(output.out).contains("is an orphan")
         assertThat(slotNode(view(id, secretary), "SECRETARY")["error"].asString()).isEqualTo("NOT_OPEN")
@@ -303,7 +305,7 @@ class SignatureApplyIT : SigningFlowFixture() {
         assertThat(sign(id, slot, chair)).hasStatus(HttpStatus.ACCEPTED)
         val head = view(id, chair)["head"]
 
-        val altering = applierWith(AlteringUploads(uploads))
+        val altering = applierWith(AlteringStore(generated))
         val failure = runCatching { apply(id, slot, last = false, with = altering) }.exceptionOrNull()
         assertThat(failure).isInstanceOf(ApplyFailure::class.java)
         assertThat((failure as ApplyFailure).code).isEqualTo("STORAGE")
@@ -390,9 +392,9 @@ class SignatureApplyIT : SigningFlowFixture() {
             UUID.fromString(id),
         )
 
-    /** The signing job with [with] as its uploads (and the other parts given), the rest this context's. */
+    /** The signing job with [with] as its file store (and the other parts given), the rest this context's. */
     private fun applierWith(
-        with: FileUploads = uploads,
+        with: GeneratedFiles = generated,
         lockedBy: SigningLocks = locks,
         users: UserSummaries = userSummaries,
         ending: SignatureCompletion = completion,
@@ -411,27 +413,29 @@ class SignatureApplyIT : SigningFlowFixture() {
         transactions,
     )
 
-    /** Uploads that fail the first [failures] times, then store and run [after]. */
-    private class FlakyUploads(
-        private val real: FileUploads,
+    /** A store that fails the first [failures] times, then stores and runs [after]. */
+    private class FlakyStore(
+        private val real: GeneratedFiles,
         private var failures: Int,
         private val after: () -> Unit = {},
-    ) : FileUploads by real {
-        override fun uploadFile(
+    ) : GeneratedFiles {
+        override fun store(
             purposeKey: String,
             ownerId: String?,
             name: String,
             file: Path,
+            pdfPages: Int?,
             idempotencyKey: String,
-        ): UUID = maybe { real.uploadFile(purposeKey, ownerId, name, file, idempotencyKey) }
+        ): UUID = maybe { real.store(purposeKey, ownerId, name, file, pdfPages, idempotencyKey) }
 
-        override fun uploadVersionFile(
+        override fun storeVersion(
             fileId: UUID,
             expectedFileVersion: Long,
             name: String,
             file: Path,
+            pdfPages: Int?,
             idempotencyKey: String,
-        ): UUID = maybe { real.uploadVersionFile(fileId, expectedFileVersion, name, file, idempotencyKey) }
+        ): UUID = maybe { real.storeVersion(fileId, expectedFileVersion, name, file, pdfPages, idempotencyKey) }
 
         private fun maybe(store: () -> UUID): UUID {
             if (failures > 0) {
@@ -467,25 +471,27 @@ class SignatureApplyIT : SigningFlowFixture() {
     private fun failingCompletion(): SignatureCompletion =
         spyk(completion).also { every { it.failed(any(), any(), any()) } throws IllegalStateException("the database went away") }
 
-    /** Uploads that store other bytes than they are given (as if storage altered them on the way). */
-    private class AlteringUploads(
-        private val real: FileUploads,
-    ) : FileUploads by real {
-        override fun uploadFile(
+    /** A store that stores other bytes than it is given (as if storage altered them on the way). */
+    private class AlteringStore(
+        private val real: GeneratedFiles,
+    ) : GeneratedFiles {
+        override fun store(
             purposeKey: String,
             ownerId: String?,
             name: String,
             file: Path,
+            pdfPages: Int?,
             idempotencyKey: String,
-        ): UUID = real.uploadFile(purposeKey, ownerId, name, altered(file), idempotencyKey)
+        ): UUID = real.store(purposeKey, ownerId, name, altered(file), pdfPages, idempotencyKey)
 
-        override fun uploadVersionFile(
+        override fun storeVersion(
             fileId: UUID,
             expectedFileVersion: Long,
             name: String,
             file: Path,
+            pdfPages: Int?,
             idempotencyKey: String,
-        ): UUID = real.uploadVersionFile(fileId, expectedFileVersion, name, altered(file), idempotencyKey)
+        ): UUID = real.storeVersion(fileId, expectedFileVersion, name, altered(file), pdfPages, idempotencyKey)
 
         private fun altered(file: Path): Path {
             val copy = file.resolveSibling("altered-${UUID.randomUUID()}.pdf")

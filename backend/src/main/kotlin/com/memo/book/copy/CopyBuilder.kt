@@ -205,7 +205,7 @@ class CopyBuilder(
         try {
             val stamped = stamper.stamp(book.file, out, row.id, marks, changes)
             spool.check(run.dir, run.spoolBytes, listOf(out))
-            val key = "book-copy:${row.id}:a${row.attempts}"
+            val key = "book-copy:${row.id}:v${row.version}"
             val versionId = generated.store(CopyFilePurpose.KEY, row.id.toString(), COPY_NAME, out, stamped.pages, key)
             ready(row, versionId, stamped.pages, started)
         } finally {

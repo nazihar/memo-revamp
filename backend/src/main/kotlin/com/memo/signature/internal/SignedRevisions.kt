@@ -36,6 +36,9 @@ class SignedPdfPurpose(
     override val storage = StorageClass.RECORD
     override val auditReads = true
 
+    /** Made by the signing job from a scanned record: stored without the scan (E10 C12); nobody reads it through `/files`. */
+    override val generated = true
+
     override fun mayUpload(ownerId: String?): Boolean = (ActorContext.currentOrNull()?.actor as? Actor.System)?.name == JOB
 
     override fun mayRead(file: FileInfo): Boolean = false

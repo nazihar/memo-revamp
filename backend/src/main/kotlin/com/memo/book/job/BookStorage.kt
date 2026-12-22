@@ -29,8 +29,9 @@ class BookStorage(
     private val audit: AuditLog,
 ) {
     /**
-     * Stores [book] ([pages] pages) and its [text] for [row]. Outside a transaction. Idempotent per attempt: a retried run
-     * (attempts + 1) assembles the book again, and its bytes differ (a PDF's id and dates), so it stores a new file.
+     * Stores [book] ([pages] pages) and its [text] for [row]. Outside a transaction. Idempotent per claim of the row (its
+     * `version`, review #409 N4): a retried run assembles the book again, and its bytes differ (a PDF's id and dates), so
+     * it stores a new file. Keyed on `attempts`, a run after a reset (attempts back to 0) reused an old key and lost one try.
      */
     fun store(
         row: BuildRow,
@@ -39,7 +40,7 @@ class BookStorage(
         pages: Int,
     ): StoredBook {
         val owner = row.id.toString()
-        val attempt = "${row.id}:a${row.attempts}"
+        val attempt = "${row.id}:v${row.version}"
         return StoredBook(
             fileVersionId = generated.store(BookFilePurpose.KEY, owner, BOOK_NAME, book, pages, "book:$attempt"),
             textVersionId = generated.store(BookTextPurpose.KEY, owner, TEXT_NAME, text, null, "book-text:$attempt"),

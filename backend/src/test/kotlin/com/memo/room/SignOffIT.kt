@@ -109,7 +109,7 @@ class SignOffIT : RoomFixture() {
     }
 
     @Test
-    fun `withdrawn once open, an invitee keeps their sign-offs and when, never the reason; a withdrawn draft is nobody's`() {
+    fun `withdrawn once open, an invitee keeps their sign-offs and when, never the reason, and a withdrawn draft is nobody's`() {
         val (room, matters) = openRoom(CREDIT)
         assertThat(signOff(d1, room, matters.single())).hasStatus(HttpStatus.CREATED)
         val open = read("/api/v1/meetings/${room.id}/room", d1.session).json()

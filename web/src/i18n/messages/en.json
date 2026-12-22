@@ -7340,6 +7340,7 @@
   "notificationKinds.roomClosed": "{room} closed: {approve} approved, {comment} commented, {decline} declined, {pending} pending.",
   "notificationKinds.roomExtended": "{room} now closes {closes}.",
   "notificationKinds.roomOpened": "{committee} opened review room {room}. It closes {closes}.",
+  "notificationKinds.roomPapersChanged": "The papers of review room {room} of {committee} changed, and your copy now has them. The room closes {closes}.",
   "notificationKinds.roomReminder": "Reminder: you have a matter to sign off on in {room}, which closes {closes}.",
   "notificationKinds.roomSignedOff": "{person} signed off on matter {item} of {room}: {choice, select, APPROVE {Approved} COMMENT {Commented} DECLINE {Declined} other {Signed off}}.",
   "notificationKinds.roomWithdrawn": "The secretary withdrew review room {room}.",

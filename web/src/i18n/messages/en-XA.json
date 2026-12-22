@@ -131427,6 +131427,44 @@
       "value": "]"
     }
   ],
+  "notificationKinds.roomPapersChanged": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƥȧȧƥḗḗřş ǿǿƒ řḗḗṽīḗḗẇ řǿǿǿǿḿ "
+    },
+    {
+      "type": 1,
+      "value": "room"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ƈħȧȧƞɠḗḗḓ, ȧȧƞḓ ẏǿǿŭŭř ƈǿǿƥẏ ƞǿǿẇ ħȧȧş ŧħḗḗḿ. Ŧħḗḗ řǿǿǿǿḿ ƈŀǿǿşḗḗş "
+    },
+    {
+      "type": 1,
+      "value": "closes"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "notificationKinds.roomReminder": [
     {
       "type": 0,

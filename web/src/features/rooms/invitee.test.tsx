@@ -345,5 +345,8 @@ describe('the review rooms’ notifications (board R5)', () => {
         pending: '1',
       }),
     ).toBe('MCC R2/2026 closed: 3 approved, 1 commented, 1 declined, 1 pending.')
+    expect(notificationText(english, 'MEETING_ROOM_PAPERS_CHANGED', { ...room, revision: '3' })).toBe(
+      'The papers of review room MCC R2/2026 of Management Credit Committee changed, and your copy now has them. The room closes Thu, Nov 26, 05:00 PM.',
+    )
   })
 })

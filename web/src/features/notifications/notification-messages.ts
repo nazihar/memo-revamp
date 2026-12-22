@@ -295,6 +295,7 @@ const kindsWithValues = defineMessages<{
   roomWithdrawn: { room: string }
   roomSignedOff: { person: string; item: string; room: string; choice: string }
   roomClosed: { room: string; approve: string; comment: string; decline: string; pending: string }
+  roomPapersChanged: { committee: string; room: string; closes: string }
   signatureRequested: { committee: string; date: string; document: string; role: string }
   signatureCompleted: { committee: string; date: string; document: string }
 }>({
@@ -663,6 +664,11 @@ const kindsWithValues = defineMessages<{
   roomClosed: {
     id: 'notificationKinds.roomClosed',
     defaultMessage: '{room} closed: {approve} approved, {comment} commented, {decline} declined, {pending} pending.',
+  },
+  roomPapersChanged: {
+    id: 'notificationKinds.roomPapersChanged',
+    defaultMessage:
+      'The papers of review room {room} of {committee} changed, and your copy now has them. The room closes {closes}.',
   },
   signatureRequested: {
     id: 'notificationKinds.signatureRequested',
@@ -1041,6 +1047,8 @@ export function notificationText(intl: IntlShape, kind: string, params: Record<s
         decline: params.decline ?? '0',
         pending: params.pending ?? '0',
       })
+    case 'MEETING_ROOM_PAPERS_CHANGED':
+      return intl.formatMessage(kindsWithValues.roomPapersChanged, roomValues(intl, params))
     case 'SIGNATURE_REQUESTED':
       return intl.formatMessage(kindsWithValues.signatureRequested, {
         ...meetingValues(params),

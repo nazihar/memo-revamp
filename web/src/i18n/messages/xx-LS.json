@@ -76719,6 +76719,36 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "notificationKinds.roomPapersChanged": [
+    {
+      "type": 0,
+      "value": "The papers of review room "
+    },
+    {
+      "type": 1,
+      "value": "room"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " changed, and your copy now has them. The room closes "
+    },
+    {
+      "type": 1,
+      "value": "closes"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "notificationKinds.roomReminder": [
     {
       "type": 0,

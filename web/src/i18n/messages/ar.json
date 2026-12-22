@@ -7340,6 +7340,7 @@
   "notificationKinds.roomClosed": "أُغلقت {room}: {approve} موافقة، {comment} ملاحظة، {decline} رفض، {pending} معلّق.",
   "notificationKinds.roomExtended": "تُغلق {room} الآن {closes}.",
   "notificationKinds.roomOpened": "فتحت {committee} غرفة المراجعة {room}. تُغلق {closes}.",
+  "notificationKinds.roomPapersChanged": "تغيّرت أوراق غرفة المراجعة {room} من {committee}، ونسختك تحملها الآن. تُغلق الغرفة {closes}.",
   "notificationKinds.roomReminder": "تذكير: لديك موضوع لإبداء رأيك فيه في {room}، التي تُغلق {closes}.",
   "notificationKinds.roomSignedOff": "أبدى {person} رأيه في الموضوع {item} من {room}: {choice, select, APPROVE {موافقة} COMMENT {ملاحظة} DECLINE {رفض} other {أبدى رأيه}}.",
   "notificationKinds.roomWithdrawn": "سحب أمين السر غرفة المراجعة {room}.",

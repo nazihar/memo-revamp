@@ -76,6 +76,10 @@ export const an = defineMessages({
     defaultMessage: 'This note could not be saved: the page is no longer in your book.',
   },
   refused: { id: 'docViewer.notes.refused', defaultMessage: 'This note could not be saved.' },
+  refusedQuota: {
+    id: 'docViewer.notes.refused.quota',
+    defaultMessage: 'This note could not be saved: your notes on this meeting are at their limit. Delete some first.',
+  },
   copyText: { id: 'docViewer.notes.copyText', defaultMessage: 'Copy the text' },
   copied: { id: 'docViewer.notes.copied', defaultMessage: 'The text is copied.' },
   discard: { id: 'docViewer.notes.discard', defaultMessage: 'Discard' },

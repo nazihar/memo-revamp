@@ -196,13 +196,13 @@ class PaperLeakIT : RecusalFixture() {
                 }
             val made = send(HttpMethod.POST, "$base/annotations/ops", secretary2, """{"ops":[$ops]}""")
             assertThat(made.json()["results"].list().map { it["status"].asString() }).containsOnly("APPLIED")
-            // E04 T3: the restricted note shared with the chair and the secretary; d3, who may not read the paper, may not be
-            // named; the cover note cannot be shared. The chair then reads it in their copy.
+            // E04 T3: the restricted note shared with the chair, the secretary and d3, who may not read the paper: naming d3 is
+            // taken, so a refusal tells nothing of their view (PR #409 security review M1), but d3 never reads it (the probes).
+            // The cover note cannot be shared. The chair then reads it in their copy.
             val (onPaper, onCover) = ids
             val shares =
                 listOf(
-                    onPaper to """{"members":["${d3.id}"],"secretary":false}""",
-                    onPaper to """{"members":["${chair.id}"],"secretary":true}""",
+                    onPaper to """{"members":["${chair.id}","${d3.id}"],"secretary":true}""",
                     onCover to """{"members":[],"secretary":true}""",
                 ).joinToString(",") { (id, audience) ->
                     """{"opId":"${UUID.randomUUID()}","annotationId":"$id","kind":"SHARE","clock":2,"device":"${UUID.randomUUID()}",""" +
@@ -210,7 +210,7 @@ class PaperLeakIT : RecusalFixture() {
                 }
             val shared = send(HttpMethod.POST, "$base/annotations/ops", secretary2, """{"ops":[$shares]}""")
             assertThat(shared.json()["results"].list().map { it["code"]?.takeUnless { c -> c.isNull }?.asString() })
-                .containsExactly("NOT_A_READER", null, "NOT_SHAREABLE")
+                .containsExactly(null, "NOT_SHAREABLE")
             val ofChair = copies.single { it.userId == chair.id && it.bookId == bookLeaks.bookOf(tenant.id, meeting.id, chair.id) }
             val chairs = read("$base/annotations?copy=${ofChair.id}", chair.session).json()["shared"].list()
             assertThat(chairs.map { it["id"].asString() }).containsExactly(onPaper.toString())

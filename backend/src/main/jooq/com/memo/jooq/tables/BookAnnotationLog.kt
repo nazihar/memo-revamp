@@ -105,6 +105,11 @@ open class BookAnnotationLog(
      */
     val ANNOTATIONS: TableField<BookAnnotationLogRecord, Int?> = createField(DSL.name("annotations"), SQLDataType.INTEGER.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.INTEGER)), this, "")
 
+    /**
+     * The column <code>memo.book_annotation_log.payload_bytes</code>.
+     */
+    val PAYLOAD_BYTES: TableField<BookAnnotationLogRecord, Long?> = createField(DSL.name("payload_bytes"), SQLDataType.BIGINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.BIGINT)), this, "")
+
     private constructor(alias: Name, aliased: Table<BookAnnotationLogRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<BookAnnotationLogRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<BookAnnotationLogRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -179,7 +184,8 @@ open class BookAnnotationLog(
         get(): BookAnnotationPath = bookAnnotation()
     override fun getChecks(): List<Check<BookAnnotationLogRecord>> = listOf(
         Internal.createCheck(this, DSL.name("book_annotation_log_annotations_check"), "(((annotations >= 0) AND (annotations <= 5000)))", true),
-        Internal.createCheck(this, DSL.name("book_annotation_log_op_seq_check"), "((op_seq >= 0))", true)
+        Internal.createCheck(this, DSL.name("book_annotation_log_op_seq_check"), "((op_seq >= 0))", true),
+        Internal.createCheck(this, DSL.name("book_annotation_log_payload_bytes_check"), "((payload_bytes >= 0))", true)
     )
     override fun `as`(alias: String): BookAnnotationLog = BookAnnotationLog(DSL.name(alias), this)
     override fun `as`(alias: Name): BookAnnotationLog = BookAnnotationLog(alias, this)

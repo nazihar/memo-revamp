@@ -104,7 +104,7 @@ class MemberBookController(
         summary =
             "Downloads one's own current copy as board-book-revision-n.pdf, recorded first (E03): 403 DOWNLOAD_NOT_ALLOWED " +
                 "unless the book policy allows print and download, and for an earlier version; 404 for anyone else's copy; " +
-                "10 an hour per person",
+                "10 an hour per person; 403 CROSS_SITE when opened from another site (Sec-Fetch-Site)",
     )
     fun download(
         @PathVariable meetingId: UUID,
@@ -112,6 +112,7 @@ class MemberBookController(
         request: HttpServletRequest,
         response: HttpServletResponse,
     ) {
+        SameOrigin.require(request.getHeader(SameOrigin.HEADER))
         val download = prints.download(meetingId, copyId)
         streams.stream(download.copy, request, response, download.name)
     }

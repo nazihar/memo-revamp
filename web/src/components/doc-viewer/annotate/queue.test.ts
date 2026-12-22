@@ -1,7 +1,18 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act, renderHook, waitFor } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
+import { createElement, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { AnnotationOpsResponse, AnnotationResponse } from '@/api/generated/types.gen'
+import type {
+  AnnotationListResponse,
+  AnnotationOpRequest,
+  AnnotationOpsRequest,
+  AnnotationOpsResponse,
+  AnnotationResponse,
+} from '@/api/generated/types.gen'
+import { API_ORIGIN, csrfHandler, server as api } from '@/test/msw'
 import { BATCH, OpQueue, uuidv7, type Op, type QueueEvents } from './queue'
-import { MarkStore } from './use-annotations'
+import { MarkStore, useAnnotations } from './use-annotations'
 
 /**
  * The web's operation queue and the marks kept on the page (Phase 5 E04 T5, test plan): UUIDv7 ids, a Lamport clock
@@ -167,7 +178,7 @@ describe('the operation queue', () => {
     expect(queue.pending()).toHaveLength(0)
   })
 
-  it('stops on 401 and 404 (the viewer’s way), and refuses a malformed batch (422) as BODY', async () => {
+  it('stops on 401 and 404 (the viewer’s way), and refuses a malformed batch (422) as BODY, one over the quota as QUOTA', async () => {
     const ev = events()
     const { send } = server(() => Promise.reject(Object.assign(new Error('gone'), { status: 404 })))
     const queue = new OpQueue('c2', send, ev)
@@ -186,6 +197,22 @@ describe('the operation queue', () => {
     await vi.advanceTimersByTimeAsync(0)
     expect(bad.refused).toEqual(['b1:BODY', 'b2:BODY'])
     expect(other.pending()).toHaveLength(0)
+
+    // The notes at their stored limit (PR #409 security review M6): the batch is refused whole as QUOTA.
+    const full = events()
+    const quota = server(() =>
+      Promise.reject(
+        Object.assign(new Error('full'), {
+          status: 422,
+          errors: [{ field: 'ops', code: 'QUOTA', message: 'At their limit' }],
+        }),
+      ),
+    )
+    const third = new OpQueue('c2', quota.send, full)
+    third.push({ kind: 'DELETE', annotationId: 'q1' })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(full.refused).toEqual(['q1:QUOTA'])
+    expect(third.pending()).toHaveLength(0)
   })
 })
 
@@ -260,5 +287,57 @@ describe('the marks kept on the page', () => {
     expect(store.get('saved-1')).toBeUndefined()
     expect(writes).not.toHaveBeenCalled()
     expect(localStorage.length + sessionStorage.length).toBe(0)
+  })
+})
+
+describe('StrictMode (development)', () => {
+  it('a queue stopped and resumed sends what waits; stopped, it sends nothing', async () => {
+    const { batches, send } = server((ops) => applied(ops))
+    const queue = new OpQueue('c2', send, events())
+    queue.stop()
+    queue.push({ kind: 'CREATE', annotationId: 'a1', page: 3, type: 'NOTE', colour: 'GREEN', point: [1, 2] })
+    await vi.runAllTimersAsync()
+    expect(batches).toEqual([])
+    queue.resume()
+    await vi.runAllTimersAsync()
+    expect(batches.flat().map((op) => op.annotationId)).toEqual(['a1'])
+  })
+
+  it('saves a mark under StrictMode, whose effects stop and start the queue once more', async () => {
+    vi.useRealTimers()
+    const API = `${API_ORIGIN}/api/v1`
+    const sent: AnnotationOpRequest[][] = []
+    api.use(
+      csrfHandler(),
+      http.get(`${API}/meetings/m1/book/annotations`, () =>
+        HttpResponse.json<AnnotationListResponse>({ mine: [], shared: [], elsewhere: [] }),
+      ),
+      http.post(`${API}/meetings/m1/book/annotations/ops`, async ({ request }) => {
+        const { ops = [] } = (await request.json()) as AnnotationOpsRequest
+        sent.push(ops)
+        return HttpResponse.json<AnnotationOpsResponse>({
+          results: ops.map((op) => ({ opId: op.opId, status: 'APPLIED' })),
+          annotations: [],
+        })
+      }),
+    )
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const wrapper = ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children)
+    // As `pnpm dev` renders (main.tsx's <StrictMode>): the effects run, are cleaned up, and run again on the same store.
+    const { result, unmount } = renderHook(() => useAnnotations('m1', 'c2', false, () => undefined), {
+      wrapper,
+      reactStrictMode: true,
+    })
+    await waitFor(() => {
+      expect(result.current.ready).toBe(true)
+    })
+    act(() => {
+      result.current.store.create({ type: 'NOTE', page: 3, colour: 'GREEN', point: [1, 2], text: 'Ask about it.' })
+    })
+    await waitFor(() => {
+      expect(sent.flat().map((op) => op.kind)).toEqual(['CREATE'])
+    })
+    unmount()
+    client.clear()
   })
 })

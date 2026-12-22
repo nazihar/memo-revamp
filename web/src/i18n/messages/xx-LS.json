@@ -28433,6 +28433,12 @@
       "value": "This note could not be saved: the page is no longer in your book.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "docViewer.notes.refused.quota": [
+    {
+      "type": 0,
+      "value": "This note could not be saved: your notes on this meeting are at their limit. Delete some first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.notes.save": [
     {
       "type": 0,

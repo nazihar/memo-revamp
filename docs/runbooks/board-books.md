@@ -44,13 +44,13 @@ A READY book never changes. A new revision that changes a view makes a new book;
 
 ## Failures and Compile again
 
-The panel says the reason in words. Secretaries see **Compile again**, which plans again and puts every failed book back in the queue. It takes an `Idempotency-Key` per press, answers "There is nothing to compile again" when every book is ready or on its way (409 `NOTHING_TO_COMPILE`), and is limited to 10 an hour per person (`BOOK_COMPILE_PER_USER`, 429).
+The panel says the reason in words. Secretaries see **Compile again**, which plans again and puts every failed book back in the queue. It also asks again for the runs of books and copies still waiting, so a run that was lost (a node that died) starts again. It takes an `Idempotency-Key` per press, answers "Every book and copy is ready" when nothing failed or waits (409 `NOTHING_TO_COMPILE`), and is limited to 10 an hour per person (`BOOK_COMPILE_PER_USER`, 429).
 
 | Code | Panel says | Cause | What to do |
 |---|---|---|---|
 | `TOO_MANY_PAGES` | The book is longer than the organisation's limit of 3,000 pages (the tenant's cap) | The plan is over the tenant's page cap (3,000 by default) | Move long annexes out of the agenda (link them from a paper), or raise `book.pages.max` (below, at most 5,000), then Compile again |
 | `TIME_LIMIT` | Compiling it took longer than allowed | One book took over 15 minutes, fetching included: an overloaded node, slow storage, or pathological papers (very many pages or annotations) | Check the node's CPU and the storage's latency, then Compile again at a quieter time. If it recurs for one meeting, replace its largest scanned papers with smaller versions |
-| `SPOOL_FULL` | The server ran out of working space while compiling it | The run's papers and book passed 2 GiB in the spool | The papers are very large (a 1,500-page book is about 12 MB, so this means scans at high resolution): ask for smaller files, then Compile again. Check that `/tmp` has its 4 GiB |
+| `SPOOL_FULL` | The server ran out of working space while compiling it | The book's own papers and file passed its share of the run's 2 GiB spool (1 GiB: the run's two workers share it). When the other worker or other runs filled the spool, the book is retried later instead, and fails `SPOOL_FULL` only after its retries | The papers are very large (a 1,500-page book is about 12 MB, so this means scans at high resolution): ask for smaller files, then Compile again. Check that `/tmp` has its 4 GiB |
 | `GAVE_UP` | The papers could not be read after several tries | Storage or the database failed six times (retried after 1, 2, 4, 8 and 16 minutes) | Fix storage (SeaweedFS) or the database, then Compile again |
 | `TOO_MANY_VIEWS` | The readers see too many different versions of the agenda (more than 60) | More than 60 distinct views: many items restricted to different people, or many declarations | Restrict items to groups rather than individuals, move closed items to a separate meeting, or rule declarations so fewer people are recused. The next plan (any change, or Compile again) clears it |
 | `PLAN_TOO_LARGE` | The agenda has too many papers to make a book of | The plan itself is over 512 KiB (thousands of papers) | Split the meeting's agenda |
@@ -90,7 +90,7 @@ See someone's book opens that person's copy once it is READY ("Copy for {name}")
 | Code | Cause | What to do |
 |---|---|---|
 | `TIME_LIMIT` | Stamping one copy took over 5 minutes (normally seconds): an overloaded node or very slow storage | Check the node's CPU and storage latency, then Compile again |
-| `SPOOL_FULL` | The run's book and copies passed 2 GiB in the spool | As for books: very large scans; check that `/tmp` has its 4 GiB, then Compile again |
+| `SPOOL_FULL` | The copy alone passed its share of the run's spool (retried later when other work filled it) | As for books: very large scans; check that `/tmp` has its 4 GiB, then Compile again |
 | `GAVE_UP` | Storage or the database failed six times (retried after 1, 2, 4, 8 and 16 minutes) | Fix storage (SeaweedFS) or the database, then Compile again |
 
 A FAILED copy is not tried again by itself. **Compile again** (secretaries and `forums.manage`) puts every FAILED copy that is still wanted back to PENDING with its attempts reset, together with any failed books, and starts a copy run. The audit's `book.compile.requested` counts them (`copiesReset`). It answers "There is nothing to compile again" (409) only when no book and no copy was reset.
@@ -131,7 +131,7 @@ Every page shows "{name} · {committee} · Revision {n} · {date} · Copy {code}
    commit;
    ```
 
-3. **Read its audit:** in the audit screen, or `GET /api/v1/admin/audit?objectType=book_copy&objectId=<copy id>` (`audit.read`): `book.copy.made` (when, the owner's user id, code, hash) and every `book.copy.opened` (who opened it, the owner or an officer, and when), `book.copy.printed` (the pages printed, and whether with notes) and `book.copy.downloaded`. A printed page carries the same mark and code as the screen.
+3. **Read its audit:** in the audit screen, or `GET /api/v1/admin/audit?objectType=book_copy&objectId=<copy id>` (`audit.read`): `book.copy.made` (when, the owner's user id, code, hash) and every `book.copy.opened` (who opened it, the owner or an officer, and when), `book.copy.printed` (the pages printed, and whether with notes) and `book.copy.downloaded`. A printed page carries the same mark and code as the screen. **List every opener, always:** an officer who opened the copy received the member's marked file too, so a leaked page names the owner but may have left through an officer (PR #409 security review L2).
 
 ### What the watermark does and does not do
 
@@ -195,12 +195,12 @@ After the policy's minutes without input the viewer closes the book: the documen
 Readers highlight, write notes and draw on their own copy (ADR-0081). The marks are anchored to the paper's page, so they carry to a newer version where that paper did not change; marks on a paper that was replaced are listed under "Earlier" in the Notes panel.
 
 - **Private by default.** A person's marks are theirs alone. No endpoint names another person's annotations; administrators, operators, auditors and officers previewing someone's book never see them. They are not in search.
-- **Sharing:** the author may share a note on a paper page with named readers of the meeting who see that item now, and with "the secretary" (whoever is secretary in office whenever it is read). Notes on the cover or contents cannot be shared (`NOT_SHAREABLE`); naming someone who cannot see the item now is refused (`NOT_A_READER`, the dialog asks again). At most 50 named readers. The author can change or stop sharing at any time; an open viewer picks it up within a minute.
+- **Sharing:** the author may share a note on a paper page with named readers of the meeting, and with "the secretary" (whoever is secretary in office whenever it is read). A member picks from the committee's members and alternates; officers from every reader. A named reader who does not see the item never sees the note and is not told; sharing is not refused for it, so a refusal cannot reveal someone's declaration (PR #409 security review M1). Notes on the cover or contents cannot be shared (`NOT_SHAREABLE`); naming someone who no longer reads the meeting is refused (`NOT_A_READER`). At most 50 named readers. The author can change or stop sharing at any time; an open viewer picks it up within a minute.
 - **Recusal both ways, at every read:** a recipient sees a shared note only in their current copy, on a page within their own view, while its author still reads the meeting and is not recused from the item. A declaration by either side ends the sharing at the next read. An author recused from an item no longer sees their own marks on its papers.
 - **The notice** to someone given a note names the author, the committee and the date only, never the note, the item or the page.
 - **Print with my notes:** the reader's own marks only, never notes shared with them.
 - **Download with my notes** (Print and download only, current copy): a background job (`book-annotated-copy`) writes the reader's own marks into their copy as PDF annotations that PDF readers show. The file waits for its owner only, is downloaded once, and is deleted after the download or after an hour (`book-annotated-purge`). 10 an hour per person (`ANNOTATION_EXPORT_PER_USER`); two at once per node, 2 minutes each. `MEMO_BOOK_EXPORTING` (property `memo.book.exporting`, default `true`) switches the jobs off on a node.
-- **Limits:** 100 changes a request and 120 requests a minute per person (`ANNOTATION_OPS_PER_USER`); 5,000 marks per person and meeting; a note of at most 4,000 characters.
+- **Limits:** 100 changes a request and 120 requests a minute per person (`ANNOTATION_OPS_PER_USER`); 5,000 marks per person and meeting; a note of at most 4,000 characters. What a person's marks store on a meeting is capped at 5 MB across their copies (`QUOTA`, 422): deleting marks frees it.
 
 ### Codes
 
@@ -212,6 +212,7 @@ Readers highlight, write notes and draw on their own copy (ADR-0081). The marks 
 | `NOT_SHAREABLE`, `NOT_A_READER` | Sharing refused, as above |
 | `TOO_MANY` | 5,000 marks reached |
 | `BODY` | A mark too large or malformed |
+| `QUOTA` (422, the whole request) | The person's marks on the meeting store 5 MB already; "Your notes on this meeting are at their limit: delete some first." |
 | Copy with notes: `DOWNLOAD_NOT_ALLOWED`, `NOT_CURRENT`, `TIME_LIMIT`, `EXPORT_FAILED` | The policy or version changed while it was prepared, or writing it failed; "Try again" starts a new one |
 | 409 `NOT_READY` | The copy with notes is not ready (or was already downloaded) |
 
@@ -229,14 +230,15 @@ When Phase 7 purges a meeting's books, it must run as the schema owner (`memo_ap
 
 - **Tenant:** `book.pages.max` is the page cap per book, 500 to 5,000 (3,000 when unset or out of range). There is no screen for it yet: set it as a tenant setting (`tenancy_setting`, database owner). It applies from the next compile.
 - **Installation:**
-  - `MEMO_BOOK_SPOOL_DIR` (property `memo.book.spool-dir`; default `<java.io.tmpdir>/memo-book`, so `/tmp/memo-book` in the image): where runs spool papers and books.
+  - `MEMO_BOOK_SPOOL_DIR` (property `memo.book.spool-dir`; default `<java.io.tmpdir>/memo-book`, so `/tmp/memo-book` in the image): where runs spool papers and books. The start-up sweep deletes only the `run-*` directories the spool made; a directory removed while the node runs is made again by the next run.
+  - `MEMO_BOOK_SPOOL_MAX_BYTES` (property `memo.book.spool-max-bytes`, default 4294967296, 4 GiB): the most the whole spool may hold on the node, every run and PDFBox's scratch together. Runs past it are put back and retried; set it to the size of the spool's filesystem less a margin.
   - `MEMO_BOOK_PLANNING` and `MEMO_BOOK_COMPILING` (default `true`) switch the two jobs off, for example to stop compiles on a node during an incident.
   - `MEMO_BOOK_COPYING` and `MEMO_BOOK_COPYNOTICES` (properties `memo.book.copying` and `memo.book.copy-notices`): the copies and their notices, see [Copies](#copies).
   - `MEMO_BOOK_EXPORTING` (property `memo.book.exporting`, default `true`): the copy-with-notes jobs `book-annotated-copy` and `book-annotated-purge`, see [Annotations](#annotations-phase-5-e04). Off, the node schedules no preparation or purge; turn it back on after the incident.
-- **The temporary disk:** the backend's `java.io.tmpdir` (`/tmp`) holds the spool and PDFBox's scratch files. A run's spool is capped at 2 GiB and a node compiles two books at once, so give `/tmp` 4 GiB:
+- **The temporary disk:** the spool holds the runs' files and PDFBox's scratch files (kept beside the file they serve, inside the run). A run's spool is capped at 2 GiB, a node compiles two books at once, and the whole spool at `MEMO_BOOK_SPOOL_MAX_BYTES` (4 GiB), so give `/tmp` 4 GiB:
   - Helm: `files.tmpSizeLimit` (default `4Gi`), an `emptyDir` on the node's disk. A pod that writes past it is evicted, so keep the node's ephemeral storage above it.
-  - Compose (on-prem): the `tmp` volume at `/tmp`. A Docker volume has no size limit: keep 4 GiB free on the Docker disk.
-- **Encryption:** while a book compiles or its copies are made, the papers, the book and each copy are **plaintext** in the spool (owner-only directory, one per run, deleted when the run ends; whatever a crash left is deleted at the next start). Put the node's or the host's Docker disk on an encrypted volume (LUKS, BitLocker or the cloud provider's disk encryption). Stored books are encrypted per tenant in object storage like every file.
+  - Compose (on-prem): the `tmp` volume at `/tmp`. A Docker volume has no size limit of its own, so the application keeps the spool within `MEMO_BOOK_SPOOL_MAX_BYTES` (set in `compose.yaml`); keep 4 GiB free on the Docker disk, or mount a dedicated filesystem of that size at `/tmp` (PR #409 security review M5).
+- **Encryption:** while a book compiles or its copies are made, the papers, the book and each copy are **plaintext** in the spool (owner-only directory, one per run, deleted when the run ends; whatever a crash left is deleted at the next start). The spool **must** be on a dedicated, encrypted filesystem (LUKS, BitLocker or the cloud provider's disk encryption): the node's disk, or the host's Docker disk for Compose (PR #409 security review L7). Stored books are encrypted per tenant in object storage like every file.
 - **Memory:** a compile keeps its PDFs in temporary files, not on the heap (about 85 MiB live for a 1,500-page book), and a copy about 45 MiB; a node makes at most two books and two copies at once. The backend's usual memory limit is enough.
 
 ## What the audit holds
@@ -250,6 +252,7 @@ Ids, counts and hashes only; never a title or a paper's text.
 | `book.compile.failed` | A book is FAILED | Book, code, attempts |
 | `book.compile.requested` | Compile again | Who, the meeting, books reset, copies reset (`copiesReset`), whether the plan changed, plan sequence |
 | `book.opened` | An officer opens a book (once per session and file version, not per page) | Book, content key, and the person "as" whom it was opened when previewing someone's book |
+| `book.officer.opened` | An officer fetches a book from its start (no range, or `bytes=0-`): each such fetch, after a fresh step-up. The book carries no reader's mark, so this is who took the unmarked file (PR #409 security review M4) | Book, meeting, content key, the "as" person |
 | `book.copies.issued` | Copies were issued, revived or skipped (after a plan, a book READY, or at start) | Meeting, copy sequence, new, revived and skipped |
 | `book.copy.made` | A copy is READY (actor `book-copy`) | Copy, book, owner's user id, code, pages, bytes, SHA-256, duration, attempts |
 | `book.copy.failed` | A copy is FAILED | Copy, code (`TIME_LIMIT`, `SPOOL_FULL`, `GAVE_UP`), attempts |

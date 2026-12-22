@@ -12,7 +12,7 @@ import type { AnnotationOpRequest, AnnotationOpsResponse, AnnotationResponse } f
  *   2, 4, 8 … 30 s, or at once when the browser is back online.
  * - **401 / 404:** the session ended or the copy is no longer the reader's: the viewer's way (`onTrouble`); the queue
  *   stops, as the book closes.
- * - **422** (a malformed batch): each of its operations is REJECTED `BODY`.
+ * - **422** (a malformed batch): each of its operations is REJECTED `BODY`; `QUOTA` when the notes are at their limit.
  *
  * The clock is a Lamport clock kept above the wall clock in milliseconds: after a reload (a new device id, the clock
  * from 0 again) a change must still order after the earlier ones, and the list does not give their clocks.
@@ -69,6 +69,15 @@ export function uuidv7(now = Date.now()): string {
   bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80
   const h = hex(bytes)
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
+}
+
+/**
+ * The code of a batch refused whole (422): `QUOTA` when the member's notes on the meeting are at their stored limit (PR #409
+ * security review M6), else `BODY` (malformed).
+ */
+export function refusalOf(error: unknown): string {
+  const errors = (error as { errors?: { code?: string }[] } | null)?.errors
+  return Array.isArray(errors) && errors.some((e) => e.code === 'QUOTA') ? 'QUOTA' : 'BODY'
 }
 
 /** The HTTP status an error from the API client carries, if any. */
@@ -138,6 +147,16 @@ export class OpQueue {
     this.schedule(0)
   }
 
+  /**
+   * Sends again after [stop] (React's StrictMode stops and starts an effect once in development; the store, kept by
+   * `useMemo`, outlives it): what waits is sent.
+   */
+  resume(): void {
+    if (!this.stopped) return
+    this.stopped = false
+    if (this.ops.length) this.schedule(0)
+  }
+
   /** Stops sending (the book closed); what is left is lost, as the reader was told. */
   stop(): void {
     this.stopped = true
@@ -170,10 +189,12 @@ export class OpQueue {
     this.inFlight = batch.length
     let answer: AnnotationOpsResponse | undefined
     let status: number | undefined
+    let refusal = 'BODY'
     try {
       answer = await this.send(this.copyId, batch)
     } catch (error) {
       status = statusOf(error)
+      refusal = refusalOf(error)
     }
     this.busy = false
     this.inFlight = 0
@@ -185,7 +206,7 @@ export class OpQueue {
       this.events.onTrouble(status)
       return
     } else if (status === 422 || status === 400) {
-      this.refused(batch, 'BODY')
+      this.refused(batch, refusal)
     } else {
       // Not answered: kept at the head and sent again later.
       this.attempts += 1

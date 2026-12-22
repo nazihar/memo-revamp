@@ -135,6 +135,16 @@ open class BookMeeting(
      */
     val COPY_LEASE_HOLDER: TableField<BookMeetingRecord, String?> = createField(DSL.name("copy_lease_holder"), SQLDataType.CLOB, this, "")
 
+    /**
+     * The column <code>memo.book_meeting.view_epoch</code>.
+     */
+    val VIEW_EPOCH: TableField<BookMeetingRecord, Long?> = createField(DSL.name("view_epoch"), SQLDataType.BIGINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.BIGINT)), this, "")
+
+    /**
+     * The column <code>memo.book_meeting.views_sha256</code>.
+     */
+    val VIEWS_SHA256: TableField<BookMeetingRecord, String?> = createField(DSL.name("views_sha256"), SQLDataType.CLOB, this, "")
+
     private constructor(alias: Name, aliased: Table<BookMeetingRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<BookMeetingRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<BookMeetingRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -254,7 +264,9 @@ open class BookMeeting(
         Internal.createCheck(this, DSL.name("book_meeting_copy_seq_check"), "((copy_seq >= 0))", true),
         Internal.createCheck(this, DSL.name("book_meeting_lease_holder_check"), "(((char_length(lease_holder) >= 1) AND (char_length(lease_holder) <= 100)))", true),
         Internal.createCheck(this, DSL.name("book_meeting_plan_error_check"), "((plan_error = ANY (ARRAY['TOO_MANY_VIEWS'::text, 'PLAN_TOO_LARGE'::text])))", true),
-        Internal.createCheck(this, DSL.name("book_meeting_plan_seq_check"), "((plan_seq >= 0))", true)
+        Internal.createCheck(this, DSL.name("book_meeting_plan_seq_check"), "((plan_seq >= 0))", true),
+        Internal.createCheck(this, DSL.name("book_meeting_view_epoch_check"), "((view_epoch >= 0))", true),
+        Internal.createCheck(this, DSL.name("book_meeting_views_sha256_check"), "((views_sha256 ~ '^[0-9a-f]{64}\$'::text))", true)
     )
     override fun `as`(alias: String): BookMeeting = BookMeeting(DSL.name(alias), this)
     override fun `as`(alias: Name): BookMeeting = BookMeeting(alias, this)

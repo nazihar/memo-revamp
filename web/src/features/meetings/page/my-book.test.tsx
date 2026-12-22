@@ -472,6 +472,28 @@ describe('the book viewer on the reader’s copy (boards B2 and B5)', () => {
     expect(within(viewer).getAllByRole('button', { name: 'Back to the meeting' })).toHaveLength(2)
   }, 20_000)
 
+  it('stops asking once the book is no longer available (an unattended screen does not keep the session alive)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const calls = { mine: 0 }
+    server.use(...handlers([{ state: 'NONE', versions: [], policy: ready.policy }], calls))
+    renderRoute('/meetings/m1?copy=mine')
+    const viewer = await screen.findByRole('dialog', { name: /^Board book/ }, { timeout: 10_000 })
+    expect(
+      await within(viewer).findByText('This book is no longer available to you. An item in it may have changed.'),
+    ).toBeInTheDocument()
+    // The page's own first reads settle (the card asks once as it mounts); then nothing more is asked.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_000)
+    })
+    const asked = calls.mine
+    for (let i = 0; i < 5; i += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60_000)
+      })
+    }
+    expect(calls.mine).toBe(asked)
+  }, 30_000)
+
   it('clears the book when the session ends', async () => {
     server.use(...handlers([ready]))
     renderRoute('/meetings/m1?copy=mine')

@@ -15,6 +15,7 @@ import com.memo.testsupport.AppRoleJdbc
 import com.memo.testsupport.Audit
 import com.memo.testsupport.BookLeaks
 import com.memo.testsupport.Person
+import com.memo.testsupport.ageSessionFactors
 import com.memo.testsupport.query
 import org.apache.pdfbox.pdfwriter.compress.CompressParameters
 import org.apache.pdfbox.pdmodel.PDDocument
@@ -520,6 +521,8 @@ abstract class RecusalLeakFixture : RecusalFixture() {
         assertThat(preview.json()["reason"].asString()).isEqualTo("RECUSED")
         assertThat(read("$base/books/$controlBook/content", person.session)).hasStatus(HttpStatus.NOT_FOUND)
         assertThat(read("$base/books/$controlBook/content?as=${control.id}", person.session)).hasStatus(HttpStatus.FORBIDDEN)
+        // The unmarked book needs a fresh step-up (PR #409 security review M4): this officer has just stepped up.
+        ageSessionFactors(person.session, issuedAt = java.time.Instant.now())
         assertThat(read("$base/books/$own/content", person.session)).hasStatusOk()
         if (v == Viewer.CHAIR) assertThat(send(HttpMethod.POST, "$base/compile", person)).hasStatus(HttpStatus.FORBIDDEN)
     }

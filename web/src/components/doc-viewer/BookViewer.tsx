@@ -181,7 +181,6 @@ export function BookViewer(props: BookViewerProps) {
   const [fit, setFit] = useState(1)
   const [shownAt, setShownAt] = useState<{ page: number; pages: number }>()
   const scale = zoom === 'fit' ? fit : zoom
-  useZoomKeys(scale, setZoom)
   const panelId = useId()
   const [panel, setPanel] = useState<Panel>(props.panel ?? (phone ? 'none' : 'bookmarks'))
   const [outline, setOutline] = useState<{ entries: OutlineEntry[]; goTo: GoTo }>()
@@ -217,14 +216,22 @@ export function BookViewer(props: BookViewerProps) {
   const stopPreparing = useRef<AbortController | undefined>(undefined)
   const finishPrint = useRef<(() => void) | undefined>(undefined)
   const recordPrint = useMutation(printBookCopyMutation())
-  const mayPrint = Boolean(copy?.current) && members !== 'READ_ONLY'
+  // Try again on a copy whose PDF could not be loaded: a new attempt loads it afresh (as DocViewer does).
+  const [attempt, setAttempt] = useState(0)
+  // The copy whose PDF has loaded: Print is offered (and recorded) only once its pages can be drawn.
+  const [opened, setOpened] = useState<string>()
+  const printable = Boolean(copy?.current) && members !== 'READ_ONLY'
+  const mayPrint = printable && opened !== undefined && opened === copy?.copyId
   const mayDownload = Boolean(copy?.current) && members === 'PRINT_AND_DOWNLOAD'
-  // A dialog over the viewer has the keys (Escape, F, Ctrl+P) while it is open.
+  // A dialog over the viewer has the keys (Escape, F, Ctrl+P, the zoom keys) while it is open: the print's, or one of
+  // the annotations' (Share, Download with my notes, a note that cannot be shared, Delete's confirmation).
   const covered = printStep !== 'none' || preparing !== undefined
   const coveredNow = useRef(covered)
   useEffect(() => {
     coveredNow.current = covered
   })
+  const coveredByAny = useCallback(() => coveredNow.current || annotate.current?.covers() === true, [])
+  useZoomKeys(scale, setZoom, coveredByAny)
 
   // A new copy opens afresh: its own pages, outline, place and search; nothing of a print is kept.
   const copyId = copy?.copyId
@@ -238,6 +245,8 @@ export function BookViewer(props: BookViewerProps) {
     setPrintStep('none')
     setPreparing(undefined)
     setAnnotating(false)
+    setAttempt(0)
+    setOpened(undefined)
   }
   useEffect(
     () => () => {
@@ -301,8 +310,9 @@ export function BookViewer(props: BookViewerProps) {
     searchInput.current?.focus()
     searchInput.current?.select()
   }
-  // Ctrl+P: Print when the copy may be printed, else why not.
+  // Ctrl+P: Print when the copy may be printed, else why not; nothing while its pages are still loading.
   const askPrint = () => {
+    if (printable && !mayPrint) return
     setPrintStep(mayPrint ? 'print' : 'notAllowed')
   }
   const keysTo = useRef({ openSearch, askPrint })
@@ -349,10 +359,10 @@ export function BookViewer(props: BookViewerProps) {
       if (command && key === 'p') {
         event.preventDefault()
         event.stopPropagation()
-        if (!coveredNow.current) keysTo.current.askPrint()
+        if (!coveredByAny()) keysTo.current.askPrint()
         return
       }
-      if (key !== 'f' || coveredNow.current) return
+      if (key !== 'f' || coveredByAny()) return
       const plain = !event.ctrlKey && !event.metaKey && !event.altKey
       if (!command && !(plain && !typing(event.target))) return
       const active = document.activeElement
@@ -365,12 +375,17 @@ export function BookViewer(props: BookViewerProps) {
     return () => {
       window.removeEventListener('keydown', onKey, true)
     }
-  }, [reading])
+  }, [reading, coveredByAny])
 
   // Print: recorded first (the server's 201), then the pages drawn into the print-only container with their progress,
   // then the browser's print dialog; the container is emptied when it closes (or the reader's next input).
   const onPrint = async (range: PrintRange, withNotes: boolean): Promise<Refusal | undefined> => {
     if (!copy) return undefined
+    // Recorded only when the pages can be drawn (the PDF loaded), so the record never says printed when nothing could be.
+    if (!draw.current) {
+      setPrintStep('none')
+      return undefined
+    }
     try {
       await recordPrint.mutateAsync({
         path: { meetingId: copy.meetingId, copyId: copy.copyId },
@@ -411,6 +426,8 @@ export function BookViewer(props: BookViewerProps) {
       })
     } catch (error) {
       setPreparing(undefined)
+      // Stopped (Cancel, another copy, the book closed or idle): nothing to say.
+      if (stop.signal.aborted) return
       const status = statusIn(error)
       if (status === 401 || status === 403 || status === 404) props.onTrouble(status)
       else toast?.show(intl.formatMessage(bp.drawFailed), 'error')
@@ -745,6 +762,7 @@ export function BookViewer(props: BookViewerProps) {
           <AboutPanel copy={copy} members={members} idleMinutes={idleMinutes} />
         ) : panel === 'search' ? (
           <SearchPanel
+            key={copy.copyId}
             meetingId={copy.meetingId}
             copyId={copy.copyId}
             search={search}
@@ -799,12 +817,21 @@ export function BookViewer(props: BookViewerProps) {
               key={copy.copyId}
               use="myBook"
               open={() => Promise.resolve({ state: 'ready', url: copy.url })}
-              attempt={0}
+              attempt={attempt}
               scroller={scroller}
               scale={scale}
               onFit={setFit}
               onAt={setShownAt}
-              onTryAgain={props.onTryAgain}
+              onOpened={() => {
+                setOpened(copy.copyId)
+              }}
+              onTryAgain={() => {
+                setShownAt(undefined)
+                setOutline(undefined)
+                setOpened(undefined)
+                setAttempt((n) => n + 1)
+                props.onTryAgain()
+              }}
               onOutline={onOutline}
               start={start?.page}
               jumpTo={jumpTo}

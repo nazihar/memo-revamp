@@ -424,8 +424,8 @@ class AnnotationExportIT : AnnotationFixture() {
         exportScheduler.jobs = true
         assertThat(b.start(ofD3, d3)).hasStatus(HttpStatus.ACCEPTED)
         val id = exports(ofD3).single().id
-        // Test contexts share the scheduler table, the database and storage: any of them may take the run. Since E03 T2 the
-        // policy is the pinned committee type version's, in the database, so whichever context runs it reads the same rule.
+        // Test contexts share the scheduler table: a context with its jobs off puts the run back for a later turn (it was
+        // taken by them and failed there 3 runs in 8 before PR #409's review), so the run is this context's.
         await().atMost(Duration.ofMinutes(2)).pollInterval(Duration.ofMillis(200)).until { exports(ofD3).single().state != "PREPARING" }
         assertThat(exports(ofD3).single().state).isEqualTo("READY")
         val purges =

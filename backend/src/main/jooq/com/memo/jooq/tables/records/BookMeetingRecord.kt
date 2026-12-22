@@ -59,6 +59,14 @@ open class BookMeetingRecord private constructor() : UpdatableRecordImpl<BookMee
         set(value): Unit = set(9, value)
         get(): String? = get(9) as String?
 
+    open var viewEpoch: Long?
+        set(value): Unit = set(10, value)
+        get(): Long? = get(10) as Long?
+
+    open var viewsSha256: String?
+        set(value): Unit = set(11, value)
+        get(): String? = get(11) as String?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -68,7 +76,7 @@ open class BookMeetingRecord private constructor() : UpdatableRecordImpl<BookMee
     /**
      * Create a detached, initialised BookMeetingRecord
      */
-    constructor(tenantId: UUID, meetingId: UUID, planSeq: Int? = null, leaseUntil: OffsetDateTime? = null, leaseHolder: String? = null, plannedAt: OffsetDateTime? = null, planError: String? = null, copySeq: Int? = null, copyLeaseUntil: OffsetDateTime? = null, copyLeaseHolder: String? = null): this() {
+    constructor(tenantId: UUID, meetingId: UUID, planSeq: Int? = null, leaseUntil: OffsetDateTime? = null, leaseHolder: String? = null, plannedAt: OffsetDateTime? = null, planError: String? = null, copySeq: Int? = null, copyLeaseUntil: OffsetDateTime? = null, copyLeaseHolder: String? = null, viewEpoch: Long? = null, viewsSha256: String? = null): this() {
         this.tenantId = tenantId
         this.meetingId = meetingId
         this.planSeq = planSeq
@@ -79,6 +87,8 @@ open class BookMeetingRecord private constructor() : UpdatableRecordImpl<BookMee
         this.copySeq = copySeq
         this.copyLeaseUntil = copyLeaseUntil
         this.copyLeaseHolder = copyLeaseHolder
+        this.viewEpoch = viewEpoch
+        this.viewsSha256 = viewsSha256
         resetTouchedOnNotNull()
     }
 }

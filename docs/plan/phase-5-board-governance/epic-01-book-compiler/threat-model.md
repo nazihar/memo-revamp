@@ -35,3 +35,17 @@
 ## Residual risk
 - A book's papers come from scanned inputs, and the book itself is not rescanned (ADR-0029 amendment). A scanner signature added after upload does not reach existing books until a rescan of stored files exists (ADR-0029's follow-up).
 - Plaintext lives on the node's disk for the length of a compile. This is acceptable with an encrypted volume, and stated in the runbook.
+
+## PR #409 review
+- **D1 (security M5):**
+  - The text pass checks a per-page deadline of 10 s, as well as the paper's, every 1,024 operators inside a page.
+  - PDFBox's scratch files live beside the file they serve, inside the run's spool, at most 2 GiB each (`Scratch`). They count against the run's cap and go with the run.
+  - The whole spool directory has a node cap, 4 GiB by default (`memo.book.spool-max-bytes`). A run past it is retried later.
+  - The sanitiser reads at most 500 annotations of a page's `/Annots` without building the rest.
+  - A stack overflow while reading a paper makes the paper UNREADABLE. An out-of-memory error is not caught.
+- **SPOOL_FULL (code review B-S3):** an item fails only when its own files are over its share of the cap. When the run's other worker filled the spool, the item is retried.
+- **I5 (security L6, L7):**
+  - The start-up sweep deletes only the `run-*` directories the spool made, so a spool directory set to a shared place loses nothing else.
+  - PDFBox's scratch no longer goes to `java.io.tmpdir` outside the spool.
+  - The runbook now requires, not recommends, a dedicated, encrypted filesystem for the spool.
+- **Layers (code review B-S5):** optional-content groups are kept as inert data (Type, Name, Intent), with their default OFF state, and merged into the book. A layer hidden in the paper stays hidden in the book and its copies.

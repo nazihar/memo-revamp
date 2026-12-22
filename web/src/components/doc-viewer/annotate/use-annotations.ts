@@ -10,7 +10,7 @@ import type {
   AnnotationSharedResponse,
 } from '@/api/generated/types.gen'
 import type { FramePoint, FrameRect } from './frame'
-import { OpQueue, uuidv7, type Op, type Rejection, type Send } from './queue'
+import { OpQueue, refusalOf, uuidv7, type Op, type Rejection, type Send } from './queue'
 
 /**
  * The reader's own marks in the copy open (Phase 5 E04 T5): the copy's list (`listBookAnnotations`, once per copy),
@@ -284,7 +284,7 @@ export class MarkStore {
     } catch (error) {
       const status = (error as { status?: unknown } | null)?.status
       if (status === 401 || status === 404) this.trouble(status)
-      if (status === 400 || status === 422) return { status: 'REJECTED', code: 'BODY' }
+      if (status === 400 || status === 422) return { status: 'REJECTED', code: refusalOf(error) }
       return { status: 'UNSENT' }
     }
     const result = (answer.results ?? []).find((r) => r.opId === op.opId)
@@ -411,6 +411,8 @@ export function useAnnotations(
     })
   }, [store])
   useEffect(() => {
+    // Started here, as it is stopped in the cleanup (StrictMode runs the pair once more on the same store).
+    store.queue.resume()
     const online = () => {
       store.queue.retryNow()
     }

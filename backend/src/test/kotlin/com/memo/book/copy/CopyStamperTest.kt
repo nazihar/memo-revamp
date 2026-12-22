@@ -200,6 +200,28 @@ class CopyStamperTest {
     }
 
     @Test
+    fun `one page whose content runs over its own limit fails as TIME_LIMIT, however long the copy may take`() {
+        // One page with about 2 MB of content: copied in 64 KiB chunks, its time looked at after each (review M5).
+        val file = dir.resolve("long-page.pdf")
+        PDDocument().use { doc ->
+            val page = PDPage(PDRectangle.A4)
+            doc.addPage(page)
+            PDPageContentStream(doc, page).use { cs -> repeat(LONG_PAGE_LINES) { cs.moveTo(1f, 1f) } }
+            doc.save(file.toFile())
+        }
+        var now = 0L
+        val ticking = {
+            now += Duration.ofSeconds(1).toNanos()
+            now
+        }
+        // An hour for the copy; ten seconds for one page.
+        val paced = CopyStamper(Duration.ofHours(1), ticking)
+        assertThatThrownBy { paced.stamp(file, dir.resolve("long-page-copy.pdf"), UUID.randomUUID(), marks("Farida Rahman")) }
+            .isInstanceOfSatisfying(BookLimitExceeded::class.java) { assertThat(it.failure).isEqualTo(BookFailure.TIME_LIMIT) }
+        assertThat(Duration.ofNanos(now)).isLessThan(Duration.ofMinutes(1))
+    }
+
+    @Test
     fun `random books and names give copies of the same pages, boxes, links and text plus the marks`() {
         runBlocking {
             checkAll(ITERATIONS, Arb.list(pageShape, 1..6), name) { shapes, owner ->
@@ -282,6 +304,7 @@ class CopyStamperTest {
         const val QUARTER = 90
         const val DPI = 100f
         const val ITERATIONS = 40
+        const val LONG_PAGE_LINES = 350_000
         const val TEXT_SIZE = 10f
         const val LINK_SIZE = 60f
 

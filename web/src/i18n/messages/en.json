@@ -2808,6 +2808,7 @@
   "docViewer.notes.quoted": "“{quote}”",
   "docViewer.notes.refused": "This note could not be saved.",
   "docViewer.notes.refused.page": "This note could not be saved: the page is no longer in your book.",
+  "docViewer.notes.refused.quota": "This note could not be saved: your notes on this meeting are at their limit. Delete some first.",
   "docViewer.notes.save": "Save",
   "docViewer.notes.selected": "Selected words",
   "docViewer.notes.share": "Share",

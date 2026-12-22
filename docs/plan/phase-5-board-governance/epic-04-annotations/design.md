@@ -227,6 +227,19 @@ Base `/api/v1/meetings/{meetingId}/book`, as E03:
   - **Table `book_annotated_copy`** (`book/V4__annotated_copies.sql`): state, error code, why deleted, the file version, counts, the times; RLS forced; `memo_app` may update only the state's columns and may not delete. Book retention (T7) must remove these rows before a copy or meeting it purges (foreign keys).
   - **Print:** `withNotes` (default false) is recorded in `book.copy.printed` and is part of the key's fingerprint only when true, so keys used before T4 stand for what they did.
 
+- **As built (PR #409 review):**
+  - **Feed `epoch` and `resync`** (code review B-S7):
+    - `GET …/annotations/ops` also answers `epoch`, the meeting's view epoch (`book_meeting.view_epoch`, migration `book/V5__review_409.sql`). A plan raises the epoch whenever the hash of every reader's key changes (`views_sha256`).
+    - A client sends the last epoch it saw as `epoch=`. When it differs from the current one, the answer carries `resync: true`, and the client reads the feed again from `after=0` and folds afresh. So the operations of a note hidden for a while are not skipped for good.
+    - The epoch is per meeting: a reader may be told to resync for another reader's change.
+  - **SHARE** (security M1): a named member must be a reader of the meeting, never the author; otherwise the share is `NOT_A_READER`. Seeing the item is no longer required. Refusing a member who does not see the item revealed a declaration or a restriction. Such a member is never shown the note, nor told of it (placement and view at every read, as above). This replaces T3's "see the anchor's item now".
+  - **Recipients** (security M3): for a non-officer, `members` are the committee's members and alternates and the officers (`BookSources.committeeReaders`), so guests and item attendees are not listed. Officers get every reader. `secretary` is as before.
+  - **One batch that makes and shares a note** (code review B-S6): it writes the recipient rows, audits `book.annotation.shared` and tells the recipients, as a later SHARE does.
+  - **Quota** (security M6):
+    - The operations' stored payloads are summed per author and meeting (`book_annotation_log.payload_bytes`), across that member's copies.
+    - A batch that adds bytes past 5 MB is refused whole with 422 and field problem `ops`/`QUOTA`, and the web shows "your notes on this meeting are at their limit".
+    - A batch that adds none (DELETEs, which clear payloads) is always taken.
+
 ### 3.1 Authorisation matrix (new cells)
 | Caller | list (own copy) | ops on own | ops on others' | feed | recipients | share to | see shared | annotated export |
 |---|---|---|---|---|---|---|---|---|

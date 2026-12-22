@@ -309,6 +309,31 @@ class BookSearchPrintIT : BookFixture() {
         assertThat(entry.canonical).contains(ofD3.code).doesNotContain("Delta", d3.account.displayName)
         assertThat(brc4.download(ofD3, d3)).hasStatusOk()
         assertThat(downloaded(ofD3)).hasSize(2)
+        // Opened from another site (PR #409 security review L4): 403 CROSS_SITE, nothing recorded; same-origin and a
+        // browser that sends no Sec-Fetch-Site download.
+        listOf("cross-site", "same-site", "none").forEach { site ->
+            val crossed =
+                mvc
+                    .get()
+                    .uri("${brc4.base}/copies/${ofD3.id}/download")
+                    .with(onHost(tenant.slug))
+                    .cookie(d3.session)
+                    .header("Sec-Fetch-Site", site)
+                    .exchange()
+            assertThat(crossed).describedAs(site).hasStatus(HttpStatus.FORBIDDEN)
+            assertThat(crossed.json()["reason"].asString()).isEqualTo("CROSS_SITE")
+        }
+        assertThat(downloaded(ofD3)).hasSize(2)
+        val same =
+            mvc
+                .get()
+                .uri("${brc4.base}/copies/${ofD3.id}/download")
+                .with(onHost(tenant.slug))
+                .cookie(d3.session)
+                .header("Sec-Fetch-Site", "same-origin")
+                .exchange()
+        assertThat(same).hasStatusOk()
+        assertThat(downloaded(ofD3)).hasSize(3)
     }
 
     @Test

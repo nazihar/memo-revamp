@@ -123,6 +123,38 @@ class AnnotationShareIT : AnnotationFixture() {
     }
 
     @Test
+    fun `a note made and shared in one batch keeps its recipients, and the share is audited and told`() {
+        val b = Brc5()
+        val ana = copyOf(d3, b.meeting)
+        val note = UUID.randomUUID()
+        // As 6b's offline queue sends them (PR #409 reviews B-S6, M2).
+        val answer =
+            b.ops(
+                d3,
+                create(note, ana, b.firstPage(ana, d3, b.item5), NOTE_SHAPE + ""","text":"$SECRET"""", type = "NOTE"),
+                share(note, 2, d1, secretary = true),
+                copy = ana,
+            )
+        assertThat(answer.json().results()).containsExactly("APPLIED" to null, "APPLIED" to null)
+        assertThat(recipientRows(note)).isEqualTo(1)
+        assertThat(sharedTo(b, d1)).containsExactly(note.toString())
+        assertThat(
+            members(
+                b
+                    .list(d3, ana)
+                    .json()
+                    .mine()
+                    .getValue(note.toString())["audience"],
+            ),
+        ).containsExactly(d1.id)
+        val audits = Audit.entries(tenant.id).filter { it.action == "book.annotation.shared" && it.objectId == note.toString() }
+        assertThat(audits).hasSize(1)
+        assertThat(audits.single().canonical).contains("added", d1.id.toString()).doesNotContain(SECRET)
+        assertThat(told(b.meeting)[d1.id].orEmpty()).hasSize(1)
+        assertThat(told(b.meeting)[secretary.id].orEmpty()).hasSize(1)
+    }
+
+    @Test
     fun `shared with the secretary, the secretaries in office see it, one appointed later too, one removed not`() {
         val b = Brc5()
         val ana = copyOf(d3, b.meeting)
@@ -189,7 +221,7 @@ class AnnotationShareIT : AnnotationFixture() {
     }
 
     @Test
-    fun `only readers who see the item may be named, cover notes are not shareable, and nobody else reaches a shared note`() {
+    fun `any reader of the meeting may be named, whether they see the item or not, and only those who see it ever get the note`() {
         val b = Brc5()
         val ana = copyOf(d3, b.meeting)
         val onItem5 = UUID.randomUUID()
@@ -202,21 +234,23 @@ class AnnotationShareIT : AnnotationFixture() {
             create(onContents, ana, CONTENTS_PAGE, NOTE_SHAPE, type = "NOTE"),
         )
         val many = List(51) { "\"${UUID.randomUUID()}\"" }.joinToString(",")
-        val refused =
+        val answered =
             b.ops(
                 d3,
-                // The item attendee reads the meeting but not item 5; an outsider does not read it; nor may the author be named.
+                // The item attendee reads the meeting but not item 5: named all the same, so the answer tells the author
+                // nothing about who is recused or restricted (PR #409 security review M1). An outsider does not read it;
+                // nor may the author be named.
                 share(onItem5, 2, presenter),
-                share(onItem5, 2, outsider),
-                share(onItem5, 2, d3),
-                op(UUID.randomUUID(), onItem5, "SHARE", 2, ""","audience":{"members":[$many]}"""),
-                op(UUID.randomUUID(), onItem5, "SHARE", 2, ""","audience":{"members":[],"secretary":true},"text":"x""""),
-                op(UUID.randomUUID(), onItem5, "SHARE", 2),
+                share(onItem5, 3, outsider),
+                share(onItem5, 3, d3),
+                op(UUID.randomUUID(), onItem5, "SHARE", 3, ""","audience":{"members":[$many]}"""),
+                op(UUID.randomUUID(), onItem5, "SHARE", 3, ""","audience":{"members":[],"secretary":true},"text":"x""""),
+                op(UUID.randomUUID(), onItem5, "SHARE", 3),
                 share(onContents, 2, d1),
                 share(onContents, 2),
             )
-        assertThat(refused.json().results()).containsExactly(
-            "REJECTED" to "NOT_A_READER",
+        assertThat(answered.json().results()).containsExactly(
+            "APPLIED" to null,
             "REJECTED" to "NOT_A_READER",
             "REJECTED" to "NOT_A_READER",
             "REJECTED" to "BODY",
@@ -225,20 +259,31 @@ class AnnotationShareIT : AnnotationFixture() {
             "REJECTED" to "NOT_SHAREABLE",
             "REJECTED" to "NOT_SHAREABLE",
         )
-        assertThat(recipientRows(onItem5)).isZero()
-        // The attendee may be given the note on their own item.
-        assertThat(b.ops(d3, share(onItem6, 2, presenter), share(onItem5, 3, d1)).json().results())
+        // Named, but they do not see item 5: never given it, never told.
+        assertThat(recipientRows(onItem5)).isEqualTo(1)
+        assertThat(sharedTo(b, presenter)).isEmpty()
+        assertThat(told(b.meeting)[presenter.id].orEmpty()).isEmpty()
+        // The attendee is given the note on their own item.
+        assertThat(b.ops(d3, share(onItem6, 2, presenter), share(onItem5, 4, d1)).json().results())
             .containsExactly("APPLIED" to null, "APPLIED" to null)
         assertThat(sharedTo(b, presenter)).containsExactly(onItem6.toString())
 
-        // The recipients: the meeting's other readers by name, and the secretary; 404 to anyone who does not read it.
+        // The recipients a member is offered: the committee's (members and officers) by name, and the secretary; no guest
+        // and no item attendee (review M3). An officer is offered every reader. 404 to anyone who does not read it.
         val recipients = b.recipients(d3)
         assertThat(recipients).hasStatusOk()
         val names = recipients.json()["members"].list().associate { it["userId"].asString() to it["name"].asString() }
         assertThat(names).containsEntry(d1.id.toString(), d1.account.displayName)
-        assertThat(names).containsKeys(presenter.id.toString(), secretary.id.toString())
-        assertThat(names.keys).doesNotContain(d3.id.toString(), outsider.id.toString(), auditor.id.toString())
+        assertThat(names).containsKeys(secretary.id.toString())
+        assertThat(names.keys).doesNotContain(presenter.id.toString(), d3.id.toString(), outsider.id.toString(), auditor.id.toString())
         assertThat(recipients.json()["secretary"].asBoolean()).isTrue()
+        val offered =
+            b
+                .recipients(secretary)
+                .json()["members"]
+                .list()
+                .map { it["userId"].asString() }
+        assertThat(offered).contains(presenter.id.toString(), d1.id.toString(), d3.id.toString()).doesNotContain(secretary.id.toString())
 
         nobodyElse(b, ana, onItem5)
     }

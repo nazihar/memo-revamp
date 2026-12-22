@@ -1,9 +1,9 @@
 package com.memo.book.compile
 
 import org.apache.pdfbox.Loader
+import org.apache.pdfbox.cos.COSArray
 import org.apache.pdfbox.cos.COSDictionary
 import org.apache.pdfbox.cos.COSName
-import org.apache.pdfbox.io.IOUtils
 import org.apache.pdfbox.pdfwriter.compress.CompressParameters
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDDocumentInformation
@@ -22,6 +22,7 @@ import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDDocume
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineNode
 import org.apache.pdfbox.pdmodel.interactive.form.PDAcroForm
+import org.slf4j.LoggerFactory
 import java.io.IOException
 import java.net.URI
 import java.nio.file.Files
@@ -80,6 +81,8 @@ class PaperSanitiser(
     private val limits: BookLimits = BookLimits(),
     private val ticker: () -> Long = System::nanoTime,
 ) {
+    private val log = LoggerFactory.getLogger(PaperSanitiser::class.java)
+
     /** [source] sanitised into [target]; [expectedPages] is the plan's count (0 when unknown). */
     @Suppress("TooGenericExceptionCaught")
     fun prepare(
@@ -90,7 +93,7 @@ class PaperSanitiser(
         val deadline = Deadline(limits.paperTime, ticker)
         val outcome =
             try {
-                Loader.loadPDF(source.toFile(), IOUtils.createTempFileOnlyStreamCache()).use { doc ->
+                Loader.loadPDF(source.toFile(), Scratch.beside(target)).use { doc ->
                     check(doc, expectedPages) ?: sanitise(doc, target, deadline)
                 }
             } catch (_: InvalidPasswordException) {
@@ -103,6 +106,9 @@ class PaperSanitiser(
                 PreparedPaper.Unavailable(UnavailableReason.UNREADABLE)
             } catch (_: RuntimeException) {
                 // A hostile or broken file can make the parser fail in any way: it is unreadable, not a failed book.
+                PreparedPaper.Unavailable(UnavailableReason.UNREADABLE)
+            } catch (_: StackOverflowError) {
+                // A page tree or object nested past the stack (review M5): unreadable, not a dead worker.
                 PreparedPaper.Unavailable(UnavailableReason.UNREADABLE)
             }
         if (outcome is PreparedPaper.Unavailable) Files.deleteIfExists(target)
@@ -195,13 +201,18 @@ class PaperSanitiser(
         form.flatten(fields, false)
     }
 
-    /** Only the page tree stays (the outline is set again by the caller). */
+    /**
+     * Only the page tree stays (the outline is set again by the caller), and the paper's layers made inert
+     * ([OptionalContent.clean]), so what the paper hides by default stays hidden in the book.
+     */
     private fun catalog(catalog: COSDictionary) {
+        val layers = runCatching { OptionalContent.clean(catalog) }.getOrNull()
         catalog
             .keySet()
             .toList()
             .filter { it !in CATALOG_KEYS }
             .forEach(catalog::removeItem)
+        if (layers != null) catalog.setItem(COSName.OCPROPERTIES, layers)
     }
 
     private fun page(
@@ -214,12 +225,20 @@ class PaperSanitiser(
             .toList()
             .filter { it !in PAGE_KEYS }
             .forEach(dictionary::removeItem)
-        if (!dictionary.containsKey(COSName.ANNOTS)) return
+        val all = dictionary.getCOSArray(COSName.ANNOTS)
+        if (all == null) {
+            dictionary.removeItem(COSName.ANNOTS)
+            return
+        }
+        // Only the first [BookLimits.annotationsPerPage] are looked at: a page with millions is not read whole (review M5).
+        val looked = minOf(all.size(), limits.annotationsPerPage)
+        if (all.size() > looked) log.info("A paper page's annotations past the first {} were dropped: {}", looked, all.size() - looked)
         val kept =
-            page.annotations
+            (0 until looked)
                 .asSequence()
+                .mapNotNull { all.getObject(it) as? COSDictionary }
+                .mapNotNull { runCatching { PDAnnotation.createAnnotation(it) }.getOrNull() }
                 .filter { keep(it, targets) }
-                .take(limits.annotationsPerPage)
                 .toList()
         if (kept.isEmpty()) dictionary.removeItem(COSName.ANNOTS) else page.annotations = kept
     }

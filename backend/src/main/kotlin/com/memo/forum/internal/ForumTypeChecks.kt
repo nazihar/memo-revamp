@@ -34,6 +34,16 @@ class ForumTypeChecks(
 ) {
     fun require(settings: ForumTypeSettings) = requireNoProblems(problems(settings))
 
+    /**
+     * A new type's settings with the book's idle minutes no longer than the organisation's sign-out after inactivity (PR #409
+     * review N1: a preset's 15 minutes would otherwise fail every save of a tenant whose session idle is shorter).
+     */
+    fun withinSessionIdle(settings: ForumTypeSettings): ForumTypeSettings {
+        val idle = security.int(SecurityLimit.IDLE_MINUTES)
+        val book = settings.book
+        return if (book.idleMinutes <= idle) settings else settings.copy(book = book.copy(idleMinutes = idle))
+    }
+
     fun problems(settings: ForumTypeSettings): List<FieldProblem> {
         val level = settings.defaultClassificationId
         return listOfNotNull(

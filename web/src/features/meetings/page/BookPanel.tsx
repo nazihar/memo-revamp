@@ -25,6 +25,7 @@ import { meetingName } from '../shared'
 import { bk, bkv, flagWords } from './book-messages'
 import {
   bookUrl,
+  confirmBook,
   described,
   notFound,
   openable,
@@ -35,6 +36,7 @@ import {
   type CopiesState,
   type OpenedAs,
 } from './book'
+import { useWithStepUp } from '@/features/auth/step-up-context'
 import { useBookViewer as useReaderViewer } from './my-book'
 import { keepTab } from './search'
 
@@ -167,7 +169,7 @@ export default function BookPanel({ meeting }: { meeting: MeetingResponse }) {
                 className={BUTTON}
                 onClick={() => {
                   if (s.myCopyId) reader.open()
-                  else if (toOpen.bookId) viewer.open({ book: toOpen.bookId })
+                  else if (toOpen.bookId) viewer.openBook(toOpen.bookId)
                 }}
               >
                 <BookOpen aria-hidden="true" />
@@ -193,6 +195,7 @@ export default function BookPanel({ meeting }: { meeting: MeetingResponse }) {
       {seeing ? (
         <SeeSomeone
           meeting={meeting}
+          confirm={viewer.confirm}
           onOpen={(as) => {
             setSeeing(false)
             viewer.open({ as })
@@ -481,10 +484,13 @@ function ChangesOf({ changes }: { changes: BookChangesResponse }) {
 /** "See someone's book": a person of the meeting's audience, checked with the server before the viewer opens. */
 function SeeSomeone({
   meeting,
+  confirm,
   onOpen,
   onClose,
 }: {
   meeting: MeetingResponse
+  /** Their book without a name (no copy made yet) needs the officer's step-up first; false when it was cancelled. */
+  confirm: (bookId: string, as: string) => Promise<boolean>
   onOpen: (userId: string) => void
   onClose: () => void
 }) {
@@ -493,7 +499,10 @@ function SeeSomeone({
   const form = useAppForm({ defaultValues: { person: '' } })
   const submit = async ({ person }: { person: string }): Promise<string | undefined> => {
     try {
-      await getBookAs({ path: { meetingId: meeting.id, userId: person }, throwOnError: true })
+      const { data } = await getBookAs({ path: { meetingId: meeting.id, userId: person }, throwOnError: true })
+      const copyReady = data.copy?.state === 'READY' && Boolean(data.copy.copyId)
+      // Cancelled: the dialog stays as it was, nothing said.
+      if (data.state === 'READY' && !copyReady && data.bookId && !(await confirm(data.bookId, person))) return undefined
       onOpen(person)
       return undefined
     } catch (problem) {
@@ -542,13 +551,19 @@ function useAudience(meeting: MeetingResponse, enabled = true) {
   )
 }
 
+/** Books whose step-up a button just confirmed (M4): the viewer opening them does not ask again (once). */
+const justConfirmed = new Set<string>()
+const confirmedKey = (meetingId: string, bookId: string, as?: string) => `${meetingId}:${bookId}:${as ?? ''}`
+
 /**
  * The book open in the viewer, from the address: `?book=` a version by its id (the book without a reader's name, said in the title: what Open the book opens while the
  * officer's copy is being made, or for an officer who reads no book), `?as=` someone's book now (their copy once it is
  * made, "Copy for {name}"). Opening pushes the address (so Back closes it) and closing goes back; a book opened from a
  * link or a reload closes by replacing the address. Focus then returns to the button that opens that kind of book.
  * The officer's own copy (`?copy=mine`, E03 T5) opens in the readers' book viewer (`MyBook`), the meeting page's for
- * everyone; Open the book still gets the focus back when it closes.
+ * everyone; Open the book still gets the focus back when it closes. The book without a name (no watermark) asks for the
+ * officer's step-up before it opens (PR #409 M4): from its button before the address changes; from the address as it
+ * opens, a cancelled step-up closing the viewer.
  */
 function useBookViewer(
   meeting: MeetingResponse,
@@ -561,6 +576,7 @@ function useBookViewer(
   const search = useSearch({ from: '/_shell/_signedIn/meetings/$meetingId' })
   const pushed = useRef(false)
   const last = useRef<'book' | 'as' | undefined>(undefined)
+  const withStepUp = useWithStepUp()
   const shown = search.book || search.copy ? 'book' : search.as ? 'as' : undefined
   useEffect(() => {
     if (shown) {
@@ -589,20 +605,44 @@ function useBookViewer(
       void navigate({ search: keepTab(search), replace: true })
     }
   }
+  /** The step-up for a book without a name (M4), from a button: true once confirmed (and not asked again as it opens). */
+  const confirm = async (bookId: string, as?: string) => {
+    const ok = await confirmBook(withStepUp, meeting.id, bookId, as)
+    if (ok) justConfirmed.add(confirmedKey(meeting.id, bookId, as))
+    return ok
+  }
+  const openBook = (bookId: string) => {
+    void confirm(bookId).then((ok) => {
+      if (ok) open({ book: bookId })
+    })
+  }
   const name = meetingName(meeting)
-  const opening = useMemo<(() => Promise<Opening>) | undefined>(() => {
-    if (search.book) {
-      const url = bookUrl(meeting.id, search.book)
-      return () => Promise.resolve<Opening>({ state: 'ready', url })
-    }
-    const as = search.as
-    if (as) {
-      return openAs(meeting.id, as, (what) => {
-        setOpenedAs({ as, what })
-      })
-    }
-    return undefined
-  }, [meeting.id, search.book, search.as])
+  // Opened from the address (a link, a reload, Try again): the step-up is asked here; cancelled, the viewer closes.
+  // A new function each render is fine: the viewer reads the latest one when it asks.
+  const confirmed = async (bookId: string, as?: string) => {
+    if (justConfirmed.delete(confirmedKey(meeting.id, bookId, as))) return true
+    const ok = await confirmBook(withStepUp, meeting.id, bookId, as)
+    if (!ok) close()
+    return ok
+  }
+  const book = search.book
+  const as = search.as
+  const opening: () => Promise<Opening> = book
+    ? async () =>
+        (await confirmed(book))
+          ? { state: 'ready', url: bookUrl(meeting.id, book) }
+          : new Promise<Opening>(() => undefined)
+    : as
+      ? () =>
+          openAs(
+            meeting.id,
+            as,
+            (what) => {
+              setOpenedAs({ as, what })
+            },
+            (bookId) => confirmed(bookId, as),
+          )()
+      : () => Promise.resolve<Opening>({ state: 'notAvailable' })
   const title = () => {
     if (search.book) return intl.formatMessage(bkv.viewerTitlePlain, { meeting: name })
     if (!search.as || !audience) return intl.formatMessage(bkv.viewerTitle, { meeting: name })
@@ -611,8 +651,15 @@ function useBookViewer(
     if (what === 'book') return intl.formatMessage(bkv.viewerTitleAsPlain, { meeting: name, name: audience })
     return intl.formatMessage(bkv.viewerTitleAs, { meeting: name, name: audience })
   }
-  const element = opening ? (
-    <DocViewer key={search.book ?? `as:${search.as ?? ''}`} use="book" title={title()} open={opening} onClose={close} />
-  ) : null
-  return { open, element }
+  const element =
+    search.book || search.as ? (
+      <DocViewer
+        key={search.book ?? `as:${search.as ?? ''}`}
+        use="book"
+        title={title()}
+        open={opening}
+        onClose={close}
+      />
+    ) : null
+  return { open, openBook, confirm, element }
 }

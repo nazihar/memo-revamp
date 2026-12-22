@@ -4,10 +4,13 @@ import com.github.kagkarlsson.scheduler.SchedulerClient
 import com.github.kagkarlsson.scheduler.task.helper.OneTimeTask
 import com.memo.book.copy.CopyPlanner
 import com.memo.book.job.BookCompileScheduler
+import com.memo.book.store.BookStore
 import com.memo.common.jobs.Jobs
 import com.memo.common.jobs.TenantScopedPayload
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
+import com.memo.files.RenditionDone
+import com.memo.files.RenditionKind
 import com.memo.forum.ForumChanged
 import com.memo.meeting.AgendaPublished
 import com.memo.meeting.BookSources
@@ -47,6 +50,7 @@ class BookPlanScheduler(
     private val scheduler: ObjectProvider<SchedulerClient>,
     @param:Lazy @param:Qualifier("bookPlanTask") private val task: OneTimeTask<BookPlanTask>,
     private val sources: BookSources,
+    private val store: BookStore,
     private val clock: Clock,
     @Value("\${memo.book.planning:true}") planning: Boolean,
 ) {
@@ -67,6 +71,15 @@ class BookPlanScheduler(
     @EventListener
     fun onForum(event: ForumChanged) {
         if (jobs) sources.openMeetings(event.forumId).forEach { debounced(event.tenantId, it) }
+    }
+
+    /**
+     * A paper's PDF rendition is done: a meeting whose book on its way pins that version is planned again (PR #409 review
+     * B-S1), so its readers' books and copies follow without waiting for an unrelated change.
+     */
+    @EventListener
+    fun onRendition(event: RenditionDone) {
+        if (jobs && event.kind == RenditionKind.PDF) store.meetingsPinning(event.versionId).forEach { debounced(event.tenantId, it) }
     }
 
     /** Plans [meetingId] now, as instance `{meetingId}:{suffix}` (the startup backfill's, E01 T3). */

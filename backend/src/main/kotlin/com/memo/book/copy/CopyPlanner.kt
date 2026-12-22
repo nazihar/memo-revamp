@@ -58,16 +58,17 @@ class CopyPlanner(
         val existing = copies.of(meetingId)
         // Never planned, or nothing READY and nothing to skip: nothing to issue (and no lock taken).
         val idle = ready.isEmpty() && existing.none { it.state in BookCopies.SKIPPABLE }
-        return if (idle) IssueOutcome.NONE else locked(meetingId, ready, existing)
+        return if (idle) IssueOutcome.NONE else locked(meetingId)
     }
 
-    /** The issue with the meeting's planning row locked. */
-    private fun locked(
-        meetingId: UUID,
-        ready: List<BookRow>,
-        existing: List<CopyRow>,
-    ): IssueOutcome {
+    /**
+     * The issue with the meeting's planning row locked; the books and copies are read again after the lock (PR #409 review
+     * B-S4), so an issue that waited for a plan or another issue works from what they left.
+     */
+    private fun locked(meetingId: UUID): IssueOutcome {
         store.lockMeeting(meetingId)
+        val ready = store.books(meetingId).filter { it.state == BookState.READY }
+        val existing = copies.of(meetingId)
         val readers = planner.readers(meetingId)
         val byKey = ready.associateBy { it.contentKey }
         // Each reader's wanted book now: the READY book of their key (none while it compiles).

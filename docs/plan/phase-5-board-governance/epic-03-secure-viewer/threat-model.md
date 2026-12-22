@@ -26,3 +26,13 @@
 | I6 | The download filename or response headers leak a title or name | 5 | Fixed name `board-book-revision-{n}.pdf`; `no-store`; `nosniff`; ADR-0029's headers | V14 |
 | D1 | Search or print used to load the server (decrypt a large text file repeatedly) | 3, 4 | Rate limits per user (search 60 a minute, print 20 and download 10 an hour); the scan stops at 100 hits; a 2 s time limit per search | V15 |
 | E1 | An officer uses a member endpoint to print or download someone else's copy | 4, 5 | Print, download and search require owner = caller; previews of others stay read-only | V8 |
+
+## PR #409 review
+- **L1 (with I5):** a whole-file GET of one's copy under READ_ONLY or PRINT is audited as `book.copy.opened`, like a view, so `book.copy.downloaded` undercounts what left. Accepted as I5. A distinct audit and a rate limit for whole-file fetches go to E10.
+- **L4:**
+  - Both downloads (the copy, and the copy with notes) refuse a request whose `Sec-Fetch-Site` is present and not `same-origin`, with 403 `CROSS_SITE`.
+  - A navigation from another site can therefore no longer record a download in a member's name, spend their quota or claim their prepared copy.
+  - A browser that sends no `Sec-Fetch-Site` is let through: SameSite=Lax still covers what it covers.
+- **L5:** a meeting whose policy cannot be read is READ_ONLY (fails closed). Only a version without `book` reads as the defaults.
+- **L9 (with D1):** search has a rate (60 a minute) but no concurrency cap. A per-user cap of 1–2 and a node-wide semaphore go to E10.
+- **L3:** see E02's threat model. The font for non-Latin names waits for the owner.

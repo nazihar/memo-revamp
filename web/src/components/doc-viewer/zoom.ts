@@ -20,13 +20,14 @@ export function zoomOut(scale: number): number {
 
 /**
  * The zoom keys anywhere in a viewer (a modal: the focus cannot be elsewhere while it is open): + and − step, 0 fits.
- * In the capture phase: the dialog's focus handling stops some keys on their way up.
+ * In the capture phase: the dialog's focus handling stops some keys on their way up. Not while [covered] says a dialog
+ * over the viewer has the keys.
  */
-export function useZoomKeys(scale: number, setZoom: (zoom: Zoom) => void): void {
+export function useZoomKeys(scale: number, setZoom: (zoom: Zoom) => void, covered?: () => boolean): void {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return
-      if (typing(event.target)) return
+      if (typing(event.target) || covered?.()) return
       if (event.key === '+' || event.key === '=') setZoom(zoomIn(scale))
       else if (event.key === '-' || event.key === '−') setZoom(zoomOut(scale))
       else if (event.key === '0') setZoom('fit')
@@ -37,7 +38,7 @@ export function useZoomKeys(scale: number, setZoom: (zoom: Zoom) => void): void 
     return () => {
       document.removeEventListener('keydown', onKey, true)
     }
-  }, [scale, setZoom])
+  }, [scale, setZoom, covered])
 }
 
 /** Whether a key went to a field that uses it (the search, a page number): the viewer's keys leave it alone. */

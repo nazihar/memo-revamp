@@ -42,6 +42,8 @@ export interface AnnotateApi {
    * a tool), `covered` when a dialog of theirs has the key, `none` otherwise (the viewer closes its panel, then itself).
    */
   escape: () => 'handled' | 'covered' | 'none'
+  /** A dialog of theirs is open (Share, Download with my notes, cannot be shared, Delete's confirmation): it has the keys. */
+  covers: () => boolean
   setTool: (tool: Tool) => void
   /** "Highlight this" (board A5): a search result's words, its [nth] match on [page], highlighted once drawn. */
   highlightHit: (page: number, words: string, nth: number) => void
@@ -534,10 +536,11 @@ export default function Annotate(props: AnnotateProps) {
           subject={shown}
           state={markState}
           code={store.codeOf(shown.id)}
-          editing={card.editing && markState !== 'rejected'}
+          editing={card.editing && markState !== 'rejected' && copy.current}
           phone={phone}
+          readOnly={!copy.current}
           onEdit={() => {
-            setCard({ id: shown.id, editing: true })
+            if (copy.current) setCard({ id: shown.id, editing: true })
           }}
           onSave={(text, colour) => {
             const patch: { text?: string; colour?: Colour } = {}
@@ -553,7 +556,7 @@ export default function Annotate(props: AnnotateProps) {
             setCard({ id: shown.id, editing: false })
           }}
           onDelete={() => {
-            askDelete(shown)
+            if (copy.current) askDelete(shown)
           }}
           onClose={closeCard}
           onCopy={() => {
@@ -588,9 +591,12 @@ export default function Annotate(props: AnnotateProps) {
 
   // ---------------------------------------------------------------------------------------------------- the viewer's asks
   const ask = useRef<AnnotateApi | undefined>(undefined)
+  const covers = () =>
+    sharing !== undefined || notShareable || exportAsked || document.querySelector('[role="alertdialog"]') !== null
   const asks: AnnotateApi = {
+    covers,
     escape: () => {
-      if (document.querySelector('[role="alertdialog"]')) return 'covered'
+      if (covers()) return 'covered'
       if (fresh) {
         setFresh(undefined)
         focusBack()
@@ -661,6 +667,7 @@ export default function Annotate(props: AnnotateProps) {
   useEffect(() => {
     apiRef.current = {
       escape: () => ask.current?.escape() ?? 'none',
+      covers: () => ask.current?.covers() ?? false,
       setTool: (next) => ask.current?.setTool(next),
       highlightHit: (page, words, nth) => ask.current?.highlightHit(page, words, nth),
       downloadWithNotes: () => ask.current?.downloadWithNotes(),
@@ -710,12 +717,15 @@ export default function Annotate(props: AnnotateProps) {
           onOpen={open}
           onOpenShared={openShared}
           onMove={(mark, point) => {
-            moveNote(mark.id, point)
+            // Only the current copy's marks move (an earlier version is read only).
+            if (live) moveNote(mark.id, point)
           }}
           onMoved={(mark) => {
-            commitMove(mark.id)
+            if (live) commitMove(mark.id)
           }}
-          onNoteKey={onNoteKey}
+          onNoteKey={(mark, event) => {
+            if (live) onNoteKey(mark, event)
+          }}
           onFreshKey={onFreshKey}
           onFreshOpen={() => {
             if (fresh) setFresh({ ...fresh, stage: 'writing' })

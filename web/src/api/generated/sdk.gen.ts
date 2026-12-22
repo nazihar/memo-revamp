@@ -2537,7 +2537,7 @@ export const getBookStatus = <ThrowOnError extends boolean = false>(options: Opt
 export const listBookAnnotations = <ThrowOnError extends boolean = false>(options: Options<ListBookAnnotationsData, ThrowOnError>): RequestResult<ListBookAnnotationsResponses, unknown, ThrowOnError> => (options.client ?? client).get<ListBookAnnotationsResponses, unknown, ThrowOnError>({ url: '/api/v1/meetings/{meetingId}/book/annotations', ...options });
 
 /**
- * The caller's operations on the meeting after a position, in order (E04, 6b's sync): at most limit (1 to 500) scanned; operations of annotations outside their view now are left out; next when there may be more
+ * The caller's operations on the meeting after a position, in order (E04, 6b's sync): at most limit (1 to 500) scanned; operations of annotations outside their view now are left out; next when there may be more; resync when the epoch sent is not the meeting's view epoch now (load the full list again)
  */
 export const getBookAnnotationFeed = <ThrowOnError extends boolean = false>(options: Options<GetBookAnnotationFeedData, ThrowOnError>): RequestResult<GetBookAnnotationFeedResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetBookAnnotationFeedResponses, unknown, ThrowOnError>({ url: '/api/v1/meetings/{meetingId}/book/annotations/ops', ...options });
 
@@ -2604,7 +2604,7 @@ export const getAnnotatedBookCopy = <ThrowOnError extends boolean = false>(optio
 export const getBookCopyContent = <ThrowOnError extends boolean = false>(options: Options<GetBookCopyContentData, ThrowOnError>): RequestResult<GetBookCopyContentResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetBookCopyContentResponses, unknown, ThrowOnError>({ url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/content', ...options });
 
 /**
- * Downloads one's own current copy as board-book-revision-n.pdf, recorded first (E03): 403 DOWNLOAD_NOT_ALLOWED unless the book policy allows print and download, and for an earlier version; 404 for anyone else's copy; 10 an hour per person
+ * Downloads one's own current copy as board-book-revision-n.pdf, recorded first (E03): 403 DOWNLOAD_NOT_ALLOWED unless the book policy allows print and download, and for an earlier version; 404 for anyone else's copy; 10 an hour per person; 403 CROSS_SITE when opened from another site (Sec-Fetch-Site)
  */
 export const downloadBookCopy = <ThrowOnError extends boolean = false>(options: Options<DownloadBookCopyData, ThrowOnError>): RequestResult<DownloadBookCopyResponses, unknown, ThrowOnError> => (options.client ?? client).get<DownloadBookCopyResponses, unknown, ThrowOnError>({ url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/download', ...options });
 

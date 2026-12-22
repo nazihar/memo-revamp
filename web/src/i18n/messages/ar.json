@@ -2808,6 +2808,7 @@
   "docViewer.notes.quoted": "«{quote}»",
   "docViewer.notes.refused": "تعذّر حفظ هذه الملاحظة.",
   "docViewer.notes.refused.page": "تعذّر حفظ هذه الملاحظة: لم تعد الصفحة في كتابك.",
+  "docViewer.notes.refused.quota": "تعذّر حفظ هذه الملاحظة: بلغت ملاحظاتك على هذا الاجتماع حدّها. احذف بعضها أولًا.",
   "docViewer.notes.save": "حفظ",
   "docViewer.notes.selected": "الكلمات المحدّدة",
   "docViewer.notes.share": "مشاركة",

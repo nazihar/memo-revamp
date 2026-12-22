@@ -1,6 +1,8 @@
 package com.memo.book.api
 
+import com.memo.audit.AuditLog
 import com.memo.common.authz.SignedIn
+import com.memo.common.authz.StepUpCheck
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
 import com.memo.common.ratelimit.RateLimit
@@ -35,23 +37,35 @@ import java.util.UUID
 /**
  * Streams a board book to an officer the book's own rule let through (ADR-0061's `FileServing`, which skips the purpose's
  * `mayRead`: `book.file` is never served by the generic files endpoints): ranges and `If-None-Match`, the open audited
- * once (`book.opened`: the book, its key, and the reader previewed "as").
+ * once (`book.opened`: the book, its key, and the reader previewed "as"). A book carries no reader's name or code, so
+ * (PR #409 security review M4) every request needs a fresh step-up (401 `step-up-required` past the tenant's window), and
+ * each fetch of the whole document (no range, or one open-ended from byte 0) is audited too (`book.officer.opened`: who, when,
+ * which book and "as" whom). Members never reach it: they read their own watermarked copy.
  */
 @Component
 class BookStreams(
     private val serving: FileServing,
+    private val stepUp: StepUpCheck,
+    private val audit: AuditLog,
+    private val transactions: TenantTransactions,
 ) {
     fun stream(
         book: ServedBook,
         request: HttpServletRequest,
         response: HttpServletResponse,
     ) {
+        stepUp.require()
         val details =
             mapOf(
                 "meetingId" to book.meetingId.toString(),
                 "contentKey" to book.contentKey,
                 "asUserId" to book.asUser?.toString(),
             )
+        if (fetchesFromStart(request.getHeader(HttpHeaders.RANGE))) {
+            transactions.inTenant(
+                TenantContext.current(),
+            ) { audit.record(OFFICER_OPENED, OBJECT_TYPE, book.bookId.toString(), after = details) }
+        }
         val audit = OpenAudit("book.opened", OBJECT_TYPE, book.bookId.toString(), details)
         val outcome = serving.serve(book.fileVersionId, ServedContent.ORIGINAL, request, response, audit)
         if (outcome != ServeOutcome.SERVED) throw BookNotFoundException("book")
@@ -112,6 +126,10 @@ class BookStreams(
     companion object {
         const val OBJECT_TYPE = "book"
         const val COPY_TYPE = "book_copy"
+        const val OFFICER_OPENED = "book.officer.opened"
+
+        /** A request that fetches the whole document: no range, or one open-ended from byte 0 (not a range within an open). */
+        fun fetchesFromStart(range: String?): Boolean = range == null || range.trim() == "bytes=0-"
     }
 }
 

@@ -376,7 +376,7 @@ describe('download with my notes (board A6)', () => {
       /board-book-revision-2-notes\.pdf is deleted once you download it, or at \d{1,2}:\d\d( [AP]M)?\./,
     )
     await expectNoA11yViolations(container.ownerDocument.body)
-    calls.status = { state: 'DELETED', deletedBecause: 'DOWNLOADED' }
+    // The status still says READY until the download's claim lands: the band must not come back from it.
     await user.click(within(band).getByRole('button', { name: 'Download' }))
     expect(clicked).toEqual([
       { href: '/api/v1/meetings/m1/book/copies/c2/annotated', download: 'board-book-revision-2-notes.pdf' },
@@ -389,6 +389,8 @@ describe('download with my notes (board A6)', () => {
     await waitFor(() => {
       expect(within(viewer).queryByText('Your copy with notes is ready.')).toBeNull()
     })
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(within(viewer).queryByText('Your copy with notes is ready.')).toBeNull()
   }, 30_000)
 
   it('a file failed while followed offers Try again; one failed before the book opened is not brought up', async () => {

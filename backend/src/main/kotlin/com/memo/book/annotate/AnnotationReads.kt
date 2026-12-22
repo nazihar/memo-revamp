@@ -3,6 +3,7 @@ package com.memo.book.annotate
 import com.memo.book.api.BookNotFoundException
 import com.memo.book.api.BookRejectedException
 import com.memo.book.compile.BookPlan
+import com.memo.book.store.BookStore
 import com.memo.common.web.FieldProblem
 import org.springframework.stereotype.Component
 import java.util.UUID
@@ -20,6 +21,7 @@ class AnnotationReads(
     private val store: AnnotationStore,
     private val logs: AnnotationLogStore,
     private val shares: AnnotationShares,
+    private val books: BookStore,
 ) {
     /** The caller's annotations for their copy [copyId] of [meetingId]; 404 for a copy that is not theirs or not served. */
     fun list(
@@ -67,11 +69,15 @@ class AnnotationReads(
     /** Whom the caller may share a note of [meetingId] with (design §3); 404 when they do not read it. */
     fun recipients(meetingId: UUID): AnnotationRecipientsResponse = shares.recipients(access.author(meetingId))
 
-    /** The caller's operations on [meetingId] after position [after], at most [limit] (1 to 500) scanned. */
+    /**
+     * The caller's operations on [meetingId] after position [after], at most [limit] (1 to 500) scanned, with the meeting's
+     * view epoch; `resync` when [epoch] was sent and is not it (PR #409 review B-S7, ADR-0081 as built).
+     */
     fun feed(
         meetingId: UUID,
         after: Long,
         limit: Int,
+        epoch: Long? = null,
     ): AnnotationFeedResponse {
         if (after < 0 || limit !in 1..MAX_FEED) {
             val field = if (after < 0) "after" else "limit"
@@ -79,9 +85,12 @@ class AnnotationReads(
         }
         val author = access.author(meetingId)
         val rows = logs.feed(meetingId, author.userId, after, limit)
+        val now = books.viewEpoch(meetingId)
         return AnnotationFeedResponse(
             ops = rows.filter { author.sees(it.anchor) }.map(AnnotationViews::feedOp),
             next = rows.lastOrNull()?.seq?.takeIf { rows.size == limit },
+            epoch = now,
+            resync = epoch != null && epoch != now,
         )
     }
 

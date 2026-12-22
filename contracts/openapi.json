@@ -2034,8 +2034,12 @@
         "type" : "object"
       },
       "AnnotationFeedResponse" : {
-        "description" : "The caller's operations on a meeting after a position, in order (6b's sync); next when there may be more",
+        "description" : "The caller's operations on a meeting after a position, in order (6b's sync); next when there may be more. epoch is the meeting's view epoch now: a client keeps it and sends it back; resync is true when the epoch it sent is not the current one (a view changed: a declaration, a restriction, a paper), and it then loads the full list again and follows the feed from there, since operations it skipped while hidden are not sent again",
         "properties" : {
+          "epoch" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "next" : {
             "format" : "int64",
             "type" : [ "integer", "null" ]
@@ -2045,6 +2049,9 @@
               "$ref" : "#/components/schemas/AnnotationFeedOpResponse"
             },
             "type" : "array"
+          },
+          "resync" : {
+            "type" : "boolean"
           }
         },
         "type" : "object"
@@ -32005,6 +32012,14 @@
             "format" : "int32",
             "type" : "integer"
           }
+        }, {
+          "in" : "query",
+          "name" : "epoch",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -32018,7 +32033,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "The caller's operations on the meeting after a position, in order (E04, 6b's sync): at most limit (1 to 500) scanned; operations of annotations outside their view now are left out; next when there may be more",
+        "summary" : "The caller's operations on the meeting after a position, in order (E04, 6b's sync): at most limit (1 to 500) scanned; operations of annotations outside their view now are left out; next when there may be more; resync when the epoch sent is not the meeting's view epoch now (load the full list again)",
         "tags" : [ "book" ]
       },
       "post" : {
@@ -32419,7 +32434,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Downloads one's own current copy as board-book-revision-n.pdf, recorded first (E03): 403 DOWNLOAD_NOT_ALLOWED unless the book policy allows print and download, and for an earlier version; 404 for anyone else's copy; 10 an hour per person",
+        "summary" : "Downloads one's own current copy as board-book-revision-n.pdf, recorded first (E03): 403 DOWNLOAD_NOT_ALLOWED unless the book policy allows print and download, and for an earlier version; 404 for anyone else's copy; 10 an hour per person; 403 CROSS_SITE when opened from another site (Sec-Fetch-Site)",
         "tags" : [ "book" ]
       }
     },

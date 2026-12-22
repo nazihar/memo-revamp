@@ -8,12 +8,14 @@ import org.junit.jupiter.api.Test
 
 /**
  * The plan's canonical form and content key (design §1.1, E01 T1): sorted keys, no whitespace, NFC; the same plan gives
- * the same key, and any printed text or pinned version changes it; the stored form reads back as the same plan.
+ * the same key, and any printed text or pinned version changes it, a page count does not (PR #409 review B-S1); the
+ * stored form reads back as the same plan.
  */
 class BookPlanCanonicalTest {
     private fun plan(
         itemTitle: String = "Credit policy review",
         version: Int = 3,
+        pages: Int = 12,
     ) = BookPlan(
         cover,
         listOf(
@@ -23,7 +25,7 @@ class BookPlanCanonicalTest {
                 membersOnly = false,
                 lines =
                     listOf(
-                        PlanItem(id(2), "1", itemTitle, listOf(PlanPaper(id(3), id(version), "Policy paper", 12))),
+                        PlanItem(id(2), "1", itemTitle, listOf(PlanPaper(id(3), id(version), "Policy paper", pages))),
                         PlanItem(id(5), "2", "Liquidity", emptyList()),
                         PlanPlaceholder(id(6), "3", null),
                         PlanPlaceholder(id(7), "4", "Related-party loan"),
@@ -67,5 +69,21 @@ class BookPlanCanonicalTest {
         assertThat(plan.papers.map { it.paperId }).containsExactly(id(3))
         assertThatThrownBy { BookPlan.parse(plan.canonical().replace(""""v":1""", """"v":2""")) }
             .isInstanceOf(IllegalArgumentException::class.java)
+    }
+
+    @Test
+    fun `a paper's page count is stored but not keyed - one still rendering (0 pages) keeps its key once it is done`() {
+        val rendering = plan(pages = 0)
+        val done = plan(pages = 12)
+        assertThat(rendering.contentKey()).isEqualTo(done.contentKey())
+        assertThat(rendering.canonical()).contains(""""pages":0""")
+        assertThat(done.canonical()).contains(""""pages":12""")
+        assertThat(
+            BookPlan
+                .parse(rendering.canonical())
+                .papers
+                .single()
+                .pages,
+        ).isZero()
     }
 }

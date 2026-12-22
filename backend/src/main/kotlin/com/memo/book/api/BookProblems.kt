@@ -1,5 +1,6 @@
 package com.memo.book.api
 
+import com.memo.common.authz.ForbiddenException
 import com.memo.common.web.FieldProblem
 import com.memo.common.web.ProblemTypes
 import org.springframework.core.Ordered
@@ -36,4 +37,20 @@ class BookProblems {
         ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(
             ProblemTypes.validation(ex.problems).apply { status = HttpStatus.UNPROCESSABLE_CONTENT.value() },
         )
+}
+
+/**
+ * A download that records something (one's own copy, one's copy with notes) refuses a request from another site, or typed
+ * into the address bar (PR #409 security review L4, as the live stream does): `Sec-Fetch-Site` absent (an older browser,
+ * a script) or `same-origin` passes; anything else is 403 `CROSS_SITE`, before anything is recorded or claimed.
+ */
+object SameOrigin {
+    const val HEADER = "Sec-Fetch-Site"
+    const val CROSS_SITE = "CROSS_SITE"
+
+    fun require(site: String?) {
+        if (site != null && !site.equals("same-origin", ignoreCase = true)) {
+            throw ForbiddenException(null, CROSS_SITE, "Download it from this site's own page.")
+        }
+    }
 }

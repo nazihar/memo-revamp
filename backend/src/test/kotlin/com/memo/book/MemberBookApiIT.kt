@@ -1,5 +1,6 @@
 package com.memo.book
 
+import com.memo.book.api.BookPolicies
 import com.memo.book.compile.BookFixtures
 import com.memo.book.copy.CopyCode
 import com.memo.book.store.BookState
@@ -8,7 +9,9 @@ import com.memo.book.store.CopyState
 import com.memo.common.authz.Permission
 import com.memo.common.context.ActorContext
 import com.memo.common.tenant.TenantContext
+import com.memo.forum.BookPolicy
 import com.memo.forum.ForumRole
+import com.memo.forum.MemberBookUse
 import com.memo.forum.internal.MemberInput
 import com.memo.jooq.tables.records.BookCopyRecord
 import com.memo.jooq.tables.references.BOOK_COPY
@@ -46,6 +49,8 @@ import java.nio.file.Files as NioFiles
  */
 class MemberBookApiIT : BookFixture() {
     @Autowired lateinit var copyBuilds: CopyBuilds
+
+    @Autowired lateinit var bookPolicies: BookPolicies
 
     @Autowired lateinit var sqlRecorder: SqlRecorder
 
@@ -426,6 +431,17 @@ class MemberBookApiIT : BookFixture() {
         val second = mvc.signIn(tenant, account.email, password)
         assertThat(ranged(uri, second, "bytes=0-1023")).hasStatus(HttpStatus.PARTIAL_CONTENT)
         assertThat(opened()).hasSize(2)
+    }
+
+    @Test
+    fun `a meeting whose policy cannot be read is read only - the policy fails closed, not open to PRINT`() {
+        // PR #409 security review L5: the default for a version without a `book` stays PRINT; one that cannot be read at all
+        // (no such meeting, or its committee's version gone) gives nothing but reading.
+        val policy = transactions.inTenant(tenant.id) { bookPolicies.of(UUID.randomUUID()) }
+        assertThat(policy.members).isEqualTo(MemberBookUse.READ_ONLY)
+        assertThat(policy.idleMinutes).isEqualTo(BookPolicy.DEFAULT_IDLE_MINUTES)
+        val created = meeting()
+        assertThat(transactions.inTenant(tenant.id) { bookPolicies.of(created.id) }.members).isEqualTo(MemberBookUse.PRINT)
     }
 
     @Test

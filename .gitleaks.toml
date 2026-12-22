@@ -15,3 +15,6 @@ paths = [
   '''contracts/openapi\.json''',
   '''web/e2e/__screenshots__/''',
 ]
+# HTTP Range values in tests (`bytes=1024-2047`) read as generic API keys: the secret itself is matched (regexTarget
+# "secret", the default in gitleaks v8.30).
+regexes = ['''^bytes=\d+-\d*$''']

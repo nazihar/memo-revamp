@@ -45,6 +45,23 @@ class BookSpoolTest {
     }
 
     @Test
+    fun `a spool directory removed from outside is made again by the next run, which then works as before`() {
+        val spool = spool()
+        spool.close(spool.open())
+        // A temp cleaner took the whole directory while the node ran (AnnotationExportIT failed so on a developer machine).
+        assertThat(spool.directory.toFile().deleteRecursively()).isTrue()
+        assertThat(spool.directory).doesNotExist()
+
+        val run = spool.open()
+        write(run.resolve("book.pdf"), 10)
+        assertThat(run.parent).isEqualTo(spool.directory)
+        assertThat(spool.used(run)).isEqualTo(10)
+        spool.close(run)
+        assertThat(run).doesNotExist()
+        assertThat(spool.directory).isDirectory()
+    }
+
+    @Test
     fun `closing a run deletes its directory and everything in it, and leaves the other runs`() {
         val spool = spool()
         val run = spool.open()
@@ -59,16 +76,46 @@ class BookSpoolTest {
     }
 
     @Test
-    fun `a spool made at start-up deletes whatever a crashed run left behind`() {
+    fun `a spool made at start-up deletes whatever a crashed run left behind, and nothing it did not make`() {
         val crashed = spool().open()
         write(crashed.resolve("papers/plaintext.pdf"), 10)
+        // A spool directory set to a shared place (review L6): files and directories that are not runs stay.
         val stray = write(dir.resolve("memo-book/book.pdf"), 10)
+        val other = write(dir.resolve("memo-book/uploads/part-1"), 10)
 
         val restarted = spool()
 
         assertThat(crashed).doesNotExist()
-        assertThat(stray).doesNotExist()
-        assertThat(Files.list(restarted.directory).use { it.count() }).isZero()
+        assertThat(stray).exists()
+        assertThat(other).exists()
+        assertThat(Files.list(restarted.directory).use { it.count() }).isEqualTo(2)
+    }
+
+    @Test
+    fun `over the run's limit, an item whose own files fit its share is tried again later, one over its share fails`() {
+        val spool = spool()
+        val run = spool.open()
+        // The other worker's files fill the run: this item's 300 bytes fit its half of 1,000.
+        write(run.resolve("copy-other.pdf"), 800)
+        val mine = write(run.resolve("copy-mine.pdf"), 300)
+        assertThatThrownBy { spool.check(run, 1_000, listOf(mine)) }
+            .isInstanceOfSatisfying(SpoolFull::class.java) { assertThat(it.alone).isFalse() }
+        // Alone over its share (600 of 1,000 with two workers): it would not fit.
+        val big = write(run.resolve("copy-big.pdf"), 600)
+        assertThatThrownBy { spool.check(run, 1_000, listOf(big)) }
+            .isInstanceOfSatisfying(SpoolFull::class.java) { assertThat(it.alone).isTrue() }
+    }
+
+    @Test
+    fun `the node's whole spool has its own cap - runs side by side past it are turned away for later`() {
+        val spool = BookSpool(dir.resolve("memo-book").toString(), maxBytes = 1_000)
+        val run = spool.open()
+        val other = spool.open()
+        write(other.resolve("book.pdf"), 900)
+        val mine = write(run.resolve("book.pdf"), 200)
+
+        assertThatThrownBy { spool.check(run, 10_000, listOf(mine)) }
+            .isInstanceOfSatisfying(SpoolFull::class.java) { assertThat(it.alone).isFalse() }
     }
 
     @Test

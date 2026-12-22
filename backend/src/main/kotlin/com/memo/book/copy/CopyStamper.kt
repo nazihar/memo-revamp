@@ -1,13 +1,13 @@
 package com.memo.book.copy
 
 import com.memo.book.compile.Deadline
+import com.memo.book.compile.Scratch
 import com.memo.book.compile.printable
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.cos.COSArray
 import org.apache.pdfbox.cos.COSName
 import org.apache.pdfbox.cos.COSStream
 import org.apache.pdfbox.cos.COSString
-import org.apache.pdfbox.io.IOUtils
 import org.apache.pdfbox.pdfwriter.compress.CompressParameters
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDDocumentInformation
@@ -19,6 +19,8 @@ import org.apache.pdfbox.pdmodel.font.PDType0Font
 import org.apache.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState
 import org.apache.pdfbox.pdmodel.interactive.annotation.PDAppearanceStream
 import org.apache.pdfbox.util.Matrix
+import java.io.InputStream
+import java.io.OutputStream
 import java.nio.file.Files
 import java.nio.file.Path
 import java.security.MessageDigest
@@ -56,11 +58,11 @@ class CopyStamper(
         marks: CopyMarks,
         changes: CopyChanges = CopyChanges.NONE,
     ): StampedCopy =
-        Loader.loadPDF(book.toFile(), IOUtils.createTempFileOnlyStreamCache()).use { doc ->
+        Loader.loadPDF(book.toFile(), Scratch.beside(out)).use { doc ->
             val deadline = Deadline(limit, ticker)
             val pen = MarkPen(doc, marks, changes)
             doc.pages.forEachIndexed { index, page ->
-                merge(doc, page) { cs -> pen.draw(cs, page, index + 1) }
+                merge(doc, page, deadline) { cs -> pen.draw(cs, page, index + 1) }
                 deadline.check()
             }
             doc.documentInformation = PDDocumentInformation().apply { title = marks.label }
@@ -74,14 +76,16 @@ class CopyStamper(
     private fun merge(
         doc: PDDocument,
         page: PDPage,
+        deadline: Deadline,
         marks: (PDPageContentStream) -> Unit,
     ) {
+        val pageDeadline = Deadline(PAGE_TIME, ticker)
         val resources = page.resources ?: PDResources().also { page.resources = it }
         val merged = PDStream(doc)
         val out = merged.createOutputStream(COSName.FLATE_DECODE)
         out.write(OPEN)
         page.contentStreams.forEach { stream ->
-            stream.createInputStream().use { it.transferTo(out) }
+            stream.createInputStream().use { copy(it, out, deadline, pageDeadline) }
             out.write(NEWLINE)
         }
         out.write(CLOSE)
@@ -91,6 +95,23 @@ class CopyStamper(
         page.setContents(merged)
     }
 
+    /** Copies one content stream, looking at the copy's and the page's time at every chunk (a stream that never ends). */
+    private fun copy(
+        input: InputStream,
+        out: OutputStream,
+        deadline: Deadline,
+        page: Deadline,
+    ) {
+        val chunk = ByteArray(CHUNK)
+        while (true) {
+            val read = input.read(chunk)
+            if (read < 0) return
+            out.write(chunk, 0, read)
+            deadline.check()
+            page.check()
+        }
+    }
+
     companion object {
         /** A copy's time limit (design §3.2, `TIME_LIMIT`). */
         val DEFAULT_TIME: Duration = Duration.ofMinutes(5)
@@ -98,6 +119,11 @@ class CopyStamper(
         private val OPEN = "q\n".toByteArray(Charsets.US_ASCII)
         private val CLOSE = "Q\n".toByteArray(Charsets.US_ASCII)
         private const val NEWLINE = '\n'.code
+
+        /** The most one page's content may take to copy (PR #409 security review M5). */
+        val PAGE_TIME: Duration = Duration.ofSeconds(10)
+
+        private const val CHUNK = 64 * 1024
     }
 }
 

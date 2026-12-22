@@ -5,6 +5,7 @@ import com.memo.jooq.tables.references.BOOK_ANNOTATION
 import com.memo.jooq.tables.references.BOOK_ANNOTATION_LOG
 import com.memo.jooq.tables.references.BOOK_ANNOTATION_OP
 import com.memo.jooq.tables.references.BOOK_MEETING
+import org.jooq.Condition
 import org.jooq.JSONB
 import org.jooq.impl.DSL
 import org.springframework.stereotype.Repository
@@ -12,10 +13,11 @@ import java.time.Instant
 import java.time.ZoneOffset
 import java.util.UUID
 
-/** An author's log on a meeting: their feed position and their live annotations' count. */
+/** An author's log on a meeting: their feed position, their live annotations' count and their stored payloads' bytes. */
 data class LogRow(
     val opSeq: Long,
     val annotations: Int,
+    val payloadBytes: Long = 0,
 )
 
 /** An operation to insert (design §1.4). [payload] is null for a DELETE and for any operation on a deleted annotation. */
@@ -79,11 +81,11 @@ class AnnotationLogStore(
     ): LogRow? =
         tenantDsl
             .current()
-            .select(BOOK_ANNOTATION_LOG.OP_SEQ, BOOK_ANNOTATION_LOG.ANNOTATIONS)
+            .select(BOOK_ANNOTATION_LOG.OP_SEQ, BOOK_ANNOTATION_LOG.ANNOTATIONS, BOOK_ANNOTATION_LOG.PAYLOAD_BYTES)
             .from(BOOK_ANNOTATION_LOG)
             .where(BOOK_ANNOTATION_LOG.MEETING_ID.eq(meetingId), BOOK_ANNOTATION_LOG.USER_ID.eq(userId))
             .forUpdate()
-            .fetchOne { LogRow(it.value1()!!, it.value2()!!) }
+            .fetchOne { LogRow(it.value1()!!, it.value2()!!, it.value3()!!) }
 
     /** Writes [userId]'s log on [meetingId] after a batch. */
     fun save(
@@ -96,6 +98,7 @@ class AnnotationLogStore(
             .update(BOOK_ANNOTATION_LOG)
             .set(BOOK_ANNOTATION_LOG.OP_SEQ, log.opSeq)
             .set(BOOK_ANNOTATION_LOG.ANNOTATIONS, log.annotations)
+            .set(BOOK_ANNOTATION_LOG.PAYLOAD_BYTES, log.payloadBytes)
             .where(BOOK_ANNOTATION_LOG.MEETING_ID.eq(meetingId), BOOK_ANNOTATION_LOG.USER_ID.eq(userId))
             .execute()
     }
@@ -178,16 +181,39 @@ class AnnotationLogStore(
             ).execute()
     }
 
-    /** Clears the payloads of the operations of [annotationIds], deleted now (lead's Q2): ids, clocks and order stay. */
-    fun clear(annotationIds: Collection<UUID>) {
-        if (annotationIds.isEmpty()) return
+    /** The bytes of the payloads of the operations [opIds] as stored (as PostgreSQL prints the jsonb): the quota's measure. */
+    fun payloadBytes(opIds: Collection<UUID>): Long = bytes(BOOK_ANNOTATION_OP.ID.`in`(opIds), opIds.isEmpty())
+
+    /**
+     * Clears the payloads of the operations of [annotationIds], deleted now (lead's Q2): ids, clocks and order stay. The bytes
+     * cleared, given back to the author's quota.
+     */
+    fun clear(annotationIds: Collection<UUID>): Long {
+        if (annotationIds.isEmpty()) return 0
+        val cleared = bytes(BOOK_ANNOTATION_OP.ANNOTATION_ID.`in`(annotationIds), false)
         tenantDsl
             .current()
             .update(BOOK_ANNOTATION_OP)
             .setNull(BOOK_ANNOTATION_OP.PAYLOAD)
             .where(BOOK_ANNOTATION_OP.ANNOTATION_ID.`in`(annotationIds), BOOK_ANNOTATION_OP.PAYLOAD.isNotNull)
             .execute()
+        return cleared
     }
+
+    private fun bytes(
+        condition: Condition,
+        none: Boolean,
+    ): Long =
+        if (none) {
+            0L
+        } else {
+            tenantDsl
+                .current()
+                .select(DSL.sum(DSL.field("octet_length({0}::text)", Long::class.java, BOOK_ANNOTATION_OP.PAYLOAD)))
+                .from(BOOK_ANNOTATION_OP)
+                .where(condition, BOOK_ANNOTATION_OP.PAYLOAD.isNotNull)
+                .fetchOne { it.value1()?.toLong() } ?: 0L
+        }
 
     /** [userId]'s operations on [meetingId] after position [after], at most [limit], in order (the keyset of the feed). */
     fun feed(

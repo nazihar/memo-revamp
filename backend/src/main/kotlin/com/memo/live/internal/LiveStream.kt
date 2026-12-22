@@ -62,6 +62,19 @@ internal class LiveStream(
 
     @Volatile private var abandoned = false
 
+    /**
+     * Whether the write under way started more than [timeoutNanos] before [now]. [writingSince] is read once: a write that
+     * ended between two reads (0 the second time) read as blocked since the clock's origin, and the watchdog ended a
+     * healthy stream with no `bye` (E10 C25, `LiveStreamIT` on CI).
+     */
+    fun blocked(
+        now: Long,
+        timeoutNanos: Long,
+    ): Boolean {
+        val since = writingSince
+        return since != 0L && now - since > timeoutNanos
+    }
+
     init {
         sink.onGone { abandon() }
     }

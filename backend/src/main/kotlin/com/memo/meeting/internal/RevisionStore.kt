@@ -16,12 +16,16 @@ import org.jooq.Condition
 import org.jooq.Field
 import org.jooq.JSONB
 import org.jooq.impl.DSL
+import org.jooq.impl.SQLDataType
 import org.springframework.stereotype.Repository
 import tools.jackson.core.type.TypeReference
 import tools.jackson.databind.json.JsonMapper
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.UUID
+
+/** A revision item's changes that change its papers (`meeting_revision_item.changes`). */
+private val PAPER_CHANGES = listOf("ADDED", "PAPER_ADDED", "PAPER_REPLACED", "PAPER_REMOVED")
 
 /** A published revision's head (design E03 §1.3): who published it when, its note and whether the audience was told. */
 data class RevisionHead(
@@ -269,6 +273,31 @@ class RevisionStore(
             .on(MEETING_REVISION.TENANT_ID.eq(MEETING_REVISION_ITEM.TENANT_ID), MEETING_REVISION.ID.eq(MEETING_REVISION_ITEM.REVISION_ID))
             .where(MEETING_REVISION.MEETING_ID.eq(meetingId), MEETING_REVISION_ITEM.REMOVED.isFalse)
             .groupBy(MEETING_REVISION_ITEM.ITEM_ID)
+            .fetch()
+            .associate { checkNotNull(it.value1()) to checkNotNull(it.value2()) }
+    }
+
+    /**
+     * For each matter of review room [meetingId], the number of the revision in which its papers last changed (a paper
+     * added, replaced or removed), or else the first revision it was published in: a sign-off on an earlier revision was
+     * given on other papers (Phase 5 E09 web review S5). One statement over the room's published revisions.
+     */
+    fun papersChangedIn(meetingId: UUID): Map<UUID, Int> {
+        val ri = MEETING_REVISION_ITEM
+        val r = MEETING_REVISION
+        val changed =
+            DSL.max(r.NUMBER).filterWhere(
+                DSL.condition("{0} && {1}::text[]", ri.CHANGES, DSL.inline(PAPER_CHANGES.toTypedArray(), SQLDataType.CLOB.array())),
+            )
+        val first = DSL.min(r.NUMBER)
+        return tenantDsl
+            .current()
+            .select(ri.ITEM_ID, DSL.coalesce(changed, first))
+            .from(ri)
+            .join(r)
+            .on(r.TENANT_ID.eq(ri.TENANT_ID), r.ID.eq(ri.REVISION_ID))
+            .where(r.MEETING_ID.eq(meetingId))
+            .groupBy(ri.ITEM_ID)
             .fetch()
             .associate { checkNotNull(it.value1()) to checkNotNull(it.value2()) }
     }

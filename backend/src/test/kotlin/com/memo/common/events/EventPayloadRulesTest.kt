@@ -2,6 +2,8 @@ package com.memo.common.events
 
 import com.memo.common.jobs.TenantScopedPayload
 import com.tngtech.archunit.core.domain.JavaClasses
+import com.tngtech.archunit.core.domain.JavaField
+import com.tngtech.archunit.core.domain.JavaParameterizedType
 import com.tngtech.archunit.core.importer.ClassFileImporter
 import com.tngtech.archunit.core.importer.ImportOption
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods
@@ -24,6 +26,18 @@ class EventPayloadRulesTest {
 
     private val idTypes = setOf(UUID::class.java.name, Instant::class.java.name, "long", "int", "boolean")
 
+    /** A list or set of ids is ids too (e.g. the people added to a review room); a list of anything else is not. */
+    private val collectionTypes = setOf(List::class.java.name, Set::class.java.name, Collection::class.java.name)
+
+    private fun isIdCollection(field: JavaField): Boolean {
+        val type = field.type as? JavaParameterizedType ?: return false
+        return field.rawType.name in collectionTypes &&
+            type.actualTypeArguments
+                .singleOrNull()
+                ?.toErasure()
+                ?.name in idTypes
+    }
+
     /** Strings are allowed only for identifiers, keys and codes, never free text. */
     private val idLikeName = Regex(".*(Id|Key|Code|Type|Name)$")
 
@@ -44,6 +58,7 @@ class EventPayloadRulesTest {
                         val type = f.rawType
                         type.name in idTypes ||
                             type.isEnum ||
+                            isIdCollection(f) ||
                             (type.name == String::class.java.name && idLikeName.matches(f.name))
                     }.map { "${c.simpleName}.${it.name}: ${it.rawType.simpleName}" }
             }

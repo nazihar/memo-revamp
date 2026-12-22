@@ -6,6 +6,7 @@ import com.memo.forum.ForumRole
 import com.memo.meeting.internal.MeetingAccess
 import com.memo.meeting.internal.MeetingGuard
 import com.memo.meeting.internal.MeetingStore
+import com.memo.meeting.internal.RevisionStore
 import com.memo.meeting.internal.RoomInviteeStore
 import com.memo.meeting.internal.RoomStore
 import com.memo.meeting.internal.actorOrNull
@@ -32,6 +33,7 @@ data class RoomInvitee(
 class ReviewRooms(
     private val store: MeetingStore,
     private val rooms: RoomStore,
+    private val revisions: RevisionStore,
     private val invitees: RoomInviteeStore,
     private val directory: ForumDirectory,
     private val guard: MeetingGuard,
@@ -107,7 +109,7 @@ class ReviewRooms(
         }
 
     /** For each matter of room [meetingId], the revision in which its papers last changed (or it was first published). */
-    fun papersChangedIn(meetingId: UUID): Map<UUID, Int> = rooms.papersChangedIn(meetingId)
+    fun papersChangedIn(meetingId: UUID): Map<UUID, Int> = revisions.papersChangedIn(meetingId)
 
     /** Open rooms closing by [until], soonest first (the deadline reminders): at most [limit]. */
     fun openClosingBy(

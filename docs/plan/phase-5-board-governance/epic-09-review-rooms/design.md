@@ -104,7 +104,7 @@ erDiagram
 - **Events:** `RoomSignedOff(tenantId, meetingId, itemId, userId, signOffId)` in the sign-off transaction; `RoomNotices` listens. The tracker is re-read on E07's `changed` message for the meeting when the live channel is on master, else every 60 s.
 
 ## 3. API
-Problem Details; 404 for a room the caller does not see; `Cache-Control: no-store`; `If-Match` on lifecycle changes; `Idempotency-Key` on every POST below. Contract regenerated in T2–T5 only.
+Problem Details; 404 for a room the caller does not see; `Cache-Control: no-store`; `If-Match` on lifecycle changes; `Idempotency-Key` on the sign-off. As built (review N13): open, extend and close rely on `If-Match`, "Remind now" on its once-an-hour rule under the meeting row's lock, and invitee add and remove on being repeatable (adding twice is a no-op, removing twice is 404); no other room POST takes an `Idempotency-Key`. Contract regenerated in T2–T5 only.
 
 | Endpoint | Who | Payload → answer | Budget |
 |---|---|---|---|
@@ -127,12 +127,14 @@ Problem Details; 404 for a room the caller does not see; `Cache-Control: no-stor
 |---|---|---|---|---|---|
 | Secretary in office | ✓ | ✓ | as officers (ADR-0075) | only if invited | ✓ (not matters they are recused from) |
 | Chair (vice-chair without one) | 403 | ✓ | as officers | only if invited | ✓ (same) |
-| `forums.manage` | ✓ | ✓ | as officers (clearance) | only if invited | ✓ (same) |
+| `forums.manage` (no seat) | ✓ | ✓, without `counts` or `reminded` | as officers (clearance) | only if invited | 403 `SECRETARIES_AND_CHAIR` |
 | Invitee, room open | 403 | ✓ | their own copy, by policy | ✓ per matter seen FULL | 404 |
 | Invitee recused from a matter | 403 | ✓ (recused line) | without that matter | 403 `NOT_ELIGIBLE` on it | 404 |
 | Invitee, room closed or withdrawn; removed invitee | 404 for changes | own sign-offs only (closed); 404 when removed | 404 | 409 / 404 | 404 |
 | Committee member not invited, `forum.read`, outsider | 404 | 404 | 404 | 404 | 404 |
 | Another tenant | 404 | 404 | 404 | 404 | 404 |
+
+Others' sign-offs (the tracker, the summary's `counts` and `reminded`, the committee list's `signedOff`) are for the committee's secretaries and its chair (the vice-chair when it has no chair) in office: the owner's decision of 2026-12-22, "sign-offs visible to the secretaries and chair only; each invitee sees their own". `forums.manage` alone still manages the room (`mayManage`, invitees, "Remind now") without reading anyone's sign-off.
 
 ### 3.2 Audit events (ids, counts, hashes)
 `room.created`, `room.invitees.changed` (added, removed ids), `room.opened` (closesAt, invitees, revision), `room.extended` (from, to), `room.closed` (by HAND or DEADLINE, counts per choice), `room.withdrawn` (reason SHA-256), `room.signoff` (item, choice, revision, comment SHA-256, supersedes, step-up time), `room.reminded` (kind, count). Opening the book is `book.copy.opened` as today.
@@ -192,4 +194,5 @@ Problem Details; 404 for a room the caller does not see; `Cache-Control: no-stor
   - *Copy notices.* `CopyNotices` tells a room's reader in the room's words (`MEETING_ROOM_PAPERS_CHANGED`, template `ROOM_PAPERS_CHANGED` in English and Arabic: committee, room number, closing time, link; never a title) and only when the lines or papers of their book changed since their previous copy: a person's first copy in a room tells nobody (the opening notice, or the notice of one invited while open, covers it), nor does a copy that only moved the closing time (the extension notice covers it). Each copy is still claimed once. `AgendaNotices` sends no "agenda published/changed" notice for a room (its later revisions reach readers through the copy notice).
   - *Sharing notes.* Unchanged code, decided: an invitee who is not an officer may name the room's officers only (`committeeReaders`: a room has no seated audience), so no invitee learns who else is invited (Q5's reasoning); officers may name every current reader. A closed room's invitees are no readers, so their notes and the notes shared with them stay hidden.
   - *Leak suites.* `com.memo.room` is in `PaperSurfaceRegistry.modules` and the ROOM surface (room page, tracker, sign-off, my rooms, the committee's rooms; "Remind now" an officers' endpoint with an officer probe) is probed on a planted room (`RoomPlanter`) in `PaperLeakIT` (people not invited, not named, not cleared; a hidden matter, a confidential one, a comment and the room's title as canaries) and `RecusalLeakIT` (the four viewers recused from a canary matter; the room page, tracker, sign-off, lists, "Remind now", agenda, paper and their book of the room). The sign-off endpoint has recusal columns (404 on the suite's planted meeting, which is not a room).
+- **Review fixes (2026-12-22, `log/review-rooms.md`).** A room is open while SCHEDULED and before its closing time (`Rooms.open`), and every reader, the sign-off, "Remind now" and extend use that rule. Closing times are cut to the whole minute. Others' sign-offs are for the secretaries and the chair (§3.1). The declarations register leaves rooms out for anyone who is not an officer of the room's committee. Room notices go only to people cleared for the room, and a secretary is told of a sign-off, or given closing counts, only for the matters they see in full and are not recused from. "Remind now", invitee changes and the close lock the room's row; the close locks the placed submissions first. The sweep closes each room under its own savepoint. The tracker and the invitees list show one row per person. A person invited to an open room is asked to declare. The tray respects the 20-matter cap. The committee list is chosen in SQL. Upgrade: do not create a review room until every node runs this release, because an older node cannot read the REVIEW kind (review N12).
 - **Left for later.** Committee list has no cursor (newest 200). Invitee add/remove takes no `Idempotency-Key` (adding twice is a no-op; removing twice is 404). The close audit has no per-choice counts (the closing notice has them). The web notice texts for `MEETING_ROOM_*` (T7).

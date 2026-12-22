@@ -6,7 +6,7 @@
 1. A secretary creates a room, adds matters and papers, invites people, opens, extends, closes or withdraws it.
 2. Invitees read the documents through their copies (E02–E04) while the room is open.
 3. An invitee signs off on a matter, with step-up.
-4. Officers read the tracker; secretaries are notified of each sign-off and at the close; invitees get opening, change and reminder notices.
+4. The committee's secretaries and chair read the tracker (not `forums.manage` alone, the owner's decision of 2026-12-22); secretaries are notified of each sign-off and at the close; invitees get opening, change and reminder notices.
 5. The close timer and the reminder job.
 
 ## Threats
@@ -16,7 +16,7 @@
 | T1 | A sign-off is altered or deleted after the fact, or two race to supersede one | 3 | Insert-only grants; a later sign-off supersedes, never edits; unique `supersedes_id` (409 `SIGNOFF_CONFLICT`); `room.signoff` in the hash-chained audit | V8, V16 |
 | T2 | A sign-off after close, or the deadline moved back to admit one | 3, 1 | Accepted only while SCHEDULED, checked in the inserting transaction with the meeting row locked; extend only to a later time; close is a guarded update | V2 |
 | R1 | An invitee denies a sign-off or a comment | 3 | Audit with the comment's SHA-256, revision and step-up time; the row keeps the text | V16 |
-| I1 | **An uninvited committee member, `forum.read` holder or outsider learns of a room** (lists, counts, notices, search, calendar) | 1, 4 | INVITEE is the only audience; 404 everywhere; rooms out of meeting lists, calendars, analytics and the decision register (`sits`); no meeting content in search (ADR-0061); `RecusalLeakIT`/`PaperLeakIT` with a room fixture | V8 |
+| I1 | **An uninvited committee member, `forum.read` holder or outsider learns of a room** (lists, counts, notices, search, calendar) | 1, 4 | INVITEE is the only audience; 404 everywhere; rooms out of meeting lists, calendars, analytics and the decision register (`sits`), and out of the declarations register and its export for anyone who is not an officer of the room's committee (review B1); no meeting content in search (ADR-0061); `RecusalLeakIT`/`PaperLeakIT` with a room fixture | V8 |
 | I2 | **An invitee keeps reading after close or removal** | 2 | `open` is SCHEDULED only for a room; removal ends the audience row; `BookSources.readers` drops them, so copies are not served; the viewer's open book gets 404 on its next range (E03) | V8 |
 | I3 | A recused invitee reaches the matter through the room screens or the tracker | 2, 3, 4 | Eligibility and the room summary come from `PaperAccess` (ADR-0062 exclusions); the tracker leaves out matters the officer is recused from; canaries in a hidden title and a comment | V8 |
 | I4 | Comments reach other invitees, emails or logs | 4 | Comments only to their author and to officers not recused; emails carry label and times only; audit and logs carry hashes and ids; a log scrub test with a canary comment | V8, V14, V16 |

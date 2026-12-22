@@ -39,3 +39,10 @@
 - A secret ballot cannot be recounted after close; the counts are the server's (as in every portal researched).
 - I6 holds until the KEK is in an HSM (Phase 7).
 - The independent review (overview Q2) includes voting.
+
+## Reviewed at phase close (2026-12-22, E10 T5)
+- The threats and mitigations above hold as built, with the two reviews' changes (`log/review-407.md`, `log/review-voting2.md`).
+- **PR #407:** one lock order for every vote change and decision (CR1, CR7–CR9; `VoteLockOrderIT`); a secret ballot's body has a fixed shape (SR6; `SecretBallotIT`), so its size says nothing of the choice (I3, I4); a FEW_VOTERS warning for a secret motion with fewer than three seats (SR3); "Remind now" leaves out the secretary's recused items (SR4).
+- **Part two:** the recused chair does not preside over the item (S9; `PresenterRuleTest`, `PresenterIT`); only those who may vote now are told a vote opened (S5; `VotesIT`); the load overlay's JMX left the install folder, with a guard in the on-prem smoke (L1); `SessionSeeding` is under the seeding-facade rule (L2); the presenter's screen never shows a secret choice large (L3).
+- **I1–I4 of the part-two security review:** settled there; I1 accepted as the review says.
+- The residual risks above are unchanged. The independent review is carried (overview Q2 (b)); the voting area is in `docs/security/pen-test-scope.md` (Phase 5).

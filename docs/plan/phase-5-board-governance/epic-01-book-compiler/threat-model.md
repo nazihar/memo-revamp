@@ -49,3 +49,10 @@
   - PDFBox's scratch no longer goes to `java.io.tmpdir` outside the spool.
   - The runbook now requires, not recommends, a dedicated, encrypted filesystem for the spool.
 - **Layers (code review B-S5):** optional-content groups are kept as inert data (Type, Name, Intent), with their default OFF state, and merged into the book. A layer hidden in the paper stays hidden in the book and its copies.
+
+## Reviewed at phase close (2026-12-22, E10 T5)
+- The threats and mitigations above hold as built, with the PR #409 review's changes.
+- **Orphan versions (C13, E10 T3):** a book file stored just before a crash, whose row never became READY, was left in storage. `BookPurgeSweep` now deletes the objects of generated versions that no live row points to, per tenant, with the tenant's context. Rows and hashes stay. Test: `BookPurgeSweepIT`.
+- **I5 and L7:** the dedicated, encrypted filesystem for the spool is required by the runbook. Recorded as known and accepted in `docs/security/pen-test-scope.md` (Phase 5).
+- The residual risk (no rescan of stored papers) is unchanged.
+- The ASVS rows are unchanged; the purge sweep has a row of its own (V14).

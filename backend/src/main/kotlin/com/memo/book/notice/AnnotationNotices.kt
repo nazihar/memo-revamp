@@ -31,7 +31,7 @@ class AnnotationNotices(
 ) {
     @EventListener
     fun onShared(event: AnnotationShared) {
-        val people = recipients.recipients(event.recipientIds)
+        val people = recipients.recipients(setOf(event.recipientId))
         if (people.isEmpty()) return
         val book = reads.of(event.meetingId).maxByOrNull { it.builtForRevision } ?: return
         val cover = reads.plan(book.id).cover

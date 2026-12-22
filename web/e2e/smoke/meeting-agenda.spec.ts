@@ -80,11 +80,17 @@ test.describe('as the company secretary', () => {
     // DataTable's phone mode, redesign E02 T5), and the page does not scroll sideways (WCAG 1.4.10).
     await expect(page).toHaveURL(/[?&]tab=meetings\b/)
     await page.setViewportSize({ width: 320, height: 800 })
-    await expect(
-      page.getByRole('list', { name: 'Meetings of Management Credit Committee' }).getByRole('listitem').filter({
-        hasText: meetingTitle,
-      }),
-    ).toBeVisible()
+    // The list shows ten at a time, soonest first; on a stack where other specs scheduled MCC meetings (the board book
+    // specs schedule theirs in the coming weeks too), this one may be in a later batch: Show more until it is listed.
+    const scheduled = page
+      .getByRole('list', { name: 'Meetings of Management Credit Committee' })
+      .getByRole('listitem')
+      .filter({ hasText: meetingTitle })
+    await expect(async () => {
+      if (!(await scheduled.isVisible()))
+        await page.getByRole('button', { name: 'Show more' }).click({ timeout: 2_000 })
+      await expect(scheduled).toBeVisible({ timeout: 2_000 })
+    }).toPass({ timeout: 20_000 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
       0,
     )

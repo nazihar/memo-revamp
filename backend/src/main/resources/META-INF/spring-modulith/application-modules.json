@@ -682,6 +682,9 @@
       "target" : "actions",
       "types" : [ "USES_COMPONENT" ]
     }, {
+      "target" : "book",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
       "target" : "common",
       "types" : [ "USES_COMPONENT" ]
     }, {

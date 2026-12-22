@@ -20,7 +20,7 @@ object BookDiff {
         val before = from.sections.flatMap { it.lines }.associateBy { it.itemId }
         val after = to.sections.flatMap { it.lines }
         val items = after.mapNotNull { line -> changed(before[line.itemId], line) }
-        val kept = after.mapTo(HashSet()) { it.itemId }
+        val kept = after.map { it.itemId }.toSet()
         return BookChange(items, before.keys.count { it !in kept }, details(from.cover, to.cover))
     }
 
@@ -68,7 +68,7 @@ object BookDiff {
                 was.fileVersionId != paper.fileVersionId -> flags += ChangeFlag.PAPER_REPLACED
             }
         }
-        val kept = new.papers.mapTo(HashSet()) { it.paperId }
+        val kept = new.papers.map { it.paperId }.toSet()
         val removed = before.keys.count { it !in kept }
         if (removed > 0) flags += ChangeFlag.PAPER_REMOVED
         return removed

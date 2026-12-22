@@ -73,12 +73,8 @@ class AnnotationShares(
                     ),
             )
         }
-        val told = told(author, changes)
-        if (told.isNotEmpty()) {
-            events.publishEvent(
-                AnnotationShared(TenantContext.current().value, author.meetingId, author.userId, changes.map { it.id }, told),
-            )
-        }
+        val tenantId = TenantContext.current().value
+        told(author, changes).forEach { events.publishEvent(AnnotationShared(tenantId, author.meetingId, author.userId, it)) }
     }
 
     /**

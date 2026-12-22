@@ -91,7 +91,7 @@ class SessionStore(
         principal: SessionPrincipal,
     ) {
         val session = requireNotNull(request.getSession(false)) { "no session to upgrade" }
-        request.changeSessionId()
+        SessionRotation.rotate(request)
         write(session, principal)
     }
 
@@ -244,6 +244,8 @@ class SessionConfig {
         SessionRepositoryCustomizer {
             it.setSessionIdGenerator(RandomSessionIds())
             it.setConversionService(StringOnlySessionAttributes.conversionService())
+            // A request still on the old id cannot move a stepped-up session back (SessionRotation).
+            it.setUpdateSessionQuery(SessionRotation.GUARDED_UPDATE)
         }
 
     /** Replaces Spring Session's own cron cleanup (disabled in application.yml) with a single-execution job (ADR-0018). */

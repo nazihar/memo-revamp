@@ -379,7 +379,8 @@ class AnnotationExportIT : AnnotationFixture() {
         // A preparation whose job died: FAILED after 15 minutes, a new start begins again, the old run does nothing.
         val stuck = exports(ofD3).last().id
         OwnerJdbc.connect { c ->
-            c.prepareStatement("select set_config('app.tenant_id', ?, false)").use {
+            c.autoCommit = false
+            c.prepareStatement("select set_config('app.tenant_id', ?, true)").use {
                 it.setString(1, tenant.id.value.toString())
                 it.execute()
             }
@@ -387,6 +388,7 @@ class AnnotationExportIT : AnnotationFixture() {
                 it.setObject(1, ofD3.id)
                 assertThat(it.executeUpdate()).isEqualTo(2)
             }
+            c.commit()
         }
         assertThat(b.state(ofD3, d3)).isEqualTo("FAILED")
         assertThat(b.start(ofD3, d3).json()["state"].asString()).isEqualTo("PREPARING")

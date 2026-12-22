@@ -379,7 +379,8 @@ class AnnotationExportIT : AnnotationFixture() {
         // A preparation whose job died: FAILED after 15 minutes, a new start begins again, the old run does nothing.
         val stuck = exports(ofD3).last().id
         OwnerJdbc.connect { c ->
-            c.prepareStatement("select set_config('app.tenant_id', ?, false)").use {
+            c.autoCommit = false
+            c.prepareStatement("select set_config('app.tenant_id', ?, true)").use {
                 it.setString(1, tenant.id.value.toString())
                 it.execute()
             }
@@ -387,6 +388,7 @@ class AnnotationExportIT : AnnotationFixture() {
                 it.setObject(1, ofD3.id)
                 assertThat(it.executeUpdate()).isEqualTo(2)
             }
+            c.commit()
         }
         assertThat(b.state(ofD3, d3)).isEqualTo("FAILED")
         assertThat(b.start(ofD3, d3).json()["state"].asString()).isEqualTo("PREPARING")
@@ -424,8 +426,8 @@ class AnnotationExportIT : AnnotationFixture() {
         exportScheduler.jobs = true
         assertThat(b.start(ofD3, d3)).hasStatus(HttpStatus.ACCEPTED)
         val id = exports(ofD3).single().id
-        // Test contexts share the scheduler table, the database and storage: any of them may take the run. Since E03 T2 the
-        // policy is the pinned committee type version's, in the database, so whichever context runs it reads the same rule.
+        // Test contexts share the scheduler table: a context with its jobs off puts the run back for a later turn (it was
+        // taken by them and failed there 3 runs in 8 before PR #409's review), so the run is this context's.
         await().atMost(Duration.ofMinutes(2)).pollInterval(Duration.ofMillis(200)).until { exports(ofD3).single().state != "PREPARING" }
         assertThat(exports(ofD3).single().state).isEqualTo("READY")
         val purges =

@@ -150,6 +150,16 @@ describe('Votes waiting for you (Phase 5 E05 T9, board B4)', () => {
     await expectNoA11yViolations(container)
   })
 
+  it('says a deadline that has passed is closing now, not in an hour', async () => {
+    vi.setSystemTime(new Date('2026-11-26T11:00:30Z'))
+    votesWaiting({ items: waiting.items.slice(1) })
+    renderRoute('/')
+    const region = await card()
+    expect(
+      await within(region).findByText(/2 motions · closes Thu, Nov 26, 05:00 PM \(closing now\)/),
+    ).toBeInTheDocument()
+  })
+
   it('is on Meetings too', async () => {
     votesWaiting({ items: waiting.items.slice(1) })
     renderRoute('/me/meetings')

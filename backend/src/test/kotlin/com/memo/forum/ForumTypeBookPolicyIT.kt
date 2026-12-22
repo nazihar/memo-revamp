@@ -83,7 +83,7 @@ class ForumTypeBookPolicyIT : MemoIntegrationTest() {
     }
 
     @Test
-    fun `the checks name their field at save, the sign-out after inactivity included`() {
+    fun `the checks name their field at save, the sign-out after inactivity included, and a new type starts within it`() {
         val id = type("CHK")
         val draft = asUser(admin) { lifecycle.get(id, 1) }
 
@@ -95,6 +95,9 @@ class ForumTypeBookPolicyIT : MemoIntegrationTest() {
         assertThat(save(BookPolicy(idleMinutes = 45))).isEqualTo("book/idleMinutes:ABOVE_SESSION_IDLE")
         asUser(admin) { settings.put(SecurityLimit.IDLE_MINUTES.key, "10") }
         assertThat(save(BookPolicy(idleMinutes = 15))).isEqualTo("book/idleMinutes:ABOVE_SESSION_IDLE")
+        // A type created now starts within it: the preset's 15 minutes become the organisation's 10 (PR #409 review N1).
+        assertThat(asUser(admin) { types.create("SHT", "Short committee", ForumTypePreset.BOARD_COMMITTEE) }.open!!.settings.book)
+            .isEqualTo(BookPolicy(MemberBookUse.PRINT, 10))
         val fine = BookPolicy(MemberBookUse.PRINT_AND_DOWNLOAD, 10)
         assertThat(asUser(admin) { lifecycle.replace(id, 1, draft.revision, draft.settings.copy(book = fine)) }.settings.book)
             .isEqualTo(fine)
@@ -207,8 +210,8 @@ class ForumTypeBookPolicyIT : MemoIntegrationTest() {
             .describedAs("the next meeting created")
             .isEqualTo(MyBookPolicyResponse(MemberBookUse.READ_ONLY, 5))
         assertThat(asUser(admin) { books.of(UUID.randomUUID()) })
-            .describedAs("no such meeting")
-            .isEqualTo(MyBookPolicyResponse(MemberBookUse.PRINT, 15))
+            .describedAs("no such meeting: read only (fails closed, PR #409 security review L5)")
+            .isEqualTo(MyBookPolicyResponse(MemberBookUse.READ_ONLY, 15))
     }
 
     @Test

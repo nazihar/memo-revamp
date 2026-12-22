@@ -80,6 +80,37 @@ class LiveQuorum(
         return QuorumAt(at, itemId, rule, roster, seats, recused, steppedOut, result, notVoting)
     }
 
+    /**
+     * [meeting]'s quorum now for each of [itemIds], as [evaluate] answers each, from one read of the rule, the roster and
+     * the register, with [recused] and [notVoting] the meeting's maps ([Recusals.ofMeeting], [Recusals.notVotingOfMeeting]):
+     * the electorates of several open votes in a fixed number of statements (review S7).
+     */
+    fun evaluateItems(
+        meeting: MeetingRow,
+        itemIds: Collection<UUID>,
+        recused: Map<UUID, Set<UUID>>,
+        notVoting: Map<UUID, Set<UUID>>,
+    ): Map<UUID, QuorumAt> {
+        val rule = rule(meeting)
+        val roster = directory.membersOn(meeting.forumId, meeting.date)
+        val standIns =
+            store
+                .rows(meeting.id)
+                .filter { it.capacity == AttendanceCapacity.ALTERNATE }
+                .mapNotNull { row -> row.forMemberId?.let { it to row.userId } }
+                .toMap()
+        val present = presentAt(store.events(meeting.id), null)
+        val counted = PresenceBuilder.seats(roster)
+        return itemIds.associateWith { itemId ->
+            val out = recused[itemId].orEmpty()
+            val staying = notVoting[itemId].orEmpty()
+            val steppedOut = present.filterValues { it.steppedOutOf == itemId }.keys
+            val seats = PresenceBuilder.build(roster, standIns, present, itemId, out, staying)
+            val result = Quorum.evaluate(rule, counted, PresenceBuilder.attendance(seats))
+            QuorumAt(null, itemId, rule, roster, seats, out, steppedOut, result, staying)
+        }
+    }
+
     /** The pinned type version's quorum rule (ADR-0060); the defaults when the version cannot be read. */
     fun rule(meeting: MeetingRow): QuorumRule =
         directory

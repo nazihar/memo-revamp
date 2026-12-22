@@ -1,12 +1,12 @@
 package com.memo.book.compile
 
 import org.apache.pdfbox.Loader
+import org.apache.pdfbox.contentstream.operator.Operator
 import org.apache.pdfbox.cos.COSArray
 import org.apache.pdfbox.cos.COSBase
 import org.apache.pdfbox.cos.COSDictionary
 import org.apache.pdfbox.cos.COSName
 import org.apache.pdfbox.cos.COSStream
-import org.apache.pdfbox.io.IOUtils
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
 import org.apache.pdfbox.text.PDFTextStripper
@@ -17,6 +17,7 @@ import java.io.OutputStream
 import java.io.StringWriter
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.Duration
 import java.util.IdentityHashMap
 import java.util.UUID
 
@@ -36,6 +37,12 @@ object BookText {
 
     private const val PROGRESS_STEP = 100
 
+    /** The most one page's text may take to read (PR #409 security review M5). */
+    val PAGE_TIME: Duration = Duration.ofSeconds(10)
+
+    /** How often a page's read looks at its time: every this many operators. */
+    private const val CHECK_EVERY = 1_024L
+
     private val JSON: JsonMapper = JsonMapper.builder().build()
 
     /** Writes the lines to [out], taking papers' pages from [papers] where it has them; returns the pages written. */
@@ -46,7 +53,7 @@ object BookText {
         progress: (Int) -> Unit = {},
         papers: PaperTexts = PaperTexts.NONE,
     ): Int =
-        Loader.loadPDF(book.toFile(), IOUtils.createTempFileOnlyStreamCache()).use { doc ->
+        Loader.loadPDF(book.toFile(), Scratch.beside(book)).use { doc ->
             val stripper = BookStripper(out, deadline, progress, papers)
             stripper.writeText(doc, StringWriter())
             out.flush()
@@ -62,7 +69,7 @@ object BookText {
         out: OutputStream,
         deadline: Deadline,
     ): Int =
-        Loader.loadPDF(paper.toFile(), IOUtils.createTempFileOnlyStreamCache()).use { doc ->
+        Loader.loadPDF(paper.toFile(), Scratch.beside(paper)).use { doc ->
             val stripper = PaperStripper(doc, out, deadline)
             stripper.writeText(doc, StringWriter())
             stripper.finish()
@@ -70,20 +77,41 @@ object BookText {
             doc.numberOfPages
         }
 
-    /** The text a [PDFTextStripper] writes for one page, trimmed and cut. */
-    private abstract class OnePageStripper : PDFTextStripper() {
+    /**
+     * The text a [PDFTextStripper] writes for one page, trimmed and cut. The [deadline], and the page's own [PAGE_TIME],
+     * are checked every [CHECK_EVERY] operators while the page is read, so one page whose content never ends stops the
+     * read (PR #409 security review M5), not only the page after it.
+     */
+    private abstract class OnePageStripper(
+        private val deadline: Deadline,
+    ) : PDFTextStripper() {
         private val buffer = StringWriter()
+        private var page: Deadline? = null
+        private var operators = 0L
 
         protected fun strip(page: PDPage): String {
             buffer.buffer.setLength(0)
             val writer = output
             output = buffer
+            this.page = Deadline(PAGE_TIME)
             try {
                 super.processPage(page)
             } finally {
                 output = writer
+                this.page = null
             }
             return buffer.toString().trim().take(MAX_PAGE_CHARS)
+        }
+
+        override fun processOperator(
+            operator: Operator,
+            operands: List<COSBase>,
+        ) {
+            if (++operators % CHECK_EVERY == 0L) {
+                deadline.check()
+                page?.check()
+            }
+            super.processOperator(operator, operands)
         }
     }
 
@@ -92,7 +120,7 @@ object BookText {
         private val deadline: Deadline,
         private val progress: (Int) -> Unit,
         private val papers: PaperTexts,
-    ) : OnePageStripper() {
+    ) : OnePageStripper(deadline) {
         var written = 0
             private set
 
@@ -119,7 +147,7 @@ object BookText {
         doc: PDDocument,
         private val out: OutputStream,
         private val deadline: Deadline,
-    ) : OnePageStripper() {
+    ) : OnePageStripper(deadline) {
         private val index = IdentityHashMap<COSDictionary, Int>().apply { doc.pages.forEachIndexed { i, p -> put(p.cosObject, i) } }
         private val total = doc.numberOfPages
         private var next = 0

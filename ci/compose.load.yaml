@@ -1,5 +1,7 @@
-# The weekly load stage's second backend node (Phase 5 E07 T5): `MEMO_LOAD_NODES=2 ci/onprem-stack.sh up …` adds this file.
-# Never part of an installation: it publishes the nodes and their JMX ports on 127.0.0.1 for the load job only.
+# The weekly load stage's second backend node (Phase 5 E07 T5): `MEMO_LOAD_NODES=2 ci/onprem-stack.sh up …` adds this file
+# to deploy/compose/onprem/compose.yaml. Never part of an installation, so it lives in ci/, not in the install folder
+# (review L1): it opens JMX without authentication, which every container on the stack's networks could reach, and
+# `onprem-smoke.sh` refuses any file under deploy/ that does.
 #
 # - backend-2 is the same image and settings as backend, without the demo seed and the volume generator (the first node
 #   writes them; two seeders at once would race).
@@ -7,7 +9,8 @@
 #   sends requests round robin (and to the other node when one refuses the connection).
 # - Each node on its own port (18101, 18102), so the simulation knows which node a stream is on, and JMX without
 #   authentication on 18111 and 18112 (the same port inside, for RMI) with the actuator's `metrics` endpoint for the
-#   heap, the streams and the publisher. The management port's HTTP endpoints stay closed.
+#   heap, the streams and the publisher. JMX is the whole platform MBean server (diagnostic commands, heap dumps, the
+#   loggers), not only the metrics: acceptable on a throw-away CI runner with synthetic data only.
 # - A user may hold up to 100 streams per node: the simulation opens about 40 per volume user.
 services:
   backend:
@@ -25,6 +28,7 @@ services:
       - 127.0.0.1:18111:18111
 
   backend-2:
+    # Relative to the project directory, the first file's (deploy/compose/onprem), not to this file.
     extends: { file: compose.yaml, service: backend }
     depends_on:
       migrate: { condition: service_completed_successfully }

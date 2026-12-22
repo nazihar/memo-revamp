@@ -389,7 +389,8 @@ describe('a circulation for its secretaries (Phase 5 E05 T8, board B5)', () => {
       [],
     )
     const first = renderRoute('/meetings/m1')
-    expect(await screen.findByText(/Withdrawn on .*: “The borrower withdrew the request\.”/)).toBeInTheDocument()
+    // No date: the meeting carries no time for the withdrawal (its end time is the deadline, maybe in the future).
+    expect(await screen.findByText('Withdrawn: “The borrower withdrew the request.”')).toBeInTheDocument()
     expect(screen.getByText('Withdrawn')).toBeInTheDocument()
     first.unmount()
 

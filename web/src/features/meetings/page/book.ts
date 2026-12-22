@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { getBookChangesOptions, getBookStatusOptions } from '@/api/generated/@tanstack/react-query.gen'
-import { getBookAs } from '@/api/generated/sdk.gen'
+import { getBookAs, getBookContent } from '@/api/generated/sdk.gen'
 import type { BookStatusResponse, BookVersionResponse } from '@/api/generated/types.gen'
-import { isProblem } from '@/api/http'
+import { isProblem, PROBLEM, problemType } from '@/api/http'
 import type { Opening } from '@/components/doc-viewer/DocViewer'
 
 /**
@@ -73,6 +73,33 @@ export function bookUrl(meetingId: string, bookId: string, as?: string): string 
   return as ? `${base}?${new URLSearchParams({ as }).toString()}` : base
 }
 
+/**
+ * The officers' book without a reader's name (no watermark) asks for a fresh step-up on every read (PR #409 M4): a
+ * one-byte read the server does not audit as an open, made through [withStepUp] before the viewer opens it. False when
+ * the officer cancelled the step-up (the panel stays as it was); any other answer is the viewer's to say.
+ */
+export async function confirmBook(
+  withStepUp: <T>(call: () => Promise<T>) => Promise<T>,
+  meetingId: string,
+  bookId: string,
+  as?: string,
+): Promise<boolean> {
+  try {
+    await withStepUp(() =>
+      getBookContent({
+        path: { meetingId, bookId },
+        ...(as ? { query: { as } } : {}),
+        headers: { Range: 'bytes=0-0' },
+        parseAs: 'blob',
+        throwOnError: true,
+      }),
+    )
+    return true
+  } catch (error) {
+    return problemType(error) !== PROBLEM.stepUpRequired
+  }
+}
+
 /** A reader's copy of their book (E02): the book marked with their name, read in ranges by the viewer. */
 export function copyUrl(meetingId: string, copyId: string): string {
   return `/api/v1/meetings/${encodeURIComponent(meetingId)}/book/copies/${encodeURIComponent(copyId)}/content`
@@ -88,9 +115,16 @@ const MAKING_S = 5
  * Someone's book now, for the viewer: asked for each time (a late declaration changes it at once), then opened: their
  * copy once it is READY (E02 T4: what they read, their name on every page), else their book "as" them once READY;
  * while it is planned or compiled, "being compiled" and asked again; FAILED is said as such; a refusal (403
- * `RECUSED`, 404, 422 `NOT_IN_AUDIENCE`) is "not available". [opened] learns which of the two was opened.
+ * `RECUSED`, 404, 422 `NOT_IN_AUDIENCE`) is "not available". [opened] learns which of the two was opened. Their book
+ * (no watermark) opens only once [confirm] says so (the step-up, M4); when it does not, the answer never comes (the
+ * viewer is being closed).
  */
-export function openAs(meetingId: string, userId: string, opened?: (what: OpenedAs) => void): () => Promise<Opening> {
+export function openAs(
+  meetingId: string,
+  userId: string,
+  opened?: (what: OpenedAs) => void,
+  confirm?: (bookId: string) => Promise<boolean>,
+): () => Promise<Opening> {
   return async () => {
     try {
       const { data } = await getBookAs({ path: { meetingId, userId }, throwOnError: true })
@@ -99,6 +133,7 @@ export function openAs(meetingId: string, userId: string, opened?: (what: Opened
         return { state: 'ready', url: copyUrl(meetingId, data.copy.copyId) }
       }
       if (data.state === 'READY' && data.bookId) {
+        if (confirm && !(await confirm(data.bookId))) return await new Promise<Opening>(() => undefined)
         opened?.('book')
         return { state: 'ready', url: bookUrl(meetingId, data.bookId, userId) }
       }

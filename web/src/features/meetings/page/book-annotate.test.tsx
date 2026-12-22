@@ -438,6 +438,43 @@ describe('the keyboard’s way (board A5)', () => {
     expect(marker).toHaveStyle({ left: '86%', top: '8%' })
   }, 30_000)
 
+  it('an earlier version’s marks are read only: no Edit, Share or Delete, and the arrows do not move a note', async () => {
+    const ops: Ops = { batches: [] }
+    const earlierNote = {
+      id: '0190a000-0000-7000-8000-000000000009',
+      type: 'NOTE' as const,
+      page: 3,
+      colour: 'GREEN' as const,
+      body: { point: [5000, 3000] as [number, number], text: 'Was the valuation updated?' },
+    }
+    server.use(
+      ...handlers(
+        () => HttpResponse.json<AnnotationListResponse>({ mine: [earlierNote], shared: [], elsewhere: [] }),
+        ops,
+      ),
+    )
+    const user = userEvent.setup()
+    renderRoute('/meetings/m1?copy=c1&page=3')
+    const viewer = await viewerOf(1)
+    const marker = await within(viewer).findByRole(
+      'button',
+      { name: 'Your note on page 3: Was the valuation updated?' },
+      { timeout: 10_000 },
+    )
+    expect(within(viewer).queryByRole('group', { name: 'Mark the page' })).toBeNull()
+    await user.click(marker)
+    const card = await within(viewer).findByRole('dialog', { name: 'Your note · page 3' })
+    expect(card).toHaveTextContent('Was the valuation updated?')
+    for (const name of ['Edit', 'Share', 'Delete']) expect(within(card).queryByRole('button', { name })).toBeNull()
+
+    await user.keyboard('{Escape}')
+    marker.focus()
+    await user.keyboard('{ArrowDown}{ArrowLeft}')
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    expect(marker).toHaveStyle({ left: '50%', top: '30%' })
+    expect(all(ops)).toEqual([])
+  }, 30_000)
+
   it('Escape takes away a note being placed, closes a card, then puts the tool back to Read, then the panel', async () => {
     server.use(...handlers(MARKS))
     const { user, viewer } = await openAt('&page=12&panel=notes')

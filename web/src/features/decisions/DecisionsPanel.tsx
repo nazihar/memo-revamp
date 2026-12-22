@@ -20,7 +20,7 @@ import { LIVE_REFRESH_MS } from '@/features/meetings/attendance/words'
 import { ROOM_CARD, ROOM_HEADING } from '@/features/meetings/page/room'
 import { useLiveInterval } from '@/lib/live/live'
 import { cn } from '@/lib/utils'
-import { ACTIVE, itemVote, namesFrom, useMeetingVotes } from '@/features/voting/data'
+import { ACTIVE, itemVote, namesFrom, useFreshStatus, useMeetingVotes } from '@/features/voting/data'
 import { vm, vmv } from '@/features/voting/messages'
 import { VotePanel } from '@/features/voting/VotePanel'
 import type { MeetingVoteLine } from '@/api/generated/types.gen'
@@ -62,6 +62,7 @@ export function DecisionsPanel({ meeting: m }: { meeting: MeetingResponse }) {
   const decisions = useQuery(getMeetingDecisionsOptions(path))
   const liveInterval = useLiveInterval(LIVE_REFRESH_MS, m.id)
   const register = useQuery({ ...getMeetingAttendanceOptions(path), refetchInterval: live ? liveInterval : false })
+  useFreshStatus(m, register.data?.status)
   const minutes = useQuery({ ...getMinutesOptions(path), enabled: m.status !== 'IN_PROGRESS', retry: false })
   const ratifiable = useQuery({
     ...getDecisionsToBeRatifiedOptions({ path: { forumId: m.forumId } }),

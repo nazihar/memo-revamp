@@ -53,8 +53,23 @@ export function SearchPanel({
   onHighlight?: ((index: number) => void) | undefined
 }) {
   const intl = useIntl()
-  const ask = useMutation(searchBookCopyMutation())
+  // Nothing of an answer (it holds the book's words) is kept in the mutation cache.
+  const ask = useMutation({ ...searchBookCopyMutation(), gcTime: 0 })
   const asking = useRef(0)
+  // An answer that comes after the panel went (another copy, the book closed or idle) is dropped: the viewer keys the
+  // panel by its copy, so a late answer never lands on another copy's pages.
+  // A search left unanswered when the panel last closed is not waited for again.
+  const leftBusy = useRef(search.busy)
+  const searchTo = useRef(onSearch)
+  useEffect(() => {
+    searchTo.current = onSearch
+  })
+  useEffect(() => {
+    if (leftBusy.current) searchTo.current((was) => ({ ...was, busy: false }))
+    return () => {
+      asking.current += 1
+    }
+  }, [])
 
   // The field takes the focus as the panel opens (Search, F or Ctrl+F).
   useEffect(() => {

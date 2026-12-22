@@ -176,7 +176,11 @@ interface Calls {
   compiled: { key: string | null }[]
   as: string[]
   changes?: string[]
+  /** The one-byte reads of a book without a name made before the viewer opens it (M4): its address and Range. */
+  probes?: string[]
 }
+
+const STEP_UP = { type: 'urn:memo:problem:step-up-required', status: 401, stepUpWindowSeconds: 300 }
 
 function handlers(
   answers: BookStatusResponse[] | null,
@@ -185,6 +189,8 @@ function handlers(
     calls?: Calls
     compile?: () => Response
     changes?: BookChangesResponse
+    /** The officer's step-up: none yet asks for it on the book's read (M4). */
+    stepUp?: { done: boolean }
   } = {},
 ) {
   const calls = options.calls ?? { book: 0, compiled: [], as: [] }
@@ -250,6 +256,16 @@ function handlers(
       // N. Hossain's copy is made (E02); A. Director's is not yet.
       const copy = userId === 'u5' ? { copyId: 'c5', state: 'READY', code: '7F3KQ2QD' } : null
       return HttpResponse.json({ userId, bookId: 'b2', state: 'READY', copy, versions: [] })
+    }),
+    http.get(`${API}/meetings/m1/book/books/:bookId/content`, ({ request }) => {
+      const url = new URL(request.url)
+      calls.probes?.push(`${url.pathname}${url.search} ${request.headers.get('Range') ?? ''}`)
+      if (options.stepUp && !options.stepUp.done) return HttpResponse.json(STEP_UP, { status: 401 })
+      return new HttpResponse(new Uint8Array([37]), { status: 206, headers: { 'Content-Range': 'bytes 0-0/1000' } })
+    }),
+    http.post(`${API}/auth/step-up`, () => {
+      if (options.stepUp) options.stepUp.done = true
+      return new HttpResponse(null, { status: 204 })
     }),
     http.post(`${API}/meetings/m1/book/compile`, ({ request }) => {
       calls.compiled.push({ key: request.headers.get('Idempotency-Key') })
@@ -466,6 +482,61 @@ describe('the Board book panel (Phase 5 E01 T5)', () => {
     expect(await within(viewer).findByText('3 / 40')).toBeInTheDocument()
     expect(within(viewer).queryByRole('navigation', { name: 'Bookmarks' })).toBeNull()
   }, 20_000)
+
+  it('asks for the step-up before the book without a name opens; cancelled, the panel stays as it was', async () => {
+    media.phone = false
+    const user = userEvent.setup()
+    const calls: Calls = { book: 0, compiled: [], as: [], probes: [] }
+    const stepUp = { done: false }
+    server.use(...handlers([ready], { calls, stepUp }))
+    renderRoute('/meetings/m1')
+    const open = within(await panel()).getByRole('button', { name: 'Open the book' })
+
+    // Cancelled: no viewer, nothing said, the book's bytes never asked for.
+    await user.click(open)
+    let confirm = await screen.findByRole('dialog', { name: 'Confirm it is you' })
+    await user.click(within(confirm).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Confirm it is you' })).toBeNull()
+    })
+    expect(screen.queryByRole('dialog', { name: /Board book/ })).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(calls.probes).toEqual(['/api/v1/meetings/m1/book/books/b1/content bytes=0-0'])
+    expect(pdf.urls).toEqual([])
+
+    // Confirmed: the one-byte read again, then the viewer opens the book (not asked a second time as it opens).
+    await user.click(open)
+    confirm = await screen.findByRole('dialog', { name: 'Confirm it is you' })
+    await user.type(await within(confirm).findByLabelText('Code'), '123456')
+    await user.click(within(confirm).getByRole('button', { name: 'Confirm' }))
+    const viewer = await screen.findByRole('dialog', { name: 'Board book · BRC 3/2026 · not marked with a name' })
+    expect(await within(viewer).findByText('1 / 40')).toBeInTheDocument()
+    expect(pdf.urls).toEqual(['/api/v1/meetings/m1/book/books/b1/content'])
+    expect(calls.probes).toHaveLength(3)
+  }, 30_000)
+
+  it('asks for the step-up before someone’s book without a name opens as them', async () => {
+    const user = userEvent.setup()
+    const calls: Calls = { book: 0, compiled: [], as: [], probes: [] }
+    const stepUp = { done: false }
+    server.use(...handlers([ready], { calls, stepUp }))
+    renderRoute('/meetings/m1')
+    await user.click(within(await panel()).getByRole('button', { name: 'See someone’s book' }))
+    const dialog = await screen.findByRole('dialog', { name: 'See someone’s book' })
+    await user.click(within(dialog).getByRole('combobox', { name: /Person/ }))
+    await user.click(await screen.findByRole('option', { name: 'A. Director' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Open their book' }))
+    const confirm = await screen.findByRole('dialog', { name: 'Confirm it is you' })
+    await user.click(within(confirm).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Confirm it is you' })).toBeNull()
+    })
+    // The person picker stays, nothing opened.
+    expect(screen.getByRole('dialog', { name: 'See someone’s book' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: /^Board book/ })).toBeNull()
+    expect(calls.probes).toEqual(['/api/v1/meetings/m1/book/books/b2/content?as=u2 bytes=0-0'])
+    expect(pdf.urls).toEqual([])
+  }, 30_000)
 
   it('opens someone’s book as them, and says why it may not', async () => {
     const user = userEvent.setup()

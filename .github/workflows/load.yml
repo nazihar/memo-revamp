@@ -93,6 +93,8 @@ jobs:
           MEMO_DEMO_PASSWORD=$(grep '^MEMO_DEMO_PASSWORD=' build/onprem-stack/.env | cut -d= -f2-)
           # The volume's head holds a privileged permission and signs in with a TOTP code from this secret.
           MEMO_DEMO_TOTP_SECRET=$(grep '^MEMO_DEMO_TOTP_SECRET=' build/onprem-stack/.env | cut -d= -f2-)
+          echo "::add-mask::$MEMO_DEMO_PASSWORD"
+          echo "::add-mask::$MEMO_DEMO_TOTP_SECRET"
           export MEMO_DEMO_PASSWORD MEMO_DEMO_TOTP_SECRET
           domain=$(grep '^MEMO_TENANCY_BASE_DOMAIN=' build/onprem-stack/.env | cut -d= -f2-)
           ./gradlew :perf:gatlingRun --simulation com.memo.perf.SearchAndTeamLoadSimulation -DbaseUrl=http://127.0.0.1:18100 \
@@ -437,7 +439,7 @@ jobs:
           retention-days: 30
 
   live-load:
-    # Live updates (Phase 5 E07 T5, design E07 §7): two backend nodes behind the web proxy (compose.load.yaml), in two
+    # Live updates (Phase 5 E07 T5, design E07 §7): two backend nodes behind the web proxy (ci/compose.load.yaml), in two
     # runs of LiveSimulation. Steady: volume V2's people hold 3,900 streams through the proxy (1,950 a node, under the cap
     # of 2,000 with the meeting) while the demo MCC's meeting is followed by 65 streams (half on each node) and the
     # secretary moves the item once a second on node 1: commit to the event in another node's browser p95 1 s, the
@@ -490,6 +492,8 @@ jobs:
         run: |
           MEMO_DEMO_PASSWORD=$(grep '^MEMO_DEMO_PASSWORD=' build/onprem-stack/.env | cut -d= -f2-)
           MEMO_DEMO_TOTP_SECRET=$(grep '^MEMO_DEMO_TOTP_SECRET=' build/onprem-stack/.env | cut -d= -f2-)
+          echo "::add-mask::$MEMO_DEMO_PASSWORD"
+          echo "::add-mask::$MEMO_DEMO_TOTP_SECRET"
           export MEMO_DEMO_PASSWORD MEMO_DEMO_TOTP_SECRET
           domain=$(grep '^MEMO_TENANCY_BASE_DOMAIN=' build/onprem-stack/.env | cut -d= -f2-)
           common=(-DbaseUrl=http://127.0.0.1:18100 "-DnodeUrls=http://127.0.0.1:18101,http://127.0.0.1:18102"

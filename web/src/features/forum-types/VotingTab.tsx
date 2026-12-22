@@ -552,16 +552,19 @@ function TryIt({ voting }: { voting: Voting }) {
   }
   const key = JSON.stringify(body)
   useEffect(() => {
+    // An answer to an older sample that comes back after a newer one's is dropped: the result is the sample's on screen.
+    let current = true
     const timer = setTimeout(() => {
       previewVoting({ body, throwOnError: true })
         .then((r) => {
-          setResult(r.data)
+          if (current) setResult(r.data)
         })
         .catch(() => {
-          setResult('problem')
+          if (current) setResult('problem')
         })
     }, 300)
     return () => {
+      current = false
       clearTimeout(timer)
     }
     // The body string stands for the request, so an equal sample does not ask again.

@@ -11,13 +11,14 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { mmv } from '@/features/meetings/messages'
+import { useLiveInterval } from '@/lib/live/live'
 import { cn } from '@/lib/utils'
 import { CirculateDialog, RemindDialog, WithdrawDialog } from './CirculationDialogs'
 import { circulationName } from './circulation-words'
 import { cm, cmv } from './circulation-messages'
 import { useDecisionPolicy } from '@/features/decisions/shared'
 import { ROOM_HEADING } from '@/features/meetings/page/room'
-import { ACTIVE, itemVote, namesFrom, useCommitteeMembers, useMeetingVotes, VOTE_POLL_MS } from './data'
+import { ACTIVE, itemVote, namesFrom, useCommitteeMembers, useMeetingVotes, CIRCULATION_POLL_MS } from './data'
 import { CirculationItemOfficer } from './item-votes'
 import { um, umv } from './member-messages'
 import { ruleSentence } from './rule-words'
@@ -39,13 +40,14 @@ const STAGE_WORDS = { draft: cm.stateDraft, out: cm.stateOut, ended: cm.stateEnd
 /** The circulation's votes in full (each read once here; the items share the reads). */
 function useCirculationVotes(m: MeetingResponse): VoteResponse[] {
   const readable = m.status !== 'CANCELLED' && (m.status !== 'DRAFT' || m.canManage)
-  const lines = useMeetingVotes(m.id, readable, m.status === 'SCHEDULED')
+  const lines = useMeetingVotes(m.id, readable, m.status === 'SCHEDULED', CIRCULATION_POLL_MS)
+  const interval = useLiveInterval(CIRCULATION_POLL_MS, m.id)
   const ids = (lines.data?.votes ?? []).filter((l) => l.state !== 'CANCELLED').map((l) => l.id)
   const votes = useQueries({
     queries: ids.map((id) => ({
       ...getVoteOptions({ path: { voteId: id } }),
       retry: false,
-      refetchInterval: m.status === 'SCHEDULED' ? VOTE_POLL_MS : (false as const),
+      refetchInterval: m.status === 'SCHEDULED' ? interval : (false as const),
     })),
   })
   return votes.flatMap((q) => (q.data ? [q.data] : []))
@@ -204,8 +206,8 @@ export function CirculationTop({ meeting: m }: { meeting: MeetingResponse }) {
         <Callout tone="danger" icon={X}>
           <p className="font-semibold">
             {m.statusReason
-              ? intl.formatMessage(cmv.withdrawnOn, { when: when(m.endsAt), reason: m.statusReason })
-              : intl.formatMessage(cmv.withdrawnOnNoReason, { when: when(m.endsAt) })}
+              ? intl.formatMessage(cmv.withdrawnBecause, { reason: m.statusReason })
+              : intl.formatMessage(cm.withdrawnPlain)}
           </p>
           <p className="text-meta text-text-2">{intl.formatMessage(cm.withdrawnLine)}</p>
         </Callout>

@@ -43,13 +43,23 @@ function Editor({ initial, editable, errors }: { initial: Voting; editable: bool
   )
 }
 
-function setup({ editable = true, errors = {} }: { editable?: boolean; errors?: Record<string, string> } = {}) {
+function setup({
+  editable = true,
+  errors = {},
+  slowFor,
+}: {
+  editable?: boolean
+  errors?: Record<string, string>
+  /** The answer to a sample with this many For comes back late (after a newer sample's). */
+  slowFor?: number
+} = {}) {
   const asked: VotingPreviewRequest[] = []
   server.use(
     csrfHandler(),
     http.post(`${API}/forums/voting-preview`, async ({ request }) => {
       const body = (await request.json()) as VotingPreviewRequest
       asked.push(body)
+      if (body.tally.votesFor === slowFor) await new Promise((resolve) => setTimeout(resolve, 1_200))
       const cast = body.tally.votesFor + body.tally.votesAgainst
       return HttpResponse.json({
         outcome: body.tally.votesFor * 2 > cast ? 'CARRIED' : 'NOT_CARRIED',
@@ -86,6 +96,24 @@ describe('the committee type’s Voting tab (Phase 5 E05 T8, board B1)', () => {
     expect(await within(tryIt).findByText('Carried. 4 for; 4 of 6 votes cast needed.')).toBeInTheDocument()
     expect(asked[0]).toMatchObject({ eligible: 7, tally: { votesFor: 4, votesAgainst: 2, votesAbstain: 1 } })
     await expectNoA11yViolations(container)
+  }, 30_000)
+
+  it('shows the answer to the sample on screen, not a slower answer to an older one', async () => {
+    const user = userEvent.setup()
+    const { asked } = setup({ slowFor: 4 })
+    const tryIt = screen.getByRole('complementary', { name: 'Try it' })
+    // The first sample (4 for) is asked; its answer is late. Meanwhile the sample becomes 1 for.
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+    const forVotes = within(tryIt).getByRole('spinbutton', { name: 'For' })
+    await user.clear(forVotes)
+    await user.type(forVotes, '1')
+    expect(await within(tryIt).findByText(/^Not carried/)).toBeInTheDocument()
+    // The late answer to 4 for arrives and is dropped.
+    await new Promise((resolve) => setTimeout(resolve, 1_500))
+    expect(within(tryIt).queryByText(/^Carried/)).not.toBeInTheDocument()
+    expect(within(tryIt).getByText(/^Not carried/)).toBeInTheDocument()
   }, 30_000)
 
   it('changes the meeting rule, the tie and the circulations’ numbers, and the words follow', async () => {

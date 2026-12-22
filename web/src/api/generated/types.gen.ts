@@ -655,11 +655,13 @@ export type AnnotationFeedOpResponse = {
 };
 
 /**
- * The caller's operations on a meeting after a position, in order (6b's sync); next when there may be more
+ * The caller's operations on a meeting after a position, in order (6b's sync); next when there may be more. epoch is the meeting's view epoch now: a client keeps it and sends it back; resync is true when the epoch it sent is not the current one (a view changed: a declaration, a restriction, a paper), and it then loads the full list again and follows the feed from there, since operations it skipped while hidden are not sent again
  */
 export type AnnotationFeedResponse = {
+    epoch?: number;
     next?: number | null;
     ops?: Array<AnnotationFeedOpResponse>;
+    resync?: boolean;
 };
 
 /**
@@ -978,6 +980,8 @@ export type AttendanceResponse = {
     meetingId: string;
     mine?: AttendancePersonResponse | null;
     people?: Array<AttendancePersonResponse> | null;
+    presentingAs?: 'SECRETARY' | 'MANAGER' | 'CHAIR' | 'VICE_CHAIR';
+    presidingRecused: boolean;
     quorum?: LiveQuorumResponse | null;
     status: 'DRAFT' | 'SCHEDULED' | 'IN_PROGRESS' | 'HELD' | 'MINUTES_APPROVED' | 'CLOSED' | 'CANCELLED';
 };
@@ -7074,6 +7078,7 @@ export type VoteResultResponse = {
 export type VoteTieResponse = {
     base: number;
     chairId?: string | null;
+    chairRole?: 'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'MEMBER' | 'STANDING_INVITEE' | 'OBSERVER';
     needed: number;
     votesAbstain: number;
     votesAgainst: number;
@@ -13263,6 +13268,7 @@ export type GetBookAnnotationFeedData = {
     query?: {
         after?: number;
         limit?: number;
+        epoch?: number;
     };
     url: '/api/v1/meetings/{meetingId}/book/annotations/ops';
 };

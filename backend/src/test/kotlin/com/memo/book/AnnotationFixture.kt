@@ -93,7 +93,8 @@ abstract class AnnotationFixture : BookFixture() {
             person: Person,
             after: Long = 0,
             limit: Int = 500,
-        ): MvcTestResult = read("$base/annotations/ops?after=$after&limit=$limit", person.session)
+            epoch: Long? = null,
+        ): MvcTestResult = read("$base/annotations/ops?after=$after&limit=$limit" + epoch?.let { "&epoch=$it" }.orEmpty(), person.session)
 
         /** The first page of [itemId] in [copy], as its owner's items map has it. */
         fun firstPage(

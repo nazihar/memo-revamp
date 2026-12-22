@@ -4,13 +4,14 @@ import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
 import com.memo.common.context.ActorScope
 import com.memo.common.tenant.TenantContext
+import com.memo.common.tenant.TenantTransactions
 import com.memo.demo.DemoMeetingSeeder.Companion.BOARD_MEMBER
 import com.memo.demo.DemoMeetingSeeder.Companion.DIRECTOR
 import com.memo.demo.DemoMeetingSeeder.Companion.FOR_DECISION
 import com.memo.demo.DemoMeetingSeeder.Companion.SECRETARY
 import com.memo.demo.DemoMeetingSeeder.Companion.ZONE
 import com.memo.forum.SubmissionPurpose
-import com.memo.identity.SeedSessions
+import com.memo.identity.SessionSeeding
 import com.memo.meeting.AgendaSeeding
 import com.memo.meeting.AttendanceEventKind
 import com.memo.meeting.AttendanceMode
@@ -19,6 +20,7 @@ import com.memo.meeting.CirculationForm
 import com.memo.meeting.DeclarationIntent
 import com.memo.meeting.DeclarationSeeding
 import com.memo.meeting.MeetingSeeding
+import com.memo.meeting.MeetingStatus
 import com.memo.meeting.RulingOutcome
 import com.memo.meeting.SeedItem
 import com.memo.voting.SeedChoice
@@ -42,8 +44,13 @@ import java.util.UUID
  *  - the Board of Directors' three circulations out for votes, a week to the deadline: a circular resolution, a written
  *    consent and an approval, each with one ballot in (Demo Board Member's), the rest waiting.
  * Through the same services as the API, as the people who would act; each ballot with a fresh second factor, as a person
- * confirming a code ([SeedSessions]). Fills gaps by title. The demo has no second director (the plan's `director2@`):
- * Demo Director stays without voting here (E05 T10 log).
+ * confirming a code ([SessionSeeding]). The demo has no second director (the plan's `director2@`): Demo Director stays
+ * without voting here (E05 T10 log).
+ *
+ * Fills gaps (review S3, N9): the special meeting and each circulation are seeded in one transaction each, so a step that
+ * fails (a committee type left with a version open, so no secret ballot or written consent) leaves nothing behind and the
+ * next run seeds it whole; the special meeting is looked up by title, and a circulation is seeded again, a week from that
+ * run, whenever none with its title is out for votes (the last one's deadline passed).
  */
 @Component
 class DemoVotingSeeder(
@@ -53,6 +60,7 @@ class DemoVotingSeeder(
     private val attendance: AttendanceSeeding,
     private val votes: VotingSeeding,
     private val e05: DemoMeetingAttendanceSeeder,
+    private val transactions: TenantTransactions,
     private val clock: Clock,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
@@ -63,8 +71,27 @@ class DemoVotingSeeder(
         board: UUID,
     ) {
         val secretary = ids.getValue(SECRETARY)
-        if (asUser(secretary) { meetings.find(risk, SPECIAL_TITLE) } == null) special(ids, risk)
-        CIRCULATIONS.forEach { c -> if (asUser(secretary) { meetings.find(board, c.title) } == null) circulation(ids, board, c) }
+        if (asUser(secretary) { meetings.find(risk, SPECIAL_TITLE) } == null) whole("the special meeting") { special(ids, risk) }
+        CIRCULATIONS.forEach { c ->
+            val statuses = asUser(secretary) { meetings.statuses(board, c.title) }
+            if (MeetingStatus.SCHEDULED !in statuses) whole("the circulation \"${c.title}\"") { circulation(ids, board, c) }
+        }
+    }
+
+    /**
+     * [step] in one tenant transaction (each service call inside joins it): it is seeded whole or not at all, and the next
+     * run tries again. A failure is logged as an error and the other steps go on.
+     */
+    @Suppress("TooGenericExceptionCaught")
+    private fun whole(
+        what: String,
+        step: () -> Unit,
+    ) {
+        try {
+            transactions.inTenant(DemoTenant.ID, step)
+        } catch (e: RuntimeException) {
+            log.error("Demo voting: {} not seeded, nothing of it kept; the next run tries again", what, e)
+        }
     }
 
     /** The risk committee's special meeting, held today with its three votes (see the class). */
@@ -183,7 +210,7 @@ class DemoVotingSeeder(
     private fun <T> asFresh(
         user: UUID,
         block: () -> T,
-    ): T = SeedSessions.freshlySignedIn(DemoTenant.ID.value, user, clock) { asUser(user, block) }
+    ): T = SessionSeeding.freshlySignedIn(DemoTenant.ID.value, user, clock) { asUser(user, block) }
 
     /** A board circulation the demo has. */
     data class Circulation(

@@ -15,7 +15,9 @@ import { fm } from './follow-messages'
 export function FollowChip({ follow, className }: { follow: BookFollow | undefined; className?: string }) {
   const intl = useIntl()
   const nowId = useId()
-  const now = follow?.now
+  // No follow (the meeting is not under way): no chip and no live region, so a dialog over the viewer hides the bar whole.
+  if (!follow) return null
+  const now = follow.now
   const words = now
     ? now.number
       ? intl.formatMessage(lvmv.chip, { item: now.number })
@@ -27,7 +29,7 @@ export function FollowChip({ follow, className }: { follow: BookFollow | undefin
       <p aria-live="polite" className="sr-only">
         {words ? [words, notInBook].filter(Boolean).join(', ') : ''}
       </p>
-      {follow && now ? (
+      {now ? (
         <span
           role="group"
           aria-label={intl.formatMessage(fm.label)}

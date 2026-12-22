@@ -83,7 +83,7 @@ Chosen option 1.
 ### Amendments
 - **ADR-0020:** a second channel, `memo_live`, on the same listener connection, published after commit by a batching publisher rather than in the transaction (see the ADR's amendment).
 - **ADR-0030:** the unread count is pushed as `user.notifications`. Polling stays as the fallback.
-- **ADR-0064:** the attendance views update through `meeting.attendance` and `meeting.progress`. The **presiding chair** (the chair, or the vice-chair when the chair is not present), recorded present, may now move the item in progress besides the secretaries. A move takes the last `seq` as `If-Match` (409 `PROGRESS_MOVED`).
+- **ADR-0064:** the attendance views update through `meeting.attendance` and `meeting.progress`. The **presiding chair** (the chair, or the vice-chair when the chair is not present), recorded present, may now move the item in progress besides the secretaries. A move takes the last `seq` as `If-Match` (409 `PROGRESS_MOVED`). Amended 2026-12-22 (review S9): a chair recused from the item in progress does not preside over it; the next seat present and not recused does (E07 design §1.3).
 
 ### As built (E07, 2026-12-21)
 The decision stands. What the build settled or changed (details in E07's `design.md` "As built" notes and `log/T01.md`–`log/T07.md`):

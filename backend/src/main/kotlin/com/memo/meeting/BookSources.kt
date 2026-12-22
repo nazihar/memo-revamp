@@ -3,6 +3,7 @@ package com.memo.meeting
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumRef
 import com.memo.forum.ForumRole
+import com.memo.meeting.internal.AudienceSource
 import com.memo.meeting.internal.AudienceStore
 import com.memo.meeting.internal.ItemKind
 import com.memo.meeting.internal.MeetingGuard
@@ -148,6 +149,22 @@ class BookSources(
             .ofAll(meeting, users)
             .filterValues { it.officer || it.inAudience }
             .keys
+    }
+
+    /**
+     * [meetingId]'s readers who sit on its committee: the members (and alternates) of its audience and its officers in
+     * office; no guest and no item attendee. Whom a member who is not an officer may name on a note (PR #409 security
+     * review M3): the meeting page shows them no more of the audience.
+     */
+    fun committeeReaders(meetingId: UUID): Set<UUID> {
+        val meeting = meetings.find(meetingId) ?: return emptySet()
+        val seated =
+            audience
+                .audience(meetingId)
+                .filter { it.source == AudienceSource.MEMBER || it.source == AudienceSource.ALTERNATE }
+                .map { it.userId }
+                .toSet() + viewers.officers(meeting.forumId)
+        return readers(meetingId).filterTo(mutableSetOf()) { it in seated }
     }
 
     /**

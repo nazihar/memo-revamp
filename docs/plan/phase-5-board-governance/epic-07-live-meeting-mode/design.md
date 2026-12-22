@@ -75,7 +75,7 @@ stateDiagram-v2
   - the meeting's secretaries and `forums.manage` (as today);
   - the **presiding chair**: the chair, or the vice-chair when the chair is not recorded PRESENT. They must themselves be recorded PRESENT.
 - **Who does not:** anyone else gets 403 `NOT_PRESENTER`.
-- **Not limited by recusal:** the recused keep the item's title.
+- **Item-aware for the chair (the lead's decision on the review, 2026-12-22, S9):** a chair or vice-chair recused from the item in progress (an effective declaration: declared and leaving, or ruled out) does not preside over it. For that item the next seat presides (the vice-chair, as the casting vote passes to them); the chair moves the meeting *to* the item and presides again from the next one. Their register says `presidingRecused` and the page shows them a plain note in place of the strip. `presentingAs` says in what capacity the viewer presents. Secretaries and `forums.manage` are not limited: the recused keep the item's title.
 - **The meeting must be IN_PROGRESS** (409 `WRONG_STATE`, as today).
 - **`If-Match: "<seq>"`** is optional for old clients and sent by every new screen. `seq` is the number of progress rows. A stale one gets 409 `PROGRESS_MOVED` with the current item and `seq`.
 - **Invariants:**

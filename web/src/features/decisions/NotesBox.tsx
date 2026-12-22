@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { getItemNotesOptions, getItemNotesQueryKey } from '@/api/generated/@tanstack/react-query.gen'
 import { saveItemNotes } from '@/api/generated/sdk.gen'
@@ -73,12 +73,12 @@ export function NotesBox({
   }, [notes.data])
 
   // A newer version read later (the live hint, a reconnect): taken at once when nothing here is unsaved, else offered.
-  useEffect(() => {
-    const data = notes.data
+  // While a save is in flight the check waits; the save's end runs it again on what the cache holds then.
+  const consider = (data: ItemNoteResponse | undefined) => {
     const current = saved.current
     if (!data || !current || inFlight.current || data.seq <= current.seq) return
     const name = data.savedBy?.name
-    if (latest.current === current.text) {
+    if (latest.current === current.text || latest.current === data.text) {
       saved.current = data
       latest.current = data.text
       setText(data.text)
@@ -94,6 +94,13 @@ export function NotesBox({
     setNewer(data)
     setUpdatedBy(name)
     setStatus('newer')
+  }
+  const onRead = useEffectEvent((data: ItemNoteResponse | undefined) => {
+    consider(data)
+  })
+
+  useEffect(() => {
+    onRead(notes.data)
   }, [notes.data])
 
   useEffect(
@@ -123,18 +130,20 @@ export function NotesBox({
         throwOnError: true,
       })
       saved.current = result.data
-      queryClient.setQueryData(getItemNotesQueryKey(path), result.data)
+      // A newer version the hint brought in meanwhile stays in the cache; it is offered below.
+      queryClient.setQueryData<ItemNoteResponse>(getItemNotesQueryKey(path), (old) =>
+        old && old.seq > result.data.seq ? old : result.data,
+      )
       setSavedAt(result.data.savedAt ?? new Date().toISOString())
       setStatus(latest.current === result.data.text ? 'saved' : 'unsaved')
     } catch (problem) {
       if (isProblem(problem) && (problem.status === 412 || problem.status === 428)) {
+        // Another officer saved first: nothing typed here is overwritten; their version is offered (Show theirs or
+        // Keep mine), as the live hint's is.
         const fresh = await notes.refetch()
-        if (fresh.data) {
-          saved.current = fresh.data
-          latest.current = fresh.data.text
-          setText(fresh.data.text)
-        }
-        setStatus('conflict')
+        inFlight.current = false
+        if (fresh.data && saved.current && fresh.data.seq > saved.current.seq) consider(fresh.data)
+        else setStatus('conflict')
       } else if (isProblem(problem) && (problem.status === 409 || problem.status === 403)) {
         setStatus('closed')
       } else {
@@ -143,6 +152,8 @@ export function NotesBox({
     } finally {
       inFlight.current = false
     }
+    // A newer version read while the save was in flight was not looked at then.
+    consider(queryClient.getQueryData<ItemNoteResponse>(getItemNotesQueryKey(path)))
   }
 
   const showTheirs = () => {

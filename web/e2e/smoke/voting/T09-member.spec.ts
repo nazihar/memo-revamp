@@ -142,9 +142,13 @@ test.describe('voting: a member', () => {
     await checkPageA11y(page)
     await press(row.getByRole('link', { name: 'Vote: Item ' }))
 
-    // B3, open ballot: the motion, three plain choices; For, confirmed; "You voted For at …".
+    // B3, open ballot: the motion, three plain choices; For, confirmed; "You voted For at …". Demo Director chairs the
+    // committee and is present, so they present: the choices wait behind "Vote here" (review L3, the screen may be on show).
     const open = cardOf(page, motions[0]!)
     await expect(open).toContainText('How do you vote?')
+    await expect(open).toContainText('Vote from your own device')
+    await press(open.getByRole('button', { name: 'Vote here' }))
+    await expect(open.getByRole('button', { name: /^Vote For on / })).toBeFocused()
     await expect(open.getByRole('group', { name: 'Your vote' }).getByRole('button')).toHaveText([
       'For',
       'Against',
@@ -158,6 +162,7 @@ test.describe('voting: a member', () => {
 
     // B3, the second: Against.
     const second = cardOf(page, motions[1]!)
+    await press(second.getByRole('button', { name: 'Vote here' }))
     await voteWith(page, second, 'Against', 'Vote Against', page.getByText('Your vote is recorded: Against.'))
     await expect(second).toContainText(/You voted Against at .+\. You cannot change your vote\./)
     await checkPageA11y(page)

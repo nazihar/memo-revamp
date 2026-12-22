@@ -463,7 +463,7 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
   return (
     <DeclarationsProvider agenda={data} enabled={relation !== 'READER' && revision != null && !data.preview}>
       <DecisionsProvider agenda={latest ? data : undefined}>
-        <VotesProvider meeting={asShown}>
+        <VotesProvider meeting={asShown} current={meeting.kind === 'CIRCULATION' || (latest && !data.preview)}>
           <div className="flex flex-wrap items-start gap-6">
             {liveOn ? (
               <LiveMeetingProvider meeting={meeting} agenda={data} paperOpen={search.paper !== undefined}>

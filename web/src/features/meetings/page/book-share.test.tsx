@@ -344,6 +344,34 @@ describe('sharing a note (board A4)', () => {
     })
   }, 30_000)
 
+  it('the Share dialog has the keys: F and + leave the viewer alone, Escape closes the dialog only', async () => {
+    server.use(...handlers(() => ({ mine: [NOTE], shared: [], elsewhere: [] })))
+    const { user, viewer } = await openAt()
+    await user.click(
+      await within(viewer).findByRole('button', { name: 'Your note on page 12: Ask about the collateral cover.' }),
+    )
+    const card = await within(viewer).findByRole('dialog', { name: 'Your note · page 12' })
+    await user.click(within(card).getByRole('button', { name: 'Share' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Share this note' })
+    const ben = await within(dialog).findByRole('checkbox', { name: 'Ben Okafor' })
+    ben.focus()
+    // The viewer is behind the modal (hidden from the accessibility tree while it is open).
+    const fit = within(viewer).getByRole('button', { name: 'Fit width', hidden: true })
+    await user.keyboard('f')
+    await user.keyboard('+')
+    await user.keyboard('{Control>}f{/Control}')
+    expect(within(viewer).queryByRole('region', { name: 'Search', hidden: true })).toBeNull()
+    expect(fit).toHaveAttribute('aria-pressed', 'true')
+
+    await user.keyboard('{Escape}')
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Share this note' })).toBeNull()
+    })
+    // The card behind it and the viewer stay open.
+    expect(within(viewer).getByRole('dialog', { name: 'Your note · page 12' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: /Board book/ })).toBeInTheDocument()
+  }, 30_000)
+
   it('says when someone chosen cannot see the item, and keeps the dialog open', async () => {
     const calls: Calls = {
       ops: [],

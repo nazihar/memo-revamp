@@ -7,7 +7,7 @@ import {
 } from '@/api/generated/@tanstack/react-query.gen'
 import type { MeetingResponse, MemberItemResponse, MyVoteLine } from '@/api/generated/types.gen'
 import { useLiveInterval } from '@/lib/live/live'
-import { wmv } from './votes-waiting-messages'
+import { wm, wmv } from './votes-waiting-messages'
 
 /** How often the card asks again when the live channel is down (a hint on `user.notifications` asks at once). */
 const WAITING_POLL_MS = 60_000
@@ -117,9 +117,13 @@ export function useVotesWaiting() {
   return { query: mine, rows }
 }
 
-/** "in 2 days", "in 5 hours": how long until [at]. */
+/**
+ * "in 2 days", "in 5 hours": how long until [at]; "closing now" once it has passed (the sweep closes the vote within a
+ * minute), never "in 1 hour" for a deadline gone.
+ */
 export function untilWords(intl: IntlShape, at: string): string {
   const hours = (Date.parse(at) - Date.now()) / 3_600_000
+  if (hours <= 0) return intl.formatMessage(wm.closingNow)
   return hours < 24
     ? intl.formatRelativeTime(Math.max(1, Math.round(hours)), 'hour', { numeric: 'always' })
     : intl.formatRelativeTime(Math.round(hours / 24), 'day', { numeric: 'always' })

@@ -62,9 +62,13 @@ Chosen: options 1, (a) and (i).
   - Each has a client UUIDv7 id, which is the idempotency key, a Lamport clock and a device id.
   - The fold orders by (clock, device, id). Per field, the last writer wins, DELETE is final, and type and anchor come from CREATE.
   - The server keeps the folded row. The author's feed has a gapless sequence per author and meeting, for 6b.
+  - As built (PR #409 review B-S7): the feed leaves out the operations of the author's hidden annotations, so a cursor alone would skip them for good once they are visible again. Each meeting has a view epoch (`book_meeting.view_epoch`), raised by a plan whenever any reader's view changes (a declaration, a withdrawal, a restriction, a change of audience). The feed answers `epoch`; a client sends the last one it saw as `epoch=`, and the answer carries `resync: true` when it differs. The client then reads the feed again from `after=0` and folds it afresh. The epoch is per meeting, not per reader: a reader may be told to resync for another reader's change, which costs a read and never a missed operation.
+  - As built (PR #409 security review M6): the operations' stored payloads are counted per author and meeting (`book_annotation_log.payload_bytes`), across all of that member's copies of the meeting. A batch that would take them past 5 MB is refused `QUOTA` (422) for the whole batch; operations that free space (a DELETE, whose payloads are cleared) are always taken, so a member at the limit can make room.
 - **Sharing:**
   - The audience is `{members[], secretary}`, and an empty one means private.
-  - Named members must be readers of the meeting who see the mark's item when it is shared, never its author; "the secretary" is whoever is in office when read. There is no sharing with the whole meeting.
+  - Named members must be readers of the meeting, never its author; "the secretary" is whoever is in office when read. There is no sharing with the whole meeting.
+  - As built (PR #409 security review M1): any reader of the meeting may be named, whether or not they see the mark's item. Refusing a member who does not see it told the author who was recused or restricted, which a declaration of interest must not reveal. A recipient who does not see the item is never shown the mark (the placement and view rules below), and is not told of it.
+  - As built (PR #409 security review M3): the recipients a member may pick are the committee's members and alternates, and the officers (the secretary option); guests and item attendees are not listed to them. Officers keep the meeting's full list of readers.
   - A recipient sees a shared mark only if all of these hold:
     - it is placed in their current copy (so within their view);
     - the author is still a reader;

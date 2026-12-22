@@ -207,16 +207,27 @@ class BookBuilds(
             .where(BOOK.ID.eq(id), BOOK.STATE.eq(BookState.COMPILING.name), BOOK.VERSION.eq(version))
             .execute() == 1
 
-    /** The meetings with books waiting for a run (PENDING or WAITING), with their plan sequence: the backfill's kick. */
-    fun waitingMeetings(): Map<UUID, Int> =
+    /**
+     * The meetings with books waiting for a run, with their plan sequence: the backfill's and the sweep's kick. PENDING or
+     * WAITING books, and COMPILING ones whose meeting's lease is free or expired (a run that died or was dropped after its
+     * retries, PR #409 review B-S2).
+     */
+    fun waitingMeetings(now: Instant): Map<UUID, Int> =
         tenantDsl
             .current()
             .selectDistinct(BOOK_MEETING.MEETING_ID, BOOK_MEETING.PLAN_SEQ)
             .from(BOOK_MEETING)
             .join(BOOK)
             .on(BOOK.TENANT_ID.eq(BOOK_MEETING.TENANT_ID), BOOK.MEETING_ID.eq(BOOK_MEETING.MEETING_ID))
-            .where(BOOK.STATE.`in`(BookState.PENDING.name, BookState.WAITING.name))
-            .fetchMap({ it.value1()!! }, { it.value2()!! })
+            .where(
+                BOOK.STATE
+                    .`in`(BookState.PENDING.name, BookState.WAITING.name)
+                    .or(
+                        BOOK.STATE
+                            .eq(BookState.COMPILING.name)
+                            .and(BOOK_MEETING.LEASE_UNTIL.isNull.or(BOOK_MEETING.LEASE_UNTIL.lt(now.atOffset(ZoneOffset.UTC)))),
+                    ),
+            ).fetchMap({ it.value1()!! }, { it.value2()!! })
 
     /** The meetings that were ever planned, of [meetingIds]. */
     fun planned(meetingIds: Collection<UUID>): Set<UUID> =

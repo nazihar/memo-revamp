@@ -67,7 +67,12 @@ import com.memo.testsupport.AppRoleJdbc
 import com.memo.testsupport.AppRoleJdbc.long
 import com.memo.testsupport.FilesIntegrationTest
 import com.memo.testsupport.aPassword
+import com.memo.voting.SeedChoice
 import com.memo.voting.VotingSeeding
+import com.memo.voting.internal.Ballots
+import com.memo.voting.internal.VoteClosing
+import com.memo.voting.internal.VoteStore
+import com.memo.voting.internal.Votes
 import com.memo.workflow.WorkflowSeeding
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -178,6 +183,16 @@ class DemoMeetingsIT : FilesIntegrationTest() {
 
     @Autowired lateinit var orgDirectory: OrgDirectory
 
+    @Autowired lateinit var votingSeeding: VotingSeeding
+
+    @Autowired lateinit var votes: Votes
+
+    @Autowired lateinit var ballots: Ballots
+
+    @Autowired lateinit var voteClosing: VoteClosing
+
+    @Autowired lateinit var voteStore: VoteStore
+
     @Autowired lateinit var bookPlanner: BookPlanner
 
     @Autowired lateinit var bookRuns: BookRuns
@@ -191,8 +206,6 @@ class DemoMeetingsIT : FilesIntegrationTest() {
     @Autowired lateinit var bookSources: BookSources
 
     @Autowired lateinit var bookSeeder: DemoBookSeeder
-
-    @Autowired lateinit var votingSeeding: VotingSeeding
 
     @Test
     fun `the risk review is published twice and the credit committee has the proposal from its queue, once`() {
@@ -221,6 +234,11 @@ class DemoMeetingsIT : FilesIntegrationTest() {
             // As at start-up: the demo memos first. They are seeded only while Demo User has no memo, so seeding the credit
             // proposal first would leave them out for DemoMemosIT, whichever test runs first.
             DemoMemoSeeder(accounts, lifecycle, memoSeeding, transactions, uploads, password).seed()
+            // Review S3: a run whose ballots are refused part-way leaves no half-seeded meeting or circulation behind, and
+            // the next run seeds them whole (each is one transaction).
+            val before = votingLeftovers()
+            meetingSeeder(password, refusingBallots()).seed()
+            assertThat(votingLeftovers()).describedAs("the special meeting and the circulations, rolled back").isEqualTo(before)
             val seeder = meetingSeeder(password)
             val seeded = checkNotNull(seeder.seed())
             assertRiskReview(seeded.riskReview)
@@ -370,7 +388,26 @@ class DemoMeetingsIT : FilesIntegrationTest() {
         }
     }
 
-    private fun meetingSeeder(password: String): DemoMeetingSeeder {
+    /** Voting seeding whose every ballot is refused, as a committee type left with a version open would refuse one. */
+    private fun refusingBallots(): VotingSeeding =
+        object : VotingSeeding(votes, ballots, voteClosing, voteStore, transactions) {
+            override fun cast(
+                voteId: UUID,
+                choice: SeedChoice,
+            ): Unit = throw IllegalStateException("the demo's ballot is refused (DemoMeetingsIT)")
+        }
+
+    /** The rows a half-seeded E05 demo would leave: its meeting, circulations and votes. */
+    private fun votingLeftovers(): Long =
+        AppRoleJdbc.inTransaction(DemoTenant.ID) { c ->
+            c.long("select count(*) from meeting where kind = 'CIRCULATION' or title = ?", DemoVotingSeeder.SPECIAL_TITLE) +
+                c.long("select count(*) from voting_vote")
+        }
+
+    private fun meetingSeeder(
+        password: String,
+        voting: VotingSeeding = votingSeeding,
+    ): DemoMeetingSeeder {
         val e05 =
             DemoMeetingAttendanceSeeder(
                 meetingSeeding,
@@ -400,7 +437,7 @@ class DemoMeetingsIT : FilesIntegrationTest() {
                 orgDirectory,
                 transactions,
             ),
-            DemoVotingSeeder(meetingSeeding, agendaSeeding, declarationSeeding, attendanceSeeding, votingSeeding, e05, clock),
+            DemoVotingSeeder(meetingSeeding, agendaSeeding, declarationSeeding, attendanceSeeding, voting, e05, transactions, clock),
             memoSeeding,
             memoAccess,
             forumSeeding,

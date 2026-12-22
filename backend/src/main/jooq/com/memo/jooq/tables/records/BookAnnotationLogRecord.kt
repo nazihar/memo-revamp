@@ -38,6 +38,10 @@ open class BookAnnotationLogRecord private constructor() : UpdatableRecordImpl<B
         set(value): Unit = set(4, value)
         get(): Int? = get(4) as Int?
 
+    open var payloadBytes: Long?
+        set(value): Unit = set(5, value)
+        get(): Long? = get(5) as Long?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -47,12 +51,13 @@ open class BookAnnotationLogRecord private constructor() : UpdatableRecordImpl<B
     /**
      * Create a detached, initialised BookAnnotationLogRecord
      */
-    constructor(tenantId: UUID, meetingId: UUID, userId: UUID, opSeq: Long? = null, annotations: Int? = null): this() {
+    constructor(tenantId: UUID, meetingId: UUID, userId: UUID, opSeq: Long? = null, annotations: Int? = null, payloadBytes: Long? = null): this() {
         this.tenantId = tenantId
         this.meetingId = meetingId
         this.userId = userId
         this.opSeq = opSeq
         this.annotations = annotations
+        this.payloadBytes = payloadBytes
         resetTouchedOnNotNull()
     }
 }

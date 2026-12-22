@@ -184,14 +184,31 @@ class PresenterIT : AttendanceTestSupport() {
     }
 
     @Test
-    fun `a recused chair still moves the meeting on, recusal keeps the item's title`() {
+    fun `a chair recused from the item in progress does not preside over it, the vice-chair does, and the chair reads a note`() {
         val (scheduled, items) = published()
         val credit = items.getValue("Credit proposal")
+        val appetite = items.getValue("Risk appetite")
         asUser(chair) { declarations.declare(scheduled.id, credit, DeclareInput("My brother is a director of the borrower")) }
         val meeting = asUser(secretary) { meeting(scheduled.id).let { lifecycle.start(it.id, it.version) } }
-        arrive(meeting, listOf(chair))
+        arrive(meeting, listOf(chair, vice))
+        // Before the item: the chair presides and moves the meeting to it (recusal keeps the item's title).
         val moved = move(chair, meeting, credit)
         assertThat(moved.itemId to moved.by?.role).isEqualTo(credit to PresenterRole.CHAIR)
+
+        val chairSees = asUser(chair) { attendanceReads.register(meeting.id) }
+        assertThat(Triple(chairSees.canPresent, chairSees.presentingAs, chairSees.presidingRecused)).isEqualTo(Triple(false, null, true))
+        val viceSees = asUser(vice) { attendanceReads.register(meeting.id) }
+        assertThat(Triple(viceSees.canPresent, viceSees.presentingAs, viceSees.presidingRecused))
+            .isEqualTo(Triple(true, PresenterRole.VICE_CHAIR, false))
+        assertThat(answer { move(chair, meeting, appetite) }).describedAs("the chair, recused from the item").isEqualTo("403 NOT_PRESENTER")
+        assertThat(move(vice, meeting, appetite).by?.role).isEqualTo(PresenterRole.VICE_CHAIR)
+
+        // The next item: the chair presides again.
+        val back = asUser(chair) { attendanceReads.register(meeting.id) }
+        assertThat(Triple(back.canPresent, back.presentingAs, back.presidingRecused)).isEqualTo(Triple(true, PresenterRole.CHAIR, false))
+        assertThat(answer { move(vice, meeting, credit) }).isEqualTo("403 NOT_PRESENTER")
+        assertThat(progressedAudits(meeting).map { Regex("\"role\":\"(\\w+)\"").find(it.canonical)?.groupValues?.get(1) })
+            .containsExactly("CHAIR", "VICE_CHAIR")
     }
 
     @Test

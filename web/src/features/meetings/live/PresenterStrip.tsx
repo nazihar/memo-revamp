@@ -4,7 +4,7 @@ import type { ItemProgressResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { FormRefusal } from '@/components/ui/form'
 import { cn } from '@/lib/utils'
-import { useLiveAgenda, type LiveAgenda, type LiveItem } from './live-agenda'
+import { itemElement, useLiveAgenda, type LiveAgenda, type LiveItem } from './live-agenda'
 import { lvm, lvmv } from './messages'
 
 /** "Now: item 5 — Credit facility, ABC Ltd" (or "Now: Welcome" for an item without a number). */
@@ -45,11 +45,20 @@ function staleHead(intl: IntlShape, current: ItemProgressResponse | null, item: 
 /**
  * The presenter strip (design §9 L1, board B8) for the secretaries and the chair presiding, above the agenda while the
  * meeting runs: "Now: item 5 — …" with who moved it and when, Previous item and Next item. A move is one press (no
-X
+ * confirmation); it carries the move on screen as If-Match, so a move made after someone else's is refused, never lost.
  */
 export function PresenterStrip() {
   const intl = useIntl()
   const live = useLiveAgenda()
+  // A chair recused from the item in progress does not preside over it (the server's rule): a plain note, no controls.
+  if (live?.presidingRecused) {
+    return (
+      <p className="flex gap-2 rounded-md border bg-muted/50 px-3.5 py-2.5 text-sm print:hidden">
+        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        <span>{intl.formatMessage(lvm.presidingRecused)}</span>
+      </p>
+    )
+  }
   if (!live?.presenter) return null
   const { items, current } = live
   const at = current ? items.findIndex((i) => i.id === current.itemId) : -1
@@ -64,7 +73,7 @@ export function PresenterStrip() {
         className="sticky top-14 z-[3] flex flex-col gap-x-4 gap-y-2.5 rounded-[10px] border border-info-border bg-card px-4 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.06)] sm:flex-row sm:items-center sm:justify-between print:hidden"
       >
         <div className="flex min-w-0 flex-col gap-0.5">
-          <p className="text-base leading-[22px] font-semibold" dir="auto">
+          <p className="text-base font-semibold" dir="auto">
             {item ? nowLine(intl, item) : intl.formatMessage(lvm.noneYet)}
           </p>
           {moved ? <p className="text-xs text-muted-foreground">{moved}</p> : null}
@@ -76,7 +85,7 @@ export function PresenterStrip() {
             disabled={!previous}
             focusableWhenDisabled
             onClick={() => {
-              if (previous) live.move(previous.id)
+              if (previous) void live.move(previous.id)
             }}
           >
             <ChevronLeft aria-hidden="true" className="rtl:rotate-180" />
@@ -87,7 +96,7 @@ export function PresenterStrip() {
             disabled={!next}
             focusableWhenDisabled
             onClick={() => {
-              if (next) live.move(next.id)
+              if (next) void live.move(next.id)
             }}
           >
             {intl.formatMessage(lvm.next)}
@@ -131,7 +140,10 @@ export function MakeCurrent({ itemId, className }: { itemId: string; className?:
       className={cn('print:hidden', className)}
       aria-label={intl.formatMessage(lvmv.makeNamed, { item: item.ref })}
       onClick={() => {
-        live.move(itemId)
+        // This button goes once its item is current: focus goes to the item's card, not to the top of the page.
+        void live.move(itemId).then((moved) => {
+          if (moved) itemElement(itemId)?.focus({ preventScroll: true })
+        })
       }}
     >
       {intl.formatMessage(lvm.make)}

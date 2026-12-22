@@ -78,8 +78,9 @@ sealed interface BuildOutcome {
  * Compiles one PENDING book of a run (design E01 §3.2 steps 2–7): COMPILING for this run; its papers fetched and sanitised
  * through the run's cache; assembled and its text extracted in the run's spool, with `pages_done` written (and the lease
  * renewed) every 100 pages at most; stored through [GeneratedFiles]; then, in one transaction, READY with its entries,
- * [BookReady] and `book.compiled`. A limit makes it FAILED with its code at once (`TOO_MANY_PAGES`, `TIME_LIMIT`,
- * `SPOOL_FULL`); anything else is transient: PENDING again with backoff, FAILED `GAVE_UP` after [MAX_ATTEMPTS]. At most
+ * [BookReady] and `book.compiled`. A limit makes it FAILED with its code at once (`TOO_MANY_PAGES`, `TIME_LIMIT`, and
+ * `SPOOL_FULL` when its own files are over their share of the spool); anything else, a spool the run's other worker filled
+ * included, is transient: PENDING again with backoff, FAILED `GAVE_UP` (or `SPOOL_FULL`) after [MAX_ATTEMPTS]. At most
  * [PERMITS] books compile at once on a node. Nothing of a book's content is logged (invariant 6).
  */
 @Component
@@ -130,8 +131,9 @@ class BookBuilder(
             compile(run, row, plan, progress, started)
         } catch (e: BookLimitExceeded) {
             fail(row, progress.version, e.failure.name, row.attempts)
-        } catch (_: SpoolFull) {
-            fail(row, progress.version, SPOOL_FULL, row.attempts)
+        } catch (e: SpoolFull) {
+            // Over its own share: it would not fit alone. Else the other worker filled the spool: later (review B-S3).
+            if (e.alone) fail(row, progress.version, SPOOL_FULL, row.attempts) else retry(row, progress.version, SPOOL_FULL)
         } catch (e: LeaseLost) {
             throw e
         } catch (e: Exception) {
@@ -156,12 +158,12 @@ class BookBuilder(
             val prepared = papers.mapValues { it.value.prepared }
             val book =
                 assembler.assemble(BookInput(plan, row.builtForRevision, prepared, run.limits, progress::bound, spool = run.dir), out)
-            spool.check(run.dir, run.spoolBytes)
+            spool.check(run.dir, run.spoolBytes, listOf(out))
             val texts = papers.mapNotNull { (id, paper) -> paper.text?.let { id to it } }.toMap()
             PaperTexts(book.entries, texts).use { reuse ->
                 NioFiles.newOutputStream(text).use { BookText.write(out, it, deadline, progress::texted, reuse) }
             }
-            spool.check(run.dir, run.spoolBytes)
+            spool.check(run.dir, run.spoolBytes, listOf(out, text))
             deadline.check()
             val files = stored.store(row, out, text, book.pages)
             ready(row, progress, book, files, started)
@@ -219,7 +221,7 @@ class BookBuilder(
                         NioFiles.newOutputStream(file).use { BookText.paper(ready.file, it, deadline) }
                     }
                 }
-            spool.check(run.dir, run.spoolBytes)
+            spool.check(run.dir, run.spoolBytes, listOfNotNull(target, text))
             progress.renew()
             return RunPaper(prepared, text)
         } finally {
@@ -297,13 +299,14 @@ class BookBuilder(
         return BuildOutcome.Done
     }
 
-    /** PENDING again with one more attempt and its backoff, or FAILED `GAVE_UP` past the last one. */
+    /** PENDING again with one more attempt and its backoff, or FAILED with [giveUp] (`GAVE_UP`) past the last one. */
     private fun retry(
         row: BuildRow,
         version: Long,
+        giveUp: String = GAVE_UP,
     ): BuildOutcome {
         val attempts = row.attempts + 1
-        if (attempts > MAX_ATTEMPTS) return fail(row, version, GAVE_UP, attempts)
+        if (attempts > MAX_ATTEMPTS) return fail(row, version, giveUp, attempts)
         transactions.inTenant(TenantContext.current()) { builds.move(row.id, version, BookState.COMPILING, BookState.PENDING, attempts) }
         return BuildOutcome.Retry(backoff(attempts))
     }

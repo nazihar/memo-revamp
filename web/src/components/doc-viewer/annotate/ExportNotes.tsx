@@ -5,7 +5,6 @@ import { createPortal } from 'react-dom'
 import { useIntl } from 'react-intl'
 import {
   getAnnotatedBookCopyOptions,
-  getAnnotatedBookCopyQueryKey,
   prepareAnnotatedBookCopyMutation,
 } from '@/api/generated/@tanstack/react-query.gen'
 import type { AnnotatedCopyResponse } from '@/api/generated/types.gen'
@@ -98,9 +97,9 @@ export function ExportNotes({
     link.click()
     link.remove()
     toast?.show(intl.formatMessage(anv.downloadingNotes, { file: name }))
-    // Served once: it is gone now, and the band with it.
+    // Served once: it is gone now, and the band with it. Not asked again at once: a status read that beat the
+    // download's claim would bring the band back with a Download that is refused.
     client.setQueryData<AnnotatedCopyResponse>(options.queryKey, { state: 'DELETED', deletedBecause: 'DOWNLOADED' })
-    void client.invalidateQueries({ queryKey: getAnnotatedBookCopyQueryKey({ path: { meetingId, copyId } }) })
   }
 
   const size = phone ? 'lg' : 'sm'

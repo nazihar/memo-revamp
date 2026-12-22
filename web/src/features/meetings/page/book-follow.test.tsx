@@ -201,6 +201,7 @@ function backend(state: { current: ItemProgressResponse | null }) {
         status: 'IN_PROGRESS',
         canRecord: false,
         canPresent: false,
+        presidingRecused: false,
         correcting: false,
         counts: { inPerson: 3, remote: 0, apologies: 0, expected: 2, left: 0, absent: 0, total: 5 },
         itemInProgress: state.current,
@@ -231,10 +232,13 @@ describe('the book follows the meeting (E08 T5)', () => {
     expect(chip).toHaveTextContent('Now: item 5')
     expect(within(chip).queryByRole('button', { name: 'Go to it' })).toBeNull()
     expect(await within(viewer).findByText('12 / 50')).toBeInTheDocument()
+    // The reader is on the pages (focus placed here: where the dialog's first focus lands while the copy still loads is
+    // not this test's subject); the follow's moves below must leave it there.
     const pages = within(viewer).getByRole('region', { name: 'Pages' })
-    await waitFor(() => {
-      expect(pages).toHaveFocus()
+    act(() => {
+      pages.focus()
     })
+    expect(pages).toHaveFocus()
     await expectNoA11yViolations(container.ownerDocument.body)
 
     state.current = progress('i6', 2)

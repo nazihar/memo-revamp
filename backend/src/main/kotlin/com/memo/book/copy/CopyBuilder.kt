@@ -74,9 +74,9 @@ internal data class SpooledBook(
  * meeting and their key is still its book's, invariant 4; otherwise SKIPPED); MAKING for this run with its code drawn
  * (again on a clash); its book from the run's spool (fetched once); stamped for the reader's name ([CopyStamper]); stored
  * through [GeneratedFiles]; then, in one transaction, READY with its file, hash and size, [BookCopyReady] and
- * `book.copy.made`. A limit makes it FAILED at once (`TIME_LIMIT`, `SPOOL_FULL`); anything else is transient
- * ([CopyOutcomes]). At most [PERMITS] copies are made at once on a node. Nothing of a copy's content or its reader's name
- * is logged (invariant 7).
+ * `book.copy.made`. A limit makes it FAILED at once (`TIME_LIMIT`, and `SPOOL_FULL` when its own file is over its share of
+ * the spool); anything else, a spool the other worker filled included, is transient ([CopyOutcomes]). At most [PERMITS]
+ * copies are made at once on a node. Nothing of a copy's content or its reader's name is logged (invariant 7).
  */
 @Component
 class CopyBuilder(
@@ -165,8 +165,9 @@ class CopyBuilder(
             BuildOutcome.Done
         } catch (e: BookLimitExceeded) {
             outcomes.fail(row, e.failure.name, row.attempts)
-        } catch (_: SpoolFull) {
-            outcomes.fail(row, BookBuilder.SPOOL_FULL, row.attempts)
+        } catch (e: SpoolFull) {
+            // Over its own share: it would not fit alone. Else the other worker filled the spool: later (review B-S3).
+            if (e.alone) outcomes.fail(row, BookBuilder.SPOOL_FULL, row.attempts) else outcomes.retry(row, BookBuilder.SPOOL_FULL)
         } catch (e: LeaseLost) {
             throw e
         } catch (e: Exception) {
@@ -186,7 +187,7 @@ class CopyBuilder(
                 val file = run.dir.resolve("book-${row.bookId}.pdf")
                 fetched.increment()
                 check(fetcher.fetch(row.bookFileVersionId, file)) { "the book's file is gone" }
-                spool.check(run.dir, run.spoolBytes)
+                spool.check(run.dir, run.spoolBytes, listOf(file))
                 inTenant {
                     val cover = reads.plan(row.bookId).cover
                     SpooledBook(file, builds.entries(row.bookId), cover.label, ZoneId.of(cover.zone))
@@ -202,7 +203,7 @@ class CopyBuilder(
         val out = run.dir.resolve("copy-${row.id}.pdf")
         try {
             val stamped = stamper.stamp(book.file, out, row.id, marks, changes)
-            spool.check(run.dir, run.spoolBytes)
+            spool.check(run.dir, run.spoolBytes, listOf(out))
             val key = "book-copy:${row.id}:a${row.attempts}"
             val versionId = generated.store(CopyFilePurpose.KEY, row.id.toString(), COPY_NAME, out, stamped.pages, key)
             ready(row, versionId, stamped.pages, started)
@@ -306,9 +307,12 @@ class CopyOutcomes(
     }
 
     /** PENDING again with one more attempt and its backoff, or FAILED `GAVE_UP` past the last one. */
-    fun retry(row: CopyBuildRow): BuildOutcome {
+    fun retry(
+        row: CopyBuildRow,
+        giveUp: String = BookBuilder.GAVE_UP,
+    ): BuildOutcome {
         val attempts = row.attempts + 1
-        if (attempts > BookBuilder.MAX_ATTEMPTS) return fail(row, BookBuilder.GAVE_UP, attempts)
+        if (attempts > BookBuilder.MAX_ATTEMPTS) return fail(row, giveUp, attempts)
         transactions.inTenant(TenantContext.current()) { builds.move(row.id, row.version, CopyState.MAKING, CopyState.PENDING, attempts) }
         return BuildOutcome.Retry(BookBuilder.backoff(attempts))
     }

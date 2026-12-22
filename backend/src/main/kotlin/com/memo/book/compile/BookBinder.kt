@@ -3,7 +3,6 @@ package com.memo.book.compile
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.cos.COSDictionary
 import org.apache.pdfbox.cos.COSName
-import org.apache.pdfbox.io.IOUtils
 import org.apache.pdfbox.pdfwriter.compress.CompressParameters
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDDocumentInformation
@@ -38,12 +37,13 @@ internal class BookBinder(
         // Imported pages read their sources' streams until the book is saved, so the sources stay open until then.
         val sources = mutableListOf<PDDocument>()
         try {
-            PDDocument(IOUtils.createTempFileOnlyStreamCache()).use { book ->
+            PDDocument(Scratch.beside(out)).use { book ->
                 val outline = BookOutline(book)
                 val entries =
                     parts.mapIndexed { position, part ->
-                        val source = Loader.loadPDF(part.file.toFile(), IOUtils.createTempFileOnlyStreamCache())
+                        val source = Loader.loadPDF(part.file.toFile(), Scratch.beside(out))
                         sources += source
+                        OptionalContent.merge(book, source)
                         val first = book.numberOfPages
                         val copies = import(book, source)
                         bookmark(outline, part, book.getPage(first), source, copies)

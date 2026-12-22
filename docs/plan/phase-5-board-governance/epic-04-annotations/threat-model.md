@@ -31,3 +31,22 @@
 - **I6:** the start, the job and the download each check E03's download rule again (the owner's current copy under PRINT_AND_DOWNLOAD); a change of policy or a new revision before the job runs fails it (`DOWNLOAD_NOT_ALLOWED`, `NOT_CURRENT`). `book.annotations.exported` carries ids, the code and counts.
 - **D2:** a background job (Q1): at most two at once on a node, 2 minutes each, 10 starts an hour per person, one live per copy and owner. 1,000 marks on a 1,500-page copy take about 2 s and 25 MiB of live heap.
 - **The prepared file (new with Q1):** it is a second copy at rest for at most an hour. It is the generated purpose `book.annotated` (`mayRead` false: the generic files endpoints answer 404 and refuse uploads to it), reachable only through the owner's own endpoint, served once (the row is claimed in the download's transaction) and purged right after; otherwise its purge job deletes it an hour after it is ready. Its state answer names no note and no error. Residual: a download that starts in the last moments of the hour can race the purge job; it then answers 409 or ends early, and the member prepares it again. The leak suites probe all three endpoints on someone else's copy (ANNOTATION surface).
+
+## PR #409 review
+- **Sharing and declarations (security M1):**
+  - A SHARE names any reader of the meeting.
+  - Before, a recipient who did not see the item was refused, and the refusal told the author who was recused or restricted.
+  - Such a recipient is still never shown the mark, nor told of it.
+- **Recipients (security M3):**
+  - A member's list holds the committee's members and alternates, and the secretary option.
+  - Guests and item attendees are listed to officers only.
+- **Made and shared in one batch (code review B-S6, security M2):** the recipient rows, `book.annotation.shared` and the notices now follow, as for a later SHARE.
+- **D1 (security M6):**
+  - The stored operation payloads are capped at 5 MB per member and meeting, across their copies. Past the cap, a batch is refused 422 `QUOTA`.
+  - DELETEs, which clear payloads, are always taken.
+- **The feed (code review B-S7):** a change of any reader's view raises the meeting's view epoch, and the feed tells the client to read again from the start (`resync`). A client can no longer skip, for good, the operations of a note hidden for a while.
+- **L8:**
+  - A prepared copy with notes can outlive its hour in two cases: a crash between storing it and marking it READY, or a lost purge job.
+  - Reads treat it as deleted.
+  - A periodic purge of rows that are not live goes to E10.
+- **N2 (share notices):** sharing, unsharing and sharing again sends a notice each time, bounded by the rate limit (120 batches a minute). One notice an hour per author, recipient and meeting goes to E10.

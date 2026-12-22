@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Lazy
 import org.springframework.stereotype.Component
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 
@@ -67,8 +68,13 @@ class AnnotatedCopyJobs {
     fun bookAnnotatedCopyTask(
         jobs: Jobs,
         runs: AnnotatedCopyRuns,
+        switch: AnnotatedCopyScheduler,
     ): CustomTask<AnnotatedCopyTask> =
-        jobs.tenantStepTask(PREPARE, AnnotatedCopyTask::class.java) { data, _ -> runs.prepare(data.exportId) }
+        jobs.tenantStepTask(PREPARE, AnnotatedCopyTask::class.java) { data, _ ->
+            // A node with the jobs off (`memo.book.exporting=false`; a test context, which shares the scheduler table) puts the
+            // run back for a node that has them on, instead of running it with its own setup.
+            if (switch.jobs) runs.prepare(data.exportId) else NOT_HERE
+        }
 
     @Bean
     fun bookAnnotatedPurgeTask(
@@ -79,5 +85,8 @@ class AnnotatedCopyJobs {
     companion object {
         const val PREPARE = "book-annotated-copy"
         const val PURGE = "book-annotated-purge"
+
+        /** When a node with the jobs off puts a run back. */
+        val NOT_HERE: Duration = Duration.ofSeconds(2)
     }
 }

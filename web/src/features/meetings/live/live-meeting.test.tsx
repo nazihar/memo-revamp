@@ -108,6 +108,10 @@ interface Backend {
   mine: 'PRESENT' | 'EXPECTED'
   /** The server's presenter rule for the viewer (false unless set). */
   canPresent?: boolean
+  /** In what capacity the viewer presents (with canPresent). */
+  presentingAs?: AttendanceResponse['presentingAs']
+  /** The viewer would preside but is recused from the item in progress. */
+  presidingRecused?: boolean
   moves: { itemId: string; ifMatch: string | null }[]
   /** The next move is refused with this problem. */
   refuse?: object
@@ -124,6 +128,8 @@ function backend(state: Backend) {
         canRecord: false,
         correcting: false,
         canPresent: state.canPresent ?? false,
+        ...(state.presentingAs ? { presentingAs: state.presentingAs } : {}),
+        presidingRecused: state.presidingRecused ?? false,
         counts: { inPerson: 3, remote: 0, apologies: 0, expected: 2, left: 0, absent: 0, total: 5 },
         itemInProgress: state.current,
         mine: {
@@ -254,6 +260,21 @@ describe('the presenter strip (E07 T6, board B8)', () => {
     expect(scrolled).toEqual([])
   })
 
+  it('puts focus on the item made current (its button is gone), not the top of the page', async () => {
+    const user = userEvent.setup()
+    const state: Backend = { current: progress('i5', 3), mine: 'EXPECTED', moves: [] }
+    backend(state)
+    show(meeting)
+    const region = await strip()
+    await within(region).findByText('Now: item 5 — Credit facility, ABC Ltd')
+    await user.click(within(card('Jamuna')).getByRole('button', { name: 'Make item 6 the current item' }))
+    await waitFor(() => {
+      expect(card('Jamuna')).toHaveFocus()
+    })
+    expect(within(card('Jamuna')).queryByRole('button', { name: /current item/ })).not.toBeInTheDocument()
+    expect(state.moves).toEqual([{ itemId: 'i6', ifMatch: '"3"' }])
+  })
+
   it('starts the meeting at its first item', async () => {
     const user = userEvent.setup()
     const state: Backend = { current: null, mine: 'EXPECTED', moves: [] }
@@ -298,7 +319,13 @@ describe('the presenter strip (E07 T6, board B8)', () => {
 
   it('names the secretary to the chair, and tells the chair why they present', async () => {
     const user = userEvent.setup()
-    const state: Backend = { current: progress('i5', 3), mine: 'PRESENT', canPresent: true, moves: [] }
+    const state: Backend = {
+      current: progress('i5', 3),
+      mine: 'PRESENT',
+      canPresent: true,
+      presentingAs: 'CHAIR',
+      moves: [],
+    }
     backend(state)
     show(chair)
     const region = await strip()
@@ -327,20 +354,49 @@ describe('the presenter strip (E07 T6, board B8)', () => {
 
   it('gives the strip to a vice-chair presiding while the chair is absent (the server says canPresent)', async () => {
     const user = userEvent.setup()
-    const state: Backend = { current: progress('i5', 3), mine: 'PRESENT', canPresent: true, moves: [] }
+    const state: Backend = {
+      current: progress('i5', 3),
+      mine: 'PRESENT',
+      canPresent: true,
+      presentingAs: 'VICE_CHAIR',
+      moves: [],
+    }
     backend(state)
     show(member)
     const region = await strip()
     expect(
-      await screen.findByText(
-        'The chair is not recorded as present, so you preside as vice-chair and move the item in progress; so do the secretaries.',
-      ),
+      await screen.findByText('You preside as vice-chair, so you move the item in progress; so do the secretaries.'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('switch', { name: 'Follow the meeting' })).not.toBeInTheDocument()
     await user.click(within(region).getByRole('button', { name: 'Next item' }))
     await waitFor(() => {
       expect(state.moves).toEqual([{ itemId: 'i6', ifMatch: '"3"' }])
     })
+  })
+
+  it('words a vice-chair who is an officer (no chair in office) as the vice-chair, not the chair', async () => {
+    backend({ current: progress('i5', 3), mine: 'PRESENT', canPresent: true, presentingAs: 'VICE_CHAIR', moves: [] })
+    show(chair)
+    await strip()
+    expect(
+      await screen.findByText('You preside as vice-chair, so you move the item in progress; so do the secretaries.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/You chair this meeting/)).not.toBeInTheDocument()
+  })
+
+  it('tells a chair recused from the item in progress that they do not preside over it, with no controls', async () => {
+    backend({ current: progress('i5', 3), mine: 'PRESENT', presidingRecused: true, moves: [] })
+    const { container } = show(chair, agenda('i5'))
+    expect(
+      await screen.findByText(
+        'You are recused from this item, so you do not preside over it: the vice-chair or a secretary moves the meeting on. You preside again from the next item.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'The item in progress' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /current item/ })).not.toBeInTheDocument()
+    // The item still says the chair will be asked to leave the room (RecusedNow, unchanged).
+    expect(screen.getByText('This item is in progress now.')).toBeInTheDocument()
+    await expectNoA11yViolations(container)
   })
 
   it('says a refusal in words', async () => {
@@ -512,7 +568,12 @@ describe('the notes beside the item, live (E07 T6, design §9 L3)', () => {
     savedBy: { id: 'u7', name },
   })
 
-  function notesBackend(state: { notes: ItemNoteResponse; saves: { text: string; ifMatch: string | null }[] }) {
+  function notesBackend(state: {
+    notes: ItemNoteResponse
+    saves: { text: string; ifMatch: string | null }[]
+    /** Another officer's version, saved while this editor's save is in flight (it then gets 412). */
+    theirs?: ItemNoteResponse
+  }) {
     server.use(
       sessionHandler(signedInSession()),
       csrfHandler(),
@@ -520,6 +581,11 @@ describe('the notes beside the item, live (E07 T6, design §9 L3)', () => {
       http.put(`${API}/meetings/m1/items/i5/notes`, async ({ request }) => {
         const body = (await request.json()) as { text: string }
         state.saves.push({ text: body.text, ifMatch: request.headers.get('If-Match') })
+        if (state.theirs) {
+          state.notes = state.theirs
+          state.theirs = undefined
+          return HttpResponse.json({ status: 412, title: 'Precondition Failed' }, { status: 412 })
+        }
         state.notes = notes(state.notes.seq + 1, body.text, 'Abdul Kader')
         return HttpResponse.json<ItemNoteResponse>(state.notes)
       }),
@@ -571,6 +637,29 @@ describe('the notes beside the item, live (E07 T6, design §9 L3)', () => {
       expect(state.saves).toEqual([{ text: 'Valuation discussed. Margin agreed.', ifMatch: '"3"' }])
     })
     expect(screen.queryByRole('button', { name: 'Show theirs' })).not.toBeInTheDocument()
+    expect(box).toHaveValue('Valuation discussed. Margin agreed.')
+  })
+
+  it('keeps the typed text when another officer saved while this save was in flight (412), and offers theirs', async () => {
+    const user = userEvent.setup()
+    const state = {
+      notes: notes(2, 'Valuation discussed.'),
+      saves: [] as { text: string; ifMatch: string | null }[],
+      theirs: notes(3, 'Valuation discussed. Head of Credit to confirm.', 'S. Ali') as ItemNoteResponse | undefined,
+    }
+    notesBackend(state)
+    showNotes()
+    const box = await screen.findByRole('textbox', { name: /^Notes for the minutes/ })
+    await user.type(box, ' Margin agreed.')
+    await user.tab()
+    expect(await screen.findByText('S. Ali saved newer notes.')).toBeInTheDocument()
+    expect(box).toHaveValue('Valuation discussed. Margin agreed.')
+    expect(state.saves).toEqual([{ text: 'Valuation discussed. Margin agreed.', ifMatch: '"2"' }])
+
+    await user.click(screen.getByRole('button', { name: 'Keep mine' }))
+    await waitFor(() => {
+      expect(state.saves[1]).toEqual({ text: 'Valuation discussed. Margin agreed.', ifMatch: '"3"' })
+    })
     expect(box).toHaveValue('Valuation discussed. Margin agreed.')
   })
 

@@ -12,6 +12,7 @@ export const cm = defineMessages({
   stateOut: { id: 'voting.circ.state.out', defaultMessage: 'Out for votes' },
   stateEnded: { id: 'voting.circ.state.ended', defaultMessage: 'Ended' },
   stateWithdrawn: { id: 'voting.circ.state.withdrawn', defaultMessage: 'Withdrawn' },
+  withdrawnPlain: { id: 'voting.circ.withdrawnPlain', defaultMessage: 'Withdrawn.' },
 
   // Creating one (board B5's "New circular resolution")
   create: { id: 'voting.circ.create', defaultMessage: 'New circular resolution' },
@@ -167,8 +168,7 @@ export const cmv = defineMessages<{
   chairAgreed: { name: string; date: string }
   closed: { when: string }
   closesDraft: { when: string }
-  withdrawnOn: { when: string; reason: string }
-  withdrawnOnNoReason: { when: string }
+  withdrawnBecause: { reason: string }
   endedOn: { when: string }
   itemsLine: { count: number }
   motionMissing: { items: string; count: number }
@@ -187,8 +187,7 @@ export const cmv = defineMessages<{
   closes: { id: 'voting.circ.closes', defaultMessage: 'Closes {when}' },
   closed: { id: 'voting.circ.closed', defaultMessage: 'Closed {when}' },
   closesDraft: { id: 'voting.circ.closesDraft', defaultMessage: 'Deadline {when}, unless changed when it goes out' },
-  withdrawnOn: { id: 'voting.circ.withdrawnOn', defaultMessage: 'Withdrawn on {when}: “{reason}”' },
-  withdrawnOnNoReason: { id: 'voting.circ.withdrawnOn.none', defaultMessage: 'Withdrawn on {when}.' },
+  withdrawnBecause: { id: 'voting.circ.withdrawnBecause', defaultMessage: 'Withdrawn: “{reason}”' },
   endedOn: { id: 'voting.circ.endedOn', defaultMessage: 'Ended on {when}.' },
   itemsLine: {
     id: 'voting.circ.before.items',

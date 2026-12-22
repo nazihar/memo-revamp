@@ -1,6 +1,7 @@
 package com.memo.book.annotate
 
 import com.memo.book.api.BookStreams
+import com.memo.book.api.SameOrigin
 import com.memo.common.authz.SignedIn
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
@@ -88,14 +89,16 @@ class AnnotationController(
         operationId = "getBookAnnotationFeed",
         summary =
             "The caller's operations on the meeting after a position, in order (E04, 6b's sync): at most limit (1 to 500) " +
-                "scanned; operations of annotations outside their view now are left out; next when there may be more",
+                "scanned; operations of annotations outside their view now are left out; next when there may be more; resync when " +
+                "the epoch sent is not the meeting's view epoch now (load the full list again)",
     )
     fun feed(
         @PathVariable meetingId: UUID,
         @RequestParam(defaultValue = "0") after: Long,
         @RequestParam(defaultValue = "500") limit: Int,
+        @RequestParam(required = false) epoch: Long?,
     ): ResponseEntity<AnnotationFeedResponse> =
-        fresh(transactions.readInTenant(TenantContext.current()) { reads.feed(meetingId, after, limit) })
+        fresh(transactions.readInTenant(TenantContext.current()) { reads.feed(meetingId, after, limit, epoch) })
 
     @PostMapping("/api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated")
     @SignedIn
@@ -140,6 +143,7 @@ class AnnotationController(
         request: HttpServletRequest,
         response: HttpServletResponse,
     ) {
+        SameOrigin.require(request.getHeader(SameOrigin.HEADER))
         val download = annotated.download(meetingId, copyId)
         try {
             if (!streams.attachment(download.fileVersionId, download.audit, request, response, download.name)) {

@@ -11,6 +11,7 @@ import com.memo.meeting.internal.RulingInput
 import com.memo.meeting.internal.rsvp.RsvpAnswer
 import com.memo.meeting.internal.rsvp.RsvpInput
 import com.memo.minutes.internal.DecisionInput
+import com.memo.notification.NotificationsChanged
 import com.memo.testsupport.Audit
 import com.memo.voting.internal.BallotChoice
 import com.memo.voting.internal.BallotHow
@@ -21,6 +22,8 @@ import com.memo.voting.internal.VoteState
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.test.context.event.ApplicationEvents
+import org.springframework.test.context.event.RecordApplicationEvents
 import java.time.Duration
 import java.util.UUID
 
@@ -37,8 +40,14 @@ import java.util.UUID
  *    declaring leaves it open; the meeting cancelled cancels its prepared votes;
  *  - a manual decision on the item, or removing it from the agenda, answers 409 `VOTE_OPEN` while the vote is open.
  */
+@RecordApplicationEvents
 class VotesIT : VotingFixture() {
     @Autowired lateinit var rulings: DeclarationRulings
+
+    @Autowired lateinit var events: ApplicationEvents
+
+    /** The users told "your votes waiting changed" (review S5: `user.notifications`, no notification row). */
+    private fun hinted() = events.stream(NotificationsChanged::class.java).map { it.userId }.toList()
 
     override fun label() = "votes"
 
@@ -50,7 +59,10 @@ class VotesIT : VotingFixture() {
     @Test
     fun `six members may vote and the recused director learns nothing of the vote`() {
         val d = recusedDirector()
+        events.clear()
         val vote = opened(d.meeting.id, d.credit)
+        // Opening tells the six who may vote that their "Votes waiting" changed; never the recused director.
+        assertThat(hinted().toSet()).isEqualTo((voting - director).map { it.id.value }.toSet())
 
         val asSecretary = voteAs(secretary, vote.id)
         assertThat(asSecretary.state).isEqualTo(VoteState.OPEN)
@@ -232,7 +244,9 @@ class VotesIT : VotingFixture() {
         assertThat(answer { prepared(d.meeting.id, d.credit) }).isEqualTo("409 VOTE_OPEN")
         assertThat(answer { asUser(secretary) { votes.cancel(vote.id, vote.version + 1, "Wrong item") } }).isEqualTo("412")
         assertThat(answer { asUser(secretary) { votes.cancel(vote.id, vote.version, " ") } }).isEqualTo("422 reason:REQUIRED")
+        events.clear()
         val cancelled = asUser(secretary) { votes.cancel(vote.id, vote.version, "The motion was worded wrongly") }
+        assertThat(hinted().toSet()).describedAs("the voters' lists refetch").isEqualTo((voting - director).map { it.id.value }.toSet())
         assertThat(cancelled.cancel?.kind).isEqualTo(CancelKind.BY_OFFICER)
         assertThat(answer { asUser(secretary) { votes.cancel(vote.id, cancelled.version, "Again") } }).isEqualTo("409 WRONG_STATE")
         // The decision is the secretary's again.

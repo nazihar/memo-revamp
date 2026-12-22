@@ -29,7 +29,8 @@ internal fun Visibility.holds(anchor: Anchor): Boolean {
 /**
  * Sharing annotations (E04 design §1.2 invariants 3, 4 and 7, §3.2; lead's decisions): who may be named, what a batch's
  * changes of audience leave behind, the notes shared with a reader, and whom they may share with. Inside a tenant
- * transaction.
+ * - **Named members** are readers of the meeting, never the author ([readers], when sharing); whether they see the anchor's
+ *   item is checked when it is read and before they are told, not when they are named (PR #409 security review M1).
  * - **Named members** are readers of the meeting who see the anchor's item now, never the author ([readers], when sharing).
  * - **The secretary** is the secretaries in office whenever it is read ([BookSources.secretaries]).
  * - **A recipient sees a note** only in their current copy, where it is placed, within their own view, while its author still
@@ -109,9 +110,15 @@ class AnnotationShares(
             ).map { (shared, page) -> AnnotationViews.shared(shared.row, page, named[shared.row.userId].orEmpty()) }
     }
 
-    /** Whom [author] may share with: the meeting's other readers by name, and whether it has a secretary in office but them. */
+    /**
+     * Whom [author] may share with, by name, and whether the meeting has a secretary in office but them. An officer is
+     * offered the meeting's other readers; anyone else only the committee's (its members and officers, no guest and no
+     * item attendee: PR #409 security review M3, the meeting page shows them no more of the audience).
+     */
     internal fun recipients(author: AnnotationAuthor): AnnotationRecipientsResponse {
-        val readers = sources.readers(author.meetingId) - author.userId
+        val officer = author.userId in sources.officers(author.meetingId)
+        val everyone = if (officer) sources.readers(author.meetingId) else sources.committeeReaders(author.meetingId)
+        val readers = everyone - author.userId
         val named = names.names(readers)
         return AnnotationRecipientsResponse(
             members =

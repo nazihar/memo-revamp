@@ -2,6 +2,7 @@ package com.memo.meeting
 
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumRole
+import com.memo.forum.ForumSeat
 import com.memo.forum.Quorum
 import com.memo.forum.QuorumPresence
 import com.memo.forum.QuorumRule
@@ -10,6 +11,7 @@ import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.MeetingStore
 import com.memo.meeting.internal.quorum.LiveQuorum
 import com.memo.meeting.internal.quorum.PresenceBuilder
+import com.memo.meeting.internal.quorum.QuorumAt
 import org.springframework.stereotype.Component
 import java.time.Clock
 import java.util.UUID
@@ -86,13 +88,42 @@ class ItemVoters(
         return if (meeting.kind == MeetingKind.CIRCULATION) circulation(meeting, itemId) else inRoom(meeting, itemId)
     }
 
+    /**
+     * The electorates of [itemIds] of [meetingId] now, as [now] answers each, read in a fixed number of statements
+     * whatever the number of items (review S7): the meeting, its rule, roster and register once, and the recusals and
+     * those staying without a vote for all its items in one read each. Empty when there is no such meeting.
+     */
+    fun nowAll(
+        meetingId: UUID,
+        itemIds: Collection<UUID>,
+    ): Map<UUID, ItemElectorate> {
+        val meeting = meetings.find(meetingId)?.takeIf { itemIds.isNotEmpty() } ?: return emptyMap()
+        val recused = recusals.ofMeeting(meeting.id)
+        val notVoting = recusals.notVotingOfMeeting(meeting.id)
+        val items = itemIds.distinct()
+        return if (meeting.kind == MeetingKind.CIRCULATION) {
+            val on = minOf(clock.instant(), meeting.endsAt).atZone(meeting.zone).toLocalDate()
+            val roster = directory.membersOn(meeting.forumId, on)
+            val rule = live.rule(meeting)
+            items.associateWith { circulation(meeting, it, roster, rule, recused[it].orEmpty(), notVoting[it].orEmpty()) }
+        } else {
+            val quorum = live.evaluateItems(meeting, items, recused, notVoting)
+            items.associateWith { electorate(meeting, it, checkNotNull(quorum[it])) }
+        }
+    }
+
     /** A meeting's item: its live quorum's roster and seats (ADR-0064). */
     private fun inRoom(
         meeting: MeetingRow,
         itemId: UUID,
-    ): ItemElectorate {
-        val quorum = live.evaluate(meeting, null, itemId)
-        return ItemElectorate(
+    ): ItemElectorate = electorate(meeting, itemId, live.evaluate(meeting, null, itemId))
+
+    private fun electorate(
+        meeting: MeetingRow,
+        itemId: UUID,
+        quorum: QuorumAt,
+    ): ItemElectorate =
+        ItemElectorate(
             meetingId = meeting.id,
             itemId = itemId,
             roster = quorum.roster.map { VoterSeat(it.memberId, it.userId, it.role, it.voting, it.alternateUserId) },
@@ -106,7 +137,6 @@ class ItemVoters(
             quorumRule = quorum.rule,
             quorumSeats = PresenceBuilder.seats(quorum.roster),
         )
-    }
 
     /**
      * A circulation's item (design §1.2): the voting seats in office today (up to its deadline's day), held by their holders
@@ -118,10 +148,24 @@ class ItemVoters(
         itemId: UUID,
     ): ItemElectorate {
         val on = minOf(clock.instant(), meeting.endsAt).atZone(meeting.zone).toLocalDate()
-        val roster = directory.membersOn(meeting.forumId, on)
-        val recused = recusals.recusedFrom(itemId)
-        val notVoting = recusals.notVoting(itemId)
-        val rule = live.rule(meeting)
+        return circulation(
+            meeting,
+            itemId,
+            directory.membersOn(meeting.forumId, on),
+            live.rule(meeting),
+            recusals.recusedFrom(itemId),
+            recusals.notVoting(itemId),
+        )
+    }
+
+    private fun circulation(
+        meeting: MeetingRow,
+        itemId: UUID,
+        roster: List<ForumSeat>,
+        rule: QuorumRule,
+        recused: Set<UUID>,
+        notVoting: Set<UUID>,
+    ): ItemElectorate {
         val seats = PresenceBuilder.seats(roster)
         val eligible = roster.filter { it.voting && it.userId !in recused && it.userId !in notVoting }.map { it.memberId }.toSet()
         val result = Quorum.evaluate(rule, seats, eligible.associateWith { QuorumPresence() })

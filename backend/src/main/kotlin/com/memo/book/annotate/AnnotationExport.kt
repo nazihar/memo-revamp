@@ -1,8 +1,8 @@
 package com.memo.book.annotate
 
 import com.memo.book.compile.Deadline
+import com.memo.book.compile.Scratch
 import org.apache.pdfbox.Loader
-import org.apache.pdfbox.io.IOUtils
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
 import org.apache.pdfbox.pdmodel.common.PDRectangle
@@ -61,7 +61,7 @@ class AnnotationExport(
         marks: List<ExportMark>,
         out: Path,
     ): ExportedCopy =
-        Loader.loadPDF(copy.toFile(), IOUtils.createTempFileOnlyStreamCache()).use { doc ->
+        Loader.loadPDF(copy.toFile(), Scratch.beside(out)).use { doc ->
             val deadline = Deadline(limit, ticker)
             marks.groupBy { it.page }.toSortedMap().forEach { (number, onPage) ->
                 require(number in 1..doc.numberOfPages) { "page $number is outside the copy" }

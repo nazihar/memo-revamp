@@ -27,6 +27,8 @@ import org.apache.pdfbox.pdmodel.encryption.AccessPermission
 import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy
 import org.apache.pdfbox.pdmodel.font.PDType1Font
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts
+import org.apache.pdfbox.pdmodel.graphics.optionalcontent.PDOptionalContentGroup
+import org.apache.pdfbox.pdmodel.graphics.optionalcontent.PDOptionalContentProperties
 import org.apache.pdfbox.pdmodel.interactive.action.PDAction
 import org.apache.pdfbox.pdmodel.interactive.action.PDActionJavaScript
 import org.apache.pdfbox.pdmodel.interactive.action.PDActionLaunch
@@ -45,6 +47,7 @@ import org.apache.pdfbox.pdmodel.interactive.form.PDAcroForm
 import org.apache.pdfbox.pdmodel.interactive.form.PDTextField
 import org.apache.pdfbox.text.PDFTextStripper
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.ByteArrayInputStream
@@ -298,6 +301,87 @@ class BookSanitiserTest {
         ).isEqualTo(PreparedPaper.Unavailable(UnavailableReason.TIME_LIMIT))
     }
 
+    @Test
+    fun `only the first 500 annotations of a page are looked at - those past them go without being read`() {
+        val source = dir.resolve("annotations-late.pdf")
+        PDDocument().use { doc ->
+            val page = page(doc, "Crowded late")
+            // The first 500 are dropped (attachments); the markup after them is past the cap (PR #409 review M5).
+            val dropped = (1..BookLimits().annotationsPerPage).map { raw("FileAttachment") }
+            page.cosObject.setItem(COSName.ANNOTS, COSArray(dropped + (1..10).map { raw("Square") }))
+            doc.save(source.toFile())
+        }
+        val ready = sanitiser.prepare(source, dir.resolve("annotations-late-clean.pdf"), 1) as PreparedPaper.Ready
+        Loader.loadPDF(ready.file.toFile()).use { doc ->
+            assertThat(doc.getPage(0).cosObject.containsKey(COSName.ANNOTS)).isFalse()
+        }
+    }
+
+    @Test
+    fun `a layer the paper hides by default stays hidden in its book - the layers are kept as inert data and merged`() {
+        val source = dir.resolve("layers.pdf")
+        PDDocument().use { doc ->
+            val draft = PDOptionalContentGroup("Draft notes")
+            val shown = PDOptionalContentGroup("Figures")
+            doc.documentCatalog.ocProperties =
+                PDOptionalContentProperties().apply {
+                    addGroup(draft)
+                    addGroup(shown)
+                    setGroupEnabled(draft, false)
+                }
+            draft.cosObject.setItem(COSName.getPDFName("Usage"), COSDictionary())
+            val page = page(doc, "Layered paper")
+            PDPageContentStream(doc, page, PDPageContentStream.AppendMode.APPEND, false).use { cs ->
+                cs.beginMarkedContent(COSName.OC, draft)
+                cs.beginText()
+                cs.setFont(PDType1Font(Standard14Fonts.FontName.HELVETICA), TEXT_SIZE)
+                cs.newLineAtOffset(TEXT_X, TEXT_Y - 40f)
+                cs.showText("Hidden draft")
+                cs.endText()
+                cs.endMarkedContent()
+            }
+            doc.save(source.toFile())
+        }
+        val ready = sanitiser.prepare(source, dir.resolve("layers-clean.pdf"), 1) as PreparedPaper.Ready
+        Loader.loadPDF(ready.file.toFile()).use { doc -> assertThat(hidden(doc)).containsExactly("Draft notes") }
+        val (book, _) = bookOf(ready)
+        Loader.loadPDF(book.toFile()).use { doc ->
+            assertThat(hidden(doc)).containsExactly("Draft notes")
+            val groups =
+                doc.documentCatalog.ocProperties.optionalContentGroups
+                    .map { it.name }
+            assertThat(groups).containsExactlyInAnyOrder("Draft notes", "Figures")
+            // Inert: a group keeps its type and name only.
+            doc.documentCatalog.ocProperties.optionalContentGroups.forEach {
+                assertThat(it.cosObject.keySet()).containsOnly(COSName.TYPE, COSName.NAME)
+            }
+        }
+    }
+
+    @Test
+    fun `PDFBox's scratch for a run's file is beside it, counted by the spool, and capped`() {
+        val run = Files.createDirectories(dir.resolve("run-scratch"))
+        val cache = Scratch.beside(run.resolve("book.pdf")).create()
+        cache.use {
+            it.createBuffer().use { buffer ->
+                buffer.write(ByteArray(SCRATCH_BYTES))
+                assertThat(Files.list(run).use { files -> files.map { f -> f.fileName.toString() }.toList() })
+                    .anyMatch { name -> name.startsWith("PDFBox") }
+            }
+        }
+        val small = Scratch.beside(run.resolve("small.pdf"), max = 4_096).create()
+        small.use {
+            assertThatThrownBy { it.createBuffer().use { buffer -> buffer.write(ByteArray(SCRATCH_BYTES)) } }
+                .isInstanceOf(java.io.IOException::class.java)
+        }
+    }
+
+    /** The names of the groups [doc]'s default configuration turns off. */
+    private fun hidden(doc: PDDocument): List<String> {
+        val properties = doc.documentCatalog.ocProperties
+        return properties.optionalContentGroups.filterNot { properties.isGroupEnabled(it) }.map { it.name }
+    }
+
     private fun bookOf(ready: PreparedPaper.Ready): Pair<Path, AssembledBook> {
         val paper = PlanPaper(id(90), id(91), "Paper", ready.pages)
         val plan = BookPlan(cover, listOf(PlanSection(id(92), "Papers", false, listOf(PlanItem(id(93), "1", "Item", listOf(paper))))))
@@ -398,6 +482,7 @@ class BookSanitiserTest {
         const val OUTLINE_ITEMS = 1_000
         const val DEPTH = 4
         const val MANY = 100_000
+        const val SCRATCH_BYTES = 256 * 1024
         const val TEXT_SIZE = 14f
         const val TEXT_X = 72f
         const val TEXT_Y = 700f

@@ -3,6 +3,8 @@ package com.memo.book.job
 import com.github.kagkarlsson.scheduler.SchedulerClient
 import com.github.kagkarlsson.scheduler.task.helper.CustomTask
 import com.github.kagkarlsson.scheduler.task.helper.OneTimeTask
+import com.github.kagkarlsson.scheduler.task.helper.RecurringTask
+import com.github.kagkarlsson.scheduler.task.schedule.Schedules
 import com.memo.book.copy.CopyScheduler
 import com.memo.book.plan.BookPlanScheduler
 import com.memo.book.store.BookBuilds
@@ -24,6 +26,7 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Lazy
 import org.springframework.stereotype.Component
 import java.time.Clock
+import java.time.Duration
 import java.util.UUID
 
 /** The `book-compile` job's data (ADR-0018): ids only; [planSeq] is the plan that asked for it. */
@@ -66,9 +69,11 @@ class BookCompileScheduler(
 
 /**
  * So that seeded and existing meetings get books and copies (E01 T3, E02 T2): the tenant's scheduled or in-progress meetings
- * with a published revision and no plan are planned, meetings with books still PENDING or WAITING get a compile run,
- * meetings with READY books get an issue of their copies, and meetings with copies still PENDING or MAKING get a copy
- * run. At every start of the application, once per tenant.
+ * with a published revision and no plan are planned, meetings with books still PENDING or WAITING (or COMPILING with no
+ * live run) get a compile run, meetings with READY books get an issue of their copies, and meetings with copies still
+ * PENDING (or MAKING with no live run) get a copy run. At every start of the application, once per tenant. The
+ * [sweep] does the same but the issue every [BookCompileJobs.SWEEP_EVERY], so a run that was dropped (its retries spent
+ * while the database was out) or died does not leave books or copies stuck (PR #409 review B-S2).
  */
 @Component
 class BookBackfill(
@@ -78,20 +83,33 @@ class BookBackfill(
     private val compiles: BookCompileScheduler,
     private val copies: BookCopies,
     private val copyJobs: CopyScheduler,
+    private val clock: Clock,
 ) {
     /** Schedules the plans and runs; how many meetings it asked for. In a tenant transaction. */
     fun backfill(): Int {
         val tenant = TenantContext.current().value
         val published = sources.published()
-        val unplanned = published - builds.planned(published)
-        unplanned.forEach { plans.plan(tenant, it, "backfill") }
-        val waiting = builds.waitingMeetings()
-        waiting.forEach { (meetingId, seq) -> compiles.schedule(tenant, meetingId, seq) }
         val ready = copies.withReadyBooks(published)
         ready.forEach { copyJobs.issue(tenant, it, "backfill") }
-        val making = copies.waitingMeetings()
+        return kick(published, "backfill") + ready.size
+    }
+
+    /** The periodic sweep: the plans and runs that are missing; how many meetings it asked for. In a tenant transaction. */
+    fun sweep(): Int = kick(sources.published(), "sweep")
+
+    private fun kick(
+        published: List<UUID>,
+        suffix: String,
+    ): Int {
+        val tenant = TenantContext.current().value
+        val now = clock.instant()
+        val unplanned = published - builds.planned(published)
+        unplanned.forEach { plans.plan(tenant, it, suffix) }
+        val waiting = builds.waitingMeetings(now)
+        waiting.forEach { (meetingId, seq) -> compiles.schedule(tenant, meetingId, seq) }
+        val making = copies.waitingMeetings(now)
         making.forEach { (meetingId, seq) -> copyJobs.schedule(tenant, meetingId, seq) }
-        return unplanned.size + waiting.size + ready.size + making.size
+        return unplanned.size + waiting.size + making.size
     }
 }
 
@@ -137,8 +155,42 @@ class BookCompileJobs {
             }
         }
 
+    @Bean
+    fun bookSweepTask(
+        jobs: Jobs,
+        backfill: BookBackfill,
+        transactions: TenantTransactions,
+    ): OneTimeTask<BookBackfillTask> =
+        jobs.tenantTask(SWEEP, BookBackfillTask::class.java) { transactions.inTenant(TenantContext.current()) { backfill.sweep() } }
+
+    /**
+     * Every [SWEEP_EVERY], one sweep per active tenant (instance id = tenant id, so overlapping sweeps collapse); off with
+     * the jobs (tests, which share the scheduler table).
+     */
+    @Bean
+    fun bookSweepTenants(
+        jobs: Jobs,
+        tenants: ActiveTenants,
+        scheduler: ObjectProvider<SchedulerClient>,
+        @Lazy @Qualifier("bookSweepTask") task: OneTimeTask<BookBackfillTask>,
+        plans: BookPlanScheduler,
+        compiles: BookCompileScheduler,
+    ): RecurringTask<Void> =
+        jobs.platformTask("$SWEEP-tenants", Schedules.fixedDelay(SWEEP_EVERY)) {
+            val client = scheduler.ifAvailable
+            if (client != null && plans.jobs && compiles.jobs) {
+                tenants.ids().forEach { tenant ->
+                    client.scheduleIfNotExists(task.schedulableInstance(tenant.toString(), BookBackfillTask(tenant.value)))
+                }
+            }
+        }
+
     companion object {
         const val TASK = "book-compile"
         const val BACKFILL = "book-backfill"
+        const val SWEEP = "book-sweep"
+
+        /** How often stuck books and copies are looked for (longer than a lease, so a live run is not taken for dead). */
+        val SWEEP_EVERY: Duration = Duration.ofMinutes(10)
     }
 }

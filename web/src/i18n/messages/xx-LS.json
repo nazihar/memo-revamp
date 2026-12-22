@@ -30086,6 +30086,12 @@
       "value": "This note could not be saved: the page is no longer in your book.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "docViewer.notes.refused.quota": [
+    {
+      "type": 0,
+      "value": "This note could not be saved: your notes on this meeting are at their limit. Delete some first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.notes.save": [
     {
       "type": 0,
@@ -54232,7 +54238,13 @@
   "meetingPage.live.presiding": [
     {
       "type": 0,
-      "value": "The chair is not recorded as present, so you preside as vice-chair and move the item in progress; so do the secretaries.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "You preside as vice-chair, so you move the item in progress; so do the secretaries.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.presidingRecused": [
+    {
+      "type": 0,
+      "value": "You are recused from this item, so you do not preside over it: the vice-chair or a secretary moves the meeting on. You preside again from the next item.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingPage.live.previous": [
@@ -87706,6 +87718,12 @@
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "votesWaiting.closingNow": [
+    {
+      "type": 0,
+      "value": "closing nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "votesWaiting.count": [
     {
       "type": 6,
@@ -88184,6 +88202,32 @@
       "value": "You cannot change your vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "voting.card.confirmSecretChoice": [
+    {
+      "type": 0,
+      "value": "Your vote: "
+    },
+    {
+      "type": 1,
+      "value": "choice"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.confirmSecretSubmit": [
+    {
+      "type": 0,
+      "value": "Cast voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.confirmSecretTitle": [
+    {
+      "type": 0,
+      "value": "Confirm your voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "voting.card.confirmSubmit": [
     {
       "type": 0,
@@ -88255,6 +88299,18 @@
     {
       "type": 0,
       "value": "You are not voting on this item.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.presenting": [
+    {
+      "type": 0,
+      "value": "Vote from your own deviceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.presentingLine": [
+    {
+      "type": 0,
+      "value": "You are presenting, so this screen may be on show to the room.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "voting.card.recordedChoice": [
@@ -88445,20 +88501,60 @@
         "none": {
           "value": [
             {
-              "type": 0,
-              "value": "The chair gives"
+              "type": 5,
+              "value": "role",
+              "options": {
+                "VICE_CHAIR": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "The vice-chair gives"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "The chair gives"
+                    }
+                  ]
+                }
+              }
             }
           ]
         },
         "other": {
           "value": [
             {
-              "type": 1,
-              "value": "name"
-            },
-            {
-              "type": 0,
-              "value": ", the chair, gives"
+              "type": 5,
+              "value": "role",
+              "options": {
+                "VICE_CHAIR": {
+                  "value": [
+                    {
+                      "type": 1,
+                      "value": "name"
+                    },
+                    {
+                      "type": 0,
+                      "value": ", the vice-chair, gives"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 1,
+                      "value": "name"
+                    },
+                    {
+                      "type": 0,
+                      "value": ", the chair, gives"
+                    }
+                  ]
+                }
+              }
             }
           ]
         }
@@ -88473,6 +88569,12 @@
     {
       "type": 0,
       "value": "No decision was recorded. The committee may vote on another motion.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.voteHere": [
+    {
+      "type": 0,
+      "value": "Vote hereSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "voting.card.votedOpen": [
@@ -89467,18 +89569,10 @@
       "value": "No vote on it is needed. Its votes were cancelled; the members it went to were told.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "voting.circ.withdrawnOn": [
+  "voting.circ.withdrawnBecause": [
     {
       "type": 0,
-      "value": "Withdrawn on "
-    },
-    {
-      "type": 1,
-      "value": "when"
-    },
-    {
-      "type": 0,
-      "value": ": “"
+      "value": "Withdrawn: “"
     },
     {
       "type": 1,
@@ -89489,18 +89583,10 @@
       "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "voting.circ.withdrawnOn.none": [
+  "voting.circ.withdrawnPlain": [
     {
       "type": 0,
-      "value": "Withdrawn on "
-    },
-    {
-      "type": 1,
-      "value": "when"
-    },
-    {
-      "type": 0,
-      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Withdrawn.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "voting.close.all": [
@@ -90753,23 +90839,63 @@
       "type": 5,
       "value": "name",
       "options": {
-        "other": {
-          "value": [
-            {
-              "type": 1,
-              "value": "name"
-            },
-            {
-              "type": 0,
-              "value": ", the chair,"
-            }
-          ]
-        },
         "none": {
           "value": [
             {
-              "type": 0,
-              "value": "The chair"
+              "type": 5,
+              "value": "role",
+              "options": {
+                "VICE_CHAIR": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "The vice-chair"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "The chair"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 5,
+              "value": "role",
+              "options": {
+                "VICE_CHAIR": {
+                  "value": [
+                    {
+                      "type": 1,
+                      "value": "name"
+                    },
+                    {
+                      "type": 0,
+                      "value": ", the vice-chair,"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 1,
+                      "value": "name"
+                    },
+                    {
+                      "type": 0,
+                      "value": ", the chair,"
+                    }
+                  ]
+                }
+              }
             }
           ]
         }

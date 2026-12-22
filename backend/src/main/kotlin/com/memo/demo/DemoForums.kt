@@ -66,11 +66,21 @@ class DemoForumSeeder(
                 forums.ensureAlternate(RISK, person(DIRECTOR), person(HEAD_CREDIT))
             }
         }
-        val checker = ActorContext.asSystem("demo-forums") { transactions.inTenant(DemoTenant.ID) { person(REVIEWER) } }
-        val changes = listOf(MANAGEMENT to MANAGEMENT_CHANGE, BOARD_COMMITTEE to BOARD_COMMITTEE_CHANGE, BOARD_TYPE to BOARD_CHANGE)
-        changes.forEach { (code, change) ->
-            val proposed = asUser(admin) { transactions.inTenant(DemoTenant.ID) { forums.proposeTypeChange(code, change) } }
-            if (proposed != null) asUser(checker) { transactions.inTenant(DemoTenant.ID) { forums.approveVersion(code, proposed) } }
+        change(admin, MANAGEMENT, MANAGEMENT_CHANGE)
+        change(admin, BOARD_COMMITTEE, BOARD_COMMITTEE_CHANGE)
+        change(admin, BOARD_TYPE, BOARD_CHANGE)
+    }
+
+    /** [change] to the type [code], drafted by [admin] and published by the second administrator, unless it already holds. */
+    private fun change(
+        admin: UUID,
+        code: String,
+        change: SeedTypeChange,
+    ) {
+        val proposed = asUser(admin) { transactions.inTenant(DemoTenant.ID) { forums.proposeTypeChange(code, change) } }
+        if (proposed != null) {
+            val checker = ActorContext.asSystem("demo-forums") { transactions.inTenant(DemoTenant.ID) { person(REVIEWER) } }
+            asUser(checker) { transactions.inTenant(DemoTenant.ID) { forums.approveVersion(code, proposed) } }
         }
     }
 
@@ -162,10 +172,10 @@ class DemoForumSeeder(
         val BOARD_COMMITTEE_CHANGE = SeedTypeChange(secretBallot = SecretBallot.ALLOWED)
 
         /**
-         * The board type's settings: members may only read its books in the viewer, no print or download (Phase 5 E03 T7);
-         * the board may act by written consent (E05 T10: its preset says so; a type published before E05 did not).
+         * Phase 5 E05 T10: the board may act by written consent (its preset says so; a type published before E05 did not).
+         * Phase 5 E03 T7: members may only read the board's books in the viewer (no print, no download).
          */
-        val BOARD_CHANGE = SeedTypeChange(book = BookPolicy(members = MemberBookUse.READ_ONLY), writtenConsent = true)
+        val BOARD_CHANGE = SeedTypeChange(writtenConsent = true, book = BookPolicy(members = MemberBookUse.READ_ONLY))
         const val SECRETARY = "secretary@demo.example"
         const val BOARD_MEMBER = "board.member@demo.example"
         const val DIRECTOR = "director@demo.example"

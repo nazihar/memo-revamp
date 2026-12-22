@@ -96,6 +96,7 @@ export function NoteCard({
   onDiscard,
   onShare,
   sharedWith,
+  readOnly = false,
 }: {
   subject: CardSubject
   state: MarkState | 'new'
@@ -113,6 +114,8 @@ export function NoteCard({
   onShare?: (() => void) | undefined
   /** Whom a shared mark is shared with, in words ("Ana Silva and the secretary"), once known. */
   sharedWith?: string | undefined
+  /** A mark seen in an earlier version: read only (no Edit, Share or Delete; only the current copy offers the tools). */
+  readOnly?: boolean | undefined
 }) {
   const intl = useIntl()
   const titleId = useId()
@@ -173,7 +176,13 @@ export function NoteCard({
         >
           <AlertTriangle aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
           <span>
-            {intl.formatMessage(code === 'PAGE_RANGE' || code === 'COPY_NOT_SERVED' ? an.refusedPage : an.refused)}
+            {intl.formatMessage(
+              code === 'PAGE_RANGE' || code === 'COPY_NOT_SERVED'
+                ? an.refusedPage
+                : code === 'QUOTA'
+                  ? an.refusedQuota
+                  : an.refused,
+            )}
           </span>
         </div>
         {words}
@@ -281,22 +290,24 @@ export function NoteCard({
             <span>{intl.formatMessage(an.onlyYou)}</span>
           </p>
         )}
-        <div className="flex flex-wrap gap-1.5">
-          <Button variant="outline" size={size} onClick={onEdit}>
-            <Pencil aria-hidden="true" />
-            {intl.formatMessage(an.edit)}
-          </Button>
-          {onShare ? (
-            <Button variant="outline" size={size} onClick={onShare}>
-              <Share2 aria-hidden="true" />
-              {intl.formatMessage(an.share)}
+        {readOnly ? null : (
+          <div className="flex flex-wrap gap-1.5">
+            <Button variant="outline" size={size} onClick={onEdit}>
+              <Pencil aria-hidden="true" />
+              {intl.formatMessage(an.edit)}
             </Button>
-          ) : null}
-          <Button variant="reject" size={size} onClick={onDelete}>
-            <Trash2 aria-hidden="true" />
-            {intl.formatMessage(an.delete)}
-          </Button>
-        </div>
+            {onShare ? (
+              <Button variant="outline" size={size} onClick={onShare}>
+                <Share2 aria-hidden="true" />
+                {intl.formatMessage(an.share)}
+              </Button>
+            ) : null}
+            <Button variant="reject" size={size} onClick={onDelete}>
+              <Trash2 aria-hidden="true" />
+              {intl.formatMessage(an.delete)}
+            </Button>
+          </div>
+        )}
       </>
     )
   }

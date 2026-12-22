@@ -216,16 +216,29 @@ class BookCopies(
                 .fetchSet { it.value1()!! }
         }
 
-    /** The meetings with copies waiting for a run (PENDING or MAKING), with their copy sequence: the backfill's kick. */
-    fun waitingMeetings(): Map<UUID, Int> =
+    /**
+     * The meetings with copies waiting for a run, with their copy sequence: the backfill's and the sweep's kick. PENDING
+     * copies, and MAKING ones whose meeting's copy lease is free or expired (PR #409 review B-S2).
+     */
+    fun waitingMeetings(now: Instant): Map<UUID, Int> =
         tenantDsl
             .current()
             .selectDistinct(BOOK_MEETING.MEETING_ID, BOOK_MEETING.COPY_SEQ)
             .from(BOOK_MEETING)
             .join(BOOK_COPY)
             .on(BOOK_COPY.TENANT_ID.eq(BOOK_MEETING.TENANT_ID), BOOK_COPY.MEETING_ID.eq(BOOK_MEETING.MEETING_ID))
-            .where(BOOK_COPY.STATE.`in`(CopyState.PENDING.name, CopyState.MAKING.name))
-            .fetchMap({ it.value1()!! }, { it.value2()!! })
+            .where(
+                BOOK_COPY.STATE
+                    .eq(CopyState.PENDING.name)
+                    .or(
+                        BOOK_COPY.STATE
+                            .eq(CopyState.MAKING.name)
+                            .and(
+                                BOOK_MEETING.COPY_LEASE_UNTIL.isNull
+                                    .or(BOOK_MEETING.COPY_LEASE_UNTIL.lt(now.atOffset(ZoneOffset.UTC))),
+                            ),
+                    ),
+            ).fetchMap({ it.value1()!! }, { it.value2()!! })
 
     companion object {
         /** The states a copy leaves for SKIPPED when nobody wants it (design §1.3). */

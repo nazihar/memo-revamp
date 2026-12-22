@@ -5,6 +5,7 @@ import com.memo.book.job.BookBackfill
 import com.memo.book.job.BookBuilder
 import com.memo.book.job.BookRuns
 import com.memo.book.job.PaperFetcher
+import com.memo.book.plan.BookPlanJobs
 import com.memo.book.store.BookBuilds
 import com.memo.book.store.BookState
 import com.memo.common.context.ActorContext
@@ -12,15 +13,19 @@ import com.memo.common.storage.StorageUnavailableException
 import com.memo.common.tenant.TenantContext
 import com.memo.files.FileContents
 import com.memo.files.Files
+import com.memo.files.RenditionDone
+import com.memo.files.RenditionKind
 import com.memo.jooq.tables.records.BookRecord
 import com.memo.jooq.tables.references.BOOK
 import com.memo.jooq.tables.references.BOOK_ENTRY
 import com.memo.meeting.internal.DeclarationRow
 import com.memo.meeting.internal.ItemChange
+import com.memo.meeting.internal.MeetingPaperPurpose
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.MeetingStore
 import com.memo.testsupport.Audit
 import com.memo.testsupport.BookEventsRecorder
+import com.memo.testsupport.OwnerJdbc
 import com.memo.testsupport.Samples
 import com.memo.testsupport.SqlRecorder
 import org.apache.pdfbox.Loader
@@ -37,6 +42,7 @@ import org.springframework.dao.DataAccessException
 import java.io.ByteArrayOutputStream
 import java.nio.file.Path
 import java.time.Duration
+import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
@@ -247,6 +253,47 @@ class BookCompileIT : BookFixture() {
     }
 
     @Test
+    fun `a rendition done for a paper that a book on its way pins asks for that meeting's plan, and only while it is on its way`() {
+        val brc3 = Brc3()
+        plan(brc3.meeting)
+        val p6 = brc3.versions().getValue(brc3.p6)
+        val pinning = { transactions.inTenant(tenant.id) { bookStore.meetingsPinning(p6) } }
+        assertThat(pinning()).containsExactly(brc3.meeting.id)
+
+        // The listener asks for a debounced plan of the meeting (PR #409 review B-S1); the instance is taken back at once,
+        // as test contexts share the scheduler table.
+        planScheduler.jobs = true
+        TenantContext.call(tenant.id) {
+            ActorContext.asSystem("rendition") {
+                transactions.inTenant(tenant.id) {
+                    planScheduler.onRendition(
+                        RenditionDone(tenant.id.value, MeetingPaperPurpose.KEY, null, UUID.randomUUID(), p6, RenditionKind.PDF),
+                    )
+                    planScheduler.onRendition(
+                        RenditionDone(tenant.id.value, MeetingPaperPurpose.KEY, null, UUID.randomUUID(), p6, RenditionKind.TEXT),
+                    )
+                }
+            }
+        }
+        planScheduler.jobs = false
+        val asked =
+            OwnerJdbc.connect { c ->
+                c
+                    .prepareStatement(
+                        "delete from system_scheduled_task where task_name = ? and task_instance like ? returning task_instance",
+                    ).use {
+                        it.setString(1, BookPlanJobs.TASK)
+                        it.setString(2, "${brc3.meeting.id}:w%")
+                        it.executeQuery().use { rs -> generateSequence { if (rs.next()) rs.getString(1) else null }.toList() }
+                    }
+            }
+        assertThat(asked).hasSize(1)
+
+        assertThat(compile(brc3.meeting)).isNull()
+        assertThat(pinning()).isEmpty()
+    }
+
+    @Test
     fun `after 2 hours a paper still waiting for its rendition is a page that it could not be included`() {
         val brc3 = Brc3()
         plan(brc3.meeting)
@@ -298,6 +345,34 @@ class BookCompileIT : BookFixture() {
         assertThat(json.readTree(audited.canonical).findValue("attempts").asInt()).isEqualTo(1)
         // The lease is given back.
         assertThat(transactions.inTenant(tenant.id) { bookStore.meeting(brc3.meeting.id) }!!.leaseHolder).isNull()
+    }
+
+    @Test
+    fun `the sweep finds books left COMPILING once their run's lease has run out, and not while it runs`() {
+        val brc3 = Brc3()
+        plan(brc3.meeting)
+        // A run that died with every book COMPILING (PR #409 review B-S2): no PENDING book is left to wake a run.
+        commit(
+            "update book_meeting set lease_until = now() + interval '1 minute', lease_holder = 'dead' where meeting_id = ?",
+            brc3.meeting.id,
+        )
+        commit("update book set state = 'COMPILING', started_at = now(), version = version + 1 where meeting_id = ?", brc3.meeting.id)
+        val waiting = { at: Instant -> transactions.inTenant(tenant.id) { builds.waitingMeetings(at) } }
+
+        assertThat(waiting(Instant.now())).doesNotContainKey(brc3.meeting.id)
+        assertThat(waiting(Instant.now().plus(Duration.ofMinutes(2)))).containsKey(brc3.meeting.id)
+
+        commit("update book_meeting set lease_until = now() - interval '1 second' where meeting_id = ?", brc3.meeting.id)
+        assertThat(waiting(Instant.now())).containsKey(brc3.meeting.id)
+        val swept =
+            TenantContext.call(tenant.id) {
+                ActorContext.asSystem("book-backfill") { transactions.inTenant(tenant.id) { backfill.sweep() } }
+            }
+        assertThat(swept).isGreaterThanOrEqualTo(1)
+        // The run the sweep asks for takes the books over as any run past a lease does.
+        assertThat(compile(brc3.meeting)).isNull()
+        assertThat(rows(brc3.meeting)).allSatisfy { assertThat(it.state).isEqualTo(BookState.READY.name) }
+        assertThat(waiting(Instant.now().plus(Duration.ofMinutes(2)))).doesNotContainKey(brc3.meeting.id)
     }
 
     @Test

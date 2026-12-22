@@ -12,6 +12,7 @@ import org.apache.pdfbox.pdmodel.font.PDType1Font
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts
 import org.apache.pdfbox.text.PDFTextStripper
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import tools.jackson.databind.json.JsonMapper
@@ -67,6 +68,33 @@ class BookTextReuseTest {
         assembler.assemble(BookInput(plan, 1, papers, spool = dir), book)
 
         assertThat(text(book) { BookText.write(book, it, deadline) }).isEqualTo(onePass(book))
+    }
+
+    @Test
+    fun `the time is looked at while a page is read, so a page whose content never ends stops the read`() {
+        val paper = dir.resolve("long-page.pdf")
+        PDDocument().use { doc ->
+            val page = PDPage(PDRectangle.A4)
+            doc.addPage(page)
+            PDPageContentStream(doc, page).use { cs ->
+                // 20,000 operators on one page (PR #409 security review M5).
+                repeat(OPERATORS / 2) {
+                    cs.moveTo(1f, 1f)
+                    cs.lineTo(2f, 2f)
+                }
+            }
+            doc.save(paper.toFile())
+        }
+        var looks = 0
+        val counted = Deadline(Duration.ofMinutes(2)) { looks++.toLong() }
+        BookText.paper(paper, ByteArrayOutputStream(), counted)
+        // Once made, then every 1,024 operators while the page is read, not only after it.
+        assertThat(looks).isGreaterThan(OPERATORS / 1_024)
+
+        var now = 0L
+        val over = Deadline(Duration.ofSeconds(1)) { now.also { now += Duration.ofMillis(300).toNanos() } }
+        assertThatThrownBy { BookText.paper(paper, ByteArrayOutputStream(), over) }
+            .isInstanceOfSatisfying(BookLimitExceeded::class.java) { assertThat(it.failure).isEqualTo(BookFailure.TIME_LIMIT) }
     }
 
     /** Generated volume papers, a paper with its own footer where the stamp goes, and a paper with a blank page, sanitised. */
@@ -183,6 +211,7 @@ class BookTextReuseTest {
     private companion object {
         val JSON: JsonMapper = JsonMapper.builder().build()
         const val VOLUME_PAGES = 60
+        const val OPERATORS = 20_000
         const val VERSIONS = 1_000
         const val ITEMS = 2_000
         const val PAPERS = 3_000

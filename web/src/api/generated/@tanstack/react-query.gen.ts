@@ -6056,7 +6056,7 @@ export const listBookAnnotationsOptions = (options: Options<ListBookAnnotationsD
 export const getBookAnnotationFeedQueryKey = (options: Options<GetBookAnnotationFeedData>) => createQueryKey('getBookAnnotationFeed', options);
 
 /**
- * The caller's operations on the meeting after a position, in order (E04, 6b's sync): at most limit (1 to 500) scanned; operations of annotations outside their view now are left out; next when there may be more
+ * The caller's operations on the meeting after a position, in order (E04, 6b's sync): at most limit (1 to 500) scanned; operations of annotations outside their view now are left out; next when there may be more; resync when the epoch sent is not the meeting's view epoch now (load the full list again)
  */
 export const getBookAnnotationFeedOptions = (options: Options<GetBookAnnotationFeedData>) => queryOptions<GetBookAnnotationFeedResponse, DefaultError, GetBookAnnotationFeedResponse, ReturnType<typeof getBookAnnotationFeedQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -6074,7 +6074,7 @@ export const getBookAnnotationFeedOptions = (options: Options<GetBookAnnotationF
 export const getBookAnnotationFeedInfiniteQueryKey = (options: Options<GetBookAnnotationFeedData>): QueryKey<Options<GetBookAnnotationFeedData>> => createQueryKey('getBookAnnotationFeed', options, true);
 
 /**
- * The caller's operations on the meeting after a position, in order (E04, 6b's sync): at most limit (1 to 500) scanned; operations of annotations outside their view now are left out; next when there may be more
+ * The caller's operations on the meeting after a position, in order (E04, 6b's sync): at most limit (1 to 500) scanned; operations of annotations outside their view now are left out; next when there may be more; resync when the epoch sent is not the meeting's view epoch now (load the full list again)
  */
 export const getBookAnnotationFeedInfiniteOptions = (options: Options<GetBookAnnotationFeedData>) => {
     const opts = infiniteQueryOptions<GetBookAnnotationFeedResponse, DefaultError, InfiniteData<GetBookAnnotationFeedResponse>, QueryKey<Options<GetBookAnnotationFeedData>>, number | Pick<QueryKey<Options<GetBookAnnotationFeedData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
@@ -6299,7 +6299,7 @@ export const getBookCopyContentOptions = (options: Options<GetBookCopyContentDat
 export const downloadBookCopyQueryKey = (options: Options<DownloadBookCopyData>) => createQueryKey('downloadBookCopy', options);
 
 /**
- * Downloads one's own current copy as board-book-revision-n.pdf, recorded first (E03): 403 DOWNLOAD_NOT_ALLOWED unless the book policy allows print and download, and for an earlier version; 404 for anyone else's copy; 10 an hour per person
+ * Downloads one's own current copy as board-book-revision-n.pdf, recorded first (E03): 403 DOWNLOAD_NOT_ALLOWED unless the book policy allows print and download, and for an earlier version; 404 for anyone else's copy; 10 an hour per person; 403 CROSS_SITE when opened from another site (Sec-Fetch-Site)
  */
 export const downloadBookCopyOptions = (options: Options<DownloadBookCopyData>) => queryOptions<unknown, DefaultError, unknown, ReturnType<typeof downloadBookCopyQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {

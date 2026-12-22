@@ -26,30 +26,24 @@ import { media } from '@/test/setup'
  */
 const API = `${API_ORIGIN}/api/v1`
 
+/** How PDF.js loads: [fail] loads fail first (a 5xx), then each waits for [hold] when set; [loads] counts them. */
+const pdf = vi.hoisted(() => ({ fail: 0, hold: undefined as Promise<void> | undefined, loads: 0 }))
+afterEach(() => {
+  Object.assign(pdf, { fail: 0, hold: undefined, loads: 0 })
+})
+
 vi.mock('pdfjs-dist', () => ({
   GlobalWorkerOptions: { workerPort: {} },
   getDocument: () => ({
-    promise: Promise.resolve({
-      numPages: 50,
-      getPage: () =>
-        Promise.resolve({
-          getViewport: ({ scale }: { scale: number }) => ({ width: 595 * scale, height: 842 * scale }),
-          render: () => ({ promise: Promise.resolve(), cancel: () => undefined }),
-          streamTextContent: () => ({}),
-          cleanup: () => undefined,
-        }),
-      getOutline: () =>
-        Promise.resolve([
-          { title: 'Cover', dest: [0, { name: 'Fit' }], items: [] },
-          {
-            title: 'Credit proposals',
-            dest: [11, { name: 'Fit' }],
-            items: [{ title: '5. Credit line renewal for Meghna Agro', dest: [11, { name: 'Fit' }], items: [] }],
-          },
-        ]),
-      getDestination: () => Promise.resolve(null),
-      getPageIndex: () => Promise.resolve(0),
-    }),
+    promise: (async () => {
+      pdf.loads += 1
+      if (pdf.fail > 0) {
+        pdf.fail -= 1
+        throw Object.assign(new Error('Unexpected server response (502)'), { status: 502 })
+      }
+      await pdf.hold
+      return pdfDocument()
+    })(),
     destroy: () => Promise.resolve(),
   }),
   TextLayer: class {
@@ -69,6 +63,31 @@ vi.mock('pdfjs-dist', () => ({
     }
   },
 }))
+
+/** The mocked PDF.js document: 50 pages with the boards' outline. */
+function pdfDocument() {
+  return {
+    numPages: 50,
+    getPage: () =>
+      Promise.resolve({
+        getViewport: ({ scale }: { scale: number }) => ({ width: 595 * scale, height: 842 * scale }),
+        render: () => ({ promise: Promise.resolve(), cancel: () => undefined }),
+        streamTextContent: () => ({}),
+        cleanup: () => undefined,
+      }),
+    getOutline: () =>
+      Promise.resolve([
+        { title: 'Cover', dest: [0, { name: 'Fit' }], items: [] },
+        {
+          title: 'Credit proposals',
+          dest: [11, { name: 'Fit' }],
+          items: [{ title: '5. Credit line renewal for Meghna Agro', dest: [11, { name: 'Fit' }], items: [] }],
+        },
+      ]),
+    getDestination: () => Promise.resolve(null),
+    getPageIndex: () => Promise.resolve(0),
+  }
+}
 
 /** The CSS Custom Highlight API, which jsdom lacks: what the viewer marked. */
 const marked = new Map<string, Range[]>()
@@ -189,7 +208,7 @@ interface Calls {
 function handlers(
   mine: MyBookResponse,
   calls: Calls = { searches: [], prints: [] },
-  answers: { search?: (q: string) => Response; print?: () => Response } = {},
+  answers: { search?: (q: string) => Response | Promise<Response>; print?: () => Response } = {},
 ) {
   return [
     sessionHandler(signedInSession()),
@@ -214,7 +233,7 @@ function handlers(
     http.post(`${API}/meetings/m1/book/copies/:copyId/search`, async ({ request }) => {
       const { q = '' } = (await request.json()) as { q?: string }
       calls.searches.push(q)
-      return answers.search ? answers.search(q) : HttpResponse.json<BookSearchResponse>(HITS)
+      return answers.search ? await answers.search(q) : HttpResponse.json<BookSearchResponse>(HITS)
     }),
     http.post(`${API}/meetings/m1/book/copies/c2/prints`, async ({ request }) => {
       calls.prints.push({
@@ -366,6 +385,44 @@ describe('Search in the book viewer (board B3)', () => {
         'You have searched this book many times in the last minute. Try again in a minute.',
       ),
     ).toBeInTheDocument()
+  }, 30_000)
+
+  it('drops an answer that comes after another version was opened: nothing of it is shown there', async () => {
+    const calls: Calls = { searches: [], prints: [] }
+    let answer: (() => void) | undefined
+    const answered = new Promise<void>((resolve) => {
+      answer = resolve
+    })
+    server.use(
+      ...handlers(mineWith('PRINT'), calls, {
+        search: async () => {
+          await answered
+          return HttpResponse.json<BookSearchResponse>(HITS)
+        },
+      }),
+    )
+    const { user, viewer } = await openAt()
+    await user.click(within(viewer).getByRole('button', { name: 'Search' }))
+    const panel = await within(viewer).findByRole('region', { name: 'Search' })
+    await user.type(within(panel).getByRole('searchbox', { name: 'Search this book' }), 'Meghna Agro{Enter}')
+    expect(await within(panel).findByRole('status')).toHaveTextContent('Searching')
+    await waitFor(() => {
+      expect(calls.searches).toEqual(['Meghna Agro'])
+    })
+
+    // Revision 1 opens before the answer comes.
+    await user.click(within(viewer).getByRole('button', { name: /^Revision 2 · current/ }))
+    await user.click(await screen.findByRole('menuitemradio', { name: /^Revision 1/ }))
+    const earlier = await viewerOf(1)
+    const there = await within(earlier).findByRole('region', { name: 'Search' })
+    act(() => {
+      answer?.()
+    })
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(within(there).getByRole('searchbox', { name: 'Search this book' })).toHaveValue('')
+    expect(within(there).getByRole('status')).toHaveTextContent('')
+    expect(within(there).queryByRole('list', { name: 'Results' })).toBeNull()
+    expect(within(there).getByRole('button', { name: 'Search' })).toBeEnabled()
   }, 30_000)
 
   it('on phones: Search in the bar opens a sheet; a result closes it and moves the pages', async () => {
@@ -570,6 +627,47 @@ describe('Print and download (board B4)', () => {
     )
     await user.keyboard('{Control>}p{/Control}')
     expect(await screen.findByRole('alertdialog', { name: 'This version cannot be printed' })).toBeInTheDocument()
+  }, 30_000)
+
+  it('offers Print only once the pages have loaded: Ctrl+P before then neither opens nor records it', async () => {
+    const calls: Calls = { searches: [], prints: [] }
+    server.use(...handlers(mineWith('PRINT'), calls))
+    let loaded: (() => void) | undefined
+    pdf.hold = new Promise<void>((resolve) => {
+      loaded = resolve
+    })
+    const user = userEvent.setup()
+    renderRoute('/meetings/m1?copy=mine')
+    const viewer = await viewerOf(2)
+    await waitFor(() => {
+      expect(pdf.loads).toBe(1)
+    })
+    expect(within(viewer).queryByRole('button', { name: 'Print' })).toBeNull()
+    await user.keyboard('{Control>}p{/Control}')
+    expect(screen.queryByRole('dialog', { name: 'Print from your book' })).toBeNull()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(calls.prints).toEqual([])
+
+    act(() => {
+      loaded?.()
+    })
+    expect(await within(viewer).findByText(/^\d+ \/ 50$/)).toBeInTheDocument()
+    await user.click(await within(viewer).findByRole('button', { name: 'Print' }))
+    expect(await screen.findByRole('dialog', { name: 'Print from your book' })).toBeInTheDocument()
+  }, 30_000)
+
+  it('Try again loads the pages again after they could not be read', async () => {
+    server.use(...handlers(mineWith('PRINT')))
+    pdf.fail = 1
+    const user = userEvent.setup()
+    renderRoute('/meetings/m1?copy=mine')
+    const viewer = await viewerOf(2)
+    expect(await within(viewer).findByText('Your book could not be read. Try again.')).toBeInTheDocument()
+    expect(within(viewer).queryByRole('button', { name: 'Print' })).toBeNull()
+    await user.click(within(viewer).getByRole('button', { name: 'Try again' }))
+    expect(await within(viewer).findByText(/^\d+ \/ 50$/)).toBeInTheDocument()
+    expect(pdf.loads).toBe(2)
+    expect(within(viewer).getByRole('button', { name: 'Print' })).toBeInTheDocument()
   }, 30_000)
 
   it('leaves neither the stylesheet’s class nor the container behind when the viewer closes', async () => {

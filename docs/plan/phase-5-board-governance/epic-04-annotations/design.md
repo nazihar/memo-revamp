@@ -227,6 +227,19 @@ Base `/api/v1/meetings/{meetingId}/book`, as E03:
   - **Table `book_annotated_copy`** (`book/V4__annotated_copies.sql`): state, error code, why deleted, the file version, counts, the times; RLS forced; `memo_app` may update only the state's columns and may not delete. Book retention (T7) must remove these rows before a copy or meeting it purges (foreign keys).
   - **Print:** `withNotes` (default false) is recorded in `book.copy.printed` and is part of the key's fingerprint only when true, so keys used before T4 stand for what they did.
 
+- **As built (PR #409 review):**
+  - **Feed `epoch` and `resync`** (code review B-S7):
+    - `GET …/annotations/ops` also answers `epoch`, the meeting's view epoch (`book_meeting.view_epoch`, migration `book/V5__review_409.sql`). A plan raises the epoch whenever the hash of every reader's key changes (`views_sha256`).
+    - A client sends the last epoch it saw as `epoch=`. When it differs from the current one, the answer carries `resync: true`, and the client reads the feed again from `after=0` and folds afresh. So the operations of a note hidden for a while are not skipped for good.
+    - The epoch is per meeting: a reader may be told to resync for another reader's change.
+  - **SHARE** (security M1): a named member must be a reader of the meeting, never the author; otherwise the share is `NOT_A_READER`. Seeing the item is no longer required. Refusing a member who does not see the item revealed a declaration or a restriction. Such a member is never shown the note, nor told of it (placement and view at every read, as above). This replaces T3's "see the anchor's item now".
+  - **Recipients** (security M3): for a non-officer, `members` are the committee's members and alternates and the officers (`BookSources.committeeReaders`), so guests and item attendees are not listed. Officers get every reader. `secretary` is as before.
+  - **One batch that makes and shares a note** (code review B-S6): it writes the recipient rows, audits `book.annotation.shared` and tells the recipients, as a later SHARE does.
+  - **Quota** (security M6):
+    - The operations' stored payloads are summed per author and meeting (`book_annotation_log.payload_bytes`), across that member's copies.
+    - A batch that adds bytes past 5 MB is refused whole with 422 and field problem `ops`/`QUOTA`, and the web shows "your notes on this meeting are at their limit".
+    - A batch that adds none (DELETEs, which clear payloads) is always taken.
+
 ### 3.1 Authorisation matrix (new cells)
 | Caller | list (own copy) | ops on own | ops on others' | feed | recipients | share to | see shared | annotated export |
 |---|---|---|---|---|---|---|---|---|
@@ -352,7 +365,7 @@ The boards are drawn in T1 on E03's `BookViewer`/`BookViewerPhone`, as new tweak
     - Escape closes the annotations' things before the panel.
   - **Only the current copy offers the tools.** An earlier copy shows its marks and lists them.
 - **As built (T6)** (A2's shared marks, A3's Shared with me, A4, A6; `log/T06.md`):
-  - **Share** is on a saved mark's card on the current copy. The dialog lists "The secretary" and the readers from `recipients`, shows who can see the note now, and offers Share or Save, and Stop sharing once shared. The SHARE is sent at once, not through the retry queue: NOT_A_READER keeps the dialog open ("Someone you chose cannot see this item now."), NOT_SHAREABLE says that notes on cover and contents pages cannot be shared. The own card says "Shared with {names}."
+  - **Share** is on a saved mark's card on the current copy. The dialog lists "The secretary" and the readers from `recipients`, shows who can see the note now, and offers Share or Save, and Stop sharing once shared. The SHARE is sent at once, not through the retry queue: NOT_A_READER keeps the dialog open ("Someone you chose cannot see this item now."; since PR #409 only for someone who no longer reads the meeting), NOT_SHAREABLE says that notes on cover and contents pages cannot be shared. The own card says "Shared with {names}."
   - **Shared marks** are drawn on the current copy: highlights with a dashed outline, ink at 85 %, a marker with the author's initials ("{name}'s note, shared with you"), and a read-only card. The list is read again every 60 s; only `shared` is taken from it.
   - **Shared with me** is a tab of the Notes panel, by author, with the switch "Show notes shared with me on the pages" (`memo.sharedNotes`). The notice's link `?copy=mine&panel=notes` opens it when the copy has shared notes.
   - **Print:** "Include my notes" (off each time) draws the reader's own marks into each page image on a canvas and adds a "My notes" page of the numbered notes, as text; the print is recorded `withNotes`. Notes shared with the reader are not printed.

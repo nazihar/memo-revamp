@@ -16,7 +16,7 @@ import java.util.UUID
  * calling thread's security context for the block only and restores it after. Never called from requests: a request has
  * its own session.
  */
-object SeedSessions {
+object SessionSeeding {
     fun <T> freshlySignedIn(
         tenantId: UUID,
         userId: UUID,

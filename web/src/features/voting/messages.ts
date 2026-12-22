@@ -238,7 +238,7 @@ export const vmv = defineMessages<{
   waitingList: { count: number }
   notVotingList: { count: number }
   tiedHead: { for: number; against: number; abstain: number }
-  tiedChair: { name: string }
+  tiedChair: { name: string; role: string }
   resultHead: { outcome: string; for: number; against: number; abstain: number }
   resultCasting: { for: number; against: number; choice: string }
   basis: { needed: number; base: number; kind: string; abstentions: string }
@@ -293,7 +293,7 @@ export const vmv = defineMessages<{
   tiedChair: {
     id: 'voting.tied.chair',
     defaultMessage:
-      '{name, select, other {{name}, the chair,} none {The chair}} gives a casting vote, For or Against. The result is recorded when they have.',
+      '{name, select, none {{role, select, VICE_CHAIR {The vice-chair} other {The chair}}} other {{role, select, VICE_CHAIR {{name}, the vice-chair,} other {{name}, the chair,}}}} gives a casting vote, For or Against. The result is recorded when they have.',
   },
   resultHead: {
     id: 'voting.result.head',

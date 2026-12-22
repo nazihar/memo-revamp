@@ -15,6 +15,7 @@ import com.memo.testsupport.Person
 import com.memo.testsupport.SqlRecorder
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
+import com.memo.testsupport.ageSessionFactors
 import com.memo.testsupport.anActiveUser
 import com.memo.testsupport.onHost
 import com.memo.testsupport.sendJson
@@ -194,6 +195,25 @@ class BookApiIT : BookFixture() {
         assertThat(opened).hasSize(1)
         assertThat(opened.single().actorId).isEqualTo(secretary.id.toString())
         assertThat(opened.single().canonical).contains(director.id.toString(), key(director, brc3.meeting))
+        // The book carries no reader's mark (PR #409 security review M4): each fetch of the whole of it is audited with who
+        // fetched it, a range within an open is not; and every request needs a fresh step-up.
+        val officerOpened = { Audit.entries(tenant.id).filter { it.action == "book.officer.opened" && it.objectId == book.toString() } }
+        assertThat(officerOpened()).isEmpty()
+        assertThat(read(uri, secretary.session)).hasStatusOk()
+        assertThat(ranged(uri, secretary, "bytes=0-")).hasStatus(HttpStatus.PARTIAL_CONTENT)
+        assertThat(officerOpened()).hasSize(2).allSatisfy {
+            assertThat(it.actorId).isEqualTo(secretary.id.toString())
+            assertThat(it.canonical).contains(director.id.toString())
+        }
+        ageSessionFactors(secretary.session)
+        try {
+            val stale = ranged(uri, secretary, "bytes=1024-2047")
+            assertThat(stale).hasStatus(HttpStatus.UNAUTHORIZED)
+            assertThat(stale.json()["type"].asString()).isEqualTo("urn:memo:problem:step-up-required")
+            assertThat(officerOpened()).hasSize(2)
+        } finally {
+            ageSessionFactors(secretary.session, issuedAt = Instant.now())
+        }
         // Not someone else's book "as" director: 404.
         val other = bookOf(d1, brc3.meeting)
         assertThat(read("${brc3.base}/books/$other/content?as=${director.id}", secretary.session)).hasStatus(HttpStatus.NOT_FOUND)
@@ -332,7 +352,7 @@ class BookApiIT : BookFixture() {
     }
 
     @Test
-    fun `compile again puts a failed book back to PENDING once per key, else 409, and the 11th call in an hour is 429`() {
+    fun `compile again resets a failed book once per key, is 409 once nothing waits, and 429 at the 11th call in an hour`() {
         val brc3 = Brc3()
         plan(brc3.meeting)
         val failed = books(brc3.meeting).first()
@@ -370,8 +390,14 @@ class BookApiIT : BookFixture() {
         assertThat(requested.single().actorId).isEqualTo(secretary.id.toString())
         assertThat(requested.single().canonical).contains("\"booksReset\":1")
 
-        // Nothing failed now: 409, until the hour's ten calls are used up.
-        repeat(8) {
+        // A book still waiting to compile is not "nothing to compile": the call kicks its run again, so a run left
+        // stuck (a lost lease) can be restarted from here (PR #409 review B-S2).
+        assertThat(compileAgain(brc3, secretary)).hasStatus(HttpStatus.ACCEPTED)
+        assertThat(compile(brc3.meeting)).isNull()
+        assertThat(books(brc3.meeting).map { it.state }).containsOnly(BookState.READY)
+
+        // Nothing failed or waiting now: 409, until the hour's ten calls are used up.
+        repeat(7) {
             val nothing = compileAgain(brc3, secretary)
             assertThat(nothing).hasStatus(HttpStatus.CONFLICT)
             assertThat(nothing.json()["reason"].asString()).isEqualTo("NOTHING_TO_COMPILE")

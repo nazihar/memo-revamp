@@ -10,8 +10,8 @@ import { pageAs } from '../../roles'
  * A6, test plan). The secretary publishes a Management Credit Committee agenda with one twelve-page paper; Head of
  * Finance declares an interest in its item (and so is recused from it). Demo Director, the chair, then:
  * - writes a note on the paper's first page from the keyboard and shares it with Head of Credit and Head of Finance:
- *   refused, since Head of Finance no longer sees the item ("Someone you chose cannot see this item now."); unticked,
- *   shared with Head of Credit alone;
+ *   taken for both, though Head of Finance no longer sees the item, so the share tells nothing of their declaration
+ *   (PR #409 security review M1); Head of Finance never sees the note;
  * - prints the item with "Include my notes" (window.print stubbed): the last page is "My notes" with the note, and the
  *   auditor sees `book.copy.printed` with `withNotes`.
  * Head of Credit opens the share notice's link (`?copy=mine&panel=notes`): the Notes panel at "Shared with me (1)" with
@@ -73,7 +73,7 @@ async function seesShared(reader: Page, meetingId: string, words: string): Promi
 test.describe('sharing notes and printing with them at 1440 px (E04 T6)', () => {
   test.use({ ...at(1440), role: 'director' })
 
-  test('shares a note (a recused reader refused), the reader sees it, print with notes, withdrawn', async ({
+  test('shares a note (a recused reader named, never shown it), the reader sees it, print with notes, withdrawn', async ({
     app,
     page,
     browser,
@@ -88,7 +88,7 @@ test.describe('sharing notes and printing with them at 1440 px (E04 T6)', () => 
     if (!line?.itemId || !line.firstPage || !line.pages) throw new Error('no item with papers in the book')
     const first = line.firstPage
 
-    // Head of Finance declares an interest in the item: recused from it, they cannot be given a note on it.
+    // Head of Finance declares an interest in the item: recused from it, they never see a note on it.
     const finance = await pageAs(browser, 'headFinance')
     await new MeetingApi(finance).send(`/meetings/${id}/items/${line.itemId}/declarations`, {
       nature: 'A family member works for the borrower.',
@@ -125,7 +125,7 @@ test.describe('sharing notes and printing with them at 1440 px (E04 T6)', () => 
     const marker = viewer.getByRole('button', { name: new RegExp(`^Your note on page \\d+: ${NOTE}$`) })
     await expect(marker).toBeVisible()
 
-    // Share: Head of Finance cannot see the item, so the share is refused; without them, it goes.
+    // Share with both: Head of Finance cannot see the item, but the share is taken, so it reveals nothing of their declaration.
     await marker.click()
     const card = viewer.getByRole('dialog', { name: /^Your note · page \d+$/ })
     await expect(card).toContainText('Only you can see this note.')
@@ -138,12 +138,10 @@ test.describe('sharing notes and printing with them at 1440 px (E04 T6)', () => 
     await who.getByRole('checkbox', { name: financeName }).check()
     await assertNoA11yViolations(page)
     await dialog.getByRole('button', { name: 'Share', exact: true }).click()
-    await expect(dialog).toContainText('Someone you chose cannot see this item now. Untick them and try again.')
-    await who.getByRole('checkbox', { name: financeName }).uncheck()
-    await dialog.getByRole('button', { name: 'Share', exact: true }).click()
-    await expect(page.getByText(`Note shared with ${creditName}. They have been told.`)).toBeVisible()
+    await expect(page.getByText(/^Note shared with .+\. They have been told\.$/)).toBeVisible()
     await expect(dialog).toBeHidden()
-    await expect(card).toContainText(`Shared with ${creditName}.`)
+    await expect(card).toContainText(creditName)
+    await expect(card).toContainText(financeName)
 
     // Head of Credit opens the notice's link: the Notes panel at Shared with me, the note on its page.
     await credit.goto(`/meetings/${id}?copy=mine&panel=notes`)
@@ -203,7 +201,7 @@ test.describe('sharing notes and printing with them at 1440 px (E04 T6)', () => 
     // The chair stops sharing: Head of Credit's open viewer loses it within the minute.
     await marker.click()
     await card.getByRole('button', { name: 'Share' }).click()
-    await expect(dialog).toContainText(`Shared with ${creditName}.`)
+    await expect(dialog).toContainText(creditName)
     await dialog.getByRole('button', { name: 'Stop sharing' }).click()
     await expect(page.getByText('You stopped sharing this note. Only you can see it now.')).toBeVisible()
     await expect(sharedMarker).toHaveCount(0, { timeout: 75_000 })

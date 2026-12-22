@@ -22,6 +22,9 @@ docker network inspect memo-edge >/dev/null 2>&1 || docker network create memo-e
 
 fail() { echo "on-prem smoke FAILED: $*" >&2; dc ps -a >&2; dc logs --tail 60 migrate backend web >&2; exit 1; }
 
+# The install folder never opens JMX without authentication (review L1: the load stage's overlay lives in ci/).
+if grep -rIl -- 'jmxremote.authenticate=false' "$ROOT/deploy"; then fail "a file under deploy/ opens JMX without authentication"; fi
+
 dc up -d --wait --wait-timeout 300 postgres seaweedfs
 dc up -d backend web || fail "stack did not start"
 

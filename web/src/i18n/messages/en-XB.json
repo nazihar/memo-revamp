@@ -52162,6 +52162,20 @@
       "value": "‬"
     }
   ],
+  "docViewer.notes.refused.quota": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs uoʇǝ ɔonʅp uoʇ qǝ sɐʌǝp: ʎonɹ uoʇǝs ou ʇɥıs ɯǝǝʇıuƃ ɐɹǝ ɐʇ ʇɥǝıɹ ʅıɯıʇ. ᗡǝʅǝʇǝ soɯǝ ɟıɹsʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "docViewer.notes.save": [
     {
       "type": 0,
@@ -93224,7 +93238,21 @@
     },
     {
       "type": 0,
-      "value": "⊥ɥǝ ɔɥɐıɹ ıs uoʇ ɹǝɔoɹpǝp ɐs dɹǝsǝuʇ, so ʎon dɹǝsıpǝ ɐs ʌıɔǝ-ɔɥɐıɹ ɐup ɯoʌǝ ʇɥǝ ıʇǝɯ ıu dɹoƃɹǝss; so po ʇɥǝ sǝɔɹǝʇɐɹıǝs."
+      "value": "⅄on dɹǝsıpǝ ɐs ʌıɔǝ-ɔɥɐıɹ, so ʎon ɯoʌǝ ʇɥǝ ıʇǝɯ ıu dɹoƃɹǝss; so po ʇɥǝ sǝɔɹǝʇɐɹıǝs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "meetingPage.live.presidingRecused": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɐɹǝ ɹǝɔnsǝp ɟɹoɯ ʇɥıs ıʇǝɯ, so ʎon po uoʇ dɹǝsıpǝ oʌǝɹ ıʇ: ʇɥǝ ʌıɔǝ-ɔɥɐıɹ oɹ ɐ sǝɔɹǝʇɐɹʎ ɯoʌǝs ʇɥǝ ɯǝǝʇıuƃ ou. ⅄on dɹǝsıpǝ ɐƃɐıu ɟɹoɯ ʇɥǝ uǝxʇ ıʇǝɯ."
     },
     {
       "type": 0,
@@ -152810,6 +152838,20 @@
       "value": "‬"
     }
   ],
+  "votesWaiting.closingNow": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ɔʅosıuƃ uoʍ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "votesWaiting.count": [
     {
       "type": 0,
@@ -153580,6 +153622,56 @@
       "value": "‬"
     }
   ],
+  "voting.card.confirmSecretChoice": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ ʌoʇǝ: "
+    },
+    {
+      "type": 1,
+      "value": "choice"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "voting.card.confirmSecretSubmit": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɐsʇ ʌoʇǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "voting.card.confirmSecretTitle": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄouɟıɹɯ ʎonɹ ʌoʇǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "voting.card.confirmSubmit": [
     {
       "type": 0,
@@ -153703,6 +153795,34 @@
     {
       "type": 0,
       "value": "⅄on ɐɹǝ uoʇ ʌoʇıuƃ ou ʇɥıs ıʇǝɯ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "voting.card.presenting": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ʌoʇǝ ɟɹoɯ ʎonɹ oʍu pǝʌıɔǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "voting.card.presentingLine": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɐɹǝ dɹǝsǝuʇıuƃ, so ʇɥıs sɔɹǝǝu ɯɐʎ qǝ ou sɥoʍ ʇo ʇɥǝ ɹooɯ."
     },
     {
       "type": 0,
@@ -154005,20 +154125,60 @@
         "none": {
           "value": [
             {
-              "type": 0,
-              "value": "⊥ɥǝ ɔɥɐıɹ ƃıʌǝs"
+              "type": 5,
+              "value": "role",
+              "options": {
+                "VICE_CHAIR": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "⊥ɥǝ ʌıɔǝ-ɔɥɐıɹ ƃıʌǝs"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "⊥ɥǝ ɔɥɐıɹ ƃıʌǝs"
+                    }
+                  ]
+                }
+              }
             }
           ]
         },
         "other": {
           "value": [
             {
-              "type": 1,
-              "value": "name"
-            },
-            {
-              "type": 0,
-              "value": ", ʇɥǝ ɔɥɐıɹ, ƃıʌǝs"
+              "type": 5,
+              "value": "role",
+              "options": {
+                "VICE_CHAIR": {
+                  "value": [
+                    {
+                      "type": 1,
+                      "value": "name"
+                    },
+                    {
+                      "type": 0,
+                      "value": ", ʇɥǝ ʌıɔǝ-ɔɥɐıɹ, ƃıʌǝs"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 1,
+                      "value": "name"
+                    },
+                    {
+                      "type": 0,
+                      "value": ", ʇɥǝ ɔɥɐıɹ, ƃıʌǝs"
+                    }
+                  ]
+                }
+              }
             }
           ]
         }
@@ -154041,6 +154201,20 @@
     {
       "type": 0,
       "value": "No pǝɔısıou ʍɐs ɹǝɔoɹpǝp. ⊥ɥǝ ɔoɯɯıʇʇǝǝ ɯɐʎ ʌoʇǝ ou ɐuoʇɥǝɹ ɯoʇıou."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "voting.card.voteHere": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ʌoʇǝ ɥǝɹǝ"
     },
     {
       "type": 0,
@@ -155799,22 +155973,14 @@
       "value": "‬"
     }
   ],
-  "voting.circ.withdrawnOn": [
+  "voting.circ.withdrawnBecause": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Mıʇɥpɹɐʍu ou "
-    },
-    {
-      "type": 1,
-      "value": "when"
-    },
-    {
-      "type": 0,
-      "value": ": “"
+      "value": "Mıʇɥpɹɐʍu: “"
     },
     {
       "type": 1,
@@ -155829,22 +155995,14 @@
       "value": "‬"
     }
   ],
-  "voting.circ.withdrawnOn.none": [
+  "voting.circ.withdrawnPlain": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Mıʇɥpɹɐʍu ou "
-    },
-    {
-      "type": 1,
-      "value": "when"
-    },
-    {
-      "type": 0,
-      "value": "."
+      "value": "Mıʇɥpɹɐʍu."
     },
     {
       "type": 0,
@@ -157917,23 +158075,63 @@
       "type": 5,
       "value": "name",
       "options": {
-        "other": {
-          "value": [
-            {
-              "type": 1,
-              "value": "name"
-            },
-            {
-              "type": 0,
-              "value": ", ʇɥǝ ɔɥɐıɹ,"
-            }
-          ]
-        },
         "none": {
           "value": [
             {
-              "type": 0,
-              "value": "⊥ɥǝ ɔɥɐıɹ"
+              "type": 5,
+              "value": "role",
+              "options": {
+                "VICE_CHAIR": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "⊥ɥǝ ʌıɔǝ-ɔɥɐıɹ"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "⊥ɥǝ ɔɥɐıɹ"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 5,
+              "value": "role",
+              "options": {
+                "VICE_CHAIR": {
+                  "value": [
+                    {
+                      "type": 1,
+                      "value": "name"
+                    },
+                    {
+                      "type": 0,
+                      "value": ", ʇɥǝ ʌıɔǝ-ɔɥɐıɹ,"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 1,
+                      "value": "name"
+                    },
+                    {
+                      "type": 0,
+                      "value": ", ʇɥǝ ɔɥɐıɹ,"
+                    }
+                  ]
+                }
+              }
             }
           ]
         }

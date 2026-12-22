@@ -13,7 +13,10 @@ import java.util.UUID
  * What one view of a meeting's latest revision becomes in a book (design §1.1): the cover's facts and, per section with a
  * visible line, its lines in agenda order. It holds ids, the texts printed and pinned file versions, and no person and no
  * revision number, so members with the same view share one plan and a revision that leaves a view alone keeps its book.
- * The [contentKey] is the SHA-256 of the [canonical] form; [VERSION] is in it, so a change of layout makes new keys.
+ * The [contentKey] is the SHA-256 of the [canonical] form without the papers' page counts; [VERSION] is in it, so a
+ * change of layout makes new keys. A page count follows from the pinned version, and a paper whose PDF rendition is still
+ * being made is planned with 0 pages: keying that would move its readers to a new key once the rendition is done, a key
+ * no book has (PR #409 review B-S1).
  */
 data class BookPlan(
     val cover: BookCover,
@@ -26,9 +29,11 @@ data class BookPlan(
     /** JSON with sorted keys and no whitespace, every string in NFC; the bytes are its UTF-8. */
     fun canonical(): String = CANONICAL.writeValueAsString(BookPlanJson.tree(this))
 
-    /** The SHA-256 of [canonical], in lower-case hex. */
-    fun contentKey(): String =
-        HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(canonical().toByteArray(Charsets.UTF_8)))
+    /** The SHA-256 of [canonical] without the papers' page counts, in lower-case hex. */
+    fun contentKey(): String {
+        val keyed = CANONICAL.writeValueAsString(BookPlanJson.tree(this, pages = false))
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(keyed.toByteArray(Charsets.UTF_8)))
+    }
 
     companion object {
         /** The plan's format; part of the canonical form. */
@@ -101,7 +106,11 @@ data class PlanPaper(
 
 /** The plan to and from its JSON tree. Keys are short and stable: they are part of every content key. */
 private object BookPlanJson {
-    fun tree(plan: BookPlan): Map<String, Any?> =
+    /** The plan's tree; without the papers' page counts when [pages] is false (the form its content key hashes). */
+    fun tree(
+        plan: BookPlan,
+        pages: Boolean = true,
+    ): Map<String, Any?> =
         mapOf(
             "v" to BookPlan.VERSION,
             "cover" to cover(plan.cover),
@@ -111,7 +120,7 @@ private object BookPlanJson {
                         "section" to section.sectionId.toString(),
                         "title" to nfc(section.title),
                         "membersOnly" to section.membersOnly,
-                        "lines" to section.lines.map(::line),
+                        "lines" to section.lines.map { line(it, pages) },
                     )
                 },
         )
@@ -128,7 +137,10 @@ private object BookPlanJson {
             "classification" to nfc(cover.classification),
         )
 
-    private fun line(line: PlanLine): Map<String, Any?> =
+    private fun line(
+        line: PlanLine,
+        pages: Boolean,
+    ): Map<String, Any?> =
         when (line) {
             is PlanItem -> {
                 mapOf(
@@ -138,12 +150,11 @@ private object BookPlanJson {
                     "title" to nfc(line.title),
                     "papers" to
                         line.papers.map { paper ->
-                            mapOf(
+                            mapOf<String, Any>(
                                 "paper" to paper.paperId.toString(),
                                 "version" to paper.fileVersionId.toString(),
                                 "title" to nfc(paper.title),
-                                "pages" to paper.pages,
-                            )
+                            ) + if (pages) mapOf("pages" to paper.pages) else emptyMap()
                         },
                 )
             }

@@ -3,10 +3,6 @@ package com.memo.voting.internal
 import com.memo.common.web.Cursors
 import com.memo.meeting.ItemElectorate
 import com.memo.meeting.ItemVoters
-import com.memo.meeting.MeetingKind
-import com.memo.meeting.MeetingRef
-import com.memo.meeting.MeetingStatus
-import com.memo.meeting.MeetingView
 import com.memo.meeting.MeetingViewers
 import com.memo.meeting.Meetings
 import org.springframework.stereotype.Service
@@ -62,7 +58,15 @@ class VoteReads(
             result = result(vote, cast),
             tie =
                 vote.tally?.takeIf { vote.state == VoteState.AWAITING_CASTING_VOTE }?.let {
-                    VoteTieResponse(it.votesFor, it.votesAgainst, it.votesAbstain, it.base, it.needed, chair)
+                    VoteTieResponse(
+                        it.votesFor,
+                        it.votesAgainst,
+                        it.votesAbstain,
+                        it.base,
+                        it.needed,
+                        chair,
+                        chair?.let { id -> electorate.roster.firstOrNull { seat -> seat.holderId == id }?.role },
+                    )
                 },
             cancelled =
                 vote.cancel?.let {
@@ -110,16 +114,29 @@ class VoteReads(
         val me = actor()
         val after = cursor?.let(Cursors::decode)
         val now = clock.instant()
-        val live = meetings.meetingsOf(me).filter { it.status == MeetingStatus.IN_PROGRESS || out(it) }.map { it.id }
+        // Review S7: the live meetings only (in the query), the votes the viewer already cast dropped before any
+        // electorate is read, and the electorates read once per meeting for all its open votes.
+        val live = meetings.liveMeetingsOf(me).map { it.id }
         val open = store.ofMeetings(live, listOf(VoteState.OPEN)).filter { it.deadlineAt?.isAfter(now) != false }
         val cast = ballots.ofVotes(open.map { it.id }).groupBy { it.voteId }
-        val views = HashMap<UUID, MeetingView?>()
-        val waiting =
+        val readable =
             open
-                .filter { vote ->
-                    val view = views.getOrPut(vote.meetingId) { viewers.find(vote.meetingId) }
-                    view != null && scenes.reads(view, vote.itemId) && waits(me, vote, cast[vote.id].orEmpty())
-                }.sortedWith(compareBy({ pressing(it) }, { it.id }))
+                .filter { vote -> cast[vote.id].orEmpty().none { it.userId == me } }
+                .groupBy { it.meetingId }
+                .flatMap { (meetingId, votes) ->
+                    val view = viewers.find(meetingId) ?: return@flatMap emptyList()
+                    votes.filter { scenes.reads(view, it.itemId) }
+                }
+        val electorates =
+            readable
+                .groupBy { it.meetingId }
+                .flatMap { (meetingId, votes) ->
+                    voters.nowAll(meetingId, votes.map { it.itemId }).map { (item, electorate) -> (meetingId to item) to electorate }
+                }.toMap()
+        val waiting =
+            readable
+                .filter { vote -> waits(me, cast[vote.id].orEmpty(), electorates[vote.meetingId to vote.itemId]) }
+                .sortedWith(compareBy({ pressing(it) }, { it.id }))
                 .filter { after == null || pressing(it) > after.first || (pressing(it) == after.first && it.id > after.second) }
         val page = waiting.take(limit)
         return MyVotesResponse(
@@ -128,22 +145,19 @@ class VoteReads(
         )
     }
 
-    /** A circulation out for votes. */
-    private fun out(meeting: MeetingRef): Boolean = meeting.kind == MeetingKind.CIRCULATION && meeting.status == MeetingStatus.SCHEDULED
+    /** Whether [me] may cast a ballot now on the vote [cast] was cast on, its item's [electorate] read. */
+    private fun waits(
+        me: UUID,
+        cast: List<BallotRow>,
+        electorate: ItemElectorate?,
+    ): Boolean {
+        if (cast.any { it.userId == me }) return false
+        val seat = electorate?.let { Eligibility.of(me, it).seat }
+        return seat != null && cast.none { it.seatMemberId == seat }
+    }
 
     /** When [vote] presses: a circulation's deadline, a meeting's opening. */
     private fun pressing(vote: VoteRow): Instant = vote.deadlineAt ?: checkNotNull(vote.openedAt)
-
-    /** Whether [me] may cast a ballot on [vote] now. */
-    private fun waits(
-        me: UUID,
-        vote: VoteRow,
-        cast: List<BallotRow>,
-    ): Boolean {
-        if (cast.any { it.userId == me }) return false
-        val seat = voters.now(vote.meetingId, vote.itemId)?.let { Eligibility.of(me, it).seat }
-        return seat != null && cast.none { it.seatMemberId == seat }
-    }
 
     private fun me(
         me: UUID,

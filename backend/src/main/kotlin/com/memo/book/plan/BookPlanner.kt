@@ -14,9 +14,11 @@ import com.memo.meeting.BookRevision
 import com.memo.meeting.BookSources
 import com.memo.meeting.Visibility
 import org.springframework.stereotype.Component
+import java.security.MessageDigest
 import java.time.Clock
 import java.time.Instant
 import java.time.temporal.ChronoUnit
+import java.util.HexFormat
 import java.util.UUID
 
 /** What one plan of a meeting did. */
@@ -75,19 +77,22 @@ class BookPlanner(
     private val ids: IdGenerator,
     private val clock: Clock,
 ) {
-    fun plan(meetingId: UUID): PlanOutcome {
-        val latest = sources.latest(meetingId)
-        return if (latest == null && store.meeting(meetingId) == null) PlanOutcome.Nothing else locked(meetingId, latest)
-    }
+    fun plan(meetingId: UUID): PlanOutcome =
+        if (sources.latest(meetingId) == null && store.meeting(meetingId) == null) PlanOutcome.Nothing else locked(meetingId)
 
-    /** The plan with the meeting's planning row locked; a cancelled or unpublished meeting ([latest] null) wants no book. */
-    private fun locked(
-        meetingId: UUID,
-        latest: BookRevision?,
-    ): PlanOutcome {
+    /**
+     * The plan with the meeting's planning row locked; a cancelled or unpublished meeting (no latest revision) wants no
+     * book. The revision is read after the lock (PR #409 review B-S4): a plan that waited for another reads what that one
+     * read or newer, never an older revision over a newer plan.
+     */
+    private fun locked(meetingId: UUID): PlanOutcome {
         val before = store.lockMeeting(meetingId)
+        val latest = sources.latest(meetingId)
         val now = clock.instant().truncatedTo(ChronoUnit.MICROS)
-        val books = latest?.let(::plans).orEmpty()
+        val byReader = latest?.let(::plans).orEmpty()
+        // A reader's view changed (their key did): the annotation feed tells clients to load the list again (review B-S7).
+        store.viewed(meetingId, sha256(byReader.entries.sortedBy { it.key }.joinToString("\n") { "${it.key}:${it.value.contentKey}" }))
+        val books = byReader.values.associateBy { it.contentKey }
         val error =
             when {
                 books.size > MAX_VIEWS -> PlanError.TOO_MANY_VIEWS
@@ -171,15 +176,13 @@ class BookPlanner(
         return BookReaders(latest.number, byKey)
     }
 
-    /** Each distinct plan of [revision]'s readers, by content key. */
-    private fun plans(revision: BookRevision): Map<String, PlannedBook> {
+    /** Each reader's plan of [revision], by user id (readers with the same view have equal plans). */
+    private fun plans(revision: BookRevision): Map<UUID, PlannedBook> {
         val readers = sources.readers(revision.meetingId)
         val views = sources.views(revision.meetingId, revision.revisionId, readers)
         val pages = pages(revision)
         val levels = clearances.levels()
-        return views.values
-            .map { PlanBuilder.plan(revision, it, pages, levels) }
-            .associateBy { it.contentKey }
+        return views.mapValues { PlanBuilder.plan(revision, it.value, pages, levels) }
     }
 
     /** The pages of the PDF renditions of [revision]'s papers that are not PDFs themselves (done ones; others plan 0). */
@@ -248,3 +251,7 @@ class BookPlanner(
         const val MAX_VIEWS = 60
     }
 }
+
+/** The SHA-256 of [text] in lower-case hex (the readers' keys of a plan, for the view epoch). */
+private fun sha256(text: String): String =
+    HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8)))

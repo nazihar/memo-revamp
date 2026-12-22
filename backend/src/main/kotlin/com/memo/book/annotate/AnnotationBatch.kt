@@ -1,5 +1,7 @@
 package com.memo.book.annotate
 
+import com.memo.book.api.BookRejectedException
+import com.memo.common.web.FieldProblem
 import com.memo.meeting.Visibility
 import java.time.Instant
 import java.util.UUID
@@ -77,8 +79,8 @@ internal data class BatchOutcome(
  * `FOR UPDATE` ([log]; null when the meeting has no book yet, so nothing can be applied). Each operation stands alone, in
  * order: a received id is DUPLICATE with the same body, else `OP_CONFLICT`; a CREATE resolves its anchor from its served
  * copy's page; any other operation is on the author's own annotation within their view now, else `UNKNOWN_ANNOTATION`
- * (no hint that it exists), and clocked after its CREATE; a SHARE sets an audience of readers who see its PAPER anchor's
- * item (`NOT_A_READER`; a BOOK_PAGE one is `NOT_SHAREABLE`), its members once each in id order. The fold runs in memory;
+ * (no hint that it exists), and clocked after its CREATE; a SHARE on a PAPER anchor sets an audience of readers of the
+ * meeting (`NOT_A_READER`; a BOOK_PAGE one is `NOT_SHAREABLE`), its members once each in id order. The fold runs in memory;
  * the rows, operations and named members are written once at the end, set-based, and a deleted annotation's payloads are
  * cleared (lead's Q2).
  */
@@ -245,23 +247,37 @@ internal class AnnotationBatch(
             },
             now,
         )
+        val added = logs.payloadBytes(newOps.map { it.id })
         val changed = all.filter { it.row != null && it.changed }
         check(store.update(changed.map { it.toRow(author, now) })) { "an annotation changed under its author's lock" }
-        logs.clear(changed.filter { it.folded.deleted }.map { it.id })
+        val cleared = logs.clear(changed.filter { it.folded.deleted }.map { it.id })
+        val bytes = maxOf(0L, (log?.payloadBytes ?: 0L) + added - cleared)
+        // A batch that adds payload past the quota is refused whole, and rolls back (PR #409 security review M6).
+        if (added > 0 && bytes > QUOTA_BYTES) {
+            throw BookRejectedException(
+                listOf(FieldProblem("ops", QUOTA, "Your notes on this meeting are at their limit: delete some first.")),
+            )
+        }
         store.rewriteMembers(
-            changed
-                .associate { it.id to (checkNotNull(it.row).members to it.audience().members) }
+            // A new annotation has no recipient rows yet: a SHARE in the batch that made it names its members here too
+            // (PR #409 reviews B-S6, M2).
+            all
+                .filter { it.changed }
+                .associate { it.id to (it.row?.members.orEmpty() to it.audience().members) }
                 .filterValues { it.first != it.second },
             now,
         )
-        logs.save(author.meetingId, author.userId, LogRow(seq, live))
+        logs.save(author.meetingId, author.userId, LogRow(seq, live, bytes))
     }
 
-    /** The annotations whose audience the batch changed: from their row's to their fold's (private once deleted). */
+    /**
+     * The annotations whose audience the batch changed: from their row's (private for one the batch made) to their fold's
+     * (private once deleted).
+     */
     private fun shareChanges(): List<ShareChange> =
         working.values
-            .filter { it.row != null && it.changed }
-            .map { w -> ShareChange(w.id, w.anchor, checkNotNull(w.row).audience(), w.audience()) }
+            .filter { it.changed }
+            .map { w -> ShareChange(w.id, w.anchor, w.row?.audience() ?: AnnotationAudience.PRIVATE, w.audience()) }
             .filter { it.before != it.after }
 
     companion object {
@@ -274,6 +290,10 @@ internal class AnnotationBatch(
         const val TOO_MANY = "TOO_MANY"
         const val BODY = "BODY"
         const val NOT_A_READER = "NOT_A_READER"
+        const val QUOTA = "QUOTA"
+
+        /** The bytes of payload an author may keep on one meeting's notes (security review M6), all their copies of it. */
+        const val QUOTA_BYTES: Long = 5L * 1024 * 1024
 
         /** Named members of one audience (design §1.1). */
         const val MAX_MEMBERS = 50
@@ -311,7 +331,11 @@ internal class AnnotationBatch(
             }
         }
 
-        /** Why SHARE setting [fields] is refused on [target]: an audience only, of at most 50 readers who see its PAPER anchor's item. */
+        /**
+         * Why SHARE setting [fields] is refused on [target]: an audience only, of at most 50 readers of the meeting. Whether
+         * a named reader sees the anchor's item is not answered here (PR #409 security review M1: a per-member answer would
+         * tell the author who is recused or restricted); it is checked at every read and before any notice.
+         */
         private fun share(
             fields: AnnotationFields,
             target: Working,
@@ -321,7 +345,7 @@ internal class AnnotationBatch(
             return when {
                 audience == null || fields.anyContent || audience.members.size > MAX_MEMBERS -> BODY
                 target.anchor.kind != AnchorKind.PAPER -> NOT_SHAREABLE
-                audience.members.any { reader(it)?.holds(target.anchor) != true } -> NOT_A_READER
+                audience.members.any { reader(it) == null } -> NOT_A_READER
                 else -> null
             }
         }

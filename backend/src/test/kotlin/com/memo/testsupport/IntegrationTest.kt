@@ -20,8 +20,7 @@ import org.springframework.test.context.DynamicPropertySource
 abstract class IntegrationTest {
     companion object {
         private val bookSpool: java.nio.file.Path =
-            java.nio.file.Files
-                .createTempDirectory("memo-book-test-")
+            TestSpools.create("memo-book-test-")
 
         @JvmStatic
         @DynamicPropertySource

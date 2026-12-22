@@ -295,6 +295,12 @@ class AnnotationApiIT : AnnotationFixture() {
                 .keys,
         ).containsExactlyInAnyOrder(onItem6.toString(), onItem5.toString())
 
+        // The feed's view epoch (PR #409 review B-S7): kept by the client and sent back.
+        val before = b.feed(d3).json()
+        assertThat(before["resync"].asBoolean()).isFalse()
+        val epoch = before["epoch"].asLong()
+        assertThat(b.feed(d3, epoch = epoch).json()["resync"].asBoolean()).isFalse()
+
         val declared = declare(d3, b.meeting, b.item6)
         // The copy holding item 6 is no longer theirs to read; the feed and operations no longer know the note.
         assertThat(b.list(d3, copy)).hasStatus(HttpStatus.NOT_FOUND)
@@ -305,6 +311,13 @@ class AnnotationApiIT : AnnotationFixture() {
             .containsExactly("REJECTED" to "UNKNOWN_ANNOTATION")
         b.rebuild()
         val recusedCopy = copyOf(d3, b.meeting)
+        // The plan saw the view change: a client that skipped item 6's operations while they were hidden is told to load
+        // the full list again; with the new epoch, it is not.
+        val recused = b.feed(d3, epoch = epoch).json()
+        assertThat(recused["resync"].asBoolean()).isTrue()
+        val recusedEpoch = recused["epoch"].asLong()
+        assertThat(recusedEpoch).isGreaterThan(epoch)
+        assertThat(b.feed(d3, epoch = recusedEpoch).json()["resync"].asBoolean()).isFalse()
         val hidden = b.list(d3, recusedCopy)
         assertThat(hidden.json().mine().keys).containsExactly(onItem5.toString())
         assertThat(hidden.json()["elsewhere"].list()).describedAs("not even on an earlier version").isEmpty()
@@ -314,6 +327,7 @@ class AnnotationApiIT : AnnotationFixture() {
         asUser(d3.account) { declarations.withdraw(b.meeting.id, declared.id, declared.version, "Entered in error") }
         b.rebuild()
         assertThat(read("${b.base}/mine", d3.session).json()["copy"]["copyId"].asString()).isEqualTo(copy.id.toString())
+        assertThat(b.feed(d3, epoch = recusedEpoch).json()["resync"].asBoolean()).describedAs("withdrawn: resync").isTrue()
         assertThat(
             b
                 .list(d3, copy)
@@ -359,6 +373,25 @@ class AnnotationApiIT : AnnotationFixture() {
         assertThat(b.ops(d3, op(UUID.randomUUID(), note, "DELETE", 6_001)).json().results()).containsExactly("REJECTED" to "TOO_MANY")
         assertThat(b.ops(d3, create(UUID.randomUUID(), copy, 1, NOTE_SHAPE, type = "NOTE")).json().results())
             .containsExactly("APPLIED" to null)
+
+        // The bytes kept (PR #409 security review M6): a batch that adds payload past 5 MiB is refused whole, 422 QUOTA; a
+        // delete still goes through and gives its bytes back.
+        commit("update book_annotation_log set annotations = 10 where meeting_id = ? and user_id = ?", b.meeting.id, d3.id)
+        val kept = UUID.randomUUID()
+        assertThat(b.ops(d3, create(kept, copy, 1, NOTE_SHAPE + ""","text":"kept"""", type = "NOTE")).json().results())
+            .containsExactly("APPLIED" to null)
+        val bytes = {
+            AppRoleJdbc.inTransaction(tenant.id) {
+                it.long("select payload_bytes from book_annotation_log where meeting_id = ? and user_id = ?", b.meeting.id, d3.id)
+            }
+        }
+        assertThat(bytes()).isPositive()
+        commit("update book_annotation_log set payload_bytes = ? where meeting_id = ? and user_id = ?", QUOTA - 10, b.meeting.id, d3.id)
+        val over = b.ops(d3, op(UUID.randomUUID(), kept, "UPDATE", 7_000, ""","text":"one more change""""))
+        assertThat(over).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
+        assertThat(over.response.contentAsString).contains("QUOTA")
+        assertThat(b.ops(d3, op(UUID.randomUUID(), kept, "DELETE", 7_001)).json().results()).containsExactly("APPLIED" to null)
+        assertThat(bytes()).isLessThan(QUOTA - 10)
 
         // The rate: once drained, 429 with Retry-After; someone else's rate is their own. The bucket refills smoothly (a
         // batch every half second), so a slow request may find one batch refilled: ask again until the rate answers.
@@ -569,6 +602,7 @@ class AnnotationApiIT : AnnotationFixture() {
 
     private companion object {
         const val PAST_THE_END = 9_999
+        const val QUOTA = com.memo.book.annotate.AnnotationBatch.QUOTA_BYTES
         const val RATE_TRIES = 20
         const val THREADS = 4
         const val BATCHES = 5

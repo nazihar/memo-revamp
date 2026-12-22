@@ -56,8 +56,8 @@ function versionsOf(mine: MyBookResponse | undefined): BookVersion[] {
  * The reader's own copy of the meeting's board book in the book viewer (Phase 5 E03 T5, design §1.3 and §4), opened by
  * the address: `?copy=mine` (the card's Open the book, the officers' panel, the "book ready" notice) or `?copy={id}`
  * (an earlier version), at `&item=` or `&page=`, with `&panel=`. It asks `mine` as it opens, every 10 s while the copy is
- * being prepared and every 60 s while it is open, but not once the book is closed after idling, so an unattended
- * screen does not keep the session alive.
+ * being prepared and every 60 s while it is open, but not once the book is closed after idling or says it is no longer
+ * available, so an unattended screen does not keep the session alive.
  * - The copy opened stays until the reader opens another: a newer current copy is offered, never swapped in.
  * - A copy no longer served to the reader (a late declaration, a restriction) closes: "no longer available". The 60 s
  *   ask finds it, and so does a page that cannot be read (the server refused a range), which asks at once.
@@ -72,6 +72,8 @@ export default function MyBook({ meeting }: { meeting: MeetingResponse }) {
   const [idle, setIdle] = useState(false)
   // The copy opened for `mine`: kept until the reader opens another (never swapped under them).
   const [pinned, setPinned] = useState<CopyDetailResponse>()
+  // "No longer available" stops the asking too: an unattended screen does not keep the session alive.
+  const [stopped, setStopped] = useState(false)
 
   const wantsCurrent = target === MY_COPY
   // Read when the query decides when to ask again (outside rendering): what was shown as of the last render.
@@ -81,7 +83,7 @@ export default function MyBook({ meeting }: { meeting: MeetingResponse }) {
   })
   const mine = useMyBook(meeting.id, {
     every:
-      idle || ended
+      idle || ended || stopped
         ? false
         : (answer) => {
             const now = shownNow.current
@@ -125,6 +127,7 @@ export default function MyBook({ meeting }: { meeting: MeetingResponse }) {
     }
     return { state: 'opening' }
   }, [ended, idle, gone, refused, detailRefused, copy, mine.isError, detail.isError, data, wantsCurrent])
+  if ((view.state === 'notAvailable') !== stopped) setStopped(view.state === 'notAvailable')
 
   // Where to go: the address's item or page, then each goToItem or goToPage (E07) while it is open.
   const [at, setAt] = useState<BookPlace>(() => ({
@@ -222,7 +225,7 @@ export default function MyBook({ meeting }: { meeting: MeetingResponse }) {
       }}
       onTrouble={onTrouble}
       onClose={viewer.close}
-      follow={follow}
+      follow={meeting.status === 'IN_PROGRESS' ? follow : undefined}
     />
   )
 }

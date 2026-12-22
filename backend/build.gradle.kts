@@ -210,6 +210,15 @@ tasks.withType<Test>().configureEach {
     // tenant's today (UTC without `default.timezone`) from 18:00 to 24:00 UTC (ActionReportIT, DecisionRegisterIT, #247).
     // Tests about a zone set it explicitly (a tenant's `default.timezone`, a pinned clock); none rely on the machine's.
     systemProperty("user.timezone", "UTC")
+    // The test spools (uploads, board books) live under the build directory, on the repository's disk: a temp cleaner on the
+    // system disk removed a book spool mid-run (AnnotationExportIT, PR #409 review). testsupport/TestSpools.
+    val spoolRoot =
+        layout.buildDirectory
+            .dir("tmp/test-spools")
+            .get()
+            .asFile
+    systemProperty("memo.test.spool-root", spoolRoot.absolutePath)
+    doFirst { spoolRoot.mkdirs() }
     val repoRoot = rootProject.layout.projectDirectory
     // Tests read the committed contract and the same deploy scripts (DB roles, bucket bootstrap) that real installs use.
     systemProperty("repo.root", repoRoot.asFile.absolutePath)

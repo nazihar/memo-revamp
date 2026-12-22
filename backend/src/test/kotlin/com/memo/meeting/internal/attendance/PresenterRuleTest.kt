@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test
 import java.util.UUID
 
 /**
- * The presenter rule (design E07 §1.3, test plan T2 "unit: the presenter rule"): role × presence. Recusal is no input of
- * the rule (a recused presenter moves the meeting on, `PresenterIT`).
+ * The presenter rule (design E07 §1.3, test plan T2 "unit: the presenter rule"): role × presence × recusal from the item in
+ * progress (the lead's decision on review S9: a recused chair does not preside over that item).
  */
 class PresenterRuleTest {
     private val secretary = UUID.randomUUID()
@@ -54,6 +54,23 @@ class PresenterRuleTest {
     }
 
     @Test
+    fun `a chair recused from the item in progress does not preside over it, the vice-chair does, the chair reads a note`() {
+        val recused = setOf(chair)
+        assertThat(PresenterRule.role(chair, false, seats, setOf(chair, vice), recused)).isNull()
+        assertThat(PresenterRule.role(vice, false, seats, setOf(chair, vice), recused)).isEqualTo(PresenterRole.VICE_CHAIR)
+        assertThat(PresenterRule.standsDown(chair, seats, setOf(chair, vice), recused)).isTrue()
+        assertThat(PresenterRule.standsDown(vice, seats, setOf(chair, vice), recused)).isFalse()
+        // Both recused: nobody presides over the item; the secretary still moves the meeting on.
+        assertThat(PresenterRule.presiding(seats, setOf(chair, vice), setOf(chair, vice))).isEmpty()
+        assertThat(PresenterRule.role(secretary, false, seats, setOf(chair, vice), setOf(chair, vice, secretary)))
+            .isEqualTo(PresenterRole.SECRETARY)
+        // A chair absent and recused would not preside anyway: no note.
+        assertThat(PresenterRule.standsDown(chair, seats, setOf(vice), recused)).isFalse()
+        // A chair who also holds forums.manage still moves the meeting on, as the manager.
+        assertThat(PresenterRule.role(chair, true, seats, setOf(chair), recused)).isEqualTo(PresenterRole.MANAGER)
+    }
+
+    @Test
     fun `with no chair seat at all, a vice-chair present presides`() {
         val noChair = seats - chair
         assertThat(PresenterRule.role(vice, false, noChair, setOf(vice))).isEqualTo(PresenterRole.VICE_CHAIR)
@@ -78,6 +95,8 @@ class PresenterRuleTest {
                 val people = roles.indices.map { UUID.randomUUID() }
                 val committee = people.zip(roles).mapNotNull { (p, r) -> r?.let { p to it } }.toMap()
                 val present = people.filterIndexed { i, _ -> here[i] }.toSet()
+                val recused = people.filterIndexed { i, _ -> !here[(i + 3) % 8] }.toSet()
+                assertThat(PresenterRule.presiding(committee, present, recused).intersect(recused)).isEmpty()
                 val presiding = PresenterRule.presiding(committee, present)
                 assertThat(present).containsAll(presiding)
                 assertThat(presiding.map { committee[it] }).allMatch { PresenterRule.maySeat(it) }

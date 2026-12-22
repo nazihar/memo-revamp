@@ -11,6 +11,7 @@ import com.memo.forum.ForumSeeding
 import com.memo.forum.MemberBookUse
 import com.memo.forum.MinutesApproval
 import com.memo.forum.QuorumOverride
+import com.memo.forum.SecretBallot
 import com.memo.forum.SeedMember
 import com.memo.forum.SeedPreset
 import com.memo.forum.SeedTypeChange
@@ -51,7 +52,7 @@ class DemoForumSeeder(
         asUser(admin) {
             transactions.inTenant(DemoTenant.ID) {
                 val board = forums.ensureType(BOARD_TYPE, "Board", SeedPreset.BOARD)
-                val boardCommittee = forums.ensureType("BC", "Board committee", SeedPreset.BOARD_COMMITTEE)
+                val boardCommittee = forums.ensureType(BOARD_COMMITTEE, "Board committee", SeedPreset.BOARD_COMMITTEE)
                 val management = forums.ensureType(MANAGEMENT, "Management committee", SeedPreset.MANAGEMENT_COMMITTEE)
                 forums.ensureForum(BOARD, "BOD", "Board of Directors", "Board", board)
                 forums.ensureForum(RISK, "BRC", "Board Risk Committee", "Risk", boardCommittee, BOARD)
@@ -66,6 +67,7 @@ class DemoForumSeeder(
             }
         }
         change(admin, MANAGEMENT, MANAGEMENT_CHANGE)
+        change(admin, BOARD_COMMITTEE, BOARD_COMMITTEE_CHANGE)
         change(admin, BOARD_TYPE, BOARD_CHANGE)
     }
 
@@ -160,12 +162,20 @@ class DemoForumSeeder(
         const val MANAGEMENT = "MC"
 
         /** The management committee type's settings since E06 T12 (see the class). */
-        const val BOARD_TYPE = "BOARD"
-
-        /** Phase 5 E03 T7: members may only read the board's books in the viewer (no print, no download). */
-        val BOARD_CHANGE = SeedTypeChange(book = BookPolicy(members = MemberBookUse.READ_ONLY))
         val MANAGEMENT_CHANGE =
             SeedTypeChange(minutesApproval = MinutesApproval.BY_CIRCULATION, quorumOverride = QuorumOverride.WITH_REASON)
+
+        const val BOARD_TYPE = "BOARD"
+        const val BOARD_COMMITTEE = "BC"
+
+        /** Phase 5 E05 T10: the board committees' votes may be secret (the demo's secret ballot on the risk committee). */
+        val BOARD_COMMITTEE_CHANGE = SeedTypeChange(secretBallot = SecretBallot.ALLOWED)
+
+        /**
+         * Phase 5 E05 T10: the board may act by written consent (its preset says so; a type published before E05 did not).
+         * Phase 5 E03 T7: members may only read the board's books in the viewer (no print, no download).
+         */
+        val BOARD_CHANGE = SeedTypeChange(writtenConsent = true, book = BookPolicy(members = MemberBookUse.READ_ONLY))
         const val SECRETARY = "secretary@demo.example"
         const val BOARD_MEMBER = "board.member@demo.example"
         const val DIRECTOR = "director@demo.example"

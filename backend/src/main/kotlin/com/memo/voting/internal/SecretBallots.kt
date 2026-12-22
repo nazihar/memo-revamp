@@ -1,12 +1,16 @@
 package com.memo.voting.internal
 
+import com.memo.audit.AuditFilter
 import com.memo.audit.AuditLog
+import com.memo.audit.AuditQuery
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
 import com.memo.forum.Tally
 import io.micrometer.core.instrument.MeterRegistry
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
+import java.time.Clock
+import java.time.Instant
 import java.util.UUID
 
 /**
@@ -82,35 +86,58 @@ class SecretBallots(
 
 /**
  * The security event of sealed ballots that do not open at close (ADR-0076; threat model I1): after the closing transaction
- * rolled back (the vote stays open), an error log line, the `memo.voting.ballot_seal.broken` counter and the audit entry
- * `vote.ballot_seal_broken` in a transaction of its own. Each names the vote and the numbers, never a seat or a person.
+ * rolled back (the vote stays open), the `memo.voting.ballot_seal.broken` counter, and, the first time for the vote only,
+ * an error log line and the audit entry `vote.ballot_seal_broken` in a transaction of its own. The sweep tries a due
+ * circulation vote again every minute; the counter counts each try, the log and the audit say it once (E05 T10). Each
+ * names the vote and the numbers, never a seat or a person.
  */
 @Component
 class BallotSealAlarm(
     private val transactions: TenantTransactions,
     private val audit: AuditLog,
+    private val auditQuery: AuditQuery,
     private val meters: MeterRegistry,
+    private val clock: Clock,
 ) {
     fun raise(broken: BallotSealBrokenException) {
-        log.error(
-            "Sealed ballots of vote {} do not open at close: {} of {}; the vote stays open",
-            broken.voteId,
-            broken.failed,
-            broken.ballots,
-        )
         meters.counter(METRIC).increment()
-        transactions.inTenant(TenantContext.current()) {
-            audit.record(
-                "vote.ballot_seal_broken",
-                VoteAudit.OBJECT_TYPE,
-                broken.voteId.toString(),
-                after = mapOf("failed" to broken.failed, "ballots" to broken.ballots),
+        val first =
+            transactions.inTenant(TenantContext.current()) {
+                val raised =
+                    auditQuery.count(
+                        AuditFilter(
+                            from = Instant.EPOCH,
+                            to = clock.instant().plusSeconds(1),
+                            actionPrefix = ACTION,
+                            objectType = VoteAudit.OBJECT_TYPE,
+                            objectId = broken.voteId.toString(),
+                        ),
+                    ) > 0
+                if (!raised) {
+                    audit.record(
+                        ACTION,
+                        VoteAudit.OBJECT_TYPE,
+                        broken.voteId.toString(),
+                        after = mapOf("failed" to broken.failed, "ballots" to broken.ballots),
+                    )
+                }
+                !raised
+            }
+        if (first) {
+            log.error(
+                "Sealed ballots of vote {} do not open at close: {} of {}; the vote stays open",
+                broken.voteId,
+                broken.failed,
+                broken.ballots,
             )
+        } else {
+            log.debug("Sealed ballots of vote {} still do not open ({} of {}); raised before", broken.voteId, broken.failed, broken.ballots)
         }
     }
 
     companion object {
         const val METRIC = "memo.voting.ballot_seal.broken"
+        const val ACTION = "vote.ballot_seal_broken"
         private val log = LoggerFactory.getLogger(BallotSealAlarm::class.java)
     }
 }

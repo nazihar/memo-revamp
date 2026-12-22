@@ -21,6 +21,15 @@ const chosen = {
   STAY_NO_VOTE: dm.choseStayNoVote,
 } satisfies Record<DeclarationResponse['intent'], unknown>
 
+type Intent = DeclarationResponse['intent']
+
+/** The buttons that change the intent, by the intent they ask for. */
+const INSTEAD = {
+  ASK_CHAIR: dm.askInstead,
+  LEAVE: dm.leaveInstead,
+  STAY_NO_VOTE: dm.stayInstead,
+} satisfies Record<Intent, unknown>
+
 /** What the chair decided, by outcome. */
 const ruled = {
   LEAVE: dmv.ruledLeave,
@@ -76,8 +85,9 @@ export function MyDeclarationSheet({
   const ifMatch = { 'If-Match': `"${String(d.version)}"` }
   const live = open && isOpen(d)
   // From a pending ruling or after a ruling to take part, the member may still choose to leave; from leaving, they may
-  // ask the chair (E04 §1.2).
-  const next = d.state === 'RECUSED' ? 'ASK_CHAIR' : 'LEAVE'
+  // ask the chair (E04 §1.2). Taking part, they may also narrow it to staying without voting, at once (E05 board B7).
+  const nexts: Intent[] =
+    d.state === 'RECUSED' ? ['ASK_CHAIR'] : d.state === 'TAKING_PART' ? ['STAY_NO_VOTE', 'LEAVE'] : ['LEAVE']
 
   const failed = async (refused: unknown) => {
     if (isProblem(refused) && (refused.status === 409 || refused.status === 412 || refused.status === 404)) {
@@ -86,7 +96,7 @@ export function MyDeclarationSheet({
     setProblem(refusal(intl, refused))
   }
 
-  const changeIntent = async () => {
+  const changeIntent = async (next: Intent) => {
     setBusy(true)
     setProblem(undefined)
     try {
@@ -96,7 +106,10 @@ export function MyDeclarationSheet({
         body: { intent: next },
         throwOnError: true,
       })
-      toast.show(intl.formatMessage(next === 'ASK_CHAIR' ? dm.askedChair : dm.leaving), 'success')
+      toast.show(
+        intl.formatMessage(next === 'ASK_CHAIR' ? dm.askedChair : next === 'STAY_NO_VOTE' ? dm.staying : dm.leaving),
+        'success',
+      )
       await refresh()
       onClose()
     } catch (refused) {
@@ -136,14 +149,17 @@ export function MyDeclarationSheet({
                 >
                   {intl.formatMessage(dm.withdrawOpen)}
                 </Button>
-                <Button
-                  variant="outline"
-                  className="h-auto whitespace-normal"
-                  disabled={busy}
-                  onClick={() => void changeIntent()}
-                >
-                  {intl.formatMessage(next === 'ASK_CHAIR' ? dm.askInstead : dm.leaveInstead)}
-                </Button>
+                {nexts.map((next) => (
+                  <Button
+                    key={next}
+                    variant="outline"
+                    className="h-auto whitespace-normal"
+                    disabled={busy}
+                    onClick={() => void changeIntent(next)}
+                  >
+                    {intl.formatMessage(INSTEAD[next])}
+                  </Button>
+                ))}
               </>
             ) : null}
           </>
@@ -166,6 +182,9 @@ export function MyDeclarationSheet({
               })}
               {ruling.note ? <> {intl.formatMessage(dmv.rulingNote, { note: ruling.note })}</> : null}
             </p>
+          ) : null}
+          {live && d.state === 'TAKING_PART' ? (
+            <p className="text-meta text-muted-foreground">{intl.formatMessage(dm.stayInsteadNote)}</p>
           ) : null}
           {!live ? <p className="text-muted-foreground">{intl.formatMessage(dm.closed)}</p> : null}
           {/* A refused change of intent in the kit's "Not done" alert (owner feedback 2026-12-19). */}

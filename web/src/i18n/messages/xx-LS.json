@@ -20344,6 +20344,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "decisionRegister.byVote": [
+    {
+      "type": 0,
+      "value": "By electronic voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "decisionRegister.check": [
     {
       "type": 0,
@@ -21911,6 +21917,38 @@
       "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "decisions.castingLine": [
+    {
+      "type": 0,
+      "value": "The votes being equal, the chair gave a casting vote "
+    },
+    {
+      "type": 5,
+      "value": "choice",
+      "options": {
+        "FOR": {
+          "value": [
+            {
+              "type": 0,
+              "value": "for"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "against"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " the motion. The casting vote is not added to the counts.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "decisions.chooseCommittee": [
     {
       "type": 0,
@@ -22303,6 +22341,18 @@
     {
       "type": 0,
       "value": "For is not more than Against. Check the counts if this is an approval (a casting vote is allowed).SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.fromVote": [
+    {
+      "type": 0,
+      "value": "From the vote. It cannot be changed here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.fromVoteCorrect": [
+    {
+      "type": 0,
+      "value": "The decision comes from the vote: its outcome, the counts and the people it names cannot change. You can correct the wording, the conditions, the validity and the reasons for dissent.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisions.frozenLine": [
@@ -22833,6 +22883,28 @@
       "value": "Not saved. It will be tried again as you type.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "decisions.notes.keepMine": [
+    {
+      "type": 0,
+      "value": "Keep mineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.notes.newer": [
+    {
+      "type": 0,
+      "value": "Another secretary saved newer notes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.notes.newerBy": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " saved newer notes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "decisions.notes.saved": [
     {
       "type": 0,
@@ -22859,10 +22931,36 @@
       "value": "Saving…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "decisions.notes.showTheirs": [
+    {
+      "type": 0,
+      "value": "Show theirsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "decisions.notes.unsaved": [
     {
       "type": 0,
       "value": "Not saved yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.notes.updated": [
+    {
+      "type": 0,
+      "value": "Updated by another secretary just nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.notes.updatedBy": [
+    {
+      "type": 0,
+      "value": "Updated by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " just nowSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisions.notesHint": [
@@ -23395,6 +23493,12 @@
       "value": "Search meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "decisions.secretNamesNobody": [
+    {
+      "type": 0,
+      "value": "A secret ballot names nobody: counts only.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "decisions.stateLine": [
     {
       "type": 1,
@@ -23579,6 +23683,272 @@
     {
       "type": 0,
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.voteCounts": [
+    {
+      "type": 5,
+      "value": "carried",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Carried"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Not carried"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": ": for "
+    },
+    {
+      "type": 2,
+      "value": "for",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ", against "
+    },
+    {
+      "type": 2,
+      "value": "against",
+      "style": null
+    },
+    {
+      "type": 5,
+      "value": "casting",
+      "options": {
+        "none": {
+          "value": [
+            {
+              "type": 6,
+              "value": "abstain",
+              "options": {
+                "=0": {
+                  "value": []
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": ", abstaining "
+                    },
+                    {
+                      "type": 7
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": ", on the chair’s casting vote."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.voteMemberLine": [
+    {
+      "type": 5,
+      "value": "how",
+      "options": {
+        "secret": {
+          "value": [
+            {
+              "type": 0,
+              "value": "By electronic vote, by secret ballot"
+            }
+          ]
+        },
+        "circulation": {
+          "value": [
+            {
+              "type": 0,
+              "value": "By circulation ("
+            },
+            {
+              "type": 1,
+              "value": "label"
+            },
+            {
+              "type": 0,
+              "value": ")"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "By electronic vote"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": ": for "
+    },
+    {
+      "type": 2,
+      "value": "for",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ", against "
+    },
+    {
+      "type": 2,
+      "value": "against",
+      "style": null
+    },
+    {
+      "type": 5,
+      "value": "casting",
+      "options": {
+        "none": {
+          "value": [
+            {
+              "type": 6,
+              "value": "abstain",
+              "options": {
+                "=0": {
+                  "value": []
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": ", abstaining "
+                    },
+                    {
+                      "type": 7
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "; the chair gave a casting vote "
+            },
+            {
+              "type": 5,
+              "value": "casting",
+              "options": {
+                "FOR": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "for"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "against"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": 0,
+              "value": " the motion."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "decisions.voteMethod": [
+    {
+      "type": 5,
+      "value": "how",
+      "options": {
+        "secret": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Decided by electronic vote, by secret ballot"
+            }
+          ]
+        },
+        "circulation": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Decided by circulation ("
+            },
+            {
+              "type": 1,
+              "value": "label"
+            },
+            {
+              "type": 0,
+              "value": ")"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Decided by electronic vote (open ballot)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "decisions.votersLine": [
@@ -23767,6 +24137,18 @@
       "value": "(recommended)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "declarations.declare.stay": [
+    {
+      "type": 0,
+      "value": "I ask the chair to let me stay for the discussion without voting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.declare.stayHint": [
+    {
+      "type": 0,
+      "value": "The chair decides. If they agree, you keep the papers and stay for the discussion, but you do not vote. Until then, the papers are withheld from you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "declarations.declare.submit": [
     {
       "type": 0,
@@ -23791,6 +24173,12 @@
     {
       "type": 0,
       "value": "You asked the chair to decide whether you may take part.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.item.awaitingStay": [
+    {
+      "type": 0,
+      "value": "You asked to stay for the discussion without voting. Waiting for the chair’s decision; the papers are withheld until then.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.item.declare": [
@@ -24270,6 +24658,24 @@
     {
       "type": 0,
       "value": ", by you in the app.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.mine.stayInstead": [
+    {
+      "type": 0,
+      "value": "Stay without voting insteadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.mine.stayInsteadNote": [
+    {
+      "type": 0,
+      "value": "“Stay without voting instead” applies at once: it only narrows what you do, so the chair is not asked again. You keep the papers and do not vote on this item.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.mine.staying": [
+    {
+      "type": 0,
+      "value": "You stay for the discussion of this item, but you do not vote on it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.mine.title": [
@@ -25455,6 +25861,12 @@
       "value": "Search membersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "declarations.record.stay": [
+    {
+      "type": 0,
+      "value": "Ask to stay for the discussion without votingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "declarations.record.submit": [
     {
       "type": 0,
@@ -25839,6 +26251,16 @@
       "value": " asks whether they may take part. Until you decide, the papers are withheld from them.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "declarations.ruling.asksStay": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " asks to stay for the discussion without voting. Until you decide, the papers are withheld from them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "declarations.ruling.chairDeclared": [
     {
       "type": 0,
@@ -25983,6 +26405,12 @@
     {
       "type": 0,
       "value": "Nobody decides on their own declaration. When the chair declared, the vice-chair decides.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "declarations.ruling.stayNoVote": [
+    {
+      "type": 0,
+      "value": "They may stay for the discussion but not voteSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.ruling.takePart": [
@@ -49258,6 +49686,12 @@
       "value": "This person is not among the people this meeting is for.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingAttendance.problem.progressMoved": [
+    {
+      "type": 0,
+      "value": "Someone else moved the meeting to another item meanwhile. Your change was not made.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingAttendance.problem.stale": [
     {
       "type": 1,
@@ -52376,6 +52810,348 @@
     {
       "type": 0,
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.announce": [
+    {
+      "type": 0,
+      "value": "Now: item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.chairing": [
+    {
+      "type": 0,
+      "value": "You chair this meeting and are recorded as present, so you move the item in progress; so do the secretaries.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.chip": [
+    {
+      "type": 0,
+      "value": "Now: item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.follow": [
+    {
+      "type": 0,
+      "value": "Follow the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.followHint": [
+    {
+      "type": 0,
+      "value": "The page moves to the item in progress. It stops when you scroll or open a paper.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.goToIt": [
+    {
+      "type": 0,
+      "value": "Go to itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.make": [
+    {
+      "type": 0,
+      "value": "Make this the current itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.makeNamed": [
+    {
+      "type": 0,
+      "value": "Make item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": " the current itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.movedBy.chair": [
+    {
+      "type": 0,
+      "value": "Moved by the chair, "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.movedBy.name": [
+    {
+      "type": 0,
+      "value": "Moved by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.movedBy.viceChair": [
+    {
+      "type": 0,
+      "value": "Moved by the vice-chair, "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.movedBy.you": [
+    {
+      "type": 0,
+      "value": "Moved by you, "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.next": [
+    {
+      "type": 0,
+      "value": "Next itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.noneYet": [
+    {
+      "type": 0,
+      "value": "No item is in progress yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.now": [
+    {
+      "type": 0,
+      "value": "NowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.nowNumbered": [
+    {
+      "type": 0,
+      "value": "Now: item "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " — "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.nowTitle": [
+    {
+      "type": 0,
+      "value": "Now: "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.presiding": [
+    {
+      "type": 0,
+      "value": "You preside as vice-chair, so you move the item in progress; so do the secretaries.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.presidingRecused": [
+    {
+      "type": 0,
+      "value": "You are recused from this item, so you do not preside over it: the vice-chair or a secretary moves the meeting on. You preside again from the next item.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.previous": [
+    {
+      "type": 0,
+      "value": "Previous itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.recused.line": [
+    {
+      "type": 0,
+      "value": "You will be asked to leave the room for this item. Its papers are not shown to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.recused.title": [
+    {
+      "type": 0,
+      "value": "This item is in progress now.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.refused.failed": [
+    {
+      "type": 0,
+      "value": "The item was not changed. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.refused.notPresenter": [
+    {
+      "type": 0,
+      "value": "Only the secretaries and the chair presiding move the meeting on.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.refused.wrongState": [
+    {
+      "type": 0,
+      "value": "The meeting is not in progress, so the item cannot be changed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.stale.chair": [
+    {
+      "type": 0,
+      "value": "The chair moved to item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.stale.line": [
+    {
+      "type": 0,
+      "value": "Your move was not made. The strip shows item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.stale.other": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " moved to item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.stale.secretary": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", the secretary, moved to item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.stale.viceChair": [
+    {
+      "type": 0,
+      "value": "The vice-chair moved to item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.status.live": [
+    {
+      "type": 0,
+      "value": "LiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.status.polling": [
+    {
+      "type": 0,
+      "value": "Updates every 15 secondsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingPage.live.strip": [
+    {
+      "type": 0,
+      "value": "The item in progressSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingPage.membersOnly": [
@@ -85663,6 +86439,4235 @@
     {
       "type": 0,
       "value": " (you)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.closes": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " motion"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " motions"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · closes "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "relative"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.closingNow": [
+    {
+      "type": 0,
+      "value": "closing nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.count": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " vote waiting"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " votes waiting"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.footer": [
+    {
+      "type": 0,
+      "value": "Most pressing first: a vote open in a meeting, then by deadline. Times are "
+    },
+    {
+      "type": 1,
+      "value": "city"
+    },
+    {
+      "type": 0,
+      "value": " time.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.form.approval": [
+    {
+      "type": 0,
+      "value": "ApprovalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.form.circular": [
+    {
+      "type": 0,
+      "value": "Circular resolutionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.form.consent": [
+    {
+      "type": 0,
+      "value": "Written consentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.form.meeting": [
+    {
+      "type": 0,
+      "value": "Vote in the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.itemTitle": [
+    {
+      "type": 0,
+      "value": "Item "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " — "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.openNow": [
+    {
+      "type": 0,
+      "value": "Open now · the meeting is in progressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.title": [
+    {
+      "type": 0,
+      "value": "Votes waiting for youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.vote": [
+    {
+      "type": 0,
+      "value": "VoteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.voteAria": [
+    {
+      "type": 0,
+      "value": "Vote: "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.byHand": [
+    {
+      "type": 0,
+      "value": "Record the decision without a voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.cancel.keep": [
+    {
+      "type": 0,
+      "value": "Keep the voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.cancel.lead": [
+    {
+      "type": 0,
+      "value": "Any votes cast count for nothing. You can prepare another vote on the item.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.cancel.reasonHint": [
+    {
+      "type": 0,
+      "value": "For example “The conditions in the motion were wrong”. At most 500 characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.cancel.title": [
+    {
+      "type": 0,
+      "value": "Cancel the vote on "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.cancelVote": [
+    {
+      "type": 0,
+      "value": "Cancel the voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.cancelled.again": [
+    {
+      "type": 0,
+      "value": "Any votes cast count for nothing. Open the vote again: the people who may vote now are counted afresh.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.cancelled.declared": [
+    {
+      "type": 0,
+      "value": "Cancelled at "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " declared an interest after voting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.cancelled.ended": [
+    {
+      "type": 0,
+      "value": "Cancelled at "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ", when the "
+    },
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "MEETING_CANCELLED": {
+          "value": [
+            {
+              "type": 0,
+              "value": "meeting was cancelled"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "meeting ended"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.cancelled.officer": [
+    {
+      "type": 0,
+      "value": "Cancelled at "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ": “"
+    },
+    {
+      "type": 1,
+      "value": "reason"
+    },
+    {
+      "type": 0,
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.cancelled.officerNoReason": [
+    {
+      "type": 0,
+      "value": "Cancelled at "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.cancelled.void": [
+    {
+      "type": 0,
+      "value": "Any votes cast count for nothing.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.approve": [
+    {
+      "type": 0,
+      "value": "ApproveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.ask": [
+    {
+      "type": 0,
+      "value": "How do you vote?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.askApproval": [
+    {
+      "type": 0,
+      "value": "Do you approve?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.askConsent": [
+    {
+      "type": 0,
+      "value": "Do you consent?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.cancelled": [
+    {
+      "type": 0,
+      "value": "The vote was cancelled; the secretary may open it again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.castAgainst": [
+    {
+      "type": 0,
+      "value": "Against the motionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.castFor": [
+    {
+      "type": 0,
+      "value": "For the motionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.castingDone": [
+    {
+      "type": 0,
+      "value": "Your casting vote is recorded. The result is recorded as the decision.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.castingLead": [
+    {
+      "type": 0,
+      "value": "As chair, you give a casting vote. It decides the motion and is minuted; it is not added to the counts.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.castingRefused": [
+    {
+      "type": 0,
+      "value": "The vote is no longer waiting for a casting vote. The page shows its latest state.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.castingSubmit": [
+    {
+      "type": 0,
+      "value": "Give the casting voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.castingTieLead": [
+    {
+      "type": 0,
+      "value": "The votes are equal, "
+    },
+    {
+      "type": 1,
+      "value": "for"
+    },
+    {
+      "type": 0,
+      "value": " for and "
+    },
+    {
+      "type": 1,
+      "value": "against"
+    },
+    {
+      "type": 0,
+      "value": " against. Your casting vote decides the motion and is minuted. You cannot change it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.castingTitle": [
+    {
+      "type": 0,
+      "value": "Your casting vote: "
+    },
+    {
+      "type": 5,
+      "value": "choice",
+      "options": {
+        "FOR": {
+          "value": [
+            {
+              "type": 0,
+              "value": "for"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "against"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " the motionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.choiceAria": [
+    {
+      "type": 0,
+      "value": "Vote "
+    },
+    {
+      "type": 1,
+      "value": "choice"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.confirmItem": [
+    {
+      "type": 5,
+      "value": "number",
+      "options": {
+        "none": {
+          "value": [
+            {
+              "type": 1,
+              "value": "title"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Item "
+            },
+            {
+              "type": 1,
+              "value": "number"
+            },
+            {
+              "type": 0,
+              "value": " — "
+            },
+            {
+              "type": 1,
+              "value": "title"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.confirmLead": [
+    {
+      "type": 0,
+      "value": "You cannot change your vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.confirmSecretChoice": [
+    {
+      "type": 0,
+      "value": "Your vote: "
+    },
+    {
+      "type": 1,
+      "value": "choice"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.confirmSecretSubmit": [
+    {
+      "type": 0,
+      "value": "Cast voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.confirmSecretTitle": [
+    {
+      "type": 0,
+      "value": "Confirm your voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.confirmSubmit": [
+    {
+      "type": 0,
+      "value": "Vote "
+    },
+    {
+      "type": 1,
+      "value": "choice"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.confirmTitle": [
+    {
+      "type": 0,
+      "value": "You are voting "
+    },
+    {
+      "type": 1,
+      "value": "choice"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.consent": [
+    {
+      "type": 0,
+      "value": "I consentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.decisionLine": [
+    {
+      "type": 0,
+      "value": "Decision: "
+    },
+    {
+      "type": 8,
+      "value": "outcome",
+      "children": []
+    },
+    {
+      "type": 0,
+      "value": ". Its resolution number is given when the meeting ends.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.goBack": [
+    {
+      "type": 0,
+      "value": "Go backSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.notApprove": [
+    {
+      "type": 0,
+      "value": "Do not approveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.notConsent": [
+    {
+      "type": 0,
+      "value": "I do not consentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.notYou": [
+    {
+      "type": 0,
+      "value": "You are not voting on this item.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.presenting": [
+    {
+      "type": 0,
+      "value": "Vote from your own deviceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.presentingLine": [
+    {
+      "type": 0,
+      "value": "You are presenting, so this screen may be on show to the room.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.recordedChoice": [
+    {
+      "type": 0,
+      "value": "Your vote is recorded: "
+    },
+    {
+      "type": 1,
+      "value": "choice"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.recordedFor": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " recorded your vote at "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 5,
+      "value": "how",
+      "options": {
+        "SHOW_OF_HANDS": {
+          "value": [
+            {
+              "type": 0,
+              "value": "by show of hands"
+            }
+          ]
+        },
+        "PAPER": {
+          "value": [
+            {
+              "type": 0,
+              "value": "on paper"
+            }
+          ]
+        },
+        "PHONE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "by phone"
+            }
+          ]
+        },
+        "EMAIL": {
+          "value": [
+            {
+              "type": 0,
+              "value": "by email"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "in memo"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "choice"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.recordedOnItem": [
+    {
+      "type": 0,
+      "value": "Your vote on "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": " is recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.recordedSecret": [
+    {
+      "type": 0,
+      "value": "Your vote is recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.refusedClosed": [
+    {
+      "type": 0,
+      "value": "The vote has closed. Your vote was not recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.refusedDeadline": [
+    {
+      "type": 0,
+      "value": "The deadline has passed. Your vote was not recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.refusedNotEligible": [
+    {
+      "type": 0,
+      "value": "You may not vote on this item now. The card shows why.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.refusedVoted": [
+    {
+      "type": 0,
+      "value": "Your vote was already recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.resultLater": [
+    {
+      "type": 0,
+      "value": "The result shows here when the secretary closes the vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.seatVoted": [
+    {
+      "type": 0,
+      "value": "The vote for your seat is recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.secretDone": [
+    {
+      "type": 0,
+      "value": "Your vote is recorded. It is secret, so we cannot show it again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.secretSealed": [
+    {
+      "type": 0,
+      "value": "Secret ballot: your choice is sealed until the vote closes and is never kept with your name.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.tiedHead": [
+    {
+      "type": 0,
+      "value": "The votes are equal: "
+    },
+    {
+      "type": 1,
+      "value": "for"
+    },
+    {
+      "type": 0,
+      "value": " for, "
+    },
+    {
+      "type": 1,
+      "value": "against"
+    },
+    {
+      "type": 0,
+      "value": " against.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.tiedWait": [
+    {
+      "type": 5,
+      "value": "name",
+      "options": {
+        "none": {
+          "value": [
+            {
+              "type": 5,
+              "value": "role",
+              "options": {
+                "VICE_CHAIR": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "The vice-chair gives"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "The chair gives"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 5,
+              "value": "role",
+              "options": {
+                "VICE_CHAIR": {
+                  "value": [
+                    {
+                      "type": 1,
+                      "value": "name"
+                    },
+                    {
+                      "type": 0,
+                      "value": ", the vice-chair, gives"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 1,
+                      "value": "name"
+                    },
+                    {
+                      "type": 0,
+                      "value": ", the chair, gives"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " a casting vote. The result shows here when they have.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.undecided": [
+    {
+      "type": 0,
+      "value": "No decision was recorded. The committee may vote on another motion.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.voteHere": [
+    {
+      "type": 0,
+      "value": "Vote hereSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.votedOpen": [
+    {
+      "type": 0,
+      "value": "You voted "
+    },
+    {
+      "type": 1,
+      "value": "choice"
+    },
+    {
+      "type": 0,
+      "value": " at "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ". You cannot change your vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.votedOpenFor": [
+    {
+      "type": 0,
+      "value": "You voted "
+    },
+    {
+      "type": 1,
+      "value": "choice"
+    },
+    {
+      "type": 0,
+      "value": ", for "
+    },
+    {
+      "type": 1,
+      "value": "holder"
+    },
+    {
+      "type": 0,
+      "value": ", at "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ". You cannot change your vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.votedSecret": [
+    {
+      "type": 0,
+      "value": "You voted at "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.votedSecretFor": [
+    {
+      "type": 0,
+      "value": "You voted at "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ", for "
+    },
+    {
+      "type": 1,
+      "value": "holder"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.why.noSeat": [
+    {
+      "type": 0,
+      "value": "You attend this meeting without a seat on the committee.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.why.nonVotingSeat": [
+    {
+      "type": 0,
+      "value": "Your seat on the committee does not vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.why.notPresent": [
+    {
+      "type": 0,
+      "value": "You are not recorded as present. Tell the secretary if you are here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.why.notVoting": [
+    {
+      "type": 0,
+      "value": "You declared an interest. You stay for the discussion of this item, but you do not vote on it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.why.recused": [
+    {
+      "type": 0,
+      "value": "You declared an interest in it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.why.seatTaken": [
+    {
+      "type": 0,
+      "value": "The member whose seat you hold is here, so they vote for their own seat.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.why.steppedOut": [
+    {
+      "type": 0,
+      "value": "You are recorded as out of the room for this item. Tell the secretary when you are back.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.willBeTaken": [
+    {
+      "type": 0,
+      "value": "A vote will be taken on this item.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.yourCasting": [
+    {
+      "type": 0,
+      "value": "Your casting voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.card.yourVote": [
+    {
+      "type": 0,
+      "value": "Your voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.choice.abstain": [
+    {
+      "type": 0,
+      "value": "AbstainSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.choice.against": [
+    {
+      "type": 0,
+      "value": "AgainstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.choice.for": [
+    {
+      "type": 0,
+      "value": "ForSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.actionsFor": [
+    {
+      "type": 0,
+      "value": "Actions for "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.agendaBuilder": [
+    {
+      "type": 0,
+      "value": "Agenda builderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.at": [
+    {
+      "type": 0,
+      "value": "AtSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.before": [
+    {
+      "type": 0,
+      "value": "Before it goes outSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.before.chairAgreed": [
+    {
+      "type": 0,
+      "value": "The chair agreed the items: "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.before.items": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " item"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " items"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ", with their papers. Add or remove items in the agenda builder.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.before.motionMissing": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Item "
+            },
+            {
+              "type": 1,
+              "value": "items"
+            },
+            {
+              "type": 0,
+              "value": " has no motion yet."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Items "
+            },
+            {
+              "type": 1,
+              "value": "items"
+            },
+            {
+              "type": 0,
+              "value": " have no motion yet."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.before.motions": [
+    {
+      "type": 0,
+      "value": "Each item for decision has a motion.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.before.noItems": [
+    {
+      "type": 0,
+      "value": "No items yet. Add them in the agenda builder.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.before.quorum": [
+    {
+      "type": 0,
+      "value": "Whether those who may vote would form a quorum is checked when you circulate.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.circulate": [
+    {
+      "type": 0,
+      "value": "CirculateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.circulate.ask": [
+    {
+      "type": 0,
+      "value": "The members who may vote are asked once, by email and in memo, to vote by the deadline.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.circulate.fixed": [
+    {
+      "type": 0,
+      "value": "Once it is out, the items and motions cannot change. You can withdraw it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.circulate.out": [
+    {
+      "type": 0,
+      "value": "The items and papers go to the committee. Members are asked to declare any interest first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.circulate.title": [
+    {
+      "type": 0,
+      "value": "Circulate "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.circulated": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " is out. The members who may vote were asked to vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.classification": [
+    {
+      "type": 0,
+      "value": "ClassificationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.classification.committee": [
+    {
+      "type": 0,
+      "value": "The committee’s levelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.classification.hint": [
+    {
+      "type": 0,
+      "value": "Not lower than the committee’s level, and not higher than your own clearance.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.closed": [
+    {
+      "type": 0,
+      "value": "Closed "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.closes": [
+    {
+      "type": 0,
+      "value": "Closes "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.closesDraft": [
+    {
+      "type": 0,
+      "value": "Deadline "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ", unless changed when it goes outSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.create": [
+    {
+      "type": 0,
+      "value": "New circular resolutionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.create.form": [
+    {
+      "type": 0,
+      "value": "FormSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.create.formHint": [
+    {
+      "type": 0,
+      "value": "Circular resolution and approval: members vote For, Against or Abstain, carried by the type’s rule between meetings. Written consent: carried only if every eligible member consents. A form the committee’s type does not allow is refused.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.create.lead": [
+    {
+      "type": 0,
+      "value": "A decision taken between meetings: members read the papers and vote by a deadline.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.create.submit": [
+    {
+      "type": 0,
+      "value": "Create the draftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.create.title": [
+    {
+      "type": 0,
+      "value": "TitleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.create.titleHint": [
+    {
+      "type": 0,
+      "value": "For example “Temporary limit increases before the year end”.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.created": [
+    {
+      "type": 0,
+      "value": "The draft is created. Add its items, then a motion for each.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.deadline": [
+    {
+      "type": 0,
+      "value": "DeadlineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.deadline.hint": [
+    {
+      "type": 0,
+      "value": "On the organisation’s clock. From a day to the type’s longest deadline from now. You can change it again when you circulate.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.deadline.range": [
+    {
+      "type": 0,
+      "value": "Between a day and the type’s longest deadline from now.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.discard": [
+    {
+      "type": 0,
+      "value": "Discard the draftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.discard.lead": [
+    {
+      "type": 0,
+      "value": "Its motions are cancelled and its papers go back to Ready for an agenda. Nobody is told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.discard.title": [
+    {
+      "type": 0,
+      "value": "Discard the draft?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.discarded": [
+    {
+      "type": 0,
+      "value": "The draft is discarded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.editMotion": [
+    {
+      "type": 0,
+      "value": "Edit the motionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.ended.line": [
+    {
+      "type": 0,
+      "value": "The decisions are numbered and sent to their memos, and are noted in the minutes of the next meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.endedOn": [
+    {
+      "type": 0,
+      "value": "Ended on "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.finalOnce": [
+    {
+      "type": 0,
+      "value": "Your vote is final once given. Vote on each item.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.form.approval": [
+    {
+      "type": 0,
+      "value": "ApprovalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.form.circular": [
+    {
+      "type": 0,
+      "value": "Circular resolutionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.form.consent": [
+    {
+      "type": 0,
+      "value": "Written consentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.formNotAllowed": [
+    {
+      "type": 0,
+      "value": "This committee’s type does not allow this form.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.keep": [
+    {
+      "type": 0,
+      "value": "Keep itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.mayVote": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " may vote"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " may vote"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.member.allVoted": [
+    {
+      "type": 0,
+      "value": "You have voted on every item you may vote on.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.member.toVote": [
+    {
+      "type": 0,
+      "value": "You have "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " item"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " items"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " to vote on, by "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.memberDraft": [
+    {
+      "type": 0,
+      "value": "A draft circulation is seen only by the secretaries. Members see it once it goes out.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.noMotion": [
+    {
+      "type": 0,
+      "value": "No motion yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.noMotion.line": [
+    {
+      "type": 0,
+      "value": "Each item for decision needs a motion before the circulation goes out.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.prepareMotion": [
+    {
+      "type": 0,
+      "value": "Prepare the motionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.reason": [
+    {
+      "type": 0,
+      "value": "ReasonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.reason.hint": [
+    {
+      "type": 0,
+      "value": "For example “The borrower withdrew the request”. At most 500 characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.refused.chair": [
+    {
+      "type": 0,
+      "value": "The chair has not agreed the items yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.refused.noItems": [
+    {
+      "type": 0,
+      "value": "Put at least one item on it first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.refused.noMotion": [
+    {
+      "type": 0,
+      "value": "An item for decision has no motion. Prepare one, or take the item off.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.refused.notQuorate": [
+    {
+      "type": 0,
+      "value": "Those who may vote on an item would not form a quorum, so it cannot go out.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.refused.reminded": [
+    {
+      "type": 0,
+      "value": "You reminded them less than an hour ago. Try again later.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.refused.validity": [
+    {
+      "type": 0,
+      "value": "A motion is valid only until before the day it goes out. Change the motion.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.remind.done": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Nobody needed a reminder."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person was reminded."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people were reminded."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.remind.lead": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person has"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people have"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " not voted on every item: "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": ". Each is sent one reminder, by email and in memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.remind.nobody": [
+    {
+      "type": 0,
+      "value": "Everyone who may vote has voted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.remind.submit": [
+    {
+      "type": 0,
+      "value": "Remind themSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.remind.title": [
+    {
+      "type": 0,
+      "value": "Remind those who have not voted?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.remindNow": [
+    {
+      "type": 0,
+      "value": "Remind nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.reminded": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person was"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people were"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " reminded at "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.reminders": [
+    {
+      "type": 0,
+      "value": "RemindersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.reminders.auto": [
+    {
+      "type": 0,
+      "value": "A reminder goes by itself before the deadline to those who have not voted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.reminders.none": [
+    {
+      "type": 0,
+      "value": "Nobody has been reminded by hand yet. “Remind now” works at most once an hour.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.ruleLine": [
+    {
+      "type": 1,
+      "value": "rule"
+    },
+    {
+      "type": 0,
+      "value": " A vote is final once given.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.state.draft": [
+    {
+      "type": 0,
+      "value": "DraftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.state.ended": [
+    {
+      "type": 0,
+      "value": "EndedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.state.out": [
+    {
+      "type": 0,
+      "value": "Out for votesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.state.withdrawn": [
+    {
+      "type": 0,
+      "value": "WithdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.withdraw": [
+    {
+      "type": 0,
+      "value": "WithdrawSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.withdraw.lead": [
+    {
+      "type": 0,
+      "value": "Its votes are cancelled and its papers go back to Ready for an agenda. The members it went to are told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.withdraw.title": [
+    {
+      "type": 0,
+      "value": "Withdraw "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.withdrawn": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " is withdrawn. The members were told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.withdrawn.line": [
+    {
+      "type": 0,
+      "value": "No vote on it is needed. Its votes were cancelled; the members it went to were told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.withdrawnBecause": [
+    {
+      "type": 0,
+      "value": "Withdrawn: “"
+    },
+    {
+      "type": 1,
+      "value": "reason"
+    },
+    {
+      "type": 0,
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.circ.withdrawnPlain": [
+    {
+      "type": 0,
+      "value": "Withdrawn.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.close.all": [
+    {
+      "type": 0,
+      "value": "Everyone who may vote has voted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.close.lead": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " has not voted"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " have not voted"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": ". Once closed, nobody else can vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.close.overrideLead": [
+    {
+      "type": 0,
+      "value": "The committee’s rules allow a decision without a quorum only with a reason, and it must be ratified at a later quorate meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.close.overrideNever": [
+    {
+      "type": 0,
+      "value": "The committee’s rules do not allow a decision without a quorum. Wait for quorum, or cancel the vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.close.reasonHint": [
+    {
+      "type": 0,
+      "value": "For example “Urgent: the facility expires on 15 December”. At most 500 characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.close.reasonRequired": [
+    {
+      "type": 0,
+      "value": "Give the reason for recording this decision without a quorum.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.close.secret": [
+    {
+      "type": 0,
+      "value": "The sealed ballots are opened and counted now, then destroyed. Only the counts are kept.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.close.title": [
+    {
+      "type": 0,
+      "value": "Close the vote on "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.closeVote": [
+    {
+      "type": 0,
+      "value": "Close the voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.done.cancelled": [
+    {
+      "type": 0,
+      "value": "The vote is cancelled.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.done.closed": [
+    {
+      "type": 0,
+      "value": "The vote is closed. The result is recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.done.closedTied": [
+    {
+      "type": 0,
+      "value": "The votes are equal. The chair gives a casting vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.done.motionSaved": [
+    {
+      "type": 0,
+      "value": "The motion is saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.done.opened": [
+    {
+      "type": 0,
+      "value": "The vote is open. Members can vote now.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.done.prepared": [
+    {
+      "type": 0,
+      "value": "The vote is prepared. Open it when the committee is ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.editMotion": [
+    {
+      "type": 0,
+      "value": "Edit the motionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.forWhom": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " (for "
+    },
+    {
+      "type": 1,
+      "value": "holder"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.giveReason": [
+    {
+      "type": 0,
+      "value": "Give a reason.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.how.email": [
+    {
+      "type": 0,
+      "value": "By emailSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.how.inApp": [
+    {
+      "type": 0,
+      "value": "In memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.how.paper": [
+    {
+      "type": 0,
+      "value": "On paperSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.how.phone": [
+    {
+      "type": 0,
+      "value": "By phoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.how.showOfHands": [
+    {
+      "type": 0,
+      "value": "By show of handsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.itemName": [
+    {
+      "type": 0,
+      "value": "item "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.list.notVoting": [
+    {
+      "type": 0,
+      "value": "Not voting ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.list.voted": [
+    {
+      "type": 0,
+      "value": "Voted ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.list.waiting": [
+    {
+      "type": 0,
+      "value": "Waiting ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.mayVote.count": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Nobody may vote now."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " may vote now."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " may vote now."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.mayVote.names": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " may vote now:"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " may vote now:"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.motion": [
+    {
+      "type": 0,
+      "value": "The motionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.motion.ifCarried": [
+    {
+      "type": 0,
+      "value": "If carried: "
+    },
+    {
+      "type": 8,
+      "value": "outcome",
+      "children": []
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.motion.ifNotCarried": [
+    {
+      "type": 0,
+      "value": "If not carried: "
+    },
+    {
+      "type": 8,
+      "value": "outcome",
+      "children": []
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.motion.noDecision": [
+    {
+      "type": 0,
+      "value": "No decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.motion.noDecisionDeferred": [
+    {
+      "type": 0,
+      "value": "No decision: deferredSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.motion.none": [
+    {
+      "type": 0,
+      "value": "No wording: the decision is recorded by its outcome.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.motion.validUntil": [
+    {
+      "type": 0,
+      "value": "Valid until "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.navLine": [
+    {
+      "type": 5,
+      "value": "state",
+      "options": {
+        "PREPARED": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Vote prepared"
+            }
+          ]
+        },
+        "OPEN": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Vote open: "
+            },
+            {
+              "type": 1,
+              "value": "voted"
+            },
+            {
+              "type": 0,
+              "value": " voted"
+            }
+          ]
+        },
+        "AWAITING_CASTING_VOTE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Tied: waiting for the chair"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Vote cancelled"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.none": [
+    {
+      "type": 0,
+      "value": "No vote on this item yet. Prepare the motion; members vote in memo when you open it, in the room or on their phones.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.noneYet": [
+    {
+      "type": 0,
+      "value": "Nobody yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.notVoting": [
+    {
+      "type": 0,
+      "value": "Not voting: "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.notVoting.person": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "why"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.note": [
+    {
+      "type": 0,
+      "value": "NoteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.onBehalf": [
+    {
+      "type": 0,
+      "value": "Record a vote for someoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.onBehalf.choice": [
+    {
+      "type": 0,
+      "value": "Their voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.onBehalf.done": [
+    {
+      "type": 0,
+      "value": "Recorded. "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " has been told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.onBehalf.how": [
+    {
+      "type": 0,
+      "value": "How they gave itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.onBehalf.lead": [
+    {
+      "type": 0,
+      "value": "For a vote given by show of hands, on paper, by phone or by email. They are told at once that you recorded it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.onBehalf.member": [
+    {
+      "type": 0,
+      "value": "MemberSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.onBehalf.memberHint": [
+    {
+      "type": 0,
+      "value": "Only people who may vote now and have not voted. Never yourself.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.onBehalf.nobody": [
+    {
+      "type": 0,
+      "value": "Everyone who may vote has voted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.onBehalf.noteHint": [
+    {
+      "type": 0,
+      "value": "For example “raised her hand; seen by the chair”. At most 500 characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.onBehalf.stepUp": [
+    {
+      "type": 0,
+      "value": "You will be asked for the code from your authenticator app. Their vote is final once recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.onBehalf.submit": [
+    {
+      "type": 0,
+      "value": "Record the voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.onBehalf.title": [
+    {
+      "type": 0,
+      "value": "Record a vote for someone — "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.open": [
+    {
+      "type": 0,
+      "value": "Open the voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.openSince": [
+    {
+      "type": 0,
+      "value": "Open since "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.panel.title": [
+    {
+      "type": 0,
+      "value": "Vote on this itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.panel.titleItem": [
+    {
+      "type": 0,
+      "value": "Vote on "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare": [
+    {
+      "type": 0,
+      "value": "Prepare a voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.already": [
+    {
+      "type": 0,
+      "value": "This item already has a vote. Cancel it before preparing another.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.editTitle": [
+    {
+      "type": 0,
+      "value": "The motion — "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.ifCarried": [
+    {
+      "type": 0,
+      "value": "If carriedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.ifCarriedHint": [
+    {
+      "type": 0,
+      "value": "The outcomes of the committee’s type.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.ifNotCarried": [
+    {
+      "type": 0,
+      "value": "If not carriedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.lead": [
+    {
+      "type": 0,
+      "value": "Members see the motion when you open the vote. Until then you can change it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.motionHint": [
+    {
+      "type": 0,
+      "value": "At most 4,000 characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.motionLabel": [
+    {
+      "type": 0,
+      "value": "The motion (as it will be minuted)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.notCarried.nothing": [
+    {
+      "type": 0,
+      "value": "No decision: the item stays open for another motionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.notCarried.nothingCirculation": [
+    {
+      "type": 0,
+      "value": "No decision: deferred to the next meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.notCarried.reject": [
+    {
+      "type": 0,
+      "value": "DeclinedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.notCarriedNotOffered": [
+    {
+      "type": 0,
+      "value": "This committee does not record rejections.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.recount": [
+    {
+      "type": 0,
+      "value": "This is counted again when you open the vote, and again at each vote cast.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.save": [
+    {
+      "type": 0,
+      "value": "Save the motionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.secretHint": [
+    {
+      "type": 0,
+      "value": "Only the counts are shown, during and after the vote, and nobody can record a vote for someone else. Only where the committee’s type allows it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.secretNotAllowed": [
+    {
+      "type": 0,
+      "value": "This committee’s type does not allow a secret ballot.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.submit": [
+    {
+      "type": 0,
+      "value": "Prepare the voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepare.title": [
+    {
+      "type": 0,
+      "value": "Prepare a vote — "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.prepareAnother": [
+    {
+      "type": 0,
+      "value": "Prepare another voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.quorumLine": [
+    {
+      "type": 5,
+      "value": "quorate",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Quorate for "
+            },
+            {
+              "type": 1,
+              "value": "item"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "item"
+            },
+            {
+              "type": 0,
+              "value": " is not quorate"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "present"
+    },
+    {
+      "type": 0,
+      "value": " of the voting members present, "
+    },
+    {
+      "type": 1,
+      "value": "needed"
+    },
+    {
+      "type": 0,
+      "value": " needed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.reason": [
+    {
+      "type": 0,
+      "value": "ReasonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.refused.alreadyVoted": [
+    {
+      "type": 0,
+      "value": "They have already voted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.refused.decided": [
+    {
+      "type": 0,
+      "value": "This item is already decided.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.refused.failed": [
+    {
+      "type": 0,
+      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.refused.forbidden": [
+    {
+      "type": 0,
+      "value": "You cannot do this.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.refused.moved": [
+    {
+      "type": 0,
+      "value": "This cannot be done now: the vote has moved on. The panel shows its latest state.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.refused.notEligible": [
+    {
+      "type": 0,
+      "value": "They may not vote on this item now.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.refused.notQuorate": [
+    {
+      "type": 0,
+      "value": "The item is not quorate, and the committee’s rules do not allow a vote without a quorum.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.refused.onBehalfOff": [
+    {
+      "type": 0,
+      "value": "This committee does not record votes on a member’s behalf.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.refused.recused": [
+    {
+      "type": 0,
+      "value": "You declared an interest in this item, so you cannot run its vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.refused.seal": [
+    {
+      "type": 0,
+      "value": "The secret ballots could not be counted: a sealed ballot did not open. Nothing was counted, the vote is still open, and the security team has been alerted. Cancel this vote and take it again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.refused.secretOnBehalf": [
+    {
+      "type": 0,
+      "value": "Nobody can record a vote for someone else on a secret ballot.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.refused.wrongState": [
+    {
+      "type": 0,
+      "value": "A vote opens only while the meeting is in progress.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.result.basis": [
+    {
+      "type": 1,
+      "value": "needed"
+    },
+    {
+      "type": 0,
+      "value": " of the "
+    },
+    {
+      "type": 1,
+      "value": "base"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "VOTES_CAST": {
+          "value": [
+            {
+              "type": 0,
+              "value": "votes cast"
+            }
+          ]
+        },
+        "ELIGIBLE_PRESENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "eligible members present"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "eligible members in office"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 6,
+      "value": "needed",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "was"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "were"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " needed"
+    },
+    {
+      "type": 5,
+      "value": "abstentions",
+      "options": {
+        "uncounted": {
+          "value": [
+            {
+              "type": 0,
+              "value": "; abstentions are not counted"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.result.casting": [
+    {
+      "type": 5,
+      "value": "choice",
+      "options": {
+        "FOR": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Carried on the chair’s casting vote"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Not carried on the chair’s casting vote"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "for"
+    },
+    {
+      "type": 0,
+      "value": " for, "
+    },
+    {
+      "type": 1,
+      "value": "against"
+    },
+    {
+      "type": 0,
+      "value": " against.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.result.castingBasis": [
+    {
+      "type": 0,
+      "value": "The votes being equal, the chair gave a casting vote "
+    },
+    {
+      "type": 5,
+      "value": "choice",
+      "options": {
+        "FOR": {
+          "value": [
+            {
+              "type": 0,
+              "value": "for"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "against"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " the motion.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.result.decidedAs": [
+    {
+      "type": 0,
+      "value": "Recorded as the decision: "
+    },
+    {
+      "type": 1,
+      "value": "outcome"
+    },
+    {
+      "type": 0,
+      "value": ". Its resolution number is given when the meeting ends.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.result.head": [
+    {
+      "type": 5,
+      "value": "outcome",
+      "options": {
+        "CARRIED": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Carried"
+            }
+          ]
+        },
+        "NO_QUORUM": {
+          "value": [
+            {
+              "type": 0,
+              "value": "No decision"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Not carried"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "for"
+    },
+    {
+      "type": 0,
+      "value": " for, "
+    },
+    {
+      "type": 1,
+      "value": "against"
+    },
+    {
+      "type": 0,
+      "value": " against, "
+    },
+    {
+      "type": 1,
+      "value": "abstain"
+    },
+    {
+      "type": 0,
+      "value": " abstained.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.result.namesAbstain": [
+    {
+      "type": 0,
+      "value": "Abstained: "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.result.namesAgainst": [
+    {
+      "type": 0,
+      "value": "Against: "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.result.namesFor": [
+    {
+      "type": 0,
+      "value": "For: "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.secretBallot": [
+    {
+      "type": 0,
+      "value": "Secret ballotSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.secretCounts": [
+    {
+      "type": 0,
+      "value": "Secret ballot: counts only. Nobody is named.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.secretNote": [
+    {
+      "type": 0,
+      "value": "Secret ballot: only the counts are kept, and nobody can record a vote for someone else.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.state.cancelled": [
+    {
+      "type": 0,
+      "value": "CancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.state.closed": [
+    {
+      "type": 0,
+      "value": "ClosedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.state.open": [
+    {
+      "type": 0,
+      "value": "OpenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.state.prepared": [
+    {
+      "type": 0,
+      "value": "PreparedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.state.tied": [
+    {
+      "type": 0,
+      "value": "Waiting for the chairSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.tied.chair": [
+    {
+      "type": 5,
+      "value": "name",
+      "options": {
+        "none": {
+          "value": [
+            {
+              "type": 5,
+              "value": "role",
+              "options": {
+                "VICE_CHAIR": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "The vice-chair"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "The chair"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 5,
+              "value": "role",
+              "options": {
+                "VICE_CHAIR": {
+                  "value": [
+                    {
+                      "type": 1,
+                      "value": "name"
+                    },
+                    {
+                      "type": 0,
+                      "value": ", the vice-chair,"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 1,
+                      "value": "name"
+                    },
+                    {
+                      "type": 0,
+                      "value": ", the chair,"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " gives a casting vote, For or Against. The result is recorded when they have.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.tied.head": [
+    {
+      "type": 0,
+      "value": "The votes are equal: "
+    },
+    {
+      "type": 1,
+      "value": "for"
+    },
+    {
+      "type": 0,
+      "value": " for, "
+    },
+    {
+      "type": 1,
+      "value": "against"
+    },
+    {
+      "type": 0,
+      "value": " against, "
+    },
+    {
+      "type": 1,
+      "value": "abstain"
+    },
+    {
+      "type": 0,
+      "value": " abstained.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.undecided": [
+    {
+      "type": 0,
+      "value": "No decision is recorded. The item stays open: prepare another motion, or record the decision by hand.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.validUntilRange": [
+    {
+      "type": 0,
+      "value": "Not before the meeting’s date.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.votedBar": [
+    {
+      "type": 0,
+      "value": "VotedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.votedOf": [
+    {
+      "type": 1,
+      "value": "voted"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "of"
+    },
+    {
+      "type": 0,
+      "value": " have votedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.warn.fewVoters": [
+    {
+      "type": 0,
+      "value": "Only "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " may vote. On a secret ballot the result can show how each of them voted. Open it anyway, or make it an open ballot.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.warn.fewVotersOpened": [
+    {
+      "type": 0,
+      "value": "Opened with only "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " able to vote. On a secret ballot the result can show how each of them voted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.warn.notQuorate": [
+    {
+      "type": 0,
+      "value": "The item is not quorate: "
+    },
+    {
+      "type": 1,
+      "value": "present"
+    },
+    {
+      "type": 0,
+      "value": " of the voting members present, "
+    },
+    {
+      "type": 1,
+      "value": "needed"
+    },
+    {
+      "type": 0,
+      "value": " needed. Closing the vote asks for the reason, and the decision is to be ratified at a later quorate meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.warn.notQuorateOpened": [
+    {
+      "type": 0,
+      "value": "Open without a quorum ("
+    },
+    {
+      "type": 1,
+      "value": "present"
+    },
+    {
+      "type": 0,
+      "value": " present, "
+    },
+    {
+      "type": 1,
+      "value": "needed"
+    },
+    {
+      "type": 0,
+      "value": " needed). Closing it asks for the reason; the decision is to be ratified at a later quorate meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.whoSees": [
+    {
+      "type": 0,
+      "value": "You see who has voted, never how. The panel updates by itself.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.why.noSeat": [
+    {
+      "type": 0,
+      "value": "no seat on the committeeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.why.nonVotingSeat": [
+    {
+      "type": 0,
+      "value": "their seat does not voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.why.notPresent": [
+    {
+      "type": 0,
+      "value": "not presentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.why.notVoting": [
+    {
+      "type": 0,
+      "value": "stays for the discussion, does not voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.why.recused": [
+    {
+      "type": 0,
+      "value": "declared an interestSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.why.seatTaken": [
+    {
+      "type": 0,
+      "value": "their member is presentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.why.steppedOut": [
+    {
+      "type": 0,
+      "value": "stepped outSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.abstentions": [
+    {
+      "type": 0,
+      "value": "AbstentionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.abstentions.count": [
+    {
+      "type": 0,
+      "value": "Count abstentions in the votes castSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.abstentions.hint": [
+    {
+      "type": 0,
+      "value": "Off: an abstention is neither for nor against.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.base": [
+    {
+      "type": 0,
+      "value": "Counted out ofSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.base.inOffice": [
+    {
+      "type": 0,
+      "value": "the eligible members in officeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.base.present": [
+    {
+      "type": 0,
+      "value": "the eligible members presentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.base.votesCast": [
+    {
+      "type": 0,
+      "value": "the votes castSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.between": [
+    {
+      "type": 0,
+      "value": "Between meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.between.lead": [
+    {
+      "type": 0,
+      "value": "Circulations: members read the papers and vote by a deadline. Never a casting vote, and the base is never “present”.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.carriedBy": [
+    {
+      "type": 0,
+      "value": "Carried bySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.carriedBy.hint": [
+    {
+      "type": 0,
+      "value": "A fraction is between 1/10 and 1/1; a number between 1 and 100.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.consent": [
+    {
+      "type": 0,
+      "value": "Written consentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.consent.check": [
+    {
+      "type": 0,
+      "value": "Written consent allowedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.consent.fixed": [
+    {
+      "type": 0,
+      "value": "This rule is fixed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.count": [
+    {
+      "type": 0,
+      "value": "NumberSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.days": [
+    {
+      "type": 0,
+      "value": "daysSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.deadline": [
+    {
+      "type": 0,
+      "value": "DeadlineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.deadline.days": [
+    {
+      "type": 0,
+      "value": "Days unless changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.deadline.hint": [
+    {
+      "type": 0,
+      "value": "1 to 30 days; the usual deadline is not longer than the longest.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.deadline.max": [
+    {
+      "type": 0,
+      "value": "At mostSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.deadline.unless": [
+    {
+      "type": 0,
+      "value": "days unless changed, at mostSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.denominator": [
+    {
+      "type": 0,
+      "value": "DenominatorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.forms": [
+    {
+      "type": 0,
+      "value": "Forms allowedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.forms.approvals": [
+    {
+      "type": 0,
+      "value": "Approvals between meetings allowedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.forms.circular": [
+    {
+      "type": 0,
+      "value": "Circular resolutions allowedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.inWords": [
+    {
+      "type": 0,
+      "value": "In wordsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.meeting": [
+    {
+      "type": 0,
+      "value": "In meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.meeting.lead": [
+    {
+      "type": 0,
+      "value": "Votes taken during a meeting, on an item the secretary opens a vote on.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.numerator": [
+    {
+      "type": 0,
+      "value": "NumeratorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.of": [
+    {
+      "type": 0,
+      "value": "ofSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.onBehalf": [
+    {
+      "type": 0,
+      "value": "For someone elseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.onBehalf.check": [
+    {
+      "type": 0,
+      "value": "Secretaries may record a member’s vote (open ballots)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.onBehalf.hint": [
+    {
+      "type": 0,
+      "value": "For a vote given by show of hands, on paper, by phone or by email. The member is told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.reminder": [
+    {
+      "type": 0,
+      "value": "ReminderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.reminder.before": [
+    {
+      "type": 0,
+      "value": "hours before the deadlineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.reminder.hint": [
+    {
+      "type": 0,
+      "value": "0 to 168; 0 sends no reminder. The secretary can also remind by hand, at most once an hour.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.reminder.hours": [
+    {
+      "type": 0,
+      "value": "Hours before the deadlineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.responses": [
+    {
+      "type": 0,
+      "value": "Responses neededSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.responses.hint": [
+    {
+      "type": 0,
+      "value": "Fewer responses than this and there is no decision. 1 to 100.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.responses.minimum": [
+    {
+      "type": 0,
+      "value": "Never fewer thanSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.responses.of": [
+    {
+      "type": 0,
+      "value": "of the eligible members in office, never fewer thanSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.secret": [
+    {
+      "type": 0,
+      "value": "Secret ballotSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.secret.allowed": [
+    {
+      "type": 0,
+      "value": "AllowedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.secret.lead": [
+    {
+      "type": 0,
+      "value": "The secretary chooses it for each vote, when the type allows it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.secret.never": [
+    {
+      "type": 0,
+      "value": "NeverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.secret.note": [
+    {
+      "type": 0,
+      "value": "Only the counts are shown, during and after the vote, and the decision names nobody. Nobody can record a vote for someone else. With fewer than 3 voters the secretary is warned: the result can show how each voted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.stepUp": [
+    {
+      "type": 0,
+      "value": "Confirming it is youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.stepUp.check": [
+    {
+      "type": 0,
+      "value": "Voting needs a fresh second factorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.stepUp.hint": [
+    {
+      "type": 0,
+      "value": "Members enter their authenticator code if they have not in the last 30 minutes. A casting vote, and a vote recorded for someone else, always ask for it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.tab": [
+    {
+      "type": 0,
+      "value": "VotingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.threshold": [
+    {
+      "type": 0,
+      "value": "ThresholdSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.threshold.all": [
+    {
+      "type": 0,
+      "value": "AllSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.threshold.count": [
+    {
+      "type": 0,
+      "value": "At least a numberSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.threshold.fraction": [
+    {
+      "type": 0,
+      "value": "A fractionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.threshold.majority": [
+    {
+      "type": 0,
+      "value": "More than halfSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.threshold.twoThirds": [
+    {
+      "type": 0,
+      "value": "Two thirdsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.tie": [
+    {
+      "type": 0,
+      "value": "On a tieSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.tie.chair": [
+    {
+      "type": 0,
+      "value": "The chair has a casting voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.tie.hint": [
+    {
+      "type": 0,
+      "value": "The casting vote goes to the chair if they may vote on the item, otherwise to the vice-chair; with neither, a tie is not carried.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.tie.notCarried": [
+    {
+      "type": 0,
+      "value": "Not carriedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.try": [
+    {
+      "type": 0,
+      "value": "Try itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.try.abstain": [
+    {
+      "type": 0,
+      "value": "AbstainSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.try.against": [
+    {
+      "type": 0,
+      "value": "AgainstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.try.for": [
+    {
+      "type": 0,
+      "value": "ForSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.try.lead": [
+    {
+      "type": 0,
+      "value": "Sample numbers only; nothing is saved. The result comes from the server, as the vote will.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.try.mayVote": [
+    {
+      "type": 0,
+      "value": "May voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.try.noQuorum": [
+    {
+      "type": 0,
+      "value": "No decision: "
+    },
+    {
+      "type": 2,
+      "value": "responses",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " responded; "
+    },
+    {
+      "type": 2,
+      "value": "needed",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " responses were needed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.try.problem": [
+    {
+      "type": 0,
+      "value": "Fix the rule or the numbers: no more ballots than may vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.try.result": [
+    {
+      "type": 5,
+      "value": "outcome",
+      "options": {
+        "CARRIED": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Carried."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Not carried."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 2,
+      "value": "for",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " for; "
+    },
+    {
+      "type": 2,
+      "value": "needed",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 2,
+      "value": "base",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 5,
+      "value": "basis",
+      "options": {
+        "VOTES_CAST": {
+          "value": [
+            {
+              "type": 0,
+              "value": "votes cast"
+            }
+          ]
+        },
+        "ELIGIBLE_PRESENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "present"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "in office"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " needed."
+    },
+    {
+      "type": 5,
+      "value": "tie",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 0,
+              "value": " A tie."
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingPolicy.try.rule": [
+    {
+      "type": 0,
+      "value": "RuleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingRule.consent": [
+    {
+      "type": 0,
+      "value": "Carried only when every eligible member in office consents, and they would form a quorum. Nobody abstains.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingRule.quorumOfVotes": [
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "MAJORITY": {
+          "value": [
+            {
+              "type": 0,
+              "value": "More than half"
+            }
+          ]
+        },
+        "FRACTION": {
+          "value": [
+            {
+              "type": 0,
+              "value": "At least "
+            },
+            {
+              "type": 1,
+              "value": "numerator"
+            },
+            {
+              "type": 0,
+              "value": "/"
+            },
+            {
+              "type": 1,
+              "value": "denominator"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "At least "
+            },
+            {
+              "type": 1,
+              "value": "count"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " of them must respond, and never fewer than "
+    },
+    {
+      "type": 1,
+      "value": "minimum"
+    },
+    {
+      "type": 0,
+      "value": ", or there is no decision.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingRule.rule": [
+    {
+      "type": 0,
+      "value": "Carried when "
+    },
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "MAJORITY": {
+          "value": [
+            {
+              "type": 0,
+              "value": "more than half"
+            }
+          ]
+        },
+        "TWO_THIRDS": {
+          "value": [
+            {
+              "type": 0,
+              "value": "at least two thirds"
+            }
+          ]
+        },
+        "UNANIMITY": {
+          "value": [
+            {
+              "type": 0,
+              "value": "all"
+            }
+          ]
+        },
+        "FRACTION": {
+          "value": [
+            {
+              "type": 0,
+              "value": "at least "
+            },
+            {
+              "type": 1,
+              "value": "numerator"
+            },
+            {
+              "type": 0,
+              "value": "/"
+            },
+            {
+              "type": 1,
+              "value": "denominator"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "at least "
+            },
+            {
+              "type": 1,
+              "value": "count"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 5,
+      "value": "base",
+      "options": {
+        "VOTES_CAST": {
+          "value": [
+            {
+              "type": 0,
+              "value": "the votes cast are For"
+            }
+          ]
+        },
+        "ELIGIBLE_PRESENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "the eligible members present vote For"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "the eligible members in office vote For"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 5,
+      "value": "abstentions",
+      "options": {
+        "counted": {
+          "value": [
+            {
+              "type": 0,
+              "value": "; abstentions count among the votes cast"
+            }
+          ]
+        },
+        "uncounted": {
+          "value": [
+            {
+              "type": 0,
+              "value": "; abstentions are not counted"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingRule.tie.casting": [
+    {
+      "type": 0,
+      "value": "On a tie, the chair gives a casting vote.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votingRule.tie.notCarried": [
+    {
+      "type": 0,
+      "value": "A tie is not carried.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflowTasks.approverFilter": [

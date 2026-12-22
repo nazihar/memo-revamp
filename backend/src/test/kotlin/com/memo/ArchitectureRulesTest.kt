@@ -8,6 +8,7 @@ import com.tngtech.archunit.core.importer.ImportOption
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.springframework.web.bind.annotation.RestController
 import java.nio.file.Files
@@ -229,16 +230,17 @@ class ArchitectureRulesTest {
         // some do what no request may (an action issued as on a past day, overdue timers fired at once). Only the demo
         // seeders (started by `memo.demo.seed`, refused under `prod`) and the facades themselves may reach them.
         val seeding = """com\.memo\..*Seeding(\$.*)?"""
-        noClasses()
-            .that()
-            .resideOutsideOfPackage("com.memo.demo..")
-            .and()
-            .haveNameNotMatching(seeding)
-            .should()
-            .dependOnClassesThat()
-            .haveNameMatching(seeding)
-            .because("seeding facades skip the step-up and are for the demo tenant's seeders only (Phase 4 E08 T11)")
-            .check(classes)
+        val rule =
+            noClasses()
+                .that()
+                .resideOutsideOfPackage("com.memo.demo..")
+                .and()
+                .haveNameNotMatching(seeding)
+                .should()
+                .dependOnClassesThat()
+                .haveNameMatching(seeding)
+                .because("seeding facades skip the step-up and are for the demo tenant's seeders only (Phase 4 E08 T11)")
+        rule.check(classes)
         classes()
             .that()
             .haveFullyQualifiedName("com.memo.demo.DemoActionsSeeder")
@@ -247,6 +249,16 @@ class ArchitectureRulesTest {
             .haveNameMatching(seeding)
             .because("the pattern above names the facades the seeders use, so the rule cannot pass by matching none")
             .check(classes)
+        // Review L2: the fresh two-factor session a ballot's seed needs is a facade too, so a caller outside the demo fails.
+        classes()
+            .that()
+            .haveFullyQualifiedName("com.memo.demo.DemoVotingSeeder")
+            .should()
+            .dependOnClassesThat()
+            .haveFullyQualifiedName("com.memo.identity.SessionSeeding")
+            .check(classes)
+        val outside = ClassFileImporter().importClasses(SessionSeedingCaller::class.java, com.memo.identity.SessionSeeding::class.java)
+        assertThatThrownBy { rule.check(outside) }.isInstanceOf(AssertionError::class.java).hasMessageContaining("SessionSeeding")
     }
 
     @Test
@@ -421,4 +433,12 @@ class ArchitectureRulesTest {
             .because("the shared format code is pure (ADR-0044)")
             .check(classes)
     }
+}
+
+/** A class outside the demo that would sign someone in freshly (review L2): the seeding rule must refuse it. */
+private object SessionSeedingCaller {
+    @Suppress("unused")
+    fun caller(clock: java.time.Clock) =
+        com.memo.identity.SessionSeeding
+            .freshlySignedIn(java.util.UUID.randomUUID(), java.util.UUID.randomUUID(), clock) { 1 }
 }

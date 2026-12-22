@@ -1,16 +1,20 @@
 package com.memo.voting.internal
 
+import com.memo.common.tenant.TenantContext
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumRole
 import com.memo.forum.ForumSeat
+import com.memo.meeting.ItemElectorate
 import com.memo.meeting.MeetingRef
 import com.memo.meeting.Meetings
 import com.memo.meeting.Recusals
 import com.memo.notification.NotificationKind
 import com.memo.notification.Notifications
+import com.memo.notification.NotificationsChanged
 import com.memo.notification.RecipientLookup
 import com.memo.tenancy.TenancyProperties
 import com.memo.tenancy.TenantRegistry
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Component
 import java.time.temporal.ChronoUnit
 import java.util.UUID
@@ -29,7 +33,23 @@ class VoteNotifier(
     private val notifications: Notifications,
     private val registry: TenantRegistry,
     private val tenancy: TenancyProperties,
+    private val events: ApplicationEventPublisher,
 ) {
+    /**
+     * A vote in a meeting opened or was cancelled (review S5): the people who may vote on it now ([electorate]'s seats
+     * filled and eligible) are told that their "Votes waiting for you" changed, as `user.notifications` with no body and
+     * no notification row. Nobody recused from the item or staying without a vote is told.
+     */
+    fun waitingChanged(electorate: ItemElectorate) {
+        val seats = Eligibility.seatsNow(electorate)
+        val tenant = TenantContext.current().value
+        electorate.filled
+            .filter { it.memberId in seats }
+            .map { it.userId }
+            .distinct()
+            .forEach { events.publishEvent(NotificationsChanged(tenant, it)) }
+    }
+
     /** [vote] was cancelled because someone who had voted declared (ADR-0076): the secretaries not recused from its item. */
     fun cancelledByDeclaration(vote: VoteRow) =
         tell(vote, NotificationKind.VOTE_CANCELLED_BY_RECUSAL) { seats ->

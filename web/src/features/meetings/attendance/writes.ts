@@ -94,13 +94,16 @@ export function useAttendanceWrites(meetingId: string) {
     [after, keyFor, meetingId],
   )
 
-  /** "Now: item n". */
+  /**
+   * "Now: item n", after the [seq]-th move the screen shows (E07: `If-Match`, so a move made meanwhile by the chair or
+   * another secretary is refused with `PROGRESS_MOVED`, never overwritten).
+   */
   const progress = useCallback(
-    (itemId: string) =>
+    (itemId: string, seq: number) =>
       after(async () => {
         const { data } = await setMeetingItemInProgress({
           path: { meetingId },
-          headers: { 'Idempotency-Key': keyFor({ itemId }) },
+          headers: { 'Idempotency-Key': keyFor({ itemId, seq }), 'If-Match': `"${String(seq)}"` },
           body: { itemId },
           throwOnError: true,
         })

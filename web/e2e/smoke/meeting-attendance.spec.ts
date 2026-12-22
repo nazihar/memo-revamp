@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '../fixtures'
-import { checkPageA11y, committeeId, MeetingApi, type Draft } from '../meetings'
+import { checkPageA11y, committeeId, MeetingApi, recordByHand, type Draft } from '../meetings'
 import { chooseLanguage } from '../preferences'
 import { pageAs } from '../roles'
 
@@ -164,6 +164,7 @@ test.describe('attendance and quorum at the meeting', () => {
     await press(item)
     const decision = page.getByRole('region', { name: new RegExp(`^Item \\d+ — ${LIMIT}$`) })
     await expect(decision).toContainText(/Quorate for Item \d+: 3 of 4 voting members present, 3 needed\./)
+    await recordByHand(decision)
     await decision.getByRole('radio', { name: 'Approved', exact: true }).check()
     await decision
       .getByLabel(/^Resolution \(as it will be minuted\)/)

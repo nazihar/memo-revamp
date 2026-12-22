@@ -131,6 +131,23 @@ export async function apiSignIn(request: APIRequestContext, baseURL: string, ema
   if (!taken) throw new Error(`second step of ${email} failed`)
 }
 
+/**
+ * Confirms it is [email] through the API (a step-up with a TOTP code, typed one worker at a time for that person), for a
+ * journey's set-up calls that ask for a fresh code, such as a ballot. The session moves to a new id, which the context
+ * saves ([keepSession]).
+ */
+export async function apiStepUp(request: APIRequestContext, baseURL: string, email: string): Promise<void> {
+  const taken = await withOrderedTotp(email, demoSecret('MEMO_DEMO_TOTP_SECRET'), async (code) => {
+    const answer = await request.post('/api/v1/auth/step-up', {
+      headers: { 'X-XSRF-TOKEN': await csrf(request, baseURL) },
+      data: { code },
+    })
+    noteServerClock(answer.headers().date)
+    return answer.ok()
+  })
+  if (!taken) throw new Error(`step-up of ${email} failed`)
+}
+
 /** The calls that check a TOTP code: sign-in, MFA enrolment and step-up, for users and operators. */
 const CODE_CHECK = /\/auth\/(mfa|mfa\/enrolment\/confirm|step-up)$/
 

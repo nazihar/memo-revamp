@@ -971,6 +971,7 @@ export type AttendancePersonResponse = {
 };
 
 export type AttendanceResponse = {
+    canPresent: boolean;
     canRecord: boolean;
     correcting: boolean;
     counts: AttendanceCountsResponse;
@@ -979,6 +980,8 @@ export type AttendanceResponse = {
     meetingId: string;
     mine?: AttendancePersonResponse | null;
     people?: Array<AttendancePersonResponse> | null;
+    presentingAs?: 'SECRETARY' | 'MANAGER' | 'CHAIR' | 'VICE_CHAIR';
+    presidingRecused: boolean;
     quorum?: LiveQuorumResponse | null;
     status: 'DRAFT' | 'SCHEDULED' | 'IN_PROGRESS' | 'HELD' | 'MINUTES_APPROVED' | 'CLOSED' | 'CANCELLED';
 };
@@ -7052,6 +7055,7 @@ export type VoteResultResponse = {
 export type VoteTieResponse = {
     base: number;
     chairId?: string | null;
+    chairRole?: 'CHAIR' | 'VICE_CHAIR' | 'SECRETARY' | 'MEMBER' | 'STANDING_INVITEE' | 'OBSERVER';
     needed: number;
     votesAbstain: number;
     votesAgainst: number;

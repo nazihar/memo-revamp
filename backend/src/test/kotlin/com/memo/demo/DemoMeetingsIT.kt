@@ -67,6 +67,12 @@ import com.memo.testsupport.AppRoleJdbc
 import com.memo.testsupport.AppRoleJdbc.long
 import com.memo.testsupport.FilesIntegrationTest
 import com.memo.testsupport.aPassword
+import com.memo.voting.SeedChoice
+import com.memo.voting.VotingSeeding
+import com.memo.voting.internal.Ballots
+import com.memo.voting.internal.VoteClosing
+import com.memo.voting.internal.VoteStore
+import com.memo.voting.internal.Votes
 import com.memo.workflow.WorkflowSeeding
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -177,6 +183,16 @@ class DemoMeetingsIT : FilesIntegrationTest() {
 
     @Autowired lateinit var orgDirectory: OrgDirectory
 
+    @Autowired lateinit var votingSeeding: VotingSeeding
+
+    @Autowired lateinit var votes: Votes
+
+    @Autowired lateinit var ballots: Ballots
+
+    @Autowired lateinit var voteClosing: VoteClosing
+
+    @Autowired lateinit var voteStore: VoteStore
+
     @Autowired lateinit var bookPlanner: BookPlanner
 
     @Autowired lateinit var bookRuns: BookRuns
@@ -218,6 +234,11 @@ class DemoMeetingsIT : FilesIntegrationTest() {
             // As at start-up: the demo memos first. They are seeded only while Demo User has no memo, so seeding the credit
             // proposal first would leave them out for DemoMemosIT, whichever test runs first.
             DemoMemoSeeder(accounts, lifecycle, memoSeeding, transactions, uploads, password).seed()
+            // Review S3: a run whose ballots are refused part-way leaves no half-seeded meeting or circulation behind, and
+            // the next run seeds them whole (each is one transaction).
+            val before = votingLeftovers()
+            meetingSeeder(password, refusingBallots()).seed()
+            assertThat(votingLeftovers()).describedAs("the special meeting and the circulations, rolled back").isEqualTo(before)
             val seeder = meetingSeeder(password)
             val seeded = checkNotNull(seeder.seed())
             assertRiskReview(seeded.riskReview)
@@ -230,6 +251,7 @@ class DemoMeetingsIT : FilesIntegrationTest() {
             assertCreditMinutes(seeded.heldCreditReview)
             val e06Rows = e06Rows(seeded)
             assertActions(seeded)
+            val votingRows = assertVoting()
             // E08 T8: the committees' year of history, after the meetings above (which keep their numbers).
             val (history, historyMeetings) = seedHistory(password)
             val historyRows = DemoHistoryRows.rows(historyMeetings)
@@ -241,6 +263,7 @@ class DemoMeetingsIT : FilesIntegrationTest() {
             assertThat(e05Rows(seeded)).isEqualTo(e05Rows)
             assertThat(e06Rows(seeded)).isEqualTo(e06Rows)
             assertThat(e07Rows()).isEqualTo(e07Rows)
+            assertThat(assertVoting()).isEqualTo(votingRows)
             assertThat(history.seed()).isEqualTo(historyMeetings)
             assertThat(DemoHistoryRows.rows(historyMeetings)).isEqualTo(historyRows)
             assertOnce(seeded)
@@ -252,6 +275,53 @@ class DemoMeetingsIT : FilesIntegrationTest() {
             releases.jobs = true
         }
     }
+
+    /**
+     * E05 T10 ([DemoVotingSeeder]): the risk committee's special meeting held with three votes carried (an open ballot
+     * with one against, a secret ballot whose ballots keep no choice, an open ballot Demo Director did not vote on, ruled
+     * "stay but do not vote"); the board's three circulations out with one ballot each. The rows, for the second run.
+     */
+    private fun assertVoting(): List<Long> =
+        AppRoleJdbc.inTransaction(DemoTenant.ID) { c ->
+            val special = "(select id from meeting where title = '${DemoVotingSeeder.SPECIAL_TITLE}')"
+            assertThat(c.long("select count(*) from meeting where title = ? and status = 'HELD'", DemoVotingSeeder.SPECIAL_TITLE)).isOne()
+            assertThat(c.long("select count(*) from voting_vote where meeting_id = $special and state = 'CLOSED' and result = 'CARRIED'"))
+                .isEqualTo(3)
+            assertThat(c.long("select count(*) from voting_vote where meeting_id = $special and not secret and votes_against = 1"))
+                .describedAs("the open ballot with a dissent")
+                .isOne()
+            assertThat(c.long("select count(*) from voting_vote where meeting_id = $special and secret and votes_for = 2"))
+                .describedAs("the secret ballot")
+                .isOne()
+            assertThat(
+                c.long(
+                    "select count(*) from voting_ballot b join voting_vote v on v.id = b.vote_id " +
+                        "where v.meeting_id = $special and v.secret and (b.choice is not null or b.sealed_choice is not null)",
+                ),
+            ).describedAs("a secret ballot keeps who voted, never how").isZero()
+            assertThat(c.long("select count(*) from meeting_declaration where meeting_id = $special and state = 'NOT_VOTING'"))
+                .describedAs("Demo Director stays without voting")
+                .isOne()
+            assertThat(c.long("select count(*) from voting_ballot b join voting_vote v on v.id = b.vote_id where v.meeting_id = $special"))
+                .isEqualTo(8)
+            val titles = listOf(DemoVotingSeeder.CIRCULAR_TITLE, DemoVotingSeeder.CONSENT_TITLE, DemoVotingSeeder.APPROVAL_TITLE)
+            titles.forEach { title ->
+                assertThat(
+                    c.long(
+                        "select count(*) from meeting m join voting_vote v on v.meeting_id = m.id " +
+                            "where m.title = ? and m.kind = 'CIRCULATION' and m.status = 'SCHEDULED' and v.state = 'OPEN' " +
+                            "and v.deadline_at is not null and (select count(*) from voting_ballot b where b.vote_id = v.id) = 1",
+                        title,
+                    ),
+                ).describedAs(title).isOne()
+            }
+            assertThat(c.long("select count(distinct form) from meeting where title in (?, ?, ?)", *titles.toTypedArray())).isEqualTo(3)
+            listOf(
+                c.long("select count(*) from meeting where kind = 'CIRCULATION' or title = ?", DemoVotingSeeder.SPECIAL_TITLE),
+                c.long("select count(*) from voting_vote"),
+                c.long("select count(*) from voting_ballot"),
+            )
+        }
 
     /** After a second run: each meeting, the two credit memos and the risk review's declarations once. */
     private fun assertOnce(seeded: DemoMeetingSeeder.Seeded) {
@@ -318,7 +388,26 @@ class DemoMeetingsIT : FilesIntegrationTest() {
         }
     }
 
-    private fun meetingSeeder(password: String): DemoMeetingSeeder {
+    /** Voting seeding whose every ballot is refused, as a committee type left with a version open would refuse one. */
+    private fun refusingBallots(): VotingSeeding =
+        object : VotingSeeding(votes, ballots, voteClosing, voteStore, transactions) {
+            override fun cast(
+                voteId: UUID,
+                choice: SeedChoice,
+            ): Unit = throw IllegalStateException("the demo's ballot is refused (DemoMeetingsIT)")
+        }
+
+    /** The rows a half-seeded E05 demo would leave: its meeting, circulations and votes. */
+    private fun votingLeftovers(): Long =
+        AppRoleJdbc.inTransaction(DemoTenant.ID) { c ->
+            c.long("select count(*) from meeting where kind = 'CIRCULATION' or title = ?", DemoVotingSeeder.SPECIAL_TITLE) +
+                c.long("select count(*) from voting_vote")
+        }
+
+    private fun meetingSeeder(
+        password: String,
+        voting: VotingSeeding = votingSeeding,
+    ): DemoMeetingSeeder {
         val e05 =
             DemoMeetingAttendanceSeeder(
                 meetingSeeding,
@@ -348,6 +437,7 @@ class DemoMeetingsIT : FilesIntegrationTest() {
                 orgDirectory,
                 transactions,
             ),
+            DemoVotingSeeder(meetingSeeding, agendaSeeding, declarationSeeding, attendanceSeeding, voting, e05, transactions, clock),
             memoSeeding,
             memoAccess,
             forumSeeding,

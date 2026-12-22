@@ -305,6 +305,8 @@ export async function mockHome(page: Page, theme: string, locale: string) {
   await page.route('**/api/v1/saved-searches?*', (route) => route.fulfill({ json: saved }))
   await page.route('**/api/v1/me/forums', (route) => route.fulfill({ json: [seat] }))
   await page.route('**/api/v1/me/meetings', (route) => route.fulfill({ json: [meeting] }))
+  // Votes waiting for you (Phase 5 E05 T9): none, so the card and its code stay away.
+  await page.route('**/api/v1/me/votes', (route) => route.fulfill({ json: { items: [] } }))
 }
 
 /**

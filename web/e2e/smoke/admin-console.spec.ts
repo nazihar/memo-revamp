@@ -28,8 +28,10 @@ test.describe('as a tenant admin', () => {
     // sits in the Dates filter button, which then says the days.
     await page.getByRole('button', { name: /^Dates: / }).click()
     const period = page.getByRole('textbox', { name: 'Dates' })
-    // Up to today: a fresh stack’s entries are all from today.
-    await period.fill(`2026-01-01 – ${new Date().toISOString().slice(0, 10)}`)
+    // Up to today: a fresh stack’s entries are all from today, in the organisation’s zone (Asia/Dhaka, UTC+06:00), which
+    // the page reads the period in; neither the UTC day nor the runner’s (yesterday there between 18:00 and 24:00 UTC).
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date())
+    await period.fill(`2026-01-01 – ${today}`)
     await period.press('Enter')
     await expect(period).toHaveValue(/^1 Jan 2026 – \d{1,2} \w+ \d{4}$/)
     await page.keyboard.press('Escape')

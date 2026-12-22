@@ -7,6 +7,7 @@ import com.memo.common.web.refuseIf
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumPolicies
 import com.memo.forum.VotingPolicy
+import com.memo.meeting.ItemElectorate
 import com.memo.meeting.ItemVoters
 import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingRef
@@ -47,14 +48,32 @@ class CircularReminders(
     private val audit: AuditLog,
     private val clock: Clock,
 ) {
-    /** Sends the deadline reminders due at [now]; how many circulations had any sent. */
+    /**
+     * Sends the deadline reminders due at [now]; how many circulations had any sent. Set-based (review S7): the votes closing
+     * within the longest window and not reminded yet in one query, their meetings in one, each committee type's
+     * `reminderHours` once, the window applied before any per-vote read; then, for the circulations inside it, the
+     * electorates per circulation and the ballots in one read each, and one multi-row insert per vote.
+     */
     fun due(now: Instant): Int {
-        val closing = circulation.closing(now, now.plus(MAX_AHEAD), BATCH).mapNotNull(store::find)
-        return closing.groupBy { it.meetingId }.count { (meetingId, votes) ->
-            val meeting = meetings.find(meetingId) ?: return@count false
-            val hours = hours(meeting)
-            if (hours == 0 || meeting.endsAt.minus(Duration.ofHours(hours.toLong())).isAfter(now)) return@count false
-            val reminded = votes.flatMap { circulation.remind(it.id, waiting(it), ReminderKind.DEADLINE, now) }.toSet()
+        val closing = circulation.closing(now, now.plus(MAX_AHEAD), BATCH)
+        val byType = HashMap<Pair<UUID, Int>, Int>()
+        val inWindow =
+            meetings.findAll(closing.map { it.meetingId }.toSet()).filter { meeting ->
+                val h = byType.getOrPut(meeting.forumId to meeting.typeVersion) { hours(meeting) }
+                h > 0 && !meeting.endsAt.minus(Duration.ofHours(h.toLong())).isAfter(now)
+            }
+        if (inWindow.isEmpty()) return 0
+        val votes = closing.groupBy { it.meetingId }
+        val cast = ballots.ofVotes(inWindow.flatMap { m -> votes[m.id].orEmpty().map { it.id } }).groupBy { it.voteId }
+        return inWindow.count { meeting ->
+            val own = votes[meeting.id].orEmpty()
+            val electorates = voters.nowAll(meeting.id, own.map { it.itemId })
+            val reminded =
+                own
+                    .flatMap { vote ->
+                        val electorate = electorates[vote.itemId] ?: return@flatMap emptySet()
+                        circulation.remind(vote.id, waiting(electorate, cast[vote.id].orEmpty()), ReminderKind.DEADLINE, now)
+                    }.toSet()
             tell(meeting, reminded, ReminderKind.DEADLINE)
         }
     }
@@ -83,9 +102,14 @@ class CircularReminders(
     }
 
     /** The members who may vote on [vote] and have not: its seats in office not yet voted, by their holders. */
-    private fun waiting(vote: VoteRow): Set<UUID> {
-        val electorate = voters.of(vote)
-        val voted = ballots.ofVote(vote.id).map { it.seatMemberId }.toSet()
+    private fun waiting(vote: VoteRow): Set<UUID> = waiting(voters.of(vote), ballots.ofVote(vote.id))
+
+    /** The members of [electorate] who have not voted: its seats in office without a ballot in [cast], by their holders. */
+    private fun waiting(
+        electorate: ItemElectorate,
+        cast: List<BallotRow>,
+    ): Set<UUID> {
+        val voted = cast.map { it.seatMemberId }.toSet()
         val seats = Eligibility.seatsInOffice(electorate) - voted
         return electorate.roster
             .filter { it.memberId in seats }

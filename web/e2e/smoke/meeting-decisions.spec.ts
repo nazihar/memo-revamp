@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '../fixtures'
-import { checkPageA11y, committeeId, MeetingApi, myId, type Draft } from '../meetings'
+import { checkPageA11y, committeeId, MeetingApi, myId, recordByHand, type Draft } from '../meetings'
 import { pageAs } from '../roles'
 
 /**
@@ -114,6 +114,7 @@ test.describe('decisions at the meeting', () => {
     await press(agendaItem(page, LIMIT))
     const limit = panel(page, LIMIT)
     await expect(limit).toContainText(/Quorate for Item \d+: 3 of 4 voting members present, 3 needed\./)
+    await recordByHand(limit)
     await limit.getByRole('radio', { name: 'Approved with conditions' }).check()
     await limit
       .getByLabel(/^Resolution \(as it will be minuted\)/)

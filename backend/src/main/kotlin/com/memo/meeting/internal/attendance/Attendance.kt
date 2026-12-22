@@ -252,9 +252,9 @@ class Attendance(
             meeting.status != MeetingStatus.IN_PROGRESS,
             "WRONG_STATE",
         ) { "The item in progress is set while the meeting is in progress." }
-        val role = presenters.require(meeting)
         val before = log.progress(meeting.id)
         val current = before.lastOrNull()
+        val role = presenters.require(meeting, current?.itemId)
         if (current?.itemId == itemId) return Progressed(current, before.size)
         if (expectedSeq != null && expectedSeq != before.size.toLong()) {
             val details = listOfNotNull("seq" to before.size, current?.let { "itemId" to it.itemId.toString() }).toMap()

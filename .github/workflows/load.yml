@@ -7,7 +7,8 @@ name: load
 # 3,600 meetings, 180,000 items and 600,000 papers (Phase 4 E03 T5), with their decisions, resolutions and minutes (E06 T9),
 # action items at 29,000 actions over those meetings (Phase 4 E07 T9), and the decision register at 54,000 and 108,000
 # decisions with meeting analytics and the committee load simulation at 50 people (Phase 4 E08 T5), and signing a
-# 500-page record (Phase 5 E06 T4).
+# 500-page record (Phase 5 E06 T4), votes at 52,000 votes with 690,000 ballots over those meetings (Phase 5 E05 T10), and
+# live updates on two nodes with a node restarted under load (Phase 5 E07 T5).
 on:
   schedule:
     - cron: '0 3 * * 0'
@@ -92,6 +93,8 @@ jobs:
           MEMO_DEMO_PASSWORD=$(grep '^MEMO_DEMO_PASSWORD=' build/onprem-stack/.env | cut -d= -f2-)
           # The volume's head holds a privileged permission and signs in with a TOTP code from this secret.
           MEMO_DEMO_TOTP_SECRET=$(grep '^MEMO_DEMO_TOTP_SECRET=' build/onprem-stack/.env | cut -d= -f2-)
+          echo "::add-mask::$MEMO_DEMO_PASSWORD"
+          echo "::add-mask::$MEMO_DEMO_TOTP_SECRET"
           export MEMO_DEMO_PASSWORD MEMO_DEMO_TOTP_SECRET
           domain=$(grep '^MEMO_TENANCY_BASE_DOMAIN=' build/onprem-stack/.env | cut -d= -f2-)
           ./gradlew :perf:gatlingRun --simulation com.memo.perf.SearchAndTeamLoadSimulation -DbaseUrl=http://127.0.0.1:18100 \
@@ -289,6 +292,38 @@ jobs:
             backend/build/test-results/test/TEST-com.memo.minutes.MinutesJobsVolumeIT.xml
           retention-days: 30
 
+  voting-volume:
+    # Votes at the design's volume (Phase 5 E05 T10, design E05 §7): MeetingVolume with E05's rows and VotingVolume over it
+    # (a closed vote on every item for decision of every held meeting, 200 a committee a year, one in six secret, with the
+    # ballots of a 15-member board: 52,000 votes and 690,000 ballots; a circulation out on every committee with four open
+    # votes) in a tenant of its own.
+    # VotingPerformanceIT measures a meeting's votes, a vote (closed and open), "Votes waiting for you", a ballot, the close
+    # of a 15-ballot secret vote (the writes rolled back) and a pass of the circulation sweep with nothing due; every
+    # statement's plan may not scan a voting table or a large meeting table sequentially. Budgets have 2x headroom; the
+    # values and the plans are in the uploaded test report.
+    name: Votes at volume (VotingPerformanceIT)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          cache-read-only: true
+      - name: VotingPerformanceIT at 3,600 meetings
+        env:
+          MEETING_VOLUME: '3600'
+        run: ./gradlew :backend:test --tests com.memo.voting.VotingPerformanceIT --rerun --console=plain
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: voting-volume-report
+          path: backend/build/test-results/test/TEST-com.memo.voting.VotingPerformanceIT.xml
+          retention-days: 30
+
   committee-volume:
     # The decision register and meeting analytics at the design's volume (Phase 4 E08 T5, design E08 §8): the committee
     # volume (MeetingVolume with E05's rows and the attendance histories, ActionsVolume, MinutesVolume, the register filled
@@ -402,3 +437,95 @@ jobs:
           name: signing-timing-report
           path: backend/build/test-results/test/TEST-com.memo.signature.SigningTimingIT.xml
           retention-days: 30
+
+  live-load:
+    # Live updates (Phase 5 E07 T5, design E07 §7): two backend nodes behind the web proxy (ci/compose.load.yaml), in two
+    # runs of LiveSimulation. Steady: volume V2's people hold 3,900 streams through the proxy (1,950 a node, under the cap
+    # of 2,000 with the meeting) while the demo MCC's meeting is followed by 65 streams (half on each node) and the
+    # secretary moves the item once a second on node 1: commit to the event in another node's browser p95 1 s, the
+    # register's refetch p95 80 ms, heap growth and NOTIFY rate per node in the summary. Restart: 1,900 streams (what
+    # one node can take), node 2 restarted under load: every stream live again within 30 s. Summaries (live-*.json) are
+    # with the reports.
+    name: Live updates on two nodes (LiveSimulation)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          cache-read-only: true
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: ./gradlew :backend:bootJar --console=plain
+      - name: Build images and start two nodes with volume V2's people
+        env:
+          MEMO_VOLUME_V2: 'true'
+          # Only the people matter here (50 approvers, 50 initiators); a few memos keep the generator short.
+          MEMO_VOLUME_INSTANCES: '100'
+          MEMO_LOAD_NODES: '2'
+        run: |
+          pnpm install --frozen-lockfile && pnpm --filter web build
+          docker build -f backend/Dockerfile -t memo-backend:load .
+          docker build -f web/Dockerfile -t memo-web:load .
+          ci/onprem-stack.sh up memo-backend:load memo-web:load 18100
+      - name: Wait for volume V2 and the second node
+        run: |
+          for _ in $(seq 1 120); do
+            logs=$(docker compose -p memo-nightly logs backend 2>/dev/null)
+            if grep -q 'Volume V2 ready' <<<"$logs" && curl -fs -o /dev/null -H "Host: volume.$(grep '^MEMO_TENANCY_BASE_DOMAIN=' build/onprem-stack/.env | cut -d= -f2-)" http://127.0.0.1:18102/api/v1/auth/csrf; then
+              grep -o 'Volume V2 ready[^"]*' <<<"$logs"; exit 0
+            fi
+            if grep -q 'Application run failed' <<<"$logs"; then echo 'the backend failed to start' >&2; exit 1; fi
+            sleep 10
+          done
+          exit 1
+      - name: Live load
+        env:
+          MEMO_LOAD_NODES: '2'
+        run: |
+          MEMO_DEMO_PASSWORD=$(grep '^MEMO_DEMO_PASSWORD=' build/onprem-stack/.env | cut -d= -f2-)
+          MEMO_DEMO_TOTP_SECRET=$(grep '^MEMO_DEMO_TOTP_SECRET=' build/onprem-stack/.env | cut -d= -f2-)
+          echo "::add-mask::$MEMO_DEMO_PASSWORD"
+          echo "::add-mask::$MEMO_DEMO_TOTP_SECRET"
+          export MEMO_DEMO_PASSWORD MEMO_DEMO_TOTP_SECRET
+          domain=$(grep '^MEMO_TENANCY_BASE_DOMAIN=' build/onprem-stack/.env | cut -d= -f2-)
+          common=(-DbaseUrl=http://127.0.0.1:18100 "-DnodeUrls=http://127.0.0.1:18101,http://127.0.0.1:18102"
+            "-DjmxAddresses=127.0.0.1:18111,127.0.0.1:18112" -DvolumeHost="volume.$domain" -DdemoHost="demo.$domain")
+          # Both runs go ahead whatever the first one's assertions say; the step fails at the end if either did.
+          rc=0
+          ./gradlew :perf:gatlingRun --simulation com.memo.perf.LiveSimulation --console=plain "${common[@]}" \
+            -DafterSeconds=30 -Dsummary="$GITHUB_WORKSPACE/perf/build/reports/gatling/live-steady.json" || rc=1
+          # The second run signs the same people in again: their sign-in buckets (20 a minute per address) refill meanwhile.
+          ./gradlew :perf:gatlingRun --simulation com.memo.perf.LiveSimulation --console=plain "${common[@]}" \
+            -Dusers=50 -Dstreams=1900 -DmeetingClients=20 -DmeetingSeconds=60 -DafterSeconds=150 \
+            -DrestartCommand="docker restart memo-nightly-backend-2-1" \
+            -Dsummary="$GITHUB_WORKSPACE/perf/build/reports/gatling/live-restart.json" || rc=1
+          exit "$rc"
+      - name: Live budgets (commit to event; live again after the restart)
+        if: ${{ !cancelled() }}
+        run: |
+          for run in steady restart; do jq . "perf/build/reports/gatling/live-$run.json"; done
+          jq -e '.pass' perf/build/reports/gatling/live-steady.json && jq -e '.pass' perf/build/reports/gatling/live-restart.json
+      - if: failure()
+        name: Backend logs
+        run: |
+          mkdir -p perf/build/reports/gatling
+          docker compose -p memo-nightly logs --no-color backend backend-2 web > perf/build/reports/gatling/backend.log 2>&1 || true
+          grep -E '"level":"(WARN|ERROR)"' perf/build/reports/gatling/backend.log | tail -40 >&2 || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: live-load-reports
+          path: perf/build/reports/gatling/
+          retention-days: 30
+      - if: always()
+        env:
+          MEMO_LOAD_NODES: '2'
+        run: ci/onprem-stack.sh down

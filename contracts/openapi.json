@@ -2831,6 +2831,9 @@
       },
       "AttendanceResponse" : {
         "properties" : {
+          "canPresent" : {
+            "type" : "boolean"
+          },
           "canRecord" : {
             "type" : "boolean"
           },
@@ -2870,6 +2873,13 @@
             },
             "type" : [ "array", "null" ]
           },
+          "presentingAs" : {
+            "enum" : [ "SECRETARY", "MANAGER", "CHAIR", "VICE_CHAIR" ],
+            "type" : [ "string", "null" ]
+          },
+          "presidingRecused" : {
+            "type" : "boolean"
+          },
           "quorum" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/LiveQuorumResponse"
@@ -2882,7 +2892,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "canRecord", "correcting", "counts", "meetingId", "status" ],
+        "required" : [ "canPresent", "canRecord", "correcting", "counts", "meetingId", "presidingRecused", "status" ],
         "type" : "object"
       },
       "AttendanceSummary" : {
@@ -20297,6 +20307,10 @@
           },
           "chairId" : {
             "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "chairRole" : {
+            "enum" : [ "CHAIR", "VICE_CHAIR", "SECRETARY", "MEMBER", "STANDING_INVITEE", "OBSERVER" ],
             "type" : [ "string", "null" ]
           },
           "needed" : {

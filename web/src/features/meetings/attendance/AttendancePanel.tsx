@@ -193,7 +193,7 @@ export function AttendancePanel({ meeting: m }: { meeting: MeetingResponse }) {
             onChange={(item) =>
               void run(
                 undefined,
-                () => writes.progress(item.id),
+                () => writes.progress(item.id, data.itemInProgress?.seq ?? 0),
                 intl.formatMessage(amv.nowDone, {
                   item: itemTitle(intl, item),
                 }),

@@ -128,15 +128,15 @@ export function votingChanges(
       numerator: v.quorumOfVotes.threshold.numerator ?? '?',
       denominator: v.quorumOfVotes.threshold.denominator ?? '?',
       count: v.quorumOfVotes.threshold.count ?? '?',
-      minimum: v.quorumOfVotes.minimum,
+      minimum: v.quorumOfVotes.minimum ?? 0,
     })
   scalar('votingQuorumOfVotes', intl.formatMessage(fvc.quorumOfVotes), quorum(a), quorum(b))
   const deadline = (v: Voting) =>
-    intl.formatMessage(fvcv.deadlineValue, { days: v.deadlineDays, max: v.maxDeadlineDays })
+    intl.formatMessage(fvcv.deadlineValue, { days: v.deadlineDays ?? 0, max: v.maxDeadlineDays ?? 0 })
   scalar('votingDeadline', intl.formatMessage(fvc.deadline), deadline(a), deadline(b))
   const reminder = (v: Voting) =>
     v.reminderHours === 0
       ? intl.formatMessage(fvc.reminderOff)
-      : intl.formatMessage(fvcv.reminderValue, { hours: v.reminderHours })
+      : intl.formatMessage(fvcv.reminderValue, { hours: v.reminderHours ?? 0 })
   scalar('votingReminder', intl.formatMessage(fvc.reminder), reminder(a), reminder(b))
 }

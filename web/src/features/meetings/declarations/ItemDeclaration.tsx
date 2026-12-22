@@ -21,7 +21,9 @@ export function ItemDeclarationNote({ item }: { item: MemberItemResponse }) {
   if (!mine) return null
   const note =
     mine.state === 'AWAITING_RULING'
-      ? dm.lineAwaiting
+      ? mine.intent === 'STAY_NO_VOTE'
+        ? dm.lineAwaitingStay
+        : dm.lineAwaiting
       : mine.state === 'TAKING_PART'
         ? dm.lineTakingPart
         : mine.state === 'NOT_VOTING'

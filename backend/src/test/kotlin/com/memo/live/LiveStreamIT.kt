@@ -169,6 +169,10 @@ class LiveStreamIT : LiveServerTest() {
                 assertThat(refused.headers["retry-after"]?.toLong()).isBetween(1, 20)
                 assertThat(refused.body).contains("\"status\":503")
             }
+            // Before anything is read (E07 T5): a meeting nobody sees is not looked up, so the answer is still 503.
+            SseClient(port, "${tenant.slug}.localhost", aPerson().session, "/api/v1/live?meeting=${UUID.randomUUID()}").use { refused ->
+                assertThat(refused.status).isEqualTo(503)
+            }
         } finally {
             streams.forEach { it.close() }
         }

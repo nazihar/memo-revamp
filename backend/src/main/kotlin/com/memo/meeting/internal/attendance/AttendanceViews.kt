@@ -160,6 +160,21 @@ data class AttendanceResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val canRecord: Boolean,
     /** The meeting is held: what is recorded now is a correction and needs a reason. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val correcting: Boolean,
+    /**
+     * Whether the viewer may move the item in progress now (design E07 §1.3): a secretary, `forums.manage`, or the chair
+     * presiding (the chair recorded PRESENT, else a vice-chair recorded PRESENT); false unless the meeting is in progress.
+     */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val canPresent: Boolean,
+    /**
+     * In what capacity the viewer moves the item in progress when [canPresent] ("You chair this meeting", "You preside as
+     * vice-chair"); null otherwise.
+     */
+    val presentingAs: PresenterRole? = null,
+    /**
+     * The viewer would preside but is recused from the item in progress (design E07 §1.3 amended): the next seat presides
+     * for it, and they read a plain note in place of the presenter strip.
+     */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val presidingRecused: Boolean = false,
     val itemInProgress: ItemProgressResponse?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val counts: AttendanceCountsResponse,
     /** The viewer's own row, when they are on the register. */

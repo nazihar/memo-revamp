@@ -227,5 +227,25 @@
     "$comment": "Notification settings (E06 T4).",
     "routes": ["/me/notifications"],
     "prefixes": ["notificationSettings"]
+  },
+  "votingRule": {
+    "$comment": "The pass rule of a vote in words (Phase 5 E05 T8): on the vote panel, the member’s vote card, a circulation and the committee type’s Voting tab.",
+    "routes": ["/meetings", "/committees", "/admin/committee-types"],
+    "prefixes": ["votingRule"]
+  },
+  "voting": {
+    "$comment": "Voting (Phase 5 E05 T8 and T9, boards B2–B5): the secretary’s vote panel on the Decisions tab, the member’s vote card on the agenda, and circulations (create, track, vote).",
+    "routes": ["/meetings", "/committees"],
+    "prefixes": ["voting"]
+  },
+  "votingPolicy": {
+    "$comment": "The committee type’s Voting tab (Phase 5 E05 T8, board B1).",
+    "routes": ["/admin/committee-types"],
+    "prefixes": ["votingPolicy"]
+  },
+  "votesWaiting": {
+    "$comment": "Votes waiting for you (Phase 5 E05 T9, board B4): on Home, only when a vote waits, and on Meetings.",
+    "routes": ["/", "/me/meetings"],
+    "prefixes": ["votesWaiting"]
   }
 }

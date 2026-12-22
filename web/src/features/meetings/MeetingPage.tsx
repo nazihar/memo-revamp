@@ -15,6 +15,7 @@ import { WITH_ACTIONS } from '@/features/actions/officer/shared'
 import { DecisionsPanel } from '@/features/decisions/DecisionsPanel'
 import { dm } from '@/features/decisions/messages'
 import { MinutesCard } from '@/features/minutes/MinutesCard'
+import { CirculationTop } from '@/features/voting/CirculationPage'
 import { useLiveMeeting } from '@/lib/live/live'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
@@ -31,6 +32,7 @@ import { MeetingBanner } from './page/MeetingBanner'
 import { pm, pmv, sm, smv } from './page/messages'
 import { useScheduleNotice } from './page/schedule-notice'
 import { MEETING_TABS, withTab, type MeetingTab } from './page/search'
+import { LiveStatus } from './live/LiveStatus'
 import { InvitationsPanel } from './replies/InvitationsPanel'
 import { rm } from './replies/messages'
 import { meetingName, whenLine } from './shared'
@@ -56,7 +58,8 @@ function ReaderBook({ meeting }: { meeting: MeetingResponse }) {
  * `/meetings/$meetingId` (flow P, Phase 4 E03 T8; redesign E09 T5, design §4.2; the `Meeting` boards as redrawn on
  * 2026-12-17): the meeting page for everyone who may see it (the link notifications open), at the kit's sizes
  * (14 px text, 32 px buttons, as every page since 2026-12-17). From the top:
- * 1. "Back to {committee}", the meeting's number as the title with its status, and under it the committee, the date and
+ * 1. "Back to {committee}", the meeting's number as the title with its status (and, while it runs, "Live" or "Updates every 15
+ *    seconds", E07 T6), and under it the committee, the date and
  *    times on the meeting's clock (and the reader's own when it differs) and the place. Its actions on the right
  *    (`MeetingSteps`): for the secretaries the step that moves it on, "Agenda builder" and ⋯; for the people attending,
  *    "Join the meeting" and "Add to my calendar". On phones they are in a bar at the foot.
@@ -92,15 +95,19 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
   }
   const m = meeting.data
   const officer = m.relation === 'OFFICER'
+  // A circulation (Phase 5 E05 T8, board B5) has its own top, its agenda and declarations; nobody meets.
+  const circulation = m.kind === 'CIRCULATION'
   // The tabs (E05 T7, E04 T7): Invitations and replies for the officers once the meeting is scheduled; Declarations
   // for the officers and the committee's chair or vice-chair, who rules on declarations even as a member.
-  const replies = officer && m.status !== 'DRAFT'
-  const declarations = (officer || chairSeat) && m.status !== 'CANCELLED'
+  const replies = officer && m.status !== 'DRAFT' && !circulation
+  // A draft circulation is not published: its items and motions are in its top (`CirculationTop`), not an agenda.
+  const draftCirculation = circulation && m.status === 'DRAFT'
+  const declarations = (officer || chairSeat) && m.status !== 'CANCELLED' && !draftCirculation
   // Late papers the viewer decides (E04 §1.7 as built): the chair, or the vice-chair on the items the chair has declared
   // an interest in. Read only by the officers and the committee's chair or vice-chair; the server lists what they decide.
-  const decides = (officer || chairSeat) && ['DRAFT', 'SCHEDULED', 'IN_PROGRESS'].includes(m.status)
+  const decides = !circulation && (officer || chairSeat) && ['DRAFT', 'SCHEDULED', 'IN_PROGRESS'].includes(m.status)
   // The register (E05 T8, flow X) from the start of the meeting, for the officers; the tab they land on while it runs.
-  const attendance = officer && ATTENDANCE_STATUSES.includes(m.status)
+  const attendance = officer && !circulation && ATTENDANCE_STATUSES.includes(m.status)
   const live = m.status === 'IN_PROGRESS'
   // Decisions (E06 T10, flow AA): the officers record them from the start of the meeting; read-only once approved.
   const decisionsTab = attendance
@@ -110,11 +117,17 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
       aria-labelledby="meeting-title"
       className={cn('meeting-print flex flex-col gap-5 text-sm', phone && 'pb-20')}
     >
-      <Header meeting={m} actions={phone ? null : <MeetingSteps meeting={m} phone={false} />} />
-      <ScheduleNoticeAlert meeting={m} />
-      <MeetingBanner meeting={m} />
-      {decides ? <LateRequests meeting={m} /> : null}
-      <MinutesCard meeting={m} />
+      {circulation ? (
+        <CirculationTop meeting={m} />
+      ) : (
+        <>
+          <Header meeting={m} actions={phone ? null : <MeetingSteps meeting={m} phone={false} />} />
+          <ScheduleNoticeAlert meeting={m} />
+          <MeetingBanner meeting={m} />
+          {decides ? <LateRequests meeting={m} /> : null}
+          <MinutesCard meeting={m} />
+        </>
+      )}
       {/* "Actions from this meeting", for the officers from the start: under the agenda, and under the decisions. */}
       {replies || declarations ? (
         <MeetingTabs
@@ -159,10 +172,10 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
             </TabsContent>
           ) : null}
         </MeetingTabs>
-      ) : (
+      ) : draftCirculation ? null : (
         <MeetingAgenda meeting={m} below={actions} />
       )}
-      {phone ? <MeetingSteps meeting={m} phone /> : null}
+      {phone && !circulation ? <MeetingSteps meeting={m} phone /> : null}
       <ReaderBook meeting={m} />
     </section>
   )
@@ -205,6 +218,7 @@ function Header({ meeting: m, actions }: { meeting: MeetingResponse; actions: Re
               {name}
             </PageTitle>
             <StatusBadge meeting={m} officer={m.relation === 'OFFICER'} />
+            {m.status === 'IN_PROGRESS' ? <LiveStatus meetingId={m.id} /> : null}
           </div>
           {/* Each part carries its dot in front; the dot that starts a line is clipped, so none dangles at a line's end. */}
           <p className="overflow-hidden text-base text-text-2 max-sm:text-sm">

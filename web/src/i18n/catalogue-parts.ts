@@ -50,6 +50,10 @@ export type CataloguePart =
   | 'signIn'
   | 'org'
   | 'notificationSettings'
+  | 'votingRule'
+  | 'voting'
+  | 'votingPolicy'
+  | 'votesWaiting'
 
 const routes = Object.entries(definition)
   .filter(([name]) => !name.startsWith('$'))

@@ -1,7 +1,7 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-21
-deciders: Claude (agent) under the delegated gate (Phase 5 Q1); the lead decides the open questions in `phase-5-board-governance/epic-07-live-meeting-mode/log/plan.md`
+deciders: Claude (agent) under the delegated gate (Phase 5 Q1); the lead decided the open questions L1–L6 on 2026-12-21 (`phase-5-board-governance/epic-07-live-meeting-mode/log/plan.md`); accepted at the close of E07 (T7, 2026-12-21), as built below
 ---
 
 # 0079 — Real-time updates: one server-sent event stream per tab carrying ids only, fanned out through `LISTEN/NOTIFY` after commit, with polling as the fallback (amends ADR-0020, ADR-0030, ADR-0064)
@@ -83,7 +83,20 @@ Chosen option 1.
 ### Amendments
 - **ADR-0020:** a second channel, `memo_live`, on the same listener connection, published after commit by a batching publisher rather than in the transaction (see the ADR's amendment).
 - **ADR-0030:** the unread count is pushed as `user.notifications`. Polling stays as the fallback.
-- **ADR-0064:** the attendance views update through `meeting.attendance` and `meeting.progress`. The **presiding chair** (the chair, or the vice-chair when the chair is not present), recorded present, may now move the item in progress besides the secretaries. A move takes the last `seq` as `If-Match` (409 `PROGRESS_MOVED`).
+- **ADR-0064:** the attendance views update through `meeting.attendance` and `meeting.progress`. The **presiding chair** (the chair, or the vice-chair when the chair is not present), recorded present, may now move the item in progress besides the secretaries. A move takes the last `seq` as `If-Match` (409 `PROGRESS_MOVED`). Amended 2026-12-22 (review S9): a chair recused from the item in progress does not preside over it; the next seat present and not recused does (E07 design §1.3).
+
+### As built (E07, 2026-12-21)
+The decision stands. What the build settled or changed (details in E07's `design.md` "As built" notes and `log/T01.md`–`log/T07.md`):
+- **The servlet's own async mode, not `SseEmitter`:** the stream always ends by completing its response (after `bye`, a failed write or the container's timeout), never through an async dispatch, so nothing re-enters Spring Security or the exception handlers and an ended stream logs nothing. `SecurityConfig` needed no change.
+- **Who may open it (review of PR #407):** the `Accept` must name `text/event-stream` itself (406 for none, `*/*` or `text/*`), and a request whose `Sec-Fetch-Site` is sent and is not `same-origin` gets 403, so a link from another site cannot open a victim's stream with the `SameSite=Lax` cookie. The order of the checks: the switch (404), the node's cap (503, before any read, since T5), the topics (the meeting's 404), `Accept`, `Sec-Fetch-Site`, the open rate (429), the session.
+- **The officers' topic** goes to the secretaries and `forums.manage` holders recused from no item of the meeting (the lead's rule L6: a notes hint names its item).
+- **`meeting.state` carries `{meetingId}` only,** with no version; `meeting.agenda` carries the revision. `Live.publish` takes a `LiveMessage`, whose constructor refuses a field its kind does not carry. One transaction's hints are queued together at commit, so one flush folds them.
+- **Sessions:** `SessionEnded(tenantId, sessionKey)`, the key the first 128 bits of the SHA-256 of the session's primary id (it survives a step-up's id change). A stream also ends at its session's absolute end, and the session is read again right after the stream is registered. Operator console sessions publish nothing: no stream opens on the console's host.
+- **The web reads the stream with `fetch`, not `EventSource`,** so it can tell live switched off (404) from a busy node (503, 429 with `Retry-After`) and an ended session (401 `session-ended`). Still one stream per tab, `connect-src 'self'`, no new dependency. The server's `retry:` is not used. `bye REPLACED` polls rather than reconnecting. Every `hello`, the first included, reads the page's live queries again, so the ≈5-minute reconnect is the safety refetch.
+- **The presenter:** the register's `canPresent` (added at the close) is the server's rule for the viewer, and the meeting page shows the presenter strip from it. ADR-0064's amendment says who presides.
+- **Sizing (the lead, T7):** the default stays 2,000 streams a node. A rolling restart keeps everyone live only while each node holds at most half its cap; above that, raise the cap with the memory limit (about 115 MB of heap per 1,000 streams). The runbook (`docs/runbooks/live-updates.md`) says so.
+- **Measured (one shared workstation, two nodes, T5):** commit to another node's browser p95 930 ms, p99 1,334 ms with 3,965 streams; +193 to +231 MB of heap at ~1,980 streams; a restarted node's 939 streams live again within 20.7 s; a killed listener gave each stream one `resync`. The register's refetch under 65 clients (80 ms p95) is left to the weekly `live-load` job, which runs 3,900 streams steady and 1,900 with a restart rather than 2,000 per node with a restart (one node cannot hold both nodes' streams at the cap).
+- **Not in E07:** the book following the current item (E08, through `useCurrentItem`), as the lead decided (L4).
 
 ### Consequences
 - Good:
@@ -97,11 +110,12 @@ Chosen option 1.
 - Bad: a recused member learns *when* the meeting's votes changed, not which item or how (threat-model I3, accepted).
 
 ### Confirmation
-- `LiveStreamIT`: committed vs rolled-back changes, tenant and topic isolation, caps, lifetime.
-- `LiveTwoNodesIT`: publish on node A, receive on node B; killing B's listener sends `resync`. This is the overview's "real-time updates across multiple nodes" special test.
-- `LiveSessionEndIT`: signing out on A closes the stream on B.
-- The recusal leak suite gains the stream as a surface.
-- The load stage's `LiveSimulation` runs two nodes, 2,000 streams per node and a restart of one node.
+- `LiveStreamIT`: committed vs rolled-back changes, tenant and topic isolation, caps, lifetime, `Accept` and `Sec-Fetch-Site`.
+- `LiveTwoNodesIT`: publish on node A, receive on node B; killing B's listener sends `resync`; forged payloads dropped and counted. This is the overview's "real-time updates across multiple nodes" special test.
+- `LiveSessionEndIT`: signing out on A closes the stream on B, and every other way a session ends.
+- The recusal leak suite gains the stream as a surface (`RecusalLeakIT`, `PaperLeakIT`); `LiveMeetingTopicsIT`, `LiveNotificationsIT`, `LiveHubTest`, `LiveQueueTest`, `LivePublisherTest`, `LiveMessageCodecTest`; the presenter in `PresenterIT` and `PresenterRuleTest`; matrix files `p5-e07-live.yaml` and `p5-e07-presenter.yaml`.
+- The web: `client.test.ts`, `sse.test.ts`, `live.test.tsx`, `live-meeting.test.tsx`; e2e `web/e2e/smoke/live/`.
+- The load stage's `LiveSimulation` (weekly job `live-load`) runs two nodes behind the web image's nginx: 3,900 streams steady, and 1,900 with one node restarted.
 
 ## Pros and cons of the options
 - **Option 1, SSE:** + plain HTTPS, `connect-src 'self'`, no library, built-in reconnect, one-way as our messages are; − buffering proxies (detected, then fallback), the HTTP/1.1 connection limit, topics changed by reopening the stream.
@@ -113,3 +127,4 @@ Chosen option 1.
 - PostgreSQL 19 `NOTIFY`: <https://www.postgresql.org/docs/current/sql-notify.html>; the commit lock: <https://recall.ai/blog/postgres-listen-notify-does-not-scale> (accessed 2026-12-20).
 - Spring Framework 7.1, WebSocket fallback: <https://docs.spring.io/spring-framework/reference/web/websocket/fallback.html> (accessed 2026-12-20).
 - ADR-0020 (listener), ADR-0023 (sessions), ADR-0025 (rate limits), ADR-0030 (notifications), ADR-0062 (recusal), ADR-0064 (attendance), ADR-0071 (CSP), ADR-0076 (votes).
+- Runbook: `docs/runbooks/live-updates.md` (proxies, switching live off, settings, metrics, capacity).

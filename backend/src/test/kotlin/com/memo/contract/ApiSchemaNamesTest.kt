@@ -33,13 +33,7 @@ class ApiSchemaNamesTest {
      * Names that two classes already share. Each entry is a known clash, to be renamed by the module that owns it; the
      * test fails once an entry no longer clashes, so the list only shrinks.
      */
-    private val allowed: Map<String, Set<String>> =
-        mapOf(
-            // The files module's rendition of an attachment and the memo module's rendition of a memo record: the contract
-            // keeps one shape for both, so the generated client types one of the two endpoints with the other's fields.
-            "RenditionView" to
-                setOf("com.memo.files.internal.RenditionView", "com.memo.memo.internal.rendition.RenditionView"),
-        )
+    private val allowed: Map<String, Set<String>> = emptyMap()
 
     /** Framework types the contract describes as schemas of their own; not classes of ours to name. */
     private val framework = setOf("JsonNode", "ProblemDetail")

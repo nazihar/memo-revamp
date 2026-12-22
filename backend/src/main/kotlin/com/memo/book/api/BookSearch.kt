@@ -47,7 +47,8 @@ data class BookSearchResponse(
  * still served ([MyBookReads.own]); one streaming decrypt and scan of its book's text (`book.text`, which holds only that
  * book's view) through [FileContents], outside any transaction, stopping after [SearchScan.LIMIT] hits or [TIME_LIMIT].
  * Not audited (the open is); the words are never logged, audited, echoed in a problem or put in a metric, which counts
- * searches and their time only (`memo.book.search`). 60 searches a minute per person.
+ * searches and their time only (`memo.book.search`). 60 searches a minute per person, at most 2 of them at once, and 8 on
+ * the node ([SearchSlots], E10 C9).
  */
 @Component
 class BookSearch(
@@ -56,6 +57,7 @@ class BookSearch(
     private val files: Files,
     private val contents: FileContents,
     private val limiter: RateLimiter,
+    private val slots: SearchSlots,
     private val transactions: TenantTransactions,
     meters: MeterRegistry,
 ) {
@@ -81,14 +83,20 @@ class BookSearch(
                     ?.takeIf { it.purgedAt == null }
                     ?: throw BookNotFoundException("copy")
             }
-        // Counted once the copy is the caller's to search: a copy that is not answers 404 without decrypting anything.
-        limiter.consume(RateLimit.BOOK_SEARCH_PER_USER, "$tenant:${(ActorContext.current().actor as? Actor.User)?.userId}")
-        val started = System.nanoTime()
-        val scan = SearchScan(words, started + TIME_LIMIT.toNanos())
-        val sink = SearchSink(scan, JSON)
-        contents.write(text, sink)
-        sink.finish()
-        timer.record(System.nanoTime() - started, TimeUnit.NANOSECONDS)
+        // Counted once the copy is the caller's to search: a copy that is not answers 404 without decrypting anything. At most
+        // 2 of a person's searches and 8 of the node's run at once (E10 C9, L9): the next is BUSY, before the rate counts it.
+        val person = "$tenant:${(ActorContext.current().actor as? Actor.User)?.userId}"
+        val scan =
+            slots.take(person).use {
+                limiter.consume(RateLimit.BOOK_SEARCH_PER_USER, person)
+                val started = System.nanoTime()
+                val scan = SearchScan(words, started + TIME_LIMIT.toNanos())
+                val sink = SearchSink(scan, JSON)
+                contents.write(text, sink)
+                sink.finish()
+                timer.record(System.nanoTime() - started, TimeUnit.NANOSECONDS)
+                scan
+            }
         val hits = scan.hits.map { BookSearchHitResponse(it.page, it.before, it.match, it.after) }
         return BookSearchResponse(hits, hits.size, scan.truncated)
     }

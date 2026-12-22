@@ -8,6 +8,8 @@ import com.memo.book.store.CopyBuilds
 import com.memo.book.store.CopyState
 import com.memo.common.authz.Permission
 import com.memo.common.context.ActorContext
+import com.memo.common.ratelimit.RateLimit
+import com.memo.common.ratelimit.RateLimiter
 import com.memo.common.tenant.TenantContext
 import com.memo.forum.BookPolicy
 import com.memo.forum.ForumRole
@@ -45,7 +47,8 @@ import java.nio.file.Files as NioFiles
  * its items map (a hidden line's placeholder numbered without its item, an item without papers without a page), what
  * changed (titles from the new book) and the earlier versions; a late declaration turning it PREPARING at once with the
  * withdrawn copy 404; a FAILED copy read as PREPARING; every cell of the matrix for `mine`, a copy's detail and a copy's
- * PDF, with another tenant; one `book.copy.opened` per open and session; and `mine`'s budget with 60 readers.
+ * PDF, with another tenant; one `book.copy.opened` per open and session; a whole fetch that is not the viewer's read audited
+ * and limited (E10 C9, L1); and `mine`'s budget with 60 readers.
  */
 class MemberBookApiIT : BookFixture() {
     @Autowired lateinit var copyBuilds: CopyBuilds
@@ -53,6 +56,8 @@ class MemberBookApiIT : BookFixture() {
     @Autowired lateinit var bookPolicies: BookPolicies
 
     @Autowired lateinit var sqlRecorder: SqlRecorder
+
+    @Autowired lateinit var limiter: RateLimiter
 
     /**
      * BRC 3/2026: item 5 restricted to d1 and d2 (its title shown to the others), item 6 with the presenter attending,
@@ -432,6 +437,53 @@ class MemberBookApiIT : BookFixture() {
         assertThat(ranged(uri, second, "bytes=0-1023")).hasStatus(HttpStatus.PARTIAL_CONTENT)
         assertThat(opened()).hasSize(2)
     }
+
+    @Test
+    fun `a whole fetch that is not the viewer's read is audited as book copy fetched, 20 an hour (E10 C9, L1)`() {
+        val brc3 = Brc3().copied()
+        val copy = copyOf(d3, brc3.meeting)
+        val uri = "${brc3.base}/copies/${copy.id}/content"
+        val fetched = { Audit.entries(tenant.id).filter { it.action == "book.copy.fetched" && it.objectId == copy.id.toString() } }
+
+        // The viewer's reads: ranges, and PDF.js's first request (no range, but a page's own fetch). Never counted.
+        assertThat(ranged(uri, d3.session, "bytes=0-1023")).hasStatus(HttpStatus.PARTIAL_CONTENT)
+        assertThat(fetch(uri, d3.session, mapOf("Sec-Fetch-Dest" to "empty", "Sec-Fetch-Mode" to "cors"))).hasStatusOk()
+        assertThat(fetch(uri, d3.session, mapOf("Sec-Fetch-Dest" to "empty", "Sec-Fetch-Mode" to "same-origin"))).hasStatusOk()
+        assertThat(fetched()).isEmpty()
+
+        // The address opened in the browser, a script with no fetch headers, and `bytes=0-`: each audited, with the code.
+        assertThat(fetch(uri, d3.session, mapOf("Sec-Fetch-Dest" to "document", "Sec-Fetch-Mode" to "navigate"))).hasStatusOk()
+        assertThat(read(uri, d3.session)).hasStatusOk()
+        assertThat(ranged(uri, d3.session, "bytes=0-")).hasStatus(HttpStatus.PARTIAL_CONTENT)
+        assertThat(fetched()).hasSize(3).allSatisfy {
+            assertThat(it.actorId).isEqualTo(d3.id.toString())
+            assertThat(it.canonical).contains(copy.code, d3.id.toString()).doesNotContain("Credit facility")
+        }
+
+        // Past the limit: 429 before a byte, and nothing recorded. The viewer's ranges still read.
+        do {
+            val taken = runCatching { limiter.consume(RateLimit.BOOK_FETCH_PER_USER, "${tenant.id}:${d3.id}") }.isSuccess
+        } while (taken)
+        val refused = read(uri, d3.session)
+        assertThat(refused).hasStatus(HttpStatus.TOO_MANY_REQUESTS)
+        assertThat(refused.response.getHeader(HttpHeaders.RETRY_AFTER)).isNotNull()
+        assertThat(fetched()).hasSize(3)
+        assertThat(ranged(uri, d3.session, "bytes=1024-2047")).hasStatus(HttpStatus.PARTIAL_CONTENT)
+        assertThat(fetch(uri, d3.session, mapOf("Sec-Fetch-Dest" to "empty", "Sec-Fetch-Mode" to "cors"))).hasStatusOk()
+    }
+
+    private fun fetch(
+        uri: String,
+        session: Cookie,
+        headers: Map<String, String>,
+    ): MvcTestResult =
+        mvc
+            .get()
+            .uri(uri)
+            .with(onHost(tenant.slug))
+            .cookie(session)
+            .headers { h -> headers.forEach { (name, value) -> h.add(name, value) } }
+            .exchange()
 
     @Test
     fun `a meeting whose policy cannot be read is read only - the policy fails closed, not open to PRINT`() {

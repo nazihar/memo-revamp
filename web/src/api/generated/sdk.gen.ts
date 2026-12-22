@@ -2618,7 +2618,7 @@ export const prepareAnnotatedBookCopy = <ThrowOnError extends boolean = false>(o
 export const getAnnotatedBookCopy = <ThrowOnError extends boolean = false>(options: Options<GetAnnotatedBookCopyData, ThrowOnError>): RequestResult<GetAnnotatedBookCopyResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetAnnotatedBookCopyResponses, unknown, ThrowOnError>({ url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated/status', ...options });
 
 /**
- * A reader's watermarked copy (supports Range): its owner's own, current or earlier, while its book is within their view now (E03); for an officer (E02) also someone's, when recused from no item and the book is within what both its owner and the caller see now; opened audited once per session
+ * A reader's watermarked copy (supports Range): its owner's own, current or earlier, while its book is within their view now (E03); for an officer (E02) also someone's, when recused from no item and the book is within what both its owner and the caller see now; opened audited once per session. A whole fetch that is not a page's own read (no Range, and Sec-Fetch-Dest other than empty) is audited as book.copy.fetched, 20 an hour per person (429)
  */
 export const getBookCopyContent = <ThrowOnError extends boolean = false>(options: Options<GetBookCopyContentData, ThrowOnError>): RequestResult<GetBookCopyContentResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetBookCopyContentResponses, unknown, ThrowOnError>({ url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/content', ...options });
 
@@ -2640,7 +2640,7 @@ export const printBookCopy = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
- * Searches one's own copy, current or earlier while served (E03): at most 100 hits with their pages; the words in the body, never logged; 422 QUERY_LENGTH outside 2 to 100 characters; 404 for anyone else's copy; 60 a minute per person
+ * Searches one's own copy, current or earlier while served (E03): at most 100 hits with their pages; the words in the body, never logged; 422 QUERY_LENGTH outside 2 to 100 characters; 404 for anyone else's copy; 60 a minute per person; 429 BUSY with 2 of the person's searches running, 503 BUSY when the server runs 8
  */
 export const searchBookCopy = <ThrowOnError extends boolean = false>(options: Options<SearchBookCopyData, ThrowOnError>): RequestResult<SearchBookCopyResponses, unknown, ThrowOnError> => (options.client ?? client).post<SearchBookCopyResponses, unknown, ThrowOnError>({
     url: '/api/v1/meetings/{meetingId}/book/copies/{copyId}/search',

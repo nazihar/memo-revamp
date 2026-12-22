@@ -6281,7 +6281,7 @@ export const getAnnotatedBookCopyOptions = (options: Options<GetAnnotatedBookCop
 export const getBookCopyContentQueryKey = (options: Options<GetBookCopyContentData>) => createQueryKey('getBookCopyContent', options);
 
 /**
- * A reader's watermarked copy (supports Range): its owner's own, current or earlier, while its book is within their view now (E03); for an officer (E02) also someone's, when recused from no item and the book is within what both its owner and the caller see now; opened audited once per session
+ * A reader's watermarked copy (supports Range): its owner's own, current or earlier, while its book is within their view now (E03); for an officer (E02) also someone's, when recused from no item and the book is within what both its owner and the caller see now; opened audited once per session. A whole fetch that is not a page's own read (no Range, and Sec-Fetch-Dest other than empty) is audited as book.copy.fetched, 20 an hour per person (429)
  */
 export const getBookCopyContentOptions = (options: Options<GetBookCopyContentData>) => queryOptions<unknown, DefaultError, unknown, ReturnType<typeof getBookCopyContentQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -6332,7 +6332,7 @@ export const printBookCopyMutation = (options?: Partial<Options<PrintBookCopyDat
 };
 
 /**
- * Searches one's own copy, current or earlier while served (E03): at most 100 hits with their pages; the words in the body, never logged; 422 QUERY_LENGTH outside 2 to 100 characters; 404 for anyone else's copy; 60 a minute per person
+ * Searches one's own copy, current or earlier while served (E03): at most 100 hits with their pages; the words in the body, never logged; 422 QUERY_LENGTH outside 2 to 100 characters; 404 for anyone else's copy; 60 a minute per person; 429 BUSY with 2 of the person's searches running, 503 BUSY when the server runs 8
  */
 export const searchBookCopyMutation = (options?: Partial<Options<SearchBookCopyData>>): UseMutationOptions<SearchBookCopyResponse, DefaultError, Options<SearchBookCopyData>> => {
     const mutationOptions: UseMutationOptions<SearchBookCopyResponse, DefaultError, Options<SearchBookCopyData>> = {

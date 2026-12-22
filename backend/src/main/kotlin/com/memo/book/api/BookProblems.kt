@@ -5,6 +5,7 @@ import com.memo.common.web.FieldProblem
 import com.memo.common.web.ProblemTypes
 import org.springframework.core.Ordered
 import org.springframework.core.annotation.Order
+import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
@@ -31,6 +32,17 @@ class BookProblems {
     @ExceptionHandler(BookNotFoundException::class)
     fun notFound(ex: BookNotFoundException): ResponseEntity<ProblemDetail> =
         ResponseEntity.status(HttpStatus.NOT_FOUND).body(ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.message ?: "Not found"))
+
+    /** Too many searches at once (E10 C9, L9): the person's, 429; the node's, 503 with `Retry-After`. Both `BUSY`. */
+    @ExceptionHandler(BookSearchBusyException::class)
+    fun busy(ex: BookSearchBusyException): ResponseEntity<ProblemDetail> {
+        val status = if (ex.node) HttpStatus.SERVICE_UNAVAILABLE else HttpStatus.TOO_MANY_REQUESTS
+        val detail = if (ex.node) "Search is busy on this server. Try again shortly." else "Wait for your other searches to finish."
+        return ResponseEntity
+            .status(status)
+            .header(HttpHeaders.RETRY_AFTER, (if (ex.node) SearchSlots.RETRY_AFTER_SECONDS else 1L).toString())
+            .body(ProblemDetail.forStatusAndDetail(status, detail).apply { setProperty("reason", SearchSlots.BUSY) })
+    }
 
     @ExceptionHandler(BookRejectedException::class)
     fun rejected(ex: BookRejectedException): ResponseEntity<ProblemDetail> =

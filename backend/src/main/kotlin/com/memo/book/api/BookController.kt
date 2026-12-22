@@ -47,6 +47,7 @@ class BookStreams(
     private val serving: FileServing,
     private val stepUp: StepUpCheck,
     private val audit: AuditLog,
+    private val limiter: RateLimiter,
     private val transactions: TenantTransactions,
 ) {
     fun stream(
@@ -76,6 +77,10 @@ class BookStreams(
      * its owner and its code). With [attachment] (E03 T4, one's own current copy downloaded, [CopyPrints.download]): as an
      * attachment of that name, whole, ignoring any range or validator, so each download is the one it recorded; reading it
      * counts as opening it.
+     *
+     * Without [attachment], a fetch of the whole copy that is not the viewer's own read (PR #409 security review L1, E10
+     * C9: [fetchesWhole]) is audited as `book.copy.fetched` before it streams, and limited to 20 an hour per person (429):
+     * READ_ONLY and PRINT do not protect the bytes, so saving copies through the browser or a script leaves its own trail.
      */
     fun stream(
         copy: ServedCopy,
@@ -90,6 +95,11 @@ class BookStreams(
                 "ownerId" to copy.ownerId.toString(),
                 "code" to copy.code,
             )
+        if (attachment == null && fetchesWhole(request)) {
+            val tenant = TenantContext.current()
+            limiter.consume(RateLimit.BOOK_FETCH_PER_USER, "$tenant:${(ActorContext.current().actor as? Actor.User)?.userId}")
+            transactions.inTenant(tenant) { audit.record(COPY_FETCHED, COPY_TYPE, copy.copyId.toString(), after = details) }
+        }
         val audit = OpenAudit("book.copy.opened", COPY_TYPE, copy.copyId.toString(), details)
         val asked = if (attachment == null) request else WholeRequest(request)
         val outcome = serving.serve(copy.fileVersionId, ServedContent.ORIGINAL, asked, response, audit, attachment)
@@ -130,6 +140,27 @@ class BookStreams(
 
         /** A request that fetches the whole document: no range, or one open-ended from byte 0 (not a range within an open). */
         fun fetchesFromStart(range: String?): Boolean = range == null || range.trim() == "bytes=0-"
+
+        /**
+         * A fetch of a whole copy that is not the viewer's own read (E10 C9, L1): from the start ([fetchesFromStart]), and not
+         * a page's own fetch (`Sec-Fetch-Dest: empty` with `Sec-Fetch-Mode` `cors` or `same-origin`). PDF.js does not always
+         * ask for ranges: its first request has none (it reads the headers, then asks for ranges), and a copy under 128 KiB
+         * it reads whole. So the browser opening the address (a navigation, an embed), a download manager, or a script that
+         * sends no such headers counts; a script's own fetch can pass as the viewer, as its ranges always could (deterrence
+         * and audit, threat model E03 I5).
+         */
+        fun fetchesWhole(request: HttpServletRequest): Boolean {
+            if (!fetchesFromStart(request.getHeader(HttpHeaders.RANGE))) return false
+            val dest = request.getHeader(SEC_FETCH_DEST)
+            val mode = request.getHeader(SEC_FETCH_MODE)
+            val pageFetch = dest.equals("empty", ignoreCase = true) && PAGE_FETCH_MODES.any { it.equals(mode, ignoreCase = true) }
+            return !pageFetch
+        }
+
+        const val COPY_FETCHED = "book.copy.fetched"
+        private const val SEC_FETCH_MODE = "Sec-Fetch-Mode"
+        private const val SEC_FETCH_DEST = "Sec-Fetch-Dest"
+        private val PAGE_FETCH_MODES = listOf("cors", "same-origin")
     }
 }
 
@@ -217,7 +248,9 @@ class BookController(
         summary =
             "A reader's watermarked copy (supports Range): its owner's own, current or earlier, while its book is within " +
                 "their view now (E03); for an officer (E02) also someone's, when recused from no item and the book is within " +
-                "what both its owner and the caller see now; opened audited once per session",
+                "what both its owner and the caller see now; opened audited once per session. A whole fetch that is not a " +
+                "page's own read (no Range, and Sec-Fetch-Dest other than empty) is audited as book.copy.fetched, 20 an hour " +
+                "per person (429)",
     )
     fun copyContent(
         @PathVariable meetingId: UUID,

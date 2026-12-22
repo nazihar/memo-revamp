@@ -1,5 +1,6 @@
 package com.memo.book
 
+import com.memo.book.api.SearchSlots
 import com.memo.book.compile.BookFixtures
 import com.memo.book.job.BookTextPurpose
 import com.memo.book.store.CopyState
@@ -51,6 +52,8 @@ import java.nio.file.Files as NioFiles
 @ExtendWith(OutputCaptureExtension::class)
 class BookSearchPrintIT : BookFixture() {
     @Autowired lateinit var limiter: RateLimiter
+
+    @Autowired lateinit var slots: SearchSlots
 
     @Autowired lateinit var generated: GeneratedFiles
 
@@ -427,6 +430,35 @@ class BookSearchPrintIT : BookFixture() {
         val ofD1 = copyOf(d1, brc4.meeting)
         assertThat(brc4.search(ofD1, d1, "liquidity")).hasStatusOk()
         assertThat(brc4.print(ofD1, d1, 1, 1)).hasStatus(HttpStatus.CREATED)
+    }
+
+    @Test
+    fun `a third search while two of the person's run is 429 BUSY, and a full node is 503 BUSY (E10 C9, L9)`() {
+        val brc4 = Brc4()
+        val ofD3 = copyOf(d3, brc4.meeting)
+        val running = List(SearchSlots.PER_PERSON) { slots.take("${tenant.id}:${d3.id}") }
+        val busy = brc4.search(ofD3, d3, "liquidity")
+        assertThat(busy).hasStatus(HttpStatus.TOO_MANY_REQUESTS)
+        assertThat(busy.json()["reason"].asString()).isEqualTo(SearchSlots.BUSY)
+        assertThat(busy.response.getHeader(HttpHeaders.RETRY_AFTER)).isNotNull()
+        // Another person's searches are their own; one of d3's ends, and d3 searches again.
+        val ofD1 = copyOf(d1, brc4.meeting)
+        assertThat(brc4.search(ofD1, d1, "liquidity")).hasStatusOk()
+        running.first().close()
+        assertThat(brc4.search(ofD3, d3, "liquidity")).hasStatusOk()
+        running.last().close()
+
+        // The node's slots all taken by others (each person at most 2): 503 with Retry-After, for anyone.
+        val others = List(SearchSlots.NODE) { slots.take("${tenant.id}:other-${it / SearchSlots.PER_PERSON}") }
+        try {
+            val full = brc4.search(ofD1, d1, "liquidity")
+            assertThat(full).hasStatus(HttpStatus.SERVICE_UNAVAILABLE)
+            assertThat(full.json()["reason"].asString()).isEqualTo(SearchSlots.BUSY)
+            assertThat(full.response.getHeader(HttpHeaders.RETRY_AFTER)).isEqualTo("2")
+        } finally {
+            others.forEach { it.close() }
+        }
+        assertThat(brc4.search(ofD1, d1, "liquidity")).hasStatusOk()
     }
 
     /**

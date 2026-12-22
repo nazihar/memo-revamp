@@ -15,8 +15,8 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
 
-/** One rendition of a version as the API shows it (ADR-0045). */
-data class RenditionView(
+/** One rendition of a version as the API shows it (ADR-0045); named apart from the memo record's `RenditionView` (E10 C12). */
+data class FileRenditionView(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val kind: RenditionKind,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val state: RenditionState,
     /** Why it failed or is not possible, for example TIMEOUT, SIZE, PAGES, UNSUPPORTED, NO_SERVICE. */
@@ -29,7 +29,7 @@ data class RenditionView(
 data class VersionRenditions(
     /** `PDF` (the original or its rendition, at the pdf endpoint), `IMAGE` (the original), or `NONE`. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val preview: PreviewKind,
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val renditions: List<RenditionView>,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val renditions: List<FileRenditionView>,
 )
 
 enum class PreviewKind { PDF, IMAGE, PENDING, NONE }
@@ -60,7 +60,7 @@ internal class RenditionController(
                 pdf?.state == RenditionState.PENDING -> PreviewKind.PENDING
                 else -> PreviewKind.NONE
             }
-        return VersionRenditions(preview, rows.map { RenditionView(it.kind, it.state, it.error, it.pages, it.truncated) })
+        return VersionRenditions(preview, rows.map { FileRenditionView(it.kind, it.state, it.error, it.pages, it.truncated) })
     }
 
     @GetMapping("/api/v1/files/{fileId}/versions/{versionId}/renditions/pdf")

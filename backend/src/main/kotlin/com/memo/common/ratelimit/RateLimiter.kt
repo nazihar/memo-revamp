@@ -90,6 +90,10 @@ enum class RateLimit(
     // Downloads of one's own board book copy (Phase 5 design E03 §3, threat model D1): each the whole copy.
     BOOK_DOWNLOAD_PER_USER(10, Duration.ofHours(1)),
 
+    // Fetches of a whole board book copy that are not the viewer's reads (PR #409 security review L1, Phase 5 E10 C9): the
+    // browser opening the address, a download manager, a script. Each is audited as book.copy.fetched.
+    BOOK_FETCH_PER_USER(20, Duration.ofHours(1)),
+
     // Batches of operations on one's own board book annotations (Phase 5 design E04 §3, threat model D1): each up to 100.
     ANNOTATION_OPS_PER_USER(120, Duration.ofMinutes(1)),
 

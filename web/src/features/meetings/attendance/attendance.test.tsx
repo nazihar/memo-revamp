@@ -228,6 +228,7 @@ const register = (extra: Partial<AttendanceResponse> = {}): AttendanceResponse =
   status: 'IN_PROGRESS',
   canRecord: true,
   correcting: false,
+  canPresent: true,
   itemInProgress: { itemId: 'i3', startedAt: '2026-12-12T04:30:00Z', seq: 1 },
   counts: { inPerson: 4, remote: 1, apologies: 1, expected: 2, left: 0, absent: 0, total: 8 },
   people,

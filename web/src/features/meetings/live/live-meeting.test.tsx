@@ -106,6 +106,8 @@ const progress = (itemId: string, seq: number, by?: ItemProgressResponse['by']):
 interface Backend {
   current: ItemProgressResponse | null
   mine: 'PRESENT' | 'EXPECTED'
+  /** The server's presenter rule for the viewer (false unless set). */
+  canPresent?: boolean
   moves: { itemId: string; ifMatch: string | null }[]
   /** The next move is refused with this problem. */
   refuse?: object
@@ -121,6 +123,7 @@ function backend(state: Backend) {
         status: 'IN_PROGRESS',
         canRecord: false,
         correcting: false,
+        canPresent: state.canPresent ?? false,
         counts: { inPerson: 3, remote: 0, apologies: 0, expected: 2, left: 0, absent: 0, total: 5 },
         itemInProgress: state.current,
         mine: {
@@ -295,7 +298,7 @@ describe('the presenter strip (E07 T6, board B8)', () => {
 
   it('names the secretary to the chair, and tells the chair why they present', async () => {
     const user = userEvent.setup()
-    const state: Backend = { current: progress('i5', 3), mine: 'PRESENT', moves: [] }
+    const state: Backend = { current: progress('i5', 3), mine: 'PRESENT', canPresent: true, moves: [] }
     backend(state)
     show(chair)
     const region = await strip()
@@ -320,6 +323,24 @@ describe('the presenter strip (E07 T6, board B8)', () => {
     show(member)
     expect(await screen.findByRole('switch', { name: 'Follow the meeting' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'The item in progress' })).not.toBeInTheDocument()
+  })
+
+  it('gives the strip to a vice-chair presiding while the chair is absent (the server says canPresent)', async () => {
+    const user = userEvent.setup()
+    const state: Backend = { current: progress('i5', 3), mine: 'PRESENT', canPresent: true, moves: [] }
+    backend(state)
+    show(member)
+    const region = await strip()
+    expect(
+      await screen.findByText(
+        'The chair is not recorded as present, so you preside as vice-chair and move the item in progress; so do the secretaries.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('switch', { name: 'Follow the meeting' })).not.toBeInTheDocument()
+    await user.click(within(region).getByRole('button', { name: 'Next item' }))
+    await waitFor(() => {
+      expect(state.moves).toEqual([{ itemId: 'i6', ifMatch: '"3"' }])
+    })
   })
 
   it('says a refusal in words', async () => {

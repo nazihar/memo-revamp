@@ -4,6 +4,7 @@ import com.memo.common.authz.ForbiddenException
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumRole
 import com.memo.meeting.AttendanceState
+import com.memo.meeting.MeetingStatus
 import com.memo.meeting.internal.MeetingAccess
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.actorOrNull
@@ -86,11 +87,34 @@ class Presenters(
         return PresenterRule.role(actor, access.managesAll(), seats, present) ?: throw notPresenter()
     }
 
+    /**
+     * Whether the actor may move [meeting]'s item in progress now (the register's `canPresent`): the meeting in progress
+     * and [require]'s rule, with [present] the users the register shows PRESENT (no read of the register again).
+     */
+    fun may(
+        meeting: MeetingRow,
+        present: Set<UUID>,
+    ): Boolean {
+        val actor = actorOrNull()
+        // A member, an alternate or a guest: no seat read.
+        val candidate =
+            actor != null &&
+                meeting.status == MeetingStatus.IN_PROGRESS &&
+                (access.manages(meeting.forumId) || PresenterRule.maySeat(access.role(meeting.forumId)))
+        return candidate &&
+            PresenterRule.role(
+                checkNotNull(actor),
+                access.managesAll(),
+                directory.membersOn(meeting.forumId).associate { it.userId to it.role },
+                present,
+            ) != null
+    }
+
     /** The capacity shown for [userId], who moved [meeting]'s item: their seat in the committee today. */
     fun shown(
         meeting: MeetingRow,
         userId: UUID,
-    ): PresenterRole = PresenterRule.shown(directory.rolesOf(userId)[meeting.forumId])
+    ): PresenterRole = PresenterRule.shown(directory.membersOn(meeting.forumId).lastOrNull { it.userId == userId }?.role)
 
     private fun notPresenter() =
         ForbiddenException(null, "NOT_PRESENTER", "The secretary or the chair presiding moves the meeting to another item.")

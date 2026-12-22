@@ -5203,6 +5203,7 @@
   "meetingPage.liftedBy": "رُفع للمناقشة بطلب من {names}.",
   "meetingPage.live.announce": "الآن: البند {item}، {title}",
   "meetingPage.live.chairing": "أنت ترأس هذا الاجتماع ومسجَّل حاضرًا، لذا تنقل البند الجاري؛ وكذلك يفعل أمناء السر.",
+  "meetingPage.live.presiding": "الرئيس غير مسجَّل حاضرًا، لذا تترأس الاجتماع بصفتك نائب الرئيس وتنقل البند الجاري؛ وكذلك يفعل أمناء السر.",
   "meetingPage.live.chip": "الآن: البند {item}",
   "meetingPage.live.follow": "تابع الاجتماع",
   "meetingPage.live.followHint": "تنتقل الصفحة إلى البند الجاري. وتتوقف عندما تمرّر الصفحة أو تفتح ورقة.",

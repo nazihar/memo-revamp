@@ -54217,6 +54217,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingPage.live.presiding": [
+    {
+      "type": 0,
+      "value": "The chair is not recorded as present, so you preside as vice-chair and move the item in progress; so do the secretaries.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingPage.live.previous": [
     {
       "type": 0,

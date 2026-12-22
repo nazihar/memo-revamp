@@ -1,7 +1,7 @@
 ---
-status: proposed
-date: 2026-12-20
-deciders: Claude (agent) under the delegated gate (Phase 5 Q1); the lead decides the open questions in `phase-5-board-governance/epic-05-voting-approvals/log/plan.md`; the owner reviews E05's boards before its screens are built
+status: accepted
+date: 2026-12-21
+deciders: Claude (agent) under the delegated gate (Phase 5 Q1); the lead and the owner decided the open questions in `phase-5-board-governance/epic-05-voting-approvals/log/plan.md` and the review of PR #407; the owner accepted E05's boards as recommended (2026-12-21); proposed 2026-12-20, accepted at the close of E05 (T10, 2026-12-21), as built below
 ---
 
 # 0076 — Voting: one vote engine for meetings and circulations, pass rules on the committee type, a sealed secret ballot, results written into the decision
@@ -114,6 +114,18 @@ Chosen options A1, B3 and C1.
 - The minutes say "present for the discussion; did not vote".
 - If a person who has already voted on an open vote becomes recused or NOT_VOTING, that vote is cancelled. The secretary is told to open it again. This holds for secret ballots, whose choices cannot be removed one by one.
 
+### As built (E05, 2026-12-21)
+The decision stands. What the build settled or changed (details in E05's `design.md` "as built" notes, `log/T01.md`–`log/T10.md` and `log/review-407.md`):
+- **Owner's and lead's answers:** a ballot is final once cast, open or secret, after a confirmation step (L2); property tests use Kotest property, not jqwik (L7); ending a meeting with a vote open or waiting for the casting vote is refused (409 `VOTE_OPEN`), and a vote still prepared when its meeting ends is cancelled (`MEETING_ENDED`).
+- **Eligibility:** two more reasons, `NO_SEAT` (a guest, a reader) and `SEAT_TAKEN` (an alternate whose holder is there). A member not voting on the item reads the vote and is refused a ballot (`NOT_ELIGIBLE` `NOT_VOTING`); only the recused get 404. A declaration waiting for the chair's ruling also cancels a vote its declarant voted on.
+- **The casting vote:** the chair if eligible for the item, else the vice-chair on the same terms, always with a fresh second factor; with nobody eligible, the tie closes NOT_CARRIED. The casting vote is stored beside the counts, never added to them. A tie is only ever one vote short (amended in the review of PR #407, above).
+- **One lock order** for every change to a vote (review of PR #407): the items' submissions, the meeting row, then the votes in id order; a meeting's ballot holds its vote `FOR SHARE`. A declaration in flight and a ballot in flight never both go ahead, nor a vote opened and a decision recorded by hand, nor a vote and the meeting's end.
+- **The secret ballot (T5, and the review of PR #407):** a Tink AES-256-GCM keyset per vote, kept only encrypted under the KEK; each choice sealed as one byte, so every seal is 29 bytes; a trigger stores a secret vote's ballot only sealed. The request carries a `pad` that is never stored, hashed or logged, and on a secret ballot the choice and the pad are 16 characters together (422 `pad` `SHAPE` otherwise, SR6), so every ballot body has one length; a secret ballot's answer has one length too. Seals that do not open: the counter `memo.voting.ballot_seal.broken` counts every failed close, and the error log line and the audit entry `vote.ballot_seal_broken` are written the first time for that vote only (the sweep retries a due circulation vote every minute; E05 T10).
+- **Circulations (T6, T7):** the secretaries prepare one motion per item of a draft; circulating opens them and is refused with 409 `NO_MOTION` or `NOT_QUORATE_ELIGIBLE`, and re-checks each motion's validity against the day it goes out; a secret motion fewer than three may vote on goes out with the warning `FEW_VOTERS`. The electorate is the seats in office held by their holders. A vote closes when every seat that may vote has voted (in the last ballot's transaction, under a savepoint, so a failed close never takes the ballot down) or at the deadline (`voting-circulation-sweep`, every minute per tenant); never by hand (409 `CLOSES_BY_ITSELF`), and never cancelled alone (withdraw the circulation; the members are told). The system is recorded as closing it. A result that decides nothing records DEFERRED only where the type has a DEFERRED outcome that is not a resolution. Reminders: `reminderHours` before the deadline, once per vote and person, and "Remind now" at most once an hour (409 `REMINDED_RECENTLY`), never to the recused.
+- **Live progress (E07):** vote hints `meeting.votes` carry `{meetingId}` only; an open vote's card polls every 5 s only while the live stream is down.
+- **Measured:** see E05 `design.md` §7 and `log/T10.md`.
+- **The runbook:** `docs/runbooks/voting.md` (pass rules, the secret ballot's limit, the sweep, a broken seal, a vote cancelled by a declaration).
+
 ### Consequences
 - **Good:**
   - one engine for four kinds;
@@ -125,7 +137,7 @@ Chosen options A1, B3 and C1.
   - a secret ballot cannot be recounted after close (the counts are the server's), and a late recusal cancels the whole vote;
   - no running tally, which some portals show.
 - **Follow-ups:**
-  - E07 pushes vote progress live (polling every 5 s until then);
+  - E07 pushes vote progress live (polling every 5 s until then; done, ADR-0079);
   - India's "one-third may require a meeting" for circulars;
   - weighted votes (shareholder meetings) are out of scope.
 
@@ -141,6 +153,7 @@ Chosen options A1, B3 and C1.
   - during the vote, no API response (officers included) and no database column readable without the KEK does.
 - `VoteIntegrityConcurrencyIT`: parallel and repeated casts give one ballot per seat; closing races casting.
 - State-machine tests for every allowed and forbidden transition; matrix `p5-e05-votes.yaml` with recused and not-voting columns; the recusal leak suite gains VOTES.
+- As built: `PassRulesTest` and `PassRulesProperties`, `VotingPolicyChecksTest`, `VoteStateMachineTest`, `EligibilityTest`, `BallotSealTest`, `VoteOutcomesTest`; `VotesIT`, `VoteDecisionIT`, `VoteDecisionProperties`, `CastingVoteIT`, `SecretBallotIT`, `VoteLockOrderIT` (each race both ways), `CircularVotesIT`, `CirculationSweepIT`, `VotingCrossTenantIT`; matrix files `p5-e05-votes.yaml`, `p5-e05-circulations.yaml`, `p5-e05-declarations.yaml`, `p5-e05-type-voting.yaml`; e2e `web/e2e/smoke/voting/`.
 
 ## Pros and cons of the options
 - **A1:** + every Phase 4 guarantee reused, one recusal rule; − guards across the meeting, minutes and analytics modules. **A2:** + a clean lifecycle; − duplicated papers, recusal and decisions, and a second recusal path.

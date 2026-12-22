@@ -59,7 +59,9 @@ export function LiveMeetingProvider({
   const refetchInterval = useLiveInterval(FALLBACK_MS, m.id)
   const register = useQuery({ ...getMeetingAttendanceOptions(path), refetchInterval })
   const current = register.data?.itemInProgress ?? null
-  const presenter = m.canManage || (m.relation === 'OFFICER' && register.data?.mine?.state === 'PRESENT')
+  // The server's rule (`canPresent`): a secretary, `forums.manage`, or the chair presiding (a vice-chair while no chair is
+  // recorded present).
+  const presenter = m.canManage || register.data?.canPresent === true
   const items = useMemo(() => liveItems(intl, agenda), [intl, agenda])
 
   const [busy, setBusy] = useState(false)
@@ -163,7 +165,7 @@ export function LiveMeetingProvider({
       items,
       current,
       presenter,
-      chairing: presenter && !m.canManage,
+      chairing: presenter && !m.canManage ? (m.relation === 'OFFICER' ? 'CHAIR' : 'VICE_CHAIR') : null,
       movedHere: mySeq !== undefined && current?.seq === mySeq,
       busy,
       stale,
@@ -177,6 +179,7 @@ export function LiveMeetingProvider({
       m.id,
       m.timeZone,
       m.canManage,
+      m.relation,
       items,
       current,
       presenter,

@@ -7,8 +7,10 @@ import com.memo.forum.ForumRole
 import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.PaperViewer
+import com.memo.meeting.Rooms
 import com.memo.org.OrgDirectory
 import org.springframework.stereotype.Component
+import java.time.Clock
 import java.time.LocalDate
 import java.util.UUID
 
@@ -25,6 +27,7 @@ class PaperViewers(
     private val audience: AudienceStore,
     private val directory: ForumDirectory,
     private val org: OrgDirectory,
+    private val clock: Clock,
 ) {
     /** The actor on [meeting]; null when nobody is signed in. */
     fun actor(meeting: MeetingRow): PaperViewer? = actors(listOf(meeting))[meeting.id]
@@ -96,8 +99,9 @@ class PaperViewers(
         if (meeting.kind == MeetingKind.REVIEW) {
             // A review room (E09 design §2): an invitee reads as a member (never members-only), and only while it is open. Not
             // in its audience otherwise, so a draft's or a closed room's readers are its officers only (BookSources.readers:
-            // no book or copy is planned for an invitee then, and their copies are no longer served, ADR-0083).
-            val open = meeting.status == MeetingStatus.SCHEDULED
+            // no book or copy is planned for an invitee then, and their copies are no longer served, ADR-0083). Open ends at its
+            // closing time, whether or not the close has run (review S3).
+            val open = Rooms.open(meeting.status, meeting.endsAt, clock.instant())
             return PaperViewer(
                 userId = userId,
                 officer = officer,

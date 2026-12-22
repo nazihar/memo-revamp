@@ -9,9 +9,10 @@ import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumPolicies
 import com.memo.forum.RoomPolicy
 import com.memo.jooq.tables.references.ROOM_REMINDER
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingRef
-import com.memo.meeting.MeetingStatus
 import com.memo.meeting.MeetingSweepStep
+import com.memo.meeting.MeetingView
 import com.memo.meeting.MeetingViewers
 import com.memo.meeting.ReviewRooms
 import com.memo.notification.NotificationKind
@@ -102,14 +103,16 @@ class RoomReminders(
         }
 
     /**
-     * "Remind now" on [meetingId]: 404 unseen, 403 for anyone who does not run it, 409 `WRONG_STATE` unless it is open, 409
-     * `REMINDED_RECENTLY` within an hour of the last one.
+     * "Remind now" on [meetingId]: 404 unseen, 403 for anyone who does not run it, 409 `NOT_REVIEW_ROOM` on a meeting that
+     * is not a room (review N3), 409 `WRONG_STATE` unless it is open (its closing time not passed), 409
+     * `REMINDED_RECENTLY` within an hour of the last one. The room's row is locked first, so two at once remind once
+     * (review S4: the second waits, then finds the first one's time).
      */
     fun remind(meetingId: UUID): Reminded {
-        val (room, view) =
-            rooms.room(meetingId)?.let { room -> viewers.find(meetingId)?.let { room to it } } ?: throw RoomNotFoundException()
-        if (!view.manages) throw ForbiddenException(Permission.FORUMS_MANAGE)
-        refuseIf(room.status != MeetingStatus.SCHEDULED, "WRONG_STATE") { "The review room is not open." }
+        val view = managed(meetingId)
+        refuseIf(view.meeting.kind != MeetingKind.REVIEW, "NOT_REVIEW_ROOM") { "Only a review room has reviewers to remind." }
+        val room = rooms.locked(meetingId) ?: throw RoomNotFoundException()
+        refuseIf(!rooms.isOpen(room), "WRONG_STATE") { "The review room is not open." }
         val at = now()
         val last = store.lastByHand(meetingId)
         refuseIf(last != null && last.plus(BY_HAND_EVERY).isAfter(at), "REMINDED_RECENTLY") {
@@ -120,6 +123,13 @@ class RoomReminders(
         val reminded = pending(room, matters).filter { store.sent(meetingId, it, RoomReminderKind.BY_HAND, at) }.toSet()
         tell(room, reminded, RoomReminderKind.BY_HAND)
         return Reminded(reminded.size, at)
+    }
+
+    /** [meetingId] as its manager sees it: 404 unseen, 403 for anyone who does not run it. */
+    private fun managed(meetingId: UUID): MeetingView {
+        val view = viewers.find(meetingId) ?: throw RoomNotFoundException()
+        if (!view.manages) throw ForbiddenException(Permission.FORUMS_MANAGE)
+        return view
     }
 
     /** The current invitees with one of [matters] they may review (seen in full, not recused) and no sign-off on it. */

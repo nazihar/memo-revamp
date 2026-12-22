@@ -51,6 +51,21 @@ class RoomInviteeStore(
             .orderBy(MEETING_ROOM_INVITEE.ADDED_AT, MEETING_ROOM_INVITEE.ID)
             .fetch { it.row() }
 
+    /** The current invitees of each of [meetingIds] (a room without any is absent), in one statement. */
+    fun currentOf(meetingIds: Collection<UUID>): Map<UUID, Set<UUID>> =
+        if (meetingIds.isEmpty()) {
+            emptyMap()
+        } else {
+            tenantDsl
+                .current()
+                .select(MEETING_ROOM_INVITEE.MEETING_ID, MEETING_ROOM_INVITEE.USER_ID)
+                .from(MEETING_ROOM_INVITEE)
+                .where(MEETING_ROOM_INVITEE.MEETING_ID.`in`(meetingIds.toSet()), MEETING_ROOM_INVITEE.REMOVED_AT.isNull)
+                .fetch()
+                .groupBy({ checkNotNull(it.value1()) }, { checkNotNull(it.value2()) })
+                .mapValues { it.value.toSet() }
+        }
+
     /** Whether [userId] is a current invitee of [meetingId]. */
     fun invited(
         meetingId: UUID,
@@ -124,3 +139,13 @@ class RoomInviteeStore(
     private fun MeetingRoomInviteeRecord.row() =
         RoomInviteeRow(id, meetingId, userId, addedBy, addedAt.toInstant(), removedBy, removedAt?.toInstant())
 }
+
+/**
+ * One invitation per person (review S5): their current one, else the latest they were removed from; in the order they were
+ * added. A person removed and invited again is one row of the tracker and of the invitees' list.
+ */
+internal fun List<RoomInviteeRow>.perPerson(): List<RoomInviteeRow> =
+    groupBy { it.userId }
+        .values
+        .map { rows -> rows.firstOrNull { it.removedAt == null } ?: rows.maxWith(compareBy({ it.removedAt }, { it.addedAt })) }
+        .sortedWith(compareBy({ it.addedAt }, { it.id }))

@@ -127,6 +127,7 @@ While a declaration is RECUSED or waiting for the chair, the person sees only th
   An officer recused from an item sees only their own declaration on it, and no warning.
 - **The register across committees** is at `/declarations` (menu "Declarations of interest"):
   - holders of `forum.read` and `forums.manage` see every committee;
+  - a review room's declarations (Phase 5 E09) are listed only to the officers of its committee (its secretaries and chair, and `forums.manage`): `forum.read` and the room's invitees do not see them here or in the export, as a room is known to its officers and invitees only;
   - secretaries and chairs in office see their own committees, from the Declarations tab ("Register of declarations for this committee"); a vice-chair only when the committee has no chair in office (403 otherwise; the meeting's Declarations tab is open to them either way);
   - everyone else gets 403.
 

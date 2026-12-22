@@ -8,6 +8,7 @@ import com.memo.common.id.IdGenerator
 import com.memo.common.jobs.Jobs
 import com.memo.common.jobs.TenantScopedPayload
 import com.memo.common.tenant.TenantContext
+import com.memo.common.tenant.TenantDsl
 import com.memo.common.tenant.TenantTransactions
 import com.memo.common.web.FieldProblem
 import com.memo.common.web.refuseIf
@@ -23,6 +24,8 @@ import com.memo.meeting.MeetingMode
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.RoomClosed
 import com.memo.org.OrgDirectory
+import org.jooq.DSLContext
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.context.ApplicationEventPublisher
@@ -34,6 +37,7 @@ import org.springframework.stereotype.Service
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
@@ -79,6 +83,7 @@ class RoomLifecycle(
     private val audit: AuditLog,
     private val events: ApplicationEventPublisher,
     @param:Lazy private val timer: RoomCloseTimer,
+    private val tenantDsl: TenantDsl,
 ) {
     /** A draft room of [forumId]: 422 for a missing title, an unknown zone or a closing time out of range. */
     fun create(
@@ -96,8 +101,8 @@ class RoomLifecycle(
         val closes =
             when {
                 zone == null -> null
-                input.closesAt == null -> now.plus(Duration.ofDays(policy.maxDays.toLong()))
-                else -> MeetingTimes.instant(input.closesAt, zone)
+                input.closesAt == null -> now.plus(Duration.ofDays(policy.maxDays.toLong())).truncatedTo(ChronoUnit.MINUTES)
+                else -> closingAt(input.closesAt, zone)
             }
         val title = with(MeetingFields) { input.title.clean() }
         val level = input.classificationId ?: guard.forumLevel(forum, version)
@@ -158,7 +163,7 @@ class RoomLifecycle(
         refuseIf(forum.status == ForumStatus.DISSOLVED, "FORUM_DISSOLVED") { "This committee is dissolved." }
         val policy = policies.rooms(forum.typeId, before.typeVersion)
         val now = now()
-        val until = if (closesAt == null) before.endsAt else MeetingTimes.instant(closesAt, before.zone)
+        val until = if (closesAt == null) before.endsAt else closingAt(closesAt, before.zone)
         requireNoProblems(listOfNotNull(closesProblem(until, now, now, policy)))
         val matters =
             items
@@ -194,7 +199,9 @@ class RoomLifecycle(
         val before = locked(id, version, MeetingAction.EXTEND_ROOM)
         val forum = checkNotNull(directory.forum(before.forumId)) { "forum ${before.forumId}" }
         val policy = policies.rooms(forum.typeId, before.typeVersion)
-        val until = closesAt?.let { MeetingTimes.instant(it, before.zone) }
+        val until = closesAt?.let { closingAt(it, before.zone) }
+        // A room whose closing time has passed is closed, whether or not the close has run (review N6): it is not revived.
+        refuseIf(!before.endsAt.isAfter(now()), "ROOM_NOT_OPEN") { "This review room's closing time has passed." }
         val problem =
             when {
                 closesAt == null -> FieldProblem("closesAt", "REQUIRED", "Say when the room closes.")
@@ -213,7 +220,7 @@ class RoomLifecycle(
     fun close(
         id: UUID,
         version: Long,
-    ): MeetingRow = closed(locked(id, version, MeetingAction.CLOSE_ROOM), version, byDeadline = false)
+    ): MeetingRow = closed(locked(id, version, MeetingAction.CLOSE_ROOM, submissions = true), version, byDeadline = false)
 
     /**
      * The `room-close` timer (or the sweep) for [id] at [endsAt]: closes the room if it is still open, its closing time is
@@ -224,27 +231,37 @@ class RoomLifecycle(
         id: UUID,
         endsAt: Instant,
     ): Boolean {
+        // The submissions first, then the meeting (review S8).
+        placements.lockOn(id)
         val before = store.lock(id)
+        // Compared to the second, as the timer keys it (review S3: a closing time written before minutes were enforced may
+        // carry a fraction).
         val due =
             before != null &&
                 before.kind == MeetingKind.REVIEW &&
                 before.status == MeetingStatus.SCHEDULED &&
-                before.endsAt == endsAt &&
+                before.endsAt.epochSecond == endsAt.epochSecond &&
                 !now().isBefore(endsAt)
         if (due) closed(checkNotNull(before), before.version, byDeadline = true)
         return due
     }
 
-    /** Closes the open rooms whose closing time has passed (a missed timer); how many it closed. */
-    fun closeOverdue(): Int = rooms.closingBy(now(), MeetingSweep.BATCH).count { closeAtDeadline(it.id, it.endsAt) }
+    /**
+     * Closes the open rooms whose closing time has passed (a missed timer); how many it closed. Each closes to a savepoint of
+     * the sweep's transaction (review N5): one that fails is rolled back alone, logged, and tried again by the next sweep,
+     * while the others close and the tenant's other reminders go out.
+     */
+    fun closeOverdue(): Int {
+        val dsl = tenantDsl.current()
+        return rooms.closingBy(now(), MeetingSweep.BATCH).count { dsl.isolated(it.id) { closeAtDeadline(it.id, it.endsAt) } }
+    }
 
     private fun closed(
         before: MeetingRow,
         version: Long,
         byDeadline: Boolean,
     ): MeetingRow {
-        // Its submissions go back to the tray: their rows are locked before the meeting's (design E03 §1.8's lock order).
-        placements.lockOn(before.id)
+        // Its submissions go back to the tray (their rows locked by the caller before the meeting's).
         val now = now()
         val ends = if (byDeadline || !now.isAfter(before.startsAt) || now.isAfter(before.endsAt)) before.endsAt else now
         val after = before.copy(status = MeetingAction.CLOSE_ROOM.next(before), endsAt = ends)
@@ -255,13 +272,19 @@ class RoomLifecycle(
         return saved
     }
 
-    /** [id] for [action], managed by the caller, locked at [version]. */
+    /**
+     * [id] for [action], managed by the caller, locked at [version]. With [submissions] (closing it), the rows of the
+     * submissions placed on it are locked first, then the meeting's (design E03 §1.8's lock order, as the meeting's cancel
+     * takes them; review S8).
+     */
     private fun locked(
         id: UUID,
         version: Long,
         action: MeetingAction,
+        submissions: Boolean = false,
     ): MeetingRow {
         action.next(guard.requireManaged(id))
+        if (submissions) placements.lockOn(id)
         val before = store.lock(id) ?: throw MeetingNotFoundException()
         if (before.version != version) throw ConcurrentModificationException("meeting $id", version)
         action.next(before)
@@ -296,6 +319,30 @@ class RoomLifecycle(
 
     private fun now(): Instant = store.now().toInstant().truncatedTo(ChronoUnit.SECONDS)
 }
+
+private val log = LoggerFactory.getLogger(RoomLifecycle::class.java)
+
+/** Runs [block] (closing room [id]) under a savepoint: a failure rolls back that room alone, is logged, and answers false. */
+@Suppress("TooGenericExceptionCaught")
+private fun DSLContext.isolated(
+    id: UUID,
+    block: () -> Boolean,
+): Boolean {
+    val savepoint = connectionResult { it.setSavepoint() }
+    return try {
+        block().also { connection { it.releaseSavepoint(savepoint) } }
+    } catch (failure: RuntimeException) {
+        connection { it.rollback(savepoint) }
+        log.error("Review room {} did not close at its deadline; the next sweep tries again", id, failure)
+        false
+    }
+}
+
+/** A closing time on [zone]'s clock, to the whole minute (review S3: the close timer is keyed and compared to the second). */
+private fun closingAt(
+    at: LocalDateTime,
+    zone: ZoneId,
+): Instant? = MeetingTimes.instant(at.truncatedTo(ChronoUnit.MINUTES), zone)
 
 /** The type version's room policy (the defaults for a version written before rooms). */
 private fun ForumPolicies.rooms(

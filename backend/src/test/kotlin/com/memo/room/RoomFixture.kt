@@ -50,9 +50,16 @@ abstract class RoomFixture : PaperFixture() {
     /** A time [days] from now on the committee's clock, to the minute. */
     fun closes(days: Long): LocalDateTime = LocalDateTime.now(ZoneId.of(DHAKA)).plusDays(days).truncatedTo(ChronoUnit.MINUTES)
 
-    /** A draft room with [matters] in its one section, each with a paper; the room and the matters' ids. */
-    fun draftRoom(vararg matters: String = arrayOf(CREDIT)): Pair<MeetingRow, List<UUID>> {
-        val id = UUID.fromString(createRoom().json()["id"].asString())
+    /**
+     * A draft room with [matters] in its one section, each with a paper; the room and the matters' ids. [classificationId]:
+     * the room's level (none: the committee's).
+     */
+    fun draftRoom(
+        vararg matters: String = arrayOf(CREDIT),
+        classificationId: UUID? = null,
+    ): Pair<MeetingRow, List<UUID>> {
+        val level = classificationId?.let { ""","classificationId":"$it"""" }.orEmpty()
+        val id = UUID.fromString(createRoom(fields = """"title":"$ROOM","closesAt":"${closes(3)}"$level""").json()["id"].asString())
         asUser(secretary.account) { starts.start(id, AgendaOrigin.TEMPLATE, null) }
         val items =
             matters.map { title ->

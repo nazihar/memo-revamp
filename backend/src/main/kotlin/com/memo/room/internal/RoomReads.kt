@@ -1,5 +1,6 @@
 package com.memo.room.internal
 
+import com.memo.common.authz.ForbiddenException
 import com.memo.forum.ForumDirectory
 import com.memo.forum.RoomPolicy
 import com.memo.identity.UserSummaries
@@ -61,7 +62,7 @@ data class RoomSummary(
     val closesAt: Instant,
     val policy: RoomPolicy,
     val items: List<RoomMatter>,
-    /** The officers' only. */
+    /** The committee's secretaries' and chair's only (review S9: not `forums.manage` alone). */
     val counts: RoomCounts?,
     val mayManage: Boolean,
 )
@@ -107,14 +108,20 @@ data class ForumRoom(
     val closesAt: Instant,
     /** Current invitees; the officers' only. */
     val invitees: Int?,
-    /** Invitees with at least one sign-off; the officers' only. */
+    /**
+     * Current invitees with at least one sign-off on a matter the caller sees in full and is not recused from (review N11);
+     * the secretaries' and the chair's only (review S9).
+     */
     val signedOff: Int?,
 )
 
 /**
  * The reads of review rooms (Phase 5 E09 design §3): a room's summary (its officers; its invitees while open, and after
- * the close their own sign-offs and the matters' numbers only), the officers' tracker (matters they are recused from left
- * out), "My review rooms" and a committee's rooms. A room the caller does not see is 404, as its meeting is.
+ * the close their own sign-offs and the matters' numbers only), the tracker (the committee's secretaries and chair, the
+ * matters they are recused from left out), "My review rooms" and a committee's rooms. A room the caller does not see is
+ * 404, as its meeting is. Others' sign-offs, the counts included, are read by the secretaries and the chair (the vice-chair
+ * when there is none) only: the owner's decision of 2026-12-22 (review S9); `forums.manage` alone runs a room without
+ * reading them. Each read runs a number of statements that does not grow with the matters or the rooms (review S6).
  */
 @Service
 class RoomReads(
@@ -131,11 +138,12 @@ class RoomReads(
         val room = rooms.room(meetingId) ?: throw RoomNotFoundException()
         val view = viewers.find(meetingId)
         if (view == null) {
-            // After the close an invitee keeps their own sign-offs, with the matters' numbers only (design §3).
-            if (room.status != MeetingStatus.CLOSED || !rooms.invited(meetingId, me)) throw RoomNotFoundException()
+            // After the close (or its closing time) an invitee keeps their own sign-offs, with the matters' numbers only (§3).
+            if (state(room) != RoomState.CLOSED || !rooms.invited(meetingId, me)) throw RoomNotFoundException()
             return closedForInvitee(room, me)
         }
         val mine = latestOf(store.ofUser(me, listOf(meetingId)))
+        val invited = rooms.invited(meetingId, me)
         val items =
             matters(view).map { item ->
                 val access = access(view, item.id)
@@ -145,7 +153,7 @@ class RoomReads(
                     number = item.number,
                     title = item.title.takeIf { access == MatterAccess.FULL || access == MatterAccess.TITLE },
                     access = access,
-                    mayReview = rooms.eligible(view, item.id),
+                    mayReview = rooms.eligible(view, item.id, invited),
                     mine = own?.let { MySignOff(it.choice, it.comment, it.revision, it.createdAt) },
                 )
             }
@@ -158,20 +166,28 @@ class RoomReads(
             closesAt = room.endsAt,
             policy = signOffs.policy(room),
             items = items,
-            counts = if (view.officer) counts(room, view) else null,
+            counts = if (view.officer && rooms.seated(room.forumId)) counts(room, view) else null,
             mayManage = view.manages,
         )
     }
 
-    /** The officers' tracker: 404 for anyone else (an invitee included). */
+    /**
+     * The tracker: the committee's secretaries and chair in office (review S9). 404 for anyone who does not run the room (an
+     * invitee included); 403 `SECRETARIES_AND_CHAIR` for an officer who holds no such seat (`forums.manage` alone). One row
+     * per person ever invited (review S5).
+     */
     fun tracker(meetingId: UUID): List<TrackerMatter> {
-        val room = rooms.room(meetingId) ?: throw RoomNotFoundException()
-        val view = viewers.find(meetingId)?.takeIf { it.officer } ?: throw RoomNotFoundException()
+        val view = rooms.room(meetingId)?.let { viewers.find(meetingId) }?.takeIf { it.officer } ?: throw RoomNotFoundException()
+        val room = view.meeting
+        if (!rooms.seated(room.forumId)) {
+            throw ForbiddenException(null, SEATED_ONLY, "Sign-offs are read by the committee's secretaries and chair only.")
+        }
         val all = rooms.invitees(meetingId, removed = true)
         val rows = store.ofRoom(room.id)
         val latest = latestOf(rows)
+        val byMatter = rows.groupBy { it.itemId to it.userId }
         val recused = recusals.ofMeeting(room.id)
-        val names = users.of(all.map { it.userId }.distinct())
+        val names = users.of(all.map { it.userId })
         // An officer recused from a matter does not see it here (ADR-0062).
         val seen = matters(view).filter { view.seesItem(it.id) && it.id !in view.recused }
         val reviewers = reviewers(room, all.filter { it.removedAt == null }.map { it.userId })
@@ -182,7 +198,6 @@ class RoomReads(
                 rows =
                     all.mapNotNull { invitee ->
                         val user = invitee.userId
-                        val own = rows.filter { it.itemId == item.id && it.userId == user }
                         val current = latest[item.id to user]
                         val state =
                             when {
@@ -205,7 +220,8 @@ class RoomReads(
                             revision = current?.revision,
                             at = current?.createdAt,
                             history =
-                                own
+                                byMatter[item.id to user]
+                                    .orEmpty()
                                     .filter { it.id != current?.id }
                                     .map { TrackerEntry(it.choice, it.comment, it.revision, it.createdAt) },
                         )
@@ -219,40 +235,59 @@ class RoomReads(
         val me = actor()
         val open = rooms.openRoomsOf(me)
         if (open.isEmpty()) return emptyList()
-        val views = viewers.findAll(open.map { it.id })
-        val latest = latestOf(store.ofUser(me, open.map { it.id }))
+        val ids = open.map { it.id }
+        val views = viewers.findAll(ids)
+        val latest = latestOf(store.ofUser(me, ids))
+        val forums = directory.forums(open.map { it.forumId }.toSet())
         return open.mapNotNull { room ->
             val view = views[room.id] ?: return@mapNotNull null
-            val pending = matters(view).count { rooms.eligible(view, it.id) && latest[it.id to me] == null }
-            MyRoom(room.id, room.label, directory.forum(room.forumId)?.name.orEmpty(), room.endsAt, pending)
+            // Every room listed is one they are a current invitee of (the list's own query).
+            val pending = matters(view).count { rooms.eligible(view, it.id, invited = true) && latest[it.id to me] == null }
+            MyRoom(room.id, room.label, forums[room.forumId]?.name.orEmpty(), room.endsAt, pending)
         }
     }
 
-    /** A committee's rooms the caller sees, newest first: every one for its officers, the open ones they are invited to for others. */
+    /**
+     * A committee's rooms the caller sees in [states] (none: all), newest first, at most [MAX_LISTED]: every one for its
+     * officers, the open ones they are invited to for others. Chosen in the query before the access rule (review S6); the
+     * invitees and the sign-offs counted in one statement each for all the rooms listed.
+     */
     fun ofForum(
         forumId: UUID,
         states: Set<RoomState>,
     ): List<ForumRoom> {
         rooms.requireForum(forumId)
-        val all = rooms.ofForum(forumId)
-        val views = viewers.findAll(all.map { it.id })
-        return all
-            .filter { it.id in views && (states.isEmpty() || state(it) in states) }
-            .take(MAX_LISTED)
-            .map { room ->
-                val officer = views.getValue(room.id).officer
-                val invitees = if (officer) rooms.invitees(room.id) else null
-                val signers = if (officer) store.ofRoom(room.id).map { it.userId }.toSet() else null
-                ForumRoom(
-                    meetingId = room.id,
-                    label = room.label,
-                    title = room.title,
-                    state = state(room),
-                    closesAt = room.endsAt,
-                    invitees = invitees?.size,
-                    signedOff = invitees?.count { signers.orEmpty().contains(it.userId) },
-                )
+        val listed = rooms.listed(forumId, states.flatMap { STATUSES.getValue(it) }.toSet(), MAX_LISTED)
+        val views = viewers.findAll(listed.map { it.id })
+        val shown = listed.filter { it.id in views && (states.isEmpty() || state(it) in states) }
+        val officers = shown.filter { views.getValue(it.id).officer }.map { it.id }
+        val invitees = rooms.inviteesOf(officers)
+        val seated = officers.isNotEmpty() && rooms.seated(forumId)
+        // The matters each counts sign-offs on: those the caller sees in full and is not recused from (review N11).
+        val matters =
+            if (!seated) {
+                emptyMap()
+            } else {
+                officers.associateWith { id ->
+                    views.getValue(id).let { view ->
+                        matters(view).map { it.id }.filter { view.seesItem(it) && it !in view.recused }.toSet()
+                    }
+                }
             }
+        val signers = store.signers(matters)
+        return shown.map { room ->
+            val officer = views.getValue(room.id).officer
+            val current = invitees[room.id].orEmpty()
+            ForumRoom(
+                meetingId = room.id,
+                label = room.label,
+                title = room.title,
+                state = state(room),
+                closesAt = room.endsAt,
+                invitees = current.size.takeIf { officer },
+                signedOff = signers[room.id].orEmpty().count { it in current }.takeIf { officer && seated },
+            )
+        }
     }
 
     private fun closedForInvitee(
@@ -279,11 +314,15 @@ class RoomReads(
         return RoomSummary(room.id, RoomState.CLOSED, room.label, null, room.startsAt, room.endsAt, policy, items, null, false)
     }
 
-    /** The current invitees as the paper rule sees each of them (one statement per fifty). */
+    /**
+     * The current invitees as the paper rule sees each of them reading the room while it is open (one statement per fifty):
+     * after the close too, so a closed room's tracker still lists those who never signed off.
+     */
     private fun reviewers(
         room: MeetingRef,
         userIds: List<UUID>,
-    ): Map<UUID, MeetingView> = if (userIds.isEmpty()) emptyMap() else viewers.ofUsers(room.id, userIds.associateWith { false })
+    ): Map<UUID, MeetingView> =
+        if (userIds.isEmpty()) emptyMap() else viewers.ofUsers(room.id, userIds.associateWith { false }, asOpenRoom = true)
 
     private fun counts(
         room: MeetingRef,
@@ -316,16 +355,29 @@ class RoomReads(
             else -> MatterAccess.valueOf((view.lines[itemId] ?: LineAccess.HIDDEN).name)
         }
 
+    /** How [room] is shown: open until its closing time, closed from then on whether or not the close has run (review S3). */
+    private fun state(room: MeetingRef): RoomState =
+        when (room.status) {
+            MeetingStatus.DRAFT -> RoomState.DRAFT
+            MeetingStatus.SCHEDULED -> if (rooms.isOpen(room)) RoomState.OPEN else RoomState.CLOSED
+            MeetingStatus.CANCELLED -> RoomState.WITHDRAWN
+            else -> RoomState.CLOSED
+        }
+
     companion object {
         /** A committee's rooms listed at once, newest first. */
         const val MAX_LISTED = 200
 
-        fun state(room: MeetingRef): RoomState =
-            when (room.status) {
-                MeetingStatus.DRAFT -> RoomState.DRAFT
-                MeetingStatus.SCHEDULED -> RoomState.OPEN
-                MeetingStatus.CANCELLED -> RoomState.WITHDRAWN
-                else -> RoomState.CLOSED
-            }
+        /** The tracker's 403 for an officer without a seat that reads sign-offs (`forums.manage` alone; review S9). */
+        const val SEATED_ONLY = "SECRETARIES_AND_CHAIR"
+
+        /** The meeting statuses a room shown in each state may have (one whose closing time passed is CLOSED while SCHEDULED). */
+        private val STATUSES =
+            mapOf(
+                RoomState.DRAFT to setOf(MeetingStatus.DRAFT),
+                RoomState.OPEN to setOf(MeetingStatus.SCHEDULED),
+                RoomState.CLOSED to setOf(MeetingStatus.SCHEDULED, MeetingStatus.CLOSED),
+                RoomState.WITHDRAWN to setOf(MeetingStatus.CANCELLED),
+            )
     }
 }

@@ -6,7 +6,6 @@ import com.memo.common.id.IdGenerator
 import com.memo.common.tenant.TenantContext
 import com.memo.common.web.FieldProblem
 import com.memo.common.web.RefusedException
-import com.memo.common.web.refuseIf
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumPolicies
 import com.memo.forum.RoomPolicy
@@ -64,9 +63,10 @@ class SignOffs(
         key: String?,
     ): SignOffRow {
         val me = actor()
-        // Read with a share lock: closing the room waits for this sign-off, and a sign-off never lands after the close.
-        val room = rooms.shared(meetingId) ?: throw RoomNotFoundException()
-        val view = reviewer(room, itemId, me)
+        val view = reviewer(rooms.room(meetingId) ?: throw RoomNotFoundException(), itemId, me)
+        // Then read again with a share lock (review N2: only once the actor may sign off): closing the room waits for this
+        // sign-off, and a sign-off never lands after the close or the closing time.
+        val room = rooms.shared(meetingId)?.takeIf { rooms.isOpen(it) } ?: throw notOpen()
         val comment = input.comment?.trim()?.ifEmpty { null }
         requireNoProblems(
             listOfNotNull(
@@ -91,11 +91,7 @@ class SignOffs(
                 idempotencyKey = key,
                 createdAt = now(),
             )
-        try {
-            store.insert(row)
-        } catch (_: DuplicateKeyException) {
-            throw RefusedException("SIGNOFF_CONFLICT", "Your sign-off on this matter changed at the same time: look again and retry.")
-        }
+        insert(row)
         audit.record(
             "room.signoff",
             "meeting",
@@ -124,21 +120,31 @@ class SignOffs(
         itemId: UUID,
         me: UUID,
     ): MeetingView {
-        val open = room.status == MeetingStatus.SCHEDULED
+        // Open until its closing time, whether or not the close has run (review S3).
+        val open = rooms.isOpen(room)
         val view = viewers.find(room.id)
-        refuseIf(!open && (view != null || rooms.invited(room.id, me)), "ROOM_NOT_OPEN") {
-            "This review room is not open: sign-offs are taken only while it is."
-        }
+        // A draft is invisible to its invitees (review N1): they learn nothing of it, not even that it is not open.
+        val knew = view != null || (room.status != MeetingStatus.DRAFT && rooms.invited(room.id, me))
+        if (!open && knew) throw notOpen()
         val seen = view?.takeIf { open }
         val problem =
             when {
                 seen == null -> RoomNotFoundException()
                 seen.agenda.item(itemId)?.published != true || itemId !in seen.lines -> RoomNotFoundException("matter")
-                !rooms.eligible(seen, itemId) -> SignOffNotEligibleException()
+                !rooms.eligible(seen, itemId, rooms.invited(room.id, me)) -> SignOffNotEligibleException()
                 else -> null
             }
         if (problem != null) throw problem
         return checkNotNull(seen)
+    }
+
+    /** Inserts [row]; a sign-off by the same person on the same matter at the same moment is a 409 (the unique indexes). */
+    private fun insert(row: SignOffRow) {
+        try {
+            store.insert(row)
+        } catch (_: DuplicateKeyException) {
+            throw RefusedException("SIGNOFF_CONFLICT", "Your sign-off on this matter changed at the same time: look again and retry.")
+        }
     }
 
     /** The pinned type version's room policy (the defaults when it has none). */
@@ -146,6 +152,8 @@ class SignOffs(
         val forum = directory.forum(room.forumId) ?: return RoomPolicy()
         return policies.version(forum.typeId, room.typeVersion)?.rooms ?: RoomPolicy()
     }
+
+    private fun notOpen() = RefusedException("ROOM_NOT_OPEN", "This review room is not open: sign-offs are taken only while it is.")
 
     private fun window(): Duration = Duration.ofMinutes(security.int(SecurityLimit.APPROVAL_STEP_UP_MINUTES).toLong())
 

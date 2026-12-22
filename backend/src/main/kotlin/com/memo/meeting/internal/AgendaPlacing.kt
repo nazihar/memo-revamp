@@ -206,6 +206,8 @@ class AgendaPlacing(
                 FieldProblem("minutes", "RANGE", "0 to ${AgendaLimits.MAX_MINUTES} minutes, and none on a sub-item.")
                     .takeIf { minutes != null && (subItem || minutes !in 0..AgendaLimits.MAX_MINUTES) },
                 AgendaRules.capProblem(edit.rows.sections.size, edit.rows.items.size + 1),
+                // A review room holds at most 20 matters, from the tray too (review S7).
+                roomProblem(edit, ItemKind.SUBMISSION),
             ),
         )
         return title

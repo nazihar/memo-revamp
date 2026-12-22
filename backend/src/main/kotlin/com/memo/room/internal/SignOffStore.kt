@@ -39,6 +39,24 @@ class SignOffStore(
             .orderBy(ROOM_SIGNOFF.CREATED_AT, ROOM_SIGNOFF.ID)
             .fetch { it.row() }
 
+    /**
+     * The people with at least one sign-off on the matters of each room of [matters] (room to its matters), in one
+     * statement for every room (a committee's list, review S6); a room with none is absent.
+     */
+    fun signers(matters: Map<UUID, Set<UUID>>): Map<UUID, Set<UUID>> {
+        val items = matters.values.flatten().toSet()
+        if (items.isEmpty()) return emptyMap()
+        return tenantDsl
+            .current()
+            .selectDistinct(ROOM_SIGNOFF.MEETING_ID, ROOM_SIGNOFF.ITEM_ID, ROOM_SIGNOFF.USER_ID)
+            .from(ROOM_SIGNOFF)
+            .where(ROOM_SIGNOFF.MEETING_ID.`in`(matters.keys), ROOM_SIGNOFF.ITEM_ID.`in`(items))
+            .fetch()
+            .filter { matters[it.value1()].orEmpty().contains(it.value2()) }
+            .groupBy({ checkNotNull(it.value1()) }, { checkNotNull(it.value3()) })
+            .mapValues { it.value.toSet() }
+    }
+
     /** [userId]'s sign-offs on the rooms [meetingIds], oldest first. */
     fun ofUser(
         userId: UUID,

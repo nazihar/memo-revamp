@@ -262,6 +262,16 @@ export async function latestMailText(request: APIRequestContext, to: string, tim
   throw new Error(`no mail to ${to} within ${String(timeoutMs)} ms`)
 }
 
+/** The step-up dialog's name, code field and button, in the page's language. */
+export interface StepUpNames {
+  dialog: string
+  field: string
+  submit: string
+}
+
+export const STEP_UP_EN: StepUpNames = { dialog: 'Confirm it is you', field: 'Code', submit: 'Confirm' }
+export const STEP_UP_AR: StepUpNames = { dialog: 'أكّد هويتك', field: 'الرمز', submit: 'تأكيد' }
+
 /**
  * Sensitive actions ask to confirm with a code once the session's last code is older than the organisation's window
  * (ADR-0024), which a long run reaches and a short one may not. Call it right after the action with [done], what the page
@@ -272,13 +282,14 @@ export async function confirmIfAsked(
   page: Page,
   secret: string,
   done: Locator | (() => Promise<boolean>),
+  names: StepUpNames = STEP_UP_EN,
 ): Promise<void> {
-  const dialog = page.getByRole('dialog', { name: 'Confirm it is you' })
+  const dialog = page.getByRole('dialog', { name: names.dialog })
   const finished = typeof done === 'function' ? done : () => done.first().isVisible()
   await expect
     .poll(async () => (await dialog.isVisible()) || (await finished()), {
       message: 'the action is done or asks to confirm',
     })
     .toBe(true)
-  if (await dialog.isVisible()) await enterCode(dialog, secret, 'Code', 'Confirm')
+  if (await dialog.isVisible()) await enterCode(dialog, secret, names.field, names.submit)
 }

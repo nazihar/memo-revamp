@@ -44,6 +44,10 @@ open class IdentityHttpSessionRecord private constructor() : UpdatableRecordImpl
         set(value): Unit = set(6, value)
         get(): String? = get(6) as String?
 
+    open var retiredIds: Array<String?>?
+        set(value): Unit = set(7, value)
+        get(): Array<String?>? = get(7) as Array<String?>?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -53,7 +57,7 @@ open class IdentityHttpSessionRecord private constructor() : UpdatableRecordImpl
     /**
      * Create a detached, initialised IdentityHttpSessionRecord
      */
-    constructor(primaryId: String, sessionId: String, creationTime: Long, lastAccessTime: Long, maxInactiveInterval: Int, expiryTime: Long, principalName: String? = null): this() {
+    constructor(primaryId: String, sessionId: String, creationTime: Long, lastAccessTime: Long, maxInactiveInterval: Int, expiryTime: Long, principalName: String? = null, retiredIds: Array<String?>? = null): this() {
         this.primaryId = primaryId
         this.sessionId = sessionId
         this.creationTime = creationTime
@@ -61,6 +65,7 @@ open class IdentityHttpSessionRecord private constructor() : UpdatableRecordImpl
         this.maxInactiveInterval = maxInactiveInterval
         this.expiryTime = expiryTime
         this.principalName = principalName
+        this.retiredIds = retiredIds
         resetTouchedOnNotNull()
     }
 }

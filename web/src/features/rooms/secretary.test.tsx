@@ -127,6 +127,16 @@ describe('the committee’s Review rooms tab (Phase 5 E09 T6, board R1)', () => 
     expect(await within(table).findByRole('link', { name: 'MCC R1/2026' })).toBeInTheDocument()
   }, 60_000)
 
+  it('says nothing of the sign-offs when the list leaves them out (forums.manage alone, review B1)', async () => {
+    const first = ROOMS[0]
+    if (!first) throw new Error('no room')
+    committee(forum(), [{ ...first, signedOff: undefined }])
+    renderRoute('/committees/f1?tab=rooms')
+    const table = await screen.findByRole('table', { name: 'Review rooms of Management Credit Committee' })
+    expect(within(table).getByRole('link', { name: 'MCC R2/2026' })).toBeInTheDocument()
+    expect(within(table).queryByText(/signed off/)).not.toBeInTheDocument()
+  }, 60_000)
+
   it('creates a draft with its title, classification and closing time, and starts its one section', async () => {
     const user = userEvent.setup()
     const { created, started } = committee(forum())

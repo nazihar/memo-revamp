@@ -104,9 +104,10 @@ function OfficerRooms({ forum, rooms }: { forum: ForumResponse; rooms: ForumRoom
       phone: { line: 2 },
       header: intl.formatMessage(rm.colSignOffs),
       cell: ({ row }) =>
-        row.original.state === 'DRAFT'
+        // A draft has none; forums.manage alone (no seat) is not told how many signed off (review B1).
+        row.original.state === 'DRAFT' || row.original.signedOff == null
           ? '—'
-          : intl.formatMessage(rmv.signedOf, { signed: row.original.signedOff ?? 0, of: row.original.invitees ?? 0 }),
+          : intl.formatMessage(rmv.signedOf, { signed: row.original.signedOff, of: row.original.invitees ?? 0 }),
     },
   ]
   return (

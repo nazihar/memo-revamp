@@ -93,8 +93,10 @@ export function keepSession(context: BrowserContext, role: SignedInRole): void {
     if (req.method() !== 'POST' || !new URL(req.url()).pathname.startsWith('/api/v1/auth/')) return
     const save: Promise<void> = context
       .storageState()
+      // The cookies only: the session lives there, while localStorage holds this test's look (lookOf: an Arabic
+      // case's locale would carry into the slot's next test, PR #409 CI after the book's step-up).
       .then((state) => {
-        writeState(file, state)
+        writeState(file, { cookies: state.cookies, origins: [] })
       })
       // The context closed first: the next use checks the file and signs in again if it must.
       .catch(() => undefined)

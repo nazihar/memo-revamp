@@ -79,7 +79,8 @@ Chosen: options 1, (a) and (i).
   - `search` never reads them;
   - audit details, logs, notices and job payloads carry ids and counts only.
 - **Export:** PDF Highlight (QuadPoints in Z order), Ink and Text annotations with appearance streams, added by PDFBox `saveIncremental` to the owner's current copy. It is allowed only where the book policy allows download (ADR-0080). Printing can include the notes.
-  - As built (E04 T4): a background job writes it (`AGENTS.md` §4); the file waits only for its owner, is served once through their own endpoint and is deleted after the download or an hour (its purpose `book.annotated` is the first purgeable one outside the import, ADR-0055). The table above matches PDF.js 6.4.299's `convertToPdfPoint` for every rotation on a crop box off the origin.
+  - As built (E04 T4): a background job writes it (`AGENTS.md` §4); the file waits only for its owner, is served once through their own endpoint and is deleted after the download or an hour (its purpose `book.annotated` is the first purgeable one outside the import, ADR-0055).
+  - As built at phase close (E10 T3, PR #409 security review L8): when the purge job is lost (a crash), the daily `book-purge-sweep` purges the file of a copy with notes past its hour, deleted or failed; it also purges generated book versions no row points to (`book.file`, `book.text` and `book.copy` are purgeable now). Rows and hashes stay; each purge is audited `file.version.purged`. The table above matches PDF.js 6.4.299's `convertToPdfPoint` for every rotation on a crop box off the origin.
 
 ### Consequences
 - Good:

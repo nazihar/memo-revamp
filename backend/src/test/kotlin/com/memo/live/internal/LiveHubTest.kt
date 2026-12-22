@@ -15,13 +15,15 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 /**
  * A stream's place on the node is always given back (review of PR #407: CR3, CR4, SR1): whatever ends its writer (an
  * exception from the sink that is not an [java.io.IOException] included), whatever fails between its registration and its
  * writer (the opening write), and a second session check that throws (an ended session: the stream says bye). And the
- * registry never leaves a stream off its topic when another stream of the topic leaves at the same moment.
+ * registry never leaves a stream off its topic when another stream of the topic leaves at the same moment. The watchdog
+ * never takes a write that ends as it looks for a blocked one (E10 C25).
  */
 class LiveHubTest {
     private val tenant = TenantId(UUID.randomUUID())
@@ -109,6 +111,39 @@ class LiveHubTest {
             }
         } finally {
             pool.shutdownNow()
+        }
+    }
+
+    @Test
+    fun `a write that ends while the watchdog looks is never taken for a blocked one`() {
+        val writing =
+            LiveStream(
+                UUID.randomUUID(),
+                owner,
+                listOf(topic),
+                object : LiveSink {
+                    override fun write(text: String) = Unit
+
+                    override fun complete() = Unit
+                },
+                Long.MAX_VALUE / 4,
+                Long.MAX_VALUE / 2,
+                ByeReason.LIFETIME,
+                LiveJitter(),
+            )
+        val stop = AtomicBoolean(false)
+        // Writes start and end all the time, as heartbeats and hints do, only much faster.
+        val writer = Thread.ofPlatform().start { while (!stop.get()) writing.open(1, 1) }
+        try {
+            val until = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(500)
+            var checks = 0L
+            while (System.nanoTime() < until) {
+                assertThat(writing.blocked(System.nanoTime(), TimeUnit.SECONDS.toNanos(10))).describedAs("check $checks").isFalse()
+                checks++
+            }
+        } finally {
+            stop.set(true)
+            writer.join()
         }
     }
 

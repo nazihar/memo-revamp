@@ -90,12 +90,46 @@ jobs:
             shared/build/reports/
           retention-days: 7
 
+  # The dependencies the test shards need, resolved once (E10 C28): Maven Central answered 429 Too Many Requests when four
+  # shards each downloaded a changed lockfile's dependencies (2026-12-22). Kept in a cache keyed by the lockfiles, which
+  # each shard restores before it compiles; when the key exists already (the lockfiles did not change) this job only looks.
+  backend-deps:
+    name: backend dependencies (resolved once for the test shards)
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: cached
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: backend-deps-${{ hashFiles('settings-gradle.lockfile', '**/gradle.lockfile', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+          lookup-only: true
+      - if: steps.cached.outputs.cache-hit != 'true'
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: '25'
+      - if: steps.cached.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          cache-read-only: true
+      - if: steps.cached.outputs.cache-hit != 'true'
+        run: ./gradlew :backend:resolveTestDependencies --console=plain
+      - if: steps.cached.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: ${{ steps.cached.outputs.cache-primary-key }}
+
   # The backend's tests in four parallel shards, a module's test classes together (-Pmemo.test.shard, balanced by
   # measured time in backend/build.gradle.kts): unit, property, module, architecture, persistence/RLS meta,
   # cross-tenant, negative and API tests on Testcontainers, and the contract, jOOQ and module-metadata drift tests.
   backend-test:
     name: backend tests # GitHub adds the shard, "backend tests (1)"; a skipped run shows the plain name
-    needs: changes
+    needs: [changes, backend-deps]
     if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -112,6 +146,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/master' }}
+      # The dependencies backend-deps resolved, over what setup-gradle restored: nothing left to download (E10 C28).
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: backend-deps-${{ hashFiles('settings-gradle.lockfile', '**/gradle.lockfile', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
       # A private repository's runner has 8 GB and 14 GB of disk. Compiled first, then the Gradle and Kotlin daemons are
       # stopped: the Kotlin daemon kept about 1 GB after compiling, beside the test JVM's 3 GiB heap, the Gradle daemon and
       # the containers, and #404's shards were shut down, most likely out of memory ("The runner has received a shutdown

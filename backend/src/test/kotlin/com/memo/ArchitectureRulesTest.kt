@@ -36,15 +36,16 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    fun `only the book module stores generated files`() {
-        // ADR-0029 amendment of ADR-0075: generated files skip the malware scan; only the board book's compile makes them.
+    fun `only the book and signature modules store generated files`() {
+        // ADR-0029 amendment of ADR-0075: generated files skip the malware scan; only the board book's jobs and the signing
+        // job (a scanned record plus our signature, E10 C12) make them.
         noClasses()
             .that()
-            .resideOutsideOfPackages("com.memo.book..", "com.memo.files..")
+            .resideOutsideOfPackages("com.memo.book..", "com.memo.signature..", "com.memo.files..")
             .should()
             .dependOnClassesThat()
             .haveFullyQualifiedName("com.memo.files.GeneratedFiles")
-            .because("generated files are stored without the scan: only the board book compile makes them (ADR-0075)")
+            .because("generated files are stored without the scan: only the book jobs and the signing job make them (ADR-0075)")
             .check(classes)
     }
 
@@ -387,14 +388,22 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    fun `only the import's purposes accept legacy formats or take the intake's upload rate, and only they and copies with notes purge`() {
+    fun `only the import's purposes accept legacy formats or take the intake's upload rate, and only they and the book's files purge`() {
         // ADR-0055: OLE2 documents, RTF and TIFF only for the import's staging and imported originals; purging only for
-        // its staged copies, and (ADR-0081, E04 T4) a member's copy with notes, deleted after its download or an hour.
+        // its staged copies, and (ADR-0081, E04 T4) a member's copy with notes, deleted after its download or an hour, and
+        // (E10 C13) the book's generated files, whose orphans the book purge sweep deletes.
         // The start-up check names the keys (Purposes.verify); this keeps the declarations in place.
         val owners =
             mapOf(
                 "getAcceptsLegacyFormats" to listOf("com.memo.imports", "com.memo.memo"),
-                "getPurgeable" to listOf("com.memo.imports", "com.memo.book.annotate.AnnotatedCopyPurpose"),
+                "getPurgeable" to
+                    listOf(
+                        "com.memo.imports",
+                        "com.memo.book.annotate.AnnotatedCopyPurpose",
+                        "com.memo.book.job.BookFilePurpose",
+                        "com.memo.book.job.BookTextPurpose",
+                        "com.memo.book.copy.CopyFilePurpose",
+                    ),
                 "getUploadRateLimit" to listOf("com.memo.imports"),
             )
         val purpose = com.memo.files.FilePurpose::class.java

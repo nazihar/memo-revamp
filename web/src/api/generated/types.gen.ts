@@ -2550,6 +2550,14 @@ export type FieldRules = {
     minLength?: number | null;
 };
 
+export type FileRenditionView = {
+    error?: string | null;
+    kind: 'PDF' | 'TEXT';
+    pages?: number | null;
+    state: 'PENDING' | 'DONE' | 'FAILED' | 'NOT_POSSIBLE';
+    truncated: boolean;
+};
+
 export type FileRowTotals = {
     ambiguous: number;
     listed: number;
@@ -7094,7 +7102,7 @@ export type VersionComparison = {
 
 export type VersionRenditions = {
     preview: 'PDF' | 'IMAGE' | 'PENDING' | 'NONE';
-    renditions: Array<RenditionView>;
+    renditions: Array<FileRenditionView>;
 };
 
 export type VersionResponse = {

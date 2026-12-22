@@ -136,6 +136,8 @@ No other endpoint changes. Screen tasks never change the contract. If T4's timin
 | Director Home data | p95 < 600 ms on dev for a director with 4 upcoming meetings | in parallel: `/me/meetings`, `/me/votes`, `/me/signatures`, `/me/actions`, then `book/mine` for at most 3 meetings (40–71 ms each, E03 T3). Sections load on their own; Home never waits for the slowest |
 | First-route JS (NFR P5) | unchanged (≤ 256,000 bytes) | the director frame and places are lazy routes; the mode check is a few hundred bytes |
 
+**Measured at the close (E10 T2, on dev, Demo Board Member with 2 upcoming meetings, from the workstation; `epic-10-close-out/log/T02.md`):** Home's reads as Home asks them (`/me/meetings`, `/me/votes`, `/me/signatures`, `/me/actions` together, then `book/mine` for each meeting) **p95 394 and 530 ms** in two runs of 20 (budget 600 ms): met, with little room. Dev was noisy: the session check alone took p95 141 and 244 ms. Timed over whole page loads instead (12 loads, the first two cold), from Home's first read to its last answer: median 817 ms, worst 1,750 ms; most likely the reads then wait behind the page's own code and the live stream for the browser's connections (not measured further). The budget is the reads', so it is met; the page-load figure is in the log for the lead.
+
 There are no background jobs.
 
 ## 6. UX (boards first: the owner reviews T1's boards before T3–T5)

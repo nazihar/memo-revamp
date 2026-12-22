@@ -22,8 +22,8 @@ The stream is a long, plain HTTPS GET. Whatever sits in front of the backend mus
 
 | In front | What to set |
 | --- | --- |
-| The web image's nginx (Compose, Helm) | Done in `web/nginx/default.conf.template`, `location = /api/v1/live`: `proxy_buffering off`, `proxy_cache off`, `gzip off`, `proxy_http_version 1.1`, `Connection ""`, `proxy_read_timeout 75s`. Nothing to change. |
-| Your own nginx or a Caddy/edge proxy | The same as above for `/api/v1/live`. Caddy streams `text/event-stream` by itself; keep any `read_timeout` ≥ 75 s. |
+| The web image's nginx (Compose, Helm) | Done in `web/nginx/default.conf.template`, `location = /api/v1/live`: `proxy_buffering off`, `proxy_cache off`, `gzip off`, `proxy_http_version 1.1`, `Connection ""`, `proxy_read_timeout 75s`; and in the image, `worker_connections 16384` (each stream holds two connections in the proxy; the base image's 1,024 ran out at 3,900 streams, E10 T2). Nothing to change. |
+| Your own nginx or a Caddy/edge proxy | The same as above for `/api/v1/live`. Caddy streams `text/event-stream` by itself; keep any `read_timeout` ≥ 75 s. **Connections:** every open tab holds two connections in an nginx proxy (the browser's and the backend's): raise `worker_connections` from nginx's default 1,024 to at least 2 × the streams you expect, per worker (nginx does not share them evenly), and `worker_rlimit_nofile` with it. |
 | ingress-nginx (Helm `ingress.enabled`) | `nginx.ingress.kubernetes.io/proxy-buffering: "off"` and `proxy-read-timeout: "75"` (in `values.yaml`). Other controllers need their equivalents. |
 | F5 BIG-IP | An HTTP profile with response chunking "Preserve" (or "Unchunk" off), no compression and no response buffering for `/api/v1/live` (or `text/event-stream`), and an idle timeout of at least 120 s on the virtual server's TCP profile. |
 | A TLS-inspecting proxy (Zscaler, Blue Coat, Palo Alto, …) | **Do not inspect `text/event-stream`**: exempt memo's host, or at least `/api/v1/live`, from content inspection and buffering. Inspection holds the stream until it ends, so the page sees no `hello` and polls. |

@@ -111,6 +111,8 @@ internal class ProgrammaticUploads(
 internal class GeneratedStore(
     private val uploads: Uploads,
     private val purposes: Purposes,
+    private val store: FileStore,
+    private val transactions: TenantTransactions,
 ) : GeneratedFiles {
     override fun store(
         purposeKey: String,
@@ -121,6 +123,33 @@ internal class GeneratedStore(
         idempotencyKey: String,
     ): UUID {
         require(purposes[purposeKey]?.generated == true) { "not a generated file purpose: $purposeKey" }
+        return upload(purposeKey, ownerId, null, null, name, file, pdfPages, idempotencyKey)
+    }
+
+    override fun storeVersion(
+        fileId: UUID,
+        expectedFileVersion: Long,
+        name: String,
+        file: Path,
+        pdfPages: Int?,
+        idempotencyKey: String,
+    ): UUID {
+        val purpose = transactions.readInTenant(TenantContext.current()) { store.info(fileId) }?.purpose
+        require(purpose != null && purposes[purpose]?.generated == true) { "not a generated file: $fileId" }
+        return upload(null, null, fileId, expectedFileVersion, name, file, pdfPages, idempotencyKey)
+    }
+
+    @Suppress("LongParameterList")
+    private fun upload(
+        purposeKey: String?,
+        ownerId: String?,
+        fileId: UUID?,
+        expectedFileVersion: Long?,
+        name: String,
+        file: Path,
+        pdfPages: Int?,
+        idempotencyKey: String,
+    ): UUID {
         check(ActorContext.current().actor is Actor.System) { "generated files are stored by the system only" }
         return try {
             Files.newInputStream(file).use {
@@ -128,8 +157,8 @@ internal class GeneratedStore(
                     UploadRequest(
                         purposeKey = purposeKey,
                         ownerId = ownerId,
-                        fileId = null,
-                        expectedFileVersion = null,
+                        fileId = fileId,
+                        expectedFileVersion = expectedFileVersion,
                         declaredName = name,
                         declaredLength = Files.size(file),
                         idempotencyKey = idempotencyKey,

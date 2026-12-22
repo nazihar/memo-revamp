@@ -23,6 +23,9 @@ class CopyFilePurpose : FilePurpose {
     override val auditReads = true
     override val generated = true
 
+    /** Purged by the book purge sweep when no row points to it (E10 C13); the row and hash stay. */
+    override val purgeable = true
+
     override fun mayUpload(ownerId: String?): Boolean = ActorContext.current().actor is Actor.System
 
     override fun mayRead(file: FileInfo): Boolean = false

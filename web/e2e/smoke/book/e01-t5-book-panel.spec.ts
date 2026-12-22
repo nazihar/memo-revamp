@@ -1,3 +1,4 @@
+import { confirmIfAsked, demoSecret, STEP_UP_AR } from '../../auth'
 import { BOOK_ITEM as ITEM, meetingWithPaper, readyPanel } from '../../books'
 import { at, isPhone } from '../../committee-pages'
 import { assertNoA11yViolations, expect, test } from '../../fixtures'
@@ -54,9 +55,11 @@ test.describe('the Board book panel at 1440 px (E01 T5)', () => {
     await open.focus()
     await page.keyboard.press('Enter')
     const viewer = page.getByRole('dialog', { name: /^Board book · / })
-    await expect(viewer.getByRole('group', { name: /^Page 1 of \d+$/ }).locator('canvas')).toBeVisible({
-      timeout: 30_000,
-    })
+    const first = viewer.getByRole('group', { name: /^Page 1 of \d+$/ }).locator('canvas')
+    // The book itself carries no reader's name, so it asks for a step-up once the session's last code is past the
+    // organisation's window (PR #409 security review M4); a long run gets there, a short one may not.
+    await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), first)
+    await expect(first).toBeVisible({ timeout: 30_000 })
     await expect(viewer.getByText(/^1 \/ \d+$/)).toBeVisible()
     // The book, or the secretary's own copy once it is made (E02 T4).
     await expect(page).toHaveURL(/[?&](book|copy)=/)
@@ -98,9 +101,9 @@ test.describe('the Board book panel at 1440 px (E01 T5)', () => {
     await picker.getByRole('button', { name: 'Open their book' }).click()
     // Their book as them, or their copy once it is made (E02 T4).
     const theirs = page.getByRole('dialog', { name: /^Board book · .* · as |^Copy for / })
-    await expect(theirs.getByRole('group', { name: /^Page 1 of \d+$/ }).locator('canvas')).toBeVisible({
-      timeout: 30_000,
-    })
+    const theirFirst = theirs.getByRole('group', { name: /^Page 1 of \d+$/ }).locator('canvas')
+    await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), theirFirst)
+    await expect(theirFirst).toBeVisible({ timeout: 30_000 })
     await expect(page).toHaveURL(/[?&]as=/)
     await theirs.getByRole('button', { name: 'Back to the meeting' }).click()
     await expect(theirs).toBeHidden()
@@ -139,9 +142,9 @@ test.describe('the Board book panel at 390 px in Arabic (E01 T5)', () => {
     expect((await open.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44)
     await open.click()
     const viewer = page.getByRole('dialog', { name: /^كتاب المجلس · / })
-    await expect(viewer.getByRole('group', { name: /^الصفحة 1 من \d+$/ }).locator('canvas')).toBeVisible({
-      timeout: 30_000,
-    })
+    const first = viewer.getByRole('group', { name: /^الصفحة 1 من \d+$/ }).locator('canvas')
+    await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), first, STEP_UP_AR)
+    await expect(first).toBeVisible({ timeout: 30_000 })
     // On a phone the bookmarks wait behind their button, then lie over the pages.
     const toggle = viewer.getByRole('button', { name: 'الإشارات المرجعية' })
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')

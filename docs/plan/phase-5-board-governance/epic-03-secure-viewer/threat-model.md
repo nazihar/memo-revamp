@@ -36,3 +36,11 @@
 - **L5:** a meeting whose policy cannot be read is READ_ONLY (fails closed). Only a version without `book` reads as the defaults.
 - **L9 (with D1):** search has a rate (60 a minute) but no concurrency cap. A per-user cap of 1–2 and a node-wide semaphore go to E10.
 - **L3:** see E02's threat model. The font for non-Latin names waits for the owner.
+
+## Reviewed at phase close (2026-12-22, E10 T5)
+- The threats and mitigations above hold as built, with the PR #409 review's changes.
+- **L1 (with I5), E10 T3:** a whole-file GET of one's copy (no range, or `bytes=0-`) is now audited as `book.copy.fetched`, apart from the view (`book.copy.opened`), and limited to 20 an hour per person (429). PDF.js does not always ask for ranges (its first request has none; a copy under 128 KiB it reads whole), so the viewer is told apart by its fetch metadata (`Sec-Fetch-Dest: empty`, `Sec-Fetch-Mode` `cors`/`same-origin`) and its reads are never limited; a script that forges those headers passes as the viewer, as its ranges always could. I5 itself stays: a member can still capture what they may read. Tests: `MemberBookApiIT`.
+- **L9 (with D1), E10 T3:** search allows at most 2 searches in flight per person (429 `BUSY`) and 8 per node (503 with `Retry-After`), beside the rate of 60 a minute. Test: `BookSearchPrintIT`.
+- **L4, L5:** as the PR #409 review built them.
+- Print and download stay deterrence plus audit (ADR-0080). Known and accepted in the pen-test scope.
+- New ASVS rows: V16 (the whole-file fetch) and V15 (the search caps).

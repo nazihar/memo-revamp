@@ -31,31 +31,36 @@ class SessionRevocation(
             UserSession(handle(id), store.client(session.getAttribute(SessionStore.CLIENT)), session.lastAccessedTime)
         }
 
-    /** Revokes every session of the user except [keepSessionId] (the current one, when the user acts on their own account). */
+    /**
+     * Revokes every session of the user except [keepSessionId] (the current one, when the user acts on their own account).
+     * Read and deleted by primary id ([SessionEndings]), so a session a step-up moves on meanwhile is revoked all the same.
+     */
     fun revokeAll(
         indexName: String,
         keepSessionId: String? = null,
     ): Int {
-        val ids = sessions(indexName).keys.filter { it != keepSessionId }
-        delete(ids)
-        return ids.size
+        val kept =
+            keepSessionId
+                ?.let { endings.find(listOf(it)) }
+                .orEmpty()
+                .map { it.primaryId }
+                .toSet()
+        val revoked = endings.ofPrincipal(indexName).filter { it.primaryId !in kept }
+        endings.end(revoked)
+        return revoked.size
     }
 
-    /** Revokes the user's session with [handle]; false when the user has no such session. */
+    /**
+     * Revokes the user's session with [handle]; false when the user has no such session. The handle may be of an id the
+     * session has left since the list was read (a step-up): it is the same session.
+     */
     fun revoke(
         indexName: String,
         handle: String,
     ): Boolean {
-        val id = sessions(indexName).keys.firstOrNull { handle(it) == handle }
-        id?.let { delete(listOf(it)) }
-        return id != null
-    }
-
-    /** Deletes the sessions with [ids], then tells which ended (their keys are read while they still exist). */
-    private fun delete(ids: List<String>) {
-        val ended = endings.of(ids)
-        ids.forEach { repository.ifAvailable { r -> r.deleteById(it) } }
-        endings.publish(ended)
+        val session = endings.ofPrincipal(indexName).firstOrNull { s -> s.ids.any { handle(it) == handle } }
+        session?.let { endings.end(listOf(it)) }
+        return session != null
     }
 
     private fun sessions(indexName: String): Map<String, Session> = repository.ifAvailable?.findByPrincipalName(indexName).orEmpty()

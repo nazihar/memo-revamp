@@ -187,7 +187,29 @@ interface Files {
         limit: Int,
         before: Int? = null,
     ): List<FileVersionInfo>
+
+    /**
+     * The versions of [purposes]' files stored in [from, until) whose content is not purged, by id (time-ordered), at most
+     * [limit] after [after]: for an owning module's sweep of versions it stored and never came to point to (a crash between
+     * storing and recording, E10 C13).
+     */
+    fun storedBetween(
+        purposes: Collection<String>,
+        from: Instant,
+        until: Instant,
+        limit: Int,
+        after: UUID? = null,
+    ): List<StoredVersion>
 }
+
+/** A stored version and whose it is: its file's [purpose] and [ownerId]. */
+data class StoredVersion(
+    val versionId: UUID,
+    val fileId: UUID,
+    val purpose: String,
+    val ownerId: String?,
+    val uploadedAt: Instant,
+)
 
 /**
  * Content for owning modules that serve a file themselves, such as the tenant logo on the sign-in page (E07). No access
@@ -273,11 +295,12 @@ interface FileUploads {
 
 /**
  * Stores files our own code made from files that were already scanned (ADR-0029 amendment of ADR-0075): a board book and
- * its text. As an upload (type detection by content, the purpose's size and page limits, per-tenant encryption, a random
- * key, SHA-256, `file.version.created` marked `generated`), but without the malware scan, which would only rescan our own
- * assembly of scanned inputs and refuses a book over its 110 MB limit. Only for purposes flagged [FilePurpose.generated],
- * only by the system actor (a job); only the `book` module calls it (architecture test). Call outside a transaction, with
- * the tenant bound.
+ * its text, a member's copy, and a signed revision of a record (E10 C12). As an upload (type detection by content, the
+ * purpose's size and page limits, per-tenant encryption, a random key, SHA-256, `file.version.created` marked
+ * `generated`), but without the malware scan, which would only rescan our own assembly of scanned inputs and refuses a
+ * book over its 110 MB limit. Only for purposes flagged [FilePurpose.generated],
+ * only by the system actor (a job); only the `book` and `signature` modules call it (architecture test). Call outside a
+ * transaction, with the tenant bound.
  */
 interface GeneratedFiles {
     /**
@@ -290,6 +313,20 @@ interface GeneratedFiles {
     fun store(
         purposeKey: String,
         ownerId: String?,
+        name: String,
+        file: java.nio.file.Path,
+        pdfPages: Int?,
+        idempotencyKey: String,
+    ): UUID
+
+    /**
+     * A new version of the generated file [fileId], expected at [expectedFileVersion] (a signed revision after the first,
+     * E10 C12), streamed from [file]; otherwise as [store]. Throws [IllegalArgumentException] when the file's purpose is
+     * not generated.
+     */
+    fun storeVersion(
+        fileId: UUID,
+        expectedFileVersion: Long,
         name: String,
         file: java.nio.file.Path,
         pdfPages: Int?,

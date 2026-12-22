@@ -145,7 +145,7 @@ Members read their own copy in the web viewer (ADR-0080). The meeting page has a
 
 - **What a reader opens:** their own current copy, and their earlier copies while those still lie within what they may read now (a late declaration takes them away at once). Earlier versions are read only. Nobody opens another member's copy through these screens; officers keep See someone's book (read only).
 - **In the viewer:** bookmarks, What changed (the items, each opening at its first page), Search, and Print and Download as the policy allows. The bar says "Page n of m". A newer version is offered when one is made while the book is open.
-- **Search** runs on the server over the copy's own text: 2 to 100 characters, at most 100 results ("Showing the first 100 results"), letter case and accents ignored. Words on scanned pages without a text layer are not found. Search is not audited (the opening is), and the words are never put in a URL, a log or the audit. Limit: 60 searches a minute per person (`BOOK_SEARCH_PER_USER`).
+- **Search** runs on the server over the copy's own text: 2 to 100 characters, at most 100 results ("Showing the first 100 results"), letter case and accents ignored. Words on scanned pages without a text layer are not found. Search is not audited (the opening is), and the words are never put in a URL, a log or the audit. Limit: 60 searches a minute per person (`BOOK_SEARCH_PER_USER`), at most 2 at once per person (429 `BUSY`) and 8 at once per backend node (503 `BUSY`, `Retry-After: 2`); a member who sees "busy" tries again a moment later.
 
 ### The policy on the committee type
 
@@ -183,6 +183,8 @@ After the policy's minutes without input the viewer closes the book: the documen
 | 422 `PAGE_RANGE` | Outside the book, or more than 300 pages | Print in parts |
 | 422 `QUERY_LENGTH` | Search words shorter than 2 or longer than 100 characters | — |
 | 429 | The hourly or per-minute limit above | Wait |
+| 429 or 503 `BUSY` on search | Too many searches at once: 2 per person, 8 per node | Try again in a few seconds. Many 503s mean the node is overloaded: see Monitoring |
+| 429 opening the copy's address directly | More than 20 whole fetches of copies an hour (`BOOK_FETCH_PER_USER`): the address opened in a tab, a download manager or a script | Expected; reading in the viewer is not counted. Check `book.copy.fetched` for that person |
 | "This book is no longer available to you" (404) | A late declaration, a restriction or leaving the audience took the copy away | Expected (fail closed). Their new copy, if any, follows in the background |
 
 ### What the controls do and do not do
@@ -222,9 +224,17 @@ They are private working notes, not part of the record: they never reach the min
 
 ## Retention
 
-Nothing deletes a book, a copy or an annotation today: the forum's retention is stored and acted on in Phase 7. Superseded copies and their notes stay with their books. Copies with notes are the one exception: their files are purged after the download or an hour, and their rows are kept.
+Nothing deletes a book, a copy or an annotation today: the forum's retention is stored and acted on in Phase 7. Superseded copies and their notes stay with their books. Copies with notes are the one exception: their files are purged after the download or an hour, and their rows are kept. The [purge sweep](#purge-sweep) only removes objects that nothing points to or that were due to go.
 
 When Phase 7 purges a meeting's books, it must run as the schema owner (`memo_app` has no DELETE on these tables) and delete, in this order because of the foreign keys: `book_annotation_recipient`, `book_annotation_op`, `book_annotation`, `book_annotation_log` and `book_annotated_copy`, then `book_copy`, `book_change`, `book_entry`, `book` and `book_meeting`, with their stored files.
+
+## Purge sweep
+
+`book-purge-sweep` runs daily at 03:40 UTC, one task per tenant (`book-purge-sweep-tenants` fans out). It deletes only the stored **objects**, never rows or hashes, and audits each as `file.version.purged`:
+- the file of a copy with notes past its hour, or deleted or failed, whose own purge job (`book-annotated-purge`) was lost;
+- a version of `book.file`, `book.text`, `book.copy` or `book.annotated` stored 6 hours to 30 days ago that no row points to (a crash between storing and recording, or an earlier attempt's file). A row still at work (a book compiling, a copy pending or being made, a copy with notes being prepared) is left for the next run.
+
+A failure is logged and counted (`memo.book.purge_sweep.failed`) and tried again the next day. There is no button to run it sooner; nothing is served from a version it would purge, so waiting is safe.
 
 ## Settings and deployment
 
@@ -259,10 +269,12 @@ Ids, counts and hashes only; never a title or a paper's text.
 | `book.copy.opened` | The owner or an officer opens a copy (once per copy and session, not per page) | Copy, meeting, book, owner and copy code |
 | `book.copy.printed` | A reader prints from their copy (recorded before the pages are drawn) | Copy, meeting, book, owner, code, revision, from, to, pages, `withNotes` |
 | `book.copy.downloaded` | A reader downloads their copy (recorded before the file is sent) | Copy, meeting, book, owner, code, revision, bytes |
+| `book.copy.fetched` | The whole copy is fetched other than by the viewer (no range, or a first range from byte 0 such as `bytes=0-` or a download manager's `bytes=0-1048575`, and not a page's own fetch: the address opened in the browser, a download manager, a script), recorded before it streams; 20 an hour per person (PR #409 security review L1). A client that sends no fetch metadata at all (an older browser or WebView, a proxy that strips `Sec-Fetch-*`) is recorded but never limited, so it is never locked out of the book. **Phase 6's mobile app needs its own rule** (it fetches with a bearer token and no fetch metadata), decided with its design | Copy, meeting, book, owner, code. Many of them from one person mean copies are being saved in bulk: under Read only or Print this is what the mark and the audit are for |
 | `book.annotations.changed` | A batch of a reader's changes to their marks applied something | Meeting; counts by kind and type, duplicates and rejected. No page, text or drawing |
 | `book.annotation.shared` | A note's audience changed (shared, changed, withdrawn, or a shared note deleted) | Annotation, meeting, the member ids added and removed, the secretary flag before and after |
 | `book.annotations.exported` | A reader downloads their copy with notes | Copy, meeting, book, owner, code, revision, the export's id, the number of marks, bytes |
 | `file.version.created` (with `generated: true`) | The book, its text and each copy are stored | The file's hash and size; scan engine `none: generated` (books are made from papers already scanned at upload) |
+| `file.version.purged` (actor `book-purge-sweep` or `book-annotated-purge`) | A copy with notes' file after its download or hour, or a stored book file no row points to (the purge sweep) | Version, file, purpose, owner (the row id), size and SHA-256; the row and the hash stay |
 
 "Who saw what" for a director: filter the audit by `book.opened` and the meeting's books; a preview names the director as the as-user and the officer as the actor. For copies, filter by `book.copy.opened`, `book.copy.printed` and `book.copy.downloaded` (object type `book_copy`): the owner is in the details; the actor is the owner when they read their own copy, or the officer who opened it. Search is not audited (the opening is) and is counted by the metric `memo.book.search`, without the words.
 
@@ -278,14 +290,15 @@ Ids, counts and hashes only; never a title or a paper's text.
 | Metric `memo.book.copies.fetched` | Books fetched by copy runs | Once per book per run; far more than the books READY means runs are failing and starting again |
 | Metric `memo.book.copy.bytes` | Each copy's size | Its sum is the copies' storage (see [Copies](#copies), "Storage") |
 | Log warning "A board book spool could not be deleted" | A run's spool stayed on disk | Delete it by hand (it is plaintext); look for a full or read-only `/tmp` |
+| Log error "The book purge sweep could not purge …", metric `memo.book.purge_sweep.failed` | The daily sweep could not delete an object (storage down) | It tries again the next day; bring SeaweedFS back. Nothing is served from a purged version, so there is no hurry |
 | Copies with notes stay PREPARING (the viewer's band keeps saying it is preparing) | The `book-annotated-copy` job is not running | Check the scheduler (tasks `book-annotated-copy` and `book-annotated-purge`) and that `MEMO_BOOK_EXPORTING` is not `false`; after 15 minutes the reader sees it as failed and can try again |
 
 ## Known limits
 
 - **Books are not rescanned.** Their inputs were scanned at upload. A scanner signature added later does not reach existing books until a rescan of stored files exists (ADR-0029's follow-up).
 - **Not PDF/A.** Books are reading copies; the minutes stay the record.
-- **Orphan files:** a crash between storing a book and marking it READY leaves a stored file version that is never served (no purge job yet).
-- **Names the font cannot draw** (Arabic, Bengali or Chinese script) print as "?" in a copy's mark; the copy code and the file's id still identify the copy.
+- **Orphan files are purged a day late:** a crash between storing a book, a copy or a copy with notes and recording it leaves a stored file no row points to. The daily `book-purge-sweep` (see [Purge sweep](#purge-sweep)) deletes its object once it is 6 hours old.
+- **Names in another script:** the mark prints the reader's name when the font can draw all of it (Latin script). A name in Arabic, Bengali or Chinese script prints the reader's sign-in name instead (the part of their email before the @), never "?" (owner's decision, E10 Q1). A sign-in name the font cannot draw either prints what it can; the copy code and the file's id still identify the copy.
 - **Nothing is deleted:** superseded copies and their notes are kept with their books until Phase 7 acts on the forum's retention.
 - **What a browser receives can be kept.** Under any policy, a reader with the skill can keep the copy's bytes from the browser while reading, and anyone can take screenshots or photos. The name on every page and the audit are the controls (ADR-0080).
 - **Search misses scanned words:** pages with no text layer are not searchable; the viewer says so when nothing is found.

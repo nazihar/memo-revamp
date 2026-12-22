@@ -6,6 +6,7 @@ import com.memo.common.tenant.TenantDsl
 import com.memo.files.FileInfo
 import com.memo.files.FileVersionInfo
 import com.memo.files.Files
+import com.memo.files.StoredVersion
 import com.memo.jooq.tables.records.FilesFileRecord
 import com.memo.jooq.tables.records.FilesVersionRecord
 import com.memo.jooq.tables.references.FILES_FILE
@@ -103,6 +104,28 @@ internal class FileStore(
             .limit(limit)
             .fetch()
             .map { it.toInfo() }
+
+    override fun storedBetween(
+        purposes: Collection<String>,
+        from: Instant,
+        until: Instant,
+        limit: Int,
+        after: UUID?,
+    ): List<StoredVersion> =
+        dsl
+            .select(FILES_VERSION.ID, FILES_VERSION.FILE_ID, FILES_FILE.PURPOSE, FILES_FILE.OWNER_ID, FILES_VERSION.UPLOADED_AT)
+            .from(FILES_FILE)
+            .join(FILES_VERSION)
+            .on(FILES_VERSION.TENANT_ID.eq(FILES_FILE.TENANT_ID), FILES_VERSION.FILE_ID.eq(FILES_FILE.ID))
+            .where(
+                FILES_FILE.PURPOSE.`in`(purposes),
+                FILES_VERSION.UPLOADED_AT.ge(from.utc()),
+                FILES_VERSION.UPLOADED_AT.lt(until.utc()),
+                FILES_VERSION.PURGED_AT.isNull,
+                if (after != null) FILES_VERSION.ID.gt(after) else DSL.noCondition(),
+            ).orderBy(FILES_VERSION.ID)
+            .limit(limit)
+            .fetch { StoredVersion(it.value1()!!, it.value2()!!, it.value3()!!, it.value4(), it.value5()!!.toInstant()) }
 
     fun storedObject(versionId: UUID): StoredObject? =
         dsl

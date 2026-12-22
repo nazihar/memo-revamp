@@ -10,7 +10,7 @@ import { all, atMost, formatFormError, formMessages, required, useAppForm, type 
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { refreshMeetings } from '@/features/meetings/shared'
-import { isoDay } from '@/lib/org-today'
+import { isoDay, orgToday, orgTodayDate } from '@/lib/org-today'
 import { joinLocal, splitLocal } from '@/features/meetings/time'
 import { cm, cmv } from './circulation-messages'
 import { circulationName } from './circulation-words'
@@ -62,7 +62,7 @@ export function CreateCirculationDialog({ forum, onClose }: { forum: ForumRespon
   const levels = useQuery(listClassificationLevelsOptions())
   const floor = levels.data?.find((l) => l.id === forum.classificationId)
   const choices = (levels.data ?? []).filter((l) => !floor || l.rank >= floor.rank).sort((a, b) => a.rank - b.rank)
-  const week = new Date()
+  const week = orgTodayDate()
   week.setDate(week.getDate() + DEFAULT_DAYS)
   const form = useAppForm<{ form: Form | ''; title: string; date: string; time: string; classificationId: string }>({
     defaultValues: {
@@ -139,7 +139,7 @@ export function CreateCirculationDialog({ forum, onClose }: { forum: ForumRespon
       <DeadlineRow
         date={
           <form.AppField name="date" validators={{ onDynamic: required }}>
-            {(field) => <field.DateField label={intl.formatMessage(cm.deadline)} required min={isoDay(new Date())} />}
+            {(field) => <field.DateField label={intl.formatMessage(cm.deadline)} required min={orgToday()} />}
           </form.AppField>
         }
         time={
@@ -222,7 +222,7 @@ export function CirculateDialog({ meeting: m, onClose }: { meeting: MeetingRespo
       <DeadlineRow
         date={
           <form.AppField name="date" validators={{ onDynamic: required }}>
-            {(field) => <field.DateField label={intl.formatMessage(cm.deadline)} required min={isoDay(new Date())} />}
+            {(field) => <field.DateField label={intl.formatMessage(cm.deadline)} required min={orgToday()} />}
           </form.AppField>
         }
         time={

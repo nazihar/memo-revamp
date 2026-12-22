@@ -41,3 +41,12 @@
 - **L2:** an officer who opens someone's copy receives that member's marked bytes. A leak of them would name the member. The runbook's step to list every opener of a leaked copy (`book.copy.opened`) is mandatory. A "Viewed by" mark on an officer's view goes to E10.
 - **L3 (with T2):** the marks are the content after the last top-level `Q`, in a font subset of their own, so a script can cut them from every page. T2's "no separate stream to delete" is true of streams, not of operators. Non-Latin names print "?" (the code stays). Interleaving and outlined glyphs go to E10. The font for non-Latin names waits for the owner.
 - **D1:** each page's content stream is copied in chunks against a per-page 10 s deadline, and PDFBox's scratch sits in the run's spool (counted, swept). Stamping by reference, once per book, goes to E10.
+
+## Reviewed at phase close (2026-12-22, E10 T5)
+- The threats and mitigations above hold as built, with the PR #409 review's changes.
+- **Names in other scripts (C11, E10 T3):** the owner chose Q1 (a). The mark prints the person's name in Latin script when it has one, else their sign-in name (the email's local part), never "?". The copy code is unchanged. Test: `CopyStamperTest` (an Arabic and a Bengali name).
+- **L3:** the mark is still a separable last text block. Interleaving and outlined glyphs come with drawing other scripts (Q1 (b)), when a client's directory holds such names. Known and accepted in the pen-test scope.
+- **L2:** known and accepted; the runbook's step to list every opener of a leaked copy is mandatory.
+- **Orphan copy versions (C13, E10 T3):** purged by `BookPurgeSweep` (objects only), as for books.
+- **D1:** stamping once per book by reference is still not done; the per-page deadline bounds each copy.
+- **I7:** an officer who steps up can still save the unwatermarked book. Known and accepted.

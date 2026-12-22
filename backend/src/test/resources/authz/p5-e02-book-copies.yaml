@@ -10,4 +10,6 @@ endpoints:
   - { endpoint: "GET /api/v1/meetings/{meetingId}/book/changes", rule: signedIn, query: "revision=2" }
   # A reader's copy: officers, their own or (recused from no item) someone's, while within the owner's view and their own;
   # since E03 (p5-e03-book-viewer.yaml) also its owner, current or earlier, while within their view (MemberBookApiIT).
+  # E10 C9 (L1): a whole fetch that is not a page's own read is audited as book.copy.fetched, 20 an hour per person, then
+  # 429 (MemberBookApiIT); ranges and the viewer's own fetch never count.
   - { endpoint: "GET /api/v1/meetings/{meetingId}/book/copies/{copyId}/content", rule: signedIn }

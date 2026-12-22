@@ -133,8 +133,15 @@ test.describe('a member’s board book at 1440 px (E03 T5)', () => {
     })
 
     // Fifteen minutes without use: the pages are gone, and Open it again brings them back.
+    // A jump fires every due timer once, at its end (E10 C30). One of them can move the pages (a layout still settling on
+    // a slow runner), and a scroll counts as use: the idle check that runs after it then waits another 15 minutes. So
+    // the clock jumps again until the viewer says so; a page left alone closes after one jump.
+    const closed = second.getByText('The book was closed after 15 minutes without use.')
     await page.clock.fastForward('15:01')
-    await expect(second.getByText('The book was closed after 15 minutes without use.')).toBeVisible()
+    await expect(async () => {
+      if (!(await closed.isVisible())) await page.clock.fastForward('15:01')
+      await expect(closed).toBeVisible({ timeout: 2_000 })
+    }).toPass({ timeout: 30_000 })
     await expect(second.locator('canvas')).toHaveCount(0)
     await assertNoA11yViolations(page)
     await second.getByRole('button', { name: 'Open it again' }).click()

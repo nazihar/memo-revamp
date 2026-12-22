@@ -29,6 +29,14 @@ LABEL org.opencontainers.image.title="memo-web" \
 USER root
 RUN apk upgrade --no-cache libexpat brotli-libs curl libcurl libx11 musl musl-utils libxslt libxml2 zlib \
       busybox busybox-binsh ssl_client libcrypto3 libssl3
+# Live updates (ADR-0079): each open stream holds two connections in the proxy (the browser's and the backend's), and
+# the base image's 1,024 a worker ran out at 3,900 streams on two nodes (load run 50991480266: "worker_connections are
+# not enough", and the meeting's refetches cut). 16,384 a worker covers two nodes at their cap of 2,000 streams each
+# even when one worker takes most of them; the descriptor limit is raised to match where the runtime allows it.
+RUN sed -i -e 's/^\(\s*worker_connections\s\+\)1024;/\116384;/' \
+      -e 's/^worker_processes\(.*\)$/worker_processes\1\nworker_rlimit_nofile 40000;/' /etc/nginx/nginx.conf \
+    && grep -q 'worker_connections  16384;' /etc/nginx/nginx.conf \
+    && grep -q '^worker_rlimit_nofile 40000;' /etc/nginx/nginx.conf
 COPY --chown=101:101 web/dist/ /usr/share/nginx/html/
 COPY web/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=headers /work/security-headers.conf /etc/nginx/snippets/security-headers.conf

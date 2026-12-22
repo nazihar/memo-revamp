@@ -47,7 +47,7 @@ internal object BookWords {
         revision: Int,
         issued: LocalDate,
         code: String,
-    ) = "$name · $label · ${revision(revision)} · ${ISSUED.format(issued)} · Copy $code"
+    ) = listOf(name, label, revision(revision), ISSUED.format(issued), "Copy $code").filter { it.isNotEmpty() }.joinToString(" · ")
 
     /**
      * The cover line of a copy that follows an earlier one: "Changed since your previous version: items 3 and 9", then

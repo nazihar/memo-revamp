@@ -39,6 +39,9 @@ Every item below was checked against the source. Where the source is cited:
 | C26 | The book viewer opened from `?copy=mine` can leave keyboard focus on the page body: the pages are not there while the copy loads | the director merge (`book-follow.test.tsx` adjusted around it) | T3 |
 | C27 | Revoking a session (`SessionRevocation`, `SessionEndings`) deletes by `SESSION_ID`: a revoke that read id A while a step-up moved the session to B deletes nothing, and the session lives on as B. Delete by `PRIMARY_ID`, keeping identity/V6's `retired_ids` guard | the lead, 2026-12-22 | T3 |
 | C28 | CI: Maven Central answered 429 to the backend test shards whenever the lockfile changed (each shard resolves the dependencies itself). The shards resolve once | the lead, 2026-12-22 (several runs) | T3 |
+| C29 | `BookCopyIT` "with the jobs on, … the backfill reaches meetings whose copies were never issued" timed out (3 min) on CI, again on run 50991401207: another test context with the copy jobs off (the scheduler table is shared) took the `book-copy` runs and left their lease held. A node with the jobs off now puts the run back (`NOT_HERE`), as the copy-with-notes job already did | the lead, 2026-12-22 | T3 |
+| C30 | e2e `e03-t5-member-viewer.spec.ts:137`: the idle screen not shown after `fastForward('15:01')`; a scroll at the jump counts as use and restarts the 15 minutes | the lead, 2026-12-22 | T3 |
+| C31 | `FileNamesProperties` on CI (run 50991401207, seed -3073739480953866550): `"\u08F7\u0000\u031C"` came out not NFC: removing the control brought two combining marks together that need reordering. The sanitiser normalises again after cleaning; the shrunk input is a fixed case | the lead, 2026-12-22 | T3 |
 
 **Not for E10** (checked, left where they are):
 - The retention purge of notes, annotated copies and books waits for Phase 7's retention. The order is in the runbook. Source: `[d]epic-04…/log/T07.md:15-16` and the #409 body.
@@ -129,15 +132,15 @@ Feedback goes in `ux-review.md`. Anything to build is built on this branch befor
 
 ## 6. Security note (T3 only)
 
-T3 changes three security controls in the book module. STRIDE for each:
+T3 changes three security controls in the book module. STRIDE for each (as built; the rows below record what was built where it differs from the plan):
 
 | Change | Threat | Mitigation | ASVS |
 |---|---|---|---|
-| L1: a whole-file GET of one's own copy (no Range, or `bytes=0-`) under READ_ONLY or PRINT | I: bulk saving of copies looks like reading | Its own audit action `book.copy.fetched` (who, copy, code, policy). A per-user limit in Bucket4j (suggested 20 an hour), giving 429. Ranges are unchanged | V8, V16 |
-| L9: search inside a book | D: concurrent searches exhaust CPU | At most 2 searches per user at once, refused with 429 `BUSY`. A node-wide semaphore (suggested 8) answers 503 with `Retry-After` | V13 (resource limits) |
-| L8, N3, C13: purge sweep | I: files that outlive their purpose (a copy with notes, an orphan version) | A recurring task per tenant, with tenant context set. It deletes only the **objects** of copies with notes past expiry and of generated versions no live row points to; rows and hashes stay (no hard delete of records, `AGENTS.md §3.3`). Each deletion is audited with ids only | V14 (data retention) |
+| L1: a whole-file GET of one's own copy (no Range, or `bytes=0-`) under READ_ONLY or PRINT | I: bulk saving of copies looks like reading | Its own audit action `book.copy.fetched` (actor, copy, owner, code). A per-user limit in Bucket4j, `BOOK_FETCH_PER_USER` 20 an hour, giving 429 before a byte. **As built:** PDF.js does not always ask for ranges (its first request has none and is cut after the headers; a copy under 128 KiB it reads whole), so a whole fetch counts only when it is not a page's own fetch: `Sec-Fetch-Dest: empty` with `Sec-Fetch-Mode` `cors`/`same-origin` is the viewer. Opening the address in the browser, a download manager or a script without those headers is counted; a script that forges them passes as the viewer, as its ranges always could (deterrence and audit, threat model E03 I5). Ranges are unchanged | V8, V16 |
+| L9: search inside a book | D: concurrent searches exhaust CPU | At most 2 searches per user at once, refused with 429 `BUSY` (`Retry-After: 1`). A node-wide semaphore of 8 answers 503 `BUSY` with `Retry-After: 2` (`SearchSlots`) | V13 (resource limits) |
+| L8, N3, C13: purge sweep | I: files that outlive their purpose (a copy with notes, an orphan version) | `book-purge-sweep`, daily at 03:40 UTC, one task per tenant with its context bound; it fails closed without one. It deletes only the **objects** of copies with notes past their hour (or deleted or failed) and of generated versions (`book.file`, `book.text`, `book.copy`, `book.annotated`) stored 6 hours to 30 days ago that no row points to, skipping a row still at work; rows and hashes stay (no hard delete of records, `AGENTS.md §3.3`). Each purge is audited `file.version.purged` with ids only | V14 (data retention) |
 
 Tests:
-- the matrix and `BookSearchPrintIT` for the 429s;
-- a purge IT with a planted orphan and a live copy (the live copy is untouched);
-- cross-tenant: a sweep in tenant A never reads B.
+- `MemberBookApiIT` for L1 (the viewer's reads never counted, the three whole fetches audited, the 429), `BookSearchPrintIT` for L9 (429 and 503 `BUSY`), the matrix comments in `p5-e02`/`p5-e03`;
+- `BookPurgeSweepIT`: a planted orphan, an earlier attempt's file, a live copy, a copy with notes being prepared and the book (only the first two purged), a copy with notes past its hour;
+- cross-tenant: a sweep in tenant A never touches B's stray; B's own sweep does.

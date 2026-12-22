@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | 1 | T1 | The exit journey `board-cycle.spec` (C1, C2) | M | no |
 | 1 | T2 | Master-only runs, budgets and the journeys against dev (C3–C8) | M | no |
-| 2 | T3 | Hardening from the reviews (C9, C11–C13, C25–C28); security note in design §6 | M | no (Q1 answered: (a)) |
+| 2 | T3 | Hardening from the reviews (C9, C11–C13, C25–C31); security note in design §6 | M | no (Q1 answered: (a)) |
 | 2 | T4 | Visual fixture and baselines, P2 timing, nightly search timing, ARIA snapshots (C14, C16–C18) | M | no |
 | 3 | T5 | Pen-test scope, ASVS, threat models, runbooks index (C10, C21, C22) | S | no |
 | 3 | T6 | Demo script, the owner's two walks, PR, retrospective, close (C18–C20, C23) | M | **yes: the walks** |

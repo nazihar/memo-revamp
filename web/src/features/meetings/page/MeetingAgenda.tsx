@@ -20,6 +20,7 @@ import type {
 } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { ErrorState, LoadingState } from '@/components/page/States'
+import { useInDirectorFrame } from '@/features/director/mode'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/components/ui/form-dialog'
@@ -114,12 +115,21 @@ function refusal(intl: IntlShape, problem: unknown): string {
  * on its items declaring an interest (E04 T6, flow S) for everyone in the audience and the officers once the agenda is
  * published; a `forum.read` holder outside the audience declares nothing. The `Meeting` board's look (redesign E09
  * T5): the kit's sizes, 32 px buttons (44 px on phones); a refused consent request or withdrawal is said under its item,
- * never in a toast. Once the agenda is published, the "Board book" panel above it for the officers (Phase 5 E01 T5) and
- * "Your board book" for everyone else (E03 T5). While the meeting is in progress (E07 T6, board B8), the live mode wraps the column: the presenter
- * strip for the secretaries and the presiding chair, "Follow the meeting" and the "Now" chip for everyone else.
+ * never in a toast. For the officers, once the agenda is published, the "Board book" panel above it (Phase 5 E01
+ * T5); for the others, their own book's card (E03 T5). While the meeting is in progress (E07 T6, board B8), the live
+ * mode wraps the column: the presenter strip for the secretaries and the presiding chair, "Follow the meeting" and the
+ * "Now" chip for everyone else.
  */
 export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; below?: ReactNode }) {
   const { id: meetingId, forumId, relation } = meeting
+  // In director mode's frame an officer gets the member's view (design D7, review S2): their own book's card, no
+  // agenda-draft read, no guests, no running the votes. The officers' tools are one press away (Open in the full app).
+  const inFrame = useInDirectorFrame()
+  const officerTools = relation === 'OFFICER' && !inFrame
+  const asShown = useMemo(
+    () => (inFrame && meeting.canManage ? { ...meeting, canManage: false } : meeting),
+    [inFrame, meeting],
+  )
   const intl = useIntl()
   const phone = usePhone()
   const queryClient = useQueryClient()
@@ -143,7 +153,7 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
   // which paper each item carries, under the same item ids.
   const draft = useQuery({
     ...getAgendaDraftOptions({ path: { meetingId } }),
-    enabled: relation === 'OFFICER',
+    enabled: officerTools,
     retry: false,
   })
   const submissions = useMemo(() => {
@@ -429,12 +439,12 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
   const column = (
     <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
       {phone ? <DeclarationsPanel /> : null}
-      {relation === 'OFFICER' && data.latestRevision ? (
+      {officerTools && data.latestRevision ? (
         <Suspense fallback={null}>
           <BookPanel meeting={meeting} />
         </Suspense>
       ) : null}
-      {relation !== 'OFFICER' && data.latestRevision ? (
+      {!officerTools && data.latestRevision ? (
         <Suspense fallback={null}>
           <BookCard meeting={meeting} />
         </Suspense>
@@ -453,7 +463,7 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
   return (
     <DeclarationsProvider agenda={data} enabled={relation !== 'READER' && revision != null && !data.preview}>
       <DecisionsProvider agenda={latest ? data : undefined}>
-        <VotesProvider meeting={meeting} current={meeting.kind === 'CIRCULATION' || (latest && !data.preview)}>
+        <VotesProvider meeting={asShown} current={meeting.kind === 'CIRCULATION' || (latest && !data.preview)}>
           <div className="flex flex-wrap items-start gap-6">
             {liveOn ? (
               <LiveMeetingProvider meeting={meeting} agenda={data} paperOpen={search.paper !== undefined}>
@@ -476,7 +486,7 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
                   ) : undefined
                 }
               />
-              {relation === 'OFFICER' || meeting.canManage ? <MeetingGuests meeting={meeting} /> : null}
+              {officerTools || asShown.canManage ? <MeetingGuests meeting={meeting} /> : null}
             </aside>
           </div>
         </VotesProvider>

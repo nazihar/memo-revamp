@@ -247,5 +247,9 @@
     "$comment": "Votes waiting for you (Phase 5 E05 T9, board B4): on Home, only when a vote waits, and on Meetings.",
     "routes": ["/", "/me/meetings"],
     "prefixes": ["votesWaiting"]
+  },
+  "director": {
+    "prefixes": ["director"],
+    "routes": ["/director"]
   }
 }

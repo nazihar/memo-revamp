@@ -43,7 +43,8 @@ package com.memo.meeting
  * on a vote planted on the item); its
  * module is `com.memo.voting`. Phase 5 E05 T6 added sending out and withdrawing a circulation (officers); its page is the
  * MEETING surface, probed with a canary item by CirculationGuardsIT. Phase 5 E07 T2 added the live stream (LIVE: the topics a
- * meeting grants and the hints the recused item's changes become); its module is `com.memo.live`.
+ * meeting grants and the hints the recused item's changes become); its module is `com.memo.live`. Phase 5 E08 T6 added
+ * director mode (DIRECTOR: its pages' reads together, as the pages send them; the choice's own endpoints in [forum]).
  */
 object PaperSurfaceRegistry {
     enum class Surface(
@@ -154,6 +155,11 @@ object PaperSurfaceRegistry {
             "The live stream with a meeting (Phase 5 E07 T2, ADR-0079): the audience's topic for anyone who sees the meeting, the " +
                 "officers' (the notes per item) only for secretaries recused from nothing; hints are kinds and ids, the meeting's and " +
                 "the current item's only: never a vote, user, seat or declaration's item, never text",
+        ),
+        DIRECTOR(
+            "Director mode's pages (Phase 5 E08, ADR-0082): composed in the browser from the reads of other surfaces only, with " +
+                "the query the pages send (my meetings, and from 120 days back for Board books; the votes and the signatures " +
+                "waiting; my open actions; one's own book); the choice itself (GET /me/director-mode) names no meeting or item",
         ),
     }
 
@@ -557,6 +563,13 @@ object PaperSurfaceRegistry {
                 "GET /api/v1/forums/{forumId}/refer-targets" to
                     "the refer picker (redesign E09-a): names and codes of active committees only; no meeting, item or member",
             ) +
+            listOf(
+                "GET /api/v1/me/director-mode",
+                "PUT /api/v1/me/director-mode",
+            ).associateWith {
+                "director mode (Phase 5 E08 T2): the person's own choice and whether it is on; no meeting, item, seat or position " +
+                    "(the pages it shows are the DIRECTOR surface)"
+            } +
             listOf(
                 "GET /api/v1/admin/forum-types",
                 "GET /api/v1/admin/forum-types/presets",

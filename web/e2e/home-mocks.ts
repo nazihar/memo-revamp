@@ -307,6 +307,10 @@ export async function mockHome(page: Page, theme: string, locale: string) {
   await page.route('**/api/v1/me/meetings', (route) => route.fulfill({ json: [meeting] }))
   // Votes waiting for you (Phase 5 E05 T9): none, so the card and its code stay away.
   await page.route('**/api/v1/me/votes', (route) => route.fulfill({ json: { items: [] } }))
+  // Director mode (Phase 5 E08): off for this person, so the full frame and Home, and no director code.
+  await page.route('**/api/v1/me/director-mode', (route) =>
+    route.fulfill({ json: { choice: 'AUTO', on: false, available: true, byDefault: false } }),
+  )
 }
 
 /**

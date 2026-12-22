@@ -63,6 +63,7 @@ import java.util.zip.ZipInputStream
  * surface or channel without its probe here, an item or paper endpoint without recusal columns, an officer endpoint without
  * columns or an officer probe, and a placeholder of a later epic ([PaperSurfaceRegistry.pending]) whose endpoints exist.
  */
+@Suppress("LargeClass") // Every surface of one registry probed on one planted meeting, as PaperLeakIT: not split without planting it twice.
 class RecusalLeakIT : RecusalVotesFixture() {
     @Autowired
     @Qualifier("requestMappingHandlerMapping")
@@ -255,6 +256,12 @@ class RecusalLeakIT : RecusalVotesFixture() {
                 val person = v.person()
                 assertThat(live.topicsOf(person.id, p.meeting.id)).containsExactly("user:${person.id}", "meeting:${p.meeting.id}")
                 live.probe(person.id, p.meeting.id, p.both, current = p.item, canaries = canaries(person))
+            },
+            // Phase 5 E08 T6: director mode's pages, their reads together as the pages send them; one's own book may be 404.
+            Surface.DIRECTOR to { p, v ->
+                val person = v.person()
+                clean(person, read(DirectorLeakReads.MODE, person.session))
+                DirectorLeakReads.of(p.meeting.id).forEach { clean(person, read(it, person.session), statusBelow = 500) }
             },
         )
 

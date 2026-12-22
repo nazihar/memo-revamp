@@ -26677,6 +26677,1213 @@
       "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "director.account.auto": [
+    {
+      "type": 0,
+      "value": "Let memo choose (director mode, because you sit only on committees)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.autoHint": [
+    {
+      "type": 0,
+      "value": "Director mode while you only sit on committees; the full app if your work changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.details": [
+    {
+      "type": 0,
+      "value": "Your detailsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.detailsNote": [
+    {
+      "type": 0,
+      "value": "Your administrator changes your name and email.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.email": [
+    {
+      "type": 0,
+      "value": "EmailSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.languageTheme": [
+    {
+      "type": 0,
+      "value": "Language and themeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.lead": [
+    {
+      "type": 0,
+      "value": "Your name, how you sign in, and how memo looks for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.looks": [
+    {
+      "type": 0,
+      "value": "How memo looks for youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.name": [
+    {
+      "type": 0,
+      "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.notifications": [
+    {
+      "type": 0,
+      "value": "Notification settingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.off": [
+    {
+      "type": 0,
+      "value": "The full appSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.offHint": [
+    {
+      "type": 0,
+      "value": "Every page of memo, at the usual size.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.on": [
+    {
+      "type": 0,
+      "value": "Director mode (larger, simpler)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.onHint": [
+    {
+      "type": 0,
+      "value": "Five places, larger text and buttons. The pages you need for your committees.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.saveFailed": [
+    {
+      "type": 0,
+      "value": "Your choice could not be saved. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.saveLanguageTheme": [
+    {
+      "type": 0,
+      "value": "Save language and themeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.saveLooks": [
+    {
+      "type": 0,
+      "value": "Save my choiceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.savedAuto": [
+    {
+      "type": 0,
+      "value": "Saved. memo chooses for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.savedOff": [
+    {
+      "type": 0,
+      "value": "Saved. memo now shows the full app.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.savedOn": [
+    {
+      "type": 0,
+      "value": "Saved. memo now shows director mode.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.account.title": [
+    {
+      "type": 0,
+      "value": "My accountSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.actions.done": [
+    {
+      "type": 0,
+      "value": "DoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.actions.doneNote": [
+    {
+      "type": 0,
+      "value": "Actions you marked as done, until they are verified. Closed actions are on their committee’s page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.actions.dueIn": [
+    {
+      "type": 0,
+      "value": "Due "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "in "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "in "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.actions.dueToday": [
+    {
+      "type": 0,
+      "value": "Due "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " (today)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.actions.error": [
+    {
+      "type": 0,
+      "value": "Your actions could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.actions.lead": [
+    {
+      "type": 0,
+      "value": "What the committees asked you to do. Open one to post an update or mark it as done.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.actions.noneDone": [
+    {
+      "type": 0,
+      "value": "No action of yours is waiting to be verified.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.actions.noneOpen": [
+    {
+      "type": 0,
+      "value": "You have no open actions.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.actions.open": [
+    {
+      "type": 0,
+      "value": "OpenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.actions.openAria": [
+    {
+      "type": 0,
+      "value": "Open "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.actions.overdueBy": [
+    {
+      "type": 0,
+      "value": "Overdue by "
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.actions.reference": [
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.actions.title": [
+    {
+      "type": 0,
+      "value": "My actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.actions.which": [
+    {
+      "type": 0,
+      "value": "Which actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.books.comingUp": [
+    {
+      "type": 0,
+      "value": "Coming upSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.books.lead": [
+    {
+      "type": 0,
+      "value": "Your own copy of each meeting’s book, with your name on every page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.books.noneComingUp": [
+    {
+      "type": 0,
+      "value": "No book is ready for a meeting coming up.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.books.nonePast": [
+    {
+      "type": 0,
+      "value": "No books in this period.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.books.openAria": [
+    {
+      "type": 0,
+      "value": "Open the book of "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.books.past": [
+    {
+      "type": 0,
+      "value": "Past "
+    },
+    {
+      "type": 1,
+      "value": "days"
+    },
+    {
+      "type": 0,
+      "value": " daysSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.books.pastLine": [
+    {
+      "type": 0,
+      "value": "Showing meetings since "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.books.showEarlier": [
+    {
+      "type": 0,
+      "value": "Show earlier meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.books.title": [
+    {
+      "type": 0,
+      "value": "Board booksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.books.versionsNote": [
+    {
+      "type": 0,
+      "value": "Earlier versions of a book are in its versions menu, inside the book.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.home.allMeetings": [
+    {
+      "type": 0,
+      "value": "All my meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.home.liveNow": [
+    {
+      "type": 0,
+      "value": "In progress now · Now: item "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.home.liveNowNone": [
+    {
+      "type": 0,
+      "value": "In progress nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.home.meetings": [
+    {
+      "type": 0,
+      "value": "Your next meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.home.meetingsError": [
+    {
+      "type": 0,
+      "value": "Your meetings could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.home.noMeetings": [
+    {
+      "type": 0,
+      "value": "No meetings are coming up.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.home.nothing": [
+    {
+      "type": 0,
+      "value": "Nothing is waiting for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.home.waiting": [
+    {
+      "type": 0,
+      "value": "Waiting for youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.home.waitingError": [
+    {
+      "type": 0,
+      "value": "What is waiting for you could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.intro.gotIt": [
+    {
+      "type": 0,
+      "value": "Got itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.intro.label": [
+    {
+      "type": 0,
+      "value": "Director modeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.intro.text": [
+    {
+      "type": 0,
+      "value": "This is the simpler view for board members. You can switch to the full app at any time from My account.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.meeting.agendaNotYet": [
+    {
+      "type": 0,
+      "value": "Agenda not published yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.meeting.join": [
+    {
+      "type": 0,
+      "value": "Join the meeting in memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.meeting.open": [
+    {
+      "type": 0,
+      "value": "Open the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.meeting.openAria": [
+    {
+      "type": 0,
+      "value": "Open the meeting "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.meeting.openBook": [
+    {
+      "type": 0,
+      "value": "Open the bookSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.meeting.openBookAria": [
+    {
+      "type": 0,
+      "value": "Open the book of "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.votes.error": [
+    {
+      "type": 0,
+      "value": "Your votes could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.votes.lead": [
+    {
+      "type": 0,
+      "value": "What waits for your vote or your signature, most pressing first. Results stay on the meeting and the decision.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.votes.noSignatures": [
+    {
+      "type": 0,
+      "value": "No signatures are waiting for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.votes.none": [
+    {
+      "type": 0,
+      "value": "No votes are waiting for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.votes.nothing": [
+    {
+      "type": 0,
+      "value": "No votes or signatures are waiting for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.votes.signatures": [
+    {
+      "type": 0,
+      "value": "Signatures waitingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.votes.signaturesError": [
+    {
+      "type": 0,
+      "value": "Your signatures could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.votes.title": [
+    {
+      "type": 0,
+      "value": "Votes and signaturesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.actionsBoth": [
+    {
+      "type": 6,
+      "value": "overdue",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " of your actions is overdue"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " of your actions are overdue"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ", and "
+    },
+    {
+      "type": 6,
+      "value": "due",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " is due this week"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " are due this week"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.actionsDue": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " of your actions is due this week"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " of your actions are due this week"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.actionsOverdue": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " of your actions is overdue"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " of your actions are overdue"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.kindActions": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.kindMinutes": [
+    {
+      "type": 0,
+      "value": "MinutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.kindReply": [
+    {
+      "type": 0,
+      "value": "InvitationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.kindSign": [
+    {
+      "type": 0,
+      "value": "SignatureSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.kindVote": [
+    {
+      "type": 0,
+      "value": "VoteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.minutesAria": [
+    {
+      "type": 0,
+      "value": "The minutes of "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.minutesComment": [
+    {
+      "type": 0,
+      "value": "Read the draft minutes of "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ". Your comments are asked.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.minutesConfirm": [
+    {
+      "type": 0,
+      "value": "Approve the minutes of "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.minutesRead": [
+    {
+      "type": 0,
+      "value": "Read the minutes of "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.minutesReview": [
+    {
+      "type": 0,
+      "value": "Review the draft minutes of "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.myActions": [
+    {
+      "type": 0,
+      "value": "My actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.open": [
+    {
+      "type": 0,
+      "value": "OpenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.readMinutes": [
+    {
+      "type": 0,
+      "value": "Read the minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.reply": [
+    {
+      "type": 0,
+      "value": "Will you attend "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.sign": [
+    {
+      "type": 0,
+      "value": "SignSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.signAria": [
+    {
+      "type": 0,
+      "value": "Sign "
+    },
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.signExtract": [
+    {
+      "type": 0,
+      "value": "Sign the resolution extract: "
+    },
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.signMinutes": [
+    {
+      "type": 0,
+      "value": "Sign the minutes: "
+    },
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.signSub": [
+    {
+      "type": 0,
+      "value": "Waiting since "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.vote": [
+    {
+      "type": 0,
+      "value": "VoteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.voteAria": [
+    {
+      "type": 0,
+      "value": "Vote on "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.voteCirculation": [
+    {
+      "type": 0,
+      "value": "Vote on the "
+    },
+    {
+      "type": 5,
+      "value": "form",
+      "options": {
+        "APPROVAL": {
+          "value": [
+            {
+              "type": 0,
+              "value": "approval"
+            }
+          ]
+        },
+        "WRITTEN_CONSENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "written consent"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "circular resolution"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " by "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.voteMeeting": [
+    {
+      "type": 0,
+      "value": "Vote now on "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": " in "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.account": [
+    {
+      "type": 0,
+      "value": "My accountSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.actions": [
+    {
+      "type": 0,
+      "value": "My actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.backToDirector": [
+    {
+      "type": 0,
+      "value": "Back to director modeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.band": [
+    {
+      "type": 0,
+      "value": "This page is part of the full app.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.books": [
+    {
+      "type": 0,
+      "value": "Board booksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.fullApp": [
+    {
+      "type": 0,
+      "value": "Use the full appSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.fullAppNote": [
+    {
+      "type": 0,
+      "value": "The full app has every page of memo. You can come back to director mode from your account menu.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.home": [
+    {
+      "type": 0,
+      "value": "HomeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.notifications": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Notifications"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Notifications ("
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": ")"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.notificationsName": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Notifications"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Notifications, "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " unread"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Notifications, "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " unread"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.openFull": [
+    {
+      "type": 0,
+      "value": "Open in the full appSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.openFullNote": [
+    {
+      "type": 0,
+      "value": "The officers’ tabs and the agenda builder are in the full app.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.places": [
+    {
+      "type": 0,
+      "value": "PlacesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.signOut": [
+    {
+      "type": 0,
+      "value": "Sign outSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.switchFailed": [
+    {
+      "type": 0,
+      "value": "Your choice could not be saved. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.useDirector": [
+    {
+      "type": 0,
+      "value": "Use director modeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "directorFrame.votes": [
+    {
+      "type": 0,
+      "value": "Votes and signaturesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.back.agenda": [
     {
       "type": 0,
@@ -26895,6 +28102,24 @@
     {
       "type": 0,
       "value": "This is your first version of the book.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.follow.label": [
+    {
+      "type": 0,
+      "value": "The meeting nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.follow.movedOn": [
+    {
+      "type": 0,
+      "value": "The meeting moved to another itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.follow.notInBook": [
+    {
+      "type": 0,
+      "value": "not in your bookSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.book.gone": [

@@ -94,6 +94,8 @@ export interface AnnotateProps {
   api: RefObject<AnnotateApi | undefined>
   /** The marks are read, so the tools can be offered (Highlight this, the phone's menu). */
   onReady: (ready: boolean) => void
+  /** The tool chosen (E08 T5: one other than Read pauses the book's following of the meeting). */
+  onTool?: ((tool: Tool) => void) | undefined
 }
 
 /** A mark's card: which mark, and whether it is being edited. */
@@ -155,6 +157,7 @@ export default function Annotate(props: AnnotateProps) {
     onTrouble,
     api: apiRef,
     onReady,
+    onTool,
   } = props
   const intl = useIntl()
   const toast = useContext(ToastContext)
@@ -223,6 +226,15 @@ export default function Annotate(props: AnnotateProps) {
     },
     [copy.copyId],
   )
+
+  // The tool chosen, told to the viewer (only on a change of tool).
+  const toolTold = useRef(onTool)
+  useEffect(() => {
+    toolTold.current = onTool
+  })
+  useEffect(() => {
+    toolTold.current?.(tool)
+  }, [tool])
 
   const setTool = useCallback((next: Tool) => {
     setToolNow((was) => {

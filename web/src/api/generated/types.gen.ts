@@ -2252,6 +2252,29 @@ export type DefinitionSummary = {
     publishedVersion?: number | null;
 };
 
+export type DirectorMode = {
+    /**
+     * Whether the person may choose director mode
+     */
+    available: boolean;
+    /**
+     * What AUTO gives
+     */
+    byDefault: boolean;
+    /**
+     * What the person chose; AUTO lets memo choose
+     */
+    choice: 'AUTO' | 'ON' | 'OFF';
+    /**
+     * Whether director mode is on now
+     */
+    on: boolean;
+};
+
+export type DirectorModeRequest = {
+    choice: 'AUTO' | 'ON' | 'OFF';
+};
+
 export type DirectoryPosition = {
     /**
      * Holder today; absent when vacant
@@ -12071,6 +12094,51 @@ export type GetMyCommitteeWorkResponses = {
 };
 
 export type GetMyCommitteeWorkResponse = GetMyCommitteeWorkResponses[keyof GetMyCommitteeWorkResponses];
+
+export type GetMyDirectorModeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/director-mode';
+};
+
+export type GetMyDirectorModeResponses = {
+    /**
+     * OK
+     */
+    200: DirectorMode;
+};
+
+export type GetMyDirectorModeResponse = GetMyDirectorModeResponses[keyof GetMyDirectorModeResponses];
+
+export type SetMyDirectorModeData = {
+    body: DirectorModeRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/director-mode';
+};
+
+export type SetMyDirectorModeErrors = {
+    /**
+     * choice NOT_AVAILABLE: ON without a seat in office on a committee; choice INVALID: not a choice
+     */
+    422: ProblemDetail;
+    /**
+     * More than 30 changes in a minute; Retry-After says when
+     */
+    429: ProblemDetail;
+};
+
+export type SetMyDirectorModeError = SetMyDirectorModeErrors[keyof SetMyDirectorModeErrors];
+
+export type SetMyDirectorModeResponses = {
+    /**
+     * Chosen
+     */
+    200: DirectorMode;
+};
+
+export type SetMyDirectorModeResponse = SetMyDirectorModeResponses[keyof SetMyDirectorModeResponses];
 
 export type ListMyForumsData = {
     body?: never;

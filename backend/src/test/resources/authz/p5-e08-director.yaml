@@ -1,0 +1,8 @@
+# Phase 5 E08: director mode (design E08 §3, §4.1; ADR-0082). Rules: rules.yaml.
+# T2: the signed-in user's own choice; there is no route for another person's. The body here is {}, so a signed-in PUT is
+# answered 422 (choice INVALID) after authorisation and writes nothing. The rule per person, every transition with its
+# audit, NOT_AVAILABLE, CSRF and the route for another person are DirectorModeIT; another tenant's rows, DirectorModeRlsIT.
+epic: P5-E08
+endpoints:
+  - { endpoint: "GET /api/v1/me/director-mode", rule: signedIn }
+  - { endpoint: "PUT /api/v1/me/director-mode", rule: signedIn }

@@ -219,6 +219,21 @@ export const ROUTES: Route[] = [
     keyboard: E06,
   },
   { kind: 'page', file: '_shell/_signedIn/me.security.tsx', path: '/me/security', who: 'user', keyboard: E06 },
+  // Director mode's places (Phase 5 E08 T4): Demo Board Member is in director mode by default.
+  ...(
+    [
+      ['director.books.tsx', '/director/books'],
+      ['director.votes.tsx', '/director/votes'],
+      ['director.actions.tsx', '/director/actions'],
+      ['director.account.tsx', '/director/account'],
+    ] as const
+  ).map(([file, path]): PageRoute => ({
+    kind: 'page',
+    file: `_shell/_signedIn/${file}`,
+    path,
+    who: 'boardMember',
+    keyboard: 'Phase 5 E08 T4 (director/e08-t4-places.spec)',
+  })),
   {
     kind: 'page',
     file: '_shell/_signedIn/dashboards.approvals.tsx',

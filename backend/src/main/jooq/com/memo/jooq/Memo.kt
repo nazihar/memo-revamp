@@ -41,6 +41,7 @@ import com.memo.jooq.tables.FilesRendition
 import com.memo.jooq.tables.FilesTenantKeyset
 import com.memo.jooq.tables.FilesVersion
 import com.memo.jooq.tables.Forum
+import com.memo.jooq.tables.ForumDirectorMode
 import com.memo.jooq.tables.ForumMember
 import com.memo.jooq.tables.ForumReaderSync
 import com.memo.jooq.tables.ForumSubmission
@@ -409,6 +410,11 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.forum</code>.
      */
     val FORUM: Forum get() = Forum.FORUM
+
+    /**
+     * The table <code>memo.forum_director_mode</code>.
+     */
+    val FORUM_DIRECTOR_MODE: ForumDirectorMode get() = ForumDirectorMode.FORUM_DIRECTOR_MODE
 
     /**
      * The table <code>memo.forum_member</code>.
@@ -1784,6 +1790,7 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         FilesTenantKeyset.FILES_TENANT_KEYSET,
         FilesVersion.FILES_VERSION,
         Forum.FORUM,
+        ForumDirectorMode.FORUM_DIRECTOR_MODE,
         ForumMember.FORUM_MEMBER,
         ForumReaderSync.FORUM_READER_SYNC,
         ForumSubmission.FORUM_SUBMISSION,

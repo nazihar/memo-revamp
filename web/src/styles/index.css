@@ -17,13 +17,17 @@
 /*
  * Phones and touch screens (ADR-0072, Rules §4): below 640 px or with a coarse pointer, controls grow to the 44 px touch
  * minimum (inputs to 40 px with 16 px text). The components say so in their own classes (`touch:min-h-11`), so a
- * control's size on every screen reads in one place.
+ * control's size on every screen reads in one place. Director mode (Phase 5 E08, ADR-0082) takes the same sizes on
+ * every screen: with its 18 px root they are 49.5 px.
  */
 @custom-variant touch {
   @media (pointer: coarse) {
     @slot;
   }
   @media (width < 40rem) {
+    @slot;
+  }
+  &:where([data-mode='director'] *) {
     @slot;
   }
 }
@@ -142,6 +146,18 @@
      * anchor) stops below it, never under it (WCAG 2.4.11 Focus Not Obscured). The bar is 3.5rem high.
      */
     scroll-padding-top: 4.5rem;
+  }
+  /*
+   * Director mode (Phase 5 E08 T3, ADR-0082 §3): the director frame sets it while it shows. From 640 px wide the root is
+   * 18 px, so every rem size grows by an eighth (text-sm 15.75 px, text-base 18 px, controls 49.5 px); phones keep the
+   * 16 px root and their 44 px sizes. Its top bar is two rows high: what the browser scrolls to stops below it.
+   */
+  html[data-mode='director'] {
+    scroll-padding-top: 5rem;
+    @media (width >= 40rem) {
+      font-size: 112.5%;
+      scroll-padding-top: 8rem;
+    }
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;

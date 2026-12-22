@@ -42,6 +42,7 @@ import com.memo.jooq.tables.FilesRendition
 import com.memo.jooq.tables.FilesTenantKeyset
 import com.memo.jooq.tables.FilesVersion
 import com.memo.jooq.tables.Forum
+import com.memo.jooq.tables.ForumDirectorMode
 import com.memo.jooq.tables.ForumMember
 import com.memo.jooq.tables.ForumReaderSync
 import com.memo.jooq.tables.ForumSubmission
@@ -218,6 +219,7 @@ import com.memo.jooq.tables.records.FilesPendingUploadRecord
 import com.memo.jooq.tables.records.FilesRenditionRecord
 import com.memo.jooq.tables.records.FilesTenantKeysetRecord
 import com.memo.jooq.tables.records.FilesVersionRecord
+import com.memo.jooq.tables.records.ForumDirectorModeRecord
 import com.memo.jooq.tables.records.ForumMemberRecord
 import com.memo.jooq.tables.records.ForumReaderSyncRecord
 import com.memo.jooq.tables.records.ForumRecord
@@ -429,6 +431,7 @@ val FORUM_PKEY: UniqueKey<ForumRecord> = Internal.createUniqueKey(Forum.FORUM, D
 val FORUM_TENANT_ID_CODE_KEY: UniqueKey<ForumRecord> = Internal.createUniqueKey(Forum.FORUM, DSL.name("forum_tenant_id_code_key"), arrayOf(Forum.FORUM.TENANT_ID, Forum.FORUM.CODE), true)
 val FORUM_TENANT_ID_ID_KEY: UniqueKey<ForumRecord> = Internal.createUniqueKey(Forum.FORUM, DSL.name("forum_tenant_id_id_key"), arrayOf(Forum.FORUM.TENANT_ID, Forum.FORUM.ID), true)
 val FORUM_TENANT_ID_KEY_KEY: UniqueKey<ForumRecord> = Internal.createUniqueKey(Forum.FORUM, DSL.name("forum_tenant_id_key_key"), arrayOf(Forum.FORUM.TENANT_ID, Forum.FORUM.KEY), true)
+val FORUM_DIRECTOR_MODE_PKEY: UniqueKey<ForumDirectorModeRecord> = Internal.createUniqueKey(ForumDirectorMode.FORUM_DIRECTOR_MODE, DSL.name("forum_director_mode_pkey"), arrayOf(ForumDirectorMode.FORUM_DIRECTOR_MODE.TENANT_ID, ForumDirectorMode.FORUM_DIRECTOR_MODE.USER_ID), true)
 val FORUM_MEMBER_PKEY: UniqueKey<ForumMemberRecord> = Internal.createUniqueKey(ForumMember.FORUM_MEMBER, DSL.name("forum_member_pkey"), arrayOf(ForumMember.FORUM_MEMBER.ID), true)
 val FORUM_MEMBER_TENANT_ID_ID_KEY: UniqueKey<ForumMemberRecord> = Internal.createUniqueKey(ForumMember.FORUM_MEMBER, DSL.name("forum_member_tenant_id_id_key"), arrayOf(ForumMember.FORUM_MEMBER.TENANT_ID, ForumMember.FORUM_MEMBER.ID), true)
 val FORUM_READER_SYNC_PKEY: UniqueKey<ForumReaderSyncRecord> = Internal.createUniqueKey(ForumReaderSync.FORUM_READER_SYNC, DSL.name("forum_reader_sync_pkey"), arrayOf(ForumReaderSync.FORUM_READER_SYNC.TENANT_ID), true)

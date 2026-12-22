@@ -104,6 +104,10 @@ enum class RateLimit(
     // Checks of a signed document's signatures by one person (Phase 5 E06 design §3, threat model D1): each runs DSS over the
     // whole document on the job pool.
     SIGNATURE_CHECK_PER_USER(10, Duration.ofMinutes(1)),
+
+    // Changes of one's own director mode (Phase 5 E08 design §3, threat model): each real change is an audit row, so a
+    // script toggling ON and OFF in a loop is refused from the 31st in a minute. A person never comes near it.
+    DIRECTOR_MODE_WRITE_PER_USER(30, Duration.ofMinutes(1)),
     ;
 
     internal val configuration: BucketConfiguration by lazy {

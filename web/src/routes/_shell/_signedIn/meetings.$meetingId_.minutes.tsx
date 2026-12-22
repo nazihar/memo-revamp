@@ -9,7 +9,7 @@ const crumbs = defineMessages({
 /** A meeting's minutes (Phase 4 E06 T11, flows AD–AG), the address the minutes' notifications open. */
 export const Route = createFileRoute('/_shell/_signedIn/meetings/$meetingId_/minutes')({
   component: MinutesRoute,
-  staticData: { crumb: crumbs.page },
+  staticData: { crumb: crumbs.page, director: true },
 })
 
 function MinutesRoute() {

@@ -70,6 +70,8 @@ import {
   type BookSearch,
 } from './book-tools'
 import { bp, bpv, bs, bv, bvv, issuedOn } from './book-viewer-messages'
+import { FollowChip } from './FollowChip'
+import type { BookFollow } from './follow-meeting'
 import { AboutPanel, BookmarksPanel, ChangesPanel, PanelFrame, type BookCopy, type Members } from './book-viewer-panels'
 import { dv, dvPage, wordsOf } from './doc-viewer-messages'
 import type { OutlineEntry } from './DocOutline'
@@ -131,12 +133,17 @@ export interface BookViewerProps {
   /** A page could not be read (a range refused), with the HTTP status when there was one. */
   onTrouble: (status: number | undefined) => void
   onClose: () => void
+  /** The book following the meeting (E08 T5): its chip in the bar, told of the reader's own moves and pages. */
+  follow?: BookFollow | undefined
 }
 
 type Panel = BookPanelName | 'none'
 
 /** The print dialogs over the viewer: Print from your book, or "This book cannot be printed". */
 type PrintStep = 'none' | 'print' | 'notAllowed'
+
+/** How soon after the reader used the pages a new page shown is their own move (E08 T5). */
+const READER_MOVE_MS = 1_500
 
 /** The HTTP status a failed read or draw carried, if it had one (PDF.js's errors and the API's problems). */
 function statusIn(error: unknown): number | undefined {
@@ -163,7 +170,8 @@ function statusIn(error: unknown): number | undefined {
  *   opens Print, or says the book cannot be printed. The browser's own print never prints the pages (`book-print.css`).
  */
 export function BookViewer(props: BookViewerProps) {
-  const { meeting, committee, view, versions, newer, currentRevision, members, idleMinutes, at, onClose } = props
+  const { meeting, committee, view, versions, newer, currentRevision, members, idleMinutes, at, onClose, follow } =
+    props
   const intl = useIntl()
   const phone = usePhone()
   const terms = useTerms()
@@ -269,6 +277,27 @@ export function BookViewer(props: BookViewerProps) {
     const place = placeOf(now, at)
     jumpTo.current?.(place.page)
   }, [at])
+  // The page shown, told to the follow (E08 T5): a page outside the item in progress is the reader's own move, when the
+  // reader has just used the pages (a wheel, a touch, a key, a press); pages that settle as they draw are not.
+  const usedAt = useRef(0)
+  useEffect(() => {
+    if (!scroller) return undefined
+    const used = () => {
+      usedAt.current = Date.now()
+    }
+    const kinds = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
+    for (const kind of kinds) scroller.addEventListener(kind, used, { passive: true })
+    return () => {
+      for (const kind of kinds) scroller.removeEventListener(kind, used)
+    }
+  }, [scroller])
+  const shownPage = shownAt?.page
+  const followPage = follow?.onPage
+  useEffect(() => {
+    if (shownPage !== undefined && Date.now() - usedAt.current < READER_MOVE_MS) followPage?.(shownPage)
+  }, [shownPage, followPage])
+  const ownMove = follow?.ownMove
+
   // An item without papers in this copy is said (the pages go to the contents).
   const said = start?.noPapers !== undefined ? intl.formatMessage(bvv.noPapers, { number: start.noPapers }) : ''
 
@@ -299,6 +328,7 @@ export function BookViewer(props: BookViewerProps) {
     setMarking(which === 'search')
   }
   const goPage = (page: number) => {
+    ownMove?.()
     jumpTo.current?.(page)
     if (phone) setPanel('none')
     toPages()
@@ -513,6 +543,7 @@ export function BookViewer(props: BookViewerProps) {
   )
   const desktopEnd = copy ? (
     <div className="flex shrink-0 items-center gap-0.5">
+      <FollowChip follow={follow} className="me-1.5" />
       {panelButton('bookmarks', <ListTree aria-hidden="true" />, intl.formatMessage(dv.contents))}
       {panelButton('changes', <FileDiff aria-hidden="true" />, intl.formatMessage(bv.whatChanged))}
       {panelButton('search', <Search aria-hidden="true" />, intl.formatMessage(bs.title))}
@@ -751,6 +782,7 @@ export function BookViewer(props: BookViewerProps) {
             items={copy.items}
             phone={phone}
             onChoose={(entry) => {
+              ownMove?.()
               outline?.goTo(entry)
               if (phone) setPanel('none')
               toPages()
@@ -772,6 +804,7 @@ export function BookViewer(props: BookViewerProps) {
             }}
             onChoose={(_, page) => {
               setMarking(true)
+              ownMove?.()
               jumpTo.current?.(page)
               if (phone) {
                 setPanel('none')
@@ -789,6 +822,7 @@ export function BookViewer(props: BookViewerProps) {
                     if (!hit || !search.asked) return
                     const page = hit.page ?? 1
                     const nth = hits.slice(0, index).filter((h) => (h.page ?? 1) === page).length
+                    ownMove?.()
                     jumpTo.current?.(page)
                     annotate.current?.highlightHit(page, search.asked, nth)
                   }
@@ -913,6 +947,7 @@ export function BookViewer(props: BookViewerProps) {
               outline={outline?.entries ?? []}
               versions={versions}
               goPage={(page) => {
+                ownMove?.()
                 jumpTo.current?.(page)
                 if (phone) setPanel('none')
               }}
@@ -923,6 +958,10 @@ export function BookViewer(props: BookViewerProps) {
               onTrouble={props.onTrouble}
               api={annotate}
               onReady={setAnnotating}
+              onTool={(tool) => {
+                // A tool other than Read is the reader's own work on the pages: following pauses (design §7).
+                if (tool !== 'read') ownMove?.()
+              }}
             />
           </Suspense>
           {printStep === 'print' ? (
@@ -1047,7 +1086,14 @@ export function BookViewer(props: BookViewerProps) {
             </Button>
           ),
           end: phone ? phoneEnd : desktopEnd,
-          after: phone ? counter : versionsMenu,
+          after: phone ? (
+            <>
+              <FollowChip follow={follow} />
+              {counter}
+            </>
+          ) : (
+            versionsMenu
+          ),
           stacked: phone,
         }}
       >

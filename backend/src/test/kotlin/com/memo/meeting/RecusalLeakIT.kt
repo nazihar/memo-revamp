@@ -185,7 +185,8 @@ class RecusalLeakIT : RecusalVotesFixture() {
      * Phase 5 E09 (ROOM): each viewer, recused from the room's canary matter, reads the room with that matter as their
      * recused line (no title), may not sign off on it (403), finds no comment on it, and an officer's tracker leaves it out
      * (an invitee has no tracker, 404); "Remind now" (the recused secretary; the chair 403), the room's agenda, the matter's
-     * paper (404) and their book of the room name no canary either.
+     * paper (404) and their book of the room name no canary either; the register across committees gives an officer only
+     * their own declaration on the matter, and members none (review B1).
      */
     private fun roomProbe(v: Viewer) {
         val person = v.person()
@@ -209,6 +210,15 @@ class RecusalLeakIT : RecusalVotesFixture() {
         assertThat(reminded.response.status).isIn(*remindStatuses)
         val paper = open(person, rooms.row(planted.id), planted.papers[1])
         assertThat(paper).hasStatus(HttpStatus.NOT_FOUND)
+        // Review B1: the register across committees lists the room's declarations to its officers only, and a recused
+        // officer finds only their own on the matter; the members are refused the register.
+        val across = read("/api/v1/declarations?forumId=$brc", person.session)
+        if (v.officer) {
+            val ofRoom = across.json()["items"].list().filter { it["meetingId"].asString() == planted.id.toString() }
+            assertThat(ofRoom.map { it["user"]["id"].asString() }.toSet()).containsExactly(person.id.toString())
+        } else {
+            assertThat(across).hasStatus(HttpStatus.FORBIDDEN)
+        }
         val canaries = canaries(person) + ROOM_CANARIES
         (answers + reminded + paper).forEach { answer ->
             clean(person, answer, statusBelow = 500)

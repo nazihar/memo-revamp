@@ -95,9 +95,12 @@ class BookStreams(
                 "ownerId" to copy.ownerId.toString(),
                 "code" to copy.code,
             )
-        if (attachment == null && fetchesWhole(request)) {
+        val whole = if (attachment == null) wholeFetch(request) else WholeFetch.NO
+        if (whole != WholeFetch.NO) {
             val tenant = TenantContext.current()
-            limiter.consume(RateLimit.BOOK_FETCH_PER_USER, "$tenant:${(ActorContext.current().actor as? Actor.User)?.userId}")
+            if (whole == WholeFetch.LIMITED) {
+                limiter.consume(RateLimit.BOOK_FETCH_PER_USER, "$tenant:${(ActorContext.current().actor as? Actor.User)?.userId}")
+            }
             transactions.inTenant(tenant) { audit.record(COPY_FETCHED, COPY_TYPE, copy.copyId.toString(), after = details) }
         }
         val audit = OpenAudit("book.copy.opened", COPY_TYPE, copy.copyId.toString(), details)
@@ -142,27 +145,47 @@ class BookStreams(
         fun fetchesFromStart(range: String?): Boolean = range == null || range.trim() == "bytes=0-"
 
         /**
-         * A fetch of a whole copy that is not the viewer's own read (E10 C9, L1): from the start ([fetchesFromStart]), and not
-         * a page's own fetch (`Sec-Fetch-Dest: empty` with `Sec-Fetch-Mode` `cors` or `same-origin`). PDF.js does not always
-         * ask for ranges: its first request has none (it reads the headers, then asks for ranges), and a copy under 128 KiB
-         * it reads whole. So the browser opening the address (a navigation, an embed), a download manager, or a script that
-         * sends no such headers counts; a script's own fetch can pass as the viewer, as its ranges always could (deterrence
-         * and audit, threat model E03 I5).
+         * Whether a request's first range starts at byte 0, or it has none: `bytes=0-`, `bytes=0-1048575` (a download
+         * manager's first segment, or curl's `-r 0-…`) and `bytes=0-10,11-` all do; `bytes=-500` (a suffix) does not.
          */
-        fun fetchesWhole(request: HttpServletRequest): Boolean {
-            if (!fetchesFromStart(request.getHeader(HttpHeaders.RANGE))) return false
+        fun startsAtZero(range: String?): Boolean {
+            if (range == null) return true
+            val spec = range.trim()
+            if (!spec.startsWith("bytes=", ignoreCase = true)) return false
+            val first = spec.substring("bytes=".length).substringBefore(',').trim()
+            return first.contains('-') && first.substringBefore('-').trim().toLongOrNull() == 0L
+        }
+
+        /**
+         * How a fetch of a copy counts (E10 C9, L1; the close review's S1 and S2). The viewer's own read never does: a
+         * page's fetch (`Sec-Fetch-Dest: empty` with `Sec-Fetch-Mode` `cors` or `same-origin`), whose ranges and first
+         * request PDF.js chooses (its first request has none; a copy under 128 KiB it reads whole). Any other request whose
+         * first range starts at byte 0 ([startsAtZero]) is a whole fetch: the browser opening the address (a navigation,
+         * an embed), a download manager's first segment, a script. It is audited, and limited ([WholeFetch.LIMITED]) when
+         * the request carries fetch metadata that says it is not the viewer's; a client that sends none at all (an older
+         * browser or WebView, a proxy that strips it) is audited only ([WholeFetch.AUDITED]), so such a reader is never
+         * locked out of the book. A script's own fetch can pass as the viewer, as its ranges always could (deterrence and
+         * audit, threat model E03 I5). Phase 6's mobile app needs its own rule (runbook `board-books.md`).
+         */
+        fun wholeFetch(request: HttpServletRequest): WholeFetch {
+            if (!startsAtZero(request.getHeader(HttpHeaders.RANGE))) return WholeFetch.NO
             val dest = request.getHeader(SEC_FETCH_DEST)
             val mode = request.getHeader(SEC_FETCH_MODE)
+            if (dest == null && mode == null && request.getHeader(SEC_FETCH_SITE) == null) return WholeFetch.AUDITED
             val pageFetch = dest.equals("empty", ignoreCase = true) && PAGE_FETCH_MODES.any { it.equals(mode, ignoreCase = true) }
-            return !pageFetch
+            return if (pageFetch) WholeFetch.NO else WholeFetch.LIMITED
         }
 
         const val COPY_FETCHED = "book.copy.fetched"
         private const val SEC_FETCH_MODE = "Sec-Fetch-Mode"
         private const val SEC_FETCH_DEST = "Sec-Fetch-Dest"
+        private const val SEC_FETCH_SITE = "Sec-Fetch-Site"
         private val PAGE_FETCH_MODES = listOf("cors", "same-origin")
     }
 }
+
+/** How a fetch of a copy counts for L1 ([BookStreams.wholeFetch]): not at all, audited only, or audited and limited. */
+enum class WholeFetch { NO, AUDITED, LIMITED }
 
 /**
  * The officers' board book (design E01 §4): the status and progress of a meeting's books, someone's book now (the preview

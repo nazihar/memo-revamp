@@ -5,6 +5,7 @@ import type {
   AnnotationListResponse,
   AnnotationRecipientsResponse,
   MyMemoPage,
+  MyRoomsResponse,
   MyVotesResponse,
   ApprovalsDashboard,
   BoxPage,
@@ -290,6 +291,8 @@ export const homeReadsHandlers = () => [
   http.get(`${API_ORIGIN}/api/v1/saved-searches`, () => HttpResponse.json<SavedSearchView[]>([])),
   // Votes waiting for you (Phase 5 E05 T9): none, so the card stays away.
   http.get(`${API_ORIGIN}/api/v1/me/votes`, () => HttpResponse.json<MyVotesResponse>({ items: [] })),
+  // To review (Phase 5 E09 T7): no review room, so the card stays away.
+  http.get(`${API_ORIGIN}/api/v1/me/review-rooms`, () => HttpResponse.json<MyRoomsResponse>({ rooms: [] })),
 ]
 
 /**

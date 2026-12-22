@@ -26,6 +26,7 @@ import { CardError } from './HomeSection'
 import { NeedsDecision } from './NeedsDecision'
 import { YourMemos } from './YourMemos'
 import { YourUnit } from './YourUnit'
+import { useRoomsToReview } from '@/features/rooms/to-review'
 import { PageTitle } from '@/components/page/PageHeader'
 
 // The card, its replies and their messages load only for someone with a meeting to show: they are not in Home's script
@@ -37,6 +38,9 @@ const CommitteeWork = lazy(() => import('./CommitteeWork').then((m) => ({ defaul
 
 // And for Votes waiting for you (Phase 5 E05 T9): only while a vote waits for the person.
 const VotesWaiting = lazy(() => import('@/features/voting/VotesWaiting').then((m) => ({ default: m.VotesWaiting })))
+
+// And for To review (Phase 5 E09 T7, board R5): only while a review room waits for the person.
+const ToReview = lazy(() => import('@/features/rooms/ToReview').then((m) => ({ default: m.ToReview })))
 
 /** How often Home asks for the votes waiting when the live channel is down (a hint asks at once). */
 const WAITING_POLL_MS = 60_000
@@ -73,6 +77,7 @@ export function HomePage() {
           <NeedsDecision />
           <Work />
           <Waiting />
+          <Review />
           <Seat />
           <YourUnit compact />
           <YourMemos />
@@ -84,6 +89,7 @@ export function HomePage() {
             <NeedsDecision />
             <Work />
             <Waiting />
+            <Review />
             <Seat />
             <YourMemos />
           </div>
@@ -106,6 +112,17 @@ function Waiting() {
   return (
     <Suspense fallback={null}>
       <VotesWaiting />
+    </Suspense>
+  )
+}
+
+/** "To review" (Phase 5 E09 T7, board R5), under the votes, only while a review room waits: its code loads then. */
+function Review() {
+  const rooms = useRoomsToReview()
+  if (!rooms.data?.rooms.length) return null
+  return (
+    <Suspense fallback={null}>
+      <ToReview />
     </Suspense>
   )
 }

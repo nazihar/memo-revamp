@@ -289,6 +289,12 @@ const kindsWithValues = defineMessages<{
   voteToCast: { committee: string; circulation: string; deadline: string }
   voteReminder: { committee: string; circulation: string; deadline: string }
   circulationWithdrawn: { committee: string; circulation: string }
+  roomOpened: { committee: string; room: string; closes: string }
+  roomExtended: { room: string; closes: string }
+  roomReminder: { room: string; closes: string }
+  roomWithdrawn: { room: string }
+  roomSignedOff: { person: string; item: string; room: string; choice: string }
+  roomClosed: { room: string; approve: string; comment: string; decline: string; pending: string }
   signatureRequested: { committee: string; date: string; document: string; role: string }
   signatureCompleted: { committee: string; date: string; document: string }
 }>({
@@ -636,6 +642,28 @@ const kindsWithValues = defineMessages<{
     id: 'notificationKinds.circulationWithdrawn',
     defaultMessage: 'Circulation {circulation} of {committee} was withdrawn: no vote on it is needed',
   },
+  roomOpened: {
+    id: 'notificationKinds.roomOpened',
+    defaultMessage: '{committee} opened review room {room}. It closes {closes}.',
+  },
+  roomExtended: { id: 'notificationKinds.roomExtended', defaultMessage: '{room} now closes {closes}.' },
+  roomReminder: {
+    id: 'notificationKinds.roomReminder',
+    defaultMessage: 'Reminder: you have a matter to sign off on in {room}, which closes {closes}.',
+  },
+  roomWithdrawn: {
+    id: 'notificationKinds.roomWithdrawn',
+    defaultMessage: 'The secretary withdrew review room {room}.',
+  },
+  roomSignedOff: {
+    id: 'notificationKinds.roomSignedOff',
+    defaultMessage:
+      '{person} signed off on matter {item} of {room}: {choice, select, APPROVE {Approved} COMMENT {Commented} DECLINE {Declined} other {Signed off}}.',
+  },
+  roomClosed: {
+    id: 'notificationKinds.roomClosed',
+    defaultMessage: '{room} closed: {approve} approved, {comment} commented, {decline} declined, {pending} pending.',
+  },
   signatureRequested: {
     id: 'notificationKinds.signatureRequested',
     defaultMessage:
@@ -667,6 +695,27 @@ function circulationValues(params: Record<string, string>): {
   deadline: string
 } {
   return { committee: params.committee ?? '', circulation: params.circulation ?? '', deadline: params.deadline ?? '' }
+}
+
+/**
+ * The values of a review room's kinds (Phase 5 E09, board R5): the committee, the room's number and when it closes,
+ * "Thu 26 Nov, 17:00" on the room's clock (`closes` ends with its zone); never its title, a choice's comment or a reason.
+ */
+function roomValues(
+  intl: IntlShape,
+  params: Record<string, string>,
+): { committee: string; room: string; closes: string } {
+  const zone = (params.closes ?? '').split(' ').at(-1) ?? ''
+  let closes = ''
+  if (params.closesAt) {
+    const options = { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } as const
+    try {
+      closes = intl.formatDate(params.closesAt, zone ? { ...options, timeZone: zone } : options)
+    } catch {
+      closes = intl.formatDate(params.closesAt, options)
+    }
+  }
+  return { committee: params.committee ?? '', room: params.room ?? '', closes }
 }
 
 /** The values of the action kinds: the committee and the reference (never the action's title or text, design E07 §2.3). */
@@ -969,6 +1018,29 @@ export function notificationText(intl: IntlShape, kind: string, params: Record<s
       return intl.formatMessage(kindsWithValues.voteReminder, circulationValues(params))
     case 'CIRCULATION_WITHDRAWN':
       return intl.formatMessage(kindsWithValues.circulationWithdrawn, circulationValues(params))
+    case 'MEETING_ROOM_OPENED':
+      return intl.formatMessage(kindsWithValues.roomOpened, roomValues(intl, params))
+    case 'MEETING_ROOM_EXTENDED':
+      return intl.formatMessage(kindsWithValues.roomExtended, roomValues(intl, params))
+    case 'MEETING_ROOM_REMINDER':
+      return intl.formatMessage(kindsWithValues.roomReminder, roomValues(intl, params))
+    case 'MEETING_ROOM_WITHDRAWN':
+      return intl.formatMessage(kindsWithValues.roomWithdrawn, roomValues(intl, params))
+    case 'MEETING_ROOM_SIGNED_OFF':
+      return intl.formatMessage(kindsWithValues.roomSignedOff, {
+        ...roomValues(intl, params),
+        person: params.person ?? '',
+        item: params.item ?? '',
+        choice: params.choice ?? '',
+      })
+    case 'MEETING_ROOM_CLOSED':
+      return intl.formatMessage(kindsWithValues.roomClosed, {
+        ...roomValues(intl, params),
+        approve: params.approve ?? '0',
+        comment: params.comment ?? '0',
+        decline: params.decline ?? '0',
+        pending: params.pending ?? '0',
+      })
     case 'SIGNATURE_REQUESTED':
       return intl.formatMessage(kindsWithValues.signatureRequested, {
         ...meetingValues(params),

@@ -128,3 +128,19 @@ The lead decided how each finding is handled. Each finding was checked against t
   - **The shared scheduler table.** Test contexts share `system_scheduled_task`, and another context, with its jobs off, could take the run. The prepare task now puts the run back (2 s) on a node whose `jobs` switch is off (`AnnotatedCopyJobs`).
   - **The spool directory.** The director lane traced one failure to the spool's directory under the system temp vanishing mid-run. `BookSpool.open` now makes the directory again when it is missing (test: `BookSpoolTest`). The test JVM's spools now live under `backend/build/tmp/test-spools` (`TestSpools`, `memo.test.spool-root`), not the system temp.
 - **Step-up in the book tests:** the officers' tests sign in per test, within the 5-minute window.
+
+## Tests run (locally)
+- **Backend:**
+  - the book, forum and meeting packages, with the leak, arch, module, contract and upload suites: 650 tests;
+  - five failures on the first run, then fixed and run again:
+    - three tests still expected the old rules (the policy's fail-open default, PaperLeakIT's `NOT_A_READER` share, the RecusalLeakIT chair's book read without a fresh step-up);
+    - one limits test needed its live-annotation count reset;
+    - the module metadata needed regenerating;
+  - the eight affected classes then passed: 46 tests;
+  - ktlint, detekt and spotbugsMain are clean.
+- **Web:**
+  - Vitest over `components/doc-viewer`, `features/meetings/page` and `features/forums`: 14 files, 179 tests;
+  - `tsc -b`, ESLint, Prettier and `pnpm i18n` are clean.
+- **e2e:** the eight book journeys ran on the lane's own stack (backend 8085, preview 4175, database `memo_book`).
+  - 7 passed. `e04-t6-share` failed: it still expected a recused reader to be refused.
+  - After the spec was updated to name that reader and check that they never see the note, it passed.

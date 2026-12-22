@@ -4170,6 +4170,11 @@
             "members": "READ_ONLY",
             "idleMinutes": 15
           },
+          "rooms": {
+            "maxDays": 30,
+            "reminderHours": 24,
+            "stepUpToSignOff": true
+          },
           "createdBy": {
             "id": "01a29ccd-adf3-719d-af21-f254e764e834",
             "name": "Demo Admin"
@@ -4420,6 +4425,11 @@
           "book": {
             "members": "PRINT",
             "idleMinutes": 15
+          },
+          "rooms": {
+            "maxDays": 30,
+            "reminderHours": 24,
+            "stepUpToSignOff": true
           },
           "createdBy": {
             "id": "01a29ccd-adf3-719d-af21-f254e764e834",
@@ -4710,6 +4720,11 @@
         "book": {
           "members": "READ_ONLY",
           "idleMinutes": 15
+        },
+        "rooms": {
+          "maxDays": 30,
+          "reminderHours": 24,
+          "stepUpToSignOff": true
         },
         "createdBy": {
           "id": "01a29ccd-adf3-719d-af21-f254e764e834",

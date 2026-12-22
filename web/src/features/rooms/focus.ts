@@ -26,12 +26,17 @@ export function signOffLineId(itemId: string): string {
  */
 export function focusAfterDialog(ids: string[]): void {
   let waited = 0
-  const timer = window.setInterval(() => {
+  // The global timers, not window's: the wait can outlive its page (a test's document torn down under it).
+  const timer = setInterval(() => {
+    if (typeof document === 'undefined') {
+      clearInterval(timer)
+      return
+    }
     waited += WAIT_EVERY
     const target = ids.map((id) => document.getElementById(id)).find((el) => el !== null)
     if ((!target || closing()) && waited < WAIT_FOR) return
-    window.clearInterval(timer)
-    window.requestAnimationFrame(() => {
+    clearInterval(timer)
+    requestAnimationFrame(() => {
       if (target?.isConnected && focusLost()) target.focus()
     })
   }, WAIT_EVERY)

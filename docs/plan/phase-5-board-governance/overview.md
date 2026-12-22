@@ -2,7 +2,7 @@
 
 > Level-1 plan (see `AGENTS.md §5`). It splits the phase into epics, fixes their order and dependencies, lists the phase-level research and ADRs, and maps the exit criteria to epics. Each epic gets its own detailed plan (`epic-<NN>-<slug>/`: research, ADRs, design, threat model, tasks, test plan) just before it starts.
 >
-> **Status:** approved 2026-12-20, every question answered as recommended (§10). Written 2026-12-20. Work has not started: the owner asked to wait before E01.
+> **Status:** approved 2026-12-20, every question answered as recommended (§10). Written 2026-12-20. Built 2026-12-20 to 2026-12-22 (#404–#412). **Closed 2026-12-23**, M3 declared, after the owner's partial walk on dev (§10, `retrospective.md`).
 >
 > **Where Phase 5 sits:** Phase 4 and the web redesign closed on 2026-12-20. The same day the owner moved Phase 1b to Phase 7, and took the **certificate authority (CA) and the timestamp service (TSA) out of this phase** (§9 A2). Phase 3 E07 (go-live readiness and the M1 pen test) has not started. Phase 5 needs Phase 4's meetings, papers, recusal, decisions and minutes, all of which exist; it needs nothing from 1b.
 
@@ -285,6 +285,7 @@ Amendments expected: ADR-0060 and ADR-0061 (books per revision), ADR-0062 (new s
 
 | Item | By | Date | Notes |
 |---|---|---|---|
+| Phase 5 closed | Product owner (aradnazihar) | 2026-12-23 | The owner checked part of the walk on dev (2026-12-22/23), found it OK and accepted the phase: "I checked a little. Looked ok to me. We'll check overall application later. Not specifically this phase. I'll get back to you if I need any change like before. So you can move to close the phase if only my walk is left." Exit criterion 1 is met for a representative cycle (A1): `board-cycle.spec` passed twice against dev, and the owner accepted on the partial walk. Criterion 2 is met for DSS; the reader check in Acrobat and Edge (C19) and the full walk (`demo.md`) are carried into the owner's later review of the whole application. Criterion 3, the independent review, is carried to the one external pen test (Q2 (b)). **M3 is declared.** A customer's real cycle is carried. |
 | Phase 5 overview | Product owner (aradnazihar) | 2026-12-20 | Approved: "all as recommended. but dont start work yet". E01 starts when the owner says so. |
 
 ### Answers to open questions

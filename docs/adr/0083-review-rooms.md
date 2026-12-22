@@ -1,7 +1,7 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-21
-deciders: Claude (agent) under the delegated gate (Phase 5 Q1); the lead decides `epic-09-review-rooms/log/plan.md`
+deciders: Claude (agent) under the delegated gate (Phase 5 Q1); the lead decided the open questions in `epic-09-review-rooms/log/plan.md`; the owner accepted the rooms boards R1–R6 as recommended (2026-12-22); proposed 2026-12-21, accepted at the Phase 5 close (2026-12-23)
 ---
 
 # 0083 — Review rooms: a meeting of kind REVIEW, invitees, and advisory sign-offs

@@ -761,8 +761,13 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
     media.phone = true
     server.use(...handlers())
     const { container } = renderRoute('/committees?tab=all')
-    const list = await screen.findByRole('list', { name: 'All committees' })
-    const card = (await within(list).findByRole('link', { name: 'Board Risk Committee' })).closest('li') as HTMLElement
+    // The phone card is drawn once the list has settled on the phone layout: wait for its lines, not just the link.
+    const card = await vi.waitFor(() => {
+      const list = screen.getByRole('list', { name: 'All committees' })
+      const li = within(list).getByRole('link', { name: 'Board Risk Committee' }).closest('li')
+      expect(li?.querySelector('[data-phone-line="1"]')).not.toBeNull()
+      return li as HTMLElement
+    })
     const line = (n: number) =>
       Array.from(card.querySelector(`[data-phone-line="${String(n)}"]`)?.children ?? [], (c) => c.textContent)
     expect(line(1)).toEqual(['BRC', 'Board committee'])

@@ -113,6 +113,11 @@ open class IdentityHttpSession(
      */
     val PRINCIPAL_NAME: TableField<IdentityHttpSessionRecord, String?> = createField(DSL.name("principal_name"), SQLDataType.CLOB, this, "")
 
+    /**
+     * The column <code>memo.identity_http_session.retired_ids</code>.
+     */
+    val RETIRED_IDS: TableField<IdentityHttpSessionRecord, Array<String?>?> = createField(DSL.name("retired_ids"), SQLDataType.CLOB.array().nullable(false).defaultValue(DSL.field(DSL.raw("'{}'::text[]"), SQLDataType.CLOB.array())), this, "")
+
     private constructor(alias: Name, aliased: Table<IdentityHttpSessionRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<IdentityHttpSessionRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<IdentityHttpSessionRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)

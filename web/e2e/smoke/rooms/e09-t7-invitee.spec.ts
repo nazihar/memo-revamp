@@ -12,7 +12,8 @@ import { networkSettled } from '../../settled'
  * The secretary sets up and opens a Management Credit Committee review room through the API: one matter with its paper,
  * Demo Head of Credit invited. On Home, "To review" lists it; Review opens it: what a sign-off is, one matter left, Read
  * at the matter. A comment is required to comment; the sign-off goes through the step-up and is recorded. Once the
- * secretary closes the room (API), the invitee's page keeps only their sign-off, the documents gone.
+ * secretary closes the room (API), the invitee's page, left open, follows it without a reload: it keeps only their
+ * sign-off, the title and the documents gone (review S1).
  *
  * axe runs at each board's states.
  */
@@ -112,12 +113,15 @@ test.describe('review rooms: an invitee', () => {
     await press(page.getByRole('button', { name: 'Sign off on matter 1' }))
     const dialog = page.getByRole('dialog', { name: 'Sign off on matter 1' })
     await expect(dialog).toContainText(`${MATTER} · revision 1`)
+    // No choice is made for them (review S4); the step-up's Continue only when the policy asks for it (S3).
+    await expect(dialog.getByRole('radio', { checked: true })).toHaveCount(0)
+    const submit = dialog.getByRole('button', { name: /^(Continue|Sign off)$/ })
     await dialog.getByRole('radio', { name: /^Comment/ }).click()
-    await press(dialog.getByRole('button', { name: 'Continue' }))
+    await press(submit)
     await expect(dialog.getByText('Write a comment.')).toBeVisible()
     await checkPageA11y(page)
     await dialog.getByRole('textbox', { name: /^Comment/ }).fill('Ask for the latest stock report.')
-    await press(dialog.getByRole('button', { name: 'Continue' }))
+    await press(submit)
     const recorded = page.getByText('Your sign-off on matter 1 is recorded.')
     await confirmIfAsked(page, demoSecret('MEMO_DEMO_TOTP_SECRET'), recorded)
     await expect(recorded).toBeVisible()
@@ -134,9 +138,11 @@ test.describe('review rooms: an invitee', () => {
     } finally {
       await closer.context().close()
     }
-    await page.reload()
+    // The page stays open: the live hint (or the summary's poll) brings the close in.
+    await expect(page.getByRole('heading', { level: 1, name: label })).toBeVisible({ timeout: 90_000 })
     await networkSettled(page)
-    await expect(page.getByRole('heading', { level: 1, name: label })).toBeVisible()
+    await expect(page.getByText(title)).toHaveCount(0)
+    expect(await page.title()).not.toContain(title)
     await expect(
       page.getByText(/^This room closed on .*\. Its documents are no longer available to you\.$/),
     ).toBeVisible()

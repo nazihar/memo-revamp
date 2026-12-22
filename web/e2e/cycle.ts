@@ -168,7 +168,7 @@ export async function scheduleNowAndPlace(
   await page.getByRole('link', { name: 'Agenda builder', exact: true }).click()
   const builder = page.url()
 
-  await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
   await expect(rowMenu(page, 'Welcome and apologies')).toBeVisible()
   const place = page
     .getByRole('listitem')

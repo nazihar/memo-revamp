@@ -301,7 +301,8 @@ export function Dialog({
     ) : (
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <DialogPrimitive.Title
-          className={cn('min-w-0 truncate font-semibold', bar.stacked ? 'flex-1 text-sm' : 'text-base')}
+          // On a desktop the title keeps a readable start (7 rem) and ends in an ellipsis; it never shrinks to nothing.
+          className={cn('truncate font-semibold', bar.stacked ? 'min-w-0 flex-1 text-sm' : 'min-w-28 text-base')}
         >
           {title}
         </DialogPrimitive.Title>

@@ -23,6 +23,14 @@ const LEFT_AFTER = 5
  * read-only unless [onChange] is set. The server also refuses minutes longer than the organisation's sign-out after
  * inactivity (`book/idleMinutes`, ABOVE_SESSION_IDLE), shown under the field.
  */
+/**
+ * The radios' own box is 24 px (WCAG 2.5.8, axe `target-size`; Firefox at 390 px found the kit's 16 px box too small
+ * here, Phase 5 nightly 2026-12-22), drawn as the kit's 16 px circle: a transparent 4 px border, the fill clipped to the
+ * padding box, the ring an inset shadow, and -4 px margins so the rows keep their places.
+ */
+const TARGET_24 =
+  'size-6 -m-1 border-4 border-transparent bg-clip-padding shadow-[inset_0_0_0_1px_var(--color-ring)] data-checked:border-transparent data-checked:shadow-none'
+
 export function BookSection({
   book,
   onChange,
@@ -71,7 +79,7 @@ export function BookSection({
           {choices.map((c) => (
             <div key={c.value} className="flex flex-col gap-0.5">
               <Label className="font-normal">
-                <RadioGroupItem value={c.value} aria-describedby={`${id}-${c.value}`} />
+                <RadioGroupItem value={c.value} aria-describedby={`${id}-${c.value}`} className={TARGET_24} />
                 <span>
                   {c.label}
                   {c.usual ? (

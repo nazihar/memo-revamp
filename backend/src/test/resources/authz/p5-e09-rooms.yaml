@@ -34,6 +34,9 @@ endpoints:
     rule: signedIn
     body: { choice: "APPROVE" }
     headers: { Idempotency-Key: "matrix-signoff" }
+    # The recusal suite's planted meeting is not a room: 404 for everyone. On a room, a recused invitee and a recused officer
+    # get 403 NOT_ELIGIBLE (RecusalLeakIT's ROOM probe).
+    recusal: { recused: 404, awaiting: 404, recusedSecretary: 404, recusedChair: 404 }
   # Open rooms where the caller is an invitee: anyone signed in, an empty list for most.
   - endpoint: "GET /api/v1/me/review-rooms"
     rule: signedIn

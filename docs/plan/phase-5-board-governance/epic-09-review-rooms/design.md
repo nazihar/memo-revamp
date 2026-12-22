@@ -119,8 +119,8 @@ Problem Details; 404 for a room the caller does not see; `Cache-Control: no-stor
 | `GET /meetings/{m}/room` | Officers; invitees (open: full; closed, or withdrawn after opening: their own sign-offs and item numbers only) | `{state, label, title, opensAt, closesAt, policy, items[] {itemId, number, title?, access, mayReview, mine?: {choice, comment?, revision, at}}, counts?, mayManage, canSeeSignOffs, mySignOff}`; each item also has `changedInRevision` (as built after T7) | 150 ms |
 | `POST /meetings/{m}/items/{i}/sign-offs` | An eligible invitee | `{choice, comment?}` + step-up → `{signOff}`. 409 `ROOM_NOT_OPEN`, `SIGNOFF_CONFLICT`; 403 `NOT_ELIGIBLE`, `STEP_UP_REQUIRED`; 422 `comment` `REQUIRED`/`LENGTH`. Rate `ROOM_SIGNOFF_PER_USER` 30 a minute | 150 ms |
 | `GET /meetings/{m}/room/sign-offs` | The secretaries and the chair (§3.1), not recused from the matter (rows of matters they are recused from left out) | `{items[] {itemId, number, rows[] {userId, name, state: PENDING \| APPROVE \| COMMENT \| DECLINE \| RECUSED \| REMOVED, comment?, revision?, at?, history[]}}}` | 200 ms (30 invitees × 10 matters) |
-| `GET /me/review-rooms` | Anyone | Open rooms where the caller is an invitee: `{rooms[] {meetingId, label, committee, closesAt, pending}}`, by `closesAt` | 150 ms |
-| `GET /forums/{f}/review-rooms?state=` | Officers: all; invitees: theirs while open | `{rooms[] {meetingId, label, title, state, closesAt, invitees, signedOff}}`, cursor | 150 ms |
+| `GET /me/review-rooms` | Anyone | Open rooms where the caller is an invitee: `{rooms[] {meetingId, label, title, committee, closesAt, timeZone, pending}}`, by `closesAt` | 150 ms |
+| `GET /forums/{f}/review-rooms?state=` | Officers: all; invitees: theirs while open | `{rooms[] {meetingId, label, title, state, closesAt, timeZone, invitees, signedOff}}`, newest 200 (no cursor yet) | 150 ms |
 
 ### 3.1 Authorisation matrix
 | Caller | create, invite, open, extend, close, withdraw, remind | room summary | papers, book, copies, annotations | sign off | tracker |

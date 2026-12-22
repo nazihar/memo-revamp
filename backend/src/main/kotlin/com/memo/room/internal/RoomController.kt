@@ -133,6 +133,8 @@ data class MyRoomResponse(
     val title: String?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val committee: String,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val closesAt: Instant,
+    /** The room's clock. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val timeZone: String,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val pending: Int,
 )
 
@@ -146,6 +148,8 @@ data class ForumRoomResponse(
     val title: String?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val state: RoomState,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val closesAt: Instant,
+    /** The room's clock. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val timeZone: String,
     val invitees: Int?,
     val signedOff: Int?,
 )
@@ -261,7 +265,17 @@ class RoomController(
     fun mine(): ResponseEntity<MyRoomsResponse> =
         ok(
             MyRoomsResponse(
-                read { reads.mine() }.map { MyRoomResponse(it.meetingId, it.label, it.title, it.committee, it.closesAt, it.pending) },
+                read { reads.mine() }.map {
+                    MyRoomResponse(
+                        it.meetingId,
+                        it.label,
+                        it.title,
+                        it.committee,
+                        it.closesAt,
+                        it.timeZone,
+                        it.pending,
+                    )
+                },
             ),
         )
 
@@ -278,7 +292,7 @@ class RoomController(
         ok(
             ForumRoomsResponse(
                 read { reads.ofForum(forumId, state.orEmpty()) }.map {
-                    ForumRoomResponse(it.meetingId, it.label, it.title, it.state, it.closesAt, it.invitees, it.signedOff)
+                    ForumRoomResponse(it.meetingId, it.label, it.title, it.state, it.closesAt, it.timeZone, it.invitees, it.signedOff)
                 },
             ),
         )

@@ -1,7 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
 import {
-  BookOpen,
   Check,
   CircleCheck,
   Clock3,
@@ -18,13 +16,20 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import {
   getAgendaDraftOptions,
+  getAgendaDraftQueryKey,
   getMeetingAgendaOptions,
   getReviewRoomTrackerOptions,
   listClassificationLevelsOptions,
   listForumMembersOptions,
   listRoomInviteesOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
-import { addAgendaItem, addRoomInvitees, removeAgendaItem, removeRoomInvitee } from '@/api/generated/sdk.gen'
+import {
+  addAgendaItem,
+  addRoomInvitees,
+  removeAgendaItem,
+  removeRoomInvitee,
+  startAgenda,
+} from '@/api/generated/sdk.gen'
 import type {
   MeetingResponse,
   MemberResponse,
@@ -62,20 +67,23 @@ import { newIdempotencyKey } from '@/lib/idempotency'
 import { useLiveInterval } from '@/lib/live/live'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
-import { changedItems, refreshRooms, ROOM_POLL_MS, roomRefusal } from './data'
+import { changedItems, lastChange, refreshRooms, ROOM_POLL_MS, roomRefusal, signedBefore, zoned } from './data'
+import { focusAfterDialog } from './focus'
+import { InviteeRoom, MySignOffs } from './InviteeRoom'
 import { rm, rmv } from './messages'
+import { ForReview, MatterTitle, PaperList } from './parts'
 import {
+  closingCheck,
   daysBetween,
+  isToday,
   longWhen,
-  roomState,
   stamp,
   TRACKER_TONE,
   TRACKER_WORDS,
-  type RoomState,
   type TrackerState,
 } from './words'
 
-type Part = 'matters' | 'invitees' | 'tracker'
+type Part = 'mine' | 'matters' | 'invitees' | 'tracker'
 const MAX_MATTERS = 20
 const MAX_TITLE = 200
 
@@ -89,12 +97,25 @@ function numberOf(item: Pick<Item, 'number'>, index: number): string {
  * while open, the reminders; once ended, how. Then Matters, Invitees and (once opened) Sign-offs, the tracker the page
  * opens on once there are sign-offs to follow. Its secretaries change the matters and invitees while it is a draft or
  * open; the chair reads.
+ *
+ * The tracker, its counts, comments and reminders only for those the server lets read them (`canSeeSignOffs`: a
+ * seated secretary or the chair, never `forums.manage` alone, review B1); such a holder keeps the set-up and the
+ * lifecycle. An officer who is invited too (`mySignOff`) has "Your sign-offs", the invitee's part, first while there is
+ * something left for them (review B2).
  */
 export function OfficerRoom({ meeting: m, summary: s }: { meeting: MeetingResponse; summary: RoomSummaryResponse }) {
   const intl = useIntl()
   const phone = usePhone()
-  const state = roomState(m.status)
-  const [part, setPart] = useState<Part>(state === 'DRAFT' ? 'matters' : 'tracker')
+  const state = s.state
+  const sees = s.canSeeSignOffs && state !== 'DRAFT'
+  const mine = state === 'OPEN' ? s.mySignOff : state !== 'DRAFT' && s.items.some((i) => i.mine)
+  const [part, setPart] = useState<Part>(() =>
+    state === 'OPEN' && s.mySignOff && s.items.some((i) => i.mayReview && !i.mine)
+      ? 'mine'
+      : sees
+        ? 'tracker'
+        : 'matters',
+  )
   const draft = useQuery(getAgendaDraftOptions({ path: { meetingId: m.id } }))
   const invitees = useQuery(listRoomInviteesOptions({ path: { meetingId: m.id } }))
   const members = useQuery(listForumMembersOptions({ path: { forumId: m.forumId } }))
@@ -110,21 +131,24 @@ export function OfficerRoom({ meeting: m, summary: s }: { meeting: MeetingRespon
   const current = invitees.data.invitees.filter((i) => !i.removedAt)
   const matters = draft.data.sections.flatMap((x) => x.items)
   const canEdit = s.mayManage && (state === 'DRAFT' || state === 'OPEN')
-  const shownPart = state === 'DRAFT' && part === 'tracker' ? 'matters' : part
+  const shownPart = (part === 'tracker' && !sees) || (part === 'mine' && !mine) ? (sees ? 'tracker' : 'matters') : part
+  const zone = s.timeZone
   return (
     <RoomAgenda meeting={m} draft={draft.data} people={current}>
       <div className="flex flex-col gap-3.5">
         {state === 'DRAFT' ? <BeforeItOpens summary={s} matters={matters} invitees={current} /> : null}
-        {state === 'OPEN' ? <Reminders summary={s} /> : null}
+        {state === 'OPEN' && sees ? <Reminders summary={s} /> : null}
         {state === 'CLOSED' ? (
           <Callout tone="ok" icon={CircleCheck} role="status">
             <span className="flex flex-col gap-0.5">
               <strong className="font-semibold">
-                {intl.formatMessage(rmv.closedOn, { when: longWhen(intl, s.endedAt ?? s.closesAt, s.timeZone) })}
+                {intl.formatMessage(rmv.closedOn, {
+                  when: zoned(intl, longWhen(intl, s.endedAt ?? s.closesAt, zone), zone),
+                })}
               </strong>
               <span className="flex flex-wrap gap-x-1 text-text-2">
                 <span>{intl.formatMessage(rm.closedLead)}</span>
-                {s.counts ? <span>{intl.formatMessage(rmv.closedTotals, { ...s.counts })}</span> : null}
+                {sees && s.counts ? <span>{intl.formatMessage(rmv.closedTotals, { ...s.counts })}</span> : null}
               </span>
             </span>
           </Callout>
@@ -134,16 +158,7 @@ export function OfficerRoom({ meeting: m, summary: s }: { meeting: MeetingRespon
             <span className="flex flex-col gap-0.5">
               <strong className="font-semibold">
                 {intl.formatMessage(rmv.withdrawnOn, {
-                  when: s.endedAt
-                    ? intl.formatDate(s.endedAt, {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        timeZone: s.timeZone,
-                      })
-                    : '',
+                  when: s.endedAt ? zoned(intl, longWhen(intl, s.endedAt, zone), zone) : '',
                   reason: m.statusReason ?? '',
                 })}
               </strong>
@@ -162,17 +177,23 @@ export function OfficerRoom({ meeting: m, summary: s }: { meeting: MeetingRespon
             activateOnFocus={false}
             aria-label={intl.formatMessage(rm.parts)}
           >
+            {mine ? <TabsTrigger value="mine">{intl.formatMessage(rm.yourSignOffs)}</TabsTrigger> : null}
             <TabsTrigger value="matters">{intl.formatMessage(rmv.mattersTab, { count: matters.length })}</TabsTrigger>
             <TabsTrigger value="invitees">{intl.formatMessage(rmv.inviteesTab, { count: current.length })}</TabsTrigger>
-            {state === 'DRAFT' ? null : <TabsTrigger value="tracker">{intl.formatMessage(rm.signOffsTab)}</TabsTrigger>}
+            {sees ? <TabsTrigger value="tracker">{intl.formatMessage(rm.signOffsTab)}</TabsTrigger> : null}
           </TabsList>
+          {mine ? (
+            <TabsContent value="mine" className="pt-1">
+              {state === 'OPEN' ? <InviteeRoom meeting={m} summary={s} embedded /> : <MySignOffs summary={s} />}
+            </TabsContent>
+          ) : null}
           <TabsContent value="matters" className="pt-1">
-            <MattersPanel meeting={m} state={state} canEdit={canEdit} />
+            <MattersPanel meeting={m} summary={s} canEdit={canEdit} />
           </TabsContent>
           <TabsContent value="invitees" className="pt-1">
             <InviteesPanel meeting={m} invitees={current} members={members.data} canEdit={canEdit} />
           </TabsContent>
-          {state === 'DRAFT' ? null : (
+          {!sees ? null : (
             <TabsContent value="tracker" className="pt-1">
               <TrackerPanel meeting={m} summary={s} members={members.data} />
             </TabsContent>
@@ -270,11 +291,12 @@ function Line({
   )
 }
 
-const PANEL = 'flex flex-col gap-2 rounded-[10px] border bg-card p-4 text-card-foreground'
+const PANEL = 'flex flex-col gap-2 rounded-lg border bg-card p-4 text-card-foreground'
 
 /**
  * "Before it opens" (board R2): its matters (each with a paper), its invitees (how many on the committee, the others by
- * name), when it would close against the type's longest, and that no chair's agreement is needed.
+ * name), when it would close against the type's longest (a warning when that time has passed or is beyond it, review
+ * S12: Open the room asks for a new one), and that no chair's agreement is needed.
  */
 function BeforeItOpens({
   summary: s,
@@ -289,6 +311,9 @@ function BeforeItOpens({
   const bare = matters.findIndex((i) => !i.papers.length)
   const others = invitees.filter((i) => !i.member).map((i) => i.name)
   const onCommittee = invitees.length - others.length
+  const when = zoned(intl, longWhen(intl, s.closesAt, s.timeZone), s.timeZone)
+  const days = daysBetween(new Date().toISOString(), s.closesAt)
+  const closing = closingCheck(s)
   return (
     <section aria-labelledby="room-before" className={PANEL}>
       <h2 id="room-before" className="text-base font-semibold">
@@ -321,23 +346,29 @@ function BeforeItOpens({
         ) : (
           <Line>{intl.formatMessage(rmv.inviteesOnlyMembers, { count: invitees.length })}</Line>
         )}
-        <Line icon={Clock3} tone="info">
-          {intl.formatMessage(rmv.closesOk, {
-            when: intl.formatMessage(rmv.cityTime, {
-              when: longWhen(intl, s.closesAt, s.timeZone),
-              city: cityOf(s.timeZone),
-            }),
-            days: daysBetween(new Date().toISOString(), s.closesAt),
-            max: s.policy.maxDays,
-          })}
-        </Line>
+        {closing === 'passed' ? (
+          <Line icon={TriangleAlert} tone="warn">
+            {intl.formatMessage(rmv.closesPassed, { when })}
+          </Line>
+        ) : closing === 'tooLong' ? (
+          <Line icon={TriangleAlert} tone="warn">
+            {intl.formatMessage(rmv.closesTooLong, { when, days, max: s.policy.maxDays })}
+          </Line>
+        ) : (
+          <Line icon={Clock3} tone="info">
+            {intl.formatMessage(rmv.closesOk, { when, days, max: s.policy.maxDays })}
+          </Line>
+        )}
       </ul>
       <p className="text-meta text-muted-foreground">{intl.formatMessage(rm.noChair)}</p>
     </section>
   )
 }
 
-/** "Reminders" (board R4): the automatic one and the hourly limit, and the last "Remind those pending". */
+/**
+ * "Reminders" (board R4): the automatic one and the hourly limit, and the last "Remind those pending", on the room's
+ * clock with its city and, when it was not today, its day (review S6, S14).
+ */
 function Reminders({ summary: s }: { summary: RoomSummaryResponse }) {
   const intl = useIntl()
   const hours = s.policy.reminderHours
@@ -356,7 +387,13 @@ function Reminders({ summary: s }: { summary: RoomSummaryResponse }) {
           <Line>
             {intl.formatMessage(rmv.reminded, {
               count: s.reminded.reminded,
-              time: intl.formatTime(s.reminded.at, { hour: '2-digit', minute: '2-digit', timeZone: s.timeZone }),
+              time: zoned(
+                intl,
+                isToday(s.reminded.at, s.timeZone)
+                  ? intl.formatTime(s.reminded.at, { hour: '2-digit', minute: '2-digit', timeZone: s.timeZone })
+                  : stamp(intl, s.reminded.at, s.timeZone),
+                s.timeZone,
+              ),
             })}
           </Line>
         </ul>
@@ -367,109 +404,45 @@ function Reminders({ summary: s }: { summary: RoomSummaryResponse }) {
   )
 }
 
-/** A matter's papers (board R2): each with its pages and, once the room is published, Read in the viewer. */
-export function PaperList({
-  meetingId,
-  itemId,
-  papers,
-  read,
-}: {
-  meetingId: string
-  itemId: string
-  papers: { id: string; title: string; pages?: number | null }[]
-  read: boolean
-}) {
-  const intl = useIntl()
-  if (!papers.length) return <p className="text-sm text-muted-foreground">{intl.formatMessage(rm.noPaper)}</p>
-  return (
-    <ul
-      aria-label={intl.formatMessage(rm.papers)}
-      className="flex flex-col divide-y divide-hover rounded-lg border bg-background"
-    >
-      {papers.map((p) => (
-        <li key={p.id} className="flex flex-wrap items-center gap-x-2.5 gap-y-2 px-3 py-2">
-          <FileText aria-hidden="true" className="size-4 shrink-0 text-text-2" />
-          <span className="min-w-0 flex-1 text-sm" dir="auto">
-            {p.title}
-          </span>
-          {p.pages ? (
-            <span className="text-xs text-muted-foreground">{intl.formatMessage(rmv.pages, { count: p.pages })}</span>
-          ) : null}
-          {read ? (
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label={intl.formatMessage(rmv.readPaper, { title: p.title })}
-              render={<Link to="/meetings/$meetingId" params={{ meetingId }} search={{ copy: 'mine', item: itemId }} />}
-            >
-              <BookOpen aria-hidden="true" />
-              {intl.formatMessage(rm.read)}
-            </Button>
-          ) : null}
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-/** A matter's heading: its number, muted, and its title. */
-export function MatterTitle({ id, number, title }: { id?: string; number: string; title: string }) {
-  return (
-    <h3 id={id} className="text-[15px] leading-[22px] font-semibold">
-      <span className="inline-block min-w-5 font-medium text-muted-foreground">{number}</span>
-      <span dir="auto">{title}</span>
-    </h3>
-  )
-}
-
-/** The card the matters sit in: "For review", how many, and the list. */
-export function ForReview({ meta, children }: { meta: string; children: ReactNode }) {
-  const intl = useIntl()
-  return (
-    <section
-      aria-labelledby="room-for-review"
-      className="flex flex-col rounded-[10px] border bg-card text-card-foreground"
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3">
-        <h2 id="room-for-review" className="text-base font-semibold">
-          {intl.formatMessage(rm.forReview)}
-        </h2>
-        <span className="text-meta text-muted-foreground">{meta}</span>
-      </div>
-      {children}
-    </section>
-  )
-}
-
 /**
  * Matters (board R2): the room's one section, For review, each matter with its papers and (for its secretaries while a
  * draft or open) ⋯ Edit and Remove; Add a matter, Upload a paper and From the tray under it. Changes made while open
- * are with the invitees once published: "Publish the changes".
+ * are with the invitees once published: "Publish the changes". A draft whose section was never started (its start
+ * failed after the create) offers Start the matters (review S9).
  */
 function MattersPanel({
   meeting: m,
-  state,
+  summary: s,
   canEdit,
 }: {
   meeting: MeetingResponse
-  state: RoomState
+  summary: RoomSummaryResponse
   canEdit: boolean
 }) {
   const intl = useIntl()
   const phone = usePhone()
+  const queryClient = useQueryClient()
   const { draft, openSheet, editable, canAdd } = useAgenda()
   const placing = usePlacing()
+  const state = s.state
   const published = useQuery({
     ...getMeetingAgendaOptions({ path: { meetingId: m.id } }),
     enabled: state !== 'DRAFT',
   })
   const changed = changedItems(published.data)
+  const changedIn = (itemId: string) =>
+    lastChange(s.items.find((i) => i.itemId === itemId) ?? { itemId }, changed, published.data?.latestRevision)
   const section = draft.sections[0]
   const items = section?.items ?? []
   const [dialog, setDialog] = useState<'add' | 'upload' | 'tray' | 'publish' | { remove: Item }>()
   const adds = canEdit && canAdd && Boolean(section)
   const close = () => {
     setDialog(undefined)
+  }
+  const closePublish = () => {
+    setDialog(undefined)
+    // What the invitees read changed: the room's summary and tracker are read again now, not at the next poll (N14).
+    void refreshRooms(queryClient, { meetingId: m.id, forumId: m.forumId })
   }
   const meta =
     state === 'DRAFT' || !draft.currentRevision
@@ -521,9 +494,9 @@ function MattersPanel({
                       </ResponsiveMenu>
                     ) : null}
                   </div>
-                  {state !== 'DRAFT' && changed.has(item.id) && published.data ? (
+                  {state !== 'DRAFT' && (changedIn(item.id) ?? 0) >= 2 ? (
                     <p className="text-meta text-muted-foreground">
-                      {intl.formatMessage(rmv.changedIn, { revision: published.data.latestRevision })}
+                      {intl.formatMessage(rmv.changedIn, { revision: changedIn(item.id) ?? 0 })}
                     </p>
                   ) : null}
                   <PaperList meetingId={m.id} itemId={item.id} papers={item.papers} read={state === 'OPEN'} />
@@ -536,6 +509,7 @@ function MattersPanel({
         )}
       </ForReview>
       <FormRefusal sentences={placing.refusal ? [placing.refusal] : []} />
+      {canEdit && draft.canEdit && !section ? <StartMatters meetingId={m.id} /> : null}
       {adds ? (
         <div className={cn('flex gap-2', phone ? 'flex-col' : 'flex-wrap')}>
           {items.length < MAX_MATTERS ? (
@@ -591,9 +565,50 @@ function MattersPanel({
       ) : null}
       {dialog === 'tray' ? <TrayDialog ask={placing.ask} onClose={close} /> : null}
       {placing.dialog}
-      {dialog === 'publish' ? <PublishDialog onClose={close} /> : null}
+      {dialog === 'publish' ? <PublishDialog onClose={closePublish} /> : null}
       {typeof dialog === 'object' ? <RemoveMatterDialog item={dialog.remove} onClose={close} /> : null}
     </div>
+  )
+}
+
+/**
+ * "Start the matters": the room's one section, For review, from the template, for a draft whose start failed after
+ * the create (review S9). Refused in words; the draft is read again either way.
+ */
+function StartMatters({ meetingId }: { meetingId: string }) {
+  const intl = useIntl()
+  const queryClient = useQueryClient()
+  const [busy, setBusy] = useState(false)
+  const [refused, setRefused] = useState<string>()
+  const start = async () => {
+    setBusy(true)
+    setRefused(undefined)
+    try {
+      const { data } = await startAgenda({
+        path: { meetingId },
+        headers: { 'Idempotency-Key': newIdempotencyKey() },
+        body: { from: 'TEMPLATE' },
+        throwOnError: true,
+      })
+      queryClient.setQueryData(getAgendaDraftQueryKey({ path: { meetingId } }), data)
+      focusAfterDialog(['room-for-review'])
+    } catch (problem) {
+      await queryClient.invalidateQueries({ queryKey: getAgendaDraftQueryKey({ path: { meetingId } }) })
+      setRefused(roomRefusal(intl, problem))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Callout tone="warn" icon={TriangleAlert} role="status">
+      <span className="flex flex-col items-start gap-2">
+        <span>{intl.formatMessage(rm.notStarted)}</span>
+        <Button size="sm" disabled={busy} onClick={() => void start()}>
+          {intl.formatMessage(rm.startMatters)}
+        </Button>
+        {refused ? <span className="text-status-danger-fg">{refused}</span> : null}
+      </span>
+    </Callout>
   )
 }
 
@@ -719,6 +734,8 @@ function RemoveMatterDialog({ item, onClose }: { item: Item; onClose: () => void
         if (out.draft) {
           announce(intl.formatMessage(rmv.matterRemoved, { title: item.title }))
           onClose()
+          // The row and its ⋯ are gone: focus goes to the matters' heading (review S13).
+          focusAfterDialog(['room-for-review'])
           return undefined
         }
         return out.refusal
@@ -811,10 +828,11 @@ function InviteesPanel({
     <div className="flex flex-col gap-2.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          {intl.formatMessage(rmv.inviteesCount, { count: invitees.length })} {intl.formatMessage(rm.inviteesLead)}
+          {intl.formatMessage(rmv.inviteesLine, { count: invitees.length })}
         </p>
         {canEdit ? (
           <Button
+            id="room-invite"
             onClick={() => {
               setInviting(true)
             }}
@@ -880,9 +898,11 @@ function RemoveInviteeDialog({
       onSubmit={async (): Promise<Refusal | undefined> => {
         try {
           await removeRoomInvitee({ path: { meetingId: m.id, userId: invitee.userId }, throwOnError: true })
-          await refreshRooms(queryClient)
+          await refreshRooms(queryClient, { meetingId: m.id, forumId: m.forumId })
           toast.show(intl.formatMessage(rmv.personRemoved, { name: invitee.name }), 'success')
           onClose()
+          // Their row and its ⋯ are gone: focus goes to Invite people (review S13).
+          focusAfterDialog(['room-invite'])
           return undefined
         } catch (problem) {
           return roomRefusal(intl, problem)
@@ -938,7 +958,7 @@ function InviteDialog({
         ])
         try {
           await addRoomInvitees({ path: { meetingId: m.id }, body: { userIds: ids }, throwOnError: true })
-          await refreshRooms(queryClient)
+          await refreshRooms(queryClient, { meetingId: m.id, forumId: m.forumId })
           toast.show(intl.formatMessage(rm.invited), 'success')
           onClose()
           return undefined
@@ -1043,12 +1063,14 @@ function ChosenPeople({
   )
 }
 
-/** The words and tone of one invitee's sign-off on one matter. */
-function StateCell({ row, zone, latest }: { row: TrackerRowResponse; zone: string; latest: number | undefined }) {
+/**
+ * The words and tone of one invitee's sign-off on one matter; "the documents changed since" when it came before that
+ * matter's own last change ([changedIn], review S5), not any change of the room.
+ */
+function StateCell({ row, zone, changedIn }: { row: TrackerRowResponse; zone: string; changedIn: number | undefined }) {
   const intl = useIntl()
   const state = row.state
-  const stale =
-    row.revision != null && latest != null && row.revision < latest && ['APPROVE', 'COMMENT', 'DECLINE'].includes(state)
+  const stale = signedBefore(row.revision, changedIn) && ['APPROVE', 'COMMENT', 'DECLINE'].includes(state)
   return (
     <span className="flex flex-col items-start gap-0.5">
       <Badge
@@ -1106,11 +1128,17 @@ function TrackerPanel({
       />
     )
   }
-  const latest = published.data?.latestRevision
+  const changed = changedItems(published.data)
+  const changedIn = (itemId: string) =>
+    lastChange(s.items.find((i) => i.itemId === itemId) ?? { itemId }, changed, published.data?.latestRevision)
   const matters = tracker.data.items
   const titleOf = (itemId: string) => s.items.find((i) => i.itemId === itemId)?.title ?? ''
   const numberFor = (mt: TrackerMatterResponse, i: number) => mt.number ?? String(i + 1)
-  const recused = s.items.filter((i) => i.access === 'RECUSED').map((i, n) => i.number ?? String(n + 1))
+  // Numbered by their place among the room's matters, not among the recused ones (review N2).
+  const recused = s.items
+    .map((item, n) => ({ item, number: item.number ?? String(n + 1) }))
+    .filter(({ item }) => item.access === 'RECUSED')
+    .map(({ number }) => number)
   const people = new Map<string, InviteeLine>()
   for (const mt of matters) {
     for (const row of mt.rows) {
@@ -1142,7 +1170,7 @@ function TrackerPanel({
       header: intl.formatMessage(rmv.matterHead, { number: numberFor(mt, i), title: titleOf(mt.itemId) }),
       cell: ({ row }) => {
         const cell = row.original.cells.get(mt.itemId)
-        return cell ? <StateCell row={cell} zone={s.timeZone} latest={latest} /> : '—'
+        return cell ? <StateCell row={cell} zone={s.timeZone} changedIn={changedIn(mt.itemId)} /> : '—'
       },
     })),
   ]
@@ -1174,7 +1202,7 @@ function TrackerPanel({
         phone ? (
           <ul
             aria-label={intl.formatMessage(rm.trackerPhone)}
-            className="flex flex-col divide-y rounded-[10px] border bg-card"
+            className="flex flex-col divide-y rounded-lg border bg-card"
           >
             {lines.map((line) => (
               <li key={line.userId} className="flex flex-col gap-1 px-4 py-3">
@@ -1185,10 +1213,10 @@ function TrackerPanel({
                     const cell = line.cells.get(mt.itemId)
                     return cell ? (
                       <span key={mt.itemId} className="flex flex-wrap items-start gap-x-2.5 gap-y-1.5">
-                        <span className="w-[70px] text-meta text-muted-foreground">
+                        <span className="w-18 text-meta text-muted-foreground">
                           {intl.formatMessage(rmv.matterN, { number: numberFor(mt, i) })}
                         </span>
-                        <StateCell row={cell} zone={s.timeZone} latest={latest} />
+                        <StateCell row={cell} zone={s.timeZone} changedIn={changedIn(mt.itemId)} />
                       </span>
                     ) : null
                   })}
@@ -1209,6 +1237,7 @@ function TrackerPanel({
         <p className="text-sm text-muted-foreground">{intl.formatMessage(rm.noMattersTracked)}</p>
       )}
       <p className="text-meta text-muted-foreground">{intl.formatMessage(open ? rm.live : rm.final)}</p>
+      <p className="text-meta text-muted-foreground">{intl.formatMessage(rmv.timesIn, { city: cityOf(s.timeZone) })}</p>
       {matters.map((mt, i) => (
         <History key={mt.itemId} number={numberFor(mt, i)} matter={mt} zone={s.timeZone} />
       ))}
@@ -1228,7 +1257,7 @@ function History({ number, matter, zone }: { number: string; matter: TrackerMatt
     ])
     .sort((a, b) => b.at.localeCompare(a.at))
   return (
-    <details className="group rounded-[10px] border bg-card px-4 py-2.5 text-card-foreground">
+    <details className="group rounded-lg border bg-card px-4 py-2.5 text-card-foreground">
       <summary className="cursor-pointer text-sm font-medium touch:min-h-11 touch:content-center">
         {intl.formatMessage(rmv.history, { number })}
       </summary>

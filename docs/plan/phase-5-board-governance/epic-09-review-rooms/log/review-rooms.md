@@ -97,6 +97,14 @@ The screens branch added `forumId`, `committee`, `timeZone`, `endedAt` and `remi
   - The mail log names the seven `ROOM_*` mails, and the four voting mails that also showed their raw key (`BALLOT_RECORDED_FOR_YOU`, `VOTE_TO_CAST`, `VOTE_REMINDER`, `CIRCULATION_WITHDRAWN`), in English and Arabic.
   - The room header's separator now ends each part but the last, so a wrapped line never starts with "·".
 
+## Second merge of the screens (phase5/rooms-web at e813ed80)
+The screens builder had fixed the web side of the screens review against a hand-edited contract. That contract had the three summary fields above, plus `timeZone` on my rooms and on the committee's rooms (web review S14). The merge conflicted only in a test fixture.
+- The backend now returns `MyRoomResponse.timeZone` and `ForumRoomResponse.timeZone`, and the contract and client are regenerated from the backend.
+- One difference from the hand-edited contract: `TrackerMatterResponse` also has `changedInRevision`.
+- Web review N3 (backend): a closed room's own sign-offs are listed in the agenda's order, not in the order they were given.
+- Web review N4 (backend), left as is: `endedAt` of a withdrawn room is the meeting row's `updated_at`. The meeting has no withdrawal time of its own. The lifecycle refuses every action on a CANCELLED meeting, so in practice the row does not change after the withdrawal. Recording the time in a column would need a migration for no change in behaviour.
+- `RoomSummaryFlagsIT` covers both: the lists' `timeZone`, and a closed room's sign-offs in agenda order after they were given in reverse.
+
 ## Tests
 | Test | What | Result |
 |---|---|---|
@@ -113,3 +121,5 @@ The screens branch added `forumId`, `committee`, `timeZone`, `endedAt` and `remi
 | detekt, ktlint | backend | pass |
 | After the merge: `com.memo.room.*`, `PaperLeakIT`, `RecusalLeakIT`, `OpenApiContractTest`, `AuthorizationMatrixTest`, `EndpointCoverageTest`, `ArchitectureRulesTest`, `ModularityTest`, `MailTemplatesTest` | | pass |
 | Web: vitest for `features/rooms`, `forum-types`, `home`, `director` and `notifications`, plus `src/i18n`; `pnpm typecheck`, `pnpm lint`, `pnpm i18n` | 154 + 7 tests | pass |
+| After the second merge: `com.memo.room.*` (with `RoomSummaryFlagsIT`), `OpenApiContractTest` | | pass |
+| After the second merge, web: vitest for `features/rooms`, `forum-types`, `home`, `director`, `notifications`, `src/i18n`, `lib/live` and `components/ui`; `pnpm typecheck`, `pnpm lint`, `pnpm i18n` | 26 files, 358 tests | pass |

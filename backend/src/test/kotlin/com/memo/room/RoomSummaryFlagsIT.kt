@@ -12,6 +12,7 @@ import java.util.UUID
  * - `mySignOff`: the caller is an invitee with their own sign-off part, an invited officer included;
  * - each matter's `changedInRevision`: the revision in which its papers last changed, so "the documents changed since"
  *   flags only the sign-offs given on other papers of that matter.
+ * Also the lists' `timeZone` (web review S14) and a closed room's own sign-offs in the agenda's order (web review N3).
  */
 class RoomSummaryFlagsIT : RoomFixture() {
     @Test
@@ -33,6 +34,9 @@ class RoomSummaryFlagsIT : RoomFixture() {
         val invitees = read("/api/v1/meetings/${room.id}/room", d1.session).json()
         assertThat(invitees["canSeeSignOffs"].asBoolean()).isFalse()
         assertThat(invitees["mySignOff"].asBoolean()).isTrue()
+        // The lists carry the room's clock (web review S14).
+        assertThat(read("/api/v1/me/review-rooms", d1.session).json()["rooms"][0]["timeZone"].asString()).isEqualTo(DHAKA)
+        assertThat(read("/api/v1/forums/$brc/review-rooms", secretary.session).json()["rooms"][0]["timeZone"].asString()).isEqualTo(DHAKA)
 
         // Closed: the chair keeps their own sign-off part; an invitee who gave none has nothing to show.
         assertThat(roomAction("close-room", row(room.id))).hasStatusOk()
@@ -53,7 +57,8 @@ class RoomSummaryFlagsIT : RoomFixture() {
                 "/api/v1/meetings/${room.id}/room",
                 d1.session,
             ).json()["items"].list().map { it["itemId"].asString() }
-        listOf(credit, liquidity).forEach { assertThat(signOff(d1, room, UUID.fromString(it))).hasStatus(HttpStatus.CREATED) }
+        // Liquidity first: the closed summary still lists them in the agenda's order (web review N3).
+        listOf(liquidity, credit).forEach { assertThat(signOff(d1, room, UUID.fromString(it))).hasStatus(HttpStatus.CREATED) }
 
         fun changed(person: Person): Map<String, Int> =
             read("/api/v1/meetings/${room.id}/room", person.session).json()["items"].list().associate {
@@ -75,5 +80,10 @@ class RoomSummaryFlagsIT : RoomFixture() {
                     it["mine"]["revision"].asInt()
             }
         assertThat(mine).containsExactlyInAnyOrderEntriesOf(mapOf(credit to 1, liquidity to 1))
+
+        assertThat(roomAction("close-room", row(room.id))).hasStatusOk()
+        val closed = read("/api/v1/meetings/${room.id}/room", d1.session).json()
+        assertThat(closed["items"].list().map { it["itemId"].asString() }).containsExactly(credit, liquidity)
+        assertThat(closed["items"].list().map { it["changedInRevision"].asInt() }).containsExactly(2, 1)
     }
 }

@@ -85214,6 +85214,18 @@
       "value": "Closes onSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "rooms.closingNow": [
+    {
+      "type": 0,
+      "value": "nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.closingPassed": [
+    {
+      "type": 0,
+      "value": "Its closing time has passedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "rooms.col.actions": [
     {
       "type": 0,
@@ -85304,6 +85316,12 @@
       "value": "Invited people read the papers and sign off on each matter by a deadline. It starts as a draft only the officers see.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "rooms.create.notStarted": [
+    {
+      "type": 0,
+      "value": "Draft created, but its matters could not be started. Start them on its page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "rooms.create.submit": [
     {
       "type": 0,
@@ -85326,6 +85344,24 @@
     {
       "type": 0,
       "value": "Give it a title.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.create.zone": [
+    {
+      "type": 0,
+      "value": "Your organisation’s time. The committee type sets the longest a room stays open. You can change it when you open the room.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.dialog.changeUntil": [
+    {
+      "type": 0,
+      "value": "You can change your sign-off until the room closes; each one is kept.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.dialog.chooseOne": [
+    {
+      "type": 0,
+      "value": "Choose Approve, Comment or Decline.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "rooms.dialog.comment": [
@@ -85556,6 +85592,12 @@
       "value": "Restricted matterSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "rooms.invitee.titleOnly": [
+    {
+      "type": 0,
+      "value": "Only this matter’s title is shown to you, so you do not sign off on it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "rooms.invitee.withdrawnStays": [
     {
       "type": 0,
@@ -85566,12 +85608,6 @@
     {
       "type": 0,
       "value": "Your sign-offsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "rooms.invitees.lead": [
-    {
-      "type": 0,
-      "value": "Each sees the room while it is open and signs off on each matter they may see.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "rooms.invitees.none": [
@@ -85634,6 +85670,12 @@
       "value": "One section, For review: no members-only items, standing items or breaks. At most 20 matters. A submission placed here goes back to the tray if the room is withdrawn or closes.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "rooms.matters.notStarted": [
+    {
+      "type": 0,
+      "value": "The matters of this draft were not started. Start them to add matters and papers.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "rooms.matters.openNote": [
     {
       "type": 0,
@@ -85644,6 +85686,12 @@
     {
       "type": 0,
       "value": "Publish the changesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.matters.start": [
+    {
+      "type": 0,
+      "value": "Start the mattersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "rooms.matters.unpublished": [
@@ -85800,6 +85848,12 @@
     {
       "type": 0,
       "value": "The room has closed. Your sign-off was not recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.remind.loading": [
+    {
+      "type": 0,
+      "value": "Finding who has a matter pending…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "rooms.remind.nobody": [
@@ -86263,23 +86317,6 @@
       "value": "when"
     },
     {
-      "type": 5,
-      "value": "by",
-      "options": {
-        "DEADLINE": {
-          "value": [
-            {
-              "type": 0,
-              "value": ", at the deadline"
-            }
-          ]
-        },
-        "other": {
-          "value": []
-        }
-      }
-    },
-    {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
@@ -86502,6 +86539,76 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "rooms.v.closesPassed": [
+    {
+      "type": 0,
+      "value": "Its closing time, "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ", has passed. Choose a new one when you open the room.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "rooms.v.closesTooLong": [
+    {
+      "type": 0,
+      "value": "Closes "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " from now, more than the "
+    },
+    {
+      "type": 1,
+      "value": "max"
+    },
+    {
+      "type": 0,
+      "value": " the committee type allows. Choose an earlier time when you open the room.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "rooms.v.counts": [
     {
       "type": 0,
@@ -86591,16 +86698,6 @@
     {
       "type": 0,
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "rooms.v.createZone": [
-    {
-      "type": 1,
-      "value": "city"
-    },
-    {
-      "type": 0,
-      "value": " time. The committee type sets the longest a room stays open. You can change it when you open the room.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "rooms.v.done": [
@@ -86853,7 +86950,7 @@
       "value": " can be invited.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "rooms.v.inviteesCount": [
+  "rooms.v.inviteesLine": [
     {
       "type": 6,
       "value": "count",
@@ -86886,7 +86983,7 @@
     },
     {
       "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " Each sees the room while it is open and signs off on each matter they may see.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "rooms.v.inviteesOk": [
@@ -87414,6 +87511,70 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "rooms.v.nowOnRecord": [
+    {
+      "type": 0,
+      "value": "On record now, from another window: "
+    },
+    {
+      "type": 5,
+      "value": "choice",
+      "options": {
+        "APPROVE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Approved"
+            }
+          ]
+        },
+        "COMMENT": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Commented"
+            }
+          ]
+        },
+        "DECLINE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Declined"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Signed off"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " on revision "
+    },
+    {
+      "type": 1,
+      "value": "revision"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "rooms.v.openDone": [
     {
       "type": 1,
@@ -87783,6 +87944,28 @@
       "value": ". Each is sent one reminder, by email and in memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "rooms.v.remindWait": [
+    {
+      "type": 0,
+      "value": "You reminded them at "
+    },
+    {
+      "type": 1,
+      "value": "last"
+    },
+    {
+      "type": 0,
+      "value": ". You can remind them again after "
+    },
+    {
+      "type": 1,
+      "value": "again"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "rooms.v.reminded": [
     {
       "type": 6,
@@ -88015,6 +88198,20 @@
       "value": " signed offSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "rooms.v.timesIn": [
+    {
+      "type": 0,
+      "value": "Times are "
+    },
+    {
+      "type": 1,
+      "value": "city"
+    },
+    {
+      "type": 0,
+      "value": " time.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "rooms.v.unchoose": [
     {
       "type": 0,
@@ -88179,6 +88376,24 @@
     {
       "type": 0,
       "value": "To reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "roomsToReview.v.cityTime": [
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "city"
+    },
+    {
+      "type": 0,
+      "value": " timeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "roomsToReview.v.pending": [

@@ -7275,11 +7275,14 @@
             "enum" : [ "DRAFT", "OPEN", "CLOSED", "WITHDRAWN" ],
             "type" : "string"
           },
+          "timeZone" : {
+            "type" : "string"
+          },
           "title" : {
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "closesAt", "meetingId", "state" ],
+        "required" : [ "closesAt", "meetingId", "state", "timeZone" ],
         "type" : "object"
       },
       "ForumRoomsResponse" : {
@@ -13333,11 +13336,14 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "timeZone" : {
+            "type" : "string"
+          },
           "title" : {
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "closesAt", "committee", "meetingId", "pending" ],
+        "required" : [ "closesAt", "committee", "meetingId", "pending", "timeZone" ],
         "type" : "object"
       },
       "MyRoomsResponse" : {

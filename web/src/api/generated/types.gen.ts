@@ -2675,6 +2675,7 @@ export type ForumRoomResponse = {
     meetingId: string;
     signedOff?: number | null;
     state: 'DRAFT' | 'OPEN' | 'CLOSED' | 'WITHDRAWN';
+    timeZone: string;
     title?: string | null;
 };
 
@@ -4612,6 +4613,7 @@ export type MyRoomResponse = {
     label?: string | null;
     meetingId: string;
     pending: number;
+    timeZone: string;
     title?: string | null;
 };
 

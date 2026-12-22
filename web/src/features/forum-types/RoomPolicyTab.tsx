@@ -7,11 +7,9 @@ import { Echo, Row, Section, Tick } from './VotingTab'
 
 type Rooms = TypeSettings['rooms']
 
-/** "Mon 23 Nov at 10:00": a moment of the example in the reader's own clock. */
+/** "Mon 23 Nov, 10:00": a moment of the example in the reader's own clock, joined as the locale joins them (review N6). */
 function at(intl: IntlShape, when: Date): string {
-  const day = intl.formatDate(when, { weekday: 'short', day: 'numeric', month: 'short' })
-  const time = intl.formatTime(when, { hour: '2-digit', minute: '2-digit' })
-  return `${day}, ${time}`
+  return intl.formatDate(when, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 }
 
 /**
@@ -67,7 +65,7 @@ export function RoomPolicyTab({
             {() => (
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <NumberInput
-                  className="w-[72px]"
+                  className="w-18"
                   aria-label={intl.formatMessage(rpm.days)}
                   aria-invalid={errors['rooms/maxDays'] ? true : undefined}
                   disabled={off}
@@ -88,7 +86,7 @@ export function RoomPolicyTab({
             {() => (
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <NumberInput
-                  className="w-[72px]"
+                  className="w-18"
                   aria-label={intl.formatMessage(rpm.hours)}
                   aria-invalid={errors['rooms/reminderHours'] ? true : undefined}
                   disabled={off}

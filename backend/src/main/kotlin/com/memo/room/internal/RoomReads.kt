@@ -118,6 +118,8 @@ data class MyRoom(
     val title: String?,
     val committee: String,
     val closesAt: Instant,
+    /** The room's clock: its times are shown on it (web review S14). */
+    val timeZone: String,
     /** The matters they may review and have not signed off on. */
     val pending: Int,
 )
@@ -128,6 +130,8 @@ data class ForumRoom(
     val title: String?,
     val state: RoomState,
     val closesAt: Instant,
+    /** The room's clock (web review S14). */
+    val timeZone: String,
     /** Current invitees; the officers' only. */
     val invitees: Int?,
     /**
@@ -281,7 +285,7 @@ class RoomReads(
             val view = views[room.id] ?: return@mapNotNull null
             // Every room listed is one they are a current invitee of (the list's own query).
             val pending = matters(view).count { rooms.eligible(view, it.id, invited = true) && latest[it.id to me] == null }
-            MyRoom(room.id, room.label, room.title, forums[room.forumId]?.name.orEmpty(), room.endsAt, pending)
+            MyRoom(room.id, room.label, room.title, forums[room.forumId]?.name.orEmpty(), room.endsAt, room.timeZone.id, pending)
         }
     }
 
@@ -322,6 +326,7 @@ class RoomReads(
                 title = room.title,
                 state = state(room),
                 closesAt = room.endsAt,
+                timeZone = room.timeZone.id,
                 invitees = current.size.takeIf { officer },
                 signedOff = signers[room.id].orEmpty().count { it in current }.takeIf { officer && seated },
             )
@@ -335,16 +340,18 @@ class RoomReads(
         val own = store.ofUser(me, listOf(room.id))
         val latest = latestOf(own)
         val changed = rooms.papersChangedIn(room.id)
-        val numbers =
+        val agenda =
             viewers
                 .ofUser(room.id, me)
                 ?.agenda
                 ?.items
                 .orEmpty()
-                .associate { it.id to it.number }
+        val numbers = agenda.associate { it.id to it.number }
+        // In the agenda's order (web review N3), not the order they were given in.
+        val order = agenda.withIndex().associate { (i, item) -> item.id to i }
         val items =
             latest.values
-                .sortedBy { it.createdAt }
+                .sortedWith(compareBy({ order[it.itemId] ?: Int.MAX_VALUE }, { it.createdAt }))
                 .map {
                     val mine = MySignOff(it.choice, it.comment, it.revision, it.createdAt)
                     RoomMatter(it.itemId, numbers[it.itemId], null, MatterAccess.HIDDEN, false, mine, changed[it.itemId])

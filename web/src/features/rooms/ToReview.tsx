@@ -2,16 +2,15 @@ import { Link } from '@tanstack/react-router'
 import { useIntl } from 'react-intl'
 import type { MyRoomResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
-import { viewerZone } from '@/features/meetings/time'
 import { cn } from '@/lib/utils'
+import { roomCloses } from './closes'
 import { useRoomsToReview } from './to-review'
 import { tr, trv } from './to-review-messages'
-import { shortWhen, until } from './words'
+import { until } from './words'
 
 /** One room waiting for the reader: "MCC R2/2026 · committee", its title, what waits and when it closes, and Review. */
 export function ToReviewRow({ room, className }: { room: MyRoomResponse; className?: string }) {
   const intl = useIntl()
-  const zone = intl.timeZone ?? viewerZone()
   const name = room.label ?? room.title ?? room.committee
   return (
     <li className={cn('flex items-center gap-3 max-sm:flex-col max-sm:items-stretch', className)}>
@@ -22,14 +21,14 @@ export function ToReviewRow({ room, className }: { room: MyRoomResponse; classNa
           <span>{room.committee}</span>
         </span>
         {room.title ? (
-          <span className="text-[15px] font-semibold" dir="auto">
+          <span className="text-base leading-[22px] font-semibold" dir="auto">
             {room.title}
           </span>
         ) : null}
         <span className="text-meta text-muted-foreground">
           {intl.formatMessage(trv.pending, {
             count: room.pending,
-            when: shortWhen(intl, room.closesAt, zone),
+            when: roomCloses(intl, room),
             relative: until(intl, room.closesAt),
           })}
         </span>
@@ -56,7 +55,7 @@ export function ToReview({ className }: { className?: string }) {
   return (
     <section
       aria-labelledby="rooms-to-review"
-      className={cn('flex min-w-0 flex-col gap-1 rounded-[10px] border bg-card p-4 text-card-foreground', className)}
+      className={cn('flex min-w-0 flex-col gap-1 rounded-lg border bg-card p-4 text-card-foreground', className)}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="rooms-to-review" className="text-base font-semibold">

@@ -34,4 +34,12 @@ class FileNamesProperties {
         assertThat(FileNames.extension("Archive.TAR.GZ")).isEqualTo("gz")
         assertThat(FileNames.extension("README")).isNull()
     }
+
+    @Test
+    fun `two combining marks that a control kept apart come out in canonical order (E10 C31)`() {
+        // Kotest's shrunk input from master CI (run 50991401207, seed -3073739480953866550): U+08F7, NUL, U+031C.
+        val name = FileNames.sanitise("\u08F7\u0000\u031C", "pdf")
+        assertThat(name).isEqualTo("\u031C\u08F7")
+        assertThat(Normalizer.isNormalized(name, Normalizer.Form.NFC)).isTrue()
+    }
 }

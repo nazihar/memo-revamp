@@ -24,6 +24,9 @@ internal object FileNames {
                 .replace(SPACES, " ")
                 // Together: ". ." trimmed in two steps would leave a blank name (found by fuzzing).
                 .trim { it.isWhitespace() || it == '.' }
+                // Again once the controls are gone: two combining marks a control kept apart may now need reordering
+                // (U+08F7, NUL, U+031C, found by the property test on CI, E10 C31).
+                .let { Normalizer.normalize(it, Normalizer.Form.NFC) }
         val name = base.ifBlank { "file.$fallbackExtension" }
         return if (name.length <= MAX_LENGTH) name else shorten(name)
     }

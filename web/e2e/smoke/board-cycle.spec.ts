@@ -496,7 +496,9 @@ test.describe('the board cycle (Phase 5 exit, E10 T1)', () => {
       await checkPageA11y(page)
       await press(issue.getByRole('button', { name: 'Confirm with your authenticator' }))
       const made = page.getByRole('link', { name: /^Open the certified extract of / })
-      await confirmIfAsked(page, TOTP, made)
+      // Without a step-up the extract is made in the background: on dev it is still "being made" for a few seconds.
+      const making = page.getByText('The extract is being made. It opens from here when ready.')
+      await confirmIfAsked(page, TOTP, made.or(making))
       await expect(made).toBeVisible({ timeout: 120_000 })
       cycle.extractId = /\/extracts\/([^/]+)\/content/.exec((await made.getAttribute('href')) ?? '')?.[1] ?? ''
       const extracts = page.getByRole('region', { name: 'Certified extracts' })

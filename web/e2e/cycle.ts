@@ -294,6 +294,8 @@ export async function press(target: Locator): Promise<void> {
  */
 export async function meetingCommand(page: Page, command: string): Promise<void> {
   const tools = page.getByRole('toolbar', { name: 'Meeting actions' })
+  // The toolbar first: counting its buttons before the page has loaded finds none (in a meeting it has no ⋯ menu).
+  await expect(tools.getByRole('button').first()).toBeVisible({ timeout: 30_000 })
   const step = tools.getByRole('button', { name: command, exact: true })
   if ((await step.count()) > 0) {
     await press(step)

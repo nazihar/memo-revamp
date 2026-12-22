@@ -145,7 +145,11 @@ interface Sent {
   key: string | null
 }
 
-function setup(vote: VoteResponse | undefined, after?: VoteResponse) {
+function setup(
+  vote: VoteResponse | undefined,
+  after?: VoteResponse,
+  quorumOverride: 'NEVER' | 'WITH_REASON' = 'NEVER',
+) {
   const sent: Sent[] = []
   let current = vote
   const record = async (request: Request) => {
@@ -188,7 +192,7 @@ function setup(vote: VoteResponse | undefined, after?: VoteResponse) {
           voteId={vote?.id}
           quorum={quorum}
           outcomes={outcomes}
-          quorumOverride="NEVER"
+          quorumOverride={quorumOverride}
           names={namesFrom(quorum, undefined)}
           decided={vote?.result?.decisionId != null}
           decisionLabel={vote?.result?.decisionId ? 'Sanctioned' : undefined}
@@ -252,6 +256,10 @@ describe('The vote panel (Phase 5 E05 T8, board B2)', () => {
     await user.click(within(region).getByRole('button', { name: 'Open the vote' }))
     expect(await screen.findByText('The vote is open. Members can vote now.')).toBeInTheDocument()
     expect(sent[0]).toMatchObject({ path: '/votes/v1/open', ifMatch: '"1"' })
+    // Open the vote is gone once the vote is open: focus is on the panel, not the top of the page.
+    await waitFor(() => {
+      expect(region).toHaveFocus()
+    })
   }, 30_000)
 
   it('tracks an open vote: who has voted and who has not, never how', async () => {
@@ -325,6 +333,61 @@ describe('The vote panel (Phase 5 E05 T8, board B2)', () => {
       expect(sent).toHaveLength(1)
     })
     expect(sent[0]).toMatchObject({ path: '/votes/v1/close', ifMatch: '"2"' })
+    await waitFor(() => {
+      expect(region).toHaveFocus()
+    })
+  }, 30_000)
+
+  it('asks for a reason when the server finds the item not quorate, though the quorum read said it was', async () => {
+    const user = userEvent.setup()
+    const { sent } = setup(open(), undefined, 'WITH_REASON')
+    let refused = false
+    server.use(
+      http.post(`${API}/votes/:voteId/close`, async ({ request }) => {
+        const body = (await request.json()) as { overrideReason?: string }
+        sent.push({ path: '/votes/v1/close', body, ifMatch: request.headers.get('If-Match'), key: null })
+        if (!body.overrideReason) {
+          refused = true
+          return HttpResponse.json(
+            { type: 'urn:memo:problem:unprocessable', status: 422, reason: 'NOT_QUORATE' },
+            { status: 422 },
+          )
+        }
+        return HttpResponse.json(open({ state: 'CLOSED', version: 3 }))
+      }),
+    )
+    const region = await panel()
+    await user.click(await within(region).findByRole('button', { name: 'Close the vote' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Close the vote on item 5?' })
+    expect(within(dialog).queryByRole('textbox', { name: /Reason/ })).not.toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Close the vote' }))
+    // The field the refusal asks for is there now.
+    const reason = await within(dialog).findByRole('textbox', { name: /Reason/ })
+    expect(refused).toBe(true)
+    await user.type(reason, 'Urgent: the facility expires on 15 December.')
+    await user.click(within(dialog).getByRole('button', { name: 'Close the vote' }))
+    await waitFor(() => {
+      expect(sent.at(-1)?.body).toEqual({ overrideReason: 'Urgent: the facility expires on 15 December.' })
+    })
+  }, 30_000)
+
+  it('says the rules allow no decision without a quorum when the server finds the item not quorate', async () => {
+    const user = userEvent.setup()
+    setup(open())
+    server.use(
+      http.post(`${API}/votes/:voteId/close`, () =>
+        HttpResponse.json(
+          { type: 'urn:memo:problem:unprocessable', status: 422, reason: 'NOT_QUORATE' },
+          { status: 422 },
+        ),
+      ),
+    )
+    const region = await panel()
+    await user.click(await within(region).findByRole('button', { name: 'Close the vote' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Close the vote on item 5?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Close the vote' }))
+    expect(await within(dialog).findAllByText(/do not allow a decision without a quorum/)).not.toHaveLength(0)
+    expect(within(dialog).queryByRole('textbox', { name: /Reason/ })).not.toBeInTheDocument()
   }, 30_000)
 
   it('cancels a vote only with a reason', async () => {
@@ -341,6 +404,9 @@ describe('The vote panel (Phase 5 E05 T8, board B2)', () => {
       expect(sent).toHaveLength(1)
     })
     expect(sent[0]).toMatchObject({ path: '/votes/v1/cancel', body: { reason: 'The conditions were wrong.' } })
+    await waitFor(() => {
+      expect(region).toHaveFocus()
+    })
   }, 30_000)
 
   it('waits for the chair on a tie', async () => {
@@ -355,6 +421,27 @@ describe('The vote panel (Phase 5 E05 T8, board B2)', () => {
     expect(region).toHaveTextContent('Abdul Kader, the chair, gives a casting vote, For or Against.')
     expect(region).toHaveTextContent('Waiting for the chair')
     await expectNoA11yViolations(container)
+  }, 30_000)
+
+  it('names the vice-chair presiding on a tie as the vice-chair', async () => {
+    setup(
+      open({
+        state: 'AWAITING_CASTING_VOTE',
+        tie: {
+          votesFor: 2,
+          votesAgainst: 2,
+          votesAbstain: 0,
+          base: 4,
+          needed: 3,
+          chairId: 'u2',
+          chairRole: 'VICE_CHAIR',
+        },
+      }),
+    )
+    const region = await panel()
+    expect(
+      await within(region).findByText(/Shirin Akter, the vice-chair, gives a casting vote, For or Against./),
+    ).toBeInTheDocument()
   }, 30_000)
 
   it('shows the result and the decision it recorded', async () => {

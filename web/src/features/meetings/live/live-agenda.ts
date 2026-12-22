@@ -20,8 +20,13 @@ export interface LiveAgenda {
   current: ItemProgressResponse | null
   /** The viewer moves the meeting on: a secretary, `forums.manage`, or the chair (or vice-chair) presiding, present. */
   presenter: boolean
-  /** A presenter by a chair's seat rather than as a secretary: the chair ("You chair this meeting…") or a vice-chair presiding. */
+  /** A presenter by a chair's seat (the server's `presentingAs`): the chair ("You chair this meeting…") or a vice-chair presiding. */
   chairing: 'CHAIR' | 'VICE_CHAIR' | null
+  /**
+   * The viewer would preside but is recused from the item in progress, so does not preside over it (the server's rule:
+   * the next seat does); they preside again once the meeting moves on.
+   */
+  presidingRecused: boolean
   /** The move in [current] is the viewer's own (made from this page). */
   movedHere: boolean
   busy: boolean
@@ -29,7 +34,8 @@ export interface LiveAgenda {
   stale: boolean
   /** Why the last move was refused otherwise, in words. */
   refusal: string | undefined
-  move: (itemId: string) => void
+  /** Moves the meeting to [itemId]; answers whether the move was made (false when refused or already sending). */
+  move: (itemId: string) => Promise<boolean>
   /** Members follow the meeting (on by default): the page goes to each new item until they scroll or open a paper. */
   following: boolean
   setFollowing: (on: boolean) => void

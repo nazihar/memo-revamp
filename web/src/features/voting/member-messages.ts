@@ -80,6 +80,14 @@ export const um = defineMessages({
   },
   confirmLead: { id: 'voting.card.confirmLead', defaultMessage: 'You cannot change your vote.' },
   goBack: { id: 'voting.card.goBack', defaultMessage: 'Go back' },
+  confirmSecretTitle: { id: 'voting.card.confirmSecretTitle', defaultMessage: 'Confirm your vote' },
+  confirmSecretSubmit: { id: 'voting.card.confirmSecretSubmit', defaultMessage: 'Cast vote' },
+  presenting: { id: 'voting.card.presenting', defaultMessage: 'Vote from your own device' },
+  presentingLine: {
+    id: 'voting.card.presentingLine',
+    defaultMessage: 'You are presenting, so this screen may be on show to the room.',
+  },
+  voteHere: { id: 'voting.card.voteHere', defaultMessage: 'Vote here' },
   refusedClosed: {
     id: 'voting.card.refusedClosed',
     defaultMessage: 'The vote has closed. Your vote was not recorded.',
@@ -106,9 +114,10 @@ export const umv = defineMessages<{
   votedSecretFor: { holder: string; time: string }
   recordedFor: { name: string; time: string; how: string; choice: string }
   tiedHead: { for: number; against: number }
-  tiedWait: { name: string }
+  tiedWait: { name: string; role: string }
   confirmTitle: { choice: string }
   confirmSubmit: { choice: string }
+  confirmSecretChoice: { choice: string }
   confirmItem: { number: string; title: string }
   recordedChoice: { choice: string }
   recordedOnItem: { item: string }
@@ -137,10 +146,11 @@ export const umv = defineMessages<{
   tiedWait: {
     id: 'voting.card.tiedWait',
     defaultMessage:
-      '{name, select, none {The chair gives} other {{name}, the chair, gives}} a casting vote. The result shows here when they have.',
+      '{name, select, none {{role, select, VICE_CHAIR {The vice-chair gives} other {The chair gives}}} other {{role, select, VICE_CHAIR {{name}, the vice-chair, gives} other {{name}, the chair, gives}}}} a casting vote. The result shows here when they have.',
   },
   confirmTitle: { id: 'voting.card.confirmTitle', defaultMessage: 'You are voting {choice}' },
   confirmSubmit: { id: 'voting.card.confirmSubmit', defaultMessage: 'Vote {choice}' },
+  confirmSecretChoice: { id: 'voting.card.confirmSecretChoice', defaultMessage: 'Your vote: {choice}.' },
   confirmItem: {
     id: 'voting.card.confirmItem',
     defaultMessage: '{number, select, none {{title}.} other {Item {number} — {title}.}}',

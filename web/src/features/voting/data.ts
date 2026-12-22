@@ -1,8 +1,9 @@
-import { useQuery, type QueryClient } from '@tanstack/react-query'
-import { useCallback, useRef } from 'react'
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect, useRef } from 'react'
 import type { IntlShape } from 'react-intl'
 import {
   getMeetingDecisionsQueryKey,
+  getMeetingQueryKey,
   getMeetingVotesOptions,
   getMeetingVotesQueryKey,
   getMyVotesQueryKey,
@@ -28,6 +29,17 @@ import { vm } from './messages'
  */
 export const VOTE_POLL_MS = 5_000
 
+/**
+ * A circulation out for votes is read again this often while the live channel is not up (it lasts days, not minutes):
+ * its votes and the meeting's lines, at once on a hint otherwise.
+ */
+export const CIRCULATION_POLL_MS = 60_000
+
+/** How often [meeting]'s votes are read while not live: a circulation's slowly, a meeting's every 5 s. */
+export function pollMsFor(meeting: Pick<MeetingResponse, 'kind'>): number {
+  return meeting.kind === 'CIRCULATION' ? CIRCULATION_POLL_MS : VOTE_POLL_MS
+}
+
 export type VoteState = VoteResponse['state']
 export type Choice = 'FOR' | 'AGAINST' | 'ABSTAIN'
 
@@ -41,8 +53,8 @@ export function itemVote(lines: MeetingVoteLine[] | undefined, itemId: string): 
 }
 
 /** The meeting's votes, one line each; read again while the meeting runs. */
-export function useMeetingVotes(meetingId: string, enabled: boolean, live: boolean) {
-  const interval = useLiveInterval(VOTE_POLL_MS, meetingId)
+export function useMeetingVotes(meetingId: string, enabled: boolean, live: boolean, pollMs = VOTE_POLL_MS) {
+  const interval = useLiveInterval(pollMs, meetingId)
   return useQuery({
     ...getMeetingVotesOptions({ path: { meetingId } }),
     enabled,
@@ -51,9 +63,25 @@ export function useMeetingVotes(meetingId: string, enabled: boolean, live: boole
   })
 }
 
+/**
+ * The meeting is read again when the register (read every few seconds while it runs) says its status changed: a page left
+ * open after the meeting ended stops polling what only a meeting in progress needs.
+ */
+export function useFreshStatus(
+  meeting: Pick<MeetingResponse, 'id' | 'status'>,
+  status: MeetingResponse['status'] | undefined,
+) {
+  const queryClient = useQueryClient()
+  useEffect(() => {
+    if (status !== undefined && status !== meeting.status) {
+      void queryClient.invalidateQueries({ queryKey: getMeetingQueryKey({ path: { meetingId: meeting.id } }) })
+    }
+  }, [queryClient, meeting.id, meeting.status, status])
+}
+
 /** One vote as the viewer may see it; read again while it is under way, and no longer once it is closed. */
-export function useVote(voteId: string | undefined, meetingId: string) {
-  const interval = useLiveInterval(VOTE_POLL_MS, meetingId)
+export function useVote(voteId: string | undefined, meetingId: string, pollMs = VOTE_POLL_MS) {
+  const interval = useLiveInterval(pollMs, meetingId)
   return useQuery({
     ...getVoteOptions({ path: { voteId: voteId ?? '' } }),
     enabled: voteId != null,
@@ -65,9 +93,13 @@ export function useVote(voteId: string | undefined, meetingId: string) {
   })
 }
 
-/** Reads the meeting's votes, the vote, the decisions and the votes waiting again after a change. */
+/**
+ * Reads the meeting's votes, the vote, the decisions, the votes waiting and the meeting again after a change (the last
+ * ballot of a circulation ends it: its top no longer says "Out for votes").
+ */
 export async function refreshVotes(queryClient: QueryClient, meetingId: string, voteId?: string): Promise<void> {
   await Promise.all([
+    queryClient.invalidateQueries({ queryKey: getMeetingQueryKey({ path: { meetingId } }) }),
     queryClient.invalidateQueries({ queryKey: getMeetingVotesQueryKey({ path: { meetingId } }) }),
     voteId ? queryClient.invalidateQueries({ queryKey: getVoteQueryKey({ path: { voteId } }) }) : undefined,
     queryClient.invalidateQueries({ queryKey: getMeetingDecisionsQueryKey({ path: { meetingId } }) }),

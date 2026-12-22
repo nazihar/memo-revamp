@@ -12,6 +12,7 @@ export const wm = defineMessages({
   formWRITTEN_CONSENT: { id: 'votesWaiting.form.consent', defaultMessage: 'Written consent' },
   openNow: { id: 'votesWaiting.openNow', defaultMessage: 'Open now · the meeting is in progress' },
   vote: { id: 'votesWaiting.vote', defaultMessage: 'Vote' },
+  closingNow: { id: 'votesWaiting.closingNow', defaultMessage: 'closing now' },
 })
 
 export const wmv = defineMessages<{

@@ -1,7 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useSelector } from '@tanstack/react-form'
 import { Users } from 'lucide-react'
+import { useState } from 'react'
 import { useIntl } from 'react-intl'
+import { getMeetingQuorumQueryKey } from '@/api/generated/@tanstack/react-query.gen'
 import { cancelVote, closeVote, editVote, prepareVote, recordBallotOnBehalf } from '@/api/generated/sdk.gen'
 import type { LiveQuorumResponse, VoteRequest, VoteResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
@@ -278,7 +280,9 @@ export function CloseDialog({
   const toast = useToast()
   const queryClient = useQueryClient()
   const write = useKeyedWrite()
-  const lost = quorum != null && !quorum.quorate
+  // The server's answer counts over a quorum read a moment ago (or not read yet): NOT_QUORATE shows the reason field.
+  const [needsReason, setNeedsReason] = useState(false)
+  const lost = needsReason || (quorum != null && !quorum.quorate)
   const form = useAppForm({ defaultValues: { reason: '' } })
   return (
     <FormDialog
@@ -313,6 +317,11 @@ export function CloseDialog({
           if (fieldCode(problem, 'overrideReason'))
             return { fields: { reason: intl.formatMessage(vm.closeReasonRequired) } }
           if (isProblem(problem) && problem.reason === 'NOT_QUORATE') {
+            setNeedsReason(true)
+            await queryClient.invalidateQueries({
+              queryKey: getMeetingQuorumQueryKey({ path: { meetingId: vote.meetingId } }),
+            })
+            if (quorumOverride === 'NEVER') return intl.formatMessage(vm.closeOverrideNever)
             return { fields: { reason: intl.formatMessage(vm.closeReasonRequired) } }
           }
           if (stale(problem)) await refreshVotes(queryClient, vote.meetingId, vote.id)

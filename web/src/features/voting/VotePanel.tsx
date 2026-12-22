@@ -229,6 +229,17 @@ export function VotePanel({
   const query = useVote(voteId, m.id)
   const vote = voteId ? query.data : undefined
   const name = itemWords(intl, item)
+  // After Open, Close or Cancel the button pressed is gone (the panel shows the next state): focus goes to the
+  // panel itself, not to the top of the page (dialog.tsx: the page says where focus goes).
+  const sectionRef = useRef<HTMLElement>(null)
+  const [refocus, setRefocus] = useState(0)
+  useEffect(() => {
+    if (refocus) sectionRef.current?.focus({ preventScroll: true })
+  }, [refocus])
+  const done = () => {
+    setDialog(undefined)
+    setRefocus((n) => n + 1)
+  }
   const live = m.status === 'IN_PROGRESS'
   const canRun = m.canManage && live && !item.recused
   // When the vote leaves OPEN (closed, tied, cancelled by a declaration) the decisions are read again.
@@ -301,6 +312,7 @@ export function VotePanel({
       )
       await refreshVotes(queryClient, m.id, vote.id)
       toast.show(intl.formatMessage(vm.opened), 'success')
+      setRefocus((n) => n + 1)
     } catch (problem) {
       if (stale(problem)) await refreshVotes(queryClient, m.id, vote.id)
       setRefused(voteRefusal(intl, problem))
@@ -475,7 +487,10 @@ export function VotePanel({
             })}
           </p>
           <p className="text-meta text-text-2">
-            {intl.formatMessage(vmv.tiedChair, { name: names(tie?.chairId) ?? 'none' })}
+            {intl.formatMessage(vmv.tiedChair, {
+              name: names(tie?.chairId) ?? 'none',
+              role: tie?.chairRole ?? 'CHAIR',
+            })}
           </p>
         </Callout>
         {canRun ? runButtons(quietCancel) : null}
@@ -539,8 +554,10 @@ export function VotePanel({
     .map((v) => personName(intl, names, v.userId, v.forUserId))
   return (
     <section
+      ref={sectionRef}
+      tabIndex={-1}
       aria-label={intl.formatMessage(vmv.panelTitleItem, { item: name })}
-      className="flex flex-col gap-3 rounded-[10px] border bg-background px-4 py-3.5 max-sm:p-3"
+      className="flex flex-col gap-3 rounded-[10px] border bg-background px-4 py-3.5 focus:outline-none focus-visible:outline-2 focus-visible:outline-ring max-sm:p-3"
     >
       {header}
       {body}
@@ -569,14 +586,14 @@ export function VotePanel({
           waiting={waitingNames}
           quorum={quorum}
           quorumOverride={quorumOverride}
-          onDone={close}
+          onDone={done}
           onClose={close}
         />
       ) : null}
       {dialog === 'onBehalf' && vote ? (
         <OnBehalfDialog vote={vote} item={name} names={names} me={me} onDone={close} onClose={close} />
       ) : null}
-      {dialog === 'cancel' && vote ? <CancelDialog vote={vote} item={name} onDone={close} onClose={close} /> : null}
+      {dialog === 'cancel' && vote ? <CancelDialog vote={vote} item={name} onDone={done} onClose={close} /> : null}
     </section>
   )
 }

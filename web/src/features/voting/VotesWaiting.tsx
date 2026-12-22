@@ -52,9 +52,13 @@ function findItem(items: MemberItemResponse[], id: string): MemberItemResponse |
   return undefined
 }
 
-/** "in 2 days", "in 5 hours": how long until [at]. */
+/**
+ * "in 2 days", "in 5 hours": how long until [at]; "closing now" once it has passed (the sweep closes the vote within a
+ * minute), never "in 1 hour" for a deadline gone.
+ */
 function untilWords(intl: IntlShape, at: string): string {
   const hours = (Date.parse(at) - Date.now()) / 3_600_000
+  if (hours <= 0) return intl.formatMessage(wm.closingNow)
   return hours < 24
     ? intl.formatRelativeTime(Math.max(1, Math.round(hours)), 'hour', { numeric: 'always' })
     : intl.formatRelativeTime(Math.round(hours / 24), 'day', { numeric: 'always' })

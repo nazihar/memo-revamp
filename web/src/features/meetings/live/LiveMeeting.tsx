@@ -8,6 +8,7 @@ import { isProblem } from '@/api/http'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { useLiveInterval } from '@/lib/live/live'
 import { refreshAttendance } from '../attendance/words'
+import { useFreshStatus } from '@/features/voting/data'
 import { liveItems, LiveAgendaContext, scrollToItem, type LiveAgenda } from './live-agenda'
 import { lvm, lvmv } from './messages'
 
@@ -58,10 +59,15 @@ export function LiveMeetingProvider({
   const path = useMemo(() => ({ path: { meetingId: m.id } }), [m.id])
   const refetchInterval = useLiveInterval(FALLBACK_MS, m.id)
   const register = useQuery({ ...getMeetingAttendanceOptions(path), refetchInterval })
+  // The meeting ended meanwhile (the register says so first): the page reads it again and stops being live.
+  useFreshStatus(m, register.data?.status)
   const current = register.data?.itemInProgress ?? null
   // The server's rule (`canPresent`): a secretary, `forums.manage`, or the chair presiding (a vice-chair while no chair is
   // recorded present).
   const presenter = m.canManage || register.data?.canPresent === true
+  // In what capacity (the server's): a vice-chair who is an officer because no chair is in office reads as a vice-chair.
+  const presentingAs = register.data?.presentingAs
+  const presidingRecused = !presenter && register.data?.presidingRecused === true
   const items = useMemo(() => liveItems(intl, agenda), [intl, agenda])
 
   const [busy, setBusy] = useState(false)
@@ -72,36 +78,36 @@ export function LiveMeetingProvider({
   const seq = current?.seq ?? 0
 
   const move = useCallback(
-    (itemId: string) => {
-      if (sending.current) return
+    async (itemId: string): Promise<boolean> => {
+      if (sending.current) return false
       sending.current = true
       setBusy(true)
       setRefusal(undefined)
-      void (async () => {
-        try {
-          const { data } = await setMeetingItemInProgress({
-            ...path,
-            headers: { 'Idempotency-Key': newIdempotencyKey(), 'If-Match': `"${String(seq)}"` },
-            body: { itemId },
-            throwOnError: true,
-          })
-          setMySeq(data.seq)
-          setStale(false)
-          queryClient.setQueryData<AttendanceResponse>(getMeetingAttendanceQueryKey(path), (old) =>
-            old ? { ...old, itemInProgress: data } : old,
-          )
-          await refreshAttendance(queryClient)
-        } catch (problem) {
-          // The register is read again first, so the notice names the move that won and the strip shows its item.
-          await refreshAttendance(queryClient)
-          const moved = isProblem(problem) && problem.reason === 'PROGRESS_MOVED'
-          setStale(moved)
-          if (!moved) setRefusal(refusalWords(intl, problem))
-        } finally {
-          sending.current = false
-          setBusy(false)
-        }
-      })()
+      try {
+        const { data } = await setMeetingItemInProgress({
+          ...path,
+          headers: { 'Idempotency-Key': newIdempotencyKey(), 'If-Match': `"${String(seq)}"` },
+          body: { itemId },
+          throwOnError: true,
+        })
+        setMySeq(data.seq)
+        setStale(false)
+        queryClient.setQueryData<AttendanceResponse>(getMeetingAttendanceQueryKey(path), (old) =>
+          old ? { ...old, itemInProgress: data } : old,
+        )
+        await refreshAttendance(queryClient)
+        return true
+      } catch (problem) {
+        // The register is read again first, so the notice names the move that won and the strip shows its item.
+        await refreshAttendance(queryClient)
+        const moved = isProblem(problem) && problem.reason === 'PROGRESS_MOVED'
+        setStale(moved)
+        if (!moved) setRefusal(refusalWords(intl, problem))
+        return false
+      } finally {
+        sending.current = false
+        setBusy(false)
+      }
     },
     [intl, path, queryClient, seq],
   )
@@ -165,7 +171,8 @@ export function LiveMeetingProvider({
       items,
       current,
       presenter,
-      chairing: presenter && !m.canManage ? (m.relation === 'OFFICER' ? 'CHAIR' : 'VICE_CHAIR') : null,
+      chairing: presentingAs === 'CHAIR' || presentingAs === 'VICE_CHAIR' ? presentingAs : null,
+      presidingRecused,
       movedHere: mySeq !== undefined && current?.seq === mySeq,
       busy,
       stale,
@@ -178,11 +185,11 @@ export function LiveMeetingProvider({
     [
       m.id,
       m.timeZone,
-      m.canManage,
-      m.relation,
       items,
       current,
       presenter,
+      presentingAs,
+      presidingRecused,
       mySeq,
       busy,
       stale,

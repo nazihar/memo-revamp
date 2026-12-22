@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { CircleCheck, Clock3, Info, Lock, Users, Vote, X } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { castBallot, castCastingVote } from '@/api/generated/sdk.gen'
 import type { MeetingResponse, VoteResponse } from '@/api/generated/types.gen'
@@ -12,6 +12,7 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import type { OutcomeChoice } from '@/features/decisions/shared'
+import { useLiveAgenda } from '@/features/meetings/live/live-agenda'
 import { ballotBody } from './ballot'
 import { ifMatch, refreshVotes, stale, useKeyedWrite, voteRefusal, type Choice, type Names } from './data'
 import { um, umv } from './member-messages'
@@ -95,6 +96,19 @@ export function MemberVote({
   const circulation = m.kind === 'CIRCULATION'
   const [pending, setPending] = useState<Choice>()
   const [casting, setCasting] = useState<'FOR' | 'AGAINST'>()
+  // The presenter's screen may be on show to the room (L3): the choices wait behind "Vote here".
+  const presenting = useLiveAgenda()?.presenter === true
+  const [here, setHere] = useState(false)
+  const choicesRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (here) choicesRef.current?.querySelector('button')?.focus()
+  }, [here])
+  // After a ballot or a casting vote the button pressed is gone: focus goes to the card, not to the top of the page.
+  const cardRef = useRef<HTMLElement & HTMLDivElement>(null)
+  const [refocus, setRefocus] = useState(0)
+  useEffect(() => {
+    if (refocus) cardRef.current?.focus({ preventScroll: true })
+  }, [refocus])
   const me = vote.me
   const choices = choicesOf(intl, vote.form)
   const word = (choice: Choice | undefined) => choices.find((c) => c.choice === choice)?.label ?? ''
@@ -162,25 +176,43 @@ export function MemberVote({
               </Badge>
             ) : null}
           </div>
-          <div
-            role="group"
-            aria-label={intl.formatMessage(um.yourVote)}
-            className="flex flex-wrap gap-2 max-sm:flex-col"
-          >
-            {choices.map((c) => (
-              <Button
-                key={c.choice}
-                variant="outline"
-                className="h-10 min-w-32 px-4.5 text-base font-semibold max-sm:h-12"
-                aria-label={intl.formatMessage(umv.choiceAria, { choice: c.label, item })}
-                onClick={() => {
-                  setPending(c.choice)
-                }}
-              >
-                {c.label}
-              </Button>
-            ))}
-          </div>
+          {presenting && !here ? (
+            <Callout icon={Info}>
+              <p className="font-semibold">{intl.formatMessage(um.presenting)}</p>
+              <p className="text-meta text-text-2">{intl.formatMessage(um.presentingLine)}</p>
+              <div>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setHere(true)
+                  }}
+                >
+                  {intl.formatMessage(um.voteHere)}
+                </Button>
+              </div>
+            </Callout>
+          ) : (
+            <div
+              ref={choicesRef}
+              role="group"
+              aria-label={intl.formatMessage(um.yourVote)}
+              className="flex flex-wrap gap-2 max-sm:flex-col"
+            >
+              {choices.map((c) => (
+                <Button
+                  key={c.choice}
+                  variant="outline"
+                  className="h-10 min-w-32 px-4.5 text-base font-semibold max-sm:h-12"
+                  aria-label={intl.formatMessage(umv.choiceAria, { choice: c.label, item })}
+                  onClick={() => {
+                    setPending(c.choice)
+                  }}
+                >
+                  {c.label}
+                </Button>
+              ))}
+            </div>
+          )}
           {vote.secret ? (
             <p className="text-meta text-muted-foreground">{intl.formatMessage(um.secretSealed)}</p>
           ) : null}
@@ -229,7 +261,10 @@ export function MemberVote({
       <Callout tone="warn" icon={Users}>
         <p className="font-semibold">{head}</p>
         <p className="text-meta text-text-2">
-          {intl.formatMessage(umv.tiedWait, { name: names(vote.tie.chairId) ?? 'none' })}
+          {intl.formatMessage(umv.tiedWait, {
+            name: names(vote.tie.chairId) ?? 'none',
+            role: vote.tie.chairRole ?? 'CHAIR',
+          })}
         </p>
       </Callout>
     )
@@ -280,6 +315,10 @@ export function MemberVote({
           onClose={() => {
             setPending(undefined)
           }}
+          onDone={() => {
+            setPending(undefined)
+            setRefocus((n) => n + 1)
+          }}
         />
       ) : null}
       {casting && vote.tie ? (
@@ -289,6 +328,10 @@ export function MemberVote({
           onClose={() => {
             setCasting(undefined)
           }}
+          onDone={() => {
+            setCasting(undefined)
+            setRefocus((n) => n + 1)
+          }}
         />
       ) : null}
     </>
@@ -296,7 +339,13 @@ export function MemberVote({
 
   if (circulation) {
     return (
-      <div className="flex flex-col gap-2.5">
+      <div
+        ref={cardRef}
+        tabIndex={-1}
+        role="group"
+        aria-label={intl.formatMessage(vmv.panelTitleItem, { item })}
+        className="flex flex-col gap-2.5 focus:outline-none focus-visible:outline-2 focus-visible:outline-ring"
+      >
         <MotionBlock vote={vote} outcomes={outcomes} circulation />
         {body}
         {dialogs}
@@ -306,8 +355,10 @@ export function MemberVote({
   const open = vote.state === 'OPEN' || vote.state === 'AWAITING_CASTING_VOTE'
   return (
     <section
+      ref={cardRef}
+      tabIndex={-1}
       aria-label={intl.formatMessage(vmv.panelTitleItem, { item })}
-      className="flex flex-col gap-3 rounded-[10px] border border-info-border bg-background px-4 py-3.5 max-sm:p-3"
+      className="flex flex-col gap-3 rounded-[10px] border border-info-border bg-background px-4 py-3.5 focus:outline-none focus-visible:outline-2 focus-visible:outline-ring max-sm:p-3"
     >
       <div className="flex flex-wrap items-center gap-2">
         <Vote aria-hidden="true" className="size-4 text-info-fg" />
@@ -337,6 +388,7 @@ function ConfirmBallot({
   title,
   circulation,
   onClose,
+  onDone,
 }: {
   vote: VoteResponse
   choice: Choice
@@ -346,6 +398,8 @@ function ConfirmBallot({
   title: string
   circulation: boolean
   onClose: () => void
+  /** The ballot was cast. */
+  onDone: () => void
 }) {
   const intl = useIntl()
   const toast = useToast()
@@ -355,9 +409,20 @@ function ConfirmBallot({
   return (
     <FormDialog
       large
-      title={intl.formatMessage(umv.confirmTitle, { choice: label })}
+      // A secret ballot's choice is not in the title or on the button (the screen may be on show): once, in the body.
+      title={
+        vote.secret
+          ? intl.formatMessage(um.confirmSecretTitle)
+          : intl.formatMessage(umv.confirmTitle, { choice: label })
+      }
       description={intl.formatMessage(um.confirmLead)}
-      submitLabel={circulation ? label : intl.formatMessage(umv.confirmSubmit, { choice: label })}
+      submitLabel={
+        vote.secret
+          ? intl.formatMessage(um.confirmSecretSubmit)
+          : circulation
+            ? label
+            : intl.formatMessage(umv.confirmSubmit, { choice: label })
+      }
       cancelLabel={intl.formatMessage(um.goBack)}
       onSubmit={async (): Promise<Refusal | undefined> => {
         const body = ballotBody(choice)
@@ -376,7 +441,7 @@ function ConfirmBallot({
                 : intl.formatMessage(umv.recordedChoice, { choice: label }),
             'success',
           )
-          onClose()
+          onDone()
           return undefined
         } catch (problem) {
           // The step-up was cancelled: nothing was sent; the member may confirm again.
@@ -387,6 +452,7 @@ function ConfirmBallot({
       }}
       onClose={onClose}
     >
+      {vote.secret ? <p className="text-sm">{intl.formatMessage(umv.confirmSecretChoice, { choice: label })}</p> : null}
       <p className="text-sm text-text-2">{intl.formatMessage(umv.confirmItem, { number, title })}</p>
     </FormDialog>
   )
@@ -414,10 +480,13 @@ function CastingDialog({
   vote,
   choice,
   onClose,
+  onDone,
 }: {
   vote: VoteResponse
   choice: 'FOR' | 'AGAINST'
   onClose: () => void
+  /** The casting vote was given. */
+  onDone: () => void
 }) {
   const intl = useIntl()
   const toast = useToast()
@@ -449,7 +518,7 @@ function CastingDialog({
           )
           await refreshVotes(queryClient, vote.meetingId, vote.id)
           toast.show(intl.formatMessage(um.castingDone), 'success')
-          onClose()
+          onDone()
           return undefined
         } catch (problem) {
           if (problemType(problem) === PROBLEM.stepUpRequired) return {}

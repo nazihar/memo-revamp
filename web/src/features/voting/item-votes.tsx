@@ -6,7 +6,16 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useDecisionPolicy, type OutcomeChoice } from '@/features/decisions/shared'
 import { cm, cmv } from './circulation-messages'
-import { itemVote, namesFrom, votesOnAgenda, useCommitteeMembers, useMeetingVotes, useVote, type Names } from './data'
+import {
+  itemVote,
+  namesFrom,
+  pollMsFor,
+  votesOnAgenda,
+  useCommitteeMembers,
+  useMeetingVotes,
+  useVote,
+  type Names,
+} from './data'
 import { vm, vmv } from './messages'
 import { um } from './member-messages'
 import { MemberVote } from './VoteCard'
@@ -29,10 +38,24 @@ const VotesContext = createContext<Known | null>(null)
  * progress (board B3), a circulation's items for its members (B4) and its motions and tracking for the secretaries (B5).
  * Read again every 5 s while one is under way, or at once on a live hint.
  */
-export function VotesProvider({ meeting, children }: { meeting: MeetingResponse; children: ReactNode }) {
-  const enabled = votesOnAgenda(meeting)
+export function VotesProvider({
+  meeting,
+  current = true,
+  children,
+}: {
+  meeting: MeetingResponse
+  /** The agenda shown is the one the meeting runs on (not an older revision, nor a meeting's preview): votes show on it only. */
+  current?: boolean
+  children: ReactNode
+}) {
+  const enabled = current && votesOnAgenda(meeting)
   const circulation = meeting.kind === 'CIRCULATION'
-  const votes = useMeetingVotes(meeting.id, enabled, circulation ? meeting.status === 'SCHEDULED' : true)
+  const votes = useMeetingVotes(
+    meeting.id,
+    enabled,
+    circulation ? meeting.status === 'SCHEDULED' : true,
+    pollMsFor(meeting),
+  )
   const members = useCommitteeMembers(meeting.forumId, enabled)
   const policy = useDecisionPolicy(meeting)
   const value = useMemo<Known | null>(
@@ -86,7 +109,7 @@ export function ItemVote({ item }: { item: MemberItemResponse }) {
 /** The member's card (or a circulation's lines) for one vote, read on its own while it is under way. */
 function MemberItemVote({ known, item, voteId }: { known: Known; item: MemberItemResponse; voteId: string }) {
   const intl = useIntl()
-  const vote = useVote(voteId, known.meeting.id).data
+  const vote = useVote(voteId, known.meeting.id, pollMsFor(known.meeting)).data
   if (!vote) return null
   return (
     <MemberVote
@@ -121,7 +144,7 @@ export function CirculationItemOfficer({
   voteId: string | undefined
 }) {
   const intl = useIntl()
-  const query = useVote(voteId, m.id)
+  const query = useVote(voteId, m.id, pollMsFor(m))
   const vote = voteId ? query.data : undefined
   const [editing, setEditing] = useState(false)
   if (voteId && !vote) return null

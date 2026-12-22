@@ -12,6 +12,7 @@ import { BALLOT_WIDTH, ballotBody } from './ballot'
 import type { Names } from './data'
 import { ItemVote, VotesProvider } from './item-votes'
 import { MemberVote } from './VoteCard'
+import { LiveAgendaContext, type LiveAgenda } from '@/features/meetings/live/live-agenda'
 
 const API = `${API_ORIGIN}/api/v1`
 
@@ -116,19 +117,40 @@ function backend({ stepUp = false, refuse }: { stepUp?: boolean; refuse?: object
   return sent
 }
 
-function show(vote: VoteResponse, m: MeetingResponse = meeting) {
+/** The live meeting as a presenter's page has it (the strip's owner): only `presenter` matters to the card. */
+const presenting: LiveAgenda = {
+  meetingId: 'm1',
+  timeZone: 'Asia/Dhaka',
+  items: [],
+  current: null,
+  presenter: true,
+  chairing: 'CHAIR',
+  presidingRecused: false,
+  movedHere: false,
+  busy: false,
+  stale: false,
+  refusal: undefined,
+  move: () => Promise.resolve(true),
+  following: false,
+  setFollowing: () => undefined,
+  goToCurrent: () => undefined,
+}
+
+function show(vote: VoteResponse, m: MeetingResponse = meeting, live?: LiveAgenda) {
   return renderWithProviders(
     <ToastProvider>
       <StepUpProvider>
-        <MemberVote
-          meeting={m}
-          vote={vote}
-          item="item 5"
-          number="5"
-          title="Credit line renewal for Meghna Agro"
-          names={names}
-          outcomes={outcomes}
-        />
+        <LiveAgendaContext.Provider value={live}>
+          <MemberVote
+            meeting={m}
+            vote={vote}
+            item="item 5"
+            number="5"
+            title="Credit line renewal for Meghna Agro"
+            names={names}
+            outcomes={outcomes}
+          />
+        </LiveAgendaContext.Provider>
       </StepUpProvider>
     </ToastProvider>,
   )
@@ -174,9 +196,28 @@ describe('A member’s vote card (Phase 5 E05 T9, board B3)', () => {
     await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))
 
     expect(await screen.findByText('Your vote is recorded: For.')).toBeInTheDocument()
+    // The button pressed is gone once the card shows the vote: focus is on the card, not the top of the page.
+    await waitFor(() => {
+      expect(region).toHaveFocus()
+    })
     expect(sent).toHaveLength(1)
     expect(sent[0]).toMatchObject({ path: 'ballots', body: { choice: 'FOR', pad: 'x'.repeat(13) } })
     expect(sent[0]?.key).toBeTruthy()
+  }, 30_000)
+
+  it('asks the presenter to vote from their own device, and votes here on request', async () => {
+    const user = userEvent.setup()
+    backend()
+    const { container } = show(open({ secret: true }), meeting, presenting)
+    const region = await card()
+    expect(region).toHaveTextContent('Vote from your own device')
+    expect(within(region).queryByRole('group', { name: 'Your vote' })).not.toBeInTheDocument()
+    expect(within(region).queryByRole('button', { name: /^Vote Against/ })).not.toBeInTheDocument()
+    await expectNoA11yViolations(container)
+    await user.click(within(region).getByRole('button', { name: 'Vote here' }))
+    const group = within(region).getByRole('group', { name: 'Your vote' })
+    expect(within(group).getByRole('button', { name: 'Vote For on item 5' })).toHaveFocus()
+    expect(region).not.toHaveTextContent('Vote from your own device')
   }, 30_000)
 
   it('goes back without voting', async () => {
@@ -213,8 +254,12 @@ describe('A member’s vote card (Phase 5 E05 T9, board B3)', () => {
     expect(region).toHaveTextContent(/your choice is sealed until the vote closes/)
     await expectNoA11yViolations(container)
     await user.click(within(region).getByRole('button', { name: 'Vote Against on item 5' }))
-    const dialog = await screen.findByRole('dialog', { name: 'You are voting Against' })
-    await user.click(within(dialog).getByRole('button', { name: 'Vote Against' }))
+    // Neutral words in the title and on the button (the screen may be on show); the choice once, in the body.
+    const dialog = await screen.findByRole('dialog', { name: 'Confirm your vote' })
+    expect(dialog).toHaveTextContent('Your vote: Against.')
+    expect(dialog.textContent.match(/Against/g)).toHaveLength(1)
+    expect(within(dialog).queryByRole('button', { name: /Against/ })).not.toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Cast vote' }))
     expect(await screen.findByText('Your vote is recorded.')).toBeInTheDocument()
     expect(sent[0]).toMatchObject({ body: { choice: 'AGAINST', pad: 'x'.repeat(9) } })
   }, 30_000)
@@ -327,6 +372,9 @@ describe('A member’s vote card (Phase 5 E05 T9, board B3)', () => {
     await user.type(await within(stepUp).findByLabelText('Code'), '123456')
     await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))
     expect(await screen.findByText(/Your casting vote is recorded/)).toBeInTheDocument()
+    await waitFor(() => {
+      expect(region).toHaveFocus()
+    })
     expect(sent[0]).toMatchObject({ path: 'casting', body: { choice: 'AGAINST' }, ifMatch: '"3"' })
   }, 30_000)
 
@@ -336,6 +384,26 @@ describe('A member’s vote card (Phase 5 E05 T9, board B3)', () => {
     const region = await card()
     expect(region).toHaveTextContent('Abdul Kader, the chair, gives a casting vote.')
     expect(within(region).queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('names the vice-chair as the vice-chair when they give the casting vote', async () => {
+    backend()
+    const vote = tied(false)
+    show({
+      ...vote,
+      tie: {
+        votesFor: 2,
+        votesAgainst: 2,
+        votesAbstain: 0,
+        base: 4,
+        needed: 3,
+        chairId: 'u2',
+        chairRole: 'VICE_CHAIR',
+      },
+    })
+    const region = await card()
+    expect(region).toHaveTextContent('Shirin Akter, the vice-chair, gives a casting vote.')
+    expect(region).not.toHaveTextContent('the chair,')
   })
 
   it('shows the result, in colour, and the decision it made', async () => {
@@ -440,7 +508,7 @@ describe('the vote under an item on the agenda (board B3)', () => {
     ...over,
   })
 
-  function onAgenda(vote: VoteResponse, item: MemberItemResponse = agendaItem()) {
+  function onAgenda(vote: VoteResponse, item: MemberItemResponse = agendaItem(), current = true) {
     backend()
     server.use(
       http.get(`${API}/votes/v1`, () => HttpResponse.json(vote)),
@@ -453,7 +521,7 @@ describe('the vote under an item on the agenda (board B3)', () => {
     return renderWithProviders(
       <ToastProvider>
         <StepUpProvider>
-          <VotesProvider meeting={meeting}>
+          <VotesProvider meeting={meeting} current={current}>
             <p>Agenda</p>
             <ItemVote item={item} />
           </VotesProvider>
@@ -471,6 +539,13 @@ describe('the vote under an item on the agenda (board B3)', () => {
     onAgenda(open())
     const region = await card()
     expect(within(region).getByRole('group', { name: 'Your vote' })).toBeInTheDocument()
+  })
+
+  it('shows no vote on an older revision of the agenda or a preview', async () => {
+    onAgenda(open(), agendaItem(), false)
+    expect(await screen.findByText('Agenda')).toBeInTheDocument()
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(screen.queryByRole('region', { name: 'Vote on item 5' })).not.toBeInTheDocument()
   })
 
   it('shows nothing to a member who declared an interest: the item says why', async () => {

@@ -22,7 +22,8 @@ import org.junit.jupiter.api.Test
 
 /**
  * The book diff (E02 T1, design §3.3): a replaced paper, a new item, an item become a placeholder and an item gone give
- * PAPER_REPLACED, ADDED, NOW_PLACEHOLDER and `removed` = 1 with no text of the old plan; a first copy flags nothing; the
+ * PAPER_REPLACED, ADDED, NOW_PLACEHOLDER and `removed` = 1 with no text of the old plan; a late paper is added in the
+ * first book that carries it and replaced after that (E10, the board cycle); a first copy flags nothing; the
  * other flags; the JSON round trip; and two properties (Kotest): a plan against itself is empty, and every text in a
  * summary is the newer plan's (titles of the older plan, which may be out of the reader's view now, never appear).
  */
@@ -58,6 +59,21 @@ class BookDiffTest {
         assertThat(change.itemsChanged).isEqualTo(3)
         assertThat(change.json()).doesNotContain(OLD).doesNotContain(id(2).toString())
         assertThat(BookChange.parse(change.json())).isEqualTo(change)
+    }
+
+    @Test
+    fun `a late paper reads as added in the first book that carries it, and its late replacement as replaced`() {
+        // Revision 1: item 5's paper came after the deadline and the chair has not agreed it, so the book leaves it out.
+        val first = plan { number -> if (number == 5) item(number, ITEM, papers = emptyList()) else item(number, ITEM) }
+        // Revision 2: agreed, so in the book: the item gains a paper the reader has not had.
+        val agreed = plan { item(it, ITEM) }
+        // Revision 3: a new version of the same paper, late again and agreed: the reader's paper is replaced.
+        val replaced = plan { number -> item(number, ITEM, version = if (number == 5) 2 else 1) }
+
+        assertThat(BookDiff.of(first, agreed).items.map { it.number to it.flags })
+            .containsExactly("5" to setOf(ChangeFlag.PAPER_ADDED))
+        assertThat(BookDiff.of(agreed, replaced).items.map { it.number to it.flags })
+            .containsExactly("5" to setOf(ChangeFlag.PAPER_REPLACED))
     }
 
     @Test

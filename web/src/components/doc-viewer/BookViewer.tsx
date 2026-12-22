@@ -185,9 +185,10 @@ export function BookViewer(props: BookViewerProps) {
   }, [])
   const copy = view.state === 'reading' ? view.copy : undefined
   const reading = Boolean(copy)
-  // Opened while the copy still loads (`?copy=mine`), the dialog has no pages to focus first (E10 C26): the focus goes to
-  // them once they are there, unless the reader has moved it to a control meanwhile. Two frames on, after the dialog's
-  // focus manager has taken the focus back to itself (as `Annotate`'s focusBack waits).
+  // Opened while the copy still loads (`?copy=mine`), the dialog has no pages to focus first (E10 C26): the focus goes
+  // to them once they are there, if it is still on the body or on the dialog itself; not when the reader has moved it
+  // to a control meanwhile, nor when it is outside the viewer. Two frames on, after the dialog's focus manager has
+  // taken the focus back to itself (as `Annotate`'s focusBack waits).
   const pagesFocused = useRef(false)
   useEffect(() => {
     if (!scroller) {
@@ -200,7 +201,7 @@ export function BookViewer(props: BookViewerProps) {
         pagesFocused.current = true
         const active = document.activeElement
         const popup = scroller.closest('[role="dialog"]')
-        if (!active || active === document.body || active === popup || !popup?.contains(active)) scroller.focus()
+        if (!active || active === document.body || (popup !== null && active === popup)) scroller.focus()
       })
     })
     return () => {

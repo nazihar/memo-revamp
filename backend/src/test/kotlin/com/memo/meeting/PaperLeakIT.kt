@@ -17,6 +17,7 @@ import com.memo.live.internal.LiveTopics
 import com.memo.meeting.PaperSurfaceRegistry.Surface
 import com.memo.meeting.internal.ItemChange
 import com.memo.meeting.internal.MeetingRow
+import com.memo.meeting.internal.MeetingStore
 import com.memo.meeting.internal.invite.InvitationReconciler
 import com.memo.meeting.internal.quorum.LiveQuorum
 import com.memo.meeting.internal.quorum.SnapshotRow
@@ -70,7 +71,8 @@ import java.util.UUID
  * adds the decisions: each planted item carries one whose text is its canary, the recused item's with a dissent reason
  * that is a canary for everyone (d1 included) and notes that nobody probed may read. E07 T3 adds the actions: each planted
  * item carries an issued action whose title is the item's canary, which only those who see the item in full read. Phase
- * 5 E05 T3 adds the votes: each planted item carries a prepared vote whose motion is the item's canary.
+ * 5 E05 T3 adds the votes: each planted item carries a prepared vote whose motion is the item's canary. Phase 5 E09 adds a
+ * review room ([Planted.room]): its page, tracker, sign-off and lists, its agenda, papers, notices and emails (ROOM).
  */
 @Suppress("LargeClass") // One planted meeting probed on every surface of one registry: they cannot be split without planting it twice.
 class PaperLeakIT : RecusalFixture() {
@@ -107,6 +109,10 @@ class PaperLeakIT : RecusalFixture() {
     @Autowired lateinit var bookLeaks: BookLeaks
 
     @Autowired lateinit var voteStore: VoteStore
+
+    @Autowired lateinit var meetingStore: MeetingStore
+
+    private val rooms by lazy { RoomPlanter(this, meetingStore) }
 
     @Autowired internal lateinit var liveHub: LiveHub
 
@@ -216,6 +222,49 @@ class PaperLeakIT : RecusalFixture() {
             assertThat(chairs.map { it["id"].asString() }).containsExactly(onPaper.toString())
             copy to ids
         }
+
+        /**
+         * Phase 5 E09: an open review room of the committee (the ROOM probe), its title a canary for anyone not invited, its
+         * invitees d1, d3 and d2: an open matter, on which d2 declines with a canary comment (theirs and the officers' only);
+         * a matter restricted to d2 with its title hidden; and a confidential one (d3 is not cleared for it).
+         */
+        val room: RoomPlanter.Room by lazy {
+            val planted =
+                rooms.open(
+                    CANARY_ROOM_TITLE,
+                    listOf(
+                        RoomPlanter.Matter("Room matter", "Room paper", Samples.textPdf("Room paper text")),
+                        RoomPlanter.Matter(
+                            CANARY_ROOM_HIDDEN,
+                            CANARY_ROOM_HIDDEN,
+                            Samples.textPdf(CANARY_ROOM_HIDDEN),
+                            ItemChange(CANARY_ROOM_HIDDEN, restrictedTo = listOf(d2.id), titleHidden = true),
+                        ),
+                        RoomPlanter.Matter(
+                            CANARY_ROOM_CONFIDENTIAL,
+                            CANARY_ROOM_CONFIDENTIAL,
+                            Samples.textPdf(CANARY_ROOM_CONFIDENTIAL),
+                            ItemChange(CANARY_ROOM_CONFIDENTIAL, classificationId = levels()[1].id),
+                        ),
+                    ),
+                    listOf(d1, d3, d2),
+                )
+            val declined = rooms.signOff(d2, planted, planted.matters[0], "DECLINE", CANARY_ROOM_COMMENT)
+            assertThat(declined).hasStatus(HttpStatus.CREATED)
+            // The canaries are really there: the officers read the comment, d2 the hidden title, d1 the confidential one.
+            val tracker = read("/api/v1/meetings/${planted.id}/room/sign-offs", secretary.session).response.contentAsString
+            assertThat(tracker).contains(CANARY_ROOM_COMMENT)
+            assertThat(read("/api/v1/meetings/${planted.id}/room", d2.session).response.contentAsString).contains(CANARY_ROOM_HIDDEN)
+            assertThat(read("/api/v1/meetings/${planted.id}/room", d1.session).response.contentAsString)
+                .contains(CANARY_ROOM_CONFIDENTIAL, CANARY_ROOM_TITLE)
+            planted
+        }
+
+        /** What [person] must never be told of [room]: its title unless invited, the confidential matter unless cleared. */
+        fun roomCanaries(person: Person): List<String> =
+            listOf(CANARY_ROOM_HIDDEN, CANARY_ROOM_COMMENT) +
+                (if (person != d1) listOf(CANARY_ROOM_CONFIDENTIAL) else emptyList()) +
+                (if (person != d1 && person != d3) listOf(CANARY_ROOM_TITLE) else emptyList())
 
         /** E06 T4: each planted decision's resolution number, by item. */
         val resolutions = linkedMapOf<UUID, UUID>()
@@ -1045,6 +1094,8 @@ class PaperLeakIT : RecusalFixture() {
                     p.canaries(person).forEach { assertThat(body).describedAs("a canary in $uri").doesNotContain(it) }
                 }
             },
+            // Phase 5 E09: the review room's page, tracker, sign-off and lists, its agenda, papers and notices (roomProbe).
+            Surface.ROOM to { p, person -> roomProbe(p, person) },
         )
 
     @Test
@@ -1176,6 +1227,42 @@ class PaperLeakIT : RecusalFixture() {
         }
     }
 
+    /**
+     * Phase 5 E09 (ROOM): the planted room ([Planted.room]) as [person] reads it. Not invited (the guest, forum.read, the
+     * alternate): 404 on the room, its tracker, its agenda and a sign-off, and no room in their lists. Invited (d1, d3): the
+     * room, but never the tracker (officers only), no sign-off on the matter they do not see in full (403), no hidden title,
+     * no paper they may not read, and nobody's comment. Their notices and every email name no canary of the room.
+     */
+    private fun roomProbe(
+        p: Planted,
+        person: Person,
+    ) {
+        val room = p.room
+        val invited = person == d1 || person == d3
+        val answers = rooms.calls(room, room.matters[1], person)
+        val (summary, tracker, signedOff) = answers
+        assertThat(summary).hasStatus(if (invited) HttpStatus.OK else HttpStatus.NOT_FOUND)
+        assertThat(tracker).hasStatus(HttpStatus.NOT_FOUND)
+        assertThat(signedOff).hasStatus(if (invited) HttpStatus.FORBIDDEN else HttpStatus.NOT_FOUND)
+        assertThat(answers[5]).hasStatus(if (invited) HttpStatus.OK else HttpStatus.NOT_FOUND)
+        val closed = if (person == d1) listOf(room.papers[1]) else room.papers.drop(1)
+        val papers = closed.map { open(person, rooms.row(room.id), it) }
+        papers.forEach { assertThat(it).hasStatus(HttpStatus.NOT_FOUND) }
+        val texts =
+            (answers + papers).map { answer ->
+                assertThat(answer.response.status).describedAs(answer.mvcResult.request.requestURI).isLessThan(500)
+                answer.response.contentAsString
+            } +
+                AppRoleJdbc.inTransaction(tenant.id) { c ->
+                    c.query("select params::text from notification_item where user_id = ?", person.id) { it.getString(1) }
+                } + MailOutbox(keys, json).all(tenant).flatMap { it.params.values }
+        texts.forEach { text ->
+            (p.roomCanaries(person) + p.canaries(person)).forEach { assertThat(text).describedAs("a room canary").doesNotContain(it) }
+        }
+        // Not invited: no room in their lists.
+        if (!invited) assertThat(answers[3].json()["rooms"].list()).isEmpty()
+    }
+
     /** E03 T4: [person]'s search of copy [copyId] for [q] (the words in the body). */
     private fun searchCopy(
         base: String,
@@ -1207,6 +1294,12 @@ class PaperLeakIT : RecusalFixture() {
         const val CANARY_MEMO_NUMBER = "CANARY-MNO/2026/0412"
         val MEMO_CANARIES = listOf(CANARY_MEMO, CANARY_MEMO_NUMBER)
 
+        /** Phase 5 E09: the planted review room's title, a hidden matter, a confidential one and a sign-off's comment. */
+        const val CANARY_ROOM_TITLE = "CANARY room title"
+        const val CANARY_ROOM_HIDDEN = "CANARY room hidden matter"
+        const val CANARY_ROOM_CONFIDENTIAL = "CANARY room confidential matter"
+        const val CANARY_ROOM_COMMENT = "CANARY room comment"
+
         /** The modules whose endpoints are all in [PaperSurfaceRegistry.endpoints] or [PaperSurfaceRegistry.officersOnly]. */
         val MODULES =
             listOf(
@@ -1218,6 +1311,7 @@ class PaperLeakIT : RecusalFixture() {
                 "com.memo.book",
                 "com.memo.voting",
                 "com.memo.live",
+                "com.memo.room",
             )
     }
 }

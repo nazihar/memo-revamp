@@ -12,6 +12,9 @@ import com.memo.live.internal.LiveHub
 import com.memo.live.internal.LiveTopics
 import com.memo.meeting.PaperSurfaceRegistry.Channel
 import com.memo.meeting.PaperSurfaceRegistry.Surface
+import com.memo.meeting.internal.DeclareInput
+import com.memo.meeting.internal.ItemChange
+import com.memo.meeting.internal.MeetingStore
 import com.memo.meeting.internal.RulingInput
 import com.memo.minutes.DecisionPlanting
 import com.memo.minutes.internal.DecisionReads
@@ -23,6 +26,7 @@ import com.memo.search.RegisterFiles
 import com.memo.testsupport.AuthzMatrix
 import com.memo.testsupport.Person
 import com.memo.testsupport.RecusalRow
+import com.memo.testsupport.Samples
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -59,6 +63,9 @@ import java.util.zip.ZipInputStream
  * 3. **Status:** item-specific reads answer 404 and an officer's item changes 403 `RECUSED`: the recusal columns of the
  *    authorisation matrix (`recusal:` in `p4-e03-*.yaml` and `p4-e04-declarations.yaml`), never 200 with partial data.
  *
+ * Phase 5 E09 adds a review room ([plantRoom], planted first): the four viewers are recused from its canary matter, and
+ * its page, tracker, sign-off, lists, "Remind now", agenda, paper and book are the ROOM probe ([roomProbe]).
+ *
  * The meta-test fails the build for a controller method of [PaperSurfaceRegistry.modules] that is not registered, a
  * surface or channel without its probe here, an item or paper endpoint without recusal columns, an officer endpoint without
  * columns or an officer probe, and a placeholder of a later epic ([PaperSurfaceRegistry.pending]) whose endpoints exist.
@@ -87,10 +94,16 @@ class RecusalLeakIT : RecusalVotesFixture() {
 
     private val live by lazy { LiveLeakProbe(liveHub, liveTopics, liveEvents, tenant.id) }
 
+    @Autowired lateinit var meetingStore: MeetingStore
+
+    private val rooms by lazy { RoomPlanter(this, meetingStore) }
+
     // 1. Canaries and status, surface by surface
 
     @Test
     fun `no surface or channel answers a recused or awaiting member, a recused secretary or a recused chair any canary`() {
+        // Phase 5 E09: the room first, so that its declarations' notices come before the meeting's (IN_APP counts after them).
+        room = plantRoom()
         val p = Planted(content = true, firstCopies = true)
         controlsReadTheCanaries(p)
         for (viewer in Viewer.entries) {
@@ -125,6 +138,87 @@ class RecusalLeakIT : RecusalVotesFixture() {
         assertThat(extractedText(p.files[0])).contains(CANARY_FILE)
         assertThat(notified(vice, "MEETING_RULING_NEEDED")).isEqualTo(2)
         assertThat(notified(secretary2, "MEETING_DISCUSSION_REQUESTED")).isEqualTo(1)
+    }
+
+    /** Phase 5 E09: the planted review room ([plantRoom]) the ROOM probe reads. */
+    private var room: RoomPlanter.Room? = null
+
+    /** Its books, planned and compiled once (the ROOM probe reads each viewer's). */
+    private val roomBooks: Unit by lazy { bookLeaks.compile(tenant.id, checkNotNull(room).id) }
+
+    /**
+     * Phase 5 E09: an open review room of the committee, its invitees d1, d2 and the control, with an open matter and one
+     * whose title is hidden and a canary ([CANARY_ROOM_TITLE]), as are its paper's title and content. The four viewers declare
+     * on it (the officers first, as in [Planted]), then the control declines it with a canary comment, which the other
+     * secretary reads in the tracker.
+     */
+    private fun plantRoom(): RoomPlanter.Room {
+        val planted =
+            rooms.open(
+                "Credit proposals for review",
+                listOf(
+                    RoomPlanter.Matter("Room matter", "Room paper", Samples.pdf()),
+                    RoomPlanter.Matter(
+                        CANARY_ROOM_TITLE,
+                        CANARY_ROOM_PAPER,
+                        Samples.textPdf(CANARY_ROOM_PAPER),
+                        ItemChange(CANARY_ROOM_TITLE, titleHidden = true),
+                    ),
+                ),
+                listOf(d1, d2, control),
+            )
+        val matter = planted.matters[1]
+        listOf(secretary, chair, d1, d2).forEach { person ->
+            asUser(person.account) {
+                declarations.declare(planted.id, matter, DeclareInput(natureOf(person), DeclarationIntent.LEAVE))
+            }
+        }
+        assertThat(rooms.signOff(control, planted, matter, "DECLINE", CANARY_ROOM_COMMENT)).hasStatus(HttpStatus.CREATED)
+        // The canaries are really there: the other secretary reads the comment, the control the title.
+        val tracker = read("/api/v1/meetings/${planted.id}/room/sign-offs", secretary2.session).response.contentAsString
+        assertThat(tracker).contains(CANARY_ROOM_COMMENT)
+        assertThat(read("/api/v1/meetings/${planted.id}/room", control.session).response.contentAsString).contains(CANARY_ROOM_TITLE)
+        return planted
+    }
+
+    /**
+     * Phase 5 E09 (ROOM): each viewer, recused from the room's canary matter, reads the room with that matter as their
+     * recused line (no title), may not sign off on it (403), finds no comment on it, and an officer's tracker leaves it out
+     * (an invitee has no tracker, 404); "Remind now" (the recused secretary; the chair 403), the room's agenda, the matter's
+     * paper (404) and their book of the room name no canary either.
+     */
+    private fun roomProbe(v: Viewer) {
+        val person = v.person()
+        val planted = checkNotNull(room)
+        val matter = planted.matters[1]
+        val answers = rooms.calls(planted, matter, person)
+        val (summary, tracker, signedOff) = answers
+        assertThat(summary).hasStatusOk()
+        val line = summary.json()["items"].list().single { it["itemId"].asString() == matter.toString() }
+        assertThat(line["access"].asString()).isEqualTo("RECUSED")
+        assertThat(line["mayReview"].asBoolean()).isFalse()
+        assertThat(signedOff).hasStatus(HttpStatus.FORBIDDEN)
+        if (v.officer) {
+            assertThat(tracker).hasStatusOk()
+            assertThat(tracker.json()["items"].list().map { it["itemId"].asString() }).doesNotContain(matter.toString())
+        } else {
+            assertThat(tracker).hasStatus(HttpStatus.NOT_FOUND)
+        }
+        val reminded = send(HttpMethod.POST, "/api/v1/meetings/${planted.id}/remind-reviewers", person)
+        val remindStatuses = if (v == Viewer.SECRETARY) arrayOf(200, 409) else arrayOf(403, 404)
+        assertThat(reminded.response.status).isIn(*remindStatuses)
+        val paper = open(person, rooms.row(planted.id), planted.papers[1])
+        assertThat(paper).hasStatus(HttpStatus.NOT_FOUND)
+        val canaries = canaries(person) + ROOM_CANARIES
+        (answers + reminded + paper).forEach { answer ->
+            clean(person, answer, statusBelow = 500)
+            val body = answer.response.contentAsString
+            ROOM_CANARIES.forEach { assertThat(body).describedAs("in ${answer.mvcResult.request.requestURI}").doesNotContain(it) }
+        }
+        roomBooks
+        val own = checkNotNull(bookLeaks.bookOf(tenant.id, planted.id, person.id)) { "no book of the room for $v" }
+        val everything = bookLeaks.everything(tenant.id, own)
+        canaries.forEach { assertThat(everything).describedAs("a canary in $v's book of the room").doesNotContain(it) }
     }
 
     /** One probe per [Surface] of the registry, for a recused [Viewer]. */
@@ -263,6 +357,8 @@ class RecusalLeakIT : RecusalVotesFixture() {
                 clean(person, read(DirectorLeakReads.MODE, person.session))
                 DirectorLeakReads.of(p.meeting.id).forEach { clean(person, read(it, person.session), statusBelow = 500) }
             },
+            // Phase 5 E09: the review room's page, tracker, sign-off, lists and "Remind now", its agenda, paper and book.
+            Surface.ROOM to { _, v -> roomProbe(v) },
         )
 
     /** The generic files endpoints for every version of a paper's [file]: 403 or 404, naming nothing. */
@@ -740,6 +836,8 @@ class RecusalLeakIT : RecusalVotesFixture() {
                 { p -> send(HttpMethod.POST, "${base(p)}/invitees", secretary, """{"userIds":["${d1.id}"]}""") },
             "DELETE /api/v1/meetings/{meetingId}/invitees/{userId}" to
                 { p -> send(HttpMethod.DELETE, "${base(p)}/invitees/${d1.id}", secretary) },
+            "POST /api/v1/meetings/{meetingId}/remind-reviewers" to
+                { p -> send(HttpMethod.POST, "${base(p)}/remind-reviewers", secretary) },
             "POST /api/v1/meetings/{meetingId}/end" to
                 { p -> send(HttpMethod.POST, "${base(p)}/end", secretary, "{}", versioned(meetingVersion(p))) },
             "POST /api/v1/meetings/{meetingId}/cancel" to
@@ -786,6 +884,12 @@ class RecusalLeakIT : RecusalVotesFixture() {
     }
 
     private companion object {
+        /** Phase 5 E09: the planted room's hidden matter's title, its paper's title and content, and the control's comment on it. */
+        const val CANARY_ROOM_TITLE = "CANARY-RT room matter title"
+        const val CANARY_ROOM_PAPER = "CANARY-RP room paper"
+        const val CANARY_ROOM_COMMENT = "CANARY-RC room comment"
+        val ROOM_CANARIES = listOf(CANARY_ROOM_TITLE, CANARY_ROOM_PAPER, CANARY_ROOM_COMMENT)
+
         /** The officer probes the recused chair makes; the recused secretary makes the others. */
         val BY_THE_CHAIR =
             setOf(

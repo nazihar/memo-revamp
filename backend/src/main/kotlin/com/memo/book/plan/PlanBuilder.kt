@@ -2,6 +2,7 @@ package com.memo.book.plan
 
 import com.memo.book.compile.BookCover
 import com.memo.book.compile.BookPlan
+import com.memo.book.compile.BookWords
 import com.memo.book.compile.PlanItem
 import com.memo.book.compile.PlanLine
 import com.memo.book.compile.PlanPaper
@@ -11,6 +12,7 @@ import com.memo.common.authz.ClassificationLevelRef
 import com.memo.meeting.BookPaper
 import com.memo.meeting.BookRevision
 import com.memo.meeting.LineAccess
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingMode
 import com.memo.meeting.Visibility
 import java.util.UUID
@@ -74,6 +76,8 @@ object PlanBuilder {
                 lines.takeIf { it.isNotEmpty() }?.let { PlanSection(section.sectionId, section.title, section.membersOnly, it) }
             }
         val level = highest(full, levels)
+        // A review room's cover (Phase 5 E09 design §2): "Review room · Closes …" in place of the mode, and its kind.
+        val room = revision.kind == MeetingKind.REVIEW
         val plan =
             BookPlan(
                 BookCover(
@@ -82,9 +86,10 @@ object PlanBuilder {
                     startsAt = revision.startsAt,
                     endsAt = revision.endsAt,
                     zone = revision.zone.id,
-                    mode = mode(revision.mode),
+                    mode = if (room) BookWords.reviewRoom(revision.endsAt, revision.zone.id) else mode(revision.mode),
                     place = revision.place,
                     classification = level?.name.orEmpty(),
+                    kind = if (room) MeetingKind.REVIEW.name else null,
                 ),
                 sections,
             )

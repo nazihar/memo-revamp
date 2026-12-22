@@ -72,6 +72,18 @@ internal object BookWords {
     private fun words(numbers: List<String>): String =
         if (numbers.size == 1) numbers.single() else "${numbers.dropLast(1).joinToString(", ")} and ${numbers.last()}"
 
+    /**
+     * The cover's mode line of a review room (Phase 5 E09 design §2), on its clock: "Review room · Closes Thursday 24
+     * December 2026, 17:00 (Asia/Dhaka)".
+     */
+    fun reviewRoom(
+        closes: Instant,
+        zone: String,
+    ): String {
+        val id = runCatching { ZoneId.of(zone) }.getOrDefault(ZoneId.of("UTC"))
+        return "Review room · Closes ${DAY.format(closes.atZone(id))} (${id.id})"
+    }
+
     fun revision(revision: Int) = "Revision $revision"
 
     fun item(number: String) = "Item $number"

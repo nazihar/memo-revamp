@@ -182,8 +182,10 @@ test.describe('voting between meetings (journey)', () => {
     ).toBeVisible()
     await checkPageA11y(page)
     await press(page.getByRole('group', { name: 'Your vote' }).getByRole('button', { name: 'Vote For on ' }))
-    const confirmSecret = page.getByRole('dialog', { name: 'You are voting For' })
-    await press(confirmSecret.getByRole('button', { name: 'For', exact: true }))
+    // A secret ballot's confirmation names the choice once, in the text, never in the title or the button (review L3).
+    const confirmSecret = page.getByRole('dialog', { name: 'Confirm your vote' })
+    await expect(confirmSecret).toContainText('Your vote: For.')
+    await press(confirmSecret.getByRole('button', { name: 'Cast vote', exact: true }))
     await confirmIfAsked(
       page,
       demoSecret('MEMO_DEMO_TOTP_SECRET'),

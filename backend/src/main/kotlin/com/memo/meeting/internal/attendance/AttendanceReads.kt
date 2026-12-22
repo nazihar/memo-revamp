@@ -58,12 +58,20 @@ class AttendanceReads(
         val actor = actorOrNull()
         val recorders = if (officer) names.of(events.mapNotNull { it.recordedBy }) else emptyMap()
         val voided = events.mapNotNull { it.voidsEventId }.toSet()
+        val presenting =
+            presenters.may(
+                meeting,
+                people.filter { it.state == AttendanceState.PRESENT }.map { it.userId }.toSet(),
+                progress.lastOrNull()?.itemId,
+            )
         return AttendanceResponse(
             meetingId = meeting.id,
             status = meeting.status,
             canRecord = officer && access.manages(meeting.forumId) && meeting.status in OPEN,
             correcting = meeting.status == MeetingStatus.HELD,
-            canPresent = presenters.may(meeting, people.filter { it.state == AttendanceState.PRESENT }.map { it.userId }.toSet()),
+            canPresent = presenting.role != null,
+            presentingAs = presenting.role,
+            presidingRecused = presenting.recused,
             itemInProgress = progress.lastOrNull()?.let { progressOf(meeting, it, progress.size, names) },
             counts = counts(people),
             mine = people.firstOrNull { it.userId == actor },

@@ -168,9 +168,11 @@ test.describe('voting in a meeting (journey)', () => {
       )
       await checkPageA11y(director)
       await press(card.getByRole('group', { name: 'Your vote' }).getByRole('button', { name: 'Vote For on ' }))
-      const confirm = director.getByRole('dialog', { name: 'You are voting For' })
+      // A secret ballot's confirmation names the choice once, in the text, never in the title or the button (review L3).
+      const confirm = director.getByRole('dialog', { name: 'Confirm your vote' })
+      await expect(confirm).toContainText('Your vote: For.')
       await expect(confirm).toContainText('You cannot change your vote.')
-      await press(confirm.getByRole('button', { name: 'Vote For', exact: true }))
+      await press(confirm.getByRole('button', { name: 'Cast vote', exact: true }))
       const done = director.getByText('Your vote is recorded.', { exact: true })
       await confirmIfAsked(director, demoSecret('MEMO_DEMO_TOTP_SECRET'), done)
       await expect(card).toContainText(/You voted at .+\./)

@@ -15,6 +15,7 @@ import com.memo.forum.internal.MemberInput
 import com.memo.forum.internal.MemberKind
 import com.memo.forum.internal.SubmissionStore
 import com.memo.memo.MemoReaders
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.time.LocalDate
 import java.util.UUID
@@ -67,6 +68,8 @@ class ForumSeeding(
     private val lifecycle: ForumTypeLifecycle,
     private val versions: ForumTypeVersionStore,
 ) {
+    private val log = LoggerFactory.getLogger(javaClass)
+
     /** The type with [code], created and published from [preset] (named [name]) if missing. */
     fun ensureType(
         code: String,
@@ -96,7 +99,9 @@ class ForumSeeding(
                     ),
             )
         val open = type != null && versions.versions(type.id).any { it.state.open }
-        val changed = wanted != null && wanted != settings && !open
+        val differs = wanted != null && wanted != settings
+        refused(code, differs, open)
+        val changed = differs && !open
         return if (type == null || !changed) {
             null
         } else {
@@ -105,6 +110,15 @@ class ForumSeeding(
             lifecycle.submit(type.id, draft.number, saved.revision)
             draft.number
         }
+    }
+
+    /** Review S3: what depends on a change skipped (the demo's secret ballot, its written consent) is not seeded either. */
+    private fun refused(
+        code: String,
+        differs: Boolean,
+        open: Boolean,
+    ) {
+        if (differs && open) log.error("Seed: the committee type {} has a version open, so its settings change is not proposed", code)
     }
 
     /** Publishes version [number] of the type with [code], as the bound administrator (who did not submit it). */

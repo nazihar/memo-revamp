@@ -289,6 +289,27 @@ class MeetingListStore(
             .fetch { it.into(MEETING).row() }
             .distinctBy { it.id }
 
+    /**
+     * The meetings in progress and the circulations out for votes (SCHEDULED) where [userId] has a current audience row: the
+     * meetings a vote may wait for them in ("Votes waiting for you", review S7), one query whatever their history.
+     */
+    fun liveOf(userId: UUID): List<MeetingRow> =
+        tenantDsl
+            .current()
+            .select(MEETING.asterisk())
+            .from(MEETING_AUDIENCE)
+            .join(MEETING)
+            .on(MEETING.TENANT_ID.eq(MEETING_AUDIENCE.TENANT_ID), MEETING.ID.eq(MEETING_AUDIENCE.MEETING_ID))
+            .where(
+                MEETING_AUDIENCE.USER_ID.eq(userId),
+                MEETING_AUDIENCE.REMOVED_AT.isNull,
+                MEETING.STATUS
+                    .eq(MeetingStatus.IN_PROGRESS.name)
+                    .or(MEETING.KIND.eq(MeetingKind.CIRCULATION.name).and(MEETING.STATUS.eq(MeetingStatus.SCHEDULED.name))),
+            ).orderBy(MEETING.STARTS_AT, MEETING.ID)
+            .fetch { it.into(MEETING).row() }
+            .distinctBy { it.id }
+
     private fun MeetingWindow.condition(): Condition =
         DSL.and(
             listOfNotNull(

@@ -45,6 +45,7 @@ class Votes(
     private val locks: VoteLocks,
     private val secrets: SecretBallots,
     private val audit: VoteAudit,
+    private val notifier: VoteNotifier,
     private val ids: IdGenerator,
     private val clock: Clock,
 ) {
@@ -145,6 +146,7 @@ class Votes(
         val opened = checkNotNull(store.find(voteId))
         val eligible = Eligibility.seatsNow(electorate).size
         audit.opened(opened, eligible, override)
+        notifier.waitingChanged(electorate)
         // Threat I5: with fewer than three voters, the counts of a secret ballot may tell each choice.
         val few = Eligibility.fewForSecret(vote.motion, eligible)
         return VoteChange(opened, listOfNotNull("NOT_QUORATE".takeIf { override }, "FEW_VOTERS".takeIf { few }))
@@ -168,8 +170,11 @@ class Votes(
         val cancel = VoteCancel(CancelKind.BY_OFFICER, text, null, actor(), now())
         // A secret ballot's sealed choices go with its key, never opened.
         secrets.destroy(scene.vote, counted = false)
+        val wasOpen = scene.vote.state == VoteState.OPEN && scene.vote.kind != VoteKind.CIRCULATION
+        val electorate = if (wasOpen) voters.of(scene.vote) else null
         requireUpdated(store.cancel(voteId, version, scene.vote.state, cancel), voteId, version)
         audit.cancelled(scene.vote, cancel)
+        electorate?.let(notifier::waitingChanged)
         return checkNotNull(store.find(voteId))
     }
 

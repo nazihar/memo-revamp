@@ -45,6 +45,12 @@ class MeetingSeeding(
         title: String,
     ): UUID? = tx { meetings.ofForum(forumId).firstOrNull { it.title == title }?.id }
 
+    /** The statuses of the forum's meetings (circulations included) titled [title]: none when there is none. */
+    fun statuses(
+        forumId: UUID,
+        title: String,
+    ): List<MeetingStatus> = tx { meetings.ofForum(forumId).filter { it.title == title }.map { it.status } }
+
     /** The days the forum's meetings start on, each in its own zone, in any state (Phase 4 E08 T8: the history's months). */
     fun dates(forumId: UUID): List<LocalDate> = tx { meetings.ofForum(forumId).map { it.date } }
 

@@ -18,8 +18,8 @@ enum class SeedChoice { FOR, AGAINST, ABSTAIN }
 /**
  * Votes for seeders (the demo tenant, Phase 5 E05 T10), through the same services as the API, as the user bound to the
  * current unit of work: prepare a motion, open it, cast a ballot (the caller supplies the fresh second factor a ballot
- * asks for: [com.memo.identity.SeedSessions]) and close it. Each call is its own tenant transaction at the vote's current
- * version. Never called from requests.
+ * asks for: [com.memo.identity.SessionSeeding]) and close it. Each call is a tenant transaction (joining the caller's, if
+ * any) at the vote's current version. Never called from requests.
  */
 @Service
 class VotingSeeding(

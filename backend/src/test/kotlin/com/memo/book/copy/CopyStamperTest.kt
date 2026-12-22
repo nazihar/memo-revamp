@@ -201,6 +201,35 @@ class CopyStamperTest {
     }
 
     @Test
+    fun `an empty name falls back to the sign-in name, a label in another script prints what the font draws, never a stray separator`() {
+        val (file, _) = book
+        // An empty display name (or controls only) prints the sign-in name (the close review's N5).
+        val empty = CopyMarks("\u0007 ", "BRC 3/2026", 3, LocalDate.of(2026, 12, 20), CopyCode.random(), "farida.rahman")
+        val out = dir.resolve("empty-name.pdf")
+        stamper.stamp(file, out, UUID.randomUUID(), empty)
+        assertMarked(file, out, empty, CopyChanges.NONE).forEach { text ->
+            assertThat(squash(text).windowed("farida.rahman".length).count { it == "farida.rahman" }).isEqualTo(2)
+        }
+        // A label in Bengali script: the drawable part prints, never "?"; no name at all: the header starts with the
+        // label, not with " · " (N6).
+        val bengali = CopyMarks("ফরিদা", "বোর্ড 3/2026", 3, LocalDate.of(2026, 12, 20), CopyCode.random(), "ফরিদা")
+        val header = markHeader(CopyFixtures.regular, bengali)
+        assertThat(header).doesNotContain("?").startsWith("3/2026 · ").endsWith("Copy ${bengali.code}")
+        val label = dir.resolve("script-label.pdf")
+        stamper.stamp(file, label, UUID.randomUUID(), bengali)
+        assertThat(texts(label)).allSatisfy { assertThat(it).doesNotContain("?").doesNotContain("· ·").contains("Copy ${bengali.code}") }
+        // Nothing drawable in the label either: the header is the revision, the date and the code.
+        val bare = bengali.copy(label = "বোর্ড")
+        assertThat(markHeader(CopyFixtures.regular, bare)).startsWith("Revision 3 · ").doesNotContain("?")
+    }
+
+    @Test
+    fun `the marks never print the name, the sign-in name or the label in a log line`() {
+        val marks = CopyMarks("Farida Rahman", "BRC 3/2026", 3, LocalDate.of(2026, 12, 20), CopyCode.random(), "farida.rahman")
+        assertThat(marks.toString()).doesNotContain("Farida", "farida", "BRC").contains("revision=3", "[redacted]")
+    }
+
+    @Test
     fun `the cover, a tagged page and a page turned a quarter render as the golden images`() {
         val (file, assembled) = book
         val three = plan.sections[0].lines[2]

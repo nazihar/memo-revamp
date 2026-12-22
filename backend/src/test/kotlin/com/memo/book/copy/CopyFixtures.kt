@@ -18,7 +18,7 @@ import java.time.LocalDate
 /** Helpers for the copy's tests: page texts, the marks as the stamper prints them, and the structural checks. */
 object CopyFixtures {
     private val fonts = PDDocument()
-    private val regular: PDType0Font =
+    val regular: PDType0Font =
         CopyFixtures::class.java.getResourceAsStream("/fonts/noto-sans/NotoSans-Regular.ttf").use { PDType0Font.load(fonts, it, true) }
     private val bold: PDType0Font =
         CopyFixtures::class.java.getResourceAsStream("/fonts/noto-sans/NotoSans-Bold.ttf").use { PDType0Font.load(fonts, it, true) }
@@ -51,7 +51,7 @@ object CopyFixtures {
         number: Int,
     ): String =
         listOfNotNull(
-            printable(regular, marks.copy(name = markName(regular, marks.name, marks.signInName)).header),
+            markHeader(regular, marks),
             changes.tags[number]?.words,
             changes.coverLine?.takeIf { number == 1 }?.let { printable(bold, it) },
             markName(regular, marks.name, marks.signInName),

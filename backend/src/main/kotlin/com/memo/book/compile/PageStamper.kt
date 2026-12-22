@@ -94,6 +94,20 @@ internal fun drawable(
     text: String,
 ): Boolean = text.codePoints().allMatch { cp -> runCatching { font.encode(String(Character.toChars(cp))) }.isSuccess }
 
+/** What [font] can draw of [text], without control characters, trimmed: the rest is left out, never drawn as "?". */
+internal fun drawablePart(
+    font: PDFont,
+    text: String,
+): String =
+    text
+        .filterNot { Character.isISOControl(it) }
+        .codePoints()
+        .toArray()
+        .map { String(Character.toChars(it)) }
+        .filter { drawable(font, it) }
+        .joinToString("")
+        .trim()
+
 /**
  * The name a copy's mark prints (E10 C11, the owner's answer to Q1 (a), 2026-12-22): the person's [name] when [font] draws
  * all of it (a name in Latin script); else their [signInName] (the sign-in email's local part); never a "?". What the
@@ -106,14 +120,7 @@ internal fun markName(
     signInName: String?,
 ): String {
     val clean = name.filterNot { Character.isISOControl(it) }.trim()
-    if (drawable(font, clean)) return clean
-    return signInName
-        .orEmpty()
-        .filterNot { Character.isISOControl(it) }
-        .codePoints()
-        .toArray()
-        .map { String(Character.toChars(it)) }
-        .filter { drawable(font, it) }
-        .joinToString("")
-        .trim()
+    // An empty name (or one of controls only) falls back too (the close review's N5).
+    if (clean.isNotEmpty() && drawable(font, clean)) return clean
+    return drawablePart(font, signInName.orEmpty())
 }

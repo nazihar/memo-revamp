@@ -22,8 +22,13 @@ data class CopyMarks(
     /** "{name} · {label} · Revision {n} · {issued} · Copy {code}", at the head of every page. */
     val header: String get() = BookWords.copyHeader(name, label, revision, issued, code.value)
 
-    /** Without the name or the label, so a log line holding the marks names nobody. */
-    override fun toString(): String = "CopyMarks(revision=$revision, issued=$issued, code=$code)"
+    /** The name, the sign-in name and the label redacted, so a log line holding the marks names nobody (invariant 7). */
+    override fun toString(): String =
+        "CopyMarks(name=$REDACTED, label=$REDACTED, revision=$revision, issued=$issued, code=$code, signInName=$REDACTED)"
+
+    private companion object {
+        const val REDACTED = "[redacted]"
+    }
 }
 
 /** The tag on a changed line's first page. */

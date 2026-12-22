@@ -2,6 +2,7 @@ package com.memo.book.copy
 
 import com.memo.book.compile.Deadline
 import com.memo.book.compile.Scratch
+import com.memo.book.compile.drawablePart
 import com.memo.book.compile.markName
 import com.memo.book.compile.printable
 import org.apache.pdfbox.Loader
@@ -16,6 +17,7 @@ import org.apache.pdfbox.pdmodel.PDPage
 import org.apache.pdfbox.pdmodel.PDPageContentStream
 import org.apache.pdfbox.pdmodel.PDResources
 import org.apache.pdfbox.pdmodel.common.PDStream
+import org.apache.pdfbox.pdmodel.font.PDFont
 import org.apache.pdfbox.pdmodel.font.PDType0Font
 import org.apache.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState
 import org.apache.pdfbox.pdmodel.interactive.annotation.PDAppearanceStream
@@ -129,6 +131,16 @@ class CopyStamper(
 }
 
 /**
+ * The header a copy prints on every page (E02 §3.2; E10 C11 and the close review's N6): the name as [markName] prints it,
+ * the meeting's label as far as [font] draws it, the revision, the date and the code; an empty name or label is left
+ * out with its separator, and nothing prints as "?".
+ */
+internal fun markHeader(
+    font: PDFont,
+    marks: CopyMarks,
+): String = printable(font, marks.copy(name = markName(font, marks.name, marks.signInName), label = drawablePart(font, marks.label)).header)
+
+/**
  * Draws one copy's marks on a page, in a frame upright as the page is shown: x to the right and y up from the visible
  * area's lower left, whatever the page's rotation.
  */
@@ -140,7 +152,7 @@ private class MarkPen(
     private val regular = font(doc, REGULAR)
     private val bold by lazy { font(doc, BOLD) }
     private val name = markName(regular, marks.name, marks.signInName)
-    private val header = printable(regular, marks.copy(name = name).header)
+    private val header = markHeader(regular, marks)
     private val faint = PDExtendedGraphicsState().apply { nonStrokingAlphaConstant = NAME_ALPHA }
 
     fun draw(

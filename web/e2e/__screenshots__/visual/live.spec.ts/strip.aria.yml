@@ -1,0 +1,5 @@
+- region "The item in progress":
+  - paragraph: "Now: item 5 — Liquidity plan"
+  - paragraph: /Moved by Demo Company Secretary, 4:\d+ PM/
+  - button "Previous item"
+  - button "Next item"

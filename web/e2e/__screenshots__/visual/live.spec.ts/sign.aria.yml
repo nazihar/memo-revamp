@@ -1,0 +1,9 @@
+- dialog "Sign the minutes record":
+  - heading "Sign the minutes record" [level=2]
+  - paragraph: You are signing version 1 of the minutes record (3 pages, fingerprint 5d04 0da5).
+  - button "Close"
+  - paragraph: Your signature is made with your signing certificate and added to the document as a new revision. Next, confirm it is you.
+  - paragraph: Signed with test certificates. Not valid outside this demo.
+  - button "Read the record"
+  - button "Cancel"
+  - button "Sign"

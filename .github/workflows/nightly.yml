@@ -233,9 +233,10 @@ jobs:
   # 180 s (1,500), and four views of 1,500 pages within twice the first book. Then (E02 T1, CopyVolumeTest) the 1,500-page
   # book stamped as one member's copy in a JVM with -Xmx384m (under 15 s, live heap under 128 MiB, within 1.1 × the
   # book's size), and as 15 members' copies two at a time (recorded). BookVolumeIT (E02 T2) also makes 15 readers' copies
-  # of one 1,500-page view through the jobs and SeaweedFS: all READY within 120 s of the book.
+  # of one 1,500-page view through the jobs and SeaweedFS: all READY within 120 s of the book, and (E10 T4) times 30
+  # searches of one reader's copy (p95 under 500 ms). Last, page 1 of the stamped copy in Chromium on a throttled line (P2).
   book-volume:
-    name: Board book volume (500 and 1,500 pages, heap, PDF.js page 1, compile with storage, copies, annotations)
+    name: Board book volume (500 and 1,500 pages, heap, PDF.js page 1, compile with storage, copies, annotations, P2)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -258,6 +259,13 @@ jobs:
       - run: ./gradlew :backend:test --tests 'com.memo.book.BookVolumeIT' -PbookVolume=true --console=plain
       - run: ./gradlew :backend:test --tests 'com.memo.book.AnnotationVolumeIT' -PbookVolume=true --console=plain
       - run: node perf/book/first-page.mjs backend/build/book-volume/book-500.pdf backend/build/book-volume/book-1500.pdf backend/build/book-volume/copies-1500/copy.pdf
+      # NFR P2 (E10 T4): page 1 of that 1,500-page copy within 2 s of Open the book in Chromium, on a 20 Mbit/s line with
+      # 40 ms of latency, against the preview build (e2e/perf/book-first-page.spec.ts).
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: pnpm --filter web exec playwright test --project=perf
+        env:
+          BOOK_PDF: ${{ github.workspace }}/backend/build/book-volume/copies-1500/copy.pdf
+          BOOK_PAGES: '1500'
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

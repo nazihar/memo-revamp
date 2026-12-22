@@ -186,6 +186,9 @@ for (const variant of variants) {
     await homeShown(page)
     await app.checkA11y()
     await expect(page).toHaveScreenshot(`director-home-${variant.name}.png`, { fullPage: true })
+    // The accessibility tree of Home's main column, the automated stand-in for a screen reader's reading (E10 T4, Q3).
+    if (variant.name === 'light-ltr')
+      await expect(page.locator('main')).toMatchAriaSnapshot({ name: 'director-home.aria.yml' })
   })
 }
 

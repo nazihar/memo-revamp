@@ -43,6 +43,8 @@ export default defineConfig({
     // NFR P5 (PR stage, `E2E_BUDGET=1` after `pnpm build`): the first page's script as Lighthouse counts it.
     { name: 'budget', testMatch: /budget\/.*\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     { name: 'pseudo', testMatch: /pseudo\/.*\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    // NFR P2 (nightly book-volume): page 1 of the volume copy on a throttled line, against the preview build.
+    { name: 'perf', testMatch: /perf\/.*\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     // Baselines are Linux-rendered: generate them in the Playwright container (see web/e2e/README.md).
     {
       name: 'visual',

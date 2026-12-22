@@ -5,6 +5,7 @@
 > - Tasks run in order on the branch; each commits, pushes and writes `log/TNN.md`. No PR per task.
 > - **Boards first (owner rule):** T1 draws the boards; **T6 and T7 wait for the owner's review.** T2–T5 change no screen and may run before it. Screen tasks never change the contract.
 > - Each task adds its e2e tests in its own spec file. Property tests use Kotest.
+> - **Book seams built (2026-12-22, `log/book-seams.md`):** T3's book part (readers, cover, copy notices; `RoomBookIT`) and T4's ROOM surface in `PaperLeakIT` and `RecusalLeakIT` (moved from T8), once the book lane was in the branch. T8 keeps the seed, journey, ADRs, ASVS rows, runbook and demo notes.
 
 | Task | What | Size | Needs |
 |---|---|---|---|

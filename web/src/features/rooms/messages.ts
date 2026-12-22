@@ -60,6 +60,22 @@ export const rm = defineMessages({
     id: 'rooms.create.done',
     defaultMessage: 'Draft created. Add its matters and invitees, then open it.',
   },
+  createdNotStarted: {
+    id: 'rooms.create.notStarted',
+    defaultMessage: 'Draft created, but its matters could not be started. Start them on its page.',
+  },
+  createZone: {
+    id: 'rooms.create.zone',
+    defaultMessage:
+      'Your organisation’s time. The committee type sets the longest a room stays open. You can change it when you open the room.',
+  },
+  notStarted: {
+    id: 'rooms.matters.notStarted',
+    defaultMessage: 'The matters of this draft were not started. Start them to add matters and papers.',
+  },
+  startMatters: { id: 'rooms.matters.start', defaultMessage: 'Start the matters' },
+  closingPassed: { id: 'rooms.closingPassed', defaultMessage: 'Its closing time has passed' },
+  closingNow: { id: 'rooms.closingNow', defaultMessage: 'now' },
   notSecretary: {
     id: 'rooms.refused.notSecretary',
     defaultMessage: 'You are not a secretary of this committee in office.',
@@ -134,10 +150,6 @@ export const rm = defineMessages({
   trayTitle: { id: 'rooms.tray.title', defaultMessage: 'From the tray' },
   close: { id: 'rooms.close', defaultMessage: 'Close' },
 
-  inviteesLead: {
-    id: 'rooms.invitees.lead',
-    defaultMessage: 'Each sees the room while it is open and signs off on each matter they may see.',
-  },
   invitePeople: { id: 'rooms.invitePeople', defaultMessage: 'Invite people' },
   colName: { id: 'rooms.col.name', defaultMessage: 'Name' },
   colMember: { id: 'rooms.col.member', defaultMessage: 'Committee member' },
@@ -229,6 +241,7 @@ export const rm = defineMessages({
   remindTitle: { id: 'rooms.remind.title', defaultMessage: 'Remind those pending?' },
   remindSubmit: { id: 'rooms.remind.submit', defaultMessage: 'Remind them' },
   remindNobody: { id: 'rooms.remind.nobody', defaultMessage: 'Nobody has a matter pending.' },
+  pendingLoading: { id: 'rooms.remind.loading', defaultMessage: 'Finding who has a matter pending…' },
   refusedNoPapers: {
     id: 'rooms.refused.noPapers',
     defaultMessage: 'Each matter needs a paper. Add one, or remove the matter.',
@@ -268,6 +281,10 @@ export const rm = defineMessages({
     defaultMessage: 'You declared an interest in this matter, so you do not sign off on it.',
   },
   restrictedMatter: { id: 'rooms.invitee.restricted', defaultMessage: 'Restricted matter' },
+  titleOnly: {
+    id: 'rooms.invitee.titleOnly',
+    defaultMessage: 'Only this matter’s title is shown to you, so you do not sign off on it.',
+  },
   yourSignOffs: { id: 'rooms.invitee.yours', defaultMessage: 'Your sign-offs' },
   closedStays: { id: 'rooms.invitee.closedStays', defaultMessage: 'Your sign-offs stay on the record.' },
   withdrawnStays: { id: 'rooms.invitee.withdrawnStays', defaultMessage: 'Any sign-offs you gave stay on the record.' },
@@ -289,6 +306,11 @@ export const rm = defineMessages({
     defaultMessage: 'Required for Comment and Decline. At most 4,000 characters.',
   },
   commentRequired: { id: 'rooms.dialog.commentRequired', defaultMessage: 'Write a comment.' },
+  chooseOne: { id: 'rooms.dialog.chooseOne', defaultMessage: 'Choose Approve, Comment or Decline.' },
+  changeUntil: {
+    id: 'rooms.dialog.changeUntil',
+    defaultMessage: 'You can change your sign-off until the room closes; each one is kept.',
+  },
   commentOfficers: {
     id: 'rooms.dialog.commentOfficers',
     defaultMessage: 'Only the committee’s secretaries and chair see your comment.',
@@ -316,10 +338,9 @@ export const rmv = defineMessages<{
   listDrafts: { count: number }
   listClosed: { count: number }
   caption: { name: string }
-  createZone: { city: string }
   zoneRange: { city: string; days: number }
   closes: { when: string }
-  closedAt: { when: string; by: string }
+  closedAt: { when: string }
   signedOf: { signed: number; of: number }
   actionsFor: { name: string }
   closesIn: { relative: string; when: string }
@@ -337,7 +358,7 @@ export const rmv = defineMessages<{
   mattersRevision: { count: number; revision: number }
   mattersTab: { count: number }
   inviteesTab: { count: number }
-  inviteesCount: { count: number }
+  inviteesLine: { count: number }
   actionsForMatter: { number: string }
   actionsForPerson: { name: string }
   readPaper: { title: string }
@@ -393,25 +414,22 @@ export const rmv = defineMessages<{
   inviteNote: { level: string }
   unchoose: { name: string }
   matterRemoved: { title: string }
+  nowOnRecord: { choice: string; revision: number; when: string }
+  timesIn: { city: string }
+  closesPassed: { when: string }
+  closesTooLong: { when: string; days: number; max: number }
+  remindWait: { last: string; again: string }
 }>({
   listOpen: { id: 'rooms.v.listOpen', defaultMessage: 'Open ({count})' },
   listDrafts: { id: 'rooms.v.listDrafts', defaultMessage: 'Drafts ({count})' },
   listClosed: { id: 'rooms.v.listClosed', defaultMessage: 'Closed ({count})' },
   caption: { id: 'rooms.v.caption', defaultMessage: 'Review rooms of {name}' },
-  createZone: {
-    id: 'rooms.v.createZone',
-    defaultMessage:
-      '{city} time. The committee type sets the longest a room stays open. You can change it when you open the room.',
-  },
   zoneRange: {
     id: 'rooms.v.zoneRange',
     defaultMessage: '{city} time. From 1 to {days} days from now.',
   },
   closes: { id: 'rooms.v.closes', defaultMessage: 'Closes {when}' },
-  closedAt: {
-    id: 'rooms.v.closedAt',
-    defaultMessage: 'Closed {when}{by, select, DEADLINE {, at the deadline} other {}}',
-  },
+  closedAt: { id: 'rooms.v.closedAt', defaultMessage: 'Closed {when}' },
   signedOf: { id: 'rooms.v.signedOf', defaultMessage: '{signed} of {of} signed off' },
   actionsFor: { id: 'rooms.v.actionsFor', defaultMessage: 'Actions for {name}' },
   closesIn: { id: 'rooms.v.closesIn', defaultMessage: 'Closes {relative} ({when})' },
@@ -459,9 +477,10 @@ export const rmv = defineMessages<{
   },
   mattersTab: { id: 'rooms.v.mattersTab', defaultMessage: 'Matters ({count})' },
   inviteesTab: { id: 'rooms.v.inviteesTab', defaultMessage: 'Invitees ({count})' },
-  inviteesCount: {
-    id: 'rooms.v.inviteesCount',
-    defaultMessage: '{count, plural, one {# invitee.} other {# invitees.}}',
+  inviteesLine: {
+    id: 'rooms.v.inviteesLine',
+    defaultMessage:
+      '{count, plural, one {# invitee.} other {# invitees.}} Each sees the room while it is open and signs off on each matter they may see.',
   },
   actionsForMatter: { id: 'rooms.v.actionsForMatter', defaultMessage: 'Actions for matter {number}' },
   actionsForPerson: { id: 'rooms.v.actionsForPerson', defaultMessage: 'Actions for {name}' },
@@ -598,4 +617,23 @@ export const rmv = defineMessages<{
   },
   unchoose: { id: 'rooms.v.unchoose', defaultMessage: 'Remove {name}' },
   matterRemoved: { id: 'rooms.v.matterRemoved', defaultMessage: '“{title}” was removed.' },
+  nowOnRecord: {
+    id: 'rooms.v.nowOnRecord',
+    defaultMessage:
+      'On record now, from another window: {choice, select, APPROVE {Approved} COMMENT {Commented} DECLINE {Declined} other {Signed off}} on revision {revision}, {when}.',
+  },
+  timesIn: { id: 'rooms.v.timesIn', defaultMessage: 'Times are {city} time.' },
+  closesPassed: {
+    id: 'rooms.v.closesPassed',
+    defaultMessage: 'Its closing time, {when}, has passed. Choose a new one when you open the room.',
+  },
+  closesTooLong: {
+    id: 'rooms.v.closesTooLong',
+    defaultMessage:
+      'Closes {when}: {days, plural, one {# day} other {# days}} from now, more than the {max} the committee type allows. Choose an earlier time when you open the room.',
+  },
+  remindWait: {
+    id: 'rooms.v.remindWait',
+    defaultMessage: 'You reminded them at {last}. You can remind them again after {again}.',
+  },
 })

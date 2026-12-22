@@ -36,8 +36,11 @@ const MEETING: Readonly<Record<string, readonly string[]>> = {
   'meeting.notes': ['getItemNotes'],
 }
 
-/** Every query a hint may refetch: what `resync` and a reconnect read again. */
-const ALL_MEETING = [...new Set(['getMeeting', ...Object.values(MEETING).flat()])]
+/**
+ * Every query a hint may refetch: what `resync` and a reconnect read again. A review room's summary (E09) is read again
+ * with the meeting: its page follows an open, a close or a withdrawal from it, not from the meeting alone.
+ */
+const ALL_MEETING = [...new Set(['getMeeting', 'getReviewRoom', ...Object.values(MEETING).flat()])]
 /** The operation ids of every query a hint or a resync may read again. */
 export const LIVE_QUERY_IDS: ReadonlySet<string> = new Set([...Object.values(USER).flat(), ...ALL_MEETING])
 

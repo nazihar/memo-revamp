@@ -66,6 +66,9 @@ export const summary = (over: Partial<RoomSummaryResponse> = {}): RoomSummaryRes
     { itemId: 'i2', number: null, title: 'Rupali Foods: term loan', access: 'FULL', mayReview: false },
   ],
   mayManage: true,
+  // A seated secretary: reads the tracker; not invited.
+  canSeeSignOffs: true,
+  mySignOff: false,
   ...over,
 })
 

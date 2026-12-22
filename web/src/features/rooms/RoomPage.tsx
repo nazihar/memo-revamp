@@ -1,8 +1,12 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bell, Send } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
-import { listMyForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
+import {
+  getMeetingQueryKey,
+  getReviewRoomQueryKey,
+  listMyForumsOptions,
+} from '@/api/generated/@tanstack/react-query.gen'
 import type { MeetingResponse, RoomSummaryResponse } from '@/api/generated/types.gen'
 import { BackLink } from '@/components/page/BackLink'
 import { PageTitle } from '@/components/page/PageHeader'
@@ -10,8 +14,10 @@ import { ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
-import { cityOf } from '@/features/meetings/time'
+import { useInDirectorFrame } from '@/features/director/mode'
 import { cn } from '@/lib/utils'
+import { zoned } from './data'
+import { ROOM_HEADING } from './focus'
 import { useRoomSummary } from './room-summary'
 import { EndedRoomBody, InviteeRoom } from './InviteeRoom'
 import { rm, rmv } from './messages'
@@ -27,25 +33,62 @@ export type RoomDialog = 'open' | 'extend' | 'close' | 'withdraw' | 'remind'
  * committee and when it closes; for its secretaries the step that moves it on (Open the room; Remind those pending,
  * Extend, and Close now and Withdraw in ⋯). Under it the officers' set-up and tracker (`OfficerRoom`), or the
  * invitee's matters and sign-offs (`InviteeRoom`).
+ *
+ * Where the room stands comes from its summary, read again while it is a draft or open, not from the meeting as it
+ * was first read (review S1): a page left open over a close or a withdrawal follows it, the meeting read again behind
+ * it. In the director frame (board D7) the officers' parts are left out, as on a meeting's page, and the reader gets
+ * the invitee's view of the room (review B2).
  */
 export function RoomPage({ meeting: m }: { meeting: MeetingResponse }) {
   const intl = useIntl()
-  const state = roomState(m.status)
-  const summary = useRoomSummary(m.id, state === 'OPEN')
+  const queryClient = useQueryClient()
+  const inFrame = useInDirectorFrame()
+  const summary = useRoomSummary(m.id, true)
   const [dialog, setDialog] = useState<RoomDialog>()
-  const officer = m.relation === 'OFFICER'
+  const moved = summary.data !== undefined && summary.data.state !== roomState(m.status)
+  useEffect(() => {
+    // Opened, closed or withdrawn meanwhile (by someone else or the clock): whichever was read first, both are read again:
+    // the meeting for its version (If-Match), its reason, and for an invitee the 404 that leaves only their sign-offs;
+    // the summary for where the room stands now.
+    if (!moved) return
+    const path = { path: { meetingId: m.id } }
+    void queryClient.invalidateQueries({ queryKey: getMeetingQueryKey(path) })
+    void queryClient.invalidateQueries({ queryKey: getReviewRoomQueryKey(path) })
+  }, [moved, queryClient, m.id])
   if (summary.isPending) return <LoadingState rows={4} />
   if (summary.isError) return <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
   const s = summary.data
+  const state = s.state
+  const officer = m.relation === 'OFFICER' && !inFrame
   const manages = officer && (s.mayManage || m.canManage)
-  const name = s.label ?? m.title ?? ''
   const close = () => {
     setDialog(undefined)
   }
+  if (!officer && (state === 'CLOSED' || state === 'WITHDRAWN')) {
+    // The room is no longer theirs: its number, never its title (as EndedRoom once the meeting answers 404).
+    return (
+      <>
+        <RoomHeader
+          forumId={m.forumId}
+          officer={false}
+          title={s.label ?? s.committee}
+          label={undefined}
+          state={state}
+          committee={s.committee}
+          line={headerLine(intl, s, state)}
+        />
+        <EndedRoomBody summary={s} />
+      </>
+    )
+  }
+  const name = s.label ?? m.title ?? ''
   const actions = manages ? (
     <RoomActions
+      // Drawn anew when the room moves on, so its old buttons go rather than change their words under focus.
+      key={state}
       state={state}
       name={name}
+      sees={s.canSeeSignOffs}
       onDialog={(d) => {
         setDialog(d)
       }}
@@ -67,14 +110,27 @@ export function RoomPage({ meeting: m }: { meeting: MeetingResponse }) {
       {dialog === 'open' ? <OpenRoomDialog meeting={m} summary={s} onClose={close} /> : null}
       {dialog === 'extend' ? <ExtendDialog meeting={m} summary={s} onClose={close} /> : null}
       {dialog === 'close' ? <CloseRoomDialog meeting={m} summary={s} onClose={close} /> : null}
-      {dialog === 'withdraw' ? <WithdrawRoomDialog meeting={m} name={name} onClose={close} /> : null}
-      {dialog === 'remind' ? <RemindDialog meeting={m} onDone={close} onClose={close} /> : null}
+      {dialog === 'withdraw' ? <WithdrawRoomDialog meeting={m} summary={s} name={name} onClose={close} /> : null}
+      {dialog === 'remind' ? <RemindDialog meeting={m} summary={s} onDone={close} onClose={close} /> : null}
     </>
   )
 }
 
-/** The secretaries' actions (board R2/R4): a draft's Open the room and ⋯; an open room's reminders, Extend and ⋯. */
-function RoomActions({ state, name, onDialog }: { state: RoomState; name: string; onDialog: (d: RoomDialog) => void }) {
+/**
+ * The secretaries' actions (board R2/R4): a draft's Open the room and ⋯; an open room's reminders, Extend and ⋯.
+ * Remind those pending only for those who see the sign-offs ([sees], review B1): it names who is pending.
+ */
+function RoomActions({
+  state,
+  name,
+  sees,
+  onDialog,
+}: {
+  state: RoomState
+  name: string
+  sees: boolean
+  onDialog: (d: RoomDialog) => void
+}) {
   const intl = useIntl()
   if (state === 'DRAFT') {
     return (
@@ -103,15 +159,17 @@ function RoomActions({ state, name, onDialog }: { state: RoomState; name: string
   if (state !== 'OPEN') return null
   return (
     <>
-      <Button
-        variant="outline"
-        onClick={() => {
-          onDialog('remind')
-        }}
-      >
-        <Bell aria-hidden="true" />
-        {intl.formatMessage(rm.remindPending)}
-      </Button>
+      {sees ? (
+        <Button
+          variant="outline"
+          onClick={() => {
+            onDialog('remind')
+          }}
+        >
+          <Bell aria-hidden="true" />
+          {intl.formatMessage(rm.remindPending)}
+        </Button>
+      ) : null}
       <Button
         variant="outline"
         onClick={() => {
@@ -141,34 +199,29 @@ function RoomActions({ state, name, onDialog }: { state: RoomState; name: string
   )
 }
 
-/** "Closes in 2 days (Thu 26 Nov, 17:00 Dhaka time)", "Closes 3 days after it opens", "Closed …", "Withdrawn …". */
+/**
+ * "Closes in 2 days (Thu 26 Nov, 17:00 Dhaka time)", "Closes 3 days after it opens" (or that its closing time has
+ * passed, review S12), "Closed … Dhaka time", "Withdrawn … Dhaka time": every time on the room's clock, with its city.
+ */
 function headerLine(intl: ReturnType<typeof useIntl>, s: RoomSummaryResponse, state: RoomState): string {
   const zone = s.timeZone
-  const city = cityOf(zone)
   switch (state) {
     case 'DRAFT':
-      return intl.formatMessage(rmv.closesAfter, { days: daysBetween(new Date().toISOString(), s.closesAt) })
+      return Date.parse(s.closesAt) <= Date.now()
+        ? intl.formatMessage(rm.closingPassed)
+        : intl.formatMessage(rmv.closesAfter, { days: daysBetween(new Date().toISOString(), s.closesAt) })
     case 'OPEN':
       return intl.formatMessage(rmv.closesIn, {
         relative: until(intl, s.closesAt),
-        when: intl.formatMessage(rmv.cityTime, { when: shortWhen(intl, s.closesAt, zone), city }),
+        when: zoned(intl, shortWhen(intl, s.closesAt, zone), zone),
       })
     case 'WITHDRAWN':
       return intl.formatMessage(rmv.withdrawnLine, {
-        when: s.endedAt
-          ? intl.formatDate(s.endedAt, {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
-              timeZone: zone,
-            })
-          : '',
+        when: s.endedAt ? zoned(intl, longWhen(intl, s.endedAt, zone), zone) : '',
       })
     default:
       return intl.formatMessage(rmv.closedLine, {
-        when: intl.formatMessage(rmv.cityTime, { when: longWhen(intl, s.endedAt ?? s.closesAt, zone), city }),
+        when: zoned(intl, longWhen(intl, s.endedAt ?? s.closesAt, zone), zone),
       })
   }
 }
@@ -217,7 +270,8 @@ export function RoomHeader({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-            <PageTitle id="meeting-title" dir="auto">
+            {/* Focusable from script: focus comes here after a change of the room's state (review S13). */}
+            <PageTitle id={ROOM_HEADING} tabIndex={-1} dir="auto" className="outline-none">
               {title}
             </PageTitle>
             <Badge tone={STATE_TONE[state]}>{intl.formatMessage(STATE_WORDS[state])}</Badge>
@@ -257,7 +311,7 @@ export function EndedRoom({ meetingId, missing }: { meetingId: string; missing: 
   if (summary.isError || (summary.data.state !== 'CLOSED' && summary.data.state !== 'WITHDRAWN')) return missing
   const s = summary.data
   return (
-    <section aria-labelledby="meeting-title" className="flex flex-col gap-5 text-sm">
+    <section aria-labelledby={ROOM_HEADING} className="flex flex-col gap-5 text-sm">
       <RoomHeader
         forumId={s.forumId}
         officer={false}

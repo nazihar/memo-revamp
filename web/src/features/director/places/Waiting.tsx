@@ -9,6 +9,7 @@ import { upcoming } from '@/features/meetings/mine'
 import { fullName } from '@/features/meetings/shared'
 import { viewerZone } from '@/features/meetings/time'
 import { useRoomsToReview } from '@/features/rooms/to-review'
+import { roomCloses } from '@/features/rooms/closes'
 import { useVotesWaiting, type VoteRow } from '@/features/voting/votes-waiting'
 import { dm, dmv } from './messages'
 import { actionsDue, asksReply, useMyOpenActions, useWaitingSignatures } from './reads'
@@ -55,7 +56,8 @@ export function ReviewRow({ room }: { room: MyRoomResponse }) {
       text={intl.formatMessage(dmv.reviewBy, {
         label,
         committee: room.committee,
-        when: deadlineWords(intl, room.closesAt),
+        // On the room's clock with its city, as on its page and Home (review S14).
+        when: roomCloses(intl, room),
       })}
       sub={room.title && room.label ? room.title : undefined}
       action={

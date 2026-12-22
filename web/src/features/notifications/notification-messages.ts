@@ -705,7 +705,8 @@ function circulationValues(params: Record<string, string>): {
 
 /**
  * The values of a review room's kinds (Phase 5 E09, board R5): the committee, the room's number and when it closes,
- * "Thu 26 Nov, 17:00" on the room's clock (`closes` ends with its zone); never its title, a choice's comment or a reason.
+ * "Thu 26 Nov, 17:00 GMT+6" on the room's clock (`closes` ends with its zone) and saying so (review S14: the same
+ * deadline never reads two ways); never its title, a choice's comment or a reason.
  */
 function roomValues(
   intl: IntlShape,
@@ -716,7 +717,7 @@ function roomValues(
   if (params.closesAt) {
     const options = { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } as const
     try {
-      closes = intl.formatDate(params.closesAt, zone ? { ...options, timeZone: zone } : options)
+      closes = intl.formatDate(params.closesAt, zone ? { ...options, timeZone: zone, timeZoneName: 'short' } : options)
     } catch {
       closes = intl.formatDate(params.closesAt, options)
     }

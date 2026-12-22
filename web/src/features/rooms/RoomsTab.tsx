@@ -20,12 +20,12 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useToast } from '@/components/ui/toast-context'
 import { triages } from '@/features/forums/submissions'
-import { cityOf, joinLocal, viewerZone } from '@/features/meetings/time'
+import { joinLocal } from '@/features/meetings/time'
 import { fieldCode, useKeyedWrite } from '@/features/voting/data'
 import { newIdempotencyKey } from '@/lib/idempotency'
-import { isoDay } from '@/lib/org-today'
+import { isoDay, orgToday, orgTodayDate } from '@/lib/org-today'
 import { usePhone } from '@/lib/use-media-query'
-import { refreshRooms } from './data'
+import { officerOf, refreshRooms, zoned } from './data'
 import { rm, rmv } from './messages'
 import { longWhen, shortWhen, STATE_TONE, STATE_WORDS, until } from './words'
 
@@ -38,11 +38,6 @@ const LIST_STATES: Record<List, ForumRoomResponse['state'][]> = {
 }
 
 const MAX_TITLE = 200
-
-/** The officers' view of a committee's rooms: its secretaries, its chair and `forums.manage` (the server decides). */
-function officerOf(forum: ForumResponse): boolean {
-  return forum.canManage || forum.myRole === 'CHAIR' || forum.myRole === 'SECRETARY' || forum.myRole === 'VICE_CHAIR'
-}
 
 /**
  * The committee's Review rooms tab (Phase 5 E09 T6, board R1). For its officers: Open, Drafts and Closed (withdrawn
@@ -61,7 +56,11 @@ export function RoomsTab({ forum }: { forum: ForumResponse }) {
     return (
       <ErrorState title={intl.formatMessage(rm.listFailed)} error={rooms.error} onRetry={() => void rooms.refetch()} />
     )
-  if (!officer) return <MemberRooms rooms={rooms.data.rooms} mine={mine.data?.rooms ?? []} committee={forum.name} />
+  if (!officer) {
+    // Until the person's own rooms answer, what waits for them is not known: not "Nothing waiting" (review N11).
+    if (mine.isPending) return <LoadingState rows={2} />
+    return <MemberRooms rooms={rooms.data.rooms} mine={mine.data?.rooms ?? []} committee={forum.name} />
+  }
   return <OfficerRooms forum={forum} rooms={rooms.data.rooms} />
 }
 
@@ -72,7 +71,6 @@ function OfficerRooms({ forum, rooms }: { forum: ForumResponse; rooms: ForumRoom
   const [creating, setCreating] = useState(false)
   const count = (l: List) => rooms.filter((r) => LIST_STATES[l].includes(r.state)).length
   const shown = rooms.filter((r) => LIST_STATES[list].includes(r.state))
-  const zone = intl.timeZone ?? viewerZone()
   const empty = { open: rm.emptyOpen, drafts: rm.emptyDrafts, closed: rm.emptyClosed }[list]
   const columns: DataTableColumn<ForumRoomResponse>[] = [
     {
@@ -93,7 +91,7 @@ function OfficerRooms({ forum, rooms }: { forum: ForumResponse; rooms: ForumRoom
       id: 'when',
       phone: 'meta',
       header: intl.formatMessage(rm.colWhen),
-      cell: ({ row }) => whenWords(intl, row.original, zone),
+      cell: ({ row }) => whenWords(intl, row.original),
     },
     {
       id: 'invitees',
@@ -183,16 +181,18 @@ function RoomName({ room }: { room: ForumRoomResponse }) {
   )
 }
 
-function whenWords(intl: ReturnType<typeof useIntl>, room: ForumRoomResponse, zone: string): string {
+/** "Closes Thu 26 Nov 2026, 17:00 Dhaka time": on the room's clock, with its city (review S14). */
+function whenWords(intl: ReturnType<typeof useIntl>, room: ForumRoomResponse): string {
+  const when = () => zoned(intl, longWhen(intl, room.closesAt, room.timeZone), room.timeZone)
   switch (room.state) {
     case 'DRAFT':
       return intl.formatMessage(rm.notNumbered)
     case 'OPEN':
-      return intl.formatMessage(rmv.closes, { when: longWhen(intl, room.closesAt, zone) })
+      return intl.formatMessage(rmv.closes, { when: when() })
     case 'WITHDRAWN':
       return intl.formatMessage(rm.stateWITHDRAWN)
     default:
-      return intl.formatMessage(rmv.closedAt, { when: longWhen(intl, room.closesAt, zone), by: '' })
+      return intl.formatMessage(rmv.closedAt, { when: when() })
   }
 }
 
@@ -207,7 +207,6 @@ function MemberRooms({
   committee: string
 }) {
   const intl = useIntl()
-  const zone = intl.timeZone ?? viewerZone()
   const open = rooms.filter((r) => r.state === 'OPEN')
   if (!open.length) return <EmptyState icon={ClipboardCheck} title={intl.formatMessage(rm.emptyMember)} />
   return (
@@ -218,7 +217,7 @@ function MemberRooms({
         return (
           <li
             key={r.meetingId}
-            className="flex items-center gap-3 rounded-[10px] border bg-card px-4 py-3.5 text-card-foreground max-sm:flex-col max-sm:items-stretch"
+            className="flex items-center gap-3 rounded-lg border bg-card px-4 py-3.5 text-card-foreground max-sm:flex-col max-sm:items-stretch"
           >
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="flex flex-wrap gap-x-1.5 text-meta text-muted-foreground">
@@ -226,13 +225,13 @@ function MemberRooms({
                 {r.label ? <span aria-hidden="true" className="before:content-['·']" /> : null}
                 <span>{committee}</span>
               </span>
-              <span className="text-[15px] font-semibold" dir="auto">
+              <span className="text-base leading-[22px] font-semibold" dir="auto">
                 {r.title}
               </span>
               <span className="text-meta text-muted-foreground">
                 {intl.formatMessage(rmv.pendingLine, {
                   count: pending,
-                  when: shortWhen(intl, r.closesAt, zone),
+                  when: zoned(intl, shortWhen(intl, r.closesAt, r.timeZone), r.timeZone),
                   relative: until(intl, r.closesAt),
                 })}
               </span>
@@ -250,16 +249,18 @@ function MemberRooms({
   )
 }
 
-/** Three days from now at 17:00, the closing time a new room starts with (board R1's example; the type caps it). */
+/** Three days from today at 17:00, the closing time a new room starts with (board R1's example; the type caps it). */
 function defaultClose(): { date: string; time: string } {
-  const d = new Date()
+  const d = orgTodayDate()
   d.setDate(d.getDate() + 3)
   return { date: isoDay(d), time: '17:00' }
 }
 
 /**
  * New review room (board R1, `create`): the title, the classification (the committee's level or higher) and when it
- * closes on the organisation's clock. Creates the draft with its one section, For review, and opens its page.
+ * closes on the organisation's clock: no zone is sent, and the server gives the room the organisation's, as for a
+ * meeting left on it (review S8), never the browser's. Creates the draft with its one section, For review, and opens
+ * its page; a section that failed to start is said so, and the page offers to start it (review S9).
  */
 export function CreateRoomDialog({ forum, onClose }: { forum: ForumResponse; onClose: () => void }) {
   const intl = useIntl()
@@ -270,7 +271,6 @@ export function CreateRoomDialog({ forum, onClose }: { forum: ForumResponse; onC
   const levels = useQuery(listClassificationLevelsOptions())
   const floor = levels.data?.find((l) => l.id === forum.classificationId)
   const choices = (levels.data ?? []).filter((l) => !floor || l.rank >= floor.rank).sort((a, b) => a.rank - b.rank)
-  const zone = viewerZone()
   const start = defaultClose()
   const form = useAppForm({ defaultValues: { title: '', classificationId: '', date: start.date, time: start.time } })
   return (
@@ -284,7 +284,6 @@ export function CreateRoomDialog({ forum, onClose }: { forum: ForumResponse; onC
         const body: MeetingRequest = {
           kind: 'REVIEW',
           title: value.title.trim(),
-          timeZone: zone,
           closesAt: joinLocal(value.date, value.time),
           ...(value.classificationId ? { classificationId: value.classificationId } : {}),
         }
@@ -298,14 +297,17 @@ export function CreateRoomDialog({ forum, onClose }: { forum: ForumResponse; onC
             }),
           )
           // A room's agenda is its one section, For review: started at once, so matters can be added on its page.
-          await startAgenda({
+          const started = await startAgenda({
             path: { meetingId: created.data.id },
             headers: { 'Idempotency-Key': newIdempotencyKey() },
             body: { from: 'TEMPLATE' },
             throwOnError: true,
-          }).catch(() => undefined)
-          await refreshRooms(queryClient)
-          toast.show(intl.formatMessage(rm.created), 'success')
+          }).then(
+            () => true,
+            () => false,
+          )
+          await refreshRooms(queryClient, { meetingId: created.data.id, forumId: forum.id })
+          toast.show(intl.formatMessage(started ? rm.created : rm.createdNotStarted), started ? 'success' : 'error')
           onClose()
           void navigate({ to: '/meetings/$meetingId', params: { meetingId: created.data.id } })
           return undefined
@@ -346,7 +348,7 @@ export function CreateRoomDialog({ forum, onClose }: { forum: ForumResponse; onC
       <ClosesRow
         date={
           <form.AppField name="date" validators={{ onDynamic: required }}>
-            {(field) => <field.DateField label={intl.formatMessage(rm.closesOn)} required min={isoDay(new Date())} />}
+            {(field) => <field.DateField label={intl.formatMessage(rm.closesOn)} required min={orgToday()} />}
           </form.AppField>
         }
         time={
@@ -354,7 +356,7 @@ export function CreateRoomDialog({ forum, onClose }: { forum: ForumResponse; onC
             {(field) => <field.TimeField label={intl.formatMessage(rm.at)} required />}
           </form.AppField>
         }
-        hint={intl.formatMessage(rmv.createZone, { city: cityOf(zone) })}
+        hint={intl.formatMessage(rm.createZone)}
       />
     </FormDialog>
   )

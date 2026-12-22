@@ -87,12 +87,35 @@ export function dayOf(intl: IntlShape, at: string, zone: string): string {
   return intl.formatDate(at, { day: 'numeric', month: 'short', year: 'numeric', timeZone: zone })
 }
 
-/** "in 2 days", "in 5 hours": how long until [at]. */
+/**
+ * "in 2 days", "in 5 hours": how long until [at]; "now" once it has passed, between the deadline and the close job
+ * (review N13: not "in 1 hour").
+ */
 export function until(intl: IntlShape, at: string, now = Date.now()): string {
   const hours = (Date.parse(at) - now) / 3_600_000
+  if (hours <= 0) return intl.formatMessage(rm.closingNow)
   return hours < 24
     ? intl.formatRelativeTime(Math.max(1, Math.round(hours)), 'hour', { numeric: 'always' })
     : intl.formatRelativeTime(Math.round(hours / 24), 'day', { numeric: 'always' })
+}
+
+/** Whether [at] is on today's date on [zone]'s clock. */
+export function isToday(at: string, zone: string, now = Date.now()): boolean {
+  const day = (instant: number) =>
+    new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(
+      instant,
+    )
+  return day(Date.parse(at)) === day(now)
+}
+
+/** Whether a draft's closing time has passed, or lies beyond the type's longest stay from now (review S12). */
+export function closingCheck(
+  s: Pick<RoomSummaryResponse, 'closesAt' | 'policy'>,
+  now = Date.now(),
+): 'passed' | 'tooLong' | undefined {
+  const closes = Date.parse(s.closesAt)
+  if (closes <= now) return 'passed'
+  return closes - now > s.policy.maxDays * 86_400_000 ? 'tooLong' : undefined
 }
 
 /** Whole days from [from] to [to], at least one. */

@@ -17,7 +17,9 @@ export const tr = defineMessages<{
 export const trv = defineMessages<{
   pending: { count: number; when: string; relative: string }
   reviewAria: { name: string }
+  cityTime: { when: string; city: string }
 }>({
+  cityTime: { id: 'roomsToReview.v.cityTime', defaultMessage: '{when} {city} time' },
   pending: {
     id: 'roomsToReview.v.pending',
     defaultMessage:

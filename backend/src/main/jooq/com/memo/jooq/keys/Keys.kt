@@ -25,6 +25,16 @@ import com.memo.jooq.tables.AuthzClearance
 import com.memo.jooq.tables.AuthzGrant
 import com.memo.jooq.tables.AuthzRole
 import com.memo.jooq.tables.AuthzRolePermission
+import com.memo.jooq.tables.Book
+import com.memo.jooq.tables.BookAnnotatedCopy
+import com.memo.jooq.tables.BookAnnotation
+import com.memo.jooq.tables.BookAnnotationLog
+import com.memo.jooq.tables.BookAnnotationOp
+import com.memo.jooq.tables.BookAnnotationRecipient
+import com.memo.jooq.tables.BookChange
+import com.memo.jooq.tables.BookCopy
+import com.memo.jooq.tables.BookEntry
+import com.memo.jooq.tables.BookMeeting
 import com.memo.jooq.tables.DoceditSession
 import com.memo.jooq.tables.FilesFile
 import com.memo.jooq.tables.FilesPendingUpload
@@ -32,6 +42,7 @@ import com.memo.jooq.tables.FilesRendition
 import com.memo.jooq.tables.FilesTenantKeyset
 import com.memo.jooq.tables.FilesVersion
 import com.memo.jooq.tables.Forum
+import com.memo.jooq.tables.ForumDirectorMode
 import com.memo.jooq.tables.ForumMember
 import com.memo.jooq.tables.ForumReaderSync
 import com.memo.jooq.tables.ForumSubmission
@@ -192,12 +203,23 @@ import com.memo.jooq.tables.records.AuthzClearanceRecord
 import com.memo.jooq.tables.records.AuthzGrantRecord
 import com.memo.jooq.tables.records.AuthzRolePermissionRecord
 import com.memo.jooq.tables.records.AuthzRoleRecord
+import com.memo.jooq.tables.records.BookAnnotatedCopyRecord
+import com.memo.jooq.tables.records.BookAnnotationLogRecord
+import com.memo.jooq.tables.records.BookAnnotationOpRecord
+import com.memo.jooq.tables.records.BookAnnotationRecipientRecord
+import com.memo.jooq.tables.records.BookAnnotationRecord
+import com.memo.jooq.tables.records.BookChangeRecord
+import com.memo.jooq.tables.records.BookCopyRecord
+import com.memo.jooq.tables.records.BookEntryRecord
+import com.memo.jooq.tables.records.BookMeetingRecord
+import com.memo.jooq.tables.records.BookRecord
 import com.memo.jooq.tables.records.DoceditSessionRecord
 import com.memo.jooq.tables.records.FilesFileRecord
 import com.memo.jooq.tables.records.FilesPendingUploadRecord
 import com.memo.jooq.tables.records.FilesRenditionRecord
 import com.memo.jooq.tables.records.FilesTenantKeysetRecord
 import com.memo.jooq.tables.records.FilesVersionRecord
+import com.memo.jooq.tables.records.ForumDirectorModeRecord
 import com.memo.jooq.tables.records.ForumMemberRecord
 import com.memo.jooq.tables.records.ForumReaderSyncRecord
 import com.memo.jooq.tables.records.ForumRecord
@@ -382,6 +404,16 @@ val AUTHZ_ROLE_PKEY: UniqueKey<AuthzRoleRecord> = Internal.createUniqueKey(Authz
 val AUTHZ_ROLE_TENANT_ID_ID_KEY: UniqueKey<AuthzRoleRecord> = Internal.createUniqueKey(AuthzRole.AUTHZ_ROLE, DSL.name("authz_role_tenant_id_id_key"), arrayOf(AuthzRole.AUTHZ_ROLE.TENANT_ID, AuthzRole.AUTHZ_ROLE.ID), true)
 val AUTHZ_ROLE_TENANT_ID_KEY_KEY: UniqueKey<AuthzRoleRecord> = Internal.createUniqueKey(AuthzRole.AUTHZ_ROLE, DSL.name("authz_role_tenant_id_key_key"), arrayOf(AuthzRole.AUTHZ_ROLE.TENANT_ID, AuthzRole.AUTHZ_ROLE.KEY), true)
 val AUTHZ_ROLE_PERMISSION_PKEY: UniqueKey<AuthzRolePermissionRecord> = Internal.createUniqueKey(AuthzRolePermission.AUTHZ_ROLE_PERMISSION, DSL.name("authz_role_permission_pkey"), arrayOf(AuthzRolePermission.AUTHZ_ROLE_PERMISSION.TENANT_ID, AuthzRolePermission.AUTHZ_ROLE_PERMISSION.ROLE_ID, AuthzRolePermission.AUTHZ_ROLE_PERMISSION.PERMISSION), true)
+val BOOK_PKEY: UniqueKey<BookRecord> = Internal.createUniqueKey(Book.BOOK, DSL.name("book_pkey"), arrayOf(Book.BOOK.TENANT_ID, Book.BOOK.ID), true)
+val BOOK_ANNOTATED_COPY_PKEY: UniqueKey<BookAnnotatedCopyRecord> = Internal.createUniqueKey(BookAnnotatedCopy.BOOK_ANNOTATED_COPY, DSL.name("book_annotated_copy_pkey"), arrayOf(BookAnnotatedCopy.BOOK_ANNOTATED_COPY.TENANT_ID, BookAnnotatedCopy.BOOK_ANNOTATED_COPY.ID), true)
+val BOOK_ANNOTATION_PKEY: UniqueKey<BookAnnotationRecord> = Internal.createUniqueKey(BookAnnotation.BOOK_ANNOTATION, DSL.name("book_annotation_pkey"), arrayOf(BookAnnotation.BOOK_ANNOTATION.TENANT_ID, BookAnnotation.BOOK_ANNOTATION.ID), true)
+val BOOK_ANNOTATION_LOG_PKEY: UniqueKey<BookAnnotationLogRecord> = Internal.createUniqueKey(BookAnnotationLog.BOOK_ANNOTATION_LOG, DSL.name("book_annotation_log_pkey"), arrayOf(BookAnnotationLog.BOOK_ANNOTATION_LOG.TENANT_ID, BookAnnotationLog.BOOK_ANNOTATION_LOG.MEETING_ID, BookAnnotationLog.BOOK_ANNOTATION_LOG.USER_ID), true)
+val BOOK_ANNOTATION_OP_PKEY: UniqueKey<BookAnnotationOpRecord> = Internal.createUniqueKey(BookAnnotationOp.BOOK_ANNOTATION_OP, DSL.name("book_annotation_op_pkey"), arrayOf(BookAnnotationOp.BOOK_ANNOTATION_OP.TENANT_ID, BookAnnotationOp.BOOK_ANNOTATION_OP.ID), true)
+val BOOK_ANNOTATION_RECIPIENT_PKEY: UniqueKey<BookAnnotationRecipientRecord> = Internal.createUniqueKey(BookAnnotationRecipient.BOOK_ANNOTATION_RECIPIENT, DSL.name("book_annotation_recipient_pkey"), arrayOf(BookAnnotationRecipient.BOOK_ANNOTATION_RECIPIENT.TENANT_ID, BookAnnotationRecipient.BOOK_ANNOTATION_RECIPIENT.ANNOTATION_ID, BookAnnotationRecipient.BOOK_ANNOTATION_RECIPIENT.USER_ID), true)
+val BOOK_CHANGE_PKEY: UniqueKey<BookChangeRecord> = Internal.createUniqueKey(BookChange.BOOK_CHANGE, DSL.name("book_change_pkey"), arrayOf(BookChange.BOOK_CHANGE.TENANT_ID, BookChange.BOOK_CHANGE.ID), true)
+val BOOK_COPY_PKEY: UniqueKey<BookCopyRecord> = Internal.createUniqueKey(BookCopy.BOOK_COPY, DSL.name("book_copy_pkey"), arrayOf(BookCopy.BOOK_COPY.TENANT_ID, BookCopy.BOOK_COPY.ID), true)
+val BOOK_ENTRY_PKEY: UniqueKey<BookEntryRecord> = Internal.createUniqueKey(BookEntry.BOOK_ENTRY, DSL.name("book_entry_pkey"), arrayOf(BookEntry.BOOK_ENTRY.TENANT_ID, BookEntry.BOOK_ENTRY.BOOK_ID, BookEntry.BOOK_ENTRY.POSITION), true)
+val BOOK_MEETING_PKEY: UniqueKey<BookMeetingRecord> = Internal.createUniqueKey(BookMeeting.BOOK_MEETING, DSL.name("book_meeting_pkey"), arrayOf(BookMeeting.BOOK_MEETING.TENANT_ID, BookMeeting.BOOK_MEETING.MEETING_ID), true)
 val DOCEDIT_SESSION_PKEY: UniqueKey<DoceditSessionRecord> = Internal.createUniqueKey(DoceditSession.DOCEDIT_SESSION, DSL.name("docedit_session_pkey"), arrayOf(DoceditSession.DOCEDIT_SESSION.ID), true)
 val DOCEDIT_SESSION_TENANT_ID_ID_KEY: UniqueKey<DoceditSessionRecord> = Internal.createUniqueKey(DoceditSession.DOCEDIT_SESSION, DSL.name("docedit_session_tenant_id_id_key"), arrayOf(DoceditSession.DOCEDIT_SESSION.TENANT_ID, DoceditSession.DOCEDIT_SESSION.ID), true)
 val FILES_FILE_PKEY: UniqueKey<FilesFileRecord> = Internal.createUniqueKey(FilesFile.FILES_FILE, DSL.name("files_file_pkey"), arrayOf(FilesFile.FILES_FILE.ID), true)
@@ -399,6 +431,7 @@ val FORUM_PKEY: UniqueKey<ForumRecord> = Internal.createUniqueKey(Forum.FORUM, D
 val FORUM_TENANT_ID_CODE_KEY: UniqueKey<ForumRecord> = Internal.createUniqueKey(Forum.FORUM, DSL.name("forum_tenant_id_code_key"), arrayOf(Forum.FORUM.TENANT_ID, Forum.FORUM.CODE), true)
 val FORUM_TENANT_ID_ID_KEY: UniqueKey<ForumRecord> = Internal.createUniqueKey(Forum.FORUM, DSL.name("forum_tenant_id_id_key"), arrayOf(Forum.FORUM.TENANT_ID, Forum.FORUM.ID), true)
 val FORUM_TENANT_ID_KEY_KEY: UniqueKey<ForumRecord> = Internal.createUniqueKey(Forum.FORUM, DSL.name("forum_tenant_id_key_key"), arrayOf(Forum.FORUM.TENANT_ID, Forum.FORUM.KEY), true)
+val FORUM_DIRECTOR_MODE_PKEY: UniqueKey<ForumDirectorModeRecord> = Internal.createUniqueKey(ForumDirectorMode.FORUM_DIRECTOR_MODE, DSL.name("forum_director_mode_pkey"), arrayOf(ForumDirectorMode.FORUM_DIRECTOR_MODE.TENANT_ID, ForumDirectorMode.FORUM_DIRECTOR_MODE.USER_ID), true)
 val FORUM_MEMBER_PKEY: UniqueKey<ForumMemberRecord> = Internal.createUniqueKey(ForumMember.FORUM_MEMBER, DSL.name("forum_member_pkey"), arrayOf(ForumMember.FORUM_MEMBER.ID), true)
 val FORUM_MEMBER_TENANT_ID_ID_KEY: UniqueKey<ForumMemberRecord> = Internal.createUniqueKey(ForumMember.FORUM_MEMBER, DSL.name("forum_member_tenant_id_id_key"), arrayOf(ForumMember.FORUM_MEMBER.TENANT_ID, ForumMember.FORUM_MEMBER.ID), true)
 val FORUM_READER_SYNC_PKEY: UniqueKey<ForumReaderSyncRecord> = Internal.createUniqueKey(ForumReaderSync.FORUM_READER_SYNC, DSL.name("forum_reader_sync_pkey"), arrayOf(ForumReaderSync.FORUM_READER_SYNC.TENANT_ID), true)
@@ -633,6 +666,22 @@ val ACTIONS_REPORT_ROW__ACTIONS_REPORT_ROW_TENANT_ID_REPORT_ID_FKEY: ForeignKey<
 val AUTHZ_CLEARANCE__AUTHZ_CLEARANCE_TENANT_ID_LEVEL_ID_FKEY: ForeignKey<AuthzClearanceRecord, AuthzClassificationLevelRecord> = Internal.createForeignKey(AuthzClearance.AUTHZ_CLEARANCE, DSL.name("authz_clearance_tenant_id_level_id_fkey"), arrayOf(AuthzClearance.AUTHZ_CLEARANCE.TENANT_ID, AuthzClearance.AUTHZ_CLEARANCE.LEVEL_ID), com.memo.jooq.keys.AUTHZ_CLASSIFICATION_LEVEL_TENANT_ID_ID_KEY, arrayOf(AuthzClassificationLevel.AUTHZ_CLASSIFICATION_LEVEL.TENANT_ID, AuthzClassificationLevel.AUTHZ_CLASSIFICATION_LEVEL.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val AUTHZ_GRANT__AUTHZ_GRANT_TENANT_ID_ROLE_ID_FKEY: ForeignKey<AuthzGrantRecord, AuthzRoleRecord> = Internal.createForeignKey(AuthzGrant.AUTHZ_GRANT, DSL.name("authz_grant_tenant_id_role_id_fkey"), arrayOf(AuthzGrant.AUTHZ_GRANT.TENANT_ID, AuthzGrant.AUTHZ_GRANT.ROLE_ID), com.memo.jooq.keys.AUTHZ_ROLE_TENANT_ID_ID_KEY, arrayOf(AuthzRole.AUTHZ_ROLE.TENANT_ID, AuthzRole.AUTHZ_ROLE.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val AUTHZ_ROLE_PERMISSION__AUTHZ_ROLE_PERMISSION_TENANT_ID_ROLE_ID_FKEY: ForeignKey<AuthzRolePermissionRecord, AuthzRoleRecord> = Internal.createForeignKey(AuthzRolePermission.AUTHZ_ROLE_PERMISSION, DSL.name("authz_role_permission_tenant_id_role_id_fkey"), arrayOf(AuthzRolePermission.AUTHZ_ROLE_PERMISSION.TENANT_ID, AuthzRolePermission.AUTHZ_ROLE_PERMISSION.ROLE_ID), com.memo.jooq.keys.AUTHZ_ROLE_TENANT_ID_ID_KEY, arrayOf(AuthzRole.AUTHZ_ROLE.TENANT_ID, AuthzRole.AUTHZ_ROLE.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK__BOOK_TENANT_ID_MEETING_ID_FKEY: ForeignKey<BookRecord, BookMeetingRecord> = Internal.createForeignKey(Book.BOOK, DSL.name("book_tenant_id_meeting_id_fkey"), arrayOf(Book.BOOK.TENANT_ID, Book.BOOK.MEETING_ID), com.memo.jooq.keys.BOOK_MEETING_PKEY, arrayOf(BookMeeting.BOOK_MEETING.TENANT_ID, BookMeeting.BOOK_MEETING.MEETING_ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK_ANNOTATED_COPY__BOOK_ANNOTATED_COPY_TENANT_ID_COPY_ID_FKEY: ForeignKey<BookAnnotatedCopyRecord, BookCopyRecord> = Internal.createForeignKey(BookAnnotatedCopy.BOOK_ANNOTATED_COPY, DSL.name("book_annotated_copy_tenant_id_copy_id_fkey"), arrayOf(BookAnnotatedCopy.BOOK_ANNOTATED_COPY.TENANT_ID, BookAnnotatedCopy.BOOK_ANNOTATED_COPY.COPY_ID), com.memo.jooq.keys.BOOK_COPY_PKEY, arrayOf(BookCopy.BOOK_COPY.TENANT_ID, BookCopy.BOOK_COPY.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK_ANNOTATED_COPY__BOOK_ANNOTATED_COPY_TENANT_ID_MEETING_ID_FKEY: ForeignKey<BookAnnotatedCopyRecord, BookMeetingRecord> = Internal.createForeignKey(BookAnnotatedCopy.BOOK_ANNOTATED_COPY, DSL.name("book_annotated_copy_tenant_id_meeting_id_fkey"), arrayOf(BookAnnotatedCopy.BOOK_ANNOTATED_COPY.TENANT_ID, BookAnnotatedCopy.BOOK_ANNOTATED_COPY.MEETING_ID), com.memo.jooq.keys.BOOK_MEETING_PKEY, arrayOf(BookMeeting.BOOK_MEETING.TENANT_ID, BookMeeting.BOOK_MEETING.MEETING_ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK_ANNOTATION__BOOK_ANNOTATION_TENANT_ID_MADE_ON_BOOK_ID_FKEY: ForeignKey<BookAnnotationRecord, BookRecord> = Internal.createForeignKey(BookAnnotation.BOOK_ANNOTATION, DSL.name("book_annotation_tenant_id_made_on_book_id_fkey"), arrayOf(BookAnnotation.BOOK_ANNOTATION.TENANT_ID, BookAnnotation.BOOK_ANNOTATION.MADE_ON_BOOK_ID), com.memo.jooq.keys.BOOK_PKEY, arrayOf(Book.BOOK.TENANT_ID, Book.BOOK.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK_ANNOTATION__BOOK_ANNOTATION_TENANT_ID_MEETING_ID_USER_ID_FKEY: ForeignKey<BookAnnotationRecord, BookAnnotationLogRecord> = Internal.createForeignKey(BookAnnotation.BOOK_ANNOTATION, DSL.name("book_annotation_tenant_id_meeting_id_user_id_fkey"), arrayOf(BookAnnotation.BOOK_ANNOTATION.TENANT_ID, BookAnnotation.BOOK_ANNOTATION.MEETING_ID, BookAnnotation.BOOK_ANNOTATION.USER_ID), com.memo.jooq.keys.BOOK_ANNOTATION_LOG_PKEY, arrayOf(BookAnnotationLog.BOOK_ANNOTATION_LOG.TENANT_ID, BookAnnotationLog.BOOK_ANNOTATION_LOG.MEETING_ID, BookAnnotationLog.BOOK_ANNOTATION_LOG.USER_ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK_ANNOTATION_LOG__BOOK_ANNOTATION_LOG_TENANT_ID_MEETING_ID_FKEY: ForeignKey<BookAnnotationLogRecord, BookMeetingRecord> = Internal.createForeignKey(BookAnnotationLog.BOOK_ANNOTATION_LOG, DSL.name("book_annotation_log_tenant_id_meeting_id_fkey"), arrayOf(BookAnnotationLog.BOOK_ANNOTATION_LOG.TENANT_ID, BookAnnotationLog.BOOK_ANNOTATION_LOG.MEETING_ID), com.memo.jooq.keys.BOOK_MEETING_PKEY, arrayOf(BookMeeting.BOOK_MEETING.TENANT_ID, BookMeeting.BOOK_MEETING.MEETING_ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK_ANNOTATION_OP__BOOK_ANNOTATION_OP_TENANT_ID_ANNOTATION_ID_FKEY: ForeignKey<BookAnnotationOpRecord, BookAnnotationRecord> = Internal.createForeignKey(BookAnnotationOp.BOOK_ANNOTATION_OP, DSL.name("book_annotation_op_tenant_id_annotation_id_fkey"), arrayOf(BookAnnotationOp.BOOK_ANNOTATION_OP.TENANT_ID, BookAnnotationOp.BOOK_ANNOTATION_OP.ANNOTATION_ID), com.memo.jooq.keys.BOOK_ANNOTATION_PKEY, arrayOf(BookAnnotation.BOOK_ANNOTATION.TENANT_ID, BookAnnotation.BOOK_ANNOTATION.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK_ANNOTATION_OP__BOOK_ANNOTATION_OP_TENANT_ID_MEETING_ID_USER_ID_FKEY: ForeignKey<BookAnnotationOpRecord, BookAnnotationLogRecord> = Internal.createForeignKey(BookAnnotationOp.BOOK_ANNOTATION_OP, DSL.name("book_annotation_op_tenant_id_meeting_id_user_id_fkey"), arrayOf(BookAnnotationOp.BOOK_ANNOTATION_OP.TENANT_ID, BookAnnotationOp.BOOK_ANNOTATION_OP.MEETING_ID, BookAnnotationOp.BOOK_ANNOTATION_OP.USER_ID), com.memo.jooq.keys.BOOK_ANNOTATION_LOG_PKEY, arrayOf(BookAnnotationLog.BOOK_ANNOTATION_LOG.TENANT_ID, BookAnnotationLog.BOOK_ANNOTATION_LOG.MEETING_ID, BookAnnotationLog.BOOK_ANNOTATION_LOG.USER_ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK_ANNOTATION_RECIPIENT__BOOK_ANNOTATION_RECIPIENT_TENANT_ID_ANNOTATION_ID_FKEY: ForeignKey<BookAnnotationRecipientRecord, BookAnnotationRecord> = Internal.createForeignKey(BookAnnotationRecipient.BOOK_ANNOTATION_RECIPIENT, DSL.name("book_annotation_recipient_tenant_id_annotation_id_fkey"), arrayOf(BookAnnotationRecipient.BOOK_ANNOTATION_RECIPIENT.TENANT_ID, BookAnnotationRecipient.BOOK_ANNOTATION_RECIPIENT.ANNOTATION_ID), com.memo.jooq.keys.BOOK_ANNOTATION_PKEY, arrayOf(BookAnnotation.BOOK_ANNOTATION.TENANT_ID, BookAnnotation.BOOK_ANNOTATION.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK_CHANGE__BOOK_CHANGE_TENANT_ID_FROM_BOOK_ID_FKEY: ForeignKey<BookChangeRecord, BookRecord> = Internal.createForeignKey(BookChange.BOOK_CHANGE, DSL.name("book_change_tenant_id_from_book_id_fkey"), arrayOf(BookChange.BOOK_CHANGE.TENANT_ID, BookChange.BOOK_CHANGE.FROM_BOOK_ID), com.memo.jooq.keys.BOOK_PKEY, arrayOf(Book.BOOK.TENANT_ID, Book.BOOK.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK_CHANGE__BOOK_CHANGE_TENANT_ID_MEETING_ID_FKEY: ForeignKey<BookChangeRecord, BookMeetingRecord> = Internal.createForeignKey(BookChange.BOOK_CHANGE, DSL.name("book_change_tenant_id_meeting_id_fkey"), arrayOf(BookChange.BOOK_CHANGE.TENANT_ID, BookChange.BOOK_CHANGE.MEETING_ID), com.memo.jooq.keys.BOOK_MEETING_PKEY, arrayOf(BookMeeting.BOOK_MEETING.TENANT_ID, BookMeeting.BOOK_MEETING.MEETING_ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK_CHANGE__BOOK_CHANGE_TENANT_ID_TO_BOOK_ID_FKEY: ForeignKey<BookChangeRecord, BookRecord> = Internal.createForeignKey(BookChange.BOOK_CHANGE, DSL.name("book_change_tenant_id_to_book_id_fkey"), arrayOf(BookChange.BOOK_CHANGE.TENANT_ID, BookChange.BOOK_CHANGE.TO_BOOK_ID), com.memo.jooq.keys.BOOK_PKEY, arrayOf(Book.BOOK.TENANT_ID, Book.BOOK.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK_COPY__BOOK_COPY_TENANT_ID_BOOK_ID_FKEY: ForeignKey<BookCopyRecord, BookRecord> = Internal.createForeignKey(BookCopy.BOOK_COPY, DSL.name("book_copy_tenant_id_book_id_fkey"), arrayOf(BookCopy.BOOK_COPY.TENANT_ID, BookCopy.BOOK_COPY.BOOK_ID), com.memo.jooq.keys.BOOK_PKEY, arrayOf(Book.BOOK.TENANT_ID, Book.BOOK.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK_COPY__BOOK_COPY_TENANT_ID_CHANGE_ID_FKEY: ForeignKey<BookCopyRecord, BookChangeRecord> = Internal.createForeignKey(BookCopy.BOOK_COPY, DSL.name("book_copy_tenant_id_change_id_fkey"), arrayOf(BookCopy.BOOK_COPY.TENANT_ID, BookCopy.BOOK_COPY.CHANGE_ID), com.memo.jooq.keys.BOOK_CHANGE_PKEY, arrayOf(BookChange.BOOK_CHANGE.TENANT_ID, BookChange.BOOK_CHANGE.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK_COPY__BOOK_COPY_TENANT_ID_MEETING_ID_FKEY: ForeignKey<BookCopyRecord, BookMeetingRecord> = Internal.createForeignKey(BookCopy.BOOK_COPY, DSL.name("book_copy_tenant_id_meeting_id_fkey"), arrayOf(BookCopy.BOOK_COPY.TENANT_ID, BookCopy.BOOK_COPY.MEETING_ID), com.memo.jooq.keys.BOOK_MEETING_PKEY, arrayOf(BookMeeting.BOOK_MEETING.TENANT_ID, BookMeeting.BOOK_MEETING.MEETING_ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val BOOK_ENTRY__BOOK_ENTRY_TENANT_ID_BOOK_ID_FKEY: ForeignKey<BookEntryRecord, BookRecord> = Internal.createForeignKey(BookEntry.BOOK_ENTRY, DSL.name("book_entry_tenant_id_book_id_fkey"), arrayOf(BookEntry.BOOK_ENTRY.TENANT_ID, BookEntry.BOOK_ENTRY.BOOK_ID), com.memo.jooq.keys.BOOK_PKEY, arrayOf(Book.BOOK.TENANT_ID, Book.BOOK.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val FILES_FILE__FILES_FILE_TENANT_ID_CURRENT_VERSION_ID_FKEY: ForeignKey<FilesFileRecord, FilesVersionRecord> = Internal.createForeignKey(FilesFile.FILES_FILE, DSL.name("files_file_tenant_id_current_version_id_fkey"), arrayOf(FilesFile.FILES_FILE.TENANT_ID, FilesFile.FILES_FILE.CURRENT_VERSION_ID), com.memo.jooq.keys.FILES_VERSION_TENANT_ID_ID_KEY, arrayOf(FilesVersion.FILES_VERSION.TENANT_ID, FilesVersion.FILES_VERSION.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val FILES_RENDITION__FILES_RENDITION_TENANT_ID_VERSION_ID_FKEY: ForeignKey<FilesRenditionRecord, FilesVersionRecord> = Internal.createForeignKey(FilesRendition.FILES_RENDITION, DSL.name("files_rendition_tenant_id_version_id_fkey"), arrayOf(FilesRendition.FILES_RENDITION.TENANT_ID, FilesRendition.FILES_RENDITION.VERSION_ID), com.memo.jooq.keys.FILES_VERSION_TENANT_ID_ID_KEY, arrayOf(FilesVersion.FILES_VERSION.TENANT_ID, FilesVersion.FILES_VERSION.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val FILES_VERSION__FILES_VERSION_TENANT_ID_FILE_ID_FKEY: ForeignKey<FilesVersionRecord, FilesFileRecord> = Internal.createForeignKey(FilesVersion.FILES_VERSION, DSL.name("files_version_tenant_id_file_id_fkey"), arrayOf(FilesVersion.FILES_VERSION.TENANT_ID, FilesVersion.FILES_VERSION.FILE_ID), com.memo.jooq.keys.FILES_FILE_TENANT_ID_ID_KEY, arrayOf(FilesFile.FILES_FILE.TENANT_ID, FilesFile.FILES_FILE.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)

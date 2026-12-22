@@ -167,6 +167,7 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
               />
             )}
           </form.AppField>
+          <p className="text-sm text-muted-foreground">{intl.formatMessage(ap.publishBook)}</p>
           {p.awaitingChair.length ? (
             <p className="text-sm">
               {intl.formatMessage(apv.awaitingLeftOut, {

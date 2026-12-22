@@ -27,6 +27,13 @@ export type Opening =
 export type Loaded =
   { state: 'asking' } | Exclude<Opening, { state: 'ready' }> | { state: 'ready'; pdf: PDFDocumentProxy }
 
+/**
+ * The documents still being destroyed. PDF.js shares one worker per port and refuses a new document on it while an
+ * earlier one's `destroy()` is pending ("Please remember to await …destroy()"): a viewer that swaps one document
+ * for another in the same commit (the book viewer's versions) waits for these first.
+ */
+let destroying: Promise<unknown> = Promise.resolve()
+
 /** When the server gives no `Retry-After`, ask again after this long; never wait longer than the most. */
 export const DEFAULT_RETRY_S = 10
 export const MAX_RETRY_S = 30
@@ -39,7 +46,7 @@ export function waitOf(seconds: number | undefined): number {
 }
 
 /** The HTTP status PDF.js failed with, if it was one. */
-function statusOf(error: unknown): number | undefined {
+export function statusOf(error: unknown): number | undefined {
   const status = (error as { status?: unknown } | null)?.status
   return typeof status === 'number' ? status : undefined
 }
@@ -94,16 +101,18 @@ export function usePdfDocument(open: () => Promise<Opening>, attempt: number, on
         settle(opening)
         return
       }
-      const task = getDocument({
-        url: opening.url,
-        disableAutoFetch: true,
-        disableStream: true,
-        useWasm: false,
-        enableXfa: false,
-        isOffscreenCanvasSupported: false,
-      })
-      run.destroy = () => task.destroy()
+      await destroying
+      if (cancelled()) return
       try {
+        const task = getDocument({
+          url: opening.url,
+          disableAutoFetch: true,
+          disableStream: true,
+          useWasm: false,
+          enableXfa: false,
+          isOffscreenCanvasSupported: false,
+        })
+        run.destroy = () => task.destroy()
         const pdf = await task.promise
         if (cancelled()) return
         settle({ state: 'ready', pdf })
@@ -116,7 +125,7 @@ export function usePdfDocument(open: () => Promise<Opening>, attempt: number, on
     return () => {
       run.cancelled = true
       if (run.timer) clearTimeout(run.timer)
-      void run.destroy?.()
+      if (run.destroy) destroying = Promise.allSettled([destroying, run.destroy()])
     }
   }, [attempt])
 

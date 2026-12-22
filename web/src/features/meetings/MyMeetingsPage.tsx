@@ -18,6 +18,7 @@ import { useMyMeetings } from './mine'
 import type { MyMeetingsSearch, MyMeetingsTab } from './my-meetings-params'
 import { CardReply } from './replies/CardReply'
 import { ScheduleAction } from './ScheduleAction'
+import { VotesWaiting } from '@/features/voting/VotesWaiting'
 import { fullName } from './shared'
 import { StatusBadge } from './StatusBadge'
 import { cityOf, fold, notEnded, whenIn, yourTimes } from './time'
@@ -73,6 +74,7 @@ export function MyMeetingsPage({
         <ErrorState error={mine.error} onRetry={() => void mine.refetch()} />
       ) : (
         <>
+          <VotesWaiting />
           <MinutesToRead meetings={all} />
           {/* Each tab is an address, as on the Inbox: the arrow keys move and Enter or Space opens. */}
           <Tabs

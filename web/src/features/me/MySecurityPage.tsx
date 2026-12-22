@@ -165,7 +165,7 @@ function Section({
   )
 }
 
-function PasswordSection() {
+export function PasswordSection() {
   const intl = useIntl()
   const [open, setOpen] = useState(false)
   return (
@@ -189,7 +189,7 @@ function PasswordSection() {
   )
 }
 
-function MfaSection() {
+export function MfaSection() {
   const intl = useIntl()
   const toast = useToast()
   const withStepUp = useWithStepUp()
@@ -283,7 +283,7 @@ function MfaSection() {
   )
 }
 
-function SessionsSection() {
+export function SessionsSection() {
   const intl = useIntl()
   const toast = useToast()
   const phone = usePhone()

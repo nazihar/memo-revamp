@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page } from '@playwright/test'
+import { expect, type Browser, type Locator, type Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from './auth'
 import { openMemoAction } from './decide'
 import { fillDetails, uploadWordFile } from './draft'
@@ -153,4 +153,15 @@ export async function checkPageA11y(page: Page): Promise<void> {
     window.scrollTo(0, 0)
   })
   await assertNoA11yViolations(page)
+}
+
+/**
+ * Opens "Record the decision without a vote" on an item for decision's panel in a meeting in progress (E05 T8, board
+ * B2): while the meeting runs, the decision form sits in that disclosure under the vote panel. Opened with the keyboard.
+ */
+export async function recordByHand(panel: Locator): Promise<void> {
+  const summary = panel.locator('summary', { hasText: 'Record the decision without a vote' })
+  await summary.focus()
+  await summary.press('Enter')
+  await expect(panel.getByRole('button', { name: 'Record the decision' })).toBeVisible()
 }

@@ -76,6 +76,27 @@ enum class RateLimit(
     // they type, at the search suggestions' rate. Requests without words are not limited.
     INBOX_FILTER_PER_USER(30, Duration.ofMinutes(1)),
 
+    // "Compile again" of a meeting's board book by one person (Phase 5 design E01 §4, threat model D2): each plans the
+    // meeting and may start a compile run of every failed book.
+    BOOK_COMPILE_PER_USER(10, Duration.ofHours(1)),
+
+    // A member's searches of their board book copy (Phase 5 design E03 §3, threat model D1): each decrypts and scans the
+    // book's text, up to 1,500 pages and more.
+    BOOK_SEARCH_PER_USER(60, Duration.ofMinutes(1)),
+
+    // Recorded prints of one's own board book copy (Phase 5 design E03 §3, threat model D1): each up to 300 pages.
+    BOOK_PRINT_PER_USER(20, Duration.ofHours(1)),
+
+    // Downloads of one's own board book copy (Phase 5 design E03 §3, threat model D1): each the whole copy.
+    BOOK_DOWNLOAD_PER_USER(10, Duration.ofHours(1)),
+
+    // Batches of operations on one's own board book annotations (Phase 5 design E04 §3, threat model D1): each up to 100.
+    ANNOTATION_OPS_PER_USER(120, Duration.ofMinutes(1)),
+
+    // Preparations of one's own board book copy with one's notes (Phase 5 design E04 §3, threat model D2): each a job that
+    // decrypts and writes the whole copy.
+    ANNOTATION_EXPORT_PER_USER(10, Duration.ofHours(1)),
+
     // Live streams opened by one person (ADR-0079, threat model D1): a tab reconnects about every 5 minutes, and at once
     // after a deploy or a network change; a script opening streams in a loop is refused from the 31st in a minute.
     LIVE_OPEN_PER_USER(30, Duration.ofMinutes(1)),
@@ -83,6 +104,10 @@ enum class RateLimit(
     // Checks of a signed document's signatures by one person (Phase 5 E06 design §3, threat model D1): each runs DSS over the
     // whole document on the job pool.
     SIGNATURE_CHECK_PER_USER(10, Duration.ofMinutes(1)),
+
+    // Changes of one's own director mode (Phase 5 E08 design §3, threat model): each real change is an audit row, so a
+    // script toggling ON and OFF in a loop is refused from the 31st in a minute. A person never comes near it.
+    DIRECTOR_MODE_WRITE_PER_USER(30, Duration.ofMinutes(1)),
     ;
 
     internal val configuration: BucketConfiguration by lazy {

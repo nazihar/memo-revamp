@@ -19,6 +19,7 @@ import { useTeamAccess } from '@/features/inbox/team-access'
 import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { partsForPath } from '@/i18n/catalogue-parts'
 import { CatalogueGate } from '@/i18n/CatalogueGate'
+import { loadDirectorFrame, useDirectorMode, useRouteOptsIn } from '@/features/director/mode'
 import { LiveProvider } from '@/lib/live/LiveProvider'
 
 /**
@@ -28,6 +29,13 @@ import { LiveProvider } from '@/lib/live/LiveProvider'
  * place on wider screens, so the top bar does not move.
  */
 const SearchButton = lazy(async () => ({ default: (await import('@/features/search/SearchButton')).SearchButton }))
+
+/**
+ * The director frame and the band (Phase 5 E08 T3): their code loads only for someone in director mode, and
+ * `_signedIn`'s `beforeLoad` has loaded it before the first page shows, so no frame is drawn before it.
+ */
+const DirectorFrame = lazy(loadDirectorFrame)
+const DirectorBand = lazy(async () => ({ default: (await loadDirectorFrame()).DirectorBand }))
 
 /** The application frame; signed-in pages sit below `_signedIn`, the gallery does not. */
 export const Route = createFileRoute('/_shell')({
@@ -63,6 +71,35 @@ function ShellFrame() {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const viewer = viewerOf(session.data, access.data, forums.data, team.visible)
   const badges = useInboxBadges(signedIn)
+  // Director mode (E08 T3): the director frame for a page that opts in, else the full frame with the band. A page that
+  // opts in opened with `?frame=full` (a chair's Open in the full app, log Q3) is a full-app page.
+  const director = useDirectorMode(signedIn).data?.on === true && signedIn
+  const optsIn = useRouteOptsIn()
+  const fullAsked = useRouterState({
+    select: (state) => (state.location.search as { frame?: unknown }).frame === 'full',
+  })
+  const content = (
+    <>
+      <BrandingApplier />
+      <SignedOutDialog />
+      <CatalogueGate parts={partsForPath(pathname)}>
+        {page ?? (
+          <PageAccessGate>
+            {/* An Administration page's section links (redesign E07 T1), above the page. */}
+            <SectionLinks viewer={viewer} />
+            <Outlet />
+          </PageAccessGate>
+        )}
+      </CatalogueGate>
+    </>
+  )
+  if (director && optsIn && !fullAsked && !page) {
+    return (
+      <Suspense fallback={null}>
+        <DirectorFrame notices={<OfflineBar />}>{content}</DirectorFrame>
+      </Suspense>
+    )
+  }
   return (
     <AppShell
       viewer={viewer}
@@ -77,7 +114,16 @@ function ShellFrame() {
       }
       account={<AccountMenu />}
       badges={badges}
-      notices={<OfflineBar />}
+      notices={
+        <>
+          <OfflineBar />
+          {director ? (
+            <Suspense fallback={null}>
+              <DirectorBand />
+            </Suspense>
+          ) : null}
+        </>
+      }
       notifications={<NotificationBell />}
       search={
         session.data?.state === 'AUTHENTICATED' ? (
@@ -89,17 +135,7 @@ function ShellFrame() {
         ) : undefined
       }
     >
-      <BrandingApplier />
-      <SignedOutDialog />
-      <CatalogueGate parts={partsForPath(pathname)}>
-        {page ?? (
-          <PageAccessGate>
-            {/* An Administration page's section links (redesign E07 T1), above the page. */}
-            <SectionLinks viewer={viewer} />
-            <Outlet />
-          </PageAccessGate>
-        )}
-      </CatalogueGate>
+      {content}
     </AppShell>
   )
 }

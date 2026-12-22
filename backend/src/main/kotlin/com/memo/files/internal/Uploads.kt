@@ -50,7 +50,9 @@ import java.util.concurrent.atomic.AtomicReference
 /**
  * One upload as the API received it: a new file ([purposeKey]) or a new version of [fileId]. A copy of stored content
  * (FileUploads.copyFrom) gives the SHA-256 it must have ([expectedSha256], lower-case hex) and is not [rateLimited].
- * A [rateLimited] upload by the system actor is not counted either (ADR-0025 amendment).
+ * A [rateLimited] upload by the system actor is not counted either (ADR-0025 amendment). A [generated] file
+ * ([com.memo.files.GeneratedFiles], ADR-0029 amendment of ADR-0075) is not scanned, and its [pdfPages] come from the
+ * caller that made it; only a generated purpose takes it, and a generated purpose takes nothing else.
  */
 internal data class UploadRequest(
     val purposeKey: String?,
@@ -63,6 +65,8 @@ internal data class UploadRequest(
     val body: InputStream,
     val expectedSha256: String? = null,
     val rateLimited: Boolean = true,
+    val generated: Boolean = false,
+    val pdfPages: Int? = null,
 )
 
 /** The upload body ended before it was complete (the client went away): 400, nothing stored. */
@@ -169,12 +173,13 @@ internal class Uploads(
             isNew = existing == null,
             expectedVersion = if (existing == null) 0 else request.expectedFileVersion ?: throw PreconditionRequiredException(),
             ownerId = ownerId,
+            // The platform ceiling and the tenant's setting are for uploads; a generated file has its purpose's limit.
             maxBytes =
-                listOfNotNull(
-                    purpose.maxBytes,
-                    properties.maxUploadBytes,
-                    settings.get(MAX_BYTES_SETTING)?.value?.toLongOrNull(),
-                ).min(),
+                if (purpose.generated) {
+                    purpose.maxBytes
+                } else {
+                    listOfNotNull(purpose.maxBytes, properties.maxUploadBytes, settings.get(MAX_BYTES_SETTING)?.value?.toLongOrNull()).min()
+                },
             retention = if (purpose.storage == StorageClass.RECORD) recordRetention(purpose, ownerId) else null,
             allowedTypes = purpose.allowedTypesNow() intersect purpose.allowedTypes,
         )
@@ -186,9 +191,10 @@ internal class Uploads(
         existing: FileInfo?,
         ownerId: String?,
     ): FilePurpose {
-        // A stored file whose purpose is no longer registered is treated as absent.
+        // A stored file whose purpose is no longer registered is treated as absent, and so is a generated purpose for an
+        // upload (and an upload's purpose for a generated file).
         val purpose =
-            purposes[existing?.purpose ?: request.purposeKey.orEmpty()]
+            purposes[existing?.purpose ?: request.purposeKey.orEmpty()]?.takeIf { it.generated == request.generated }
                 ?: throw if (existing != null) FileNotFoundException() else UnknownPurposeException()
         if (!purpose.mayUpload(ownerId)) throw ForbiddenException(null)
         return purpose
@@ -221,7 +227,7 @@ internal class Uploads(
                 inspector.inspect(
                     { crypto.decrypting(tenant, plan.fileId, versionId, FileChannel.open(spoolFile, StandardOpenOption.READ)) },
                     request.declaredName,
-                    inspectionRules(plan.purpose, plan.allowedTypes, detector),
+                    inspectionRules(plan.purpose, plan.allowedTypes, detector, request.pdfPages.takeIf { plan.purpose.generated }),
                 )
             val now = clock.instant()
             val bucket = if (plan.retention != null) Bucket.RECORDS else Bucket.WORK
@@ -292,13 +298,17 @@ internal class Uploads(
                     "sha256" to HexFormat.of().formatHex(version.sha256),
                     "bucket" to version.bucket,
                     "retainUntil" to version.retainUntil?.toString(),
+                    "generated" to true.takeIf { plan.purpose.generated },
                 ),
         )
         events.publishEvent(FileVersionCreated(TenantContext.current().value, plan.purpose.key, plan.ownerId, plan.fileId, version.id))
         return version.id.toString()
     }
 
-    /** One read of the body: every chunk to SHA-256, clamd and the encrypting spool. Fails closed on any scanner trouble. */
+    /**
+     * One read of the body: every chunk to SHA-256, clamd and the encrypting spool. Fails closed on any scanner trouble.
+     * A generated file is not scanned (ADR-0029 amendment of ADR-0075): its engine is recorded as [GENERATED_ENGINE].
+     */
     private fun receive(
         tenant: TenantId,
         plan: Plan,
@@ -309,24 +319,24 @@ internal class Uploads(
     ): Received {
         val digest = MessageDigest.getInstance("SHA-256")
         val verdict =
-            scanner.open().use { scan ->
+            (if (plan.purpose.generated) null else scanner.open()).use { scan ->
                 FileChannel.open(spoolFile, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING).use { file ->
                     crypto.encrypting(tenant, plan.fileId, versionId, file).use { encrypted ->
                         pump(body, plan.maxBytes, progress) { buffer, n ->
                             digest.update(buffer, 0, n)
-                            scan.write(buffer, 0, n)
+                            scan?.write(buffer, 0, n)
                             encrypted.writeFully(ByteBuffer.wrap(buffer, 0, n))
                         }
                     }
                 }
-                scan.finish()
+                scan?.finish() ?: ScanVerdict.Clean
             }
         when (verdict) {
             is ScanVerdict.Clean -> Unit
             is ScanVerdict.Infected -> reject(reasonOf(verdict.signature), "signature" to verdict.signature)
             is ScanVerdict.Failed -> reject(RejectionReason.SCAN_UNAVAILABLE, "scanner" to verdict.reason)
         }
-        return Received(progress.bytes, digest.digest(), scanner.engine())
+        return Received(progress.bytes, digest.digest(), if (plan.purpose.generated) GENERATED_ENGINE else scanner.engine())
     }
 
     /** Reads [body] to the end in chunks, refusing it as soon as it exceeds [maxBytes]. */
@@ -410,6 +420,9 @@ internal class Uploads(
         private const val CHUNK = 64 * 1024
         private const val OBJECT_KEY_BYTES = 16
 
+        /** The scan engine recorded for a generated file, which is not scanned (ADR-0029 amendment of ADR-0075). */
+        const val GENERATED_ENGINE = "none: generated"
+
         /** Long enough to outlive any outage of the finaliser job; short enough that an orphan does not linger. */
         val PROVISIONAL_LOCK: Duration = Duration.ofDays(7)
 
@@ -464,16 +477,21 @@ private fun expectHash(
     }
 }
 
-/** A purpose's rules; for purposes that accept legacy formats, the Tika server names OLE2 documents (ADR-0055). */
+/**
+ * A purpose's rules; for purposes that accept legacy formats, the Tika server names OLE2 documents (ADR-0055). A generated
+ * file's pages are the caller's ([knownPdfPages]).
+ */
 private fun inspectionRules(
     purpose: FilePurpose,
     allowed: Set<FileType>,
     detector: TikaDetector,
+    knownPdfPages: Int? = null,
 ) = InspectionRules(
     allowed,
     purpose.maxPdfPages,
     purpose::inspectContent,
     ole2 = if (purpose.acceptsLegacyFormats) detector::ole2Type else null,
+    knownPdfPages = knownPdfPages,
 )
 
 private fun WritableByteChannel.writeFully(chunk: ByteBuffer) {

@@ -63,6 +63,7 @@ import java.util.zip.ZipInputStream
  * surface or channel without its probe here, an item or paper endpoint without recusal columns, an officer endpoint without
  * columns or an officer probe, and a placeholder of a later epic ([PaperSurfaceRegistry.pending]) whose endpoints exist.
  */
+@Suppress("LargeClass") // Every surface of one registry probed on one planted meeting, as PaperLeakIT: not split without planting it twice.
 class RecusalLeakIT : RecusalVotesFixture() {
     @Autowired
     @Qualifier("requestMappingHandlerMapping")
@@ -90,7 +91,7 @@ class RecusalLeakIT : RecusalVotesFixture() {
 
     @Test
     fun `no surface or channel answers a recused or awaiting member, a recused secretary or a recused chair any canary`() {
-        val p = Planted(content = true)
+        val p = Planted(content = true, firstCopies = true)
         controlsReadTheCanaries(p)
         for (viewer in Viewer.entries) {
             for ((surface, probe) in surfaceProbes) {
@@ -241,6 +242,12 @@ class RecusalLeakIT : RecusalVotesFixture() {
             Surface.MINUTES_COPIES to { p, v -> minutesCopyCalls(p, v.person()).forEach { clean(v.person(), it, statusBelow = 500) } },
             // E06 T8: the certified extracts of a resolution (none of the planted ones is issued), and one extract.
             Surface.EXTRACTS to { _, v -> extractReads(v.person()).forEach { clean(v.person(), it, statusBelow = 500) } },
+            // Phase 5 E01 T4: the board book (bookProbe).
+            Surface.BOOK to { p, v -> bookProbe(p, v) },
+            // Phase 5 E02 T3: the readers' copies (copyProbe), the first ones made before the declarations.
+            Surface.COPY to { p, v -> copyProbe(p, v) },
+            // Phase 5 E04 T2: one's own annotations (annotationProbe), the notes made before the declarations.
+            Surface.ANNOTATION to { p, v -> annotationProbe(p, v) },
             // Phase 5 E05 T3: the vote on the item (its motion a canary) does not exist for anyone recused from it.
             Surface.VOTES to { p, v -> votesProbe(p, v.person()) },
             // Phase 5 E07 T2: the live stream: the meeting's topic and never the officers' (the notes), ids only, the recused
@@ -249,6 +256,12 @@ class RecusalLeakIT : RecusalVotesFixture() {
                 val person = v.person()
                 assertThat(live.topicsOf(person.id, p.meeting.id)).containsExactly("user:${person.id}", "meeting:${p.meeting.id}")
                 live.probe(person.id, p.meeting.id, p.both, current = p.item, canaries = canaries(person))
+            },
+            // Phase 5 E08 T6: director mode's pages, their reads together as the pages send them; one's own book may be 404.
+            Surface.DIRECTOR to { p, v ->
+                val person = v.person()
+                clean(person, read(DirectorLeakReads.MODE, person.session))
+                DirectorLeakReads.of(p.meeting.id).forEach { clean(person, read(it, person.session), statusBelow = 500) }
             },
         )
 
@@ -699,6 +712,10 @@ class RecusalLeakIT : RecusalVotesFixture() {
                 { p -> send(HttpMethod.POST, "${base(p)}/minutes/draft", secretary, """{"replaceEdits":true}""") },
             // The minutes' circulation and the preview "as" (E06 T6): the recused secretary is refused or finds nothing.
             *minutesOfficerProbes().toList().toTypedArray(),
+            // The board book (Phase 5 E01 T4): the status without readerIds, no preview, the control's book 404, compile again.
+            *bookOfficerProbes().toList().toTypedArray(),
+            // The readers' copies (Phase 5 E02 T3): what changed as counts only, the control's copy 404.
+            *copyOfficerProbes().toList().toTypedArray(),
             // A circulation's sending out, withdrawal and "Remind now" (Phase 5 E05 T6, T7): on this meeting, 409
             // `NOT_CIRCULATION`, naming nothing.
             "POST /api/v1/meetings/{meetingId}/remind-voters" to

@@ -28,6 +28,7 @@ import { cn } from '@/lib/utils'
 import { meetingName, whenLine } from '../shared'
 import { AgendaDnd } from './AgendaDnd'
 import { AgendaList } from './AgendaList'
+import { audienceOf } from './audience'
 import { bm, bmv } from './builder-messages'
 import { ChairPanel, LatePapers, RecordAgreementDialog } from './Chair'
 import { duration, timeIn, type Draft } from './draft'
@@ -38,14 +39,7 @@ import { agendaFieldProblems, agendaRefusal } from './problems'
 import { PublishDialog } from './PublishDialog'
 import { useMove, usePlacing } from './hooks'
 import { Tray } from './Tray'
-import {
-  AgendaContext,
-  useAgenda,
-  useAgendaChange,
-  type AgendaContextValue,
-  type Person,
-  type SheetTab,
-} from './useAgenda'
+import { AgendaContext, useAgenda, useAgendaChange, type AgendaContextValue, type SheetTab } from './useAgenda'
 import { PageTitle } from '@/components/page/PageHeader'
 
 /**
@@ -81,19 +75,10 @@ function Builder({ meeting, draft }: { meeting: MeetingResponse; draft: Draft })
   const [announcement, setAnnouncement] = useState('')
   const [sheet, setSheet] = useState<{ itemId: string; tab: SheetTab }>()
 
-  const audience = useMemo(() => {
-    const people = new Map<string, Person>()
-    for (const m of members.data ?? []) {
-      if (m.person && m.state === 'IN_OFFICE') people.set(m.person.id, { id: m.person.id, name: m.person.name })
-    }
-    for (const g of meeting.guests) people.set(g.userId, { id: g.userId, name: g.name })
-    for (const s of draft.sections) {
-      for (const i of s.items.flatMap((x) => [x, ...x.subItems])) {
-        for (const a of i.attendees) people.set(a.id, a)
-      }
-    }
-    return [...people.values()].sort((a, b) => a.name.localeCompare(b.name))
-  }, [members.data, meeting.guests, draft.sections])
+  const audience = useMemo(
+    () => audienceOf(members.data, meeting.guests, draft.sections),
+    [members.data, meeting.guests, draft.sections],
+  )
 
   const announce = useCallback((text: string) => {
     // A repeated sentence is said again: clear first, then set.

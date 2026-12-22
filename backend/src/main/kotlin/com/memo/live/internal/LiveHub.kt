@@ -74,10 +74,10 @@ internal class LiveHub(
         sessionAlive: () -> Boolean = { true },
         sink: () -> LiveSink,
     ): LiveStream {
-        if (!running) refuse()
+        if (!running) refuseWhenFull()
         if (count.incrementAndGet() > properties.maxStreams) {
             count.decrementAndGet()
-            refuse()
+            refuseWhenFull(full = true)
         }
         val stream =
             runCatching { newStream(owner, topics, session, sink()) }.getOrElse {
@@ -161,9 +161,15 @@ internal class LiveHub(
     /** Stops before the publisher and the listener, and before the web server waits for open requests. */
     override fun getPhase(): Int = SmartLifecycle.DEFAULT_PHASE
 
-    private fun refuse(): Nothing {
-        metrics.refused.increment()
-        throw LiveFullException(jitter.retryAfterSeconds())
+    /**
+     * Refuses at once when the node is stopping or holds all the streams it can, before the open reads anything (E07 T5):
+     * a node taking a restarted node's clients answers their 503s without a database round trip each. [open] checks again.
+     */
+    fun refuseWhenFull(full: Boolean = count.get() >= properties.maxStreams) {
+        if (!running || full) {
+            metrics.refused.increment()
+            throw LiveFullException(jitter.retryAfterSeconds())
+        }
     }
 
     private fun newStream(

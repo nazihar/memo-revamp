@@ -53,6 +53,9 @@ import java.util.UUID
  * - **A draft on MCC** (redesign E11 T9), a direct action on the chair's instruction (the watch-list accounts' security
  *   cover), owned by Demo Head of Credit: **a draft the secretary has not sent**. It does not drift with the date of the
  *   seed, so the committee secretary's Home always has work to show for MCC ("Your committee work", one draft action).
+ * - **BAC A1/…** (Phase 5 E08 T6), a direct action of the Board Audit Committee on the chair's instruction (the external
+ *   auditor's management letter), owned by Demo Board Member, due five days after the seed: **open**, so director mode's
+ *   My actions and Home's actions line have one to show (it falls overdue as the seed's date drifts, which they show too).
  * - **The quarterly risk review's agenda** (BRC's next meeting) gets a third revision with the cyber insurance summary on
  *   "Matters arising and actions", agreed late by the chair; its publication builds the action taken report, which
  *   lists BRC A1 to close, BRC A2 overdue, BRC A3 open and BRC A4 cancelled since the last meeting.
@@ -64,6 +67,7 @@ import java.util.UUID
  * step-up is asked for.
  */
 @Component
+@Suppress("TooManyFunctions") // One step per seeded action, as ActionSeeding's facade they call.
 class DemoActionsSeeder(
     private val actions: ActionSeeding,
     private val declarations: DeclarationSeeding,
@@ -85,6 +89,7 @@ class DemoActionsSeeder(
     fun seed(
         ids: Map<String, UUID>,
         forums: Pair<UUID, UUID>,
+        audit: UUID,
         riskReview: UUID,
         creditReview: UUID,
         nextRiskReview: UUID,
@@ -105,6 +110,7 @@ class DemoActionsSeeder(
             credit.draft(SeedAction(WATCH_COVER, owner, due, WATCH_COVER_CONTEXT, sourceNote = WATCH_COVER_NOTE))
         }
         step("the next risk review's action taken report") { report(risk, nextRiskReview) }
+        step("the audit committee chair's action") { auditAction(people, audit, today) }
     }
 
     /** MCC A1: from the first condition, the follow-up memo approved, done with evidence and closed (see the class). */
@@ -222,6 +228,21 @@ class DemoActionsSeeder(
                 checkNotNull(s.found(forum, STRESS_MODEL))
             }
         if (action.status in UNDERWAY) asUser(s.people.getValue(BOARD_MEMBER)) { actions.cancelRiskAccepted(action.id, STRESS_REASON) }
+    }
+
+    /** BAC A1: direct, Demo Board Member's (the committee's chair), open (see the class); once, by its title. */
+    private fun auditAction(
+        people: Map<String, UUID>,
+        audit: UUID,
+        today: LocalDate,
+    ) {
+        val secretary = people.getValue(SECRETARY)
+        if (asUser(secretary) { actions.find(audit, AUDITOR_LETTER) } != null) return
+        val due = today.plusDays(AUDITOR_LETTER_DAYS)
+        val owner = SeedOwner(userId = people.getValue(BOARD_MEMBER))
+        val draft = SeedAction(AUDITOR_LETTER, owner, due, AUDITOR_LETTER_CONTEXT, sourceNote = AUDITOR_LETTER_NOTE)
+        val id = asUser(secretary) { actions.raiseDirect(audit, draft) }
+        asUser(secretary) { actions.issue(id, due) }
     }
 
     /**
@@ -350,6 +371,11 @@ class DemoActionsSeeder(
             "The chair asked for each watch-list account's security cover to be checked against its current exposure."
         const val WATCH_COVER_NOTE = "Chair's instruction at the monthly credit review"
 
+        const val AUDITOR_LETTER = "Agree with the external auditor the points of this year's management letter"
+        const val AUDITOR_LETTER_CONTEXT =
+            "The chair asked to meet the external auditor before the year-end review and agree the points of the management letter."
+        const val AUDITOR_LETTER_NOTE = "Chair's instruction between meetings"
+
         const val FIGURES_FILE = "cyber-insurance-cover-summary.pdf"
         const val FIGURES_TITLE = "Cyber insurance: summary of the renewed cover"
         val FIGURES_LINES = listOf("For matters arising (the committee's action on the cyber insurance cover).", "Synthetic demo paper.")
@@ -361,6 +387,7 @@ class DemoActionsSeeder(
         private const val FUNDING_EXTRA_DAYS = 28L
         private const val STRESS_DAYS = 45L
         private const val WATCH_COVER_DAYS = 21L
+        private const val AUDITOR_LETTER_DAYS = 5L
         private const val OPEN = "OPEN"
         private const val DONE_PENDING = "DONE_PENDING"
         private val UNDERWAY = setOf(OPEN, "IN_PROGRESS")

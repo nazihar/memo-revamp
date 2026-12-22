@@ -112,6 +112,11 @@ export const om = defineMessages({
   rulingNote: { id: 'declarations.ruling.note', defaultMessage: 'Note' },
   ruleLeave: { id: 'declarations.ruling.leave', defaultMessage: 'They should leave the room' },
   ruleTakePart: { id: 'declarations.ruling.takePart', defaultMessage: 'They may take part' },
+  ruleStayNoVote: {
+    id: 'declarations.ruling.stayNoVote',
+    defaultMessage: 'They may stay for the discussion but not vote',
+  },
+  theyStay: { id: 'declarations.record.stay', defaultMessage: 'Ask to stay for the discussion without voting' },
   recordRulingExplain: {
     id: 'declarations.ruling.recordExplain',
     defaultMessage:
@@ -189,6 +194,7 @@ export const omv = defineMessages<{
   rulingWho: { name: string; item: string }
   declaredOn: { date: string }
   asks: { name: string }
+  asksStay: { name: string }
   ruledDone: { name: string; outcome: string }
   recordRulingTitle: { name: string; item: string }
   rulerIs: { name: string }
@@ -268,6 +274,11 @@ export const omv = defineMessages<{
   },
   rulingWho: { id: 'declarations.ruling.who', defaultMessage: '{name}, item {item}' },
   declaredOn: { id: 'declarations.ruling.declaredOn', defaultMessage: 'Declared on {date}.' },
+  asksStay: {
+    id: 'declarations.ruling.asksStay',
+    defaultMessage:
+      '{name} asks to stay for the discussion without voting. Until you decide, the papers are withheld from them.',
+  },
   asks: {
     id: 'declarations.ruling.asks',
     defaultMessage: '{name} asks whether they may take part. Until you decide, the papers are withheld from them.',

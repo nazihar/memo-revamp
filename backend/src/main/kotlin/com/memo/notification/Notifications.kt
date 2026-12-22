@@ -244,6 +244,17 @@ enum class NotificationKind(
     // NEXT) and `deadline` (the agenda deadline, ISO, when there is one).
     ACTION_UPDATE_REQUESTED(NotificationCategory.WORKFLOW, MailTemplate.ACTION_UPDATE_REQUESTED),
 
+    // A reader's watermarked copy of the board book is ready (Phase 5 E02, design E02 §4.3), in the app and by email, once per
+    // copy (a member whose book did not change gets none). Parameters `committee`, `date` (the meeting's), `organisation`,
+    // `link` (the meeting page with the book open, `?copy=mine`) and, in the app, `revision` (the book's). Never a title.
+    // On by default since E03 (`memo.book.copy-notices`).
+    MEETING_BOOK_READY(NotificationCategory.WORKFLOW, MailTemplate.BOOK_READY),
+
+    // A member shared notes on their board book with the recipient (Phase 5 E04, design E04 §2), in the app and by email, once
+    // per batch of shares. Parameters `author` (who shared), `committee`, `date` (the meeting's), `organisation` and `link`
+    // (the meeting page with the book open at its Notes panel). Never the notes' words, a page or a title.
+    MEETING_BOOK_NOTES_SHARED(NotificationCategory.WORKFLOW, MailTemplate.BOOK_NOTES_SHARED),
+
     // Votes (Phase 5 E05 T3, design E05 §8): a vote cancelled because someone who had voted then declared an interest in its
     // item or was ruled not to vote (ADR-0076), to the committee's secretaries not recused from it, in the app only.
     // Parameters `committee`, `date`, `organisation`, `link` (the meeting). Never the item or the motion.

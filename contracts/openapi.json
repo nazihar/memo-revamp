@@ -1830,6 +1830,577 @@
         },
         "type" : "object"
       },
+      "AnnotatedCopyResponse" : {
+        "description" : "One's own current copy with one's notes in it as PDF annotations (E04 T4), prepared in the background and kept only until downloaded or for an hour: NONE before any, PREPARING, READY to download until expiresAt, FAILED (prepare it again), DELETED once downloaded or after its hour",
+        "properties" : {
+          "deletedBecause" : {
+            "description" : "DELETED: DOWNLOADED or EXPIRED",
+            "enum" : [ "DOWNLOADED", "EXPIRED" ],
+            "type" : [ "string", "null" ]
+          },
+          "expiresAt" : {
+            "description" : "READY: when it is deleted if not downloaded first",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "description" : "READY: the name it downloads as",
+            "type" : [ "string", "null" ]
+          },
+          "notes" : {
+            "description" : "READY: the notes it carries (one's own, never notes shared with one)",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "state" : {
+            "enum" : [ "NONE", "PREPARING", "READY", "FAILED", "DELETED" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationAnchorResponse" : {
+        "description" : "Where an annotation was made, resolved by the server",
+        "properties" : {
+          "bookId" : {
+            "description" : "The book it was made on",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "fileVersionId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "kind" : {
+            "enum" : [ "PAPER", "BOOK_PAGE" ],
+            "type" : "string"
+          },
+          "page" : {
+            "description" : "The page of that book",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "paperId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "paperPage" : {
+            "description" : "The page within the paper, from 1",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationAudience" : {
+        "description" : "Who an annotation is shared with: named readers and the secretary; empty is private",
+        "properties" : {
+          "empty" : {
+            "type" : "boolean"
+          },
+          "members" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "secretary" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationAuthorResponse" : {
+        "description" : "Someone who shared a note",
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationBodyResponse" : {
+        "description" : "An annotation's geometry, text and quote",
+        "properties" : {
+          "point" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "quote" : {
+            "type" : [ "string", "null" ]
+          },
+          "rects" : {
+            "items" : {
+              "items" : {
+                "format" : "int32",
+                "type" : "integer"
+              },
+              "type" : "array"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "strokes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationInkStroke"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationElsewhereResponse" : {
+        "description" : "One of the caller's annotations that this copy does not carry: made on an earlier version",
+        "properties" : {
+          "colour" : {
+            "enum" : [ "YELLOW", "GREEN", "BLUE", "PINK", "RED", "BLACK" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itemNumber" : {
+            "description" : "Its item's number in the book it was made on; absent on a cover, contents or divider page",
+            "type" : [ "string", "null" ]
+          },
+          "madeOnRevision" : {
+            "description" : "The revision of the book it was made on",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "quote" : {
+            "type" : [ "string", "null" ]
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          },
+          "type" : {
+            "enum" : [ "HIGHLIGHT", "NOTE", "INK" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationFeedOpResponse" : {
+        "description" : "One operation of the caller's feed",
+        "properties" : {
+          "annotationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "clock" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "device" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "CREATE", "UPDATE", "SHARE", "DELETE" ],
+            "type" : "string"
+          },
+          "opId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "payload" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AnnotationOpPayloadResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "seq" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationFeedResponse" : {
+        "description" : "The caller's operations on a meeting after a position, in order (6b's sync); next when there may be more. epoch is the meeting's view epoch now: a client keeps it and sends it back; resync is true when the epoch it sent is not the current one (a view changed: a declaration, a restriction, a paper), and it then loads the full list again and follows the feed from there, since operations it skipped while hidden are not sent again",
+        "properties" : {
+          "epoch" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "next" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "ops" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationFeedOpResponse"
+            },
+            "type" : "array"
+          },
+          "resync" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationInkStroke" : {
+        "description" : "One ink stroke: its width and its points x0, y0, x1, y1, … in the page frame",
+        "properties" : {
+          "points" : {
+            "description" : "1 to 4,000 points as x, y pairs, each 0 to 10,000",
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "width" : {
+            "description" : "5 to 500, in the frame's unit (a 10,000th of the page as shown)",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationListResponse" : {
+        "description" : "The caller's annotations for one of their copies: their own placed in it, notes shared with them (current copy only), and their own the copy does not carry",
+        "properties" : {
+          "elsewhere" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationElsewhereResponse"
+            },
+            "type" : "array"
+          },
+          "mine" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationResponse"
+            },
+            "type" : "array"
+          },
+          "shared" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationSharedResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationOpPayloadResponse" : {
+        "description" : "What an operation set; cleared once its annotation is deleted",
+        "properties" : {
+          "anchor" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AnnotationAnchorResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "audience" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AnnotationAudience"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "colour" : {
+            "enum" : [ "YELLOW", "GREEN", "BLUE", "PINK", "RED", "BLACK" ],
+            "type" : [ "string", "null" ]
+          },
+          "point" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "quote" : {
+            "type" : [ "string", "null" ]
+          },
+          "rects" : {
+            "items" : {
+              "items" : {
+                "format" : "int32",
+                "type" : "integer"
+              },
+              "type" : "array"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "strokes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationInkStroke"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          },
+          "type" : {
+            "enum" : [ "HIGHLIGHT", "NOTE", "INK" ],
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationOpRequest" : {
+        "description" : "One operation (ADR-0081). CREATE names the copy and book page, the type, the colour and the type's geometry, and may carry text and a quote; UPDATE sets any of colour, geometry, text and quote (an empty text clears it); SHARE sets the whole audience; DELETE sets nothing. The geometry is integers 0 to 10,000 in the page as shown, origin top left",
+        "properties" : {
+          "annotationId" : {
+            "description" : "The annotation's id, the client's UUIDv7 given at CREATE",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "audience" : {
+            "description" : "SHARE: the whole audience, at most 50 readers who see the item now and the secretary; empty withdraws. Only a mark on a paper page can be shared",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AnnotationAudience"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "clock" : {
+            "description" : "The client's Lamport clock, 0 to 2^53 - 1; after the CREATE's for any other kind",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "colour" : {
+            "enum" : [ "YELLOW", "GREEN", "BLUE", "PINK", "RED", "BLACK" ],
+            "type" : [ "string", "null" ]
+          },
+          "copyId" : {
+            "description" : "CREATE: one's own copy the annotation is made on (current or earlier, while served)",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "device" : {
+            "description" : "The client device's id",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "CREATE", "UPDATE", "SHARE", "DELETE" ],
+            "type" : "string"
+          },
+          "opId" : {
+            "description" : "The client's UUIDv7 for this operation: the idempotency key",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "page" : {
+            "description" : "CREATE: the copy's page, from 1",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "point" : {
+            "description" : "A note's point [x, y]",
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "quote" : {
+            "description" : "The highlighted words, at most 1,000 characters",
+            "type" : [ "string", "null" ]
+          },
+          "rects" : {
+            "description" : "A highlight's 1 to 200 rectangles [x, y, w, h]",
+            "items" : {
+              "items" : {
+                "format" : "int32",
+                "type" : "integer"
+              },
+              "type" : "array"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "strokes" : {
+            "description" : "Ink's 1 to 200 strokes",
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationInkStroke"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "text" : {
+            "description" : "Plain text, at most 4,000 characters",
+            "type" : [ "string", "null" ]
+          },
+          "type" : {
+            "description" : "CREATE: the type; never changed",
+            "enum" : [ "HIGHLIGHT", "NOTE", "INK" ],
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationOpResultResponse" : {
+        "description" : "What became of one operation; a rejected one's code",
+        "properties" : {
+          "code" : {
+            "description" : "REJECTED: COPY_NOT_SERVED, PAGE_RANGE, UNKNOWN_ANNOTATION, OP_CONFLICT, CLOCK, NOT_SHAREABLE, NOT_A_READER, TOO_MANY or BODY",
+            "type" : [ "string", "null" ]
+          },
+          "opId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "APPLIED", "DUPLICATE", "REJECTED" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationOpsRequest" : {
+        "description" : "A batch of operations on one's own annotations (E04 design §3), applied in order in one transaction",
+        "properties" : {
+          "copyId" : {
+            "description" : "A copy of the caller's to place the answered annotations in (their page there); optional",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "ops" : {
+            "description" : "1 to 100 operations; each stands alone",
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationOpRequest"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationOpsResponse" : {
+        "description" : "The answer to a batch: each operation's outcome, and the folded state of the annotations it changed",
+        "properties" : {
+          "annotations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationResponse"
+            },
+            "type" : "array"
+          },
+          "results" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationOpResultResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationRecipientResponse" : {
+        "description" : "A reader of the meeting a note can be shared with",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationRecipientsResponse" : {
+        "description" : "Whom the caller may share a note with (E04 T3): the meeting's other readers by name (a note is shared only with those who see its item), and whether the meeting has a secretary in office but the caller",
+        "properties" : {
+          "members" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationRecipientResponse"
+            },
+            "type" : "array"
+          },
+          "secretary" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationResponse" : {
+        "description" : "One of the caller's annotations: its page in the copy asked about (absent: not placed there)",
+        "properties" : {
+          "audience" : {
+            "$ref" : "#/components/schemas/AnnotationAudience"
+          },
+          "body" : {
+            "description" : "Absent once deleted",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AnnotationBodyResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "colour" : {
+            "enum" : [ "YELLOW", "GREEN", "BLUE", "PINK", "RED", "BLACK" ],
+            "type" : "string"
+          },
+          "deleted" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "type" : {
+            "enum" : [ "HIGHLIGHT", "NOTE", "INK" ],
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AnnotationSharedResponse" : {
+        "description" : "A note shared with the caller, placed in their current copy (E04 T3)",
+        "properties" : {
+          "author" : {
+            "$ref" : "#/components/schemas/AnnotationAuthorResponse"
+          },
+          "body" : {
+            "$ref" : "#/components/schemas/AnnotationBodyResponse"
+          },
+          "colour" : {
+            "enum" : [ "YELLOW", "GREEN", "BLUE", "PINK", "RED", "BLACK" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "type" : {
+            "enum" : [ "HIGHLIGHT", "NOTE", "INK" ],
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "AppliedResponse" : {
         "properties" : {
           "moved" : {
@@ -2260,6 +2831,9 @@
       },
       "AttendanceResponse" : {
         "properties" : {
+          "canPresent" : {
+            "type" : "boolean"
+          },
           "canRecord" : {
             "type" : "boolean"
           },
@@ -2299,6 +2873,13 @@
             },
             "type" : [ "array", "null" ]
           },
+          "presentingAs" : {
+            "enum" : [ "SECRETARY", "MANAGER", "CHAIR", "VICE_CHAIR" ],
+            "type" : [ "string", "null" ]
+          },
+          "presidingRecused" : {
+            "type" : "boolean"
+          },
           "quorum" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/LiveQuorumResponse"
@@ -2311,7 +2892,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "canRecord", "correcting", "counts", "meetingId", "status" ],
+        "required" : [ "canPresent", "canRecord", "correcting", "counts", "meetingId", "presidingRecused", "status" ],
         "type" : "object"
       },
       "AttendanceSummary" : {
@@ -2483,6 +3064,427 @@
           }
         },
         "required" : [ "cast", "castAt" ],
+        "type" : "object"
+      },
+      "BookAsResponse" : {
+        "description" : "Someone's board book now (the officers' preview \"as\", design E01 §4)",
+        "properties" : {
+          "bookId" : {
+            "description" : "Their book; absent while it is not planned yet",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "copy" : {
+            "description" : "Their copy of that book, once issued (E02)",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CopyResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "state" : {
+            "enum" : [ "PLANNING", "PENDING", "WAITING", "COMPILING", "READY", "FAILED" ],
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "versions" : {
+            "description" : "Their older copies still within their view and the caller's, newest first (E02)",
+            "items" : {
+              "$ref" : "#/components/schemas/CopyVersionResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "BookChangeGroupResponse" : {
+        "description" : "Readers who moved from one book to another in a revision, and what changed for them",
+        "properties" : {
+          "details" : {
+            "description" : "The meeting's date, time, place or mode changed",
+            "type" : "boolean"
+          },
+          "fromBookId" : {
+            "description" : "Their previous book; absent for a first copy",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "items" : {
+            "description" : "The changed lines; absent for an officer recused from an item (counts only)",
+            "items" : {
+              "$ref" : "#/components/schemas/BookChangedItemResponse"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "itemsChanged" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "readers" : {
+            "description" : "How many readers made this move",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "removed" : {
+            "description" : "Lines no longer in the book (counted, never named)",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "toBookId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BookChangedItemResponse" : {
+        "description" : "A changed line of a new book, as of that book (titles only when the caller may open it)",
+        "properties" : {
+          "flags" : {
+            "description" : "ADDED, NOW_IN_BOOK, NOW_PLACEHOLDER, RETITLED, MOVED, PAPER_ADDED, PAPER_REPLACED, PAPER_REMOVED",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "oldNumber" : {
+            "description" : "The number it had before (MOVED)",
+            "type" : [ "string", "null" ]
+          },
+          "papersRemoved" : {
+            "description" : "Papers that left the line (PAPER_REMOVED)",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "title" : {
+            "description" : "Its title in the new book; absent when that book is not within the caller's view or it has none",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "BookChangesResponse" : {
+        "description" : "What changed in a revision (E02 design §4): who got a new version of their book, and the lines that changed",
+        "properties" : {
+          "countsOnly" : {
+            "description" : "Counts only: the caller is recused from an item of the meeting",
+            "type" : "boolean"
+          },
+          "groups" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BookChangeGroupResponse"
+            },
+            "type" : "array"
+          },
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "newVersionFor" : {
+            "description" : "People issued a new version of their book in this revision",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "revision" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "unchanged" : {
+            "description" : "Readers now whose book did not change in this revision",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "BookLineResponse" : {
+        "description" : "An agenda line of the caller's book and where it is (the items map, E03 design §1.1)",
+        "properties" : {
+          "firstPage" : {
+            "description" : "Its first page in the book; absent for an item without papers in the book",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "itemId" : {
+            "description" : "The item, only for a line the reader sees as an item or a title (absent for a hidden line)",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "kind" : {
+            "enum" : [ "ITEM", "PLACEHOLDER" ],
+            "type" : "string"
+          },
+          "number" : {
+            "description" : "The line's number, as printed",
+            "type" : "string"
+          },
+          "pages" : {
+            "description" : "Its pages: papers, the placeholder page, or 0 for an item without papers",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "BookPolicy" : {
+        "properties" : {
+          "idleMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "members" : {
+            "enum" : [ "READ_ONLY", "PRINT", "PRINT_AND_DOWNLOAD" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "idleMinutes", "members" ],
+        "type" : "object"
+      },
+      "BookPrintRequest" : {
+        "description" : "The pages of one's own current copy about to be printed (E03 design §3), recorded before they are drawn",
+        "properties" : {
+          "from" : {
+            "description" : "The first page, from 1",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "to" : {
+            "description" : "The last page, at most the copy's pages and at most 300 pages from the first",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "withNotes" : {
+            "description" : "Whether the pages carry the caller's own notes (E04 T4): recorded with the print; absent means without",
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "BookPrintResponse" : {
+        "description" : "A recorded print: the pages it covers",
+        "properties" : {
+          "pages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "BookSearchHitResponse" : {
+        "description" : "A search hit: the page, and the words found with some text either side, as the page has them",
+        "properties" : {
+          "after" : {
+            "type" : "string"
+          },
+          "before" : {
+            "type" : "string"
+          },
+          "match" : {
+            "type" : "string"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "BookSearchRequest" : {
+        "description" : "A search of one's own copy (E03 design §3): the words travel in the body, never in an address",
+        "properties" : {
+          "q" : {
+            "description" : "The words, 2 to 100 characters; case, accents and spacing do not matter",
+            "maxLength" : 100,
+            "minLength" : 2,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BookSearchResponse" : {
+        "description" : "A search's hits in page order (E03 design §3)",
+        "properties" : {
+          "hits" : {
+            "description" : "At most 100 hits, in page order",
+            "items" : {
+              "$ref" : "#/components/schemas/BookSearchHitResponse"
+            },
+            "type" : "array"
+          },
+          "total" : {
+            "description" : "The hits listed",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "truncated" : {
+            "description" : "There may be more hits than listed: more than 100, or the search ran out of time",
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "BookStatusResponse" : {
+        "description" : "A meeting's board book for its officers (design E01 §4): the state, the progress and each version",
+        "properties" : {
+          "books" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BookVersionResponse"
+            },
+            "type" : "array"
+          },
+          "checkedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "copies" : {
+            "$ref" : "#/components/schemas/CopyCountsResponse",
+            "description" : "The readers' copies of the READY books, together (E02)"
+          },
+          "copiesState" : {
+            "enum" : [ "NONE", "MAKING", "READY", "PARTLY_FAILED" ],
+            "type" : "string"
+          },
+          "mayCompile" : {
+            "description" : "The caller may ask for a compile again (secretaries and forums.manage)",
+            "type" : "boolean"
+          },
+          "mayPreview" : {
+            "description" : "The caller may see someone's book (an officer recused from no item)",
+            "type" : "boolean"
+          },
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "myBookId" : {
+            "description" : "The caller's own book, when they read the meeting",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "myCopyId" : {
+            "description" : "The caller's own copy of their book now, once it is READY: \"Open the book\" opens it",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "pageCap" : {
+            "description" : "The organisation's page cap per book (TOO_MANY_PAGES)",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pagesDone" : {
+            "description" : "Pages done over the wanted books",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pagesTotal" : {
+            "description" : "Pages over the wanted books (estimates until READY)",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "planError" : {
+            "description" : "Why the meeting's last plan was refused: TOO_MANY_VIEWS or PLAN_TOO_LARGE",
+            "type" : [ "string", "null" ]
+          },
+          "revision" : {
+            "description" : "The latest published revision; absent before the first",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "state" : {
+            "enum" : [ "NONE", "PLANNING", "WAITING", "COMPILING", "READY", "PARTLY_FAILED", "FAILED" ],
+            "type" : "string"
+          },
+          "unavailable" : {
+            "description" : "Those of them the caller may read, with their titles (the others are only counted)",
+            "items" : {
+              "$ref" : "#/components/schemas/UnavailablePaperResponse"
+            },
+            "type" : "array"
+          },
+          "unavailablePapers" : {
+            "description" : "Papers the READY books show as \"could not be included\", counted once each",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "waitingPapers" : {
+            "description" : "Papers of WAITING books still waiting for their PDF rendition",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "BookVersionResponse" : {
+        "description" : "One version of a meeting's board book: the book of the readers whose views are equal (design E01 §1.1)",
+        "properties" : {
+          "bookId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "builtForRevision" : {
+            "description" : "The revision the book was first built for: kept across revisions that leave its plan unchanged",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "copies" : {
+            "description" : "Its readers' copies, once the book is READY (E02)",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CopyCountsResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "error" : {
+            "description" : "Why the book FAILED: TOO_MANY_PAGES, TIME_LIMIT, SPOOL_FULL, GAVE_UP",
+            "type" : [ "string", "null" ]
+          },
+          "mayOpen" : {
+            "description" : "READY and within what the caller sees of the meeting: they may open it",
+            "type" : "boolean"
+          },
+          "mine" : {
+            "description" : "The caller's own book",
+            "type" : "boolean"
+          },
+          "pages" : {
+            "description" : "The book's pages (an estimate from the plan until it is READY)",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pagesDone" : {
+            "description" : "Pages done so far while compiling; equal to pages once READY",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "readerIds" : {
+            "description" : "Who reads this book now; absent for an officer recused from an item of the meeting",
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "readers" : {
+            "description" : "How many of the meeting's readers read this book now",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "state" : {
+            "enum" : [ "PLANNING", "PENDING", "WAITING", "COMPILING", "READY", "FAILED" ],
+            "type" : "string"
+          },
+          "unavailablePapers" : {
+            "description" : "Papers shown as \"could not be included\"",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
         "type" : "object"
       },
       "BoxItem" : {
@@ -3562,6 +4564,144 @@
         "required" : [ "canAdd", "canEdit", "copies", "memoVersion" ],
         "type" : "object"
       },
+      "CopyChangedItemResponse" : {
+        "description" : "A changed line of the caller's book (E03 design §3), with its title from that book",
+        "properties" : {
+          "firstPage" : {
+            "description" : "Its first page in this book; absent for an item without papers",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "flags" : {
+            "description" : "ADDED, NOW_IN_BOOK, NOW_PLACEHOLDER, RETITLED, MOVED, PAPER_ADDED, PAPER_REPLACED, PAPER_REMOVED",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "itemId" : {
+            "description" : "The item, only for a line the reader sees as an item or a title",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "oldNumber" : {
+            "description" : "The number it had before (MOVED)",
+            "type" : [ "string", "null" ]
+          },
+          "papersRemoved" : {
+            "description" : "Papers that left the line (PAPER_REMOVED)",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "title" : {
+            "description" : "Its title in this book; absent for a hidden line",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "CopyChangesResponse" : {
+        "description" : "What changed since the caller's previous version of their book (E02's change, as of this book)",
+        "properties" : {
+          "details" : {
+            "description" : "The meeting's date, time, place or mode changed",
+            "type" : "boolean"
+          },
+          "fromRevision" : {
+            "description" : "The revision of the previous version",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CopyChangedItemResponse"
+            },
+            "type" : "array"
+          },
+          "removed" : {
+            "description" : "Lines no longer in the book (counted, never named)",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "CopyCountsResponse" : {
+        "description" : "The copies wanted of READY books (E02 design §4): one per reader of the book, marked with their name",
+        "properties" : {
+          "failed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "making" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pending" : {
+            "description" : "Waiting to be made, including copies not issued yet",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "ready" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "wanted" : {
+            "description" : "Readers of READY books: each should have a copy",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "CopyDetailResponse" : {
+        "description" : "A watermarked copy of a board book and its items map (E03 design §3)",
+        "properties" : {
+          "changes" : {
+            "description" : "What changed since the previous version; absent for a first copy",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CopyChangesResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "code" : {
+            "description" : "The 8-character code printed on every page",
+            "type" : [ "string", "null" ]
+          },
+          "copyId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "current" : {
+            "description" : "Its owner's copy of their book now (false for an earlier version)",
+            "type" : "boolean"
+          },
+          "issuedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BookLineResponse"
+            },
+            "type" : "array"
+          },
+          "pages" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "revision" : {
+            "description" : "The revision its book was first built for, as printed on it",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "CopyRecipient" : {
         "properties" : {
           "id" : {
@@ -3595,6 +4735,43 @@
           }
         },
         "required" : [ "dropped", "skipped" ],
+        "type" : "object"
+      },
+      "CopyResponse" : {
+        "description" : "Someone's copy of their book now: its state and, once made, the code printed on it",
+        "properties" : {
+          "code" : {
+            "description" : "The 8-character code printed on every page, once the copy is made",
+            "type" : [ "string", "null" ]
+          },
+          "copyId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "state" : {
+            "description" : "PENDING, MAKING, READY, FAILED or SKIPPED",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CopyVersionResponse" : {
+        "description" : "An older copy of someone's book, still within their view and the caller's: it opens",
+        "properties" : {
+          "copyId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "issuedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "revision" : {
+            "description" : "The revision its book was first built for, as printed on it",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
         "type" : "object"
       },
       "CopyView" : {
@@ -4849,6 +6026,39 @@
           }
         },
         "required" : [ "builtIn", "fragment", "key", "name" ],
+        "type" : "object"
+      },
+      "DirectorMode" : {
+        "properties" : {
+          "available" : {
+            "description" : "Whether the person may choose director mode",
+            "type" : "boolean"
+          },
+          "byDefault" : {
+            "description" : "What AUTO gives",
+            "type" : "boolean"
+          },
+          "choice" : {
+            "description" : "What the person chose; AUTO lets memo choose",
+            "enum" : [ "AUTO", "ON", "OFF" ],
+            "type" : "string"
+          },
+          "on" : {
+            "description" : "Whether director mode is on now",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "available", "byDefault", "choice", "on" ],
+        "type" : "object"
+      },
+      "DirectorModeRequest" : {
+        "properties" : {
+          "choice" : {
+            "enum" : [ "AUTO", "ON", "OFF" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "choice" ],
         "type" : "object"
       },
       "DirectoryPosition" : {
@@ -6126,6 +7336,9 @@
           "agenda" : {
             "$ref" : "#/components/schemas/AgendaPolicy"
           },
+          "book" : {
+            "$ref" : "#/components/schemas/BookPolicy"
+          },
           "defaultClassificationId" : {
             "format" : "uuid",
             "type" : [ "string", "null" ]
@@ -6183,6 +7396,9 @@
           },
           "agenda" : {
             "$ref" : "#/components/schemas/AgendaPolicy"
+          },
+          "book" : {
+            "$ref" : "#/components/schemas/BookPolicy"
           },
           "createdAt" : {
             "format" : "date-time",
@@ -6284,7 +7500,7 @@
             "$ref" : "#/components/schemas/VotingPolicy"
           }
         },
-        "required" : [ "actions", "agenda", "createdAt", "meetings", "memberAttributes", "minutes", "name", "number", "outcomes", "quorum", "revision", "state", "submissionPolicy", "termPolicy", "voting" ],
+        "required" : [ "actions", "agenda", "book", "createdAt", "meetings", "memberAttributes", "minutes", "name", "number", "outcomes", "quorum", "revision", "state", "submissionPolicy", "termPolicy", "voting" ],
         "type" : "object"
       },
       "FoundInView" : {
@@ -11770,6 +12986,49 @@
           }
         },
         "required" : [ "castAt", "how" ],
+        "type" : "object"
+      },
+      "MyBookPolicyResponse" : {
+        "description" : "The meeting's book policy (E03 design §1.1): what members may do with their copy, and the viewer's idle limit",
+        "properties" : {
+          "idleMinutes" : {
+            "description" : "The viewer closes the book after this many minutes without use (5 to 60)",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "members" : {
+            "enum" : [ "READ_ONLY", "PRINT", "PRINT_AND_DOWNLOAD" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MyBookResponse" : {
+        "description" : "The caller's board book of a meeting (E03 design §3): its state, their current copy, earlier versions, the policy",
+        "properties" : {
+          "copy" : {
+            "description" : "Their current copy, when READY",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CopyDetailResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "policy" : {
+            "$ref" : "#/components/schemas/MyBookPolicyResponse"
+          },
+          "state" : {
+            "enum" : [ "NONE", "PREPARING", "READY" ],
+            "type" : "string"
+          },
+          "versions" : {
+            "description" : "Their earlier copies still within their view, newest first",
+            "items" : {
+              "$ref" : "#/components/schemas/CopyVersionResponse"
+            },
+            "type" : "array"
+          }
+        },
         "type" : "object"
       },
       "MyClearance" : {
@@ -18477,6 +19736,19 @@
         "required" : [ "committees", "restricted" ],
         "type" : "object"
       },
+      "UnavailablePaperResponse" : {
+        "description" : "A paper a book shows as \"could not be included\" that the caller may read, with its title",
+        "properties" : {
+          "paperId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "UnmetCondition" : {
         "properties" : {
           "actual" : {
@@ -19068,6 +20340,10 @@
           },
           "chairId" : {
             "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "chairRole" : {
+            "enum" : [ "CHAIR", "VICE_CHAIR", "SECRETARY", "MEMBER", "STANDING_INVITEE", "OBSERVER" ],
             "type" : [ "string", "null" ]
           },
           "needed" : {
@@ -28644,6 +29920,73 @@
         "tags" : [ "actions" ]
       }
     },
+    "/api/v1/me/director-mode" : {
+      "get" : {
+        "operationId" : "getMyDirectorMode",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DirectorMode"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "How memo looks for me: my choice and what it gives now",
+        "tags" : [ "me" ]
+      },
+      "put" : {
+        "description" : "The same choice again changes nothing. A change is audited.",
+        "operationId" : "setMyDirectorMode",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DirectorModeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DirectorMode"
+                }
+              }
+            },
+            "description" : "Chosen"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "choice NOT_AVAILABLE: ON without a seat in office on a committee; choice INVALID: not a choice"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "More than 30 changes in a minute; Retry-After says when"
+          }
+        },
+        "summary" : "Choose director mode, the full app, or let memo choose",
+        "tags" : [ "me" ]
+      }
+    },
     "/api/v1/me/forums" : {
       "get" : {
         "operationId" : "listMyForums",
@@ -30688,6 +32031,652 @@
         },
         "summary" : "Void a wrong event of the register, with a reason (secretaries)",
         "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book" : {
+      "get" : {
+        "operationId" : "getBookStatus",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookStatusResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The meeting's board book for its officers: the state and progress over the books its readers want now, and each book's readers (their ids only for an officer recused from no item)",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/annotations" : {
+      "get" : {
+        "operationId" : "listBookAnnotations",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "copy",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnotationListResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The caller's annotations for one of their own copies (E04): those placed in it with their page, notes shared with them, and their own it does not carry (on an earlier version); only what is within their view now; 404 for a copy that is not theirs or no longer served",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/annotations/ops" : {
+      "get" : {
+        "operationId" : "getBookAnnotationFeed",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "after",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 500,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "epoch",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnotationFeedResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The caller's operations on the meeting after a position, in order (E04, 6b's sync): at most limit (1 to 500) scanned; operations of annotations outside their view now are left out; next when there may be more; resync when the epoch sent is not the meeting's view epoch now (load the full list again)",
+        "tags" : [ "book" ]
+      },
+      "post" : {
+        "operationId" : "applyBookAnnotationOps",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnnotationOpsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnotationOpsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Applies 1 to 100 operations to the caller's own annotations (E04): each APPLIED, DUPLICATE (its opId again) or REJECTED with a code; the folded state of the annotations changed; 422 for a malformed batch; 120 batches a minute per person",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/annotations/recipients" : {
+      "get" : {
+        "operationId" : "listBookAnnotationRecipients",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnotationRecipientsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Whom the caller may share a note with (E04): the meeting's other readers by name, and whether it has a secretary in office but them; a note reaches only those who see its item; 404 for a meeting the caller does not read",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/as/{userId}" : {
+      "get" : {
+        "operationId" : "getBookAs",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookAsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Someone's board book now (the officers' preview \"as\"): an officer recused from no item (403 RECUSED); 422 NOT_IN_AUDIENCE for someone the meeting is not for",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/books/{bookId}/content" : {
+      "get" : {
+        "operationId" : "getBookContent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "bookId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "as",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "A board book's PDF (supports Range) for an officer, when it is READY and within what they see of the meeting; with ?as=, that reader's book now (the preview \"as\")",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/changes" : {
+      "get" : {
+        "operationId" : "getBookChanges",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "revision",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookChangesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What changed in a revision (E02): who got a new version of their book and the lines that changed, titles only when the new book is within what the caller sees, counts only for an officer recused from an item; 404 for a revision not published",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/compile" : {
+      "post" : {
+        "operationId" : "compileBook",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookStatusResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Compile again (secretaries and forums.manage): plans the meeting again and puts its failed books and copies back in line; 202 with the status, 409 NOTHING_TO_COMPILE when every book and copy is ready or on its way; 10 an hour per person",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/copies/{copyId}" : {
+      "get" : {
+        "operationId" : "getBookCopy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "copyId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CopyDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A copy's detail (E03): its owner's own copy while its book is within their view now, or a copy E02 lets an officer open; its items map and what changed; 404 for anyone else's copy",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated" : {
+      "get" : {
+        "operationId" : "downloadAnnotatedBookCopy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "copyId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Downloads one's own prepared copy with notes as board-book-revision-n-notes.pdf, once: recorded at its open, then deleted (E04); 409 NOT_READY when none is ready; 403 DOWNLOAD_NOT_ALLOWED as for the download; 404 for anyone else's copy",
+        "tags" : [ "book" ]
+      },
+      "post" : {
+        "operationId" : "prepareAnnotatedBookCopy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "copyId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnotatedCopyResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Starts preparing one's own current copy with one's notes as PDF annotations, in the background (E04): 202 with its state; the one already preparing or ready is answered as it is; 403 DOWNLOAD_NOT_ALLOWED unless the book policy allows print and download, and for an earlier version; 404 for anyone else's copy; 10 an hour per person",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/copies/{copyId}/annotated/status" : {
+      "get" : {
+        "operationId" : "getAnnotatedBookCopy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "copyId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnotatedCopyResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Where one's own copy with notes is (E04): NONE, PREPARING, READY (its notes, name and when it is deleted), FAILED, or DELETED (downloaded, or after an hour); 404 for anyone else's copy",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/copies/{copyId}/content" : {
+      "get" : {
+        "operationId" : "getBookCopyContent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "copyId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "A reader's watermarked copy (supports Range): its owner's own, current or earlier, while its book is within their view now (E03); for an officer (E02) also someone's, when recused from no item and the book is within what both its owner and the caller see now; opened audited once per session",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/copies/{copyId}/download" : {
+      "get" : {
+        "operationId" : "downloadBookCopy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "copyId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Downloads one's own current copy as board-book-revision-n.pdf, recorded first (E03): 403 DOWNLOAD_NOT_ALLOWED unless the book policy allows print and download, and for an earlier version; 404 for anyone else's copy; 10 an hour per person; 403 CROSS_SITE when opened from another site (Sec-Fetch-Site)",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/copies/{copyId}/prints" : {
+      "post" : {
+        "operationId" : "printBookCopy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "copyId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookPrintRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookPrintResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Records a print of one's own current copy before its pages are drawn (E03): 201; 403 PRINT_NOT_ALLOWED when the book policy does not allow it or for an earlier version; 422 PAGE_RANGE outside the copy or over 300 pages; 404 for anyone else's copy; 20 an hour per person",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/copies/{copyId}/search" : {
+      "post" : {
+        "operationId" : "searchBookCopy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "copyId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookSearchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookSearchResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Searches one's own copy, current or earlier while served (E03): at most 100 hits with their pages; the words in the body, never logged; 422 QUERY_LENGTH outside 2 to 100 characters; 404 for anyone else's copy; 60 a minute per person",
+        "tags" : [ "book" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/book/mine" : {
+      "get" : {
+        "operationId" : "getMyBook",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyBookResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The caller's board book (E03): NONE when they do not read the meeting or it has no published revision, PREPARING until their copy of their book now is ready, READY with that copy, its items map and what changed; their earlier versions still within their view, and the meeting's book policy",
+        "tags" : [ "book" ]
       }
     },
     "/api/v1/meetings/{meetingId}/calendar.ics" : {

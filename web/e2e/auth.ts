@@ -20,6 +20,8 @@ export const DEMO_USERS = {
   headFinance: 'head.finance@demo.example',
   // The company secretary of every demo committee (Phase 4 E01 T6), who triages their papers (E02 T4).
   secretary: 'secretary@demo.example',
+  // An independent director who sits only on committees (BRC and BAC chair): director mode by default (Phase 5 E08).
+  boardMember: 'board.member@demo.example',
 } as const
 
 const envFile = fileURLToPath(new URL('../../deploy/compose/.env', import.meta.url))
@@ -129,6 +131,23 @@ export async function apiSignIn(request: APIRequestContext, baseURL: string, ema
     return mfa.ok()
   })
   if (!taken) throw new Error(`second step of ${email} failed`)
+}
+
+/**
+ * Confirms it is [email] through the API (a step-up with a TOTP code, typed one worker at a time for that person), for a
+ * journey's set-up calls that ask for a fresh code, such as a ballot. The session moves to a new id, which the context
+ * saves ([keepSession]).
+ */
+export async function apiStepUp(request: APIRequestContext, baseURL: string, email: string): Promise<void> {
+  const taken = await withOrderedTotp(email, demoSecret('MEMO_DEMO_TOTP_SECRET'), async (code) => {
+    const answer = await request.post('/api/v1/auth/step-up', {
+      headers: { 'X-XSRF-TOKEN': await csrf(request, baseURL) },
+      data: { code },
+    })
+    noteServerClock(answer.headers().date)
+    return answer.ok()
+  })
+  if (!taken) throw new Error(`step-up of ${email} failed`)
 }
 
 /** The calls that check a TOTP code: sign-in, MFA enrolment and step-up, for users and operators. */
@@ -243,6 +262,16 @@ export async function latestMailText(request: APIRequestContext, to: string, tim
   throw new Error(`no mail to ${to} within ${String(timeoutMs)} ms`)
 }
 
+/** The step-up dialog's name, code field and button, in the page's language. */
+export interface StepUpNames {
+  dialog: string
+  field: string
+  submit: string
+}
+
+export const STEP_UP_EN: StepUpNames = { dialog: 'Confirm it is you', field: 'Code', submit: 'Confirm' }
+export const STEP_UP_AR: StepUpNames = { dialog: 'أكّد هويتك', field: 'الرمز', submit: 'تأكيد' }
+
 /**
  * Sensitive actions ask to confirm with a code once the session's last code is older than the organisation's window
  * (ADR-0024), which a long run reaches and a short one may not. Call it right after the action with [done], what the page
@@ -253,13 +282,14 @@ export async function confirmIfAsked(
   page: Page,
   secret: string,
   done: Locator | (() => Promise<boolean>),
+  names: StepUpNames = STEP_UP_EN,
 ): Promise<void> {
-  const dialog = page.getByRole('dialog', { name: 'Confirm it is you' })
+  const dialog = page.getByRole('dialog', { name: names.dialog })
   const finished = typeof done === 'function' ? done : () => done.first().isVisible()
   await expect
     .poll(async () => (await dialog.isVisible()) || (await finished()), {
       message: 'the action is done or asks to confirm',
     })
     .toBe(true)
-  if (await dialog.isVisible()) await enterCode(dialog, secret, 'Code', 'Confirm')
+  if (await dialog.isVisible()) await enterCode(dialog, secret, names.field, names.submit)
 }

@@ -239,6 +239,11 @@ export const ap = defineMessages({
   publishStops: { id: 'agendaBuilder.publish.stops', defaultMessage: 'Before you can publish' },
   notify: { id: 'agendaBuilder.publish.notify', defaultMessage: 'Tell the members' },
   notifyHint: { id: 'agendaBuilder.publish.notifyHint', defaultMessage: 'Turn it off for a minor correction.' },
+  // Phase 5 E01 T5 (design §6): the one line about the board book.
+  publishBook: {
+    id: 'agendaBuilder.publish.book',
+    defaultMessage: 'The board book will be compiled for everyone the agenda is for.',
+  },
   // Chair
   recordAgreement: { id: 'agendaBuilder.chair.record', defaultMessage: 'Record the chair’s agreement' },
   recordAgreementTitle: { id: 'agendaBuilder.chair.recordTitle', defaultMessage: 'Record the chair’s agreement' },

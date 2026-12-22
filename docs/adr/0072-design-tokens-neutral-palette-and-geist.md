@@ -54,6 +54,9 @@ Built in E01 T2–T4 (`docs/plan/web-redesign/epic-01-foundations/log.md`). What
 - Branding: the runtime rule above (`brandFitsPrimary`, `BrandingApplier`) and, from T5, the save checks on the Branding page (`BRAND_CHECKS`) and on the server (`Branding.kt`, which refuses a save): 4.5:1 with `--primary-foreground` (`#fafafa` / `#09090b`) and with the page (`#ffffff` / `#09090b`), 3:1 with the card (`#ffffff` / `#121214`). A colour saved under the old checks that fails is ignored at run time and refused on its next save.
 - Every visual baseline was re-rendered on the new tokens and fonts.
 
+### Amended at Phase 5 E08 T6 (2026-12-22): the director scale
+Director mode (ADR-0082) is the one exception to compact density. While the director frame shows, `html[data-mode="director"]` sets the root to 112.5% (18 px) from 640 px wide, so every rem size grows by an eighth (`text-base` 18 px, the touch-size controls 49.5 px), and the `touch:` variant also matches inside `[data-mode="director"]`, so controls take their phone sizes there on any screen. Below 640 px the root stays 16 px with the 44 px touch sizes phones already have. No token, colour or font changes: Geist stays, and the full app keeps compact density. Checked by the director size test (controls ≥ 48 px and reading text ≥ 18 px at 1280 px) and reflow at 320 px (`web/e2e/director.ts`).
+
 ### Confirmation
 - axe contrast checks on every e2e visit, in light and dark.
 - A unit test of the brand rule.

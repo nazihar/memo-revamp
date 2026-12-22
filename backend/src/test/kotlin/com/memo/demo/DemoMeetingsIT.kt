@@ -2,6 +2,11 @@ package com.memo.demo
 
 import com.memo.actions.ActionSeeding
 import com.memo.actions.internal.CommitteeWork
+import com.memo.book.copy.CopyPlanner
+import com.memo.book.copy.CopyRuns
+import com.memo.book.job.BookRuns
+import com.memo.book.plan.BookPlanner
+import com.memo.book.store.BookStore
 import com.memo.common.authz.AccessAdministration
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
@@ -21,6 +26,7 @@ import com.memo.meeting.AttendanceCapacity
 import com.memo.meeting.AttendanceMode
 import com.memo.meeting.AttendanceSeeding
 import com.memo.meeting.AttendanceState
+import com.memo.meeting.BookSources
 import com.memo.meeting.DeclarationHow
 import com.memo.meeting.DeclarationSeeding
 import com.memo.meeting.DeclarationSource
@@ -61,6 +67,12 @@ import com.memo.testsupport.AppRoleJdbc
 import com.memo.testsupport.AppRoleJdbc.long
 import com.memo.testsupport.FilesIntegrationTest
 import com.memo.testsupport.aPassword
+import com.memo.voting.SeedChoice
+import com.memo.voting.VotingSeeding
+import com.memo.voting.internal.Ballots
+import com.memo.voting.internal.VoteClosing
+import com.memo.voting.internal.VoteStore
+import com.memo.voting.internal.Votes
 import com.memo.workflow.WorkflowSeeding
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -171,6 +183,30 @@ class DemoMeetingsIT : FilesIntegrationTest() {
 
     @Autowired lateinit var orgDirectory: OrgDirectory
 
+    @Autowired lateinit var votingSeeding: VotingSeeding
+
+    @Autowired lateinit var votes: Votes
+
+    @Autowired lateinit var ballots: Ballots
+
+    @Autowired lateinit var voteClosing: VoteClosing
+
+    @Autowired lateinit var voteStore: VoteStore
+
+    @Autowired lateinit var bookPlanner: BookPlanner
+
+    @Autowired lateinit var bookRuns: BookRuns
+
+    @Autowired lateinit var bookStore: BookStore
+
+    @Autowired lateinit var copyPlanner: CopyPlanner
+
+    @Autowired lateinit var copyRuns: CopyRuns
+
+    @Autowired lateinit var bookSources: BookSources
+
+    @Autowired lateinit var bookSeeder: DemoBookSeeder
+
     @Test
     fun `the risk review is published twice and the credit committee has the proposal from its queue, once`() {
         val password = aPassword()
@@ -198,6 +234,11 @@ class DemoMeetingsIT : FilesIntegrationTest() {
             // As at start-up: the demo memos first. They are seeded only while Demo User has no memo, so seeding the credit
             // proposal first would leave them out for DemoMemosIT, whichever test runs first.
             DemoMemoSeeder(accounts, lifecycle, memoSeeding, transactions, uploads, password).seed()
+            // Review S3: a run whose ballots are refused part-way leaves no half-seeded meeting or circulation behind, and
+            // the next run seeds them whole (each is one transaction).
+            val before = votingLeftovers()
+            meetingSeeder(password, refusingBallots()).seed()
+            assertThat(votingLeftovers()).describedAs("the special meeting and the circulations, rolled back").isEqualTo(before)
             val seeder = meetingSeeder(password)
             val seeded = checkNotNull(seeder.seed())
             assertRiskReview(seeded.riskReview)
@@ -210,6 +251,7 @@ class DemoMeetingsIT : FilesIntegrationTest() {
             assertCreditMinutes(seeded.heldCreditReview)
             val e06Rows = e06Rows(seeded)
             assertActions(seeded)
+            val votingRows = assertVoting()
             // E08 T8: the committees' year of history, after the meetings above (which keep their numbers).
             val (history, historyMeetings) = seedHistory(password)
             val historyRows = DemoHistoryRows.rows(historyMeetings)
@@ -221,9 +263,11 @@ class DemoMeetingsIT : FilesIntegrationTest() {
             assertThat(e05Rows(seeded)).isEqualTo(e05Rows)
             assertThat(e06Rows(seeded)).isEqualTo(e06Rows)
             assertThat(e07Rows()).isEqualTo(e07Rows)
+            assertThat(assertVoting()).isEqualTo(votingRows)
             assertThat(history.seed()).isEqualTo(historyMeetings)
             assertThat(DemoHistoryRows.rows(historyMeetings)).isEqualTo(historyRows)
             assertOnce(seeded)
+            assertBookLateChange(seeded.riskReview)
         } finally {
             notices.jobs = true
             invitations.jobs = true
@@ -231,6 +275,53 @@ class DemoMeetingsIT : FilesIntegrationTest() {
             releases.jobs = true
         }
     }
+
+    /**
+     * E05 T10 ([DemoVotingSeeder]): the risk committee's special meeting held with three votes carried (an open ballot
+     * with one against, a secret ballot whose ballots keep no choice, an open ballot Demo Director did not vote on, ruled
+     * "stay but do not vote"); the board's three circulations out with one ballot each. The rows, for the second run.
+     */
+    private fun assertVoting(): List<Long> =
+        AppRoleJdbc.inTransaction(DemoTenant.ID) { c ->
+            val special = "(select id from meeting where title = '${DemoVotingSeeder.SPECIAL_TITLE}')"
+            assertThat(c.long("select count(*) from meeting where title = ? and status = 'HELD'", DemoVotingSeeder.SPECIAL_TITLE)).isOne()
+            assertThat(c.long("select count(*) from voting_vote where meeting_id = $special and state = 'CLOSED' and result = 'CARRIED'"))
+                .isEqualTo(3)
+            assertThat(c.long("select count(*) from voting_vote where meeting_id = $special and not secret and votes_against = 1"))
+                .describedAs("the open ballot with a dissent")
+                .isOne()
+            assertThat(c.long("select count(*) from voting_vote where meeting_id = $special and secret and votes_for = 2"))
+                .describedAs("the secret ballot")
+                .isOne()
+            assertThat(
+                c.long(
+                    "select count(*) from voting_ballot b join voting_vote v on v.id = b.vote_id " +
+                        "where v.meeting_id = $special and v.secret and (b.choice is not null or b.sealed_choice is not null)",
+                ),
+            ).describedAs("a secret ballot keeps who voted, never how").isZero()
+            assertThat(c.long("select count(*) from meeting_declaration where meeting_id = $special and state = 'NOT_VOTING'"))
+                .describedAs("Demo Director stays without voting")
+                .isOne()
+            assertThat(c.long("select count(*) from voting_ballot b join voting_vote v on v.id = b.vote_id where v.meeting_id = $special"))
+                .isEqualTo(8)
+            val titles = listOf(DemoVotingSeeder.CIRCULAR_TITLE, DemoVotingSeeder.CONSENT_TITLE, DemoVotingSeeder.APPROVAL_TITLE)
+            titles.forEach { title ->
+                assertThat(
+                    c.long(
+                        "select count(*) from meeting m join voting_vote v on v.meeting_id = m.id " +
+                            "where m.title = ? and m.kind = 'CIRCULATION' and m.status = 'SCHEDULED' and v.state = 'OPEN' " +
+                            "and v.deadline_at is not null and (select count(*) from voting_ballot b where b.vote_id = v.id) = 1",
+                        title,
+                    ),
+                ).describedAs(title).isOne()
+            }
+            assertThat(c.long("select count(distinct form) from meeting where title in (?, ?, ?)", *titles.toTypedArray())).isEqualTo(3)
+            listOf(
+                c.long("select count(*) from meeting where kind = 'CIRCULATION' or title = ?", DemoVotingSeeder.SPECIAL_TITLE),
+                c.long("select count(*) from voting_vote"),
+                c.long("select count(*) from voting_ballot"),
+            )
+        }
 
     /** After a second run: each meeting, the two credit memos and the risk review's declarations once. */
     private fun assertOnce(seeded: DemoMeetingSeeder.Seeded) {
@@ -251,7 +342,72 @@ class DemoMeetingsIT : FilesIntegrationTest() {
         }
     }
 
-    private fun meetingSeeder(password: String): DemoMeetingSeeder {
+    /**
+     * Phase 5 E03/E04 T7: the risk review's books and copies made by hand, as the book jobs would; then the job's step marks
+     * Demo Director's copy, replaces the risk appetite paper and publishes the late change; the next copies show it.
+     */
+    private fun assertBookLateChange(meeting: UUID) {
+        makeCopies(meeting)
+        val before = checkNotNull(asSystem { transactions.inTenant(DemoTenant.ID) { bookSources.latest(meeting) } }).number
+        val task = DemoBookTask(DemoTenant.ID.value, meeting, clock.instant().plusSeconds(60))
+        assertThat(asSystem { bookSeeder.step(task) }).isNull()
+        val director = id(DemoMeetingSeeder.DIRECTOR)
+        val after = checkNotNull(asSystem { transactions.inTenant(DemoTenant.ID) { bookSources.latest(meeting) } })
+        assertThat(after.number).isEqualTo(before + 1)
+        makeCopies(meeting)
+        AppRoleJdbc.inTransaction(DemoTenant.ID) { c ->
+            val marks = arrayOf<Any>(meeting, director)
+            assertThat(c.long("select count(*) from book_annotation where meeting_id = ? and user_id = ?", *marks)).isEqualTo(4)
+            assertThat(c.long("select count(*) from book_annotation where meeting_id = ? and user_id = ? and share_secretary", *marks))
+                .isOne()
+            assertThat(
+                c.long(
+                    "select count(*) from book_copy where meeting_id = ? and user_id = ? and issued_for_revision = ? " +
+                        "and state = 'READY' and change_id is not null",
+                    meeting,
+                    director,
+                    after.number,
+                ),
+            ).describedAs("the director's copy of the late change, with what changed").isOne()
+        }
+        // Fills gaps only: with the marks there, a second run changes nothing.
+        assertThat(asSystem { bookSeeder.step(task) }).isNull()
+        assertThat(checkNotNull(asSystem { transactions.inTenant(DemoTenant.ID) { bookSources.latest(meeting) } }).number)
+            .isEqualTo(after.number)
+    }
+
+    /** [meeting]'s books planned and compiled, and its copies issued and made, as the book jobs do, each run to its end. */
+    private fun makeCopies(meeting: UUID) {
+        asSystem {
+            transactions.inTenant(DemoTenant.ID) { bookPlanner.plan(meeting) }
+            val planSeq = checkNotNull(transactions.inTenant(DemoTenant.ID) { bookStore.meeting(meeting) }).planSeq
+            generateSequence { bookRuns.run(meeting, planSeq) }.take(STEPS).count()
+            transactions.inTenant(DemoTenant.ID) { copyPlanner.issue(meeting) }
+            val copySeq = checkNotNull(transactions.inTenant(DemoTenant.ID) { bookStore.meeting(meeting) }).copySeq
+            generateSequence { copyRuns.run(meeting, copySeq) }.take(STEPS).count()
+        }
+    }
+
+    /** Voting seeding whose every ballot is refused, as a committee type left with a version open would refuse one. */
+    private fun refusingBallots(): VotingSeeding =
+        object : VotingSeeding(votes, ballots, voteClosing, voteStore, transactions) {
+            override fun cast(
+                voteId: UUID,
+                choice: SeedChoice,
+            ): Unit = throw IllegalStateException("the demo's ballot is refused (DemoMeetingsIT)")
+        }
+
+    /** The rows a half-seeded E05 demo would leave: its meeting, circulations and votes. */
+    private fun votingLeftovers(): Long =
+        AppRoleJdbc.inTransaction(DemoTenant.ID) { c ->
+            c.long("select count(*) from meeting where kind = 'CIRCULATION' or title = ?", DemoVotingSeeder.SPECIAL_TITLE) +
+                c.long("select count(*) from voting_vote")
+        }
+
+    private fun meetingSeeder(
+        password: String,
+        voting: VotingSeeding = votingSeeding,
+    ): DemoMeetingSeeder {
         val e05 =
             DemoMeetingAttendanceSeeder(
                 meetingSeeding,
@@ -281,6 +437,7 @@ class DemoMeetingsIT : FilesIntegrationTest() {
                 orgDirectory,
                 transactions,
             ),
+            DemoVotingSeeder(meetingSeeding, agendaSeeding, declarationSeeding, attendanceSeeding, voting, e05, transactions, clock),
             memoSeeding,
             memoAccess,
             forumSeeding,
@@ -752,6 +909,11 @@ class DemoMeetingsIT : FilesIntegrationTest() {
             )
             // E11 T9: MCC's draft, not sent, so the secretary's Home has the committee's work whatever the seed's date.
             assertThat(rowOf(c, DemoActionsSeeder.WATCH_COVER)).containsEntry("status", "DRAFT").containsEntry("source", "DIRECT")
+            // E08 T6: the audit committee's open action for its chair, so director mode's My actions has one to show.
+            val letter = rowOf(c, DemoActionsSeeder.AUDITOR_LETTER)
+            assertThat(letter.getValue("reference")).matches("BAC A1/\\d{4}")
+            assertThat(letter).containsEntry("status", "OPEN").containsEntry("source", "DIRECT")
+            assertThat(letter).containsEntry("owner_user_id", id(DemoMeetingSeeder.BOARD_MEMBER).toString())
         }
         val mcc = asUser(id(DemoMeetingSeeder.SECRETARY)) { committeeWork.mine() }.committees.single { it.forum.code == "MCC" }
         assertThat(mcc.counts.draftActions).isPositive()
@@ -839,4 +1001,9 @@ class DemoMeetingsIT : FilesIntegrationTest() {
      */
     private fun yearThenNumber(label: String): Int =
         label.substringAfter('/').toInt() * 10_000 + label.substringBefore('/').substringAfter(' ').toInt()
+
+    private companion object {
+        /** The most steps a compile or copy run takes here (each step is one job execution). */
+        const val STEPS = 50
+    }
 }

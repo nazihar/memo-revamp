@@ -1,10 +1,13 @@
 import { TextLayer, type PDFDocumentProxy, type PDFPageProxy, type RenderTask } from 'pdfjs-dist'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import type { OutlineEntry } from './DocOutline'
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import { dv, dvPage, reasonWords, recordMaking, RETRYABLE, wordsOf, type DocUse } from './doc-viewer-messages'
-import { usePdfDocument, type Opening } from './use-pdf-document'
-import { ZOOM_MAX } from './zoom'
+import { statusOf, usePdfDocument, type Opening } from './use-pdf-document'
+import { canMark, paintMarks, rangesIn } from './search-marks'
+import type { PageViews } from './page-views'
+import { typing, ZOOM_MAX } from './zoom'
 import './doc-viewer.css'
 
 // Each page carries PDF.js's text layer, so its words can be selected and read by screen readers: it passed the CSP
@@ -28,9 +31,13 @@ interface Size {
   height: number
 }
 
+/** Moves the pages to where an outline entry goes. */
+export type GoTo = (entry: OutlineEntry) => void
+
 /**
  * The viewer's body (DocViewer, lazy with PDF.js): while the document is asked for, being made or refused, the use's
- * words, with Try again where it may help; then the pages.
+ * words, with Try again where it may help; then the pages. With [onOutline], the PDF's outline once it has loaded, and
+ * the way to move the pages to an entry of it (resolved only when chosen: no page tree read ahead).
  */
 export default function DocPages({
   use,
@@ -42,6 +49,13 @@ export default function DocPages({
   onAt,
   onOpened,
   onTryAgain,
+  onOutline,
+  start,
+  jumpTo,
+  onTrouble,
+  marks,
+  draw: drawRef,
+  views,
 }: {
   use: DocUse
   open: () => Promise<Opening>
@@ -52,11 +66,82 @@ export default function DocPages({
   onAt: (at: { page: number; pages: number }) => void
   onOpened?: (() => void) | undefined
   onTryAgain: () => void
+  onOutline?: ((entries: OutlineEntry[], goTo: GoTo) => void) | undefined
+  /** The page shown first, once the document has loaded (the book opened at an item or a page; E03 T5). */
+  start?: number | undefined
+  /** Set to the way to move the pages to a page, for a viewer that moves them itself (E03 T5). */
+  jumpTo?: RefObject<((page: number) => void) | undefined> | undefined
+  /**
+   * The document could not be loaded, or a page of it could not be read afterwards (a range refused: the copy withdrawn,
+   * or the session ended), with the HTTP status when PDF.js had one (E03 T5).
+   */
+  onTrouble?: ((status: number | undefined) => void) | undefined
+  /** Words to mark on the pages drawn, folded as the search folds them (`search-marks.ts`; E03 T6). */
+  marks?: string | undefined
+  /** Set to the way to draw a page as a JPEG for printing, while the document is loaded (E03 T6). */
+  draw?: RefObject<((page: number) => Promise<string>) | undefined> | undefined
+  /** Told of each page drawn near the screen and released again, for the annotations drawn over it (E04 T5). */
+  views?: PageViews | undefined
 }) {
   const intl = useIntl()
   const loaded = usePdfDocument(open, attempt, onOpened)
+  const pdf = loaded.state === 'ready' ? loaded.pdf : undefined
+  useEffect(() => {
+    if (!pdf || !drawRef) return
+    const drawn = (page: number) => printImage(pdf, page)
+    drawRef.current = drawn
+    return () => {
+      if (drawRef.current === drawn) drawRef.current = undefined
+    }
+  }, [pdf, drawRef])
+  const ownJump = useRef<((page: number) => void) | undefined>(undefined)
+  const jumpRef = jumpTo ?? ownJump
+  const troubleTo = useRef(onTrouble)
+  useEffect(() => {
+    troubleTo.current = onTrouble
+  })
+  const refused = loaded.state === 'notAvailable' || loaded.state === 'failed'
+  useEffect(() => {
+    if (refused) troubleTo.current?.(undefined)
+  }, [refused])
+  const outlineTo = useRef(onOutline)
+  useEffect(() => {
+    outlineTo.current = onOutline
+  })
+  const wanted = Boolean(onOutline)
+  useEffect(() => {
+    if (!pdf || !wanted) return
+    let live = true
+    const goTo: GoTo = (entry) => {
+      void pageOf(pdf, entry.dest).then((page) => {
+        if (live && page) jumpRef.current?.(page)
+      })
+    }
+    pdf.getOutline().then(
+      (items) => {
+        if (live) outlineTo.current?.(outlineEntries(items), goTo)
+      },
+      () => undefined,
+    )
+    return () => {
+      live = false
+    }
+  }, [pdf, wanted, jumpRef])
   if (loaded.state === 'ready') {
-    return <Pages pdf={loaded.pdf} scroller={scroller} scale={scale} onFit={onFit} onAt={onAt} />
+    return (
+      <Pages
+        pdf={loaded.pdf}
+        scroller={scroller}
+        scale={scale}
+        onFit={onFit}
+        onAt={onAt}
+        jumpRef={jumpRef}
+        start={start}
+        troubleTo={troubleTo}
+        marks={marks}
+        views={views}
+      />
+    )
   }
   const words = wordsOf[use]
   const said =
@@ -89,10 +174,67 @@ export default function DocPages({
   )
 }
 
+/** pdf.js's outline as entries, numbered by place so equal titles keep distinct keys. */
+function outlineEntries(
+  items: readonly { title: string; dest: unknown; items: readonly unknown[] }[] | null,
+  prefix = '',
+): OutlineEntry[] {
+  return (items ?? []).map((item, i) => {
+    const key = `${prefix}${String(i)}`
+    return {
+      key,
+      title: item.title,
+      dest: item.dest,
+      items: outlineEntries(item.items as { title: string; dest: unknown; items: unknown[] }[], `${key}.`),
+    }
+  })
+}
+
+/** Printed pages are drawn at this many dots per inch (`log/plan.md` Q3). */
+const PRINT_DPI = 150
+
+/**
+ * Page [page] drawn on a canvas of its own at [PRINT_DPI] (within the browsers' canvas limit) and returned as a JPEG
+ * `data:` URL, for the print-only container (E03 T6, design §4.4). The canvas is released before it returns.
+ */
+async function printImage(pdf: PDFDocumentProxy, page: number): Promise<string> {
+  const got = await pdf.getPage(page)
+  const canvas = document.createElement('canvas')
+  try {
+    const wanted = got.getViewport({ scale: PRINT_DPI / 72 })
+    const shrink = Math.min(1, Math.sqrt(MAX_CANVAS_PIXELS / Math.max(1, wanted.width * wanted.height)))
+    const viewport = shrink === 1 ? wanted : got.getViewport({ scale: (PRINT_DPI / 72) * shrink })
+    canvas.width = Math.floor(viewport.width)
+    canvas.height = Math.floor(viewport.height)
+    await got.render({ canvas, viewport, background: '#ffffff' }).promise
+    return canvas.toDataURL('image/jpeg', 0.85)
+  } finally {
+    canvas.width = 0
+    canvas.height = 0
+    got.cleanup()
+  }
+}
+
+/** The page (from 1) an outline entry's destination is on: a named one looked up, then its page reference. */
+async function pageOf(pdf: PDFDocumentProxy, dest: unknown): Promise<number | undefined> {
+  try {
+    const explicit: unknown = typeof dest === 'string' ? await pdf.getDestination(dest) : dest
+    const target: unknown = Array.isArray(explicit) ? explicit[0] : undefined
+    if (typeof target === 'number') return target + 1
+    if (target && typeof target === 'object') {
+      return (await pdf.getPageIndex(target as Parameters<PDFDocumentProxy['getPageIndex']>[0])) + 1
+    }
+  } catch {
+    // A broken destination goes nowhere.
+  }
+  return undefined
+}
+
 /**
  * Every page as a frame of its size in one column; only the frames near the viewport (one window above and below) draw
  * on a canvas, at the device's pixel ratio, and at most [MAX_ALIVE] of them; a canvas is released as its page moves
- * away. "n / m" follows the page most in view; PageUp, PageDown, Home and End move by pages and say where they went.
+ * away. "n / m" follows the page most in view; PageUp, PageDown, Home and End move by pages and say where they went, as
+ * does an outline entry chosen ([jumpRef] is set to the way there).
  */
 function Pages({
   pdf,
@@ -100,23 +242,36 @@ function Pages({
   scale,
   onFit,
   onAt,
+  jumpRef,
+  start,
+  troubleTo,
+  marks,
+  views,
 }: {
   pdf: PDFDocumentProxy
   scroller: HTMLElement | null
   scale: number
   onFit: (scale: number) => void
   onAt: (at: { page: number; pages: number }) => void
+  jumpRef: RefObject<((page: number) => void) | undefined>
+  start: number | undefined
+  troubleTo: RefObject<((status: number | undefined) => void) | undefined>
+  marks: string | undefined
+  views: PageViews | undefined
 }) {
   const intl = useIntl()
   const count = pdf.numPages
   const [base, setBase] = useState<Size>(A4)
+  // Page 1's own size is known: the frames are where they will stay, so a jump lands where it should.
+  const [measured, setMeasured] = useState(false)
   const [sizes, setSizes] = useState<ReadonlyMap<number, Size>>(() => new Map())
   const frames = useRef(new Map<number, HTMLDivElement>())
-  // Without an IntersectionObserver (tests), the first pages are near.
+  // Without an IntersectionObserver (tests), the first pages are near (or those around the page it opens at).
+  const first = Math.min(Math.max((start ?? 1) - 1, 1), Math.max(count - 2, 1))
   const [near, setNear] = useState<ReadonlySet<number>>(
-    () => new Set(Array.from({ length: Math.min(3, count) }, (_, i) => i + 1)),
+    () => new Set(Array.from({ length: Math.min(3, count) }, (_, i) => first + i)),
   )
-  const [current, setCurrent] = useState(1)
+  const [current, setCurrent] = useState(() => Math.min(Math.max(start ?? 1, 1), count))
   const at = useRef({ page: 1, ratio: 0 })
   const [said, setSaid] = useState('')
 
@@ -131,14 +286,18 @@ function Pages({
     pdf.getPage(1).then(
       (page) => {
         const viewport = page.getViewport({ scale: 1 })
-        if (live) setBase({ width: viewport.width, height: viewport.height })
+        if (!live) return
+        setBase({ width: viewport.width, height: viewport.height })
+        setMeasured(true)
       },
-      () => undefined,
+      (error: unknown) => {
+        if (live) troubleTo.current?.(statusOf(error))
+      },
     )
     return () => {
       live = false
     }
-  }, [pdf])
+  }, [pdf, troubleTo])
 
   // Fit width: the column's width inside its padding, as the window changes.
   useEffect(() => {
@@ -231,11 +390,70 @@ function Pages({
     if (frame) scrollTo(scroller, frame.offsetTop + at.current.ratio * frame.offsetHeight)
   }, [scale, scroller])
 
-  // The keys that move by pages, anywhere in the viewer (DocViewer has the zoom keys).
+  /** Shows [to]'s page at the top of the column and says where it is (on request only: scrolling stays quiet). */
+  const go = useCallback(
+    (to: number) => {
+      if (!scroller) return
+      const page = Math.min(Math.max(to, 1), count)
+      const frame = frames.current.get(page)
+      if (frame)
+        scrollTo(scroller, page === 1 ? 0 : frame.offsetTop - parseFloat(getComputedStyle(scroller).paddingTop || '0'))
+      at.current = { page, ratio: 0 }
+      setCurrent(page)
+      setSaid(intl.formatMessage(dvPage.page, { page, pages: count }))
+    },
+    [scroller, count, intl],
+  )
+
+  // An outline entry chosen: its page.
+  useEffect(() => {
+    jumpRef.current = go
+  }, [jumpRef, go])
+
+  // The page asked for at the start, once the frames have their sizes (only once: later moves are the viewer's).
+  const started = useRef(false)
+  useEffect(() => {
+    if (started.current || !measured || !scroller) return
+    started.current = true
+    if (start === undefined || start <= 1) return
+    // Quietly: the viewer says why it opened there when it needs to.
+    const page = Math.min(start, count)
+    const frame = frames.current.get(page)
+    if (frame) scrollTo(scroller, frame.offsetTop - parseFloat(getComputedStyle(scroller).paddingTop || '0'))
+    at.current = { page, ratio: 0 }
+  }, [measured, scroller, start, count])
+
+  const onTrouble = useCallback(
+    (status: number | undefined) => {
+      troubleTo.current?.(status)
+    },
+    [troubleTo],
+  )
+
+  // The text layers drawn now, and the search's words marked on them (E03 T6).
+  const [layers, setLayers] = useState<ReadonlyMap<number, HTMLElement>>(() => new Map())
+  const onLayer = useCallback((page: number, layer: HTMLElement | undefined) => {
+    setLayers((known) => {
+      if (known.get(page) === layer) return known
+      const next = new Map(known)
+      if (layer) next.set(page, layer)
+      else next.delete(page)
+      return next
+    })
+  }, [])
+  useEffect(() => {
+    if (!marks || !canMark()) return
+    paintMarks([...layers.values()].flatMap((layer) => rangesIn(layer, marks)))
+    return () => {
+      paintMarks([])
+    }
+  }, [layers, marks])
+
+  // The keys that move by pages, anywhere in the viewer (DocViewer has the zoom keys), but not in a field.
   useEffect(() => {
     if (!scroller) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return
+      if (event.ctrlKey || event.metaKey || event.altKey || typing(event.target)) return
       const to =
         event.key === 'PageDown'
           ? current + 1
@@ -248,21 +466,14 @@ function Pages({
                 : undefined
       if (to === undefined) return
       event.preventDefault()
-      const page = Math.min(Math.max(to, 1), count)
-      const frame = frames.current.get(page)
-      if (frame)
-        scrollTo(scroller, page === 1 ? 0 : frame.offsetTop - parseFloat(getComputedStyle(scroller).paddingTop || '0'))
-      at.current = { page, ratio: 0 }
-      setCurrent(page)
-      // Said on request only: scrolling stays quiet.
-      setSaid(intl.formatMessage(dvPage.page, { page, pages: count }))
+      go(to)
     }
     // In the capture phase: the dialog's focus handling stops some keys (End) on their way up.
     document.addEventListener('keydown', onKey, true)
     return () => {
       document.removeEventListener('keydown', onKey, true)
     }
-  }, [scroller, current, count, intl])
+  }, [scroller, current, count, go])
 
   const onSize = useCallback((page: number, size: Size) => {
     setSizes((known) => {
@@ -306,7 +517,17 @@ function Pages({
                 } as CSSProperties
               }
             >
-              {alive.has(page) ? <PageCanvas pdf={pdf} page={page} scale={scale} onSize={onSize} /> : null}
+              {alive.has(page) ? (
+                <PageCanvas
+                  pdf={pdf}
+                  page={page}
+                  scale={scale}
+                  onSize={onSize}
+                  onTrouble={onTrouble}
+                  onLayer={onLayer}
+                  views={views}
+                />
+              ) : null}
             </div>
           )
         })}
@@ -324,17 +545,26 @@ function PageCanvas({
   page,
   scale,
   onSize,
+  onTrouble,
+  onLayer,
+  views,
 }: {
   pdf: PDFDocumentProxy
   page: number
   scale: number
   onSize: (page: number, size: Size) => void
+  onTrouble: (status: number | undefined) => void
+  /** The page's text layer once its words are placed, and undefined as it goes. */
+  onLayer: (page: number, layer: HTMLElement | undefined) => void
+  views: PageViews | undefined
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const text = useRef<HTMLDivElement>(null)
+  const marked = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const target = canvas.current
     const layer = text.current
+    const over = marked.current
     if (!target) return
     let cancelled = false
     let proxy: PDFPageProxy | undefined
@@ -357,30 +587,55 @@ function PageCanvas({
           viewport,
           ...(ratio === 1 ? {} : { transform: [ratio, 0, 0, ratio, 0, 0] }),
         })
-        // Cancelled as the page goes, or failed: the frame stays blank.
-        task.promise.catch(() => undefined)
+        // Cancelled as the page goes: the frame stays blank. Failed (a range refused): the viewer is told.
+        task.promise.catch((error: unknown) => {
+          if (!cancelled && (error as { name?: unknown } | null)?.name !== 'RenderingCancelledException') {
+            onTrouble(statusOf(error))
+          }
+        })
         if (layer) {
           words = new TextLayer({ textContentSource: got.streamTextContent(), container: layer, viewport })
-          words.render().catch(() => undefined)
+          words.render().then(
+            () => {
+              if (cancelled) return
+              onLayer(page, layer)
+              const frame = target.parentElement
+              if (views && over && frame) {
+                views.set(page, {
+                  page,
+                  frame,
+                  layer,
+                  marks: over,
+                  size: { width: viewport.width / scale, height: viewport.height / scale },
+                })
+              }
+            },
+            () => undefined,
+          )
         }
       },
-      () => undefined,
+      (error: unknown) => {
+        if (!cancelled) onTrouble(statusOf(error))
+      },
     )
     return () => {
       cancelled = true
       task?.cancel()
       words?.cancel()
+      onLayer(page, undefined)
+      views?.set(page, undefined)
       layer?.replaceChildren()
       // Released now rather than when the garbage collector gets to it (memory on long papers).
       target.width = 0
       target.height = 0
       proxy?.cleanup()
     }
-  }, [pdf, page, scale, onSize])
+  }, [pdf, page, scale, onSize, onTrouble, onLayer, views])
   return (
     <>
       <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 size-full" />
       <div ref={text} className="doc-viewer-text" />
+      {views ? <div ref={marked} className="doc-viewer-marks" /> : null}
     </>
   )
 }

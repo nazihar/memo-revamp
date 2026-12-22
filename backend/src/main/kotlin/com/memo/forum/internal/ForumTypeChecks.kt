@@ -6,6 +6,7 @@ import com.memo.forum.ActionsPolicy
 import com.memo.forum.AgendaLimits
 import com.memo.forum.AgendaPolicy
 import com.memo.forum.AgendaTemplateItem
+import com.memo.forum.BookChecks
 import com.memo.forum.InvitationTitle
 import com.memo.forum.MinutesPolicy
 import com.memo.forum.OutcomeKind
@@ -17,6 +18,8 @@ import com.memo.forum.SigningPolicy
 import com.memo.forum.StandingKind
 import com.memo.forum.ThresholdKind
 import com.memo.forum.VotingChecks
+import com.memo.identity.SecurityLimit
+import com.memo.identity.SecuritySettings
 import com.memo.workflow.WorkflowDefinitions
 import org.springframework.stereotype.Component
 import tools.jackson.databind.json.JsonMapper
@@ -27,8 +30,19 @@ class ForumTypeChecks(
     private val clearances: Clearances,
     private val json: JsonMapper,
     private val definitions: WorkflowDefinitions,
+    private val security: SecuritySettings,
 ) {
     fun require(settings: ForumTypeSettings) = requireNoProblems(problems(settings))
+
+    /**
+     * A new type's settings with the book's idle minutes no longer than the organisation's sign-out after inactivity (PR #409
+     * review N1: a preset's 15 minutes would otherwise fail every save of a tenant whose session idle is shorter).
+     */
+    fun withinSessionIdle(settings: ForumTypeSettings): ForumTypeSettings {
+        val idle = security.int(SecurityLimit.IDLE_MINUTES)
+        val book = settings.book
+        return if (book.idleMinutes <= idle) settings else settings.copy(book = book.copy(idleMinutes = idle))
+    }
 
     fun problems(settings: ForumTypeSettings): List<FieldProblem> {
         val level = settings.defaultClassificationId
@@ -50,7 +64,7 @@ class ForumTypeChecks(
             outcomeProblems(settings) + termProblems(settings) + submissionProblems(settings) +
             AgendaChecks.problems(settings.agenda) + agendaSize(settings) + meetingProblems(settings) +
             MinutesChecks.problems(settings.minutes, json) + ActionsChecks.problems(settings.actions) + definitionProblems(settings) +
-            VotingChecks.problems(settings.voting)
+            VotingChecks.problems(settings.voting) + BookChecks.problems(settings.book, security.int(SecurityLimit.IDLE_MINUTES))
     }
 
     /**

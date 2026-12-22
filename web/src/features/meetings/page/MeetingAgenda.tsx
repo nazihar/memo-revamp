@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 import { Info, Printer } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import {
   getAgendaDraftOptions,
@@ -20,14 +20,19 @@ import type {
 } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { ErrorState, LoadingState } from '@/components/page/States'
+import { useInDirectorFrame } from '@/features/director/mode'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/toast-context'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { DecisionsProvider } from '@/features/decisions/MemberDecisions'
+import { VotesProvider } from '@/features/voting/item-votes'
 import { DeclarationsProvider } from '@/features/meetings/declarations/DeclarationsContext'
 import { DeclarationsPanel } from '@/features/meetings/declarations/DeclarationsPanel'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { usePhone } from '@/lib/use-media-query'
+import { FollowChip, FollowSwitch } from '../live/Follow'
+import { LiveMeetingProvider } from '../live/LiveMeeting'
+import { PresenterStrip } from '../live/PresenterStrip'
 import { AgendaView } from './AgendaView'
 import { lm } from './layout-messages'
 import { AboutMeeting, AgendaRevisions, FromThisMeeting, MeetingGuests } from './MeetingAside'
@@ -40,6 +45,11 @@ import { countItems, lineName } from './words'
 import './print.css'
 
 const longDate = { day: 'numeric', month: 'long', year: 'numeric' } as const
+
+// The officers' Board book panel (Phase 5 E01 T5) loads only for them, in a chunk of its own.
+const BookPanel = lazy(() => import('./BookPanel'))
+// The readers' "Your board book" card (Phase 5 E03 T5), for everyone else, in a chunk of its own too.
+const BookCard = lazy(() => import('./BookCard'))
 
 /** The latest revision's query key: consent requests answer it. */
 const latestKey = (meetingId: string) => getMeetingAgendaQueryKey({ path: { meetingId } })
@@ -105,10 +115,21 @@ function refusal(intl: IntlShape, problem: unknown): string {
  * on its items declaring an interest (E04 T6, flow S) for everyone in the audience and the officers once the agenda is
  * published; a `forum.read` holder outside the audience declares nothing. The `Meeting` board's look (redesign E09
  * T5): the kit's sizes, 32 px buttons (44 px on phones); a refused consent request or withdrawal is said under its item,
- * never in a toast.
+ * never in a toast. For the officers, once the agenda is published, the "Board book" panel above it (Phase 5 E01
+ * T5); for the others, their own book's card (E03 T5). While the meeting is in progress (E07 T6, board B8), the live
+ * mode wraps the column: the presenter strip for the secretaries and the presiding chair, "Follow the meeting" and the
+ * "Now" chip for everyone else.
  */
 export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; below?: ReactNode }) {
   const { id: meetingId, forumId, relation } = meeting
+  // In director mode's frame an officer gets the member's view (design D7, review S2): their own book's card, no
+  // agenda-draft read, no guests, no running the votes. The officers' tools are one press away (Open in the full app).
+  const inFrame = useInDirectorFrame()
+  const officerTools = relation === 'OFFICER' && !inFrame
+  const asShown = useMemo(
+    () => (inFrame && meeting.canManage ? { ...meeting, canManage: false } : meeting),
+    [inFrame, meeting],
+  )
   const intl = useIntl()
   const phone = usePhone()
   const queryClient = useQueryClient()
@@ -132,7 +153,7 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
   // which paper each item carries, under the same item ids.
   const draft = useQuery({
     ...getAgendaDraftOptions({ path: { meetingId } }),
-    enabled: relation === 'OFFICER',
+    enabled: officerTools,
     retry: false,
   })
   const submissions = useMemo(() => {
@@ -407,32 +428,68 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
       ) : null}
     </section>
   )
+  // The live meeting (E07 T6, board B8): while it runs, on the latest revision, for its audience and officers.
+  const liveOn =
+    meeting.status === 'IN_PROGRESS' &&
+    meeting.kind !== 'CIRCULATION' &&
+    relation !== 'READER' &&
+    latest &&
+    revision != null &&
+    !data.preview
+  const column = (
+    <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
+      {phone ? <DeclarationsPanel /> : null}
+      {officerTools && data.latestRevision ? (
+        <Suspense fallback={null}>
+          <BookPanel meeting={meeting} />
+        </Suspense>
+      ) : null}
+      {!officerTools && data.latestRevision ? (
+        <Suspense fallback={null}>
+          <BookCard meeting={meeting} />
+        </Suspense>
+      ) : null}
+      {liveOn ? (
+        <>
+          <PresenterStrip />
+          <FollowSwitch />
+        </>
+      ) : null}
+      {agendaPart}
+      {below}
+      {liveOn ? <FollowChip /> : null}
+    </div>
+  )
   return (
     <DeclarationsProvider agenda={data} enabled={relation !== 'READER' && revision != null && !data.preview}>
       <DecisionsProvider agenda={latest ? data : undefined}>
-        <div className="flex flex-wrap items-start gap-6">
-          <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
-            {phone ? <DeclarationsPanel /> : null}
-            {agendaPart}
-            {below}
+        <VotesProvider meeting={asShown} current={meeting.kind === 'CIRCULATION' || (latest && !data.preview)}>
+          <div className="flex flex-wrap items-start gap-6">
+            {liveOn ? (
+              <LiveMeetingProvider meeting={meeting} agenda={data} paperOpen={search.paper !== undefined}>
+                {column}
+              </LiveMeetingProvider>
+            ) : (
+              column
+            )}
+            <aside
+              aria-label={intl.formatMessage(lm.asideLabel)}
+              className="flex max-w-[360px] min-w-0 flex-[1_1_300px] flex-col gap-4 max-sm:max-w-none print:hidden"
+            >
+              {phone ? null : <DeclarationsPanel />}
+              <FromThisMeeting meeting={meeting} agenda={data} />
+              <AboutMeeting
+                meeting={meeting}
+                agenda={
+                  revision != null ? (
+                    <AgendaRevisions agenda={data} published={revisions.data ?? []} onRevision={goRevision} />
+                  ) : undefined
+                }
+              />
+              {officerTools || asShown.canManage ? <MeetingGuests meeting={meeting} /> : null}
+            </aside>
           </div>
-          <aside
-            aria-label={intl.formatMessage(lm.asideLabel)}
-            className="flex max-w-[360px] min-w-0 flex-[1_1_300px] flex-col gap-4 max-sm:max-w-none print:hidden"
-          >
-            {phone ? null : <DeclarationsPanel />}
-            <FromThisMeeting meeting={meeting} agenda={data} />
-            <AboutMeeting
-              meeting={meeting}
-              agenda={
-                revision != null ? (
-                  <AgendaRevisions agenda={data} published={revisions.data ?? []} onRevision={goRevision} />
-                ) : undefined
-              }
-            />
-            {relation === 'OFFICER' || meeting.canManage ? <MeetingGuests meeting={meeting} /> : null}
-          </aside>
-        </div>
+        </VotesProvider>
       </DecisionsProvider>
     </DeclarationsProvider>
   )

@@ -1,0 +1,12 @@
+%PDF-1.7
+1 0 obj << /Type /Catalog /Pages 2 0 R /OpenAction << /S /JavaScript /JS (app.alert(1)) >> /Names << /JavaScript << /Names [(a) << /S /JavaScript /JS (x) >>] >> >> /Outlines 6 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Contents 4 0 R /AA << /O << /S /JavaScript /JS (y) >> >> /Annots [5 0 R << /Type /Annot /Subtype /Link /Rect [0 0 9 9] /A << /S /Launch /F (calc.exe) >> >> << /Type /Annot /Subtype /Link /Rect [0 0 9 9] /Dest [3 0 R /Fit] >>] >> endobj
+4 0 obj << /Length 8 >> stream
+0 0 m S
+endstream endobj
+5 0 obj << /Type /Annot /Subtype /Link /Rect [10 10 50 30] /A << /S /URI /URI (https://example.org) /Next << /S /JavaScript /JS (z) >> >> >> endobj
+6 0 obj << /Type /Outlines /First 7 0 R /Last 7 0 R >> endobj
+7 0 obj << /Title (Loop) /Parent 6 0 R /Next 7 0 R /First 7 0 R /Dest [3 0 R /Fit] >> endobj
+trailer << /Root 1 0 R /Size 8 >>
+%%EOF

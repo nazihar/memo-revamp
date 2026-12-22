@@ -49,22 +49,35 @@ class AttendanceReads(
         if (relation == MeetingRelation.READER) throw ForbiddenException(null)
         val officer = relation == MeetingRelation.OFFICER
         val events = store.events(meeting.id)
-        val now = live.evaluate(meeting, events = events)
-        val people = people(meeting, events, now)
+        // Each read once (E07 T5's refetch budget): the rows, the moves and the names serve the quorum, the people and the rest.
+        val rows = store.rows(meeting.id)
+        val progress = log.progress(meeting.id)
+        val names = NameBook(users)
+        val now = live.evaluate(meeting, events = events, rows = rows)
+        val people = people(meeting, events, now, rows, progress, names)
         val actor = actorOrNull()
-        val names = users.names(events.mapNotNull { it.recordedBy })
+        val recorders = if (officer) names.of(events.mapNotNull { it.recordedBy }) else emptyMap()
         val voided = events.mapNotNull { it.voidsEventId }.toSet()
+        val presenting =
+            presenters.may(
+                meeting,
+                people.filter { it.state == AttendanceState.PRESENT }.map { it.userId }.toSet(),
+                progress.lastOrNull()?.itemId,
+            )
         return AttendanceResponse(
             meetingId = meeting.id,
             status = meeting.status,
             canRecord = officer && access.manages(meeting.forumId) && meeting.status in OPEN,
             correcting = meeting.status == MeetingStatus.HELD,
-            itemInProgress = log.progress(meeting.id).let { rows -> rows.lastOrNull()?.let { progressOf(meeting, it, rows.size) } },
+            canPresent = presenting.role != null,
+            presentingAs = presenting.role,
+            presidingRecused = presenting.recused,
+            itemInProgress = progress.lastOrNull()?.let { progressOf(meeting, it, progress.size, names) },
             counts = counts(people),
             mine = people.firstOrNull { it.userId == actor },
             people = if (officer) people else null,
-            events = if (officer) events.map { it.response(it.id in voided, names) } else null,
-            quorum = quorumView(now, officer, relation),
+            events = if (officer) events.map { it.response(it.id in voided, recorders) } else null,
+            quorum = quorumView(now, officer, relation, names),
         )
     }
 
@@ -133,10 +146,11 @@ class AttendanceReads(
         meeting: MeetingRow,
         row: ItemProgressRow,
         seq: Int,
+        names: NameBook = NameBook(users),
     ): ItemProgressResponse {
         val by =
             row.recordedBy?.let { user ->
-                ItemProgressByResponse(users.names(listOf(user))[user] ?: "", presenters.shown(meeting, user))
+                ItemProgressByResponse(names.of(listOf(user))[user] ?: "", presenters.shown(meeting, user))
             }
         return ItemProgressResponse(row.itemId, row.startedAt, seq, by)
     }
@@ -146,8 +160,11 @@ class AttendanceReads(
         meeting: MeetingRow,
         events: List<AttendanceEventRow>,
         now: QuorumAt,
+        registered: List<AttendanceRow> = store.rows(meeting.id),
+        progress: List<ItemProgressRow> = log.progress(meeting.id),
+        book: NameBook = NameBook(users),
     ): List<AttendancePersonResponse> {
-        val rows = store.rows(meeting.id).associateBy { it.userId }
+        val rows = registered.associateBy { it.userId }
         val pending =
             audience
                 .audience(meeting.id)
@@ -164,10 +181,10 @@ class AttendanceReads(
                     }
                 }
         val all = rows.values + pending
-        val names = users.names(all.map { it.userId } + all.mapNotNull { it.forUserId })
+        val names = book.of(all.map { it.userId } + all.mapNotNull { it.forUserId })
         val roles = now.roster.groupBy { it.userId }.mapValues { (_, seats) -> seats.minOf { it.role } }
         val counted = now.seats.map { it.userId }.toSet()
-        val threshold = AttendanceRules.lateAfter(meeting, log.progress(meeting.id))
+        val threshold = AttendanceRules.lateAfter(meeting, progress)
         val byPerson = events.groupBy { it.userId }
         return all
             .map { row ->
@@ -215,13 +232,14 @@ class AttendanceReads(
         quorum: QuorumAt,
         officer: Boolean,
         relation: MeetingRelation,
+        book: NameBook = NameBook(users),
     ): LiveQuorumResponse? {
         if (!officer && relation != MeetingRelation.MEMBER && relation != MeetingRelation.ALTERNATE) return null
         val result = quorum.result
         val seats =
             if (officer && actorOrNull() !in quorum.recused) {
                 val filled = quorum.seats.associateBy { it.memberId }
-                val names = users.names(quorum.roster.map { it.userId } + quorum.seats.map { it.userId })
+                val names = book.of(quorum.roster.map { it.userId } + quorum.seats.map { it.userId })
                 quorum.roster.map { seat ->
                     val by = filled[seat.memberId]
                     QuorumSeatResponse(
@@ -275,5 +293,25 @@ class AttendanceReads(
     private companion object {
         /** The statuses in which a secretary records on the register (apologies only while scheduled; corrections once held). */
         val OPEN = setOf(MeetingStatus.SCHEDULED, MeetingStatus.IN_PROGRESS, MeetingStatus.HELD)
+    }
+}
+
+/**
+ * The names one read needs, each fetched once: a register read asks for the people's, then the recorders', the seats' and
+ * the presenter's, nearly always the same people (E07 T5: one `identity_user` read in place of four).
+ */
+internal class NameBook(
+    private val users: UserSummaries,
+) {
+    private val known = HashMap<UUID, String>()
+    private val asked = HashSet<UUID>()
+
+    fun of(ids: Collection<UUID>): Map<UUID, String> {
+        val missing = ids.filter { it !in asked }.toSet()
+        if (missing.isNotEmpty()) {
+            known.putAll(users.names(missing))
+            asked.addAll(missing)
+        }
+        return known
     }
 }

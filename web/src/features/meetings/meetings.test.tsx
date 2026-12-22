@@ -236,7 +236,7 @@ describe('the Meetings tab (Phase 4 E03 T6, flow N1)', () => {
       '/committees/f1/meetings/new',
     )
     expect(partsForPath('/committees/f1')).toContain('meetings')
-    expect(partsForPath('/')).toEqual(['meetings', 'meetingReplies', 'home'])
+    expect(partsForPath('/')).toEqual(['meetings', 'meetingReplies', 'home', 'votesWaiting'])
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('tab', { name: 'Cancelled' }))

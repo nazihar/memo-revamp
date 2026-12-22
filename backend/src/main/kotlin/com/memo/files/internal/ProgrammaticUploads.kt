@@ -1,9 +1,12 @@
 package com.memo.files.internal
 
+import com.memo.common.context.Actor
+import com.memo.common.context.ActorContext
 import com.memo.common.storage.ObjectStore
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
 import com.memo.files.FileUploads
+import com.memo.files.GeneratedFiles
 import com.memo.files.UploadRefusedException
 import org.springframework.stereotype.Component
 import java.nio.file.Files
@@ -91,6 +94,49 @@ internal class ProgrammaticUploads(
                         body = source,
                         expectedSha256 = expectedSha256.lowercase(),
                         rateLimited = false,
+                    ),
+                )
+            }
+        } catch (e: UploadRejected) {
+            throw UploadRefusedException(e.reason.name, e)
+        }
+    }
+}
+
+/**
+ * [GeneratedFiles] over the upload pipeline without its scan (ADR-0029 amendment of ADR-0075): for generated purposes and
+ * the system actor only.
+ */
+@Component
+internal class GeneratedStore(
+    private val uploads: Uploads,
+    private val purposes: Purposes,
+) : GeneratedFiles {
+    override fun store(
+        purposeKey: String,
+        ownerId: String?,
+        name: String,
+        file: Path,
+        pdfPages: Int?,
+        idempotencyKey: String,
+    ): UUID {
+        require(purposes[purposeKey]?.generated == true) { "not a generated file purpose: $purposeKey" }
+        check(ActorContext.current().actor is Actor.System) { "generated files are stored by the system only" }
+        return try {
+            Files.newInputStream(file).use {
+                uploads.upload(
+                    UploadRequest(
+                        purposeKey = purposeKey,
+                        ownerId = ownerId,
+                        fileId = null,
+                        expectedFileVersion = null,
+                        declaredName = name,
+                        declaredLength = Files.size(file),
+                        idempotencyKey = idempotencyKey,
+                        body = it,
+                        rateLimited = false,
+                        generated = true,
+                        pdfPages = pdfPages,
                     ),
                 )
             }

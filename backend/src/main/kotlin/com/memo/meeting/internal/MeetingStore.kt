@@ -91,12 +91,15 @@ class MeetingStore(
             .orderBy(MEETING.STARTS_AT, MEETING.ID)
             .fetch { it.row() }
 
-    /** The forum's meetings whose audience still follows the roster: not HELD, CANCELLED or later (design E03 §1.6). */
-    fun openOfForum(forumId: UUID): List<MeetingRow> =
+    /**
+     * The forum's meetings whose audience still follows the roster: not HELD, CANCELLED or later (design E03 §1.6); every
+     * forum's when [forumId] is null (the board books' backfill, E01 T3).
+     */
+    fun openOfForum(forumId: UUID?): List<MeetingRow> =
         tenantDsl
             .current()
             .selectFrom(MEETING)
-            .where(MEETING.FORUM_ID.eq(forumId), MEETING.STATUS.`in`(OPEN.map { it.name }))
+            .where(if (forumId == null) DSL.noCondition() else MEETING.FORUM_ID.eq(forumId), MEETING.STATUS.`in`(OPEN.map { it.name }))
             .fetch { it.row() }
 
     /**
@@ -286,6 +289,27 @@ class MeetingListStore(
                 MEETING.ENDS_AT.ge(utc(from)),
             ).orderBy(MEETING.STARTS_AT, MEETING.ID)
             .limit(limit)
+            .fetch { it.into(MEETING).row() }
+            .distinctBy { it.id }
+
+    /**
+     * The meetings in progress and the circulations out for votes (SCHEDULED) where [userId] has a current audience row: the
+     * meetings a vote may wait for them in ("Votes waiting for you", review S7), one query whatever their history.
+     */
+    fun liveOf(userId: UUID): List<MeetingRow> =
+        tenantDsl
+            .current()
+            .select(MEETING.asterisk())
+            .from(MEETING_AUDIENCE)
+            .join(MEETING)
+            .on(MEETING.TENANT_ID.eq(MEETING_AUDIENCE.TENANT_ID), MEETING.ID.eq(MEETING_AUDIENCE.MEETING_ID))
+            .where(
+                MEETING_AUDIENCE.USER_ID.eq(userId),
+                MEETING_AUDIENCE.REMOVED_AT.isNull,
+                MEETING.STATUS
+                    .eq(MeetingStatus.IN_PROGRESS.name)
+                    .or(MEETING.KIND.eq(MeetingKind.CIRCULATION.name).and(MEETING.STATUS.eq(MeetingStatus.SCHEDULED.name))),
+            ).orderBy(MEETING.STARTS_AT, MEETING.ID)
             .fetch { it.into(MEETING).row() }
             .distinctBy { it.id }
 

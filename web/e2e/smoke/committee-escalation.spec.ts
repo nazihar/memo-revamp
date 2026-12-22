@@ -4,7 +4,7 @@ import { triageMenu } from '../cycle'
 import { fillDetails, uploadWordFile } from '../draft'
 import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
-import { committeeId, MeetingApi, myId, type Draft } from '../meetings'
+import { committeeId, MeetingApi, myId, recordByHand, type Draft } from '../meetings'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 
@@ -180,6 +180,7 @@ test.describe('as the initiator', () => {
     const item = secretary.getByRole('navigation', { name: 'Agenda' }).getByRole('button', { name: subject })
     await item.press('Enter')
     const decision = secretary.getByRole('region', { name: ` — ${subject}` })
+    await recordByHand(decision)
     await decision.getByRole('radio', { name: 'Approved', exact: true }).check()
     await decision
       .getByLabel(/^Resolution \(as it will be minuted\)/)

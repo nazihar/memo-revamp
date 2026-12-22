@@ -28,7 +28,7 @@ interface RecordValues {
   nature: string
   how: How | ''
   howNote: string
-  intent: 'LEAVE' | 'ASK_CHAIR'
+  intent: 'LEAVE' | 'ASK_CHAIR' | 'STAY_NO_VOTE'
   reason: string
 }
 
@@ -203,6 +203,7 @@ export function RecordSheet({
             options={[
               { value: 'LEAVE', label: intl.formatMessage(om.theyLeave) },
               { value: 'ASK_CHAIR', label: intl.formatMessage(om.theyAsk) },
+              { value: 'STAY_NO_VOTE', label: intl.formatMessage(om.theyStay) },
             ]}
           />
         )}

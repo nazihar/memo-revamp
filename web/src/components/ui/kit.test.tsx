@@ -218,6 +218,46 @@ describe('Tabs (Base UI, three looks)', () => {
     expect(underline).toHaveClass('flex-wrap')
     expect(pills).toHaveClass('overflow-x-auto')
   })
+
+  it('pills: once the fonts are in, the chosen pill is lined up again from the row’s start, whenever they came', async () => {
+    let fontsIn: (() => void) | undefined
+    const ready = new Promise<void>((resolve) => {
+      fontsIn = resolve
+    })
+    Object.defineProperty(document, 'fonts', { configurable: true, value: { ready } })
+    // jsdom has no layout: a 300 px row of 500 px, the chosen pill (History) at 350–420 px from its start.
+    const rect = (left: number, width: number) => DOMRect.fromRect({ x: left, y: 0, width, height: 32 })
+    const width = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(500)
+    const client = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300)
+    const box = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      if (this.getAttribute('role') === 'tablist') return rect(0, 300)
+      return this.hasAttribute('data-active') ? rect(350 - this.parentElement!.scrollLeft, 70) : rect(0, 0)
+    })
+    try {
+      renderKit(
+        <Tabs defaultValue="history">
+          <TabsList look="pills" aria-label="Memo sections">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="history">History</TabsTrigger>
+          </TabsList>
+        </Tabs>,
+      )
+      const row = screen.getByRole('tablist', { name: 'Memo sections' })
+      // Measured in the fallback font, the row was left elsewhere.
+      row.scrollLeft = 37
+      fontsIn?.()
+      await waitFor(() => {
+        expect(row.scrollLeft).toBe(120)
+      })
+    } finally {
+      width.mockRestore()
+      client.mockRestore()
+      box.mockRestore()
+      Reflect.deleteProperty(document, 'fonts')
+    }
+  })
 })
 
 describe('Field with the kit controls', () => {

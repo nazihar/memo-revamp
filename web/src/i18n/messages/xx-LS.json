@@ -48827,6 +48827,12 @@
       "value": "Daily digest of committee actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "mail.template.ballotRecordedForYou": [
+    {
+      "type": 0,
+      "value": "Vote recorded for youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "mail.template.bookNotesShared": [
     {
       "type": 0,
@@ -48837,6 +48843,12 @@
     {
       "type": 0,
       "value": "Board book readySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.circulationWithdrawn": [
+    {
+      "type": 0,
+      "value": "Circulation withdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.template.forumMembershipChanged": [
@@ -49121,6 +49133,48 @@
       "value": "Role grantedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "mail.template.roomClosed": [
+    {
+      "type": 0,
+      "value": "Review room closedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.roomExtended": [
+    {
+      "type": 0,
+      "value": "Review room extendedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.roomOpened": [
+    {
+      "type": 0,
+      "value": "Review room openedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.roomPapersChanged": [
+    {
+      "type": 0,
+      "value": "Review room papers changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.roomReminder": [
+    {
+      "type": 0,
+      "value": "Review room reminderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.roomSignedOff": [
+    {
+      "type": 0,
+      "value": "Sign-off in a review roomSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.roomWithdrawn": [
+    {
+      "type": 0,
+      "value": "Review room withdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "mail.template.signInAlert": [
     {
       "type": 0,
@@ -49167,6 +49221,18 @@
     {
       "type": 0,
       "value": "Test emailSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.voteReminder": [
+    {
+      "type": 0,
+      "value": "Vote reminderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.voteToCast": [
+    {
+      "type": 0,
+      "value": "Vote to cast on a circulationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.template.watchDigest": [

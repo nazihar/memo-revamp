@@ -1190,7 +1190,18 @@ const mailTemplates = defineMessages({
   },
   BOOK_READY: { id: 'mail.template.bookReady', defaultMessage: 'Board book ready' },
   BOOK_NOTES_SHARED: { id: 'mail.template.bookNotesShared', defaultMessage: 'Notes shared on a board book' },
+  BALLOT_RECORDED_FOR_YOU: { id: 'mail.template.ballotRecordedForYou', defaultMessage: 'Vote recorded for you' },
+  VOTE_TO_CAST: { id: 'mail.template.voteToCast', defaultMessage: 'Vote to cast on a circulation' },
+  VOTE_REMINDER: { id: 'mail.template.voteReminder', defaultMessage: 'Vote reminder' },
+  CIRCULATION_WITHDRAWN: { id: 'mail.template.circulationWithdrawn', defaultMessage: 'Circulation withdrawn' },
   SIGNATURE_REQUESTED: { id: 'mail.template.signatureRequested', defaultMessage: 'Document to sign' },
+  ROOM_OPENED: { id: 'mail.template.roomOpened', defaultMessage: 'Review room opened' },
+  ROOM_EXTENDED: { id: 'mail.template.roomExtended', defaultMessage: 'Review room extended' },
+  ROOM_WITHDRAWN: { id: 'mail.template.roomWithdrawn', defaultMessage: 'Review room withdrawn' },
+  ROOM_REMINDER: { id: 'mail.template.roomReminder', defaultMessage: 'Review room reminder' },
+  ROOM_SIGNED_OFF: { id: 'mail.template.roomSignedOff', defaultMessage: 'Sign-off in a review room' },
+  ROOM_CLOSED: { id: 'mail.template.roomClosed', defaultMessage: 'Review room closed' },
+  ROOM_PAPERS_CHANGED: { id: 'mail.template.roomPapersChanged', defaultMessage: 'Review room papers changed' },
 })
 
 const templateMessages: Record<string, MessageDescriptor | undefined> = mailTemplates

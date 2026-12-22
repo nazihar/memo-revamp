@@ -225,8 +225,9 @@ export function RoomHeader({
           <p className="flex flex-wrap gap-x-2.5 gap-y-1 text-base text-text-2 max-sm:text-sm">
             {meta.map((part, i) => (
               <span key={i} className={cn('flex gap-2.5', part.mono && 'font-mono')}>
-                {i > 0 ? <span aria-hidden="true" className="before:content-['·']" /> : null}
                 {part.text}
+                {/* The separator ends each part but the last, so a wrapped line never starts with it. */}
+                {i < meta.length - 1 ? <span aria-hidden="true" className="after:content-['·']" /> : null}
               </span>
             ))}
           </p>

@@ -82,6 +82,21 @@ The review (`phase5/rooms` at ef06c802, backend and lefthook.yml) found 1 blocke
 - The invitees list and the tracker give one row per person.
 - A draft's invitee gets 404 on sign-off.
 
+## After merging the screens (phase5/rooms-web at fb2ef88f)
+The screens branch added `forumId`, `committee`, `timeZone`, `endedAt` and `reminded` to the room summary and `title` to my rooms, and let an invitee read the summary of a room withdrawn after opening. The merge kept both sides, with these changes:
+- The ended-room summary for an invitee also applies from the closing time (S3). `endedAt` is the closing time from then on, even before the close runs.
+- `reminded` follows the S9 rule: the secretaries' and the chair's only.
+- From the screens review (`review-rooms-web.md` B1, B2, S5), three new fields:
+  - `canSeeSignOffs`: the caller may read the tracker.
+  - `mySignOff`: the caller is a current invitee who may sign off on a matter now or has signed off. An invited officer gets their own sign-off part; the backend already let them sign off.
+  - `changedInRevision` on each matter of the summary and of the tracker: the revision in which that matter's papers last changed (an item ADDED or PAPER_ADDED, _REPLACED or _REMOVED in `meeting_revision_item.changes`), or else its first revision. It takes one statement per read.
+- The statement counts of `RoomReadsIT` still do not grow with the matters. After the merge: summary 35 statements for the secretary and 22 for an invitee, my rooms 18, the committee list 18 and 16. Every median was 60 ms or less, in a run alongside a full web lint.
+- `RoomSummaryFlagsIT` (new) covers the flags: an invited chair signs off and keeps their part after the close; the secretary, who is not invited, has none; an invitee cannot see sign-offs. A paper added to one matter in revision 2 moves only that matter to `changedInRevision` 2, in the summary and in the tracker.
+- `PaperLeakIT` has a `forums.manage`-only probe on the planted room: the summary without `counts` or `reminded` and with `canSeeSignOffs` false, the tracker 403 `SECRETARIES_AND_CHAIR`, the committee list without `signedOff`, and d2's comment canary nowhere in their answers or notices. `RecusalLeakIT` needs no such probe: it probes people recused from a matter, and the S9 rule does not depend on recusal.
+- Web:
+  - The mail log names the seven `ROOM_*` mails, and the four voting mails that also showed their raw key (`BALLOT_RECORDED_FOR_YOU`, `VOTE_TO_CAST`, `VOTE_REMINDER`, `CIRCULATION_WITHDRAWN`), in English and Arabic.
+  - The room header's separator now ends each part but the last, so a wrapped line never starts with "·".
+
 ## Tests
 | Test | What | Result |
 |---|---|---|
@@ -91,7 +106,10 @@ The review (`phase5/rooms` at ef06c802, backend and lefthook.yml) found 1 blocke
 | `RoomRunIT` (new) | S4, N5, N8, N9 | pass |
 | `RoomTrayIT` (new) | S7 | pass |
 | `RoomReadsIT` (new) | S6 budgets and statement counts | pass |
+| `RoomSummaryFlagsIT` (new) | `canSeeSignOffs`, `mySignOff`, `changedInRevision` | pass |
 | `com.memo.room.*` (with `RoomBookIT`, `SignOffIT`, `RoomLifecycleIT`, `RoomNoticesIT`, `RoomKindIT`) | 39 tests | pass |
 | `PaperLeakIT`, `RecusalLeakIT`, `Declaration*IT`, `Register*IT`, `AgendaPlacementIT`, `PaperAccess*` | B1 and the access changes | pass |
 | `AuthorizationMatrixTest`, `EndpointCoverageTest`, `OpenApiContractTest`, `ArchitectureRulesTest`, `ModularityTest` | | pass |
 | detekt, ktlint | backend | pass |
+| After the merge: `com.memo.room.*`, `PaperLeakIT`, `RecusalLeakIT`, `OpenApiContractTest`, `AuthorizationMatrixTest`, `EndpointCoverageTest`, `ArchitectureRulesTest`, `ModularityTest`, `MailTemplatesTest` | | pass |
+| Web: vitest for `features/rooms`, `forum-types`, `home`, `director` and `notifications`, plus `src/i18n`; `pnpm typecheck`, `pnpm lint`, `pnpm i18n` | 154 + 7 tests | pass |

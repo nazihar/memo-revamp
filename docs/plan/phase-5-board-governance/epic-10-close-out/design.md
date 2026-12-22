@@ -115,9 +115,9 @@ A Phase 5 section is added to `docs/security/pen-test-scope.md`, in the same sha
   - an officer who steps up can save the unwatermarked file (E02 I7).
 - **Not in this test:** the CA, the TSA, mobile.
 
-## 5. The owner's walkthroughs (outline for T6, two walks on dev)
+## 5. The owner's walkthrough (outline for T6, one walk on dev)
 
-Private windows for `secretary@`, `board.member@`, `director@`, `admin@`, and `head.credit@` for live mode. The steps follow the epics' demo notes, shortened. The owner split the walk in two (2026-12-22): **walk 1** (steps 1–5, about 40 minutes) once #410 and #411 are on dev, and **walk 2** (steps 6–9, about 20 minutes) once rooms are merged, at the end.
+Private windows for `secretary@`, `board.member@`, `director@`, `admin@`, and `head.credit@` for live mode. The steps follow the epics' demo notes, shortened. One walk of about 60 minutes, at the end, once rooms and the close are on dev; its script is `phase-5-board-governance/demo.md`, the single walk script for the phase (2026-12-22: this replaces the split into two walks).
 1. Publish, compile and copies; the mark on a page.
 2. Late change and "What changed".
 3. Director mode: Home, open the book, annotate and share (decide N5 and N13 here).

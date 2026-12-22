@@ -305,6 +305,13 @@ enum class NotificationKind(
     MEETING_ROOM_REMINDER(NotificationCategory.WORKFLOW, MailTemplate.ROOM_REMINDER),
     MEETING_ROOM_SIGNED_OFF(NotificationCategory.WORKFLOW, MailTemplate.ROOM_SIGNED_OFF),
     MEETING_ROOM_CLOSED(NotificationCategory.WORKFLOW, MailTemplate.ROOM_CLOSED),
+
+    // A review room's papers changed while it is open (Phase 5 E09 design §2, §4): a reader's new copy, in the room's words,
+    // in the app and by email, once per copy (the book module's copy notice; a room's first copy tells nobody, its opening
+    // notice does, and a copy that only moved the closing time neither, its extension notice does). Parameters `committee`,
+    // `room`, `closes`, `closesAt`, `organisation`, `link` (the room with the book open, `?copy=mine`) and, in the app,
+    // `revision`. Never a title, a matter or a paper.
+    MEETING_ROOM_PAPERS_CHANGED(NotificationCategory.WORKFLOW, MailTemplate.ROOM_PAPERS_CHANGED),
 }
 
 /** Who receives a notification; the producer already holds the user, so `notification` never looks people up. */

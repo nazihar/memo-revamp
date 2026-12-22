@@ -94,17 +94,20 @@ class PaperViewers(
                 .map { it.id }
                 .toSet()
         if (meeting.kind == MeetingKind.REVIEW) {
-            // A review room (E09 design §2): an invitee reads as a member (never members-only), and only while it is open.
+            // A review room (E09 design §2): an invitee reads as a member (never members-only), and only while it is open. Not
+            // in its audience otherwise, so a draft's or a closed room's readers are its officers only (BookSources.readers:
+            // no book or copy is planned for an invitee then, and their copies are no longer served, ADR-0083).
+            val open = meeting.status == MeetingStatus.SCHEDULED
             return PaperViewer(
                 userId = userId,
                 officer = officer,
                 cleared = cleared,
-                member = rows.any { it.source == AudienceSource.INVITEE },
+                member = open && rows.any { it.source == AudienceSource.INVITEE },
                 membersOnly = false,
                 guest = false,
                 attendee = false,
                 reader = false,
-                open = meeting.status == MeetingStatus.SCHEDULED,
+                open = open,
                 guestsRead = false,
             )
         }

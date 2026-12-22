@@ -10,6 +10,7 @@ import com.memo.common.tenant.TenantTransactions
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumRef
 import com.memo.meeting.AgendaPublished
+import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.PaperAccess
 import com.memo.notification.NotificationKind
@@ -34,7 +35,8 @@ data class AgendaNoticeTask(
  * Tells the audience of a published revision (design E03 §9), after the commit, once per person and revision (the notice
  * table is the dedupe key, so a retried job tells nobody twice): revision 1 to everyone still in the audience; a later
  * revision only to those who see something it changed, judged by the paper rule ([PaperAccess], ADR-0061). Never the
- * publisher, never someone not cleared for the meeting.
+ * publisher, never someone not cleared for the meeting. Never for a review room (Phase 5 E09 design §2, §4): its readers
+ * are told of changed papers by their copy's notice, in the room's words, and its opening by the room's own notice.
  */
 @Service
 class AgendaNotices(
@@ -71,12 +73,15 @@ class AgendaNotices(
         }
     }
 
-    /** The meeting, revision and forum to tell about: none when the meeting is no longer on, or the revision was quiet. */
+    /**
+     * The meeting, revision and forum to tell about: none when the meeting is no longer on, the revision was quiet, or it is
+     * a review room.
+     */
     private fun target(
         meetingId: UUID,
         revision: Int,
     ): Triple<MeetingRow, RevisionHead, ForumRef>? =
-        meetings.find(meetingId)?.takeIf { it.status in TOLD }?.let { meeting ->
+        meetings.find(meetingId)?.takeIf { it.status in TOLD && it.kind != MeetingKind.REVIEW }?.let { meeting ->
             val head = revisions.heads(meeting.id).firstOrNull { it.number == revision && it.notified }
             val forum = directory.forum(meeting.forumId)
             if (head != null && forum != null) Triple(meeting, head, forum) else null

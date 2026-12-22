@@ -40,10 +40,11 @@ data class BookPlanTask(
  * Asks for a meeting's books to be planned (design E01 §2), in the changing transaction (db-scheduler joins Spring
  * transactions, ADR-0018: a rolled-back change plans nothing, and the plan runs after the commit):
  *  - a published revision ([AgendaPublished]) is planned at once, one instance per revision;
- *  - a declaration, a change to the meeting (rescheduled, updated, guests, cancelled, minutes approved) or to its forum's
- *    roster ([ForumChanged], for the forum's open meetings) is planned once per meeting and 30-second window, at the end
- *    of the window and a few seconds after (so a change committed at its edge is read), however many changes it holds. A
- *    change made while a window's plan runs falls in the next window, so none is missed.
+ *  - a declaration, a change to the meeting (rescheduled, updated, guests, cancelled, minutes approved, a review room's
+ *    invitees, closing time or close) or to its forum's roster ([ForumChanged], for the forum's open meetings) is planned
+ *    once per meeting and 30-second window, at the end of the window and a few seconds after (so a change committed at its
+ *    edge is read), however many changes it holds. A change made while a window's plan runs falls in the next window, so
+ *    none is missed.
  */
 @Component
 class BookPlanScheduler(
@@ -116,6 +117,11 @@ class BookPlanScheduler(
                 MeetingChange.GUESTS,
                 MeetingChange.CANCELLED,
                 MeetingChange.MINUTES_APPROVED,
+                // A review room (Phase 5 E09 design §2): its invitees changed (the book plan follows them while it is open),
+                // its closing time moved (the cover) or it closed (its readers are its officers only from then).
+                MeetingChange.INVITEES,
+                MeetingChange.ROOM_EXTENDED,
+                MeetingChange.ROOM_CLOSED,
             )
 
         val WINDOW: Duration = Duration.ofSeconds(30)

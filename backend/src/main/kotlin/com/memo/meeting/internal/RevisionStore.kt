@@ -44,6 +44,7 @@ data class RevisionHead(
  * role has no UPDATE or DELETE on them). With `PaperAccess` (T4), the only reader of the revision tables (ADR-0061).
  */
 @Repository
+@Suppress("TooManyFunctions") // Every read of the revision tables outside PaperAccess is here (PaperAccessArchTest).
 class RevisionStore(
     private val tenantDsl: TenantDsl,
     private val json: JsonMapper,

@@ -40,6 +40,7 @@ class BookStorage(
         pages: Int,
     ): StoredBook {
         val owner = row.id.toString()
+        // Unique per claim (a claim bumps `version`): the purge sweep relies on this key never repeating (BookPurgeSweep).
         val attempt = "${row.id}:v${row.version}"
         return StoredBook(
             fileVersionId = generated.store(BookFilePurpose.KEY, owner, BOOK_NAME, book, pages, "book:$attempt"),

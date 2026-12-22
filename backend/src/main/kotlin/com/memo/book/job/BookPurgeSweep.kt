@@ -1,7 +1,7 @@
 package com.memo.book.job
 
 import com.github.kagkarlsson.scheduler.SchedulerClient
-import com.github.kagkarlsson.scheduler.task.helper.OneTimeTask
+import com.github.kagkarlsson.scheduler.task.helper.CustomTask
 import com.github.kagkarlsson.scheduler.task.helper.RecurringTask
 import com.github.kagkarlsson.scheduler.task.schedule.Schedules
 import com.memo.book.annotate.AnnotatedCopyPurpose
@@ -46,6 +46,13 @@ data class BookPurgePass(
  *     between storing and recording (N3, C13), or a stale attempt's file. A version is an orphan when its owner row is gone
  *     or points elsewhere and is not at work (a compiling book, a pending or making copy, a preparing copy with notes wait
  *     for the next sweep: a revived run may still record the version it stored).
+ *
+ * **Why reading the owners first and purging later is safe** (the close review's N1): a row's idempotency key for its
+ * stored file changes with every claim (`book:{id}:v{version}` in [BookStorage],
+ * `book-copy:{id}:v{version}` in [com.memo.book.copy.CopyBuilder]; a claim bumps `version`), so no later run can replay
+ * an old key and get back a version stored more than [SETTLE] ago, which is all the sweep purges. A copy with notes keeps
+ * one key (`book-annotated:{id}`), but it is busy only while PREPARING and never returns to it; revived runs read their
+ * rows again. **A change to either key scheme must keep it unique per claim**, or re-read the owner just before each purge.
  *
  * Runs in the tenant context the task binds; it fails closed without one. One failure is logged and counted
  * (`memo.book.purge_sweep.failed`) and the sweep goes on; the next run tries again.
@@ -147,9 +154,16 @@ class BookPurgeJobs {
     fun bookPurgeTask(
         jobs: Jobs,
         sweep: BookPurgeSweep,
-    ): OneTimeTask<BookPurgeTenantTask> =
-        jobs.tenantTask(SWEEP, BookPurgeTenantTask::class.java) {
-            if (BookPurgeSweep.jobs) sweep.sweep()
+    ): CustomTask<BookPurgeTenantTask> =
+        jobs.tenantStepTask(SWEEP, BookPurgeTenantTask::class.java) { _, _ ->
+            // A node with the sweep off (a test context; test contexts share the scheduler table) puts the run back for a node
+            // that has it on, instead of completing it unswept (the close review's N4, as E10 C29 for copies).
+            if (BookPurgeSweep.jobs) {
+                sweep.sweep()
+                null
+            } else {
+                NOT_HERE
+            }
         }
 
     @Bean
@@ -157,7 +171,7 @@ class BookPurgeJobs {
         jobs: Jobs,
         tenants: ActiveTenants,
         scheduler: ObjectProvider<SchedulerClient>,
-        task: ObjectProvider<OneTimeTask<BookPurgeTenantTask>>,
+        task: ObjectProvider<CustomTask<BookPurgeTenantTask>>,
     ): RecurringTask<Void> =
         jobs.platformTask("$SWEEP-tenants", Schedules.daily(ZoneOffset.UTC, LocalTime.of(3, 40))) {
             if (!BookPurgeSweep.jobs) return@platformTask
@@ -171,5 +185,8 @@ class BookPurgeJobs {
 
     private companion object {
         const val SWEEP = "book-purge-sweep"
+
+        /** When a node with the sweep off puts a run back. */
+        val NOT_HERE: Duration = Duration.ofSeconds(2)
     }
 }

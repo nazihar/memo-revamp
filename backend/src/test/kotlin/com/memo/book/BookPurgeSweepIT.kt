@@ -3,7 +3,9 @@ package com.memo.book
 import com.memo.book.annotate.AnnotatedCopyPurpose
 import com.memo.book.annotate.AnnotatedCopyRuns
 import com.memo.book.copy.CopyFilePurpose
+import com.memo.book.job.BookFilePurpose
 import com.memo.book.job.BookPurgeSweep
+import com.memo.book.job.BookTextPurpose
 import com.memo.common.context.ActorContext
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantId
@@ -12,10 +14,13 @@ import com.memo.files.GeneratedFiles
 import com.memo.forum.MemberBookUse
 import com.memo.jooq.tables.references.BOOK
 import com.memo.jooq.tables.references.BOOK_ANNOTATED_COPY
+import com.memo.jooq.tables.references.BOOK_COPY
 import com.memo.testsupport.Audit
 import com.memo.testsupport.aTestTenant
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.jooq.Table
+import org.jooq.impl.DSL
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -31,7 +36,8 @@ import java.util.UUID
 /**
  * The book purge sweep (E10 C9 L8, N3, C13; design §6): a copy with notes left after its hour (its purge job lost) has its
  * file purged; a generated version no row points to is purged once it has settled; the files rows point to, a row at work's
- * and another tenant's are never touched; each purge is audited with ids only; without a tenant it fails closed.
+ * (a compiling book's, a pending or making copy's, a preparing copy with notes') and another tenant's are never touched;
+ * each purge is audited with ids only; without a tenant it fails closed.
  */
 class BookPurgeSweepIT : AnnotationFixture() {
     @Autowired lateinit var sweep: BookPurgeSweep
@@ -64,18 +70,20 @@ class BookPurgeSweepIT : AnnotationFixture() {
         tenant: TenantId = this.tenant.id,
     ): Instant? = transactions.inTenant(tenant) { fileReads.version(versionId)?.purgedAt }
 
-    /** A version of [purpose] stored for [owner] as the book's jobs would, in [tenant]. */
+    /** A version of [purpose] stored for [owner] as the book's jobs would, in [tenant]: a PDF, or a text for `book.text`. */
     private fun stray(
         owner: UUID,
         tenant: TenantId = this.tenant.id,
         purpose: String = CopyFilePurpose.KEY,
     ): UUID {
-        val file = dir.resolve("stray-${UUID.randomUUID()}.pdf")
+        val text = purpose == BookTextPurpose.KEY
+        val file = dir.resolve("stray-${UUID.randomUUID()}.${if (text) "txt" else "pdf"}")
         java.nio.file.Files
-            .write(file, pdf("Stray copy", 1))
+            .write(file, if (text) "{\"page\":1,\"text\":\"Stray text\"}\n".toByteArray() else pdf("Stray copy", 1))
+        val name = if (text) "board-book-text.txt" else "board-book.pdf"
         return TenantContext.call(tenant) {
             ActorContext.asSystem("book-copy") {
-                generated.store(purpose, owner.toString(), "board-book.pdf", file, 1, "stray:${UUID.randomUUID()}")
+                generated.store(purpose, owner.toString(), name, file, if (text) null else 1, "stray:${UUID.randomUUID()}")
             }
         }
     }
@@ -150,6 +158,44 @@ class BookPurgeSweepIT : AnnotationFixture() {
     }
 
     @Test
+    fun `a compiling book and a pending or making copy keep their unrecorded versions, a ready book loses its stale text`() {
+        // A READY book: an earlier attempt's text (the BOOK owners merge book.file and book.text) goes; its own PDF and text stay.
+        val b = Brc5()
+        val ofD3 = copyOf(d3, b.meeting)
+        val (bookFile, bookText) = bookVersions(ofD3.bookId)
+        val staleText = stray(ofD3.bookId, purpose = BookTextPurpose.KEY)
+
+        // A meeting published and planned whose book a run has claimed (COMPILING): what that run stored is not recorded yet.
+        val claimed = meeting()
+        paper(claimed, addItem(claimed, "Credit facility"), upload(claimed, "credit.pdf", pdf("Credit text", 3)), "Credit paper")
+        publish(claimed)
+        plan(claimed)
+        val compiling = books(claimed).first().id
+        setState(BOOK, compiling, "COMPILING")
+        val ofCompiling = stray(compiling, purpose = BookFilePurpose.KEY)
+        val ofCompilingText = stray(compiling, purpose = BookTextPurpose.KEY)
+
+        // A meeting compiled whose copies are issued but not made: one PENDING, one claimed (MAKING).
+        val issued = meeting()
+        paper(issued, addItem(issued, "Liquidity report"), upload(issued, "liquidity.pdf", pdf("Liquidity text", 2)), "Liquidity paper")
+        publish(issued)
+        plan(issued)
+        assertThat(compile(issued)).isNull()
+        issue(issued)
+        val (pending, making) = copyRows(issued).filter { it.state == "PENDING" }.take(2).map { it.id }
+        setState(BOOK_COPY, making, "MAKING")
+        val ofPending = stray(pending)
+        val ofMaking = stray(making)
+
+        val pass = sweepAt(Instant.now().plus(Duration.ofHours(7)))
+        assertThat(pass.failed).isZero()
+        assertThat(purgedAt(staleText)).isNotNull()
+        listOf(bookFile, bookText, ofCompiling, ofCompilingText, ofPending, ofMaking).forEach { assertThat(purgedAt(it)).isNull() }
+        assertThat(Audit.entries(tenant.id).filter { it.action == "file.version.purged" }.map { it.objectId })
+            .contains(staleText.toString())
+    }
+
+    @Test
     fun `without a tenant the sweep fails closed`() {
         assertThatThrownBy { ActorContext.asSystem("book-purge-sweep") { sweep.sweep() } }.isInstanceOf(IllegalStateException::class.java)
     }
@@ -174,6 +220,25 @@ class BookPurgeSweepIT : AnnotationFixture() {
                 .where(BOOK_ANNOTATED_COPY.ID.eq(id))
                 .fetchSingle { it.value1()!! to it.value2() }
         }
+
+    /** Moves [id]'s row of [table] to [state], as a run's claim would (the guard allows PENDING to COMPILING and MAKING). */
+    private fun setState(
+        table: Table<*>,
+        id: UUID,
+        state: String,
+    ) {
+        transactions.inTenant(tenant.id) {
+            val dsl = tenantDsl.current()
+            val updated =
+                dsl
+                    .update(table)
+                    .set(DSL.field("state", String::class.java), state)
+                    .set(DSL.field("version", Long::class.java), DSL.field("version", Long::class.java).plus(1L))
+                    .where(DSL.field("id", UUID::class.java).eq(id))
+                    .execute()
+            assertThat(updated).isEqualTo(1)
+        }
+    }
 
     private fun bookVersions(bookId: UUID): Pair<UUID, UUID> =
         transactions.inTenant(tenant.id) {

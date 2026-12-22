@@ -200,6 +200,7 @@ function backend(state: { current: ItemProgressResponse | null }) {
         meetingId: 'm1',
         status: 'IN_PROGRESS',
         canRecord: false,
+        canPresent: false,
         correcting: false,
         counts: { inPerson: 3, remote: 0, apologies: 0, expected: 2, left: 0, absent: 0, total: 5 },
         itemInProgress: state.current,

@@ -1,5 +1,6 @@
 package com.memo.book.copy
 
+import com.memo.book.compile.markName
 import com.memo.book.compile.printable
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.cos.COSName
@@ -50,10 +51,10 @@ object CopyFixtures {
         number: Int,
     ): String =
         listOfNotNull(
-            printable(regular, marks.header),
+            printable(regular, marks.copy(name = markName(regular, marks.name, marks.signInName)).header),
             changes.tags[number]?.words,
             changes.coverLine?.takeIf { number == 1 }?.let { printable(bold, it) },
-            printable(regular, marks.name).trim(),
+            markName(regular, marks.name, marks.signInName),
         ).joinToString("")
 
     /** Every page's text in [copy] is the [book] page's, then what [marks] and [changes] add to it; returns the copy's texts. */

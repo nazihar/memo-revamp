@@ -87,3 +87,33 @@ internal fun printable(
             val char = String(Character.toChars(cp))
             if (runCatching { font.encode(char) }.isSuccess) char else "?"
         }
+
+/** Whether [font] can draw every character of [text]. */
+internal fun drawable(
+    font: PDFont,
+    text: String,
+): Boolean = text.codePoints().allMatch { cp -> runCatching { font.encode(String(Character.toChars(cp))) }.isSuccess }
+
+/**
+ * The name a copy's mark prints (E10 C11, the owner's answer to Q1 (a), 2026-12-22): the person's [name] when [font] draws
+ * all of it (a name in Latin script); else their [signInName] (the sign-in email's local part); never a "?". What the
+ * font cannot draw of the sign-in name too is left out, and an empty result leaves the name off the page: the copy's code
+ * still identifies the copy. A name in Arabic or Bengali script is drawn as itself once the fonts come (Q1 (b), later).
+ */
+internal fun markName(
+    font: PDFont,
+    name: String,
+    signInName: String?,
+): String {
+    val clean = name.filterNot { Character.isISOControl(it) }.trim()
+    if (drawable(font, clean)) return clean
+    return signInName
+        .orEmpty()
+        .filterNot { Character.isISOControl(it) }
+        .codePoints()
+        .toArray()
+        .map { String(Character.toChars(it)) }
+        .filter { drawable(font, it) }
+        .joinToString("")
+        .trim()
+}

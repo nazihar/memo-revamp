@@ -2,6 +2,7 @@ package com.memo.book.copy
 
 import com.memo.book.compile.Deadline
 import com.memo.book.compile.Scratch
+import com.memo.book.compile.markName
 import com.memo.book.compile.printable
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.cos.COSArray
@@ -138,8 +139,8 @@ private class MarkPen(
 ) {
     private val regular = font(doc, REGULAR)
     private val bold by lazy { font(doc, BOLD) }
-    private val header = printable(regular, marks.header)
-    private val name = printable(regular, marks.name).trim()
+    private val name = markName(regular, marks.name, marks.signInName)
+    private val header = printable(regular, marks.copy(name = name).header)
     private val faint = PDExtendedGraphicsState().apply { nonStrokingAlphaConstant = NAME_ALPHA }
 
     fun draw(

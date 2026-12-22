@@ -193,12 +193,13 @@ class CopyBuilder(
                     SpooledBook(file, builds.entries(row.bookId), cover.label, ZoneId.of(cover.zone))
                 }
             }
-        val (name, summary) =
+        val (name, signIn, summary) =
             inTenant {
                 val name = checkNotNull(names.names(listOf(row.userId))[row.userId]) { "the reader is gone" }
-                name to row.changeId?.let(builds::summary)
+                Triple(name, names.signInNames(listOf(row.userId))[row.userId], row.changeId?.let(builds::summary))
             }
-        val marks = CopyMarks(name, book.label, row.builtForRevision, LocalDate.ofInstant(row.issuedAt, book.zone), CopyCode.of(row.code!!))
+        val issued = LocalDate.ofInstant(row.issuedAt, book.zone)
+        val marks = CopyMarks(name, book.label, row.builtForRevision, issued, CopyCode.of(row.code!!), signIn)
         val changes = summary?.let { CopyChanges.of(BookChange.parse(it), book.entries) } ?: CopyChanges.NONE
         val out = run.dir.resolve("copy-${row.id}.pdf")
         try {

@@ -172,6 +172,35 @@ class CopyStamperTest {
     }
 
     @Test
+    fun `a name in Arabic or Bengali script prints the sign-in name instead, never a question mark (E10 C11)`() {
+        val (file, _) = book
+        listOf("فريدة رحمن" to "farida.rahman", "ফরিদা রহমান" to "f.rahman", "Farida رحمن" to "farida").forEachIndexed {
+            index,
+            (name, signIn),
+            ->
+            val marks = CopyMarks(name, "BRC 3/2026", 3, LocalDate.of(2026, 12, 20), CopyCode.random(), signIn)
+            val out = dir.resolve("script-$index.pdf")
+            stamper.stamp(file, out, UUID.randomUUID(), marks)
+            val texts = assertMarked(file, out, marks, CopyChanges.NONE)
+            texts.forEachIndexed { page, text ->
+                val where = "name $index, page ${page + 1}"
+                assertThat(text).describedAs(where).doesNotContain("?").contains("Copy ${marks.code}")
+                assertThat(squash(text).windowed(signIn.length).count { it == signIn }).describedAs(where).isEqualTo(2)
+            }
+        }
+        // A Latin name prints as itself, whatever the sign-in name.
+        val latin = CopyMarks("Farida Rahman", "BRC 3/2026", 3, LocalDate.of(2026, 12, 20), CopyCode.random(), "someone.else")
+        val out = dir.resolve("script-latin.pdf")
+        stamper.stamp(file, out, UUID.randomUUID(), latin)
+        assertThat(texts(out)).allSatisfy { assertThat(it).contains("Farida Rahman").doesNotContain("someone.else") }
+        // Nothing drawable at all: no name on the page, and the code still says whose copy it is.
+        val none = CopyMarks("ফরিদা", "BRC 3/2026", 3, LocalDate.of(2026, 12, 20), CopyCode.random(), "ফরিদা")
+        val bare = dir.resolve("script-none.pdf")
+        stamper.stamp(file, bare, UUID.randomUUID(), none)
+        assertThat(texts(bare)).allSatisfy { assertThat(it).doesNotContain("?").contains("Copy ${none.code}") }
+    }
+
+    @Test
     fun `the cover, a tagged page and a page turned a quarter render as the golden images`() {
         val (file, assembled) = book
         val three = plan.sections[0].lines[2]

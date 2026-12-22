@@ -8,4 +8,10 @@ import java.util.UUID
  */
 fun interface ActorNames {
     fun names(users: Collection<UUID>): Map<UUID, String>
+
+    /**
+     * Sign-in names (the local part of each user's sign-in email), for marks that must print in a font that cannot draw
+     * every display name (a board book copy's watermark, E10 C11). None by default.
+     */
+    fun signInNames(users: Collection<UUID>): Map<UUID, String> = emptyMap()
 }

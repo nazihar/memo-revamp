@@ -63,6 +63,7 @@ import java.util.zip.ZipInputStream
  * surface or channel without its probe here, an item or paper endpoint without recusal columns, an officer endpoint without
  * columns or an officer probe, and a placeholder of a later epic ([PaperSurfaceRegistry.pending]) whose endpoints exist.
  */
+@Suppress("LargeClass") // Every surface of one registry probed on one planted meeting, as PaperLeakIT: not split without planting it twice.
 class RecusalLeakIT : RecusalVotesFixture() {
     @Autowired
     @Qualifier("requestMappingHandlerMapping")
@@ -259,20 +260,9 @@ class RecusalLeakIT : RecusalVotesFixture() {
             // Phase 5 E08 T6: director mode's pages, their reads together as the pages send them; one's own book may be 404.
             Surface.DIRECTOR to { p, v ->
                 val person = v.person()
-                clean(person, read("/api/v1/me/director-mode", person.session))
-                directorReads(p.meeting.id).forEach { clean(person, read(it, person.session), statusBelow = 500) }
+                clean(person, read(DirectorLeakReads.MODE, person.session))
+                DirectorLeakReads.of(p.meeting.id).forEach { clean(person, read(it, person.session), statusBelow = 500) }
             },
-        )
-
-    /** What director mode's places read (Home, Board books with earlier meetings, Votes and signatures, My actions). */
-    private fun directorReads(meeting: UUID): List<String> =
-        listOf(
-            "/api/v1/me/meetings",
-            "/api/v1/me/meetings?from=${LocalDate.now().minusDays(DIRECTOR_BOOKS_DAYS)}",
-            "/api/v1/me/votes",
-            "/api/v1/me/signatures?state=WAITING",
-            "/api/v1/me/actions?tab=MINE&limit=100",
-            "/api/v1/meetings/$meeting/book/mine",
         )
 
     /** The generic files endpoints for every version of a paper's [file]: 403 or 404, naming nothing. */
@@ -782,9 +772,6 @@ class RecusalLeakIT : RecusalVotesFixture() {
     }
 
     private companion object {
-        /** Board books' "Show earlier meetings" once: 30 days, then 90 more (director mode, Phase 5 E08 T4). */
-        const val DIRECTOR_BOOKS_DAYS = 120L
-
         /** The officer probes the recused chair makes; the recused secretary makes the others. */
         val BY_THE_CHAIR =
             setOf(

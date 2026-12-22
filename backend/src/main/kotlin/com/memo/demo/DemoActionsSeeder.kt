@@ -67,6 +67,7 @@ import java.util.UUID
  * step-up is asked for.
  */
 @Component
+@Suppress("TooManyFunctions") // One step per seeded action, as ActionSeeding's facade they call.
 class DemoActionsSeeder(
     private val actions: ActionSeeding,
     private val declarations: DeclarationSeeding,

@@ -45,6 +45,7 @@ export type CataloguePart =
   | 'forumMinutes'
   | 'actionsOfficer'
   | 'forumActions'
+  | 'forumBook'
   | 'adminKit'
   | 'signIn'
   | 'org'

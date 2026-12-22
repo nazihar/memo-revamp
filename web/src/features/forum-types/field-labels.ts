@@ -6,6 +6,7 @@ import type { IntlShape, MessageDescriptor } from 'react-intl'
 import { tm } from '@/features/meetings/agenda/template-messages'
 import type { TermValues } from '@/features/terms/terms'
 import { fam } from './actions-messages'
+import { fbk } from './book-policy-messages'
 import { meaningLabels } from './labels'
 import { ft, ftv, ftwv } from './messages'
 import { fmm } from './minutes-messages'
@@ -58,6 +59,7 @@ const PARTS: Readonly<Record<string, { tab: MessageDescriptor; fields: Fields }>
       templateFileId: fmm.template,
     },
   },
+  book: { tab: fbk.title, fields: { members: fbk.members, idleMinutes: fbk.idle } },
   actions: {
     tab: fam.tab,
     fields: {

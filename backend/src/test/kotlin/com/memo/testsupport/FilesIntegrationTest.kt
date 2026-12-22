@@ -8,8 +8,7 @@ import org.springframework.test.context.DynamicPropertySource
 abstract class FilesIntegrationTest : IntegrationTest() {
     companion object {
         val spoolDir: java.nio.file.Path =
-            java.nio.file.Files
-                .createTempDirectory("memo-spool-test-")
+            TestSpools.create("memo-spool-test-")
 
         @JvmStatic
         @DynamicPropertySource

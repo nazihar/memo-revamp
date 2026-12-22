@@ -42,6 +42,6 @@ internal class OwnerContents(
                     requireNotNull(store.storedObject(version.id)),
                 )
             }
-        downloads.stream(readable, 0, version.sizeBytes, out)
+        downloads.stream(readable, 0, version.sizeBytes, out, Downloads.WHOLE_READ_CHUNK)
     }
 }

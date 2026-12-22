@@ -28,13 +28,15 @@ internal data class Inspected(
 /**
  * What a purpose allows, for one inspection, and its own check of the content (a no-op for most purposes). [ole2] names
  * the document inside an OLE2 container (the Tika server, ADR-0055); null for purposes that do not accept legacy
- * formats, which refuse every OLE2 file.
+ * formats, which refuse every OLE2 file. [knownPdfPages] is a generated PDF's page count from the code that made it
+ * (ADR-0029 amendment of ADR-0075): the file is not parsed again, and the count is held to [maxPdfPages].
  */
 internal data class InspectionRules(
     val allowed: Set<FileType>,
     val maxPdfPages: Int,
     val content: (FileType, () -> SeekableByteChannel) -> Unit = { _, _ -> },
     val ole2: ((() -> java.io.InputStream) -> FileType)? = null,
+    val knownPdfPages: Int? = null,
 )
 
 /**
@@ -100,9 +102,19 @@ internal class ContentInspector(
         if (type !in ZIP_BASED && open().use(ZipInspector::hasZipTrailer)) {
             reject(RejectionReason.MALFORMED, "problem" to "polyglot", "detectedType" to type.mediaType)
         }
-        val pages = if (type == FileType.PDF) open().use { PdfInspector.pages(it, rules.maxPdfPages) } else null
+        val pages = if (type == FileType.PDF) pdfPages(open, rules) else null
         rules.content(type, open)
         return Inspected(type, pages)
+    }
+
+    /** A PDF's pages: the generated file's known count, held to the limit, or PDFBox's within its limits. */
+    private fun pdfPages(
+        open: () -> SeekableByteChannel,
+        rules: InspectionRules,
+    ): Int {
+        val known = rules.knownPdfPages ?: return open().use { PdfInspector.pages(it, rules.maxPdfPages) }
+        if (known !in 1..rules.maxPdfPages) reject(RejectionReason.LIMIT_EXCEEDED, "limit" to "pdf-pages", "pages" to known)
+        return known
     }
 
     /** The type behind [mediaType]: our zip reader for containers, the Tika server ([ole2]) for OLE2 documents. */

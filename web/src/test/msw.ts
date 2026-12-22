@@ -1,6 +1,9 @@
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import type {
+  AnnotatedCopyResponse,
+  AnnotationListResponse,
+  AnnotationRecipientsResponse,
   MyMemoPage,
   ApprovalsDashboard,
   BoxPage,
@@ -217,6 +220,34 @@ export const meetingActionsHandler = (body: Partial<MeetingActionsResponse> = {}
     HttpResponse.json<MeetingActionsResponse>({ meetingId: String(params.meetingId), actions: [], drafts: 0, ...body }),
   )
 
+/**
+ * A meeting's board book (Phase 5 E01 T5): 404, as for anyone who is not one of its officers, unless a test says so; the
+ * officers' Agenda tab asks.
+ */
+export const meetingBookHandler = () =>
+  http.get(`${API_ORIGIN}/api/v1/meetings/:meetingId/book`, () =>
+    HttpResponse.json({ status: 404, title: 'Not Found' }, { status: 404 }),
+  )
+
+/** The reader's own annotations (Phase 5 E04): none, unless a test says so; the book viewer reads them once per copy. */
+export const bookAnnotationsHandler = (body: Partial<AnnotationListResponse> = {}) =>
+  http.get(`${API_ORIGIN}/api/v1/meetings/:meetingId/book/annotations`, () =>
+    HttpResponse.json<AnnotationListResponse>({ mine: [], shared: [], elsewhere: [], ...body }),
+  )
+
+/**
+ * Whom a note can be shared with, and the reader's copy with notes (Phase 5 E04 T6): no one else, and none prepared,
+ * unless a test says so.
+ */
+export const bookAnnotationExtrasHandlers = () => [
+  http.get(`${API_ORIGIN}/api/v1/meetings/:meetingId/book/annotations/recipients`, () =>
+    HttpResponse.json<AnnotationRecipientsResponse>({ members: [], secretary: false }),
+  ),
+  http.get(`${API_ORIGIN}/api/v1/meetings/:meetingId/book/copies/:copyId/annotated/status`, () =>
+    HttpResponse.json<AnnotatedCopyResponse>({ state: 'NONE' }),
+  ),
+]
+
 /** The committee type's suggested due date (E07 follow-up): by the next meeting, with no date, unless a test says so. */
 export const suggestedDueHandler = (body: Partial<SuggestedDueResponse> = {}) =>
   http.get(`${API_ORIGIN}/api/v1/forums/:forumId/actions/suggested-due`, ({ params }) =>
@@ -328,6 +359,9 @@ export const server = setupServer(
   myActionsHandler(),
   myActionsQueryHandler(),
   meetingActionsHandler(),
+  meetingBookHandler(),
+  bookAnnotationsHandler(),
+  ...bookAnnotationExtrasHandlers(),
   suggestedDueHandler(),
   memoVisitHandler(),
 )

@@ -75,6 +75,27 @@ Chosen option 3.
 - CGI, *Minute taking* (2017): <https://cgi.org.uk/media/mpjeexxj/minute-taking.pdf> (accessed 2026-11-18).
 - ADR-0057 (quorum), ADR-0059 (submissions), ADR-0061 (the paper-access rule and its hook).
 
+## Amendment (2026-12-20): books follow declarations at once (ADR-0075, accepted with it at the close of E01)
+- A recused line in a book is a placeholder page: "{n}. {title or 'Restricted item'} — This item is not in your book." The wording is the same as for a restriction, so the book reveals nothing the agenda line does not.
+- A declaration made after publication changes the declarant's view, and so their book's content key. Their earlier book is never served to them again, and their new book is compiled after `DeclarationChanged`. Until it is ready they have none (fail-closed).
+- A recused officer may preview only books whose items and papers lie within their own view. They see the counts of books, not who shares which book.
+- `RecusalLeakIT` and `PaperLeakIT` probe the BOOK surface.
+
+## Amendment (2026-12-20): copies and "what changed" follow declarations too (ADR-0078, accepted with it at the close of E02)
+- A declaration after publication moves the declarant's key, so their unmade copies of the old book are skipped. A copy of their new book is issued once it is READY, and their older copies holding the item are no longer served (ADR-0075 amendment).
+- A "what changed" summary takes its texts from the newer book's plan only. A line that left someone's book is counted, never named.
+- A recused officer sees the officers' "what changed" as counts only, and opens no one else's copy.
+- `RecusalLeakIT` and `PaperLeakIT` probe the COPY surface: copy content, the copies in the status, "as", "what changed" and the `book.copy.*` audit details.
+
+## Amendment (2026-12-21, accepted with ADR-0080, E03): the members’ viewer
+- The members' book endpoints (`mine`, a copy's detail, content, search, print and download) answer only from the caller's own copy. A late declaration makes `mine` "being prepared" at once and every endpoint 404 for the withdrawn copy.
+- The items map names an item's id only for lines the reader sees in full or by title. A hidden line's placeholder is a number.
+- `RecusalLeakIT` and `PaperLeakIT` probe these endpoints: search hits, the items map, changes, and the print and download audit details.
+
+## Amendment (2026-12-21, accepted with ADR-0081, E04): annotations
+- A person sees their own annotation only while its anchor is within their view now. After a declaration on an item, their marks on its papers are hidden entirely, not listed as "on an earlier version".
+- A shared annotation reaches a recipient only when it is placed in the recipient's current copy (so within their view), and while its author is a reader and is not recused from the item. A declaration by either side ends the sharing at the next read.
+- `RecusalLeakIT` and `PaperLeakIT` probe the ANNOTATION surface: the copy's list (own, shared, earlier), the feed, the operations' answers, the share notice and the `book.annotation*` audit details.
 ## Amendment (2026-12-20, Phase 5 E05, proposed with ADR-0076)
 **"Stays but does not vote"** (moved here from Phase 4):
 - A declarant may state the intent STAY_NO_VOTE, and the chair may rule STAY_NO_VOTE. The declaration state becomes NOT_VOTING.

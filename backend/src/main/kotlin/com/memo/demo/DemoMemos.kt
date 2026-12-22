@@ -187,6 +187,7 @@ class DemoMemoSeedOnStartup(
     private val legacy: DemoLegacySeeder,
     private val meetings: DemoMeetingSeeder,
     private val history: DemoHistorySeeder,
+    private val book: DemoBookSeeder,
     private val uploads: FileUploads,
 ) : ApplicationListener<ApplicationReadyEvent> {
     private val log = LoggerFactory.getLogger(javaClass)
@@ -204,7 +205,8 @@ class DemoMemoSeedOnStartup(
         }
         // In this order: the access seeder needs the demo memos, and the legacy import its grant, clearance and the leaver.
         // The meetings come last: they need the committees and the credit workflow, which are seeded at start-up. The
-        // committees' history (E08 T8) after them, so the meetings and resolutions seeded before it keep their numbers.
+        // committees' history (E08 T8) after them, so the meetings and resolutions seeded before it keep their numbers. The board
+        // book's late change (Phase 5 E03/E04 T7) is a job that waits for the risk review's copies.
         listOf<Pair<String, () -> Any?>>(
             "Demo memos" to seeder::seed,
             "Demo notes, access and templates" to access::seed,
@@ -212,6 +214,7 @@ class DemoMemoSeedOnStartup(
             "Demo legacy import" to legacy::seed,
             "Demo meetings" to meetings::seed,
             "Demo committee history" to history::seed,
+            "Demo board book late change" to book::seed,
         ).forEach { (what, step) ->
             try {
                 step()

@@ -63,7 +63,7 @@ class ForumTypes(
             ),
         )
         val base = preset?.settings ?: BLANK
-        val settings = base.copy(name = name.trim())
+        val settings = checks.withinSessionIdle(base.copy(name = name.trim()))
         checks.require(settings)
         val id = store.insertType(trimmed, actorOrNull())
         val state = if (publish) ReviewState.PUBLISHED else ReviewState.DRAFT
@@ -143,6 +143,7 @@ class ForumTypes(
                 "minutes" to minutesSummary(settings.minutes),
                 "actions" to settings.actions.toString(),
                 "voting" to settings.voting.toString(),
+                "book" to settings.book.toString(),
             )
     }
 }

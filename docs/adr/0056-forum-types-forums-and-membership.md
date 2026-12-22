@@ -113,6 +113,10 @@ A new terminology term `forum` ("committee", "committees" in English) labels the
 - **Option 3:** + no new access code; − no terms, voting, alternates or history; leaks forum semantics into authz.
 - **Option 4:** + four eyes on access; − friction on the commonest task, with no source asking for it; the board's own resolution already approves appointments.
 
+## Amendment (2026-12-21, accepted with ADR-0080, Phase 5 E03): the book policy
+- A committee type version gains `book {members: READ_ONLY | PRINT | PRINT_AND_DOWNLOAD, idleMinutes}`, reviewed like the rest of the version and pinned per meeting. Null reads as PRINT and 15 minutes.
+- As built (E03 T2): expand-only `forum/V11__book_policy.sql` (a nullable `jsonb`, an object of at most 1 KB). `idleMinutes` is 5 to 60 (`RANGE`) and, whenever a version is checked (create, save, submit, approval), at most the organisation's "Sign out after inactivity" (`ABOVE_SESSION_IDLE`), because members cannot read the session's limit and the viewer closes the book on the policy's minutes alone. The Board preset is PRINT and 15.
+
 ## Amendment (2026-12-20, Phase 5 E05, proposed with ADR-0076)
 The committee type version gains a `voting` policy (expand-only `forum/V10__voting_policy.sql`, a nullable `jsonb`; null means the defaults). It holds:
 - the pass rule for meetings and for circulars, with the circulars' quorum of votes, default deadline, maximum days and reminder;

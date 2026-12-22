@@ -1,6 +1,7 @@
 import type {
   ActionsPolicy,
   AgendaPolicy,
+  BookPolicy,
   ForumTypeSettingsRequest,
   ForumTypeVersionResponse,
   MeetingPolicy,
@@ -74,6 +75,8 @@ export interface TypeSettings {
   actions: ActionsPolicy
   /** Pass rules, circulations, written consent and the secret ballot (Phase 5 E05, ADR-0076); as loaded until E05 T8. */
   voting: VotingPolicy
+  /** What members may do with their board book copy, and the viewer's idle limit (Phase 5 E03); on the Meetings tab (E03 T6). */
+  book: BookPolicy
 }
 
 /**
@@ -91,6 +94,10 @@ export interface Meetings {
 
 /** The longest reply deadline, in working days before the meeting (design E05 §1.8). */
 export const MAX_REPLY_DAYS = 10
+
+/** The board book's idle limit, in minutes (`BookPolicy`, design E03 §1.1). */
+export const MIN_IDLE_MINUTES = 5
+export const MAX_IDLE_MINUTES = 60
 
 function meetingsOf(p: MeetingPolicy | undefined): Meetings {
   return {
@@ -165,6 +172,7 @@ export function settingsOf(v: ForumTypeVersionResponse): TypeSettings {
     minutes: v.minutes,
     actions: v.actions,
     voting: v.voting,
+    book: v.book,
   }
 }
 
@@ -218,6 +226,7 @@ export function settingsRequest(s: TypeSettings): ForumTypeSettingsRequest {
     minutes: s.minutes,
     actions: s.actions,
     voting: s.voting,
+    book: s.book,
   }
 }
 

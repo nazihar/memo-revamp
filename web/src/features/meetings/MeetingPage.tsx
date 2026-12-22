@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { CircleAlert } from 'lucide-react'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { getMeetingOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { MeetingResponse } from '@/api/generated/types.gen'
@@ -37,6 +37,20 @@ import { meetingName, whenLine } from './shared'
 import { StatusBadge } from './StatusBadge'
 import { cityOf, viewerZone, yourTimes } from './time'
 import { PageTitle } from '@/components/page/PageHeader'
+
+// The reader's book viewer (Phase 5 E03 T5) loads only when the address opens it (`?copy=`), with PDF.js after it.
+const MyBook = lazy(() => import('./page/MyBook'))
+
+/** The reader's own copy of the board book, open over the page whatever its tab while the address says `?copy=`. */
+function ReaderBook({ meeting }: { meeting: MeetingResponse }) {
+  const search = useSearch({ from: '/_shell/_signedIn/meetings/$meetingId' })
+  if (!search.copy) return null
+  return (
+    <Suspense fallback={null}>
+      <MyBook meeting={meeting} />
+    </Suspense>
+  )
+}
 
 /**
  * `/meetings/$meetingId` (flow P, Phase 4 E03 T8; redesign E09 T5, design §4.2; the `Meeting` boards as redrawn on
@@ -149,6 +163,7 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
         <MeetingAgenda meeting={m} below={actions} />
       )}
       {phone ? <MeetingSteps meeting={m} phone /> : null}
+      <ReaderBook meeting={m} />
     </section>
   )
 }

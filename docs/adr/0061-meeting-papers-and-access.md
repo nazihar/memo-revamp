@@ -96,3 +96,9 @@ Decided by the lead under the delegated gate (Phase 4 Q1), during E03 T4, before
 - **Option 1:** + reuses ADR-0050; − members read the whole memo file, the pack cannot leave annexes out, recusal must enter the memo rule, and access ends when the submission closes.
 - **Option 2:** + clean access by purpose; − double storage, scanning and rendering, slow publication, and copies that can drift.
 - **Option 3:** + least privilege, one rule, pinned versions, no copies; − a new files serving entry point for trusted callers.
+
+## Amendment (2026-12-20): the board book is a surface of the rule (ADR-0075, accepted with it at the close of E01)
+- The `book` module compiles a book per distinct view of a revision. A view is what `PaperAccess` gives a person: their lines, their recused lines and the papers they may read, for every person of the audience and the officers at once. The meeting module publishes this as `BookSources`, and it stays the only reader of the revision tables.
+- The book a person may open is chosen from their view **at the time of the request**, never from who they were at compile time.
+- **Which modules may call `FileServing`:** `book` joins `meeting`. `PaperAccessArchTest` allows exactly these two.
+- **The leak registry** gains the BOOK surface (status, preview and the book's content, text and outline).

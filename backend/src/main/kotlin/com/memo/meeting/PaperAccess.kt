@@ -341,6 +341,49 @@ class PaperAccess(
         return viewers.associate { it.userId to visibility(lines[it.userId].orEmpty(), emptySet()) }
     }
 
+    /**
+     * The papers of a revision's body that each of many viewers may read: `papersOf(viewers, revisionId)`, the counterpart
+     * of [linesOf] (E01's board books, design E01 §2).
+     */
+    val papersOf = PapersOf()
+
+    /**
+     * The papers of revision `revisionId`'s body that each of `viewers` (people of one meeting) may read, by user id: the
+     * papers [revision] gives each of them, in one statement for all of them, a `UNION ALL` of each one's conditions as
+     * [linesOf] (E01's board books, planned for every reader of a meeting at once).
+     */
+    inner class PapersOf {
+        operator fun invoke(
+            viewers: Collection<PaperViewer>,
+            revisionId: UUID,
+        ): Map<UUID, Set<UUID>> {
+            if (viewers.isEmpty()) return emptyMap()
+            val i = MEETING_REVISION_ITEM
+            val p = MEETING_REVISION_PAPER
+            val query =
+                viewers
+                    .map<PaperViewer, Select<Record2<UUID, UUID?>>> { v ->
+                        DSL
+                            .select(DSL.inline(v.userId).`as`("viewer"), p.PAPER_ID)
+                            .from(p)
+                            .join(i)
+                            .on(i.TENANT_ID.eq(p.TENANT_ID), i.REVISION_ID.eq(p.REVISION_ID), i.ITEM_ID.eq(p.ITEM_ID))
+                            .where(
+                                p.REVISION_ID.eq(revisionId),
+                                i.REVISION_ID.eq(revisionId),
+                                p.REMOVED.isFalse,
+                                paperCondition(v, REVISION_ITEM, REVISION_PAPER),
+                            )
+                    }.reduce { all, next -> all.unionAll(next) }
+            val papers =
+                tenantDsl
+                    .current()
+                    .fetch(query)
+                    .groupBy({ checkNotNull(it.value1()) }, { checkNotNull(it.value2()) })
+            return viewers.associate { it.userId to papers[it.userId].orEmpty().toSet() }
+        }
+    }
+
     /** What [viewer] would see of [meetingId]'s draft if it were published now (the preview "as a member"). */
     fun draft(
         viewer: PaperViewer,

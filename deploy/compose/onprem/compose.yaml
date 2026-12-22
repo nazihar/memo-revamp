@@ -147,7 +147,6 @@ services:
   backend:
     <<: *hardening
     image: ${MEMO_BACKEND_IMAGE:?set in .env}
-    tmpfs: [/tmp]
     depends_on:
       migrate: { condition: service_completed_successfully }
       storage-init: { condition: service_completed_successfully }
@@ -167,8 +166,14 @@ services:
       MEMO_VOLUME_V2: ${MEMO_VOLUME_V2:-false}
       MEMO_VOLUME_INSTANCES: ${MEMO_VOLUME_INSTANCES:-10000}
       MEMO_DATA_KEY: ${MEMO_DATA_KEY:?}
+      # The most the board book spool in /tmp may hold, every run and its PDFBox scratch together (PR #409 review M5).
+      MEMO_BOOK_SPOOL_MAX_BYTES: ${MEMO_BOOK_SPOOL_MAX_BYTES:-4294967296}
     # Upload spools (ciphertext; at most max-upload-bytes x concurrent uploads, 800 MiB by default) on disk, not in RAM.
-    volumes: [spool:/var/lib/memo/spool]
+    # /tmp (java.io.tmpdir) on disk too: board book compiles spool plaintext papers and books there (2 GiB at most a run;
+    # two books compile at once), plus PDFBox's scratch files inside each run. A Docker volume has no size limit, so the
+    # backend holds its whole book spool to MEMO_BOOK_SPOOL_MAX_BYTES (4 GiB) and turns work away past it: leave 4 GiB free,
+    # on an encrypted disk (runbook board-books.md). The backend empties its book spool at every start.
+    volumes: [spool:/var/lib/memo/spool, tmp:/tmp]
     networks: [default, docs-internal]
     # Readiness on the management port (never published).
     healthcheck:
@@ -268,3 +273,4 @@ volumes:
   seaweed: {}
   clamav: {}
   spool: {}
+  tmp: {}

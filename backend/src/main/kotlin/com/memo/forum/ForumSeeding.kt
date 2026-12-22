@@ -36,6 +36,8 @@ enum class SeedPreset(
 data class SeedTypeChange(
     val minutesApproval: MinutesApproval? = null,
     val quorumOverride: QuorumOverride? = null,
+    /** Phase 5 E03 T7: the book policy (the demo's Board type is read only for members). */
+    val book: BookPolicy? = null,
 )
 
 /** A member a seeder adds: a person or a position, with its role and attributes. */
@@ -86,6 +88,7 @@ class ForumSeeding(
             settings?.copy(
                 minutes = change.minutesApproval?.let { settings.minutes.copy(approval = it) } ?: settings.minutes,
                 meetings = change.quorumOverride?.let { settings.meetings.copy(quorumOverride = it) } ?: settings.meetings,
+                book = change.book ?: settings.book,
             )
         val open = type != null && versions.versions(type.id).any { it.state.open }
         val changed = wanted != null && wanted != settings && !open

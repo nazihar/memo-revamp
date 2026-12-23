@@ -175,7 +175,7 @@ open class MinutesCorrection(
     /**
      * Create an aliased <code>memo.minutes_correction</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MINUTES_CORRECTION)
 
     /**
      * Create a <code>memo.minutes_correction</code> table reference

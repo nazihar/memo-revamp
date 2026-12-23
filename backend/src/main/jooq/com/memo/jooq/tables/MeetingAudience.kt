@@ -139,7 +139,7 @@ open class MeetingAudience(
     /**
      * Create an aliased <code>memo.meeting_audience</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEETING_AUDIENCE)
 
     /**
      * Create a <code>memo.meeting_audience</code> table reference

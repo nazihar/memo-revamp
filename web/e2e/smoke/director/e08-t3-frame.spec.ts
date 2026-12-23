@@ -1,4 +1,4 @@
-import { chooseDirectorMode, expectDirectorFrame, places, scrollsSideways, undersized } from '../../director'
+import { chooseDirectorMode, expectDirectorFrame, expectNoSidewaysScroll, places, undersized } from '../../director'
 import { expect, test } from '../../fixtures'
 import { expectVisibleFocus, stopsFromTop } from '../../focus'
 
@@ -95,11 +95,11 @@ test.describe('the director frame (E08 T3)', () => {
     await app.visit('/')
     await expectDirectorFrame(page)
     expect(await undersized(page, '[data-slot="director-frame"]')).toEqual([])
-    expect(await scrollsSideways(page)).toBe(false)
+    await expectNoSidewaysScroll(page, 'the home page at 1280 px')
 
     await page.setViewportSize({ width: 320, height: 640 })
     await expect(places(page)).toBeVisible()
-    expect(await scrollsSideways(page)).toBe(false)
+    await expectNoSidewaysScroll(page, 'the home page at 320 px')
     await expect(page.getByRole('main').getByRole('button', { name: 'Use the full app' })).toBeVisible()
     await app.checkA11y()
   })

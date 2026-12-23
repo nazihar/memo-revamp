@@ -136,7 +136,7 @@ open class NotificationSmtp(
     /**
      * Create an aliased <code>memo.notification_smtp</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, NOTIFICATION_SMTP)
 
     /**
      * Create a <code>memo.notification_smtp</code> table reference

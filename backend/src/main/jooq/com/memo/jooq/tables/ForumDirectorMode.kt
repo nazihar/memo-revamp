@@ -106,7 +106,7 @@ open class ForumDirectorMode(
     /**
      * Create an aliased <code>memo.forum_director_mode</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, FORUM_DIRECTOR_MODE)
 
     /**
      * Create a <code>memo.forum_director_mode</code> table reference

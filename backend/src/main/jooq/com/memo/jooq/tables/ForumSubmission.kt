@@ -226,7 +226,7 @@ open class ForumSubmission(
     /**
      * Create an aliased <code>memo.forum_submission</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, FORUM_SUBMISSION)
 
     /**
      * Create a <code>memo.forum_submission</code> table reference

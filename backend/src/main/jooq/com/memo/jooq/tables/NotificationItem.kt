@@ -135,7 +135,7 @@ open class NotificationItem(
     /**
      * Create an aliased <code>memo.notification_item</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, NOTIFICATION_ITEM)
 
     /**
      * Create a <code>memo.notification_item</code> table reference

@@ -133,7 +133,7 @@ open class ForumType(
     /**
      * Create an aliased <code>memo.forum_type</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, FORUM_TYPE)
 
     /**
      * Create a <code>memo.forum_type</code> table reference

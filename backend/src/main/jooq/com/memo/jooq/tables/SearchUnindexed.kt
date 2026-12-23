@@ -80,7 +80,7 @@ open class SearchUnindexed(
     /**
      * Create an aliased <code>memo.search_unindexed</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, SEARCH_UNINDEXED)
 
     /**
      * Create a <code>memo.search_unindexed</code> table reference

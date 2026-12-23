@@ -107,7 +107,7 @@ open class IdentityHttpSessionAttributes(
      * Create an aliased <code>memo.identity_http_session_attributes</code>
      * table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, IDENTITY_HTTP_SESSION_ATTRIBUTES)
 
     /**
      * Create a <code>memo.identity_http_session_attributes</code> table

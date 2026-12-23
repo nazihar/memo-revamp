@@ -119,7 +119,7 @@ open class MemoInterest(
     /**
      * Create an aliased <code>memo.memo_interest</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_INTEREST)
 
     /**
      * Create a <code>memo.memo_interest</code> table reference

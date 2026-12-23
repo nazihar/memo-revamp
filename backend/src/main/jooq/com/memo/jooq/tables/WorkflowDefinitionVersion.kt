@@ -180,7 +180,7 @@ open class WorkflowDefinitionVersion(
      * Create an aliased <code>memo.workflow_definition_version</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, WORKFLOW_DEFINITION_VERSION)
 
     /**
      * Create a <code>memo.workflow_definition_version</code> table reference

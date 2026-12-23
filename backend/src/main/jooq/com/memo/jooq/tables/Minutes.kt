@@ -281,7 +281,7 @@ open class Minutes(
     /**
      * Create an aliased <code>memo.minutes</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MINUTES)
 
     /**
      * Create a <code>memo.minutes</code> table reference

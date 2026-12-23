@@ -207,7 +207,7 @@ open class MinutesRecord(
     /**
      * Create an aliased <code>memo.minutes_record</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MINUTES_RECORD)
 
     /**
      * Create a <code>memo.minutes_record</code> table reference

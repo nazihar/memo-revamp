@@ -170,7 +170,7 @@ open class AuditEvent(
     /**
      * Create an aliased <code>memo.audit_event</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, AUDIT_EVENT)
 
     /**
      * Create a <code>memo.audit_event</code> table reference

@@ -116,7 +116,7 @@ open class VotingReminder(
     /**
      * Create an aliased <code>memo.voting_reminder</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, VOTING_REMINDER)
 
     /**
      * Create a <code>memo.voting_reminder</code> table reference

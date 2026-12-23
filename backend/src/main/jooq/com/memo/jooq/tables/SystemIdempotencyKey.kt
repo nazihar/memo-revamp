@@ -120,7 +120,7 @@ open class SystemIdempotencyKey(
      * Create an aliased <code>memo.system_idempotency_key</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, SYSTEM_IDEMPOTENCY_KEY)
 
     /**
      * Create a <code>memo.system_idempotency_key</code> table reference

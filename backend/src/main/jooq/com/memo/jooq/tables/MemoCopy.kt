@@ -150,7 +150,7 @@ open class MemoCopy(
     /**
      * Create an aliased <code>memo.memo_copy</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_COPY)
 
     /**
      * Create a <code>memo.memo_copy</code> table reference

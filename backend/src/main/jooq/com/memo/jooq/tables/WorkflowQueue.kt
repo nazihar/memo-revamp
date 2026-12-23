@@ -126,7 +126,7 @@ open class WorkflowQueue(
     /**
      * Create an aliased <code>memo.workflow_queue</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, WORKFLOW_QUEUE)
 
     /**
      * Create a <code>memo.workflow_queue</code> table reference

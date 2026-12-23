@@ -158,7 +158,7 @@ open class SignatureTrustAnchor(
      * Create an aliased <code>memo.signature_trust_anchor</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, SIGNATURE_TRUST_ANCHOR)
 
     /**
      * Create a <code>memo.signature_trust_anchor</code> table reference

@@ -1,7 +1,13 @@
 import type { Locator, Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../../auth'
 import { meetingWithPaper } from '../../books'
-import { chooseDirectorMode, circulateForBrc, expectDirectorFrame, places, scrollsSideways } from '../../director'
+import {
+  chooseDirectorMode,
+  circulateForBrc,
+  expectDirectorFrame,
+  expectNoSidewaysScroll,
+  places,
+} from '../../director'
 import { assertNoA11yViolations, expect, test } from '../../fixtures'
 import { committeeId, MeetingApi } from '../../meetings'
 import { pageAs } from '../../roles'
@@ -36,9 +42,7 @@ async function press(target: Locator) {
 async function reflows(page: Page, what: string) {
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 800 })
-    await expect
-      .poll(() => scrollsSideways(page), { message: `${what} scrolls sideways at ${String(width)} px` })
-      .toBe(false)
+    await expectNoSidewaysScroll(page, `${what} at ${String(width)} px`)
   }
   await page.setViewportSize({ width: 1280, height: 900 })
 }

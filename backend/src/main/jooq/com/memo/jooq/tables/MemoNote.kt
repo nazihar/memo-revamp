@@ -175,7 +175,7 @@ open class MemoNote(
     /**
      * Create an aliased <code>memo.memo_note</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_NOTE)
 
     /**
      * Create a <code>memo.memo_note</code> table reference

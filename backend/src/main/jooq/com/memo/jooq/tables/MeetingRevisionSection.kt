@@ -129,7 +129,7 @@ open class MeetingRevisionSection(
      * Create an aliased <code>memo.meeting_revision_section</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEETING_REVISION_SECTION)
 
     /**
      * Create a <code>memo.meeting_revision_section</code> table reference

@@ -246,7 +246,7 @@ open class ForumTypeVersion(
     /**
      * Create an aliased <code>memo.forum_type_version</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, FORUM_TYPE_VERSION)
 
     /**
      * Create a <code>memo.forum_type_version</code> table reference

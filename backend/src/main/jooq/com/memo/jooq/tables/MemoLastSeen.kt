@@ -121,7 +121,7 @@ open class MemoLastSeen(
     /**
      * Create an aliased <code>memo.memo_last_seen</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_LAST_SEEN)
 
     /**
      * Create a <code>memo.memo_last_seen</code> table reference

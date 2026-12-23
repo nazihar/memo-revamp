@@ -122,7 +122,7 @@ open class MeetingChairComment(
     /**
      * Create an aliased <code>memo.meeting_chair_comment</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEETING_CHAIR_COMMENT)
 
     /**
      * Create a <code>memo.meeting_chair_comment</code> table reference

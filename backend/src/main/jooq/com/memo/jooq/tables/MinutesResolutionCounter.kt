@@ -121,7 +121,7 @@ open class MinutesResolutionCounter(
      * Create an aliased <code>memo.minutes_resolution_counter</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MINUTES_RESOLUTION_COUNTER)
 
     /**
      * Create a <code>memo.minutes_resolution_counter</code> table reference

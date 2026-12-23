@@ -187,7 +187,7 @@ open class WorkflowInstance(
     /**
      * Create an aliased <code>memo.workflow_instance</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, WORKFLOW_INSTANCE)
 
     /**
      * Create a <code>memo.workflow_instance</code> table reference

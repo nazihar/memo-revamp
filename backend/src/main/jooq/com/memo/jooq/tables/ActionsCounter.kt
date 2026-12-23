@@ -105,7 +105,7 @@ open class ActionsCounter(
     /**
      * Create an aliased <code>memo.actions_counter</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, ACTIONS_COUNTER)
 
     /**
      * Create a <code>memo.actions_counter</code> table reference

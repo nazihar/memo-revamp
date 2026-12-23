@@ -154,7 +154,7 @@ open class RoomSignoff(
     /**
      * Create an aliased <code>memo.room_signoff</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, ROOM_SIGNOFF)
 
     /**
      * Create a <code>memo.room_signoff</code> table reference

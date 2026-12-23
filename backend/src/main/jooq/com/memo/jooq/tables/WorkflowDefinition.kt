@@ -131,7 +131,7 @@ open class WorkflowDefinition(
     /**
      * Create an aliased <code>memo.workflow_definition</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, WORKFLOW_DEFINITION)
 
     /**
      * Create a <code>memo.workflow_definition</code> table reference

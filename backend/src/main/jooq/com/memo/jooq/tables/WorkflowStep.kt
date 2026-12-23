@@ -167,7 +167,7 @@ open class WorkflowStep(
     /**
      * Create an aliased <code>memo.workflow_step</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, WORKFLOW_STEP)
 
     /**
      * Create a <code>memo.workflow_step</code> table reference

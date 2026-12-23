@@ -138,7 +138,7 @@ open class MeetingConsentRequest(
      * Create an aliased <code>memo.meeting_consent_request</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEETING_CONSENT_REQUEST)
 
     /**
      * Create a <code>memo.meeting_consent_request</code> table reference

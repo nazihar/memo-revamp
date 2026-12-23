@@ -131,7 +131,7 @@ open class IdentityMfa(
     /**
      * Create an aliased <code>memo.identity_mfa</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, IDENTITY_MFA)
 
     /**
      * Create a <code>memo.identity_mfa</code> table reference

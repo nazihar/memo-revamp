@@ -149,7 +149,7 @@ open class MemoShare(
     /**
      * Create an aliased <code>memo.memo_share</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_SHARE)
 
     /**
      * Create a <code>memo.memo_share</code> table reference

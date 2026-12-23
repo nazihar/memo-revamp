@@ -127,7 +127,7 @@ open class ActionsReportHold(
     /**
      * Create an aliased <code>memo.actions_report_hold</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, ACTIONS_REPORT_HOLD)
 
     /**
      * Create a <code>memo.actions_report_hold</code> table reference

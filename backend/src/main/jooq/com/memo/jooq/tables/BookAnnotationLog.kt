@@ -122,7 +122,7 @@ open class BookAnnotationLog(
     /**
      * Create an aliased <code>memo.book_annotation_log</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, BOOK_ANNOTATION_LOG)
 
     /**
      * Create a <code>memo.book_annotation_log</code> table reference

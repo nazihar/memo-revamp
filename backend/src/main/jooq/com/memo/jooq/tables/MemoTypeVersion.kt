@@ -262,7 +262,7 @@ open class MemoTypeVersion(
     /**
      * Create an aliased <code>memo.memo_type_version</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_TYPE_VERSION)
 
     /**
      * Create a <code>memo.memo_type_version</code> table reference

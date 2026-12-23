@@ -127,7 +127,7 @@ open class MemoDistributionList(
      * Create an aliased <code>memo.memo_distribution_list</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_DISTRIBUTION_LIST)
 
     /**
      * Create a <code>memo.memo_distribution_list</code> table reference

@@ -119,7 +119,7 @@ open class MeetingDeclarationReview(
      * Create an aliased <code>memo.meeting_declaration_review</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEETING_DECLARATION_REVIEW)
 
     /**
      * Create a <code>memo.meeting_declaration_review</code> table reference

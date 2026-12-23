@@ -217,7 +217,7 @@ open class MemoRendition(
     /**
      * Create an aliased <code>memo.memo_rendition</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_RENDITION)
 
     /**
      * Create a <code>memo.memo_rendition</code> table reference

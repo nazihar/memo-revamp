@@ -123,7 +123,7 @@ open class MinutesItemNote(
     /**
      * Create an aliased <code>memo.minutes_item_note</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MINUTES_ITEM_NOTE)
 
     /**
      * Create a <code>memo.minutes_item_note</code> table reference

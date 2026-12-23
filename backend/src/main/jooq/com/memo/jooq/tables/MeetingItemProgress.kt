@@ -125,7 +125,7 @@ open class MeetingItemProgress(
     /**
      * Create an aliased <code>memo.meeting_item_progress</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEETING_ITEM_PROGRESS)
 
     /**
      * Create a <code>memo.meeting_item_progress</code> table reference

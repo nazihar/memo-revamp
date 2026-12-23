@@ -55,8 +55,16 @@ export async function undersized(page: Page, scope = 'body'): Promise<string[]> 
 }
 
 /** Whether the page scrolls sideways (WCAG 1.4.10 at 320 px). */
-export async function scrollsSideways(page: Page): Promise<boolean> {
+async function scrollsSideways(page: Page): Promise<boolean> {
   return page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)
+}
+
+/**
+ * Nothing scrolls sideways once the page is laid out. The app re-renders some parts when the width changes, so a single
+ * reading right after `setViewportSize` can still see the wider layout (measured: 4 ms after the resize).
+ */
+export async function expectNoSidewaysScroll(page: Page, what: string): Promise<void> {
+  await expect.poll(() => scrollsSideways(page), { message: `${what} scrolls sideways` }).toBe(false)
 }
 
 export async function expectDirectorFrame(page: Page): Promise<void> {

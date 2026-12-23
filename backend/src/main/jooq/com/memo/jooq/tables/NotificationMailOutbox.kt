@@ -177,7 +177,7 @@ open class NotificationMailOutbox(
      * Create an aliased <code>memo.notification_mail_outbox</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, NOTIFICATION_MAIL_OUTBOX)
 
     /**
      * Create a <code>memo.notification_mail_outbox</code> table reference

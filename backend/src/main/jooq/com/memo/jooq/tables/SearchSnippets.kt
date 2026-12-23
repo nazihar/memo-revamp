@@ -103,7 +103,7 @@ open class SearchSnippets(
     /**
      * Create an aliased <code>memo.search_snippets</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, SEARCH_SNIPPETS)
 
     /**
      * Create a <code>memo.search_snippets</code> table reference

@@ -140,7 +140,7 @@ open class MemoLink(
     /**
      * Create an aliased <code>memo.memo_link</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_LINK)
 
     /**
      * Create a <code>memo.memo_link</code> table reference

@@ -144,7 +144,7 @@ open class WorkflowTimer(
     /**
      * Create an aliased <code>memo.workflow_timer</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, WORKFLOW_TIMER)
 
     /**
      * Create a <code>memo.workflow_timer</code> table reference

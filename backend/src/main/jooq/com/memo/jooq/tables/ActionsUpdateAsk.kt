@@ -117,7 +117,7 @@ open class ActionsUpdateAsk(
     /**
      * Create an aliased <code>memo.actions_update_ask</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, ACTIONS_UPDATE_ASK)
 
     /**
      * Create a <code>memo.actions_update_ask</code> table reference

@@ -119,7 +119,7 @@ open class MeetingDeclarationReminder(
      * Create an aliased <code>memo.meeting_declaration_reminder</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEETING_DECLARATION_REMINDER)
 
     /**
      * Create a <code>memo.meeting_declaration_reminder</code> table reference

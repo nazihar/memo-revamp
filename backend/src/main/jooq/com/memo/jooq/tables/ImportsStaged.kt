@@ -126,7 +126,7 @@ open class ImportsStaged(
     /**
      * Create an aliased <code>memo.imports_staged</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, IMPORTS_STAGED)
 
     /**
      * Create a <code>memo.imports_staged</code> table reference

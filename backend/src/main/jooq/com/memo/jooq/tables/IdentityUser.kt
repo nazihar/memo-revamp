@@ -166,7 +166,7 @@ open class IdentityUser(
     /**
      * Create an aliased <code>memo.identity_user</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, IDENTITY_USER)
 
     /**
      * Create a <code>memo.identity_user</code> table reference

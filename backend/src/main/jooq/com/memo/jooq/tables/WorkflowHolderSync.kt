@@ -102,7 +102,7 @@ open class WorkflowHolderSync(
     /**
      * Create an aliased <code>memo.workflow_holder_sync</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, WORKFLOW_HOLDER_SYNC)
 
     /**
      * Create a <code>memo.workflow_holder_sync</code> table reference

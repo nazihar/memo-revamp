@@ -100,7 +100,7 @@ open class SystemInfo(
     /**
      * Create an aliased <code>memo.system_info</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, SYSTEM_INFO)
 
     /**
      * Create a <code>memo.system_info</code> table reference

@@ -106,7 +106,7 @@ open class AuditChainHead(
     /**
      * Create an aliased <code>memo.audit_chain_head</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, AUDIT_CHAIN_HEAD)
 
     /**
      * Create a <code>memo.audit_chain_head</code> table reference

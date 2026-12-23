@@ -151,7 +151,7 @@ open class MinutesEvent(
     /**
      * Create an aliased <code>memo.minutes_event</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MINUTES_EVENT)
 
     /**
      * Create a <code>memo.minutes_event</code> table reference

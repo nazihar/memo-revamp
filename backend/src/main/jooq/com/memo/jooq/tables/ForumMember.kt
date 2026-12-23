@@ -207,7 +207,7 @@ open class ForumMember(
     /**
      * Create an aliased <code>memo.forum_member</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, FORUM_MEMBER)
 
     /**
      * Create a <code>memo.forum_member</code> table reference

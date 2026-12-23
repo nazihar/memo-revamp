@@ -302,7 +302,7 @@ open class VotingVote(
     /**
      * Create an aliased <code>memo.voting_vote</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, VOTING_VOTE)
 
     /**
      * Create a <code>memo.voting_vote</code> table reference

@@ -107,7 +107,7 @@ open class WorkflowCalendarDay(
     /**
      * Create an aliased <code>memo.workflow_calendar_day</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, WORKFLOW_CALENDAR_DAY)
 
     /**
      * Create a <code>memo.workflow_calendar_day</code> table reference

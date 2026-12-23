@@ -214,7 +214,7 @@ open class SignatureRequest(
     /**
      * Create an aliased <code>memo.signature_request</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, SIGNATURE_REQUEST)
 
     /**
      * Create a <code>memo.signature_request</code> table reference

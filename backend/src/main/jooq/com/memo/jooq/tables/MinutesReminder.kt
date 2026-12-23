@@ -119,7 +119,7 @@ open class MinutesReminder(
     /**
      * Create an aliased <code>memo.minutes_reminder</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MINUTES_REMINDER)
 
     /**
      * Create a <code>memo.minutes_reminder</code> table reference

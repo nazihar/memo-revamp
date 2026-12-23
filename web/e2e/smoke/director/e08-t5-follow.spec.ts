@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { bigPdf } from '../../committee-pages'
-import { chooseDirectorMode, circulateForBrc, expectDirectorFrame, scrollsSideways } from '../../director'
+import { chooseDirectorMode, circulateForBrc, expectDirectorFrame, expectNoSidewaysScroll } from '../../director'
 import { assertNoA11yViolations, expect, test } from '../../fixtures'
 import { committeeId, MeetingApi, type Draft } from '../../meetings'
 import { pageAs } from '../../roles'
@@ -186,14 +186,14 @@ test.describe('the book follows the meeting (E08 T5)', () => {
       await expectDirectorFrameBehind(reader)
       for (const width of [1280, 1024, 640, 320]) {
         await reader.setViewportSize({ width, height: 800 })
-        expect(await scrollsSideways(reader), `the viewer scrolls sideways at ${String(width)} px`).toBe(false)
+        await expectNoSidewaysScroll(reader, `the viewer at ${String(width)} px`)
       }
       await viewer.getByRole('button', { name: 'Back to the meeting' }).click()
       await expect(viewer).toBeHidden()
       for (const width of [320, 640, 1024, 1280]) {
         await reader.setViewportSize({ width, height: 800 })
         await expectDirectorFrame(reader)
-        expect(await scrollsSideways(reader), `the meeting page scrolls sideways at ${String(width)} px`).toBe(false)
+        await expectNoSidewaysScroll(reader, `the meeting page at ${String(width)} px`)
       }
       await assertNoA11yViolations(reader)
     } finally {
@@ -232,7 +232,7 @@ test.describe('the opted-in pages at director scale (E08 T5, board D7)', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       for (const width of [320, 640, 1024, 1280]) {
         await page.setViewportSize({ width, height: 800 })
-        expect(await scrollsSideways(page), `${path} scrolls sideways at ${String(width)} px`).toBe(false)
+        await expectNoSidewaysScroll(page, `${path} at ${String(width)} px`)
       }
       await assertNoA11yViolations(page)
     }

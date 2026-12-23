@@ -180,7 +180,7 @@ open class WorkflowTask(
     /**
      * Create an aliased <code>memo.workflow_task</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, WORKFLOW_TASK)
 
     /**
      * Create a <code>memo.workflow_task</code> table reference

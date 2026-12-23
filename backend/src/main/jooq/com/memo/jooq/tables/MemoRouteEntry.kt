@@ -120,7 +120,7 @@ open class MemoRouteEntry(
     /**
      * Create an aliased <code>memo.memo_route_entry</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_ROUTE_ENTRY)
 
     /**
      * Create a <code>memo.memo_route_entry</code> table reference

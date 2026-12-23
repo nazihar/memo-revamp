@@ -212,7 +212,7 @@ open class Signature(
     /**
      * Create an aliased <code>memo.signature</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, SIGNATURE)
 
     /**
      * Create a <code>memo.signature</code> table reference

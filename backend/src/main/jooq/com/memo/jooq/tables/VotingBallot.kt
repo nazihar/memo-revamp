@@ -152,7 +152,7 @@ open class VotingBallot(
     /**
      * Create an aliased <code>memo.voting_ballot</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, VOTING_BALLOT)
 
     /**
      * Create a <code>memo.voting_ballot</code> table reference

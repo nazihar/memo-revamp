@@ -139,7 +139,7 @@ open class BookChange(
     /**
      * Create an aliased <code>memo.book_change</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, BOOK_CHANGE)
 
     /**
      * Create a <code>memo.book_change</code> table reference

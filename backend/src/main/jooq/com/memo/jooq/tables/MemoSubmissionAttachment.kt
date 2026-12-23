@@ -130,7 +130,7 @@ open class MemoSubmissionAttachment(
      * Create an aliased <code>memo.memo_submission_attachment</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_SUBMISSION_ATTACHMENT)
 
     /**
      * Create a <code>memo.memo_submission_attachment</code> table reference

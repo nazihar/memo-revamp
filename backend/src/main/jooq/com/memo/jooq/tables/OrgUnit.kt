@@ -158,7 +158,7 @@ open class OrgUnit(
     /**
      * Create an aliased <code>memo.org_unit</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, ORG_UNIT)
 
     /**
      * Create a <code>memo.org_unit</code> table reference

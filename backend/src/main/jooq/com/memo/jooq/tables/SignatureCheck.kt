@@ -142,7 +142,7 @@ open class SignatureCheck(
     /**
      * Create an aliased <code>memo.signature_check</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, SIGNATURE_CHECK)
 
     /**
      * Create a <code>memo.signature_check</code> table reference

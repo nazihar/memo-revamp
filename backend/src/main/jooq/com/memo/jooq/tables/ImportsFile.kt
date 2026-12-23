@@ -174,7 +174,7 @@ open class ImportsFile(
     /**
      * Create an aliased <code>memo.imports_file</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, IMPORTS_FILE)
 
     /**
      * Create a <code>memo.imports_file</code> table reference

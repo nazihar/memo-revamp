@@ -152,7 +152,7 @@ open class MemoLegacyFile(
     /**
      * Create an aliased <code>memo.memo_legacy_file</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_LEGACY_FILE)
 
     /**
      * Create a <code>memo.memo_legacy_file</code> table reference

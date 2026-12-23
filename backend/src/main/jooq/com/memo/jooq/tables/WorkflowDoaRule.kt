@@ -145,7 +145,7 @@ open class WorkflowDoaRule(
     /**
      * Create an aliased <code>memo.workflow_doa_rule</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, WORKFLOW_DOA_RULE)
 
     /**
      * Create a <code>memo.workflow_doa_rule</code> table reference

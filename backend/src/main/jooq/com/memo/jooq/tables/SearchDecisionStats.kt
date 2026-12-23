@@ -131,7 +131,7 @@ open class SearchDecisionStats(
     /**
      * Create an aliased <code>memo.search_decision_stats</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, SEARCH_DECISION_STATS)
 
     /**
      * Create a <code>memo.search_decision_stats</code> table reference

@@ -114,7 +114,7 @@ open class RoomReminder(
     /**
      * Create an aliased <code>memo.room_reminder</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, ROOM_REMINDER)
 
     /**
      * Create a <code>memo.room_reminder</code> table reference

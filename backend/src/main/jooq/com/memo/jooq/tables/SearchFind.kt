@@ -157,7 +157,7 @@ open class SearchFind(
     /**
      * Create an aliased <code>memo.search_find</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, SEARCH_FIND)
 
     /**
      * Create a <code>memo.search_find</code> table reference

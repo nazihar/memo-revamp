@@ -185,7 +185,7 @@ open class SignatureCredential(
     /**
      * Create an aliased <code>memo.signature_credential</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, SIGNATURE_CREDENTIAL)
 
     /**
      * Create a <code>memo.signature_credential</code> table reference

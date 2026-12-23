@@ -122,7 +122,7 @@ open class AuthzGrant(
     /**
      * Create an aliased <code>memo.authz_grant</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, AUTHZ_GRANT)
 
     /**
      * Create a <code>memo.authz_grant</code> table reference

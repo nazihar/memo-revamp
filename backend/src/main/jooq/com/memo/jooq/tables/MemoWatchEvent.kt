@@ -133,7 +133,7 @@ open class MemoWatchEvent(
     /**
      * Create an aliased <code>memo.memo_watch_event</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_WATCH_EVENT)
 
     /**
      * Create a <code>memo.memo_watch_event</code> table reference

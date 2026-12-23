@@ -248,7 +248,7 @@ open class MeetingItem(
     /**
      * Create an aliased <code>memo.meeting_item</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEETING_ITEM)
 
     /**
      * Create a <code>memo.meeting_item</code> table reference

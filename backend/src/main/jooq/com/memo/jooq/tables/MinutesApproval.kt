@@ -179,7 +179,7 @@ open class MinutesApproval(
     /**
      * Create an aliased <code>memo.minutes_approval</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MINUTES_APPROVAL)
 
     /**
      * Create a <code>memo.minutes_approval</code> table reference

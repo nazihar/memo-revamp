@@ -160,7 +160,7 @@ open class MemoAttachment(
     /**
      * Create an aliased <code>memo.memo_attachment</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_ATTACHMENT)
 
     /**
      * Create a <code>memo.memo_attachment</code> table reference

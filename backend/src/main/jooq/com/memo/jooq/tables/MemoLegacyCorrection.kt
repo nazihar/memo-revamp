@@ -138,7 +138,7 @@ open class MemoLegacyCorrection(
      * Create an aliased <code>memo.memo_legacy_correction</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_LEGACY_CORRECTION)
 
     /**
      * Create a <code>memo.memo_legacy_correction</code> table reference

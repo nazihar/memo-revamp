@@ -134,7 +134,7 @@ open class AuthzClassificationLevel(
      * Create an aliased <code>memo.authz_classification_level</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, AUTHZ_CLASSIFICATION_LEVEL)
 
     /**
      * Create a <code>memo.authz_classification_level</code> table reference

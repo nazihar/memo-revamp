@@ -157,7 +157,7 @@ open class BookMeeting(
     /**
      * Create an aliased <code>memo.book_meeting</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, BOOK_MEETING)
 
     /**
      * Create a <code>memo.book_meeting</code> table reference

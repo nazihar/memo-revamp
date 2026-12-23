@@ -308,7 +308,7 @@ open class SearchFindDecisions(
     /**
      * Create an aliased <code>memo.search_find_decisions</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, SEARCH_FIND_DECISIONS)
 
     /**
      * Create a <code>memo.search_find_decisions</code> table reference

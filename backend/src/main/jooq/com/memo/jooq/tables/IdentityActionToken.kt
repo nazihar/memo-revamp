@@ -132,7 +132,7 @@ open class IdentityActionToken(
     /**
      * Create an aliased <code>memo.identity_action_token</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, IDENTITY_ACTION_TOKEN)
 
     /**
      * Create a <code>memo.identity_action_token</code> table reference

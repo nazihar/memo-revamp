@@ -109,7 +109,7 @@ open class ForumTermReminder(
     /**
      * Create an aliased <code>memo.forum_term_reminder</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, FORUM_TERM_REMINDER)
 
     /**
      * Create a <code>memo.forum_term_reminder</code> table reference

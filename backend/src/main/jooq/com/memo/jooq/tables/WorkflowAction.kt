@@ -159,7 +159,7 @@ open class WorkflowAction(
     /**
      * Create an aliased <code>memo.workflow_action</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, WORKFLOW_ACTION)
 
     /**
      * Create a <code>memo.workflow_action</code> table reference

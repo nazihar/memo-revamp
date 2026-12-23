@@ -155,7 +155,7 @@ open class BookAnnotationOp(
     /**
      * Create an aliased <code>memo.book_annotation_op</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, BOOK_ANNOTATION_OP)
 
     /**
      * Create a <code>memo.book_annotation_op</code> table reference

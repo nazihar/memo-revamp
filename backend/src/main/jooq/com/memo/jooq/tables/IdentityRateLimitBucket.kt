@@ -102,7 +102,7 @@ open class IdentityRateLimitBucket(
      * Create an aliased <code>memo.identity_rate_limit_bucket</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, IDENTITY_RATE_LIMIT_BUCKET)
 
     /**
      * Create a <code>memo.identity_rate_limit_bucket</code> table reference

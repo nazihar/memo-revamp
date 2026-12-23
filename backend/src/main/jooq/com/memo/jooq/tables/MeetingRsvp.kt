@@ -158,7 +158,7 @@ open class MeetingRsvp(
     /**
      * Create an aliased <code>memo.meeting_rsvp</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEETING_RSVP)
 
     /**
      * Create a <code>memo.meeting_rsvp</code> table reference

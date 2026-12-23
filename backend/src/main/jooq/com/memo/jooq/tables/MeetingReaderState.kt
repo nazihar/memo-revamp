@@ -116,7 +116,7 @@ open class MeetingReaderState(
     /**
      * Create an aliased <code>memo.meeting_reader_state</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEETING_READER_STATE)
 
     /**
      * Create a <code>memo.meeting_reader_state</code> table reference

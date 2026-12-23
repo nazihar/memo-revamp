@@ -133,7 +133,7 @@ open class AuthzRole(
     /**
      * Create an aliased <code>memo.authz_role</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, AUTHZ_ROLE)
 
     /**
      * Create a <code>memo.authz_role</code> table reference

@@ -157,7 +157,7 @@ open class ImportsProblem(
     /**
      * Create an aliased <code>memo.imports_problem</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, IMPORTS_PROBLEM)
 
     /**
      * Create a <code>memo.imports_problem</code> table reference

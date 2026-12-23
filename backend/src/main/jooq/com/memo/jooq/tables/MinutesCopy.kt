@@ -194,7 +194,7 @@ open class MinutesCopy(
     /**
      * Create an aliased <code>memo.minutes_copy</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MINUTES_COPY)
 
     /**
      * Create a <code>memo.minutes_copy</code> table reference

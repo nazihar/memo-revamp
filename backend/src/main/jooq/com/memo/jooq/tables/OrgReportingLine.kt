@@ -150,7 +150,7 @@ open class OrgReportingLine(
     /**
      * Create an aliased <code>memo.org_reporting_line</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, ORG_REPORTING_LINE)
 
     /**
      * Create a <code>memo.org_reporting_line</code> table reference

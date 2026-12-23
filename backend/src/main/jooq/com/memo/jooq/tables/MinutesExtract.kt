@@ -203,7 +203,7 @@ open class MinutesExtract(
     /**
      * Create an aliased <code>memo.minutes_extract</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MINUTES_EXTRACT)
 
     /**
      * Create a <code>memo.minutes_extract</code> table reference

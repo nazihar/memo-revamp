@@ -173,7 +173,7 @@ open class MeetingRevisionPaper(
      * Create an aliased <code>memo.meeting_revision_paper</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEETING_REVISION_PAPER)
 
     /**
      * Create a <code>memo.meeting_revision_paper</code> table reference

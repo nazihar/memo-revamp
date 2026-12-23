@@ -155,7 +155,7 @@ open class MeetingQuorumChange(
     /**
      * Create an aliased <code>memo.meeting_quorum_change</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEETING_QUORUM_CHANGE)
 
     /**
      * Create a <code>memo.meeting_quorum_change</code> table reference

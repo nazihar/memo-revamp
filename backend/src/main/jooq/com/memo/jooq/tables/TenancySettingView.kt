@@ -114,7 +114,7 @@ open class TenancySettingView(
     /**
      * Create an aliased <code>memo.tenancy_setting_view</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, TENANCY_SETTING_VIEW)
 
     /**
      * Create a <code>memo.tenancy_setting_view</code> table reference

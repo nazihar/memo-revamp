@@ -121,7 +121,7 @@ open class AuditVerification(
     /**
      * Create an aliased <code>memo.audit_verification</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, AUDIT_VERIFICATION)
 
     /**
      * Create a <code>memo.audit_verification</code> table reference

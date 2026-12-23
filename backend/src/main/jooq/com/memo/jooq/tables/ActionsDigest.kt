@@ -108,7 +108,7 @@ open class ActionsDigest(
     /**
      * Create an aliased <code>memo.actions_digest</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, ACTIONS_DIGEST)
 
     /**
      * Create a <code>memo.actions_digest</code> table reference

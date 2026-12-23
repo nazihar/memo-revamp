@@ -171,7 +171,7 @@ open class ImportsRow(
     /**
      * Create an aliased <code>memo.imports_row</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, IMPORTS_ROW)
 
     /**
      * Create a <code>memo.imports_row</code> table reference

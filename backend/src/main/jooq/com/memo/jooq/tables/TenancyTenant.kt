@@ -127,7 +127,7 @@ open class TenancyTenant(
     /**
      * Create an aliased <code>memo.tenancy_tenant</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, TENANCY_TENANT)
 
     /**
      * Create a <code>memo.tenancy_tenant</code> table reference

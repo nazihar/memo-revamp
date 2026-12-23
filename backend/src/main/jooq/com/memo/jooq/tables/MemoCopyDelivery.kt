@@ -123,7 +123,7 @@ open class MemoCopyDelivery(
     /**
      * Create an aliased <code>memo.memo_copy_delivery</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_COPY_DELIVERY)
 
     /**
      * Create a <code>memo.memo_copy_delivery</code> table reference

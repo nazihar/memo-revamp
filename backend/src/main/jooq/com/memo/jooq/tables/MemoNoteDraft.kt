@@ -120,7 +120,7 @@ open class MemoNoteDraft(
     /**
      * Create an aliased <code>memo.memo_note_draft</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_NOTE_DRAFT)
 
     /**
      * Create a <code>memo.memo_note_draft</code> table reference

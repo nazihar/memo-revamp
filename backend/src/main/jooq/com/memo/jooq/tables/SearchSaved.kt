@@ -130,7 +130,7 @@ open class SearchSaved(
     /**
      * Create an aliased <code>memo.search_saved</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, SEARCH_SAVED)
 
     /**
      * Create a <code>memo.search_saved</code> table reference

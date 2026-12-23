@@ -170,7 +170,7 @@ open class MeetingQuorumSnapshot(
      * Create an aliased <code>memo.meeting_quorum_snapshot</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEETING_QUORUM_SNAPSHOT)
 
     /**
      * Create a <code>memo.meeting_quorum_snapshot</code> table reference

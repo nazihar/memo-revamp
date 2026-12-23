@@ -207,7 +207,7 @@ open class FilesVersion(
     /**
      * Create an aliased <code>memo.files_version</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, FILES_VERSION)
 
     /**
      * Create a <code>memo.files_version</code> table reference

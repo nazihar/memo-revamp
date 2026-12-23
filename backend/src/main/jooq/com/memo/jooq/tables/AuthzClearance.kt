@@ -115,7 +115,7 @@ open class AuthzClearance(
     /**
      * Create an aliased <code>memo.authz_clearance</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, AUTHZ_CLEARANCE)
 
     /**
      * Create a <code>memo.authz_clearance</code> table reference

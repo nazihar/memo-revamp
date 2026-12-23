@@ -160,7 +160,7 @@ open class DoceditSession(
     /**
      * Create an aliased <code>memo.docedit_session</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, DOCEDIT_SESSION)
 
     /**
      * Create a <code>memo.docedit_session</code> table reference

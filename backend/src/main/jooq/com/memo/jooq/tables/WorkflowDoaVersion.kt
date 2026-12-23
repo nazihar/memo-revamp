@@ -167,7 +167,7 @@ open class WorkflowDoaVersion(
     /**
      * Create an aliased <code>memo.workflow_doa_version</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, WORKFLOW_DOA_VERSION)
 
     /**
      * Create a <code>memo.workflow_doa_version</code> table reference

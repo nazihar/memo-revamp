@@ -157,7 +157,7 @@ open class ImportsRowApproval(
     /**
      * Create an aliased <code>memo.imports_row_approval</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, IMPORTS_ROW_APPROVAL)
 
     /**
      * Create a <code>memo.imports_row_approval</code> table reference

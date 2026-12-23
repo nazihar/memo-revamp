@@ -135,7 +135,7 @@ open class WorkflowSubstitution(
     /**
      * Create an aliased <code>memo.workflow_substitution</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, WORKFLOW_SUBSTITUTION)
 
     /**
      * Create a <code>memo.workflow_substitution</code> table reference

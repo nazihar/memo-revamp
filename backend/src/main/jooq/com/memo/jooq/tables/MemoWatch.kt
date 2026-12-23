@@ -116,7 +116,7 @@ open class MemoWatch(
     /**
      * Create an aliased <code>memo.memo_watch</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_WATCH)
 
     /**
      * Create a <code>memo.memo_watch</code> table reference

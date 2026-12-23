@@ -102,7 +102,7 @@ open class MemoReferenceCounter(
      * Create an aliased <code>memo.memo_reference_counter</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_REFERENCE_COUNTER)
 
     /**
      * Create a <code>memo.memo_reference_counter</code> table reference

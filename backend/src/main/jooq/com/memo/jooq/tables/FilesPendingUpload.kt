@@ -120,7 +120,7 @@ open class FilesPendingUpload(
     /**
      * Create an aliased <code>memo.files_pending_upload</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, FILES_PENDING_UPLOAD)
 
     /**
      * Create a <code>memo.files_pending_upload</code> table reference

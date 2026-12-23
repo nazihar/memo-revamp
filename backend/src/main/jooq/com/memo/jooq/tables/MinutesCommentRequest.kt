@@ -128,7 +128,7 @@ open class MinutesCommentRequest(
      * Create an aliased <code>memo.minutes_comment_request</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MINUTES_COMMENT_REQUEST)
 
     /**
      * Create a <code>memo.minutes_comment_request</code> table reference

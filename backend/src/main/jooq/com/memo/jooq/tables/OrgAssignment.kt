@@ -149,7 +149,7 @@ open class OrgAssignment(
     /**
      * Create an aliased <code>memo.org_assignment</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, ORG_ASSIGNMENT)
 
     /**
      * Create a <code>memo.org_assignment</code> table reference

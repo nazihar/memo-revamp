@@ -155,7 +155,7 @@ open class ActionsReport(
     /**
      * Create an aliased <code>memo.actions_report</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, ACTIONS_REPORT)
 
     /**
      * Create a <code>memo.actions_report</code> table reference

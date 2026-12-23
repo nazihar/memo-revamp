@@ -180,7 +180,7 @@ open class BookAnnotatedCopy(
     /**
      * Create an aliased <code>memo.book_annotated_copy</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, BOOK_ANNOTATED_COPY)
 
     /**
      * Create a <code>memo.book_annotated_copy</code> table reference

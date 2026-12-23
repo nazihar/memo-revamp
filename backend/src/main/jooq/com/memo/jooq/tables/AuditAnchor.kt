@@ -123,7 +123,7 @@ open class AuditAnchor(
     /**
      * Create an aliased <code>memo.audit_anchor</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, AUDIT_ANCHOR)
 
     /**
      * Create a <code>memo.audit_anchor</code> table reference

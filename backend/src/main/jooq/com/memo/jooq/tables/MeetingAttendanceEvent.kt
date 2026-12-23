@@ -173,7 +173,7 @@ open class MeetingAttendanceEvent(
      * Create an aliased <code>memo.meeting_attendance_event</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEETING_ATTENDANCE_EVENT)
 
     /**
      * Create a <code>memo.meeting_attendance_event</code> table reference

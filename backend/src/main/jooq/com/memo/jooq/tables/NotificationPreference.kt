@@ -118,7 +118,7 @@ open class NotificationPreference(
      * Create an aliased <code>memo.notification_preference</code> table
      * reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, NOTIFICATION_PREFERENCE)
 
     /**
      * Create a <code>memo.notification_preference</code> table reference

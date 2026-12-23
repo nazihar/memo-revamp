@@ -102,7 +102,7 @@ open class ForumReaderSync(
     /**
      * Create an aliased <code>memo.forum_reader_sync</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, FORUM_READER_SYNC)
 
     /**
      * Create a <code>memo.forum_reader_sync</code> table reference

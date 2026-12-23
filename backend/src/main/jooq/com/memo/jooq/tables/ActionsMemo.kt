@@ -121,7 +121,7 @@ open class ActionsMemo(
     /**
      * Create an aliased <code>memo.actions_memo</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, ACTIONS_MEMO)
 
     /**
      * Create a <code>memo.actions_memo</code> table reference

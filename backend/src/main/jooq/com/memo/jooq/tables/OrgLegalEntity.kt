@@ -141,7 +141,7 @@ open class OrgLegalEntity(
     /**
      * Create an aliased <code>memo.org_legal_entity</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, ORG_LEGAL_ENTITY)
 
     /**
      * Create a <code>memo.org_legal_entity</code> table reference

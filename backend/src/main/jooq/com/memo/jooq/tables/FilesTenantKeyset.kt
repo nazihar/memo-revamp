@@ -116,7 +116,7 @@ open class FilesTenantKeyset(
     /**
      * Create an aliased <code>memo.files_tenant_keyset</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, FILES_TENANT_KEYSET)
 
     /**
      * Create a <code>memo.files_tenant_keyset</code> table reference

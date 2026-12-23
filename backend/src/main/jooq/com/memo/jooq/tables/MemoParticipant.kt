@@ -132,7 +132,7 @@ open class MemoParticipant(
     /**
      * Create an aliased <code>memo.memo_participant</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MEMO_PARTICIPANT)
 
     /**
      * Create a <code>memo.memo_participant</code> table reference

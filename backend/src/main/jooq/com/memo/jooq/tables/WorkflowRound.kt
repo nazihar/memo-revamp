@@ -151,7 +151,7 @@ open class WorkflowRound(
     /**
      * Create an aliased <code>memo.workflow_round</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, WORKFLOW_ROUND)
 
     /**
      * Create a <code>memo.workflow_round</code> table reference

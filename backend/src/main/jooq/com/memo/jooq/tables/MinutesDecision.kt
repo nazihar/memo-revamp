@@ -156,7 +156,7 @@ open class MinutesDecision(
     /**
      * Create an aliased <code>memo.minutes_decision</code> table reference
      */
-    constructor(alias: Name): this(alias, null)
+    constructor(alias: Name): this(alias, MINUTES_DECISION)
 
     /**
      * Create a <code>memo.minutes_decision</code> table reference

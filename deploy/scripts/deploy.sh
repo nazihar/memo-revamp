@@ -8,6 +8,7 @@
 # 3. pull; `up -d` runs the one-shot `migrate` job before the backend (depends_on), then web
 # 4. wait for /api/v1/health through the web container's published port; on failure restore manifests + digests
 # 5. append to deployments.log (time, digests, CI run)
+# 6. remove old backend and web images, keeping the newest KEEP_IMAGES of each (default 3) and any an environment uses
 #
 # Environment: MEMO_BASE (default /opt/memo), REQUIRE_DIGEST (default true), MEMO_CI_RUN (CI run URL, optional),
 # REGISTRY_USER / REGISTRY_TOKEN (optional: registry login for this run only, set by ssh-entry.sh).
@@ -106,3 +107,24 @@ healthy || rollback
 
 echo "$(date -u +%FT%TZ) $ENV_NAME OK backend=$BACKEND web=$WEB ${MEMO_CI_RUN:-}" >>"$DIR/deployments.log"
 echo "deployed $ENV_NAME: backend=$BACKEND web=$WEB"
+
+# --- 6. old images ---
+# Every deploy pulls a new pair, and nothing else removes the old ones (231 pairs, 75 GB, filled the VM on 2026-12-23).
+# Only the two deployed repositories are touched, and an image is removed by its digest without -f, so Docker refuses one
+# that a container uses. The deployment has already succeeded here: a failed clean-up is reported and never fails it.
+prune_images() {
+  local repo digest pinned n
+  pinned=$(cat "$BASE"/*/.env 2>/dev/null | grep -E '^MEMO_(BACKEND|WEB)_IMAGE=' || true)
+  pinned="$pinned $PREV_BACKEND $PREV_WEB"
+  for repo in "${BACKEND%%[:@]*}" "${WEB%%[:@]*}"; do
+    n=0
+    # `docker images` lists the newest first; awk drops an image listed twice (two tags of one digest).
+    while read -r digest; do
+      n=$((n + 1))
+      [ "$n" -le "${KEEP_IMAGES:-3}" ] && continue
+      [[ "$pinned" == *"$digest"* ]] && continue
+      docker rmi "$repo@$digest" >/dev/null || echo "old image kept: $repo@$digest" >&2
+    done < <(docker images --digests --format '{{.Digest}}' "$repo" | awk '/^sha256:/ && !seen[$0]++')
+  done
+}
+prune_images || echo "old images were not cleaned up" >&2

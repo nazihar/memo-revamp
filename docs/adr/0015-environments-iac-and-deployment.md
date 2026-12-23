@@ -36,7 +36,8 @@ Chosen option: **2**.
 3. `up -d` (the app gets app-role credentials only);
 4. wait for readiness;
 5. smoke-check `/api/v1/health` through the proxy;
-6. record the deployed digests.
+6. record the deployed digests;
+7. remove old backend and web images, keeping the newest three of each and any an environment's `.env` names (added 2026-12-23, after old images filled the dev VM's disk).
 
 On failure it rolls back to the previously recorded digests (the migration stays; expand/contract keeps N-1 compatible).
 

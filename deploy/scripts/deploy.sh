@@ -109,7 +109,7 @@ echo "$(date -u +%FT%TZ) $ENV_NAME OK backend=$BACKEND web=$WEB ${MEMO_CI_RUN:-}
 echo "deployed $ENV_NAME: backend=$BACKEND web=$WEB"
 
 # --- 6. old images ---
-# Every deploy pulls a new pair, and nothing else removes the old ones (231 pairs, 75 GB, filled the VM on 2026-12-23).
+# Every deploy pulls a new pair, and nothing else removes the old ones (231 pairs, 70 GB, filled the VM on 2026-12-23).
 # Only the two deployed repositories are touched, and an image is removed by its digest without -f, so Docker refuses one
 # that a container uses. The deployment has already succeeded here: a failed clean-up is reported and never fails it.
 prune_images() {

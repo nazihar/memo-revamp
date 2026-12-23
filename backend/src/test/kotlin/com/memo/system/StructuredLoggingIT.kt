@@ -6,19 +6,29 @@ import com.memo.tenancy.TenantRegistry
 import com.memo.testsupport.IntegrationTest
 import com.memo.testsupport.aTenant
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.slf4j.LoggerFactory
 import org.slf4j.MDC
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.logging.LoggingSystem
 import org.springframework.boot.test.system.CapturedOutput
 import org.springframework.boot.test.system.OutputCaptureExtension
+import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.TestPropertySource
 import tools.jackson.databind.json.JsonMapper
 import java.util.UUID
 
-/** ADR-0016: deployed environments log ECS JSON lines carrying the correlation id and the bound tenant id. */
+/**
+ * ADR-0016: deployed environments log ECS JSON lines carrying the correlation id and the bound tenant id.
+ *
+ * Logging is one per JVM, and Spring Boot sets it up only for the first context alive (since 4.1.2 a cached test context
+ * no longer gives it up while paused). So this class resets it before its own context starts, and closes that context
+ * at the end, for the next one to set up the readable text again.
+ */
 @ExtendWith(OutputCaptureExtension::class)
+@DirtiesContext
 @TestPropertySource(properties = ["logging.structured.format.console=ecs"])
 class StructuredLoggingIT : IntegrationTest() {
     @Autowired lateinit var transactions: TenantTransactions
@@ -47,5 +57,13 @@ class StructuredLoggingIT : IntegrationTest() {
         // ECS nests dotted MDC keys: correlation.id → {"correlation":{"id":…}}
         assertThat(json.path("correlation").path("id").asString()).isEqualTo(correlationId)
         assertThat(json.path("tenant").path("id").asString()).isEqualTo(tenant.toString())
+    }
+
+    companion object {
+        @JvmStatic
+        @BeforeAll
+        fun resetLogging() {
+            LoggingSystem.get(StructuredLoggingIT::class.java.classLoader).cleanUp()
+        }
     }
 }

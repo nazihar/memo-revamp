@@ -204,7 +204,7 @@ function ItemRow({ item, parent }: { item: Item; parent?: Item }) {
                   id={menuId(item.id)}
                   dir="auto"
                   aria-expanded={open}
-                  className="w-fit max-w-full cursor-pointer text-start font-medium break-words after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
+                  className="w-fit max-w-full cursor-pointer text-start font-medium break-words after:absolute after:inset-0"
                   onClick={() => {
                     openSheet(item.id)
                   }}

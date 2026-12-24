@@ -124,7 +124,7 @@ closes it ("You were signed out" does not; see Frame).
 - **Forms:** `FormPage` (with `FormGrid`, `FormActions`, `UnsavedBanner`, `UnsavedChangesGuard`) for a page's form.
   Every form asks before what was typed is lost: a page with a form of its own puts `UnsavedChangesGuard` beside it.
 - **Trees:** `TreePanel` (WAI-ARIA tree keyboard pattern).
-  **Files:** `FileUpload`.
+  **Files:** `FileUpload` (one file), `FilesUpload` (several at once; `look="line"` is one drop line with the choose link in it, for a narrow panel).
 - **Page states** (`page/States`, redesign E03 T5; the gallery's "Page states"): `LoadingState` (`rows`, `rowHeight`:
   the list's real row height) and `PageSkeleton`, both saying "Still loading…" after 10 s; `EmptyState` (one action,
   or `onClearFilters`), a solid bordered box that brings its own border, so never inside another card, and in a
@@ -374,6 +374,9 @@ The committees, meetings, minutes, registers, analytics and committee types (Rul
   A form not in the table follows the rule. Refusals stay in the dialog's "Not done" alert or on the page, never in a
   toast.
 
+- **A choice on a row:** `ResponsiveMenu` with `text` set to the value now ("30 min ▾"), `current` on the item chosen
+  (a tick), and `warn` while the value is missing (amber, "Set the time"); `label` names the value and the row. The agenda
+  builder's purpose and time are the example.
 - **Menus from words:** `ResponsiveMenu text="Triage" label="Triage {reference}"` ("Triage ▾" on a paper's row): a
   menu named by the trigger on desktop, a bottom sheet titled by `label` on phones. `label` starts with `text`.
 - **Cards that read as lines:** `phone: { line: n }` on `DataTable` columns (see Lists above), so a phone card says

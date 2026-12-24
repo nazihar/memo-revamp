@@ -63,6 +63,46 @@ function messageOf(control: HTMLElement): string {
 }
 
 describe('FormDialog (redesign E02 T4)', () => {
+  it('asks before Escape loses what was entered; Keep editing keeps it, Close closes (item 16)', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    renderDialog(<UnitDialog onSubmit={() => Promise.resolve(undefined)} onClose={onClose} />)
+    const dialog = await screen.findByRole('dialog', { name: 'New unit' })
+    const name = within(dialog).getByRole('textbox', { name: 'Name' })
+    await user.type(name, 'Credit')
+    await user.keyboard('{Escape}')
+    let question = await screen.findByRole('alertdialog', { name: 'Close without saving?' })
+    expect(question).toHaveTextContent('What you entered here will be lost.')
+    await expectNoA11yViolations(document.body)
+    await user.click(within(question).getByRole('button', { name: 'Keep editing' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
+    expect(name).toHaveValue('Credit')
+    expect(onClose).not.toHaveBeenCalled()
+
+    name.focus()
+    await user.keyboard('{Escape}')
+    question = await screen.findByRole('alertdialog', { name: 'Close without saving?' })
+    await user.click(within(question).getByRole('button', { name: 'Close' }))
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it('closes on Escape without a question while nothing was entered, or once it is taken back', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    renderDialog(<UnitDialog onSubmit={() => Promise.resolve(undefined)} onClose={onClose} />)
+    const name = await screen.findByRole('textbox', { name: 'Name' })
+    await user.type(name, 'C{Backspace}')
+    await user.keyboard('{Escape}')
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalledTimes(1)
+    })
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  })
+
   it('shows "Required." under both missing fields, focuses the first and keeps the button enabled', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn(() => Promise.resolve(undefined))

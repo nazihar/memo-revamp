@@ -231,7 +231,6 @@ function FirstAdminForm({
         className="flex flex-col gap-4"
         submitLabel={intl.formatMessage(tm.invite)}
         discard={false}
-        guard={false}
         problemMessage={(err) => {
           if (problemType(err) === PROBLEM.stepUpRequired) return {}
           if (isProblem(err) && err.status === 409) {

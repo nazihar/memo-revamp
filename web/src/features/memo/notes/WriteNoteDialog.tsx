@@ -153,6 +153,18 @@ export default function WriteNoteDialog({
     }
   }, [doc, edited, memoId, corrects])
 
+  // The page keeps a new note as the draft, so closing loses nothing: what the timer has not saved yet goes now.
+  const close = () => {
+    if (doc && edited && !corrects) {
+      void saveMemoNoteDraft({
+        path: { id: memoId },
+        body: { body: doc as never },
+        headers: version.current === undefined ? {} : { 'If-Match': `"${String(version.current)}"` },
+      })
+    }
+    onClose()
+  }
+
   const initial = corrects ? startDoc : (draft.data?.body ?? undefined)
 
   async function post(values: NoteValues): Promise<Refusal | undefined> {
@@ -207,7 +219,8 @@ export default function WriteNoteDialog({
       submitLabel={intl.formatMessage(blind ? m.shareAndMention : m.post)}
       cancelLabel={intl.formatMessage(m.cancel)}
       onSubmit={submit}
-      onClose={onClose}
+      asksBeforeClosing={corrects !== undefined}
+      onClose={close}
     >
       {corrects ? (
         <blockquote className="rounded-md border bg-muted/40 px-3 py-2 text-sm">

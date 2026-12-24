@@ -7,10 +7,12 @@
 //   kit's fields inside take the room size too (`FieldSizeContext`): 16 px text, 44 px controls.
 // - The submit button is never disabled for a mistake, only while the submit is on its way.
 // - A refusal shows in the "Not done" alert above the buttons, or under its field; the dialog stays open with what was
-//   typed. Success is the caller's to finish (close, say "Saved."), or `saved` does both.
+//   typed. Closing it by Escape, the cross or a press outside asks first once something was entered (feature updates,
+//   item 16); Cancel says what it does and closes. Success is the caller's to finish (close, say "Saved."), or `saved` does both.
 import { useContext, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { Button } from './button'
+import { hasEntries, useCloseQuestion } from './close-question'
 import { Dialog } from './dialog'
 import { FieldSizeContext } from './field-size'
 import {
@@ -61,6 +63,8 @@ export interface FormDialogProps<TValues> {
    * while it is on its way. Never for a mistake (the first rule above).
    */
   waiting?: boolean
+  /** Off where closing loses nothing, because the page keeps what was typed. */
+  asksBeforeClosing?: boolean
   onClose: () => void
   children?: ReactNode
 }
@@ -81,6 +85,7 @@ export function FormDialog<TValues = Record<string, never>>({
   problemMessage,
   saved,
   waiting = false,
+  asksBeforeClosing = true,
   onClose,
   children,
 }: FormDialogProps<TValues>) {
@@ -99,12 +104,15 @@ export function FormDialog<TValues = Record<string, never>>({
     }
   }
 
+  // Closing while it is on its way loses nothing that was not sent.
+  const { close, question } = useCloseQuestion(() => asksBeforeClosing && !busy && hasEntries(form), onClose)
+
   const look = large ? ({ size: 'room', className: 'h-auto whitespace-normal' } as const) : {}
   return (
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) onClose()
+        if (!open) close()
       }}
       title={title}
       description={description}
@@ -150,6 +158,7 @@ export function FormDialog<TValues = Record<string, never>>({
           <FormRefusal sentences={notDone} large={large} />
         </div>
       </FieldSizeContext.Provider>
+      {question}
     </Dialog>
   )
 }

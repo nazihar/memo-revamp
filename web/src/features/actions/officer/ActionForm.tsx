@@ -12,6 +12,7 @@ import type { ActionPerson, ActionResponse, ActionWarning, MeetingResponse } fro
 import { Button } from '@/components/ui/button'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { DatePicker } from '@/components/ui/date-picker'
+import { hasEntries, useCloseQuestion } from '@/components/ui/close-question'
 import { Dialog } from '@/components/ui/dialog'
 import {
   all,
@@ -133,6 +134,7 @@ export function ActionForm({
   })
   type Values = typeof form.state.values
   const { ref, submit, busy, notDone } = useFormSubmit(form)
+  const { close, question } = useCloseQuestion(() => !busy && hasEntries(form), onClose)
   const [dueMode, setDueMode] = useState<'next' | 'date' | undefined>(action?.dueDate ? 'date' : undefined)
   const dueDate = useSelector(form.store, (state) => state.values.dueDate)
   const [sendKey] = useState(() => newIdempotencyKey())
@@ -258,7 +260,7 @@ export function ActionForm({
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) onClose()
+        if (!open) close()
       }}
       title={formTitle}
       side="end"
@@ -497,6 +499,7 @@ export function ActionForm({
         ) : null}
         <FormRefusal sentences={notDone} />
       </div>
+      {question}
     </Dialog>
   )
 }

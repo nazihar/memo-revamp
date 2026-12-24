@@ -147,6 +147,21 @@ describe('security settings', () => {
 })
 
 describe('email', () => {
+  it('says the platform’s server sends the emails when the organisation has none of its own (item 15)', async () => {
+    asAdmin('notification.settings.manage')
+    server.use(
+      // The server's "none": 204, which the client hands over as an empty object.
+      http.get(`${API_ORIGIN}/api/v1/admin/mail-settings`, () => new HttpResponse(null, { status: 204 })),
+      http.get(`${API_ORIGIN}/api/v1/admin/mail-log`, () => HttpResponse.json({ entries: [] })),
+    )
+    renderRoute('/admin/email')
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'The platform’s mail server' }, { timeout: 10_000 }),
+    ).toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent('undefined')
+    expect(screen.getByRole('button', { name: 'Use your own mail server' })).toBeInTheDocument()
+  }, 20_000)
+
   const relay: MailSettingsView = {
     host: 'smtp.bank.example',
     port: 587,

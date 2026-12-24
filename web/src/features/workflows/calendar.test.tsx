@@ -92,8 +92,12 @@ describe('business calendar (redesign E07 T9)', () => {
     expect(partForPath('/admin/workflow/calendar')).toBe('admin')
     await expectNoA11yViolations(container)
 
+    // The save bar shows once something changed (item 16).
+    expect(screen.queryByRole('region', { name: 'Save working hours' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Add hours on Tuesday' }))
-    await user.click(screen.getByRole('button', { name: 'Save working hours' }))
+    const bar = screen.getByRole('region', { name: 'Save working hours' })
+    expect(bar).toHaveTextContent('Unsaved changes.')
+    await user.click(within(bar).getByRole('button', { name: 'Save' }))
     await screen.findByText('Saved.')
     expect(saved[0]?.ifMatch).toBe('"2"')
     expect((saved[0]?.body as { week: Record<string, unknown> }).week).toEqual({
@@ -106,7 +110,7 @@ describe('business calendar (redesign E07 T9)', () => {
     })
   }, 20_000)
 
-  it('says in the card when someone changed the hours meanwhile', async () => {
+  it('says in the bar when someone changed the hours meanwhile, and keeps what was typed', async () => {
     const user = userEvent.setup()
     server.use(
       ...handlers(),
@@ -116,11 +120,11 @@ describe('business calendar (redesign E07 T9)', () => {
     )
     renderRoute('/admin/workflow/calendar')
 
-    await user.click(await screen.findByRole('button', { name: 'Save working hours' }, { timeout: 10_000 }))
-    const week = screen.getByRole('region', { name: 'Working hours' })
-    expect(await within(week).findByRole('alert')).toHaveTextContent(
-      'Someone changed the hours meanwhile. They have been reloaded.',
-    )
+    await user.click(await screen.findByRole('button', { name: 'Add hours on Tuesday' }, { timeout: 10_000 }))
+    const bar = screen.getByRole('region', { name: 'Save working hours' })
+    await user.click(within(bar).getByRole('button', { name: 'Save' }))
+    expect(await within(bar).findByRole('alert')).toHaveTextContent('Someone else changed these settings meanwhile.')
+    expect(within(bar).getByRole('button', { name: 'Reload' })).toBeInTheDocument()
   }, 20_000)
 
   it('opens a day’s dialog from the month and adds a range of worked days', async () => {

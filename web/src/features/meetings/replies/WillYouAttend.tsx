@@ -8,6 +8,7 @@ import type { MeetingResponse, MyRsvpResponse } from '@/api/generated/types.gen'
 import { StateBanner } from '@/components/page/StateBanner'
 import { STATE_EDGE, type StateTone } from '@/components/page/state-tones'
 import { ErrorState, LoadingState } from '@/components/page/States'
+import { UnsavedChangesGuard } from '@/components/page/FormPage'
 import { Button } from '@/components/ui/button'
 import { atMost, FormRefusal, useAppForm, useFormSubmit } from '@/components/ui/form'
 import { noteControl } from '@/features/meetings/declarations/fields'
@@ -332,6 +333,7 @@ function NoteForm({
   }, [focusOnMount])
   const form = useAppForm({ defaultValues: { note: mine.note ?? '' } })
   const { ref, submit, busy, notDone } = useFormSubmit(form)
+  const entered = useSelector(form.store, (st) => st.isDirty && !st.isDefaultValue)
   const note = useSelector(form.store, (st) => st.values.note)
   const changed = note.trim() !== (mine.note ?? '')
   return (
@@ -368,6 +370,7 @@ function NoteForm({
           </Button>
         </div>
       ) : null}
+      <UnsavedChangesGuard when={entered && !busy} />
     </form>
   )
 }

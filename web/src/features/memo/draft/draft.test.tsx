@@ -216,6 +216,8 @@ describe('the draft page (redesign E05 T18, the Draft board of 2026-12-13)', () 
       expect(tenor).toHaveFocus()
     })
     expect(scrollIntoView.mock.contexts).toEqual([details])
+    // The other steps say what they need at the same time.
+    expect(within(document).getByRole('alert')).toHaveTextContent('Add the document before you submit.')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await user.type(tenor, '12 months')
     expect(tenor).not.toHaveAttribute('aria-invalid')

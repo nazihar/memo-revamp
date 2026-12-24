@@ -118,7 +118,9 @@ export function DraftPage({ view, search, api }: { view: MemoView; search: MemoS
       ? intl.formatMessage(sbm.document)
       : l.key === 'attachments'
         ? attachmentsMissing(intl, view)
-        : l.text
+        : l.key === 'approvers' && route.entries.length === 0 && !route.dirty
+          ? intl.formatMessage(sbm.approvers)
+          : l.text
 
   const details = line('details')
   const attachments = line('attachments')
@@ -134,14 +136,13 @@ export function DraftPage({ view, search, api }: { view: MemoView; search: MemoS
         },
         checking: check.checking,
         onUnfinished: (l: ReadinessLine) => {
+          // Every step still to do says what it needs, so the author sees it all at once.
+          const rest = lines.filter((o) => !o.done && !o.advisory && o.key !== 'details')
+          check.mark(rest.map((o) => ({ place: o.key, message: unfinished(o) })))
           // Each missing detail says "Required." under its own field.
-          if (l.key === 'details') {
-            setDetailsChecked(true)
-            setChosen(l.key)
-            focusOn(l.key)
-          } else {
-            check.show([{ place: l.key, message: unfinished(l) }])
-          }
+          if (l.key === 'details') setDetailsChecked(true)
+          setChosen(l.key)
+          focusOn(l.key)
         },
         onDiscard: () => {
           api.openDialog('discard')

@@ -155,15 +155,15 @@ test.describe('as the company secretary', () => {
     await expect(said(page)).toHaveText(`${noting} is now sub-item 1 of ${subject}.`)
     await expect(page.getByRole('list', { name: `Sub-items of ${subject}` })).toContainText(noting)
 
-    // A paper on it, from the item's side sheet.
+    // Two papers on it, picked together, from the item's side sheet.
     await command(page, noting, 'Papers')
     let side = page.getByRole('dialog', { name: `· ${noting}` })
-    await side.getByLabel('Upload papers').setInputFiles({
-      name: 'noting.pdf',
-      mimeType: 'application/pdf',
-      buffer: pdf('Noting paper, version 1'),
-    })
+    await side.getByLabel('Upload papers').setInputFiles([
+      { name: 'noting.pdf', mimeType: 'application/pdf', buffer: pdf('Noting paper, version 1') },
+      { name: 'annex.pdf', mimeType: 'application/pdf', buffer: pdf('Annex to the noting paper') },
+    ])
     await expect(side.getByRole('list', { name: 'Papers', exact: true })).toContainText('noting.pdf')
+    await expect(side.getByRole('list', { name: 'Papers', exact: true })).toContainText('annex.pdf')
     await app.checkA11y()
     await page.keyboard.press('Escape')
     await expect(side).toBeHidden()

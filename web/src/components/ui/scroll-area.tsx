@@ -1,5 +1,6 @@
 // The kit's ScrollArea (shadcn@4.23.1 add scroll-area, style base-nova, Base UI; E01 T1, moved into the kit in E02 T1).
-// The viewport takes keyboard focus and the global focus outline.
+// The viewport takes keyboard focus and the global focus outline. Content (which shadcn leaves out) watches the size of
+// what is inside: without it, content that grew after the first measure (a font arriving) could not be reached by Tab.
 import { ScrollArea as ScrollAreaPrimitive } from '@base-ui/react/scroll-area'
 import { cn } from '@/lib/utils'
 
@@ -7,7 +8,7 @@ function ScrollArea({ className, children, ...props }: ScrollAreaPrimitive.Root.
   return (
     <ScrollAreaPrimitive.Root data-slot="scroll-area" className={cn('relative', className)} {...props}>
       <ScrollAreaPrimitive.Viewport data-slot="scroll-area-viewport" className="size-full rounded-[inherit]">
-        {children}
+        <ScrollAreaPrimitive.Content data-slot="scroll-area-content">{children}</ScrollAreaPrimitive.Content>
       </ScrollAreaPrimitive.Viewport>
       <ScrollBar />
       <ScrollAreaPrimitive.Corner />

@@ -40,3 +40,4 @@ twice at once failed as a server error; now it goes once.
   - axe read dialogs half faded; the settled check now wants three calm frames;
   - a tooltip was 5 px wider than a 320 px screen (`ui/tooltip.tsx`): the one fault in the app;
   - smaller ones: a row's menu opened before the filtered list came, "Staying, not voting" missing from a test's words, 30 s for four axe runs.
+- Nightly 51671987646 on the branch: the four backend shards, every WebKit leg but one test, and Firefox's but one. The rest: `minutes-approval` looked for "Page 1 of d+" (a lost backslash); whole journeys take Firefox and WebKit up to 30 s, so the two projects allow 90; axe caught an icon button's own tooltip fading in; the kit's `ScrollArea` (the gallery only) didn't notice its content growing.

@@ -157,7 +157,7 @@ test.describe('drafting, reviewing, circulating and approving the minutes', () =
     await expect(viewer.getByRole('button', { name: 'Back to the minutes' })).toBeVisible()
     await expect(
       viewer
-        .getByRole('group', { name: /^Page 1 of d+$/ })
+        .getByRole('group', { name: /^Page 1 of \d+$/ })
         .or(viewer.getByText('The copy is being made. It opens by itself when it is ready.'))
         .or(viewer.getByText('The copy could not be shown. Try again later.'))
         .or(viewer.getByText('The record could not be made; the secretary has been told.')),

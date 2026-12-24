@@ -53,6 +53,13 @@ export const LEAVING = '[data-ending-style]'
  */
 export const FOCUS_GUARDS = '[data-base-ui-focus-guard]'
 
+/**
+ * The icon-only buttons' own tooltip (`ui/icon-tips.tsx`): it comes 400 ms after the focus or the pointer lands, so it
+ * could fade in between the settling below and axe reading the page (nightly 51671987646: the calendar's focused day).
+ * It is aria-hidden and repeats the button's name; the same tooltip, settled, is checked in the gallery's Primitives.
+ */
+export const ICON_TIP = '[data-icon-tip-popup]'
+
 /** What axe leaves out besides leaving elements: a selector, or a frame's selector followed by one inside it. */
 export type LeaveOut = Parameters<AxeBuilder['exclude']>[0]
 
@@ -98,6 +105,7 @@ export function axeOn(page: Page, leaveOut: LeaveOut[] = []): AxeBuilder {
     .withTags(AXE_TAGS)
     .exclude(LEAVING)
     .exclude(FOCUS_GUARDS)
+    .exclude(ICON_TIP)
   for (const selector of leaveOut) builder.exclude(selector)
   return builder
 }
@@ -128,7 +136,9 @@ export async function assertNoA11yViolations(page: Page, leaveOut: LeaveOut[] = 
             .getAnimations()
             .every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity) &&
           Array.from(
-            document.querySelectorAll('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]'),
+            document.querySelectorAll(
+              '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-slot="tooltip-content"]',
+            ),
           )
             .filter((popup) => !popup.closest('[data-ending-style]'))
             .every((popup) => getComputedStyle(popup).opacity === '1')

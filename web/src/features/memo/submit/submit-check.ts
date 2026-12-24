@@ -81,7 +81,7 @@ function stampOf(view: MemoView): string {
 /**
  * The check before the submit form opens (owner's update 13), for Submit for approval and Resubmit alike: [run] asks the
  * server what it would refuse now; with nothing, [onReady] opens the form, else [onFound] takes the author to the first
- * problem, each said beside its part ([problems], and [at] for one part) until that part changes. [show] says one the
+ * problem, each said beside its part ([problems], and [at] for one part) until that part changes. [mark] says those the
  * page knows by itself. A check that cannot be made opens the form: sending checks everything again.
  */
 export function useSubmitCheck({
@@ -100,9 +100,8 @@ export function useSubmitCheck({
   const [checking, setChecking] = useState(false)
   const stamp = stampOf(view)
   const problems = found?.stamp === stamp ? found.problems : []
-  const show = (next: readonly SubmitProblem[]) => {
+  const mark = (next: readonly SubmitProblem[]) => {
     setFound({ stamp, problems: next })
-    onFound(next)
   }
   const run = async () => {
     if (checking) return
@@ -111,7 +110,8 @@ export function useSubmitCheck({
     const next = data?.problems.map((p) => placed(intl, view, fields, p)) ?? []
     setChecking(false)
     if (next.length > 0) {
-      show(next)
+      mark(next)
+      onFound(next)
     } else {
       setFound(undefined)
       onReady()
@@ -121,7 +121,7 @@ export function useSubmitCheck({
     checking,
     problems,
     at: (place: SubmitPlace) => problems.filter((p) => p.place === place).map((p) => p.message),
-    show,
+    mark,
     run,
   }
 }

@@ -201,6 +201,8 @@ class MemoSignaturesIT : MemoIntegrationTest() {
 
         // Refused: a signature the route has not, twice the same, off the document, another version, somebody else.
         assertThat(place(id, alice, Triple("route:7", 0.1, 0.5)).errors()).containsExactly("places[0].slot:unknown")
+        val many = place(id, alice, Triple("route:0", 0.1, 0.5), Triple("route:1", 0.2, 0.5), Triple("route:0", 0.3, 0.5))
+        assertThat(many.errors()).containsExactly("places:too_many")
         val twice = place(id, alice, Triple("route:0", 0.1, 0.5), Triple("route:0", 0.2, 0.5))
         assertThat(twice.errors()).containsExactly("places[1].slot:duplicate")
         assertThat(place(id, alice, Triple("route:0", 0.1, 0.5), page = 9).errors()).containsExactly("places[0].page:range")
@@ -223,7 +225,10 @@ class MemoSignaturesIT : MemoIntegrationTest() {
         val carol = person()
         val id = draft(alice, bob, carol)
         assertThat(place(id, alice, Triple("route:0", 0.99, 0.99))).hasStatusOk()
+        val changes = { Audit.entries(tenant.id).count { it.action == "memo.signature_places.updated" } }
+        val before = changes()
         assertThat(route(id, alice, carol, bob)).hasStatusOk()
+        assertThat(changes()).describedAs("the place moved with its step").isEqualTo(before + 1)
         val rows = signatures(id, alice)["signatures"]
         assertThat(rows[0].absent("spot")).isTrue()
         assertThat(rows[1]["holders"][0]["id"].asString()).isEqualTo(bob.id.toString())

@@ -47,6 +47,7 @@ internal fun ForumRole.words(): String =
 
 /** One member's answer as read, before its picture is. */
 data class WrittenAnswer(
+    val voter: UUID,
     val name: String,
     val role: String?,
     val answer: String,
@@ -70,9 +71,10 @@ data class WrittenDecision(
 
 /**
  * A decision taken in writing, to print (ADR-0084, the owner's update 12): the resolution and its result, then a page of
- * the members' answers, each with their signature. Made on demand from the vote for whoever reads its open ballots, so it
- * shows nothing the vote does not, and never kept: the vote stays the record. Never for a secret ballot (409
- * `SECRET_BALLOT`), whose choices nobody sees.
+ * the members' answers, each with their signature. Made on demand from the vote for whoever reads its open ballots, and never
+ * kept: the vote stays the record. Beside what the vote shows them, it prints when each member answered and who recorded a
+ * ballot given on paper, by phone or by email, as minutes would. Never for a secret ballot (409 `SECRET_BALLOT`), whose
+ * choices nobody sees.
  */
 @Service
 class WrittenDecisions(
@@ -114,6 +116,7 @@ class WrittenDecisions(
             val name = ballot.signed?.name ?: names[ballot.userId].orEmpty()
             val recorder = ballot.recordedBy?.let { names[it].orEmpty() }
             WrittenAnswer(
+                voter = ballot.userId,
                 name = name,
                 role = ballot.signed?.actingFor?.let { "Acting for $it" } ?: ballot.signed?.position ?: roles[ballot.seatMemberId],
                 answer = words(vote.form, choice),
@@ -215,7 +218,7 @@ class WrittenDecisionController(
         limiter.consume(RateLimit.AGENDA_WRITE_PER_USER, "${TenantContext.current()}:${actor()}")
         val decision = transactions.inTenant(TenantContext.current()) { decisions.of(voteId) }
         val out = ByteArrayOutputStream()
-        pages.render(WrittenDecisionPages.of(decision, decision.answers.map { it.signed?.let(autographs::png) }), out)
+        pages.render(WrittenDecisionPages.of(decision, decision.answers.map { a -> a.signed?.let { autographs.png(it, a.voter) } }), out)
         return ResponseEntity
             .ok()
             .contentType(MediaType.APPLICATION_PDF)

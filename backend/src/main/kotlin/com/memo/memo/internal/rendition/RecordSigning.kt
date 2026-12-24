@@ -12,6 +12,8 @@ import java.util.UUID
 /** A signature the final record shows, as planned: what the approval printed, and how to find its place in the document. */
 class PlannedSignature(
     val signed: SignedAs,
+    /** Who gave the approval, so whose picture it may be. */
+    val signer: UUID,
     val at: Instant,
     /** Approved, but an earlier version of the document: the name and time, without the picture. */
     val earlier: Boolean,
@@ -26,7 +28,12 @@ class PlannedSignature(
             signatures.mapNotNull { s ->
                 val approval = s.approval ?: return@mapNotNull null
                 val signed = s.signed ?: return@mapNotNull null
-                PlannedSignature(signed, approval.decidedAt, s.state == MemoSignatureState.EARLIER) { s.spotIn(versionId, it) }
+                PlannedSignature(
+                    signed,
+                    approval.actorId,
+                    approval.decidedAt,
+                    s.state == MemoSignatureState.EARLIER,
+                ) { s.spotIn(versionId, it) }
             }
     }
 }
@@ -50,7 +57,7 @@ class RecordSigning(
         val wanted =
             plan.signatures.map { s ->
                 val note = if (s.earlier) EARLIER else null
-                val picture = if (s.earlier) null else autographs.png(s.signed)
+                val picture = if (s.earlier) null else autographs.png(s.signed, s.signer)
                 WantedSignature(RecordSignature(picture, s.signed.name, s.signed.position, s.signed.actingFor, s.at, note), s.find)
             }
         val document = prepared[at]

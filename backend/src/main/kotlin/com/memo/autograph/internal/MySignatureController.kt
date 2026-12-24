@@ -72,7 +72,7 @@ class MySignatureController(
         ],
     )
     fun picture(): ResponseEntity<ByteArray> =
-        SignaturePictures.response(read { autographs.current() }?.let { autographs.png(SignedAs(it.id, it.sha256, "", null)) })
+        SignaturePictures.response(read { autographs.current() }?.let { autographs.png(SignedAs(it.id, it.sha256, "", null), it.userId) })
 
     @DeleteMapping
     @Operation(

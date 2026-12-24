@@ -1,5 +1,7 @@
 package com.memo.memo.internal.signing
 
+import com.github.benmanes.caffeine.cache.Cache
+import com.github.benmanes.caffeine.cache.Caffeine
 import com.memo.audit.AuditLog
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
@@ -16,11 +18,13 @@ import com.memo.memo.internal.rendition.PageSize
 import com.memo.memo.internal.rendition.SignatureArt
 import com.memo.memo.internal.rendition.Spot
 import org.apache.pdfbox.Loader
+import org.apache.pdfbox.io.IOUtils
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Service
-import java.io.ByteArrayOutputStream
-import java.util.Collections
 import java.util.UUID
+import kotlin.io.path.createTempFile
+import kotlin.io.path.deleteIfExists
+import kotlin.io.path.outputStream
 
 /**
  * The text of documents already converted to PDF, with where it is drawn. A version never changes, so the last few are kept
@@ -30,29 +34,32 @@ import java.util.UUID
 class SignatureTexts(
     private val renditions: FileRenditions,
 ) {
-    private val kept: MutableMap<UUID, DocumentText> =
-        Collections.synchronizedMap(
-            object : LinkedHashMap<UUID, DocumentText>(KEPT, LOAD, true) {
-                override fun removeEldestEntry(eldest: MutableMap.MutableEntry<UUID, DocumentText>): Boolean = size > KEPT
-            },
-        )
+    /** By the size of their text, so that a few very long documents do not fill the memory. */
+    private val kept: Cache<UUID, DocumentText?> =
+        Caffeine
+            .newBuilder()
+            .maximumWeight(MAX_CHARACTERS)
+            .weigher<UUID, DocumentText> { _, text -> text.lines.sumOf { it.text.length + LINE } }
+            .build()
 
-    /** Null while the PDF is being made, or when it could not be. */
-    fun of(versionId: UUID): DocumentText? {
-        val before = kept[versionId]
-        val pdf = ByteArrayOutputStream()
-        return when {
-            before != null -> before
-            renditions.write(versionId, RenditionKind.PDF, pdf) -> read(pdf.toByteArray()).also { kept[versionId] = it }
-            else -> null
+    /** Null while the PDF is being made, or when it could not be. One request reads a version; others wait for it. */
+    fun of(versionId: UUID): DocumentText? = kept.get(versionId, ::read)
+
+    private fun read(versionId: UUID): DocumentText? {
+        val file = createTempFile("signature-text-", ".pdf")
+        return try {
+            val made = file.outputStream().use { renditions.write(versionId, RenditionKind.PDF, it) }
+            if (made) Loader.loadPDF(file.toFile(), IOUtils.createTempFileOnlyStreamCache()).use(DocumentText::of) else null
+        } finally {
+            file.deleteIfExists()
         }
     }
 
-    private fun read(pdf: ByteArray): DocumentText = Loader.loadPDF(pdf).use(DocumentText::of)
-
     private companion object {
-        const val KEPT = 32
-        const val LOAD = 0.75f
+        const val MAX_CHARACTERS = 8_000_000L
+
+        /** What a line costs besides its characters. */
+        const val LINE = 60
     }
 }
 
@@ -90,7 +97,11 @@ class SignaturePlacing(
         chosen: List<ChosenPlace>,
     ) {
         val tenant = TenantContext.current()
-        transactions.readInTenant(tenant) { held(memoId, versionId) }
+        val most = transactions.readInTenant(tenant) { signatures.of(held(memoId, versionId)).size }
+        // Before the memo is locked and each place looked at.
+        if (chosen.size > most) {
+            throw MemoRejectedException(listOf(FieldProblem("places", "too_many", "The approval route has $most signatures.")))
+        }
         val text = texts.of(versionId)
         refuseIf(text == null, "NO_PDF") { "The document's pages are being made: try again in a moment." }
         checkNotNull(text)
@@ -108,8 +119,8 @@ class SignaturePlacing(
                 "memo.signature_places.updated",
                 Memos.OBJECT_TYPE,
                 memoId.toString(),
-                before = mapOf("places" to before.map(::token)),
-                after = mapOf("places" to after.map(::token), "documentVersionId" to versionId.toString()),
+                before = mapOf("places" to before.map { it.token() }),
+                after = mapOf("places" to after.map { it.token() }, "documentVersionId" to versionId.toString()),
             )
         }
     }
@@ -153,8 +164,4 @@ class SignaturePlacing(
         val spot = SignatureArt.inside(put, size)
         return SignaturePlace(chosen.slot, spot, text.anchor(spot), versionId)
     }
-
-    /** A place for the audit log: which signature and where, never the document's words. */
-    private fun token(place: SignaturePlace): String =
-        "${place.slot}@${place.spot.page + 1}:${place.spot.x.toInt()},${place.spot.y.toInt()}"
 }

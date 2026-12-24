@@ -5,8 +5,11 @@ import com.memo.files.RenditionConverter
 import com.memo.files.RenditionInput
 import com.memo.files.RenditionOutcome
 import com.memo.files.TextExtractor
+import com.memo.memo.RecordPdfPart
 import com.memo.memo.internal.rendition.Block
+import com.memo.memo.internal.rendition.DocumentText
 import com.memo.memo.internal.rendition.PageDocument
+import com.memo.memo.internal.rendition.PageFonts
 import com.memo.memo.internal.rendition.PdfBoxPageRenderer
 import com.memo.memo.internal.rendition.PdfaMetadata
 import com.memo.memo.internal.rendition.RecordMetadata
@@ -14,6 +17,7 @@ import com.memo.templating.internal.PoiDocxCopies
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
+import org.apache.pdfbox.pdmodel.PDPageContentStream
 import org.springframework.context.annotation.Primary
 import org.springframework.stereotype.Component
 import java.io.ByteArrayOutputStream
@@ -141,8 +145,33 @@ class FakeRenditionServices :
         ): ByteArray {
             val text = PoiDocxCopies().text(docx.inputStream())
             val blocks = text.lines().filter { it.isNotBlank() }.map { Block.Paragraph(it) }
-            return ByteArrayOutputStream().also { PdfBoxPageRenderer().render(PageDocument(name, "Converted", blocks), it) }.toByteArray()
+            val pdf =
+                ByteArrayOutputStream()
+                    .also {
+                        PdfBoxPageRenderer().render(
+                            PageDocument(name, "Converted", blocks),
+                            it,
+                        )
+                    }.toByteArray()
+            return if (RecordPdfPart.MARK_START in text) marked(pdf) else pdf
         }
+
+        /** [pdf] with each signature mark in a template's 2-point letters as well: the text above is all one size. */
+        private fun marked(pdf: ByteArray): ByteArray =
+            Loader.loadPDF(pdf).use { doc ->
+                val font = PageFonts(doc, regularOnly = true).regular
+                DocumentText.of(doc).lines.filter { RecordPdfPart.MARK_START in it.text }.forEach { line ->
+                    val page = doc.getPage(line.page)
+                    PDPageContentStream(doc, page, PDPageContentStream.AppendMode.APPEND, true, true).use { c ->
+                        c.beginText()
+                        c.setFont(font, 2f)
+                        c.newLineAtOffset(line.x, page.cropBox.height - line.top - 14f)
+                        c.showText(line.text)
+                        c.endText()
+                    }
+                }
+                ByteArrayOutputStream().also { doc.save(it) }.toByteArray()
+            }
 
         /** "Converted <name>" on one page, with the PDF/A metadata, so the record's text check and veraPDF see a real part. */
         fun pdfa(name: String): ByteArray {

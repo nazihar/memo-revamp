@@ -150,7 +150,11 @@ object MinutesTemplateData {
                 if (xmlSafe(cp)) appendCodePoint(cp)
                 i += Character.charCount(cp)
             }
-        }.replace("\r\n", "\n").replace('\r', '\n').replace(RecordPdfPart.MARK_START, "[[")
+        }.replace("\r\n", "\n").replace('\r', '\n').let(::unmarked)
+
+    /** Until none is left: taking one out can put another together. */
+    private tailrec fun unmarked(text: String): String =
+        if (RecordPdfPart.MARK_START in text) unmarked(text.replace(RecordPdfPart.MARK_START, "[[")) else text
 
     /**
      * The meeting's own actions, those agreed on no item (E06 T7): an item's actions are printed only inside its block, so a

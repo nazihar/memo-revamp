@@ -16,6 +16,11 @@ class AutographStore(
     private val tenantDsl: TenantDsl,
     private val ids: IdGenerator,
 ) {
+    /** One save of [user]'s at a time, to the end of the transaction: the second then replaces the first. */
+    fun lock(user: UUID) {
+        tenantDsl.current().fetch("select pg_advisory_xact_lock(hashtextextended(?, 0))", "autograph:${tenantDsl.tenant()}:$user")
+    }
+
     fun current(user: UUID): Autograph? =
         tenantDsl
             .current()

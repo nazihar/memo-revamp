@@ -73,7 +73,14 @@ class MinutesRecordMaker(
     /** The chair's signature on its line at the end, on every version and copy; none on minutes approved before signatures. */
     private fun signatures(c: RecordContext): Map<String, RecordSignature> {
         val signed = c.confirmation.signed ?: return emptyMap()
-        val signature = RecordSignature(autographs.png(signed), signed.name, signed.position, signed.actingFor, c.confirmation.at)
+        val signature =
+            RecordSignature(
+                autographs.png(signed, c.confirmation.actorId),
+                signed.name,
+                signed.position,
+                signed.actingFor,
+                c.confirmation.at,
+            )
         return mapOf(MinutesTemplateData.CHAIR_PLACE to signature)
     }
 

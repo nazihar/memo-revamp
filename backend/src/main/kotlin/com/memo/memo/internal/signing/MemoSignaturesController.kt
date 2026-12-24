@@ -158,11 +158,11 @@ class MemoSignaturesController(
         @PathVariable approvalId: UUID,
     ): ResponseEntity<ByteArray> {
         // Only what the document shows: an approval of an earlier version has no picture.
-        val signed =
+        val shown =
             read { signatures.of(memos.get(id)) }
                 .firstOrNull { it.state == MemoSignatureState.SIGNED && it.approval?.id == approvalId }
-                ?.signed
-        return SignaturePictures.response(signed?.let(autographs::png))
+        val signer = shown?.approval?.actorId
+        return SignaturePictures.response(shown?.signed?.takeIf { signer != null }?.let { autographs.png(it, checkNotNull(signer)) })
     }
 
     @GetMapping("/signing-preview")

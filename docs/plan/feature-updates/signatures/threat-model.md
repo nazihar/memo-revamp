@@ -12,8 +12,8 @@ tenant isolation (RLS), upload scanning, encrypted files, hash-chained approvals
 | **The document is changed after signing** (T) | Nothing is written into the document. A signature shows only while the document's hash is the one approved; otherwise "Approved an earlier version" without a picture. | `MemoSignaturesIT` |
 | **A place is moved to mislead**, for example under other words (T) | Only the initiator, only before submitting or when returned. Locked while in review and after. Every change is audited with its coordinates. Approvers read the document before approving, with the places on it. The place is kept in the approval, under its hash, so moving it while a memo is returned never moves a signature already given. | `MemoSignaturesIT` |
 | **An approval carried into a new round shows the wrong signature** (S, T): a workflow may not ask again when nothing changed (`skip-unchanged`), or may go on at the step that returned the memo (`resume`). | A carried approval is traced to the action that gave it, so its own signer (a delegate, "Acting for …"), picture and place are shown. | `MemoSignaturesIT` |
-| **A typed mark (`[[sign:N]]`) in a document** (T) | It only gives a place to a signature the route already asks for, in a document its author writes anyway. It can't create one. In minutes, a typed copy of the mark is taken out, so only the template says where the chair signs. | `SigningSlotsTest`, `MinutesTemplateDataTest` |
-| **The stored picture is swapped** (T) | Its hash is recorded in the approval and compared at every drawing; if it differs, the name is printed and a warning logged. | `MemoSignaturesIT` |
+| **A typed mark (`[[sign:N]]`) in a document** (T) | It only gives a place to a signature the route already asks for, in a document its author writes anyway. Only a mark in the 2-point letters a template writes counts, so typing one gives no place. In minutes, typed copies are taken out as well. | `SignatureArtTest`, `MinutesTemplateDataTest` |
+| **The stored picture is swapped** (T) | Its hash is recorded in the approval and compared at every drawing; if it differs, or is not the approver's own, the name is printed and a warning logged. "Verify approval records" reports it. | `MemoSignaturesIT` |
 | **"I never signed that"** (R) | The recorded approval is the proof: who, when, which document hash, what was printed. `autograph.added`, `changed`, `removed` and `used` are audited. What the person was shown is what is placed: another signature since, or one where they saw none, is refused. | `MemoSignaturesIT`, audit assertions |
 | **Collecting signature pictures** (I) | The files endpoints never serve them. The owner sees their own; others only those on a document they may read now, by approval, never by person. No list exists. Pictures are never cached and never in logs or audit. A copy from a PDF remains possible, as on paper. | `AutographIT`, matrix, cross-tenant probes |
 | **A photo leaks more than the signature** (I) | The browser sends only the ink, cropped, without metadata. The server refuses any PNG with other chunks (text, EXIF, profile, animation) or trailing bytes. | `AutographIT`, `ink.test` |
@@ -25,9 +25,17 @@ tenant isolation (RLS), upload scanning, encrypted files, hash-chained approvals
 approval pages, and where digital signing is on (ADR-0077) the PDF's own signature. An operator with the database and the
 encryption keys could read pictures, as with every file.
 
-## Review
-An independent security review of the whole change (24 December 2026) found nothing of high severity, no way across tenants, into
-a secret ballot or to another person's picture. It found two faults of medium severity, both only in workflows that carry
-approvals over: a place could be moved after an approval, and a delegate's carried approval showed the wrong signature. Both are
-fixed as the table says, with a test each. Three smaller points were settled with them: a signature saved after the dialog
-opened, a typed mark in minutes, and "Acting for …" on the page of written answers.
+## Accepted
+- A carried approval keeps its signature when the document is the same, even if the memo's details or attachments changed: the
+  workflow's own rule for carrying an approval over compares the document.
+- The page of written answers prints when each member answered and who recorded a ballot, which the vote's page shows to officers
+  only. The owner's update 12 asks for it, as minutes of a decision in writing would say it.
+
+## Reviews (24 December 2026)
+1. **A review in the building thread**, with fresh eyes on the whole change: nothing high, two medium, both only in workflows that carry
+   approvals over. A place could be moved after an approval, and a delegate's carried approval showed the wrong signature.
+2. **A review by the viewer and marking group's builder**: nothing high, one medium, six low. A mark nested in another got past the
+   minutes' cleaning. Also: memory for reading long documents, the size of a list of places, places moved with the route
+   without an audit entry, a changed picture that no check reported, a picture's owner compared, and two saves at once.
+
+All are fixed, with tests. Neither found a way across organisations, into a secret ballot or to another person's signature.

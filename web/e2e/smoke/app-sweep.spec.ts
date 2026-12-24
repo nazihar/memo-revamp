@@ -120,7 +120,7 @@ const ENROLMENT = '/login/enrol-mfa'
  * it (`embedded`, the document server's editor) is checked as a frame, and what is inside it left out. Against dev the
  * editor's connection never lets the network go idle (E10 T5: both editor pages ran out of time in `networkidle`), so
  * such a page is checked once the frame's body is there (attached: at 400 % it is not visible), or once the page has
- * said why it has no editor.
+ * said why it has no editor, or shows its document's pages instead.
  */
 async function open(page: Page, route: PageRoute, visit: (address: string) => Promise<void>): Promise<string> {
   const address = await addressOf(route, apiOf(page))
@@ -131,7 +131,12 @@ async function open(page: Page, route: PageRoute, visit: (address: string) => Pr
   await page.goto(address)
   const frame = page.locator(route.embedded)
   const refused = page.locator('main').getByRole('alert')
-  await expect(frame.or(refused).first(), `${address}: the editor or the reason it is not there`).toBeAttached({
+  // A memo with signatures is read as its PDF's pages, no editor (ADR-0084).
+  const pages = page.locator('main .doc-viewer-text')
+  await expect(
+    frame.or(refused).or(pages).first(),
+    `${address}: the editor or the reason it is not there`,
+  ).toBeAttached({
     timeout: 30_000,
   })
   if (await frame.count()) {

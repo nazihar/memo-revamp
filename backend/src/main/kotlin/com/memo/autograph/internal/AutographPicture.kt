@@ -121,6 +121,7 @@ class AutographListener(
         check((ActorContext.current().actor as? Actor.User)?.userId == user) { "a signature is added by its owner" }
         val picture = checkNotNull(files.version(event.versionId))
         val now = clock.instant().truncatedTo(ChronoUnit.MICROS)
+        store.lock(user)
         val before = store.retire(user, now)
         val saved = store.insert(user, picture.id, picture.sha256.lowercase(), now)
         audit.record(

@@ -243,6 +243,7 @@ class MinutesTemplateDataTest {
         assertThat(
             MinutesTemplateData.clean("see [[sign:chair]] here"),
         ).describedAs("the chair's mark, typed").isEqualTo("see [[chair]] here")
+        assertThat(MinutesTemplateData.clean("[[[[sign:sign:chair]]")).describedAs("one mark inside another").doesNotContain("[[sign:")
     }
 
     @Test

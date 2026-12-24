@@ -33,7 +33,11 @@ where it differs from the boards). No pull request: it goes in with the viewer a
 - `ar.json`, `openapi.json` and the generated client: as usual, keep the keys of both and generate again.
 
 ## Security
-The threat model is in `../threat-model.md`, with the independent review's findings and how each was settled.
+The threat model is in `../threat-model.md`, with both reviews' findings and how each was settled.
 
 ## Tests
-RESULTS
+- Server: 4,345 tests of the memo, workflow, minutes, voting, templating, authorization, demo and contract packages pass; so do
+  detekt and ktlint.
+- Web: all 1,851 unit tests, type check and lint.
+- Browser, with the real document server: the whole suite, 483 passed, 145 skipped themselves, 6 failed on one check that expected
+  the editor where a memo with signatures shows its pages; the check is corrected.

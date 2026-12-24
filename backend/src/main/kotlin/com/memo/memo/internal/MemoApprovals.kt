@@ -1,6 +1,7 @@
 package com.memo.memo.internal
 
 import com.memo.audit.AuditLog
+import com.memo.autograph.Autographs
 import com.memo.autograph.SignedAs
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
@@ -110,7 +111,7 @@ const val PLACE = "place"
 /** What a check found wrong with one approval. */
 data class CheckProblem(
     val approvalId: UUID,
-    /** `RECORD_CHANGED`, `CHAIN_BROKEN`, `DOCUMENT_CHANGED`, `DOCUMENT_MISSING` or `ATTACHMENT_CHANGED`. */
+    /** `RECORD_CHANGED`, `CHAIN_BROKEN`, `DOCUMENT_CHANGED`, `DOCUMENT_MISSING`, `ATTACHMENT_CHANGED` or `SIGNATURE_CHANGED`. */
     val code: String,
     val detail: String,
 )
@@ -130,6 +131,7 @@ class MemoApprovals(
     private val directory: OrgDirectory,
     private val types: MemoTypes,
     private val signatures: MemoSignatures,
+    private val autographs: Autographs,
     private val authentication: AuthenticationContext,
     private val ids: IdGenerator,
     private val json: JsonMapper,
@@ -246,6 +248,9 @@ class MemoApprovals(
             if (stored == null || stored.sha256 != a["sha256"]?.asString()) {
                 found += CheckProblem(row.id, "ATTACHMENT_CHANGED", "An attachment does not match its recorded hash.")
             }
+        }
+        if (SignedAs.of(row.content[SIGNED])?.let { autographs.kept(it, row.actorId) } == false) {
+            found += CheckProblem(row.id, "SIGNATURE_CHANGED", "The signature's picture is missing or changed: the name is shown instead.")
         }
         return found
     }

@@ -113,7 +113,7 @@ class ExtractMaker(
     /** The secretary's signature as certified; none on an extract issued before signatures (ADR-0084). */
     private fun signature(row: ExtractRow): RecordSignature? =
         SignedAs.of(row.certification[ExtractPages.SIGNED])?.let {
-            RecordSignature(autographs.png(it), it.name, it.position, it.actingFor, row.issuedAt)
+            RecordSignature(autographs.png(it, row.issuedBy), it.name, it.position, it.actingFor, row.issuedAt)
         }
 
     private fun store(

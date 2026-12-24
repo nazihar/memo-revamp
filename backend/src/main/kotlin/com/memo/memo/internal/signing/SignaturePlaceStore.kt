@@ -26,6 +26,9 @@ data class SignaturePlace(
         versionId: UUID,
         text: DocumentText,
     ): Spot? = if (versionId == this.versionId) spot else anchor?.let { text.locate(it, spot.page) }
+
+    /** For the audit log: which signature and where, never the document's words. */
+    fun token(): String = "$slot@${spot.page + 1}:${spot.x.toInt()},${spot.y.toInt()}"
 }
 
 /**
@@ -122,23 +125,24 @@ class SignaturePlaceStore(
 
     /**
      * The route of [memoId] changed from [before] to [after]: a place stays with its step. A step that moved takes its place
-     * along; a step whose approver was replaced keeps it for the new one; a step taken out loses it.
+     * along; a step whose approver was replaced keeps it for the new one; a step taken out loses it. The places before and
+     * after, for the audit log; null when none changed.
      */
     fun routeChanged(
         memoId: UUID,
         before: List<RouteEntry>,
         after: List<RouteEntry>,
-    ) {
+    ): Pair<List<SignaturePlace>, List<SignaturePlace>>? {
         val places = of(memoId)
-        if (places.none { SigningSlots.routeIndex(it.slot) != null }) return
         val moved = SigningSlots.moved(before, after)
-        replace(
-            memoId,
+        val kept =
             places.mapNotNull { p ->
                 val index = SigningSlots.routeIndex(p.slot)
                 if (index == null) p else moved[index]?.let { p.copy(slot = SigningSlots.withRouteIndex(p.slot, it)) }
-            },
-        )
+            }
+        if (kept == places) return null
+        replace(memoId, kept)
+        return places to kept
     }
 
     private fun MemoSignaturePlaceRecord.place(): SignaturePlace {

@@ -20,13 +20,16 @@ data class PageSize(
     val height: Float,
 )
 
-/** One line of text as it is drawn: where it starts, the top of its letters, and where each character starts. */
+/**
+ * One line of text as it is drawn: where it starts, the top of its letters, and where a template left a place's mark in it
+ * (the character it starts at, and its left edge).
+ */
 data class TextLine(
     val page: Int,
     val text: String,
     val x: Float,
     val top: Float,
-    val starts: List<Float>,
+    val marks: Map<Int, Float> = emptyMap(),
 )
 
 /** A place tied to a line of text (ADR-0084): which line, which of those that read the same, and how far from its start. */
@@ -47,12 +50,13 @@ class DocumentText(
     val pages: List<PageSize>,
     val lines: List<TextLine>,
 ) {
-    /** Where the mark [name] was left; the first, should an author have copied it. */
+    /** Where a template left the mark [name]: only in the tiny letters it writes, so typing one in the document gives no place. */
     fun mark(name: String): Spot? {
         val token = RecordPdfPart.mark(name)
         return lines.firstNotNullOfOrNull { line ->
-            val at = line.text.indexOf(token)
-            if (at < 0) null else Spot(line.page, line.starts.getOrElse(at) { line.x }, line.top)
+            line.marks.entries
+                .firstOrNull { line.text.startsWith(token, it.key) }
+                ?.let { Spot(line.page, it.value, line.top) }
         }
     }
 
@@ -121,13 +125,18 @@ class DocumentText(
         }
 
         private const val HALF_TURN = 180
+
+        /** The largest letters of a mark, in points: a template writes them in 2. */
+        private const val TINY = 3f
     }
 
     /** Collects the stripper's lines with their positions instead of its text. */
     private class Lines : PDFTextStripper() {
         val lines = mutableListOf<TextLine>()
         private val text = StringBuilder()
-        private val starts = mutableListOf<Float>()
+
+        /** Where each tiny character starts. */
+        private val tiny = mutableMapOf<Int, Float>()
         private var x = 0f
         private var top = 0f
 
@@ -145,17 +154,14 @@ class DocumentText(
                 top = positions.minOf { it.yDirAdj - it.heightDir }
             }
             positions.forEach { position ->
-                position.unicode.orEmpty().forEach {
-                    text.append(it)
-                    starts += position.xDirAdj
-                }
+                if (position.fontSizeInPt <= TINY) tiny[text.length] = position.xDirAdj
+                text.append(position.unicode.orEmpty())
             }
         }
 
         override fun writeWordSeparator() {
             if (text.isEmpty()) return
             text.append(' ')
-            starts += starts.last()
         }
 
         override fun writeLineSeparator() = flush()
@@ -163,9 +169,10 @@ class DocumentText(
         override fun writePageEnd() = flush()
 
         private fun flush() {
-            if (text.isNotBlank()) lines += TextLine(currentPageNo - 1, text.toString().trimEnd(), x, top, starts.toList())
+            val marks = tiny.filterKeys { text.startsWith(RecordPdfPart.MARK_START, it) }
+            if (text.isNotBlank()) lines += TextLine(currentPageNo - 1, text.toString().trimEnd(), x, top, marks)
             text.setLength(0)
-            starts.clear()
+            tiny.clear()
         }
     }
 }

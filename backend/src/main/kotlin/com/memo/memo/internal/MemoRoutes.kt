@@ -57,7 +57,15 @@ class MemoRoutes(
         if (before == entries) return memo
         val now = OffsetDateTime.now(clock).withOffsetSameInstant(ZoneOffset.UTC)
         if (!routes.replace(id, expectedVersion, entries, now)) throw ConcurrentModificationException("memo $id", expectedVersion)
-        places.routeChanged(id, before, entries)
+        places.routeChanged(id, before, entries)?.let { (from, to) ->
+            audit.record(
+                "memo.signature_places.updated",
+                Memos.OBJECT_TYPE,
+                id.toString(),
+                before = mapOf("places" to from.map { it.token() }),
+                after = mapOf("places" to to.map { it.token() }),
+            )
+        }
         audit.record(
             "memo.route.updated",
             Memos.OBJECT_TYPE,

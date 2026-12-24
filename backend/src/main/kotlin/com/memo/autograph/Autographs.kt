@@ -8,6 +8,7 @@ import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
 import com.memo.common.web.refuseIf
 import com.memo.files.FileContents
+import com.memo.files.FileVersionInfo
 import com.memo.files.Files
 import com.memo.identity.UserSummaries
 import com.memo.org.OrgDirectory
@@ -157,12 +158,15 @@ class Autographs(
     }
 
     /**
-     * The picture a recorded approval printed (PNG), or null when it printed the name, or when the stored picture is gone or
+     * The picture the recorded approval of [signer] printed (PNG), or null when it printed the name, or when the stored picture is gone or
      * no longer has the recorded hash (then the name is printed, never another picture). Outside a transaction.
      */
-    fun png(signed: SignedAs): ByteArray? {
+    fun png(
+        signed: SignedAs,
+        signer: UUID,
+    ): ByteArray? {
         val id = signed.autographId ?: return null
-        val version = transactions.readInTenant(TenantContext.current()) { store.find(id)?.fileVersionId?.let(files::version) }
+        val version = transactions.readInTenant(TenantContext.current()) { version(id, signer) }
         val picture = version?.let { v -> ByteArrayOutputStream().also { contents.write(v, it) }.toByteArray() }
         val sound = picture != null && HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(picture)) == signed.sha256
         if (picture != null && !sound) {
@@ -170,6 +174,18 @@ class Autographs(
         }
         return picture.takeIf { sound }
     }
+
+    /** Whether the picture [signer]'s recorded approval printed is still the one stored. Inside a tenant transaction. */
+    fun kept(
+        signed: SignedAs,
+        signer: UUID,
+    ): Boolean = signed.autographId == null || version(signed.autographId, signer)?.sha256.equals(signed.sha256, ignoreCase = true)
+
+    /** The stored picture [id], only while it is [signer]'s own. */
+    private fun version(
+        id: UUID,
+        signer: UUID,
+    ): FileVersionInfo? = store.find(id)?.takeIf { it.userId == signer }?.let { files.version(it.fileVersionId) }
 
     private fun person(): UUID =
         checkNotNull((ActorContext.current().actor as? Actor.User)?.userId) { "only a signed-in person has a signature" }

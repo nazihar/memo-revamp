@@ -6,6 +6,10 @@ import com.memo.testsupport.FakeRenditionServices
 import com.memo.testsupport.SignaturePngs
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.pdmodel.PDDocument
+import org.apache.pdfbox.pdmodel.PDPage
+import org.apache.pdfbox.pdmodel.PDPageContentStream
+import org.apache.pdfbox.pdmodel.font.PDType1Font
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts
 import org.apache.pdfbox.text.PDFTextStripper
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.within
@@ -35,6 +39,22 @@ class SignatureArtTest {
 
     private fun text(vararg lines: String): DocumentText = Loader.loadPDF(pdf(*lines)).use(DocumentText::of)
 
+    /** A page with marks as a template leaves them, 2 points high, at a height from the bottom. */
+    private fun marks(vararg at: Pair<Float, String>): DocumentText =
+        PDDocument().use { doc ->
+            val page = PDPage().also(doc::addPage)
+            PDPageContentStream(doc, page).use { c ->
+                at.forEach { (y, name) ->
+                    c.beginText()
+                    c.setFont(PDType1Font(Standard14Fonts.FontName.HELVETICA), 2f)
+                    c.newLineAtOffset(60f, y)
+                    c.showText(RecordPdfPart.mark(name))
+                    c.endText()
+                }
+            }
+            DocumentText.of(doc)
+        }
+
     private fun signature(
         name: String = "Farida Rahman",
         picture: ByteArray? = SignaturePngs.drawn(),
@@ -63,12 +83,14 @@ class SignatureArtTest {
 
     @Test
     fun `a template's mark is found where it is, by its whole name`() {
-        val marked = text("Approved by", RecordPdfPart.mark("12"), RecordPdfPart.mark("1"), "End")
+        val marked = marks(700f to "12", 600f to "1")
         val one = checkNotNull(marked.mark("1"))
         val twelve = checkNotNull(marked.mark("12"))
         assertThat(one.y).isGreaterThan(twelve.y)
         assertThat(marked.mark("2")).isNull()
         assertThat(marked.mark("chair")).isNull()
+        assertThat(one.x).isCloseTo(60f, within(0.5f))
+        assertThat(text("Typed", RecordPdfPart.mark("chair")).mark("chair")).describedAs("typed in the document's own letters").isNull()
     }
 
     @Test

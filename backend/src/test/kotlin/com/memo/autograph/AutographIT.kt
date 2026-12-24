@@ -21,6 +21,8 @@ import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import java.sql.SQLException
 import java.util.UUID
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /**
  * A saved signature (ADR-0084; the owner's update 11): each person adds, changes, sees and removes their own; nobody else
@@ -129,6 +131,7 @@ class AutographIT : MemoIntegrationTest() {
     @Test
     fun `a saved signature never changes in the database, and is unknown to another tenant`() {
         val alice = person()
+        val bob = person()
         val saved = saveSignature(alice)
         val changed =
             runCatching {
@@ -140,8 +143,27 @@ class AutographIT : MemoIntegrationTest() {
 
         val other = registry.aTestTenant(transactions, settings, "memo", mfaRequired = false)
         val signed = asUser(alice.account) { autographs.preview() }
-        assertThat(TenantContext.call(tenant.id) { autographs.png(signed) }).isNotNull()
-        assertThat(TenantContext.call(other.id) { autographs.png(signed) }).isNull()
+        assertThat(TenantContext.call(tenant.id) { autographs.png(signed, alice.id) }).isNotNull()
+        assertThat(TenantContext.call(other.id) { autographs.png(signed, alice.id) }).isNull()
+        assertThat(TenantContext.call(tenant.id) { autographs.png(signed, bob.id) }).describedAs("never as another's").isNull()
+    }
+
+    @Test
+    fun `two saves at once leave one signature, and neither fails`() {
+        val alice = person()
+        val pool = Executors.newFixedThreadPool(2)
+        try {
+            val both = (1..2).map { pool.submit<UUID> { saveSignature(alice, SignaturePngs.drawn(200 + it, 90)) } }
+            both.forEach { assertThat(it.get(1, TimeUnit.MINUTES)).isNotNull() }
+        } finally {
+            pool.shutdown()
+        }
+        val current = "select count(*) from autograph where user_id = '${alice.id}' and retired_at is null"
+        val count =
+            AppRoleJdbc.inTransaction(tenant.id) { c ->
+                c.createStatement().use { s -> s.executeQuery(current).use { it.apply { next() }.getInt(1) } }
+            }
+        assertThat(count).isEqualTo(1)
     }
 
     @Test
@@ -149,7 +171,7 @@ class AutographIT : MemoIntegrationTest() {
         val alice = person()
         saveSignature(alice)
         val signed = asUser(alice.account) { autographs.preview() }
-        assertThat(TenantContext.call(tenant.id) { autographs.png(signed.copy(sha256 = "0".repeat(64))) }).isNull()
+        assertThat(TenantContext.call(tenant.id) { autographs.png(signed.copy(sha256 = "0".repeat(64)), alice.id) }).isNull()
     }
 
     private fun autographFile(user: UUID): Pair<UUID, UUID> {

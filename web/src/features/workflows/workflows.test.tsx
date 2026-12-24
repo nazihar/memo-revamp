@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type {
+  ClassificationLevel,
   DefinitionResponse,
   DefinitionSummary,
   DirectorySearchResult,
@@ -15,6 +16,7 @@ import { partForPath, partsForPath } from '@/i18n/catalogue-parts'
 import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { installReactFlowStubs } from '@/test/react-flow'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { versionShown } from '@/test/version'
 import { typeInPicker } from '@/test/picker'
 
 const MANAGE = 'workflow.definitions.manage'
@@ -104,7 +106,7 @@ describe('workflow definitions', () => {
     expect(within(row as HTMLElement).getByText('Version 1')).toBeInTheDocument()
     expect(within(row as HTMLElement).getByText('Version 2 · In review')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'New workflow' })).toBeInTheDocument()
-    expect(screen.getByText('3 workflows. Memos keep the version they started on.')).toBeInTheDocument()
+    expect(screen.getByText('Memos keep the version they started on.')).toBeInTheDocument()
     expect(screen.getByText('Built-in')).toBeInTheDocument()
     // No "Import a file" in the list (design D10): Import is in the builder's draft bar.
     expect(screen.queryByRole('button', { name: 'Import a file' })).toBeNull()
@@ -125,10 +127,11 @@ describe('workflow definitions', () => {
     expect(screen.queryByRole('link', { name: 'Legal opinion' })).toBeNull()
     await user.click(screen.getByRole('tab', { name: /^All \d+$/ }))
     await user.type(screen.getByRole('searchbox', { name: 'Search workflows' }), 'SIMPLE')
+    expect(await screen.findByText('1 result')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Simple approval' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Purchase approval' })).toBeNull()
     await user.type(screen.getByRole('searchbox', { name: 'Search workflows' }), 'x')
-    expect(screen.getByText('No workflow matches.')).toBeInTheDocument()
+    expect(await screen.findByText('No workflow matches.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(screen.getByRole('link', { name: 'Purchase approval' })).toBeInTheDocument()
 
@@ -151,12 +154,12 @@ describe('workflow definitions', () => {
     renderRoute('/admin/workflows/purchase')
 
     // The shell's bar for a version in review (redesign E07 T7): Send back and Approve and publish, no Save.
-    const bar = await screen.findByText('Check the changes, then publish it or send it back.')
+    const bar = await screen.findByText(/Check the changes, then publish it or send it back\.$/)
     expect(screen.getByRole('button', { name: 'Approve and publish' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
     expect(bar).toBeInTheDocument()
-    expect(screen.getByRole('combobox', { name: 'Version' })).toHaveTextContent('Version 2 · In review')
-    expect(screen.getByText('In review: nothing can change until it is published or sent back.')).toBeInTheDocument()
+    expect(await versionShown()).toBe('Version 2 · In review')
+    expect(screen.getByText(/^In review: nothing can change until it is published or sent back\./)).toBeInTheDocument()
     // A reviewer opens a version in review on its changes against the published one (E06 T7); this fixture has none.
     expect(screen.getByRole('tab', { name: 'Changes' })).toHaveAttribute('aria-selected', 'true')
     expect(await screen.findByText('Nothing changed between these versions.')).toBeInTheDocument()
@@ -306,6 +309,13 @@ describe('workflow definitions', () => {
           units: [],
         }),
       ),
+      http.get(`${API_ORIGIN}/api/v1/authz/classification-levels`, () =>
+        HttpResponse.json<ClassificationLevel[]>([
+          { id: 'l0', rank: 0, name: 'Internal', version: 0 },
+          { id: 'l1', rank: 1, name: 'Confidential', version: 0 },
+          { id: 'l2', rank: 2, name: 'Secret', version: 0 },
+        ]),
+      ),
       http.post(`${API_ORIGIN}/api/v1/admin/workflow-definitions/purchase/versions/2/simulate`, async ({ request }) => {
         requests.push(await request.json())
         return HttpResponse.json<SimulationResponse>({
@@ -342,7 +352,8 @@ describe('workflow definitions', () => {
     expect(await within(panel).findByText('Required.')).toBeInTheDocument()
     await typeInPicker(user, within(panel).getByRole('combobox', { name: /Started by/ }), 'Am')
     await user.click(await screen.findByRole('option', { name: /Amina Initiator/ }))
-    await user.type(within(panel).getByLabelText('Classification rank'), '2')
+    await user.click(within(panel).getByRole('combobox', { name: 'Classification' }))
+    await user.click(await screen.findByRole('option', { name: 'Secret' }))
     await user.click(within(panel).getByRole('button', { name: 'Simulate' }))
 
     expect(
@@ -350,7 +361,7 @@ describe('workflow definitions', () => {
     ).toBeInTheDocument()
     expect(requests[0]).toMatchObject({ initiatorId: 'u1', attributes: { classificationRank: 2 }, route: [] })
     const path = within(panel).getByRole('list', { name: 'Steps it would reach, in order' })
-    expect(within(path).getByText('Condition 1 held: item.classificationRank >= 2')).toBeInTheDocument()
+    expect(within(path).getByText('Condition 1 was true: Classification is at least Secret')).toBeInTheDocument()
     expect(within(path).getByText('Not cleared for this classification.')).toBeInTheDocument()
     expect(within(path).getByText('Due in 2 working days')).toBeInTheDocument()
 

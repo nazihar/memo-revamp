@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from './auth'
 import { expect } from './fixtures'
+import { versionState } from './version'
 
 /**
  * Chooses the memo type on `/memos/new` (Phase 3 E01 T7): a few types are radio choices, many a list labelled
@@ -24,13 +25,13 @@ export async function chooseMemoType(page: Page, name: string) {
   }
 }
 
-/** The memo type editor's version picker (redesign E07 T5): its text is "Version 1 · Draft". */
+/** The memo type editor's version picker (redesign E07 T5): its text is "Version 1". */
 export function memoTypeVersion(page: Page) {
   return page.getByRole('combobox', { name: 'Version', exact: true })
 }
 
 /**
- * Publishes the memo type version open on [reviewer]'s page (redesign E07 T5): Approve and publish in the version bar,
+ * Publishes the memo type version open on [reviewer]'s page (redesign E07 T5): Approve and publish in the header,
  * then in its dialog, through a step-up if one is asked for.
  */
 export async function publishMemoType(reviewer: Page, version = 1) {
@@ -39,11 +40,7 @@ export async function publishMemoType(reviewer: Page, version = 1) {
     .getByRole('dialog', { name: `Publish version ${String(version)}?` })
     .getByRole('button', { name: 'Approve and publish' })
     .click()
-  const published = `Version ${String(version)} · Published`
-  await confirmIfAsked(
-    reviewer,
-    demoSecret('MEMO_DEMO_TOTP_SECRET'),
-    memoTypeVersion(reviewer).filter({ hasText: published }),
-  )
-  await expect(memoTypeVersion(reviewer)).toContainText(published)
+  const published = versionState(reviewer, version).filter({ hasText: 'Published' })
+  await confirmIfAsked(reviewer, demoSecret('MEMO_DEMO_TOTP_SECRET'), published)
+  await expect(published).toBeVisible()
 }

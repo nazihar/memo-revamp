@@ -1,5 +1,6 @@
 import { defineMessages, type IntlShape } from 'react-intl'
 import { isProblem, PROBLEM, problemType } from '@/api/http'
+import type { Role } from '@/api/generated/types.gen'
 import type { Refusal } from '@/components/ui/form'
 
 /** Strings of the access screens: user detail, roles, classification (design E04 §13). */
@@ -50,7 +51,32 @@ export const am = defineMessages({
   },
   allRolesCaption: { id: 'access.allRoles.caption', defaultMessage: 'Roles of the organisation' },
   newRole: { id: 'access.newRole', defaultMessage: 'New role' },
-  editRole: { id: 'access.editRole', defaultMessage: 'Edit role' },
+  roleNotFound: { id: 'access.role.notFound', defaultMessage: 'This role does not exist.' },
+  goToRoles: { id: 'access.role.goToRoles', defaultMessage: 'Go to Roles' },
+  roleAbout: { id: 'access.role.about', defaultMessage: 'About the role' },
+  editUser: { id: 'access.user.editTitle', defaultMessage: 'Edit name and email' },
+  editUserLead: {
+    id: 'access.user.edit.lead',
+    defaultMessage:
+      'For a misspelt name or a changed address. Memos already approved keep the name they were approved with.',
+  },
+  fullName: { id: 'access.user.fullName', defaultMessage: 'Full name' },
+  workEmail: { id: 'access.user.workEmail', defaultMessage: 'Work email' },
+  emailActive: {
+    id: 'access.user.email.active',
+    defaultMessage:
+      'A new address must be confirmed through a link we send to it. Until then they sign in with the one they have.',
+  },
+  emailInvited: {
+    id: 'access.user.email.invited',
+    defaultMessage: 'With a new address they get a new invitation there, and the earlier link stops working.',
+  },
+  withdrawEmail: { id: 'access.user.withdrawEmail', defaultMessage: 'Withdraw the new address' },
+  withdrawEmailTitle: { id: 'access.user.withdrawEmail.title', defaultMessage: 'Withdraw the new address?' },
+  withdrawEmailLead: {
+    id: 'access.user.withdrawEmail.lead',
+    defaultMessage: 'The link in the email stops working. The address they sign in with stays.',
+  },
   deleteRole: { id: 'access.deleteRole', defaultMessage: 'Remove' },
   deleteRoleTitle: { id: 'access.deleteRoleTitle', defaultMessage: 'Remove this role?' },
   deleteRoleLead: { id: 'access.deleteRoleLead', defaultMessage: 'Only roles nobody holds can be removed.' },
@@ -135,7 +161,6 @@ export const am = defineMessages({
   // Roles (board Roles).
   viewPermissions: { id: 'access.viewPermissions', defaultMessage: 'View permissions' },
   edit: { id: 'access.edit', defaultMessage: 'Edit' },
-  close: { id: 'access.close', defaultMessage: 'Close' },
   copyRole: { id: 'access.copyRole', defaultMessage: 'Copy to a new role' },
   rolesNote: {
     id: 'access.roles.note',
@@ -197,6 +222,10 @@ export const am = defineMessages({
 
 /** Strings with values, typed so every placeholder gets one. */
 export const amv = defineMessages<{
+  editNamed: { name: string }
+  emailWaiting: { email: string }
+  emailWaitingLead: { email: string }
+  emailSent: { email: string }
   lessSensitiveFor: { name: string }
   moreSensitiveFor: { name: string }
   revokeFor: { role: string }
@@ -207,6 +236,13 @@ export const amv = defineMessages<{
   grantsHeld: { count: number }
   holdersNote: { count: number }
 }>({
+  editNamed: { id: 'access.editNamed', defaultMessage: 'Edit {name}' },
+  emailWaiting: { id: 'access.user.emailWaiting', defaultMessage: 'Waiting for {email} to be confirmed' },
+  emailWaitingLead: {
+    id: 'access.user.emailWaiting.lead',
+    defaultMessage: 'We sent a link there. Until it is opened they sign in with {email}.',
+  },
+  emailSent: { id: 'access.user.emailSent', defaultMessage: 'Saved. We sent a link to {email} to confirm it.' },
   lessSensitiveFor: { id: 'access.level.lessFor', defaultMessage: 'Make {name} less sensitive' },
   moreSensitiveFor: { id: 'access.level.moreFor', defaultMessage: 'Make {name} more sensitive' },
   revokeFor: { id: 'access.revokeFor', defaultMessage: 'Revoke {role}' },
@@ -342,6 +378,11 @@ export const catalogue = defineMessages({
 
 export function catalogueLabel(intl: IntlShape, key: string, fallback?: string): string {
   return key in catalogue ? intl.formatMessage(catalogue[key as keyof typeof catalogue]) : (fallback ?? key)
+}
+
+/** A role's name: a built-in one in the reader's language, the organisation's own as it was given. */
+export function roleName(intl: IntlShape, role: Pick<Role, 'builtIn' | 'name'>): string {
+  return role.builtIn ? catalogueLabel(intl, role.builtIn, role.name) : role.name
 }
 
 const REASONS = [

@@ -5,6 +5,10 @@ import { defineMessages } from 'react-intl'
  * (the `memoAdmin` part). The version bar, the review dialogs and the changes table use the admin kit's words.
  */
 export const tm = defineMessages({
+  listNote: {
+    id: 'memoTypes.list.count',
+    defaultMessage: 'Every change is reviewed by a second administrator before it applies.',
+  },
   notFound: { id: 'memoTypes.notFound', defaultMessage: 'This memo type does not exist, or you may not see it.' },
   goToTypes: { id: 'memoTypes.goToTypes', defaultMessage: 'Go to Memo types' },
   title: { id: 'memoTypes.title', defaultMessage: 'Memo types' },
@@ -268,7 +272,6 @@ export const tm = defineMessages({
 export const tmv = defineMessages<{
   pending: { number: number; state: string }
   pendingBy: { number: number; name: string }
-  count: { count: number }
   switchOffTitle: { name: string }
   field: { label: string }
   editLead: { label: string }
@@ -286,11 +289,6 @@ export const tmv = defineMessages<{
 }>({
   pending: { id: 'memoTypes.pending', defaultMessage: 'Version {number}: {state}' },
   pendingBy: { id: 'memoTypes.pendingBy', defaultMessage: 'Version {number} in review, submitted by {name}' },
-  count: {
-    id: 'memoTypes.list.count',
-    defaultMessage:
-      '{count, plural, one {# memo type} other {# memo types}}. Every change is reviewed by a second administrator before it applies.',
-  },
   switchOffTitle: { id: 'memoTypes.switchOff.title', defaultMessage: 'Switch off {name}?' },
   field: { id: 'memoTypes.changes.field', defaultMessage: 'Field “{label}”' },
   editLead: {

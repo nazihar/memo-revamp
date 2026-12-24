@@ -83,11 +83,19 @@ data class MailLogEntry(
     val failedAt: Instant?,
 )
 
+data class MailLogSearch(
+    /** Part of the address the email went to. */
+    @field:Schema(maxLength = 320) val address: String? = null,
+    @field:Schema(allowableValues = ["PENDING", "SENT", "FAILED"]) val status: String? = null,
+    val cursor: String? = null,
+    val limit: Int = 50,
+)
+
 data class MailLogPage(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val entries: List<MailLogEntry>,
     val nextCursor: String?,
     /**
-     * How many entries the log holds with the status asked for, on the first page of a status only (redesign E07-c): the
+     * How many entries match, on the first page of a status or a search only (redesign E07-c): the
      * count of one status runs on the status index; the whole log is not counted.
      */
     val total: Int? = null,
@@ -231,20 +239,24 @@ internal class MailAdmin(
 internal class MailLog(
     private val tenantDsl: TenantDsl,
 ) {
-    /** A page of the log, of one [status] (PENDING, SENT or FAILED; every entry when null); a status's first page has its total. */
+    /**
+     * A page of the log, of one [status] (PENDING, SENT or FAILED; every entry when null) and to an address containing
+     * [address]; the first page of a narrowed log has its total.
+     */
     fun page(
         cursor: String?,
         limit: Int,
         status: String? = null,
+        address: String? = null,
     ): MailLogPage {
         val o = NOTIFICATION_MAIL_OUTBOX
         val after = cursor?.let { runCatching { UUID.fromString(it) }.getOrNull() ?: throw IllegalArgumentException("invalid cursor") }
-        val ofStatus = status?.let { o.STATUS.eq(it) } ?: DSL.noCondition()
+        val narrowed = listOfNotNull(status?.let { o.STATUS.eq(it) }, address?.let { o.TO_ADDRESS.containsIgnoreCase(it) })
         val rows =
             tenantDsl
                 .current()
                 .selectFrom(o)
-                .where(ofStatus, if (after == null) DSL.noCondition() else o.ID.lt(after))
+                .where(narrowed + listOfNotNull(after?.let { o.ID.lt(it) }))
                 .orderBy(o.ID.desc())
                 .limit(limit + 1)
                 .fetch()
@@ -265,12 +277,12 @@ internal class MailLog(
                 )
             }
         val total =
-            if (cursor == null && status != null) {
+            if (cursor == null && narrowed.isNotEmpty()) {
                 tenantDsl
                     .current()
                     .selectCount()
                     .from(o)
-                    .where(ofStatus)
+                    .where(narrowed)
                     .fetchOne(0, Int::class.java)
             } else {
                 null
@@ -342,8 +354,23 @@ internal class MailAdminController(
         return transactions.readInTenant(TenantContext.current()) { log.page(cursor, limit.coerceIn(1, MAX_PAGE), status) }
     }
 
+    /** The address searched for travels in the body, never in the request line (AGENTS.md §3.4). */
+    @PostMapping("/api/v1/admin/mail-log/query")
+    @RequiresPermission(Permission.NOTIFICATION_SETTINGS_MANAGE)
+    @Operation(operationId = "searchMailLog", summary = "The delivery log of emails to an address, newest first")
+    fun search(
+        @RequestBody body: MailLogSearch,
+    ): MailLogPage {
+        require(body.status == null || body.status in STATUSES) { "status is PENDING, SENT or FAILED" }
+        val address = body.address?.trim()?.ifEmpty { null }
+        require((address?.length ?: 0) <= MAX_ADDRESS) { "Search for at most $MAX_ADDRESS characters." }
+        val limit = body.limit.coerceIn(1, MAX_PAGE)
+        return transactions.readInTenant(TenantContext.current()) { log.page(body.cursor, limit, body.status, address) }
+    }
+
     private companion object {
         const val MAX_PAGE = 100
+        const val MAX_ADDRESS = 320
         val STATUSES = setOf("PENDING", "SENT", "FAILED")
     }
 }

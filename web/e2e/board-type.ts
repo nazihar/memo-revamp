@@ -6,6 +6,7 @@ import { confirmIfAsked, demoSecret, withLock } from './auth'
 import { expect } from './fixtures'
 import { MeetingApi } from './meetings'
 import { pageAs } from './roles'
+import { versionState } from './version'
 
 /**
  * The demo's Board committee type (Phase 5 E03 T6): only the Board of Directors uses it (`DemoForums`), and no other
@@ -95,9 +96,9 @@ export async function publishAsReviewer(
     .getByRole('dialog', { name: `Publish version ${String(number)}?` })
     .getByRole('button', { name: 'Approve and publish' })
     .click()
-  const published = reviewer.getByRole('combobox', { name: 'Version' }).filter({ hasText: /Published/ })
+  const published = versionState(reviewer, number).filter({ hasText: 'Published' })
   await confirmIfAsked(reviewer, demoSecret('MEMO_DEMO_TOTP_SECRET'), published)
-  await expect(published).toHaveText(`Version ${String(number)} · Published`)
+  await expect(published).toBeVisible()
   await reviewer.context().close()
 }
 

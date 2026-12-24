@@ -13,6 +13,7 @@ import type { ForumTypePresetResponse, ForumTypeResponse } from '@/api/generated
 import { isProblem } from '@/api/http'
 import { AdminList, RowMenu } from '@/components/admin/AdminList'
 import { matchesFilter } from '@/components/admin/admin-list-utils'
+import { adminKitValues as akv } from '@/components/admin/admin-kit-messages'
 import type { DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
@@ -23,7 +24,7 @@ import { Input } from '@/components/ui/input'
 import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
 import { useTerms } from '@/features/terms/terms'
 import { usePhone } from '@/lib/use-media-query'
-import { ft, fti, ftl, ftt, ftv, ftw, ftwv } from './messages'
+import { ft, fti, ftl, ftt, ftv, ftw } from './messages'
 import { SwitchOffDialog, SwitchRefusal } from './SwitchOffDialog'
 import { useSwitchOn } from './switching'
 
@@ -112,7 +113,7 @@ export function ForumTypesPage() {
       header: intl.formatMessage(ft.colPublished),
       cell: ({ row }) =>
         row.original.publishedVersion != null ? (
-          intl.formatMessage(ftv.versionShort, { number: row.original.publishedVersion })
+          intl.formatMessage(akv.versionNumber, { number: row.original.publishedVersion })
         ) : (
           <span className="text-muted-foreground">{intl.formatMessage(ft.notPublished)}</span>
         ),
@@ -200,7 +201,8 @@ export function ForumTypesPage() {
         getRowId={(row) => row.id}
         state={types.isPending ? 'loading' : types.isError ? 'error' : 'ready'}
         error={{ error: types.error, onRetry: () => void types.refetch() }}
-        note={all.length > 0 ? intl.formatMessage(ftwv.count, { ...terms, count: all.length }) : undefined}
+        results={rows.length}
+        note={intl.formatMessage(ftw.listNote)}
         tabs={{
           label: intl.formatMessage(ftl.show, terms),
           value: tab,

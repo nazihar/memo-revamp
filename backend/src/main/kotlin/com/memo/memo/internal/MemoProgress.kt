@@ -85,7 +85,7 @@ class MemoProgress(
             }
 
             instance != null -> {
-                lines(workflows.progress(instance))
+                lines(memo, workflows.progress(instance))
             }
 
             else -> {
@@ -102,15 +102,19 @@ class MemoProgress(
     ): List<StepProgressView> {
         val initiator = memo.initiatorId ?: return emptyList()
         val routed = if (type.routePolicy == RoutePolicy.FIXED) emptyList() else route
-        return lines(workflows.planned(MemoWorkflowSubject.TYPE, memo.id, initiator, type.definitionKey, routed))
+        return lines(memo, workflows.planned(MemoWorkflowSubject.TYPE, memo.id, initiator, type.definitionKey, routed))
     }
 
     /** The workflow's lines, as it gives them: a running or ended round's, or a draft's planned ones. */
-    private fun lines(steps: List<StepProgress>): List<StepProgressView> {
+    private fun lines(
+        memo: Memo,
+        steps: List<StepProgress>,
+    ): List<StepProgressView> {
         val entries = steps.mapNotNull { it.routeEntry }
         val titles = titles(entries)
         val names =
-            names(
+            users.namesOn(
+                memo,
                 steps.flatMap { it.who + listOfNotNull(it.actedBy, it.actingFor) } + entries.flatMap { it.people },
             )
         return steps.mapIndexed { index, step ->

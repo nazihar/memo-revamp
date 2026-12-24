@@ -1,4 +1,5 @@
 import type { Browser, Locator, Page } from '@playwright/test'
+import { auditWords, filterByAction } from '../audit'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { readyPanel } from '../books'
 import { bigPdf } from '../committee-pages'
@@ -556,11 +557,11 @@ test.describe('the board cycle (Phase 5 exit, E10 T1)', () => {
         expect(id, `step ${String(step)}: what ${action} names`).not.toBe('')
         // The viewer lists the step's entry…
         await auditor.goto('/admin/audit')
-        const filters = auditor.getByRole('search', { name: 'Filter the entries' })
-        await filters.getByRole('searchbox', { name: 'Search actions' }).fill(action)
+        const words = auditWords(action)
+        await filterByAction(auditor, words)
         await expect(
-          auditor.getByRole('row').filter({ hasText: action }).first(),
-          `step ${String(step)}: an audit entry ${action}`,
+          auditor.getByRole('row').filter({ hasText: words }).first(),
+          `step ${String(step)}: an audit entry “${words}”`,
         ).toBeVisible({ timeout: 30_000 })
         // …and one of them is this cycle's.
         const page = await api.get<{ items: object[] }>(

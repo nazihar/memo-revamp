@@ -6,7 +6,7 @@ import { operatorPage } from '../../platform'
 /**
  * The platform audit (redesign E08 T4, design §4.5): the operator's own sign-in is an entry by name, organisations'
  * entries link to their pages, the period is checked before the server is asked, and Clear filters goes back to the
- * last seven days (keeping the words, as every list's Clear filters).
+ * last seven days with every action.
  */
 test('the platform audit names who acted, links organisations and checks the period', async ({
   browser,
@@ -21,7 +21,7 @@ test('the platform audit names who acted, links organisations and checks the per
   await operator.goto('/platform/audit')
   await expect(operator.getByRole('heading', { level: 1, name: 'Platform audit' })).toBeVisible()
   const table = operator.getByRole('table', { name: 'Platform audit entries, newest first' })
-  await expect(table.getByRole('columnheader')).toHaveText(['Time', 'Who', 'Action', 'Object'])
+  await expect(table.getByRole('columnheader')).toHaveText(['Time', 'Who', 'Action', 'Object', 'Details'])
   // The sign-in just made is an operator's entry, named (not an id) and not in muted italics.
   const who = table.locator('[data-actor="PLATFORM_OPERATOR"]').first()
   await expect(who).toBeVisible()
@@ -30,7 +30,11 @@ test('the platform audit names who acted, links organisations and checks the per
   await assertNoA11yViolations(operator)
 
   // Organisations' entries link to their pages (the demo organisation's, or one made by another journey).
-  await operator.getByRole('searchbox', { name: 'Search actions' }).fill('tenant.')
+  const organisations = 'Organisation and its settings: everything'
+  await operator.getByRole('button', { name: 'Recorded action', exact: true }).click()
+  await operator.getByRole('searchbox', { name: 'Find a recorded action' }).fill(organisations)
+  await operator.getByRole('radio', { name: organisations, exact: true }).click()
+  await expect(operator.getByRole('button', { name: `Recorded action: ${organisations}` })).toBeVisible()
   // One Dates field in its filter button: a period longer than a year is refused at the field (owner feedback
   // 2026-12-19: one range field, in a filter button).
   await operator.getByRole('button', { name: /^Dates: / }).click()
@@ -41,7 +45,7 @@ test('the platform audit names who acted, links organisations and checks the per
   await operator.getByRole('button', { name: 'Clear filters' }).first().click()
   await expect(operator.getByText('At most one year at a time.')).toBeHidden()
   await expect(operator.getByRole('button', { name: 'Clear filters' })).toHaveCount(0)
-  await expect(operator.getByRole('searchbox', { name: 'Search actions' })).toHaveValue('tenant.')
+  await expect(operator.getByRole('button', { name: 'Recorded action', exact: true })).toBeVisible()
   const organisation = table.getByRole('link').first()
   if (await organisation.isVisible()) {
     const name = (await organisation.textContent()) ?? ''

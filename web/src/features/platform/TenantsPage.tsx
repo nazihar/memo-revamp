@@ -1,11 +1,10 @@
 import { Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
-import { useDeferredValue, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { listPlatformTenantsInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { ListPlatformTenantsData, PlatformTenant } from '@/api/generated/types.gen'
 import { AdminList, type AdminListTab } from '@/components/admin/AdminList'
-import { adminKitMessages as akm } from '@/components/admin/admin-kit-messages'
 import type { DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { useShowMore } from '@/components/page/use-show-more'
@@ -55,7 +54,7 @@ export function TenantsPage({ tab, onTab }: { tab: TenantTab; onTab: (tab: Tenan
   const intl = useIntl()
   const phone = usePhone()
   const [search, setSearch] = useState('')
-  const q = useDeferredValue(search.trim())
+  const q = search.trim()
   const tenants = useShowMore(
     (limit) => listPlatformTenantsInfiniteOptions({ query: { limit, ...TAB_QUERY[tab], ...(q ? { q } : {}) } }),
     (page) => ({ items: page.items, next: page.nextCursor }),
@@ -168,17 +167,9 @@ export function TenantsPage({ tab, onTab }: { tab: TenantTab; onTab: (tab: Tenan
         noMatch={{
           title: intl.formatMessage(tm.noMatch),
           description: intl.formatMessage(tm.noMatchLead),
-          action: (
-            <Button
-              variant="outline"
-              onClick={() => {
-                setSearch('')
-                onTab('all')
-              }}
-            >
-              {intl.formatMessage(akm.clearFilter)}
-            </Button>
-          ),
+          alsoClear: () => {
+            onTab('all')
+          },
         }}
         caption={intl.formatMessage(tm.caption)}
         columns={columns}

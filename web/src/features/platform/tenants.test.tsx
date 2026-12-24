@@ -131,9 +131,11 @@ describe('Organisations', () => {
 
   it('a search that finds nothing offers Clear filters, which clears the tab and the search', async () => {
     const user = userEvent.setup()
+    const asked: (string | null)[] = []
     signedIn(
       http.get(`${API_ORIGIN}/api/v1/platform/tenants`, ({ request }) => {
         const query = new URL(request.url).searchParams
+        asked.push(query.get('q'))
         return HttpResponse.json<PlatformTenantPage>({ items: query.get('q') || query.has('status') ? [] : [acme] })
       }),
     )
@@ -141,12 +143,16 @@ describe('Organisations', () => {
 
     const search = await screen.findByRole('searchbox', { name: 'Search organisations' })
     await user.type(search, 'zzz')
+    // The words arrive once they rest.
+    await waitFor(() => {
+      expect(asked).toContain('zzz')
+    })
     expect(await screen.findByText('No organisations match.')).toBeInTheDocument()
     expect(screen.getByText('Try another name or address, or clear the filters.')).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Clear filters' })).toHaveLength(1)
 
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
-    expect(search).toHaveValue('')
+    expect(screen.getByRole('searchbox', { name: 'Search organisations' })).toHaveValue('')
     await waitFor(() => {
       expect(router.state.location.search).toEqual({})
     })

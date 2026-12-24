@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import type { MailLogEntry, MailSettingsView, SecuritySettingsView } from '@/api/generated/types.gen'
+import type { MailLogEntry, MailLogSearch, MailSettingsView, SecuritySettingsView } from '@/api/generated/types.gen'
 import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { expectFocused } from '@/test/focus'
@@ -152,7 +152,7 @@ describe('email', () => {
     server.use(
       // The server's "none": 204, which the client hands over as an empty object.
       http.get(`${API_ORIGIN}/api/v1/admin/mail-settings`, () => new HttpResponse(null, { status: 204 })),
-      http.get(`${API_ORIGIN}/api/v1/admin/mail-log`, () => HttpResponse.json({ entries: [] })),
+      http.post(`${API_ORIGIN}/api/v1/admin/mail-log/query`, () => HttpResponse.json({ entries: [] })),
     )
     renderRoute('/admin/email')
     expect(
@@ -187,7 +187,7 @@ describe('email', () => {
     asAdmin('notification.settings.manage')
     server.use(
       http.get(`${API_ORIGIN}/api/v1/admin/mail-settings`, () => HttpResponse.json<MailSettingsView>(relay)),
-      http.get(`${API_ORIGIN}/api/v1/admin/mail-log`, () => HttpResponse.json({ entries: [] })),
+      http.post(`${API_ORIGIN}/api/v1/admin/mail-log/query`, () => HttpResponse.json({ entries: [] })),
       http.put(`${API_ORIGIN}/api/v1/admin/mail-settings`, async ({ request }) => {
         sent = { ifMatch: request.headers.get('If-Match'), body: await request.json() }
         return HttpResponse.json<MailSettingsView>({ ...relay, version: 4 })
@@ -228,7 +228,7 @@ describe('email', () => {
       http.get(`${API_ORIGIN}/api/v1/admin/mail-settings`, () =>
         removed ? new HttpResponse(null, { status: 204 }) : HttpResponse.json<MailSettingsView>(relay),
       ),
-      http.get(`${API_ORIGIN}/api/v1/admin/mail-log`, () => HttpResponse.json({ entries: [] })),
+      http.post(`${API_ORIGIN}/api/v1/admin/mail-log/query`, () => HttpResponse.json({ entries: [] })),
       http.delete(`${API_ORIGIN}/api/v1/admin/mail-settings`, () => {
         removed += 1
         return new HttpResponse(null, { status: 204 })
@@ -248,13 +248,15 @@ describe('email', () => {
   it('lists a failed email on the Failed tab with its count (E07-c)', async () => {
     const user = userEvent.setup()
     const asked: (string | null)[] = []
+    const searched: string[] = []
     asAdmin('notification.settings.manage')
     server.use(
       http.get(`${API_ORIGIN}/api/v1/admin/mail-settings`, () => new HttpResponse(null, { status: 204 })),
-      http.get(`${API_ORIGIN}/api/v1/admin/mail-log`, ({ request }) => {
-        const status = new URL(request.url).searchParams.get('status')
-        asked.push(status)
-        return status === 'FAILED'
+      http.post(`${API_ORIGIN}/api/v1/admin/mail-log/query`, async ({ request }) => {
+        const { status, address } = (await request.json()) as MailLogSearch
+        asked.push(status ?? null)
+        if (address) searched.push(address)
+        return status === 'FAILED' || address
           ? HttpResponse.json({ entries: [entry('l.begum', 'FAILED')], total: 1 })
           : HttpResponse.json({ entries: [entry('n.jahan', 'SENT'), entry('l.begum', 'FAILED')], total: 2 })
       }),
@@ -269,6 +271,14 @@ describe('email', () => {
     })
     expect(screen.getByText('l.begum@bank.example')).toBeInTheDocument()
     expect(asked).toContain('FAILED')
+
+    // An address is searched for in the body, never in the URL (item 17).
+    await user.click(screen.getByRole('tab', { name: 'All 2' }))
+    expect(await screen.findByText('n.jahan@bank.example')).toBeInTheDocument()
+    await user.type(screen.getByRole('searchbox', { name: 'Search emails' }), 'l.begum')
+    expect(await screen.findByText('1 result')).toBeInTheDocument()
+    expect(screen.queryByText('n.jahan@bank.example')).not.toBeInTheDocument()
+    expect(searched.at(-1)).toBe('l.begum')
     await expectNoA11yViolations(container)
   })
 
@@ -277,7 +287,7 @@ describe('email', () => {
     asAdmin('notification.settings.manage')
     server.use(
       http.get(`${API_ORIGIN}/api/v1/admin/mail-settings`, () => HttpResponse.json<MailSettingsView>(relay)),
-      http.get(`${API_ORIGIN}/api/v1/admin/mail-log`, () => HttpResponse.json({ entries: [] })),
+      http.post(`${API_ORIGIN}/api/v1/admin/mail-log/query`, () => HttpResponse.json({ entries: [] })),
       http.post(`${API_ORIGIN}/api/v1/admin/mail-settings/test`, () =>
         HttpResponse.json({ ok: false, relay: 'tenant', smtpCode: 535, errorClass: 'AuthenticationFailed' }),
       ),

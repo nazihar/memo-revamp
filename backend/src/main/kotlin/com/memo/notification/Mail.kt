@@ -20,6 +20,8 @@ import java.util.UUID
  * Transactional email templates (ADR-0030). Subject and body per language live in `notification/messages*.properties`;
  * subjects take no parameters and never carry sensitive content (AGENTS.md §3.4). Parameters each body uses:
  * - INVITATION: name, inviter, organisation, link
+ * - EMAIL_CHANGE_CONFIRM: name, organisation, link (to the new address, which it proves)
+ * - EMAIL_CHANGE_REQUESTED, EMAIL_CHANGED: name, organisation, email (the new address, masked; to the old address)
  * - PASSWORD_RESET: name, organisation, link
  * - PASSWORD_CHANGED, MFA_RESET: name, organisation
  * - SIGN_IN_ALERT: name, organisation, device, time
@@ -79,6 +81,9 @@ import java.util.UUID
  */
 enum class MailTemplate {
     INVITATION,
+    EMAIL_CHANGE_CONFIRM,
+    EMAIL_CHANGE_REQUESTED,
+    EMAIL_CHANGED,
     PASSWORD_RESET,
     PASSWORD_CHANGED,
     MFA_RESET,

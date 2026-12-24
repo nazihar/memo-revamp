@@ -32,10 +32,12 @@ test.describe('as the initiator', () => {
     // The editor runs in a same-origin frame; its canvas takes keystrokes once the document has loaded.
     const editor = page.frameLocator('iframe[name="frameEditor"]')
     await expect(editor.locator('#id_viewer, #editor_sdk').first()).toBeVisible({ timeout: 90_000 })
-    await editor.locator('#editor_sdk').click()
-    await page.keyboard.type(' edited in the browser')
-    // Typed text reaches the document server before closing.
-    await page.waitForTimeout(3_000)
+    // Typed until the page says changes are on their way, so nothing is closed before the editor has taken the keys.
+    await expect(async () => {
+      await editor.locator('#editor_sdk').click()
+      await page.keyboard.type(' edited in the browser')
+      await expect(page.getByText('Saving…')).toBeVisible({ timeout: 2_000 })
+    }).toPass({ timeout: 60_000 })
 
     await expect(page.getByText('All changes saved')).toBeVisible({ timeout: 30_000 })
     // Done closes the editor and waits for the save to land before going back.

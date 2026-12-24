@@ -39,7 +39,7 @@ describe('distribution lists (redesign E07 T6)', () => {
     ) as HTMLElement
     expect(within(row).getByText('2 positions, 2 people')).toBeInTheDocument()
     expect(within(row).getByText('+1 more')).toBeInTheDocument()
-    expect(screen.getByText(/^1 list\./)).toBeInTheDocument()
+    expect(screen.getByText(/^Switched-off lists are not offered/)).toBeInTheDocument()
     await expectNoA11yViolations(container)
 
     await user.click(within(row).getByRole('button', { name: 'Credit committee' }))

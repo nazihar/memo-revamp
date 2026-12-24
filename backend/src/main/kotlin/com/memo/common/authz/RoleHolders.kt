@@ -16,6 +16,9 @@ interface RoleHolders {
         unit: UUID?,
     ): Set<UUID>
 
+    /** Everyone granted [roleId], tenant-wide or for any unit (the Users list's filter). */
+    fun anywhere(roleId: UUID): Set<UUID>
+
     /** Whether the tenant has a role with [roleId]. */
     fun exists(roleId: UUID): Boolean
 

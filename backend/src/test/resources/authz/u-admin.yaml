@@ -1,0 +1,15 @@
+# The administration group of the feature updates (docs/plan/feature-updates/administration): one person's corrections
+# and invitation (update 23), and the reads and searches the admin lists need (updates 17 and 20).
+epic: UPDATES-ADMIN
+endpoints:
+  - endpoint: "PUT /api/v1/admin/users/{id}"
+    rule: tenantAdminStepUp
+    headers: { If-Match: "\"0\"" }
+    body: { displayName: Matrix, email: "{random}@matrix.example" }
+  - { endpoint: "DELETE /api/v1/admin/users/{id}/pending-email", rule: tenantAdminStepUp, headers: { If-Match: "\"0\"" } }
+  - { endpoint: "POST /api/v1/admin/users/{id}/invitation/resend", rule: tenantAdminStepUp }
+  - { endpoint: POST /api/v1/auth/email-change/lookup, rule: public }
+  - { endpoint: POST /api/v1/auth/email-change/confirm, rule: public }
+  - { endpoint: POST /api/v1/admin/workflow/tasks/query, rule: tenantAdmin, body: { filter: OPEN } }
+  - { endpoint: GET /api/v1/admin/workflow/tasks/kinds, rule: tenantAdmin }
+  - { endpoint: POST /api/v1/admin/mail-log/query, rule: tenantAdmin }

@@ -7,7 +7,8 @@ import type { Refusal } from '@/components/ui/form'
 import { um, umv } from './users-messages'
 
 export type UserStatus = AdminUser['status']
-export type UserAction = 'unlock' | 'reactivate' | 'mfaReset' | 'revokeSessions' | 'deactivate'
+export type UserAction =
+  'resendInvitation' | 'edit' | 'unlock' | 'reactivate' | 'mfaReset' | 'revokeSessions' | 'deactivate'
 
 /** The statuses in the board's order, for the Users tabs. */
 export const USER_STATUSES: readonly UserStatus[] = ['ACTIVE', 'INVITED', 'LOCKED', 'DEACTIVATED']
@@ -15,13 +16,16 @@ export const USER_STATUSES: readonly UserStatus[] = ['ACTIVE', 'INVITED', 'LOCKE
 /**
  * What may be done to [user], in the board's order with Deactivate last: Unlock a locked account, Reactivate a
  * deactivated one, Reset two-step sign-in of someone who has it, Sign out everywhere and Deactivate anyone still active.
- * Nothing that signs out or ends one's own account ([self]).
+ * Someone who has not accepted the invitation can get it again; anyone not deactivated can have their name or email
+ * corrected. Nothing that signs out or ends one's own account ([self]).
  */
 export function userActionsFor(user: Pick<AdminUser, 'status' | 'mfaEnrolled'>, self: boolean): UserAction[] {
   const open = user.status !== 'DEACTIVATED'
   return [
     ...(user.status === 'LOCKED' ? (['unlock'] as const) : []),
     ...(user.status === 'DEACTIVATED' ? (['reactivate'] as const) : []),
+    ...(user.status === 'INVITED' ? (['resendInvitation'] as const) : []),
+    ...(open ? (['edit'] as const) : []),
     ...(user.mfaEnrolled && !self ? (['mfaReset'] as const) : []),
     ...(open && !self ? (['revokeSessions', 'deactivate'] as const) : []),
   ]
@@ -51,6 +55,7 @@ export function userActionRefusal(intl: IntlShape, error: unknown): Refusal {
     case 'STATUS':
       return intl.formatMessage(um.wrongState)
   }
+  if (problemType(error) === PROBLEM.rateLimited) return intl.formatMessage(um.tooManyMails)
   if (error.status === 412) return intl.formatMessage(um.changed)
   return intl.formatMessage(um.failed)
 }

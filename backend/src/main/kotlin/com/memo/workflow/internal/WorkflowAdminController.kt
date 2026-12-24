@@ -7,11 +7,9 @@ import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
-import com.memo.identity.UserSummaries
 import com.memo.system.Idempotency
 import com.memo.workflow.BlockedReason
 import com.memo.workflow.ReassignBlock
-import com.memo.workflow.TaskItem
 import com.memo.workflow.WorkflowHandOns
 import com.memo.workflow.WorkflowQueries
 import com.memo.workflow.WorkflowRefusedException
@@ -74,6 +72,8 @@ data class AdminTaskPage(
     val blocked: Int? = null,
     /** How many of them are past their due time; on the first page only. */
     val overdue: Int? = null,
+    /** How many tasks match everything a search asked for; on the first page of a search only (feature update 17). */
+    val matching: Int? = null,
 )
 
 data class ReassignCheckRequest(
@@ -110,8 +110,7 @@ class WorkflowAdminController(
     private val workflows: Workflows,
     private val reassignChecks: ReassignChecks,
     private val handOns: WorkflowHandOns,
-    private val subjects: AdminSubjects,
-    private val users: UserSummaries,
+    private val views: AdminTaskViews,
     private val stepUp: StepUpCheck,
     private val idempotency: Idempotency,
     private val transactions: TenantTransactions,
@@ -141,7 +140,7 @@ class WorkflowAdminController(
                 val overdueAt = if (filter == "overdue") now else null
                 val tasks = queries.openTasks(filter == "blocked", assignee, cursor, limit, overdueAt, blockedFirst = sort == "blocked")
                 val totals = if (cursor == null) queries.openTaskTotals(assignee, now) else null
-                AdminTaskPage(responses(tasks.items), tasks.nextCursor, totals?.total, totals?.blocked, totals?.overdue)
+                AdminTaskPage(views.of(tasks.items), tasks.nextCursor, totals?.total, totals?.blocked, totals?.overdue)
             }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(page)
     }
@@ -198,22 +197,6 @@ class WorkflowAdminController(
             val subject = checkNotNull(queries.subjectOfTask(taskId))
             checkNotNull(queries.viewOf(subject.type, subject.id))
         }
-
-    private fun responses(tasks: List<TaskItem>): List<AdminTaskResponse> {
-        val shown = subjects.of(tasks.map { it.subject })
-        val names = users.of(tasks.mapNotNull { it.assigneeId }.toSet())
-        return tasks.map { task ->
-            AdminTaskResponse(
-                taskId = task.taskId,
-                subject = shown.getValue(task.subject),
-                assignee = task.assigneeId?.let { Person(it, names[it]?.displayName.orEmpty()) },
-                round = task.round,
-                blocked = task.blocked,
-                createdAt = task.createdAt,
-                dueAt = task.dueAt,
-            )
-        }
-    }
 
     private companion object {
         val FILTERS = setOf("open", "blocked", "overdue")

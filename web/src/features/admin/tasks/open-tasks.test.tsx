@@ -6,6 +6,7 @@ import type {
   AdminTaskPage,
   AdminTaskResponse,
   DirectorySearchResult,
+  OpenTaskSearch,
   ReassignCheckRequest,
   ReassignCheckResponse,
 } from '@/api/generated/types.gen'
@@ -45,17 +46,24 @@ const people = {
   karim: { id: 'u-karim', name: 'Karim Reza', position: 'Deputy CFO' },
 }
 
-function handlers(sent: { query: URLSearchParams[]; checks: ReassignCheckRequest[]; reassigns: unknown[] }) {
+function handlers(sent: { query: OpenTaskSearch[]; checks: ReassignCheckRequest[]; reassigns: unknown[] }) {
   return [
     sessionHandler(signedInSession(true)),
     accessHandler(['workflow.tasks.reassign']),
     csrfHandler(),
-    http.get(`${API_ORIGIN}/api/v1/admin/workflow/tasks`, ({ request }) => {
-      const query = new URL(request.url).searchParams
+    http.get(`${API_ORIGIN}/api/v1/admin/workflow/tasks/kinds`, () =>
+      HttpResponse.json([
+        { id: 'k-budget', name: 'Budget request' },
+        { id: 'k-credit', name: 'Credit proposal' },
+      ]),
+    ),
+    http.post(`${API_ORIGIN}/api/v1/admin/workflow/tasks/query`, async ({ request }) => {
+      const query = (await request.json()) as OpenTaskSearch
       sent.query.push(query)
+      const narrowed = query.filter === 'BLOCKED' || Boolean(query.q) || Boolean(query.kinds?.length)
       const items =
-        query.get('filter') === 'blocked' ? [blocked] : query.get('filter') === 'overdue' ? [] : [blocked, restricted]
-      return HttpResponse.json<AdminTaskPage>({ items, total: 2, blocked: 1, overdue: 1 })
+        query.filter === 'OVERDUE' || query.due === 'NONE' ? [] : narrowed ? [blocked] : [blocked, restricted]
+      return HttpResponse.json<AdminTaskPage>({ items, total: 2, blocked: 1, overdue: 1, matching: items.length })
     }),
     http.get(`${API_ORIGIN}/api/v1/directory/search`, () =>
       HttpResponse.json<DirectorySearchResult>({
@@ -87,14 +95,14 @@ function handlers(sent: { query: URLSearchParams[]; checks: ReassignCheckRequest
 
 describe('open tasks', () => {
   it('lists the tasks blocked first, with the counts on the tabs, the type, and a menu per row', async () => {
-    const sent = { query: [] as URLSearchParams[], checks: [], reassigns: [] }
+    const sent = { query: [] as OpenTaskSearch[], checks: [], reassigns: [] }
     server.use(...handlers(sent))
     const user = userEvent.setup()
     const { container } = renderRoute('/admin/workflow/tasks')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Open tasks' })).toBeInTheDocument()
     const table = await screen.findByRole('table', { name: 'Open workflow tasks' })
-    expect(within(table).getByRole('link', { name: 'Branch refurbishment budget' })).toHaveAttribute(
+    expect(await within(table).findByRole('link', { name: 'Branch refurbishment budget' })).toHaveAttribute(
       'href',
       '/memos/memo-1',
     )
@@ -105,17 +113,45 @@ describe('open tasks', () => {
     expect(within(table).getByRole('button', { name: `Actions for ${ref('BRD/2026/0012')}` })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'All open tasks 2' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: 'Waiting for reassignment 1' })).toBeInTheDocument()
-    expect(sent.query[0]?.get('sort')).toBe('blocked')
+    expect(sent.query[0]).toMatchObject({ filter: 'OPEN' })
+    expect(screen.getByText('2 results')).toBeInTheDocument()
     expect(partForPath('/admin/workflow/tasks')).toBe('admin')
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('tab', { name: 'Overdue 1' }))
     expect(await screen.findByText('No task is overdue.')).toBeInTheDocument()
-    expect(sent.query.at(-1)?.get('filter')).toBe('overdue')
+    expect(sent.query.at(-1)?.filter).toBe('OVERDUE')
+  }, 20_000)
+
+  it('searches by words, memo type and due date in the request body, and clears them all', async () => {
+    const sent = { query: [] as OpenTaskSearch[], checks: [], reassigns: [] }
+    server.use(...handlers(sent))
+    const user = userEvent.setup()
+    renderRoute('/admin/workflow/tasks')
+
+    await user.type(await screen.findByRole('searchbox', { name: 'Search open tasks' }), 'branch')
+    expect(await screen.findByText('1 result')).toBeInTheDocument()
+    expect(sent.query.at(-1)).toMatchObject({ filter: 'OPEN', q: 'branch' })
+    await user.click(screen.getByRole('button', { name: 'Memo type' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Budget request' }))
+    await waitFor(() => {
+      expect(sent.query.at(-1)).toMatchObject({ q: 'branch', kinds: ['k-budget'] })
+    })
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Due' }))
+    await user.click(await screen.findByRole('radio', { name: 'No due date' }))
+    expect(await screen.findByText('Try other words or filters.')).toBeInTheDocument()
+    expect(sent.query.at(-1)).toMatchObject({ q: 'branch', kinds: ['k-budget'], due: 'NONE' })
+
+    await user.click(screen.getAllByRole('button', { name: 'Clear filters' }).at(-1)!)
+    expect(await screen.findByText('2 results')).toBeInTheDocument()
+    expect(sent.query.at(-1)).toMatchObject({ filter: 'OPEN' })
+    expect(sent.query.at(-1)).not.toHaveProperty('due')
+    expect(screen.getByRole('searchbox', { name: 'Search open tasks' })).toHaveValue('')
   }, 20_000)
 
   it('reassigns: says who may not take it and why, and will not choose them', async () => {
-    const sent = { query: [] as URLSearchParams[], checks: [] as ReassignCheckRequest[], reassigns: [] as unknown[] }
+    const sent = { query: [] as OpenTaskSearch[], checks: [] as ReassignCheckRequest[], reassigns: [] as unknown[] }
     server.use(...handlers(sent))
     const user = userEvent.setup()
     renderRoute('/admin/workflow/tasks')
@@ -155,7 +191,7 @@ describe('open tasks', () => {
   }, 20_000)
 
   it('a release refused because nobody claimed the step says so in the dialog', async () => {
-    const sent = { query: [] as URLSearchParams[], checks: [], reassigns: [] }
+    const sent = { query: [] as OpenTaskSearch[], checks: [], reassigns: [] }
     server.use(
       ...handlers(sent),
       http.post(`${API_ORIGIN}/api/v1/admin/workflow/tasks/task-1/release`, () =>

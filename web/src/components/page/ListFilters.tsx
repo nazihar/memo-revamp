@@ -41,6 +41,8 @@ export interface ListFilter {
   max?: number
   /** Said under the choices: what their counts include (the register's outcomes). */
   note?: string | undefined
+  /** Shows this many choices at a time; the words find the others. */
+  atMost?: number | undefined
   /** The popover's width. */
   className?: string
 }
@@ -256,6 +258,7 @@ function Choices({
       max={filter.max}
       none={filter.none}
       note={filter.note}
+      atMost={filter.atMost}
     />
   )
   if (!label) return options

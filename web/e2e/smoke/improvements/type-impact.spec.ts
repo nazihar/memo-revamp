@@ -5,6 +5,7 @@ import { expectVisibleFocus, sideways, stopsInMain } from '../../focus'
 import { MeetingApi } from '../../meetings'
 import { chooseLanguage } from '../../preferences'
 import { pageAs } from '../../roles'
+import { versionState } from '../../version'
 
 /**
  * E11 T8, who a committee type's draft affects (`design.md §5`, IMPROVEMENTS 33 and 56, NOTES 15). The administrator
@@ -97,12 +98,12 @@ async function draftOf(page: Page, browser: Browser, type: TypeRow): Promise<num
   }
   if (type.openVersion != null) {
     await page.goto(`${typeUrl}?version=${String(type.openVersion)}`)
-    await expect(page.getByRole('combobox', { name: 'Version' })).toHaveText(/ · Draft$/)
+    await expect(versionState(page)).toHaveText('Draft')
     return type.openVersion
   }
   await page.goto(`${typeUrl}?version=${String(type.publishedVersion)}`)
   await page.getByRole('button', { name: 'New draft' }).click()
-  await expect(page.getByRole('combobox', { name: 'Version' })).toHaveText(/ · Draft$/)
+  await expect(versionState(page)).toHaveText('Draft')
   // The address names the new draft once the page has moved to it.
   const shown = () => Number(new URL(page.url()).searchParams.get('version'))
   await expect.poll(shown).not.toBe(type.publishedVersion)
@@ -279,9 +280,9 @@ test.describe('who a committee type’s draft affects (E11 T8)', () => {
       .getByRole('dialog', { name: `Publish version ${String(number)}?` })
       .getByRole('button', { name: 'Approve and publish' })
       .click()
-    const publishedNow = reviewer.getByRole('combobox', { name: 'Version' }).filter({ hasText: /Published/ })
+    const publishedNow = versionState(reviewer, number).filter({ hasText: 'Published' })
     await confirmIfAsked(reviewer, demoSecret('MEMO_DEMO_TOTP_SECRET'), publishedNow)
-    await expect(publishedNow).toHaveText(`Version ${String(number)} · Published`)
+    await expect(publishedNow).toBeVisible()
     // Published: no impact any more, the committees named from Used by.
     await expect(reviewer.locator('[data-impact-line]')).toHaveCount(0)
     await expect(reviewer.getByText(/^Used by \d+ committees: .*Management Credit Committee/)).toBeVisible()

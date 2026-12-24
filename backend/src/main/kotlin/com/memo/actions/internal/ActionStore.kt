@@ -6,6 +6,8 @@ import com.memo.jooq.tables.references.ACTIONS_COUNTER
 import com.memo.jooq.tables.references.ACTIONS_ITEM
 import org.jooq.Condition
 import org.jooq.Field
+import org.jooq.Record1
+import org.jooq.Select
 import org.jooq.impl.DSL
 import org.springframework.stereotype.Repository
 import java.time.Instant
@@ -441,3 +443,18 @@ internal fun ActionStore.titled(
     forumId: UUID,
     title: String,
 ): List<ActionRow> = where(ACTIONS_ITEM.FORUM_ID.eq(forumId).and(ACTIONS_ITEM.TITLE.eq(title)))
+
+/**
+ * The ids of the actions an administrator's search finds: [words] at the start of the reference, or in the title of an
+ * action at one of [levels]. jOOQ escapes `%` and `_` in the words.
+ */
+fun actionsFound(
+    words: String,
+    levels: Collection<UUID>,
+): Select<Record1<UUID?>> {
+    val a = ACTIONS_ITEM
+    return DSL
+        .select(a.ID)
+        .from(a)
+        .where(a.REFERENCE.startsWithIgnoreCase(words).or(a.CLASSIFICATION_ID.`in`(levels).and(a.TITLE.containsIgnoreCase(words))))
+}

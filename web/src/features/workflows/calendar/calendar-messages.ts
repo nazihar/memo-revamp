@@ -46,7 +46,7 @@ export const calendarMessages = defineMessages({
   preview: { id: 'workflows.calendar.preview', defaultMessage: 'When is it due?' },
   previewLead: {
     id: 'workflows.calendar.preview.lead',
-    defaultMessage: 'A deadline such as P2D (two working days) or PT4H (four working hours), counted from now.',
+    defaultMessage: 'Try a deadline, counted from now: when a task given it would be due.',
   },
   duration: { id: 'workflows.calendar.duration', defaultMessage: 'Deadline' },
   workingTime: { id: 'workflows.calendar.workingTime', defaultMessage: 'Count working time only' },

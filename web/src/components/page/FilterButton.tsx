@@ -19,6 +19,7 @@ const messages = defineMessages<{
   selected: { count: number }
   clear: NoMessageValues
   find: { label: string }
+  typeForMore: NoMessageValues
   nothingFound: NoMessageValues
   choiceCount: { label: string; count: number }
   clearFilters: NoMessageValues
@@ -27,6 +28,7 @@ const messages = defineMessages<{
   selected: { id: 'listKit.filter.selected', defaultMessage: '{count, number} selected' },
   clear: { id: 'listKit.filter.clear', defaultMessage: 'Clear' },
   find: { id: 'listKit.filter.find', defaultMessage: 'Find a {label}' },
+  typeForMore: { id: 'listKit.filter.typeForMore', defaultMessage: 'Type to find more.' },
   nothingFound: { id: 'listKit.filter.nothingFound', defaultMessage: 'Nothing matches.' },
   choiceCount: { id: 'listKit.filters.choiceCount', defaultMessage: '{label} ({count, number})' },
   clearFilters: { id: 'listKit.filters.clear', defaultMessage: 'Clear filters' },
@@ -221,6 +223,7 @@ export function FilterOptions({
   max,
   none,
   note,
+  atMost,
 }: {
   /** The filter's name: names the group (and the find field: "Find a memo type"). */
   label: string
@@ -234,6 +237,8 @@ export function FilterOptions({
   none?: string | undefined
   /** Said under the choices: what their counts include. */
   note?: string | undefined
+  /** Shows this many at a time, for a list too long to scroll: the words find the others (the audit's actions). */
+  atMost?: number | undefined
 }) {
   const intl = useIntl()
   const group = useId()
@@ -241,7 +246,15 @@ export function FilterOptions({
   if (options.length === 0 && none) return <p className="p-2.5 text-sm text-muted-foreground">{none}</p>
   const finds = options.length >= FIND_FROM
   const wanted = words.trim().toLocaleLowerCase(intl.locale)
-  const shown = wanted ? options.filter((o) => o.label.toLocaleLowerCase(intl.locale).includes(wanted)) : options
+  const found = wanted ? options.filter((o) => o.label.toLocaleLowerCase(intl.locale).includes(wanted)) : options
+  // The chosen ones stay in view when only some fit.
+  const cut = atMost !== undefined && found.length > atMost
+  const shown = cut
+    ? [...found.filter((o) => value.includes(o.value)), ...found.filter((o) => !value.includes(o.value))].slice(
+        0,
+        atMost,
+      )
+    : found
   const find = finds ? (
     <div className="relative border-b p-1">
       <Search
@@ -264,6 +277,9 @@ export function FilterOptions({
     shown.length === 0 ? (
       <p className="px-2 py-1.5 text-sm text-muted-foreground">{intl.formatMessage(messages.nothingFound)}</p>
     ) : null
+  const more = cut ? (
+    <p className="px-2 py-1.5 text-xs text-muted-foreground">{intl.formatMessage(messages.typeForMore)}</p>
+  ) : null
   const foot = note ? <p className="mx-1 mt-1 border-t px-1 pt-2 pb-1 text-xs text-muted-foreground">{note}</p> : null
   if (kind === 'one') {
     return (
@@ -284,6 +300,7 @@ export function FilterOptions({
             </label>
           ))}
           {empty}
+          {more}
         </RadioGroup>
         {foot}
       </>
@@ -312,6 +329,7 @@ export function FilterOptions({
           )
         })}
         {empty}
+        {more}
       </div>
       {foot}
     </>

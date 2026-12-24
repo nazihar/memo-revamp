@@ -64,7 +64,10 @@ class ImportBatches(
     fun page(
         after: Pair<Instant, UUID>?,
         limit: Int,
-    ): List<ImportBatch> = store.page(after, limit)
+        name: String? = null,
+    ): List<ImportBatch> = store.page(after, limit, name)
+
+    fun count(name: String?): Int = store.count(name)
 
     private fun checked(input: BatchSettingsInput): BatchSettings {
         val name = input.name?.trim().orEmpty()

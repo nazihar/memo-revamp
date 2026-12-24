@@ -35,11 +35,12 @@ describe('audit actions', () => {
 })
 
 describe('recorded values in words', () => {
-  const words = { people: { 'u-1': 'Leena Begum' }, yes: 'Yes', no: 'No' }
+  const words = { people: { 'u-1': 'Leena Begum' }, yes: 'Yes', no: 'No', authenticator: 'Authenticator app' }
 
   it('names people, states, days and yes or no', () => {
     expect(valueWords(intl, 'u-1', words)).toBe('Leena Begum')
     expect(valueWords(intl, 'IN_REVIEW', words)).toBe('In review')
+    expect(valueWords(intl, 'TOTP', words)).toBe('Authenticator app')
     expect(valueWords(intl, '2026-12-24', words)).toBe('Dec 24, 2026')
     expect(valueWords(intl, false, words)).toBe('No')
     expect(valueWords(intl, ['u-1', 'other'], words)).toBe('Leena Begum, other')

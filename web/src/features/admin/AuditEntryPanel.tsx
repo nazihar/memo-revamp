@@ -75,7 +75,8 @@ export function AuditEntryPanel({
       side="end"
       title={actionText(intl, entry.action)}
     >
-      <div className="flex flex-col gap-6">
+      {/* Text only: on a phone the panel scrolls, and the arrow keys need something in it to hold the focus. */}
+      <div role="group" aria-label={actionText(intl, entry.action)} tabIndex={0} className="flex flex-col gap-6">
         <Facts
           rows={[
             [

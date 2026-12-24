@@ -23,6 +23,9 @@ import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { um, umv } from './users-messages'
 
+/** The lowest clearance, which everyone starts with: choosing it asks for nothing. */
+const LOWEST = 'lowest'
+
 /** The field a refusal of the server belongs to, by its reason. */
 const REFUSED = {
   ROLE_GONE: 'roleId',
@@ -55,7 +58,7 @@ export function InviteDialog({ onClose }: { onClose: () => void }) {
       tenantAdmin: false,
       roleId: '',
       roleUnitId: '',
-      clearanceLevelId: '',
+      clearanceLevelId: LOWEST,
       position: null as Picked | null,
     },
   })
@@ -99,7 +102,7 @@ export function InviteDialog({ onClose }: { onClose: () => void }) {
               tenantAdmin: value.tenantAdmin,
               ...(value.roleId ? { roleId: value.roleId } : {}),
               ...(value.roleId && scopable && value.roleUnitId ? { roleUnitId: value.roleUnitId } : {}),
-              ...(value.clearanceLevelId ? { clearanceLevelId: value.clearanceLevelId } : {}),
+              ...(value.clearanceLevelId !== LOWEST ? { clearanceLevelId: value.clearanceLevelId } : {}),
               ...(value.position ? { positionId: value.position.id } : {}),
             },
             headers: { 'Idempotency-Key': key },
@@ -195,8 +198,7 @@ export function InviteDialog({ onClose }: { onClose: () => void }) {
                 <field.SelectField
                   label={intl.formatMessage(am.clearance)}
                   hint={intl.formatMessage(am.clearanceLead)}
-                  // Everyone starts at the lowest level: the first choice asks for nothing.
-                  options={levels.data.map((l, i) => ({ value: i === 0 ? '' : l.id, label: l.name }))}
+                  options={levels.data.map((l, i) => ({ value: i === 0 ? LOWEST : l.id, label: l.name }))}
                 />
               )}
             </form.AppField>

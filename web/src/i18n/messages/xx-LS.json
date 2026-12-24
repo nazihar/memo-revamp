@@ -23,12 +23,6 @@
       "value": " moreSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "access.backToRoles": [
-    {
-      "type": 0,
-      "value": "Back to RolesSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "access.builtIn": [
     {
       "type": 0,
@@ -16896,6 +16890,12 @@
     {
       "type": 0,
       "value": "Audit entries exportedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.authenticator": [
+    {
+      "type": 0,
+      "value": "Authenticator appSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "auditActions.authz.classification.created": [

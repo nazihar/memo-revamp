@@ -1,7 +1,6 @@
 {
   "access.allRoles.caption": "Roles of the organisation",
   "access.andMore": "{first} and {count} more",
-  "access.backToRoles": "Back to Roles",
   "access.builtIn": "Built-in",
   "access.cancel": "Cancel",
   "access.chosenOf": "{count} of {total} chosen",
@@ -1717,6 +1716,7 @@
   "auditActions.analytics.attendance.exported": "Attendance report exported",
   "auditActions.audit.chain.verificationFailed": "Audit record check failed",
   "auditActions.audit.exported": "Audit entries exported",
+  "auditActions.authenticator": "Authenticator app",
   "auditActions.authz.classification.created": "Classification level added",
   "auditActions.authz.classification.deleted": "Classification level deleted",
   "auditActions.authz.classification.reordered": "Classification levels reordered",

@@ -9,7 +9,6 @@ import { createRole, updateRole } from '@/api/generated/sdk.gen'
 import type { PermissionInfo, Role } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { ReadOnlyNote, ReadOnlyProvider } from '@/components/admin/read-only'
-import { BackLink } from '@/components/page/BackLink'
 import { FormPage } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
 import { LoadingState, MissingState, pageStateFor } from '@/components/page/States'
@@ -49,9 +48,6 @@ export function RolePage({ roleId, from }: { roleId?: string; from?: string | un
   }
   return (
     <section aria-labelledby={TITLE} className="flex flex-col">
-      <BackLink to="/admin/roles" className="self-start">
-        {intl.formatMessage(am.backToRoles)}
-      </BackLink>
       {role?.builtIn ? (
         <BuiltInRole role={role} permissions={permissions} />
       ) : (

@@ -10294,7 +10294,6 @@
   "memoNumbering.numbersOf": "أرقام {types}",
   "workflows.doa.rule.onlySome": "المذكرات التي تستوفي شرطًا فقط",
   "workflows.doa.sim.classification": "درجة السرية",
-  "access.backToRoles": "العودة إلى الأدوار",
   "access.role.notFound": "هذا الدور غير موجود.",
   "access.role.goToRoles": "الانتقال إلى الأدوار",
   "access.role.about": "عن الدور",
@@ -10337,5 +10336,6 @@
   "users.refused.overlap": "يشغل شخص ما هذا المنصب بالفعل. اختر منصبًا شاغرًا.",
   "users.confirm.resend": "هل تريد إرسال الدعوة إلى {name} مرة أخرى؟",
   "nav.newRole": "دور جديد",
-  "nav.role": "الدور"
+  "nav.role": "الدور",
+  "auditActions.authenticator": "تطبيق المصادقة"
 }

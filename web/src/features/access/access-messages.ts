@@ -51,7 +51,6 @@ export const am = defineMessages({
   },
   allRolesCaption: { id: 'access.allRoles.caption', defaultMessage: 'Roles of the organisation' },
   newRole: { id: 'access.newRole', defaultMessage: 'New role' },
-  backToRoles: { id: 'access.backToRoles', defaultMessage: 'Back to Roles' },
   roleNotFound: { id: 'access.role.notFound', defaultMessage: 'This role does not exist.' },
   goToRoles: { id: 'access.role.goToRoles', defaultMessage: 'Go to Roles' },
   roleAbout: { id: 'access.role.about', defaultMessage: 'About the role' },

@@ -10,6 +10,8 @@ export interface AuditWords {
   people: Readonly<Record<string, string>>
   yes: string
   no: string
+  /** How the TOTP factor is said: it is a name, not a word. */
+  authenticator: string
 }
 
 /**
@@ -24,6 +26,7 @@ export function valueWords(intl: IntlShape, value: unknown, words: AuditWords): 
   }
   if (typeof value !== 'string') return undefined
   if (Object.hasOwn(words.people, value)) return words.people[value]
+  if (value === 'TOTP') return words.authenticator
   if (CODE.test(value) && value.length > 3) return humanised(value)
   if (DAY.test(value)) return intl.formatDate(`${value}T00:00:00`, { dateStyle: 'medium' })
   if (TIME.test(value)) return intl.formatDate(value, { dateStyle: 'medium', timeStyle: 'short' })

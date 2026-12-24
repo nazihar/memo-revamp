@@ -3,6 +3,7 @@ import { auditChanges, type AuditChange } from './audit-changes'
 import { valueWords } from './audit-words'
 
 const m = defineMessages({
+  authenticator: { id: 'auditActions.authenticator', defaultMessage: 'Authenticator app' },
   yes: { id: 'auditActions.yes', defaultMessage: 'Yes' },
   no: { id: 'auditActions.no', defaultMessage: 'No' },
 })
@@ -29,6 +30,11 @@ export function useAuditChanges(
   people: Readonly<Record<string, string>> = NOBODY,
 ): (e: AuditEntryDetails) => AuditChange[] {
   const intl = useIntl()
-  const words = { people, yes: intl.formatMessage(m.yes), no: intl.formatMessage(m.no) }
+  const words = {
+    people,
+    yes: intl.formatMessage(m.yes),
+    no: intl.formatMessage(m.no),
+    authenticator: intl.formatMessage(m.authenticator),
+  }
   return (e) => auditChanges(e.before, e.after, (value) => valueWords(intl, value, words))
 }

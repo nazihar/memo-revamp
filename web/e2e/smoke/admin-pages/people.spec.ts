@@ -36,12 +36,13 @@ for (const width of [1280, 390]) {
       // A menu on wide screens, a sheet of buttons on phones.
       const view = page.getByRole(width > 860 ? 'menuitem' : 'button', { name: 'View permissions' })
       await view.click()
-      const dialog = page.getByRole('dialog', { name: 'Organisation administrator' })
-      await expect(dialog.getByText('Built-in roles cannot change. Copy it to make your own.')).toBeVisible()
-      await expect(dialog.getByRole('button', { name: 'Copy to a new role' })).toBeVisible()
+      // The role's own page (feature updates, item 23).
+      await expect(heading(page, 'Organisation administrator')).toBeVisible()
+      await expect(page.getByText('Built-in roles cannot change. Copy it to make your own.')).toBeVisible()
+      await expect(page.getByRole('link', { name: 'Copy to a new role' })).toBeVisible()
       await app.checkA11y()
-      await dialog.getByRole('button', { name: 'Close' }).first().click()
-      await expect(dialog).toHaveCount(0)
+      await page.getByRole('link', { name: 'Back to Roles' }).click()
+      await expect(heading(page, 'Roles')).toBeVisible()
     })
 
     test('Classification', async ({ app, page }) => {

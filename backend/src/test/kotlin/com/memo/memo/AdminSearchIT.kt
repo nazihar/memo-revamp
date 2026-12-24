@@ -183,14 +183,7 @@ class AdminSearchIT : MemoIntegrationTest() {
 
     @Test
     fun `import batches are found by name`() {
-        // The grant comes first: a new role ends the person's sessions.
-        val password = aPassword()
-        val account = accounts.anActiveUser(transactions, tenant, password)
-        asUser(admin) { grants.grant(account.id.value, roles.insert("Importer", null, setOf(Permission.MEMO_IMPORT)), null) }
-        val importer =
-            mvc.signInWithCode(tenant, account, password) { secret ->
-                transactions.inTenant(tenant.id) { mfaSeeding.ensureTotp(account.id, secret) }
-            }
+        val importer = holderOf(Permission.MEMO_IMPORT)
         listOf("Archive 2019" to "A19", "Archive 2020" to "A20", "Board papers" to "BRD").forEach { (name, code) ->
             val created =
                 post("/api/v1/admin/imports", importer, """{"name":"$name","sourceCode":"$code","timeZone":"Asia/Dhaka"}""")
@@ -229,6 +222,14 @@ class AdminSearchIT : MemoIntegrationTest() {
     }
 
     @Test
+    fun `who drafts or approves the authority reads the builder's lists, and nobody else does`() {
+        for (permission in listOf(Permission.WORKFLOW_DOA_MANAGE, Permission.WORKFLOW_DOA_APPROVE)) {
+            assertThat(read("/api/v1/admin/workflow-builder/catalogue", holderOf(permission))).hasStatusOk()
+        }
+        assertThat(read("/api/v1/admin/workflow-builder/catalogue", person().session)).hasStatus(HttpStatus.FORBIDDEN)
+    }
+
+    @Test
     fun `the audit names the people its entries are about`() {
         val alice = person()
         val role = asUser(admin) { roles.all().first { it.builtIn == BuiltInRole.AUDITOR } }
@@ -239,6 +240,16 @@ class AdminSearchIT : MemoIntegrationTest() {
         assertThat(page["people"]["${alice.id}"].asString()).isEqualTo(alice.account.displayName)
         assertThat(page["people"]["${role.id}"]).isNull()
     }
+
+    /** Someone signed in with a role of just [permission]. The grant comes first: a new role ends the person's sessions. */
+    private fun holderOf(permission: Permission) =
+        aPassword().let { password ->
+            val account = accounts.anActiveUser(transactions, tenant, password)
+            asUser(admin) { grants.grant(account.id.value, roles.insert("Holder of ${permission.key}", null, setOf(permission)), null) }
+            mvc.signInWithCode(tenant, account, password) { secret ->
+                transactions.inTenant(tenant.id) { mfaSeeding.ensureTotp(account.id, secret) }
+            }
+        }
 
     private fun mail(
         where: TestTenant,

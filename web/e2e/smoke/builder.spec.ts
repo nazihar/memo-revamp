@@ -33,14 +33,12 @@ test.describe('as a tenant admin', () => {
   }) => {
     test.setTimeout(240_000)
     const stamp = String(Date.now())
-    const key = `e2e-${stamp}`
     const name = `E2E builder ${stamp}`
 
     // Create the definition: a draft with the starter route step.
     await app.visit('/admin/workflows')
     await page.getByRole('button', { name: 'New workflow' }).click()
     const create = page.getByRole('dialog', { name: 'New workflow' })
-    await create.getByLabel('Key').fill(key)
     await create.getByLabel('Name', { exact: true }).fill(name)
     await create.getByRole('button', { name: 'Create draft' }).click()
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
@@ -110,7 +108,7 @@ test.describe('as a tenant admin', () => {
     await checked()
     await panel.getByRole('button', { name: 'Close' }).click()
 
-    // The branch: classification rank 2 or more goes to the committee, anything else to the director.
+    // The branch: Confidential or above goes to the committee, anything else to the director.
     await addFirst('Branch')
     await step(/^1\. Branch$/)
       .getByRole('button', { name: 'Change' })
@@ -119,9 +117,9 @@ test.describe('as a tenant admin', () => {
       .getByLabel('Name', { exact: true })
       .fill('By classification')
     panel = step(/^1\. By classification$/)
-    await chooseOption(panel.getByRole('combobox', { name: 'Attribute', exact: true }), 'Classification rank')
+    await chooseOption(panel.getByRole('combobox', { name: 'Compare', exact: true }), 'Classification')
     await chooseOption(panel.getByRole('combobox', { name: 'Comparison', exact: true }), 'is at least')
-    await panel.getByLabel('Value', { exact: true }).fill('2')
+    await chooseOption(panel.getByRole('combobox', { name: 'Value', exact: true }), 'Confidential')
     await chooseOption(
       panel.getByRole('combobox', { name: 'If condition 1 holds, leads to', exact: true }),
       'Credit committee',
@@ -162,12 +160,12 @@ test.describe('as a tenant admin', () => {
     await page.getByRole('button', { name: 'Simulate' }).click()
     const simulation = page.getByRole('region', { name: 'Simulate' })
     await pickInDirectory(simulation.getByRole('combobox', { name: /Started by/ }), 'Demo User', /Demo User/)
-    await simulation.getByLabel('Classification rank').fill('0')
+    await chooseOption(simulation.getByRole('combobox', { name: 'Classification', exact: true }), 'Public')
     await simulation.getByRole('button', { name: 'Simulate' }).click()
     await expect(simulation.getByText('It would be approved.')).toBeVisible()
     const path = simulation.getByRole('list', { name: 'Steps it would reach, in order' })
     await expect(path.getByText('Demo Director')).toBeVisible()
-    await simulation.getByLabel('Classification rank').fill('2')
+    await chooseOption(simulation.getByRole('combobox', { name: 'Classification', exact: true }), 'Confidential')
     await simulation.getByRole('button', { name: 'Simulate' }).click()
     await expect(simulation.getByText(/^It would stop and wait for an administrator/)).toBeVisible()
     await expect(path.getByText('Not cleared for this classification.').first()).toBeVisible()
@@ -187,7 +185,7 @@ test.describe('as a tenant admin', () => {
       .click()
     const publishedVersion = versionState(reviewer, 1).filter({ hasText: 'Published' })
     await confirmIfAsked(reviewer, demoSecret('MEMO_DEMO_TOTP_SECRET'), publishedVersion)
-    await expect(publishedVersion).toHaveText(/Version 1 · Published/)
+    await expect(publishedVersion).toHaveText('Published')
 
     // A memo type runs on it.
     const typeName = `E2E built ${stamp}`

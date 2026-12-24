@@ -32,6 +32,7 @@ import { Route as ShellSignedInSearchRouteImport } from './routes/_shell/_signed
 import { Route as PlatformOperatorIndexRouteImport } from './routes/platform/_operator/index'
 import { Route as PlatformOperatorAuditRouteImport } from './routes/platform/_operator/audit'
 import { Route as PlatformOperatorStatusRouteImport } from './routes/platform/_operator/status'
+import { Route as ShellSignedInActionsIndexRouteImport } from './routes/_shell/_signedIn/actions.index'
 import { Route as ShellSignedInActionsActionIdRouteImport } from './routes/_shell/_signedIn/actions.$actionId'
 import { Route as ShellSignedInAdminIndexRouteImport } from './routes/_shell/_signedIn/admin.index'
 import { Route as ShellSignedInAdminAuditRouteImport } from './routes/_shell/_signedIn/admin.audit'
@@ -208,6 +209,12 @@ const PlatformOperatorStatusRoute = PlatformOperatorStatusRouteImport.update({
   path: '/status',
   getParentRoute: () => PlatformOperatorRoute,
 } as any)
+const ShellSignedInActionsIndexRoute =
+  ShellSignedInActionsIndexRouteImport.update({
+    id: '/actions/',
+    path: '/actions/',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
 const ShellSignedInActionsActionIdRoute =
   ShellSignedInActionsActionIdRouteImport.update({
     id: '/actions/$actionId',
@@ -624,6 +631,7 @@ export interface FileRoutesByFullPath {
   '/search/saved': typeof ShellSignedInSearchSavedRoute
   '/platform/tenants/$tenantId': typeof PlatformOperatorTenantsTenantIdRoute
   '/platform/tenants/new': typeof PlatformOperatorTenantsNewRoute
+  '/actions/': typeof ShellSignedInActionsIndexRoute
   '/admin/': typeof ShellSignedInAdminIndexRoute
   '/analytics/': typeof ShellSignedInAnalyticsIndexRoute
   '/committees/': typeof ShellSignedInCommitteesIndexRoute
@@ -705,6 +713,7 @@ export interface FileRoutesByTo {
   '/search/saved': typeof ShellSignedInSearchSavedRoute
   '/platform/tenants/$tenantId': typeof PlatformOperatorTenantsTenantIdRoute
   '/platform/tenants/new': typeof PlatformOperatorTenantsNewRoute
+  '/actions': typeof ShellSignedInActionsIndexRoute
   '/admin': typeof ShellSignedInAdminIndexRoute
   '/analytics': typeof ShellSignedInAnalyticsIndexRoute
   '/committees': typeof ShellSignedInCommitteesIndexRoute
@@ -791,6 +800,7 @@ export interface FileRoutesById {
   '/_shell/_signedIn/search_/saved': typeof ShellSignedInSearchSavedRoute
   '/platform/_operator/tenants/$tenantId': typeof PlatformOperatorTenantsTenantIdRoute
   '/platform/_operator/tenants/new': typeof PlatformOperatorTenantsNewRoute
+  '/_shell/_signedIn/actions/': typeof ShellSignedInActionsIndexRoute
   '/_shell/_signedIn/admin/': typeof ShellSignedInAdminIndexRoute
   '/_shell/_signedIn/analytics/': typeof ShellSignedInAnalyticsIndexRoute
   '/_shell/_signedIn/committees/': typeof ShellSignedInCommitteesIndexRoute
@@ -876,6 +886,7 @@ export interface FileRouteTypes {
     | '/search/saved'
     | '/platform/tenants/$tenantId'
     | '/platform/tenants/new'
+    | '/actions/'
     | '/admin/'
     | '/analytics/'
     | '/committees/'
@@ -957,6 +968,7 @@ export interface FileRouteTypes {
     | '/search/saved'
     | '/platform/tenants/$tenantId'
     | '/platform/tenants/new'
+    | '/actions'
     | '/admin'
     | '/analytics'
     | '/committees'
@@ -1042,6 +1054,7 @@ export interface FileRouteTypes {
     | '/_shell/_signedIn/search_/saved'
     | '/platform/_operator/tenants/$tenantId'
     | '/platform/_operator/tenants/new'
+    | '/_shell/_signedIn/actions/'
     | '/_shell/_signedIn/admin/'
     | '/_shell/_signedIn/analytics/'
     | '/_shell/_signedIn/committees/'
@@ -1245,6 +1258,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/platform/status'
       preLoaderRoute: typeof PlatformOperatorStatusRouteImport
       parentRoute: typeof PlatformOperatorRoute
+    }
+    '/_shell/_signedIn/actions/': {
+      id: '/_shell/_signedIn/actions/'
+      path: '/actions'
+      fullPath: '/actions/'
+      preLoaderRoute: typeof ShellSignedInActionsIndexRouteImport
+      parentRoute: typeof ShellSignedInRoute
     }
     '/_shell/_signedIn/actions/$actionId': {
       id: '/_shell/_signedIn/actions/$actionId'
@@ -1790,6 +1810,7 @@ interface ShellSignedInRouteChildren {
   ShellSignedInMemosNewRoute: typeof ShellSignedInMemosNewRoute
   ShellSignedInResolutionsResolutionIdRoute: typeof ShellSignedInResolutionsResolutionIdRoute
   ShellSignedInSearchSavedRoute: typeof ShellSignedInSearchSavedRoute
+  ShellSignedInActionsIndexRoute: typeof ShellSignedInActionsIndexRoute
   ShellSignedInAdminIndexRoute: typeof ShellSignedInAdminIndexRoute
   ShellSignedInAnalyticsIndexRoute: typeof ShellSignedInAnalyticsIndexRoute
   ShellSignedInCommitteesIndexRoute: typeof ShellSignedInCommitteesIndexRoute
@@ -1858,6 +1879,7 @@ const ShellSignedInRouteChildren: ShellSignedInRouteChildren = {
   ShellSignedInResolutionsResolutionIdRoute:
     ShellSignedInResolutionsResolutionIdRoute,
   ShellSignedInSearchSavedRoute: ShellSignedInSearchSavedRoute,
+  ShellSignedInActionsIndexRoute: ShellSignedInActionsIndexRoute,
   ShellSignedInAdminIndexRoute: ShellSignedInAdminIndexRoute,
   ShellSignedInAnalyticsIndexRoute: ShellSignedInAnalyticsIndexRoute,
   ShellSignedInCommitteesIndexRoute: ShellSignedInCommitteesIndexRoute,

@@ -26,6 +26,24 @@
     - button "Close Bookmarks"
     - navigation "Bookmarks":
       - list
-  - region "Pages"
+  - region "Pages":
+    - group /Page 1 of \d+/
+    - group /Page 2 of \d+/
+    - group /Page 3 of \d+/
+    - group /Page 4 of \d+/
+    - group /Page 5 of \d+/
+    - group /Page 6 of \d+/
+    - group /Page 7 of \d+/
+    - group /Page 8 of \d+/
+    - group /Page 9 of \d+/
+    - group /Page \d+ of \d+/
+    - group /Page \d+ of \d+/
+    - group /Page \d+ of \d+/
+    - group /Page \d+ of \d+/
+    - group /Page \d+ of \d+/
+    - group /Page \d+ of \d+/
+    - group /Page \d+ of \d+/
+    - group /Page \d+ of \d+/
+    - paragraph
   - paragraph
   - paragraph

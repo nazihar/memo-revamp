@@ -102,11 +102,7 @@ export function ActionPage({ actionId }: { actionId: string }) {
       missing: {
         title: intl.formatMessage(am.notFound),
         description: intl.formatMessage(am.notFoundHint),
-        actions: (
-          <Button render={<Link to="/inbox" search={{ tab: 'actions' }} />}>
-            {intl.formatMessage(am.goToMyActions)}
-          </Button>
-        ),
+        actions: <Button render={<Link to="/actions" />}>{intl.formatMessage(am.goToMyActions)}</Button>,
       },
     })
   }
@@ -181,7 +177,7 @@ export function ActionPage({ actionId }: { actionId: string }) {
               {intl.formatMessage(am.backToCommittee, { committee: a.committee })}
             </BackLink>
           ) : (
-            <BackLink to="/inbox" search={{ tab: 'actions' }} className="mb-0 w-fit">
+            <BackLink to="/actions" className="mb-0 w-fit">
               {intl.formatMessage(am.backToMyActions)}
             </BackLink>
           )

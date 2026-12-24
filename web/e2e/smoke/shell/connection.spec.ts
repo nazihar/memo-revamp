@@ -47,7 +47,7 @@ test.describe('signed out mid-task', () => {
     if (session)
       await context.addCookies([{ ...session, value: Buffer.from(`ended-${String(Date.now())}`).toString('base64') }])
 
-    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Inbox' }).click()
+    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Memos' }).click()
     const dialog = page.getByRole('alertdialog', { name: 'You were signed out' })
     await expect(dialog).toBeVisible()
     await expect(page.getByRole('alertdialog')).toHaveCount(1)

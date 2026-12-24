@@ -1,4 +1,3 @@
-import { TWO_COLUMNS } from '@/components/page/widths'
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { useIntl } from 'react-intl'
@@ -7,6 +6,7 @@ import type { NumberPart, Numbering } from '@/api/generated/types.gen'
 import { EditOnly, ReadOnlyFieldset } from '@/components/admin/read-only'
 import { useEditable } from '@/components/admin/read-only-context'
 import { useVersionProblems } from '@/components/admin/version-problems'
+import { FORM_COLUMNS } from '@/components/page/widths'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ComboboxSelect } from '@/components/ui/combobox'
@@ -85,7 +85,7 @@ export function NumberingTab({
   }, [body, code])
 
   return (
-    <ReadOnlyFieldset className={TWO_COLUMNS} legend={intl.formatMessage(tm.tabNumbering)}>
+    <ReadOnlyFieldset className={FORM_COLUMNS} legend={intl.formatMessage(tm.tabNumbering)}>
       <Card role="group" aria-labelledby="numbering-parts">
         <CardHeader>
           <CardTitle as="h2" id="numbering-parts" className="text-base">

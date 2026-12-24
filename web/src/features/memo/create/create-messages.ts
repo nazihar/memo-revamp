@@ -39,7 +39,7 @@ export const cm = defineMessages<{
   },
   subjectHint: {
     id: 'memoPage.create.subject.hint',
-    defaultMessage: 'Readers see this first in their inbox. Keep it short and specific.',
+    defaultMessage: 'Readers see this first in their list of memos. Keep it short and specific.',
   },
   typeDefaultLevel: { id: 'memoPage.create.classification.default', defaultMessage: 'The type’s default ({level})' },
   classificationFixed: {

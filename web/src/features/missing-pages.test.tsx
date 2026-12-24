@@ -65,7 +65,7 @@ const PAGES = [
     address: '/admin/imports/b-gone',
     reads: ['/api/v1/admin/imports/b-gone'],
     title: 'This batch does not exist, or it is not yours to see.',
-    link: { name: 'Go to Import legacy memos', href: '/admin/imports' },
+    link: { name: 'Go to Import', href: '/admin/imports' },
   },
   {
     address: '/admin/workflows/gone',

@@ -255,7 +255,7 @@ describe('next task (redesign E05 T13)', () => {
     ).toBeInTheDocument()
   })
 
-  it('unticked, stays with "Open next task" and "Back to Inbox", and the choice is remembered on the next memo', async () => {
+  it('unticked, stays with "Open next task" and "Back to Memos", and the choice is remembered on the next memo', async () => {
     const user = userEvent.setup()
     server.use(...handlers(THREE))
     const { router } = await openFromMyTasks('m1')
@@ -269,7 +269,7 @@ describe('next task (redesign E05 T13)', () => {
 
     const toast = await screen.findByRole('group', { name: said('Approved') })
     expect(router.state.location.pathname).toBe('/memos/m1')
-    expect(within(toast).getByRole('button', { name: 'Back to Inbox' })).toBeInTheDocument()
+    expect(within(toast).getByRole('button', { name: 'Back to Memos' })).toBeInTheDocument()
     await user.click(within(toast).getByRole('button', { name: 'Open next task' }))
     expect(await screen.findByRole('heading', { level: 1, name: SUBJECTS.m2 })).toBeInTheDocument()
 

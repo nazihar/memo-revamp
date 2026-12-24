@@ -37,12 +37,12 @@ test.describe('as the company secretary', () => {
     await page
       .getByRole('navigation', { name: 'Main navigation' })
       .first()
-      .getByRole('link', { name: 'Committee analytics' })
+      .getByRole('link', { name: 'Committee reports' })
       .click()
-    await expect(page.getByRole('heading', { level: 1, name: 'Committee analytics' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Committee reports' })).toBeVisible()
     await expect(page.getByText(/^\d+ committees? · /)).toBeVisible()
 
-    const table = page.getByRole('table', { name: 'Committee analytics' })
+    const table = page.getByRole('table', { name: 'Committee reports' })
     await expect(table).toBeVisible()
     await expect(table.getByRole('columnheader')).toHaveText([
       'Committee',
@@ -154,7 +154,7 @@ test.describe('as a member', () => {
   test('a member reads their own attendance row and the committee total, without an export', async ({ app, page }) => {
     await app.visit('/analytics/committees')
     await page
-      .getByRole('table', { name: 'Committee analytics' })
+      .getByRole('table', { name: 'Committee reports' })
       .getByRole('link', { name: 'Management Credit Committee' })
       .click()
     await expect(page.getByText(/^(Your attendance: |You held no seat at a meeting in this period\.)/)).toBeVisible()

@@ -56,7 +56,7 @@ export function TenantPage({ tenantId }: { tenantId: string }) {
 
 function Fact({ term, children }: { term: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1 py-3 not-first:border-t sm:flex-row sm:items-center sm:gap-6">
+    <div className="flex flex-col gap-1 py-3 not-first:border-t sm:flex-row lg:nth-2:border-t-0 sm:items-center sm:gap-6">
       <dt className="text-sm text-muted-foreground sm:w-40 sm:shrink-0">{term}</dt>
       <dd className="flex min-w-0 flex-wrap items-center gap-2 text-sm">{children}</dd>
     </div>
@@ -88,7 +88,7 @@ function TenantDetail({ tenant }: { tenant: PlatformTenant }) {
 
   const statusAction: TenantDialog = suspended ? 'resume' : 'suspend'
   const actions = phone ? (
-    <ResponsiveMenu label={intl.formatMessage(tmv.actions, { name: tenant.name })} size="icon">
+    <ResponsiveMenu label={intl.formatMessage(tmv.actions, { name: tenant.name })} size="icon" outline>
       <ResponsiveMenuItem
         onSelect={() => {
           setDialog('rename')
@@ -146,14 +146,14 @@ function TenantDetail({ tenant }: { tenant: PlatformTenant }) {
         actions={actions}
         className="items-center"
       />
-      <div className="flex max-w-3xl flex-col gap-6">
+      <div className="flex flex-col gap-6">
         {suspended && tenant.statusChangedAt ? (
           <p className="rounded-lg border border-status-warn-border bg-status-warn-bg px-4 py-3 text-sm text-status-warn-fg">
             {intl.formatMessage(tmv.suspendedSince, { date: dateTime(tenant.statusChangedAt) })}
           </p>
         ) : null}
 
-        <dl className="rounded-lg border bg-card px-5">
+        <dl className="grid gap-x-10 rounded-lg border bg-card px-5 lg:grid-cols-2">
           <Fact term={intl.formatMessage(tm.address)}>
             <span dir="ltr" className="font-mono text-meta break-all">
               {hostOf(address)}

@@ -1,18 +1,5 @@
 import type { MessageDescriptor } from 'react-intl'
 import { adminSections, navigation, visibleTo, type AdminSection, type Viewer } from '@/app/navigation'
-import { sectionMessages as m } from './section-messages'
-
-/** Each section's name, for the section links and the overview's groups. */
-export const sectionLabels: Record<AdminSection, MessageDescriptor> = {
-  overview: m.sectionOverview,
-  people: m.sectionPeople,
-  memos: m.sectionMemos,
-  committeeTypes: m.sectionCommitteeTypes,
-  workflows: m.sectionWorkflows,
-  openTasks: m.sectionOpenTasks,
-  settings: m.sectionSettings,
-  records: m.sectionRecords,
-}
 
 export interface SectionLink {
   id: string

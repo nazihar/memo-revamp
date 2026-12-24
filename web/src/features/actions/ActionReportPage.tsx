@@ -149,7 +149,7 @@ export function ActionReportPage({
       {phone && closable ? (
         <>
           {close}
-          <ResponsiveMenu label={intl.formatMessage(am.reportMoreActions)} outline>
+          <ResponsiveMenu label={intl.formatMessage(am.reportMoreActions)} size="room" outline>
             <ResponsiveMenuItem
               onSelect={() => {
                 window.open(pdf, '_blank', 'noopener')

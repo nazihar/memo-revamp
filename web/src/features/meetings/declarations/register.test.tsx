@@ -185,7 +185,7 @@ describe('the register of declarations (Phase 4 E04 T8, flow U; the Declarations
     const { container } = renderRoute('/declarations')
 
     expect(partsForPath('/declarations')).toEqual(['declarations', 'listKit'])
-    expect(await screen.findByRole('heading', { name: 'Register of declarations of interest' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Declarations of interest' })).toBeInTheDocument()
     expect(
       screen.getByText(
         'Declarations of interest in the committees you oversee. A row opens the meeting’s declarations.',
@@ -353,7 +353,7 @@ describe('the register of declarations (Phase 4 E04 T8, flow U; the Declarations
   it('reads right to left in Arabic without accessibility violations', async () => {
     setup()
     const { container } = renderRoute('/declarations', { locale: 'ar' })
-    expect(await screen.findByRole('heading', { name: 'سجل الإفصاحات عن المصالح' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'الإفصاح عن المصالح' })).toBeInTheDocument()
     expect(document.documentElement).toHaveAttribute('dir', 'rtl')
     const table = await screen.findByRole('table', { name: 'الإفصاحات عن المصالح، الأحدث أولًا' })
     expect((await within(table).findAllByText('سيغادر القاعة')).length).toBeGreaterThan(0)

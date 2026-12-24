@@ -46,11 +46,11 @@ export function useInboxSummary(enabled = true) {
 const MOST = 99
 
 /**
- * The sidebar's Inbox badge for [count] waiting for the person (design §5; 2026-12-14: the open tasks and the memos sent
- * back, as Waiting for you counts them): nothing at 0; the count in the organisation's digits, "99+" past 99; and the
- * link's name, "Inbox, 8 waiting for you", which the collapsed link's tooltip repeats.
+ * A menu entry's badge for [count] waiting for the person (design §5; Memos, 2026-12-14: the open tasks and the memos sent
+ * back, as Waiting for you counts them; Actions: those to do and to verify): nothing at 0; the count in the organisation's digits, "99+" past 99; and the
+ * link's name, "Memos, 8 waiting for you", which the collapsed link's tooltip repeats.
  */
-export function inboxBadge(intl: IntlShape, count: number | undefined): MenuBadge | undefined {
+export function menuBadge(intl: IntlShape, count: number | undefined): MenuBadge | undefined {
   if (!count || count <= 0) return undefined
   return {
     text: count > MOST ? `${intl.formatNumber(MOST)}+` : intl.formatNumber(count),
@@ -58,10 +58,11 @@ export function inboxBadge(intl: IntlShape, count: number | undefined): MenuBadg
   }
 }
 
-/** The sidebar's badges from the summary (`routes/_shell.tsx`): the Inbox's, while [signedIn]. */
-export function useInboxBadges(signedIn: boolean): { inbox?: MenuBadge } {
+/** The sidebar's badges (`routes/_shell.tsx`), while [signedIn]: Memos' from the summary, Actions' from [actions]. */
+export function useMenuBadges(signedIn: boolean, actions: number): { inbox?: MenuBadge; actions?: MenuBadge } {
   const intl = useIntl()
   const summary = useInboxSummary(signedIn).data
-  const badge = inboxBadge(intl, summary ? summary.tasks + summary.returned : undefined)
-  return badge ? { inbox: badge } : {}
+  const memos = menuBadge(intl, summary ? summary.tasks + summary.returned : undefined)
+  const given = menuBadge(intl, actions)
+  return { ...(memos ? { inbox: memos } : {}), ...(given ? { actions: given } : {}) }
 }

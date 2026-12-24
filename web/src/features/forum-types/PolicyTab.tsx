@@ -1,8 +1,8 @@
-import { TWO_COLUMNS } from '@/components/page/widths'
 import { ReadOnlyFieldset } from '@/components/admin/read-only'
 import { Plus } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
+import { FORM_COLUMN, FORM_COLUMNS } from '@/components/page/widths'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError } from '@/components/ui/field'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -44,76 +44,80 @@ export function PolicyTab({
   const intl = useIntl()
   const set = (next: Partial<TypeSettings>) => onChange?.(next)
   return (
-    <ReadOnlyFieldset className={TWO_COLUMNS}>
-      <Field label={intl.formatMessage(ft.name)} required error={errors.name}>
-        {(p) => (
-          <Input
-            {...p}
-            value={settings.name}
-            onChange={(e) => {
-              set({ name: e.target.value })
-            }}
-          />
-        )}
-      </Field>
-      <Field label={intl.formatMessage(ft.description)} optional error={errors.description}>
-        {(p) => (
-          <Textarea
-            {...p}
-            rows={2}
-            value={settings.description}
-            onChange={(e) => {
-              set({ description: e.target.value })
-            }}
-          />
-        )}
-      </Field>
-      <Field label={intl.formatMessage(ft.classification)} error={errors.defaultClassificationId}>
-        {(p) => (
-          <ComboboxSelect
-            {...p}
-            className="max-w-xs"
-            disabled={!onChange}
-            value={settings.defaultClassificationId ?? ''}
-            onValueChange={(next) => {
-              set({ defaultClassificationId: next === '' ? null : next })
-            }}
-            options={[
-              { value: '', label: intl.formatMessage(ft.lowest) },
-              ...levels.map((l) => ({ value: l.id, label: l.name })),
-            ]}
-            searchLabel={intl.formatMessage(ft.searchClassifications)}
-            emptyText={intl.formatMessage(ft.noClassifications)}
-          />
-        )}
-      </Field>
-      <Field
-        label={intl.formatMessage(ft.retention)}
-        hint={intl.formatMessage(ft.retentionHint)}
-        optional
-        error={errors['retention.years']}
-      >
-        {(p) => (
-          <NumberInput
-            {...p}
-            value={settings.retentionYears}
-            onChange={(retentionYears) => {
-              set({ retentionYears })
-            }}
-          />
-        )}
-      </Field>
-      <Attributes
-        attributes={settings.memberAttributes}
-        onChange={
-          onChange
-            ? (memberAttributes) => {
-                onChange({ memberAttributes })
-              }
-            : undefined
-        }
-        errors={errors}
-      />
+    <ReadOnlyFieldset className={FORM_COLUMNS}>
+      <div className={FORM_COLUMN}>
+        <Field label={intl.formatMessage(ft.name)} required error={errors.name}>
+          {(p) => (
+            <Input
+              {...p}
+              value={settings.name}
+              onChange={(e) => {
+                set({ name: e.target.value })
+              }}
+            />
+          )}
+        </Field>
+        <Field label={intl.formatMessage(ft.description)} optional error={errors.description}>
+          {(p) => (
+            <Textarea
+              {...p}
+              rows={2}
+              value={settings.description}
+              onChange={(e) => {
+                set({ description: e.target.value })
+              }}
+            />
+          )}
+        </Field>
+        <Field label={intl.formatMessage(ft.classification)} error={errors.defaultClassificationId}>
+          {(p) => (
+            <ComboboxSelect
+              {...p}
+              className="max-w-xs"
+              disabled={!onChange}
+              value={settings.defaultClassificationId ?? ''}
+              onValueChange={(next) => {
+                set({ defaultClassificationId: next === '' ? null : next })
+              }}
+              options={[
+                { value: '', label: intl.formatMessage(ft.lowest) },
+                ...levels.map((l) => ({ value: l.id, label: l.name })),
+              ]}
+              searchLabel={intl.formatMessage(ft.searchClassifications)}
+              emptyText={intl.formatMessage(ft.noClassifications)}
+            />
+          )}
+        </Field>
+        <Field
+          label={intl.formatMessage(ft.retention)}
+          hint={intl.formatMessage(ft.retentionHint)}
+          optional
+          error={errors['retention.years']}
+        >
+          {(p) => (
+            <NumberInput
+              {...p}
+              value={settings.retentionYears}
+              onChange={(retentionYears) => {
+                set({ retentionYears })
+              }}
+            />
+          )}
+        </Field>
+      </div>
+      <div className={FORM_COLUMN}>
+        <Attributes
+          attributes={settings.memberAttributes}
+          onChange={
+            onChange
+              ? (memberAttributes) => {
+                  onChange({ memberAttributes })
+                }
+              : undefined
+          }
+          errors={errors}
+        />
+      </div>
     </ReadOnlyFieldset>
   )
 }

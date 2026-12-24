@@ -190,6 +190,7 @@ export const ROUTES: Route[] = [
 
   // Work.
   { kind: 'page', file: '_shell/_signedIn/index.tsx', path: '/', who: 'user', keyboard: E04 },
+  { kind: 'page', file: '_shell/_signedIn/actions.index.tsx', path: '/actions', who: 'user', keyboard: E04 },
   { kind: 'page', file: '_shell/_signedIn/inbox.tsx', path: '/inbox', who: 'user', keyboard: E04 },
   { kind: 'page', file: '_shell/_signedIn/memos.new.tsx', path: '/memos/new', who: 'user', keyboard: E05 },
   {

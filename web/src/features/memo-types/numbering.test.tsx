@@ -90,9 +90,8 @@ describe('memo numbering (redesign E07 T6)', () => {
     ).toBeInTheDocument()
     expect(screen.getByText(/Counted per unit; the count never starts again/)).toBeInTheDocument()
     expect(screen.getByText('Started by an administrator')).toBeInTheDocument()
-    const showing = screen.getAllByRole('button', { name: 'Showing' })
+    const showing = screen.getAllByRole('button', { name: 'Register', pressed: true })
     expect(showing).toHaveLength(1)
-    expect(showing[0]).toHaveAttribute('aria-pressed', 'true')
     await expectNoA11yViolations(container)
   }, 20_000)
 

@@ -104,13 +104,14 @@ export const DASHBOARD_READ = 'memo.dashboard.read'
 
 /**
  * What the menus may show for [session], [access], the user's committees and whether they have a team view
- * ([teamView], `useTeamAccess`); the server enforces access regardless.
+ * ([teamView], `useTeamAccess`) or a [part] in a meeting or an action; the server enforces access regardless.
  */
 export function viewerOf(
   session: Session | undefined,
   access?: MyAccess,
   forums?: readonly MyForumResponse[],
   teamView?: boolean,
+  part: Pick<Viewer, 'meetings' | 'actions'> = {},
 ): Viewer {
   const signedIn = session?.state === 'AUTHENTICATED'
   const permissions = signedIn ? (access?.permissions.map((p) => p.key) ?? []) : []
@@ -118,6 +119,8 @@ export function viewerOf(
     signedIn,
     permissions,
     committeeSeat: signedIn && holdsCommitteeSeat(forums),
+    meetings: signedIn && part.meetings === true,
+    actions: signedIn && part.actions === true,
     unitScope: signedIn && (teamView === true || permissions.includes(DASHBOARD_READ)),
   }
 }

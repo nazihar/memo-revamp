@@ -5,7 +5,11 @@ export const TEXT_WIDTH = 'max-w-[42rem]'
 export const FIELD_WIDTH = 'max-w-[32rem]'
 
 /**
- * An editor's settings on a wide screen (item 7): the groups in two columns from 1280 px, one under another below it, so
- * a form fills the page and its single fields stay a sensible width.
+ * A long form in a full-width page: two columns side by side on wide screens, one under the other below that (item 7).
+ * Each child is a `FORM_COLUMN`; group what belongs together in one, so it reads down and not across.
  */
-export const TWO_COLUMNS = 'grid items-start gap-x-10 gap-y-5 xl:grid-cols-2'
+export const FORM_COLUMNS = 'grid items-start gap-x-10 gap-y-5 xl:grid-cols-2'
+
+/** One column of [FORM_COLUMNS]. The second column's first section drops its top line once it stands at the top. */
+export const FORM_COLUMN =
+  'flex min-w-0 flex-col gap-5 xl:[&>.border-t:first-child]:border-t-0 xl:[&>.border-t:first-child]:pt-0'

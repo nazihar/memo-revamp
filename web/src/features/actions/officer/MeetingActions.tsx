@@ -310,10 +310,7 @@ export function MeetingActions({ meeting: m }: { meeting: MeetingResponse }) {
           ))}
         </ul>
       ) : (
-        // The kit's empty state on the list's card (owner feedback 2026-12-19).
-        <div className="rounded-lg border bg-card">
-          <EmptyState icon={ListChecks} title={intl.formatMessage(ao.meetingNone)} />
-        </div>
+        <EmptyState icon={ListChecks} title={intl.formatMessage(ao.meetingNone)} />
       )}
       {confirmDialog}
       <div className="flex flex-wrap gap-2">

@@ -357,7 +357,7 @@ describe('Home', () => {
     const { container } = renderRoute('/')
 
     const card = await screen.findByRole('region', { name: 'Needs your decision' })
-    expect(within(card).getByRole('link', { name: 'Open Inbox' })).toHaveAttribute('href', '/inbox')
+    expect(within(card).getByRole('link', { name: 'Open Memos' })).toHaveAttribute('href', '/inbox')
     const rows = await within(card).findAllByRole('listitem')
     expect(rows).toHaveLength(5)
     expect(within(rows[0]!).getByRole('link', { name: 'Credit line renewal for Meghna Agro' })).toHaveAttribute(
@@ -374,7 +374,7 @@ describe('Home', () => {
     expect(within(rows[3]!).queryByRole('link')).toBeNull()
     expect(plain(rows[4])).toContain('FIN/2026/0298 · Approve · Shared')
     // 8 tasks, 5 shown; the 3 due this week are among them (the order is due first).
-    expect(await within(card).findByText('3 more in your Inbox, none due this week.')).toBeInTheDocument()
+    expect(await within(card).findByText('3 more in Memos, none due this week.')).toBeInTheDocument()
     await expectNoA11yViolations(container)
   })
 
@@ -382,7 +382,7 @@ describe('Home', () => {
     const calls = homeHandlers({ tasks: { items: [task()], nextCursor: null, total: 1 } })
     renderRoute('/')
     const card = await screen.findByRole('region', { name: 'Needs your decision' })
-    expect(await within(card).findByText('Nothing else in your Inbox.')).toBeInTheDocument()
+    expect(await within(card).findByText('Nothing else in Memos.')).toBeInTheDocument()
     expect(calls.bodies).toEqual([{ sort: 'DUE', limit: 5 }])
   })
 
@@ -485,7 +485,7 @@ describe('Home', () => {
     const { container } = renderRoute('/')
 
     const card = await screen.findByRole('region', { name: 'Your unit' })
-    expect(within(card).getByRole('link', { name: 'Open the dashboard' })).toHaveAttribute(
+    expect(within(card).getByRole('link', { name: 'Open Memo reports' })).toHaveAttribute(
       'href',
       '/dashboards/approvals?scope=unit%3Au2',
     )
@@ -512,7 +512,7 @@ describe('Home', () => {
       'href',
       '/dashboards/approvals?scope=unit%3Au1',
     )
-    expect(card).toHaveTextContent('You also see Credit Risk in the dashboard.')
+    expect(card).toHaveTextContent('You also see Credit Risk in Memo reports.')
     await expectNoA11yViolations(container)
   })
 
@@ -556,7 +556,7 @@ describe('Home', () => {
     expect(screen.queryByRole('link', { name: 'New memo' })).toBeNull()
     // The compact card: one line of figures, a link to the dashboard.
     const unitCard = screen.getByRole('region', { name: 'Your unit · Credit Risk' })
-    expect(within(unitCard).getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
+    expect(within(unitCard).getByRole('link', { name: 'Memo reports' })).toHaveAttribute(
       'href',
       '/dashboards/approvals?scope=unit%3Au2',
     )
@@ -601,7 +601,7 @@ describe('Home’s counts', () => {
     )
   })
 
-  it('still shows the four figures when the age line’s read fails, with Open Inbox instead', async () => {
+  it('still shows the four figures when the age line’s read fails, with Open Memos instead', async () => {
     homeHandlers()
     server.use(
       http.get(`${API_ORIGIN}/api/v1/dashboards/approvals`, () =>
@@ -610,7 +610,7 @@ describe('Home’s counts', () => {
     )
     renderRoute('/')
     const glance = await screen.findByRole('navigation', { name: 'At a glance' })
-    expect(await within(glance).findByRole('link', { name: 'Waiting for you: 8. Open Inbox' })).toBeInTheDocument()
+    expect(await within(glance).findByRole('link', { name: 'Waiting for you: 8. Open Memos' })).toBeInTheDocument()
     expect(within(glance).getAllByRole('link')).toHaveLength(4)
     expect(glance).not.toHaveTextContent('Oldest')
   })
@@ -688,7 +688,7 @@ describe('Home’s counts', () => {
     homeHandlers({ summary: { ...summary, tasks: 9, dueThisWeek: 7 }, tasks: { ...tasks, total: 9 } })
     renderRoute('/')
     const card = await screen.findByRole('region', { name: 'Needs your decision' })
-    expect(await within(card).findByText('4 more in your Inbox.')).toBeInTheDocument()
+    expect(await within(card).findByText('4 more in Memos.')).toBeInTheDocument()
   })
 
   it('gives a task due soon the amber chip, and its link the My tasks queue, due first', async () => {

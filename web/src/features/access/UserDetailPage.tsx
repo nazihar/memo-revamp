@@ -1,7 +1,7 @@
 import { useSelector } from '@tanstack/react-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Briefcase, MailQuestion, Plus, ShieldCheck } from 'lucide-react'
+import { MailQuestion, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
@@ -18,7 +18,7 @@ import type { AdminUser, Grant, OrgUserPosition } from '@/api/generated/types.ge
 import { isProblem } from '@/api/http'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { RowActions } from '@/components/page/RowActions'
-import { EmptyState, LoadingState, pageStateFor } from '@/components/page/States'
+import { EmptyLine, LoadingState, pageStateFor } from '@/components/page/States'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -264,13 +264,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
           getRowId={(a) => a.id}
           state={assignments.isPending ? 'loading' : assignments.isError ? 'error' : 'ready'}
           error={{ error: assignments.error, onRetry: () => void assignments.refetch() }}
-          empty={
-            <EmptyState
-              icon={Briefcase}
-              title={intl.formatMessage(am.noPositions)}
-              description={intl.formatMessage(am.noPositionsLead)}
-            />
-          }
+          empty={<EmptyLine bordered>{intl.formatMessage(am.noPositions)}</EmptyLine>}
         />
       </section>
 
@@ -297,13 +291,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
             getRowId={(g) => g.id}
             state={access.isPending ? 'loading' : access.isError ? 'error' : 'ready'}
             error={{ error: access.error, onRetry: () => void access.refetch() }}
-            empty={
-              <EmptyState
-                icon={ShieldCheck}
-                title={intl.formatMessage(am.noRolesTitle)}
-                description={intl.formatMessage(am.noRoles)}
-              />
-            }
+            empty={<EmptyLine bordered>{intl.formatMessage(am.noRoles)}</EmptyLine>}
             note={intl.formatMessage(am.userRolesNote)}
           />
         </section>

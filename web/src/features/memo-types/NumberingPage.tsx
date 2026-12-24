@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Hash, TriangleAlert } from 'lucide-react'
+import { TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { defineMessages, useIntl, type IntlShape } from 'react-intl'
 import {
@@ -14,7 +14,7 @@ import { isProblem } from '@/api/http'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { RowActions } from '@/components/page/RowActions'
-import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
+import { EmptyLine, EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -41,17 +41,12 @@ const m = defineMessages({
   last: { id: 'memoNumbering.last', defaultMessage: 'Last number' },
   started: { id: 'memoNumbering.started', defaultMessage: 'Started by an administrator' },
   open: { id: 'memoNumbering.open', defaultMessage: 'Register' },
-  showing: { id: 'memoNumbering.showing', defaultMessage: 'Showing' },
   none: { id: 'memoNumbering.none', defaultMessage: 'No numbers given yet.' },
   noneLead: {
     id: 'memoNumbering.none.lead',
     defaultMessage: 'Each period’s counter appears here once the first number is given.',
   },
   registerEmpty: { id: 'memoNumbering.register.none', defaultMessage: 'No numbers in this register yet.' },
-  registerEmptyLead: {
-    id: 'memoNumbering.register.none.lead',
-    defaultMessage: 'Each number given in this period appears here, in order.',
-  },
   noSeries: { id: 'memoNumbering.noSeries', defaultMessage: 'No numbering series yet.' },
   noSeriesLead: {
     id: 'memoNumbering.noSeries.lead',
@@ -249,7 +244,7 @@ function SeriesCard({
         return (
           <RowActions>
             <Button
-              variant={on ? 'default' : 'outline'}
+              variant="outline"
               size="sm"
               aria-pressed={on}
               data-row-open=""
@@ -257,7 +252,7 @@ function SeriesCard({
                 onShow(row.original)
               }}
             >
-              {intl.formatMessage(on ? m.showing : m.open)}
+              {intl.formatMessage(m.open)}
             </Button>
           </RowActions>
         )
@@ -302,7 +297,7 @@ function SeriesCard({
             rowState={(row) => (shown === counterKey(row) ? 'selected' : undefined)}
           />
         ) : (
-          <EmptyState icon={Hash} title={intl.formatMessage(m.none)} description={intl.formatMessage(m.noneLead)} />
+          <EmptyLine className="px-4 pb-4">{intl.formatMessage(m.none)}</EmptyLine>
         )}
       </CardContent>
     </Card>
@@ -391,13 +386,7 @@ function Register({ series, name, counter, focus }: Shown & { focus: boolean }) 
         caption={intl.formatMessage(m.registerCaption)}
         columns={columns}
         getRowId={(row) => String(row.sequence)}
-        empty={
-          <EmptyState
-            icon={Hash}
-            title={intl.formatMessage(m.registerEmpty)}
-            description={intl.formatMessage(m.registerEmptyLead)}
-          />
-        }
+        empty={<EmptyLine>{intl.formatMessage(m.registerEmpty)}</EmptyLine>}
         {...register.table}
       />
     </section>

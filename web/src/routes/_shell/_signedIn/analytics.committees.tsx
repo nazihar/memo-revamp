@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { defineMessages } from 'react-intl'
 
 const crumbs = defineMessages({
-  page: { id: 'nav.analytics', defaultMessage: '{Forum} analytics' },
+  page: { id: 'nav.analytics', defaultMessage: '{Forum} reports' },
 })
 
 /**

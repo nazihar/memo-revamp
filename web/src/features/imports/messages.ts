@@ -2,7 +2,7 @@ import { defineMessages } from 'react-intl'
 
 /** Texts of the legacy import's screens (Phase 3 E06 T9, ux-review flows L to N); the `imports` part of the catalogue. */
 export const im = defineMessages({
-  title: { id: 'imports.title', defaultMessage: 'Import legacy memos' },
+  title: { id: 'imports.title', defaultMessage: 'Import' },
   lead: {
     id: 'imports.lead',
     defaultMessage:
@@ -70,7 +70,7 @@ export const im = defineMessages({
   saved: { id: 'imports.saved', defaultMessage: 'Saved.' },
   rerun: { id: 'imports.rerun', defaultMessage: 'Run the dry run again before importing.' },
   notFound: { id: 'imports.notFound', defaultMessage: 'This batch does not exist, or it is not yours to see.' },
-  goToImports: { id: 'imports.goToImports', defaultMessage: 'Go to Import legacy memos' },
+  goToImports: { id: 'imports.goToImports', defaultMessage: 'Go to Import' },
   // Batch page and stepper (L3)
   steps: { id: 'imports.steps', defaultMessage: 'Steps of the import' },
   stepMetadata: { id: 'imports.step.metadata', defaultMessage: 'Metadata' },

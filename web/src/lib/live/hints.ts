@@ -7,8 +7,8 @@ import type { Query, QueryClient } from '@tanstack/react-query'
  * stale and read when next shown.
  */
 const USER: Readonly<Record<string, readonly string[]>> = {
-  // The bell (its count and its panel's latest), the Inbox's figures, and "votes waiting".
-  'user.notifications': ['getMyUnreadCount', 'listMyNotifications', 'inboxSummary', 'getMyVotes'],
+  // The bell (its count and its panel's latest), the menu's Memos and Actions counts, and "votes waiting".
+  'user.notifications': ['getMyUnreadCount', 'listMyNotifications', 'inboxSummary', 'getMyActions', 'getMyVotes'],
 }
 
 const ATTENDANCE = ['getMeetingAttendance', 'getMeetingQuorum', 'getMeetingQuorumChanges'] as const

@@ -596,7 +596,7 @@
   "access.permission.memoDashboardRead": [
     {
       "type": 0,
-      "value": "See the approvals dashboard of a unitSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "See the memo reports of a unitSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.permission.memoDistributionManage": [
@@ -777,12 +777,6 @@
     {
       "type": 0,
       "value": "No positions.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "access.positions.none.lead": [
-    {
-      "type": 0,
-      "value": "The positions this person holds appear here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.privileged": [
@@ -1025,12 +1019,6 @@
     {
       "type": 0,
       "value": "Only the basic user role, which everyone has.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "access.roles.none.title": [
-    {
-      "type": 0,
-      "value": "No roles given.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.roles.note": [
@@ -2605,7 +2593,7 @@
   "actions.goToMyActions": [
     {
       "type": 0,
-      "value": "Go to My actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Go to ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.how.email": [
@@ -2711,7 +2699,7 @@
   "actions.inbox.empty": [
     {
       "type": 0,
-      "value": "You have no committee actions.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "You have no actions.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.inbox.emptyText": [
@@ -2767,7 +2755,7 @@
   "actions.inbox.filters": [
     {
       "type": 0,
-      "value": "Search and filter committee actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search and filter actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.inbox.foot": [
@@ -2808,12 +2796,6 @@
     {
       "type": 0,
       "value": "Try other words, or clear the filters.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.inbox.noun": [
-    {
-      "type": 0,
-      "value": "actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.inbox.ownsIt": [
@@ -2981,12 +2963,6 @@
       "value": "Due firstSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "actions.inbox.tab": [
-    {
-      "type": 0,
-      "value": "Committee actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "actions.inbox.words": [
     {
       "type": 0,
@@ -3145,6 +3121,26 @@
       "value": "Link an existing memoSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "actions.list.lead": [
+    {
+      "type": 0,
+      "value": "What "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " gave you to do, what you verify, and what you are named on.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "actions.list.title": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "actions.memos.approvedNext": [
     {
       "type": 0,
@@ -3226,7 +3222,7 @@
   "actions.notFoundHint": [
     {
       "type": 0,
-      "value": "The actions given to you are under My actions.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The actions given to you are under Actions.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.outcome.approved": [
@@ -3360,7 +3356,7 @@
   "actions.page.backToMyActions": [
     {
       "type": 0,
-      "value": "Back to my actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Back to ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.page.details": [
@@ -8668,7 +8664,7 @@
   "admin.home.title": [
     {
       "type": 0,
-      "value": "AdministrationSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "OverviewSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.invalid": [
@@ -10050,58 +10046,6 @@
     {
       "type": 0,
       "value": "Unsaved changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "adminKit.section.committeeTypes": [
-    {
-      "type": 1,
-      "value": "Forum"
-    },
-    {
-      "type": 0,
-      "value": " typesSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "adminKit.section.memos": [
-    {
-      "type": 0,
-      "value": "MemosSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "adminKit.section.openTasks": [
-    {
-      "type": 0,
-      "value": "Open tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "adminKit.section.overview": [
-    {
-      "type": 0,
-      "value": "OverviewSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "adminKit.section.people": [
-    {
-      "type": 0,
-      "value": "People and accessSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "adminKit.section.records": [
-    {
-      "type": 0,
-      "value": "RecordsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "adminKit.section.settings": [
-    {
-      "type": 0,
-      "value": "Organisation-wide settingsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "adminKit.section.workflows": [
-    {
-      "type": 0,
-      "value": "WorkflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "adminKit.version.approve": [
@@ -14540,7 +14484,7 @@
     },
     {
       "type": 0,
-      "value": " analyticsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " reportsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.basis": [
@@ -15805,8 +15749,12 @@
   ],
   "analytics.noScope": [
     {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
       "type": 0,
-      "value": "Analytics are for "
+      "value": " reports are for "
     },
     {
       "type": 1,
@@ -16007,7 +15955,7 @@
     },
     {
       "type": 0,
-      "value": " analyticsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " reportsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.ownerHolder": [
@@ -16683,7 +16631,7 @@
     },
     {
       "type": 0,
-      "value": " analyticsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " reportsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.tooFew": [
@@ -23751,7 +23699,7 @@
   "dashboard.title": [
     {
       "type": 0,
-      "value": "Approvals dashboardSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Memo reportsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "datePicker.notADate": [
@@ -29566,7 +29514,7 @@
   "declarations.register.title": [
     {
       "type": 0,
-      "value": "Register of declarations of interestSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Declarations of interestSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "declarations.register.tooMany": [
@@ -35706,7 +35654,7 @@
   "forumTypes.active": [
     {
       "type": 0,
-      "value": "ActiveSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "In useSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.add": [
@@ -44393,7 +44341,7 @@
             },
             {
               "type": 0,
-              "value": " more in your Inbox, none due this week."
+              "value": " more in Memos, none due this week."
             }
           ]
         },
@@ -44404,7 +44352,7 @@
             },
             {
               "type": 0,
-              "value": " more in your Inbox, none due this week."
+              "value": " more in Memos, none due this week."
             }
           ]
         }
@@ -44429,7 +44377,7 @@
             },
             {
               "type": 0,
-              "value": " more in your Inbox."
+              "value": " more in Memos."
             }
           ]
         },
@@ -44440,7 +44388,7 @@
             },
             {
               "type": 0,
-              "value": " more in your Inbox."
+              "value": " more in Memos."
             }
           ]
         }
@@ -44456,13 +44404,13 @@
   "home.tasks.noMore": [
     {
       "type": 0,
-      "value": "Nothing else in your Inbox.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Nothing else in Memos.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "home.tasks.openInbox": [
     {
       "type": 0,
-      "value": "Open InboxSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Open MemosSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "home.tasks.shared": [
@@ -44489,7 +44437,7 @@
     },
     {
       "type": 0,
-      "value": " in the dashboard.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " in Memo reports.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "home.unit.bucket0": [
@@ -44525,7 +44473,7 @@
   "home.unit.dashboard": [
     {
       "type": 0,
-      "value": "DashboardSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Memo reportsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "home.unit.failed": [
@@ -44599,7 +44547,7 @@
   "home.unit.openDashboard": [
     {
       "type": 0,
-      "value": "Open the dashboardSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Open Memo reportsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "home.unit.overTen": [
@@ -46386,7 +46334,7 @@
   "imports.goToImports": [
     {
       "type": 0,
-      "value": "Go to Import legacy memosSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Go to ImportSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.hide": [
@@ -48456,7 +48404,7 @@
   "imports.title": [
     {
       "type": 0,
-      "value": "Import legacy memosSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "ImportSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.verifying": [
@@ -50813,7 +50761,7 @@
   "inbox.title": [
     {
       "type": 0,
-      "value": "InboxSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "MemosSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "invitation.accept": [
@@ -52794,7 +52742,7 @@
   "mail.title": [
     {
       "type": 0,
-      "value": "Email deliverySSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "EmailSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.tls": [
@@ -64611,12 +64559,6 @@
       "value": "No numbers in this register yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoNumbering.register.none.lead": [
-    {
-      "type": 0,
-      "value": "Each number given in this period appears here, in order.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoNumbering.registerCaption": [
     {
       "type": 0,
@@ -64703,12 +64645,6 @@
     {
       "type": 0,
       "value": "Saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoNumbering.showing": [
-    {
-      "type": 0,
-      "value": "ShowingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoNumbering.start": [
@@ -65351,7 +65287,7 @@
   "memoPage.back.inbox": [
     {
       "type": 0,
-      "value": "Back to InboxSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Back to MemosSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.back.memo": [
@@ -66063,7 +65999,7 @@
   "memoPage.create.subject.hint": [
     {
       "type": 0,
-      "value": "Readers see this first in their inbox. Keep it short and specific.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Readers see this first in their list of memos. Keep it short and specific.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.create.type.details": [
@@ -69834,22 +69770,10 @@
       "value": "No approvers yetSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.receipts.noApproversText": [
-    {
-      "type": 0,
-      "value": "Each approver shows here, with when they first opened the memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.receipts.noCopies": [
     {
       "type": 0,
       "value": "No copies sent yetSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.receipts.noCopiesText": [
-    {
-      "type": 0,
-      "value": "Each person a copy goes to shows here, with when they first opened the memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.receipts.openedAt": [
@@ -73004,7 +72928,7 @@
   "memoTypes.field.inbox": [
     {
       "type": 0,
-      "value": "Show in inbox listsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Show in Memos listsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.field.key": [
@@ -73070,7 +72994,7 @@
   "memoTypes.field.tag.inbox": [
     {
       "type": 0,
-      "value": "Inbox listsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Memos listsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.field.tag.rules": [
@@ -77328,6 +77252,12 @@
       "value": "Minutes to readSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "nav.actions": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "nav.admin": [
     {
       "type": 0,
@@ -77347,7 +77277,7 @@
     },
     {
       "type": 0,
-      "value": " analyticsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " reportsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "nav.analyticsAttendance": [
@@ -77399,7 +77329,7 @@
   "nav.dashboard": [
     {
       "type": 0,
-      "value": "DashboardSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Memo reportsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "nav.decisions": [
@@ -77490,10 +77420,22 @@
       "value": "DeveloperSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "nav.group.lookUp": [
+    {
+      "type": 0,
+      "value": "Look upSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "nav.group.reports": [
+    {
+      "type": 0,
+      "value": "ReportsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "nav.group.work": [
     {
       "type": 0,
-      "value": "WorkSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Your workSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "nav.home": [
@@ -77517,7 +77459,7 @@
   "nav.inbox": [
     {
       "type": 0,
-      "value": "InboxSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "MemosSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "nav.inbox.waiting": [
@@ -77675,6 +77617,52 @@
     {
       "type": 0,
       "value": "SearchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "nav.section.committeeTypes": [
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": " typesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "nav.section.memoTypes": [
+    {
+      "type": 0,
+      "value": "Memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "nav.section.overview": [
+    {
+      "type": 0,
+      "value": "OverviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "nav.section.people": [
+    {
+      "type": 0,
+      "value": "People and accessSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "nav.section.records": [
+    {
+      "type": 0,
+      "value": "RecordsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "nav.section.settings": [
+    {
+      "type": 0,
+      "value": "SettingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "nav.section.workflows": [
+    {
+      "type": 0,
+      "value": "WorkflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "nav.security": [
@@ -82228,12 +82216,6 @@
       "value": "Nobody has held this position yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "org.holders.none.lead": [
-    {
-      "type": 0,
-      "value": "Everyone who holds it, now and before, appears here.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "org.keep": [
     {
       "type": 0,
@@ -82502,16 +82484,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "org.positions.none.lead": [
-    {
-      "type": 1,
-      "value": "Positions"
-    },
-    {
-      "type": 0,
-      "value": " and who holds them appear here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "org.refused.cancelled": [
@@ -93144,12 +93116,6 @@
       "value": "No devices signed in.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "security.sessions.none.lead": [
-    {
-      "type": 0,
-      "value": "Each device where you are signed in appears here.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "security.sessions.notRecorded": [
     {
       "type": 0,
@@ -94331,7 +94297,7 @@
   "state.missing.inbox": [
     {
       "type": 0,
-      "value": "Go to InboxSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Go to MemosSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "state.missing.search": [
@@ -100304,12 +100270,6 @@
       "value": "No special days this month.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.calendar.noDays.lead": [
-    {
-      "type": 0,
-      "value": "Holidays and days with other hours in this month appear here.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.calendar.noWorkingTime": [
     {
       "type": 0,
@@ -101144,26 +101104,6 @@
     {
       "type": 0,
       "value": "Search versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.doa.showing": [
-    {
-      "type": 0,
-      "value": "ShowingSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.doa.showingVersion": [
-    {
-      "type": 0,
-      "value": "Showing version "
-    },
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.sim.acting": [

@@ -189,9 +189,12 @@ describe('director Home (E08 T4, board D2)', () => {
     const list = await waiting()
     await waitFor(() => {
       expect(within(list).getAllByRole('listitem')).toHaveLength(5)
+      // The approval's reference and committee come with a read of their own.
+      expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent(
+        /^Vote.*Vote on the approval BRD C3\/2026 of Board of Directors by Thu, 26 Nov/,
+      )
     })
     const rows = within(list).getAllByRole('listitem')
-    expect(rows[0]).toHaveTextContent(/^Vote.*Vote on the approval BRD C3\/2026 of Board of Directors by Thu, 26 Nov/)
     expect(rows[1]).toHaveTextContent('Sign the minutes: BRD 10/2026')
     expect(within(rows[1]!).getByRole('link', { name: 'Sign BRD 10/2026' })).toHaveAttribute(
       'href',

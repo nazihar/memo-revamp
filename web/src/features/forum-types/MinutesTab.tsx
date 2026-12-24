@@ -1,4 +1,3 @@
-import { TWO_COLUMNS } from '@/components/page/widths'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, Copy, Plus, TriangleAlert, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -22,6 +21,7 @@ import { DocViewer } from '@/components/doc-viewer/DocViewer'
 import { FileUpload } from '@/components/page/FileUpload'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { FORM_COLUMN, FORM_COLUMNS } from '@/components/page/widths'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldError } from '@/components/ui/field'
@@ -92,101 +92,105 @@ export function MinutesTab({
   // The kit's radios are not form elements, so the disabled fieldset does not reach them: each says so.
   const off = !onChange
   return (
-    <div className={TWO_COLUMNS}>
-      <ReadOnlyFieldset className={cn(TWO_COLUMNS, 'xl:col-span-2')}>
+    <div className="flex flex-col gap-6">
+      <ReadOnlyFieldset className={FORM_COLUMNS}>
         <legend className="sr-only">{intl.formatMessage(fmm.tab)}</legend>
-        <fieldset className="flex flex-col gap-2">
-          <legend id={`${id}-approval`} className="text-base font-semibold">
-            {intl.formatMessage(fmm.approval)}
-          </legend>
-          <p className="text-xs text-muted-foreground">{intl.formatMessage(fmmt.approvalLead, terms)}</p>
-          <Choices
-            labelledBy={`${id}-approval`}
-            disabled={off}
-            value={minutes.approval}
-            choices={[
-              { value: 'AT_NEXT_MEETING', label: intl.formatMessage(fmm.atNextMeeting) },
-              { value: 'BY_CIRCULATION', label: intl.formatMessage(fmm.byCirculation) },
-            ]}
-            onChange={(approval) => {
-              set({ approval })
-            }}
+        <div className={FORM_COLUMN}>
+          <fieldset className="flex flex-col gap-2">
+            <legend id={`${id}-approval`} className="text-base font-semibold">
+              {intl.formatMessage(fmm.approval)}
+            </legend>
+            <p className="text-xs text-muted-foreground">{intl.formatMessage(fmmt.approvalLead, terms)}</p>
+            <Choices
+              labelledBy={`${id}-approval`}
+              disabled={off}
+              value={minutes.approval}
+              choices={[
+                { value: 'AT_NEXT_MEETING', label: intl.formatMessage(fmm.atNextMeeting) },
+                { value: 'BY_CIRCULATION', label: intl.formatMessage(fmm.byCirculation) },
+              ]}
+              onChange={(approval) => {
+                set({ approval })
+              }}
+            />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                label={intl.formatMessage(fmm.circulationDays)}
+                hint={intl.formatMessage(fmm.circulationDaysHint)}
+                error={errors['minutes/circulationWorkingDays']}
+                required
+              >
+                {(p) => (
+                  <NumberInput
+                    {...p}
+                    value={shownNumber(minutes.circulationWorkingDays)}
+                    onChange={(v) => {
+                      set({ circulationWorkingDays: typedNumber(v) })
+                    }}
+                  />
+                )}
+              </Field>
+              <Field
+                label={intl.formatMessage(fmm.draftDays)}
+                hint={intl.formatMessage(fmm.draftDaysHint)}
+                error={errors['minutes/draftWorkingDays']}
+                required
+              >
+                {(p) => (
+                  <NumberInput
+                    {...p}
+                    value={shownNumber(minutes.draftWorkingDays)}
+                    onChange={(v) => {
+                      set({ draftWorkingDays: typedNumber(v) })
+                    }}
+                  />
+                )}
+              </Field>
+            </div>
+          </fieldset>
+          <fieldset className="flex flex-col gap-1 border-t pt-4">
+            <legend id={`${id}-memo`} className="text-base font-semibold">
+              {intl.formatMessage(fmm.memoResumes)}
+            </legend>
+            <Choices
+              labelledBy={`${id}-memo`}
+              disabled={off}
+              value={minutes.memoResumes}
+              choices={[
+                { value: 'AT_MEETING_END', label: intl.formatMessage(fmm.atMeetingEnd) },
+                { value: 'ON_MINUTES_APPROVAL', label: intl.formatMessage(fmm.onApproval) },
+              ]}
+              onChange={(memoResumes) => {
+                set({ memoResumes })
+              }}
+            />
+            <p className="text-xs text-muted-foreground">{intl.formatMessage(fmmt.memoResumesLead, terms)}</p>
+          </fieldset>
+        </div>
+        <div className={FORM_COLUMN}>
+          <Numbering
+            numbering={minutes.resolutionNumbering}
+            errors={errors}
+            {...(onChange
+              ? {
+                  onChange: (resolutionNumbering: ResolutionNumbering) => {
+                    set({ resolutionNumbering })
+                  },
+                }
+              : {})}
           />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field
-              label={intl.formatMessage(fmm.circulationDays)}
-              hint={intl.formatMessage(fmm.circulationDaysHint)}
-              error={errors['minutes/circulationWorkingDays']}
-              required
-            >
-              {(p) => (
-                <NumberInput
-                  {...p}
-                  value={shownNumber(minutes.circulationWorkingDays)}
-                  onChange={(v) => {
-                    set({ circulationWorkingDays: typedNumber(v) })
-                  }}
-                />
-              )}
-            </Field>
-            <Field
-              label={intl.formatMessage(fmm.draftDays)}
-              hint={intl.formatMessage(fmm.draftDaysHint)}
-              error={errors['minutes/draftWorkingDays']}
-              required
-            >
-              {(p) => (
-                <NumberInput
-                  {...p}
-                  value={shownNumber(minutes.draftWorkingDays)}
-                  onChange={(v) => {
-                    set({ draftWorkingDays: typedNumber(v) })
-                  }}
-                />
-              )}
-            </Field>
-          </div>
-        </fieldset>
-        <fieldset className="flex flex-col gap-1 border-t pt-4">
-          <legend id={`${id}-memo`} className="text-base font-semibold">
-            {intl.formatMessage(fmm.memoResumes)}
-          </legend>
-          <Choices
-            labelledBy={`${id}-memo`}
-            disabled={off}
-            value={minutes.memoResumes}
-            choices={[
-              { value: 'AT_MEETING_END', label: intl.formatMessage(fmm.atMeetingEnd) },
-              { value: 'ON_MINUTES_APPROVAL', label: intl.formatMessage(fmm.onApproval) },
-            ]}
-            onChange={(memoResumes) => {
-              set({ memoResumes })
-            }}
+          <Signing
+            signing={minutes.signing}
+            errors={errors}
+            {...(onChange
+              ? {
+                  onChange: (signing: SigningPolicy) => {
+                    set({ signing })
+                  },
+                }
+              : {})}
           />
-          <p className="text-xs text-muted-foreground">{intl.formatMessage(fmmt.memoResumesLead, terms)}</p>
-        </fieldset>
-        <Numbering
-          numbering={minutes.resolutionNumbering}
-          errors={errors}
-          {...(onChange
-            ? {
-                onChange: (resolutionNumbering: ResolutionNumbering) => {
-                  set({ resolutionNumbering })
-                },
-              }
-            : {})}
-        />
-        <Signing
-          signing={minutes.signing}
-          errors={errors}
-          {...(onChange
-            ? {
-                onChange: (signing: SigningPolicy) => {
-                  set({ signing })
-                },
-              }
-            : {})}
-        />
+        </div>
       </ReadOnlyFieldset>
       <Template
         typeId={typeId}

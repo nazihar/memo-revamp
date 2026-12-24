@@ -1,5 +1,5 @@
 import { Minus, Plus } from 'lucide-react'
-import { useCallback, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import DocPages from '@/components/doc-viewer/DocPages'
 import { dv, dvPage } from '@/components/doc-viewer/doc-viewer-messages'
@@ -14,14 +14,13 @@ import { sm } from './signature-messages'
 const WIDEST = 1.35
 
 /**
- * The memo's document page by page (its PDF), with something drawn over the pages ([over]) and a page of ours after them
- * ([after]). Loaded only by the pages that show signatures (PDF.js with it).
+ * The memo's document page by page (its PDF), with something drawn over the pages ([over]): where the
+ * initiator puts the signatures. Reading a memo, with its signatures, is `reader/MemoReader`. Loaded with its page only.
  */
 export default function MemoPages({
   fileId,
   versionId,
   over,
-  after,
   className,
   scrollerRef,
   onPage,
@@ -30,7 +29,6 @@ export default function MemoPages({
   fileId: string
   versionId: string
   over: (views: ReadonlyMap<number, PageView>) => ReactNode
-  after?: ReactNode
   className?: string
   /** The scrolling column, for a page that works on the pages in it. */
   scrollerRef?: (element: HTMLDivElement | null) => void
@@ -135,21 +133,6 @@ export default function MemoPages({
           }}
           views={views}
         />
-        {at && after ? (
-          <div
-            className="mx-auto mt-4 bg-white shadow-sm"
-            style={
-              {
-                width: `${String(Math.floor(595 * scale))}px`,
-                minHeight: `${String(Math.floor(420 * scale))}px`,
-                padding: `${String(Math.floor(48 * scale))}px`,
-                '--scale-factor': String(scale),
-              } as CSSProperties
-            }
-          >
-            {after}
-          </div>
-        ) : null}
         {over(drawn)}
       </div>
     </div>

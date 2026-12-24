@@ -5,6 +5,7 @@ import { drawSignature, expectLoaded } from '../../autograph'
 import { convertsDocuments, memoAction, memoStatus } from '../../cycle'
 import { openMemoAction } from '../../decide'
 import { addApprover, saveApprovers, uploadWordFile } from '../../draft'
+import { drag } from '../../drag'
 import { expect, test } from '../../fixtures'
 import { checkPageA11y, MeetingApi } from '../../meetings'
 import { newDraft, onePagePdf, publishedType } from '../../memo-updates'
@@ -171,6 +172,81 @@ test.describe('as the initiator', () => {
     await last.context().close()
     await page.goto(memoUrl)
     await expect(memoStatus(page, 'Approved')).toBeVisible()
+  })
+
+  test('a signed memo made by the document server is marked, signature and all, and one comment is sent', async ({
+    app,
+    page,
+    browser,
+  }) => {
+    test.skip(!(await convertsDocuments(page)), 'no document server here: the memo has no pages')
+    test.setTimeout(300_000)
+    const stamp = String(Date.now()).slice(-8)
+    const memoUrl = await draftForTwo(page, `E2E marked ${stamp}`)
+    await expect(page.getByText(/^2 approvers have no place\. You can still submit/)).toBeVisible({ timeout: 90_000 })
+    await page.getByRole('link', { name: 'Choose the places' }).click()
+    const sheet = page.locator('[data-page="1"]')
+    await expect(sheet.locator('canvas')).toBeVisible({ timeout: 60_000 })
+    await sheet.click({ position: { x: 200, y: 300 } })
+    await expect(page.getByRole('button', { name: /^Place of step 1,/ })).toBeVisible()
+    await expect(page.getByText('Saved', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Done' }).click()
+    await memoAction(page, memoUrl, 'Submit')
+    const first = await pageAs(browser, 'branchAdmin')
+    await first.goto(memoUrl)
+    await openMemoAction(first, 'Approve')
+    await first.getByRole('dialog').getByRole('button', { name: 'Approve' }).click()
+    await confirmIfAsked(first, TOTP, first.getByText('Done.'))
+    await first.context().close()
+
+    // The second approver marks the real pages: words of the document, then a note over the first one's signature.
+    const second = await pageAs(browser, 'orgAdmin')
+    await second.goto(`${memoUrl}/document?mode=view`)
+    const shown = second.locator('[data-page="1"]')
+    const signature = shown.locator('.memo-sign', { hasText: 'Demo Branch Admin' })
+    await expect(signature).toBeVisible({ timeout: 60_000 })
+    const words = shown.locator('.doc-viewer-text span', { hasText: 'to be signed' }).first()
+    await drag(second, words, [0.01, 0.5], [0.99, 0.5])
+    await second
+      .getByRole('toolbar', { name: 'Selected words' })
+      .getByRole('button', { name: 'Highlight and add a note', exact: true })
+      .click()
+    const card = second.getByRole('dialog', { name: /^Your (note|highlight) · page 1$/ })
+    await card.getByRole('textbox').fill('Signed by whom?')
+    await card.getByRole('button', { name: 'Save' }).click()
+    await expect(card.getByText('Only you can see this note.')).toBeVisible()
+    await card.getByRole('button', { name: 'Close the note' }).click()
+    const tools = second.getByRole('group', { name: 'Mark the page' })
+    await tools.getByRole('button', { name: 'Note', exact: true }).click()
+    const over = await signature.boundingBox()
+    if (!over) throw new Error('the signature is not on the page')
+    await second.mouse.click(over.x + over.width / 2, over.y + over.height / 3)
+    await card.getByRole('textbox').fill('Keep this to myself')
+    await card.getByRole('button', { name: 'Save' }).click()
+    await expect(card).toHaveCount(0)
+    await checkPageA11y(second)
+
+    await second.getByRole('link', { name: 'Back to the memo' }).click()
+    await openMemoAction(second, 'Return')
+    const dialog = second.getByRole('dialog')
+    await dialog.getByRole('textbox', { name: /Remark/ }).fill('See my comment.')
+    await dialog.getByRole('checkbox', { name: 'Signed by whom?' }).check()
+    await dialog.getByRole('button', { name: 'Return', exact: true }).click()
+    await confirmIfAsked(second, TOTP, second.getByText('Done.'))
+    await expect(second.getByText('Done.')).toBeVisible()
+    await second.context().close()
+
+    // The initiator goes from the note sheet to the comment, on the words it is about.
+    await page.goto(memoUrl)
+    await page.getByRole('tab', { name: /^Note sheet/ }).click()
+    const sent = page.getByRole('list', { name: 'Comments on the document' }).getByRole('listitem')
+    await expect(sent).toHaveCount(1)
+    await expect(sent).toContainText('to be signed')
+    await sent.getByRole('link', { name: 'Show on the page' }).click()
+    await expect(page.getByRole('dialog', { name: 'Demo Org Admin · page 1' })).toContainText('Signed by whom?', {
+      timeout: 60_000,
+    })
+    await app.checkA11y()
   })
 
   test('the places are chosen with the keyboard (the pages answered here)', async ({ app, page }) => {

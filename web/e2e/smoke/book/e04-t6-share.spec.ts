@@ -56,7 +56,10 @@ async function copyReady(api: MeetingApi, id: string): Promise<NonNullable<Mine[
 }
 
 /** The viewer's dialog on revision 1. */
-const viewerOf = (page: Page) => page.getByRole('dialog', { name: /^Board book · .+ · revision 1$/ })
+const viewerOf = (page: Page) =>
+  page
+    .getByRole('dialog', { name: /^Board book · / })
+    .filter({ has: page.getByRole('button', { name: /^Revision 1, / }) })
 
 /** Whether [reader]'s current copy lists a note shared with them that says [words] (a withheld copy lists nothing). */
 async function seesShared(reader: Page, meetingId: string, words: string): Promise<boolean> {
@@ -115,7 +118,7 @@ test.describe('sharing notes and printing with them at 1440 px (E04 T6)', () => 
     })
     const tools = viewer.getByRole('group', { name: 'Mark the page' })
     await tools.getByRole('button', { name: 'Note', exact: true }).click()
-    await viewer.getByRole('button', { name: 'Add a note to this page' }).click()
+    await viewer.getByRole('button', { name: 'Add without a mouse' }).click()
     await expect(viewer.getByRole('button', { name: /^New note at the top right of page \d+\./ })).toBeFocused()
     await page.keyboard.press('Enter')
     const fresh = viewer.getByRole('dialog', { name: /^Your note · page \d+$/ })

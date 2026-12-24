@@ -1,8 +1,7 @@
-import { Check, Eye, Timer, UserRound, X } from 'lucide-react'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { Check, Eye, Timer, UserRound } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import type { BookLineResponse, CopyChangesResponse } from '@/api/generated/types.gen'
-import { Button } from '@/components/ui/button'
 import { bk, bkv, flagWords } from '@/features/meetings/page/book-messages'
 import { cn } from '@/lib/utils'
 import { bv, bvv, policyLine } from './book-viewer-messages'
@@ -27,79 +26,6 @@ export interface BookCopy {
 export type Members = 'READ_ONLY' | 'PRINT' | 'PRINT_AND_DOWNLOAD'
 
 const DATE_TIME = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' } as const
-
-/**
- * A panel beside the pages (desktop, 320 px, on the start side) or a bottom sheet over them (phones, with a dimmed
- * backdrop that closes it): its heading and a close button. On phones it takes the focus as it opens.
- */
-export function PanelFrame({
-  id,
-  title,
-  phone,
-  onClose,
-  children,
-}: {
-  id: string
-  title: string
-  phone: boolean
-  onClose: () => void
-  children: ReactNode
-}) {
-  const intl = useIntl()
-  const headingId = `${id}-title`
-  const sheet = useRef<HTMLElement>(null)
-  // On phones the sheet takes the focus, unless something in it already has it (Search's field; E03 T6).
-  useEffect(() => {
-    if (phone && !sheet.current?.contains(document.activeElement)) sheet.current?.focus()
-  }, [phone])
-  const close = intl.formatMessage(bvv.closePanel, { panel: title })
-  const head = (
-    <div
-      className={cn(
-        'flex shrink-0 items-center justify-between gap-2',
-        phone ? 'ps-4 pe-2 pb-2' : 'ps-4 pe-2 pt-2.5 pb-1.5',
-      )}
-    >
-      <h2 id={headingId} className="text-base font-semibold">
-        {title}
-      </h2>
-      <Button variant="ghost" size={phone ? 'icon' : 'icon-sm'} aria-label={close} onClick={onClose}>
-        <X aria-hidden="true" />
-      </Button>
-    </div>
-  )
-  const body = <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-3 pb-3">{children}</div>
-  if (phone) {
-    return (
-      <>
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label={close}
-          className="absolute inset-0 z-10 cursor-default bg-black/40"
-          onClick={onClose}
-        />
-        <section
-          ref={sheet}
-          id={id}
-          tabIndex={-1}
-          aria-labelledby={headingId}
-          className="absolute inset-x-0 bottom-0 z-11 flex max-h-[78%] flex-col rounded-t-2xl bg-card pt-2 shadow-xl outline-none"
-        >
-          <span aria-hidden="true" className="mb-1 h-1 w-10 self-center rounded-full bg-chip" />
-          {head}
-          {body}
-        </section>
-      </>
-    )
-  }
-  return (
-    <section id={id} aria-labelledby={headingId} className="flex min-h-0 w-80 shrink-0 flex-col border-e bg-background">
-      {head}
-      {body}
-    </section>
-  )
-}
 
 /**
  * The copy's bookmarks (its PDF outline, as E01 built it): each entry moves the pages there; an item's row ends with

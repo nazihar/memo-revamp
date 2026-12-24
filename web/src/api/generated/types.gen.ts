@@ -3975,6 +3975,126 @@ export type MemoListQuery = {
     watching?: boolean | null;
 };
 
+/**
+ * A mark's geometry, text and quote
+ */
+export type MemoMarkBodyView = {
+    point?: Array<number> | null;
+    quote?: string | null;
+    rects?: Array<Array<number>> | null;
+    strokes?: Array<AnnotationInkStroke> | null;
+    text?: string | null;
+};
+
+/**
+ * One change to one of the caller's marks. CREATE names the version, page, type, colour and the type's geometry, and may carry text and a quote; UPDATE sets any of colour, geometry, text and quote (an empty text clears it); DELETE sets nothing. The geometry is integers 0 to 10,000 in the page as shown, origin top left
+ */
+export type MemoMarkOpRequest = {
+    /**
+     * The client's Lamport clock, 0 to 2^53 - 1
+     */
+    clock?: number;
+    colour?: 'YELLOW' | 'GREEN' | 'BLUE' | 'PINK' | 'RED' | 'BLACK';
+    /**
+     * The client device's id
+     */
+    device?: string;
+    kind?: 'CREATE' | 'UPDATE' | 'DELETE';
+    /**
+     * The mark's id, the client's UUIDv7 given at CREATE
+     */
+    markId?: string;
+    /**
+     * The client's UUIDv7 for this operation: the idempotency key
+     */
+    opId?: string;
+    /**
+     * CREATE: the page, from 1
+     */
+    page?: number | null;
+    /**
+     * A note's point [x, y]
+     */
+    point?: Array<number> | null;
+    /**
+     * The highlighted words, at most 1,000 characters
+     */
+    quote?: string | null;
+    /**
+     * A highlight's 1 to 200 rectangles [x, y, w, h]
+     */
+    rects?: Array<Array<number>> | null;
+    /**
+     * A drawing's 1 to 200 strokes
+     */
+    strokes?: Array<AnnotationInkStroke> | null;
+    /**
+     * Plain text, at most 4,000 characters
+     */
+    text?: string | null;
+    /**
+     * CREATE: the type; never changed
+     */
+    type?: 'HIGHLIGHT' | 'NOTE' | 'INK';
+    /**
+     * CREATE: the version of the memo's document it is made on
+     */
+    versionId?: string | null;
+};
+
+export type MemoMarkOpResultView = {
+    /**
+     * REJECTED: VERSION, PAGE_RANGE, UNKNOWN_ANNOTATION, OP_CONFLICT, TOO_MANY or BODY
+     */
+    code?: string | null;
+    opId: string;
+    status: 'APPLIED' | 'DUPLICATE' | 'REJECTED';
+};
+
+export type MemoMarkOpsRequest = {
+    /**
+     * 1 to 100 operations; each stands alone
+     */
+    ops?: Array<MemoMarkOpRequest>;
+};
+
+/**
+ * Each operation's outcome, and the marks they were about as they are now
+ */
+export type MemoMarkOpsResponse = {
+    marks: Array<MemoMarkView>;
+    results: Array<MemoMarkOpResultView>;
+};
+
+/**
+ * One of the caller's marks on a version of the memo's document
+ */
+export type MemoMarkView = {
+    /**
+     * Absent once deleted
+     */
+    body?: MemoMarkBodyView | null;
+    colour: 'YELLOW' | 'GREEN' | 'BLUE' | 'PINK' | 'RED' | 'BLACK';
+    deleted: boolean;
+    id: string;
+    page: number;
+    /**
+     * Already sent with a decision or note, as it stands
+     */
+    sent: boolean;
+    type: 'HIGHLIGHT' | 'NOTE' | 'INK';
+    updatedAt: string;
+    /**
+     * The version's number
+     */
+    version: number;
+    versionId: string;
+};
+
+export type MemoMarksView = {
+    marks: Array<MemoMarkView>;
+};
+
 export type MemoOriginLabel = {
     kind: 'RAISED_FROM' | 'LINKED_TO';
     owner: string;
@@ -4849,6 +4969,7 @@ export type NoteEntryView = {
     author: Named;
     body: JsonNode;
     canCorrect: boolean;
+    comments: Array<SentCommentView>;
     committee?: string | null;
     committeeOutcome?: string | null;
     correctedBy: Array<string>;
@@ -4874,6 +4995,7 @@ export type NoteFileView = {
 export type NoteRequest = {
     attachmentIds: Array<string>;
     body: JsonNode;
+    commentIds?: Array<string> | null;
     correctsId?: string | null;
     reason?: string | null;
 };
@@ -5911,7 +6033,6 @@ export type RegisterScopeView = {
 export type RemarkRequest = {
     remark?: string | null;
     remarkBody?: JsonNode | null;
-    signatureId?: string | null;
 };
 
 export type RemindReviewersResponse = {
@@ -6515,6 +6636,19 @@ export type SendBackTargetView = {
     stepId: string;
 };
 
+export type SentCommentView = {
+    colour: 'YELLOW' | 'GREEN' | 'BLUE' | 'PINK' | 'RED' | 'BLACK';
+    id: string;
+    page: number;
+    point?: Array<number> | null;
+    quote?: string | null;
+    rects?: Array<Array<number>> | null;
+    text: string;
+    type: 'HIGHLIGHT' | 'NOTE' | 'INK';
+    version: number;
+    versionId: string;
+};
+
 /**
  * Who is signed in on this organisation's host, and what they must do next.
  */
@@ -6950,6 +7084,13 @@ export type Tally = {
     votesAbstain: number;
     votesAgainst: number;
     votesFor: number;
+};
+
+export type TaskDecisionRequest = {
+    commentIds?: Array<string> | null;
+    remark?: string | null;
+    remarkBody?: JsonNode | null;
+    signatureId?: string | null;
 };
 
 export type TaskRef = {
@@ -15993,6 +16134,42 @@ export type UnlinkMemoResponses = {
 
 export type UnlinkMemoResponse = UnlinkMemoResponses[keyof UnlinkMemoResponses];
 
+export type ListMemoMarksData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{id}/marks';
+};
+
+export type ListMemoMarksResponses = {
+    /**
+     * OK
+     */
+    200: MemoMarksView;
+};
+
+export type ListMemoMarksResponse = ListMemoMarksResponses[keyof ListMemoMarksResponses];
+
+export type ApplyMemoMarkOpsData = {
+    body: MemoMarkOpsRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{id}/marks/ops';
+};
+
+export type ApplyMemoMarkOpsResponses = {
+    /**
+     * OK
+     */
+    200: MemoMarkOpsResponse;
+};
+
+export type ApplyMemoMarkOpsResponse = ApplyMemoMarkOpsResponses[keyof ApplyMemoMarkOpsResponses];
+
 export type ListMemoNotesData = {
     body?: never;
     path: {
@@ -17934,7 +18111,7 @@ export type AnswerTaskResponses = {
 export type AnswerTaskResponse = AnswerTaskResponses[keyof AnswerTaskResponses];
 
 export type ApproveTaskData = {
-    body?: RemarkRequest;
+    body?: TaskDecisionRequest;
     headers: {
         'Idempotency-Key': string;
     };
@@ -18102,7 +18279,7 @@ export type ReferTaskResponses = {
 export type ReferTaskResponse = ReferTaskResponses[keyof ReferTaskResponses];
 
 export type RejectTaskData = {
-    body: RemarkRequest;
+    body: TaskDecisionRequest;
     headers: {
         'Idempotency-Key': string;
     };
@@ -18144,7 +18321,7 @@ export type ReleaseTaskResponses = {
 export type ReleaseTaskResponse = ReleaseTaskResponses[keyof ReleaseTaskResponses];
 
 export type ReturnTaskData = {
-    body: RemarkRequest;
+    body: TaskDecisionRequest;
     headers: {
         'Idempotency-Key': string;
     };

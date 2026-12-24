@@ -194,7 +194,7 @@ test('the chair: a note on his copy, the meeting page, the viewer and the minute
       .getByRole('group', { name: 'Mark the page' })
       .getByRole('button', { name: 'Note', exact: true })
       .click()
-    await viewer.getByRole('button', { name: 'Add a note to this page' }).click()
+    await viewer.getByRole('button', { name: 'Add without a mouse' }).click()
     await director.keyboard.press('Enter')
     await director.keyboard.type(NOTE)
     await viewer.getByRole('button', { name: 'Save' }).click()

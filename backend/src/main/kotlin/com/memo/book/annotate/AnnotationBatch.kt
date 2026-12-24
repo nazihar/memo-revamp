@@ -1,6 +1,8 @@
 package com.memo.book.annotate
 
 import com.memo.book.api.BookRejectedException
+import com.memo.common.marks.AnnotationType
+import com.memo.common.marks.MarkBody
 import com.memo.common.web.FieldProblem
 import com.memo.meeting.Visibility
 import java.time.Instant
@@ -161,7 +163,7 @@ internal class AnnotationBatch(
         hash: String,
     ): String? =
         when {
-            op.clock !in 0..AnnotationBody.MAX_CLOCK -> BODY
+            op.clock !in 0..MarkBody.MAX_CLOCK -> BODY
             op.kind == AnnotationOpKind.CREATE -> create(op, hash)
             else -> change(op, hash)
         }
@@ -178,7 +180,7 @@ internal class AnnotationBatch(
         val code =
             when {
                 op.annotationId in existing -> OP_CONFLICT
-                type?.let { AnnotationBody.validCreate(it, fields) } != true -> BODY
+                type?.let { AnnotationShape.validCreate(it, fields) } != true -> BODY
                 copy == null -> COPY_NOT_SERVED
                 anchor == null -> PAGE_RANGE
                 live >= MAX_LIVE -> TOO_MANY
@@ -317,7 +319,7 @@ internal class AnnotationBatch(
         ): String? {
             val shape =
                 when (op.kind) {
-                    AnnotationOpKind.UPDATE -> BODY.takeUnless { AnnotationBody.validUpdate(target.type, fields) }
+                    AnnotationOpKind.UPDATE -> BODY.takeUnless { AnnotationShape.validUpdate(target.type, fields) }
                     AnnotationOpKind.DELETE -> BODY.takeUnless { fields.none }
                     AnnotationOpKind.SHARE -> share(fields, target, reader)
                     AnnotationOpKind.CREATE -> null

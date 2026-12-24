@@ -431,7 +431,7 @@ describe('the Board book panel (Phase 5 E01 T5)', () => {
     // The officer's own copy, their name on every page (E02 T4), in the readers' book viewer (E03 T5: ?copy=mine).
     const open = within(await panel()).getByRole('button', { name: 'Open the book' })
     await user.click(open)
-    const viewer = await screen.findByRole('dialog', { name: 'Board book · BRC 3/2026 · revision 1' })
+    const viewer = await screen.findByRole('dialog', { name: 'Board book · BRC 3/2026' })
     expect(await within(viewer).findByText('1 / 40')).toBeInTheDocument()
     expect(pdf.urls).toEqual(['/api/v1/meetings/m1/book/copies/c1/content'])
     // The outline beside the pages, open on desktop.

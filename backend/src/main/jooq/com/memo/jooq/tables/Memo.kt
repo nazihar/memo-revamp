@@ -20,6 +20,7 @@ import com.memo.jooq.keys.MEMO_LAST_SEEN__MEMO_LAST_SEEN_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_LEGACY__MEMO_LEGACY_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_LINK__MEMO_LINK_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_LINK__MEMO_LINK_TENANT_ID_TARGET_MEMO_ID_FKEY
+import com.memo.jooq.keys.MEMO_MARK__MEMO_MARK_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_NOTE_ATTACHMENT__MEMO_NOTE_ATTACHMENT_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_NOTE_DRAFT__MEMO_NOTE_DRAFT_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_NOTE_MENTION__MEMO_NOTE_MENTION_TENANT_ID_MEMO_ID_FKEY
@@ -30,6 +31,7 @@ import com.memo.jooq.keys.MEMO_RECEIPT__MEMO_RECEIPT_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_REMINDER__MEMO_REMINDER_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_RENDITION__MEMO_RENDITION_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_ROUTE_ENTRY__MEMO_ROUTE_ENTRY_TENANT_ID_MEMO_ID_FKEY
+import com.memo.jooq.keys.MEMO_SENT_COMMENT__MEMO_SENT_COMMENT_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_SHARE__MEMO_SHARE_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_SIGNATURE_PLACE__MEMO_SIGNATURE_PLACE_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_SUBMISSION_ATTACHMENT__MEMO_SUBMISSION_ATTACHMENT_TENANT_ID_MEMO_ID_FKEY
@@ -48,6 +50,7 @@ import com.memo.jooq.tables.MemoInterest.MemoInterestPath
 import com.memo.jooq.tables.MemoLastSeen.MemoLastSeenPath
 import com.memo.jooq.tables.MemoLegacy.MemoLegacyPath
 import com.memo.jooq.tables.MemoLink.MemoLinkPath
+import com.memo.jooq.tables.MemoMark.MemoMarkPath
 import com.memo.jooq.tables.MemoNote.MemoNotePath
 import com.memo.jooq.tables.MemoNoteAttachment.MemoNoteAttachmentPath
 import com.memo.jooq.tables.MemoNoteDraft.MemoNoteDraftPath
@@ -57,6 +60,7 @@ import com.memo.jooq.tables.MemoReceipt.MemoReceiptPath
 import com.memo.jooq.tables.MemoReminder.MemoReminderPath
 import com.memo.jooq.tables.MemoRendition.MemoRenditionPath
 import com.memo.jooq.tables.MemoRouteEntry.MemoRouteEntryPath
+import com.memo.jooq.tables.MemoSentComment.MemoSentCommentPath
 import com.memo.jooq.tables.MemoShare.MemoSharePath
 import com.memo.jooq.tables.MemoSignaturePlace.MemoSignaturePlacePath
 import com.memo.jooq.tables.MemoSubmissionAttachment.MemoSubmissionAttachmentPath
@@ -484,6 +488,22 @@ open class Memo(
     val memoLinkTenantIdTargetMemoIdFkey: MemoLinkPath
         get(): MemoLinkPath = memoLinkTenantIdTargetMemoIdFkey()
 
+    private lateinit var _memoMark: MemoMarkPath
+
+    /**
+     * Get the implicit to-many join path to the <code>memo.memo_mark</code>
+     * table
+     */
+    fun memoMark(): MemoMarkPath {
+        if (!this::_memoMark.isInitialized)
+            _memoMark = MemoMarkPath(this, null, MEMO_MARK__MEMO_MARK_TENANT_ID_MEMO_ID_FKEY.inverseKey)
+
+        return _memoMark;
+    }
+
+    val memoMark: MemoMarkPath
+        get(): MemoMarkPath = memoMark()
+
     private lateinit var _memoNoteAttachment: MemoNoteAttachmentPath
 
     /**
@@ -627,6 +647,22 @@ open class Memo(
 
     val memoRouteEntry: MemoRouteEntryPath
         get(): MemoRouteEntryPath = memoRouteEntry()
+
+    private lateinit var _memoSentComment: MemoSentCommentPath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.memo_sent_comment</code> table
+     */
+    fun memoSentComment(): MemoSentCommentPath {
+        if (!this::_memoSentComment.isInitialized)
+            _memoSentComment = MemoSentCommentPath(this, null, MEMO_SENT_COMMENT__MEMO_SENT_COMMENT_TENANT_ID_MEMO_ID_FKEY.inverseKey)
+
+        return _memoSentComment;
+    }
+
+    val memoSentComment: MemoSentCommentPath
+        get(): MemoSentCommentPath = memoSentComment()
 
     private lateinit var _memoShare: MemoSharePath
 

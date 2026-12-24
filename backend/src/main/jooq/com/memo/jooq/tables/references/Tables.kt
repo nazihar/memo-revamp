@@ -114,6 +114,7 @@ import com.memo.jooq.tables.MemoLegacyApproval
 import com.memo.jooq.tables.MemoLegacyCorrection
 import com.memo.jooq.tables.MemoLegacyFile
 import com.memo.jooq.tables.MemoLink
+import com.memo.jooq.tables.MemoMark
 import com.memo.jooq.tables.MemoNote
 import com.memo.jooq.tables.MemoNoteAttachment
 import com.memo.jooq.tables.MemoNoteDraft
@@ -126,6 +127,7 @@ import com.memo.jooq.tables.MemoReminder
 import com.memo.jooq.tables.MemoRendition
 import com.memo.jooq.tables.MemoRenditionPart
 import com.memo.jooq.tables.MemoRouteEntry
+import com.memo.jooq.tables.MemoSentComment
 import com.memo.jooq.tables.MemoShare
 import com.memo.jooq.tables.MemoSignaturePlace
 import com.memo.jooq.tables.MemoSubmissionAttachment
@@ -761,6 +763,11 @@ val MEMO_LEGACY_FILE: MemoLegacyFile = MemoLegacyFile.MEMO_LEGACY_FILE
 val MEMO_LINK: MemoLink = MemoLink.MEMO_LINK
 
 /**
+ * The table <code>memo.memo_mark</code>.
+ */
+val MEMO_MARK: MemoMark = MemoMark.MEMO_MARK
+
+/**
  * The table <code>memo.memo_note</code>.
  */
 val MEMO_NOTE: MemoNote = MemoNote.MEMO_NOTE
@@ -819,6 +826,11 @@ val MEMO_RENDITION_PART: MemoRenditionPart = MemoRenditionPart.MEMO_RENDITION_PA
  * The table <code>memo.memo_route_entry</code>.
  */
 val MEMO_ROUTE_ENTRY: MemoRouteEntry = MemoRouteEntry.MEMO_ROUTE_ENTRY
+
+/**
+ * The table <code>memo.memo_sent_comment</code>.
+ */
+val MEMO_SENT_COMMENT: MemoSentComment = MemoSentComment.MEMO_SENT_COMMENT
 
 /**
  * The table <code>memo.memo_share</code>.

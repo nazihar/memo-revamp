@@ -245,14 +245,19 @@ function handlers(
   ]
 }
 
-const viewerOf = (revision: number) =>
-  screen.findByRole('dialog', { name: `Board book · MCC 12/2026 · revision ${String(revision)}` }, { timeout: 10_000 })
+/** The viewer once it shows the copy of [revision]: its versions menu names it (on a phone the versions are in More). */
+const viewerOf = async (revision?: number) => {
+  const viewer = await screen.findByRole('dialog', { name: 'Board book · MCC 12/2026' }, { timeout: 10_000 })
+  if (revision)
+    await within(viewer).findByRole('button', { name: (name) => name.startsWith(`Revision ${String(revision)},`) })
+  return viewer
+}
 
 /** The viewer on copy 2 at [where], its pages drawn. */
 async function openAt(where = '') {
   const user = userEvent.setup()
   const rendered = renderRoute(`/meetings/m1?copy=mine${where}`)
-  const viewer = await viewerOf(2)
+  const viewer = await viewerOf(media.phone ? undefined : 2)
   expect(await within(viewer).findByText(/^\d+ \/ 50$/)).toBeInTheDocument()
   return { user, viewer, ...rendered }
 }
@@ -411,7 +416,7 @@ describe('Search in the book viewer (board B3)', () => {
     })
 
     // Revision 1 opens before the answer comes.
-    await user.click(within(viewer).getByRole('button', { name: /^Revision 2 · current/ }))
+    await user.click(within(viewer).getByRole('button', { name: /^Revision 2, current/ }))
     await user.click(await screen.findByRole('menuitemradio', { name: /^Revision 1/ }))
     const earlier = await viewerOf(1)
     const there = await within(earlier).findByRole('region', { name: 'Search' })
@@ -615,7 +620,7 @@ describe('Print and download (board B4)', () => {
     expect(await screen.findByText('Downloading board-book-revision-2.pdf. The download is recorded.')).toBeVisible()
 
     // The earlier version: read and searched, never printed or downloaded.
-    await user.click(within(viewer).getByRole('button', { name: /^Revision 2 · current/ }))
+    await user.click(within(viewer).getByRole('button', { name: /^Revision 2, current/ }))
     await user.click(await screen.findByRole('menuitemradio', { name: /^Revision 1/ }))
     const earlier = await viewerOf(1)
     expect(await within(earlier).findByText(/^\d+ \/ 50$/)).toBeInTheDocument()

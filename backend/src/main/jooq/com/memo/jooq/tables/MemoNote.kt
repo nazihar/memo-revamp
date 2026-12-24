@@ -14,9 +14,11 @@ import com.memo.jooq.keys.MEMO_NOTE_PKEY
 import com.memo.jooq.keys.MEMO_NOTE_TENANT_ID_ID_KEY
 import com.memo.jooq.keys.MEMO_NOTE__MEMO_NOTE_TENANT_ID_CORRECTS_ID_FKEY
 import com.memo.jooq.keys.MEMO_NOTE__MEMO_NOTE_TENANT_ID_MEMO_ID_FKEY
+import com.memo.jooq.keys.MEMO_SENT_COMMENT__MEMO_SENT_COMMENT_TENANT_ID_NOTE_ID_FKEY
 import com.memo.jooq.tables.Memo.MemoPath
 import com.memo.jooq.tables.MemoNoteAttachment.MemoNoteAttachmentPath
 import com.memo.jooq.tables.MemoNoteMention.MemoNoteMentionPath
+import com.memo.jooq.tables.MemoSentComment.MemoSentCommentPath
 import com.memo.jooq.tables.records.MemoNoteRecord
 
 import java.time.OffsetDateTime
@@ -243,6 +245,22 @@ open class MemoNote(
 
     val memoNoteMention: MemoNoteMentionPath
         get(): MemoNoteMentionPath = memoNoteMention()
+
+    private lateinit var _memoSentComment: MemoSentCommentPath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.memo_sent_comment</code> table
+     */
+    fun memoSentComment(): MemoSentCommentPath {
+        if (!this::_memoSentComment.isInitialized)
+            _memoSentComment = MemoSentCommentPath(this, null, MEMO_SENT_COMMENT__MEMO_SENT_COMMENT_TENANT_ID_NOTE_ID_FKEY.inverseKey)
+
+        return _memoSentComment;
+    }
+
+    val memoSentComment: MemoSentCommentPath
+        get(): MemoSentCommentPath = memoSentComment()
     override fun getChecks(): List<Check<MemoNoteRecord>> = listOf(
         Internal.createCheck(this, DSL.name("memo_note_body_check"), "(((jsonb_typeof(body) = 'object'::text) AND (octet_length((body)::text) <= 65536)))", true),
         Internal.createCheck(this, DSL.name("memo_note_body_schema_check"), "((body_schema = 1))", true),

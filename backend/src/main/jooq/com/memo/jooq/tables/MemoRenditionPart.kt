@@ -168,7 +168,7 @@ open class MemoRenditionPart(
     val memoRendition: MemoRenditionPath by lazy { MemoRenditionPath(this, MEMO_RENDITION_PART__MEMO_RENDITION_PART_TENANT_ID_RENDITION_ID_FKEY, null) }
     override fun getChecks(): List<Check<MemoRenditionPartRecord>> = listOf(
         Internal.createCheck(this, DSL.name("memo_rendition_part_first_page_check"), "((first_page >= 0))", true),
-        Internal.createCheck(this, DSL.name("memo_rendition_part_kind_check"), "((kind = ANY (ARRAY['COVER'::text, 'DOCUMENT'::text, 'APPROVALS'::text, 'NOTES'::text, 'ATTACHMENT'::text, 'PLACEHOLDER'::text])))", true),
+        Internal.createCheck(this, DSL.name("memo_rendition_part_kind_check"), "((kind = ANY (ARRAY['COVER'::text, 'DOCUMENT'::text, 'SIGNATURES'::text, 'APPROVALS'::text, 'NOTES'::text, 'ATTACHMENT'::text, 'PLACEHOLDER'::text])))", true),
         Internal.createCheck(this, DSL.name("memo_rendition_part_mode_check"), "((mode = ANY (ARRAY['GENERATED'::text, 'NORMALISED'::text, 'RASTERISED'::text, 'IMAGE'::text, 'PLACEHOLDER'::text])))", true),
         Internal.createCheck(this, DSL.name("memo_rendition_part_pages_check"), "((pages >= 0))", true),
         Internal.createCheck(this, DSL.name("memo_rendition_part_position_check"), "((\"position\" >= 0))", true),

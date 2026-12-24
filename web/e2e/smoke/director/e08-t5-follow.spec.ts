@@ -12,8 +12,8 @@ import { pageAs } from '../../roles'
  *   in progress.
  * - Demo Board Member (director mode, on by default) opens their own copy during the meeting: the viewer opens at the
  *   item in progress with "Now: item n". The secretary moves to the second item: the pages go to its first page and
- *   the move is said, focus unchanged. A bookmark (the reader's own move) pauses following: "Now: item n · Go to it";
- *   Go to it, by keyboard, goes back to the item in progress. The third item: "Now: item n · not in your book", and the
+ *   the move is said, focus unchanged. A bookmark (the reader's own move) pauses following; "Now Item n",
+ *   by keyboard, goes back to the item in progress. The third item: "Now Item n · not in your book", and the
  *   pages stay.
  * - At director scale the meeting page and the viewer reflow at 320, 640, 1024 and 1280 px with no sideways scroll.
  * The demo's recused-reader case (an item hidden by a declaration) takes the same path as an item without papers: the
@@ -55,7 +55,7 @@ const counter = (viewer: Locator, page: number, pages: number) =>
 test.describe('the book follows the meeting (E08 T5)', () => {
   test.use({ role: 'secretary' })
 
-  test('opens at the item in progress, follows, pauses on a bookmark, Go to it, and an item not in the book', async ({
+  test('opens at the item in progress, follows, pauses on a bookmark, Now goes back, and an item not in the book', async ({
     page,
     browser,
   }) => {
@@ -150,8 +150,8 @@ test.describe('the book follows the meeting (E08 T5)', () => {
       await reader.goto(`/meetings/${created.id}?copy=mine`)
       const viewer = reader.getByRole('dialog', { name: /^Board book · / })
       await expect(counter(viewer, first.firstPage, bookPages)).toBeVisible({ timeout: 60_000 })
-      const chip = viewer.getByRole('group', { name: 'The meeting now' })
-      await expect(chip).toHaveText(`Now: item ${first.number ?? ''}`)
+      const chip = viewer.getByRole('button', { name: /^Now/ })
+      await expect(chip).toHaveText(`Now Item ${first.number ?? ''}`)
       await assertNoA11yViolations(reader)
       const pages = viewer.getByRole('region', { name: 'Pages' })
       await pages.focus()
@@ -159,27 +159,25 @@ test.describe('the book follows the meeting (E08 T5)', () => {
       // The secretary moves on: the pages follow, the move is said, focus stays.
       await api.send(`/meetings/${created.id}/progress`, { itemId: ids[1] })
       await expect(counter(viewer, second.firstPage, bookPages)).toBeVisible({ timeout: 20_000 })
-      await expect(chip).toHaveText(`Now: item ${second.number ?? ''}`)
+      await expect(chip).toHaveText(`Now Item ${second.number ?? ''}`)
       await expect(
         viewer.locator('[aria-live="polite"]').filter({ hasText: `Now: item ${second.number ?? ''}` }),
       ).toHaveCount(1)
       await expect(pages).toBeFocused()
 
-      // A bookmark is the reader's own move: following pauses; Go to it goes back and follows again.
+      // A bookmark is the reader's own move: following pauses; Now goes back and follows again.
       const contents = viewer.getByRole('navigation', { name: 'Bookmarks' })
       await press(contents.getByRole('button', { name: titles[0] }).first())
       await expect(counter(viewer, first.firstPage, bookPages)).toBeVisible()
-      const go = chip.getByRole('button', { name: 'Go to it' })
-      await expect(go).toBeVisible()
       await assertNoA11yViolations(reader)
-      await press(go)
+      await press(chip)
       await expect(counter(viewer, second.firstPage, bookPages)).toBeVisible()
-      await expect(go).toBeHidden()
 
       // The third item has no papers: not in the reader's book; the pages stay.
       await api.send(`/meetings/${created.id}/progress`, { itemId: ids[2] })
-      await expect(chip).toContainText('not in your book', { timeout: 20_000 })
-      await expect(chip).toContainText(`Now: item ${third?.number ?? ''}`)
+      const absent = viewer.getByRole('group', { name: 'The meeting now' })
+      await expect(absent).toContainText('not in your book', { timeout: 20_000 })
+      await expect(absent).toContainText(`Item ${third?.number ?? ''}`)
       await expect(counter(viewer, second.firstPage, bookPages)).toBeVisible()
 
       // At director scale the viewer and the meeting page reflow, with no sideways scroll.

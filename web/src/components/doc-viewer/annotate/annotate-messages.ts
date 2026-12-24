@@ -8,11 +8,9 @@ import { defineMessages } from 'react-intl'
 export const an = defineMessages({
   notes: { id: 'docViewer.notes.title', defaultMessage: 'Notes' },
   markThePage: { id: 'docViewer.notes.tools', defaultMessage: 'Mark the page' },
-  read: { id: 'docViewer.notes.tool.read', defaultMessage: 'Read' },
   highlight: { id: 'docViewer.notes.tool.highlight', defaultMessage: 'Highlight' },
   note: { id: 'docViewer.notes.tool.note', defaultMessage: 'Note' },
   draw: { id: 'docViewer.notes.tool.draw', defaultMessage: 'Draw' },
-  addNote: { id: 'docViewer.notes.tool.addNote', defaultMessage: 'Add a note' },
   colour: { id: 'docViewer.notes.colour', defaultMessage: 'Colour' },
   notForHighlights: { id: 'docViewer.notes.colour.notForHighlights', defaultMessage: 'Not for highlights' },
   YELLOW: { id: 'docViewer.notes.colour.yellow', defaultMessage: 'Yellow' },
@@ -22,27 +20,27 @@ export const an = defineMessages({
   RED: { id: 'docViewer.notes.colour.red', defaultMessage: 'Red' },
   BLACK: { id: 'docViewer.notes.colour.black', defaultMessage: 'Black' },
   private: { id: 'docViewer.notes.private', defaultMessage: 'Only you see your notes unless you share one.' },
-  noAdmin: {
-    id: 'docViewer.notes.noAdmin',
-    defaultMessage: 'Administrators never see them, and an officer who looks at your book sees it without your notes.',
+  // What to do with the tool in use, floating over the pages (feature updates, item 10).
+  hintHighlight: { id: 'docViewer.notes.hint.highlight', defaultMessage: 'Select the words to highlight.' },
+  hintNote: { id: 'docViewer.notes.hint.note', defaultMessage: 'Click where the note goes.' },
+  hintDraw: { id: 'docViewer.notes.hint.draw', defaultMessage: 'Draw with a pen, finger or mouse.' },
+  hintHighlightPhone: {
+    id: 'docViewer.notes.hint.highlightPhone',
+    defaultMessage: 'Press and hold, then select words.',
   },
-  hintHighlight: {
-    id: 'docViewer.notes.hint.highlight',
-    defaultMessage: 'Select words on the page to highlight them. Escape goes back to Read.',
-  },
-  hintNote: {
-    id: 'docViewer.notes.hint.note',
-    defaultMessage: 'Click where the note goes, or add it from the keyboard.',
-  },
-  hintDraw: {
-    id: 'docViewer.notes.hint.draw',
-    defaultMessage: 'Draw with a pen, mouse or finger. Drawing needs a pointer: from the keyboard, add a note instead.',
-  },
-  hintHighlightPhone: { id: 'docViewer.notes.hint.highlightPhone', defaultMessage: 'Select words to highlight them.' },
   hintNotePhone: { id: 'docViewer.notes.hint.notePhone', defaultMessage: 'Tap where the note goes.' },
-  hintDrawPhone: { id: 'docViewer.notes.hint.drawPhone', defaultMessage: 'Draw with your finger or a pen.' },
+  hintDrawPhone: { id: 'docViewer.notes.hint.drawPhone', defaultMessage: 'Use a pen or your finger.' },
+  sheetHighlight: { id: 'docViewer.notes.markUp.highlight', defaultMessage: 'Press and hold, then select words' },
+  sheetNote: { id: 'docViewer.notes.markUp.note', defaultMessage: 'Tap where the note goes' },
+  sheetDraw: { id: 'docViewer.notes.markUp.draw', defaultMessage: 'Use a pen or your finger' },
+  markUp: { id: 'docViewer.notes.markUp', defaultMessage: 'Mark up' },
+  markUpPrivate: {
+    id: 'docViewer.notes.markUp.private',
+    defaultMessage: 'Only you see your marks unless you share one.',
+  },
   addNoteHere: { id: 'docViewer.notes.addNoteHere', defaultMessage: 'Add a note to this page' },
-  undoStroke: { id: 'docViewer.notes.undoStroke', defaultMessage: 'Undo last stroke' },
+  addNoMouse: { id: 'docViewer.notes.addNoMouse', defaultMessage: 'Add without a mouse' },
+  undoStroke: { id: 'docViewer.notes.undoStroke', defaultMessage: 'Undo last line' },
   done: { id: 'docViewer.notes.done', defaultMessage: 'Done' },
   selected: { id: 'docViewer.notes.selected', defaultMessage: 'Selected words' },
   highlightAndNote: { id: 'docViewer.notes.highlightAndNote', defaultMessage: 'Highlight and add a note' },
@@ -98,9 +96,8 @@ export const an = defineMessages({
   highlightDeleted: { id: 'docViewer.notes.deleted.highlight', defaultMessage: 'Highlight deleted.' },
   drawingDeleted: { id: 'docViewer.notes.deleted.drawing', defaultMessage: 'Drawing deleted.' },
   noteSaved: { id: 'docViewer.notes.noteSaved', defaultMessage: 'Note saved.' },
-  strokeUndone: { id: 'docViewer.notes.strokeUndone', defaultMessage: 'Last stroke undone.' },
+  strokeUndone: { id: 'docViewer.notes.strokeUndone', defaultMessage: 'Last line undone.' },
   // The Notes panel (board A3).
-  onThisVersion: { id: 'docViewer.notes.onThisVersion', defaultMessage: 'On this version' },
   yourNotes: { id: 'docViewer.notes.yourNotes', defaultMessage: 'Your notes' },
   noneYet: {
     id: 'docViewer.notes.noneYet',
@@ -123,7 +120,6 @@ export const an = defineMessages({
     defaultMessage:
       'These marks were made on a paper that has since been replaced, or on the cover or contents. They stay with the version they were made on.',
   },
-  noneElsewhere: { id: 'docViewer.notes.noneElsewhere', defaultMessage: 'Every one of your marks is in this version.' },
   listFailed: { id: 'docViewer.notes.listFailed', defaultMessage: 'Your notes could not be loaded.' },
   // Sharing (E04 T6, board A4).
   share: { id: 'docViewer.notes.share', defaultMessage: 'Share' },

@@ -4,12 +4,14 @@ import type {
   HistoryAction,
   HistoryRound,
   InboxPage,
+  MemoMarkView,
   MemoView,
   MemoVisitView,
   StepProgressView,
   VersionComparison,
   WatchStatus,
 } from '../../src/api/generated/types.gen'
+import { bigPdf } from '../committee-pages'
 import { expect, test } from '../fixtures'
 
 /**
@@ -369,6 +371,7 @@ async function setUp(page: Page, theme: string, locale: string) {
   )
   await page.route('**/api/v1/memos/m1/attachments', (route) => route.fulfill({ json: attachments }))
   await page.route('**/api/v1/memos/m1/notes', (route) => route.fulfill({ json: notes }))
+  await page.route('**/api/v1/memos/m1/marks', (route) => route.fulfill({ json: { marks: [] } }))
   await page.route('**/api/v1/memos/m1/approvals', (route) => route.fulfill({ json: stamps }))
   await page.route('**/api/v1/memos/m1/copies', (route) =>
     route.fulfill({
@@ -537,6 +540,81 @@ for (const variant of [variants[0], variants[3]]) {
     await expect(page.getByRole('main').getByText(/The lease is signed/)).toBeVisible()
     await app.checkA11y()
     await expect(page).toHaveScreenshot(`closed-${variant.name}.png`, { fullPage: true })
+  })
+}
+
+/** The approver's marks on the memo's document (feature updates, item 2, boards 5 and 6). */
+const mark = (n: number, over: Partial<MemoMarkView>): MemoMarkView => ({
+  id: `0190a000-0000-7000-8000-00000000000${String(n)}`,
+  type: 'NOTE',
+  colour: 'GREEN',
+  versionId: memo.document?.versionId ?? '',
+  version: memo.document?.number ?? 1,
+  page: 1,
+  deleted: false,
+  sent: false,
+  updatedAt: '2026-11-10T09:00:00Z',
+  ...over,
+})
+const marks = [
+  mark(1, {
+    type: 'HIGHLIGHT',
+    colour: 'YELLOW',
+    body: { rects: [[1210, 760, 1510, 330]], quote: 'Page 1', text: 'When was the new valuation done?' },
+  }),
+  mark(2, { body: { point: [8800, 3000], text: 'Please add the 2025 accounts.' } }),
+  mark(3, {
+    type: 'INK',
+    colour: 'BLUE',
+    body: { strokes: [{ width: 40, points: [900, 2000, 700, 2300, 700, 4200, 900, 4500] }] },
+  }),
+]
+
+for (const variant of [variants[0], variants[3]]) {
+  test(`marking the document, and choosing the comments to send — ${variant.name}`, async ({ app, page }) => {
+    test.slow()
+    const ar = variant.locale === 'ar'
+    await setUp(page, variant.theme, variant.locale)
+    await page.route('**/api/v1/memos/m1/marks', (route) => route.fulfill({ json: { marks } }))
+    await page.route('**/api/v1/files/f1', (route) =>
+      route.fulfill({
+        json: {
+          id: 'f1',
+          purpose: 'memo.document',
+          ownerId: 'm1',
+          version: 2,
+          versionCount: 2,
+          versions: [memo.document, { ...memo.document, versionId: 'earlier', number: 1 }],
+        },
+      }),
+    )
+    await page.route('**/api/v1/files/f1/versions/*/renditions', (route) =>
+      route.fulfill({ json: { preview: 'PDF', renditions: [] } }),
+    )
+    await page.route('**/api/v1/files/f1/versions/*/renditions/pdf', (route) =>
+      route.fulfill({ contentType: 'application/pdf', body: bigPdf(4, 100) }),
+    )
+    await app.visit('/memos/m1/document?mode=view')
+    const pages = page.getByRole('region', { name: ar ? 'الصفحات' : 'Pages' })
+    await expect(pages.locator('g[data-mark] path')).toHaveCount(1, { timeout: 30_000 })
+    await page.getByRole('button', { name: ar ? 'الملاحظات' : 'Notes', exact: true }).click()
+    await expect(page.getByText('Please add the 2025 accounts.')).toBeVisible()
+    await app.checkA11y()
+    // The pages masked, as the board book's viewer (PDF.js draws them).
+    await expect(page).toHaveScreenshot(`reader-${variant.name}.png`, { mask: [pages] })
+
+    await app.visit('/memos/m1')
+    await page
+      .getByRole('toolbar')
+      .getByRole('button', { name: ar ? 'إعادة' : 'Return', exact: true })
+      .click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByRole('checkbox')).toHaveCount(2)
+    await dialog.getByRole('checkbox').first().click()
+    // The remark editor loads lazily (ADR-0049).
+    await expect(dialog.getByRole('toolbar')).toBeVisible()
+    await app.checkA11y()
+    await expect(dialog).toHaveScreenshot(`send-comments-${variant.name}.png`)
   })
 }
 

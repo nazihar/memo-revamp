@@ -52,7 +52,7 @@ export function LatestNote({
           <ActionChip>{intl.formatMessage(actionLabels[newest.actionKind])}</ActionChip>
         ) : null}
       </div>
-      <p className="line-clamp-4 text-sm whitespace-pre-line text-text-1">{newest.text}</p>
+      <p className="line-clamp-4 text-sm whitespace-pre-line text-text-1">{newest.text || newest.comments[0]?.text}</p>
     </OverviewCard>
   )
 }

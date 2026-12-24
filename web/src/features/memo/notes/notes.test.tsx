@@ -1,10 +1,11 @@
+import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import type { HistoryAction, NoteEntryView, StampView } from '@/api/generated/types.gen'
 import { accessHandler, API_ORIGIN, server } from '@/test/msw'
-import { renderWithProviders } from '@/test/render'
+import { expectNoA11yViolations, renderWithProviders } from '@/test/render'
 import { NoteRender } from './NoteRender'
 import { NoteSheet } from './NoteSheet'
 import { mentions, plainText, toNoteDoc, type NoteDoc } from './note-doc'
@@ -24,6 +25,7 @@ const note = (over: Partial<NoteEntryView> = {}): NoteEntryView => ({
   attachments: [],
   readableMemos: [],
   canCorrect: false,
+  comments: [],
   ...over,
 })
 
@@ -281,6 +283,106 @@ describe('note sheet (redesign E05 T16)', () => {
     // The reason is a field of its own, shown on the correction's row.
     expect(screen.getByText('The cover was misread').closest('p')).toHaveTextContent('Reason: The cover was misread')
   })
+
+  it('shows the comments sent with a decision and with a note, with their page, version and way to the page', async () => {
+    const sentComment = {
+      id: 'k1',
+      versionId: 'v3',
+      version: 3,
+      page: 1,
+      type: 'HIGHLIGHT' as const,
+      colour: 'YELLOW' as const,
+      quote: 'Security cover is 104%',
+      text: 'When was the new valuation done?',
+    }
+    sheetReads({
+      stamps: [{ ...stamp, round: 1 }],
+      entries: [
+        // An approval with comments and no remark of its own.
+        note({
+          id: 'action-4',
+          kind: 'REMARK',
+          actionKind: 'APPROVE',
+          text: '',
+          body: { type: 'doc', content: [] } as never,
+          comments: [sentComment, { ...sentComment, id: 'k2', page: 2, quote: null, text: 'Add the accounts.' }],
+        }),
+        note({ id: 'n9', comments: [{ ...sentComment, id: 'k3' }] }),
+      ],
+    })
+    // "Show on the page" is a link, so the sheet needs the router the app has.
+    const router = createRouter({
+      routeTree: createRootRoute({ component: () => <NoteSheet memoId="m1" onChanged={() => undefined} /> }),
+      history: createMemoryHistory({ initialEntries: ['/'] }),
+    })
+    const { container } = renderWithProviders(<RouterProvider router={router} />)
+    const approval = await screen.findByRole('article', { name: 'Demo Head of Credit · Approved' })
+    const comments = within(within(approval).getByRole('list', { name: 'Comments on the document' })).getAllByRole(
+      'listitem',
+    )
+    expect(comments.map((c) => c.textContent)).toEqual([
+      'Comment 1 · Page 1 · Version 3Show on the page“Security cover is 104%”When was the new valuation done?',
+      'Comment 2 · Page 2 · Version 3Show on the pageAdd the accounts.',
+    ])
+    const show = within(comments[1]!).getByRole('link', { name: 'Show on the page' })
+    expect(show).toHaveAttribute('href', '/memos/m1/document?mode=view&comment=k2')
+    expect(show).toHaveAccessibleDescription('Comment 2 · Page 2 · Version 3')
+    expect(screen.getByRole('article', { name: 'Demo Head of Credit · Comment' })).toHaveTextContent(
+      'Comment 1 · Page 1',
+    )
+    await expectNoA11yViolations(container)
+  })
+
+  it('sends the comments ticked with a new note, and offers none with a correction', async () => {
+    const user = userEvent.setup()
+    const posted: Record<string, unknown>[] = []
+    sheetReads({ entries: [note({ canCorrect: true })] })
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/memos/m1/marks`, () =>
+        HttpResponse.json({
+          marks: [
+            {
+              id: 'a',
+              type: 'NOTE',
+              colour: 'GREEN',
+              versionId: 'v3',
+              version: 3,
+              page: 1,
+              deleted: false,
+              sent: false,
+              body: { point: [1, 1], text: 'Please add the 2025 accounts.' },
+              updatedAt: '2026-12-16T08:00:00Z',
+            },
+          ],
+        }),
+      ),
+      http.get(`${API_ORIGIN}/api/v1/memos/m1/notes/draft`, () =>
+        HttpResponse.json({ body: text('See my comment.'), version: 1, updatedAt: '2026-12-16T08:00:00Z' }),
+      ),
+      http.post(`${API_ORIGIN}/api/v1/memos/m1/notes`, async ({ request }) => {
+        posted.push((await request.json()) as Record<string, unknown>)
+        return HttpResponse.json(note({ id: 'n2' }), { status: 201 })
+      }),
+    )
+    renderWithProviders(<NoteSheet memoId="m1" documentVersion={3} onChanged={() => undefined} />)
+    await user.click(await screen.findByRole('button', { name: 'More actions for this note' }))
+    await user.click(await screen.findByRole('menuitem', { name: /^Correct/ }))
+    const correcting = await screen.findByRole('dialog', { name: /^Correction of your note/ })
+    expect(within(correcting).queryByRole('checkbox')).not.toBeInTheDocument()
+    await user.click(within(correcting).getByRole('button', { name: 'Cancel' }))
+
+    await user.click(await screen.findByRole('button', { name: 'Write a note' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Write a note' })
+    const box = await within(dialog).findByRole('checkbox', { name: /Please add the 2025 accounts/ })
+    expect(box).not.toBeChecked()
+    await user.click(box)
+    await within(dialog).findByText('See my comment.')
+    await user.click(within(dialog).getByRole('button', { name: 'Post note' }))
+    await vi.waitFor(() => {
+      expect(posted).toHaveLength(1)
+    })
+    expect(posted[0]).toMatchObject({ commentIds: ['a'] })
+  }, 20_000)
 
   it('says when the sheet could not be loaded, and that the rest of the memo is fine', async () => {
     sheetReads()

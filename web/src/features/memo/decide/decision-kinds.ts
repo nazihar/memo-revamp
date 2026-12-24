@@ -34,16 +34,18 @@ export interface DecisionRule {
   target?: 'person' | 'people' | 'step'
   /** After it the task is no longer the person's (design §7, "Leaves the task"; next task, §8). */
   leavesTask: boolean
+  /** The person may send comments from the document with it (feature updates, item 2). */
+  comments?: true
   /** The primary button in red: the action ends something. */
   destructive: boolean
 }
 
 /** Design §7's table, one row per kind. Approve goes through step-up when the server asks for it. */
 export const DECISION_RULES: Record<DecisionKind, DecisionRule> = {
-  approve: { remark: 'optional', rich: true, leavesTask: true, destructive: false },
-  recommend: { remark: 'optional', rich: true, leavesTask: true, destructive: false },
-  return: { remark: 'required', rich: true, leavesTask: true, destructive: false },
-  reject: { remark: 'required', rich: true, leavesTask: true, destructive: true },
+  approve: { remark: 'optional', rich: true, comments: true, leavesTask: true, destructive: false },
+  recommend: { remark: 'optional', rich: true, comments: true, leavesTask: true, destructive: false },
+  return: { remark: 'required', rich: true, comments: true, leavesTask: true, destructive: false },
+  reject: { remark: 'required', rich: true, comments: true, leavesTask: true, destructive: true },
   sendBack: { remark: 'required', rich: false, target: 'step', leavesTask: true, destructive: false },
   forward: { remark: 'required', rich: false, target: 'person', leavesTask: true, destructive: false },
   delegate: { remark: 'optional', rich: false, target: 'person', leavesTask: false, destructive: false },

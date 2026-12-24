@@ -120,7 +120,7 @@ test.describe("the director's cycle (E08 T6)", () => {
       })
       const tools = viewer.getByRole('group', { name: 'Mark the page' })
       await press(tools.getByRole('button', { name: 'Note', exact: true }))
-      await press(viewer.getByRole('button', { name: 'Add a note to this page' }))
+      await press(viewer.getByRole('button', { name: 'Add without a mouse' }))
       const fresh = viewer.getByRole('button', {
         name: /^New note at the top right of page \d+\. Arrow keys move it\.$/,
       })

@@ -1,5 +1,8 @@
 package com.memo.book.annotate
 
+import com.memo.common.marks.AnnotationColour
+import com.memo.common.marks.AnnotationType
+import com.memo.common.marks.InkStroke
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
 import java.util.UUID

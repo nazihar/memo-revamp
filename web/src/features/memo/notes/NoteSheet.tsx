@@ -27,6 +27,7 @@ import { sm as sinceMessages } from '../since/since-messages'
 import { NoteRender } from './NoteRender'
 import { roundsOf, type Item } from './note-rounds'
 import type { NoteDoc } from './note-doc'
+import { SentComments } from './SentComments'
 import { Initials } from '@/components/ui/initials'
 
 const WriteNoteDialog = lazy(() => import('./WriteNoteDialog'))
@@ -108,6 +109,8 @@ export type NoteSheetStage = 'live' | 'returnedToYou' | 'ended'
 
 export interface NoteSheetProps {
   memoId: string
+  /** The memo's current document version, for the comments a note may send. */
+  documentVersion?: number | undefined
   /** After a note is posted: what else shows the notes (the history, the counts) is read again. */
   onChanged: () => void
   /** `live` when left out. */
@@ -126,7 +129,7 @@ export interface NoteSheetProps {
  * the workflow's other events as small grey lines. An auditor checks every approval at once with
  * "Verify approval records" at the top.
  */
-export function NoteSheet({ memoId, onChanged, stage = 'live', newSince }: NoteSheetProps) {
+export function NoteSheet({ memoId, documentVersion, onChanged, stage = 'live', newSince }: NoteSheetProps) {
   const intl = useIntl()
   const session = useSession()
   const me = session.data?.user?.id
@@ -223,6 +226,7 @@ export function NoteSheet({ memoId, onChanged, stage = 'live', newSince }: NoteS
               >
                 {item.kind === 'note' ? (
                   <NoteItem
+                    memoId={memoId}
                     note={item.note}
                     isNew={isNew(item.note.author.id, item.note.createdAt)}
                     onCorrect={() => {
@@ -231,6 +235,7 @@ export function NoteSheet({ memoId, onChanged, stage = 'live', newSince }: NoteS
                   />
                 ) : item.kind === 'stamp' ? (
                   <Stamp
+                    memoId={memoId}
                     stamp={item.stamp}
                     isNew={isNew(item.stamp.person.id, item.stamp.decidedAt)}
                     remark={item.remark}
@@ -248,6 +253,7 @@ export function NoteSheet({ memoId, onChanged, stage = 'live', newSince }: NoteS
         <Suspense fallback={null}>
           <WriteNoteDialog
             memoId={memoId}
+            documentVersion={documentVersion}
             corrects={writing.corrects}
             onClose={() => {
               setWriting(undefined)
@@ -338,7 +344,17 @@ function NewTag() {
   )
 }
 
-function NoteItem({ note, isNew, onCorrect }: { note: NoteEntryView; isNew: boolean; onCorrect: () => void }) {
+function NoteItem({
+  memoId,
+  note,
+  isNew,
+  onCorrect,
+}: {
+  memoId: string
+  note: NoteEntryView
+  isNew: boolean
+  onCorrect: () => void
+}) {
   const intl = useIntl()
   const corrected = note.correctedBy.length > 0
   const correction = note.kind === 'CORRECTION'
@@ -375,7 +391,8 @@ function NoteItem({ note, isNew, onCorrect }: { note: NoteEntryView; isNew: bool
           <span className="text-xs text-muted-foreground">{intl.formatMessage(m.correctionOf)}</span>
         ) : null}
         <div className={cn('flex flex-col gap-1 text-sm text-text-1', corrected && 'text-muted-foreground')}>
-          <NoteRender doc={note.body as unknown as NoteDoc} readableMemos={note.readableMemos} />
+          {/* A decision with comments and no remark has no words of its own. */}
+          {note.text ? <NoteRender doc={note.body as unknown as NoteDoc} readableMemos={note.readableMemos} /> : null}
           {correction && note.reason ? (
             <p>
               <strong>{intl.formatMessage(sm.reasonLead)}</strong> {note.reason}
@@ -393,6 +410,7 @@ function NoteItem({ note, isNew, onCorrect }: { note: NoteEntryView; isNew: bool
               ))}
             </ul>
           ) : null}
+          <SentComments memoId={memoId} comments={note.comments} />
         </div>
       </div>
       {note.canCorrect ? (
@@ -418,11 +436,13 @@ function stampTone(decision: string): string {
 }
 
 function Stamp({
+  memoId,
   stamp,
   remark,
   plainRemark,
   isNew,
 }: {
+  memoId: string
   stamp: StampView
   remark?: NoteEntryView
   plainRemark?: string
@@ -446,12 +466,13 @@ function Stamp({
           marks={isNew ? <NewTag /> : null}
           at={stamp.decidedAt}
         />
-        {remark ? (
+        {remark?.text ? (
           <div className="text-sm text-text-1">
             <NoteRender doc={remark.body as unknown as NoteDoc} readableMemos={remark.readableMemos} />
           </div>
         ) : null}
         {plainRemark ? <p className="text-sm whitespace-pre-wrap text-text-1">{plainRemark}</p> : null}
+        {remark ? <SentComments memoId={memoId} comments={remark.comments} /> : null}
         <div
           className={cn('mt-1.5 flex flex-col gap-1 rounded-md border px-2.5 py-2 text-xs', stampTone(stamp.decision))}
         >

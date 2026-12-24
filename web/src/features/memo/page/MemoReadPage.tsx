@@ -249,6 +249,7 @@ export function MemoReadPage({
   const notes: ReactNode = (
     <NoteSheet
       memoId={view.id}
+      documentVersion={view.document?.number}
       stage={ENDED.has(view.status) ? 'ended' : returned || model.outcome?.toYou ? 'returnedToYou' : 'live'}
       newSince={visit.data?.previousSeenAt ?? undefined}
       onChanged={() =>

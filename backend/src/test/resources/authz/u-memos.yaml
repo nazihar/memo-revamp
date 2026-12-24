@@ -9,3 +9,9 @@ endpoints:
   - { endpoint: "POST /api/v1/memos/{id}/remind", rule: signedIn, headers: { Idempotency-Key: "{random}" } }
   - { endpoint: "POST /api/v1/memos/{id}/copy", rule: signedIn, headers: { Idempotency-Key: "{random}" } }
   - { endpoint: "POST /api/v1/search/memos", rule: signedIn, body: { q: "matrix" } }
+  # Private marks and the comments sent from them (item 2): each reader on their own marks, whatever their role
+  # (MemoMarksIT, MemoCommentsIT); a memo the caller cannot open is 404.
+  - { endpoint: "GET /api/v1/memos/{id}/marks", rule: signedIn }
+  - endpoint: "POST /api/v1/memos/{id}/marks/ops"
+    rule: signedIn
+    body: { ops: [ { opId: "{random}", markId: "{random}", kind: DELETE, clock: 1, device: "{random}" } ] }

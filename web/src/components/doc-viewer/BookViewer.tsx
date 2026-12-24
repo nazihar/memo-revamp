@@ -4,19 +4,19 @@ import {
   ChevronDown,
   Clock,
   Download,
+  Ellipsis,
   FileDiff,
+  FileText,
+  Highlighter,
   History,
   Info,
   ListTree,
   Lock,
   MessageSquareText,
-  Minus,
   PenLine,
-  Plus,
   Printer,
   Search,
   StickyNote,
-  Highlighter,
   Timer,
 } from 'lucide-react'
 import {
@@ -33,7 +33,7 @@ import {
 } from 'react'
 import { useIntl } from 'react-intl'
 import { useMutation } from '@tanstack/react-query'
-import { printBookCopyMutation } from '@/api/generated/@tanstack/react-query.gen'
+import { printBookCopyMutation, searchBookCopyMutation } from '@/api/generated/@tanstack/react-query.gen'
 import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import type { Refusal } from '@/components/ui/form'
@@ -47,15 +47,12 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { useClosable } from '@/features/meetings/page/closable'
 import { bkv } from '@/features/meetings/page/book-messages'
 import { placeOf, type BookPlace } from '@/features/meetings/page/my-book'
 import type { BookPanelName } from '@/features/meetings/page/search'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
-import { usePhone } from '@/lib/use-media-query'
-import { cn } from '@/lib/utils'
 import { NotPrintableDialog, PreparingDialog, PrintDialog, PrintOut, type PrintRange } from './book-print'
 import { SearchPanel } from './book-search'
 import {
@@ -70,18 +67,29 @@ import {
   type BookSearch,
 } from './book-tools'
 import { bp, bpv, bs, bv, bvv, issuedOn } from './book-viewer-messages'
-import { FollowChip } from './FollowChip'
 import type { BookFollow } from './follow-meeting'
-import { AboutPanel, BookmarksPanel, ChangesPanel, PanelFrame, type BookCopy, type Members } from './book-viewer-panels'
-import { dv, dvPage, wordsOf } from './doc-viewer-messages'
+import { NowButton } from './NowButton'
+import { AboutPanel, BookmarksPanel, ChangesPanel, type BookCopy, type Members } from './book-viewer-panels'
+import { dv, wordsOf } from './doc-viewer-messages'
 import type { OutlineEntry } from './DocOutline'
 import type { GoTo } from './DocPages'
-import { PageViews } from './page-views'
-import type { AnnotateApi, PrintNotes } from './annotate/Annotate'
+import type { PrintNotes } from './annotate/MarkPages'
 import { an } from './annotate/annotate-messages'
 import { useIdle } from './use-idle'
+import { useViewer, type StartPanel } from './use-viewer'
+import {
+  BarButton,
+  PageCounter,
+  PanelFrame,
+  PhoneBar,
+  PrivateLine,
+  SheetRow,
+  ToolsBar,
+  ViewerNotice,
+  ZoomButtons,
+  type PhoneBarItem,
+} from './viewer-frame'
 import { fold } from './search-marks'
-import { typing, useZoomKeys, zoomIn, zoomOut, ZOOM_MAX, ZOOM_MIN, type Zoom } from './zoom'
 
 export type { BookCopy } from './book-viewer-panels'
 
@@ -137,10 +145,10 @@ export interface BookViewerProps {
   follow?: BookFollow | undefined
 }
 
-type Panel = BookPanelName | 'none'
-
 /** The print dialogs over the viewer: Print from your book, or "This book cannot be printed". */
 type PrintStep = 'none' | 'print' | 'notAllowed'
+
+const SPACE = ' '
 
 /** How soon after the reader used the pages a new page shown is their own move (E08 T5). */
 const READER_MOVE_MS = 1_500
@@ -152,12 +160,16 @@ function statusIn(error: unknown): number | undefined {
 }
 
 /**
- * The reader's board book viewer (Phase 5 E03 T5, boards B2 and B5): the whole window, as the document viewer, on the
- * reader's own watermarked copy.
- * - The bar: Back to the meeting, "Board book · {meeting} · revision n" with the versions menu, Bookmarks, What
- *   changed, "n / m", zoom and About this copy; on phones Back and ⋯ (More) over the title and "n / m".
- * - Panels beside the pages on desktop (one at a time; Bookmarks open at first), bottom sheets on phones. Escape closes
- *   the panel first, then the viewer.
+ * The reader's board book viewer (Phase 5 E03 T5; the layout of feature updates, item 10): the whole window, as the
+ * document viewer, on the reader's own watermarked copy.
+ * - The bar: Back to the meeting, "Board book · {meeting}", the versions menu and "Now Item 5" in a live meeting; Print,
+ *   Download and About this copy at the end.
+ * - The row under it: Bookmarks, What changed and Search; zoom and "n / m"; Highlight, Note, Draw, the colour and Notes.
+ *   On a tablet held upright both rows keep their places with icons only.
+ * - Phones: Back, the title and "n / m"; the item being discussed under them; Bookmarks, Search, Mark up, Notes and More
+ *   at the bottom.
+ * - Panels beside the pages, Notes at the end side and the others at the start (Bookmarks open at first); over the pages
+ *   on a narrow window, bottom sheets on phones. Escape closes the panel first, then the viewer.
  * - A newer copy is offered in a bar ("A new version of your book is ready (revision 3)"), never swapped in; an earlier
  *   version says so with the way back to the current one.
  * - After [idleMinutes] without input (or the tab hidden that long) the book is closed: PDF.js's document destroyed,
@@ -173,18 +185,27 @@ export function BookViewer(props: BookViewerProps) {
   const { meeting, committee, view, versions, newer, currentRevision, members, idleMinutes, at, onClose, follow } =
     props
   const intl = useIntl()
-  const phone = usePhone()
   const terms = useTerms()
   const dialog = useClosable(onClose)
   const words = wordsOf.myBook
-  const column = useRef<HTMLDivElement>(null)
-  const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
-  const attach = useCallback((element: HTMLDivElement | null) => {
-    column.current = element
-    setScroller(element)
-  }, [])
   const copy = view.state === 'reading' ? view.copy : undefined
   const reading = Boolean(copy)
+  // Print (E03 T6): the dialogs, the pages being prepared, and where they are drawn.
+  const [printStep, setPrintStep] = useState<PrintStep>('none')
+  const [preparing, setPreparing] = useState<{ label: string; done: number; total: number }>()
+  const askPrintNow = useRef<() => void>(() => undefined)
+  const viewer = useViewer({
+    reading,
+    first: props.panel,
+    firstWide: 'bookmarks',
+    // A dialog over the viewer has the keys while it is open: the print's, or one of the annotations' (it says so).
+    covered: printStep !== 'none' || preparing !== undefined,
+    onPrint: () => {
+      askPrintNow.current()
+    },
+  })
+  const { size, attach, column, scroller, scale, panel, marking, setMarking, jumpTo, annotate, toPages } = viewer
+  const phone = size === 'phone'
   // Opened while the copy still loads (`?copy=mine`), the dialog has no pages to focus first (E10 C26): the focus goes
   // to them once they are there, if it is still on the body or on the dialog itself; not when the reader has moved it
   // to a control meanwhile, nor when it is outside the viewer. Two frames on, after the dialog's focus manager has
@@ -208,24 +229,18 @@ export function BookViewer(props: BookViewerProps) {
       cancelAnimationFrame(frame)
     }
   }, [scroller])
-  const [zoom, setZoom] = useState<Zoom>('fit')
-  const [fit, setFit] = useState(1)
   const [shownAt, setShownAt] = useState<{ page: number; pages: number }>()
-  const scale = zoom === 'fit' ? fit : zoom
   const panelId = useId()
-  const [panel, setPanel] = useState<Panel>(props.panel ?? (phone ? 'none' : 'bookmarks'))
   const [outline, setOutline] = useState<{ entries: OutlineEntry[]; goTo: GoTo }>()
   const onOutline = useCallback((entries: OutlineEntry[], goTo: GoTo) => {
     setOutline({ entries, goTo })
   }, [])
-  const jumpTo = useRef<((page: number) => void) | undefined>(undefined)
   const toast = useContext(ToastContext)
 
-  // Annotations (E04 T5): the pages drawn now, and where the lazy chunk draws its tools, cards and Notes panel.
-  const [pageViews] = useState(() => new PageViews())
-  const annotate = useRef<AnnotateApi | undefined>(undefined)
+  // Annotations (E04 T5): where the lazy chunk draws its tools, cards and Notes panel.
   const [annotating, setAnnotating] = useState(false)
   const [toolSlot, setToolSlot] = useState<HTMLDivElement | null>(null)
+  const [stripSlot, setStripSlot] = useState<HTMLDivElement | null>(null)
   const [overlay, setOverlay] = useState<HTMLDivElement | null>(null)
   const [notesSlot, setNotesSlot] = useState<HTMLDivElement | null>(null)
   const [bandSlot, setBandSlot] = useState<HTMLDivElement | null>(null)
@@ -234,18 +249,15 @@ export function BookViewer(props: BookViewerProps) {
 
   // Search (E03 T6): what was asked and found, kept while the copy is open; the words marked while it is shown.
   const [search, setSearch] = useState<BookSearch>(NO_SEARCH)
-  const [marking, setMarking] = useState(false)
-  const searchInput = useRef<HTMLInputElement>(null)
   const marked = markable(search)
   const marks = useMemo(() => (marking && marked ? fold(marked) : undefined), [marking, marked])
 
-  // Print (E03 T6): the dialogs, the pages being prepared, and where they are drawn.
-  const [printStep, setPrintStep] = useState<PrintStep>('none')
-  const [preparing, setPreparing] = useState<{ label: string; done: number; total: number }>()
   const draw = useRef<((page: number) => Promise<string>) | undefined>(undefined)
   const printOut = useRef<HTMLDivElement>(null)
   const stopPreparing = useRef<AbortController | undefined>(undefined)
   const finishPrint = useRef<(() => void) | undefined>(undefined)
+  // Nothing of an answer (it holds the book's words) is kept in the mutation cache.
+  const askSearch = useMutation({ ...searchBookCopyMutation(), gcTime: 0 })
   const recordPrint = useMutation(printBookCopyMutation())
   // Try again on a copy whose PDF could not be loaded: a new attempt loads it afresh (as DocViewer does).
   const [attempt, setAttempt] = useState(0)
@@ -254,16 +266,6 @@ export function BookViewer(props: BookViewerProps) {
   const printable = Boolean(copy?.current) && members !== 'READ_ONLY'
   const mayPrint = printable && opened !== undefined && opened === copy?.copyId
   const mayDownload = Boolean(copy?.current) && members === 'PRINT_AND_DOWNLOAD'
-  // A dialog over the viewer has the keys (Escape, F, Ctrl+P, the zoom keys) while it is open: the print's, or one of
-  // the annotations' (Share, Download with my notes, a note that cannot be shared, Delete's confirmation).
-  const covered = printStep !== 'none' || preparing !== undefined
-  const coveredNow = useRef(covered)
-  useEffect(() => {
-    coveredNow.current = covered
-  })
-  const coveredByAny = useCallback(() => coveredNow.current || annotate.current?.covers() === true, [])
-  useZoomKeys(scale, setZoom, coveredByAny)
-
   // A new copy opens afresh: its own pages, outline, place and search; nothing of a print is kept.
   const copyId = copy?.copyId
   const [seenCopy, setSeenCopy] = useState(copyId)
@@ -299,7 +301,7 @@ export function BookViewer(props: BookViewerProps) {
     if (!now) return
     const place = placeOf(now, at)
     jumpTo.current?.(place.page)
-  }, [at])
+  }, [at, jumpTo])
   // The page shown, told to the follow (E08 T5): a page outside the item in progress is the reader's own move, when the
   // reader has just used the pages (a wheel, a touch, a key, a press); pages that settle as they draw are not.
   const usedAt = useRef(0)
@@ -330,105 +332,20 @@ export function BookViewer(props: BookViewerProps) {
     props.onIdle,
   )
 
-  const toPages = () => {
-    column.current?.focus()
-  }
-  // The reader closed the panel: the search's marks go with the Search panel (its results stay for next time).
-  const hidePanel = () => {
-    setPanel('none')
-    setMarking(false)
-  }
-  const closePanel = () => {
-    hidePanel()
-    if (phone) toPages()
-  }
-  const toggle = (which: BookPanelName) => {
-    if (panel === which) {
-      hidePanel()
-      return
-    }
-    setPanel(which)
-    setMarking(which === 'search')
-  }
   const goPage = (page: number) => {
     ownMove?.()
     jumpTo.current?.(page)
-    if (phone) setPanel('none')
+    viewer.leavePanel()
     toPages()
-  }
-  // F or Ctrl+F: the Search panel, its field focused (and its words selected when it was open already).
-  const openSearch = () => {
-    setPanel('search')
-    setMarking(true)
-    searchInput.current?.focus()
-    searchInput.current?.select()
   }
   // Ctrl+P: Print when the copy may be printed, else why not; nothing while its pages are still loading.
   const askPrint = () => {
     if (printable && !mayPrint) return
     setPrintStep(mayPrint ? 'print' : 'notAllowed')
   }
-  const keysTo = useRef({ openSearch, askPrint })
   useEffect(() => {
-    keysTo.current = { openSearch, askPrint }
+    askPrintNow.current = askPrint
   })
-
-  // Escape closes what the annotations have open (a note being written, a card, a tool: E04 T5), then the open panel,
-  // before it closes the viewer (not while a menu or a dialog over it has it).
-  const panelOpen = reading && panel !== 'none'
-  const panelNow = useRef(panelOpen)
-  useEffect(() => {
-    panelNow.current = panelOpen
-  })
-  useEffect(() => {
-    if (!reading) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || coveredNow.current) return
-      const active = document.activeElement
-      if (active instanceof Element && active.closest('[role="menu"]')) return
-      const marks = annotate.current?.escape() ?? 'none'
-      if (marks === 'covered') return
-      if (marks === 'none' && !panelNow.current) return
-      event.preventDefault()
-      event.stopPropagation()
-      if (marks === 'handled') return
-      setPanel('none')
-      setMarking(false)
-      column.current?.focus()
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => {
-      window.removeEventListener('keydown', onKey, true)
-    }
-  }, [reading])
-
-  // The viewer's keys while a copy is open: Ctrl+P (or ⌘P) and F or Ctrl+F (or ⌘F); in the capture phase, before the
-  // browser's own print and find.
-  useEffect(() => {
-    if (!reading) return
-    const onKey = (event: KeyboardEvent) => {
-      const key = event.key.toLowerCase()
-      const command = (event.ctrlKey || event.metaKey) && !event.altKey
-      if (command && key === 'p') {
-        event.preventDefault()
-        event.stopPropagation()
-        if (!coveredByAny()) keysTo.current.askPrint()
-        return
-      }
-      if (key !== 'f' || coveredByAny()) return
-      const plain = !event.ctrlKey && !event.metaKey && !event.altKey
-      if (!command && !(plain && !typing(event.target))) return
-      const active = document.activeElement
-      if (plain && active instanceof Element && active.closest('[role="menu"]')) return
-      event.preventDefault()
-      event.stopPropagation()
-      keysTo.current.openSearch()
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => {
-      window.removeEventListener('keydown', onKey, true)
-    }
-  }, [reading, coveredByAny])
 
   // Print: recorded first (the server's 201), then the pages drawn into the print-only container with their progress,
   // then the browser's print dialog; the container is emptied when it closes (or the reader's next input).
@@ -528,230 +445,259 @@ export function BookViewer(props: BookViewerProps) {
     toast?.show(intl.formatMessage(bpv.downloading, { file: name }))
   }
 
-  const revision = copy?.revision ?? (view.state === 'idle' ? view.revision : undefined)
-  const title =
-    revision !== undefined
-      ? intl.formatMessage(bvv.title, { meeting, revision })
-      : intl.formatMessage(bkv.viewerTitle, { meeting })
-  const panelTitles: Record<BookPanelName, string> = {
+  const title = intl.formatMessage(bkv.viewerTitle, { meeting })
+  const revision = copy ? intl.formatMessage(copy.current ? bvv.versionCurrent : bvv.versionEarlier, copy) : ''
+  const panelTitles: Record<StartPanel, string> = {
     bookmarks: intl.formatMessage(dv.contents),
     changes: copy ? intl.formatMessage(bkv.changesTitle, { revision: copy.revision }) : '',
     info: intl.formatMessage(bv.about),
     search: intl.formatMessage(bs.title),
-    notes: intl.formatMessage(an.notes),
+    markup: intl.formatMessage(an.markUp),
+    more: intl.formatMessage(bv.more),
+    versions: intl.formatMessage(bv.versionsMenu),
   }
-  const others = versions.filter((v) => v.copyId !== copy?.copyId)
+  const startId = `${panelId}-start`
+  const notesId = `${panelId}-notes`
 
-  const counter = shownAt ? (
-    <span className="px-1 text-sm whitespace-nowrap text-muted-foreground tabular-nums">
-      <span aria-hidden="true">{intl.formatMessage(dvPage.counter, shownAt)}</span>
-      <span className="sr-only">{intl.formatMessage(dvPage.page, shownAt)}</span>
-    </span>
-  ) : null
-  // Below 1,536 px the panels' toggles show their icons only (the name stays for assistive technology), so the title
-  // and the versions menu keep their room beside the follow chip (E10 T4: at 1,280 px they ran under it).
-  const panelButton = (which: BookPanelName, icon: ReactNode, label: string, iconOnly = false) => (
-    <Button
-      variant="ghost"
-      size={iconOnly ? 'icon' : 'default'}
-      aria-expanded={panel === which}
-      {...(panel === which ? { 'aria-controls': panelId } : {})}
-      {...(iconOnly ? { 'aria-label': label } : {})}
-      className={cn(panel === which && 'bg-active')}
-      onClick={() => {
-        toggle(which)
-      }}
-    >
-      {icon}
-      {iconOnly ? null : <span className="max-2xl:sr-only">{label}</span>}
-    </Button>
+  const downloadMenu = (
+    <DropdownMenuContent align="end" aria-label={intl.formatMessage(bp.download)} className="w-[300px]">
+      <DropdownMenuItem onSelect={download} className="items-start">
+        <Download aria-hidden="true" className="mt-0.5" />
+        <span className="flex flex-col gap-px">
+          <span>{intl.formatMessage(bp.download)}</span>
+          <span className="text-xs text-muted-foreground">{intl.formatMessage(bp.downloadAsIssued)}</span>
+        </span>
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        onSelect={() => {
+          annotate.current?.downloadWithNotes()
+        }}
+        className="items-start"
+      >
+        <MessageSquareText aria-hidden="true" className="mt-0.5" />
+        <span className="flex flex-col gap-px">
+          <span>{intl.formatMessage(bp.downloadWithNotes)}</span>
+          <span className="text-xs text-muted-foreground">{intl.formatMessage(bp.downloadWithNotesHint)}</span>
+        </span>
+      </DropdownMenuItem>
+    </DropdownMenuContent>
   )
-  const desktopEnd = copy ? (
-    <div className="flex shrink-0 items-center gap-0.5">
-      <FollowChip follow={follow} className="me-1.5" />
-      {panelButton('bookmarks', <ListTree aria-hidden="true" />, intl.formatMessage(dv.contents))}
-      {panelButton('changes', <FileDiff aria-hidden="true" />, intl.formatMessage(bv.whatChanged))}
-      {panelButton('search', <Search aria-hidden="true" />, intl.formatMessage(bs.title))}
-      {panelButton('notes', <MessageSquareText aria-hidden="true" />, intl.formatMessage(an.notes))}
-      <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
-      {counter}
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={intl.formatMessage(dv.zoomOut)}
-        disabled={scale <= ZOOM_MIN}
-        onClick={() => {
-          setZoom(zoomOut(scale))
-        }}
-      >
-        <Minus aria-hidden="true" />
-      </Button>
-      <Button
-        variant="outline"
-        aria-pressed={zoom === 'fit'}
-        onClick={() => {
-          setZoom('fit')
-        }}
-      >
-        {intl.formatMessage(dv.fitWidth)}
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={intl.formatMessage(dv.zoomIn)}
-        disabled={scale >= ZOOM_MAX}
-        onClick={() => {
-          setZoom(zoomIn(scale))
-        }}
-      >
-        <Plus aria-hidden="true" />
-      </Button>
-      <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
-      {mayPrint ? (
-        <Button variant="outline" onClick={askPrint}>
-          <Printer aria-hidden="true" />
-          {intl.formatMessage(bp.print)}
-        </Button>
-      ) : null}
-      {mayDownload && annotating ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="outline" />}>
-            <Download aria-hidden="true" />
-            {intl.formatMessage(bp.download)}
-            <ChevronDown aria-hidden="true" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" aria-label={intl.formatMessage(bp.download)} className="w-[300px]">
-            <DropdownMenuItem onSelect={download} className="items-start">
-              <Download aria-hidden="true" className="mt-0.5" />
-              <span className="flex flex-col gap-px">
-                <span>{intl.formatMessage(bp.download)}</span>
-                <span className="text-xs text-muted-foreground">{intl.formatMessage(bp.downloadAsIssued)}</span>
-              </span>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={() => {
-                annotate.current?.downloadWithNotes()
-              }}
-              className="items-start"
-            >
-              <MessageSquareText aria-hidden="true" className="mt-0.5" />
-              <span className="flex flex-col gap-px">
-                <span>{intl.formatMessage(bp.downloadWithNotes)}</span>
-                <span className="text-xs text-muted-foreground">{intl.formatMessage(bp.downloadWithNotesHint)}</span>
-              </span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ) : mayDownload ? (
-        <Button variant="outline" onClick={download}>
-          <Download aria-hidden="true" />
-          {intl.formatMessage(bp.download)}
-        </Button>
-      ) : null}
-      {panelButton('info', <Info aria-hidden="true" />, intl.formatMessage(bv.about), true)}
-    </div>
-  ) : null
-  const phoneEnd = copy ? (
-    <div className="flex shrink-0 items-center gap-0.5">
-      {panelButton('search', <Search aria-hidden="true" />, intl.formatMessage(bs.title), true)}
-      {panelButton('notes', <MessageSquareText aria-hidden="true" />, intl.formatMessage(an.notes), true)}
-      <ResponsiveMenu label={intl.formatMessage(bv.more)} size="icon">
-        {annotating && copy.current ? (
-          <>
-            <ResponsiveMenuItem
-              onSelect={() => {
-                annotate.current?.setTool('highlight')
-              }}
-            >
-              <Highlighter aria-hidden="true" />
-              {intl.formatMessage(an.highlight)}
-            </ResponsiveMenuItem>
-            <ResponsiveMenuItem
-              onSelect={() => {
-                annotate.current?.setTool('note')
-              }}
-            >
-              <StickyNote aria-hidden="true" />
-              {intl.formatMessage(an.addNote)}
-            </ResponsiveMenuItem>
-            <ResponsiveMenuItem
-              onSelect={() => {
-                annotate.current?.setTool('draw')
-              }}
-            >
-              <PenLine aria-hidden="true" />
-              {intl.formatMessage(an.draw)}
-            </ResponsiveMenuItem>
-            <ResponsiveMenuSeparator />
-          </>
-        ) : null}
-        <ResponsiveMenuItem
-          onSelect={() => {
-            setPanel('bookmarks')
-          }}
-        >
-          <ListTree aria-hidden="true" />
-          {intl.formatMessage(dv.contents)}
-        </ResponsiveMenuItem>
-        <ResponsiveMenuItem
-          onSelect={() => {
-            setPanel('changes')
-          }}
-        >
-          <FileDiff aria-hidden="true" />
-          {intl.formatMessage(bv.whatChanged)}
-        </ResponsiveMenuItem>
-        <ResponsiveMenuItem
-          onSelect={() => {
-            setPanel('info')
-          }}
-        >
-          <Info aria-hidden="true" />
-          {intl.formatMessage(bv.about)}
-        </ResponsiveMenuItem>
-        {others.length ? <ResponsiveMenuSeparator /> : null}
-        {others.map((v) => (
-          <ResponsiveMenuItem
-            key={v.copyId}
-            onSelect={() => {
-              props.onVersion(v)
-            }}
-          >
-            <History aria-hidden="true" />
-            {intl.formatMessage(v.current ? bvv.openCurrent : bvv.openEarlier, { revision: v.revision })}
-          </ResponsiveMenuItem>
-        ))}
-        {mayPrint || mayDownload ? <ResponsiveMenuSeparator /> : null}
+  // The bar's end: what the reader does with the copy as a whole.
+  const barEnd =
+    copy && !phone ? (
+      <div className="flex shrink-0 items-center gap-1.5">
         {mayPrint ? (
-          <ResponsiveMenuItem onSelect={askPrint}>
-            <Printer aria-hidden="true" />
-            {intl.formatMessage(bp.print)}
-          </ResponsiveMenuItem>
-        ) : null}
-        {mayDownload ? (
-          <ResponsiveMenuItem onSelect={download}>
-            <Download aria-hidden="true" />
-            {intl.formatMessage(bp.download)}
-          </ResponsiveMenuItem>
+          <BarButton icon={Printer} label={intl.formatMessage(bp.print)} size={size} onClick={askPrint} />
         ) : null}
         {mayDownload && annotating ? (
-          <ResponsiveMenuItem
-            onSelect={() => {
-              annotate.current?.downloadWithNotes()
-            }}
-          >
-            <MessageSquareText aria-hidden="true" />
-            {intl.formatMessage(bp.downloadWithNotes)}
-          </ResponsiveMenuItem>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                size === 'wide' ? (
+                  <Button variant="outline" />
+                ) : (
+                  <Button variant="ghost" size="icon" aria-label={intl.formatMessage(bp.download)} />
+                )
+              }
+            >
+              <Download aria-hidden="true" />
+              {size === 'wide' ? (
+                <>
+                  {intl.formatMessage(bp.download)}
+                  <ChevronDown aria-hidden="true" />
+                </>
+              ) : null}
+            </DropdownMenuTrigger>
+            {downloadMenu}
+          </DropdownMenu>
+        ) : mayDownload ? (
+          <BarButton icon={Download} label={intl.formatMessage(bp.download)} size={size} onClick={download} />
         ) : null}
-      </ResponsiveMenu>
+        <BarButton
+          icon={Info}
+          label={intl.formatMessage(bv.about)}
+          size="narrow"
+          on={panel === 'info'}
+          panelId={startId}
+          onClick={() => {
+            viewer.toggle('info')
+          }}
+        />
+      </div>
+    ) : null
+
+  const findButton = (which: 'bookmarks' | 'changes' | 'search', icon: typeof Info, label: string) => (
+    <BarButton
+      icon={icon}
+      label={label}
+      size={size}
+      on={panel === which}
+      panelId={startId}
+      onClick={() => {
+        viewer.toggle(which)
+      }}
+    />
+  )
+  const toolsBar =
+    copy && !phone ? (
+      <ToolsBar
+        start={
+          <>
+            {findButton('bookmarks', ListTree, intl.formatMessage(dv.contents))}
+            {findButton('changes', FileDiff, intl.formatMessage(bv.whatChanged))}
+            {findButton('search', Search, intl.formatMessage(bs.title))}
+          </>
+        }
+        middle={
+          <>
+            <ZoomButtons zoom={viewer.zoom} scale={scale} onZoom={viewer.setZoom} />
+            <PageCounter at={shownAt} />
+          </>
+        }
+        end={
+          <>
+            {copy.current ? (
+              <>
+                <div ref={setToolSlot} className="contents" />
+                <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-border" />
+              </>
+            ) : null}
+            <BarButton
+              icon={MessageSquareText}
+              label={intl.formatMessage(an.notes)}
+              size={size}
+              on={viewer.notes}
+              panelId={notesId}
+              onClick={() => {
+                viewer.toggle('notes')
+              }}
+            />
+          </>
+        }
+      />
+    ) : null
+
+  // Phones: the bar at the bottom, and the sheets of Mark up, More and Versions.
+  const phoneItem = (key: StartPanel | 'notes', icon: typeof Info, label: string): PhoneBarItem => ({
+    key,
+    icon,
+    label,
+    on: key === 'more' ? panel === 'more' || panel === 'versions' : viewer.isOpen(key),
+    onClick: () => {
+      if (key === 'more' && panel === 'versions') viewer.close('versions')
+      else viewer.toggle(key)
+    },
+  })
+  const phoneBar =
+    copy && phone && viewer.tool === 'read' ? (
+      <PhoneBar
+        label={intl.formatMessage(bv.bar)}
+        panelId={viewer.notes ? notesId : startId}
+        items={[
+          phoneItem('bookmarks', ListTree, intl.formatMessage(dv.contents)),
+          phoneItem('search', Search, intl.formatMessage(bs.title)),
+          ...(annotating && copy.current ? [phoneItem('markup', PenLine, intl.formatMessage(an.markUp))] : []),
+          phoneItem('notes', MessageSquareText, intl.formatMessage(an.notes)),
+          phoneItem('more', Ellipsis, intl.formatMessage(bv.more)),
+        ]}
+      />
+    ) : null
+  const pickTool = (tool: 'highlight' | 'note' | 'draw') => () => {
+    viewer.leavePanel()
+    annotate.current?.setTool(tool)
+  }
+  const markUpSheet = (
+    <div className="flex flex-col px-1">
+      <SheetRow
+        icon={Highlighter}
+        label={intl.formatMessage(an.highlight)}
+        hint={intl.formatMessage(an.sheetHighlight)}
+        onClick={pickTool('highlight')}
+      />
+      <SheetRow
+        icon={StickyNote}
+        label={intl.formatMessage(an.note)}
+        hint={intl.formatMessage(an.sheetNote)}
+        onClick={pickTool('note')}
+      />
+      <SheetRow
+        icon={PenLine}
+        label={intl.formatMessage(an.draw)}
+        hint={intl.formatMessage(an.sheetDraw)}
+        onClick={pickTool('draw')}
+      />
+      <div className="pt-2">
+        <PrivateLine>{intl.formatMessage(an.markUpPrivate)}</PrivateLine>
+      </div>
     </div>
-  ) : null
+  )
+  const fromMore = (then: () => void) => () => {
+    viewer.leavePanel()
+    then()
+  }
+  const moreSheet = (
+    <div className="flex flex-col px-1">
+      <SheetRow
+        icon={FileDiff}
+        label={intl.formatMessage(bv.whatChanged)}
+        onClick={() => {
+          viewer.open('changes')
+        }}
+      />
+      <SheetRow
+        icon={FileText}
+        label={intl.formatMessage(bv.versionsRow)}
+        hint={revision}
+        more
+        onClick={() => {
+          viewer.open('versions')
+        }}
+      />
+      {mayPrint ? <SheetRow icon={Printer} label={intl.formatMessage(bp.print)} onClick={fromMore(askPrint)} /> : null}
+      {mayDownload ? (
+        <SheetRow icon={Download} label={intl.formatMessage(bp.download)} onClick={fromMore(download)} />
+      ) : null}
+      {mayDownload && annotating ? (
+        <SheetRow
+          icon={MessageSquareText}
+          label={intl.formatMessage(bp.downloadWithNotes)}
+          onClick={fromMore(() => {
+            annotate.current?.downloadWithNotes()
+          })}
+        />
+      ) : null}
+      <SheetRow
+        icon={Info}
+        label={intl.formatMessage(bv.about)}
+        onClick={() => {
+          viewer.open('info')
+        }}
+      />
+    </div>
+  )
+  const issued = (v: BookVersion) =>
+    intl.formatMessage(v.current ? bvv.issuedCurrent : bvv.issuedEarlier, { date: issuedOn(intl, v.issuedAt) })
+  const versionsSheet = (
+    <div className="flex flex-col px-1">
+      {versions.map((v) => (
+        <SheetRow
+          key={v.copyId}
+          icon={v.current ? FileText : History}
+          label={intl.formatMessage(bvv.versionName, { revision: v.revision })}
+          hint={issued(v)}
+          current={v.copyId === copy?.copyId}
+          onClick={fromMore(() => {
+            if (v.copyId !== copy?.copyId) props.onVersion(v)
+          })}
+        />
+      ))}
+    </div>
+  )
 
   const versionsMenu = copy ? (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" size="sm" className="shrink-0" />}>
-        {intl.formatMessage(copy.current ? bvv.versionCurrent : bvv.versionEarlier, { revision: copy.revision })}
+      <DropdownMenuTrigger render={<Button variant="outline" />}>
+        {size === 'wide' ? revision : intl.formatMessage(bvv.versionName, { revision: copy.revision })}
         <ChevronDown aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" aria-label={intl.formatMessage(bv.versionsMenu)} className="min-w-64">
@@ -766,11 +712,7 @@ export function BookViewer(props: BookViewerProps) {
             <DropdownMenuRadioItem key={v.copyId} value={v.copyId} className="items-start">
               <span className="flex flex-col gap-px">
                 <span>{intl.formatMessage(bvv.versionName, { revision: v.revision })}</span>
-                <span className="text-xs text-muted-foreground">
-                  {intl.formatMessage(v.current ? bvv.issuedCurrent : bvv.issuedEarlier, {
-                    date: issuedOn(intl, v.issuedAt),
-                  })}
-                </span>
+                <span className="text-xs text-muted-foreground">{issued(v)}</span>
               </span>
             </DropdownMenuRadioItem>
           ))}
@@ -779,25 +721,6 @@ export function BookViewer(props: BookViewerProps) {
     </DropdownMenu>
   ) : null
 
-  const notice = (tone: 'info' | 'warn', icon: ReactNode, text: ReactNode, action: ReactNode) => (
-    <div
-      role="status"
-      className={cn(
-        'flex shrink-0 gap-x-3 gap-y-2 border-b px-3 py-2 text-sm sm:items-center sm:px-4',
-        phone ? 'flex-col items-stretch' : 'items-center',
-        tone === 'info'
-          ? 'border-info-border bg-info-bg'
-          : 'border-status-warn-border bg-status-warn-bg text-status-warn-fg',
-      )}
-    >
-      <p className="flex flex-1 items-start gap-2">
-        {icon}
-        <span>{text}</span>
-      </p>
-      {action}
-    </div>
-  )
-
   const body = (() => {
     if (copy) {
       const panelBody =
@@ -805,23 +728,24 @@ export function BookViewer(props: BookViewerProps) {
           <BookmarksPanel
             entries={outline?.entries ?? []}
             items={copy.items}
-            phone={phone}
+            phone={size !== 'wide'}
             onChoose={(entry) => {
               ownMove?.()
               outline?.goTo(entry)
-              if (phone) setPanel('none')
+              viewer.leavePanel()
               toPages()
             }}
           />
         ) : panel === 'changes' ? (
-          <ChangesPanel changes={copy.changes} phone={phone} onPage={goPage} />
+          <ChangesPanel changes={copy.changes} phone={size !== 'wide'} onPage={goPage} />
         ) : panel === 'info' ? (
           <AboutPanel copy={copy} members={members} idleMinutes={idleMinutes} />
         ) : panel === 'search' ? (
           <SearchPanel
             key={copy.copyId}
-            meetingId={copy.meetingId}
-            copyId={copy.copyId}
+            ask={(q) =>
+              askSearch.mutateAsync({ path: { meetingId: copy.meetingId, copyId: copy.copyId }, body: { q } })
+            }
             search={search}
             onSearch={(next) => {
               setSearch(next)
@@ -831,14 +755,14 @@ export function BookViewer(props: BookViewerProps) {
               setMarking(true)
               ownMove?.()
               jumpTo.current?.(page)
-              if (phone) {
-                setPanel('none')
+              if (size !== 'wide') {
+                viewer.leavePanel()
                 toPages()
               }
             }}
             onTrouble={props.onTrouble}
-            input={searchInput}
-            phone={phone}
+            input={viewer.searchInput}
+            phone={size !== 'wide'}
             onHighlight={
               annotating && copy.current
                 ? (index) => {
@@ -854,15 +778,37 @@ export function BookViewer(props: BookViewerProps) {
                 : undefined
             }
           />
-        ) : panel === 'notes' ? (
-          <div ref={setNotesSlot} className="contents" />
+        ) : panel === 'markup' ? (
+          markUpSheet
+        ) : panel === 'more' ? (
+          moreSheet
+        ) : panel === 'versions' ? (
+          versionsSheet
         ) : null
-      const side =
-        panel === 'none' ? null : (
-          <PanelFrame id={panelId} title={panelTitles[panel]} phone={phone} onClose={closePanel}>
-            {panelBody}
-          </PanelFrame>
-        )
+      const closeStart = () => {
+        if (!panel) return
+        viewer.close(panel)
+        if (size !== 'wide') toPages()
+      }
+      const side = panel ? (
+        <PanelFrame key={panel} id={startId} title={panelTitles[panel]} size={size} onClose={closeStart}>
+          {panelBody}
+        </PanelFrame>
+      ) : null
+      const notesSide = viewer.notes ? (
+        <PanelFrame
+          id={notesId}
+          title={intl.formatMessage(an.notes)}
+          size={size}
+          side="end"
+          onClose={() => {
+            viewer.close('notes')
+            if (size !== 'wide') toPages()
+          }}
+        >
+          <div ref={setNotesSlot} className="contents" />
+        </PanelFrame>
+      ) : null
       const pages = (
         <div
           ref={attach}
@@ -879,7 +825,7 @@ export function BookViewer(props: BookViewerProps) {
               attempt={attempt}
               scroller={scroller}
               scale={scale}
-              onFit={setFit}
+              onFit={viewer.setFit}
               onAt={setShownAt}
               onOpened={() => {
                 setOpened(copy.copyId)
@@ -897,40 +843,45 @@ export function BookViewer(props: BookViewerProps) {
               onTrouble={props.onTrouble}
               marks={marks}
               draw={draw}
-              views={pageViews}
+              views={viewer.pageViews}
             />
           </Suspense>
         </div>
       )
       return (
         <>
-          {copy.current && !phone ? <div ref={setToolSlot} className="contents" /> : null}
+          {toolsBar}
+          {phone && follow?.now ? (
+            <div className="flex shrink-0 border-b border-info-border bg-info-bg px-3 py-1.5">
+              <NowButton
+                follow={follow}
+                title={(follow.now.pages && itemAt(copy.items, follow.now.pages.first, outline?.entries)?.title) ?? ''}
+              />
+            </div>
+          ) : null}
           {copy.current ? <div ref={setBandSlot} className="contents" /> : null}
-          {newer !== undefined && copy.current
-            ? notice(
-                'info',
-                <BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-info-fg" />,
-                <>
-                  <strong className="font-semibold">{intl.formatMessage(bvv.newer, { revision: newer })}</strong>{' '}
-                  <span className="text-text-2">{intl.formatMessage(bv.newerKeeps)}</span>
-                </>,
+          {newer !== undefined && copy.current ? (
+            <ViewerNotice
+              phone={phone}
+              tone="info"
+              icon={<BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-info-fg" />}
+              action={
                 <Button className="shrink-0" onClick={props.onOpenNewer}>
                   {intl.formatMessage(bv.openIt)}
-                </Button>,
-              )
-            : null}
-          {!copy.current
-            ? notice(
-                'warn',
-                <History aria-hidden="true" className="mt-0.5 size-4 shrink-0" />,
-                <>
-                  <strong className="font-semibold">
-                    {currentRevision !== undefined
-                      ? intl.formatMessage(bvv.earlier, { revision: copy.revision, current: currentRevision })
-                      : intl.formatMessage(bvv.earlierAlone, { revision: copy.revision })}
-                  </strong>
-                  {members !== 'READ_ONLY' ? <> {intl.formatMessage(bv.earlierNoPrint)}</> : null}
-                </>,
+                </Button>
+              }
+            >
+              <strong className="font-semibold">{intl.formatMessage(bvv.newer, { revision: newer })}</strong>
+              {SPACE}
+              <span className="text-text-2">{intl.formatMessage(bv.newerKeeps)}</span>
+            </ViewerNotice>
+          ) : null}
+          {!copy.current ? (
+            <ViewerNotice
+              phone={phone}
+              tone="warn"
+              icon={<History aria-hidden="true" className="mt-0.5 size-4 shrink-0" />}
+              action={
                 currentRevision !== undefined ? (
                   <Button
                     variant="outline"
@@ -942,18 +893,31 @@ export function BookViewer(props: BookViewerProps) {
                   >
                     {intl.formatMessage(bv.openIt)}
                   </Button>
-                ) : null,
-              )
-            : null}
+                ) : null
+              }
+            >
+              <strong className="font-semibold">
+                {currentRevision !== undefined
+                  ? intl.formatMessage(bvv.earlier, { revision: copy.revision, current: currentRevision })
+                  : intl.formatMessage(bvv.earlierAlone, { revision: copy.revision })}
+              </strong>
+              {members !== 'READ_ONLY' ? <> {intl.formatMessage(bv.earlierNoPrint)}</> : null}
+            </ViewerNotice>
+          ) : null}
           <div className="relative flex min-h-0 flex-1">
             {phone ? null : side}
-            {pages}
+            <div className="relative flex min-h-0 min-w-0 flex-1">
+              {pages}
+              <p aria-live="polite" className="sr-only">
+                {said}
+              </p>
+              <div ref={setOverlay} className="contents" />
+            </div>
             {phone ? side : null}
-            <p aria-live="polite" className="sr-only">
-              {said}
-            </p>
-            <div ref={setOverlay} className="contents" />
+            {notesSide}
           </div>
+          {phoneBar}
+          <div ref={setStripSlot} className="contents" />
           <Suspense fallback={null}>
             <Annotate
               key={copy.copyId}
@@ -962,19 +926,20 @@ export function BookViewer(props: BookViewerProps) {
               copy={copy}
               mayDownload={mayDownload}
               notesFromLink={notesFromLink}
-              phone={phone}
-              pages={pageViews}
+              size={size}
+              pages={viewer.pageViews}
               page={shownAt?.page ?? 1}
               toolSlot={toolSlot}
+              stripSlot={stripSlot}
               overlay={overlay}
-              panelSlot={panel === 'notes' ? notesSlot : null}
+              panelSlot={viewer.notes ? notesSlot : null}
               bandSlot={bandSlot}
               outline={outline?.entries ?? []}
               versions={versions}
               goPage={(page) => {
                 ownMove?.()
                 jumpTo.current?.(page)
-                if (phone) setPanel('none')
+                viewer.leavePanel()
               }}
               onOpenVersion={(version) => {
                 const chosen = versions.find((v) => v.copyId === version.copyId)
@@ -984,7 +949,8 @@ export function BookViewer(props: BookViewerProps) {
               api={annotate}
               onReady={setAnnotating}
               onTool={(tool) => {
-                // A tool other than Read is the reader's own work on the pages: following pauses (design §7).
+                viewer.setTool(tool)
+                // A tool in use is the reader's own work on the pages: following pauses (design §7).
                 if (tool !== 'read') ownMove?.()
               }}
             />
@@ -1104,22 +1070,41 @@ export function BookViewer(props: BookViewerProps) {
         size="full"
         initialFocus={column}
         bar={{
-          start: (
-            <Button variant="outline" size={phone ? 'lg' : 'default'} onClick={dialog.close}>
+          start: phone ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={intl.formatMessage(words.back, terms)}
+              onClick={dialog.close}
+            >
+              <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
+            </Button>
+          ) : size === 'narrow' ? (
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label={intl.formatMessage(words.back, terms)}
+              onClick={dialog.close}
+            >
+              <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
+            </Button>
+          ) : (
+            <Button variant="outline" onClick={dialog.close}>
               <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
               {intl.formatMessage(words.back, terms)}
             </Button>
           ),
-          end: phone ? phoneEnd : desktopEnd,
-          after: phone ? (
-            <>
-              <FollowChip follow={follow} />
-              {counter}
-            </>
-          ) : (
-            versionsMenu
-          ),
-          stacked: phone,
+          ...(phone
+            ? { end: <PageCounter at={copy ? shownAt : undefined} /> }
+            : {
+                end: barEnd,
+                after: (
+                  <>
+                    {versionsMenu}
+                    <NowButton follow={follow} />
+                  </>
+                ),
+              }),
         }}
       >
         {body}

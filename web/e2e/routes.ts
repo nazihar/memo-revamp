@@ -206,8 +206,7 @@ export const ROUTES: Route[] = [
     path: '/memos/$memoId/document',
     who: 'user',
     example: async (api) => `/memos/${await aMemoWithDocument(api)}/document?mode=view`,
-    note: 'Read-only: the PR stack has no document server, so the page says the editor is not available.',
-    embedded: EDITOR_FRAME,
+    note: 'Reading: the PR stack has no document server, so no PDF is made and the page offers the download only.',
   },
   {
     kind: 'page',

@@ -1,26 +1,24 @@
-- dialog /Board book · MCC \d+\/\d+ · revision 1/:
+- dialog /Board book · MCC \d+\/\d+/:
   - button "Back to the meeting"
-  - heading /Board book · MCC \d+\/\d+ · revision 1/ [level=2]
-  - button "Revision 1 · current"
+  - heading /Board book · MCC \d+\/\d+/ [level=2]
+  - button "Revision 1, current"
   - paragraph: "Now: item 5"
-  - group "The meeting now": "Now: item 5"
+  - button "Now Item 5"
+  - button "Print"
+  - button "About this copy"
   - button "Bookmarks" [expanded]
   - button "What changed"
   - button "Search"
-  - button "Notes"
-  - text: /Page 5 of \d+/
   - button "Zoom out"
   - button "Fit width" [pressed]
   - button "Zoom in"
-  - button "Print"
-  - button "About this copy"
+  - text: /Page 5 of \d+/
   - group "Mark the page":
-    - button "Read" [pressed]
     - button "Highlight"
     - button "Note"
     - button "Draw"
     - 'button "Colour: Yellow"'
-  - status: Only you see your notes unless you share one.
+  - button "Notes"
   - region "Bookmarks":
     - heading "Bookmarks" [level=2]
     - button "Close Bookmarks"

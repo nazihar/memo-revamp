@@ -14,6 +14,7 @@ import com.memo.memo.internal.MemoApprovalStore
 import com.memo.memo.internal.MemoAttachmentStore
 import com.memo.memo.internal.MemoNote
 import com.memo.memo.internal.MemoNoteStore
+import com.memo.memo.internal.MemoSentCommentStore
 import com.memo.memo.internal.MemoStatus
 import com.memo.memo.internal.MemoStore
 import com.memo.memo.internal.MemoTypes
@@ -22,7 +23,9 @@ import com.memo.memo.internal.NoteDocument
 import com.memo.memo.internal.NoteKind
 import com.memo.memo.internal.NoteParagraph
 import com.memo.memo.internal.NoteText
+import com.memo.memo.internal.SentComment
 import com.memo.memo.internal.signing.MemoSignatures
+import com.memo.memo.internal.unlinked
 import com.memo.workflow.ActionEntry
 import com.memo.workflow.ActionKind
 import com.memo.workflow.WorkflowForums
@@ -99,6 +102,7 @@ class RecordPlanner(
     private val approvals: MemoApprovalStore,
     private val attachments: MemoAttachmentStore,
     private val notes: MemoNoteStore,
+    private val sent: MemoSentCommentStore,
     private val workflows: WorkflowQueries,
     private val forums: WorkflowForums,
     private val files: Files,
@@ -178,6 +182,8 @@ class RecordPlanner(
         val bound: List<Pair<BoundAttachment, AttachmentRow>>,
         val notes: List<MemoNote>,
         val legacy: List<ActionEntry>,
+        /** The comments sent with a decision or a note (item 2). */
+        val comments: List<SentComment>,
         /** The committees' decisions on the memo (ADR-0065), from its workflow history. */
         val committees: List<ActionEntry>,
         val levelOf: (UUID?, Int?) -> ClassificationLevelRef,
@@ -193,9 +199,9 @@ class RecordPlanner(
         val stamps = approvals.of(memo.id)
         val final = stamps.lastOrNull { it.decision == ActionKind.APPROVE.name } ?: throw RecordPlanException("NO_APPROVAL")
         val noteList = notes.of(memo.id)
-        val linked = noteList.mapNotNull { it.actionSeq }.toSet()
+        val comments = sent.of(memo.id)
         val history = memo.workflowInstanceId?.let(workflows::history).orEmpty()
-        val legacy = history.filter { !it.remark.isNullOrBlank() && it.seq !in linked }
+        val legacy = unlinked(history, noteList, comments)
         val people =
             stamps.flatMap { listOfNotNull(it.actorId, it.actingForId) } +
                 noteList.flatMap { listOfNotNull(it.authorId, it.actingForId) } +
@@ -210,6 +216,7 @@ class RecordPlanner(
             bound = attachments.bound(memo.id, final.round),
             notes = noteList,
             legacy = legacy,
+            comments = comments,
             committees = history.filter { it.kind == ActionKind.FORUM_DECIDED },
             levelOf = { id, rank -> levels.firstOrNull { it.id == id } ?: levels.first { it.rank == (rank ?: 0) } },
             name = { id -> id?.let { names[it] ?: "Unknown person" } },
@@ -259,7 +266,9 @@ class RecordPlanner(
                     facts.name(n.actingForId),
                     noteLabel(n.kind, n.actionKind),
                     n.createdAt,
-                    body(n.body).withReason(n.reason),
+                    body(n.body)
+                        .withReason(n.reason)
+                        .withComments(facts.comments.filter { it.noteId == n.id || (it.actionSeq != null && it.actionSeq == n.actionSeq) }),
                     n.id in corrected,
                     restricted(n.body, facts.memo.classificationRank),
                 )
@@ -270,9 +279,11 @@ class RecordPlanner(
                     a.round,
                     facts.name(a.actorId).orEmpty(),
                     facts.name(a.actingForId),
-                    CommitteeDecisions.remarkLabel(a),
+                    // Comments sent without a remark have no remark to name (item 2).
+                    if (a.remark.isNullOrBlank()) "Comments on ${a.kind.name.lowercase()}" else CommitteeDecisions.remarkLabel(a),
                     a.occurredAt,
-                    NoteDocument.ofText(a.remark.orEmpty()),
+                    (if (a.remark.isNullOrBlank()) NoteDocument(emptyList()) else NoteDocument.ofText(a.remark))
+                        .withComments(facts.comments.filter { it.actionSeq == a.seq }),
                     false,
                 )
             }
@@ -401,6 +412,21 @@ class RecordPlanner(
 /** A correction on the record says why: its reason (V22) as the last paragraph, as the note sheet shows it. */
 private fun NoteDocument.withReason(reason: String?): NoteDocument =
     if (reason == null) this else copy(blocks = blocks + NoteParagraph(listOf(NoteText("Reason:", bold = true), NoteText(" $reason"))))
+
+/** The comments sent with an entry (item 2), after its words: where each is, the words highlighted, and what was said. */
+private fun NoteDocument.withComments(comments: List<SentComment>): NoteDocument =
+    copy(
+        blocks =
+            blocks +
+                comments.flatMapIndexed { i, c ->
+                    listOfNotNull(
+                        NoteParagraph(
+                            listOf(NoteText("Comment ${i + 1} · Page ${c.place.page} · Version ${c.place.version}", bold = true)),
+                        ),
+                        c.quote?.let { NoteParagraph(listOf(NoteText("“$it”", italic = true))) },
+                    ) + NoteDocument.ofText(c.words).blocks
+                },
+    )
 
 /**
  * How a closed memo was closed, for the cover (redesign E11 decision 4): "Closed by {name} on {time}", or "Closed

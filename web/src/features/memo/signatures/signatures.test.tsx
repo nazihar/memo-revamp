@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import type { MemoSignaturesView, MemoSignatureView, MemoView } from '@/api/generated/types.gen'
-import type { PageView } from '@/components/doc-viewer/page-views'
 import { API_ORIGIN, memoSignaturesHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute, renderWithProviders } from '@/test/render'
-import { AddedSignatures } from './SignatureLayer'
+import { PageViews, type PageView } from '@/components/doc-viewer/page-views'
+import { DocumentSignatures } from './SignatureLayer'
 import { PageSignature } from './PageSignature'
 
 const API = `${API_ORIGIN}/api/v1`
@@ -239,7 +239,9 @@ describe('a signature on the memo (the "From first approval to final copy" board
 
   it('the added page has only those without a place', () => {
     renderWithProviders(
-      <AddedSignatures
+      <DocumentSignatures
+        scale={1}
+        pages={new PageViews()}
         memoId="m1"
         reference="CR/2026/0142"
         signatures={{

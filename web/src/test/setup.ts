@@ -3,7 +3,7 @@ import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest'
 import { client } from '@/api/generated/client.gen'
 import { configureHttp } from '@/api/http'
-import { PHONE_QUERY, SHELL_DRAWER_QUERY, WIDE_QUERY } from '@/lib/use-media-query'
+import { PHONE_QUERY, SHELL_DRAWER_QUERY, VIEWER_NARROW_QUERY, WIDE_QUERY } from '@/lib/use-media-query'
 import { rememberOrgToday } from '@/lib/org-today'
 import './prosemirror'
 import { API_ORIGIN, server } from './msw'
@@ -18,9 +18,9 @@ configure({ asyncUtilTimeout: 10_000 })
 /**
  * jsdom has no matchMedia; tests can flip `prefersDark` to simulate the OS theme and `phone` a window below 640 px
  * (`usePhone`, lib/use-media-query), or `narrow` one below 860 px where the sidebar is a drawer (a phone is narrow too),
- * set before rendering; `wide` a window of 1400 px or more (My tasks' reading pane).
+ * or `tablet` one where a viewer's buttons are icons only, set before rendering; `wide` a window of 1400 px or more (My tasks' reading pane).
  */
-export const media = { prefersDark: false, phone: false, narrow: false, wide: false }
+export const media = { prefersDark: false, phone: false, narrow: false, tablet: false, wide: false }
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' })
@@ -31,9 +31,11 @@ beforeAll(() => {
         ? media.phone
         : query === SHELL_DRAWER_QUERY
           ? media.phone || media.narrow
-          : query === WIDE_QUERY
-            ? media.wide && !media.phone
-            : false,
+          : query === VIEWER_NARROW_QUERY
+            ? media.phone || media.narrow || media.tablet
+            : query === WIDE_QUERY
+              ? media.wide && !media.phone
+              : false,
     media: query,
     onchange: null,
     addEventListener: () => undefined,
@@ -52,6 +54,7 @@ beforeEach(() => {
   media.prefersDark = false
   media.phone = false
   media.narrow = false
+  media.tablet = false
   media.wide = false
   document.documentElement.className = ''
   document.documentElement.lang = 'en'

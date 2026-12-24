@@ -5,8 +5,8 @@ import type { TermValues } from '@/features/terms/terms'
  * What the viewer shows (redesign E09 T3, design §5): a paper, a reader's copy, the record or the template's sample; and
  * a signed extract (Phase 5 E06 T5), opened from the resolution's page; a meeting's board book (Phase 5 E01 T5), the one
  * use with the PDF's outline beside the pages; or the reader's own copy of their board book in the book viewer (`myBook`,
- * Phase 5 E03 T5), with its outline too; a written decision with its signed answers (`decision`); a memo's document with
- * its signatures (`memo`, ADR-0084).
+ * Phase 5 E03 T5), with its outline too; a written decision with its signed answers (`decision`, ADR-0084); or a version of
+ * a memo's document on its reading page (`memo`; feature updates, item 2) and where its signatures are placed.
  */
 export type DocUse = 'paper' | 'copy' | 'record' | 'template' | 'extract' | 'book' | 'myBook' | 'decision' | 'memo'
 
@@ -27,15 +27,32 @@ export const dvPage = defineMessages<Record<'page' | 'counter', { page: number; 
 })
 
 /** Back, in each use's words; the template's names the organisation's committee (ADR-0032). */
-const backs = defineMessages<Record<'agenda' | 'minutes' | 'committeeType' | 'resolution' | 'meeting', TermValues>>({
+const backs = defineMessages<
+  Record<'agenda' | 'minutes' | 'committeeType' | 'resolution' | 'meeting' | 'memo', TermValues>
+>({
   agenda: { id: 'docViewer.back.agenda', defaultMessage: 'Back to the agenda' },
   minutes: { id: 'docViewer.back.minutes', defaultMessage: 'Back to the minutes' },
   committeeType: { id: 'docViewer.back.committeeType', defaultMessage: 'Back to the {forum} type' },
   resolution: { id: 'docViewer.back.resolution', defaultMessage: 'Back to the resolution' },
   meeting: { id: 'docViewer.back.meeting', defaultMessage: 'Back to the meeting' },
+  memo: { id: 'docViewer.back.memo', defaultMessage: 'Back to the memo' },
 })
 
 const words = defineMessages({
+  memoOpening: { id: 'docViewer.memo.loading', defaultMessage: 'Opening the document…' },
+  memoMaking: {
+    id: 'docViewer.memo.making',
+    defaultMessage: 'This version is being prepared for reading. It opens by itself when it is ready.',
+  },
+  memoMissing: { id: 'docViewer.memo.missing', defaultMessage: 'This document is not available to you.' },
+  memoFailed: {
+    id: 'docViewer.memo.failed',
+    defaultMessage: 'The document could not be shown. Try again, or download it.',
+  },
+  memoNotPossible: {
+    id: 'docViewer.memo.notPossible',
+    defaultMessage: 'This version cannot be shown here. Download it to open it.',
+  },
   loadingPaper: { id: 'docViewer.paper.loading', defaultMessage: 'Loading the paper…' },
   paperNotReady: {
     id: 'docViewer.paper.notReady',
@@ -92,10 +109,6 @@ const words = defineMessages({
   decisionOpening: { id: 'docViewer.decision.loading', defaultMessage: 'Opening the decision…' },
   decisionMissing: { id: 'docViewer.decision.missing', defaultMessage: 'This decision is not available to you.' },
   decisionFailed: { id: 'docViewer.decision.failed', defaultMessage: 'The decision could not be shown. Try again.' },
-  memoOpening: { id: 'docViewer.memo.loading', defaultMessage: 'Opening the document…' },
-  memoMaking: { id: 'docViewer.memo.making', defaultMessage: 'The pages of this document are still being prepared.' },
-  memoMissing: { id: 'docViewer.memo.missing', defaultMessage: 'This document is not available to you.' },
-  memoFailed: { id: 'docViewer.memo.failed', defaultMessage: 'The document could not be shown. Try again.' },
   templateTooMany: {
     id: 'docViewer.template.tooMany',
     defaultMessage: 'Too many previews in the last minute. Wait a moment, then try again.',
@@ -162,9 +175,8 @@ export const wordsOf: Record<DocUse, UseWords> = {
     notAvailable: words.decisionMissing,
     failed: words.decisionFailed,
   },
-  // Shown in a page of its own, whose bar has the way back.
   memo: {
-    back: backs.meeting,
+    back: backs.memo,
     opening: words.memoOpening,
     making: words.memoMaking,
     notReady: words.memoMaking,
@@ -178,6 +190,7 @@ export const reasonWords = {
   recordFailed: words.recordFailed,
   templateProblems: words.templateProblems,
   tooMany: words.templateTooMany,
+  notPossible: words.memoNotPossible,
 } as const
 
 export type FailedReason = keyof typeof reasonWords

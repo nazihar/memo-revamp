@@ -51,7 +51,9 @@ test.describe('the readers’ copies at 1440 px (E02 T4)', () => {
     const open = panel.getByRole('button', { name: 'Open the book' })
     await open.focus()
     await page.keyboard.press('Enter')
-    const mine = page.getByRole('dialog', { name: /^Board book · .+ · revision 1$/ })
+    const mine = page
+      .getByRole('dialog', { name: /^Board book · / })
+      .filter({ has: page.getByRole('button', { name: /^Revision 1, / }) })
     await expect(mine.getByRole('group', { name: /^Page 1 of \d+$/ })).toContainText(/ · Copy [0-9A-Z]{8}/, {
       timeout: 30_000,
     })
@@ -140,7 +142,7 @@ test.describe('the readers’ copies at 390 px in Arabic (E02 T4)', () => {
     const open = second.getByRole('button', { name: 'فتح الكتاب' })
     expect((await open.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44)
     await open.click()
-    const mine = page.getByRole('dialog', { name: /^كتاب المجلس · .+ · النسخة [2٢]$/ })
+    const mine = page.getByRole('dialog', { name: /^كتاب المجلس · / })
     await expect(mine.getByRole('group', { name: /^الصفحة 1 من \d+$/ }).locator('canvas')).toBeVisible({
       timeout: 30_000,
     })

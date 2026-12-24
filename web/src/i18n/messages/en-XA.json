@@ -33051,6 +33051,20 @@
       "value": "]"
     }
   ],
+  "auditActions.meeting.agenda.chairAsked": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħȧȧīř ȧȧşķḗḗḓ ŧǿǿ ȧȧɠřḗḗḗḗ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "auditActions.meeting.agenda.chairCommented": [
     {
       "type": 0,
@@ -33198,7 +33212,7 @@
     },
     {
       "type": 0,
-      "value": "Ȧɠḗḗƞḓȧȧ şḗḗƞŧ ŧǿǿ ŧħḗḗ ƈħȧȧīř"
+      "value": "Ȧɠḗḗƞḓȧȧ ƈŀǿǿşḗḗḓ: ŧħḗḗ ḿḗḗḗḗŧīƞɠ ẇȧȧş ƈȧȧƞƈḗḗŀŀḗḗḓ"
     },
     {
       "type": 0,
@@ -33975,6 +33989,20 @@
       "value": "]"
     }
   ],
+  "auditActions.memo.copied": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿḗḗḿǿǿ şŧȧȧřŧḗḗḓ ƒřǿǿḿ ȧȧƞ ḗḗȧȧřŀīḗḗř ǿǿƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "auditActions.memo.copy.addedAfterApproval": [
     {
       "type": 0,
@@ -34045,6 +34073,20 @@
       "value": "]"
     }
   ],
+  "auditActions.memo.document.copied": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗȧȧřŀīḗḗř ḿḗḗḿǿǿ'ş ḓǿǿƈŭŭḿḗḗƞŧ ƈǿǿƥīḗḗḓ ŧǿǿ ȧȧ ƞḗḗẇ ḿḗḗḿǿǿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "auditActions.memo.document.filled": [
     {
       "type": 0,
@@ -34053,6 +34095,20 @@
     {
       "type": 0,
       "value": "Ḿḗḗḿǿǿ ḓǿǿƈŭŭḿḗḗƞŧ ƒīŀŀḗḗḓ īƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "auditActions.memo.document.started": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿḗḗḿǿǿ ḓǿǿƈŭŭḿḗḗƞŧ şŧȧȧřŧḗḗḓ īƞ ŧħḗḗ ƀřǿǿẇşḗḗř"
     },
     {
       "type": 0,
@@ -34283,6 +34339,20 @@
       "value": "]"
     }
   ],
+  "auditActions.memo.reminder.sent": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗḿīƞḓḗḗř ȧȧƀǿǿŭŭŧ ȧȧ ḿḗḗḿǿǿ şḗḗƞŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "auditActions.memo.rendition.created": [
     {
       "type": 0,
@@ -34375,6 +34445,20 @@
     {
       "type": 0,
       "value": "Ḿḗḗḿǿǿ'ş ȧȧƥƥřǿǿṽḗḗḓ ƤḒƑ ƈħḗḗƈķḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "auditActions.memo.restored": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓīşƈȧȧřḓḗḗḓ ḓřȧȧƒŧ ḿḗḗḿǿǿ řḗḗşŧǿǿřḗḗḓ"
     },
     {
       "type": 0,

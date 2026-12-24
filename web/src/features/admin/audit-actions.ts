@@ -383,6 +383,10 @@ const actions = defineMessages({
     id: 'auditActions.meeting.agenda.chairAgreed',
     defaultMessage: 'Agenda agreed by the chair',
   },
+  'meeting.agenda.chair_asked': {
+    id: 'auditActions.meeting.agenda.chairAsked',
+    defaultMessage: 'Chair asked to agree the agenda',
+  },
   'meeting.agenda.chair_commented': {
     id: 'auditActions.meeting.agenda.chairCommented',
     defaultMessage: 'Chair commented on the agenda',
@@ -414,7 +418,10 @@ const actions = defineMessages({
     defaultMessage: 'Paper on an agenda item changed',
   },
   'meeting.agenda.published': { id: 'auditActions.meeting.agenda.published', defaultMessage: 'Agenda published' },
-  'meeting.agenda.released': { id: 'auditActions.meeting.agenda.released', defaultMessage: 'Agenda sent to the chair' },
+  'meeting.agenda.released': {
+    id: 'auditActions.meeting.agenda.released',
+    defaultMessage: 'Agenda closed: the meeting was cancelled',
+  },
   'meeting.agenda.section_added': {
     id: 'auditActions.meeting.agenda.sectionAdded',
     defaultMessage: 'Agenda section added',
@@ -563,6 +570,7 @@ const actions = defineMessages({
   'memo.attachment.retitled': { id: 'auditActions.memo.attachment.retitled', defaultMessage: 'Attachment renamed' },
   'memo.closed': { id: 'auditActions.memo.closed', defaultMessage: 'Memo closed' },
   'memo.coauthors.changed': { id: 'auditActions.memo.coauthors.changed', defaultMessage: 'Memo co-authors changed' },
+  'memo.copied': { id: 'auditActions.memo.copied', defaultMessage: 'Memo started from an earlier one' },
   'memo.copy.added_after_approval': {
     id: 'auditActions.memo.copy.addedAfterApproval',
     defaultMessage: 'Memo copied to someone after approval',
@@ -571,7 +579,15 @@ const actions = defineMessages({
   'memo.copy.sent': { id: 'auditActions.memo.copy.sent', defaultMessage: 'Copies of a memo sent' },
   'memo.created': { id: 'auditActions.memo.created', defaultMessage: 'Memo started' },
   'memo.discarded': { id: 'auditActions.memo.discarded', defaultMessage: 'Draft memo discarded' },
+  'memo.document.copied': {
+    id: 'auditActions.memo.document.copied',
+    defaultMessage: "Earlier memo's document copied to a new memo",
+  },
   'memo.document.filled': { id: 'auditActions.memo.document.filled', defaultMessage: 'Memo document filled in' },
+  'memo.document.started': {
+    id: 'auditActions.memo.document.started',
+    defaultMessage: 'Memo document started in the browser',
+  },
   'memo.imported': { id: 'auditActions.memo.imported', defaultMessage: 'Memo imported' },
   'memo.interest.declared': {
     id: 'auditActions.memo.interest.declared',
@@ -609,6 +625,7 @@ const actions = defineMessages({
     id: 'auditActions.memo.reader.forumRetired',
     defaultMessage: "Committee's access to a memo ended",
   },
+  'memo.reminder.sent': { id: 'auditActions.memo.reminder.sent', defaultMessage: 'Reminder about a memo sent' },
   'memo.rendition.created': { id: 'auditActions.memo.rendition.created', defaultMessage: "Memo's approved PDF made" },
   'memo.rendition.failed': {
     id: 'auditActions.memo.rendition.failed',
@@ -634,6 +651,7 @@ const actions = defineMessages({
     id: 'auditActions.memo.rendition.verified',
     defaultMessage: "Memo's approved PDF checked",
   },
+  'memo.restored': { id: 'auditActions.memo.restored', defaultMessage: 'Discarded draft memo restored' },
   'memo.route.updated': { id: 'auditActions.memo.route.updated', defaultMessage: "Memo's route changed" },
   'memo.share.expired': { id: 'auditActions.memo.share.expired', defaultMessage: 'Shared access to a memo ran out' },
   'memo.share.granted': { id: 'auditActions.memo.share.granted', defaultMessage: 'Memo shared' },

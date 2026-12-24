@@ -10425,7 +10425,7 @@
   "admin.audit.type.certificate": "شهادة موثوقة",
   "adminKit.list.filters": "عوامل التصفية",
   "users.invite.noRole": "دور المستخدم الأساسي فقط",
-  "auditActions.meeting.agenda.released": "إرسال جدول الأعمال إلى الرئيس",
+  "auditActions.meeting.agenda.released": "إغلاق جدول الأعمال بسبب إلغاء الاجتماع",
   "auditActions.forum.submission.unplaced": "إزالة ورقة من جدول الأعمال",
   "confirmEmail.invalid.lead": "استُخدم من قبل أو سُحب أو انتهت صلاحيته. لا يزال عنوانك السابق يسجّل دخولك. اطلب من المسؤول رابطًا جديدًا.",
   "auditActions.actions.action.contributorRemoved": "إزالة مساهم من إجراء",
@@ -10500,5 +10500,11 @@
   "auditActions.workflow.definition.submitted": "إرسال إصدار من سير العمل للمراجعة",
   "auditActions.minutes.draft.itemRestored": "استعادة بند في مسودة المحضر",
   "admin.audit.type.directorView": "عرض المدير",
-  "auditActions.group.docedit": "محرر المستندات"
+  "auditActions.group.docedit": "محرر المستندات",
+  "auditActions.meeting.agenda.chairAsked": "طلب موافقة الرئيس على جدول الأعمال",
+  "auditActions.memo.copied": "بدء مذكرة من مذكرة سابقة",
+  "auditActions.memo.document.copied": "نسخ مستند مذكرة سابقة إلى مذكرة جديدة",
+  "auditActions.memo.document.started": "بدء مستند المذكرة في المتصفح",
+  "auditActions.memo.reminder.sent": "إرسال تذكير بشأن مذكرة",
+  "auditActions.memo.restored": "استعادة مسودة مذكرة تم تجاهلها"
 }

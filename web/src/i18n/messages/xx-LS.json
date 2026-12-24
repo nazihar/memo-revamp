@@ -18427,6 +18427,12 @@
       "value": "Agenda agreed by the chairSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "auditActions.meeting.agenda.chairAsked": [
+    {
+      "type": 0,
+      "value": "Chair asked to agree the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "auditActions.meeting.agenda.chairCommented": [
     {
       "type": 0,
@@ -18490,7 +18496,7 @@
   "auditActions.meeting.agenda.released": [
     {
       "type": 0,
-      "value": "Agenda sent to the chairSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Agenda closed: the meeting was cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "auditActions.meeting.agenda.sectionAdded": [
@@ -18823,6 +18829,12 @@
       "value": "Memo co-authors changedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "auditActions.memo.copied": [
+    {
+      "type": 0,
+      "value": "Memo started from an earlier oneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "auditActions.memo.copy.addedAfterApproval": [
     {
       "type": 0,
@@ -18853,10 +18865,22 @@
       "value": "Draft memo discardedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "auditActions.memo.document.copied": [
+    {
+      "type": 0,
+      "value": "Earlier memo's document copied to a new memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "auditActions.memo.document.filled": [
     {
       "type": 0,
       "value": "Memo document filled inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.document.started": [
+    {
+      "type": 0,
+      "value": "Memo document started in the browserSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "auditActions.memo.imported": [
@@ -18955,6 +18979,12 @@
       "value": "Committee's access to a memo endedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "auditActions.memo.reminder.sent": [
+    {
+      "type": 0,
+      "value": "Reminder about a memo sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "auditActions.memo.rendition.created": [
     {
       "type": 0,
@@ -18995,6 +19025,12 @@
     {
       "type": 0,
       "value": "Memo's approved PDF checkedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.restored": [
+    {
+      "type": 0,
+      "value": "Discarded draft memo restoredSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "auditActions.memo.route.updated": [

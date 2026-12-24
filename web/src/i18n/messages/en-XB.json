@@ -33051,6 +33051,20 @@
       "value": "‬"
     }
   ],
+  "auditActions.meeting.agenda.chairAsked": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥɐıɹ ɐsʞǝp ʇo ɐƃɹǝǝ ʇɥǝ ɐƃǝupɐ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "auditActions.meeting.agenda.chairCommented": [
     {
       "type": 0,
@@ -33198,7 +33212,7 @@
     },
     {
       "type": 0,
-      "value": "∀ƃǝupɐ sǝuʇ ʇo ʇɥǝ ɔɥɐıɹ"
+      "value": "∀ƃǝupɐ ɔʅosǝp: ʇɥǝ ɯǝǝʇıuƃ ʍɐs ɔɐuɔǝʅʅǝp"
     },
     {
       "type": 0,
@@ -33975,6 +33989,20 @@
       "value": "‬"
     }
   ],
+  "auditActions.memo.copied": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wǝɯo sʇɐɹʇǝp ɟɹoɯ ɐu ǝɐɹʅıǝɹ ouǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "auditActions.memo.copy.addedAfterApproval": [
     {
       "type": 0,
@@ -34045,6 +34073,20 @@
       "value": "‬"
     }
   ],
+  "auditActions.memo.document.copied": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝɐɹʅıǝɹ ɯǝɯo's poɔnɯǝuʇ ɔodıǝp ʇo ɐ uǝʍ ɯǝɯo"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "auditActions.memo.document.filled": [
     {
       "type": 0,
@@ -34053,6 +34095,20 @@
     {
       "type": 0,
       "value": "Wǝɯo poɔnɯǝuʇ ɟıʅʅǝp ıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "auditActions.memo.document.started": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wǝɯo poɔnɯǝuʇ sʇɐɹʇǝp ıu ʇɥǝ qɹoʍsǝɹ"
     },
     {
       "type": 0,
@@ -34283,6 +34339,20 @@
       "value": "‬"
     }
   ],
+  "auditActions.memo.reminder.sent": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɯıupǝɹ ɐqonʇ ɐ ɯǝɯo sǝuʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "auditActions.memo.rendition.created": [
     {
       "type": 0,
@@ -34375,6 +34445,20 @@
     {
       "type": 0,
       "value": "Wǝɯo's ɐddɹoʌǝp ԀᗡℲ ɔɥǝɔʞǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "auditActions.memo.restored": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᗡısɔɐɹpǝp pɹɐɟʇ ɯǝɯo ɹǝsʇoɹǝp"
     },
     {
       "type": 0,

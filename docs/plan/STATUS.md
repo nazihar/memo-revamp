@@ -6,7 +6,7 @@
 
 ## Current position
 - **The feature updates are being built (since 2026-12-24)**: 31 changes and bugs from the owner's walk, in three steps with one pull request each (`feature-updates/overview.md`). They come before the next phase, which is still the owner's choice.
-  - **Step 1, shared rules and sidebar:** built (`feature-updates/step-1-shared-look/`). One look for buttons, badges, empty states and page width; every form asks before it loses what was typed; the sidebar in four groups with Actions as its own page; Inbox is now called Memos.
+  - **Step 1, shared rules and sidebar:** merged (#415, `feature-updates/step-1-shared-look/`). One look for buttons, badges, empty states and page width; every form asks before it loses what was typed; the sidebar in four groups with Actions as its own page; Inbox is now called Memos.
   - **Step 2** (memos, meetings, administration) is being built in groups on step 1's shared parts. **Step 3** (viewer and marking, signatures) follows.
   - The owner looks at the result once all three steps are merged, then does the whole-application review.
 - **Phase 5 (board-grade governance, milestone M3) is closed (2026-12-23), and M3 is declared** (`phase-5-board-governance/retrospective.md`, `overview.md §10`).

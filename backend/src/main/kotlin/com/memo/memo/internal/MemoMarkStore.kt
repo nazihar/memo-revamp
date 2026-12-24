@@ -81,7 +81,13 @@ data class SentComment(
     val geometry: MarkContent,
     val quote: String?,
     val words: String,
-)
+) {
+    /** Whether it was sent with the note [note] or the action [action]. */
+    fun sentWith(
+        note: UUID,
+        action: Long?,
+    ): Boolean = noteId == note || (action != null && actionSeq == action)
+}
 
 /**
  * `memo_mark` (V28): every method names the person whose marks they are, so no query can return another's. Inside a tenant

@@ -178,12 +178,13 @@ internal class MarkBatch(
     ): String? {
         val content = contentOf(op)
         val version = op.versionId?.let(versionOf)
+        val page = op.page ?: 0
         val code =
             when {
                 before != null -> "OP_CONFLICT"
                 op.type?.let { MarkBody.validCreate(it, content) } != true -> BODY
                 version == null -> "VERSION"
-                op.page == null || op.page !in 1..MAX_PAGE -> "PAGE_RANGE"
+                page !in 1..MAX_PAGE -> "PAGE_RANGE"
                 liveNow >= MAX_LIVE || use.rows + made >= MAX_ROWS -> "TOO_MANY"
                 else -> null
             }
@@ -196,7 +197,7 @@ internal class MarkBatch(
                 op.markId,
                 memoId,
                 user,
-                MarkPlace(checkNotNull(op.versionId), checkNotNull(version), checkNotNull(op.page)),
+                MarkPlace(checkNotNull(op.versionId), checkNotNull(version), page),
                 checkNotNull(op.type),
                 checkNotNull(op.colour),
                 content,

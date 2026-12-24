@@ -269,21 +269,22 @@ class RecordPlanner(
                     n.createdAt,
                     body(n.body)
                         .withReason(n.reason)
-                        .withComments(facts.comments.filter { it.noteId == n.id || (it.actionSeq != null && it.actionSeq == n.actionSeq) }),
+                        .withComments(facts.comments.filter { it.sentWith(n.id, n.actionSeq) }),
                     n.id in corrected,
                     restricted(n.body, facts.memo.classificationRank),
                 )
             }
         val remarks =
             facts.legacy.map { a ->
+                val said = a.remark?.takeIf { it.isNotBlank() }
                 NoteLine(
                     a.round,
                     facts.name(a.actorId).orEmpty(),
                     facts.name(a.actingForId),
                     // Comments sent without a remark have no remark to name (item 2).
-                    if (a.remark.isNullOrBlank()) "Comments on ${a.kind.name.lowercase()}" else CommitteeDecisions.remarkLabel(a),
+                    if (said == null) "Comments on ${a.kind.name.lowercase()}" else CommitteeDecisions.remarkLabel(a),
                     a.occurredAt,
-                    (if (a.remark.isNullOrBlank()) NoteDocument(emptyList()) else NoteDocument.ofText(a.remark))
+                    (said?.let(NoteDocument::ofText) ?: NoteDocument(emptyList()))
                         .withComments(facts.comments.filter { it.actionSeq == a.seq }),
                     false,
                 )

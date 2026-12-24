@@ -246,12 +246,7 @@ class MemoNotesController(
                         },
                     readableMemos = refs.filter { actor != null && store.visible(it, actor, policy.clearanceRank()) != null },
                     // A system entry (a committee's corrected decision) is never corrected.
-                    comments =
-                        views(
-                            sheet.comments.filter {
-                                it.noteId == n.id || (it.actionSeq != null && it.actionSeq == n.actionSeq)
-                            },
-                        ),
+                    comments = views(sheet.comments.filter { it.sentWith(n.id, n.actionSeq) }),
                     canCorrect = writable && actor != null && !n.system() && (n.authorId == actor || n.actingForId == actor),
                 )
             }

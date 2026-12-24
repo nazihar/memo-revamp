@@ -179,7 +179,10 @@ class Autographs(
     fun kept(
         signed: SignedAs,
         signer: UUID,
-    ): Boolean = signed.autographId == null || version(signed.autographId, signer)?.sha256.equals(signed.sha256, ignoreCase = true)
+    ): Boolean {
+        val id = signed.autographId ?: return true
+        return version(id, signer)?.sha256.equals(signed.sha256, ignoreCase = true)
+    }
 
     /** The stored picture [id], only while it is [signer]'s own. */
     private fun version(

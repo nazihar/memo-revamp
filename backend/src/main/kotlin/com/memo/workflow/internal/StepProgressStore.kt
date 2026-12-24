@@ -290,7 +290,11 @@ private class ActionRow(
 
     /** This CARRY with the approval it stands for: its person's last one of the step. */
     fun carrying(approvals: List<GivenApproval>): ActionRow {
-        val own = approvals.lastOrNull { it.nodeId == step && it.holder == actor && (it.entry == null || it.entry.userId == actor) }
+        val own =
+            approvals.lastOrNull {
+                it.nodeId == step && it.holder == actor &&
+                    it.entry.let { entry -> entry == null || entry.userId == actor }
+            }
         return ActionRow(seq, kind, taskId, actor, actingFor, at, details, own)
     }
 

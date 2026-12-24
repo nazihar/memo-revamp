@@ -193,7 +193,7 @@ function StepMark({ number, state }: { number: number; state: StepState }) {
       className={cn(
         'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums',
         state === 'done' && 'border-status-ok-border bg-status-ok-bg text-status-ok-fg',
-        state === 'now' && 'border-submit bg-submit text-submit-foreground',
+        state === 'now' && 'border-submit bg-submit text-on-fill',
         state === 'next' && 'border-border-strong bg-card text-text-2',
       )}
     >

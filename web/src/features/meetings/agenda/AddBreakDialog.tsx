@@ -74,7 +74,7 @@ export function AddBreakDialog({ onClose }: { onClose: () => void }) {
             required
             type="number"
             inputMode="numeric"
-            className="w-28"
+            className="w-48"
           />
         )}
       </form.AppField>

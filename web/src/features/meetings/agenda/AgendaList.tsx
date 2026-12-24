@@ -175,7 +175,8 @@ function ItemRow({ item, parent }: { item: Item; parent?: Item }) {
           <div
             data-open={open ? '' : undefined}
             className={cn(
-              'relative flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3 py-2 sm:min-h-13 sm:flex-nowrap',
+              'relative flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3 py-2 text-sm sm:min-h-13 sm:flex-nowrap',
+              !draggable && 'sm:px-4',
               parent && 'ps-9 max-sm:ps-8',
               opens && !open && 'hover:bg-hover',
               freshId === item.id && 'bg-status-ok-bg hover:bg-status-ok-bg',

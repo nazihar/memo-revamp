@@ -313,7 +313,7 @@ function tableColumns(intl: IntlShape, narrow: boolean): Column[] {
     {
       id: 'status',
       header: intl.formatMessage(mm.colStatus),
-      cell: ({ row }) => <span className="block w-36">{status(row.original)}</span>,
+      cell: ({ row }) => <span className="block w-36 min-[90rem]:w-52">{status(row.original)}</span>,
     },
     {
       id: 'answer',

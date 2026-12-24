@@ -76,9 +76,12 @@ function columnsOf(intl: IntlShape, zone: string): DataTableColumn<VoteRow>[] {
       phone: { line: 1 },
       header: intl.formatMessage(wm.colType),
       cell: ({ row: { original: row } }) => (
-        <Badge tone={row.urgent ? 'warn' : 'muted'} {...(row.urgent ? { icon: Clock3 } : {})}>
-          {formWords(intl, row)}
-        </Badge>
+        // Room for one line where the window has it, two below.
+        <span className="block sm:min-w-28 xl:min-w-40">
+          <Badge tone={row.urgent ? 'warn' : 'muted'} {...(row.urgent ? { icon: Clock3 } : {})}>
+            {formWords(intl, row)}
+          </Badge>
+        </span>
       ),
     },
     {
@@ -94,12 +97,14 @@ function columnsOf(intl: IntlShape, zone: string): DataTableColumn<VoteRow>[] {
       phone: { line: 2 },
       header: intl.formatMessage(wm.colCloses),
       cell: ({ row: { original: row } }) => {
-        if (row.urgent) return <span className="block sm:min-w-40">{intl.formatMessage(wm.openNow)}</span>
+        if (row.urgent) return <span className="block sm:min-w-40 xl:min-w-52">{intl.formatMessage(wm.openNow)}</span>
         if (!row.deadline) return null
         return (
-          <span className="flex flex-col gap-0.5 sm:min-w-40 max-sm:flex-row max-sm:gap-1">
+          <span className="flex flex-col gap-0.5 sm:min-w-40 xl:min-w-52 max-sm:flex-row max-sm:flex-wrap max-sm:gap-x-1">
             <span>{closesAt(intl, row.deadline, zone)}</span>
-            <span className="text-xs text-muted-foreground">{untilWords(intl, row.deadline)}</span>
+            <span className="text-xs text-muted-foreground max-sm:before:content-['·_']">
+              {untilWords(intl, row.deadline)}
+            </span>
           </span>
         )
       },

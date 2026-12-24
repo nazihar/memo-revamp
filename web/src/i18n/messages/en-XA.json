@@ -39,6 +39,20 @@
       "value": "]"
     }
   ],
+  "access.backToRoles": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɓȧȧƈķ ŧǿǿ Řǿǿŀḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "access.builtIn": [
     {
       "type": 0,
@@ -115,20 +129,6 @@
     {
       "type": 0,
       "value": "Ŧħḗḗ ḿǿǿşŧ şḗḗƞşīŧīṽḗḗ ƈŀȧȧşşīƒīƈȧȧŧīǿǿƞ ŧħīş ƥḗḗřşǿǿƞ ḿȧȧẏ ǿǿƥḗḗƞ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "access.close": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƈŀǿǿşḗḗ"
     },
     {
       "type": 0,
@@ -401,14 +401,18 @@
       "value": "]"
     }
   ],
-  "access.editRole": [
+  "access.editNamed": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ḗḓīŧ řǿǿŀḗḗ"
+      "value": "Ḗḓīŧ "
+    },
+    {
+      "type": 1,
+      "value": "name"
     },
     {
       "type": 0,
@@ -1945,6 +1949,20 @@
       "value": "]"
     }
   ],
+  "access.role.about": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƀǿǿŭŭŧ ŧħḗḗ řǿǿŀḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "access.role.auditor": [
     {
       "type": 0,
@@ -1973,6 +1991,20 @@
       "value": "]"
     }
   ],
+  "access.role.goToRoles": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɠǿǿ ŧǿǿ Řǿǿŀḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "access.role.lead": [
     {
       "type": 0,
@@ -1981,6 +2013,20 @@
     {
       "type": 0,
       "value": "Ȧ şḗḗŧ ǿǿƒ ƥḗḗřḿīşşīǿǿƞş ẏǿǿŭŭ ƈȧȧƞ ɠīṽḗḗ ŧǿǿ ƥḗḗǿǿƥŀḗḗ, ƒǿǿř ŧħḗḗ ẇħǿǿŀḗḗ ǿǿřɠȧȧƞīşȧȧŧīǿǿƞ ǿǿř ǿǿƞḗḗ ŭŭƞīŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.role.notFound": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş řǿǿŀḗḗ ḓǿǿḗḗş ƞǿǿŧ ḗḗẋīşŧ."
     },
     {
       "type": 0,
@@ -2365,6 +2411,142 @@
       "value": "]"
     }
   ],
+  "access.user.edit.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒǿǿř ȧȧ ḿīşşƥḗḗŀŧ ƞȧȧḿḗḗ ǿǿř ȧȧ ƈħȧȧƞɠḗḗḓ ȧȧḓḓřḗḗşş. Ḿḗḗḿǿǿş ȧȧŀřḗḗȧȧḓẏ ȧȧƥƥřǿǿṽḗḗḓ ķḗḗḗḗƥ ŧħḗḗ ƞȧȧḿḗḗ ŧħḗḗẏ ẇḗḗřḗḗ ȧȧƥƥřǿǿṽḗḗḓ ẇīŧħ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.user.editTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗḓīŧ ƞȧȧḿḗḗ ȧȧƞḓ ḗḗḿȧȧīŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.user.email.active": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧ ƞḗḗẇ ȧȧḓḓřḗḗşş ḿŭŭşŧ ƀḗḗ ƈǿǿƞƒīřḿḗḗḓ ŧħřǿǿŭŭɠħ ȧȧ ŀīƞķ ẇḗḗ şḗḗƞḓ ŧǿǿ īŧ. Ŭƞŧīŀ ŧħḗḗƞ ŧħḗḗẏ şīɠƞ īƞ ẇīŧħ ŧħḗḗ ǿǿƞḗḗ ŧħḗḗẏ ħȧȧṽḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.user.email.invited": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇīŧħ ȧȧ ƞḗḗẇ ȧȧḓḓřḗḗşş ŧħḗḗẏ ɠḗḗŧ ȧȧ ƞḗḗẇ īƞṽīŧȧȧŧīǿǿƞ ŧħḗḗřḗḗ, ȧȧƞḓ ŧħḗḗ ḗḗȧȧřŀīḗḗř ŀīƞķ şŧǿǿƥş ẇǿǿřķīƞɠ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.user.emailSent": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şȧȧṽḗḗḓ. Ẇḗḗ şḗḗƞŧ ȧȧ ŀīƞķ ŧǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": " ŧǿǿ ƈǿǿƞƒīřḿ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.user.emailWaiting": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇȧȧīŧīƞɠ ƒǿǿř "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": " ŧǿǿ ƀḗḗ ƈǿǿƞƒīřḿḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.user.emailWaiting.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇḗḗ şḗḗƞŧ ȧȧ ŀīƞķ ŧħḗḗřḗḗ. Ŭƞŧīŀ īŧ īş ǿǿƥḗḗƞḗḗḓ ŧħḗḗẏ şīɠƞ īƞ ẇīŧħ "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.user.fullName": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒŭŭŀŀ ƞȧȧḿḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "access.user.goToUsers": [
     {
       "type": 0,
@@ -2499,6 +2681,62 @@
     {
       "type": 0,
       "value": "Ŧẇǿǿ-şŧḗḗƥ şīɠƞ-īƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.user.withdrawEmail": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇīŧħḓřȧȧẇ ŧħḗḗ ƞḗḗẇ ȧȧḓḓřḗḗşş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.user.withdrawEmail.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ŀīƞķ īƞ ŧħḗḗ ḗḗḿȧȧīŀ şŧǿǿƥş ẇǿǿřķīƞɠ. Ŧħḗḗ ȧȧḓḓřḗḗşş ŧħḗḗẏ şīɠƞ īƞ ẇīŧħ şŧȧȧẏş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.user.withdrawEmail.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇīŧħḓřȧȧẇ ŧħḗḗ ƞḗḗẇ ȧȧḓḓřḗḗşş?"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.user.workEmail": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇǿǿřķ ḗḗḿȧȧīŀ"
     },
     {
       "type": 0,
@@ -41535,6 +41773,184 @@
     {
       "type": 1,
       "value": "value"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "confirmEmail.confirm": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏḗḗş, ŭŭşḗḗ ŧħīş ȧȧḓḓřḗḗşş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "confirmEmail.done.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒřǿǿḿ ƞǿǿẇ ǿǿƞ ẏǿǿŭŭ şīɠƞ īƞ ẇīŧħ ẏǿǿŭŭř ƞḗḗẇ ȧȧḓḓřḗḗşş. Ẏǿǿŭŭř ƥȧȧşşẇǿǿřḓ şŧȧȧẏş ŧħḗḗ şȧȧḿḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "confirmEmail.done.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ƞḗḗẇ ȧȧḓḓřḗḗşş īş ƈǿǿƞƒīřḿḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "confirmEmail.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħȧȧŧ ḓīḓ ƞǿǿŧ ẇǿǿřķ. Ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "confirmEmail.invalid.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧ ẇȧȧş ȧȧŀřḗḗȧȧḓẏ ŭŭşḗḗḓ, ẇīŧħḓřȧȧẇƞ ǿǿř ħȧȧş ḗḗẋƥīřḗḗḓ. Ŧħḗḗ ȧȧḓḓřḗḗşş ẏǿǿŭŭ ħȧȧḓ şŧīŀŀ şīɠƞş ẏǿǿŭŭ īƞ. Ȧşķ ẏǿǿŭŭř ȧȧḓḿīƞīşŧřȧȧŧǿǿř ƒǿǿř ȧȧ ƞḗḗẇ ŀīƞķ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "confirmEmail.invalid.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş ŀīƞķ īş ƞǿǿ ŀǿǿƞɠḗḗř ṽȧȧŀīḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "confirmEmail.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƞ ȧȧḓḿīƞīşŧřȧȧŧǿǿř ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "organisation"
+    },
+    {
+      "type": 0,
+      "value": " ḗḗƞŧḗḗřḗḗḓ "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": " ȧȧş ŧħḗḗ ƞḗḗẇ ȧȧḓḓřḗḗşş ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ". Īş ŧħīş ẏǿǿŭŭ?"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "confirmEmail.loading": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħḗḗƈķīƞɠ ŧħḗḗ ŀīƞķ…"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "confirmEmail.signIn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɠǿǿ ŧǿǿ şīɠƞ īƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "confirmEmail.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƞƒīřḿ ẏǿǿŭŭř ƞḗḗẇ ḗḗḿȧȧīŀ ȧȧḓḓřḗḗşş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "confirmEmail.tooMany": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧǿǿǿǿ ḿȧȧƞẏ ȧȧŧŧḗḗḿƥŧş. Ẇȧȧīŧ ȧȧ ẇħīŀḗḗ ȧȧƞḓ ŧřẏ ȧȧɠȧȧīƞ."
     },
     {
       "type": 0,
@@ -135829,6 +136245,20 @@
       "value": "]"
     }
   ],
+  "nav.newRole": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẇ řǿǿŀḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "nav.notificationSettings": [
     {
       "type": 0,
@@ -135907,6 +136337,20 @@
     {
       "type": 0,
       "value": "Ɋŭŭḗḗŭŭḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "nav.role": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řǿǿŀḗḗ"
     },
     {
       "type": 0,
@@ -165949,6 +166393,20 @@
       "value": "]"
     }
   ],
+  "users.action.edit": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗḓīŧ ƞȧȧḿḗḗ ȧȧƞḓ ḗḗḿȧȧīŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "users.action.mfaReset": [
     {
       "type": 0,
@@ -165971,6 +166429,20 @@
     {
       "type": 0,
       "value": "Řḗḗȧȧƈŧīṽȧȧŧḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "users.action.resendInvitation": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗƞḓ īƞṽīŧȧȧŧīǿǿƞ ȧȧɠȧȧīƞ"
     },
     {
       "type": 0,
@@ -166183,6 +166655,28 @@
       "value": "]"
     }
   ],
+  "users.confirm.resend": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗƞḓ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ŧħḗḗ īƞṽīŧȧȧŧīǿǿƞ ȧȧɠȧȧīƞ?"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "users.confirm.revokeSessions": [
     {
       "type": 0,
@@ -166311,6 +166805,20 @@
       "value": "]"
     }
   ],
+  "users.explain.resend": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗẏ ɠḗḗŧ ȧȧ ƞḗḗẇ ḗḗḿȧȧīŀ ẇīŧħ ȧȧ ŀīƞķ ŧħȧȧŧ ẇǿǿřķş ƒǿǿř 7 ḓȧȧẏş. Ŧħḗḗ ḗḗȧȧřŀīḗḗř ŀīƞķ şŧǿǿƥş ẇǿǿřķīƞɠ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "users.explain.revokeSessions": [
     {
       "type": 0,
@@ -166375,6 +166883,62 @@
     {
       "type": 0,
       "value": "Īƞṽīŧḗḗ ŭŭşḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "users.invite.noRole": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƞŀẏ ŧħḗḗ ƀȧȧşīƈ ŭŭşḗḗř řǿǿŀḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "users.invite.position": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥǿǿşīŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "users.invite.startsWith": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ŧħḗḗẏ şŧȧȧřŧ ẇīŧħ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "users.invite.startsWith.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗṽḗḗřẏŧħīƞɠ ħḗḗřḗḗ ƈȧȧƞ ȧȧŀşǿǿ ƀḗḗ ɠīṽḗḗƞ ŀȧȧŧḗḗř, ǿǿƞ ŧħḗḗ ƥḗḗřşǿǿƞ’ş ƥȧȧɠḗḗ."
     },
     {
       "type": 0,
@@ -166591,6 +167155,20 @@
       "value": "]"
     }
   ],
+  "users.refused.clearanceGone": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş ŀḗḗṽḗḗŀ ƞǿǿ ŀǿǿƞɠḗḗř ḗḗẋīşŧş. Ƈħǿǿǿǿşḗḗ ȧȧƞǿǿŧħḗḗř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "users.refused.lastAdmin": [
     {
       "type": 0,
@@ -166599,6 +167177,62 @@
     {
       "type": 0,
       "value": "Ŧħḗḗ ǿǿřɠȧȧƞīşȧȧŧīǿǿƞ ƞḗḗḗḗḓş ȧȧŧ ŀḗḗȧȧşŧ ǿǿƞḗḗ ȧȧƈŧīṽḗḗ ȧȧḓḿīƞīşŧřȧȧŧǿǿř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "users.refused.notScopable": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş řǿǿŀḗḗ ƈȧȧƞƞǿǿŧ ƀḗḗ ŀīḿīŧḗḗḓ ŧǿǿ ȧȧ ŭŭƞīŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "users.refused.overlap": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şǿǿḿḗḗǿǿƞḗḗ ħǿǿŀḓş ŧħīş ƥǿǿşīŧīǿǿƞ ȧȧŀřḗḗȧȧḓẏ. Ƈħǿǿǿǿşḗḗ ȧȧ ṽȧȧƈȧȧƞŧ ǿǿƞḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "users.refused.positionGone": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş ƥǿǿşīŧīǿǿƞ ƞǿǿ ŀǿǿƞɠḗḗř ḗḗẋīşŧş. Ƈħǿǿǿǿşḗḗ ȧȧƞǿǿŧħḗḗř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "users.refused.roleGone": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş řǿǿŀḗḗ ƞǿǿ ŀǿǿƞɠḗḗř ḗḗẋīşŧş. Ƈħǿǿǿǿşḗḗ ȧȧƞǿǿŧħḗḗř."
     },
     {
       "type": 0,
@@ -166627,6 +167261,20 @@
     {
       "type": 0,
       "value": "Ƞǿǿŧ ƥǿǿşşīƀŀḗḗ īƞ ŧħḗḗ ȧȧƈƈǿǿŭŭƞŧ’ş ƈŭŭřřḗḗƞŧ şŧȧȧŧŭŭş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "users.refused.tooManyMails": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş ƥḗḗřşǿǿƞ ẇȧȧş şḗḗƞŧ şḗḗṽḗḗřȧȧŀ ḗḗḿȧȧīŀş ĵŭŭşŧ ƞǿǿẇ. Ẇȧȧīŧ ȧȧ ẇħīŀḗḗ ȧȧƞḓ ŧřẏ ȧȧɠȧȧīƞ."
     },
     {
       "type": 0,

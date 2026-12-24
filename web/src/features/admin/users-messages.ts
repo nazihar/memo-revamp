@@ -41,6 +41,31 @@ export const um = defineMessages({
   unlock: { id: 'users.action.unlock', defaultMessage: 'Unlock' },
   mfaReset: { id: 'users.action.mfaReset', defaultMessage: 'Reset two-step sign-in' },
   revokeSessions: { id: 'users.action.revokeSessions', defaultMessage: 'Sign out everywhere' },
+  resendInvitation: { id: 'users.action.resendInvitation', defaultMessage: 'Send invitation again' },
+  edit: { id: 'users.action.edit', defaultMessage: 'Edit name and email' },
+  explainResend: {
+    id: 'users.explain.resend',
+    defaultMessage: 'They get a new email with a link that works for 7 days. The earlier link stops working.',
+  },
+  tooManyMails: {
+    id: 'users.refused.tooManyMails',
+    defaultMessage: 'This person was sent several emails just now. Wait a while and try again.',
+  },
+  startsWith: { id: 'users.invite.startsWith', defaultMessage: 'What they start with' },
+  startsWithLead: {
+    id: 'users.invite.startsWith.lead',
+    defaultMessage: 'Everything here can also be given later, on the person’s page.',
+  },
+  position: { id: 'users.invite.position', defaultMessage: 'Position' },
+  noRole: { id: 'users.invite.noRole', defaultMessage: 'Only the basic user role' },
+  ROLE_GONE: { id: 'users.refused.roleGone', defaultMessage: 'This role no longer exists. Choose another.' },
+  NOT_SCOPABLE: { id: 'users.refused.notScopable', defaultMessage: 'This role cannot be limited to a unit.' },
+  CLEARANCE_GONE: { id: 'users.refused.clearanceGone', defaultMessage: 'This level no longer exists. Choose another.' },
+  POSITION_GONE: {
+    id: 'users.refused.positionGone',
+    defaultMessage: 'This position no longer exists. Choose another.',
+  },
+  OVERLAP: { id: 'users.refused.overlap', defaultMessage: 'Someone holds this position already. Choose a vacant one.' },
   more: { id: 'users.more', defaultMessage: 'More account actions' },
   explainDeactivate: {
     id: 'users.explain.deactivate',
@@ -85,6 +110,7 @@ export const um = defineMessages({
 export const umv = defineMessages<{
   you: { name: string }
   sent: { email: string }
+  confirmResend: { name: string }
   confirmDeactivate: { name: string }
   confirmReactivate: { name: string }
   confirmUnlock: { name: string }
@@ -93,6 +119,7 @@ export const umv = defineMessages<{
 }>({
   you: { id: 'users.you', defaultMessage: '{name} (you)' },
   sent: { id: 'users.sent', defaultMessage: 'Invitation sent to {email}.' },
+  confirmResend: { id: 'users.confirm.resend', defaultMessage: 'Send {name} the invitation again?' },
   confirmDeactivate: { id: 'users.confirm.deactivate', defaultMessage: 'Deactivate {name}?' },
   confirmReactivate: { id: 'users.confirm.reactivate', defaultMessage: 'Reactivate {name}?' },
   confirmUnlock: { id: 'users.confirm.unlock', defaultMessage: 'Unlock {name}?' },

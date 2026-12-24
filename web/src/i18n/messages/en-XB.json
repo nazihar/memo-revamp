@@ -39,6 +39,20 @@
       "value": "‬"
     }
   ],
+  "access.backToRoles": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑɐɔʞ ʇo ᴚoʅǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.builtIn": [
     {
       "type": 0,
@@ -115,20 +129,6 @@
     {
       "type": 0,
       "value": "⊥ɥǝ ɯosʇ sǝusıʇıʌǝ ɔʅɐssıɟıɔɐʇıou ʇɥıs dǝɹsou ɯɐʎ odǝu."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "access.close": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ↄʅosǝ"
     },
     {
       "type": 0,
@@ -401,14 +401,18 @@
       "value": "‬"
     }
   ],
-  "access.editRole": [
+  "access.editNamed": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Ǝpıʇ ɹoʅǝ"
+      "value": "Ǝpıʇ "
+    },
+    {
+      "type": 1,
+      "value": "name"
     },
     {
       "type": 0,
@@ -1945,6 +1949,20 @@
       "value": "‬"
     }
   ],
+  "access.role.about": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀qonʇ ʇɥǝ ɹoʅǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.role.auditor": [
     {
       "type": 0,
@@ -1973,6 +1991,20 @@
       "value": "‬"
     }
   ],
+  "access.role.goToRoles": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁o ʇo ᴚoʅǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.role.lead": [
     {
       "type": 0,
@@ -1981,6 +2013,20 @@
     {
       "type": 0,
       "value": "∀ sǝʇ oɟ dǝɹɯıssıous ʎon ɔɐu ƃıʌǝ ʇo dǝodʅǝ, ɟoɹ ʇɥǝ ʍɥoʅǝ oɹƃɐuısɐʇıou oɹ ouǝ nuıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.role.notFound": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs ɹoʅǝ poǝs uoʇ ǝxısʇ."
     },
     {
       "type": 0,
@@ -2365,6 +2411,142 @@
       "value": "‬"
     }
   ],
+  "access.user.edit.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎoɹ ɐ ɯıssdǝʅʇ uɐɯǝ oɹ ɐ ɔɥɐuƃǝp ɐppɹǝss. Wǝɯos ɐʅɹǝɐpʎ ɐddɹoʌǝp ʞǝǝd ʇɥǝ uɐɯǝ ʇɥǝʎ ʍǝɹǝ ɐddɹoʌǝp ʍıʇɥ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.editTitle": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝpıʇ uɐɯǝ ɐup ǝɯɐıʅ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.email.active": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ uǝʍ ɐppɹǝss ɯnsʇ qǝ ɔouɟıɹɯǝp ʇɥɹonƃɥ ɐ ʅıuʞ ʍǝ sǝup ʇo ıʇ. ∩uʇıʅ ʇɥǝu ʇɥǝʎ sıƃu ıu ʍıʇɥ ʇɥǝ ouǝ ʇɥǝʎ ɥɐʌǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.email.invited": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mıʇɥ ɐ uǝʍ ɐppɹǝss ʇɥǝʎ ƃǝʇ ɐ uǝʍ ıuʌıʇɐʇıou ʇɥǝɹǝ, ɐup ʇɥǝ ǝɐɹʅıǝɹ ʅıuʞ sʇods ʍoɹʞıuƃ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.emailSent": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sɐʌǝp. Mǝ sǝuʇ ɐ ʅıuʞ ʇo "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": " ʇo ɔouɟıɹɯ ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.emailWaiting": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɐıʇıuƃ ɟoɹ "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": " ʇo qǝ ɔouɟıɹɯǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.emailWaiting.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mǝ sǝuʇ ɐ ʅıuʞ ʇɥǝɹǝ. ∩uʇıʅ ıʇ ıs odǝuǝp ʇɥǝʎ sıƃu ıu ʍıʇɥ "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.fullName": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎnʅʅ uɐɯǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "access.user.goToUsers": [
     {
       "type": 0,
@@ -2499,6 +2681,62 @@
     {
       "type": 0,
       "value": "⊥ʍo-sʇǝd sıƃu-ıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.withdrawEmail": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mıʇɥpɹɐʍ ʇɥǝ uǝʍ ɐppɹǝss"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.withdrawEmail.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ʅıuʞ ıu ʇɥǝ ǝɯɐıʅ sʇods ʍoɹʞıuƃ. ⊥ɥǝ ɐppɹǝss ʇɥǝʎ sıƃu ıu ʍıʇɥ sʇɐʎs."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.withdrawEmail.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mıʇɥpɹɐʍ ʇɥǝ uǝʍ ɐppɹǝss?"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "access.user.workEmail": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Moɹʞ ǝɯɐıʅ"
     },
     {
       "type": 0,
@@ -41535,6 +41773,184 @@
     {
       "type": 1,
       "value": "value"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "confirmEmail.confirm": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄ǝs, nsǝ ʇɥıs ɐppɹǝss"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "confirmEmail.done.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎɹoɯ uoʍ ou ʎon sıƃu ıu ʍıʇɥ ʎonɹ uǝʍ ɐppɹǝss. ⅄onɹ dɐssʍoɹp sʇɐʎs ʇɥǝ sɐɯǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "confirmEmail.done.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ uǝʍ ɐppɹǝss ıs ɔouɟıɹɯǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "confirmEmail.failed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥɐʇ pıp uoʇ ʍoɹʞ. ⊥ɹʎ ɐƃɐıu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "confirmEmail.invalid.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iʇ ʍɐs ɐʅɹǝɐpʎ nsǝp, ʍıʇɥpɹɐʍu oɹ ɥɐs ǝxdıɹǝp. ⊥ɥǝ ɐppɹǝss ʎon ɥɐp sʇıʅʅ sıƃus ʎon ıu. ∀sʞ ʎonɹ ɐpɯıuısʇɹɐʇoɹ ɟoɹ ɐ uǝʍ ʅıuʞ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "confirmEmail.invalid.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs ʅıuʞ ıs uo ʅouƃǝɹ ʌɐʅıp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "confirmEmail.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀u ɐpɯıuısʇɹɐʇoɹ oɟ "
+    },
+    {
+      "type": 1,
+      "value": "organisation"
+    },
+    {
+      "type": 0,
+      "value": " ǝuʇǝɹǝp "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": " ɐs ʇɥǝ uǝʍ ɐppɹǝss oɟ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ". Is ʇɥıs ʎon?"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "confirmEmail.loading": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥǝɔʞıuƃ ʇɥǝ ʅıuʞ…"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "confirmEmail.signIn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅁o ʇo sıƃu ıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "confirmEmail.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄouɟıɹɯ ʎonɹ uǝʍ ǝɯɐıʅ ɐppɹǝss"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "confirmEmail.tooMany": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥oo ɯɐuʎ ɐʇʇǝɯdʇs. Mɐıʇ ɐ ʍɥıʅǝ ɐup ʇɹʎ ɐƃɐıu."
     },
     {
       "type": 0,
@@ -135829,6 +136245,20 @@
       "value": "‬"
     }
   ],
+  "nav.newRole": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Nǝʍ ɹoʅǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "nav.notificationSettings": [
     {
       "type": 0,
@@ -135907,6 +136337,20 @@
     {
       "type": 0,
       "value": "Ònǝnǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "nav.role": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚoʅǝ"
     },
     {
       "type": 0,
@@ -165949,6 +166393,20 @@
       "value": "‬"
     }
   ],
+  "users.action.edit": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝpıʇ uɐɯǝ ɐup ǝɯɐıʅ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "users.action.mfaReset": [
     {
       "type": 0,
@@ -165971,6 +166429,20 @@
     {
       "type": 0,
       "value": "ᴚǝɐɔʇıʌɐʇǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "users.action.resendInvitation": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝup ıuʌıʇɐʇıou ɐƃɐıu"
     },
     {
       "type": 0,
@@ -166183,6 +166655,28 @@
       "value": "‬"
     }
   ],
+  "users.confirm.resend": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝup "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ʇɥǝ ıuʌıʇɐʇıou ɐƃɐıu?"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "users.confirm.revokeSessions": [
     {
       "type": 0,
@@ -166311,6 +166805,20 @@
       "value": "‬"
     }
   ],
+  "users.explain.resend": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝʎ ƃǝʇ ɐ uǝʍ ǝɯɐıʅ ʍıʇɥ ɐ ʅıuʞ ʇɥɐʇ ʍoɹʞs ɟoɹ 7 pɐʎs. ⊥ɥǝ ǝɐɹʅıǝɹ ʅıuʞ sʇods ʍoɹʞıuƃ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "users.explain.revokeSessions": [
     {
       "type": 0,
@@ -166375,6 +166883,62 @@
     {
       "type": 0,
       "value": "Iuʌıʇǝ nsǝɹ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "users.invite.noRole": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ouʅʎ ʇɥǝ qɐsıɔ nsǝɹ ɹoʅǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "users.invite.position": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁosıʇıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "users.invite.startsWith": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥɐʇ ʇɥǝʎ sʇɐɹʇ ʍıʇɥ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "users.invite.startsWith.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝʌǝɹʎʇɥıuƃ ɥǝɹǝ ɔɐu ɐʅso qǝ ƃıʌǝu ʅɐʇǝɹ, ou ʇɥǝ dǝɹsou’s dɐƃǝ."
     },
     {
       "type": 0,
@@ -166591,6 +167155,20 @@
       "value": "‬"
     }
   ],
+  "users.refused.clearanceGone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs ʅǝʌǝʅ uo ʅouƃǝɹ ǝxısʇs. Ↄɥoosǝ ɐuoʇɥǝɹ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "users.refused.lastAdmin": [
     {
       "type": 0,
@@ -166599,6 +167177,62 @@
     {
       "type": 0,
       "value": "⊥ɥǝ oɹƃɐuısɐʇıou uǝǝps ɐʇ ʅǝɐsʇ ouǝ ɐɔʇıʌǝ ɐpɯıuısʇɹɐʇoɹ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "users.refused.notScopable": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs ɹoʅǝ ɔɐuuoʇ qǝ ʅıɯıʇǝp ʇo ɐ nuıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "users.refused.overlap": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Soɯǝouǝ ɥoʅps ʇɥıs dosıʇıou ɐʅɹǝɐpʎ. Ↄɥoosǝ ɐ ʌɐɔɐuʇ ouǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "users.refused.positionGone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs dosıʇıou uo ʅouƃǝɹ ǝxısʇs. Ↄɥoosǝ ɐuoʇɥǝɹ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "users.refused.roleGone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs ɹoʅǝ uo ʅouƃǝɹ ǝxısʇs. Ↄɥoosǝ ɐuoʇɥǝɹ."
     },
     {
       "type": 0,
@@ -166627,6 +167261,20 @@
     {
       "type": 0,
       "value": "Noʇ dossıqʅǝ ıu ʇɥǝ ɐɔɔonuʇ’s ɔnɹɹǝuʇ sʇɐʇns."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "users.refused.tooManyMails": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs dǝɹsou ʍɐs sǝuʇ sǝʌǝɹɐʅ ǝɯɐıʅs ɾnsʇ uoʍ. Mɐıʇ ɐ ʍɥıʅǝ ɐup ʇɹʎ ɐƃɐıu."
     },
     {
       "type": 0,

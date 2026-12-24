@@ -23,6 +23,12 @@
       "value": " moreSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.backToRoles": [
+    {
+      "type": 0,
+      "value": "Back to RolesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.builtIn": [
     {
       "type": 0,
@@ -63,12 +69,6 @@
     {
       "type": 0,
       "value": "The most sensitive classification this person may open.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "access.close": [
-    {
-      "type": 0,
-      "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.col.actions": [
@@ -185,10 +185,18 @@
       "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "access.editRole": [
+  "access.editNamed": [
     {
       "type": 0,
-      "value": "Edit roleSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Edit "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.everyone": [
@@ -941,6 +949,12 @@
       "value": "RoleSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.role.about": [
+    {
+      "type": 0,
+      "value": "About the roleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.role.auditor": [
     {
       "type": 0,
@@ -953,10 +967,22 @@
       "value": "Built-in roles cannot change. Copy it to make your own.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.role.goToRoles": [
+    {
+      "type": 0,
+      "value": "Go to RolesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.role.lead": [
     {
       "type": 0,
       "value": "A set of permissions you can give to people, for the whole organisation or one unit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.role.notFound": [
+    {
+      "type": 0,
+      "value": "This role does not exist.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.role.orgAdmin": [
@@ -1121,6 +1147,78 @@
       "value": "CurrentSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.user.edit.lead": [
+    {
+      "type": 0,
+      "value": "For a misspelt name or a changed address. Memos already approved keep the name they were approved with.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.editTitle": [
+    {
+      "type": 0,
+      "value": "Edit name and emailSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.email.active": [
+    {
+      "type": 0,
+      "value": "A new address must be confirmed through a link we send to it. Until then they sign in with the one they have.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.email.invited": [
+    {
+      "type": 0,
+      "value": "With a new address they get a new invitation there, and the earlier link stops working.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.emailSent": [
+    {
+      "type": 0,
+      "value": "Saved. We sent a link to "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": " to confirm it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.emailWaiting": [
+    {
+      "type": 0,
+      "value": "Waiting for "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": " to be confirmedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.emailWaiting.lead": [
+    {
+      "type": 0,
+      "value": "We sent a link there. Until it is opened they sign in with "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.fullName": [
+    {
+      "type": 0,
+      "value": "Full nameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.user.goToUsers": [
     {
       "type": 0,
@@ -1179,6 +1277,30 @@
     {
       "type": 0,
       "value": "Two-step sign-inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.withdrawEmail": [
+    {
+      "type": 0,
+      "value": "Withdraw the new addressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.withdrawEmail.lead": [
+    {
+      "type": 0,
+      "value": "The link in the email stops working. The address they sign in with stays.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.withdrawEmail.title": [
+    {
+      "type": 0,
+      "value": "Withdraw the new address?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.workEmail": [
+    {
+      "type": 0,
+      "value": "Work emailSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.viewPermissions": [
@@ -22543,6 +22665,96 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.confirm": [
+    {
+      "type": 0,
+      "value": "Yes, use this addressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.done.lead": [
+    {
+      "type": 0,
+      "value": "From now on you sign in with your new address. Your password stays the same.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.done.title": [
+    {
+      "type": 0,
+      "value": "Your new address is confirmedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.failed": [
+    {
+      "type": 0,
+      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.invalid.lead": [
+    {
+      "type": 0,
+      "value": "It was already used, withdrawn or has expired. The address you had still signs you in. Ask your administrator for a new link.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.invalid.title": [
+    {
+      "type": 0,
+      "value": "This link is no longer validSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.lead": [
+    {
+      "type": 0,
+      "value": "An administrator of "
+    },
+    {
+      "type": 1,
+      "value": "organisation"
+    },
+    {
+      "type": 0,
+      "value": " entered "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": " as the new address of "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ". Is this you?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.loading": [
+    {
+      "type": 0,
+      "value": "Checking the link…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.signIn": [
+    {
+      "type": 0,
+      "value": "Go to sign inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.title": [
+    {
+      "type": 0,
+      "value": "Confirm your new email addressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.tooMany": [
+    {
+      "type": 0,
+      "value": "Too many attempts. Wait a while and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.age.basis": [
@@ -77393,6 +77605,12 @@
       "value": "New memoSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "nav.newRole": [
+    {
+      "type": 0,
+      "value": "New roleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "nav.notificationSettings": [
     {
       "type": 0,
@@ -77427,6 +77645,12 @@
     {
       "type": 0,
       "value": "QueuesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "nav.role": [
+    {
+      "type": 0,
+      "value": "RoleSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "nav.roles": [
@@ -94621,6 +94845,12 @@
       "value": "DeactivateSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "users.action.edit": [
+    {
+      "type": 0,
+      "value": "Edit name and emailSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "users.action.mfaReset": [
     {
       "type": 0,
@@ -94631,6 +94861,12 @@
     {
       "type": 0,
       "value": "ReactivateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.action.resendInvitation": [
+    {
+      "type": 0,
+      "value": "Send invitation againSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.action.revokeSessions": [
@@ -94735,6 +94971,20 @@
       "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "users.confirm.resend": [
+    {
+      "type": 0,
+      "value": "Send "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " the invitation again?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "users.confirm.revokeSessions": [
     {
       "type": 0,
@@ -94799,6 +95049,12 @@
       "value": "They can sign in again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "users.explain.resend": [
+    {
+      "type": 0,
+      "value": "They get a new email with a link that works for 7 days. The earlier link stops working.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "users.explain.revokeSessions": [
     {
       "type": 0,
@@ -94827,6 +95083,30 @@
     {
       "type": 0,
       "value": "Invite userSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.invite.noRole": [
+    {
+      "type": 0,
+      "value": "Only the basic user roleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.invite.position": [
+    {
+      "type": 0,
+      "value": "PositionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.invite.startsWith": [
+    {
+      "type": 0,
+      "value": "What they start withSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.invite.startsWith.lead": [
+    {
+      "type": 0,
+      "value": "Everything here can also be given later, on the person’s page.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.inviteLead": [
@@ -94919,10 +95199,40 @@
       "value": "Someone changed this account meanwhile. It was reloaded: check it and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "users.refused.clearanceGone": [
+    {
+      "type": 0,
+      "value": "This level no longer exists. Choose another.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "users.refused.lastAdmin": [
     {
       "type": 0,
       "value": "The organisation needs at least one active administrator.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.refused.notScopable": [
+    {
+      "type": 0,
+      "value": "This role cannot be limited to a unit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.refused.overlap": [
+    {
+      "type": 0,
+      "value": "Someone holds this position already. Choose a vacant one.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.refused.positionGone": [
+    {
+      "type": 0,
+      "value": "This position no longer exists. Choose another.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.refused.roleGone": [
+    {
+      "type": 0,
+      "value": "This role no longer exists. Choose another.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.refused.self": [
@@ -94935,6 +95245,12 @@
     {
       "type": 0,
       "value": "Not possible in the account’s current status.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.refused.tooManyMails": [
+    {
+      "type": 0,
+      "value": "This person was sent several emails just now. Wait a while and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.search": [

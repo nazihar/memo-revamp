@@ -2,8 +2,9 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import type { AdminUser } from '@/api/generated/types.gen'
+import type { AdminUser, InviteUserRequest, Role } from '@/api/generated/types.gen'
 import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
+import { typeInPicker } from '@/test/picker'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { userActionsFor } from './user-action-rules'
 import type { UserCounts } from './user-counts'
@@ -50,13 +51,19 @@ describe('the account actions offered', () => {
   it('follow the board’s order, Deactivate last, and never sign out or end one’s own account', () => {
     expect(userActionsFor({ status: 'LOCKED', mfaEnrolled: true }, false)).toEqual([
       'unlock',
+      'edit',
       'mfaReset',
       'revokeSessions',
       'deactivate',
     ])
     expect(userActionsFor({ status: 'DEACTIVATED', mfaEnrolled: true }, false)).toEqual(['reactivate', 'mfaReset'])
-    expect(userActionsFor({ status: 'INVITED', mfaEnrolled: false }, false)).toEqual(['revokeSessions', 'deactivate'])
-    expect(userActionsFor({ status: 'ACTIVE', mfaEnrolled: true }, true)).toEqual([])
+    expect(userActionsFor({ status: 'INVITED', mfaEnrolled: false }, false)).toEqual([
+      'resendInvitation',
+      'edit',
+      'revokeSessions',
+      'deactivate',
+    ])
+    expect(userActionsFor({ status: 'ACTIVE', mfaEnrolled: true }, true)).toEqual(['edit'])
   })
 })
 
@@ -199,5 +206,88 @@ describe('users', () => {
     expect(within(dialog).getByRole('checkbox', { name: 'Administrator of the organisation' })).not.toBeChecked()
     await expectNoA11yViolations(dialog)
     expect(sent).toBe(0)
+  })
+
+  it('gives a role, a clearance and a position with the invitation (item 23), a refusal at its field', async () => {
+    const user = userEvent.setup()
+    const sent: InviteUserRequest[] = []
+    server.use(
+      sessionHandler(signedInSession(true)),
+      accessHandler(['identity.users.manage', 'authz.roles.manage', 'authz.classifications.manage', 'org.manage']),
+      http.get(`${API_ORIGIN}/api/v1/admin/users`, () => HttpResponse.json({ items: people, total: people.length })),
+      http.get(`${API_ORIGIN}/api/v1/authz/roles`, () =>
+        HttpResponse.json<Role[]>([
+          { id: 'r1', name: 'Branch auditor', permissions: ['org.manage'], grants: 0, version: 0 },
+        ]),
+      ),
+      http.get(`${API_ORIGIN}/api/v1/authz/permissions`, () =>
+        HttpResponse.json([{ key: 'org.manage', scopable: true, privileged: true }]),
+      ),
+      http.get(`${API_ORIGIN}/api/v1/authz/classification-levels`, () =>
+        HttpResponse.json([
+          { id: 'l0', rank: 0, name: 'Public', version: 0 },
+          { id: 'l1', rank: 1, name: 'Confidential', version: 0 },
+        ]),
+      ),
+      http.get(`${API_ORIGIN}/api/v1/org/units`, () =>
+        HttpResponse.json([
+          { id: 'n', legalEntityId: 'e', code: 'N', name: 'North Region', validFrom: '2026-01-01', version: 0 },
+        ]),
+      ),
+      http.get(`${API_ORIGIN}/api/v1/directory/search`, () =>
+        HttpResponse.json({
+          users: [],
+          positions: [{ id: 'p1', title: 'Credit Officer', unitId: 'n', unitName: 'North Region' }],
+          units: [],
+        }),
+      ),
+      http.post(`${API_ORIGIN}/api/v1/admin/users`, async ({ request }) => {
+        sent.push((await request.json()) as InviteUserRequest)
+        return sent.length === 1
+          ? HttpResponse.json({ type: 'urn:memo:problem:refused', status: 409, reason: 'OVERLAP' }, { status: 409 })
+          : HttpResponse.json({}, { status: 201 })
+      }),
+    )
+    renderRoute('/admin/users')
+
+    await user.click(await screen.findByRole('button', { name: 'Invite user' }, { timeout: 15_000 }))
+    const dialog = await screen.findByRole('dialog', { name: 'Invite a user' })
+    await user.type(within(dialog).getByLabelText('Work email'), 'new@bank.example')
+    await user.type(within(dialog).getByLabelText('Full name'), 'New Person')
+    await typeInPicker(user, await within(dialog).findByRole('combobox', { name: /^Position/ }), 'Cre')
+    await user.click(await screen.findByRole('option', { name: /Credit Officer/ }))
+    // Where appears with a role, and only what the role allows can be limited.
+    expect(within(dialog).queryByRole('combobox', { name: 'Where' })).not.toBeInTheDocument()
+    await user.click(within(dialog).getByRole('combobox', { name: 'Role' }))
+    await user.click(await screen.findByRole('option', { name: 'Branch auditor' }))
+    await user.click(within(dialog).getByRole('combobox', { name: 'Where' }))
+    await user.click(await screen.findByRole('option', { name: 'North Region' }))
+    await user.click(await within(dialog).findByRole('combobox', { name: 'Clearance' }))
+    await user.click(await screen.findByRole('option', { name: 'Confidential' }))
+    await expectNoA11yViolations(dialog)
+    await user.click(within(dialog).getByRole('button', { name: 'Send invitation' }))
+    expect(
+      await within(dialog).findByText('Someone holds this position already. Choose a vacant one.'),
+    ).toBeInTheDocument()
+    expect(sent[0]).toEqual({
+      email: 'new@bank.example',
+      displayName: 'New Person',
+      tenantAdmin: false,
+      roleId: 'r1',
+      roleUnitId: 'n',
+      clearanceLevelId: 'l1',
+      positionId: 'p1',
+    })
+    await user.click(within(dialog).getByRole('button', { name: 'Send invitation' }))
+    expect(await screen.findByText('Invitation sent to new@bank.example.')).toBeInTheDocument()
+  }, 20_000)
+
+  it('leaves out what the administrator may not give', async () => {
+    const user = userEvent.setup()
+    usersBackend()
+    renderRoute('/admin/users')
+    await user.click(await screen.findByRole('button', { name: 'Invite user' }, { timeout: 15_000 }))
+    const dialog = await screen.findByRole('dialog', { name: 'Invite a user' })
+    expect(within(dialog).queryByText('What they start with')).not.toBeInTheDocument()
   })
 })

@@ -168,6 +168,19 @@ class MemoTypeVersionsIT : IntegrationTest() {
         assertThat(asUser(maker) { types.active() }.map { it.name }).contains("Draft open").doesNotContain("Draft renamed")
     }
 
+    @Test
+    fun `a type's time limit is off until set, 1 to 60 working days, and kept by its version`() {
+        val type = asUser(maker) { types.create(MemoTypeFields("Limited", null, true, true)) }
+        assertThat(asUser(maker) { types.published(type.id) }!!.settings.stepDueDays).isNull()
+        listOf(0, 61).forEach { days ->
+            val outside = settings("Limited", "LIM").copy(stepDueDays = days)
+            assertThat(problem { lifecycle.newDraft(type.id, outside) }).isEqualTo("stepDueDays:RANGE")
+        }
+        val draft = asUser(maker) { lifecycle.newDraft(type.id, settings("Limited", "LIM").copy(stepDueDays = 5)) }
+        assertThat(draft.settings.stepDueDays).isEqualTo(5)
+        assertThat(asUser(maker) { lifecycle.list(type.id) }.first { it.number == draft.number }.settings.stepDueDays).isEqualTo(5)
+    }
+
     private fun settings(
         name: String,
         code: String,

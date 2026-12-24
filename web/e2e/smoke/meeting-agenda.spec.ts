@@ -158,7 +158,7 @@ test.describe('as the company secretary', () => {
     // A paper on it, from the item's side sheet.
     await command(page, noting, 'Papers')
     let side = page.getByRole('dialog', { name: `· ${noting}` })
-    await side.getByLabel('Upload a paper').setInputFiles({
+    await side.getByLabel('Upload papers').setInputFiles({
       name: 'noting.pdf',
       mimeType: 'application/pdf',
       buffer: pdf('Noting paper, version 1'),

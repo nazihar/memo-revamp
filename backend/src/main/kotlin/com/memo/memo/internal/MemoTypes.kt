@@ -226,6 +226,7 @@ class MemoTypeChecks(
                 "retention" to settings.retention?.let { "${it.years}y from ${it.from}" },
                 "attachmentRules" to mapOf("required" to settings.attachmentRules.required, "min" to settings.attachmentRules.min),
                 "autoCloseDays" to settings.autoCloseDays,
+                "stepDueDays" to settings.stepDueDays,
             )
     }
 }

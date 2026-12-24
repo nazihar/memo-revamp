@@ -83,6 +83,7 @@ class WorkflowTimers(
         instanceId: UUID,
         definition: Definition,
         outcome: Outcome,
+        defaultSla: Sla? = null,
         dueOf: (UUID) -> Instant?,
     ) {
         val closed = outcome.effects.filterIsInstance<Effect.TaskClosed>()
@@ -98,13 +99,15 @@ class WorkflowTimers(
             val step =
                 outcome.state.round.steps
                     .firstOrNull { it.id == created.stepId } ?: return@forEach
-            val sla = definition.stepsById[step.nodeId]?.sla ?: return@forEach
+            val own = definition.stepsById[step.nodeId]?.sla
+            val sla = own ?: defaultSla ?: return@forEach
             val from = moving[step.id]?.removeFirstOrNull()
             if (from != null) {
                 move(from, created.task.id)
                 passedOn += from
             } else {
-                dueOf(step.id)?.let { due -> schedule(instanceId, step.id, created.task.id, sla, due) { calendar } }
+                val daysBack = own?.fromSubject ?: true
+                dueOf(step.id)?.let { due -> schedule(instanceId, step.id, created.task.id, sla, due, daysBack) { calendar } }
             }
         }
         cancel(closed.map { it.taskId }.filterNot { it in passedOn })
@@ -222,13 +225,17 @@ class WorkflowTimers(
         return replanned
     }
 
-    /** The timers of [taskId] on an SLA step due at [due]: reminders, the due time and the escalation. */
+    /**
+     * The timers of [taskId] on an SLA step due at [due]: reminders, the due time and the escalation. With [daysBack] the
+     * reminder before it counts working days back (due times the subject sets, and its default limit); else plain time.
+     */
     private fun schedule(
         instanceId: UUID,
         stepId: UUID,
         taskId: UUID,
         sla: Sla,
         due: Instant,
+        daysBack: Boolean = sla.fromSubject,
         calendar: () -> BusinessCalendar,
     ) {
         val now = clock.instant()
@@ -237,7 +244,7 @@ class WorkflowTimers(
             sla.remind?.before?.let { iso ->
                 val d = SlaDuration.parse(iso)
                 val at =
-                    if (sla.fromSubject && sla.inWorkingTime) {
+                    if (daysBack && sla.inWorkingTime) {
                         workingDaysBefore(due, d, calendar())
                     } else {
                         due.minusSeconds((d.days * MINUTES_PER_DAY + d.minutes) * SECONDS_PER_MINUTE)

@@ -24,6 +24,7 @@ function memo(id: string, over: Partial<MemoView> = {}): MemoView {
   const n = id.slice(1)
   return {
     origin: 'NATIVE',
+    canCopy: false,
     followsUp: [],
     interestDetails: [],
     counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
@@ -74,7 +75,7 @@ function row(id: string, over: Partial<InboxItem> = {}): InboxItem {
 
 const QUEUE: TaskQueue = { sort: 'due', types: [] }
 
-const history: HistoryRound[] = [{ round: 1, current: true, actions: [] }]
+const history: HistoryRound[] = [{ round: 1, current: true, reminders: [], actions: [] }]
 
 /** The memo pages' reads, My tasks with [rows], and the decisions (each answering the memo without the task). */
 function handlers(rows: InboxItem[], decided: string[] = []) {

@@ -1,15 +1,17 @@
 import { Link } from '@tanstack/react-router'
 import { Link2, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
 import { linkMemo, unlinkMemo } from '@/api/generated/sdk.gen'
-import type { LinkRequest, MemoLinkView, MemoView } from '@/api/generated/types.gen'
+import type { FoundMemoView, LinkRequest, MemoLinkView, MemoView } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { all, atMost, required, useAppForm, type Refusal } from '@/components/ui/form'
+import { formatFormError, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { newIdempotencyKey } from '@/lib/idempotency'
+import { fdm, fdmv } from './find/find-messages'
+import { FindMemo, FoundMemo } from './find/FindMemo'
 import { referenceOf } from './memo-fields'
 import { mm, statusLabels } from './memo-messages'
 import { statusIcon, statusTone } from './memo-status'
@@ -21,8 +23,7 @@ type LinkKind = NonNullable<LinkRequest['kind']>
 const lm = defineMessages({
   links: { id: 'memo.links', defaultMessage: 'Linked memos' },
   linkedFrom: { id: 'memo.links.from', defaultMessage: 'Linked from' },
-  number: { id: 'memo.links.number', defaultMessage: 'Memo number' },
-  numberHint: { id: 'memo.links.number.hint', defaultMessage: 'The number of a memo you can open.' },
+  chooseFirst: { id: 'memo.links.chooseFirst', defaultMessage: 'Choose the memo to link.' },
   kind: { id: 'memo.links.kind', defaultMessage: 'How it relates' },
   add: { id: 'memo.links.add', defaultMessage: 'Link' },
   added: { id: 'memo.links.added', defaultMessage: 'Linked.' },
@@ -42,14 +43,12 @@ const removeLabel = defineMessages<{ remove: { reference: string } }>({
 
 const KINDS: LinkKind[] = ['REFERS_TO', 'SUPERSEDES', 'FOLLOWS_UP']
 
-/** The longest memo number the server reads (owner feedback 2026-12-19: a limit is said, not a silent cut). */
-const REFERENCE_MAX = 100
-
 /**
  * The Linked memos tab (ADR-0044 §links; redesign E05 T17, design §12, the `MemoParts` board): the memos this one
  * follows up, refers to or supersedes, each with its subject, number and status, removable by whoever added it while the
  * memo is a draft or returned; then "Linked from", the memos that link to it. Only memos the reader may open are
- * listed. "Link a memo" (`canLink`) opens a dialog: the number, and how it relates. With none, it says what will appear.
+ * listed. "Link a memo" (`canLink`) opens a dialog: the search for it (`find/FindMemo`), and how it
+ * relates. With none, it says what will appear.
  */
 export function MemoLinks({
   memo,
@@ -133,7 +132,7 @@ export function MemoLinks({
   )
 }
 
-/** "Link a memo": the number of a memo the person can open, and how this one relates to it. */
+/** "Link a memo" (owner's update 28): find it, then how this memo relates to it. */
 function LinkDialog({
   memo,
   onClose,
@@ -146,43 +145,71 @@ function LinkDialog({
   const intl = useIntl()
   // One key per opening: a retry after a lost answer is the same link.
   const [key] = useState(() => newIdempotencyKey())
-  const defaultValues: { reference: string; kind: LinkKind } = { reference: '', kind: 'REFERS_TO' }
+  const [found, setFound] = useState<FoundMemoView>()
+  const [changing, setChanging] = useState(false)
+  const defaultValues: { target: string; kind: LinkKind } = { target: '', kind: 'REFERS_TO' }
   const form = useAppForm({ defaultValues })
-  // A number the server refuses goes under the field; anything else into the dialog's "Not done" alert.
+  // A memo the server refuses goes under the search; anything else into the dialog's "Not done" alert.
   const refusal = (problem: unknown): Refusal => {
     if (!isProblem(problem)) return intl.formatMessage(mm.failed)
     const field = problem.errors?.find((e) => e.field === 'targetReference' || e.field === 'kind')
-    if (field) return { fields: { [field.field === 'kind' ? 'kind' : 'reference']: field.message } }
+    if (field) return { fields: { [field.field === 'kind' ? 'kind' : 'target']: field.message } }
     return problem.detail ?? intl.formatMessage(mm.failed)
   }
   return (
     <FormDialog
       form={form}
+      size="list"
       title={intl.formatMessage(tm.linkMemo)}
       submitLabel={intl.formatMessage(lm.add)}
       cancelLabel={intl.formatMessage(mm.cancel)}
       problemMessage={refusal}
-      onSubmit={async ({ reference, kind }) => {
+      onSubmit={async ({ target, kind }) => {
         const next = await linkMemo({
           path: { id: memo.id },
           headers: { 'Idempotency-Key': key },
-          body: { targetReference: reference.trim(), kind },
+          body: { targetId: target, kind },
           throwOnError: true,
         })
         onLinked(next.data)
       }}
       onClose={onClose}
     >
-      <form.AppField name="reference" validators={{ onDynamic: all(required, atMost(REFERENCE_MAX)) }}>
-        {(field) => (
-          <field.TextField
-            label={intl.formatMessage(lm.number)}
-            hint={intl.formatMessage(lm.numberHint)}
-            required
-            dir="ltr"
-            autoComplete="off"
-          />
-        )}
+      <form.AppField name="target" validators={{ onDynamic: ({ value }) => (value ? undefined : lm.chooseFirst) }}>
+        {(field) => {
+          const error =
+            field.state.meta.errors.length > 0 ? formatFormError(intl, field.state.meta.errors[0]) : undefined
+          return found ? (
+            <ChosenMemo
+              memo={found}
+              error={error}
+              onChange={() => {
+                setFound(undefined)
+                setChanging(true)
+                field.handleChange('')
+              }}
+            />
+          ) : (
+            <FindMemo
+              linkFrom={memo.id}
+              error={error}
+              focused={changing}
+              action={(m, name) => (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label={intl.formatMessage(fdmv.chooseNamed, { name })}
+                  onClick={() => {
+                    setFound(m)
+                    field.handleChange(m.memoId)
+                  }}
+                >
+                  {intl.formatMessage(fdm.choose)}
+                </Button>
+              )}
+            />
+          )
+        }}
       </form.AppField>
       <form.AppField name="kind">
         {(field) => (
@@ -193,6 +220,39 @@ function LinkDialog({
         )}
       </form.AppField>
     </FormDialog>
+  )
+}
+
+/** The memo found, in place of the search, with Change, which takes the focus so the keyboard keeps its place. */
+function ChosenMemo({
+  memo,
+  error,
+  onChange,
+}: {
+  memo: FoundMemoView
+  error: string | undefined
+  onChange: () => void
+}) {
+  const intl = useIntl()
+  const change = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    change.current?.focus()
+  }, [])
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-sm font-medium">{intl.formatMessage(fdm.chosen)}</span>
+      <div className="flex flex-wrap items-center gap-3 rounded-md border px-3 py-2">
+        <FoundMemo memo={memo} />
+        <Button ref={change} variant="outline" size="sm" onClick={onChange}>
+          {intl.formatMessage(fdm.change)}
+        </Button>
+      </div>
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
+    </div>
   )
 }
 

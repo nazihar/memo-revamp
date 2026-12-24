@@ -1,0 +1,11 @@
+# The owner's updates of 2026-12-24, Memos group: what is missing before a submit, writing a document in the browser,
+# restoring, copying and reminding (MemoSubmitCheckIT, DocEditIT, MemoRestoreIT, MemoCopyIT, MemoRemindIT) and the search box
+# behind linking (MemoFinderIT). The checks of approval records became the auditors' alone (p3-e03-templates, p4-e06-minutes).
+epic: UPDATES-MEMOS
+endpoints:
+  - { endpoint: "GET /api/v1/memos/{id}/submit-check", rule: signedIn }
+  - { endpoint: "POST /api/v1/memos/{id}/document/blank", rule: signedIn }
+  - { endpoint: "POST /api/v1/memos/{id}/restore", rule: signedIn, headers: { Idempotency-Key: "{random}" } }
+  - { endpoint: "POST /api/v1/memos/{id}/remind", rule: signedIn, headers: { Idempotency-Key: "{random}" } }
+  - { endpoint: "POST /api/v1/memos/{id}/copy", rule: signedIn, headers: { Idempotency-Key: "{random}" } }
+  - { endpoint: "POST /api/v1/search/memos", rule: signedIn, body: { q: "matrix" } }

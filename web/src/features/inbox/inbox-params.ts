@@ -78,6 +78,8 @@ export interface InboxSearch {
   from?: string
   /** Drafts: who started it. */
   by?: DraftsBy
+  /** Drafts: the discarded ones instead (owner's update 29). */
+  show?: 'discarded'
   /** Ongoing, Ended: your part. */
   part?: PartFilter
   /** Ongoing: `review` or `returned`; Team: `pending` or `overdue` (see [ongoingStatusOf], [teamStatusOf]). */
@@ -148,7 +150,12 @@ export function parseInboxSearch(search: Record<string, unknown>): InboxSearch {
         from: id(search.from),
       })
     case 'drafts':
-      return compact({ tab, by: oneOf(DRAFTS_BY, search.by), type: typeParamOf(search.type) })
+      return compact({
+        tab,
+        show: oneOf(['discarded'], search.show),
+        by: oneOf(DRAFTS_BY, search.by),
+        type: typeParamOf(search.type),
+      })
     case 'progress':
       return compact({
         tab,

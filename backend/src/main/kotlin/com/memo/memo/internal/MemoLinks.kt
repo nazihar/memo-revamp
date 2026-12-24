@@ -22,6 +22,12 @@ import com.memo.jooq.tables.references.MEMO_ as MEMO
 /** How one memo relates to another (design E01 §1). */
 enum class LinkKind { REFERS_TO, SUPERSEDES, FOLLOWS_UP }
 
+/** The memo a link goes to: its [id], or else its number. */
+data class LinkTarget(
+    val id: UUID?,
+    val reference: String? = null,
+)
+
 /** A standing link as a reader sees it: the other memo, shown only because they may read it. */
 data class MemoLinkView(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val id: UUID,
@@ -144,9 +150,10 @@ class MemoLinkStore(
 }
 
 /**
- * Links between memos (design E01 §1, §3): a participant links a memo they may read to another memo they may read, by its
- * number, while the memo is not closed or discarded (at most [MAX_LINKS] standing links); the person who made a link may
- * remove it while the memo is a draft or returned. Removal is recorded, never deleted. Inside a tenant transaction.
+ * Links between memos (design E01 §1, §3): a participant links a memo they may read to another memo they may read
+ * (never a draft or a discarded one), while the memo is not closed or discarded (at most [MAX_LINKS] standing links); the
+ * person who made a link may remove it while the memo is a draft or returned. Removal is recorded, never deleted. Inside a
+ * tenant transaction.
  */
 @Component
 class MemoLinks(
@@ -159,7 +166,7 @@ class MemoLinks(
 ) {
     fun add(
         memoId: UUID,
-        targetReference: String,
+        to: LinkTarget,
         kind: LinkKind,
     ): UUID {
         val memo = memos.get(memoId)
@@ -167,9 +174,12 @@ class MemoLinks(
         refuseIf(memo.status in MemoViewsRules.UNLINKABLE || memo.imported, "WRONG_STATE") {
             "A closed, discarded or imported memo takes no new links."
         }
-        // A number the reader cannot open answers like one that does not exist.
+        // One the reader cannot open answers like one that does not exist, and so does an unfinished one (owner's update 28).
         val target =
-            store.byReference(targetReference.trim())?.takeIf { memoStore.visible(it, user, policy.clearanceRank()) != null }
+            (to.id ?: to.reference?.let { store.byReference(it.trim()) })
+                ?.let { memoStore.visible(it, user, policy.clearanceRank()) }
+                ?.takeIf { it.status !in NOT_FOLLOWED_UP }
+                ?.id
                 ?: throw MemoRejectedException(
                     listOf(FieldProblem("targetReference", "LINK_TARGET_UNREADABLE", "No memo you can open has this number.")),
                 )
@@ -261,7 +271,7 @@ class MemoLinks(
         const val MAX_LINKS = 50
         private const val FOLLOWS_UP = "followsUpId"
 
-        /** Memos a new draft cannot follow up: never numbered, or never went anywhere. */
+        /** Memos that never went anywhere: no new draft follows one up, and no memo links to one. */
         private val NOT_FOLLOWED_UP = setOf(MemoStatus.DRAFT, MemoStatus.DISCARDED)
     }
 }

@@ -42,6 +42,7 @@ export function memoListBody(view: MemoListView, search: InboxSearch, hash: stri
   const body: MemoListQuery = { view, limit, ...(q ? { q } : {}), ...(types.length > 0 ? { types } : {}) }
   switch (view) {
     case 'DRAFTS':
+    case 'DISCARDED':
       if (search.by) body.parts = [search.by === 'me' ? 'STARTED' : 'COAUTHORED']
       return body
     case 'ONGOING': {
@@ -60,6 +61,19 @@ export function memoListBody(view: MemoListView, search: InboxSearch, hash: stri
     }
     case 'RETURNED':
       return body
+  }
+}
+
+/** How many discarded drafts the reader has a part in, for the link on Drafts; under the lists' key, so it follows them. */
+export function discardedCountOptions() {
+  const body: MemoListQuery = { view: 'DISCARDED', limit: 1 }
+  return {
+    queryKey: [{ _id: 'queryMyMemos', body }] as const satisfies QueryKey,
+    queryFn: async ({ signal }: { signal: AbortSignal }) => {
+      const { data } = await queryMyMemos({ body, signal, throwOnError: true })
+      return data.total ?? data.items.length
+    },
+    retry: false,
   }
 }
 

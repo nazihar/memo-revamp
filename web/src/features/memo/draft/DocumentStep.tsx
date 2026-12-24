@@ -1,8 +1,8 @@
-import { Link } from '@tanstack/react-router'
-import { Download, FilePenLine, FileText, GitCompare, LayoutTemplate, Upload } from 'lucide-react'
-import { forwardRef, useState } from 'react'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { Download, FilePenLine, FileText, GitCompare, LayoutTemplate, PenLine, Upload } from 'lucide-react'
+import { forwardRef, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
-import { fillMemoDocumentFromTemplate } from '@/api/generated/sdk.gen'
+import { fillMemoDocumentFromTemplate, startMemoDocument } from '@/api/generated/sdk.gen'
 import type { MemoView } from '@/api/generated/types.gen'
 import type { Problem } from '@/api/http'
 import { FileUpload } from '@/components/page/FileUpload'
@@ -20,7 +20,8 @@ const MAX_BYTES = 25 * 1024 * 1024
 /**
  * The draft's document step (the `Draft` board, 2026-12-13). Without a file, closed: "Add the document"; open: two
  * choices, "Start from the template" (while the type has one, FILL_FROM_TEMPLATE; filled with the details of step 1)
- * and "Upload your own Word file". With one: its row with Edit in the browser, Upload a new version, Compare versions
+ * or, for a type without one, "Write it in the browser" (WRITE_DOCUMENT; owner's update 1: a document headed with the
+ * memo's facts, opened in the editor), and "Upload your own Word file". With one: its row with Edit in the browser, Upload a new version, Compare versions
  * from the second version, and Download. Phones read only: the editor needs a computer.
  */
 export const DocumentStep = forwardRef<
@@ -31,12 +32,14 @@ export const DocumentStep = forwardRef<
     /** The type has details, filled in step 1. */
     hasDetails: boolean
     open: boolean
+    /** What Submit for approval found wrong here. */
+    problems: readonly string[]
     onToggle: () => void
     onReplace: (next: MemoView) => void
     onUploaded: () => void
     onProblem: (problem: Problem | undefined) => void
   }
->(function DocumentStep({ n, view, hasDetails, open, onToggle, onReplace, onUploaded, onProblem }, ref) {
+>(function DocumentStep({ n, view, hasDetails, open, problems, onToggle, onReplace, onUploaded, onProblem }, ref) {
   const intl = useIntl()
   const phone = usePhone()
   const [filling, setFilling] = useState(false)
@@ -46,7 +49,10 @@ export const DocumentStep = forwardRef<
   const document = view.document
   const upload = allowed.has('UPLOAD_DOCUMENT')
   const choosing = !document && upload && open
+  const navigate = useNavigate()
   const template = allowed.has('FILL_FROM_TEMPLATE')
+  // The editor needs a computer.
+  const write = allowed.has('WRITE_DOCUMENT') && !phone
 
   /** Fill the draft's first document from the type's template (ADR-0048). */
   const fill = async () => {
@@ -61,11 +67,26 @@ export const DocumentStep = forwardRef<
     }
   }
 
+  /** Start a headed document and go on writing it in the editor. */
+  const start = async () => {
+    setFilling(true)
+    try {
+      const next = await startMemoDocument({ path: { id: view.id }, throwOnError: true })
+      onReplace(next.data)
+      await navigate({ to: '/memos/$memoId/document', params: { memoId: view.id }, search: { mode: 'edit' } })
+    } catch (problem) {
+      onProblem(problem as Problem | undefined)
+    } finally {
+      setFilling(false)
+    }
+  }
+
   return (
     <DraftStep
       ref={ref}
       name="document"
       n={n}
+      problems={problems}
       title={intl.formatMessage(mm.document)}
       done={document != null}
       open={choosing}
@@ -78,9 +99,13 @@ export const DocumentStep = forwardRef<
               ? choosing
                 ? drm.documentChoose
                 : drm.documentTodo
-              : choosing
-                ? drm.documentChooseUpload
-                : drm.documentUploadTodo,
+              : write
+                ? choosing
+                  ? drm.documentChooseWrite
+                  : drm.documentWriteTodo
+                : choosing
+                  ? drm.documentChooseUpload
+                  : drm.documentUploadTodo,
       )}
       action={
         !document && upload && !open ? (
@@ -174,29 +199,26 @@ export const DocumentStep = forwardRef<
           ) : null}
         </div>
       ) : choosing ? (
-        <div className={cn('grid gap-3 sm:ps-10', template && 'sm:grid-cols-2')}>
-          {allowed.has('FILL_FROM_TEMPLATE') ? (
-            <Button
-              variant="outline"
+        <div className={cn('grid gap-3 sm:ps-10', (template || write) && 'sm:grid-cols-2')}>
+          {template ? (
+            <WayIn
+              icon={<LayoutTemplate className="size-4" />}
+              title={intl.formatMessage(mm.fillFromTemplate)}
+              text={intl.formatMessage(hasDetails ? drmv.templateFromDetails : drmv.templateFromSubject, {
+                type: view.type.name,
+              })}
               disabled={filling}
-              className="h-auto flex-col items-start justify-start gap-2 rounded-lg p-4 text-start whitespace-normal"
               onClick={() => void fill()}
-            >
-              <span
-                aria-hidden="true"
-                className="inline-flex size-9 items-center justify-center rounded-md bg-primary/10 text-primary"
-              >
-                <LayoutTemplate className="size-4" />
-              </span>
-              <span className="flex flex-col gap-0.5">
-                <span className="text-sm font-semibold">{intl.formatMessage(mm.fillFromTemplate)}</span>
-                <span className="text-xs font-normal text-muted-foreground">
-                  {intl.formatMessage(hasDetails ? drmv.templateFromDetails : drmv.templateFromSubject, {
-                    type: view.type.name,
-                  })}
-                </span>
-              </span>
-            </Button>
+            />
+          ) : null}
+          {write ? (
+            <WayIn
+              icon={<PenLine className="size-4" />}
+              title={intl.formatMessage(drm.writeHere)}
+              text={intl.formatMessage(drm.writeHereHint)}
+              disabled={filling}
+              onClick={() => void start()}
+            />
           ) : null}
           <FileUpload
             look="card"
@@ -226,3 +248,38 @@ export const DocumentStep = forwardRef<
     </DraftStep>
   )
 })
+
+/** One way to begin the document, as a card beside the upload. */
+function WayIn({
+  icon,
+  title,
+  text,
+  disabled,
+  onClick,
+}: {
+  icon: ReactNode
+  title: string
+  text: string
+  disabled: boolean
+  onClick: () => void
+}) {
+  return (
+    <Button
+      variant="outline"
+      disabled={disabled}
+      className="h-auto flex-col items-start justify-start gap-2 rounded-lg p-4 text-start whitespace-normal"
+      onClick={onClick}
+    >
+      <span
+        aria-hidden="true"
+        className="inline-flex size-9 items-center justify-center rounded-md bg-primary/10 text-primary"
+      >
+        {icon}
+      </span>
+      <span className="flex flex-col gap-0.5">
+        <span className="text-sm font-semibold">{title}</span>
+        <span className="text-xs font-normal text-muted-foreground">{text}</span>
+      </span>
+    </Button>
+  )
+}

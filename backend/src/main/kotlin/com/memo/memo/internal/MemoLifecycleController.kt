@@ -19,9 +19,10 @@ import org.springframework.web.bind.annotation.RestController
 import tools.jackson.databind.json.JsonMapper
 import java.util.UUID
 
-/** A link to make: the other memo by its number, and how this one relates to it. */
+/** A link to make: the other memo, by its id ([targetId], as the memo search answers it) or its number, and how this one relates. */
 data class LinkRequest(
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val targetReference: String,
+    val targetReference: String? = null,
+    val targetId: UUID? = null,
     val kind: LinkKind = LinkKind.REFERS_TO,
 )
 
@@ -52,14 +53,14 @@ class MemoLifecycleController(
 
     @PostMapping("/links")
     @SignedIn
-    @Operation(operationId = "linkMemo", summary = "Link the memo to another one by its number")
+    @Operation(operationId = "linkMemo", summary = "Link the memo to another one, by its id or its number")
     fun link(
         @PathVariable id: UUID,
         @RequestHeader("Idempotency-Key") key: String,
         @RequestBody body: LinkRequest,
     ): ResponseEntity<MemoView> =
         act(key, "memo.link", id, body) {
-            links.add(id, body.targetReference, body.kind)
+            links.add(id, LinkTarget(body.targetId, body.targetReference), body.kind)
             memos.get(id)
         }
 

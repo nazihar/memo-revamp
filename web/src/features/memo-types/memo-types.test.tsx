@@ -268,6 +268,40 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
     expect(bodies[0]?.fields.map((f) => f.key)).toEqual(['amount', 'customerName'])
   }, 30_000)
 
+  it('the time limit for each step is checked, saved and named under Changes (owner’s update 25)', async () => {
+    const user = userEvent.setup()
+    const limits: unknown[] = []
+    let mine = draft
+    server.use(
+      ...handlers(() => [mine, published]),
+      http.put(`${API_ORIGIN}/api/v1/admin/memo-types/t1/versions/2`, async ({ request }) => {
+        const body = (await request.json()) as MemoTypeVersionResponse
+        limits.push(body.stepDueDays)
+        mine = { ...draft, ...body, revision: 1 }
+        return HttpResponse.json<MemoTypeVersionResponse>(mine)
+      }),
+    )
+    renderRoute('/admin/memo-types/t1?version=2')
+    const limit = await screen.findByRole('textbox', { name: /^Time limit for each step \(working days\)/ })
+    await user.type(limit, '61')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => {
+      expect(limit).toBeInvalid()
+    })
+    expect(limits).toEqual([])
+
+    await user.clear(limit)
+    await user.type(limit, '3')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await screen.findByText('Saved.')
+    expect(limits).toEqual([3])
+    await user.click(screen.getByRole('tab', { name: 'Changes 1' }))
+    const changes = await screen.findByRole('tabpanel')
+    expect(changes).toHaveTextContent('Time limit for each step (working days)')
+    expect(changes).toHaveTextContent('No limit')
+    expect(changes).toHaveTextContent('3 days')
+  }, 20_000)
+
   it('submitting a draft whose template is not previewed is refused in the bar', async () => {
     const user = userEvent.setup()
     server.use(

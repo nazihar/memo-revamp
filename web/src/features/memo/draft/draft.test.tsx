@@ -13,6 +13,7 @@ const ME = signedInSession().user?.id ?? ''
 /** A credit proposal drafted by the signed-in person: no document, no approvers, the tenor still empty. */
 const draft: MemoView = {
   origin: 'NATIVE',
+  canCopy: false,
   followsUp: [],
   interestDetails: [],
   progress: [],
@@ -134,6 +135,7 @@ function handlers(view: MemoView, doa: () => DoaPreviewView = () => preview(fals
       HttpResponse.json({ copies: [], canEdit: true, canAdd: true, memoVersion: view.version }),
     ),
     http.get(`${API}/memos/m1/shares`, () => HttpResponse.json([])),
+    http.get(`${API}/memos/m1/submit-check`, () => HttpResponse.json({ ready: true, problems: [] })),
   ]
 }
 
@@ -543,5 +545,176 @@ describe('the draft page (redesign E05 T18, the Draft board of 2026-12-13)', () 
 
     await user.click(within(more).getByRole('button', { name: 'Add a co-author' }))
     expect(await screen.findByRole('dialog', { name: 'Add a co-author' })).toBeInTheDocument()
+  }, 20_000)
+
+  const complete: MemoView = {
+    ...draft,
+    document: documentV1,
+    route: [headOfCredit],
+    details: [...draft.details, { key: 'tenor', label: 'Tenor', type: 'TEXT', value: '12 months' }],
+    allowedActions: ['EDIT', 'UPLOAD_DOCUMENT', 'EDIT_ROUTE', 'SUBMIT', 'DISCARD', 'VIEW_DOCUMENT'],
+  }
+  const noDoa = http.post(`${API}/memos/m1/doa-preview`, () =>
+    HttpResponse.json<DoaPreviewView>({ version: 1, ruleName: null, enforced: false, groups: [] }),
+  )
+
+  it('a type that asks for attachments has a step for them, with the administrator’s note; Submit goes there and says how many', async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    const user = userEvent.setup()
+    server.use(
+      noDoa,
+      ...handlers({
+        ...complete,
+        attachmentRules: { required: true, min: 2, note: 'The board resolution and the valuation' },
+        counts: { ...draft.counts, attachments: 1 },
+      }),
+    )
+    const { container } = renderRoute('/memos/m1')
+
+    const panel = await screen.findByRole('region', { name: '1 step left' })
+    expect(within(panel).getByText('Still to do: Attachments.')).toBeInTheDocument()
+    const step = await findStep('Attachments', 'to do')
+    expect(within(step).getByText('1 of 2 added')).toBeInTheDocument()
+    expect(within(step).getByText('Needed: The board resolution and the valuation')).toBeInTheDocument()
+    expect(within(step).queryByRole('alert')).not.toBeInTheDocument()
+
+    await user.click(within(panel).getByRole('button', { name: 'Submit for approval' }))
+    expect(await within(step).findByRole('alert')).toHaveTextContent(
+      'This memo type needs at least 2 attachments before you submit. 1 is added.',
+    )
+    await waitFor(() => {
+      expect(step).toHaveFocus()
+    })
+    expect(within(step).getByLabelText(/Add attachments/)).toHaveAttribute('type', 'file')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await expectNoA11yViolations(container)
+
+    // They have one place: not in More options as well.
+    await user.click(screen.getByRole('button', { name: /^More options/ }))
+    expect(screen.queryByText('None yet. Supporting files go here, not in the document.')).not.toBeInTheDocument()
+  }, 20_000)
+
+  it('Submit asks the server before the form opens: each problem beside its step, the author at the first, then the form once ready', async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    const user = userEvent.setup()
+    let problems = [
+      { field: 'route[0]', code: 'approver-inactive', message: 'This person cannot sign in at the moment.' },
+      { field: 'document', code: 'BEING_EDITED', message: 'Open.' },
+      { field: 'metadata.tenor', code: 'invalid', message: 'Choose one of the values.' },
+    ]
+    server.use(
+      http.get(`${API}/memos/m1/submit-check`, () => HttpResponse.json({ ready: problems.length === 0, problems })),
+      noDoa,
+      ...handlers(complete),
+    )
+    renderRoute('/memos/m1')
+    const panel = await screen.findByRole('region', { name: 'Ready to submit' })
+    const submit = within(panel).getByRole('button', { name: 'Submit for approval' })
+    await user.click(submit)
+
+    const details = await findStep('Credit proposal details', 'done')
+    expect(await within(details).findByRole('alert')).toHaveTextContent('Tenor: Choose one of the values.')
+    await waitFor(() => {
+      expect(details).toHaveFocus()
+    })
+    expect(within(await findStep('Document', 'done')).getByRole('alert')).toHaveTextContent(
+      'The document is open in the editor. Close it and wait for the save.',
+    )
+    expect(within(await findStep('Approvers', 'done')).getByRole('alert')).toHaveTextContent(
+      'Farhana Rahman: This person cannot sign in at the moment.',
+    )
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    problems = []
+    await user.click(submit)
+    expect(await screen.findByRole('dialog', { name: 'Submit for approval?' })).toBeInTheDocument()
+  }, 20_000)
+
+  it('a problem with no step of its own is said above them; a check that cannot be made still opens the form', async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    const user = userEvent.setup()
+    let down = false
+    server.use(
+      http.get(`${API}/memos/m1/submit-check`, () =>
+        down
+          ? HttpResponse.error()
+          : HttpResponse.json({ ready: false, problems: [{ field: 'typeId', code: 'inactive', message: 'Off.' }] }),
+      ),
+      noDoa,
+      ...handlers(complete),
+    )
+    renderRoute('/memos/m1')
+    const submit = await screen.findByRole('button', { name: 'Submit for approval' })
+    await screen.findByRole('region', { name: 'Ready to submit' })
+    await user.click(submit)
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('This memo type is no longer used, so this memo cannot be submitted.')
+    await waitFor(() => {
+      expect(alert).toHaveFocus()
+    })
+    down = true
+    await user.click(submit)
+    expect(await screen.findByRole('dialog', { name: 'Submit for approval?' })).toBeInTheDocument()
+  }, 20_000)
+
+  it('Resubmit checks the same way, beside the parts of the returned memo', async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    const user = userEvent.setup()
+    let problems = [{ field: 'attachments', code: 'ATTACHMENTS_REQUIRED', message: 'Two.' }]
+    server.use(
+      http.get(`${API}/memos/m1/submit-check`, () => HttpResponse.json({ ready: problems.length === 0, problems })),
+      http.post(`${API}/memos/m1/visits`, () => HttpResponse.json({})),
+      http.get(`${API}/memos/m1/forum-submissions`, () => HttpResponse.json([])),
+      ...handlers({
+        ...complete,
+        status: 'RETURNED',
+        allowedActions: ['RESUBMIT', 'WITHDRAW', 'EDIT_ROUTE', 'UPLOAD_DOCUMENT'],
+        attachmentRules: { required: true, min: 2, note: null },
+      }),
+    )
+    renderRoute('/memos/m1')
+    const resubmit = await screen.findByRole('button', { name: 'Resubmit' })
+    await user.click(resubmit)
+    const alert = await screen.findByText(
+      'This memo type needs at least 2 attachments before you submit. None is added.',
+    )
+    await waitFor(() => {
+      expect(alert.closest('[role=alert]')).toHaveFocus()
+    })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    problems = []
+    await user.click(resubmit)
+    expect(await screen.findByRole('dialog', { name: /Resubmit/ })).toBeInTheDocument()
+  }, 20_000)
+
+  it('Write it in the browser: one click makes the headed document and opens the editor', async () => {
+    const user = userEvent.setup()
+    let started = 0
+    const view: MemoView = {
+      ...draft,
+      allowedActions: ['EDIT', 'UPLOAD_DOCUMENT', 'EDIT_ROUTE', 'SUBMIT', 'WRITE_DOCUMENT'],
+    }
+    server.use(
+      http.post(`${API}/memos/m1/document/blank`, () => {
+        started += 1
+        return HttpResponse.json<MemoView>({
+          ...view,
+          document: documentV1,
+          allowedActions: ['EDIT', 'EDIT_DOCUMENT', 'VIEW_DOCUMENT'],
+        })
+      }),
+      ...handlers(view),
+    )
+    const { router } = renderRoute('/memos/m1')
+    const step = await findStep('Document', 'to do')
+    expect(within(step).getByText('Write it in the browser or upload a Word file')).toBeInTheDocument()
+    await user.click(within(step).getByRole('button', { name: 'Add the document' }))
+    expect(within(step).getByLabelText(/Upload your own Word file$/)).toHaveAttribute('type', 'file')
+    await user.click(within(step).getByRole('button', { name: /^Write it in the browser/ }))
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/memos/m1/document')
+    })
+    expect(router.state.location.search).toEqual({ mode: 'edit' })
+    expect(started).toBe(1)
   }, 20_000)
 })

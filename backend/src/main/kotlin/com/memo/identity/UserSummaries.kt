@@ -69,7 +69,7 @@ class UserSummaries(
         term: String,
         limit: Int,
     ): List<UserSummary> {
-        val escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        val escaped = escapeLike(term)
         val name = DSL.lower(IDENTITY_USER.DISPLAY_NAME)
         return tenantDsl
             .current()
@@ -85,6 +85,30 @@ class UserSummaries(
             .limit(limit)
             .fetch { UserSummary(it.value1()!!, it.value2()!!, it.value3()!!, UserStatus.valueOf(it.value4()!!)) }
     }
+
+    /**
+     * People of any status (someone who left too) with a word of their name starting with [word], any case: whose memos to
+     * look among. At most [limit], and none when more match, since such a word says nothing about who.
+     */
+    fun named(
+        word: String,
+        limit: Int,
+    ): Set<UUID> {
+        val escaped = escapeLike(word.lowercase())
+        val name = DSL.lower(IDENTITY_USER.DISPLAY_NAME)
+        val found =
+            tenantDsl
+                .current()
+                .select(IDENTITY_USER.ID)
+                .from(IDENTITY_USER)
+                .where(name.like("$escaped%", '\\').or(name.like("% $escaped%", '\\')))
+                .limit(limit + 1)
+                .fetch(IDENTITY_USER.ID)
+                .filterNotNull()
+        return if (found.size > limit) emptySet() else found.toSet()
+    }
 }
+
+private fun escapeLike(text: String): String = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 private const val LOOKUP_CHUNK = 1_000

@@ -1,12 +1,13 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Bell, BellRing, FilePlus2 } from 'lucide-react'
+import { Bell, BellRing, FilePlus2, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { listMemoTypesOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { unwatchMemo, watchMemo } from '@/api/generated/sdk.gen'
 import type { MyMemoItem, MyMemoPage } from '@/api/generated/types.gen'
 import type { DataTableColumn } from '@/components/page/DataTable'
+import { BackLink } from '@/components/page/BackLink'
 import { RowActions } from '@/components/page/RowActions'
 import { EmptyState } from '@/components/page/States'
 import { useShowMore } from '@/components/page/use-show-more'
@@ -17,6 +18,7 @@ import { WatchTip } from '@/features/memo/WatchTip'
 import { referenceOf } from '@/features/memo/memo-fields'
 import { memoTitles, mmv, statusLabels } from '@/features/memo/memo-messages'
 import { statusIcon, statusTone } from '@/features/memo/memo-status'
+import { useRestoreMemo } from '@/features/memo/page/use-restore'
 import { usePhone } from '@/lib/use-media-query'
 import {
   DRAFTS_BY,
@@ -41,7 +43,7 @@ import { fm } from './inbox-messages'
 import { InboxList, SubjectCell } from './InboxList'
 import { ListFilters, type ListFilter } from '@/components/page/ListFilters'
 import { lm, lmv } from './memo-list-messages'
-import { memoListBody, MY_MEMOS_KEY, myMemosOptions, type MemoListView } from './memo-list'
+import { discardedCountOptions, memoListBody, MY_MEMOS_KEY, myMemosOptions, type MemoListView } from './memo-list'
 import type { TabProps } from './tabs'
 import { relativeWhen, shortWhen } from './when'
 
@@ -145,6 +147,23 @@ function WatchBell({ item, onChanged }: { item: MyMemoItem; onChanged: () => Pro
         </Button>
       )}
     </WatchTip>
+  )
+}
+
+/** Restore a discarded draft from its row; the lists are read again, so it leaves this one. */
+function RestoreButton({ item }: { item: MyMemoItem }) {
+  const intl = useIntl()
+  const { restore, busy } = useRestoreMemo()
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      disabled={busy}
+      aria-label={intl.formatMessage(lmv.restoreNamed, { subject: item.subject })}
+      onClick={() => void restore(item.id)}
+    >
+      {intl.formatMessage(lm.restore)}
+    </Button>
   )
 }
 
@@ -260,14 +279,16 @@ function useFilters(tab: ListTab, search: InboxSearch, show: (next: InboxSearch)
  * Drafts, Ongoing and Ended (2026-12-14, the Inbox boards): every memo the reader has a part in, whether or not they
  * watch it, from `POST /inbox/memos/query` (the words in the body, never in a URL), with search and filters in the
  * toolbar (`ListFilters`; the words in the fragment, the filters in the query string). Drafts: Memo, Started by, Type,
- * Last edited. Ongoing: Memo, Your part (and what waits for the reader, or what they last did), Where it is now, Latest
+ * Last edited; its "Discarded drafts (n)" opens the same list of the discarded ones, each with Restore (update 29). Ongoing: Memo, Your part (and what waits for the reader, or what they last did), Where it is now, Latest
  * change and the bell. Ended: Memo, Your part, Outcome, Ended and the bell. Authors always follow: no bell on their rows.
  */
 export function MemoListTab({ tab, search, hash, go }: TabProps & { tab: ListTab }) {
   const intl = useIntl()
   const phone = usePhone()
   const queryClient = useQueryClient()
-  const view = VIEW[tab]
+  const discarded = tab === 'drafts' && search.show === 'discarded'
+  const view = discarded ? 'DISCARDED' : VIEW[tab]
+  const discardedCount = useQuery({ ...discardedCountOptions(), enabled: tab === 'drafts' && !discarded }).data ?? 0
   const list = useShowMore(
     (limit) => ({ ...myMemosOptions(memoListBody(view, search, hash, limit)), placeholderData: keepPreviousData }),
     (page: MyMemoPage) => ({ items: page.items, next: page.nextCursor }),
@@ -286,8 +307,9 @@ export function MemoListTab({ tab, search, hash, go }: TabProps & { tab: ListTab
   const filters = useFilters(tab, search, show)
   const words = wordsOf(hash)
   const active = words !== undefined || filters.some((f) => f.value.length > 0)
+  const plain = inboxSearch(tab, discarded ? { show: 'discarded' } : {})
   const clear = () => {
-    go(inboxSearch(tab), { hash: '' })
+    go(plain, { hash: '' })
   }
 
   const memo: DataTableColumn<MyMemoItem> = {
@@ -374,6 +396,19 @@ export function MemoListTab({ tab, search, hash, go }: TabProps & { tab: ListTab
       </RowActions>
     ),
   }
+  const restoring: DataTableColumn<MyMemoItem> = {
+    id: 'restore',
+    phone: 'actions',
+    enableSorting: false,
+    header: () => <span className="sr-only">{intl.formatMessage(lm.colRestore)}</span>,
+    // Only its author restores a draft; a co-author sees it here and asks them.
+    cell: ({ row }) =>
+      row.original.part === 'INITIATOR' ? (
+        <RowActions>
+          <RestoreButton item={row.original} />
+        </RowActions>
+      ) : null,
+  }
   const columns: DataTableColumn<MyMemoItem>[] =
     tab === 'drafts'
       ? [
@@ -393,24 +428,46 @@ export function MemoListTab({ tab, search, hash, go }: TabProps & { tab: ListTab
             header: intl.formatMessage(lm.colType),
             cell: ({ row }) => <span className="truncate">{row.original.type.name}</span>,
           },
-          when((item) => item.updatedAt, intl.formatMessage(lm.colEdited)),
+          ...(discarded
+            ? [when((item) => item.endedAt ?? item.updatedAt, intl.formatMessage(lm.colDiscarded)), restoring]
+            : [when((item) => item.updatedAt, intl.formatMessage(lm.colEdited))]),
         ]
       : tab === 'progress'
         ? [memo, part, status, when((item) => item.updatedAt, intl.formatMessage(lm.colUpdated)), bell]
         : [memo, part, status, when((item) => item.endedAt ?? item.updatedAt, intl.formatMessage(lm.colEnded)), bell]
 
   const region = { drafts: lm.draftsRegion, progress: lm.ongoingRegion, done: lm.endedRegion }[tab]
-  const empty = {
-    drafts: [lm.emptyDrafts, lm.emptyDraftsText] as const,
-    progress: [lm.emptyOngoing, lm.emptyOngoingText] as const,
-    done: [lm.emptyEnded, lm.emptyEndedText] as const,
-  }[tab]
+  const empty = discarded
+    ? ([lm.emptyDiscarded, lm.emptyDiscardedText] as const)
+    : {
+        drafts: [lm.emptyDrafts, lm.emptyDraftsText] as const,
+        progress: [lm.emptyOngoing, lm.emptyOngoingText] as const,
+        done: [lm.emptyEnded, lm.emptyEndedText] as const,
+      }[tab]
   const caption = { drafts: fm.tabDrafts, progress: fm.tabProgress, done: fm.tabDone }[tab]
 
   return (
     <div className="flex flex-col gap-3">
+      {discarded ? (
+        <div className="flex flex-col">
+          <BackLink to="/inbox" search={{ tab: 'drafts' }}>
+            {intl.formatMessage(lm.backToDrafts)}
+          </BackLink>
+          <h2 className="text-base font-semibold">{intl.formatMessage(lm.discarded)}</h2>
+          <p className="text-sm text-muted-foreground">{intl.formatMessage(lm.discardedLead)}</p>
+        </div>
+      ) : discardedCount > 0 ? (
+        <Link
+          to="/inbox"
+          search={inboxSearch('drafts', { show: 'discarded' })}
+          className="inline-flex min-h-6 items-center gap-1.5 self-end rounded-sm text-sm text-muted-foreground hover:text-foreground hover:underline touch:min-h-11"
+        >
+          <Trash2 aria-hidden="true" className="size-4" />
+          {intl.formatMessage(lmv.discardedLink, { count: discardedCount })}
+        </Link>
+      ) : null}
       <ListFilters
-        label={intl.formatMessage(region)}
+        label={intl.formatMessage(discarded ? lm.discardedRegion : region)}
         words={words ?? ''}
         wordsLabel={intl.formatMessage(lm.words)}
         placeholder={intl.formatMessage(lm.wordsPlaceholder)}
@@ -422,11 +479,11 @@ export function MemoListTab({ tab, search, hash, go }: TabProps & { tab: ListTab
           total === undefined ? intl.formatMessage(lm.showAll) : intl.formatMessage(lmv.show, { count: total })
         }
         onClear={() => {
-          go(inboxSearch(tab), { hash })
+          go(plain, { hash })
         }}
       />
       <InboxList<MyMemoItem>
-        caption={intl.formatMessage(caption)}
+        caption={intl.formatMessage(discarded ? lm.discarded : caption)}
         list={list.table}
         columns={columns}
         getRowId={(item) => item.id}
@@ -438,7 +495,7 @@ export function MemoListTab({ tab, search, hash, go }: TabProps & { tab: ListTab
             title={intl.formatMessage(empty[0])}
             description={intl.formatMessage(empty[1])}
             action={
-              tab === 'drafts' ? (
+              tab === 'drafts' && !discarded ? (
                 <Button variant="outline" render={<Link to="/memos/new" />}>
                   <FilePlus2 aria-hidden="true" />
                   {intl.formatMessage(memoTitles.newMemo)}

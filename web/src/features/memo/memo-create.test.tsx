@@ -66,6 +66,7 @@ const creditForm: MemoTypeForm = {
 
 const memo: MemoView = {
   origin: 'NATIVE',
+  canCopy: false,
   followsUp: [],
   interestDetails: [],
   counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
@@ -145,7 +146,7 @@ describe('new memo (Phase 3 E01 T7)', () => {
 
     const credit = await screen.findByRole('radio', { name: /Credit proposal/ })
     expect(screen.getByRole('radio', { name: /General memo/ })).toBeChecked()
-    expect(credit).toHaveAccessibleName(/^Credit proposal ?Your own file ?Asks for details ?Numbered on approval$/)
+    expect(credit).toHaveAccessibleName(/^Credit proposal ?No template ?Asks for details ?Numbered on approval$/)
 
     // The type's details are step 1 of the draft (2026-12-13): not asked here, named in what comes next.
     await user.click(credit)
@@ -157,7 +158,9 @@ describe('new memo (Phase 3 E01 T7)', () => {
           .map((li) => li.textContent),
       ).toEqual(['1Credit proposal details', '2Document', '3Approvers'])
     })
-    expect(within(next).getByText('This type has no template: you upload your own Word file.')).toBeInTheDocument()
+    expect(
+      within(next).getByText('This type has no template: you add the document yourself, on the draft.'),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('textbox', { name: /Facility amount/ })).not.toBeInTheDocument()
     await user.type(screen.getByRole('textbox', { name: /Subject/ }), 'Working capital line')
     await expectNoA11yViolations(container)
@@ -274,15 +277,29 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     expect(versions).toEqual(['"3"'])
   }, 20_000)
 
-  it('links a memo by its number, and shows why a number cannot be linked', async () => {
+  it('links a memo found by searching, and shows why one cannot be linked', async () => {
     const user = userEvent.setup()
     const sent: unknown[] = []
+    const asked: unknown[] = []
+    const found = (memoId: string, number: string | null, subject: string) => ({
+      memoId,
+      number,
+      subject,
+      typeName: 'General memo',
+      authorName: 'Rahim Uddin',
+      status: 'CLOSED',
+      createdAt: '2026-10-02T09:00:00Z',
+    })
     server.use(
       ...handlers(),
+      http.post(`${API_ORIGIN}/api/v1/search/memos`, async ({ request }) => {
+        asked.push(await request.json())
+        return HttpResponse.json([found('m6', null, 'Vendor line'), found('m7', 'CP/0007', 'Old line')])
+      }),
       http.post(`${API_ORIGIN}/api/v1/memos/m1/links`, async ({ request }) => {
-        const body = (await request.json()) as { targetReference: string }
+        const body = (await request.json()) as { targetId: string }
         sent.push(body)
-        if (body.targetReference === 'NOPE') {
+        if (body.targetId === 'm6') {
           return HttpResponse.json(
             {
               type: 'about:blank',
@@ -292,7 +309,7 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
                 {
                   field: 'targetReference',
                   code: 'LINK_TARGET_UNREADABLE',
-                  message: 'No memo you can open has this number.',
+                  message: 'You cannot open this memo.',
                 },
               ],
             },
@@ -322,16 +339,31 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     await user.click(await screen.findByRole('button', { name: 'Add link' }))
     await user.click(await screen.findByRole('button', { name: 'Link a memo' }))
     const dialog = await screen.findByRole('dialog', { name: 'Link a memo' })
-    const number = within(dialog).getByRole('textbox', { name: /Memo number/ })
-    await user.type(number, 'NOPE')
+    // Nothing chosen: said under the search.
+    const box = within(dialog).getByRole('searchbox', { name: 'Find the memo' })
     await user.click(within(dialog).getByRole('button', { name: 'Link' }))
-    // The problem is said under the field.
     await waitFor(() => {
-      expect(number).toHaveAccessibleDescription(/No memo you can open has this number\./)
+      expect(box).toHaveAccessibleDescription(/Choose the memo to link\./)
     })
+    await expectNoA11yViolations(dialog)
 
-    await user.clear(number)
-    await user.type(number, 'CP/0007')
+    // Part of the author's name finds it; each memo says enough to tell it from the others.
+    await user.type(box, 'rahim')
+    const list = await within(dialog).findByRole('list', { name: 'Memos found' })
+    expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent(
+      /Unnumbered.*Closed.*Vendor line.*General memo · Rahim Uddin · 2 Oct 2026/,
+    )
+    expect(asked.at(-1)).toEqual({ q: 'rahim', linkFrom: 'm1' })
+    await user.click(within(list).getByRole('button', { name: /^Choose .*Vendor line$/ }))
+    const change = within(dialog).getByRole('button', { name: 'Change' })
+    expect(change).toHaveFocus()
+    await user.click(within(dialog).getByRole('button', { name: 'Link' }))
+    expect(await within(dialog).findByText('You cannot open this memo.')).toBeInTheDocument()
+
+    await user.click(change)
+    const again = within(dialog).getByRole('searchbox', { name: 'Find the memo' })
+    expect(again).toHaveFocus()
+    await user.click(await within(dialog).findByRole('button', { name: /^Choose .*CP\/0007.* · Old line$/ }))
     await user.click(
       within(within(dialog).getByRole('radiogroup', { name: 'How it relates' })).getByRole('radio', {
         name: 'Supersedes',
@@ -344,8 +376,8 @@ describe('memo view details and links (Phase 3 E01 T7)', () => {
     })
     expect(screen.getByRole('button', { name: /Remove the link to .?CP\/0007/ })).toBeInTheDocument()
     expect(sent).toEqual([
-      { targetReference: 'NOPE', kind: 'REFERS_TO' },
-      { targetReference: 'CP/0007', kind: 'SUPERSEDES' },
+      { targetId: 'm6', kind: 'REFERS_TO' },
+      { targetId: 'm7', kind: 'SUPERSEDES' },
     ])
   }, 20_000)
 

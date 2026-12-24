@@ -43,6 +43,8 @@ data class MemoTypeSettings(
     val attachmentRules: AttachmentRules = AttachmentRules(),
     /** Approved memos close by themselves this many days after approval; null: only by hand (E01 T5). */
     val autoCloseDays: Int? = null,
+    /** Working days each approval step has when its workflow sets no limit; null: no limit (owner's update 25). */
+    val stepDueDays: Int? = null,
 )
 
 /** One version of a memo type. */
@@ -229,6 +231,7 @@ private fun JsonMapper.settingsFields(settings: MemoTypeSettings): Map<Field<*>,
         MEMO_TYPE_VERSION.RETENTION to settings.retention?.let { JSONB.valueOf(writeValueAsString(it)) },
         MEMO_TYPE_VERSION.ATTACHMENT_RULES to JSONB.valueOf(writeValueAsString(settings.attachmentRules)),
         MEMO_TYPE_VERSION.AUTO_CLOSE_DAYS to settings.autoCloseDays,
+        MEMO_TYPE_VERSION.STEP_DUE_DAYS to settings.stepDueDays,
     )
 
 private val FIELDS = object : TypeReference<List<MemoField>>() {}
@@ -257,6 +260,7 @@ private fun JsonMapper.row(v: MemoTypeVersionRecord): MemoTypeVersionRow =
                 retention = v.retention?.let { readValue(it.data(), Retention::class.java) },
                 attachmentRules = v.attachmentRules?.let { readValue(it.data(), AttachmentRules::class.java) } ?: AttachmentRules(),
                 autoCloseDays = v.autoCloseDays,
+                stepDueDays = v.stepDueDays,
             ),
         createdBy = v.createdBy,
         createdAt = v.createdAt.toInstant(),

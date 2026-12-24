@@ -21,11 +21,12 @@ data class AttachmentRules(
     val note: String? = null,
 )
 
-/** The checks of a type's lifecycle settings (design E01 §3): bounded retention, attachment rules and auto-close days. */
+/** The checks of a type's lifecycle settings (design E01 §3): bounded retention, attachment rules, auto-close days and the time limit. */
 object MemoTypePolicies {
     const val MAX_RETENTION_YEARS = 100
     const val MAX_AUTO_CLOSE_DAYS = 3650
     const val MAX_ATTACHMENTS = 50
+    const val MAX_STEP_DUE_DAYS = 60
     const val MAX_NOTE = 300
 
     fun problems(settings: MemoTypeSettings): List<FieldProblem> {
@@ -36,6 +37,9 @@ object MemoTypePolicies {
             },
             FieldProblem("autoCloseDays", "RANGE", "1 to $MAX_AUTO_CLOSE_DAYS days, or empty for never.").takeIf {
                 settings.autoCloseDays?.let { it !in 1..MAX_AUTO_CLOSE_DAYS } == true
+            },
+            FieldProblem("stepDueDays", "RANGE", "1 to $MAX_STEP_DUE_DAYS working days, or empty for no limit.").takeIf {
+                settings.stepDueDays?.let { it !in 1..MAX_STEP_DUE_DAYS } == true
             },
             FieldProblem("attachmentRules/min", "RANGE", "1 to $MAX_ATTACHMENTS when attachments are required, else 0.").takeIf {
                 if (rules.required) rules.min !in 1..MAX_ATTACHMENTS else rules.min != 0

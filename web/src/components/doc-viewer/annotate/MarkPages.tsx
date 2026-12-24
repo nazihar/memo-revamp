@@ -23,7 +23,6 @@ import { allowed, FIRST_COLOUR, type Tool } from './colours'
 import { nudged, onRect, type FramePoint, type FrameRect } from './frame'
 import { NoteCard, SharedCard, type CardSubject, type CardWords } from './NoteCard'
 import { drawMarks, notesPage, notesPrint } from './print-notes'
-import { sharedPlace } from './shared-notes'
 import { fitsInDrawing, inkBounds, quoteOf, rangeRects, selectionHighlights, type PageHighlight } from './tools'
 import { ToolButtons, ToolHint, ToolStrip } from './ToolRow'
 import type { Annotations, Colour, Mark, SharedMark, Stroke } from './use-annotations'
@@ -116,7 +115,7 @@ interface Card {
 }
 
 /** Where a mark's card sits on desktop: by a note's point, under a highlight's first line or a drawing. */
-function cardPlace(mark: Mark): FramePoint {
+function cardPlace(mark: Pick<Mark, 'point' | 'rects' | 'strokes'>): FramePoint {
   if (mark.point) return mark.point
   const first = mark.rects?.[0]
   if (first) return [first[0], first[1] + first[3]]
@@ -471,7 +470,7 @@ export function MarkPages(props: MarkPagesProps) {
     if (sharedNow) {
       return {
         page: sharedNow.page,
-        at: sharedPlace(sharedNow),
+        at: cardPlace(sharedNow),
         node: (
           <SharedCard
             key={`shared-${sharedNow.id}`}

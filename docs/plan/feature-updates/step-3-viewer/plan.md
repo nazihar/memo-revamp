@@ -40,8 +40,8 @@ and limits are the board book's (ADR-0081), so the shape's code moves to `common
 - A mark is made on a version of the memo's own document. Marks stay with the version they were made on.
 - Limits: 2,000 live marks and 2 MB per person and memo, and the board book's limit on batches a minute.
 
-**Sending comments.** Approve, Recommend, Return, Reject and Write a note take `commentIds`: the ids of the caller's marks to
-send. The server copies each mark's page, version, place, quote and words into `memo_sent_comment` in the same transaction as
+**Sending comments.** Approve, Recommend, Return, Reject and Write a note take `commentIds` (`TaskDecisionRequest`,
+`NoteRequest`): the ids of the caller's marks to send. The server copies each mark's page, version, place, quote and words into `memo_sent_comment` in the same transaction as
 the decision or note. The copy never changes; the mark stays private, and editing or deleting it does not touch the copy.
 
 - Only marks with words can be sent. A drawing, a highlight without words, somebody else's mark, a mark on another memo and an
@@ -57,7 +57,8 @@ the decision or note. The copy never changes; the mark stays private, and editin
 **Reading page.** `/memos/{id}/document?mode=view` shows the version's PDF with the same viewer and tools: Back, title, version,
 Download, About; Search, zoom, tools, Notes. Compare versions moves into the version menu. Search looks through the PDF's own
 words in the browser. A version whose PDF is still being made says so and asks again; one without a PDF offers Download.
-`&version=`, `&page=` and `&comment=` open it at a sent comment, which is drawn on the page.
+`&comment=` opens it at a sent comment, on the version and page it was made on, with the comment drawn there. The note sheet
+says where, so no version or page is in the address. The editor now opens only with `mode=edit`; every reading is of the PDF.
 
 ## Threat model
 
@@ -77,5 +78,5 @@ words in the browser. A version whose PDF is still being made says so and asks a
 
 ## Tests
 Server: each endpoint's happy path, the refusals above, double submit, audit. Web: unit tests for each piece in both layouts,
-nothing ticked, the list's rules, words kept when the box closes. End to end: `smoke/book` updated for the new layout; `smoke/memo/marks.spec.ts`:
+nothing ticked, the list's rules, words kept when the box closes. End to end: `smoke/book` updated for the new layout; `smoke/memo-updates/item-02-mark-and-send.spec.ts`:
 an approver marks a memo, returns it with one of two comments, and the initiator sees only that one; accessibility checks on both.

@@ -108,12 +108,12 @@ test.describe('the committee type', () => {
 test.describe('tablet held upright', () => {
   test.use({ viewport: { width: 820, height: 1180 } })
 
-  test('the viewer following the meeting, the bookmarks open — light-ltr', async ({ app, page }) => {
+  test('the viewer following the meeting, the notes open — light-ltr', async ({ app, page }) => {
     await setUpPhase5(page, 'director', 'light', 'en')
     await app.visit(`/meetings/${phase5.meetingId}?copy=mine`)
     const viewer = await viewerOf(page)
-    await viewer.getByRole('button', { name: 'Bookmarks', exact: true }).click()
-    await expect(viewer.getByRole('navigation', { name: 'Bookmarks' })).toBeVisible()
+    await viewer.getByRole('button', { name: 'Notes', exact: true }).click()
+    await expect(viewer.getByRole('region', { name: 'Notes' }).getByText('Page 2', { exact: true })).toBeVisible()
     await viewerShot(page, viewer, 'viewer-tablet-light-ltr.png', EN.pages)
   })
 })

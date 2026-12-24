@@ -316,7 +316,7 @@ describe('note sheet (redesign E05 T16)', () => {
       history: createMemoryHistory({ initialEntries: ['/'] }),
     })
     const { container } = renderWithProviders(<RouterProvider router={router} />)
-    const approval = await screen.findByRole('article', { name: 'Demo Head of Credit · Approve' })
+    const approval = await screen.findByRole('article', { name: 'Demo Head of Credit · Approved' })
     const comments = within(within(approval).getByRole('list', { name: 'Comments on the document' })).getAllByRole(
       'listitem',
     )

@@ -1,5 +1,6 @@
-import type { Locator, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { at, bigPdf } from '../../committee-pages'
+import { drag } from '../../drag'
 import { assertNoA11yViolations, expect, test } from '../../fixtures'
 import { committeeId, dayFromNow, MeetingApi, type Draft } from '../../meetings'
 import { pageAs } from '../../roles'
@@ -105,16 +106,6 @@ const viewerAt = (page: Page, revision: 1 | 2) =>
   page
     .getByRole('dialog', { name: /^Board book · / })
     .filter({ has: page.getByRole('button', { name: revision === 1 ? /^Revision 1, / : /^Revision 2, / }) })
-
-/** Drags the mouse over [target]'s box from [from] to [to] (fractions of its width and height). */
-async function drag(page: Page, target: Locator, from: [number, number], to: [number, number], steps = 12) {
-  const box = await target.boundingBox()
-  if (!box) throw new Error('nothing to drag over')
-  await page.mouse.move(box.x + box.width * from[0], box.y + box.height * from[1])
-  await page.mouse.down()
-  await page.mouse.move(box.x + box.width * to[0], box.y + box.height * to[1], { steps })
-  await page.mouse.up()
-}
 
 test.describe('a member marks their board book at 1440 px (E04 T5)', () => {
   test.use({ ...at(1440), role: 'director' })

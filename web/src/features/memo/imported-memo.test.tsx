@@ -156,7 +156,7 @@ describe('an imported memo on the read page’s parts (redesign E05 T19, design 
     const bar = screen.getByRole('note')
     expect(bar).toHaveTextContent('Created and decided in an earlier system; not verified by this system.')
     expect(bar).toHaveTextContent(
-      /Imported Nov 16, 2026 from .?LEGACY-DMS.?, row 214\. Read only: no approvers, decisions or notes here\./,
+      /Imported 16 Nov 2026 from .?LEGACY-DMS.?, row 214\. Read only: no approvers, decisions or notes here\./,
     )
     // Readers without memo.import do not see the batch's name.
     expect(bar).not.toHaveTextContent('Head office')
@@ -175,7 +175,7 @@ describe('an imported memo on the read page’s parts (redesign E05 T19, design 
     expect(details).toHaveTextContent('Credit Division (legacy: “CR-HO”)')
     expect(details).toHaveTextContent('Approved (legacy: “Sanctioned”)')
     expect(details).toHaveTextContent('R. K. Bansal (as given; not linked to a user)')
-    expect(details).toHaveTextContent('Mar 3, 2016')
+    expect(details).toHaveTextContent('3 Mar 2016')
     expect(within(details).getByText('CR/2016/0108')).toHaveAttribute('dir', 'ltr')
     // Only the raised-on date was corrected.
     expect(within(details).getAllByText('Corrected')).toHaveLength(1)
@@ -191,7 +191,7 @@ describe('an imported memo on the read page’s parts (redesign E05 T19, design 
     const approvals = screen.getByRole('region', { name: 'Legacy approval history' })
     expect(approvals).toHaveTextContent('Imported, not verified by this system.')
     expect(approvals).toHaveTextContent('A. Rahman (linked: Demo Head of Credit) · Recommended')
-    expect(approvals).toHaveTextContent('GM Credit · Mar 21, 2016')
+    expect(approvals).toHaveTextContent('GM Credit · 21 Mar 2016')
     expect(approvals).toHaveTextContent('Subject to collateral')
     expect(screen.getByRole('region', { name: 'The record' })).toHaveTextContent(
       'No final record: for an imported memo the original documents are the record.',
@@ -222,7 +222,7 @@ describe('an imported memo on the read page’s parts (redesign E05 T19, design 
 
     // History: the corrections, then the import.
     await user.click(screen.getByRole('tab', { name: 'History' }))
-    expect(await screen.findByText('Corrected “Raised on”: Mar 13, 2016 → Mar 3, 2016')).toBeInTheDocument()
+    expect(await screen.findByText('Corrected “Raised on”: 13 Mar 2016 → 3 Mar 2016')).toBeInTheDocument()
     expect(screen.getByText('Brought in from LEGACY-DMS, row 214, with 3 originals.')).toBeInTheDocument()
   }, 30_000)
 

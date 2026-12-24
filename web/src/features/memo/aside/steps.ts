@@ -1,20 +1,12 @@
 import type { IntlShape } from 'react-intl'
 import type { AttachmentView, HistoryRound, MemoView, StepProgressView } from '@/api/generated/types.gen'
+import { daysBetween } from '@/lib/due'
 import { cm, cmv } from './aside-messages'
 
 /*
  * The words the right column's cards share (redesign E05 T11, design §6): the due words (Rules §7), the step's times,
  * and the step the reader is at.
  */
-
-const DAY = 86_400_000
-
-/** Whole calendar days from [from] to [to], on the browser's calendar. */
-function daysBetween(from: Date, to: Date): number {
-  const start = new Date(from.getFullYear(), from.getMonth(), from.getDate()).getTime()
-  const end = new Date(to.getFullYear(), to.getMonth(), to.getDate()).getTime()
-  return Math.round((end - start) / DAY)
-}
 
 /**
  * The due words (Rules §7, as Home writes them): "Overdue 1 day" (or "Overdue since 09:00" on the day), "Due today,

@@ -168,14 +168,14 @@ describe('business calendar (redesign E07 T9)', () => {
 
     expect(
       await screen.findByText(
-        /^For example, a task due in 3 working days from now is due Thu, 10 Dec 2026, 11:30\.$/,
+        /^For example, a task due in 3 working days from now is due Thu, 10 Dec 2026, 11:30\sAM\.$/,
         {},
         { timeout: 10_000 },
       ),
     ).toBeInTheDocument()
     expect(previews[0]).toEqual({ due: 'P3D', workingTime: true })
     await user.click(screen.getByRole('button', { name: 'Calculate' }))
-    expect(await screen.findByText(/^Due Thu, 10 Dec 2026, 11:30$/)).toBeInTheDocument()
+    expect(await screen.findByText(/^Due Thu, 10 Dec 2026, 11:30\sAM$/)).toBeInTheDocument()
     expect(previews.at(-1)).toEqual({ due: 'P2D', workingTime: true })
   }, 20_000)
 })

@@ -294,11 +294,11 @@ describe('the "Your board book" card (board B1)', () => {
     server.use(...handlers([ready]))
     const { container, router } = renderRoute('/meetings/m1')
     const region = await card()
-    expect(region).toHaveTextContent(/^Your board bookRevision 2 · 50 pages · issued (17 Nov|Nov 17), 2026/)
+    expect(region).toHaveTextContent(/^Your board bookRevision 2 · 50 pages · issued 17 Nov 2026/)
     expect(region).toHaveTextContent('Changed since your previous version: items 5 and 6.')
     expect(region).toHaveTextContent('Your name is on every page. Printing is recorded.')
     await user.click(within(region).getByText('Earlier versions (1)'))
-    expect(region).toHaveTextContent(/Revision 1 · issued (11 Nov|Nov 11), 2026/)
+    expect(region).toHaveTextContent(/Revision 1 · issued 11 Nov 2026/)
     expect(region).toHaveTextContent('Earlier versions can be read and searched, not printed or downloaded.')
     await expectNoA11yViolations(container.ownerDocument.body)
 

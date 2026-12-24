@@ -32,6 +32,9 @@
   }
 }
 
+/* Only in director mode: for what stays larger there than a touch screen makes it. */
+@custom-variant director (&:where([data-mode='director'] *));
+
 /* The shell's 860 px (Rules §5): below it the sidebar is a drawer (`max-shell:`); from it, a column (`shell:`). */
 @theme {
   --breakpoint-shell: 53.75rem;
@@ -72,6 +75,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-button-border: var(--button-border);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);

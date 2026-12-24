@@ -320,7 +320,7 @@ describe('signing the minutes (Phase 5 E06 T5, flow S1)', () => {
     expect(card).toHaveTextContent('Signed with test certificates. Not valid outside this demo.')
     const rows = within(card).getAllByRole('listitem')
     expect(rows[0]).toHaveTextContent(/^ChairDr F\. Karim\s?\(you\)Waiting$/)
-    expect(rows[1]).toHaveTextContent(/^SecretaryK\. SecretarySigned Jan 9, 2027/)
+    expect(rows[1]).toHaveTextContent(/^SecretaryK\. SecretarySigned 9 Jan 2027/)
     await expectNoA11yViolations(container)
 
     await user.click(within(card).getByRole('button', { name: 'Sign the minutes' }))
@@ -334,7 +334,7 @@ describe('signing the minutes (Phase 5 E06 T5, flow S1)', () => {
     expect(mine).toHaveTextContent('Test certificate')
     expect(mine).toHaveTextContent('CertificateCN=Dr F. Karim,O=memo Test Bank — NOT FOR PRODUCTION')
     expect(mine).toHaveTextContent('Issued byCN=memo Test Issuing CA — NOT FOR PRODUCTION')
-    expect(mine).toHaveTextContent('Valid untilDec 20, 2028')
+    expect(mine).toHaveTextContent('Valid until20 Dec 2028')
     expect(mine).toHaveTextContent('Fingerprint9f8e 7d6c')
     await expectNoA11yViolations(dialog)
     await user.click(within(dialog).getByRole('button', { name: 'Sign' }))
@@ -344,7 +344,7 @@ describe('signing the minutes (Phase 5 E06 T5, flow S1)', () => {
 
     // Signing…, then Signed with the time, and the card says the minutes are fully signed.
     expect(await within(card).findByText('The minutes are fully signed.')).toBeInTheDocument()
-    expect(within(card).getAllByRole('listitem')[0]).toHaveTextContent(/Signed Jan 10, 2027/)
+    expect(within(card).getAllByRole('listitem')[0]).toHaveTextContent(/Signed 10 Jan 2027/)
     expect(within(card).queryByRole('button', { name: 'Sign the minutes' })).not.toBeInTheDocument()
     // The same call sent again after the step-up: one key, the version and the fingerprint the chair saw.
     expect(posts).toHaveLength(2)

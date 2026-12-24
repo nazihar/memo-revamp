@@ -95,11 +95,7 @@ export function FilterButton({
       <PopoverTrigger
         render={
           // Dashed while off (a slot to fill), solid once it has a value, as the sort beside it, which always has one.
-          <Button
-            variant="outline"
-            aria-label={name}
-            className={cn('border-border-strong', values.length === 0 && 'border-dashed')}
-          />
+          <Button variant="outline" aria-label={name} className={values.length === 0 ? 'border-dashed' : undefined} />
         }
       >
         <CirclePlus aria-hidden="true" />
@@ -122,7 +118,7 @@ export function FilterButton({
         {values.length > 0 ? (
           <div className="border-t p-1">
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               className="w-full"
               onClick={() => {
@@ -143,7 +139,7 @@ export function FilterButton({
 export function ClearFilters({ onClear, label }: { onClear: () => void; label?: string }) {
   const intl = useIntl()
   return (
-    <Button variant="ghost" size="sm" onClick={onClear}>
+    <Button variant="outline" size="sm" onClick={onClear}>
       {label ?? intl.formatMessage(messages.clearFilters)}
     </Button>
   )
@@ -166,7 +162,7 @@ export function FilterToggle({
     <Button
       variant="outline"
       aria-pressed={pressed}
-      className={cn('border-border-strong', !pressed && 'border-dashed')}
+      className={pressed ? undefined : 'border-dashed'}
       onClick={() => {
         onPressedChange(!pressed)
       }}

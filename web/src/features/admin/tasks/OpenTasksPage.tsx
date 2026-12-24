@@ -18,9 +18,10 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
-import { dueLabel, isOverdue } from '@/features/memo/due'
+import { dueLabel } from '@/features/memo/due'
 import { memoTitles, mm, mmv } from '@/features/memo/memo-messages'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
+import { dueTone } from '@/lib/due'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { referenceOf } from '@/features/memo/memo-fields'
 import { ReassignDialog } from './ReassignDialog'
@@ -133,7 +134,7 @@ export function OpenTasksPage() {
       header: intl.formatMessage(tm.colDue),
       cell: ({ row }) =>
         row.original.dueAt ? (
-          <Badge tone={isOverdue(row.original.dueAt) ? 'overdue' : 'neutral'}>
+          <Badge tone={dueTone(row.original.dueAt)} className="whitespace-nowrap">
             {dueLabel(intl, row.original.dueAt)}
           </Badge>
         ) : (

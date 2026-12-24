@@ -460,7 +460,7 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
     })
     await user.click(opener)
     let sheet = await screen.findByRole('dialog', { name: 'Your declaration — 5 Term loan, Delta Textiles' })
-    expect(plain(sheet)).toMatch(/Declared on Dec 9, 2026, 2:10 PM, by you in the app\./)
+    expect(plain(sheet)).toMatch(/Declared on 9 Dec 2026, 2:10 PM, by you in the app\./)
     expect(sheet).toHaveTextContent('“My brother-in-law is a director of Delta Textiles.”')
     expect(sheet).toHaveTextContent('You chose: I will leave the room for this item.')
     for (const button of within(sheet).getAllByRole('button')) {
@@ -569,7 +569,7 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
     expect(panel).toHaveTextContent('2 new items to review')
     await user.click(within(panel).getByRole('button', { name: 'Review and declare' }))
     const sheet = await screen.findByRole('dialog', {
-      name: 'Review the agenda for December 12 — declarations of interest',
+      name: 'Review the agenda for 12 December — declarations of interest',
     })
     expect(sheet).toHaveTextContent('Only the items added since you confirmed revision 1 are listed.')
     const list = within(sheet).getByRole('list', { name: 'Items to review' })

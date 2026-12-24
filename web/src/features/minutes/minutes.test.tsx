@@ -320,7 +320,7 @@ describe('Drafting the minutes (flow AD)', () => {
       )
     })
     // The page reads itself again while the job runs, then shows the draft; Send waits for the check of its blocks.
-    expect(await screen.findByText('Dec 12, 2026, 3:20 PM, by K. Secretary')).toBeInTheDocument()
+    expect(await screen.findByText('12 Dec 2026, 3:20 PM, by K. Secretary')).toBeInTheDocument()
     const send = screen.getByRole('button', { name: 'Send to the chair' })
     expect(send).toBeDisabled()
     expect(send).toHaveAccessibleDescription('Checking the draft’s item blocks…')
@@ -424,7 +424,7 @@ describe('Drafting the minutes (flow AD)', () => {
       ]),
     )
     const first = renderRoute('/meetings/m1/minutes')
-    expect(await screen.findByText('Dr F. Karim sent the draft back on December 13, 2026')).toBeInTheDocument()
+    expect(await screen.findByText('Dr F. Karim sent the draft back on 13 December 2026')).toBeInTheDocument()
     expect(screen.getByText('“Add the sector outlook”')).toBeInTheDocument()
     first.unmount()
 
@@ -572,7 +572,7 @@ describe('Circulation (flow AF)', () => {
     renderRoute('/meetings/m1/minutes')
 
     expect(await screen.findByRole('region', { name: 'Where the minutes stand' })).toHaveTextContent(
-      'Send any comments by Saturday, December 19Read the minutes, then suggest a correction or tell the secretary you have none.',
+      'Send any comments by Saturday, 19 DecemberRead the minutes, then suggest a correction or tell the secretary you have none.',
     )
     // Their own comment with the secretary's reply.
     const mine = await screen.findByRole('region', { name: 'Your comments' })
@@ -655,8 +655,8 @@ describe('Circulation (flow AF)', () => {
     renderRoute('/meetings/m1/minutes')
 
     const banner = await screen.findByRole('region', { name: 'Where the minutes stand' })
-    expect(banner).toHaveTextContent('Comments by Saturday, December 19')
-    expect(banner).toHaveTextContent('Circulated on December 14, 2026. 5 of 7 readers have answered.')
+    expect(banner).toHaveTextContent('Comments by Saturday, 19 December')
+    expect(banner).toHaveTextContent('Circulated on 14 December 2026. 5 of 7 readers have answered.')
     expect(within(banner).getByRole('button', { name: 'Change the deadline' })).toBeInTheDocument()
     const panel = screen.getByRole('region', { name: 'Comments' })
     expect(panel).toHaveTextContent('7 readers: 4 said no comments · 1 suggestion · 2 have not answered yet')
@@ -741,7 +741,7 @@ describe('Approval (flow AG)', () => {
 
     const banner = await screen.findByRole('region', { name: 'Where the minutes stand' })
     expect(banner).toHaveTextContent('The minutes wait for your approval')
-    expect(banner).toHaveTextContent('Approved at BRC 4/2026 on January 9, 2027.')
+    expect(banner).toHaveTextContent('Approved at BRC 4/2026 on 9 January 2027.')
     expect(banner).toHaveTextContent(
       'When you approve, the minutes are locked and kept as the permanent record. You will confirm with your authenticator.',
     )
@@ -864,13 +864,13 @@ describe('Approval (flow AG)', () => {
     )
     renderRoute('/meetings/m1/minutes')
 
-    expect(await screen.findByText('Approved on January 9, 2027 by Dr F. Karim, Chair')).toBeInTheDocument()
+    expect(await screen.findByText('Approved on 9 January 2027 by Dr F. Karim, Chair')).toBeInTheDocument()
     const record = screen.getByRole('region', { name: 'The record' })
     expect(await within(record).findByText('1, PDF/A')).toBeInTheDocument()
     expect(within(record).getByText('SHA-256 3f9a00…c21e')).toBeInTheDocument()
     expect(within(record).getByText('Your copy leaves out item 5 (declared an interest).')).toBeInTheDocument()
     expect(within(record).getByText('Dr F. Karim, Chair')).toBeInTheDocument()
-    expect(within(record).getByText('Jan 9, 2027, 2:00 PM, with password and authenticator')).toBeInTheDocument()
+    expect(within(record).getByText('9 Jan 2027, 2:00 PM, with password and authenticator')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Check' }))
     expect(await screen.findByText('Your copy no longer matches its fingerprint.')).toBeInTheDocument()
     expect(screen.getByText('No corrections.')).toBeInTheDocument()
@@ -1044,8 +1044,8 @@ describe('Minutes elsewhere', () => {
     const cards = within(section).getAllByRole('listitem')
     // One row each: the meeting, then its date and what is asked.
     expect(cards.map((c) => within(c).getByText(/ · (Minutes|Draft minutes)/).textContent)).toEqual([
-      'Sat, Dec 12, 2026 · Minutes ready for your approval',
-      'Sat, Dec 12, 2026 · Draft minutes to read',
+      'Sat, 12 Dec 2026 · Minutes ready for your approval',
+      'Sat, 12 Dec 2026 · Draft minutes to read',
     ])
     expect(
       within(section).getByRole('link', { name: 'Open the minutes of Board Risk Committee — BRC 2/2026' }),
@@ -1264,7 +1264,7 @@ describe('The page’s frame (redesign E09 T9)', () => {
     const about = within(aside).getByRole('region', { name: 'About these minutes' })
     expect(within(about).getByRole('link', { name: 'BRC 3/2026' })).toHaveAttribute('href', '/meetings/m1')
     expect(about).toHaveTextContent('ApprovalAt the next meeting')
-    expect(about).toHaveTextContent('Comments bySaturday, December 19')
+    expect(about).toHaveTextContent('Comments bySaturday, 19 December')
     // The comments are a part of their own, beside the secretary's tools.
     expect(await screen.findByRole('region', { name: 'Comments' })).toBeInTheDocument()
   }, 20_000)
@@ -1281,7 +1281,7 @@ describe('The page’s frame (redesign E09 T9)', () => {
     const page = title.closest('section')
     if (!page) throw new Error('no page')
     expect(within(page).getByText('Held')).toBeInTheDocument()
-    expect(within(page).getByText('Held on December 12, 2026')).toBeInTheDocument()
+    expect(within(page).getByText('Held on 12 December 2026')).toBeInTheDocument()
     expect(title.compareDocumentPosition(sentence) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Back to BRC 3/2026' })).toHaveAttribute('href', '/meetings/m1')
     // Nothing of the minutes themselves.

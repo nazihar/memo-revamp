@@ -4,6 +4,7 @@
  * `?tab=team&unit=…&status=overdue`. Each parameter belongs to one tab; another tab's are dropped. The words that filter
  * a tab are never in the query string: they are in the fragment (`#q=…`, research Q3), which no server sees.
  */
+import { MAX_WORDS } from '@/lib/list-words'
 
 /**
  * The tabs, in the board's order (2026-12-14): Waiting for you, Drafts, Ongoing, Ended, Committee actions, Team. Team
@@ -78,9 +79,6 @@ export const RAG_FILTERS: readonly RagFilter[] = ['overdue', 'due_soon', 'at_ris
 
 /** At most this many memo types in a filter (the queries' `types`, ≤ 10). */
 export const MAX_TYPES = 10
-
-/** The filter words' longest form (the queries' `q`, 1–200). */
-export const MAX_WORDS = 200
 
 /** What the Inbox's address keeps. Defaults are left out. */
 export interface InboxSearch {

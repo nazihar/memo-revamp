@@ -3,13 +3,13 @@ import { useDeferredValue, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { queryPlatformAuditInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { PlatformAuditEvent } from '@/api/generated/types.gen'
-import { AdminEmpty } from '@/components/admin/AdminList'
+import { EmptyState } from '@/components/page/States'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Button } from '@/components/ui/button'
 import { AuditDates } from '@/features/admin/AuditDates'
-import { ListFilters } from '@/features/inbox/ListFilters'
+import { ListFilters } from '@/components/page/ListFilters'
 import { instant, lastSevenDays, periodProblem } from '@/lib/audit-period'
 import { browserTimeZone } from '@/lib/time-zones'
 import { cn } from '@/lib/utils'
@@ -182,7 +182,7 @@ export function PlatformAuditPage() {
         }}
       />
       {nothing ? (
-        <AdminEmpty
+        <EmptyState
           title={intl.formatMessage(pam.empty)}
           description={intl.formatMessage(pam.emptyText)}
           action={

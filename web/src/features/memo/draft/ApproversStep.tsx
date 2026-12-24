@@ -84,7 +84,7 @@ export const ApproversStep = forwardRef<
       action={
         <>
           {onPreview ? (
-            <Button variant="ghost" onClick={onPreview}>
+            <Button variant="outline" onClick={onPreview}>
               <CircleHelp aria-hidden="true" />
               {intl.formatMessage(mm.doaPreview)}
             </Button>

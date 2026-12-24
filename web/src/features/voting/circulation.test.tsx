@@ -495,7 +495,7 @@ describe('a circulation for its members (Phase 5 E05 T9, board B4)', () => {
     )
     const { container } = renderRoute('/meetings/m1')
     const left = await screen.findByText(/^You have 1 item to vote on, by /)
-    expect(left).toHaveTextContent('You have 1 item to vote on, by Thu, Nov 26, 05:00 PM.')
+    expect(left).toHaveTextContent('You have 1 item to vote on, by Thu, 26 Nov, 05:00 PM.')
     // The secretary's tracking is theirs: no voters list, no Remind now.
     expect(screen.queryByRole('region', { name: 'Reminders' })).not.toBeInTheDocument()
     expect(await screen.findByText(/You voted Against at/)).toBeInTheDocument()

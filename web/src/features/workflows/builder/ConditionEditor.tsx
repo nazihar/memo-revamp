@@ -255,7 +255,7 @@ export function ConditionEditor({
           {intl.formatMessage(cm.addRow)}
         </Button>
         <Button
-          variant="ghost"
+          variant="outline"
           onClick={() => {
             if (!parsed) write(condition)
             setMode('cel')

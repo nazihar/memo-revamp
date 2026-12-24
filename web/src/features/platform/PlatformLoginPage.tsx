@@ -52,7 +52,7 @@ export function PlatformLoginPage() {
 function StartOver({ onPress }: { onPress: () => void }) {
   const intl = useIntl()
   return (
-    <Button variant="link" type="button" className="self-start px-0" onClick={onPress}>
+    <Button variant="outline" type="button" className="self-start" onClick={onPress}>
       {intl.formatMessage(sm.startOver)}
     </Button>
   )

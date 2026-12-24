@@ -163,7 +163,7 @@ function TenantDetail({ tenant }: { tenant: PlatformTenant }) {
               label={intl.formatMessage(tm.copyAddress)}
               copied={intl.formatMessage(tm.copied)}
               failed={intl.formatMessage(tm.copyFailed)}
-              variant="ghost"
+              variant="outline"
             />
           </Fact>
           <Fact term={intl.formatMessage(tm.admin)}>

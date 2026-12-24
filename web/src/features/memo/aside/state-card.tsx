@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { Badge } from '@/components/ui/badge'
+import { dueTone } from '@/lib/due'
 import { cn } from '@/lib/utils'
-import { isOverdue } from '../due'
 import { dueWords } from './steps'
 
 /**
@@ -51,14 +51,14 @@ export function CardFrame({
 }
 
 /**
- * The due badge: solid red only when overdue (Rules §7), a quiet outline otherwise; the kit's Badge, with its icon,
+ * The due badge: red when overdue, amber when due today or tomorrow, a quiet grey otherwise (`lib/due`); the kit's Badge, with its icon,
  * but without its `data-tone`: on the memo page that marks the one status badge in the header, which the journeys find.
  */
 export function DueBadge({ dueAt }: { dueAt: string | null | undefined }) {
   const intl = useIntl()
   if (!dueAt) return null
   return (
-    <Badge tone={isOverdue(dueAt) ? 'overdue' : 'neutral'} unmarked>
+    <Badge tone={dueTone(dueAt)} unmarked>
       {dueWords(intl, dueAt)}
     </Badge>
   )

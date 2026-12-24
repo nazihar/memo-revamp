@@ -449,9 +449,9 @@ function StepRow({
             <DecisionChip tone="muted">{intl.formatMessage(cmv.actingFor, { name: actingFor.name })}</DecisionChip>
           ) : null}
           {isNew ? (
-            <span className="inline-flex min-h-[18px] items-center rounded-full bg-submit px-1.5 text-xs font-semibold text-on-fill">
+            <Badge tone="info" icon={null} unmarked>
               {intl.formatMessage(prm.newMark)}
-            </span>
+            </Badge>
           ) : null}
         </span>
       ) : null}

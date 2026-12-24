@@ -25,21 +25,26 @@ import { cn } from '@/lib/utils'
  * - `warn`: needs attention: Returned, Deferred, Due soon, Late, Awaiting a ruling, Not marked as held, Vacant.
  * - `ok`: a good outcome, or in force: Approved, Accepted, Decided, Held, Published, Active, In office, Sent.
  * - `danger`: a bad outcome or a failure: Rejected, Declined, Locked, Suspended, Failed, Void, Not delivered.
- * - `overdue`: solid red, kept for overdue only — the one thing that needs action now.
+ * - `overdue`: pale red with its warning triangle, for overdue only (feature updates, item 14: no longer solid).
+ * - `now`: the item being discussed in a live meeting. The only solid badge: one item has it at a time.
  * - `muted`: a label, not a status (For noting, Built-in, a classification, a step type): grey, smaller, no icon.
  *
  * A status always shows its tone's icon (the owner's rule, 2026-12-19); a label is always `muted`, so a badge with
  * no icon reads as a label at a glance.
  */
-export type Tone = 'neutral' | 'info' | 'warn' | 'ok' | 'danger' | 'overdue' | 'muted'
+export type Tone = 'neutral' | 'info' | 'warn' | 'ok' | 'danger' | 'overdue' | 'now' | 'muted'
 
 const tones: Record<Tone, { className: string; icon: LucideIcon | null }> = {
-  neutral: { className: 'border-border text-text-2', icon: CircleMinus },
+  neutral: { className: 'border-border bg-status-neutral-bg text-text-2', icon: CircleMinus },
   info: { className: 'border-info-border bg-info-bg text-info-fg', icon: Clock3 },
   warn: { className: 'border-status-warn-border bg-status-warn-bg text-status-warn-fg', icon: CircleDot },
   ok: { className: 'border-status-ok-border bg-status-ok-bg text-status-ok-fg', icon: CircleCheck },
   danger: { className: 'border-status-danger-border bg-status-danger-bg text-status-danger-fg', icon: CircleX },
-  overdue: { className: 'border-destructive bg-destructive text-destructive-foreground', icon: TriangleAlert },
+  overdue: {
+    className: 'border-status-danger-border bg-status-danger-bg text-status-danger-fg',
+    icon: TriangleAlert,
+  },
+  now: { className: 'border-foreground bg-foreground text-background', icon: null },
   muted: { className: 'min-h-5 border-transparent bg-muted px-1.5 text-xs text-foreground', icon: null },
 }
 
@@ -116,7 +121,7 @@ export function StatusPill({
       data-slot="status-pill"
       data-pill={tone}
       className={cn(
-        'inline-flex w-fit shrink-0 items-center rounded-full border font-medium',
+        'inline-flex w-fit shrink-0 items-center rounded-sm border font-medium',
         size === 'lg' ? 'min-h-8 gap-1.5 px-3 text-base' : 'min-h-[22px] gap-1 px-2 text-xs leading-4',
         look.className,
         className,

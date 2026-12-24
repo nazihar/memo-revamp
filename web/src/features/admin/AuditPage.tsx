@@ -5,7 +5,7 @@ import { queryAuditInfiniteOptions } from '@/api/generated/@tanstack/react-query
 import type { AuditEvent } from '@/api/generated/types.gen'
 import { exportAudit } from '@/api/generated/sdk.gen'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
-import { AdminEmpty } from '@/components/admin/AdminList'
+import { EmptyState } from '@/components/page/States'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { RowActions } from '@/components/page/RowActions'
@@ -15,7 +15,7 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from '@/components/ui/table'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
-import { ListFilters } from '@/features/inbox/ListFilters'
+import { ListFilters } from '@/components/page/ListFilters'
 import { instant, lastSevenDays, period, periodProblem } from '@/lib/audit-period'
 import { browserTimeZone } from '@/lib/time-zones'
 import { cn } from '@/lib/utils'
@@ -239,7 +239,7 @@ export function AuditPage() {
         onClear={clearFilters}
       />
       {nothing ? (
-        <AdminEmpty
+        <EmptyState
           title={intl.formatMessage(aum.empty)}
           description={intl.formatMessage(aum.emptyText)}
           action={

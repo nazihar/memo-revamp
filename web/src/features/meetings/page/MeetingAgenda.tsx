@@ -19,6 +19,7 @@ import type {
   WhatChangedResponse,
 } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
+import { PageColumns } from '@/components/page/PageColumns'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { useInDirectorFrame } from '@/features/director/mode'
 import { Button } from '@/components/ui/button'
@@ -437,7 +438,7 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
     revision != null &&
     !data.preview
   const column = (
-    <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
+    <>
       {phone ? <DeclarationsPanel /> : null}
       {officerTools && data.latestRevision ? (
         <Suspense fallback={null}>
@@ -458,13 +459,31 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
       {agendaPart}
       {below}
       {liveOn ? <FollowChip /> : null}
-    </div>
+    </>
   )
   return (
     <DeclarationsProvider agenda={data} enabled={relation !== 'READER' && revision != null && !data.preview}>
       <DecisionsProvider agenda={latest ? data : undefined}>
         <VotesProvider meeting={asShown} current={meeting.kind === 'CIRCULATION' || (latest && !data.preview)}>
-          <div className="flex flex-wrap items-start gap-6">
+          <PageColumns
+            asideLabel={intl.formatMessage(lm.asideLabel)}
+            asideClassName="print:hidden"
+            aside={
+              <>
+                {phone ? null : <DeclarationsPanel />}
+                <FromThisMeeting meeting={meeting} agenda={data} />
+                <AboutMeeting
+                  meeting={meeting}
+                  agenda={
+                    revision != null ? (
+                      <AgendaRevisions agenda={data} published={revisions.data ?? []} onRevision={goRevision} />
+                    ) : undefined
+                  }
+                />
+                {officerTools || asShown.canManage ? <MeetingGuests meeting={meeting} /> : null}
+              </>
+            }
+          >
             {liveOn ? (
               <LiveMeetingProvider meeting={meeting} agenda={data} paperOpen={search.paper !== undefined}>
                 {column}
@@ -472,23 +491,7 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
             ) : (
               column
             )}
-            <aside
-              aria-label={intl.formatMessage(lm.asideLabel)}
-              className="flex max-w-[360px] min-w-0 flex-[1_1_300px] flex-col gap-4 max-sm:max-w-none print:hidden"
-            >
-              {phone ? null : <DeclarationsPanel />}
-              <FromThisMeeting meeting={meeting} agenda={data} />
-              <AboutMeeting
-                meeting={meeting}
-                agenda={
-                  revision != null ? (
-                    <AgendaRevisions agenda={data} published={revisions.data ?? []} onRevision={goRevision} />
-                  ) : undefined
-                }
-              />
-              {officerTools || asShown.canManage ? <MeetingGuests meeting={meeting} /> : null}
-            </aside>
-          </div>
+          </PageColumns>
         </VotesProvider>
       </DecisionsProvider>
     </DeclarationsProvider>

@@ -28,7 +28,8 @@ import { CloseAgreedDialog } from './officer/CloseAgreed'
 import { ao } from './officer/messages'
 import { RagBadge, RagKey } from './RagBadge'
 import { cancelWord, dayOf, dueWords } from './words'
-import { PageTitle } from '@/components/page/PageHeader'
+import { PageColumns } from '@/components/page/PageColumns'
+import { RecordHeader } from '@/components/page/RecordHeader'
 
 type MemoStatus = keyof typeof statusLabels
 
@@ -116,11 +117,6 @@ export function ActionReportPage({
     time: intl.formatTime(r.builtAt, { timeStyle: 'short' }),
   }
   const meetingDay = m ? intl.formatDate(m.startsAt, { dateStyle: 'medium', timeZone: m.timeZone }) : undefined
-  const meta: ReactNode[] = [
-    r.committee,
-    meetingDay ? intl.formatMessage(am.reportMetaMeeting, { date: meetingDay }) : null,
-    intl.formatMessage(am.reportMetaBuilt, built),
-  ].filter(Boolean)
 
   const printLabel = (
     <>
@@ -181,68 +177,71 @@ export function ActionReportPage({
 
   return (
     <article aria-labelledby="report-title" className={cn('flex flex-col gap-5', phone && 'pb-20')}>
-      <div className="flex flex-col gap-2">
-        <BackLink to={`/meetings/${meetingId}`} className="mb-0 w-fit print:hidden">
-          {r.meetingLabel
-            ? intl.formatMessage(am.reportBackTo, { meeting: r.meetingLabel })
-            : intl.formatMessage(am.reportBack)}
-        </BackLink>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-              <PageTitle id="report-title">
-                {r.meetingLabel
-                  ? intl.formatMessage(am.reportFor, { meeting: r.meetingLabel })
-                  : intl.formatMessage(am.reportOfCommittee, { committee: r.committee })}
-              </PageTitle>
-              {earlier ? (
-                <Badge tone="warn">{intl.formatMessage(am.reportRevisionOld, { n: r.revision })}</Badge>
-              ) : (
-                <Badge tone="muted">{intl.formatMessage(am.reportRevisionBadge, { n: r.revision })}</Badge>
-              )}
-            </div>
-            <Meta parts={meta} />
-          </div>
-          {!phone ? toolbar : null}
-        </div>
-        <p id="report-print-hint" className="sr-only">
-          {intl.formatMessage(am.reportPrintHint)}
-        </p>
-      </div>
+      <RecordHeader
+        back={
+          <BackLink to={`/meetings/${meetingId}`} className="mb-0 w-fit print:hidden">
+            {r.meetingLabel
+              ? intl.formatMessage(am.reportBackTo, { meeting: r.meetingLabel })
+              : intl.formatMessage(am.reportBack)}
+          </BackLink>
+        }
+        titleId="report-title"
+        title={
+          r.meetingLabel
+            ? intl.formatMessage(am.reportFor, { meeting: r.meetingLabel })
+            : intl.formatMessage(am.reportOfCommittee, { committee: r.committee })
+        }
+        status={
+          earlier ? (
+            <Badge tone="warn">{intl.formatMessage(am.reportRevisionOld, { n: r.revision })}</Badge>
+          ) : (
+            <Badge tone="muted">{intl.formatMessage(am.reportRevisionBadge, { n: r.revision })}</Badge>
+          )
+        }
+        facts={[
+          r.committee,
+          meetingDay ? intl.formatMessage(am.reportMetaMeeting, { date: meetingDay }) : null,
+          intl.formatMessage(am.reportMetaBuilt, built),
+        ]}
+        actions={!phone ? toolbar : null}
+      />
+      <p id="report-print-hint" className="sr-only">
+        {intl.formatMessage(am.reportPrintHint)}
+      </p>
 
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
-          <Banner
-            report={r}
-            earlier={earlier}
-            latest={latest}
-            closable={closable}
-            closed={said.closed}
-            built={built}
-            onLatest={() => {
-              onRevision(undefined)
-            }}
-          />
-          <p
-            ref={saidRef}
-            tabIndex={-1}
-            role="status"
-            className={cn('text-sm font-medium whitespace-pre-line outline-none', !said.text && 'sr-only')}
-          >
-            {said.text}
-          </p>
-          {r.sections.filter(shown).map((s, i) => (
-            <Section key={s.section} number={i + 1} section={s} more={s.section === 'OPEN' ? r.more : 0} />
-          ))}
-        </div>
-        <aside
-          aria-label={intl.formatMessage(am.reportAboutAside)}
-          className="flex max-w-[360px] min-w-0 flex-[1_1_300px] flex-col gap-4 max-sm:max-w-none"
+      <PageColumns
+        asideLabel={intl.formatMessage(am.reportAboutAside)}
+        aside={
+          <>
+            {' '}
+            <About report={r} latest={latest} onRevision={onRevision} meetingDay={meetingDay} built={built} />
+            <RagKey amberWorkingDays={r.key.amberWorkingDays} look="card" />
+          </>
+        }
+      >
+        <Banner
+          report={r}
+          earlier={earlier}
+          latest={latest}
+          closable={closable}
+          closed={said.closed}
+          built={built}
+          onLatest={() => {
+            onRevision(undefined)
+          }}
+        />
+        <p
+          ref={saidRef}
+          tabIndex={-1}
+          role="status"
+          className={cn('text-sm font-medium whitespace-pre-line outline-none', !said.text && 'sr-only')}
         >
-          <About report={r} latest={latest} onRevision={onRevision} meetingDay={meetingDay} built={built} />
-          <RagKey amberWorkingDays={r.key.amberWorkingDays} look="card" />
-        </aside>
-      </div>
+          {said.text}
+        </p>
+        {r.sections.filter(shown).map((s, i) => (
+          <Section key={s.section} number={i + 1} section={s} more={s.section === 'OPEN' ? r.more : 0} />
+        ))}
+      </PageColumns>
       {phone ? toolbar : null}
 
       {closing ? (
@@ -259,22 +258,6 @@ export function ActionReportPage({
         />
       ) : null}
     </article>
-  )
-}
-
-/** The line under the title; each part carries its dot in front, and the dot that starts a line is clipped. */
-function Meta({ parts }: { parts: ReactNode[] }) {
-  return (
-    <p className="overflow-hidden text-meta text-muted-foreground">
-      <span className="-ms-5 flex flex-wrap gap-y-1">
-        {parts.map((part, i) => (
-          <span key={i} className="flex min-w-0">
-            <span aria-hidden="true" className="w-5 shrink-0 text-center before:content-['·']" />
-            <span className="min-w-0">{part}</span>
-          </span>
-        ))}
-      </span>
-    </p>
   )
 }
 

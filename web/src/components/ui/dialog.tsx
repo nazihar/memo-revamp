@@ -127,7 +127,7 @@ function fadeOut(popup: HTMLElement) {
  *   it made itself (setting `open` to false), so a page that cleans up on close sees every close once.
  * - `layer` and `attach`: the open popup, for the menus opened inside it (ModalLayer).
  */
-function useModal(open: boolean, onOpenChange: (open: boolean) => void) {
+function useModal(open: boolean, onOpenChange: (open: boolean, reason?: 'confirm') => void) {
   const [recorded, setRecorded] = useState(() => ({ open, opener: open ? opener() : null }))
   if (recorded.open !== open) setRecorded({ open, opener: open ? opener() : recorded.opener })
   const returnTo = recorded.opener
@@ -176,6 +176,11 @@ function useModal(open: boolean, onOpenChange: (open: boolean) => void) {
     change: (next: boolean) => {
       if (!next) told.current = true
       onOpenChange(next)
+    },
+    /** A close made by the confirming button (AlertDialog). */
+    confirmed: () => {
+      told.current = true
+      onOpenChange(false, 'confirm')
     },
     layer,
     attach,
@@ -440,7 +445,11 @@ export function AlertDialog({
   onConfirm,
 }: {
   open: boolean
-  onOpenChange: (open: boolean) => void
+  /**
+   * Told of every close. Confirming closes the dialog first (`reason` is `confirm`) and runs [onConfirm] once it has
+   * gone, so a page that does something on a close (goes back, stays) tells the two apart by the reason.
+   */
+  onOpenChange: (open: boolean, reason?: 'confirm') => void
   title: ReactNode
   description: ReactNode
   confirmLabel: ReactNode
@@ -452,7 +461,7 @@ export function AlertDialog({
   onConfirm: () => void
 }) {
   const phone = usePhoneSheets()
-  const { shown, finalFocus, change, attach, layer } = useModal(open, onOpenChange)
+  const { shown, finalFocus, change, confirmed, attach, layer } = useModal(open, onOpenChange)
   // The initial focus: Cancel, or the action when there is no Cancel.
   const cancel = useRef<HTMLButtonElement>(null)
   const buttons = (
@@ -474,7 +483,7 @@ export function AlertDialog({
         variant={destructive ? 'destructive' : (tone ?? 'default')}
         size="lg"
         onClick={() => {
-          change(false)
+          confirmed()
           afterClose(layer, onConfirm)
         }}
       >

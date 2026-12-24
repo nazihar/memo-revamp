@@ -76,7 +76,7 @@ describe('org directory', () => {
     expect(within(table).getByRole('link', { name: 'Credit Officer' })).toHaveAttribute('href', '/org/positions/p1')
     expect(within(table).getByText('Leila Nasser')).toBeInTheDocument()
     // Under the Since heading, the date alone (2026-12-17).
-    expect(within(table).getByRole('cell', { name: 'Feb 1, 2026' })).toBeInTheDocument()
+    expect(within(table).getByRole('cell', { name: '1 Feb 2026' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Unit path' })).toHaveTextContent('Head Office')
     expect(screen.queryByRole('button', { name: 'Add position' })).not.toBeInTheDocument()
     await expectNoA11yViolations(container)

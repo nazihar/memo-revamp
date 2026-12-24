@@ -145,7 +145,7 @@ export function SearchPage({ params, q = '' }: { params: SearchParams; q?: strin
         actions={
           phone ? undefined : (
             <>
-              <Button variant="ghost" render={<Link to="/search/saved" />}>
+              <Button variant="outline" render={<Link to="/search/saved" />}>
                 <Bookmark aria-hidden="true" />
                 {intl.formatMessage(sm.savedLink)}
               </Button>
@@ -396,7 +396,7 @@ function StartView({ userId, phone, onRun }: { userId?: string; phone: boolean; 
               {intl.formatMessage(sm.recentTitle)}
             </h2>
             {recent.length > 0 ? (
-              <Button variant="ghost" size="sm" onClick={forgetRecentSearches}>
+              <Button variant="outline" size="sm" onClick={forgetRecentSearches}>
                 {intl.formatMessage(sm.clear)}
               </Button>
             ) : null}

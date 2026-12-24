@@ -47,7 +47,7 @@ export function RagBadge({
 /**
  * The key under every list (principle 2): each colour's icon and what it means, with this committee type's numbers.
  * `card` is the action taken report's (the `ActionReport` boards, 2026-12-17): a card beside the report, one colour a
- * line, each icon in its pill as the rows show it; the lists keep the compact line.
+ * line, each icon in its badge as the rows show it; the lists keep the compact line.
  */
 export function RagKey({ amberWorkingDays, look = 'line' }: { amberWorkingDays?: number; look?: 'line' | 'card' }) {
   const intl = useIntl()
@@ -74,7 +74,7 @@ export function RagKey({ amberWorkingDays, look = 'line' }: { amberWorkingDays?:
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'inline-flex h-5 w-6 shrink-0 items-center justify-center rounded-full border',
+                    'inline-flex h-5 w-6 shrink-0 items-center justify-center rounded-sm border',
                     className,
                   )}
                 >
@@ -96,7 +96,7 @@ export function RagKey({ amberWorkingDays, look = 'line' }: { amberWorkingDays?:
           const { icon: Icon, className } = pillLooks[TONES[r.colour]]
           return (
             <li key={r.colour} className="flex items-center gap-1.5">
-              <Icon aria-hidden="true" className={cn('size-4 shrink-0 rounded-full', className)} />
+              <Icon aria-hidden="true" className={cn('size-4 shrink-0 rounded-sm', className)} />
               {r.text}
             </li>
           )

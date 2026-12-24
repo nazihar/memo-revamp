@@ -521,9 +521,9 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
         .getAllByRole('listitem')
         .map((li) => li.textContent),
     ).toEqual([
-      'Papers due Dec 5, 2026, published on time',
-      expect.stringMatching(/^Chair’s agreement S\. Ali, Dec 4, 2026, .* \(recorded by Company Secretary\)$/),
-      'Members read revision 1, published Dec 4, 2026',
+      'Papers due 5 Dec 2026, published on time',
+      expect.stringMatching(/^Chair’s agreement S\. Ali, 4 Dec 2026, .* \(recorded by Company Secretary\)$/),
+      'Members read revision 1, published 4 Dec 2026',
     ])
     expect(screen.getByText(/Total 1 hr · ends 11:00 AM · planned end 1:00 PM/)).toBeInTheDocument()
     const tools = screen.getByRole('toolbar', { name: 'Agenda actions' })
@@ -569,7 +569,7 @@ describe('the agenda builder (Phase 4 E03 T7, flow O)', () => {
         .getAllByRole('listitem')
         .map((li) => li.textContent),
     ).toEqual([
-      'Papers due Dec 5, 2026, passed: late papers go to the chair first',
+      'Papers due 5 Dec 2026, passed: late papers go to the chair first',
       'Chair’s agreement not yet',
       'Members read nothing yet: the agenda has not been published',
     ])
@@ -1097,7 +1097,7 @@ describe('the chair’s side (flow Q)', () => {
 
     const late = screen.getByRole('region', { name: 'Late papers: your agreement is needed' })
     expect(late).toHaveTextContent('Liquidity stress results')
-    expect(late).toHaveTextContent('Papers were due on Dec 5, 2026.')
+    expect(late).toHaveTextContent('Papers were due on 5 Dec 2026.')
     await user.click(within(late).getByRole('button', { name: 'Not this meeting' }))
     const decline = await screen.findByRole('alertdialog', { name: 'Not this meeting: Liquidity stress results?' })
     expect(decline).toHaveTextContent('goes back to Ready for an agenda')

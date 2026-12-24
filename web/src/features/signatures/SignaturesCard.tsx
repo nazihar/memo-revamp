@@ -273,7 +273,6 @@ export function SignaturesCard(s: Signable) {
         <div className="flex flex-wrap gap-2 border-t pt-3">
           {mine ? (
             <Button
-              size="room"
               onClick={() => {
                 setOpen({ kind: 'sign', slot: mine })
               }}
@@ -286,7 +285,6 @@ export function SignaturesCard(s: Signable) {
           {live && s.manager && live.state === 'OPEN' && !applying(live) ? (
             <Button
               variant="reject"
-              size="room"
               onClick={() => {
                 setOpen({ kind: 'cancel' })
               }}
@@ -295,7 +293,7 @@ export function SignaturesCard(s: Signable) {
             </Button>
           ) : null}
           {canRequest ? (
-            <Button variant="outline" size="room" disabled={requesting} onClick={() => void request()}>
+            <Button variant="outline" disabled={requesting} onClick={() => void request()}>
               {intl.formatMessage(sg.request)}
             </Button>
           ) : null}

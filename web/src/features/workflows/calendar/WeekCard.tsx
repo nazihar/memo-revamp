@@ -129,7 +129,7 @@ export function WeekCard({ calendar, onSaved }: { calendar: CalendarResponse; on
                   ))}
                 </span>
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   aria-label={intl.formatMessage(mv.addOn, { day: name })}
                   onClick={() => {
                     setPeriods(day, [...periods, ['09:00', '17:00']])

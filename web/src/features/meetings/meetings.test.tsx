@@ -222,7 +222,7 @@ describe('the Meetings tab (Phase 4 E03 T6, flow N1)', () => {
     expect(await screen.findByRole('tab', { name: 'Meetings', selected: true })).toBeInTheDocument()
     const table = await screen.findByRole('table', { name: 'Meetings of Board Risk Committee' })
     const brc3 = (await within(table).findByRole('link', { name: 'BRC 3/2026' })).closest('tr') as HTMLElement
-    expect(brc3).toHaveTextContent('Sat, Dec 12, 2026')
+    expect(brc3).toHaveTextContent('Sat, 12 Dec 2026')
     expect(plain(brc3)).toMatch(/10:00 AM – 1:00 PM Dhaka time/)
     expect(within(brc3).getByText('Hybrid')).toBeInTheDocument()
     expect(within(brc3).getByText('Scheduled')).toBeInTheDocument()
@@ -548,7 +548,7 @@ describe('the meeting’s page (flow N2: reschedule, cancel, guests)', () => {
     expect(title).toHaveTextContent('BRC 3/2026')
     const meta = title.closest('div')?.nextElementSibling
     expect(meta).toHaveTextContent('Board Risk Committee')
-    expect(meta).toHaveTextContent(/Sat, Dec 12, 2026 · 10:00 AM – 1:00 PM Dhaka time/)
+    expect(meta).toHaveTextContent(/Sat, 12 Dec 2026 · 10:00 AM – 1:00 PM Dhaka time/)
     expect(meta).toHaveTextContent('Board Room, Level 12, Head Office')
     expect(screen.getByRole('link', { name: /Join the meeting/ })).toHaveAttribute('href', 'https://meet.example/abc')
     expect(await screen.findByText('Confidential')).toBeInTheDocument()
@@ -844,7 +844,7 @@ describe('my meetings (flow N3)', () => {
 
     await router.navigate({ to: '/committees' })
     const row = (await screen.findByRole('link', { name: 'Board Risk Committee' })).closest('tr')
-    const next = await within(row as HTMLElement).findByRole('link', { name: /^\w{3}, \w{3} \d{1,2}, \d{4}$/ })
+    const next = await within(row as HTMLElement).findByRole('link', { name: /^\w{3}, \d{1,2} \w{3} \d{4}$/ })
     expect(next).toHaveAttribute('href', '/meetings/a')
   }, 30_000)
 
@@ -869,7 +869,7 @@ describe('my meetings (flow N3)', () => {
     server.use(...handlers(), myMeetingsHandler(list), myForumsHandler([membership]))
     renderRoute('/committees')
     const row = (await screen.findByRole('link', { name: 'Board Risk Committee' })).closest('tr')
-    const next = await within(row as HTMLElement).findByRole('link', { name: /^\w{3}, \w{3} \d{1,2}, \d{4}$/ })
+    const next = await within(row as HTMLElement).findByRole('link', { name: /^\w{3}, \d{1,2} \w{3} \d{4}$/ })
     expect(next).toHaveAttribute('href', '/meetings/s')
   }, 20_000)
 })

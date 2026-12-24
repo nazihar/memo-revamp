@@ -245,7 +245,7 @@ function Question({
           {changing ? (
             <div>
               <Button
-                variant="ghost"
+                variant="outline"
                 onClick={() => {
                   setChanging(false)
                   setFocus('result')

@@ -4,6 +4,8 @@ import com.memo.common.authz.Policy
 import com.memo.common.authz.SignedIn
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
+import com.memo.common.marks.AnnotationColour
+import com.memo.common.marks.AnnotationType
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
 import com.memo.common.web.etagOf
@@ -46,6 +48,8 @@ data class NoteRequest(
      * correction as written, like its body.
      */
     val reason: String? = null,
+    /** The caller's own marks to send with the note, by id, at most 50 (item 2): only marks with words, never a drawing. */
+    val commentIds: List<UUID>? = null,
 )
 
 data class NoteDraftRequest(
@@ -64,9 +68,27 @@ data class NoteFileView(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val mediaType: String,
 )
 
+/** A comment sent with a decision or a note (item 2): what the person marked and wrote, as it was when they sent it. */
+data class SentCommentView(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val id: UUID,
+    /** The version of the memo's document it is on, and that version's number. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val versionId: UUID,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val version: Int,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val page: Int,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val type: AnnotationType,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val colour: AnnotationColour,
+    /** A highlight's rectangles `[x, y, w, h]`, 0 to 10,000 in the page as shown. */
+    val rects: List<List<Int>>? = null,
+    /** A note's point `[x, y]`. */
+    val point: List<Int>? = null,
+    /** The words highlighted, as the person selected them. */
+    val quote: String? = null,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val text: String,
+)
+
 /** One entry of the note sheet. */
 data class NoteEntryView(
-    /** The entry's id; for a remark made before E03, `action-<seq>` (it cannot be corrected). */
+    /** The entry's id; for a remark made before E03, or comments sent without a remark, `action-<seq>` (it cannot be corrected). */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val id: String,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val kind: NoteKind,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val round: Int,
@@ -96,6 +118,8 @@ data class NoteEntryView(
     val resolutionId: UUID? = null,
     /** The meeting that decided it ("BRC 3/2026"). */
     val meetingLabel: String? = null,
+    /** The comments sent with it (item 2), in the order of the document. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val comments: List<SentCommentView> = emptyList(),
 )
 
 data class NoteSheetView(
@@ -141,7 +165,7 @@ class MemoNotesController(
     ): ResponseEntity<NoteEntryView> {
         val view =
             transactions.inTenant(TenantContext.current()) {
-                val note = notes.post(id, body.body, body.correctsId, body.attachmentIds, body.reason)
+                val note = notes.post(id, body.body, body.correctsId, body.attachmentIds, body.reason, body.commentIds.orEmpty())
                 views(notes.sheet(id)).single { it.id == note.id.toString() }
             }
         return ResponseEntity.status(HttpStatus.CREATED).body(view)
@@ -222,11 +246,20 @@ class MemoNotesController(
                         },
                     readableMemos = refs.filter { actor != null && store.visible(it, actor, policy.clearanceRank()) != null },
                     // A system entry (a committee's corrected decision) is never corrected.
+                    comments =
+                        views(
+                            sheet.comments.filter {
+                                it.noteId == n.id || (it.actionSeq != null && it.actionSeq == n.actionSeq)
+                            },
+                        ),
                     canCorrect = writable && actor != null && !n.system() && (n.authorId == actor || n.actingForId == actor),
                 )
             }
         val forumNames by lazy { workflow.forumNames() }
-        val legacy = sheet.legacy.map { a -> legacyView(a, ::named) { forumNames } }
+        val legacy =
+            sheet.legacy.map { a ->
+                legacyView(a, ::named) { forumNames }.copy(comments = views(sheet.comments.filter { it.actionSeq == a.seq }))
+            }
         return (entries + legacy).sortedBy { it.createdAt }
     }
 
@@ -260,3 +293,19 @@ class MemoNotesController(
         )
     }
 }
+
+private fun views(comments: List<SentComment>): List<SentCommentView> =
+    comments.map {
+        SentCommentView(
+            id = it.id,
+            versionId = it.place.versionId,
+            version = it.place.version,
+            page = it.place.page,
+            type = it.type,
+            colour = it.colour,
+            rects = it.geometry.rects,
+            point = it.geometry.point,
+            quote = it.quote,
+            text = it.words,
+        )
+    }

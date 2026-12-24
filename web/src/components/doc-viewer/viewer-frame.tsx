@@ -302,3 +302,37 @@ export function PrivateLine({ children }: { children: ReactNode }) {
     </p>
   )
 }
+
+/** A band under the bars: a newer version is ready, or this is an earlier one, with the way to the other. */
+export function ViewerNotice({
+  phone,
+  tone,
+  icon,
+  action,
+  children,
+}: {
+  phone: boolean
+  tone: 'info' | 'warn'
+  icon: ReactNode
+  action: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <div
+      role="status"
+      className={cn(
+        'flex shrink-0 gap-x-3 gap-y-2 border-b px-3 py-2 text-sm sm:items-center sm:px-4',
+        phone ? 'flex-col items-stretch' : 'items-center',
+        tone === 'info'
+          ? 'border-info-border bg-info-bg'
+          : 'border-status-warn-border bg-status-warn-bg text-status-warn-fg',
+      )}
+    >
+      <p className="flex flex-1 items-start gap-2">
+        {icon}
+        <span>{children}</span>
+      </p>
+      {action}
+    </div>
+  )
+}

@@ -111,6 +111,7 @@ import com.memo.jooq.tables.MemoLegacyApproval
 import com.memo.jooq.tables.MemoLegacyCorrection
 import com.memo.jooq.tables.MemoLegacyFile
 import com.memo.jooq.tables.MemoLink
+import com.memo.jooq.tables.MemoMark
 import com.memo.jooq.tables.MemoNote
 import com.memo.jooq.tables.MemoNoteAttachment
 import com.memo.jooq.tables.MemoNoteDraft
@@ -123,6 +124,7 @@ import com.memo.jooq.tables.MemoReminder
 import com.memo.jooq.tables.MemoRendition
 import com.memo.jooq.tables.MemoRenditionPart
 import com.memo.jooq.tables.MemoRouteEntry
+import com.memo.jooq.tables.MemoSentComment
 import com.memo.jooq.tables.MemoShare
 import com.memo.jooq.tables.MemoSubmissionAttachment
 import com.memo.jooq.tables.MemoType
@@ -771,6 +773,11 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
     val MEMO_LINK: MemoLink get() = MemoLink.MEMO_LINK
 
     /**
+     * The table <code>memo.memo_mark</code>.
+     */
+    val MEMO_MARK: MemoMark get() = MemoMark.MEMO_MARK
+
+    /**
      * The table <code>memo.memo_note</code>.
      */
     val MEMO_NOTE: MemoNote get() = MemoNote.MEMO_NOTE
@@ -829,6 +836,11 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.memo_route_entry</code>.
      */
     val MEMO_ROUTE_ENTRY: MemoRouteEntry get() = MemoRouteEntry.MEMO_ROUTE_ENTRY
+
+    /**
+     * The table <code>memo.memo_sent_comment</code>.
+     */
+    val MEMO_SENT_COMMENT: MemoSentComment get() = MemoSentComment.MEMO_SENT_COMMENT
 
     /**
      * The table <code>memo.memo_share</code>.
@@ -1885,6 +1897,7 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         MemoLegacyCorrection.MEMO_LEGACY_CORRECTION,
         MemoLegacyFile.MEMO_LEGACY_FILE,
         MemoLink.MEMO_LINK,
+        MemoMark.MEMO_MARK,
         MemoNote.MEMO_NOTE,
         MemoNoteAttachment.MEMO_NOTE_ATTACHMENT,
         MemoNoteDraft.MEMO_NOTE_DRAFT,
@@ -1897,6 +1910,7 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         MemoRendition.MEMO_RENDITION,
         MemoRenditionPart.MEMO_RENDITION_PART,
         MemoRouteEntry.MEMO_ROUTE_ENTRY,
+        MemoSentComment.MEMO_SENT_COMMENT,
         MemoShare.MEMO_SHARE,
         MemoSubmissionAttachment.MEMO_SUBMISSION_ATTACHMENT,
         MemoType.MEMO_TYPE,

@@ -113,6 +113,7 @@ const note = (id: string, author: { id: string; name: string }, createdAt: strin
   attachments: [],
   readableMemos: [],
   canCorrect: false,
+  comments: [],
 })
 
 const notes: NoteEntryView[] = [

@@ -3,6 +3,7 @@ package com.memo.memo.internal
 import com.memo.common.tenant.TenantDsl
 import com.memo.jooq.tables.references.MEMO_ATTACHMENT
 import com.memo.jooq.tables.references.MEMO_NOTE
+import com.memo.jooq.tables.references.MEMO_SENT_COMMENT
 import com.memo.workflow.ActionEntry
 import com.memo.workflow.ActionKind
 import com.memo.workflow.WorkflowQueries
@@ -72,7 +73,8 @@ class MemoCounts(
     ): MemoFacts {
         val notes = notes(memo)
         // The note sheet shows an action's remark on its own only when no entry was written for it (MemoNotes.sheet).
-        val legacy = history.filter { !it.remark.isNullOrBlank() && it.seq !in notes.linkedSeqs }
+        // The note sheet also shows an action with comments and no remark (item 2).
+        val legacy = history.filter { it.seq !in notes.linkedSeqs && (!it.remark.isNullOrBlank() || it.seq in notes.commentedSeqs) }
         val counts =
             MemoCountsView(
                 notes = notes.count + legacy.size,
@@ -87,6 +89,7 @@ class MemoCounts(
         val count: Int,
         val rounds: Set<Int>,
         val linkedSeqs: Set<Long>,
+        val commentedSeqs: Set<Long>,
         val attachments: Int,
     )
 
@@ -104,6 +107,12 @@ class MemoCounts(
                     DSL.arrayAggDistinct(MEMO_NOTE.ROUND),
                     DSL.arrayAgg(MEMO_NOTE.ACTION_SEQ).filterWhere(MEMO_NOTE.ACTION_SEQ.isNotNull),
                     attachments,
+                    DSL.field(
+                        DSL
+                            .select(DSL.arrayAggDistinct(MEMO_SENT_COMMENT.ACTION_SEQ))
+                            .from(MEMO_SENT_COMMENT)
+                            .where(MEMO_SENT_COMMENT.MEMO_ID.eq(memo.id), MEMO_SENT_COMMENT.ACTION_SEQ.isNotNull),
+                    ),
                 ).from(MEMO_NOTE)
                 .where(MEMO_NOTE.MEMO_ID.eq(memo.id))
                 .fetchSingle()
@@ -118,6 +127,12 @@ class MemoCounts(
             linkedSeqs =
                 row
                     .value3()
+                    ?.filterNotNull()
+                    ?.toSet()
+                    .orEmpty(),
+            commentedSeqs =
+                row
+                    .value5()
                     ?.filterNotNull()
                     ?.toSet()
                     .orEmpty(),

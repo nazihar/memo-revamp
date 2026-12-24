@@ -11259,6 +11259,236 @@
         "required" : [ "view" ],
         "type" : "object"
       },
+      "MemoMarkBodyView" : {
+        "description" : "A mark's geometry, text and quote",
+        "properties" : {
+          "point" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "quote" : {
+            "type" : [ "string", "null" ]
+          },
+          "rects" : {
+            "items" : {
+              "items" : {
+                "format" : "int32",
+                "type" : "integer"
+              },
+              "type" : "array"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "strokes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationInkStroke"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "MemoMarkOpRequest" : {
+        "description" : "One change to one of the caller's marks. CREATE names the version, page, type, colour and the type's geometry, and may carry text and a quote; UPDATE sets any of colour, geometry, text and quote (an empty text clears it); DELETE sets nothing. The geometry is integers 0 to 10,000 in the page as shown, origin top left",
+        "properties" : {
+          "clock" : {
+            "description" : "The client's Lamport clock, 0 to 2^53 - 1",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "colour" : {
+            "enum" : [ "YELLOW", "GREEN", "BLUE", "PINK", "RED", "BLACK" ],
+            "type" : [ "string", "null" ]
+          },
+          "device" : {
+            "description" : "The client device's id",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "CREATE", "UPDATE", "DELETE" ],
+            "type" : "string"
+          },
+          "markId" : {
+            "description" : "The mark's id, the client's UUIDv7 given at CREATE",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "opId" : {
+            "description" : "The client's UUIDv7 for this operation: the idempotency key",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "page" : {
+            "description" : "CREATE: the page, from 1",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "point" : {
+            "description" : "A note's point [x, y]",
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "quote" : {
+            "description" : "The highlighted words, at most 1,000 characters",
+            "type" : [ "string", "null" ]
+          },
+          "rects" : {
+            "description" : "A highlight's 1 to 200 rectangles [x, y, w, h]",
+            "items" : {
+              "items" : {
+                "format" : "int32",
+                "type" : "integer"
+              },
+              "type" : "array"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "strokes" : {
+            "description" : "A drawing's 1 to 200 strokes",
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationInkStroke"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "text" : {
+            "description" : "Plain text, at most 4,000 characters",
+            "type" : [ "string", "null" ]
+          },
+          "type" : {
+            "description" : "CREATE: the type; never changed",
+            "enum" : [ "HIGHLIGHT", "NOTE", "INK" ],
+            "type" : [ "string", "null" ]
+          },
+          "versionId" : {
+            "description" : "CREATE: the version of the memo's document it is made on",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "MemoMarkOpResultView" : {
+        "properties" : {
+          "code" : {
+            "description" : "REJECTED: VERSION, PAGE_RANGE, UNKNOWN_ANNOTATION, OP_CONFLICT, TOO_MANY or BODY",
+            "type" : [ "string", "null" ]
+          },
+          "opId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "APPLIED", "DUPLICATE", "REJECTED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "opId", "status" ],
+        "type" : "object"
+      },
+      "MemoMarkOpsRequest" : {
+        "properties" : {
+          "ops" : {
+            "description" : "1 to 100 operations; each stands alone",
+            "items" : {
+              "$ref" : "#/components/schemas/MemoMarkOpRequest"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "MemoMarkOpsResponse" : {
+        "description" : "Each operation's outcome, and the marks they were about as they are now",
+        "properties" : {
+          "marks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MemoMarkView"
+            },
+            "type" : "array"
+          },
+          "results" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MemoMarkOpResultView"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "marks", "results" ],
+        "type" : "object"
+      },
+      "MemoMarkView" : {
+        "description" : "One of the caller's marks on a version of the memo's document",
+        "properties" : {
+          "body" : {
+            "description" : "Absent once deleted",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MemoMarkBodyView"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "colour" : {
+            "enum" : [ "YELLOW", "GREEN", "BLUE", "PINK", "RED", "BLACK" ],
+            "type" : "string"
+          },
+          "deleted" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sent" : {
+            "description" : "Already sent with a decision or note, as it stands",
+            "type" : "boolean"
+          },
+          "type" : {
+            "enum" : [ "HIGHLIGHT", "NOTE", "INK" ],
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "description" : "The version's number",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "versionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "colour", "deleted", "id", "page", "sent", "type", "updatedAt", "version", "versionId" ],
+        "type" : "object"
+      },
+      "MemoMarksView" : {
+        "properties" : {
+          "marks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MemoMarkView"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "marks" ],
+        "type" : "object"
+      },
       "MemoOriginLabel" : {
         "properties" : {
           "kind" : {
@@ -13925,6 +14155,12 @@
           "canCorrect" : {
             "type" : "boolean"
           },
+          "comments" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SentCommentView"
+            },
+            "type" : "array"
+          },
           "committee" : {
             "type" : [ "string", "null" ]
           },
@@ -13979,7 +14215,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "attachments", "author", "body", "canCorrect", "correctedBy", "createdAt", "id", "kind", "readableMemos", "round", "text" ],
+        "required" : [ "attachments", "author", "body", "canCorrect", "comments", "correctedBy", "createdAt", "id", "kind", "readableMemos", "round", "text" ],
         "type" : "object"
       },
       "NoteFileView" : {
@@ -14009,6 +14245,13 @@
           },
           "body" : {
             "$ref" : "#/components/schemas/JsonNode"
+          },
+          "commentIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
           },
           "correctsId" : {
             "format" : "uuid",
@@ -18575,6 +18818,59 @@
         "required" : [ "holder", "stepId" ],
         "type" : "object"
       },
+      "SentCommentView" : {
+        "properties" : {
+          "colour" : {
+            "enum" : [ "YELLOW", "GREEN", "BLUE", "PINK", "RED", "BLACK" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "point" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "quote" : {
+            "type" : [ "string", "null" ]
+          },
+          "rects" : {
+            "items" : {
+              "items" : {
+                "format" : "int32",
+                "type" : "integer"
+              },
+              "type" : "array"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "HIGHLIGHT", "NOTE", "INK" ],
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "versionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "colour", "id", "page", "text", "type", "version", "versionId" ],
+        "type" : "object"
+      },
       "Session" : {
         "description" : "Who is signed in on this organisation's host, and what they must do next.",
         "properties" : {
@@ -19820,6 +20116,28 @@
           }
         },
         "required" : [ "votesAbstain", "votesAgainst", "votesFor" ],
+        "type" : "object"
+      },
+      "TaskDecisionRequest" : {
+        "properties" : {
+          "commentIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "remark" : {
+            "type" : [ "string", "null" ]
+          },
+          "remarkBody" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/JsonNode"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
         "type" : "object"
       },
       "TaskRef" : {
@@ -37431,6 +37749,72 @@
         "tags" : [ "memo" ]
       }
     },
+    "/api/v1/memos/{id}/marks" : {
+      "get" : {
+        "operationId" : "listMemoMarks",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoMarksView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The caller's own marks on the memo's document, on every version; nobody else ever sees them",
+        "tags" : [ "memo" ]
+      }
+    },
+    "/api/v1/memos/{id}/marks/ops" : {
+      "post" : {
+        "operationId" : "applyMemoMarkOps",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MemoMarkOpsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoMarkOpsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Applies 1 to 100 changes to the caller's own marks: each APPLIED, DUPLICATE (its opId again) or REJECTED with a code; 422 for a malformed batch; 120 batches a minute per person",
+        "tags" : [ "memo" ]
+      }
+    },
     "/api/v1/memos/{id}/notes" : {
       "get" : {
         "operationId" : "listMemoNotes",
@@ -40762,7 +41146,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/RemarkRequest"
+                "$ref" : "#/components/schemas/TaskDecisionRequest"
               }
             }
           }
@@ -41111,7 +41495,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/RemarkRequest"
+                "$ref" : "#/components/schemas/TaskDecisionRequest"
               }
             }
           },
@@ -41191,7 +41575,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/RemarkRequest"
+                "$ref" : "#/components/schemas/TaskDecisionRequest"
               }
             }
           },

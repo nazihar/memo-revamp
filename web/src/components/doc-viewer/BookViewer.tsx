@@ -33,7 +33,7 @@ import {
 } from 'react'
 import { useIntl } from 'react-intl'
 import { useMutation } from '@tanstack/react-query'
-import { printBookCopyMutation } from '@/api/generated/@tanstack/react-query.gen'
+import { printBookCopyMutation, searchBookCopyMutation } from '@/api/generated/@tanstack/react-query.gen'
 import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import type { Refusal } from '@/components/ui/form'
@@ -53,7 +53,6 @@ import { placeOf, type BookPlace } from '@/features/meetings/page/my-book'
 import type { BookPanelName } from '@/features/meetings/page/search'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
-import { cn } from '@/lib/utils'
 import { NotPrintableDialog, PreparingDialog, PrintDialog, PrintOut, type PrintRange } from './book-print'
 import { SearchPanel } from './book-search'
 import {
@@ -86,6 +85,7 @@ import {
   PrivateLine,
   SheetRow,
   ToolsBar,
+  ViewerNotice,
   ZoomButtons,
   type PhoneBarItem,
 } from './viewer-frame'
@@ -147,6 +147,8 @@ export interface BookViewerProps {
 
 /** The print dialogs over the viewer: Print from your book, or "This book cannot be printed". */
 type PrintStep = 'none' | 'print' | 'notAllowed'
+
+const SPACE = ' '
 
 /** How soon after the reader used the pages a new page shown is their own move (E08 T5). */
 const READER_MOVE_MS = 1_500
@@ -254,6 +256,8 @@ export function BookViewer(props: BookViewerProps) {
   const printOut = useRef<HTMLDivElement>(null)
   const stopPreparing = useRef<AbortController | undefined>(undefined)
   const finishPrint = useRef<(() => void) | undefined>(undefined)
+  // Nothing of an answer (it holds the book's words) is kept in the mutation cache.
+  const askSearch = useMutation({ ...searchBookCopyMutation(), gcTime: 0 })
   const recordPrint = useMutation(printBookCopyMutation())
   // Try again on a copy whose PDF could not be loaded: a new attempt loads it afresh (as DocViewer does).
   const [attempt, setAttempt] = useState(0)
@@ -717,25 +721,6 @@ export function BookViewer(props: BookViewerProps) {
     </DropdownMenu>
   ) : null
 
-  const notice = (tone: 'info' | 'warn', icon: ReactNode, text: ReactNode, action: ReactNode) => (
-    <div
-      role="status"
-      className={cn(
-        'flex shrink-0 gap-x-3 gap-y-2 border-b px-3 py-2 text-sm sm:items-center sm:px-4',
-        phone ? 'flex-col items-stretch' : 'items-center',
-        tone === 'info'
-          ? 'border-info-border bg-info-bg'
-          : 'border-status-warn-border bg-status-warn-bg text-status-warn-fg',
-      )}
-    >
-      <p className="flex flex-1 items-start gap-2">
-        {icon}
-        <span>{text}</span>
-      </p>
-      {action}
-    </div>
-  )
-
   const body = (() => {
     if (copy) {
       const panelBody =
@@ -758,8 +743,9 @@ export function BookViewer(props: BookViewerProps) {
         ) : panel === 'search' ? (
           <SearchPanel
             key={copy.copyId}
-            meetingId={copy.meetingId}
-            copyId={copy.copyId}
+            ask={(q) =>
+              askSearch.mutateAsync({ path: { meetingId: copy.meetingId, copyId: copy.copyId }, body: { q } })
+            }
             search={search}
             onSearch={(next) => {
               setSearch(next)
@@ -874,31 +860,28 @@ export function BookViewer(props: BookViewerProps) {
             </div>
           ) : null}
           {copy.current ? <div ref={setBandSlot} className="contents" /> : null}
-          {newer !== undefined && copy.current
-            ? notice(
-                'info',
-                <BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-info-fg" />,
-                <>
-                  <strong className="font-semibold">{intl.formatMessage(bvv.newer, { revision: newer })}</strong>{' '}
-                  <span className="text-text-2">{intl.formatMessage(bv.newerKeeps)}</span>
-                </>,
+          {newer !== undefined && copy.current ? (
+            <ViewerNotice
+              phone={phone}
+              tone="info"
+              icon={<BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-info-fg" />}
+              action={
                 <Button className="shrink-0" onClick={props.onOpenNewer}>
                   {intl.formatMessage(bv.openIt)}
-                </Button>,
-              )
-            : null}
-          {!copy.current
-            ? notice(
-                'warn',
-                <History aria-hidden="true" className="mt-0.5 size-4 shrink-0" />,
-                <>
-                  <strong className="font-semibold">
-                    {currentRevision !== undefined
-                      ? intl.formatMessage(bvv.earlier, { revision: copy.revision, current: currentRevision })
-                      : intl.formatMessage(bvv.earlierAlone, { revision: copy.revision })}
-                  </strong>
-                  {members !== 'READ_ONLY' ? <> {intl.formatMessage(bv.earlierNoPrint)}</> : null}
-                </>,
+                </Button>
+              }
+            >
+              <strong className="font-semibold">{intl.formatMessage(bvv.newer, { revision: newer })}</strong>
+              {SPACE}
+              <span className="text-text-2">{intl.formatMessage(bv.newerKeeps)}</span>
+            </ViewerNotice>
+          ) : null}
+          {!copy.current ? (
+            <ViewerNotice
+              phone={phone}
+              tone="warn"
+              icon={<History aria-hidden="true" className="mt-0.5 size-4 shrink-0" />}
+              action={
                 currentRevision !== undefined ? (
                   <Button
                     variant="outline"
@@ -910,9 +893,17 @@ export function BookViewer(props: BookViewerProps) {
                   >
                     {intl.formatMessage(bv.openIt)}
                   </Button>
-                ) : null,
-              )
-            : null}
+                ) : null
+              }
+            >
+              <strong className="font-semibold">
+                {currentRevision !== undefined
+                  ? intl.formatMessage(bvv.earlier, { revision: copy.revision, current: currentRevision })
+                  : intl.formatMessage(bvv.earlierAlone, { revision: copy.revision })}
+              </strong>
+              {members !== 'READ_ONLY' ? <> {intl.formatMessage(bv.earlierNoPrint)}</> : null}
+            </ViewerNotice>
+          ) : null}
           <div className="relative flex min-h-0 flex-1">
             {phone ? null : side}
             <div className="relative flex min-h-0 min-w-0 flex-1">

@@ -27884,6 +27884,12 @@
       "value": "Back to the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "docViewer.back.memo": [
+    {
+      "type": 0,
+      "value": "Back to the memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.back.minutes": [
     {
       "type": 0,
@@ -29170,6 +29176,36 @@
     {
       "type": 0,
       "value": "Fit widthSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.memo.failed": [
+    {
+      "type": 0,
+      "value": "The document could not be shown. Try again, or download it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.memo.loading": [
+    {
+      "type": 0,
+      "value": "Opening the document…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.memo.making": [
+    {
+      "type": 0,
+      "value": "This version is being prepared for reading. It opens by itself when it is ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.memo.missing": [
+    {
+      "type": 0,
+      "value": "This document is not available to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.memo.notPossible": [
+    {
+      "type": 0,
+      "value": "This version cannot be shown here. Download it to open it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.minutes.loading": [
@@ -30684,20 +30720,6 @@
     {
       "type": 0,
       "value": "Saving your changes as a new version…SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "editor.viewing": [
-    {
-      "type": 0,
-      "value": "Reading "
-    },
-    {
-      "type": 1,
-      "value": "reference"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "editorFrame.about": [
@@ -62471,6 +62493,164 @@
       "value": "You are a co-author: you can edit the document and the attachments.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.comments.failed": [
+    {
+      "type": 0,
+      "value": "Your comments on the document could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.most": [
+    {
+      "type": 0,
+      "value": "At most "
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": " can be sent at a time.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.page": [
+    {
+      "type": 0,
+      "value": "Page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.pageVersion": [
+    {
+      "type": 0,
+      "value": "Page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " · Version "
+    },
+    {
+      "type": 1,
+      "value": "version"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.quoted": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "quote"
+    },
+    {
+      "type": 0,
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.sent": [
+    {
+      "type": 0,
+      "value": "Comments on the documentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.show": [
+    {
+      "type": 0,
+      "value": "Show on the pageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.tickAll": [
+    {
+      "type": 0,
+      "value": "Tick allSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.title": [
+    {
+      "type": 0,
+      "value": "Send your comments too ("
+    },
+    {
+      "type": 1,
+      "value": "chosen"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.tryAgain": [
+    {
+      "type": 0,
+      "value": "Try againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.untickAll": [
+    {
+      "type": 0,
+      "value": "Untick allSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.where": [
+    {
+      "type": 0,
+      "value": "Comment "
+    },
+    {
+      "type": 1,
+      "value": "index"
+    },
+    {
+      "type": 0,
+      "value": " · Page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " · Version "
+    },
+    {
+      "type": 1,
+      "value": "version"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.who": [
+    {
+      "type": 0,
+      "value": "Everyone who can open the memo will see the comments you tick. They become part of its permanent record. Your other marks and drawings stay private.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.copy.addList": [
     {
       "type": 0,
@@ -63225,12 +63405,6 @@
       "value": "On your routeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.document.compare": [
-    {
-      "type": 0,
-      "value": "Compare versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.document.done": [
     {
       "type": 0,
@@ -63275,38 +63449,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.document.line.reading": [
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " · version "
-    },
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": " of "
-    },
-    {
-      "type": 1,
-      "value": "count"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.document.noVersions": [
-    {
-      "type": 0,
-      "value": "No versions found.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.document.note": [
     {
       "type": 0,
@@ -63321,64 +63463,10 @@
       "value": ". The memo cannot be submitted while the document is open here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.document.olderNone": [
-    {
-      "type": 0,
-      "value": "This version cannot be shown here. Download it to open it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.document.olderPending": [
-    {
-      "type": 0,
-      "value": "This version is still being prepared for reading. Try again in a moment, or download it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.document.option": [
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.document.option.current": [
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": " (current)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.document.pending": [
     {
       "type": 0,
       "value": "Saving…SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.document.phoneReadOnly": [
-    {
-      "type": 0,
-      "value": "Editing the document needs a computer.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.document.saved": [
@@ -63387,22 +63475,10 @@
       "value": "All changes savedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.document.searchVersions": [
-    {
-      "type": 0,
-      "value": "Search versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.document.tryAgain": [
     {
       "type": 0,
       "value": "Try againSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.document.version": [
-    {
-      "type": 0,
-      "value": "VersionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.documentCard": [
@@ -69635,6 +69711,306 @@
     {
       "type": 0,
       "value": "Watching: you get its updates. Click to stop.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.about": [
+    {
+      "type": 0,
+      "value": "About this documentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.card.refused": [
+    {
+      "type": 0,
+      "value": "This note could not be saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.card.refused.limit": [
+    {
+      "type": 0,
+      "value": "This note could not be saved: your notes on this memo are at their limit. Delete some first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.card.sent": [
+    {
+      "type": 0,
+      "value": "Sent as a comment. Only you see this mark: changing it does not change what was sent.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.card.unsaved": [
+    {
+      "type": 0,
+      "value": "Your note is kept on this page until it is saved. If you leave the page first, it is lost.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.comment.gone": [
+    {
+      "type": 0,
+      "value": "That comment could not be found on this memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.comment.label": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "’s commentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.comment.line": [
+    {
+      "type": 0,
+      "value": "Sent as a comment. It is part of the memo’s permanent record and cannot be changed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.compare": [
+    {
+      "type": 0,
+      "value": "Compare versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.download": [
+    {
+      "type": 0,
+      "value": "DownloadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.earlier": [
+    {
+      "type": 0,
+      "value": "This is version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ". The current version is version "
+    },
+    {
+      "type": 1,
+      "value": "current"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.fact.file": [
+    {
+      "type": 0,
+      "value": "FileSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.fact.pages": [
+    {
+      "type": 0,
+      "value": "PagesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.fact.size": [
+    {
+      "type": 0,
+      "value": "SizeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.fact.uploaded": [
+    {
+      "type": 0,
+      "value": "UploadedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.fact.version": [
+    {
+      "type": 0,
+      "value": "VersionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.notes.drawings": [
+    {
+      "type": 0,
+      "value": "Drawings always stay private.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.notes.elsewhere": [
+    {
+      "type": 0,
+      "value": "Version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " note"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " notes"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.notes.onOther": [
+    {
+      "type": 0,
+      "value": "Your notes on other versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.notes.private": [
+    {
+      "type": 0,
+      "value": "Only you see these. When you decide, you choose which comments to send.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.notes.sent": [
+    {
+      "type": 0,
+      "value": "SentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.openCurrent": [
+    {
+      "type": 0,
+      "value": "Open the current versionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.search.label": [
+    {
+      "type": 0,
+      "value": "Search this documentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.search.missed": [
+    {
+      "type": 0,
+      "value": "Search looks only at the words in this document. Words inside pictures, such as scanned pages, may not be found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.title": [
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.version.current": [
+    {
+      "type": 0,
+      "value": "Version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ", currentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.version.earlier": [
+    {
+      "type": 0,
+      "value": "Version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ", earlierSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.version.name": [
+    {
+      "type": 0,
+      "value": "Version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.version.uploadedCurrent": [
+    {
+      "type": 0,
+      "value": "Uploaded "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " · currentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.version.uploadedEarlier": [
+    {
+      "type": 0,
+      "value": "Uploaded "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " · earlierSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.versions": [
+    {
+      "type": 0,
+      "value": "Versions of this documentSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.active": [

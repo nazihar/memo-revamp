@@ -67,9 +67,14 @@
     "prefixes": ["minutes"]
   },
   "docViewer": {
-    "$comment": "The committee pages’ document viewer (redesign E09 T3): a meeting’s papers, the minutes’ copies and record, and the committee type’s template preview; a signed extract on the resolution page (Phase 5 E06 T5).",
-    "routes": ["/meetings", "/admin/committee-types", "/resolutions"],
+    "$comment": "The committee pages’ document viewer (redesign E09 T3): a meeting’s papers, the minutes’ copies and record, and the committee type’s template preview; a signed extract on the resolution page (Phase 5 E06 T5); a memo's document (feature updates, item 2).",
+    "routes": ["/meetings", "/admin/committee-types", "/resolutions", "/memos/$/document"],
     "prefixes": ["docViewer"]
+  },
+  "memoReader": {
+    "$comment": "The memo's reading page (feature updates, item 2): its version menu, About, the Notes panel and a mark's card. The rest of its words are the document viewer's.",
+    "routes": ["/memos/$/document"],
+    "prefixes": ["memoReader"]
   },
   "minutesToRead": {
     "$comment": "Minutes to read in My meetings (Phase 4 E06 T11, flow AF1).",

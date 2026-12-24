@@ -2,10 +2,11 @@ import type { MemoView } from '@/api/generated/types.gen'
 import type { NoteDoc } from '../notes/note-doc'
 import { DECISION_RULES, type DecisionKind, type DecisionValues } from './decision-kinds'
 
-/** What was typed in a decision's dialog: its values, and a rich remark's note. */
+/** What was typed in a decision's dialog: its values, a rich remark's note, and the comments ticked to go with it. */
 export interface RemarkDraft {
   values: DecisionValues
   doc: NoteDoc | null
+  comments?: readonly string[]
 }
 
 /**
@@ -15,6 +16,7 @@ export interface RemarkDraft {
  */
 const drafts = new Map<string, RemarkDraft>()
 
+const hasText = (draft: RemarkDraft) => Boolean(draft.values.remark.trim())
 const memoKey = (person: string | undefined, memoId: string) => `${person ?? ''}|${memoId}|`
 const keyOf = (person: string | undefined, memo: MemoView, kind: DecisionKind) =>
   `${memoKey(person, memo.id)}${memo.myTask?.id ?? ''}|${kind}`
@@ -23,10 +25,10 @@ export function keptRemark(person: string | undefined, memo: MemoView, kind: Dec
   return drafts.get(keyOf(person, memo, kind))
 }
 
-/** Keeps [draft] for the next time the dialog opens, or forgets it once its text is gone. */
+/** Keeps [draft] for the next time the dialog opens, or forgets it once its text and its ticks are gone. */
 export function keepRemark(person: string | undefined, memo: MemoView, kind: DecisionKind, draft: RemarkDraft): void {
   const key = keyOf(person, memo, kind)
-  if (draft.values.remark.trim()) drafts.set(key, draft)
+  if (hasText(draft) || draft.comments?.length) drafts.set(key, draft)
   else drafts.delete(key)
   watchUnload()
 }
@@ -47,5 +49,6 @@ const ask = (event: BeforeUnloadEvent) => {
 }
 function watchUnload() {
   window.removeEventListener('beforeunload', ask)
-  if (drafts.size > 0) window.addEventListener('beforeunload', ask)
+  // Ticks alone are not worth asking about: the comments themselves are saved.
+  if ([...drafts.values()].some(hasText)) window.addEventListener('beforeunload', ask)
 }

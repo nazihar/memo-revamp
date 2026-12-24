@@ -41,6 +41,61 @@ function Chip({ tone, children }: { tone: 'neutral' | 'info' | 'warn' | 'danger'
   )
 }
 
+/** One of the reader's marks in a Notes panel: its kind, words and note; choosing it goes to its page and opens it. */
+export function MarkRow({
+  mark,
+  state,
+  phone,
+  extra,
+  hint,
+  onChoose,
+}: {
+  mark: Mark
+  state: MarkState
+  phone: boolean
+  /** A label of the document's own beside the kind (a memo's "Sent"). */
+  extra?: string | undefined
+  /** A line of the document's own under it (a memo's "Drawings always stay private."). */
+  hint?: string | undefined
+  onChoose: (mark: Mark) => void
+}) {
+  const intl = useIntl()
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => {
+          onChoose(mark)
+        }}
+        className={cn(
+          'flex w-full cursor-pointer flex-col gap-0.5 rounded-md px-2 py-1.5 text-start hover:bg-accent',
+          phone && 'min-h-11',
+        )}
+      >
+        <span className="flex flex-wrap items-center gap-1.5 text-meta">
+          <Swatch colour={mark.colour} className="size-2.5" />
+          <span className="font-semibold">{intl.formatMessage(an[`kind${mark.type}`])}</span>
+          {mark.shared ? <Chip tone="info">{intl.formatMessage(an.chipShared)}</Chip> : null}
+          {extra ? <Chip tone="info">{extra}</Chip> : null}
+          {state === 'unsaved' ? <Chip tone="warn">{intl.formatMessage(an.chipUnsaved)}</Chip> : null}
+          {state === 'rejected' ? <Chip tone="danger">{intl.formatMessage(an.chipRefused)}</Chip> : null}
+        </span>
+        {mark.quote ? (
+          <span dir="auto" className="text-meta text-text-2">
+            {intl.formatMessage(anv.quoted, { quote: mark.quote })}
+          </span>
+        ) : null}
+        {mark.text ? (
+          <span dir="auto" className="text-sm">
+            {mark.text}
+          </span>
+        ) : null}
+        {hint ? <span className="text-meta text-muted-foreground">{hint}</span> : null}
+      </button>
+    </li>
+  )
+}
+
 /**
  * The Notes panel (board A3; feature updates, item 10): "Only you see your notes unless you share one.", then the tabs:
  * - **Mine (n)**: the reader's marks placed in this copy, by page with the item's title; each row
@@ -117,41 +172,9 @@ export function NotesPanel({
     })
   }
 
-  const row = (mark: Mark) => {
-    const state = stateOf(mark.id)
-    return (
-      <li key={mark.id}>
-        <button
-          type="button"
-          onClick={() => {
-            onChoose(mark)
-          }}
-          className={cn(
-            'flex w-full cursor-pointer flex-col gap-0.5 rounded-md px-2 py-1.5 text-start hover:bg-accent',
-            phone && 'min-h-11',
-          )}
-        >
-          <span className="flex flex-wrap items-center gap-1.5 text-meta">
-            <Swatch colour={mark.colour} className="size-2.5" />
-            <span className="font-semibold">{intl.formatMessage(an[`kind${mark.type}`])}</span>
-            {mark.shared ? <Chip tone="info">{intl.formatMessage(an.chipShared)}</Chip> : null}
-            {state === 'unsaved' ? <Chip tone="warn">{intl.formatMessage(an.chipUnsaved)}</Chip> : null}
-            {state === 'rejected' ? <Chip tone="danger">{intl.formatMessage(an.chipRefused)}</Chip> : null}
-          </span>
-          {mark.quote ? (
-            <span dir="auto" className="text-meta text-text-2">
-              {intl.formatMessage(anv.quoted, { quote: mark.quote })}
-            </span>
-          ) : null}
-          {mark.text ? (
-            <span dir="auto" className="text-sm">
-              {mark.text}
-            </span>
-          ) : null}
-        </button>
-      </li>
-    )
-  }
+  const row = (mark: Mark) => (
+    <MarkRow key={mark.id} mark={mark} state={stateOf(mark.id)} phone={phone} onChoose={onChoose} />
+  )
 
   const empty = (text: string) => <EmptyLine bordered>{text}</EmptyLine>
 

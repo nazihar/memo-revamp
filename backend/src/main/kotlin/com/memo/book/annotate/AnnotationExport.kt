@@ -2,6 +2,8 @@ package com.memo.book.annotate
 
 import com.memo.book.compile.Deadline
 import com.memo.book.compile.Scratch
+import com.memo.common.marks.AnnotationColour
+import com.memo.common.marks.AnnotationType
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage

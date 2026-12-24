@@ -42,6 +42,22 @@ export function fold(text: string): string {
   return out.trimEnd()
 }
 
+/** [text] folded, with where each folded character starts and ends in it (untrimmed, so the places stay true). */
+export function foldPlaces(text: string): { text: string; places: { start: number; end: number }[] } {
+  let out = ''
+  const places: { start: number; end: number }[] = []
+  let offset = 0
+  for (const ch of text) {
+    for (const part of foldChar(ch)) {
+      if (part === ' ' && (out === '' || out.endsWith(' '))) continue
+      out += part
+      places.push({ start: offset, end: offset + ch.length })
+    }
+    offset += ch.length
+  }
+  return { text: out, places }
+}
+
 /** Where a folded character came from: the text node and its offsets. */
 interface Origin {
   node: Text

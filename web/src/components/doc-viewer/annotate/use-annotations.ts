@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from 'react'
 import { listBookAnnotationsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { applyBookAnnotationOps } from '@/api/generated/sdk.gen'
 import type {
@@ -42,8 +42,13 @@ export interface Mark {
   shared: boolean
   /** With whom: the named readers' ids and the secretary (E04 T6). */
   audience: Audience
+  /** A memo's mark already sent with a decision or a note, as it stands (feature updates, item 2). */
+  sent?: boolean | undefined
   updatedAt?: string | undefined
 }
+
+/** The server's answer for a mark: a board book's annotation, or a memo's mark in the same shape. */
+export type MarkAnswer = AnnotationResponse & { sent?: boolean }
 
 /** Who a mark is shared with: named readers (user ids) and the secretary; both empty is private. */
 export interface Audience {
@@ -109,7 +114,7 @@ export type MarkState = 'saved' | 'saving' | 'unsaved' | 'rejected'
 export type MarkPatch = Partial<Pick<Mark, 'colour' | 'text' | 'point' | 'strokes'>>
 
 /** The server's answer for one annotation as a mark of this copy (undefined when deleted or not placed in it). */
-export function markOf(a: AnnotationResponse): Mark | undefined {
+export function markOf(a: MarkAnswer): Mark | undefined {
   if (!a.id || a.deleted || !a.type || !a.colour || a.page === undefined || a.page === null) return undefined
   const body = a.body ?? {}
   const audience = a.audience
@@ -125,6 +130,7 @@ export function markOf(a: AnnotationResponse): Mark | undefined {
     quote: body.quote ?? undefined,
     shared: Boolean(audience && ((audience.members?.length ?? 0) > 0 || audience.secretary)),
     audience: audienceOf(audience),
+    ...(a.sent === undefined ? {} : { sent: a.sent }),
     updatedAt: a.updatedAt,
   }
 }
@@ -188,7 +194,7 @@ export class MarkStore {
   }
 
   /** The copy's list, once: the marks placed in it. */
-  load(mine: readonly AnnotationResponse[]): void {
+  load(mine: readonly MarkAnswer[]): void {
     if (this.loaded) return
     this.loaded = true
     for (const a of mine) {
@@ -374,6 +380,27 @@ export interface Annotations {
   retry: () => void
 }
 
+/** Keeps [store]'s queue going while its document is open: stopped as it closes, sent again when back online. */
+export function useSending(store: MarkStore, troubleTo: RefObject<(status: number) => void>): void {
+  useEffect(() => {
+    store.onTrouble((status) => {
+      troubleTo.current(status)
+    })
+  }, [store, troubleTo])
+  useEffect(() => {
+    // Started here, as it is stopped in the cleanup (StrictMode runs the pair once more on the same store).
+    store.queue.resume()
+    const online = () => {
+      store.queue.retryNow()
+    }
+    window.addEventListener('online', online)
+    return () => {
+      window.removeEventListener('online', online)
+      store.queue.stop()
+    }
+  }, [store])
+}
+
 /** The shared notes are read again this often while the current copy is open (design §4: a withdrawal within 60 s). */
 export const SHARED_POLL_MS = 60_000
 
@@ -405,23 +432,7 @@ export function useAnnotations(
       }),
     [meetingId, copyId],
   )
-  useEffect(() => {
-    store.onTrouble((status) => {
-      troubleTo.current(status)
-    })
-  }, [store])
-  useEffect(() => {
-    // Started here, as it is stopped in the cleanup (StrictMode runs the pair once more on the same store).
-    store.queue.resume()
-    const online = () => {
-      store.queue.retryNow()
-    }
-    window.addEventListener('online', online)
-    return () => {
-      window.removeEventListener('online', online)
-      store.queue.stop()
-    }
-  }, [store])
+  useSending(store, troubleTo)
   const list = useQuery({
     ...listBookAnnotationsOptions({ path: { meetingId }, query: { copy: copyId } }),
     staleTime: Infinity,

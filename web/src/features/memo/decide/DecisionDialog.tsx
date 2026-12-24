@@ -60,6 +60,7 @@ import {
 import { dm, dmv } from './decide-messages'
 import { forgetRemarks, keepRemark, keptRemark } from './remark-drafts'
 import { RemarkField } from './RemarkField'
+import { useSendComments } from './SendComments'
 
 export type { DecisionKind } from './decision-kinds'
 
@@ -110,13 +111,25 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
   const remarkDoc = useRef<NoteDoc | null>(kept?.doc ?? null)
   const form = useAppForm<DecisionValues>({ defaultValues: kept?.values ?? decisionDefaults(memo) })
   const sent = useRef(false)
-  useEffect(() => {
-    const { unsubscribe } = form.store.subscribe(() => {
-      if (!sent.current) keepRemark(person, memo, kind, { values: form.state.values, doc: remarkDoc.current })
-    })
-    return unsubscribe
-  }, [form, person, memo, kind])
   const rule = DECISION_RULES[kind]
+  // The comments ticked to go with it (item 2): none until the person ticks them, kept with the words.
+  const [chosen, setChosen] = useState<readonly string[]>(kept?.comments ?? [])
+  const comments = useSendComments({
+    memoId: memo.id,
+    documentVersion: memo.document?.number,
+    enabled: rule.comments === true,
+    chosen,
+    onChosen: setChosen,
+  })
+  useEffect(() => {
+    const keep = () => {
+      if (sent.current) return
+      keepRemark(person, memo, kind, { values: form.state.values, doc: remarkDoc.current, comments: chosen })
+    }
+    keep()
+    const { unsubscribe } = form.store.subscribe(keep)
+    return unsubscribe
+  }, [form, person, memo, kind, chosen])
   const offer = rule.leavesTask ? nextTask : undefined
 
   const send = async (value: DecisionValues): Promise<MemoView> => {
@@ -125,6 +138,7 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
     // A note-sheet remark goes as the note; its plain text is what the workflow keeps.
     const doc = remarkDoc.current
     const body = rule.rich && doc && text ? { remarkBody: doc as never } : { remark: text }
+    const decision = comments.ids.length ? { ...body, commentIds: comments.ids } : body
     const memoPath = { path: { id: memo.id }, headers, throwOnError: true as const }
     const taskPath = { path: { taskId: memo.myTask?.id ?? '' }, headers, throwOnError: true as const }
     const to = value.person?.id ?? ''
@@ -132,11 +146,11 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
       case 'approve':
       case 'recommend':
         // A review step's positive action is Recommend; the server records which one it was.
-        return (await withStepUp(() => approveTask({ ...taskPath, body }))).data
+        return (await withStepUp(() => approveTask({ ...taskPath, body: decision }))).data
       case 'return':
-        return (await returnTask({ ...taskPath, body })).data
+        return (await returnTask({ ...taskPath, body: decision })).data
       case 'reject':
-        return (await rejectTask({ ...taskPath, body })).data
+        return (await rejectTask({ ...taskPath, body: decision })).data
       case 'sendBack':
         return (await sendBackTask({ ...taskPath, body: { targetStepId: value.step, remark: text } })).data
       case 'forward':
@@ -213,6 +227,7 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
           remarkDoc.current = doc
         }}
       />
+      {comments.part}
       {offer ? <NextTaskBox offer={offer} /> : null}
     </FormDialog>
   )

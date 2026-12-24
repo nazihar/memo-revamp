@@ -2,18 +2,18 @@ package com.memo.book
 
 import com.memo.book.annotate.AnnotationAccess
 import com.memo.book.annotate.AnnotationAudience
-import com.memo.book.annotate.AnnotationColour
 import com.memo.book.annotate.AnnotationOpKind
 import com.memo.book.annotate.AnnotationOpRequest
 import com.memo.book.annotate.AnnotationOpStatus
 import com.memo.book.annotate.AnnotationOps
 import com.memo.book.annotate.AnnotationOpsRequest
 import com.memo.book.annotate.AnnotationStore
-import com.memo.book.annotate.AnnotationType
-import com.memo.book.annotate.InkStroke
 import com.memo.book.api.BookNotFoundException
 import com.memo.book.compile.BookEntryKind
 import com.memo.common.id.IdGenerator
+import com.memo.common.marks.AnnotationColour
+import com.memo.common.marks.AnnotationType
+import com.memo.common.marks.InkStroke
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
 import org.springframework.beans.factory.annotation.Value

@@ -1,27 +1,18 @@
 package com.memo.book.annotate
 
+import com.memo.common.marks.AnnotationColour
+import com.memo.common.marks.AnnotationType
+import com.memo.common.marks.InkStroke
+import com.memo.common.marks.MarkBody
+import com.memo.common.marks.MarkContent
 import io.swagger.v3.oas.annotations.media.Schema
 import java.util.UUID
-
-/** An annotation's type (E04 design §1.1): rectangles over text, a point with text, or strokes. */
-enum class AnnotationType { HIGHLIGHT, NOTE, INK }
-
-/** The fixed palette (design §1.1); a highlight cannot be BLACK. */
-enum class AnnotationColour { YELLOW, GREEN, BLUE, PINK, RED, BLACK }
 
 /** What an operation does to one annotation (design §1.1, ADR-0081). */
 enum class AnnotationOpKind { CREATE, UPDATE, SHARE, DELETE }
 
 /** Where an annotation is anchored (design §1.1): a page of a paper version, or a generated page of one book. */
 enum class AnchorKind { PAPER, BOOK_PAGE }
-
-@Schema(name = "AnnotationInkStroke", description = "One ink stroke: its width and its points x0, y0, x1, y1, … in the page frame")
-data class InkStroke(
-    @field:Schema(description = "5 to 500, in the frame's unit (a 10,000th of the page as shown)")
-    val width: Int,
-    @field:Schema(description = "1 to 4,000 points as x, y pairs, each 0 to 10,000")
-    val points: List<Int>,
-)
 
 @Schema(name = "AnnotationAudience", description = "Who an annotation is shared with: named readers and the secretary; empty is private")
 data class AnnotationAudience(
@@ -65,8 +56,10 @@ data class AnnotationFields(
         )
 
     /** Whether any field but the audience is set (an UPDATE must set one). */
-    val anyContent: Boolean
-        get() = colour != null || rects != null || point != null || strokes != null || text != null || quote != null
+    val anyContent: Boolean get() = !content.none
+
+    /** The fields without the audience: what the mark itself holds. */
+    val content: MarkContent get() = MarkContent(colour, rects, point, strokes, text, quote)
 
     /** Whether nothing at all is set (a DELETE sets nothing). */
     val none: Boolean get() = !anyContent && audience == null
@@ -119,3 +112,16 @@ data class Folded(
     val deleted: Boolean,
     val head: OpKey,
 )
+
+/** An operation's fields against the shape every mark has ([MarkBody]); neither a CREATE nor an UPDATE sets an audience. */
+internal object AnnotationShape {
+    fun validCreate(
+        type: AnnotationType,
+        fields: AnnotationFields,
+    ): Boolean = fields.audience == null && MarkBody.validCreate(type, fields.content)
+
+    fun validUpdate(
+        type: AnnotationType,
+        fields: AnnotationFields,
+    ): Boolean = fields.audience == null && MarkBody.validUpdate(type, fields.content)
+}

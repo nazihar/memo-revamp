@@ -1,8 +1,9 @@
 package com.memo.book.annotate
 
+import com.memo.common.marks.AnnotationColour
+import com.memo.common.marks.AnnotationType
+import com.memo.common.marks.MarkJson
 import tools.jackson.databind.JsonNode
-import tools.jackson.databind.SerializationFeature
-import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ObjectNode
 import java.security.MessageDigest
 import java.util.HexFormat
@@ -14,10 +15,10 @@ import java.util.UUID
  * and the hash of what was sent for an operation, the duplicate check's measure (`body_sha256`).
  */
 object AnnotationJson {
-    private val JSON: JsonMapper = JsonMapper.builder().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).build()
+    private val JSON = MarkJson.JSON
 
     /** The stored `book_annotation.body`: the geometry, the text and the quote (the colour and audience are columns). */
-    fun body(fields: AnnotationFields): String = JSON.writeValueAsString(content(JSON.createObjectNode(), fields.copy(colour = null)))
+    fun body(fields: AnnotationFields): String = MarkJson.body(fields.content)
 
     /** An operation's stored payload: a CREATE's [type] and [anchor] (resolved by the server) and the fields it sets. */
     fun payload(
@@ -28,7 +29,7 @@ object AnnotationJson {
         val node = JSON.createObjectNode()
         type?.let { node.put("type", it.name) }
         anchor?.let { node.set("anchor", anchor(it)) }
-        content(node, fields)
+        MarkJson.write(node, fields.content)
         fields.audience?.let { audience ->
             node.set(
                 "audience",
@@ -73,13 +74,14 @@ object AnnotationJson {
         colour: AnnotationColour? = null,
     ): AnnotationFields {
         val node = JSON.readTree(json)
+        val content = MarkJson.read(node, colour)
         return AnnotationFields(
-            colour = node.present("colour")?.let { AnnotationColour.valueOf(it.asString()) } ?: colour,
-            rects = node.present("rects")?.values()?.map { r -> r.values().map { it.asInt() } },
-            point = node.present("point")?.values()?.map { it.asInt() },
-            strokes = node.present("strokes")?.values()?.map(::stroke),
-            text = node.present("text")?.asString(),
-            quote = node.present("quote")?.asString(),
+            colour = content.colour,
+            rects = content.rects,
+            point = content.point,
+            strokes = content.strokes,
+            text = content.text,
+            quote = content.quote,
             audience = node.present("audience")?.let(::audience),
         )
     }
@@ -103,33 +105,8 @@ object AnnotationJson {
         return AnnotationType.valueOf(type.asString()) to anchor
     }
 
-    private fun stroke(node: JsonNode): InkStroke =
-        InkStroke(
-            node.required("width").asInt(),
-            node.required("points").values().map {
-                it.asInt()
-            },
-        )
-
     private fun audience(node: JsonNode): AnnotationAudience =
         AnnotationAudience(node.required("members").values().map { UUID.fromString(it.asString()) }, node.required("secretary").asBoolean())
-
-    private fun content(
-        node: ObjectNode,
-        fields: AnnotationFields,
-    ): ObjectNode {
-        val values =
-            listOf(
-                "colour" to fields.colour?.name,
-                "rects" to fields.rects,
-                "point" to fields.point,
-                "strokes" to fields.strokes?.map { linkedMapOf("width" to it.width, "points" to it.points) },
-                "text" to fields.text,
-                "quote" to fields.quote,
-            )
-        values.forEach { (name, value) -> if (value != null) node.set(name, JSON.valueToTree<JsonNode>(value)) }
-        return node
-    }
 
     private fun anchor(anchor: Anchor): ObjectNode =
         JSON.createObjectNode().apply {

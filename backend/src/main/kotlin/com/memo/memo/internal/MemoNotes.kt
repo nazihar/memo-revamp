@@ -31,9 +31,11 @@ import java.util.UUID
 data class NoteSheet(
     val memo: Memo,
     val notes: List<MemoNote>,
-    /** Actions with a plain remark and no entry of their own (before E03), oldest first. */
+    /** Actions with a plain remark and no entry of their own (before E03), or with comments and no remark, oldest first. */
     val legacy: List<ActionEntry>,
     val files: Map<UUID, List<UUID>>,
+    /** The comments sent with a decision or a note (item 2), in the order they were sent. */
+    val comments: List<SentComment> = emptyList(),
 )
 
 /**
@@ -56,17 +58,15 @@ class MemoNotes(
     private val json: JsonMapper,
     private val clock: Clock,
     private val news: MemoNews,
+    private val sent: MemoSentCommentStore,
+    private val comments: MemoComments,
 ) {
     fun sheet(memoId: UUID): NoteSheet {
         val memo = memos.get(memoId)
         val entries = notes.of(memo.id)
-        val linked = entries.mapNotNull { it.actionSeq }.toSet()
-        val legacy =
-            memo.workflowInstanceId
-                ?.let(queries::history)
-                .orEmpty()
-                .filter { !it.remark.isNullOrBlank() && it.seq !in linked }
-        return NoteSheet(memo, entries, legacy, notes.files(memo.id))
+        val comments = sent.of(memo.id)
+        val history = memo.workflowInstanceId?.let(queries::history).orEmpty()
+        return NoteSheet(memo, entries, unlinked(history, entries, comments), notes.files(memo.id), comments)
     }
 
     /** Whether the actor may write comments and corrections on [memo] now. */
@@ -84,6 +84,7 @@ class MemoNotes(
         correctsId: UUID?,
         fileIds: List<UUID>,
         reason: String? = null,
+        commentIds: List<UUID> = emptyList(),
     ): MemoNote {
         val actor = checkNotNull(signedIn()) { "notes need a signed-in user" }
         val memo = memos.get(memoId)
@@ -94,10 +95,13 @@ class MemoNotes(
         val why = checks.reason(reason, correction = corrected != null)
         checks.mentions(memo, doc)
         checks.files(memo, actor, fileIds)
+        checks.comments(commentIds, correction = corrected != null)
+        val picked = comments.pick(memo, actor, commentIds)
         val kind = if (corrected != null) NoteKind.CORRECTION else NoteKind.COMMENT
         val note =
             NewNote(memo.id, maxOf(1, memo.currentRound), kind, actor, null, null, null, corrected?.id, canonical(doc), doc.text(), why)
         val id = write(note, doc, fileIds)
+        comments.send(memo.id, actor, picked, noteId = id, actionSeq = null)
         notes.deleteDraft(memo.id, actor)
         return notes.of(memo.id).single { it.id == id }
     }
@@ -124,20 +128,37 @@ class MemoNotes(
 
     /**
      * A decision with its remark (ADR-0049): [request]'s `remarkBody`, or its plain `remark` as one paragraph, is checked
-     * first; [act] takes the derived text; then the entry is written, linked to the action just taken.
+     * first, and so are the comments to send, the actor's marks [commentIds] (item 2); [act] takes the derived text; then
+     * the entry and the comments are written, linked to the action just taken.
      */
     fun <T> decision(
         memoOf: () -> Memo,
         request: RemarkRequest?,
+        commentIds: List<UUID> = emptyList(),
         act: (String?) -> T,
     ): T {
         val doc = request?.remarkBody?.let(NoteDoc::parse) ?: request?.remark?.takeIf { it.isNotBlank() }?.let(NoteDocument::ofText)
         val memo = memoOf()
         doc?.let { checks.mentions(memo, it) }
+        val actor = signedIn()
+        val picked = if (actor == null) emptyList() else comments.pick(memo, actor, commentIds)
+        val before = if (picked.isEmpty()) 0 else history(memo.id).maxOfOrNull { it.seq } ?: 0
         val result = act(doc?.text()?.ifBlank { null } ?: request?.remark)
         if (doc != null && doc.text().length in 1..NoteDoc.MAX_TEXT) remark(memo.id, doc)
+        if (actor != null && picked.isNotEmpty()) {
+            // The decision itself: the actor's first action since (an automatic one of theirs may follow it).
+            val action = history(memo.id).first { it.seq > before && it.actorId == actor }
+            comments.send(memo.id, actor, picked, noteId = null, actionSeq = action.seq)
+        }
         return result
     }
+
+    private fun history(memoId: UUID): List<ActionEntry> =
+        store
+            .find(memoId)
+            ?.workflowInstanceId
+            ?.let(queries::history)
+            .orEmpty()
 
     private fun remark(
         memoId: UUID,
@@ -255,6 +276,16 @@ class NoteChecks(
         if (problems.isNotEmpty()) throw MemoRejectedException(problems)
     }
 
+    /** Comments go with a comment or a decision, never with a correction. */
+    fun comments(
+        ids: List<UUID>,
+        correction: Boolean,
+    ) {
+        if (correction && ids.isNotEmpty()) {
+            throw MemoRejectedException(listOf(FieldProblem("commentIds", "CORRECTION", "A correction carries no comments.")))
+        }
+    }
+
     /** At most five files, each a note attachment uploaded for this memo by the author and not yet bound to an entry. */
     fun files(
         memo: Memo,
@@ -352,3 +383,17 @@ class MemoNoteAttachmentPurpose(
 
 /** A system entry another module wrote (a committee's corrected decision, ADR-0065): a comment with a kind of its own. */
 internal fun MemoNote.system(): Boolean = kind == NoteKind.COMMENT && actionKind != null
+
+/**
+ * The actions of [history] the note sheet shows without an entry of their own: with a remark that no entry of [notes] holds
+ * (before E03, and a committee's), or with [comments] sent and no remark (item 2).
+ */
+internal fun unlinked(
+    history: List<ActionEntry>,
+    notes: List<MemoNote>,
+    comments: List<SentComment>,
+): List<ActionEntry> {
+    val linked = notes.mapNotNull { it.actionSeq }.toSet()
+    val commented = comments.mapNotNull { it.actionSeq }.toSet()
+    return history.filter { it.seq !in linked && (!it.remark.isNullOrBlank() || it.seq in commented) }
+}

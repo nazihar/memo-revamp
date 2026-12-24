@@ -75,13 +75,23 @@ export function ColourChoice({
   )
 }
 
+/** What a card says of the document it is on, where that is not the board book (a memo's document). */
+export interface CardWords {
+  /** Who sees the mark. */
+  onlyYou?: string | undefined
+  /** What happens to a change not saved yet. */
+  unsavedMore?: string | undefined
+  /** Why the server refused it, by its code. */
+  refused?: ((code: string | undefined) => string) | undefined
+}
+
 /** "Only you can see this note.", with its lock. */
-function OnlyYou() {
+function OnlyYou({ children }: { children?: string | undefined }) {
   const intl = useIntl()
   return (
     <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
       <Lock aria-hidden="true" className="mt-px size-3.5 shrink-0" />
-      <span>{intl.formatMessage(an.onlyYou)}</span>
+      <span>{children ?? intl.formatMessage(an.onlyYou)}</span>
     </p>
   )
 }
@@ -108,6 +118,7 @@ export function NoteCard({
   onShare,
   sharedWith,
   readOnly = false,
+  words: said = {},
 }: {
   subject: CardSubject
   state: MarkState | 'new'
@@ -127,6 +138,7 @@ export function NoteCard({
   sharedWith?: string | undefined
   /** A mark seen in an earlier version: read only (no Edit, Share or Delete; only the current copy offers the tools). */
   readOnly?: boolean | undefined
+  words?: CardWords | undefined
 }) {
   const intl = useIntl()
   const titleId = useId()
@@ -189,13 +201,14 @@ export function NoteCard({
         >
           <AlertTriangle aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
           <span>
-            {intl.formatMessage(
-              code === 'PAGE_RANGE' || code === 'COPY_NOT_SERVED'
-                ? an.refusedPage
-                : code === 'QUOTA'
-                  ? an.refusedQuota
-                  : an.refused,
-            )}
+            {said.refused?.(code) ??
+              intl.formatMessage(
+                code === 'PAGE_RANGE' || code === 'COPY_NOT_SERVED'
+                  ? an.refusedPage
+                  : code === 'QUOTA'
+                    ? an.refusedQuota
+                    : an.refused,
+              )}
           </span>
         </div>
         {words}
@@ -257,7 +270,7 @@ export function NoteCard({
           </Field>
         ) : null}
         {state === 'new' ? (
-          <OnlyYou />
+          <OnlyYou>{said.onlyYou}</OnlyYou>
         ) : (
           <div className="flex flex-col gap-1">
             <span className="text-sm font-medium">{intl.formatMessage(an.colour)}</span>
@@ -297,7 +310,7 @@ export function NoteCard({
               <Clock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
               <span>{intl.formatMessage(an.unsaved)}</span>
             </p>
-            <p className="text-xs text-muted-foreground">{intl.formatMessage(an.unsavedMore)}</p>
+            <p className="text-xs text-muted-foreground">{said.unsavedMore ?? intl.formatMessage(an.unsavedMore)}</p>
           </>
         ) : null}
         {subject.shared ? (
@@ -308,7 +321,7 @@ export function NoteCard({
             </p>
           ) : null
         ) : (
-          <OnlyYou />
+          <OnlyYou>{said.onlyYou}</OnlyYou>
         )}
         {readOnly ? null : (
           <div className="flex flex-wrap gap-1.5">

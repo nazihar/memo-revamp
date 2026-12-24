@@ -1,6 +1,9 @@
 package com.memo.book.annotate
 
 import com.memo.book.compile.BookLimitExceeded
+import com.memo.common.marks.AnnotationColour
+import com.memo.common.marks.AnnotationType
+import com.memo.common.marks.InkStroke
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.element
 import io.kotest.property.arbitrary.int

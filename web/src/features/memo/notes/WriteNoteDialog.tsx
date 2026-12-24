@@ -10,6 +10,7 @@ import { FilesUpload } from '@/components/page/FilesUpload'
 import { Button } from '@/components/ui/button'
 import { all, atMost, formMessages, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
+import { useSendComments } from '../decide/SendComments'
 import { MAX_FILES, MAX_TEXT, plainText, type NoteDoc } from './note-doc'
 import { NoteEditorFrame } from './NoteEditorFrame'
 import { NoteEditor } from './note-editor-lazy'
@@ -88,11 +89,14 @@ const checkReason = all(required, atMost(REASON_MAX))
  */
 export default function WriteNoteDialog({
   memoId,
+  documentVersion,
   corrects,
   onClose,
   onPosted,
 }: {
   memoId: string
+  /** The memo's current version, which its comments are on unless they say otherwise. */
+  documentVersion: number | undefined
   corrects?: NoteEntryView
   onClose: () => void
   onPosted: () => void
@@ -116,6 +120,14 @@ export default function WriteNoteDialog({
   const [edited, setEdited] = useState(false)
   const [files, setFiles] = useState<{ fileId: string; name: string }[]>([])
   const uploading = useRef(false)
+  const [chosen, setChosen] = useState<readonly string[]>([])
+  const comments = useSendComments({
+    memoId,
+    documentVersion,
+    enabled: corrects === undefined,
+    chosen,
+    onChosen: setChosen,
+  })
   const [savedAt, setSavedAt] = useState<string | undefined>()
   const version = useRef<number | undefined>(undefined)
   const [blind, setBlind] = useState<{ ids: string[]; names: string[] } | undefined>()
@@ -178,6 +190,7 @@ export default function WriteNoteDialog({
         body: doc as never,
         correctsId: corrects?.id ?? null,
         attachmentIds: files.map((f) => f.fileId),
+        ...(comments.ids.length ? { commentIds: comments.ids } : {}),
         // A correction says why in a field of its own, kept with it on the record.
         reason: corrects ? values.reason.trim() : null,
       },
@@ -279,6 +292,7 @@ export default function WriteNoteDialog({
           )}
         </form.AppField>
       ) : null}
+      {comments.part}
       {files.length > 0 ? (
         <ul className="flex flex-wrap gap-2 text-sm">
           {files.map((f) => (

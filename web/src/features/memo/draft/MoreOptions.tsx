@@ -421,6 +421,7 @@ export function MoreOptions({
         >
           <NoteSheet
             memoId={view.id}
+            documentVersion={view.document?.number}
             onChanged={() =>
               void queryClient.invalidateQueries({ queryKey: getMemoHistoryQueryKey({ path: { id: view.id } }) })
             }

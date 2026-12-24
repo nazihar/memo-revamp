@@ -21,7 +21,7 @@ import { an, anv } from './annotate-messages'
 import { AnnotationLayer, type FreshNote } from './AnnotationLayer'
 import { allowed, FIRST_COLOUR, type Tool } from './colours'
 import { nudged, onRect, type FramePoint, type FrameRect } from './frame'
-import { NoteCard, SharedCard, type CardSubject } from './NoteCard'
+import { NoteCard, SharedCard, type CardSubject, type CardWords } from './NoteCard'
 import { drawMarks, notesPage, notesPrint } from './print-notes'
 import { sharedPlace } from './shared-notes'
 import { fitsInDrawing, inkBounds, quoteOf, rangeRects, selectionHighlights, type PageHighlight } from './tools'
@@ -100,6 +100,8 @@ export interface MarkPagesProps {
   onCard?: ((mark: Mark | undefined) => void) | undefined
   /** The words on somebody else's mark, where they are not a board book's "shared with you". */
   sharedWords?: { label: (mark: SharedMark) => string; line: (mark: SharedMark) => string } | undefined
+  /** What a mark's card says of the document, where that is not a board book. */
+  cardWords?: ((mark?: Mark) => CardWords) | undefined
   /** Somebody else's mark to open once, as the document opens (a memo's sent comment, from the note sheet). */
   openShared?: SharedMark | undefined
   onDownloadWithNotes?: (() => void) | undefined
@@ -167,6 +169,7 @@ export function MarkPages(props: MarkPagesProps) {
     sharing,
     onCard,
     sharedWords,
+    cardWords,
     openShared: opened,
     onDownloadWithNotes,
     printHead = '',
@@ -188,7 +191,7 @@ export function MarkPages(props: MarkPagesProps) {
   const [said, setSaid] = useState('')
   // E04 T6: somebody else's mark open, and whether theirs are drawn (the panel's switch).
   const [sharedCard, setSharedCard] = useState<string | undefined>(opened?.id)
-  const [showShared, setShowShared] = useState(sharedShown)
+  const [showShared, setShowShared] = useState(() => opened !== undefined || sharedShown())
   // Draw: this session's drawing on each page, and the strokes to undo (newest last).
   const drawing = useRef(new Map<number, string>())
   const [undo, setUndo] = useState<string[]>([])
@@ -492,6 +495,7 @@ export function MarkPages(props: MarkPagesProps) {
             state="new"
             editing
             phone={phone}
+            words={cardWords?.()}
             onEdit={() => undefined}
             onSave={saveFresh}
             onCancel={() => {
@@ -523,6 +527,7 @@ export function MarkPages(props: MarkPagesProps) {
           editing={card.editing && markState !== 'rejected' && editable}
           phone={phone}
           readOnly={!editable}
+          words={cardWords?.(shown)}
           onEdit={() => {
             if (editable) setCard({ id: shown.id, editing: true })
           }}

@@ -1,12 +1,12 @@
-package com.memo.book.annotate
+package com.memo.common.marks
 
 /**
- * An annotation's shape and limits (E04 design §1.1, §4; threat model D1). The geometry is integers 0–10,000 in the page
- * as shown (ADR-0081): a highlight's 1–200 rectangles `[x, y, w, h]` within the page, a note's point `[x, y]`, ink's 1–200
- * strokes of 1–4,000 points with a width of 5–500. Text is at most 4,000 characters, a quote 1,000, the whole body 64
- * KiB. A highlight is never BLACK. Anything else is refused `BODY`.
+ * A mark's shape and limits, on a board book or a memo (Phase 5 E04 design §1.1, §4; threat model D1). The geometry is
+ * integers 0–10,000 in the page as shown (ADR-0081): a highlight's 1–200 rectangles `[x, y, w, h]` within the page, a
+ * note's point `[x, y]`, ink's 1–200 strokes of 1–4,000 points with a width of 5–500. Text is at most 4,000 characters,
+ * a quote 1,000, the whole body 64 KiB. A highlight is never BLACK. Anything else is refused `BODY`.
  */
-object AnnotationBody {
+object MarkBody {
     const val FRAME = 10_000
     const val MAX_RECTS = 200
     const val MAX_STROKES = 200
@@ -23,10 +23,10 @@ object AnnotationBody {
     private const val RECT_SIZE = 4
     private const val POINT_SIZE = 2
 
-    /** Whether a CREATE of a [type] annotation with [fields] is well formed: a colour, its type's geometry, no audience. */
+    /** Whether a CREATE of a [type] mark with [fields] is well formed: a colour and its type's geometry. */
     fun validCreate(
         type: AnnotationType,
-        fields: AnnotationFields,
+        fields: MarkContent,
     ): Boolean {
         val geometry =
             when (type) {
@@ -34,29 +34,29 @@ object AnnotationBody {
                 AnnotationType.NOTE -> fields.point
                 AnnotationType.INK -> fields.strokes
             }
-        return fields.colour != null && fields.audience == null && geometry != null && valid(type, fields)
+        return fields.colour != null && geometry != null && valid(type, fields)
     }
 
-    /** Whether an UPDATE of a [type] annotation setting [fields] is well formed: something set, its type's geometry only. */
+    /** Whether an UPDATE of a [type] mark setting [fields] is well formed: something set, its type's geometry only. */
     fun validUpdate(
         type: AnnotationType,
-        fields: AnnotationFields,
-    ): Boolean = fields.anyContent && fields.audience == null && valid(type, fields)
+        fields: MarkContent,
+    ): Boolean = !fields.none && valid(type, fields)
 
     private fun valid(
         type: AnnotationType,
-        fields: AnnotationFields,
+        fields: MarkContent,
     ): Boolean {
         val colour = !(type == AnnotationType.HIGHLIGHT && fields.colour == AnnotationColour.BLACK)
         val texts = text(fields.text, MAX_TEXT) && text(fields.quote, MAX_QUOTE)
         return othersAbsent(type, fields) && colour && geometry(fields) && texts &&
-            AnnotationJson.body(fields).toByteArray(Charsets.UTF_8).size <= MAX_BYTES
+            MarkJson.body(fields).toByteArray(Charsets.UTF_8).size <= MAX_BYTES
     }
 
     /** No geometry of another type. */
     private fun othersAbsent(
         type: AnnotationType,
-        fields: AnnotationFields,
+        fields: MarkContent,
     ): Boolean =
         when (type) {
             AnnotationType.HIGHLIGHT -> fields.point == null && fields.strokes == null
@@ -65,7 +65,7 @@ object AnnotationBody {
         }
 
     /** Whatever geometry is set lies within the page and its limits. */
-    private fun geometry(fields: AnnotationFields): Boolean =
+    private fun geometry(fields: MarkContent): Boolean =
         (fields.rects?.let(::rects) ?: true) &&
             (fields.point?.let(::point) ?: true) &&
             (fields.strokes?.let(::strokes) ?: true)

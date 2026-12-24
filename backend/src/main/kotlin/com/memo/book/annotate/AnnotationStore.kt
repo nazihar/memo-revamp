@@ -1,6 +1,8 @@
 package com.memo.book.annotate
 
 import com.memo.book.compile.BookEntryKind
+import com.memo.common.marks.AnnotationColour
+import com.memo.common.marks.AnnotationType
 import com.memo.common.tenant.TenantDsl
 import com.memo.jooq.tables.records.BookAnnotationRecord
 import com.memo.jooq.tables.references.BOOK_ANNOTATION

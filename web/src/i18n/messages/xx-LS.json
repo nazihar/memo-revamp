@@ -27908,6 +27908,12 @@
       "value": "What this copy allowsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "docViewer.book.bar": [
+    {
+      "type": 0,
+      "value": "Reading and markingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.book.changedPages": [
     {
       "type": 0,
@@ -28078,6 +28084,42 @@
       "value": "This is your first version of the book.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "docViewer.book.follow.item": [
+    {
+      "type": 0,
+      "value": "Item "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.follow.itemTitled": [
+    {
+      "type": 0,
+      "value": "Item "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.book.follow.label": [
     {
       "type": 0,
@@ -28094,6 +28136,12 @@
     {
       "type": 0,
       "value": "not in your bookSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.follow.now": [
+    {
+      "type": 0,
+      "value": "NowSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.book.gone": [
@@ -28954,28 +29002,6 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "docViewer.book.title": [
-    {
-      "type": 0,
-      "value": "Board book · "
-    },
-    {
-      "type": 1,
-      "value": "meeting"
-    },
-    {
-      "type": 0,
-      "value": " · revision "
-    },
-    {
-      "type": 1,
-      "value": "revision"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "docViewer.book.version.current": [
     {
       "type": 0,
@@ -28987,7 +29013,7 @@
     },
     {
       "type": 0,
-      "value": " · currentSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": ", currentSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.book.version.earlier": [
@@ -29001,7 +29027,7 @@
     },
     {
       "type": 0,
-      "value": " · earlierSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": ", earlierSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.book.version.issuedCurrent": [
@@ -29080,6 +29106,12 @@
       "value": "Versions of your bookSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "docViewer.book.versionsRow": [
+    {
+      "type": 0,
+      "value": "VersionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.book.whatChanged": [
     {
       "type": 0,
@@ -29144,6 +29176,12 @@
     {
       "type": 0,
       "value": "Opening the minutes…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.addNoMouse": [
+    {
+      "type": 0,
+      "value": "Add without a mouseSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.addNoteHere": [
@@ -29701,31 +29739,31 @@
   "docViewer.notes.hint.draw": [
     {
       "type": 0,
-      "value": "Draw with a pen, mouse or finger. Drawing needs a pointer: from the keyboard, add a note instead.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Draw with a pen, finger or mouse.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.hint.drawPhone": [
     {
       "type": 0,
-      "value": "Draw with your finger or a pen.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Use a pen or your finger.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.hint.highlight": [
     {
       "type": 0,
-      "value": "Select words on the page to highlight them. Escape goes back to Read.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Select the words to highlight.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.hint.highlightPhone": [
     {
       "type": 0,
-      "value": "Select words to highlight them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Press and hold, then select words.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.hint.note": [
     {
       "type": 0,
-      "value": "Click where the note goes, or add it from the keyboard.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Click where the note goes.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.hint.notePhone": [
@@ -29762,6 +29800,36 @@
     {
       "type": 0,
       "value": "Your notes could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.markUp": [
+    {
+      "type": 0,
+      "value": "Mark upSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.markUp.draw": [
+    {
+      "type": 0,
+      "value": "Use a pen or your fingerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.markUp.highlight": [
+    {
+      "type": 0,
+      "value": "Press and hold, then select wordsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.markUp.note": [
+    {
+      "type": 0,
+      "value": "Tap where the note goesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.markUp.private": [
+    {
+      "type": 0,
+      "value": "Only you see your marks unless you share one.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.marker": [
@@ -29840,22 +29908,10 @@
       "value": "Drag the note where it goes, or use the arrow keys. Tap it to write.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "docViewer.notes.noAdmin": [
-    {
-      "type": 0,
-      "value": "Administrators never see them, and an officer who looks at your book sees it without your notes.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "docViewer.notes.noShared": [
     {
       "type": 0,
       "value": "No one has shared a note with you in this book.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "docViewer.notes.noneElsewhere": [
-    {
-      "type": 0,
-      "value": "Every one of your marks is in this version.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.noneYet": [
@@ -29918,12 +29974,6 @@
     {
       "type": 0,
       "value": "On an earlier versionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "docViewer.notes.onThisVersion": [
-    {
-      "type": 0,
-      "value": "On this versionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.openRevision": [
@@ -30387,7 +30437,7 @@
   "docViewer.notes.strokeUndone": [
     {
       "type": 0,
-      "value": "Last stroke undone.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Last line undone.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.tab.earlier": [
@@ -30438,12 +30488,6 @@
       "value": "NotesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "docViewer.notes.tool.addNote": [
-    {
-      "type": 0,
-      "value": "Add a noteSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "docViewer.notes.tool.draw": [
     {
       "type": 0,
@@ -30462,12 +30506,6 @@
       "value": "NoteSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "docViewer.notes.tool.read": [
-    {
-      "type": 0,
-      "value": "ReadSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "docViewer.notes.tools": [
     {
       "type": 0,
@@ -30477,7 +30515,7 @@
   "docViewer.notes.undoStroke": [
     {
       "type": 0,
-      "value": "Undo last strokeSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Undo last lineSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.unsaved": [

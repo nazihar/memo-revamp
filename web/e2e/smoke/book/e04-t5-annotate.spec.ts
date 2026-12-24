@@ -9,7 +9,7 @@ import { pageAs } from '../../roles'
  * publishes a Board Risk Committee agenda with two papers, "Liquidity plan" and "Capital plan"; once Demo Director's
  * copy is made, they:
  * - select words on the Liquidity plan's first page and highlight them from the bar;
- * - add a note from the keyboard (Note, Add a note to this page, the arrow keys, Enter, the words, Save);
+ * - add a note from the keyboard (Note, Add without a mouse, the arrow keys, Enter, the words, Save);
  * - draw a stroke with the mouse in Draw;
  * - highlight a search result on the Capital plan with "Highlight this".
  * After a reload every mark is there, listed in the Notes panel, and nothing of them is in the browser's storage. Then
@@ -102,9 +102,9 @@ async function meetingWithTwoPapers(api: MeetingApi, title: string) {
 
 /** The viewer's dialog at [revision]. */
 const viewerAt = (page: Page, revision: 1 | 2) =>
-  page.getByRole('dialog', {
-    name: revision === 1 ? /^Board book · .+ · revision 1$/ : /^Board book · .+ · revision 2$/,
-  })
+  page
+    .getByRole('dialog', { name: /^Board book · / })
+    .filter({ has: page.getByRole('button', { name: revision === 1 ? /^Revision 1, / : /^Revision 2, / }) })
 
 /** Drags the mouse over [target]'s box from [from] to [to] (fractions of its width and height). */
 async function drag(page: Page, target: Locator, from: [number, number], to: [number, number], steps = 12) {
@@ -137,18 +137,17 @@ test.describe('a member marks their board book at 1440 px (E04 T5)', () => {
     const total = String(copy.pages)
     const listed = () => api.get<Marks>(`/meetings/${id}/book/annotations?copy=${copy.copyId}`)
 
-    // The Liquidity plan's first page, from its link; the tools once the marks are read, private in Read.
+    // The Liquidity plan's first page, from its link; the tools once the marks are read, none in use.
     await app.visit(`/meetings/${id}?copy=mine&item=${liquidity.item}`)
     const viewer = viewerAt(page, 1)
     await expect(viewer.getByText(`${String(first)} / ${total}`, { exact: true })).toBeVisible({ timeout: 30_000 })
     const tools = viewer.getByRole('group', { name: 'Mark the page' })
-    await expect(tools.getByRole('button', { name: 'Read' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(viewer.getByText('Only you see your notes unless you share one.').first()).toBeVisible()
+    await expect(tools.getByRole('button', { pressed: true })).toHaveCount(0)
     const sheet = viewer.getByRole('group', { name: `Page ${String(first)} of ${total}` })
     const words = sheet.locator('.doc-viewer-text span', { hasText: 'Page 1' }).first()
     await expect(words).toBeVisible({ timeout: 30_000 })
 
-    // Words selected in Read: the bar offers Highlight.
+    // Words selected while reading: the bar offers Highlight.
     await drag(page, words, [0.02, 0.5], [0.98, 0.5])
     const bar = viewer.getByRole('toolbar', { name: 'Selected words' })
     await expect(bar).toBeVisible()
@@ -156,11 +155,11 @@ test.describe('a member marks their board book at 1440 px (E04 T5)', () => {
     await expect(page.getByText(`Highlight added on page ${String(first)}.`)).toBeVisible()
     await expect(sheet.locator('rect[data-mark]')).not.toHaveCount(0)
 
-    // A note from the keyboard: Note, Add a note to this page, the arrows, Enter, the words, Save.
+    // A note from the keyboard: Note, Add without a mouse, the arrows, Enter, the words, Save.
     await tools.getByRole('button', { name: 'Note', exact: true }).focus()
     await page.keyboard.press('Enter')
-    await expect(viewer.getByText('Click where the note goes, or add it from the keyboard.')).toBeVisible()
-    await viewer.getByRole('button', { name: 'Add a note to this page' }).focus()
+    await expect(viewer.getByText('Click where the note goes.')).toBeVisible()
+    await viewer.getByRole('button', { name: 'Add without a mouse' }).focus()
     await page.keyboard.press('Enter')
     const fresh = viewer.getByRole('button', { name: /^New note at the top right of page \d+\. Arrow keys move it\.$/ })
     await expect(fresh).toBeFocused()
@@ -185,12 +184,12 @@ test.describe('a member marks their board book at 1440 px (E04 T5)', () => {
 
     // A stroke with the mouse in Draw.
     await tools.getByRole('button', { name: 'Draw', exact: true }).click()
-    await expect(viewer.getByRole('button', { name: 'Undo last stroke' })).toBeDisabled()
+    await expect(viewer.getByRole('button', { name: 'Undo last line' })).toBeDisabled()
     await drag(page, sheet, [0.2, 0.16], [0.7, 0.22], 20)
     await expect(sheet.locator('g[data-mark] path')).toHaveCount(1)
-    await expect(viewer.getByRole('button', { name: 'Undo last stroke' })).toBeEnabled()
+    await expect(viewer.getByRole('button', { name: 'Undo last line' })).toBeEnabled()
     await viewer.getByRole('button', { name: 'Done', exact: true }).click()
-    await expect(tools.getByRole('button', { name: 'Read' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(tools.getByRole('button', { pressed: true })).toHaveCount(0)
 
     // Highlight this: the Capital plan's third page, found by Search (the last "page 3" in the book).
     await viewer.getByRole('region', { name: 'Pages' }).focus()
@@ -222,7 +221,8 @@ test.describe('a member marks their board book at 1440 px (E04 T5)', () => {
     const notes = viewer.getByRole('region', { name: 'Notes' })
     await expect(notes.getByRole('tab', { name: 'Mine (4)' })).toBeVisible()
     await expect(notes.getByRole('group', { name: 'Your notes' })).toContainText('Ask treasury about the stress case')
-    await expect(notes.getByRole('tab', { name: 'Earlier (0)' })).toBeVisible()
+    // Nothing on an earlier version: no tab for it.
+    await expect(notes.getByRole('tab', { name: /^Earlier/ })).toHaveCount(0)
     await assertNoA11yViolations(page)
     const stored = await page.evaluate(() =>
       [localStorage, sessionStorage]

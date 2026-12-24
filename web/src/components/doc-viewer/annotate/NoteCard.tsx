@@ -75,6 +75,17 @@ export function ColourChoice({
   )
 }
 
+/** "Only you can see this note.", with its lock. */
+function OnlyYou() {
+  const intl = useIntl()
+  return (
+    <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+      <Lock aria-hidden="true" className="mt-px size-3.5 shrink-0" />
+      <span>{intl.formatMessage(an.onlyYou)}</span>
+    </p>
+  )
+}
+
 /**
  * A mark's card (boards A2, A7): its title ("Your note · page 14"), the highlighted words, the note's text and "Only
  * you can see this note.", with Edit and Delete; while editing, the text (at most 4,000 characters) and the colour with
@@ -125,6 +136,8 @@ export function NoteCard({
   const [colour, setColour] = useState<Colour>(subject.colour)
   const [error, setError] = useState(false)
   const writes = subject.type !== 'INK'
+  // A new note on desktop is only its field and Save (feature updates, item 10): it takes the tool's colour.
+  const plain = state === 'new' && !phone
 
   // The card takes the focus as it opens, and its field as editing starts.
   useEffect(() => {
@@ -217,8 +230,14 @@ export function NoteCard({
       >
         {writes ? (
           <Field
-            label={intl.formatMessage(an.yourNote)}
-            hint={intl.formatMessage(an.atMost)}
+            label={
+              plain ? (
+                <span className="sr-only">{intl.formatMessage(an.yourNote)}</span>
+              ) : (
+                intl.formatMessage(an.yourNote)
+              )
+            }
+            hint={plain ? undefined : intl.formatMessage(an.atMost)}
             error={error ? intl.formatMessage(an.writeFirst) : undefined}
           >
             {(control) => (
@@ -237,16 +256,20 @@ export function NoteCard({
             )}
           </Field>
         ) : null}
-        <div className="flex flex-col gap-1">
-          <span className="text-sm font-medium">{intl.formatMessage(an.colour)}</span>
-          <ColourChoice
-            value={colour}
-            forType={subject.type}
-            onChange={setColour}
-            label={intl.formatMessage(an.colour)}
-            phone={phone}
-          />
-        </div>
+        {state === 'new' ? (
+          <OnlyYou />
+        ) : (
+          <div className="flex flex-col gap-1">
+            <span className="text-sm font-medium">{intl.formatMessage(an.colour)}</span>
+            <ColourChoice
+              value={colour}
+              forType={subject.type}
+              onChange={setColour}
+              label={intl.formatMessage(an.colour)}
+              phone={phone}
+            />
+          </div>
+        )}
         <div className={cn('flex gap-2', phone ? 'flex-col' : 'justify-end')}>
           {phone ? null : (
             <Button type="button" variant="outline" size={size} onClick={onCancel}>
@@ -285,10 +308,7 @@ export function NoteCard({
             </p>
           ) : null
         ) : (
-          <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-            <Lock aria-hidden="true" className="mt-px size-3.5 shrink-0" />
-            <span>{intl.formatMessage(an.onlyYou)}</span>
-          </p>
+          <OnlyYou />
         )}
         {readOnly ? null : (
           <div className="flex flex-wrap gap-1.5">
@@ -316,7 +336,7 @@ export function NoteCard({
     <section
       ref={box}
       role="dialog"
-      aria-labelledby={titleId}
+      {...(plain ? { 'aria-label': title } : { 'aria-labelledby': titleId })}
       tabIndex={-1}
       className={cn(
         'pointer-events-auto flex flex-col gap-2.5 bg-card text-card-foreground outline-none',
@@ -326,7 +346,7 @@ export function NoteCard({
       )}
     >
       {phone ? <span aria-hidden="true" className="h-1 w-10 self-center rounded-full bg-chip" /> : null}
-      {head}
+      {plain ? null : head}
       {quote}
       {body}
     </section>
@@ -349,7 +369,18 @@ export function AuthorBadge({ name }: { name: string }) {
  * The card of a note someone shared with the reader (board A2), read only: "Mahmud Karim · page 14", the highlighted
  * words, the note, and "Shared with you. Only Mahmud Karim can change it."
  */
-export function SharedCard({ mark, phone, onClose }: { mark: SharedMark; phone: boolean; onClose: () => void }) {
+export function SharedCard({
+  mark,
+  phone,
+  line,
+  onClose,
+}: {
+  mark: SharedMark
+  phone: boolean
+  /** Whose it is and who may change it, where it is not a board book's shared note. */
+  line?: string | undefined
+  onClose: () => void
+}) {
   const intl = useIntl()
   const titleId = useId()
   const box = useRef<HTMLElement>(null)
@@ -396,7 +427,9 @@ export function SharedCard({ mark, phone, onClose }: { mark: SharedMark; phone: 
           {mark.text}
         </p>
       ) : null}
-      <p className="text-xs text-muted-foreground">{intl.formatMessage(anv.sharedOnly, { name: mark.author.name })}</p>
+      <p className="text-xs text-muted-foreground">
+        {line ?? intl.formatMessage(anv.sharedOnly, { name: mark.author.name })}
+      </p>
     </section>
   )
 }

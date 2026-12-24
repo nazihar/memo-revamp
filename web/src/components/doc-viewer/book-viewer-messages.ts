@@ -10,6 +10,8 @@ export const bv = defineMessages({
   whatChanged: { id: 'docViewer.book.whatChanged', defaultMessage: 'What changed' },
   about: { id: 'docViewer.book.about', defaultMessage: 'About this copy' },
   more: { id: 'docViewer.book.more', defaultMessage: 'More' },
+  bar: { id: 'docViewer.book.bar', defaultMessage: 'Reading and marking' },
+  versionsRow: { id: 'docViewer.book.versionsRow', defaultMessage: 'Versions' },
   changedPages: {
     id: 'docViewer.book.changedPages',
     defaultMessage: 'Changed pages carry “New in this version” or “Changed in this version” at the top.',
@@ -67,7 +69,6 @@ export const bv = defineMessages({
 })
 
 export const bvv = defineMessages<{
-  title: { meeting: string; revision: number }
   versionCurrent: { revision: number }
   versionEarlier: { revision: number }
   versionName: { revision: number }
@@ -87,9 +88,8 @@ export const bvv = defineMessages<{
   earlierAlone: { revision: number }
   noPapers: { number: string }
 }>({
-  title: { id: 'docViewer.book.title', defaultMessage: 'Board book · {meeting} · revision {revision}' },
-  versionCurrent: { id: 'docViewer.book.version.current', defaultMessage: 'Revision {revision} · current' },
-  versionEarlier: { id: 'docViewer.book.version.earlier', defaultMessage: 'Revision {revision} · earlier' },
+  versionCurrent: { id: 'docViewer.book.version.current', defaultMessage: 'Revision {revision}, current' },
+  versionEarlier: { id: 'docViewer.book.version.earlier', defaultMessage: 'Revision {revision}, earlier' },
   versionName: { id: 'docViewer.book.version.name', defaultMessage: 'Revision {revision}' },
   issuedCurrent: { id: 'docViewer.book.version.issuedCurrent', defaultMessage: 'Issued {date} · your current version' },
   issuedEarlier: { id: 'docViewer.book.version.issuedEarlier', defaultMessage: 'Issued {date} · earlier' },

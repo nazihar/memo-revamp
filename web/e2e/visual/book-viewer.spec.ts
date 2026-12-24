@@ -6,12 +6,12 @@ import { phase5, setUpPhase5, variants } from './phase5'
  * Visual regression (nightly) of a member's board book (Phase 5 E03, E04, E07 L4; E10 T4, C14): the card "Your board
  * book" on a member's meeting page (Demo Head of Finance; the chair has the officers' panel instead), and Demo
  * Director's copy in the viewer while the meeting is in progress (the book follows
- * it: "Now: item n"), with his note on page 2 open; light/dark × LTR/RTL and on a phone. The answers are the capture's
+ * it: "Now Item n"), with his note on page 2 open; light/dark × LTR/RTL and on a phone. The answers are the capture's
  * (`phase5.ts`); the pages are a generated PDF of the copy's page count, read in ranges. ARIA snapshots of the viewer,
  * the note card and the follow announcement stand in for a screen reader's reading of them (E10 Q3).
  */
-const EN = { card: 'Your board book', open: 'Open the book', now: 'The meeting now', pages: 'Pages' }
-const AR = { card: 'كتابك للمجلس', open: 'فتح الكتاب', now: 'الاجتماع الآن', pages: 'الصفحات' }
+const EN = { card: 'Your board book', open: 'Open the book', now: /^Now/, pages: 'Pages' }
+const AR = { card: 'كتابك للمجلس', open: 'فتح الكتاب', now: /^الآن/, pages: 'الصفحات' }
 
 async function viewerOf(page: Page) {
   // Opening a copy, drawing its pages and waiting for the view to rest outlasts 30 s when the suite runs in parallel.
@@ -67,10 +67,10 @@ for (const variant of variants) {
     await setUpPhase5(page, 'director', variant.theme, variant.locale)
     await app.visit(`/meetings/${phase5.meetingId}?copy=mine`)
     const viewer = await viewerOf(page)
-    await expect(viewer.getByRole('group', { name: words.now })).toBeVisible()
+    await expect(viewer.getByRole('button', { name: words.now })).toBeVisible()
     await viewerShot(page, viewer, `viewer-${variant.name}.png`, words.pages)
     if (variant.name === 'light-ltr') {
-      await expect(viewer.getByRole('group', { name: words.now })).toMatchAriaSnapshot({ name: 'follow.aria.yml' })
+      await expect(viewer.getByRole('button', { name: words.now })).toMatchAriaSnapshot({ name: 'follow.aria.yml' })
       // The viewer's controls (the template leaves out the pages, which PDF.js fills as they come into view).
       await expect(viewer).toMatchAriaSnapshot({ name: 'viewer.aria.yml' })
     }
@@ -103,6 +103,19 @@ test.describe('the committee type', () => {
       await expect(section).toHaveScreenshot(`type-${variant.name}.png`)
     })
   }
+})
+
+test.describe('tablet held upright', () => {
+  test.use({ viewport: { width: 820, height: 1180 } })
+
+  test('the viewer following the meeting, the bookmarks open — light-ltr', async ({ app, page }) => {
+    await setUpPhase5(page, 'director', 'light', 'en')
+    await app.visit(`/meetings/${phase5.meetingId}?copy=mine`)
+    const viewer = await viewerOf(page)
+    await viewer.getByRole('button', { name: 'Bookmarks', exact: true }).click()
+    await expect(viewer.getByRole('navigation', { name: 'Bookmarks' })).toBeVisible()
+    await viewerShot(page, viewer, 'viewer-tablet-light-ltr.png', EN.pages)
+  })
 })
 
 test.describe('phone', () => {

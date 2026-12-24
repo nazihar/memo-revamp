@@ -55,7 +55,10 @@ async function copyReady(api: MeetingApi, id: string): Promise<NonNullable<Mine[
 }
 
 /** The viewer's dialog on revision 1. */
-const viewerOf = (page: Page) => page.getByRole('dialog', { name: /^Board book · .+ · revision 1$/ })
+const viewerOf = (page: Page) =>
+  page
+    .getByRole('dialog', { name: /^Board book · / })
+    .filter({ has: page.getByRole('button', { name: /^Revision 1, / }) })
 
 /** Replaces `window.print` with a stub that notes what the printer would get, then says the dialog closed. */
 async function stubPrint(page: Page) {

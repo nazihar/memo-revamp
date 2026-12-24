@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
+  AnnotationListResponse,
   CopyDetailResponse,
   MeetingResponse,
   MemberAgendaResponse,
@@ -217,6 +218,9 @@ function handlers(answers: (MyBookResponse | number)[], calls = { mine: 0 }) {
           )
         : HttpResponse.json<MyBookResponse>(answer)
     }),
+    http.get(`${API}/meetings/m1/book/annotations`, () =>
+      HttpResponse.json<AnnotationListResponse>({ mine: [], shared: [], elsewhere: [] }),
+    ),
     http.get(`${API}/meetings/m1/book/copies/c1`, () => HttpResponse.json<CopyDetailResponse>(copy1)),
     http.get(`${API}/meetings/m1/book/copies/:copyId`, () =>
       HttpResponse.json({ status: 404, title: 'Not Found' }, { status: 404 }),
@@ -225,8 +229,13 @@ function handlers(answers: (MyBookResponse | number)[], calls = { mine: 0 }) {
 }
 
 const card = () => screen.findByRole('region', { name: 'Your board book' }, { timeout: 10_000 })
-const viewerOf = (revision: number) =>
-  screen.findByRole('dialog', { name: `Board book · MCC 12/2026 · revision ${String(revision)}` }, { timeout: 10_000 })
+/** The viewer once it shows the copy of [revision]: its versions menu names it (on a phone the versions are in More). */
+const viewerOf = async (revision?: number) => {
+  const viewer = await screen.findByRole('dialog', { name: 'Board book · MCC 12/2026' }, { timeout: 10_000 })
+  if (revision)
+    await within(viewer).findByRole('button', { name: (name) => name.startsWith(`Revision ${String(revision)},`) })
+  return viewer
+}
 /** Asks `mine` again now, as the viewer's 60 s ask does. */
 async function askAgain(router: ReturnType<typeof renderRoute>['router']) {
   await act(async () => {
@@ -333,7 +342,7 @@ describe('the "Your board book" card (board B1)', () => {
     expect(within(viewer).getByRole('region', { name: 'Pages' })).toHaveFocus()
 
     // The versions menu: revision 1, an earlier version, read only.
-    await user.click(within(viewer).getByRole('button', { name: /Revision 2 · current/ }))
+    await user.click(within(viewer).getByRole('button', { name: /Revision 2, current/ }))
     await user.click(await screen.findByRole('menuitemradio', { name: /Revision 1/ }))
     viewer = await viewerOf(1)
     expect(router.state.location.search).toMatchObject({ copy: 'c1' })
@@ -509,20 +518,70 @@ describe('the book viewer on the reader’s copy (boards B2 and B5)', () => {
     expect(await screen.findByRole('alertdialog', { name: 'You were signed out' })).toBeInTheDocument()
   }, 20_000)
 
-  it('puts the panels and the versions in ⋯ on a phone, with the title and "n / m" under the bar', async () => {
+  it('on a phone: the bar at the bottom, its sheets, and the versions under More', async () => {
     media.phone = true
     const user = userEvent.setup()
     server.use(...handlers([ready]))
-    renderRoute('/meetings/m1?copy=mine')
-    const viewer = await viewerOf(2)
+    const { container } = renderRoute('/meetings/m1?copy=mine')
+    const viewer = await viewerOf()
     expect(await within(viewer).findByText('1 / 50')).toBeInTheDocument()
     expect(within(viewer).queryByRole('navigation', { name: 'Bookmarks' })).toBeNull()
-    await user.click(within(viewer).getByRole('button', { name: 'More' }))
-    expect(await screen.findByRole('button', { name: 'Open revision 1 (earlier)' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'What changed' }))
+    const bar = within(viewer).getByRole('toolbar', { name: 'Reading and marking' })
+    await within(bar).findByRole('button', { name: 'Mark up' }, { timeout: 10_000 })
+    expect(
+      within(bar)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['Bookmarks', 'Search', 'Mark up', 'Notes', 'More'])
+    await expectNoA11yViolations(container.ownerDocument.body)
+
+    // More: what changed, whose items move the pages and close the sheet.
+    await user.click(within(bar).getByRole('button', { name: 'More' }))
+    const more = await within(viewer).findByRole('region', { name: 'More' })
+    await expectNoA11yViolations(container.ownerDocument.body)
+    await user.click(within(more).getByRole('button', { name: 'What changed' }))
     const sheet = await within(viewer).findByRole('region', { name: 'What changed in revision 2' })
     await user.click(within(sheet).getByRole('button', { name: /Item 5 · Credit line renewal/ }))
     expect(await within(viewer).findByText('12 / 50')).toBeInTheDocument()
     expect(within(viewer).queryByRole('region', { name: 'What changed in revision 2' })).toBeNull()
-  }, 20_000)
+
+    // Mark up: a tool chosen puts its instruction and Done in the place of the bar; Done brings the bar back.
+    await user.click(within(bar).getByRole('button', { name: 'Mark up' }))
+    const markUp = await within(viewer).findByRole('region', { name: 'Mark up' })
+    expect(markUp).toHaveTextContent('Only you see your marks unless you share one.')
+    await user.click(within(markUp).getByRole('button', { name: /^Highlight/ }))
+    expect(await within(viewer).findByText('Press and hold, then select words.')).toBeInTheDocument()
+    expect(within(viewer).queryByRole('toolbar', { name: 'Reading and marking' })).toBeNull()
+    await expectNoA11yViolations(container.ownerDocument.body)
+    await user.click(within(viewer).getByRole('button', { name: 'Done' }))
+    const again = await within(viewer).findByRole('toolbar', { name: 'Reading and marking' })
+
+    // The versions, from More: the earlier one opens with its notice, and offers no marking.
+    await user.click(within(again).getByRole('button', { name: 'More' }))
+    await user.click(await within(viewer).findByRole('button', { name: /^Versions/ }))
+    await user.click(await within(viewer).findByRole('button', { name: /^Revision 1/ }))
+    expect(
+      await within(viewer).findByText('This is revision 1. Your current version is revision 2.'),
+    ).toBeInTheDocument()
+    expect(within(viewer).queryByRole('button', { name: 'Mark up' })).toBeNull()
+  }, 30_000)
+
+  it('on a tablet held upright: the same buttons as icons, and a panel closes once something is chosen', async () => {
+    media.tablet = true
+    const user = userEvent.setup()
+    server.use(...handlers([ready]))
+    const { container } = renderRoute('/meetings/m1?copy=mine')
+    const viewer = await viewerOf()
+    expect(await within(viewer).findByText('1 / 50')).toBeInTheDocument()
+    // Nothing covers the pages at first; every button keeps its name without its words.
+    expect(within(viewer).queryByRole('navigation', { name: 'Bookmarks' })).toBeNull()
+    const button = within(viewer).getByRole('button', { name: 'Bookmarks' })
+    expect(button).toHaveTextContent('')
+    await user.click(button)
+    const bookmarks = await within(viewer).findByRole('navigation', { name: 'Bookmarks' })
+    await expectNoA11yViolations(container.ownerDocument.body)
+    await user.click(await within(bookmarks).findByRole('button', { name: /Credit line renewal/ }))
+    expect(await within(viewer).findByText('12 / 50')).toBeInTheDocument()
+    expect(within(viewer).queryByRole('navigation', { name: 'Bookmarks' })).toBeNull()
+  }, 30_000)
 })

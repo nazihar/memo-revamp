@@ -142,6 +142,11 @@ open class MeetingSection(
      */
     val REMOVED_AT: TableField<MeetingSectionRecord, OffsetDateTime?> = createField(DSL.name("removed_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6), this, "")
 
+    /**
+     * The column <code>memo.meeting_section.purpose</code>.
+     */
+    val PURPOSE: TableField<MeetingSectionRecord, String?> = createField(DSL.name("purpose"), SQLDataType.CLOB, this, "")
+
     private constructor(alias: Name, aliased: Table<MeetingSectionRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<MeetingSectionRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<MeetingSectionRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -235,6 +240,7 @@ open class MeetingSection(
     override fun getChecks(): List<Check<MeetingSectionRecord>> = listOf(
         Internal.createCheck(this, DSL.name("meeting_section_kind_check"), "((kind = ANY (ARRAY['STANDARD'::text, 'CONSENT'::text])))", true),
         Internal.createCheck(this, DSL.name("meeting_section_position_check"), "((\"position\" >= 0))", true),
+        Internal.createCheck(this, DSL.name("meeting_section_purpose_check"), "((purpose = ANY (ARRAY['DECISION'::text, 'DISCUSSION'::text, 'INFORMATION'::text])))", true),
         Internal.createCheck(this, DSL.name("meeting_section_title_check"), "(((length(title) >= 1) AND (length(title) <= 200)))", true)
     )
     override fun `as`(alias: String): MeetingSection = MeetingSection(DSL.name(alias), this)

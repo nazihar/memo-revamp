@@ -383,6 +383,7 @@ export type AgendaDraftResponse = {
     chairAgreement?: ChairAgreementResponse | null;
     chairAgreementRequired: boolean;
     chairComments: Array<ChairCommentResponse>;
+    chairRequest?: ChairRequestResponse | null;
     changes: 'ANY' | 'TABLED_ONLY' | 'NONE';
     copied?: CopyReportResponse | null;
     currentRevision: number;
@@ -509,6 +510,7 @@ export type AgendaSectionResponse = {
     kind: 'STANDARD' | 'CONSENT';
     membersOnly: boolean;
     minutes: number;
+    purpose: 'DECISION' | 'DISCUSSION' | 'INFORMATION';
     receivesSubmissions: boolean;
     title: string;
 };
@@ -524,6 +526,7 @@ export type AgendaTemplateSection = {
     items?: Array<AgendaTemplateItem>;
     kind?: 'STANDARD' | 'CONSENT';
     membersOnly?: boolean;
+    purpose?: 'DECISION' | 'DISCUSSION' | 'INFORMATION';
     receivesSubmissions?: boolean;
     title: string;
 };
@@ -1536,6 +1539,12 @@ export type ChairCommentResponse = {
     by?: PersonResponse | null;
     id: string;
     text: string;
+};
+
+export type ChairRequestResponse = {
+    at: string;
+    by?: PersonResponse | null;
+    of: PersonResponse;
 };
 
 export type ChangePasswordRequest = {
@@ -6419,6 +6428,7 @@ export type SectionRequest = {
     kind?: 'STANDARD' | 'CONSENT';
     membersOnly?: boolean;
     position?: number | null;
+    purpose?: 'DECISION' | 'DISCUSSION' | 'INFORMATION';
     receivesSubmissions?: boolean;
     title?: string | null;
 };
@@ -12950,6 +12960,27 @@ export type CommentOnAgendaResponses = {
 };
 
 export type CommentOnAgendaResponse = CommentOnAgendaResponses[keyof CommentOnAgendaResponses];
+
+export type AskChairToAgreeData = {
+    body?: never;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/chair-request';
+};
+
+export type AskChairToAgreeResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type AskChairToAgreeResponse = AskChairToAgreeResponses[keyof AskChairToAgreeResponses];
 
 export type GetAgendaDraftData = {
     body?: never;

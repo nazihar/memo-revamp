@@ -63,6 +63,10 @@ open class MeetingSectionRecord private constructor() : UpdatableRecordImpl<Meet
         set(value): Unit = set(10, value)
         get(): OffsetDateTime? = get(10) as OffsetDateTime?
 
+    open var purpose: String?
+        set(value): Unit = set(11, value)
+        get(): String? = get(11) as String?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -72,7 +76,7 @@ open class MeetingSectionRecord private constructor() : UpdatableRecordImpl<Meet
     /**
      * Create a detached, initialised MeetingSectionRecord
      */
-    constructor(id: UUID, tenantId: UUID, meetingId: UUID, position: Int, title: String, kind: String, membersOnly: Boolean? = null, receivesSubmissions: Boolean? = null, createdAt: OffsetDateTime, removedBy: UUID? = null, removedAt: OffsetDateTime? = null): this() {
+    constructor(id: UUID, tenantId: UUID, meetingId: UUID, position: Int, title: String, kind: String, membersOnly: Boolean? = null, receivesSubmissions: Boolean? = null, createdAt: OffsetDateTime, removedBy: UUID? = null, removedAt: OffsetDateTime? = null, purpose: String? = null): this() {
         this.id = id
         this.tenantId = tenantId
         this.meetingId = meetingId
@@ -84,6 +88,7 @@ open class MeetingSectionRecord private constructor() : UpdatableRecordImpl<Meet
         this.createdAt = createdAt
         this.removedBy = removedBy
         this.removedAt = removedAt
+        this.purpose = purpose
         resetTouchedOnNotNull()
     }
 }

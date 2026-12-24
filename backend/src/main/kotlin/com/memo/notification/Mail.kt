@@ -34,8 +34,8 @@ import java.util.UUID
  * - FORUM_TERM_ENDING: name, organisation, committee, member, link
  * - FORUM_SUBMISSION_RECEIVED, FORUM_SUBMISSION_TRIAGED, FORUM_SUBMISSION_WAITING: name, organisation, committee, status, link
  * - MEETING_CANCELLED: name, organisation, committee, date, link
- * - MEETING_LATE_PAPER, MEETING_AGENDA_PUBLISHED, MEETING_AGENDA_CHANGED, MEETING_ITEM_WITHDRAWN,
- *   MEETING_DISCUSSION_REQUESTED: name, organisation, committee, date, link (never an item's title)
+ * - MEETING_LATE_PAPER, MEETING_AGREEMENT_ASKED, MEETING_AGENDA_PUBLISHED, MEETING_AGENDA_CHANGED,
+ *   MEETING_ITEM_WITHDRAWN, MEETING_DISCUSSION_REQUESTED: name, organisation, committee, date, link (never an item's title)
  * - MEETING_AGENDA_DUE, MEETING_NOT_HELD: name, organisation, committee, date, link
  * - MEETING_DECLARATION_RECORDED, MEETING_DECLARATION_MADE, MEETING_RULING_NEEDED, MEETING_DECLARATION_RULED,
  *   MEETING_DECLARATIONS_DUE: name, organisation, committee, date, link (never an item's title or a declaration's nature)
@@ -106,6 +106,7 @@ enum class MailTemplate {
     FORUM_SUBMISSION_WAITING,
     MEETING_CANCELLED,
     MEETING_LATE_PAPER,
+    MEETING_AGREEMENT_ASKED,
     MEETING_AGENDA_PUBLISHED,
     MEETING_AGENDA_CHANGED,
     MEETING_ITEM_WITHDRAWN,

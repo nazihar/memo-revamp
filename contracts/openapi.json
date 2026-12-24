@@ -1236,6 +1236,13 @@
             },
             "type" : "array"
           },
+          "chairRequest" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ChairRequestResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "changes" : {
             "enum" : [ "ANY", "TABLED_ONLY", "NONE" ],
             "type" : "string"
@@ -1702,6 +1709,10 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "purpose" : {
+            "enum" : [ "DECISION", "DISCUSSION", "INFORMATION" ],
+            "type" : "string"
+          },
           "receivesSubmissions" : {
             "type" : "boolean"
           },
@@ -1709,7 +1720,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "id", "items", "kind", "membersOnly", "minutes", "receivesSubmissions", "title" ],
+        "required" : [ "id", "items", "kind", "membersOnly", "minutes", "purpose", "receivesSubmissions", "title" ],
         "type" : "object"
       },
       "AgendaTemplateItem" : {
@@ -1747,6 +1758,10 @@
           },
           "membersOnly" : {
             "type" : "boolean"
+          },
+          "purpose" : {
+            "enum" : [ "DECISION", "DISCUSSION", "INFORMATION" ],
+            "type" : [ "string", "null" ]
           },
           "receivesSubmissions" : {
             "type" : "boolean"
@@ -3968,6 +3983,26 @@
           }
         },
         "required" : [ "at", "id", "text" ],
+        "type" : "object"
+      },
+      "ChairRequestResponse" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "by" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PersonResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "of" : {
+            "$ref" : "#/components/schemas/PersonResponse"
+          }
+        },
+        "required" : [ "at", "of" ],
         "type" : "object"
       },
       "ChangePasswordRequest" : {
@@ -18446,6 +18481,10 @@
             "format" : "int32",
             "type" : [ "integer", "null" ]
           },
+          "purpose" : {
+            "enum" : [ "DECISION", "DISCUSSION", "INFORMATION" ],
+            "type" : [ "string", "null" ]
+          },
           "receivesSubmissions" : {
             "type" : "boolean"
           },
@@ -31634,6 +31673,41 @@
           }
         },
         "summary" : "The chair comments on the draft agenda to the secretaries",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/agenda/chair-request" : {
+      "post" : {
+        "operationId" : "askChairToAgree",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgendaDraftResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask the chair to agree the agenda's first publication: they are told",
         "tags" : [ "meeting" ]
       }
     },

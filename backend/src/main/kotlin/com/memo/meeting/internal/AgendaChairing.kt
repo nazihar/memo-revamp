@@ -8,6 +8,7 @@ import com.memo.common.web.FieldProblem
 import com.memo.common.web.refuseIf
 import com.memo.forum.ForumDirectory
 import com.memo.jooq.tables.references.MEETING_CHAIR_COMMENT
+import com.memo.notification.NotificationKind
 import org.springframework.stereotype.Repository
 import org.springframework.stereotype.Service
 import java.time.Instant
@@ -77,6 +78,7 @@ class AgendaChair(
     private val directory: ForumDirectory,
     private val ids: IdGenerator,
     private val declarations: DeclarationAccess,
+    private val lateness: AgendaLateness,
 ) {
     /** The chair agrees the agenda's first publication, or a secretary records that they did ([onBehalf]). */
     fun agree(
@@ -105,6 +107,35 @@ class AgendaChair(
                 ),
         )
         guard.done(edit.meeting.id)
+    }
+
+    /**
+     * A secretary asks the chair in office (the vice-chair when there is none) to agree the agenda's first publication
+     * (feature updates, item 30): who was asked and when is kept, and they are told. Asking again, after changes or the
+     * chair's comments, tells them again.
+     */
+    fun ask(
+        meetingId: UUID,
+        version: Long,
+    ) {
+        val edit = guard.edit(meetingId, version)
+        val meeting = edit.meeting
+        refuseIf(edit.agenda.currentRevision > 0, "WRONG_STATE") { "The agenda is published: the chair agrees its first publication." }
+        refuseIf(edit.agenda.chairAgreement != null, "ALREADY_AGREED") { "The chair has already agreed this agenda." }
+        refuseIf(!lateness.policy(meeting).agenda.chairAgreement, "NOT_REQUIRED") { "This committee's agendas need no agreement." }
+        val chair = notifier.chairOf(meeting.forumId)
+        refuseIf(chair == null, "NO_CHAIR") { "The committee has no chair or vice-chair in office to agree the agenda." }
+        val request = ChairRequest(checkNotNull(chair), actorOrNull(), agendas.now().toInstant())
+        agendas.askChair(meeting.id, request)
+        writes.record(
+            "meeting.agenda.chair_asked",
+            meeting.id,
+            after = mapOf("chair" to chair.toString(), "version" to version),
+        )
+        if (chair != actorOrNull()) {
+            directory.forum(meeting.forumId)?.let { notifier.agenda(chair, NotificationKind.MEETING_AGREEMENT_ASKED, meeting, it) }
+        }
+        guard.done(meeting.id)
     }
 
     /** The chair comments on the draft: the secretaries are told; nothing changes on the agenda. */

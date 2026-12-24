@@ -68,6 +68,10 @@ open class MeetingAgendaRecord private constructor() : UpdatableRecordImpl<Meeti
         set(value): Unit = set(11, value)
         get(): Long? = get(11) as Long?
 
+    open var chairRequest: JSONB?
+        set(value): Unit = set(12, value)
+        get(): JSONB? = get(12) as JSONB?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -77,7 +81,7 @@ open class MeetingAgendaRecord private constructor() : UpdatableRecordImpl<Meeti
     /**
      * Create a detached, initialised MeetingAgendaRecord
      */
-    constructor(meetingId: UUID, tenantId: UUID, state: String? = null, startedFrom: String, sourceMeetingId: UUID? = null, chairAgreement: JSONB? = null, currentRevision: Int? = null, dirty: Boolean? = null, createdBy: UUID? = null, createdAt: OffsetDateTime, updatedAt: OffsetDateTime, version: Long? = null): this() {
+    constructor(meetingId: UUID, tenantId: UUID, state: String? = null, startedFrom: String, sourceMeetingId: UUID? = null, chairAgreement: JSONB? = null, currentRevision: Int? = null, dirty: Boolean? = null, createdBy: UUID? = null, createdAt: OffsetDateTime, updatedAt: OffsetDateTime, version: Long? = null, chairRequest: JSONB? = null): this() {
         this.meetingId = meetingId
         this.tenantId = tenantId
         this.state = state
@@ -90,6 +94,7 @@ open class MeetingAgendaRecord private constructor() : UpdatableRecordImpl<Meeti
         this.createdAt = createdAt
         this.updatedAt = updatedAt
         this.version = version
+        this.chairRequest = chairRequest
         resetTouchedOnNotNull()
     }
 }

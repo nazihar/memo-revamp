@@ -1,6 +1,8 @@
 package com.memo.minutes.internal
 
 import com.memo.common.authz.ForbiddenException
+import com.memo.common.authz.Permission
+import com.memo.common.authz.RequiresPermission
 import com.memo.common.authz.SignedIn
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
@@ -392,7 +394,7 @@ class MinutesReadingController(
     ): ResponseEntity<List<MinutesApprovalResponse>> = noStore(read { confirmation.approvalsOf(meetingId) })
 
     @PostMapping("/api/v1/meetings/{meetingId}/minutes/approvals/{approvalId}/check")
-    @SignedIn
+    @RequiresPermission(Permission.AUDIT_READ)
     @Operation(operationId = "checkMinutesApproval", summary = "Recompute an approval's hashes and its place in the committee's chain")
     fun check(
         @PathVariable meetingId: UUID,

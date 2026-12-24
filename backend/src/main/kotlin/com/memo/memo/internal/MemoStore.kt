@@ -15,7 +15,10 @@ import java.time.OffsetDateTime
 import java.util.UUID
 import com.memo.jooq.tables.references.MEMO_ as MEMO
 
-/** Where a memo is (design E01 §3). Approved, rejected, withdrawn and discarded memos never change again. */
+/**
+ * Where a memo is (design E01 §3). Rejected, withdrawn and cancelled memos never change again; an approved one can only be
+ * closed; its initiator may bring a discarded draft back (owner's update 29).
+ */
 enum class MemoStatus {
     DRAFT,
     IN_REVIEW,

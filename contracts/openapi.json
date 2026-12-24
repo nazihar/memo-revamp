@@ -4702,6 +4702,18 @@
         },
         "type" : "object"
       },
+      "CopyMemoRequest" : {
+        "properties" : {
+          "copyDocument" : {
+            "type" : "boolean"
+          },
+          "typeId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "CopyRecipient" : {
         "properties" : {
           "id" : {
@@ -7005,6 +7017,28 @@
         "required" : [ "bytes", "files" ],
         "type" : "object"
       },
+      "FindMemosRequest" : {
+        "properties" : {
+          "exclude" : {
+            "description" : "Other memos not to offer, for example those an action has already; at most 100",
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "linkFrom" : {
+            "description" : "The memo the link starts from: it and the memos it links to already are left out",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "q" : {
+            "description" : "Part of the number or the subject, or the author's name; blank for the memos opened last",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "FixityTotals" : {
         "properties" : {
           "importedOriginals" : {
@@ -7593,6 +7627,35 @@
         "required" : [ "kind" ],
         "type" : "object"
       },
+      "FoundMemoView" : {
+        "properties" : {
+          "authorName" : {
+            "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "memoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "number" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "typeName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "memoId", "status", "subject", "typeName" ],
+        "type" : "object"
+      },
       "Grant" : {
         "properties" : {
           "builtIn" : {
@@ -7728,6 +7791,23 @@
         "required" : [ "actor", "details", "kind", "occurredAt", "seq", "to" ],
         "type" : "object"
       },
+      "HistoryReminder" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "by" : {
+            "$ref" : "#/components/schemas/Named"
+          },
+          "recipients" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "at", "by", "recipients" ],
+        "type" : "object"
+      },
       "HistoryRound" : {
         "properties" : {
           "actions" : {
@@ -7739,12 +7819,18 @@
           "current" : {
             "type" : "boolean"
           },
+          "reminders" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HistoryReminder"
+            },
+            "type" : "array"
+          },
           "round" : {
             "format" : "int32",
             "type" : "integer"
           }
         },
-        "required" : [ "actions", "current", "round" ],
+        "required" : [ "actions", "current", "reminders", "round" ],
         "type" : "object"
       },
       "ImpactDeadline" : {
@@ -9600,11 +9686,14 @@
             "enum" : [ "REFERS_TO", "SUPERSEDES", "FOLLOWS_UP" ],
             "type" : "string"
           },
+          "targetId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
           "targetReference" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "targetReference" ],
         "type" : "object"
       },
       "ListMember" : {
@@ -10961,6 +11050,31 @@
         "required" : [ "at", "automatic" ],
         "type" : "object"
       },
+      "MemoCopyView" : {
+        "properties" : {
+          "approversLeftOut" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "detailsLeftOut" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "documentCopied" : {
+            "type" : "boolean"
+          },
+          "memoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "approversLeftOut", "detailsLeftOut", "documentCopied", "memoId" ],
+        "type" : "object"
+      },
       "MemoCountsView" : {
         "properties" : {
           "attachments" : {
@@ -11134,7 +11248,7 @@
             "type" : [ "array", "null" ]
           },
           "view" : {
-            "enum" : [ "DRAFTS", "RETURNED", "ONGOING", "ENDED" ],
+            "enum" : [ "DRAFTS", "DISCARDED", "RETURNED", "ONGOING", "ENDED" ],
             "type" : "string"
           },
           "watching" : {
@@ -11166,6 +11280,19 @@
           }
         },
         "required" : [ "kind", "owner", "recordType", "reference" ],
+        "type" : "object"
+      },
+      "MemoReminderView" : {
+        "properties" : {
+          "lastSentAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "sentToday" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "sentToday" ],
         "type" : "object"
       },
       "MemoRequest" : {
@@ -11362,6 +11489,10 @@
           "routePolicy" : {
             "type" : "string"
           },
+          "stepDueDays" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "stepUpOnApprove" : {
             "type" : "boolean"
           }
@@ -11505,6 +11636,10 @@
             "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "RETIRED" ],
             "type" : "string"
           },
+          "stepDueDays" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "stepUpOnApprove" : {
             "type" : "boolean"
           },
@@ -11527,10 +11662,20 @@
         "properties" : {
           "allowedActions" : {
             "items" : {
-              "enum" : [ "EDIT", "UPLOAD_DOCUMENT", "EDIT_ROUTE", "SUBMIT", "DISCARD", "RESUBMIT", "WITHDRAW", "APPROVE", "RETURN", "REJECT", "EDIT_DOCUMENT", "VIEW_DOCUMENT", "FILL_FROM_TEMPLATE", "EDIT_COPIES", "ADD_COPIES", "CORRECT_LEGACY", "RECLASSIFY", "RECOMMEND", "SEND_BACK", "FORWARD", "DELEGATE", "ASK", "REFER", "ANSWER", "OPINION", "RECALL", "CLAIM", "RELEASE", "RECUSE", "CLOSE" ],
+              "enum" : [ "EDIT", "UPLOAD_DOCUMENT", "EDIT_ROUTE", "SUBMIT", "DISCARD", "RESUBMIT", "WITHDRAW", "APPROVE", "RETURN", "REJECT", "EDIT_DOCUMENT", "VIEW_DOCUMENT", "FILL_FROM_TEMPLATE", "WRITE_DOCUMENT", "EDIT_COPIES", "ADD_COPIES", "CORRECT_LEGACY", "RECLASSIFY", "RECOMMEND", "SEND_BACK", "FORWARD", "DELEGATE", "ASK", "REFER", "ANSWER", "OPINION", "RECALL", "CLAIM", "RELEASE", "RECUSE", "CLOSE", "RESTORE", "REMIND" ],
               "type" : "string"
             },
             "type" : "array"
+          },
+          "attachmentRules" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AttachmentRules"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "canCopy" : {
+            "type" : "boolean"
           },
           "canLink" : {
             "type" : "boolean"
@@ -11675,6 +11820,13 @@
           "reference" : {
             "type" : [ "string", "null" ]
           },
+          "reminder" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MemoReminderView"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "rendition" : {
             "enum" : [ "NONE", "PENDING", "READY", "FAILED" ],
             "type" : "string"
@@ -11731,7 +11883,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "allowedActions", "canLink", "classification", "coauthors", "counts", "createdAt", "details", "followsUp", "holders", "id", "interestDetails", "interests", "linkedFrom", "links", "origin", "progress", "rendition", "round", "route", "sendBackTargets", "staleDetails", "status", "subject", "type", "updatedAt", "version" ],
+        "required" : [ "allowedActions", "canCopy", "canLink", "classification", "coauthors", "counts", "createdAt", "details", "followsUp", "holders", "id", "interestDetails", "interests", "linkedFrom", "links", "origin", "progress", "rendition", "round", "route", "sendBackTargets", "staleDetails", "status", "subject", "type", "updatedAt", "version" ],
         "type" : "object"
       },
       "MemoVisitRequest" : {
@@ -19513,6 +19665,21 @@
           }
         },
         "required" : [ "forumId", "forumName", "id", "purpose", "status", "subjectId", "subjectType", "submittedAt", "submittedBy", "version", "waits" ],
+        "type" : "object"
+      },
+      "SubmitCheckView" : {
+        "properties" : {
+          "problems" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FieldProblem"
+            },
+            "type" : "array"
+          },
+          "ready" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "problems", "ready" ],
         "type" : "object"
       },
       "SubmittedMemo" : {
@@ -30051,7 +30218,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "The memos I have a part in, by list (drafts, sent back to me, ongoing, ended), filtered by words, my part, status, memo type, whether I get their updates and when they ended; the total on the first page",
+        "summary" : "The memos I have a part in, by list (drafts, discarded drafts, sent back to me, ongoing, ended), filtered by words, my part, status, memo type, whether I get their updates and when they ended; the total on the first page",
         "tags" : [ "memo" ]
       }
     },
@@ -36787,6 +36954,50 @@
         "tags" : [ "memo" ]
       }
     },
+    "/api/v1/memos/{id}/copy" : {
+      "post" : {
+        "operationId" : "copyMemo",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CopyMemoRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoCopyView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Start a new draft from a memo, with its subject, details and approvers",
+        "tags" : [ "memo" ]
+      }
+    },
     "/api/v1/memos/{id}/discard" : {
       "post" : {
         "operationId" : "discardMemo",
@@ -36847,6 +37058,34 @@
           }
         },
         "summary" : "Who the delegation of authority asks to approve the memo",
+        "tags" : [ "memo" ]
+      }
+    },
+    "/api/v1/memos/{id}/document/blank" : {
+      "post" : {
+        "operationId" : "startMemoDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Start a draft's document in the browser, with a short heading",
         "tags" : [ "memo" ]
       }
     },
@@ -37152,7 +37391,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Link the memo to another one by its number",
+        "summary" : "Link the memo to another one, by its id or its number",
         "tags" : [ "memo" ]
       }
     },
@@ -37419,6 +37658,41 @@
         "tags" : [ "memo" ]
       }
     },
+    "/api/v1/memos/{id}/remind" : {
+      "post" : {
+        "operationId" : "remindMemo",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Remind the people the memo waits for, at most once a day",
+        "tags" : [ "memo" ]
+      }
+    },
     "/api/v1/memos/{id}/rendition" : {
       "get" : {
         "operationId" : "getMemoRendition",
@@ -37510,6 +37784,41 @@
           }
         },
         "summary" : "Try a failed final record again",
+        "tags" : [ "memo" ]
+      }
+    },
+    "/api/v1/memos/{id}/restore" : {
+      "post" : {
+        "operationId" : "restoreMemo",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Bring a discarded draft back",
         "tags" : [ "memo" ]
       }
     },
@@ -37779,6 +38088,34 @@
           }
         },
         "summary" : "Send a draft to its first approver",
+        "tags" : [ "memo" ]
+      }
+    },
+    "/api/v1/memos/{id}/submit-check" : {
+      "get" : {
+        "operationId" : "checkMemoSubmit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubmitCheckView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What is still missing before the memo can be submitted or resubmitted",
         "tags" : [ "memo" ]
       }
     },
@@ -39925,6 +40262,38 @@
           }
         },
         "summary" : "Memos the reader may read that match, with counts, facets and snippets",
+        "tags" : [ "search" ]
+      }
+    },
+    "/api/v1/search/memos" : {
+      "post" : {
+        "operationId" : "findMemos",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FindMemosRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FoundMemoView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Up to 8 memos to link to, by part of the number, the subject or the author; without words, those I opened last",
         "tags" : [ "search" ]
       }
     },

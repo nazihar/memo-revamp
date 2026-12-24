@@ -39,6 +39,7 @@ function step(
 
 const memo: MemoView = {
   origin: 'NATIVE',
+  canCopy: false,
   followsUp: [],
   interestDetails: [],
   // Redesign E05 (T3, T4): the tab counts, the first submission and the route with its states.
@@ -130,10 +131,16 @@ const action = (
 })
 
 const history: HistoryRound[] = [
-  { round: 2, current: true, actions: [action(3, 'RESUBMIT', 'u1', '2026-11-09T09:31:00Z', 2, 'Annex B added.')] },
+  {
+    round: 2,
+    current: true,
+    reminders: [],
+    actions: [action(3, 'RESUBMIT', 'u1', '2026-11-09T09:31:00Z', 2, 'Annex B added.')],
+  },
   {
     round: 1,
     current: false,
+    reminders: [],
     actions: [
       action(1, 'SUBMIT', 'u1', '2026-11-08T08:05:00Z', 1, 'For your approval.'),
       action(2, 'RETURN', 'u2', '2026-11-08T14:20:00Z', 1, 'Please attach annex B with the lease terms.'),

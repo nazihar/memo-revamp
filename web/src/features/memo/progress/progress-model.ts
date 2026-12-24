@@ -1,4 +1,4 @@
-import type { HistoryAction, MemoView, Named, StepProgressView } from '@/api/generated/types.gen'
+import type { HistoryAction, HistoryReminder, MemoView, Named, StepProgressView } from '@/api/generated/types.gen'
 import { actionsOf, type RoundAction } from '../overview/outcome-facts'
 
 /*
@@ -45,6 +45,8 @@ export interface TimelineStart {
 export interface TimelineStep {
   step: StepProgressView
   remark?: string
+  /** The author's reminders sent while the memo waited at this step (owner's update 25), oldest first. */
+  reminders: HistoryReminder[]
   /** Decided after the reader's previous visit, by someone else. */
   isNew: boolean
 }
@@ -55,6 +57,7 @@ export interface EarlierRound {
   /** The return or recall that ended it. */
   endedBy?: RoundAction
   actions: RoundAction[]
+  reminders: HistoryReminder[]
 }
 
 export interface Timeline {
@@ -76,13 +79,23 @@ function decisionOf(step: StepProgressView, actions: RoundAction[]): RoundAction
     )[0]
 }
 
+/** Each reminder under the step the memo waited at when it was sent: the first one not yet decided at that time. */
+function remindersByStep(steps: StepProgressView[], reminders: readonly HistoryReminder[]): HistoryReminder[][] {
+  const byStep = steps.map((): HistoryReminder[] => [])
+  for (const r of [...reminders].sort((a, b) => a.at.localeCompare(b.at))) {
+    const at = new Date(r.at).getTime()
+    byStep[steps.findIndex((s) => !s.actedAt || new Date(s.actedAt).getTime() >= at)]?.push(r)
+  }
+  return byStep
+}
+
 /**
  * The timeline of [view] for the reader [me]: the round's start, its steps (from `progress`) each with its remark, the
  * steps decided since [newSince] by someone else marked new, and the earlier rounds, newest first.
  */
 export function timelineOf(
   view: Pick<MemoView, 'round' | 'progress'>,
-  rounds: readonly { round: number; actions: HistoryAction[] }[] | undefined,
+  rounds: readonly { round: number; actions: HistoryAction[]; reminders?: HistoryReminder[] }[] | undefined,
   me: string | undefined,
   newSince: string | undefined,
 ): Timeline {
@@ -91,21 +104,29 @@ export function timelineOf(
   const started = inRound.filter((a) => a.kind === 'SUBMIT' || a.kind === 'RESUBMIT').at(-1)
   const ofRound = view.progress.filter((s) => s.round === view.round)
   const since = newSince ? new Date(newSince).getTime() : undefined
-  const steps = (ofRound.length > 0 ? ofRound : view.progress).map((step): TimelineStep => {
+  const shownSteps = ofRound.length > 0 ? ofRound : view.progress
+  const remindersOf = (round: number) => (rounds ?? []).find((r) => r.round === round)?.reminders ?? []
+  const reminded = remindersByStep(shownSteps, remindersOf(view.round))
+  const steps = shownSteps.map((step, i): TimelineStep => {
     const decision = decisionOf(step, inRound)
     const by = step.actedBy?.id ?? decision?.actor.id
     const isNew =
       since !== undefined && step.actedAt !== undefined && step.actedAt !== null && by !== me
         ? new Date(step.actedAt).getTime() > since
         : false
-    return { step, remark: decision?.remark ?? undefined, isNew }
+    return { step, remark: decision?.remark ?? undefined, reminders: reminded[i] ?? [], isNew }
   })
   const earlier = [...new Set(actions.map((a) => a.round))]
     .filter((r) => r < view.round)
     .sort((a, b) => b - a)
     .map((round): EarlierRound => {
       const shown = actions.filter((a) => a.round === round && EARLIER.has(a.kind))
-      return { round, endedBy: shown.filter((a) => ENDS_ROUND.has(a.kind)).at(-1), actions: shown }
+      return {
+        round,
+        endedBy: shown.filter((a) => ENDS_ROUND.has(a.kind)).at(-1),
+        actions: shown,
+        reminders: remindersOf(round),
+      }
     })
   return {
     start: started

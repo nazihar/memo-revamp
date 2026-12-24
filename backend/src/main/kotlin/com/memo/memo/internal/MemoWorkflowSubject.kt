@@ -110,6 +110,18 @@ class MemoWorkflowSubject(
         }
     }
 
+    /**
+     * The time limit of the memo's type (owner's update 25), from the version it was submitted under, so a later change of
+     * the type never moves a running memo.
+     */
+    override fun defaultStepDays(subjectId: UUID): Int? =
+        store
+            .find(subjectId)
+            ?.memoTypeVersionId
+            ?.let(types::byId)
+            ?.settings
+            ?.stepDueDays
+
     companion object {
         const val TYPE = "memo"
     }

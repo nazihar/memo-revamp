@@ -1,5 +1,7 @@
 package com.memo.minutes.internal
 
+import com.memo.common.authz.Permission
+import com.memo.common.authz.RequiresPermission
 import com.memo.common.authz.SignedIn
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
@@ -167,7 +169,7 @@ class MinutesRecordController(
     }
 
     @PostMapping("/api/v1/meetings/{meetingId}/minutes/records/{version}/check")
-    @SignedIn
+    @RequiresPermission(Permission.AUDIT_READ)
     @Operation(
         operationId = "checkMinutesRecord",
         summary = "Recompute a record version's approval hashes and chain, and re-hash the approved document and the viewer's file",

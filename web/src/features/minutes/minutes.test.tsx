@@ -770,7 +770,7 @@ describe('Approval (flow AG)', () => {
     )
   }, 30_000)
 
-  it('the approved minutes: the reader’s copy leaves out their item, the stamps, Check, and corrections with a step-up', async () => {
+  it('the approved minutes: the reader’s copy leaves out their item, the stamps, the auditor’s check, and corrections with a step-up', async () => {
     const user = userEvent.setup()
     const calls: Calls = { posts: [] }
     let steppedUp = false
@@ -862,6 +862,8 @@ describe('Approval (flow AG)', () => {
       }),
       ...handlers(calls, [approved], { meeting: { ...meeting, status: 'MINUTES_APPROVED' } }),
     )
+    // The check is offered to auditors only (owner's update 3).
+    server.use(accessHandler(['audit.read']))
     renderRoute('/meetings/m1/minutes')
 
     expect(await screen.findByText('Approved on 9 January 2027 by Dr F. Karim, Chair')).toBeInTheDocument()
@@ -871,7 +873,7 @@ describe('Approval (flow AG)', () => {
     expect(within(record).getByText('Your copy leaves out item 5 (declared an interest).')).toBeInTheDocument()
     expect(within(record).getByText('Dr F. Karim, Chair')).toBeInTheDocument()
     expect(within(record).getByText('9 Jan 2027, 2:00 PM, with password and authenticator')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Check' }))
+    await user.click(await screen.findByRole('button', { name: 'Verify approval records' }))
     expect(await screen.findByText('Your copy no longer matches its fingerprint.')).toBeInTheDocument()
     expect(screen.getByText('No corrections.')).toBeInTheDocument()
 

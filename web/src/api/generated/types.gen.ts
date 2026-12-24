@@ -1845,6 +1845,11 @@ export type CopyDetailResponse = {
     revision?: number;
 };
 
+export type CopyMemoRequest = {
+    copyDocument?: boolean;
+    typeId?: string | null;
+};
+
 export type CopyRecipient = {
     id?: string;
     kind?: 'USER' | 'POSITION' | 'LIST';
@@ -2594,6 +2599,21 @@ export type FilesAndBytes = {
     files: number;
 };
 
+export type FindMemosRequest = {
+    /**
+     * Other memos not to offer, for example those an action has already; at most 100
+     */
+    exclude?: Array<string> | null;
+    /**
+     * The memo the link starts from: it and the memos it links to already are left out
+     */
+    linkFrom?: string | null;
+    /**
+     * Part of the number or the subject, or the author's name; blank for the memos opened last
+     */
+    q?: string | null;
+};
+
 export type FixityTotals = {
     importedOriginals: number;
     mismatches: number;
@@ -2769,6 +2789,16 @@ export type FoundInView = {
     name?: string | null;
 };
 
+export type FoundMemoView = {
+    authorName?: string | null;
+    createdAt: string;
+    memoId: string;
+    number?: string | null;
+    status: string;
+    subject: string;
+    typeName: string;
+};
+
 export type Grant = {
     builtIn?: string | null;
     grantedAt: string;
@@ -2823,9 +2853,16 @@ export type HistoryAction = {
     to: Array<Named>;
 };
 
+export type HistoryReminder = {
+    at: string;
+    by: Named;
+    recipients: number;
+};
+
 export type HistoryRound = {
     actions: Array<HistoryAction>;
     current: boolean;
+    reminders: Array<HistoryReminder>;
     round: number;
 };
 
@@ -3449,7 +3486,8 @@ export type LinkMemoRequest = {
 
 export type LinkRequest = {
     kind?: 'REFERS_TO' | 'SUPERSEDES' | 'FOLLOWS_UP';
-    targetReference: string;
+    targetId?: string | null;
+    targetReference?: string | null;
 };
 
 export type ListMember = {
@@ -3853,6 +3891,13 @@ export type MemoClosingView = {
     remark?: string | null;
 };
 
+export type MemoCopyView = {
+    approversLeftOut: Array<string>;
+    detailsLeftOut: Array<string>;
+    documentCopied: boolean;
+    memoId: string;
+};
+
 export type MemoCountsView = {
     attachments: number;
     links: number;
@@ -3922,7 +3967,7 @@ export type MemoListQuery = {
      * Memo types (ids), any of them
      */
     types?: Array<string> | null;
-    view: 'DRAFTS' | 'RETURNED' | 'ONGOING' | 'ENDED';
+    view: 'DRAFTS' | 'DISCARDED' | 'RETURNED' | 'ONGOING' | 'ENDED';
     /**
      * Only memos whose updates the reader gets (true) or does not get (false)
      */
@@ -3935,6 +3980,11 @@ export type MemoOriginLabel = {
     recordId?: string | null;
     recordType: string;
     reference: string;
+};
+
+export type MemoReminderView = {
+    lastSentAt?: string | null;
+    sentToday: boolean;
 };
 
 export type MemoRequest = {
@@ -3999,6 +4049,7 @@ export type MemoTypeSettingsRequest = {
     raiseScope?: RaiseScope;
     retention?: Retention | null;
     routePolicy?: string;
+    stepDueDays?: number | null;
     stepUpOnApprove?: boolean;
 };
 
@@ -4040,13 +4091,16 @@ export type MemoTypeVersionResponse = {
     revision: number;
     routePolicy: 'INITIATOR_DEFINED' | 'FIXED' | 'BOTH';
     state: 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED' | 'RETIRED';
+    stepDueDays?: number | null;
     stepUpOnApprove: boolean;
     submittedAt?: string | null;
     submittedBy?: Named | null;
 };
 
 export type MemoView = {
-    allowedActions: Array<'EDIT' | 'UPLOAD_DOCUMENT' | 'EDIT_ROUTE' | 'SUBMIT' | 'DISCARD' | 'RESUBMIT' | 'WITHDRAW' | 'APPROVE' | 'RETURN' | 'REJECT' | 'EDIT_DOCUMENT' | 'VIEW_DOCUMENT' | 'FILL_FROM_TEMPLATE' | 'EDIT_COPIES' | 'ADD_COPIES' | 'CORRECT_LEGACY' | 'RECLASSIFY' | 'RECOMMEND' | 'SEND_BACK' | 'FORWARD' | 'DELEGATE' | 'ASK' | 'REFER' | 'ANSWER' | 'OPINION' | 'RECALL' | 'CLAIM' | 'RELEASE' | 'RECUSE' | 'CLOSE'>;
+    allowedActions: Array<'EDIT' | 'UPLOAD_DOCUMENT' | 'EDIT_ROUTE' | 'SUBMIT' | 'DISCARD' | 'RESUBMIT' | 'WITHDRAW' | 'APPROVE' | 'RETURN' | 'REJECT' | 'EDIT_DOCUMENT' | 'VIEW_DOCUMENT' | 'FILL_FROM_TEMPLATE' | 'WRITE_DOCUMENT' | 'EDIT_COPIES' | 'ADD_COPIES' | 'CORRECT_LEGACY' | 'RECLASSIFY' | 'RECOMMEND' | 'SEND_BACK' | 'FORWARD' | 'DELEGATE' | 'ASK' | 'REFER' | 'ANSWER' | 'OPINION' | 'RECALL' | 'CLAIM' | 'RELEASE' | 'RECUSE' | 'CLOSE' | 'RESTORE' | 'REMIND'>;
+    attachmentRules?: AttachmentRules | null;
+    canCopy: boolean;
     canLink: boolean;
     changedSinceReturn?: boolean | null;
     classification: ClassificationView;
@@ -4075,6 +4129,7 @@ export type MemoView = {
     progress: Array<StepProgressView>;
     readingAs?: 'INITIATOR' | 'COAUTHOR' | 'APPROVER' | 'NOTIFIED' | 'COPY' | 'SHARED' | 'FORUM';
     reference?: string | null;
+    reminder?: MemoReminderView | null;
     rendition: 'NONE' | 'PENDING' | 'READY' | 'FAILED';
     round: number;
     route: Array<RouteEntryView>;
@@ -6772,6 +6827,11 @@ export type SubmissionResponse = {
     triagedBy?: PersonRef | null;
     version: number;
     waits: boolean;
+};
+
+export type SubmitCheckView = {
+    problems: Array<FieldProblem>;
+    ready: boolean;
 };
 
 export type SubmittedMemo = {
@@ -15559,6 +15619,27 @@ export type AddMemoCopiesResponses = {
 
 export type AddMemoCopiesResponse = AddMemoCopiesResponses[keyof AddMemoCopiesResponses];
 
+export type CopyMemoData = {
+    body?: CopyMemoRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{id}/copy';
+};
+
+export type CopyMemoResponses = {
+    /**
+     * OK
+     */
+    200: MemoCopyView;
+};
+
+export type CopyMemoResponse = CopyMemoResponses[keyof CopyMemoResponses];
+
 export type DiscardMemoData = {
     body?: never;
     headers: {
@@ -15597,6 +15678,24 @@ export type PreviewMemoDoaResponses = {
 };
 
 export type PreviewMemoDoaResponse = PreviewMemoDoaResponses[keyof PreviewMemoDoaResponses];
+
+export type StartMemoDocumentData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{id}/document/blank';
+};
+
+export type StartMemoDocumentResponses = {
+    /**
+     * OK
+     */
+    200: MemoView;
+};
+
+export type StartMemoDocumentResponse = StartMemoDocumentResponses[keyof StartMemoDocumentResponses];
 
 export type FillMemoDocumentFromTemplateData = {
     body?: never;
@@ -15899,6 +15998,27 @@ export type ListMemoReceiptsResponses = {
 
 export type ListMemoReceiptsResponse = ListMemoReceiptsResponses[keyof ListMemoReceiptsResponses];
 
+export type RemindMemoData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{id}/remind';
+};
+
+export type RemindMemoResponses = {
+    /**
+     * OK
+     */
+    200: MemoView;
+};
+
+export type RemindMemoResponse = RemindMemoResponses[keyof RemindMemoResponses];
+
 export type GetMemoRenditionData = {
     body?: never;
     path: {
@@ -15952,6 +16072,27 @@ export type RetryMemoRenditionResponses = {
 };
 
 export type RetryMemoRenditionResponse = RetryMemoRenditionResponses[keyof RetryMemoRenditionResponses];
+
+export type RestoreMemoData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{id}/restore';
+};
+
+export type RestoreMemoResponses = {
+    /**
+     * OK
+     */
+    200: MemoView;
+};
+
+export type RestoreMemoResponse = RestoreMemoResponses[keyof RestoreMemoResponses];
 
 export type ResubmitMemoData = {
     body?: RemarkRequest;
@@ -16087,6 +16228,24 @@ export type SubmitMemoResponses = {
 };
 
 export type SubmitMemoResponse = SubmitMemoResponses[keyof SubmitMemoResponses];
+
+export type CheckMemoSubmitData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{id}/submit-check';
+};
+
+export type CheckMemoSubmitResponses = {
+    /**
+     * OK
+     */
+    200: SubmitCheckView;
+};
+
+export type CheckMemoSubmitResponse = CheckMemoSubmitResponses[keyof CheckMemoSubmitResponses];
 
 export type VisitMemoData = {
     body: MemoVisitRequest;
@@ -17316,6 +17475,22 @@ export type SearchResponses = {
 };
 
 export type SearchResponse = SearchResponses[keyof SearchResponses];
+
+export type FindMemosData = {
+    body: FindMemosRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/search/memos';
+};
+
+export type FindMemosResponses = {
+    /**
+     * OK
+     */
+    200: Array<FoundMemoView>;
+};
+
+export type FindMemosResponse = FindMemosResponses[keyof FindMemosResponses];
 
 export type SuggestSearchData = {
     body: SuggestRequest;

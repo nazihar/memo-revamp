@@ -12,6 +12,8 @@ export const prm = defineMessages({
   anyOne: { id: 'memoPage.progress.anyOne', defaultMessage: 'any one of them' },
   allOfThem: { id: 'memoPage.progress.allOfThem', defaultMessage: 'all of them' },
   newMark: { id: 'memoPage.progress.new', defaultMessage: 'New' },
+  remind: { id: 'memoPage.progress.remind', defaultMessage: 'Send a reminder' },
+  reminded: { id: 'memoPage.progress.remind.done', defaultMessage: 'Reminder sent.' },
   nobodyActed: { id: 'memoPage.progress.nobodyActed', defaultMessage: 'Nobody has acted yet' },
   openAgenda: { id: 'memoPage.progress.openAgenda', defaultMessage: 'Open the meeting' },
   awaitingMeeting: { id: 'memoPage.progress.awaitingMeeting', defaultMessage: 'Waiting to be placed on a meeting' },
@@ -46,6 +48,7 @@ export const prmv = defineMessages<{
   returnedBy: { name: string; date: string }
   recalledOn: { date: string }
   you: { name: string }
+  remindedBy: { name: string; time: string }
 }>({
   withPerson: { id: 'memoPage.progress.withPerson', defaultMessage: 'With {name}, {position}' },
   withPeople: { id: 'memoPage.progress.withPeople', defaultMessage: 'With {names}' },
@@ -69,5 +72,6 @@ export const prmv = defineMessages<{
   roundTitle: { id: 'memoPage.progress.round', defaultMessage: 'Round {round}' },
   returnedBy: { id: 'memoPage.progress.returnedBy', defaultMessage: 'Returned by {name} · {date}' },
   recalledOn: { id: 'memoPage.progress.recalledOn', defaultMessage: 'Recalled · {date}' },
+  remindedBy: { id: 'memoPage.progress.remind.sentBy', defaultMessage: 'Reminder sent by {name} · {time}' },
   you: { id: 'memoPage.progress.you', defaultMessage: '{name} (you)' },
 })

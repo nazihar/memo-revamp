@@ -11,6 +11,7 @@ import com.memo.testsupport.Person
 import com.memo.testsupport.Samples
 import com.memo.testsupport.onHost
 import com.sun.net.httpserver.HttpServer
+import org.apache.poi.xwpf.usermodel.XWPFDocument
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Test
@@ -117,6 +118,49 @@ class DocEditIT : MemoIntegrationTest() {
         assertThat(view).hasStatusOk()
         assertThat(view.json()["config"]["editorConfig"]["mode"].asString()).isEqualTo("view")
         assertThat(openEditor(file, alice, mode = "EDIT")).hasStatus(HttpStatus.FORBIDDEN)
+    }
+
+    @Test
+    fun `a document started in the browser opens with the memo's heading, once, and goes straight to the editor`() {
+        val alice = person()
+        val id = aDraft(alice)
+        val uri = "/api/v1/memos/$id/document/blank"
+        assertThat(get(id, alice.session).json()["allowedActions"].toString()).contains("WRITE_DOCUMENT")
+        assertThat(post(uri, person().session)).hasStatus(HttpStatus.NOT_FOUND)
+
+        val started = post(uri, alice.session)
+        assertThat(started).hasStatusOk()
+        assertThat(started.json()["document"]["name"].asString()).isEqualTo("Memo.docx")
+        assertThat(started.json()["allowedActions"].toString()).doesNotContain("WRITE_DOCUMENT")
+        Audit.assertAudited(tenant.id, "memo.document.started", id, alice.id.toString())
+        val content = read("/api/v1/files/${fileOf(id, alice)}/content", alice.session).response.contentAsByteArray
+        val text = XWPFDocument(content.inputStream()).use { d -> d.paragraphs.joinToString("\n") { it.text } }
+        assertThat(
+            text,
+        ).startsWith("General memo").contains("Subject\tMemo", "Author\t${alice.account.displayName}", "Classification\t", "Date\t")
+        assertThat(openEditor(fileOf(id, alice), alice)).hasStatusOk()
+
+        val again = post(uri, alice.session)
+        assertThat(again).hasStatus(HttpStatus.CONFLICT)
+        assertThat(again.response.contentAsString).contains("DOCUMENT_EXISTS")
+    }
+
+    @Test
+    fun `only someone who may upload the draft's document starts one, and what is open in the editor shows before submitting`() {
+        val alice = person()
+        val bob = person()
+        val id = draftWithDocument(alice)
+        route(id, alice, bob)
+        openEditor(fileOf(id, alice), alice)
+        val check = read("/api/v1/memos/$id/submit-check", alice.session).json()
+        assertThat(check["ready"].asBoolean()).isFalse()
+        assertThat(check["problems"].toString()).contains("BEING_EDITED")
+
+        val sent = draftWithDocument(alice)
+        route(sent, alice, bob)
+        assertThat(post("/api/v1/memos/$sent/submit", alice.session)).hasStatusOk()
+        assertThat(post("/api/v1/memos/$sent/document/blank", alice.session)).hasStatus(HttpStatus.CONFLICT)
+        assertThat(post("/api/v1/memos/$sent/document/blank", bob.session)).hasStatus(HttpStatus.CONFLICT)
     }
 
     @Test

@@ -110,7 +110,7 @@ class MinutesCorrectionsIT : MinutesFixture() {
         assertThat(chain[1].previousHash).isEqualTo(chain[0].recordHash)
         assertThat(chain[1].docxSha256).isEqualTo(chain[0].docxSha256)
         assertThat(chain[1].authentication["stepUpRequired"].asBoolean()).isTrue()
-        val check = post("/api/v1/meetings/$m/minutes/approvals/${chain[1].id}/check", colleague.session)
+        val check = post("/api/v1/meetings/$m/minutes/approvals/${chain[1].id}/check", audits(colleague).session)
         assertThat(check.json()["matches"].asBoolean()).describedAs(check.response.contentAsString).isTrue()
     }
 
@@ -128,7 +128,7 @@ class MinutesCorrectionsIT : MinutesFixture() {
         val versions = read("/api/v1/meetings/$m/minutes/records", colleague.session).json()
         assertThat((0 until versions.size()).map { versions[it]["version"].asInt() to versions[it]["current"].asBoolean() })
             .containsExactly(2 to true, 1 to false)
-        val check = post("/api/v1/meetings/$m/minutes/records/2/check", colleague.session).json()
+        val check = post("/api/v1/meetings/$m/minutes/records/2/check", audits(colleague).session).json()
         assertThat(check["matches"].asBoolean()).describedAs(check.toString()).isTrue()
     }
 

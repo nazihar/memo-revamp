@@ -27,7 +27,8 @@ export const edm = defineMessages({
   },
   discardedFoot: {
     id: 'memoPage.ended.discarded.foot',
-    defaultMessage: 'Only its author can see it. It can’t be submitted, restored or linked.',
+    defaultMessage:
+      'Its author can restore it. Its author, its co-authors and people who may read all of the unit’s memos can see it.',
   },
   neverSubmitted: { id: 'memoPage.ended.neverSubmitted', defaultMessage: 'Never submitted' },
   neverSubmittedLine: {

@@ -17,6 +17,7 @@ import com.memo.testsupport.sessionCookie
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.http.HttpStatus
 import java.time.Instant
 import java.util.UUID
 
@@ -52,6 +53,16 @@ class MemoApprovalsIT : MemoIntegrationTest() {
         )
     }
 
+    /** An auditor the memo's author shared it with. */
+    private fun auditorOf(
+        memo: String,
+        author: Person,
+    ): Person =
+        withTotp(Permission.AUDIT_READ).also {
+            assertThat(post("/api/v1/memos/$memo/shares", author.session, """{"userId":"${it.id}","reason":"Audit sample"}"""))
+                .hasStatus(HttpStatus.CREATED)
+        }
+
     private fun task(
         memo: String,
         who: Person,
@@ -81,7 +92,7 @@ class MemoApprovalsIT : MemoIntegrationTest() {
         assertThat(stamp["documentHash"].asString()).hasSize(8)
         assertThat(stamp.absent("client")).isTrue()
 
-        val check = post("/api/v1/memos/$memo/approvals/check", alice.session).json()
+        val check = post("/api/v1/memos/$memo/approvals/check", auditorOf(memo, alice).session).json()
         assertThat(check["ok"].asBoolean()).isTrue()
         Audit.assertAudited(tenant.id, "memo.approval.checked", memo)
     }
@@ -99,7 +110,8 @@ class MemoApprovalsIT : MemoIntegrationTest() {
         post("/api/v1/tasks/${task(memo, bob)}/approve", bob.session)
         val all = stamps(memo, alice)
         assertThat((0 until all.size()).map { all[it]["decision"].asString() }).containsExactly("RETURN", "APPROVE")
-        assertThat(post("/api/v1/memos/$memo/approvals/check", alice.session).json()["ok"].asBoolean()).isTrue()
+        val auditor = auditorOf(memo, alice)
+        assertThat(post("/api/v1/memos/$memo/approvals/check", auditor.session).json()["ok"].asBoolean()).isTrue()
 
         // As the schema owner (a test of tampering only): change the first record's decision.
         OwnerJdbc.connect { c ->
@@ -114,7 +126,7 @@ class MemoApprovalsIT : MemoIntegrationTest() {
             }
             c.commit()
         }
-        val check = post("/api/v1/memos/$memo/approvals/check", alice.session).json()
+        val check = post("/api/v1/memos/$memo/approvals/check", auditor.session).json()
         assertThat(check["ok"].asBoolean()).isFalse()
         assertThat((0 until check["problems"].size()).map { check["problems"][it]["code"].asString() }).contains("RECORD_CHANGED")
     }
@@ -134,5 +146,22 @@ class MemoApprovalsIT : MemoIntegrationTest() {
         val seen = stamps(memo, auditor)[0]
         assertThat(seen["client"]["ip"].asString()).isNotBlank()
         assertThat(stamps(memo, alice)[0].absent("client")).isTrue()
+    }
+
+    @Test
+    fun `only auditors who may open the memo run the check`() {
+        val alice = person()
+        val bob = person()
+        val memo = aDraft(alice)
+        uploadDocument(memo, alice.session)
+        route(memo, alice, bob)
+        post("/api/v1/memos/$memo/submit", alice.session)
+        post("/api/v1/tasks/${task(memo, bob)}/approve", bob.session)
+
+        listOf(alice, bob).forEach {
+            assertThat(post("/api/v1/memos/$memo/approvals/check", it.session)).hasStatus(HttpStatus.FORBIDDEN)
+        }
+        assertThat(post("/api/v1/memos/$memo/approvals/check", withTotp(Permission.AUDIT_READ).session)).hasStatus(HttpStatus.NOT_FOUND)
+        assertThat(post("/api/v1/memos/$memo/approvals/check", auditorOf(memo, alice).session)).hasStatusOk()
     }
 }

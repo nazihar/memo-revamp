@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Download, Plus } from 'lucide-react'
+import { Download, Plus, RotateCcw } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import type { MemoView } from '@/api/generated/types.gen'
@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button'
 import { StartFollowUp } from '../create/StartFollowUp'
 import { referenceOf } from '../memo-fields'
 import { om } from '../overview/overview-messages'
+import { rsm } from '../page/restore-messages'
+import { useRestoreMemo } from '../page/use-restore'
 import { pm } from '../page/page-messages'
 import { edm } from './ended-messages'
 import { useRecordUrl } from './record-url'
@@ -33,7 +35,7 @@ function NextCard({ title, text, children }: { title: string; text: string; chil
 /**
  * **What next** (the ended boards): first in the right column. An approved memo's initiator closes it once the work is
  * done (CLOSE); a rejected, withdrawn or cancelled memo's authors can start a follow-up memo ("Trying again", "If the
- * request still stands"); a discarded draft's author can start a new memo. Approvers and other readers have nothing to
+ * request still stands"); a discarded draft's author can restore it, or start a new memo. Approvers and other readers have nothing to
  * do here. Phones put the action in the bottom bar instead ([EndedBar]).
  */
 export function WhatNext({ view, author, onClose }: { view: MemoView; author: boolean; onClose: () => void }) {
@@ -68,14 +70,27 @@ export function WhatNext({ view, author, onClose }: { view: MemoView; author: bo
         </NextCard>
       )
     case 'DISCARDED':
+      if (!view.allowedActions.includes('RESTORE')) return null
       return (
         <NextCard title={intl.formatMessage(om.ifStillNeeded)} text={intl.formatMessage(om.ifStillNeededText)}>
-          <NewMemo className="w-full" />
+          <Restore view={view} className="w-full" />
         </NextCard>
       )
     default:
       return null
   }
+}
+
+/** Restore a discarded draft (owner's update 29): it is a draft again, and this page with it. */
+function Restore({ view, className }: { view: MemoView; className?: string }) {
+  const intl = useIntl()
+  const { restore, busy } = useRestoreMemo()
+  return (
+    <Button className={className} disabled={busy} onClick={() => void restore(view.id)}>
+      <RotateCcw aria-hidden="true" />
+      {intl.formatMessage(rsm.restore)}
+    </Button>
+  )
 }
 
 function NewMemo({ className }: { className?: string }) {
@@ -91,7 +106,7 @@ function NewMemo({ className }: { className?: string }) {
 /**
  * The phone's bottom bar on the ended boards: the one thing to do next. Approved: Close memo (its initiator) and
  * Download the final record; closed: Download final record; rejected, withdrawn and cancelled: Start a follow-up memo
- * (its authors); discarded: New memo. Nothing when there is nothing to do.
+ * (its authors); discarded: Restore the draft (its author), New memo for others. Nothing when there is nothing to do.
  */
 export function EndedBar({ view, author, onClose }: { view: MemoView; author: boolean; onClose: () => void }) {
   const intl = useIntl()
@@ -124,7 +139,11 @@ export function EndedBar({ view, author, onClose }: { view: MemoView; author: bo
       content = author ? <StartFollowUp memoId={view.id} variant="default" className="h-11 flex-1" /> : null
       break
     case 'DISCARDED':
-      content = <NewMemo className="h-11 flex-1" />
+      content = view.allowedActions.includes('RESTORE') ? (
+        <Restore view={view} className="h-11 flex-1" />
+      ) : (
+        <NewMemo className="h-11 flex-1" />
+      )
       break
   }
   if (!content) return null

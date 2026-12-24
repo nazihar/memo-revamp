@@ -1,6 +1,7 @@
 package com.memo.minutes
 
 import com.memo.common.authz.ForbiddenException
+import com.memo.common.authz.Permission
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
 import com.memo.common.context.ActorScope
@@ -97,6 +98,10 @@ abstract class MinutesFixture : ReleaseFixture() {
         checkNotNull(asSystem { checks.check(r.meeting.id) })
         return r
     }
+
+    /** [person] may check approval records from now on; what they may open stays the same. */
+    fun audits(person: Person): Person =
+        person.also { asUser(admin) { grants.grantCustom(it.id, "Auditors", setOf(Permission.AUDIT_READ)) } }
 
     /** Asks for the whole draft as the secretary and runs the job as db-scheduler would. */
     fun generate(meetingId: UUID) {

@@ -11,7 +11,7 @@ import {
 import { changeMemoAttachment, removeMemoAttachment } from '@/api/generated/sdk.gen'
 import type { AttachmentView, MemoView } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
-import { FileUpload } from '@/components/page/FileUpload'
+import { FilesUpload } from '@/components/page/FilesUpload'
 import { LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -24,7 +24,7 @@ import { useConfirm } from '@/components/ui/confirm'
 
 const m = defineMessages({
   title: { id: 'memo.attachments', defaultMessage: 'Attachments' },
-  upload: { id: 'memo.attachments.upload', defaultMessage: 'Add an attachment' },
+  upload: { id: 'memo.attachments.upload', defaultMessage: 'Add attachments' },
   restricted: { id: 'memo.attachments.restricted', defaultMessage: 'Restricted attachment' },
   restrictedHint: { id: 'memo.attachments.restricted.hint', defaultMessage: 'Classified above your clearance.' },
   sameAsMemo: { id: 'memo.attachments.sameAsMemo', defaultMessage: 'Same as the memo' },
@@ -51,6 +51,8 @@ const named = defineMessages<{
 
 const ACCEPT = '.pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.zip,.docx,.xlsx,.pptx,.odt,.ods,.odp'
 const MAX_BYTES = 50 * 1024 * 1024
+/** The most a memo takes (ADR-0046); the server checks again. */
+const MAX_ATTACHMENTS = 50
 
 /** The kind of file, in words, from its media type or its name (the board's "PDF · 1.8 MB · version 1"). */
 function kindOf(intl: IntlShape, a: AttachmentView): string {
@@ -89,9 +91,12 @@ function metaOf(intl: IntlShape, a: AttachmentView, submittedAt: string | null |
 export function MemoAttachments({
   memo,
   onProblem,
+  onBusy,
 }: {
   memo: MemoView
   onProblem: (problem: Problem | undefined) => void
+  /** Told when files start and stop being on their way. */
+  onBusy?: (busy: boolean) => void
 }) {
   const intl = useIntl()
   const queryClient = useQueryClient()
@@ -250,15 +255,20 @@ export function MemoAttachments({
       )}
       {editable ? (
         <div className="border-t px-4 py-3">
-          <FileUpload
+          <FilesUpload
             label={intl.formatMessage(m.upload)}
             hint={intl.formatMessage(tm.attachmentsHint)}
             purpose="memo.attachment"
             owner={memo.id}
             accept={ACCEPT}
             maxBytes={MAX_BYTES}
-            progress
-            onUploaded={() => void refresh()}
+            room={MAX_ATTACHMENTS - rows.length}
+            background
+            {...(onBusy ? { onBusy } : {})}
+            onUploaded={async () => {
+              await refresh()
+              return undefined
+            }}
           />
         </div>
       ) : null}

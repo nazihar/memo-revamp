@@ -182,7 +182,7 @@ export const ap = defineMessages({
   noPapers: { id: 'agendaBuilder.papers.none', defaultMessage: 'No papers yet.' },
   outOfPack: { id: 'agendaBuilder.papers.outOfPack', defaultMessage: 'Memo files left out of the pack' },
   putBack: { id: 'agendaBuilder.papers.putBack', defaultMessage: 'Put back in the pack' },
-  uploadPaper: { id: 'agendaBuilder.papers.upload', defaultMessage: 'Upload a paper' },
+  uploadPaper: { id: 'agendaBuilder.papers.upload', defaultMessage: 'Upload papers' },
   uploadHint: {
     id: 'agendaBuilder.papers.uploadHint',
     defaultMessage: 'PDF, Word, Excel, PowerPoint or an image, up to 50 MB. Members read it as a PDF.',

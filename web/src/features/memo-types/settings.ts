@@ -16,6 +16,8 @@ export interface TypeSettings {
   retention?: MemoTypeVersionResponse['retention']
   attachmentRules: MemoTypeVersionResponse['attachmentRules']
   autoCloseDays?: number | null
+  /** The working days each step has when its workflow sets no limit (owner's update 25). */
+  stepDueDays?: number | null
 }
 
 export function settingsOf(v: MemoTypeVersionResponse): TypeSettings {
@@ -34,6 +36,7 @@ export function settingsOf(v: MemoTypeVersionResponse): TypeSettings {
     retention: v.retention ?? null,
     attachmentRules: v.attachmentRules,
     autoCloseDays: v.autoCloseDays ?? null,
+    stepDueDays: v.stepDueDays ?? null,
   }
 }
 

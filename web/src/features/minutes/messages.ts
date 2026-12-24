@@ -337,7 +337,7 @@ export const mn = defineMessages({
   notCompliant: { id: 'minutes.record.notCompliant', defaultMessage: 'not confirmed as PDF/A' },
   current: { id: 'minutes.record.current', defaultMessage: '(current)' },
   versions: { id: 'minutes.record.versions', defaultMessage: 'Versions of the record' },
-  check: { id: 'minutes.check', defaultMessage: 'Check' },
+  check: { id: 'minutes.check', defaultMessage: 'Verify approval records' },
   checkMatches: {
     id: 'minutes.check.matches',
     defaultMessage: 'The record matches its approval: nothing has changed since it was approved.',

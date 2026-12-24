@@ -43,6 +43,9 @@ import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import type { NoteDoc } from '../notes/note-doc'
 import { referenceOf } from '../memo-fields'
+import { rsm } from '../page/restore-messages'
+import { useRestoreMemo } from '../page/use-restore'
+import { routeProblem } from '../submit/submit-check'
 import { NextTaskBox } from '../next/NextTaskBox'
 import type { NextTaskOffer } from '../next/useNextTask'
 import { actionButtons, dialogLeads, dialogTitles, mm, mmv } from '../memo-messages'
@@ -99,6 +102,7 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
   const queryClient = useQueryClient()
   const toast = useContext(ToastContext)
   const withStepUp = useWithStepUp()
+  const { restore } = useRestoreMemo()
   const [key] = useState(() => newIdempotencyKey())
   const person = useSession().data?.user?.id
   // What was typed the last time this dialog was open and not sent: it closes without losing a word (item 16).
@@ -169,11 +173,15 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
     try {
       next = await send(value)
     } catch (problem) {
-      return refusalOf(intl, queryClient, memo.id, rule, problem)
+      return refusalOf(intl, queryClient, memo, rule, problem)
     }
     sent.current = true
     forgetRemarks(person, memo, kind)
-    if (!offer) toast?.show(intl.formatMessage(mm.done), 'success')
+    if (kind === 'discard') {
+      toast?.show(intl.formatMessage(rsm.discarded), 'success', [
+        { label: intl.formatMessage(rsm.undo), onClick: () => void restore(memo.id) },
+      ])
+    } else if (!offer) toast?.show(intl.formatMessage(mm.done), 'success')
     void refreshAfterDecision(queryClient, next)
     onDone(next)
     return undefined
@@ -349,7 +357,7 @@ function AskedQuote({ memoId, kind }: { memoId: string; kind: 'answer' | 'opinio
 function refusalOf(
   intl: IntlShape,
   queryClient: QueryClient,
-  memoId: string,
+  memo: MemoView,
   rule: DecisionRule,
   problem: unknown,
 ): Refusal {
@@ -357,7 +365,7 @@ function refusalOf(
   if (problem.type === PROBLEM.stepUpRequired) return intl.formatMessage(dm.stepUpCancelled)
   if (problem.reason === 'DOCUMENT_BEING_EDITED') return intl.formatMessage(mm.beingEdited)
   if (problem.type === PROBLEM.conflict || problem.status === 409 || problem.status === 412) {
-    void queryClient.invalidateQueries({ queryKey: getMemoQueryKey({ path: { id: memoId } }) })
+    void queryClient.invalidateQueries({ queryKey: getMemoQueryKey({ path: { id: memo.id } }) })
     return intl.formatMessage(dm.conflict)
   }
   if (problem.errors?.length) {
@@ -366,7 +374,8 @@ function refusalOf(
     for (const e of problem.errors) {
       if (e.code === 'doa-missing') sentences.push(e.message)
       else if (e.field === 'document') sentences.push(intl.formatMessage(mm.documentRequired))
-      else if (e.field.startsWith('route')) sentences.push(intl.formatMessage(mm.routeRequired))
+      else if (e.field === 'route' && e.code === 'empty') sentences.push(intl.formatMessage(mm.routeRequired))
+      else if (e.field.startsWith('route')) sentences.push(routeProblem(intl, memo, e))
       else if (e.field === 'remark' || e.field === 'remarkBody') fields.remark = e.message
       else if (e.field === 'to' && rule.target === 'people') fields.people = e.message
       else if (e.field === 'to' && rule.target === 'person') fields.person = e.message

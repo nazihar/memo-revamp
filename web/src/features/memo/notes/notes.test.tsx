@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import type { HistoryAction, NoteEntryView, StampView } from '@/api/generated/types.gen'
-import { API_ORIGIN, server } from '@/test/msw'
+import { accessHandler, API_ORIGIN, server } from '@/test/msw'
 import { renderWithProviders } from '@/test/render'
 import { NoteRender } from './NoteRender'
 import { NoteSheet } from './NoteSheet'
@@ -152,9 +152,10 @@ describe('note sheet', () => {
     expect(screen.queryByText(/Earlier round/)).not.toBeInTheDocument()
   })
 
-  it('shows how a decision was authenticated, and the check says what it found', async () => {
+  it('shows how a decision was authenticated; an auditor verifies the records, and others are not offered it', async () => {
     const user = userEvent.setup()
     server.use(
+      accessHandler(['audit.read']),
       http.get(`${API_ORIGIN}/api/v1/memos/m1/notes`, () => HttpResponse.json({ entries: [], canWrite: false })),
       http.get(`${API_ORIGIN}/api/v1/memos/m1/approvals`, () => HttpResponse.json([stamp])),
       http.get(`${API_ORIGIN}/api/v1/memos/m1/history`, () =>
@@ -164,20 +165,28 @@ describe('note sheet', () => {
         HttpResponse.json({ ok: true, checkedAt: '2026-11-15T10:00:00Z', problems: [] }),
       ),
     )
-    renderWithProviders(<NoteSheet memoId="m1" onChanged={() => undefined} />)
+    const auditor = renderWithProviders(<NoteSheet memoId="m1" onChanged={() => undefined} />)
     const box = await screen.findByRole('article', { name: /Demo Head of Credit/ })
     expect(
       within(box).getByText(/Authenticated with password and authenticator, verified 2 minutes before/),
     ).toBeInTheDocument()
-    expect(within(box).getByText('Document v2 · 3f9a1c07')).toBeInTheDocument()
+    expect(within(box).getByText('Document version 2')).toBeInTheDocument()
+    expect(within(box).queryByText(/3f9a1c07/)).not.toBeInTheDocument()
+    expect(within(box).queryByRole('button')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Write a note' })).not.toBeInTheDocument()
 
     expect(within(box).getByText('Approved · authenticated')).toBeInTheDocument()
 
-    // Check runs as the dialog opens and says what it found.
-    await user.click(within(box).getByRole('button', { name: 'Check' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Check the authenticated approvals' })
+    // One button for the sheet; the check runs as the dialog opens and says what it found.
+    await user.click(await screen.findByRole('button', { name: 'Verify approval records' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Verify approval records' })
     expect(await within(dialog).findByText(/match what was approved/)).toHaveAttribute('role', 'status')
+    auditor.unmount()
+
+    server.use(accessHandler([]))
+    renderWithProviders(<NoteSheet memoId="m1" onChanged={() => undefined} />)
+    await screen.findByRole('article', { name: /Demo Head of Credit/ })
+    expect(screen.queryByRole('button', { name: 'Verify approval records' })).not.toBeInTheDocument()
   })
 })
 

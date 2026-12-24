@@ -103,6 +103,26 @@ describe('timelineOf (the Sent board)', () => {
     expect(timelineOf({ round: 2, progress }, rounds, 'u6', '2026-11-16T00:00:00Z').newCount).toBe(0)
   })
 
+  it('puts each reminder under the step the memo waited at when it was sent', () => {
+    const by = { id: 'u1', name: 'Tanvir Ahmed' }
+    const sent = (at: string) => ({ by, at, recipients: 1 })
+    const withReminders = [
+      { ...rounds[0], reminders: [sent('2026-11-10T09:00:00Z')] },
+      {
+        ...rounds[1],
+        reminders: [sent('2026-11-18T09:00:00Z'), sent('2026-11-15T09:00:00Z'), sent('2026-11-17T09:00:00Z')],
+      },
+    ]
+    const t = timelineOf({ round: 2, progress }, withReminders, 'u1', undefined)
+    expect(t.steps.map((s) => s.reminders.map((r) => r.at.slice(0, 10)))).toEqual([
+      ['2026-11-15'],
+      [],
+      ['2026-11-17', '2026-11-18'],
+      [],
+    ])
+    expect(t.earlier[0]?.reminders).toHaveLength(1)
+  })
+
   it('folds earlier rounds, newest first, with what ended each', () => {
     const t = timelineOf({ round: 2, progress }, rounds, 'u1', undefined)
     expect(t.earlier).toHaveLength(1)

@@ -121,6 +121,7 @@ import com.memo.jooq.tables.MemoNumberCounter
 import com.memo.jooq.tables.MemoParticipant
 import com.memo.jooq.tables.MemoReceipt
 import com.memo.jooq.tables.MemoReferenceCounter
+import com.memo.jooq.tables.MemoReminder
 import com.memo.jooq.tables.MemoRendition
 import com.memo.jooq.tables.MemoRenditionPart
 import com.memo.jooq.tables.MemoRouteEntry
@@ -791,6 +792,11 @@ val MEMO_RECEIPT: MemoReceipt = MemoReceipt.MEMO_RECEIPT
  * The table <code>memo.memo_reference_counter</code>.
  */
 val MEMO_REFERENCE_COUNTER: MemoReferenceCounter = MemoReferenceCounter.MEMO_REFERENCE_COUNTER
+
+/**
+ * The table <code>memo.memo_reminder</code>.
+ */
+val MEMO_REMINDER: MemoReminder = MemoReminder.MEMO_REMINDER
 
 /**
  * The table <code>memo.memo_rendition</code>.

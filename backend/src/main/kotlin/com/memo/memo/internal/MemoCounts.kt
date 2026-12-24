@@ -127,7 +127,7 @@ class MemoCounts(
 
     /**
      * When the memo ended: its approval, its closing, the action that rejected, withdrew or cancelled it, or its discarding
-     * (a discarded draft changes no more). Null while it is live, and for an imported memo without those dates here.
+     * (unless it is restored). Null while it is live, and for an imported memo without those dates here.
      */
     private fun endedAt(
         memo: Memo,

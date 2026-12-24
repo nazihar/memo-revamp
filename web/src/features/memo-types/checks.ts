@@ -15,6 +15,7 @@ type Check = (field: { value: unknown }) => FormError | undefined
 const MAX_NAME = 200
 const MAX_RETENTION_YEARS = 100
 const MAX_AUTO_CLOSE_DAYS = 3650
+const MAX_STEP_DUE_DAYS = 60
 const MAX_ATTACHMENTS = 50
 const MAX_NOTE = 300
 const MAX_SERIES = 50
@@ -52,6 +53,7 @@ export function typeProblems(intl: IntlShape, s: TypeSettings): VersionProblems 
   check('code', s.code, all(required, matches(CODE, tm.codeFormat)))
   if (s.retention) check('retention/years', s.retention.years, all(required, whole(1, MAX_RETENTION_YEARS)))
   check('autoCloseDays', s.autoCloseDays, whole(1, MAX_AUTO_CLOSE_DAYS))
+  check('stepDueDays', s.stepDueDays, whole(1, MAX_STEP_DUE_DAYS))
   if (s.attachmentRules.required) {
     check('attachmentRules/min', s.attachmentRules.min, all(required, whole(1, MAX_ATTACHMENTS)))
     check('attachmentRules/note', s.attachmentRules.note ?? '', atMost(MAX_NOTE))

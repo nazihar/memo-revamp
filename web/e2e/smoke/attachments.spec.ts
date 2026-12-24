@@ -70,7 +70,7 @@ test.describe('as the initiator', () => {
     const attachmentsDialog = await moreOptionsRow(page, 'Add file', 'Attachments')
     const attachments = attachmentsDialog.getByRole('region', { name: 'Attachments' })
     await attachments
-      .getByLabel('Add an attachment')
+      .getByLabel('Add attachments')
       .setInputFiles({ name: 'quotation.pdf', mimeType: 'application/pdf', buffer: pdf() })
     await expect(attachments.getByRole('listitem').filter({ hasText: 'quotation.pdf' })).toBeVisible()
     await attachments.getByRole('button', { name: 'Preview quotation.pdf' }).click()
@@ -103,7 +103,7 @@ test.describe('as the initiator', () => {
     const theirs = (await moreOptionsRow(coauthor, 'Add file', 'Attachments')).getByRole('region', {
       name: 'Attachments',
     })
-    await expect(theirs.getByLabel('Add an attachment')).toBeVisible()
+    await expect(theirs.getByLabel('Add attachments')).toBeVisible()
     // Not cleared for Internal: the attachment shows only that it exists.
     await expect(theirs.getByText('Restricted attachment')).toBeVisible()
     await expect(theirs.getByText('quotation.pdf')).toHaveCount(0)

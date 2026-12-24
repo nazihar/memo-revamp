@@ -202,6 +202,56 @@ describe('ended and drafts', () => {
   })
 })
 
+describe('discarded drafts (owner’s update 29)', () => {
+  it('are behind a link on Drafts with how many there are; their author restores one, and a co-author cannot', async () => {
+    const user = userEvent.setup()
+    let gone = [
+      memo({
+        id: 'd1',
+        reference: null,
+        subject: 'Old printer lease',
+        status: 'DISCARDED',
+        part: 'INITIATOR',
+        initiator: null,
+        waiting: false,
+        endedAt: '2026-12-11T09:00:00Z',
+      }),
+      memo({
+        id: 'd2',
+        reference: null,
+        subject: 'Canteen vendor',
+        status: 'DISCARDED',
+        part: 'COAUTHOR',
+        waiting: false,
+      }),
+    ]
+    memosHandler((body) => (body.view === 'DISCARDED' ? page(gone) : page([])))
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/memos/d1/restore`, () => {
+        gone = gone.slice(1)
+        return HttpResponse.json({ id: 'd1', status: 'DRAFT' })
+      }),
+    )
+    const { container, router } = renderRoute('/inbox?tab=drafts')
+    await user.click(await screen.findByRole('link', { name: 'Discarded drafts (2)' }))
+    expect(router.state.location.search).toEqual({ tab: 'drafts', show: 'discarded' })
+
+    const table = await screen.findByRole('table', { name: 'Discarded drafts' })
+    await within(table).findByRole('link', { name: 'Old printer lease' })
+    expect(within(table).getByRole('columnheader', { name: 'Discarded' })).toBeInTheDocument()
+    expect(within(table).queryByRole('button', { name: 'Restore Canteen vendor' })).not.toBeInTheDocument()
+    await expectNoA11yViolations(container)
+
+    await user.click(within(table).getByRole('button', { name: 'Restore Old printer lease' }))
+    expect(await screen.findByText('Restored. It is in your drafts again.')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByRole('link', { name: 'Old printer lease' })).not.toBeInTheDocument()
+    })
+    await user.click(screen.getByRole('link', { name: 'Back to Drafts' }))
+    expect(await screen.findByRole('link', { name: 'Discarded drafts (1)' })).toBeInTheDocument()
+  })
+})
+
 describe('waiting for you', () => {
   const task = (over: Partial<InboxItem> = {}): InboxItem => ({
     taskId: 'k1',

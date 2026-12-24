@@ -24,6 +24,7 @@ function memo(id: string, over: Partial<MemoView> = {}): MemoView {
   const n = id.slice(1)
   return {
     origin: 'NATIVE',
+    canCopy: false,
     followsUp: [],
     interestDetails: [],
     counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
@@ -98,7 +99,7 @@ function handlers(rows: InboxItem[], reads: string[] = [], decided: string[] = [
       return HttpResponse.json<MemoView>(memo(String(params.id)))
     }),
     http.get(`${API}/memos/:id/history`, () =>
-      HttpResponse.json<HistoryRound[]>([{ round: 1, current: true, actions: [] }]),
+      HttpResponse.json<HistoryRound[]>([{ round: 1, current: true, reminders: [], actions: [] }]),
     ),
     http.get(`${API}/memos/:id/notes`, () => HttpResponse.json({ entries: [], canWrite: true })),
     http.get(`${API}/memos/:id/approvals`, () => HttpResponse.json([])),

@@ -121,6 +121,7 @@ import com.memo.jooq.tables.MemoNumberCounter
 import com.memo.jooq.tables.MemoParticipant
 import com.memo.jooq.tables.MemoReceipt
 import com.memo.jooq.tables.MemoReferenceCounter
+import com.memo.jooq.tables.MemoReminder
 import com.memo.jooq.tables.MemoRendition
 import com.memo.jooq.tables.MemoRenditionPart
 import com.memo.jooq.tables.MemoRouteEntry
@@ -302,6 +303,7 @@ import com.memo.jooq.tables.records.MemoParticipantRecord
 import com.memo.jooq.tables.records.MemoReceiptRecord
 import com.memo.jooq.tables.records.MemoRecord
 import com.memo.jooq.tables.records.MemoReferenceCounterRecord
+import com.memo.jooq.tables.records.MemoReminderRecord
 import com.memo.jooq.tables.records.MemoRenditionPartRecord
 import com.memo.jooq.tables.records.MemoRenditionRecord
 import com.memo.jooq.tables.records.MemoRouteEntryRecord
@@ -555,6 +557,7 @@ val MEMO_NUMBER_COUNTER_PKEY: UniqueKey<MemoNumberCounterRecord> = Internal.crea
 val MEMO_PARTICIPANT_PKEY: UniqueKey<MemoParticipantRecord> = Internal.createUniqueKey(MemoParticipant.MEMO_PARTICIPANT, DSL.name("memo_participant_pkey"), arrayOf(MemoParticipant.MEMO_PARTICIPANT.TENANT_ID, MemoParticipant.MEMO_PARTICIPANT.MEMO_ID, MemoParticipant.MEMO_PARTICIPANT.USER_ID), true)
 val MEMO_RECEIPT_PKEY: UniqueKey<MemoReceiptRecord> = Internal.createUniqueKey(MemoReceipt.MEMO_RECEIPT, DSL.name("memo_receipt_pkey"), arrayOf(MemoReceipt.MEMO_RECEIPT.TENANT_ID, MemoReceipt.MEMO_RECEIPT.MEMO_ID, MemoReceipt.MEMO_RECEIPT.USER_ID), true)
 val MEMO_REFERENCE_COUNTER_PKEY: UniqueKey<MemoReferenceCounterRecord> = Internal.createUniqueKey(MemoReferenceCounter.MEMO_REFERENCE_COUNTER, DSL.name("memo_reference_counter_pkey"), arrayOf(MemoReferenceCounter.MEMO_REFERENCE_COUNTER.TENANT_ID, MemoReferenceCounter.MEMO_REFERENCE_COUNTER.YEAR), true)
+val MEMO_REMINDER_PKEY: UniqueKey<MemoReminderRecord> = Internal.createUniqueKey(MemoReminder.MEMO_REMINDER, DSL.name("memo_reminder_pkey"), arrayOf(MemoReminder.MEMO_REMINDER.TENANT_ID, MemoReminder.MEMO_REMINDER.MEMO_ID, MemoReminder.MEMO_REMINDER.DAY), true)
 val MEMO_RENDITION_PKEY: UniqueKey<MemoRenditionRecord> = Internal.createUniqueKey(MemoRendition.MEMO_RENDITION, DSL.name("memo_rendition_pkey"), arrayOf(MemoRendition.MEMO_RENDITION.ID), true)
 val MEMO_RENDITION_TENANT_ID_ID_KEY: UniqueKey<MemoRenditionRecord> = Internal.createUniqueKey(MemoRendition.MEMO_RENDITION, DSL.name("memo_rendition_tenant_id_id_key"), arrayOf(MemoRendition.MEMO_RENDITION.TENANT_ID, MemoRendition.MEMO_RENDITION.ID), true)
 val MEMO_RENDITION_TENANT_ID_MEMO_ID_VERSION_KEY: UniqueKey<MemoRenditionRecord> = Internal.createUniqueKey(MemoRendition.MEMO_RENDITION, DSL.name("memo_rendition_tenant_id_memo_id_version_key"), arrayOf(MemoRendition.MEMO_RENDITION.TENANT_ID, MemoRendition.MEMO_RENDITION.MEMO_ID, MemoRendition.MEMO_RENDITION.VERSION), true)
@@ -790,6 +793,7 @@ val MEMO_NOTE_MENTION__MEMO_NOTE_MENTION_TENANT_ID_MEMO_ID_FKEY: ForeignKey<Memo
 val MEMO_NOTE_MENTION__MEMO_NOTE_MENTION_TENANT_ID_NOTE_ID_FKEY: ForeignKey<MemoNoteMentionRecord, MemoNoteRecord> = Internal.createForeignKey(MemoNoteMention.MEMO_NOTE_MENTION, DSL.name("memo_note_mention_tenant_id_note_id_fkey"), arrayOf(MemoNoteMention.MEMO_NOTE_MENTION.TENANT_ID, MemoNoteMention.MEMO_NOTE_MENTION.NOTE_ID), com.memo.jooq.keys.MEMO_NOTE_TENANT_ID_ID_KEY, arrayOf(MemoNote.MEMO_NOTE.TENANT_ID, MemoNote.MEMO_NOTE.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEMO_PARTICIPANT__MEMO_PARTICIPANT_TENANT_ID_MEMO_ID_FKEY: ForeignKey<MemoParticipantRecord, MemoRecord> = Internal.createForeignKey(MemoParticipant.MEMO_PARTICIPANT, DSL.name("memo_participant_tenant_id_memo_id_fkey"), arrayOf(MemoParticipant.MEMO_PARTICIPANT.TENANT_ID, MemoParticipant.MEMO_PARTICIPANT.MEMO_ID), com.memo.jooq.keys.MEMO_TENANT_ID_ID_KEY, arrayOf(Memo.MEMO_.TENANT_ID, Memo.MEMO_.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEMO_RECEIPT__MEMO_RECEIPT_TENANT_ID_MEMO_ID_FKEY: ForeignKey<MemoReceiptRecord, MemoRecord> = Internal.createForeignKey(MemoReceipt.MEMO_RECEIPT, DSL.name("memo_receipt_tenant_id_memo_id_fkey"), arrayOf(MemoReceipt.MEMO_RECEIPT.TENANT_ID, MemoReceipt.MEMO_RECEIPT.MEMO_ID), com.memo.jooq.keys.MEMO_TENANT_ID_ID_KEY, arrayOf(Memo.MEMO_.TENANT_ID, Memo.MEMO_.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val MEMO_REMINDER__MEMO_REMINDER_TENANT_ID_MEMO_ID_FKEY: ForeignKey<MemoReminderRecord, MemoRecord> = Internal.createForeignKey(MemoReminder.MEMO_REMINDER, DSL.name("memo_reminder_tenant_id_memo_id_fkey"), arrayOf(MemoReminder.MEMO_REMINDER.TENANT_ID, MemoReminder.MEMO_REMINDER.MEMO_ID), com.memo.jooq.keys.MEMO_TENANT_ID_ID_KEY, arrayOf(Memo.MEMO_.TENANT_ID, Memo.MEMO_.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEMO_RENDITION__MEMO_RENDITION_TENANT_ID_MEMO_ID_FKEY: ForeignKey<MemoRenditionRecord, MemoRecord> = Internal.createForeignKey(MemoRendition.MEMO_RENDITION, DSL.name("memo_rendition_tenant_id_memo_id_fkey"), arrayOf(MemoRendition.MEMO_RENDITION.TENANT_ID, MemoRendition.MEMO_RENDITION.MEMO_ID), com.memo.jooq.keys.MEMO_TENANT_ID_ID_KEY, arrayOf(Memo.MEMO_.TENANT_ID, Memo.MEMO_.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEMO_RENDITION_PART__MEMO_RENDITION_PART_TENANT_ID_RENDITION_ID_FKEY: ForeignKey<MemoRenditionPartRecord, MemoRenditionRecord> = Internal.createForeignKey(MemoRenditionPart.MEMO_RENDITION_PART, DSL.name("memo_rendition_part_tenant_id_rendition_id_fkey"), arrayOf(MemoRenditionPart.MEMO_RENDITION_PART.TENANT_ID, MemoRenditionPart.MEMO_RENDITION_PART.RENDITION_ID), com.memo.jooq.keys.MEMO_RENDITION_TENANT_ID_ID_KEY, arrayOf(MemoRendition.MEMO_RENDITION.TENANT_ID, MemoRendition.MEMO_RENDITION.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEMO_ROUTE_ENTRY__MEMO_ROUTE_ENTRY_TENANT_ID_MEMO_ID_FKEY: ForeignKey<MemoRouteEntryRecord, MemoRecord> = Internal.createForeignKey(MemoRouteEntry.MEMO_ROUTE_ENTRY, DSL.name("memo_route_entry_tenant_id_memo_id_fkey"), arrayOf(MemoRouteEntry.MEMO_ROUTE_ENTRY.TENANT_ID, MemoRouteEntry.MEMO_ROUTE_ENTRY.MEMO_ID), com.memo.jooq.keys.MEMO_TENANT_ID_ID_KEY, arrayOf(Memo.MEMO_.TENANT_ID, Memo.MEMO_.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)

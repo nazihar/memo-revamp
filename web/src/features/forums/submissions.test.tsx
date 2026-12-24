@@ -424,6 +424,7 @@ describe('one paper (the Paper board, 2026-12-16)', () => {
   const ME = '01900000-0000-7000-8000-0000000000aa'
   const memoOf = (id: string, readingAs: MemoView['readingAs'] = 'FORUM'): MemoView => ({
     origin: 'NATIVE',
+    canCopy: false,
     followsUp: [],
     interestDetails: [],
     counts: { notes: 0, noteRounds: 0, attachments: 1, links: 0 },

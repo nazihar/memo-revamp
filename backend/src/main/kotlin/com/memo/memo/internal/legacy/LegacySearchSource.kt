@@ -39,6 +39,13 @@ class LegacySearchSource(
             )
         }
 
+    /** Who raised [memoId] in its old system, by name, and the start of that day (as corrected); null for a memo raised here. */
+    fun raised(memoId: UUID): Pair<String, Instant>? =
+        reader.facts(memoId)?.let { facts ->
+            val current = LegacyCurrent.of(facts, reader.corrections(memoId))
+            current.initiatorName to current.raisedOn.atStartOfDay(ZoneId.of(facts.timeZone)).toInstant()
+        }
+
     /** [fileId] as an original of an imported memo; null when it is not one. */
     fun file(fileId: UUID): MemoFileFacts? =
         reader.original(fileId)?.let { row ->

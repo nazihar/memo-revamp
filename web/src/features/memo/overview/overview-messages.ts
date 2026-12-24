@@ -110,7 +110,7 @@ export const om = defineMessages<{
   ifStillNeededText: {
     id: 'memoPage.lead.ifStillNeeded.text',
     defaultMessage:
-      'A discarded draft cannot be submitted, restored or linked. Start a new memo and copy what you need from this document.',
+      'Restore it and go on where you stopped: the subject, details, document, attachments and approvers are as you left them.',
   },
   newMemo: { id: 'memoPage.lead.newMemo', defaultMessage: 'New memo' },
 

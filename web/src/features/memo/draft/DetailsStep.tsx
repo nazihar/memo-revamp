@@ -33,10 +33,12 @@ export const DetailsStep = forwardRef<
     open: boolean
     /** Submit for approval was pressed with required details missing: each says "Required." under it. */
     checked?: boolean
+    /** What Submit for approval found wrong here. */
+    problems: readonly string[]
     onToggle: () => void
     onSaved: (memo: MemoView) => void
   }
->(function DetailsStep({ n, view, fields, open, checked = false, onToggle, onSaved }, ref) {
+>(function DetailsStep({ n, view, fields, open, checked = false, problems, onToggle, onSaved }, ref) {
   const intl = useIntl()
   const editable = view.allowedActions.includes('EDIT')
   const missing = missingFields(view, fields)
@@ -64,6 +66,7 @@ export const DetailsStep = forwardRef<
       ref={ref}
       name="details"
       n={n}
+      problems={problems}
       title={intl.formatMessage(drmv.detailsTitle, { type: view.type.name })}
       done={done}
       open={open}

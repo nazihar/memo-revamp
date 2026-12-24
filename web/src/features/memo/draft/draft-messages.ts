@@ -66,6 +66,12 @@ export const drm = defineMessages({
     id: 'memoPage.draft.attachments.none',
     defaultMessage: 'None yet. Supporting files go here, not in the document.',
   },
+  addAttachments: { id: 'memoPage.draft.step.attachments.add', defaultMessage: 'Add attachments' },
+  stepClose: { id: 'memoPage.draft.step.close', defaultMessage: 'Close' },
+  moreSummaryNoFiles: {
+    id: 'memoPage.draft.more.summary.noFiles',
+    defaultMessage: 'Linked memos, co-authors, sharing, interests and notes',
+  },
   attachmentsAction: { id: 'memoPage.draft.attachments.action', defaultMessage: 'Add file' },
   showAttachments: { id: 'memoPage.draft.attachments.show', defaultMessage: 'Show attachments' },
   links: { id: 'memoPage.draft.links', defaultMessage: 'Linked memos' },
@@ -160,6 +166,20 @@ export const drm = defineMessages({
     id: 'memoPage.draft.step.document.chooseUpload',
     defaultMessage: 'The memo itself, as the approvers will read it, as a Word file.',
   },
+  documentWriteTodo: {
+    id: 'memoPage.draft.step.document.writeTodo',
+    defaultMessage: 'Write it in the browser or upload a Word file',
+  },
+  documentChooseWrite: {
+    id: 'memoPage.draft.step.document.chooseWrite',
+    defaultMessage: 'The memo itself, as the approvers will read it. Write it here or bring your own.',
+  },
+  writeHere: { id: 'memoPage.draft.step.document.write', defaultMessage: 'Write it in the browser' },
+  writeHereHint: {
+    id: 'memoPage.draft.step.document.write.hint',
+    defaultMessage:
+      'A new Word document opens in the editor, headed with the memo type, subject, classification, author and date.',
+  },
   uploadOwn: { id: 'memoPage.draft.step.document.upload', defaultMessage: 'Upload your own Word file' },
   uploadOwnHint: {
     id: 'memoPage.draft.step.document.upload.hint',
@@ -228,7 +248,14 @@ export const drmv = defineMessages<{
   approversStuck: { step: string }
   sharedWith: { names: string }
   copiedTo: { names: string }
+  attachmentsAdded: { added: number; needed: number }
+  attachmentsNote: { note: string }
 }>({
+  attachmentsAdded: {
+    id: 'memoPage.draft.step.attachments.added',
+    defaultMessage: '{added, number} of {needed, number} added',
+  },
+  attachmentsNote: { id: 'memoPage.draft.step.attachments.note', defaultMessage: 'Needed: {note}' },
   detailsNeeded: {
     id: 'memoPage.draft.step.details.needed',
     defaultMessage: '{fields} {count, plural, one {is} other {are}} still needed',

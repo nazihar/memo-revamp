@@ -38,7 +38,8 @@ import { formatDay } from './shared'
 import { sm, smt, smv } from './submission-messages'
 import { actionsFor, ageInDays, seesPapers, triages, waitingTooLong, type TriageAction } from './submissions'
 import { TriageDialog } from './TriageDialogs'
-import { PageTitle } from '@/components/page/PageHeader'
+import { PageColumns } from '@/components/page/PageColumns'
+import { RecordHeader } from '@/components/page/RecordHeader'
 
 /**
  * `/committees/$forumId/submissions/$submissionId`: one paper, where the committee's notifications and its Papers list
@@ -183,41 +184,41 @@ export function SubmissionPage({ forumId, submissionId }: { forumId: string; sub
         ) : null}
       </Header>
 
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
-          <Banner submission={s} officer={officer} triager={triager} author={author} />
-          <CoverSheet
-            submission={s}
-            onEdit={
-              actions.includes('cover')
-                ? () => {
-                    setOpen('cover')
-                  }
-                : undefined
-            }
-          />
-          {view ? <Pack memo={view} submission={s} triager={triager} /> : null}
-        </div>
-        <aside
-          aria-label={intl.formatMessage(ppm.theMemo)}
-          className="flex max-w-[360px] min-w-0 flex-[1_1_300px] flex-col gap-4 max-sm:max-w-none"
-        >
-          <MemoCard submission={s} memo={view} />
-          {view ? <RouteProgress view={view} me={me} /> : null}
-          <CardFrame id="paper-so-far" title={intl.formatMessage(ppm.soFar)}>
-            <PaperTimeline submission={s} dateAbove className="gap-3" />
-            {s.previousId ? (
-              <Link
-                to="/committees/$forumId/submissions/$submissionId"
-                params={{ forumId: s.forumId, submissionId: s.previousId }}
-                className="w-fit text-sm underline underline-offset-4"
-              >
-                {intl.formatMessage(ppm.earlier)}
-              </Link>
-            ) : null}
-          </CardFrame>
-        </aside>
-      </div>
+      <PageColumns
+        asideLabel={intl.formatMessage(ppm.theMemo)}
+        aside={
+          <>
+            {' '}
+            <MemoCard submission={s} memo={view} />
+            {view ? <RouteProgress view={view} me={me} /> : null}
+            <CardFrame id="paper-so-far" title={intl.formatMessage(ppm.soFar)}>
+              <PaperTimeline submission={s} dateAbove className="gap-3" />
+              {s.previousId ? (
+                <Link
+                  to="/committees/$forumId/submissions/$submissionId"
+                  params={{ forumId: s.forumId, submissionId: s.previousId }}
+                  className="w-fit text-sm underline underline-offset-4"
+                >
+                  {intl.formatMessage(ppm.earlier)}
+                </Link>
+              ) : null}
+            </CardFrame>
+          </>
+        }
+      >
+        <Banner submission={s} officer={officer} triager={triager} author={author} />
+        <CoverSheet
+          submission={s}
+          onEdit={
+            actions.includes('cover')
+              ? () => {
+                  setOpen('cover')
+                }
+              : undefined
+          }
+        />
+        {view ? <Pack memo={view} submission={s} triager={triager} /> : null}
+      </PageColumns>
 
       {phone && actions.length > 0 ? (
         <div
@@ -279,42 +280,31 @@ function Header({
   children?: ReactNode
 }) {
   const intl = useIntl()
-  const meta = [
-    s.memo?.reference ? (
-      <span key="ref" dir="ltr" className="font-mono text-text-2">
-        {s.memo.reference}
-      </span>
-    ) : null,
-    <span key="for">{intl.formatMessage(ppv.paperFor, { name: s.forumName })}</span>,
-    <span key="purpose">{intl.formatMessage(pm[s.purpose])}</span>,
-    <span key="from">{intl.formatMessage(ppv.from, { name: s.submittedBy.name })}</span>,
-  ].filter(Boolean)
   return (
-    <div className="flex flex-col gap-2">
-      {back}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-            <PageTitle id="paper-title" dir="auto">
-              {s.memo?.subject ?? intl.formatMessage(pm.restricted)}
-            </PageTitle>
-            <Badge tone={paperTone[s.status]}>{intl.formatMessage(pm[s.status])}</Badge>
-            {late}
-            {waitingTooLong(s) ? <Badge tone="warn">{intl.formatMessage(sm.waitingLong)}</Badge> : null}
-            {s.waits ? null : <Badge tone="muted">{intl.formatMessage(sm.forInformation)}</Badge>}
-          </div>
-          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-meta text-muted-foreground">
-            {meta.map((part, i) => (
-              <span key={i} className="contents">
-                {i > 0 ? <span aria-hidden="true" className="before:content-['·']" /> : null}
-                {part}
-              </span>
-            ))}
-          </p>
-        </div>
-        {children}
-      </div>
-    </div>
+    <RecordHeader
+      back={back}
+      titleId="paper-title"
+      title={s.memo?.subject ?? intl.formatMessage(pm.restricted)}
+      status={
+        <>
+          <Badge tone={paperTone[s.status]}>{intl.formatMessage(pm[s.status])}</Badge>
+          {late}
+          {waitingTooLong(s) ? <Badge tone="warn">{intl.formatMessage(sm.waitingLong)}</Badge> : null}
+          {s.waits ? null : <Badge tone="muted">{intl.formatMessage(sm.forInformation)}</Badge>}
+        </>
+      }
+      facts={[
+        s.memo?.reference ? (
+          <span dir="ltr" className="font-mono text-text-2">
+            {s.memo.reference}
+          </span>
+        ) : null,
+        intl.formatMessage(ppv.paperFor, { name: s.forumName }),
+        intl.formatMessage(pm[s.purpose]),
+        intl.formatMessage(ppv.from, { name: s.submittedBy.name }),
+      ]}
+      actions={children}
+    />
   )
 }
 

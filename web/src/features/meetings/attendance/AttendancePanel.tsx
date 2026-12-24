@@ -781,7 +781,7 @@ function History({
     <section className="flex flex-col gap-2 border-t pt-3">
       <div>
         <Button
-          variant="ghost"
+          variant="outline"
           className="h-auto max-w-full whitespace-normal py-2 text-start"
           aria-expanded={open}
           aria-controls={open ? listId : undefined}

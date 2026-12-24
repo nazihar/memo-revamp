@@ -448,9 +448,9 @@ function ItemDeclarations({
                   </div>
                   {withdraws ? (
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
-                      className="-me-2 shrink-0 text-destructive hover:text-destructive"
+                      className="shrink-0 text-destructive hover:text-destructive"
                       aria-label={intl.formatMessage(omv.withdrawNamed, values)}
                       onClick={(e) => {
                         onWithdraw(d, e.currentTarget)

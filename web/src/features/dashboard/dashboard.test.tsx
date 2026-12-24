@@ -115,7 +115,7 @@ describe('approvals dashboard', () => {
 
     // The file's first render loads the route tree and Recharts: on a loaded runner that alone can take over 5 s.
     expect(
-      await screen.findByText('Showing: Me, Aug 24, 2026 – Nov 15, 2026', {}, { timeout: 10_000 }),
+      await screen.findByText('Showing: Me, 24 Aug 2026 – 15 Nov 2026', {}, { timeout: 10_000 }),
     ).toBeInTheDocument()
     // No unit to show: Me, and the address stays as it was.
     expect(router.state.location.search).toEqual({})

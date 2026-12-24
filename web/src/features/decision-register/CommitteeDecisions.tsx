@@ -6,7 +6,7 @@ import type { DecisionSearchRequest, ForumResponse } from '@/api/generated/types
 import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { holds, useMyAccess } from '@/features/access/access'
-import { ListFilters } from '@/features/inbox/ListFilters'
+import { ListFilters } from '@/components/page/ListFilters'
 import { readsRegister } from '@/features/resolutions/register'
 import { rsm } from '@/features/resolutions/messages'
 import { StartNumberDialog } from '@/features/resolutions/StartNumberDialog'

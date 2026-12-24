@@ -25,6 +25,8 @@ export function FollowToggle({ memoId }: { memoId: string }) {
           <Button
             variant="outline"
             size="icon"
+            // Its own tooltip says what pressing does, not its name.
+            data-icon-tip={undefined}
             aria-label={intl.formatMessage(pm.watch)}
             aria-pressed={watching}
             // While on, why updates come says more than the tooltip; the pressed state says a click stops it.

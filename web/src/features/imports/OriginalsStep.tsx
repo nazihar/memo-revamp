@@ -132,7 +132,7 @@ function SessionView({ session }: { session: IntakeSession }) {
             <span className="inline-flex items-center gap-2">
               {intl.formatMessage(imv.tooLarge, { count: selection.tooLarge.length })}
               <Button
-                variant="link"
+                variant="outline"
                 aria-expanded={showLarge}
                 onClick={() => {
                   setShowLarge((v) => !v)

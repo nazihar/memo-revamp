@@ -45,9 +45,11 @@
   --accent-foreground: var(--foreground);
   --border: #e5e5e5;
   --input: #e5e5e5;
+  /* An outline button's border: a step darker than a field's, so it reads as a button and not as words (feature updates, item 9). */
+  --button-border: #c4c4c4;
   /* Rules: #a3a3a3 (2.5:1 on the page); #8a8a8a is the nearest grey at 3:1 on the page, --muted and --hover (WCAG 1.4.11). */
   --ring: #8a8a8a;
-  /* A fill (reject button, overdue badge, unread dot), always under white text. Red text uses --status-danger-fg. */
+  /* A fill (reject button, unread dot), always under white text. Red text uses --status-danger-fg. */
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   /*
@@ -138,6 +140,7 @@
   --secondary-foreground: #fafafa;
   --border: #27272a;
   --input: #27272a;
+  --button-border: #52525b;
   --ring: #a1a1aa;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
@@ -191,6 +194,7 @@
   --accent-foreground: var(--bar-fg);
   --card: transparent;
   --input: var(--bar-line);
+  --button-border: var(--bar-line);
   --border: var(--bar-line);
   --ring: var(--bar-ring);
 }

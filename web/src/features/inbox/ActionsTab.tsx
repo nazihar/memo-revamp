@@ -36,7 +36,7 @@ import {
   type RagFilter,
 } from './inbox-params'
 import { InboxList } from './InboxList'
-import { ListFilters } from './ListFilters'
+import { ListFilters } from '@/components/page/ListFilters'
 import type { TabProps } from './tabs'
 import { shortWhen } from './when'
 

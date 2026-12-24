@@ -193,7 +193,7 @@ describe('Administration → Import (Phase 3 E06 T9, flow L1–L2)', () => {
     const { container } = renderRoute('/admin/imports')
     // The empty box (redesign E07 T11): what to do first, with the template and New batch.
     expect(await screen.findByText('No import batches yet.')).toBeInTheDocument()
-    const empty = container.querySelector<HTMLElement>('[data-slot="admin-empty"]')!
+    const empty = container.querySelector<HTMLElement>('[data-slot="empty-state"]')!
     expect(empty).toHaveTextContent('Download the template and fill it in from the earlier system.')
     expect(within(empty).getByRole('link', { name: 'Download template' })).toHaveAttribute(
       'href',

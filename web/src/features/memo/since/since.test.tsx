@@ -156,7 +156,7 @@ describe('since you last looked (redesign E05 T14)', () => {
     expect(await heading()).toBeInTheDocument()
 
     const card = await screen.findByRole('region', { name: 'Since you last looked' })
-    expect(within(card).getByText('Nov 10, 2026, when you returned it')).toBeInTheDocument()
+    expect(within(card).getByText('10 Nov 2026, when you returned it')).toBeInTheDocument()
     expect(
       within(card)
         .getByText(/^You asked: /)
@@ -165,7 +165,7 @@ describe('since you last looked (redesign E05 T14)', () => {
     const lines = within(card).getAllByRole('listitem')
     expect(lines.map((l) => l.textContent)).toEqual([
       expect.stringMatching(
-        /^Resubmitted by .?Tanvir Ahmed.? · .?Nov 14, 2026, \d{1,2}:\d{2}.*“.?Added the revised valuation as requested\..?”$/,
+        /^Resubmitted by .?Tanvir Ahmed.? · .?14 Nov 2026, \d{1,2}:\d{2}.*“.?Added the revised valuation as requested\..?”$/,
       ),
       expect.stringMatching(/^Document: version 1 → version 3/),
       'Attachment addedPanel valuation report, October 2026.pdfPreview',
@@ -314,6 +314,6 @@ describe('SinceCard, as the reading pane mounts it', () => {
     )
     renderWithProviders(<SinceCard memoId="m1" onRead={() => undefined} />)
     const card = await screen.findByRole('region', { name: 'Since you last looked' })
-    expect(within(card).getByText('Nov 12, 2026, when you last opened it')).toBeInTheDocument()
+    expect(within(card).getByText('12 Nov 2026, when you last opened it')).toBeInTheDocument()
   })
 })

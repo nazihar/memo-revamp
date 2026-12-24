@@ -191,7 +191,7 @@ describe('director Home (E08 T4, board D2)', () => {
       expect(within(list).getAllByRole('listitem')).toHaveLength(5)
     })
     const rows = within(list).getAllByRole('listitem')
-    expect(rows[0]).toHaveTextContent(/^Vote.*Vote on the approval BRD C3\/2026 of Board of Directors by Thu, Nov 26/)
+    expect(rows[0]).toHaveTextContent(/^Vote.*Vote on the approval BRD C3\/2026 of Board of Directors by Thu, 26 Nov/)
     expect(rows[1]).toHaveTextContent('Sign the minutes: BRD 10/2026')
     expect(within(rows[1]!).getByRole('link', { name: 'Sign BRD 10/2026' })).toHaveAttribute(
       'href',
@@ -298,7 +298,7 @@ describe('Board books (E08 T4, board D3)', () => {
     expect(
       await within(past).findByRole('link', { name: 'Open the book of Board of Directors — BRD 11/2026' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Showing meetings since October 25, 2026.')).toBeInTheDocument()
+    expect(screen.getByText('Showing meetings since 25 October 2026.')).toBeInTheDocument()
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('button', { name: 'Show earlier meetings' }))

@@ -3,6 +3,7 @@
 // administrator, published and retired. Each API's version view fits `VersionInfo` as it is.
 import type { IntlShape } from 'react-intl'
 import type { Tone } from '@/components/ui/badge'
+import { dayLocale } from '@/lib/day'
 import { adminKitMessages as m } from './admin-kit-messages'
 
 export type VersionState = 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED' | 'RETIRED'
@@ -59,6 +60,7 @@ export function openVersionOf(versions: readonly { number: number; state: Versio
 
 /** "16 Nov 2026" in the reader's language and zone (day first in English too, as `lib/day` writes days). */
 export function versionDate(intl: IntlShape, iso: string): string {
-  const locale = intl.locale.split('-')[0] === 'en' ? 'en-GB' : intl.locale
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso))
+  return new Intl.DateTimeFormat(dayLocale(intl.locale), { day: 'numeric', month: 'short', year: 'numeric' }).format(
+    new Date(iso),
+  )
 }

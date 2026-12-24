@@ -16,14 +16,13 @@ import {
   submitDoaVersion,
 } from '@/api/generated/sdk.gen'
 import type { DoaRule, DoaVersionResponse } from '@/api/generated/types.gen'
-import { AdminEmpty } from '@/components/admin/AdminList'
 import { ReadOnlyFieldset } from '@/components/admin/read-only'
 import { useEditable } from '@/components/admin/read-only-context'
 import { useVersionProblems } from '@/components/admin/version-problems'
 import { VersionedEditor } from '@/components/admin/VersionedEditor'
 import { openVersionOf } from '@/components/admin/version-model'
 import { PageHeader } from '@/components/page/PageHeader'
-import { ErrorState, LoadingState } from '@/components/page/States'
+import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Field } from '@/components/ui/field'
@@ -107,7 +106,7 @@ export function DoaPage({ version }: { version?: number }) {
     <section aria-labelledby="doa-title" className="flex flex-col gap-4">
       {header}
       {shown === undefined ? (
-        <AdminEmpty
+        <EmptyState
           title={intl.formatMessage(dm.emptyTitle)}
           description={intl.formatMessage(dm.emptyLead)}
           action={

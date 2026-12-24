@@ -33,7 +33,8 @@ import { actionRefusal, staleRefusal } from './problems'
 import { RagBadge } from './RagBadge'
 import { Timeline } from './Timeline'
 import { day, dayOf, ownerWords, referenceWords } from './words'
-import { PageTitle } from '@/components/page/PageHeader'
+import { PageColumns } from '@/components/page/PageColumns'
+import { RecordHeader } from '@/components/page/RecordHeader'
 import { useConfirm } from '@/components/ui/confirm'
 
 type Open = Exclude<ActionKey, 'start' | 'clearColour'>
@@ -173,100 +174,97 @@ export function ActionPage({ actionId }: { actionId: string }) {
 
   return (
     <article aria-labelledby="action-title" className={cn('flex flex-col gap-5', phone && 'pb-20')}>
-      <div className="flex flex-col gap-2">
-        {officer ? (
-          <BackLink to={`/committees/${a.forumId}`} search={{ tab: 'actions' }} className="mb-0 w-fit">
-            {intl.formatMessage(am.backToCommittee, { committee: a.committee })}
-          </BackLink>
-        ) : (
-          <BackLink to="/inbox" search={{ tab: 'actions' }} className="mb-0 w-fit">
-            {intl.formatMessage(am.backToMyActions)}
-          </BackLink>
-        )}
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-              <PageTitle id="action-title" dir="auto">
-                {a.title}
-              </PageTitle>
-              <RagBadge rag={a.rag} />
-              {a.priority === 'HIGH' ? <Badge tone="warn">{intl.formatMessage(am.priorityHigh)}</Badge> : null}
-            </div>
-            <Meta
-              parts={[
-                a.reference ? (
-                  <span className="font-mono text-text-2">{a.reference}</span>
-                ) : (
-                  intl.formatMessage(am.draftReference)
-                ),
-                a.committee,
-                a.dueDate
-                  ? intl.formatMessage(am.metaDue, { date: day(intl, a.dueDate, 'medium') })
-                  : intl.formatMessage(am.metaNoDue),
-              ]}
-            />
-          </div>
-          {!phone ? toolbar : null}
-        </div>
-      </div>
+      <RecordHeader
+        back={
+          officer ? (
+            <BackLink to={`/committees/${a.forumId}`} search={{ tab: 'actions' }} className="mb-0 w-fit">
+              {intl.formatMessage(am.backToCommittee, { committee: a.committee })}
+            </BackLink>
+          ) : (
+            <BackLink to="/inbox" search={{ tab: 'actions' }} className="mb-0 w-fit">
+              {intl.formatMessage(am.backToMyActions)}
+            </BackLink>
+          )
+        }
+        titleId="action-title"
+        title={a.title}
+        status={
+          <>
+            <RagBadge rag={a.rag} />
+            {a.priority === 'HIGH' ? <Badge tone="warn">{intl.formatMessage(am.priorityHigh)}</Badge> : null}
+          </>
+        }
+        facts={[
+          a.reference ? (
+            <span className="font-mono text-text-2">{a.reference}</span>
+          ) : (
+            intl.formatMessage(am.draftReference)
+          ),
+          a.committee,
+          a.dueDate
+            ? intl.formatMessage(am.metaDue, { date: day(intl, a.dueDate, 'medium') })
+            : intl.formatMessage(am.metaNoDue),
+        ]}
+        actions={!phone ? toolbar : null}
+      />
 
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
-          <ActionBanner
-            action={a}
-            onAnswer={() => {
-              setOpen('decideDue')
-            }}
-          />
-          <p
-            ref={saidRef}
-            tabIndex={-1}
-            role="status"
-            className={cn('text-sm font-medium outline-none', !said.text && 'sr-only')}
-          >
-            {said.text}
-          </p>
-          {a.warnings.length && (can.edit || can.issue) ? (
-            <Warnings action={a} title={intl.formatMessage(ao.warningsOnPage)} />
-          ) : null}
-          {asked ? (
-            <CardFrame
-              id="action-asked"
-              title={intl.formatMessage(am.askedTitle)}
-              sub={a.context && a.description ? intl.formatMessage(am.askedSub, terms) : undefined}
-            >
-              {a.context ? (
-                <blockquote
-                  dir="auto"
-                  className="border-s-[3px] border-border-strong ps-3 text-base leading-[23px] whitespace-pre-line"
-                >
-                  {intl.formatMessage(am.quoted, { text: a.context })}
-                </blockquote>
-              ) : null}
-              {a.description ? (
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-meta font-medium">{intl.formatMessage(am.details)}</span>
-                  <p dir="auto" className="text-sm whitespace-pre-line">
-                    {a.description}
-                  </p>
-                </div>
-              ) : null}
-            </CardFrame>
-          ) : null}
-          <FollowUpMemos action={a} />
-          {/* On phones "About this action" comes before the timeline. */}
-          {phone ? <About action={a} /> : null}
-          <Timeline action={a} />
-        </div>
-        {!phone ? (
-          <aside
-            aria-label={intl.formatMessage(am.aboutAside)}
-            className="flex max-w-[360px] min-w-0 flex-[1_1_300px] flex-col gap-4"
-          >
-            <About action={a} />
-          </aside>
+      <PageColumns
+        asideLabel={intl.formatMessage(am.aboutAside)}
+        aside={
+          !phone ? (
+            <>
+              {' '}
+              <About action={a} />
+            </>
+          ) : undefined
+        }
+      >
+        <ActionBanner
+          action={a}
+          onAnswer={() => {
+            setOpen('decideDue')
+          }}
+        />
+        <p
+          ref={saidRef}
+          tabIndex={-1}
+          role="status"
+          className={cn('text-sm font-medium outline-none', !said.text && 'sr-only')}
+        >
+          {said.text}
+        </p>
+        {a.warnings.length && (can.edit || can.issue) ? (
+          <Warnings action={a} title={intl.formatMessage(ao.warningsOnPage)} />
         ) : null}
-      </div>
+        {asked ? (
+          <CardFrame
+            id="action-asked"
+            title={intl.formatMessage(am.askedTitle)}
+            sub={a.context && a.description ? intl.formatMessage(am.askedSub, terms) : undefined}
+          >
+            {a.context ? (
+              <blockquote
+                dir="auto"
+                className="border-s-[3px] border-border-strong ps-3 text-base leading-[23px] whitespace-pre-line"
+              >
+                {intl.formatMessage(am.quoted, { text: a.context })}
+              </blockquote>
+            ) : null}
+            {a.description ? (
+              <div className="flex flex-col gap-0.5">
+                <span className="text-meta font-medium">{intl.formatMessage(am.details)}</span>
+                <p dir="auto" className="text-sm whitespace-pre-line">
+                  {a.description}
+                </p>
+              </div>
+            ) : null}
+          </CardFrame>
+        ) : null}
+        <FollowUpMemos action={a} />
+        {/* On phones "About this action" comes before the timeline. */}
+        {phone ? <About action={a} /> : null}
+        <Timeline action={a} />
+      </PageColumns>
       {phone ? toolbar : null}
 
       {open === 'raiseMemo' ? (
@@ -292,22 +290,6 @@ export function ActionPage({ actionId }: { actionId: string }) {
       ) : null}
       {confirmDialog}
     </article>
-  )
-}
-
-/** The line under the title; each part carries its dot in front, and the dot that starts a line is clipped. */
-function Meta({ parts }: { parts: ReactNode[] }) {
-  return (
-    <p className="overflow-hidden text-meta text-muted-foreground">
-      <span className="-ms-5 flex flex-wrap gap-y-1">
-        {parts.map((part, i) => (
-          <span key={i} className="flex min-w-0">
-            <span aria-hidden="true" className="w-5 shrink-0 text-center before:content-['·']" />
-            <span className="min-w-0">{part}</span>
-          </span>
-        ))}
-      </span>
-    </p>
   )
 }
 

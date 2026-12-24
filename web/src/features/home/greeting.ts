@@ -1,4 +1,5 @@
 import type { IntlShape } from 'react-intl'
+import { dayLocale } from '@/lib/day'
 
 /** The part of the day the greeting names, on the browser's clock: morning before 12:00, afternoon before 18:00. */
 export type DayPart = 'morning' | 'afternoon' | 'evening'
@@ -16,14 +17,6 @@ export function firstName(displayName: string): string {
   const whole = displayName.trim().replace(/\s+/g, ' ')
   const first = whole.split(' ')[0] ?? ''
   return first.endsWith('.') ? whole : first
-}
-
-/**
- * The locale days are written in: English day first ("Tuesday, 17 November 2026"), as the organisation's pages write
- * days (`lib/day.ts`); other languages keep their own order.
- */
-function dayLocale(locale: string): string {
-  return locale.split('-')[0] === 'en' ? 'en-GB' : locale
 }
 
 /** "Tuesday, 17 November 2026": the organisation's [today] (`YYYY-MM-DD`), in the viewer's language. */

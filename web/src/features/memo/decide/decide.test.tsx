@@ -2,10 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
+import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { getMemoOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { HistoryRound, Me, MemoView } from '@/api/generated/types.gen'
 import { ToastProvider } from '@/components/ui/toast'
+import { useSession } from '@/features/auth/session'
 import { StepUpProvider } from '@/features/auth/StepUpProvider'
 import { API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
 import { typeInPicker } from '@/test/picker'
@@ -123,6 +125,11 @@ function MemoReader() {
   return null
 }
 
+/** The dialog opens in a page of a signed-in person, whose session is known by then. */
+function SignedIn({ children }: { children: ReactNode }) {
+  return useSession().data ? children : null
+}
+
 function open(kind: DecisionKind, view: MemoView = memo) {
   const onDone = vi.fn()
   const onClose = vi.fn()
@@ -130,7 +137,9 @@ function open(kind: DecisionKind, view: MemoView = memo) {
     <ToastProvider>
       <StepUpProvider>
         <MemoReader />
-        <DecisionDialog memo={view} kind={kind} onClose={onClose} onDone={onDone} />
+        <SignedIn>
+          <DecisionDialog memo={view} kind={kind} onClose={onClose} onDone={onDone} />
+        </SignedIn>
       </StepUpProvider>
     </ToastProvider>,
   )
@@ -238,6 +247,38 @@ describe('decision dialogs', () => {
     ])
     expect(sent[1]?.key).toBe(sent[0]?.key)
   }, 20_000)
+
+  it('keeps a remark that was closed without sending until the decision is sent (item 16)', async () => {
+    const user = userEvent.setup()
+    const sent: Sent[] = []
+    server.use(...baseHandlers(sent))
+    const kept: MemoView = { ...memo, id: 'm1', myTask: { id: 'k1', role: 'DECIDE', waiting: false, shared: true } }
+    const first = open('reject', kept)
+    let dialog = await screen.findByRole('dialog', { name: /^Reject / })
+    await user.type(await within(dialog).findByRole('textbox', { name: 'Remark' }), 'Not within the limits')
+    await user.keyboard('{Escape}')
+    // Nothing is lost, so nothing is asked.
+    await waitFor(() => {
+      expect(first.onClose).toHaveBeenCalledTimes(1)
+    })
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    first.unmount()
+
+    const second = open('reject', kept)
+    dialog = await screen.findByRole('dialog', { name: /^Reject / })
+    const remark = await within(dialog).findByRole('textbox', { name: 'Remark' })
+    expect(remark).toHaveTextContent('Not within the limits')
+    await user.click(within(dialog).getByRole('button', { name: 'Reject' }))
+    await waitFor(() => {
+      expect(second.onDone).toHaveBeenCalledTimes(1)
+    })
+    expect(JSON.stringify(sent[0]?.body)).toContain('Not within the limits')
+    second.unmount()
+
+    open('reject', kept)
+    dialog = await screen.findByRole('dialog', { name: /^Reject / })
+    expect(await within(dialog).findByRole('textbox', { name: 'Remark' })).not.toHaveTextContent('Not within')
+  }, 30_000)
 
   it('approves through step-up with the same key', async () => {
     const user = userEvent.setup()

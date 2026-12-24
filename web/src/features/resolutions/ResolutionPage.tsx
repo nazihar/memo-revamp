@@ -26,7 +26,8 @@ import { newIdempotencyKey } from '@/lib/idempotency'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { rsm, rsmv } from './messages'
-import { PageTitle } from '@/components/page/PageHeader'
+import { PageColumns } from '@/components/page/PageColumns'
+import { RecordHeader } from '@/components/page/RecordHeader'
 
 /** How often an extract being made is asked about. */
 export const EXTRACT_POLL_MS = 2_000
@@ -84,22 +85,22 @@ export function ResolutionPage({ resolutionId }: { resolutionId: string }) {
         ) : null}
       </Header>
 
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
-          <Banner resolution={r} />
-          <TheResolution resolution={r} />
-          {r.full ? <Extracts resolution={r} issued={issued} /> : null}
-        </div>
-        {r.full ? (
-          <aside
-            aria-label={intl.formatMessage(rsm.aboutAside)}
-            className="flex max-w-[360px] min-w-0 flex-[1_1_300px] flex-col gap-4 max-sm:max-w-none"
-          >
-            <About resolution={r} />
-            {r.memo ? <TheMemo resolution={r} /> : null}
-          </aside>
-        ) : null}
-      </div>
+      <PageColumns
+        asideLabel={intl.formatMessage(rsm.aboutAside)}
+        aside={
+          r.full ? (
+            <>
+              {' '}
+              <About resolution={r} />
+              {r.memo ? <TheMemo resolution={r} /> : null}
+            </>
+          ) : undefined
+        }
+      >
+        <Banner resolution={r} />
+        <TheResolution resolution={r} />
+        {r.full ? <Extracts resolution={r} issued={issued} /> : null}
+      </PageColumns>
 
       {phone && issue ? (
         <div
@@ -133,54 +134,40 @@ export function ResolutionPage({ resolutionId }: { resolutionId: string }) {
 function Header({ resolution: r, children }: { resolution: ResolutionResponse; children?: ReactNode }) {
   const intl = useIntl()
   const meeting = r.meetingLabel ?? undefined
-  const meta: ReactNode[] = [
-    <span key="number" dir="ltr" className="font-mono text-text-2">
-      {r.number}
-    </span>,
-    intl.formatMessage(rsmv.resolutionOf, { committee: r.forumName }),
-    meeting
-      ? intl.formatMessage(rsmv.meetingOn, { meeting, date: date(intl, r.meetingDate) })
-      : date(intl, r.meetingDate),
-    r.itemNumber ? intl.formatMessage(rsmv.itemNumber, { number: r.itemNumber }) : null,
-  ].filter(Boolean)
   return (
-    <div className="flex flex-col gap-2">
-      {r.full ? (
-        <BackLink to={`/meetings/${r.meetingId}`} className="mb-0 w-fit">
-          {meeting ? intl.formatMessage(rsmv.backTo, { meeting }) : intl.formatMessage(rsm.backToMeeting)}
-        </BackLink>
-      ) : null}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-            <PageTitle id="resolution-title" dir="auto">
-              {r.itemTitle ?? intl.formatMessage(rsmv.numberTitle, { number: r.number })}
-            </PageTitle>
-            {r.state === 'IN_FORCE' ? (
-              <Badge tone="ok" icon={CircleCheck}>
-                {intl.formatMessage(rsm.inForce)}
-              </Badge>
-            ) : (
-              <Badge tone="neutral" icon={Ban}>
-                {intl.formatMessage(rsm.void)}
-              </Badge>
-            )}
-          </div>
-          {/* Each part carries its dot in front; the dot that starts a line is clipped, so none dangles at a line's end. */}
-          <p className="overflow-hidden text-meta text-muted-foreground">
-            <span className="-ms-5 flex flex-wrap gap-y-1">
-              {meta.map((part, i) => (
-                <span key={i} className="flex min-w-0">
-                  <span aria-hidden="true" className="w-5 shrink-0 text-center before:content-['·']" />
-                  <span className="min-w-0">{part}</span>
-                </span>
-              ))}
-            </span>
-          </p>
-        </div>
-        {children}
-      </div>
-    </div>
+    <RecordHeader
+      back={
+        r.full ? (
+          <BackLink to={`/meetings/${r.meetingId}`} className="mb-0 w-fit">
+            {meeting ? intl.formatMessage(rsmv.backTo, { meeting }) : intl.formatMessage(rsm.backToMeeting)}
+          </BackLink>
+        ) : null
+      }
+      titleId="resolution-title"
+      title={r.itemTitle ?? intl.formatMessage(rsmv.numberTitle, { number: r.number })}
+      status={
+        r.state === 'IN_FORCE' ? (
+          <Badge tone="ok" icon={CircleCheck}>
+            {intl.formatMessage(rsm.inForce)}
+          </Badge>
+        ) : (
+          <Badge tone="neutral" icon={Ban}>
+            {intl.formatMessage(rsm.void)}
+          </Badge>
+        )
+      }
+      facts={[
+        <span key="number" dir="ltr" className="font-mono text-text-2">
+          {r.number}
+        </span>,
+        intl.formatMessage(rsmv.resolutionOf, { committee: r.forumName }),
+        meeting
+          ? intl.formatMessage(rsmv.meetingOn, { meeting, date: date(intl, r.meetingDate) })
+          : date(intl, r.meetingDate),
+        r.itemNumber ? intl.formatMessage(rsmv.itemNumber, { number: r.itemNumber }) : null,
+      ]}
+      actions={children}
+    />
   )
 }
 

@@ -761,7 +761,7 @@ describe('saved searches', () => {
     expect(within(row).getByText('In review')).toBeInTheDocument()
     expect(within(row).queryByText('Relevance')).not.toBeInTheDocument()
     expect(within(row).queryByText(/^In: /)).not.toBeInTheDocument()
-    expect(within(row).getByText(/^Nov \d+, 2026$/)).toBeInTheDocument()
+    expect(within(row).getByText(/^\d+ Nov 2026$/)).toBeInTheDocument()
     expect(screen.getByText('1 of 50 saved · newest first')).toBeInTheDocument()
     expect(
       screen.getByText(
@@ -825,7 +825,7 @@ describe('saved searches', () => {
       'Credit Division',
       'Newest first',
     ])
-    expect(row).toHaveTextContent('Nov 3, 2026')
+    expect(row).toHaveTextContent('3 Nov 2026')
   })
 
   it('finds them by name or by their words, says how many match, and how to clear it', async () => {

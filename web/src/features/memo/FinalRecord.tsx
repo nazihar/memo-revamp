@@ -169,7 +169,7 @@ export function FinalRecord({
         <h2 id="final-record" className="text-base font-semibold">
           {intl.formatMessage(m.title)}
         </h2>
-        {intl.locale !== 'en' ? (
+        {!intl.locale.startsWith('en') ? (
           <span className="text-xs text-muted-foreground">{intl.formatMessage(m.englishOnly)}</span>
         ) : null}
       </div>

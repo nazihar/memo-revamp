@@ -135,7 +135,7 @@ export function MakeCurrent({ itemId, className }: { itemId: string; className?:
   if (!item) return null
   return (
     <Button
-      variant="ghost"
+      variant="outline"
       size="sm"
       className={cn('print:hidden', className)}
       aria-label={intl.formatMessage(lvmv.makeNamed, { item: item.ref })}

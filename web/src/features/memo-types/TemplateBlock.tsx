@@ -167,7 +167,7 @@ export function TemplateBlock({
                 {intl.formatMessage(m.preview)}
               </Button>
               <Button
-                variant="ghost"
+                variant="outline"
                 disabled={busy}
                 onClick={() => {
                   confirm({

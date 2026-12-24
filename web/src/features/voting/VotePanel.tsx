@@ -288,7 +288,7 @@ export function VotePanel({
   const runButtons = (children: ReactNode) => <div className="flex flex-wrap items-center gap-2">{children}</div>
   const quietCancel = (
     <Button
-      variant="ghost"
+      variant="outline"
       className="text-status-danger-fg hover:text-status-danger-fg"
       onClick={() => {
         setDialog('cancel')

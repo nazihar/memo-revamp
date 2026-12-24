@@ -287,10 +287,10 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
     expect(within(first!).getByRole('link', { name: 'POL-2026-00031' })).toHaveAttribute('href', '/memos/memo31')
     expect(first).toHaveTextContent('POL-2026-00031Board Risk Committee')
     expect(within(first!).getByText('Approved with conditions')).toHaveAttribute('data-tone', 'ok')
-    expect(first).toHaveTextContent('2 conditions · with dissent · valid until Mar 10, 2027')
-    expect(first).toHaveTextContent('BRC/2026/013In force · Minutes approved Jan 9, 2027')
+    expect(first).toHaveTextContent('2 conditions · with dissent · valid until 10 Mar 2027')
+    expect(first).toHaveTextContent('BRC/2026/013In force · Minutes approved 9 Jan 2027')
     expect(within(first!).getByRole('link', { name: 'BRC 3/2026, item 4' })).toHaveAttribute('href', '/meetings/m3')
-    expect(first).toHaveTextContent('Dec 12, 2026')
+    expect(first).toHaveTextContent('12 Dec 2026')
 
     // A restricted line: the number, the meeting and why, in words; never a title, an outcome or a memo.
     expect(second).toHaveTextContent('Restricted item')
@@ -346,7 +346,7 @@ describe('the decision register (Phase 4 E08 T6, flow AS)', () => {
     })
     await user.keyboard('{Escape}')
     await waitFor(() => {
-      expect(toolbar().getByRole('button', { name: 'Date: Jan 1, 2026 – Dec 31, 2026' })).toBeInTheDocument()
+      expect(toolbar().getByRole('button', { name: 'Date: 1 Jan 2026 – 31 Dec 2026' })).toBeInTheDocument()
     })
 
     const resolutions = toolbar().getByRole('button', { name: 'Resolutions only' })
@@ -624,7 +624,7 @@ describe('exporting for auditors (flow AT)', () => {
     await user.click(exportButton)
     const dialog = await screen.findByRole('dialog', { name: 'Export decisions' })
     expect(dialog).toHaveTextContent('2 decisions match your filters:')
-    expect(dialog).toHaveTextContent('Board Risk Committee · Jan 1, 2026 – Dec 31, 2026 · With dissent')
+    expect(dialog).toHaveTextContent('Board Risk Committee · 1 Jan 2026 – 31 Dec 2026 · With dissent')
     expect(within(dialog).getByRole('radio', { name: 'Spreadsheet (.xlsx)' })).toBeChecked()
     expect(within(dialog).getByRole('radio', { name: 'Spreadsheet (.xlsx)' })).toHaveAccessibleDescription(
       'For sorting and checking, up to 20,000 rows.',

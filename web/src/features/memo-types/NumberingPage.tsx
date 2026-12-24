@@ -11,7 +11,6 @@ import {
 import { startNumberCounter } from '@/api/generated/sdk.gen'
 import type { NumberCounterView, NumberSeriesView, RegisterEntry } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import { AdminEmpty } from '@/components/admin/AdminList'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { RowActions } from '@/components/page/RowActions'
@@ -152,7 +151,7 @@ export function NumberingPage() {
         description={intl.formatMessage(m.lead)}
       />
       {series.data.length === 0 ? (
-        <AdminEmpty title={intl.formatMessage(m.noSeries)} description={intl.formatMessage(m.noSeriesLead)} />
+        <EmptyState title={intl.formatMessage(m.noSeries)} description={intl.formatMessage(m.noSeriesLead)} />
       ) : (
         <div className="flex flex-col gap-4">
           <div className="flex min-w-0 flex-col gap-3">

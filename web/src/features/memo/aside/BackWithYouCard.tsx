@@ -125,8 +125,8 @@ export function BackWithYouCard({
       {withdraw ? (
         <div className="border-t pt-2">
           <Button
-            variant="ghost"
-            className="-ms-2 text-status-danger-fg hover:text-status-danger-fg"
+            variant="outline"
+            className="text-status-danger-fg hover:text-status-danger-fg"
             onClick={() => {
               onAction('withdraw')
             }}

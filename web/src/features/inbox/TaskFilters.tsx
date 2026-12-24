@@ -2,7 +2,7 @@ import { useIntl } from 'react-intl'
 import type { MemoTypeOption, Named } from '@/api/generated/types.gen'
 import { SortButton } from '@/components/page/SortButton'
 import { ASK_FILTERS, DUE_FILTERS, MAX_TYPES, type AskFilter, type DueFilter, type TaskSort } from './inbox-params'
-import { ListFilters } from './ListFilters'
+import { ListFilters } from '@/components/page/ListFilters'
 import { km, kmv } from './my-tasks-messages'
 import type { TaskQueue } from './queue'
 

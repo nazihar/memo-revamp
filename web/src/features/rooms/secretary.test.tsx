@@ -116,7 +116,7 @@ describe('the committee’s Review rooms tab (Phase 5 E09 T6, board R1)', () => 
     expect(within(table).getByText('Year-end credit proposals')).toBeInTheDocument()
     expect(within(table).getByText('4 of 6 signed off')).toBeInTheDocument()
     // On the room's clock, saying so (review S14).
-    expect(within(table).getByText('Closes Thu, Nov 26, 2026, 05:00 PM Dhaka time')).toBeInTheDocument()
+    expect(within(table).getByText('Closes Thu, 26 Nov 2026, 05:00 PM Dhaka time')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Open (1)' })).toHaveAttribute('aria-selected', 'true')
     await expectNoA11yViolations(container)
 
@@ -249,7 +249,7 @@ describe('a draft room for its secretaries (board R2)', () => {
     expect(before).toHaveTextContent('2 invitees: 1 committee member and Kamal Hossain.')
     // Its closing time (26 Nov) is behind us: warned, not ticked (review S12).
     expect(before).toHaveTextContent(
-      'Its closing time, Thu, Nov 26, 2026, 05:00 PM Dhaka time, has passed. Choose a new one when you open the room.',
+      'Its closing time, Thu, 26 Nov 2026, 05:00 PM Dhaka time, has passed. Choose a new one when you open the room.',
     )
     expect(screen.getByText('Its closing time has passed')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Matters (2)' })).toBeInTheDocument()
@@ -392,7 +392,7 @@ describe('an open room for its officers (board R4)', () => {
     const { container } = renderRoute('/meetings/m1')
     expect(await screen.findByRole('heading', { level: 1, name: 'Year-end credit proposals' })).toBeInTheDocument()
     expect(screen.getByText('Open')).toBeInTheDocument()
-    expect(screen.getByText(/^Closes .* \(Thu, Nov 26, 05:00 PM Dhaka time\)$/)).toBeInTheDocument()
+    expect(screen.getByText(/^Closes .* \(Thu, 26 Nov, 05:00 PM Dhaka time\)$/)).toBeInTheDocument()
     const reminders = await screen.findByRole('region', { name: 'Reminders' })
     expect(reminders).toHaveTextContent('A reminder goes by itself 24 hours before it closes')
     expect(reminders).toHaveTextContent('Nobody has been reminded by hand yet.')
@@ -445,7 +445,7 @@ describe('an open room for its officers (board R4)', () => {
     expect(await screen.findByText('1 person was reminded.')).toBeInTheDocument()
     expect(sent[0]?.path).toBe('/meetings/m1/remind-reviewers')
     // Not today: its day, on the room's clock with its city (review S6, S14).
-    expect(await screen.findByText('1 person was reminded at Nov 24, 11:05 AM Dhaka time.')).toBeInTheDocument()
+    expect(await screen.findByText('1 person was reminded at 24 Nov, 11:05 AM Dhaka time.')).toBeInTheDocument()
   }, 60_000)
 
   it('waits for who is pending before Remind them can be pressed (S7)', async () => {
@@ -508,8 +508,8 @@ describe('an open room for its officers (board R4)', () => {
     renderRoute('/meetings/m1')
     await user.click(await screen.findByRole('button', { name: 'Extend' }))
     let dialog = await screen.findByRole('dialog', { name: 'Extend MCC R2/2026?' })
-    expect(dialog).toHaveTextContent('Now: closes Thu, Nov 26, 2026, 05:00 PM Dhaka time.')
-    expect(dialog).toHaveTextContent(/at most 14 days after it opened: by Sat, Dec 5, 2026\./)
+    expect(dialog).toHaveTextContent('Now: closes Thu, 26 Nov 2026, 05:00 PM Dhaka time.')
+    expect(dialog).toHaveTextContent(/at most 14 days after it opened: by Sat, 5 Dec 2026\./)
     await user.click(within(dialog).getByRole('button', { name: 'Extend' }))
     await waitFor(() => {
       expect(sent).toHaveLength(1)
@@ -578,7 +578,7 @@ describe('an open room for its officers (board R4)', () => {
     server.use(...closed.handlers)
     const first = renderRoute('/meetings/m1')
     expect(
-      await screen.findByText('Closed on Thu, Nov 26, 2026, 05:00 PM Dhaka time. Sign-offs are final.'),
+      await screen.findByText('Closed on Thu, 26 Nov 2026, 05:00 PM Dhaka time. Sign-offs are final.'),
     ).toBeInTheDocument()
     expect(screen.getByText('1 approved, 1 commented, 1 declined, 1 pending.')).toBeInTheDocument()
     expect(await screen.findByText('Final: the room has closed.')).toBeInTheDocument()
@@ -594,7 +594,7 @@ describe('an open room for its officers (board R4)', () => {
     renderRoute('/meetings/m1')
     expect(
       await screen.findByText(
-        'Withdrawn on Mon, Nov 23, 2026, 12:30 PM Dhaka time: “The borrower withdrew the request.”',
+        'Withdrawn on Mon, 23 Nov 2026, 12:30 PM Dhaka time: “The borrower withdrew the request.”',
       ),
     ).toBeInTheDocument()
   }, 60_000)
@@ -636,7 +636,7 @@ describe('who sees what of an open room (review B1, B2)', () => {
     server.use(...handlers)
     renderRoute('/meetings/m1')
     expect(
-      await screen.findByText('Closed on Thu, Nov 26, 2026, 05:00 PM Dhaka time. Sign-offs are final.'),
+      await screen.findByText('Closed on Thu, 26 Nov 2026, 05:00 PM Dhaka time. Sign-offs are final.'),
     ).toBeInTheDocument()
     expect(screen.queryByText('1 approved, 1 commented, 1 declined, 1 pending.')).not.toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: 'Sign-offs' })).not.toBeInTheDocument()

@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import type {
+  BuilderCatalogue,
+  ClassificationLevel,
   DoaSimulationResponse,
   DoaVersionResponse,
   MemoTypeOption,
@@ -81,6 +83,32 @@ function handlers(shown: DoaVersionResponse[]) {
       ]),
     ),
     http.get(`${API_ORIGIN}/api/v1/org/units`, () => HttpResponse.json<OrgUnit[]>([])),
+    http.get(`${API_ORIGIN}/api/v1/authz/classification-levels`, () =>
+      HttpResponse.json<ClassificationLevel[]>([
+        { id: 'l0', rank: 0, name: 'Internal', version: 0 },
+        { id: 'l1', rank: 1, name: 'Confidential', version: 0 },
+        { id: 'l2', rank: 2, name: 'Secret', version: 0 },
+      ]),
+    ),
+    http.get(`${API_ORIGIN}/api/v1/admin/workflow-builder/catalogue`, () =>
+      HttpResponse.json<BuilderCatalogue>({
+        subjectTypes: [
+          {
+            type: 'memo',
+            attributes: [
+              { name: 'classificationRank', type: 'int' },
+              { name: 'amount', type: 'double' },
+            ],
+            slots: [],
+            kinds: [{ id: 't1', name: 'Credit memo' }],
+          },
+        ],
+        roles: [],
+        queues: [],
+        fragments: [],
+        stepTypes: [],
+      }),
+    ),
     http.get(`${API_ORIGIN}/api/v1/authz/roles`, () => HttpResponse.json<Role[]>([])),
   ]
 }
@@ -95,6 +123,7 @@ describe('delegation of authority', () => {
     expect(screen.getAllByText('Published · in force').length).toBeGreaterThan(0)
     expect(await screen.findByText('In force since 1 Nov 2026')).toBeInTheDocument()
     expect(screen.getByText('Rule 1 · Credit')).toBeInTheDocument()
+    expect(await screen.findByText('Classification is at least Confidential')).toBeInTheDocument()
     expect(screen.getByText('2 approvals')).toBeInTheDocument()
     expect(screen.getByText('Dina Director')).toBeInTheDocument()
     expect(screen.getByText('Vacant')).toBeInTheDocument()
@@ -204,6 +233,18 @@ describe('delegation of authority', () => {
     const subtree = await screen.findByRole('checkbox', { name: 'Include the units below it' })
     expect(subtree).toBeChecked()
     await user.click(subtree)
+    // The condition is built from names, and can be taken off (feature updates, item 20).
+    const only = screen.getByRole('checkbox', { name: 'Only memos that meet a condition' })
+    expect(only).toBeChecked()
+    await user.click(only)
+    expect(screen.queryByRole('combobox', { name: 'Compare' })).not.toBeInTheDocument()
+    await user.click(only)
+    await user.click(await screen.findByRole('combobox', { name: 'Compare' }))
+    await user.click(await screen.findByRole('option', { name: 'Amount' }))
+    await user.click(screen.getByRole('combobox', { name: 'Comparison' }))
+    await user.click(await screen.findByRole('option', { name: 'is at least' }))
+    await user.clear(screen.getByRole('spinbutton', { name: 'Value' }))
+    await user.type(screen.getByRole('spinbutton', { name: 'Value' }), '5000000')
     const effective = screen.getByRole('textbox', { name: 'Takes effect on' })
     expect(effective).toHaveValue('1 Nov 2026')
     await user.clear(effective)
@@ -218,7 +259,12 @@ describe('delegation of authority', () => {
     await screen.findByText('Saved.')
     const saved = bodies[0] as { effectiveFrom: string; rules: Record<string, unknown>[] }
     expect(saved.effectiveFrom).toBe('2026-12-01')
-    expect(saved.rules[0]).toMatchObject({ memoTypeId: 't1', unitId: 'u1', includeSubtree: false })
+    expect(saved.rules[0]).toMatchObject({
+      memoTypeId: 't1',
+      unitId: 'u1',
+      includeSubtree: false,
+      condition: 'item.amount >= 5000000.0',
+    })
     expect((saved.rules[0]?.groups as { of: unknown[] }[])[0]?.of).toContainEqual({
       kind: 'role',
       roleId: 'r1',

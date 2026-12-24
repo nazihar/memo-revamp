@@ -20062,16 +20062,16 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "builder.attribute.classificationRank": [
+  "builder.attribute.classification": [
     {
       "type": 0,
-      "value": "Classification rankSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "ClassificationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "builder.attribute.memoTypeId": [
+  "builder.attribute.memoType": [
     {
       "type": 0,
-      "value": "Memo type (id)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.cancel": [
@@ -20493,10 +20493,34 @@
       "value": "Add a comparisonSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "builder.condition.addType": [
+    {
+      "type": 0,
+      "value": "Add a memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.condition.amountIn": [
+    {
+      "type": 1,
+      "value": "currency"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "amount"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "builder.condition.asCel": [
     {
       "type": 0,
-      "value": "Write it as CELSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Write it as an expressionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.condition.asSimple": [
@@ -20508,19 +20532,25 @@
   "builder.condition.attribute": [
     {
       "type": 0,
-      "value": "AttributeSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "CompareSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.condition.cel": [
     {
       "type": 0,
-      "value": "Condition (CEL)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Condition (expression)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.condition.celHint": [
     {
       "type": 0,
       "value": "The simple form cannot show this condition; it is kept exactly as written.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.condition.chooseType": [
+    {
+      "type": 0,
+      "value": "Choose a memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.condition.comparison": [
@@ -20553,16 +20583,48 @@
       "value": "any of these is trueSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "builder.condition.level": [
+    {
+      "type": 0,
+      "value": "Level "
+    },
+    {
+      "type": 1,
+      "value": "rank"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.condition.memoTypes": [
+    {
+      "type": 0,
+      "value": "Memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "builder.condition.noAttributes": [
     {
       "type": 0,
-      "value": "Items of this kind have no attributes a condition can compare. Write the condition as CEL.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Items of this kind have nothing a condition can compare. Write the condition as an expression.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.condition.noAttributesFound": [
     {
       "type": 0,
-      "value": "No attributes found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Nothing found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.condition.noTypes": [
+    {
+      "type": 0,
+      "value": "No memo types found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.condition.notChosen": [
+    {
+      "type": 0,
+      "value": "not chosen yetSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.condition.removeRow": [
@@ -20573,6 +20635,20 @@
     {
       "type": 1,
       "value": "n"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.condition.removeValue": [
+    {
+      "type": 0,
+      "value": "Remove "
+    },
+    {
+      "type": 1,
+      "value": "name"
     },
     {
       "type": 0,
@@ -20596,7 +20672,13 @@
   "builder.condition.searchAttributes": [
     {
       "type": 0,
-      "value": "Search attributesSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SearchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.condition.searchTypes": [
+    {
+      "type": 0,
+      "value": "Search memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.condition.true": [
@@ -20615,6 +20697,32 @@
     {
       "type": 0,
       "value": "Values, separated by commasSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.condition.words": [
+    {
+      "type": 1,
+      "value": "attribute"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "op"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "value"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.conditionN": [
@@ -21333,6 +21441,44 @@
       "value": "This body cannot be drawn: it needs a start and a list of steps, each with an id and a type. Use the JSON view.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "builder.notice.creditDecided": [
+    {
+      "type": 0,
+      "value": "The credit proposal was decidedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.notice.memoDecided": [
+    {
+      "type": 0,
+      "value": "The memo was decidedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.notice.memoUpdate": [
+    {
+      "type": 0,
+      "value": "The memo reached this stepSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.notice.other": [
+    {
+      "type": 0,
+      "value": "Another notice ("
+    },
+    {
+      "type": 1,
+      "value": "key"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.notice.unset": [
+    {
+      "type": 0,
+      "value": "noneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "builder.notify.add": [
     {
       "type": 0,
@@ -21342,13 +21488,13 @@
   "builder.notify.message": [
     {
       "type": 0,
-      "value": "MessageSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "NoticeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.notify.messageHint": [
     {
       "type": 0,
-      "value": "The key of the notice to send, such as creditDecided. The notice names the memo only.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The notice names the memo and links to it. It never says what was decided.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.notify.recipientN": [
@@ -21707,12 +21853,6 @@
       "value": "It would stop and wait for an administrator: someone it reaches cannot take it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "builder.sim.classificationRank": [
-    {
-      "type": 0,
-      "value": "Classification rankSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "builder.sim.conditionHeld": [
     {
       "type": 0,
@@ -21724,7 +21864,7 @@
     },
     {
       "type": 0,
-      "value": " held: "
+      "value": " was true: "
     },
     {
       "type": 1,
@@ -21797,12 +21937,6 @@
       "value": "Too many simulations. Try again in a minute.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "builder.sim.memoType": [
-    {
-      "type": 0,
-      "value": "Memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "builder.sim.noClearance": [
     {
       "type": 0,
@@ -21818,7 +21952,7 @@
   "builder.sim.otherwise": [
     {
       "type": 0,
-      "value": "No condition held: otherwise.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "No condition was true: otherwise.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.sim.outcome.blocked": [
@@ -64225,6 +64359,16 @@
       "value": "NumberSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoNumbering.numbersOf": [
+    {
+      "type": 1,
+      "value": "types"
+    },
+    {
+      "type": 0,
+      "value": " numbersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoNumbering.open": [
     {
       "type": 0,
@@ -64433,20 +64577,6 @@
     {
       "type": 0,
       "value": "UnitSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoNumbering.usedByTypes": [
-    {
-      "type": 0,
-      "value": "Used by: "
-    },
-    {
-      "type": 1,
-      "value": "types"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoNumbering.void": [
@@ -99923,7 +100053,7 @@
   "workflows.calendar.preview.lead": [
     {
       "type": 0,
-      "value": "A deadline such as P2D (two working days) or PT4H (four working hours), counted from now.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Try a deadline, counted from now: when a task given it would be due.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.calendar.previousMonth": [
@@ -100076,12 +100206,6 @@
     {
       "type": 0,
       "value": "On versionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.col.key": [
-    {
-      "type": 0,
-      "value": "KeySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.col.memo": [
@@ -100592,12 +100716,6 @@
       "value": "ConditionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.doa.rule.condition.hint": [
-    {
-      "type": 0,
-      "value": "For example item.classificationRank >= 2. Leave empty for every memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.doa.rule.everyMemo": [
     {
       "type": 0,
@@ -100620,6 +100738,12 @@
     {
       "type": 0,
       "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.rule.onlySome": [
+    {
+      "type": 0,
+      "value": "Only memos that meet a conditionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.rule.subtree": [
@@ -100770,6 +100894,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.doa.sim.classification": [
+    {
+      "type": 0,
+      "value": "ClassificationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.doa.sim.groupNeeds": [
     {
       "type": 0,
@@ -100854,18 +100984,6 @@
     {
       "type": 0,
       "value": "Nobody holds these now.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.doa.sim.rank": [
-    {
-      "type": 0,
-      "value": "Classification rankSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.doa.sim.rankWhole": [
-    {
-      "type": 0,
-      "value": "Must be a whole number, 0 or more.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.sim.result": [
@@ -101020,18 +101138,6 @@
       "value": "Meant to be used inside other workflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.field.key": [
-    {
-      "type": 0,
-      "value": "KeySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.field.key.hint": [
-    {
-      "type": 0,
-      "value": "Lower case letters, digits and dashes, starting with a letter. It never changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.field.name": [
     {
       "type": 0,
@@ -101048,12 +101154,6 @@
     {
       "type": 0,
       "value": "Go to WorkflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.key.format": [
-    {
-      "type": 0,
-      "value": "Lower-case letters, digits and dashes, starting with a letter.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.lead": [
@@ -101304,12 +101404,6 @@
       "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.queues.col.key": [
-    {
-      "type": 0,
-      "value": "KeySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.queues.col.members": [
     {
       "type": 0,
@@ -101411,7 +101505,7 @@
     },
     {
       "type": 0,
-      "value": ". Workflow steps name a queue by its key.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.queues.key": [
@@ -101423,13 +101517,7 @@
   "workflows.queues.key.fixed": [
     {
       "type": 0,
-      "value": "It cannot change.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.queues.key.hint": [
-    {
-      "type": 0,
-      "value": "Definitions name the queue by its key: lower case letters, digits and dashes. It cannot change later.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Exported workflows name the queue by this. It never changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.queues.lead": [

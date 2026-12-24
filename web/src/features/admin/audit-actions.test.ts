@@ -3,7 +3,8 @@ import { createIntl } from 'react-intl'
 import { describe, expect, it } from 'vitest'
 import contract from '../../../../contracts/audit-actions.json'
 import { actionChoices, actionFilterText, actionText, KNOWN_ACTIONS } from './audit-actions'
-import { fieldWords, humanised, valueWords } from './audit-words'
+import { humanised } from '@/lib/humanised'
+import { fieldWords, valueWords } from './audit-words'
 
 const intl = createIntl({ locale: 'en', onError: () => undefined })
 

@@ -74,7 +74,7 @@ export function WeekCard({ calendar, onSaved }: { calendar: CalendarResponse; on
                       <span className="pt-2 text-sm text-muted-foreground">{intl.formatMessage(m.notWorked)}</span>
                     ) : null}
                     {periods.map((period, i) => (
-                      <span key={i} className="flex flex-wrap items-center gap-2">
+                      <span key={i} className="flex items-center gap-2 max-[22.5rem]:flex-wrap">
                         <TimeInput
                           aria-label={intl.formatMessage(mv.periodFrom, { day: name })}
                           value={period[0] ?? ''}

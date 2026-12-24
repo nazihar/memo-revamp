@@ -45,7 +45,7 @@ const body: DefinitionBody = {
     { id: 'tell', type: 'notify', name: 'Tell the author', recipients: [{ kind: 'initiator' }], next: 'end' },
   ],
 }
-const labels = { p1: 'Head of Credit', u1: 'Dina Director', u2: 'Farid Finance' }
+const labels = { 'level:2': 'Secret', p1: 'Head of Credit', u1: 'Dina Director', u2: 'Farid Finance' }
 const problems = [{ field: '/steps/3/next', code: 'UNKNOWN_STEP', message: 'No step "nowhere".' }]
 
 /** The diagram and the side panel as the builder page puts them together (redesign E07 T7). */
@@ -101,7 +101,7 @@ describe('the builder views (read-only)', () => {
     expect(review.getByText('By classification')).toBeInTheDocument()
 
     const branch = within(items[1]!)
-    expect(branch.getByText('If item.classificationRank >= 2')).toBeInTheDocument()
+    expect(branch.getByText('If Classification is at least Secret')).toBeInTheDocument()
     expect(branch.getByText('Credit committee')).toBeInTheDocument()
     expect(branch.getByText('Director')).toBeInTheDocument()
 

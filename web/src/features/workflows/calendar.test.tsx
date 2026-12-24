@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -181,5 +181,19 @@ describe('business calendar (redesign E07 T9)', () => {
     await user.click(screen.getByRole('button', { name: 'Calculate' }))
     expect(await screen.findByText(/^Due Thu, 10 Dec 2026, 11:30\sAM$/)).toBeInTheDocument()
     expect(previews.at(-1)).toEqual({ due: 'P2D', workingTime: true })
+
+    // An amount and a unit, not a code (feature updates, item 20); what is wrong with it shows under it.
+    const deadline = screen.getByRole('group', { name: 'Deadline' })
+    const amount = within(deadline).getByRole('spinbutton', { name: 'Amount' })
+    await user.clear(amount)
+    await user.click(screen.getByRole('button', { name: 'Calculate' }))
+    expect(within(deadline).getByText('Required.')).toBeInTheDocument()
+    await user.type(amount, '4')
+    await user.click(within(deadline).getByRole('combobox', { name: 'Unit' }))
+    await user.click(await screen.findByRole('option', { name: 'hours' }))
+    await user.click(screen.getByRole('button', { name: 'Calculate' }))
+    await waitFor(() => {
+      expect(previews.at(-1)).toEqual({ due: 'PT4H', workingTime: true })
+    })
   }, 20_000)
 })

@@ -46,6 +46,7 @@ import { cn } from '@/lib/utils'
 import { bm, bmv } from './builder/builder-messages'
 import { ChangesView } from './builder/ChangesView'
 import { checkDefinition, checkedFieldLabel } from './builder/checks'
+import { useConditionNames } from './builder/condition-words'
 import { asDefinition } from './builder/definition'
 import { DefinitionDiagram } from './builder/DefinitionDiagram'
 import { stepName } from './builder/describe'
@@ -281,11 +282,12 @@ function VersionEditor({
       }
     : undefined
   const [picked, setPicked] = useState<Record<string, string>>({})
+  const conditionNames = useConditionNames()
   // The last simulation, kept only while the body it ran on is unchanged.
   const [simulated, setSimulated] = useState<{ text: string; result: SimulationResponse }>()
   const simulation = simulated?.text === text ? simulated.result : undefined
   const reached = simulation ? new Set(simulation.steps.map((s) => s.stepId)) : undefined
-  const labels = { ...data.labels, ...picked }
+  const labels = { ...conditionNames.labels, ...data.labels, ...picked }
   const onLabel = (id: string, label: string) => {
     setPicked((current) => (current[id] === label ? current : { ...current, [id]: label }))
   }

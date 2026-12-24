@@ -1,6 +1,6 @@
 import { defineMessage, defineMessages, type IntlShape } from 'react-intl'
 import type { FilterChoice } from '@/components/page/ListFilters'
-import { humanised } from './audit-words'
+import { humanised } from '@/lib/humanised'
 
 /**
  * Every audit action in plain words (feature updates, item 20), by its code. The codes are the contract

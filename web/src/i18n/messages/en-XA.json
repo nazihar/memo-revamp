@@ -37102,28 +37102,28 @@
       "value": "]"
     }
   ],
-  "builder.attribute.classificationRank": [
+  "builder.attribute.classification": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ƈŀȧȧşşīƒīƈȧȧŧīǿǿƞ řȧȧƞķ"
+      "value": "Ƈŀȧȧşşīƒīƈȧȧŧīǿǿƞ"
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "builder.attribute.memoTypeId": [
+  "builder.attribute.memoType": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ḿḗḗḿǿǿ ŧẏƥḗḗ (īḓ)"
+      "value": "Ḿḗḗḿǿǿ ŧẏƥḗḗ"
     },
     {
       "type": 0,
@@ -37837,6 +37837,42 @@
       "value": "]"
     }
   ],
+  "builder.condition.addType": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ ȧȧ ḿḗḗḿǿǿ ŧẏƥḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "builder.condition.amountIn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "currency"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "amount"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "builder.condition.asCel": [
     {
       "type": 0,
@@ -37844,7 +37880,7 @@
     },
     {
       "type": 0,
-      "value": "Ẇřīŧḗḗ īŧ ȧȧş ƇḖĿ"
+      "value": "Ẇřīŧḗḗ īŧ ȧȧş ȧȧƞ ḗḗẋƥřḗḗşşīǿǿƞ"
     },
     {
       "type": 0,
@@ -37872,7 +37908,7 @@
     },
     {
       "type": 0,
-      "value": "Ȧŧŧřīƀŭŭŧḗḗ"
+      "value": "Ƈǿǿḿƥȧȧřḗḗ"
     },
     {
       "type": 0,
@@ -37886,7 +37922,7 @@
     },
     {
       "type": 0,
-      "value": "Ƈǿǿƞḓīŧīǿǿƞ (ƇḖĿ)"
+      "value": "Ƈǿǿƞḓīŧīǿǿƞ (ḗḗẋƥřḗḗşşīǿǿƞ)"
     },
     {
       "type": 0,
@@ -37901,6 +37937,20 @@
     {
       "type": 0,
       "value": "Ŧħḗḗ şīḿƥŀḗḗ ƒǿǿřḿ ƈȧȧƞƞǿǿŧ şħǿǿẇ ŧħīş ƈǿǿƞḓīŧīǿǿƞ; īŧ īş ķḗḗƥŧ ḗḗẋȧȧƈŧŀẏ ȧȧş ẇřīŧŧḗḗƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "builder.condition.chooseType": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħǿǿǿǿşḗḗ ȧȧ ḿḗḗḿǿǿ ŧẏƥḗḗ"
     },
     {
       "type": 0,
@@ -37977,6 +38027,38 @@
       "value": "]"
     }
   ],
+  "builder.condition.level": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŀḗḗṽḗḗŀ "
+    },
+    {
+      "type": 1,
+      "value": "rank"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "builder.condition.memoTypes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿḗḗḿǿǿ ŧẏƥḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "builder.condition.noAttributes": [
     {
       "type": 0,
@@ -37984,7 +38066,7 @@
     },
     {
       "type": 0,
-      "value": "Īŧḗḗḿş ǿǿƒ ŧħīş ķīƞḓ ħȧȧṽḗḗ ƞǿǿ ȧȧŧŧřīƀŭŭŧḗḗş ȧȧ ƈǿǿƞḓīŧīǿǿƞ ƈȧȧƞ ƈǿǿḿƥȧȧřḗḗ. Ẇřīŧḗḗ ŧħḗḗ ƈǿǿƞḓīŧīǿǿƞ ȧȧş ƇḖĿ."
+      "value": "Īŧḗḗḿş ǿǿƒ ŧħīş ķīƞḓ ħȧȧṽḗḗ ƞǿǿŧħīƞɠ ȧȧ ƈǿǿƞḓīŧīǿǿƞ ƈȧȧƞ ƈǿǿḿƥȧȧřḗḗ. Ẇřīŧḗḗ ŧħḗḗ ƈǿǿƞḓīŧīǿǿƞ ȧȧş ȧȧƞ ḗḗẋƥřḗḗşşīǿǿƞ."
     },
     {
       "type": 0,
@@ -37998,7 +38080,35 @@
     },
     {
       "type": 0,
-      "value": "Ƞǿǿ ȧȧŧŧřīƀŭŭŧḗḗş ƒǿǿŭŭƞḓ."
+      "value": "Ƞǿǿŧħīƞɠ ƒǿǿŭŭƞḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "builder.condition.noTypes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ ḿḗḗḿǿǿ ŧẏƥḗḗş ƒǿǿŭŭƞḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "builder.condition.notChosen": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ƞǿǿŧ ƈħǿǿşḗḗƞ ẏḗḗŧ"
     },
     {
       "type": 0,
@@ -38017,6 +38127,24 @@
     {
       "type": 1,
       "value": "n"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "builder.condition.removeValue": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗḿǿǿṽḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "name"
     },
     {
       "type": 0,
@@ -38048,7 +38176,21 @@
     },
     {
       "type": 0,
-      "value": "Şḗḗȧȧřƈħ ȧȧŧŧřīƀŭŭŧḗḗş"
+      "value": "Şḗḗȧȧřƈħ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "builder.condition.searchTypes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ ḿḗḗḿǿǿ ŧẏƥḗḗş"
     },
     {
       "type": 0,
@@ -38091,6 +38233,36 @@
     {
       "type": 0,
       "value": "Ṽȧȧŀŭŭḗḗş, şḗḗƥȧȧřȧȧŧḗḗḓ ƀẏ ƈǿǿḿḿȧȧş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "builder.condition.words": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "attribute"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "op"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "value"
     },
     {
       "type": 0,
@@ -39261,6 +39433,84 @@
       "value": "]"
     }
   ],
+  "builder.notice.creditDecided": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƈřḗḗḓīŧ ƥřǿǿƥǿǿşȧȧŀ ẇȧȧş ḓḗḗƈīḓḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "builder.notice.memoDecided": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḿǿǿ ẇȧȧş ḓḗḗƈīḓḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "builder.notice.memoUpdate": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḿǿǿ řḗḗȧȧƈħḗḗḓ ŧħīş şŧḗḗƥ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "builder.notice.other": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƞǿǿŧħḗḗř ƞǿǿŧīƈḗḗ ("
+    },
+    {
+      "type": 1,
+      "value": "key"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "builder.notice.unset": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ƞǿǿƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "builder.notify.add": [
     {
       "type": 0,
@@ -39282,7 +39532,7 @@
     },
     {
       "type": 0,
-      "value": "Ḿḗḗşşȧȧɠḗḗ"
+      "value": "Ƞǿǿŧīƈḗḗ"
     },
     {
       "type": 0,
@@ -39296,7 +39546,7 @@
     },
     {
       "type": 0,
-      "value": "Ŧħḗḗ ķḗḗẏ ǿǿƒ ŧħḗḗ ƞǿǿŧīƈḗḗ ŧǿǿ şḗḗƞḓ, şŭŭƈħ ȧȧş ƈřḗḗḓīŧḒḗḗƈīḓḗḗḓ. Ŧħḗḗ ƞǿǿŧīƈḗḗ ƞȧȧḿḗḗş ŧħḗḗ ḿḗḗḿǿǿ ǿǿƞŀẏ."
+      "value": "Ŧħḗḗ ƞǿǿŧīƈḗḗ ƞȧȧḿḗḗş ŧħḗḗ ḿḗḗḿǿǿ ȧȧƞḓ ŀīƞķş ŧǿǿ īŧ. Īŧ ƞḗḗṽḗḗř şȧȧẏş ẇħȧȧŧ ẇȧȧş ḓḗḗƈīḓḗḗḓ."
     },
     {
       "type": 0,
@@ -39975,20 +40225,6 @@
       "value": "]"
     }
   ],
-  "builder.sim.classificationRank": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƈŀȧȧşşīƒīƈȧȧŧīǿǿƞ řȧȧƞķ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "builder.sim.conditionHeld": [
     {
       "type": 0,
@@ -40004,7 +40240,7 @@
     },
     {
       "type": 0,
-      "value": " ħḗḗŀḓ: "
+      "value": " ẇȧȧş ŧřŭŭḗḗ: "
     },
     {
       "type": 1,
@@ -40145,20 +40381,6 @@
       "value": "]"
     }
   ],
-  "builder.sim.memoType": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḿḗḗḿǿǿ ŧẏƥḗḗ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "builder.sim.noClearance": [
     {
       "type": 0,
@@ -40194,7 +40416,7 @@
     },
     {
       "type": 0,
-      "value": "Ƞǿǿ ƈǿǿƞḓīŧīǿǿƞ ħḗḗŀḓ: ǿǿŧħḗḗřẇīşḗḗ."
+      "value": "Ƞǿǿ ƈǿǿƞḓīŧīǿǿƞ ẇȧȧş ŧřŭŭḗḗ: ǿǿŧħḗḗřẇīşḗḗ."
     },
     {
       "type": 0,
@@ -113225,6 +113447,24 @@
       "value": "]"
     }
   ],
+  "memoNumbering.numbersOf": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "types"
+    },
+    {
+      "type": 0,
+      "value": " ƞŭŭḿƀḗḗřş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "memoNumbering.open": [
     {
       "type": 0,
@@ -113633,24 +113873,6 @@
     {
       "type": 0,
       "value": "Ŭƞīŧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "memoNumbering.usedByTypes": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŭşḗḗḓ ƀẏ: "
-    },
-    {
-      "type": 1,
-      "value": "types"
     },
     {
       "type": 0,
@@ -175427,7 +175649,7 @@
     },
     {
       "type": 0,
-      "value": "Ȧ ḓḗḗȧȧḓŀīƞḗḗ şŭŭƈħ ȧȧş Ƥ2Ḓ (ŧẇǿǿ ẇǿǿřķīƞɠ ḓȧȧẏş) ǿǿř ƤŦ4Ħ (ƒǿǿŭŭř ẇǿǿřķīƞɠ ħǿǿŭŭřş), ƈǿǿŭŭƞŧḗḗḓ ƒřǿǿḿ ƞǿǿẇ."
+      "value": "Ŧřẏ ȧȧ ḓḗḗȧȧḓŀīƞḗḗ, ƈǿǿŭŭƞŧḗḗḓ ƒřǿǿḿ ƞǿǿẇ: ẇħḗḗƞ ȧȧ ŧȧȧşķ ɠīṽḗḗƞ īŧ ẇǿǿŭŭŀḓ ƀḗḗ ḓŭŭḗḗ."
     },
     {
       "type": 0,
@@ -175728,20 +175950,6 @@
     {
       "type": 0,
       "value": "Ǿƞ ṽḗḗřşīǿǿƞ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "workflows.col.key": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ķḗḗẏ"
     },
     {
       "type": 0,
@@ -176688,20 +176896,6 @@
       "value": "]"
     }
   ],
-  "workflows.doa.rule.condition.hint": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƒǿǿř ḗḗẋȧȧḿƥŀḗḗ īŧḗḗḿ.ƈŀȧȧşşīƒīƈȧȧŧīǿǿƞŘȧȧƞķ >= 2. Ŀḗḗȧȧṽḗḗ ḗḗḿƥŧẏ ƒǿǿř ḗḗṽḗḗřẏ ḿḗḗḿǿǿ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "workflows.doa.rule.everyMemo": [
     {
       "type": 0,
@@ -176752,6 +176946,20 @@
     {
       "type": 0,
       "value": "Ƞȧȧḿḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "workflows.doa.rule.onlySome": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƞŀẏ ḿḗḗḿǿǿş ŧħȧȧŧ ḿḗḗḗḗŧ ȧȧ ƈǿǿƞḓīŧīǿǿƞ"
     },
     {
       "type": 0,
@@ -176998,6 +177206,20 @@
       "value": "]"
     }
   ],
+  "workflows.doa.sim.classification": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀȧȧşşīƒīƈȧȧŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "workflows.doa.sim.groupNeeds": [
     {
       "type": 0,
@@ -177122,34 +177344,6 @@
     {
       "type": 0,
       "value": "Ƞǿǿƀǿǿḓẏ ħǿǿŀḓş ŧħḗḗşḗḗ ƞǿǿẇ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "workflows.doa.sim.rank": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƈŀȧȧşşīƒīƈȧȧŧīǿǿƞ řȧȧƞķ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "workflows.doa.sim.rankWhole": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḿŭŭşŧ ƀḗḗ ȧȧ ẇħǿǿŀḗḗ ƞŭŭḿƀḗḗř, 0 ǿǿř ḿǿǿřḗḗ."
     },
     {
       "type": 0,
@@ -177440,34 +177634,6 @@
       "value": "]"
     }
   ],
-  "workflows.field.key": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ķḗḗẏ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "workflows.field.key.hint": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŀǿǿẇḗḗř ƈȧȧşḗḗ ŀḗḗŧŧḗḗřş, ḓīɠīŧş ȧȧƞḓ ḓȧȧşħḗḗş, şŧȧȧřŧīƞɠ ẇīŧħ ȧȧ ŀḗḗŧŧḗḗř. Īŧ ƞḗḗṽḗḗř ƈħȧȧƞɠḗḗş."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "workflows.field.name": [
     {
       "type": 0,
@@ -177504,20 +177670,6 @@
     {
       "type": 0,
       "value": "Ɠǿǿ ŧǿǿ Ẇǿǿřķƒŀǿǿẇş"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "workflows.key.format": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŀǿǿẇḗḗř-ƈȧȧşḗḗ ŀḗḗŧŧḗḗřş, ḓīɠīŧş ȧȧƞḓ ḓȧȧşħḗḗş, şŧȧȧřŧīƞɠ ẇīŧħ ȧȧ ŀḗḗŧŧḗḗř."
     },
     {
       "type": 0,
@@ -178044,20 +178196,6 @@
       "value": "]"
     }
   ],
-  "workflows.queues.col.key": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ķḗḗẏ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "workflows.queues.col.members": [
     {
       "type": 0,
@@ -178239,7 +178377,7 @@
     },
     {
       "type": 0,
-      "value": ". Ẇǿǿřķƒŀǿǿẇ şŧḗḗƥş ƞȧȧḿḗḗ ȧȧ ɋŭŭḗḗŭŭḗḗ ƀẏ īŧş ķḗḗẏ."
+      "value": "."
     },
     {
       "type": 0,
@@ -178267,21 +178405,7 @@
     },
     {
       "type": 0,
-      "value": "Īŧ ƈȧȧƞƞǿǿŧ ƈħȧȧƞɠḗḗ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "workflows.queues.key.hint": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḓḗḗƒīƞīŧīǿǿƞş ƞȧȧḿḗḗ ŧħḗḗ ɋŭŭḗḗŭŭḗḗ ƀẏ īŧş ķḗḗẏ: ŀǿǿẇḗḗř ƈȧȧşḗḗ ŀḗḗŧŧḗḗřş, ḓīɠīŧş ȧȧƞḓ ḓȧȧşħḗḗş. Īŧ ƈȧȧƞƞǿǿŧ ƈħȧȧƞɠḗḗ ŀȧȧŧḗḗř."
+      "value": "Ḗẋƥǿǿřŧḗḗḓ ẇǿǿřķƒŀǿǿẇş ƞȧȧḿḗḗ ŧħḗḗ ɋŭŭḗḗŭŭḗḗ ƀẏ ŧħīş. Īŧ ƞḗḗṽḗḗř ƈħȧȧƞɠḗḗş."
     },
     {
       "type": 0,

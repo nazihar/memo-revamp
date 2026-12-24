@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Hash, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { defineMessages, useIntl } from 'react-intl'
+import { defineMessages, useIntl, type IntlShape } from 'react-intl'
 import {
   getNumberRegisterInfiniteOptions,
   listNumberSeriesOptions,
@@ -26,6 +26,7 @@ import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { statusLabels } from '@/features/memo/memo-messages'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
+import { humanised } from '@/lib/humanised'
 import { newIdempotencyKey } from '@/lib/idempotency'
 
 const m = defineMessages({
@@ -94,15 +95,23 @@ const m = defineMessages({
 
 const NONE = '—'
 
+/** A series in words: named after the memo types that number in it, or after itself when none does now. */
+function seriesName(intl: IntlShape, series: NumberSeriesView): string {
+  const types = series.types.map((t) => t.name)
+  return intl.formatMessage(mv.numbersOf, {
+    types: types.length > 0 ? intl.formatList(types, { type: 'conjunction' }) : humanised(series.series),
+  })
+}
+
 const mv = defineMessages<{
+  numbersOf: { types: string }
   missing: { count: number; first: string }
-  usedBy: { types: string }
   registerOf: { series: string; period: string }
   registerOfUnit: { series: string; period: string; unit: string }
   startFor: { series: string }
   how: { per: string; reset: string }
 }>({
-  usedBy: { id: 'memoNumbering.usedByTypes', defaultMessage: 'Used by: {types}' },
+  numbersOf: { id: 'memoNumbering.numbersOf', defaultMessage: '{types} numbers' },
   registerOf: { id: 'memoNumbering.registerOf', defaultMessage: 'Register of {series} · {period}' },
   registerOfUnit: { id: 'memoNumbering.registerOfUnit', defaultMessage: 'Register of {series} · {period} · {unit}' },
   missing: {
@@ -115,6 +124,7 @@ const mv = defineMessages<{
 
 interface Shown {
   series: string
+  name: string
   counter: NumberCounterView
 }
 
@@ -142,7 +152,10 @@ export function NumberingPage() {
 
   const first = series.data.find((s) => s.counters.length > 0)
   const shown: Shown | undefined =
-    chosen ?? (first?.counters[0] ? { series: first.series, counter: first.counters[0] } : undefined)
+    chosen ??
+    (first?.counters[0]
+      ? { series: first.series, name: seriesName(intl, first), counter: first.counters[0] }
+      : undefined)
 
   return (
     <section aria-labelledby="numbering-title" className="flex flex-col gap-4">
@@ -161,7 +174,7 @@ export function NumberingPage() {
                 series={s}
                 shown={shown?.series === s.series ? counterKey(shown.counter) : undefined}
                 onShow={(counter) => {
-                  setChosen({ series: s.series, counter })
+                  setChosen({ series: s.series, name: seriesName(intl, s), counter })
                 }}
                 onStart={
                   approve
@@ -262,19 +275,16 @@ function SeriesCard({
   return (
     <Card role="region" aria-labelledby={`series-${series.series}`} size="sm" className="pb-0">
       <CardHeader>
-        <CardTitle as="h2" id={`series-${series.series}`} className="font-mono">
-          {series.series}
+        <CardTitle as="h2" id={`series-${series.series}`}>
+          {seriesName(intl, series)}
         </CardTitle>
-        <CardDescription className="flex flex-col">
-          <span>{intl.formatMessage(mv.usedBy, { types: series.types.map((t) => t.name).join(', ') || NONE })}</span>
-          {how ? <span>{how}</span> : null}
-        </CardDescription>
+        {how ? <CardDescription>{how}</CardDescription> : null}
         {onStart ? (
           <CardAction>
             <Button
               variant="outline"
               size="sm"
-              aria-label={intl.formatMessage(mv.startFor, { series: series.series })}
+              aria-label={intl.formatMessage(mv.startFor, { series: seriesName(intl, series) })}
               onClick={onStart}
             >
               {intl.formatMessage(m.start)}
@@ -299,7 +309,7 @@ function SeriesCard({
   )
 }
 
-function Register({ series, counter, focus }: Shown & { focus: boolean }) {
+function Register({ series, name, counter, focus }: Shown & { focus: boolean }) {
   const intl = useIntl()
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
@@ -360,8 +370,8 @@ function Register({ series, counter, focus }: Shown & { focus: boolean }) {
     <section aria-labelledby="register-title" className="flex min-w-0 flex-col gap-3 rounded-lg border bg-card p-4">
       <h2 ref={heading} id="register-title" tabIndex={-1} className="text-base font-semibold outline-none">
         {counter.scopeName
-          ? intl.formatMessage(mv.registerOfUnit, { series, period: counter.period, unit: counter.scopeName })
-          : intl.formatMessage(mv.registerOf, { series, period: counter.period })}
+          ? intl.formatMessage(mv.registerOfUnit, { series: name, period: counter.period, unit: counter.scopeName })
+          : intl.formatMessage(mv.registerOf, { series: name, period: counter.period })}
       </h2>
       <div role="status">
         {!data ? null : data.missingCount === 0 ? (
@@ -407,7 +417,7 @@ function StartDialog({ series, onClose }: { series: NumberSeriesView; onClose: (
   return (
     <FormDialog
       form={form}
-      title={intl.formatMessage(mv.startFor, { series: series.series })}
+      title={intl.formatMessage(mv.startFor, { series: seriesName(intl, series) })}
       description={intl.formatMessage(m.startLead)}
       submitLabel={intl.formatMessage(m.save)}
       cancelLabel={intl.formatMessage(m.cancel)}

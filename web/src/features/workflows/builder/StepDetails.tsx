@@ -13,6 +13,8 @@ import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { RadioField } from '@/components/ui/radio-field'
 import { useTerms, type TermValues } from '@/features/terms/terms'
+import { SimpleSelect } from '@/components/ui/select'
+import { NOTICES, noticeLabel } from './notices'
 import { AssigneeEditor } from './AssigneeEditor'
 import { checkMessages } from './checks'
 import { HUMAN_STEPS, type AssigneeJson, type StepJson } from './definition'
@@ -52,10 +54,10 @@ const dm = defineMessages({
   searchFragments: { id: 'builder.subworkflow.search', defaultMessage: 'Search workflows' },
   noFragments: { id: 'builder.subworkflow.none', defaultMessage: 'No workflows found.' },
   addRecipient: { id: 'builder.notify.add', defaultMessage: 'Add someone to tell' },
-  message: { id: 'builder.notify.message', defaultMessage: 'Message' },
+  message: { id: 'builder.notify.message', defaultMessage: 'Notice' },
   messageHint: {
     id: 'builder.notify.messageHint',
-    defaultMessage: 'The key of the notice to send, such as creditDecided. The notice names the memo only.',
+    defaultMessage: 'The notice names the memo and links to it. It never says what was decided.',
   },
 })
 
@@ -306,7 +308,7 @@ function ParallelEditor({
   )
 }
 
-/** Whom a notify step tells, and the message key the notice uses (design E03 §4.2). */
+/** Whom a notify step tells, and which notice they get, by its name (design E03 §4.2). */
 function NotifyEditor({
   step,
   labels,
@@ -320,6 +322,7 @@ function NotifyEditor({
 }) {
   const intl = useIntl()
   const recipients = step.recipients ?? []
+  const message = step.message ?? ''
   const setRecipients = (next: AssigneeJson[]) => {
     onCommand({ kind: 'set', id: step.id, patch: { recipients: next } })
   }
@@ -365,13 +368,18 @@ function NotifyEditor({
       </div>
       <Field label={intl.formatMessage(dm.message)} hint={intl.formatMessage(dm.messageHint)}>
         {(p) => (
-          <Input
+          <SimpleSelect
             {...p}
-            dir="ltr"
-            value={step.message ?? ''}
-            onChange={(e) => {
-              onCommand({ kind: 'set', id: step.id, patch: { message: e.target.value } })
+            value={message === '' ? null : message}
+            placeholder={intl.formatMessage(dm.choose)}
+            onValueChange={(next) => {
+              onCommand({ kind: 'set', id: step.id, patch: { message: next } })
             }}
+            options={[
+              // One the workflow came with stays chosen until another is picked.
+              ...(message === '' || NOTICES.some((n) => n === message) ? [] : [message]),
+              ...NOTICES,
+            ].map((key) => ({ value: key, label: noticeLabel(intl, key) }))}
           />
         )}
       </Field>

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type {
+  ClassificationLevel,
   DefinitionResponse,
   DefinitionSummary,
   DirectorySearchResult,
@@ -308,6 +309,13 @@ describe('workflow definitions', () => {
           units: [],
         }),
       ),
+      http.get(`${API_ORIGIN}/api/v1/authz/classification-levels`, () =>
+        HttpResponse.json<ClassificationLevel[]>([
+          { id: 'l0', rank: 0, name: 'Internal', version: 0 },
+          { id: 'l1', rank: 1, name: 'Confidential', version: 0 },
+          { id: 'l2', rank: 2, name: 'Secret', version: 0 },
+        ]),
+      ),
       http.post(`${API_ORIGIN}/api/v1/admin/workflow-definitions/purchase/versions/2/simulate`, async ({ request }) => {
         requests.push(await request.json())
         return HttpResponse.json<SimulationResponse>({
@@ -344,7 +352,8 @@ describe('workflow definitions', () => {
     expect(await within(panel).findByText('Required.')).toBeInTheDocument()
     await typeInPicker(user, within(panel).getByRole('combobox', { name: /Started by/ }), 'Am')
     await user.click(await screen.findByRole('option', { name: /Amina Initiator/ }))
-    await user.type(within(panel).getByLabelText('Classification rank'), '2')
+    await user.click(within(panel).getByRole('combobox', { name: 'Classification' }))
+    await user.click(await screen.findByRole('option', { name: 'Secret' }))
     await user.click(within(panel).getByRole('button', { name: 'Simulate' }))
 
     expect(
@@ -352,7 +361,7 @@ describe('workflow definitions', () => {
     ).toBeInTheDocument()
     expect(requests[0]).toMatchObject({ initiatorId: 'u1', attributes: { classificationRank: 2 }, route: [] })
     const path = within(panel).getByRole('list', { name: 'Steps it would reach, in order' })
-    expect(within(path).getByText('Condition 1 held: item.classificationRank >= 2')).toBeInTheDocument()
+    expect(within(path).getByText('Condition 1 was true: Classification is at least Secret')).toBeInTheDocument()
     expect(within(path).getByText('Not cleared for this classification.')).toBeInTheDocument()
     expect(within(path).getByText('Due in 2 working days')).toBeInTheDocument()
 

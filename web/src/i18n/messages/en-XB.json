@@ -37102,28 +37102,28 @@
       "value": "‬"
     }
   ],
-  "builder.attribute.classificationRank": [
+  "builder.attribute.classification": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Ↄʅɐssıɟıɔɐʇıou ɹɐuʞ"
+      "value": "Ↄʅɐssıɟıɔɐʇıou"
     },
     {
       "type": 0,
       "value": "‬"
     }
   ],
-  "builder.attribute.memoTypeId": [
+  "builder.attribute.memoType": [
     {
       "type": 0,
       "value": "‮"
     },
     {
       "type": 0,
-      "value": "Wǝɯo ʇʎdǝ (ıp)"
+      "value": "Wǝɯo ʇʎdǝ"
     },
     {
       "type": 0,
@@ -37837,6 +37837,42 @@
       "value": "‬"
     }
   ],
+  "builder.condition.addType": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀pp ɐ ɯǝɯo ʇʎdǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "builder.condition.amountIn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "currency"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "amount"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "builder.condition.asCel": [
     {
       "type": 0,
@@ -37844,7 +37880,7 @@
     },
     {
       "type": 0,
-      "value": "Mɹıʇǝ ıʇ ɐs ↃƎ⅂"
+      "value": "Mɹıʇǝ ıʇ ɐs ɐu ǝxdɹǝssıou"
     },
     {
       "type": 0,
@@ -37872,7 +37908,7 @@
     },
     {
       "type": 0,
-      "value": "∀ʇʇɹıqnʇǝ"
+      "value": "Ↄoɯdɐɹǝ"
     },
     {
       "type": 0,
@@ -37886,7 +37922,7 @@
     },
     {
       "type": 0,
-      "value": "Ↄoupıʇıou (ↃƎ⅂)"
+      "value": "Ↄoupıʇıou (ǝxdɹǝssıou)"
     },
     {
       "type": 0,
@@ -37901,6 +37937,20 @@
     {
       "type": 0,
       "value": "⊥ɥǝ sıɯdʅǝ ɟoɹɯ ɔɐuuoʇ sɥoʍ ʇɥıs ɔoupıʇıou; ıʇ ıs ʞǝdʇ ǝxɐɔʇʅʎ ɐs ʍɹıʇʇǝu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "builder.condition.chooseType": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥoosǝ ɐ ɯǝɯo ʇʎdǝ"
     },
     {
       "type": 0,
@@ -37977,6 +38027,38 @@
       "value": "‬"
     }
   ],
+  "builder.condition.level": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅂ǝʌǝʅ "
+    },
+    {
+      "type": 1,
+      "value": "rank"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "builder.condition.memoTypes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wǝɯo ʇʎdǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "builder.condition.noAttributes": [
     {
       "type": 0,
@@ -37984,7 +38066,7 @@
     },
     {
       "type": 0,
-      "value": "Iʇǝɯs oɟ ʇɥıs ʞıup ɥɐʌǝ uo ɐʇʇɹıqnʇǝs ɐ ɔoupıʇıou ɔɐu ɔoɯdɐɹǝ. Mɹıʇǝ ʇɥǝ ɔoupıʇıou ɐs ↃƎ⅂."
+      "value": "Iʇǝɯs oɟ ʇɥıs ʞıup ɥɐʌǝ uoʇɥıuƃ ɐ ɔoupıʇıou ɔɐu ɔoɯdɐɹǝ. Mɹıʇǝ ʇɥǝ ɔoupıʇıou ɐs ɐu ǝxdɹǝssıou."
     },
     {
       "type": 0,
@@ -37998,7 +38080,35 @@
     },
     {
       "type": 0,
-      "value": "No ɐʇʇɹıqnʇǝs ɟonup."
+      "value": "Noʇɥıuƃ ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "builder.condition.noTypes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "No ɯǝɯo ʇʎdǝs ɟonup."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "builder.condition.notChosen": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "uoʇ ɔɥosǝu ʎǝʇ"
     },
     {
       "type": 0,
@@ -38017,6 +38127,24 @@
     {
       "type": 1,
       "value": "n"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "builder.condition.removeValue": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɯoʌǝ "
+    },
+    {
+      "type": 1,
+      "value": "name"
     },
     {
       "type": 0,
@@ -38048,7 +38176,21 @@
     },
     {
       "type": 0,
-      "value": "Sǝɐɹɔɥ ɐʇʇɹıqnʇǝs"
+      "value": "Sǝɐɹɔɥ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "builder.condition.searchTypes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝɐɹɔɥ ɯǝɯo ʇʎdǝs"
     },
     {
       "type": 0,
@@ -38091,6 +38233,36 @@
     {
       "type": 0,
       "value": "Ʌɐʅnǝs, sǝdɐɹɐʇǝp qʎ ɔoɯɯɐs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "builder.condition.words": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "attribute"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "op"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "value"
     },
     {
       "type": 0,
@@ -39261,6 +39433,84 @@
       "value": "‬"
     }
   ],
+  "builder.notice.creditDecided": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɔɹǝpıʇ dɹodosɐʅ ʍɐs pǝɔıpǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "builder.notice.memoDecided": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɯǝɯo ʍɐs pǝɔıpǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "builder.notice.memoUpdate": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ɯǝɯo ɹǝɐɔɥǝp ʇɥıs sʇǝd"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "builder.notice.other": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀uoʇɥǝɹ uoʇıɔǝ ("
+    },
+    {
+      "type": 1,
+      "value": "key"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "builder.notice.unset": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "uouǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "builder.notify.add": [
     {
       "type": 0,
@@ -39282,7 +39532,7 @@
     },
     {
       "type": 0,
-      "value": "Wǝssɐƃǝ"
+      "value": "Noʇıɔǝ"
     },
     {
       "type": 0,
@@ -39296,7 +39546,7 @@
     },
     {
       "type": 0,
-      "value": "⊥ɥǝ ʞǝʎ oɟ ʇɥǝ uoʇıɔǝ ʇo sǝup, snɔɥ ɐs ɔɹǝpıʇᗡǝɔıpǝp. ⊥ɥǝ uoʇıɔǝ uɐɯǝs ʇɥǝ ɯǝɯo ouʅʎ."
+      "value": "⊥ɥǝ uoʇıɔǝ uɐɯǝs ʇɥǝ ɯǝɯo ɐup ʅıuʞs ʇo ıʇ. Iʇ uǝʌǝɹ sɐʎs ʍɥɐʇ ʍɐs pǝɔıpǝp."
     },
     {
       "type": 0,
@@ -39975,20 +40225,6 @@
       "value": "‬"
     }
   ],
-  "builder.sim.classificationRank": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ↄʅɐssıɟıɔɐʇıou ɹɐuʞ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "builder.sim.conditionHeld": [
     {
       "type": 0,
@@ -40004,7 +40240,7 @@
     },
     {
       "type": 0,
-      "value": " ɥǝʅp: "
+      "value": " ʍɐs ʇɹnǝ: "
     },
     {
       "type": 1,
@@ -40145,20 +40381,6 @@
       "value": "‬"
     }
   ],
-  "builder.sim.memoType": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Wǝɯo ʇʎdǝ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "builder.sim.noClearance": [
     {
       "type": 0,
@@ -40194,7 +40416,7 @@
     },
     {
       "type": 0,
-      "value": "No ɔoupıʇıou ɥǝʅp: oʇɥǝɹʍısǝ."
+      "value": "No ɔoupıʇıou ʍɐs ʇɹnǝ: oʇɥǝɹʍısǝ."
     },
     {
       "type": 0,
@@ -113225,6 +113447,24 @@
       "value": "‬"
     }
   ],
+  "memoNumbering.numbersOf": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "types"
+    },
+    {
+      "type": 0,
+      "value": " unɯqǝɹs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "memoNumbering.open": [
     {
       "type": 0,
@@ -113633,24 +113873,6 @@
     {
       "type": 0,
       "value": "∩uıʇ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memoNumbering.usedByTypes": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "∩sǝp qʎ: "
-    },
-    {
-      "type": 1,
-      "value": "types"
     },
     {
       "type": 0,
@@ -175427,7 +175649,7 @@
     },
     {
       "type": 0,
-      "value": "∀ pǝɐpʅıuǝ snɔɥ ɐs Ԁ2ᗡ (ʇʍo ʍoɹʞıuƃ pɐʎs) oɹ Ԁ⊥4H (ɟonɹ ʍoɹʞıuƃ ɥonɹs), ɔonuʇǝp ɟɹoɯ uoʍ."
+      "value": "⊥ɹʎ ɐ pǝɐpʅıuǝ, ɔonuʇǝp ɟɹoɯ uoʍ: ʍɥǝu ɐ ʇɐsʞ ƃıʌǝu ıʇ ʍonʅp qǝ pnǝ."
     },
     {
       "type": 0,
@@ -175728,20 +175950,6 @@
     {
       "type": 0,
       "value": "Ou ʌǝɹsıou"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "workflows.col.key": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ӽǝʎ"
     },
     {
       "type": 0,
@@ -176688,20 +176896,6 @@
       "value": "‬"
     }
   ],
-  "workflows.doa.rule.condition.hint": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ⅎoɹ ǝxɐɯdʅǝ ıʇǝɯ.ɔʅɐssıɟıɔɐʇıouᴚɐuʞ >= 2. ⅂ǝɐʌǝ ǝɯdʇʎ ɟoɹ ǝʌǝɹʎ ɯǝɯo."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "workflows.doa.rule.everyMemo": [
     {
       "type": 0,
@@ -176752,6 +176946,20 @@
     {
       "type": 0,
       "value": "Nɐɯǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "workflows.doa.rule.onlySome": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ouʅʎ ɯǝɯos ʇɥɐʇ ɯǝǝʇ ɐ ɔoupıʇıou"
     },
     {
       "type": 0,
@@ -176998,6 +177206,20 @@
       "value": "‬"
     }
   ],
+  "workflows.doa.sim.classification": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅɐssıɟıɔɐʇıou"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "workflows.doa.sim.groupNeeds": [
     {
       "type": 0,
@@ -177122,34 +177344,6 @@
     {
       "type": 0,
       "value": "Noqopʎ ɥoʅps ʇɥǝsǝ uoʍ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "workflows.doa.sim.rank": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ↄʅɐssıɟıɔɐʇıou ɹɐuʞ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "workflows.doa.sim.rankWhole": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Wnsʇ qǝ ɐ ʍɥoʅǝ unɯqǝɹ, 0 oɹ ɯoɹǝ."
     },
     {
       "type": 0,
@@ -177440,34 +177634,6 @@
       "value": "‬"
     }
   ],
-  "workflows.field.key": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ӽǝʎ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "workflows.field.key.hint": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⅂oʍǝɹ ɔɐsǝ ʅǝʇʇǝɹs, pıƃıʇs ɐup pɐsɥǝs, sʇɐɹʇıuƃ ʍıʇɥ ɐ ʅǝʇʇǝɹ. Iʇ uǝʌǝɹ ɔɥɐuƃǝs."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "workflows.field.name": [
     {
       "type": 0,
@@ -177504,20 +177670,6 @@
     {
       "type": 0,
       "value": "⅁o ʇo Moɹʞɟʅoʍs"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "workflows.key.format": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⅂oʍǝɹ-ɔɐsǝ ʅǝʇʇǝɹs, pıƃıʇs ɐup pɐsɥǝs, sʇɐɹʇıuƃ ʍıʇɥ ɐ ʅǝʇʇǝɹ."
     },
     {
       "type": 0,
@@ -178044,20 +178196,6 @@
       "value": "‬"
     }
   ],
-  "workflows.queues.col.key": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ӽǝʎ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "workflows.queues.col.members": [
     {
       "type": 0,
@@ -178239,7 +178377,7 @@
     },
     {
       "type": 0,
-      "value": ". Moɹʞɟʅoʍ sʇǝds uɐɯǝ ɐ bnǝnǝ qʎ ıʇs ʞǝʎ."
+      "value": "."
     },
     {
       "type": 0,
@@ -178267,21 +178405,7 @@
     },
     {
       "type": 0,
-      "value": "Iʇ ɔɐuuoʇ ɔɥɐuƃǝ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "workflows.queues.key.hint": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "ᗡǝɟıuıʇıous uɐɯǝ ʇɥǝ bnǝnǝ qʎ ıʇs ʞǝʎ: ʅoʍǝɹ ɔɐsǝ ʅǝʇʇǝɹs, pıƃıʇs ɐup pɐsɥǝs. Iʇ ɔɐuuoʇ ɔɥɐuƃǝ ʅɐʇǝɹ."
+      "value": "Ǝxdoɹʇǝp ʍoɹʞɟʅoʍs uɐɯǝ ʇɥǝ bnǝnǝ qʎ ʇɥıs. Iʇ uǝʌǝɹ ɔɥɐuƃǝs."
     },
     {
       "type": 0,

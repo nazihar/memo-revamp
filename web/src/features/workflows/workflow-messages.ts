@@ -12,7 +12,6 @@ export const wm = defineMessages({
   caption: { id: 'workflows.caption', defaultMessage: 'Workflow definitions of the organisation' },
   add: { id: 'workflows.add', defaultMessage: 'New workflow' },
   colName: { id: 'workflows.col.name', defaultMessage: 'Name' },
-  colKey: { id: 'workflows.col.key', defaultMessage: 'Key' },
   colPublished: { id: 'workflows.col.published', defaultMessage: 'Published' },
   colOpen: { id: 'workflows.col.open', defaultMessage: 'In progress' },
   none: { id: 'workflows.none', defaultMessage: 'None' },
@@ -22,21 +21,11 @@ export const wm = defineMessages({
   goToWorkflows: { id: 'workflows.goToWorkflows', defaultMessage: 'Go to Workflows' },
 
   createTitle: { id: 'workflows.create.title', defaultMessage: 'New workflow' },
-  key: { id: 'workflows.field.key', defaultMessage: 'Key' },
-  keyHint: {
-    id: 'workflows.field.key.hint',
-    defaultMessage: 'Lower case letters, digits and dashes, starting with a letter. It never changes.',
-  },
   name: { id: 'workflows.field.name', defaultMessage: 'Name' },
   description: { id: 'workflows.field.description', defaultMessage: 'Description' },
   fragmentField: { id: 'workflows.field.fragment', defaultMessage: 'Meant to be used inside other workflows' },
   create: { id: 'workflows.create.submit', defaultMessage: 'Create draft' },
   cancel: { id: 'workflows.cancel', defaultMessage: 'Cancel' },
-  /** A key's format, for workflows and queues alike (owner feedback 2026-12-19: one statement, not the hint). */
-  keyFormat: {
-    id: 'workflows.key.format',
-    defaultMessage: 'Lower-case letters, digits and dashes, starting with a letter.',
-  },
 
   body: { id: 'workflows.body', defaultMessage: 'Definition' },
   bodyHint: {

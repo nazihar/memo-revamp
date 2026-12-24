@@ -4,6 +4,7 @@ import type { FieldProblem } from '@/api/generated/types.gen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { bm, bmv } from './builder-messages'
+import { describeCondition } from './condition-words'
 import type { DefinitionBody, StepJson } from './definition'
 import { describeSla, describeType, describeWho, stepName, targetName, type Labels } from './describe'
 import type { Command } from './edit'
@@ -194,7 +195,11 @@ export function StepFacts({
       {step.type === 'branch' ? (
         <>
           {(step.branches ?? []).map((b, i) => (
-            <BranchLine key={`${String(i)}-${b.when}`} condition={b.when} target={target(b.next)} />
+            <BranchLine
+              key={`${String(i)}-${b.when}`}
+              condition={describeCondition(intl, labels, b.when) ?? b.when}
+              target={target(b.next)}
+            />
           ))}
           <dt className="font-medium">{intl.formatMessage(bm.otherwise)}</dt>
           <dd dir="auto">{target(step.otherwise)}</dd>

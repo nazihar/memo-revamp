@@ -2,10 +2,7 @@ package com.memo.memo.internal
 
 import com.memo.audit.AuditLog
 import com.memo.common.concurrency.ConcurrentModificationException
-import com.memo.common.web.FieldProblem
 import com.memo.common.web.refuseIf
-import com.memo.docedit.DocumentEditing
-import com.memo.workflow.RouteEntry
 import com.memo.workflow.Workflows
 import org.springframework.stereotype.Service
 import java.util.UUID
@@ -18,11 +15,8 @@ import java.util.UUID
 class MemoReviews(
     private val memos: Memos,
     private val store: MemoStore,
-    private val routes: MemoRoutes,
+    private val checks: MemoSubmitChecks,
     private val workflows: Workflows,
-    private val editing: DocumentEditing,
-    private val types: MemoTypes,
-    private val metadata: MemoMetadata,
     private val audit: AuditLog,
     private val numbers: MemoNumbers,
     private val attachments: MemoAttachments,
@@ -40,37 +34,26 @@ class MemoReviews(
         val memo = locked(id)
         refuseIf(memo.status != MemoStatus.DRAFT, "WRONG_STATE") { "Only a draft can be submitted." }
         notBeingEdited(memo)
-        val type = types.get(memo.typeId)
-        val version = types.published(memo.typeId)
-        val route = route(memo, type)
-        val fields = version?.settings?.fields.orEmpty()
-        val keys = fields.map { it.key }.toSet()
-        val checked = metadata.check(fields, memo.metadata.filterKeys { it in keys }, requireAll = true)
-        val problems =
-            listOfNotNull(
-                FieldProblem("document", "required", "Upload the memo document first.").takeIf { memo.documentFileId == null },
-                FieldProblem("typeId", "inactive", "This memo type is no longer used.").takeIf { !type.active || version == null },
-            ) + checked.problems + version?.let { numbers.problems(memo, it) }.orEmpty() +
-                version?.let { attachments.problems(memo, it.settings.attachmentRules) }.orEmpty() + problems(memo, type, route) +
-                copies.problemsAtSubmit(memo)
-        if (problems.isNotEmpty()) throw MemoRejectedException(problems)
-        val pinned = checkNotNull(version)
-        if (!store.pin(id, memo.version, pinned.id, checked.values)) throw ConcurrentModificationException("memo $id", memo.version)
+        val check = checks.ofDraft(memo)
+        if (check.problems.isNotEmpty()) throw MemoRejectedException(check.problems)
+        val pinned = checkNotNull(check.version)
+        val values = check.values
+        if (!store.pin(id, memo.version, pinned.id, values)) throw ConcurrentModificationException("memo $id", memo.version)
         audit.record(
             "memo.type_pinned",
             Memos.OBJECT_TYPE,
             id.toString(),
             after =
                 mapOf(
-                    "typeId" to type.id.toString(),
+                    "typeId" to memo.typeId.toString(),
                     "version" to pinned.number,
-                    "dropped" to (memo.metadata.keys - checked.values.keys).sorted(),
+                    "dropped" to (memo.metadata.keys - values.keys).sorted(),
                 ),
         )
         // A type that numbers on submit numbers now (ADR-0044); its counter stays locked until commit.
         numbers.assign(memo.copy(memoTypeVersionId = pinned.id), pinned, NumberMoment.ON_SUBMIT)
         // The memo type's workflow (E03): new memos pin its newest published version.
-        workflows.start(MemoWorkflowSubject.TYPE, id, emptyList(), remark, pinned.settings.definitionKey, route)
+        workflows.start(MemoWorkflowSubject.TYPE, id, emptyList(), remark, pinned.settings.definitionKey, check.route)
         // What this round's approvers see (ADR-0046); copies for information during review go now (ADR-0050).
         return memos.get(id).also {
             attachments.bind(id, it.currentRound)
@@ -86,15 +69,9 @@ class MemoReviews(
         val memo = locked(id)
         refuseIf(memo.status != MemoStatus.RETURNED, "WRONG_STATE") { "Only a memo returned to you can be resubmitted." }
         notBeingEdited(memo)
-        // The version the memo was submitted under, not today's (ADR-0043).
-        val type = types.forMemo(memo)
-        val route = route(memo, type)
-        val problems =
-            problems(memo, type, route) +
-                types.versionFor(memo)?.let { attachments.problems(memo, it.settings.attachmentRules) }.orEmpty() +
-                copies.problemsAtSubmit(memo)
-        if (problems.isNotEmpty()) throw MemoRejectedException(problems)
-        workflows.resubmit(checkNotNull(memo.workflowInstanceId), emptyList(), remark, route)
+        val check = checks.ofReturned(memo)
+        if (check.problems.isNotEmpty()) throw MemoRejectedException(check.problems)
+        workflows.resubmit(checkNotNull(memo.workflowInstanceId), emptyList(), remark, check.route)
         return memos.get(id).also {
             attachments.bind(id, it.currentRound)
             copies.send(it, SendWhen.AT_SUBMIT)
@@ -125,27 +102,9 @@ class MemoReviews(
         return memos.get(id)
     }
 
-    /** The initiator's route, unless the type's definition names every step (`FIXED`): then there is none. */
-    private fun route(
-        memo: Memo,
-        type: MemoType?,
-    ): List<RouteEntry> = if (type?.routePolicy == RoutePolicy.FIXED) emptyList() else routes.route(memo.id)
-
-    private fun problems(
-        memo: Memo,
-        type: MemoType?,
-        route: List<RouteEntry>,
-    ) = if (type?.routePolicy ==
-        RoutePolicy.FIXED
-    ) {
-        emptyList()
-    } else {
-        routes.problems(memo, route).ifEmpty { routes.authority(memo, type, route) }
-    }
-
     /** A review never starts on a document that may still change in an open editor (ADR-0037). */
     private fun notBeingEdited(memo: Memo) {
-        refuseIf(memo.documentFileId?.let(editing::beingEdited) == true || attachments.beingEdited(memo.id), "DOCUMENT_BEING_EDITED") {
+        refuseIf(checks.openInEditor(memo).isNotEmpty(), "DOCUMENT_BEING_EDITED") {
             "The document is open in the editor. Close it, wait for the save, then submit."
         }
     }

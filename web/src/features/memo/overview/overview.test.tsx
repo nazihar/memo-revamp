@@ -25,6 +25,7 @@ const dan = { id: 'u4', name: 'Dan Admin' }
 
 const base: MemoView = {
   origin: 'NATIVE',
+  canCopy: false,
   followsUp: [],
   interestDetails: [],
   counts: { notes: 3, noteRounds: 1, attachments: 0, links: 0 },
@@ -113,7 +114,7 @@ function handlers(view: MemoView, actions: HistoryAction[], stamps: StampView[] 
     accessHandler([]),
     http.get(`${API_ORIGIN}/api/v1/memos/m1`, () => HttpResponse.json<MemoView>(view)),
     http.get(`${API_ORIGIN}/api/v1/memos/m1/history`, () =>
-      HttpResponse.json<HistoryRound[]>([{ round: 1, current: true, actions }]),
+      HttpResponse.json<HistoryRound[]>([{ round: 1, current: true, reminders: [], actions }]),
     ),
     http.get(`${API_ORIGIN}/api/v1/memos/m1/approvals`, () => HttpResponse.json<StampView[]>(stamps)),
     http.get(`${API_ORIGIN}/api/v1/memos/m1/notes`, () => HttpResponse.json({ entries: [], canWrite: false })),

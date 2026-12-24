@@ -9,6 +9,7 @@ import { media } from '@/test/setup'
 
 const memo: MemoView = {
   origin: 'NATIVE',
+  canCopy: false,
   followsUp: [],
   interestDetails: [],
   counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
@@ -39,7 +40,7 @@ const memo: MemoView = {
   rendition: 'NONE',
 }
 
-const history: HistoryRound[] = [{ round: 2, current: true, actions: [] }]
+const history: HistoryRound[] = [{ round: 2, current: true, reminders: [], actions: [] }]
 
 function handlers(view: MemoView = memo) {
   return [

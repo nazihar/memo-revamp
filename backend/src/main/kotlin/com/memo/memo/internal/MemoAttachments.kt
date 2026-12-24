@@ -443,8 +443,11 @@ class MemoAttachments(
         val needed = if (rules.required) maxOf(rules.min, 1) else 0
         val present = store.countPresent(memo.id)
         return listOfNotNull(
-            FieldProblem("attachments", "ATTACHMENTS_REQUIRED", "This memo type needs at least $needed attachments.")
-                .takeIf { present < needed },
+            FieldProblem(
+                "attachments",
+                "ATTACHMENTS_REQUIRED",
+                "This memo type needs at least $needed ${if (needed == 1) "attachment" else "attachments"}.",
+            ).takeIf { present < needed },
         )
     }
 

@@ -25,6 +25,7 @@ const sadia = { id: 'u4', name: 'Sadia Islam' }
 
 const memo: MemoView = {
   origin: 'NATIVE',
+  canCopy: false,
   followsUp: [],
   interestDetails: [],
   progress: [],
@@ -122,7 +123,7 @@ const notes: NoteEntryView[] = [
 
 /** The memo page's reads, with [visit] as the visit's answer (or a status); the visits' bodies are collected. */
 function handlers(visit: MemoVisitView | number, visits: unknown[] = []) {
-  const history: HistoryRound[] = [{ round: 2, current: true, actions: [] }]
+  const history: HistoryRound[] = [{ round: 2, current: true, reminders: [], actions: [] }]
   return [
     sessionHandler(signedInSession()),
     accessHandler([]),

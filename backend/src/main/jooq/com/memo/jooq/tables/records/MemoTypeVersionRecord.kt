@@ -152,6 +152,10 @@ open class MemoTypeVersionRecord private constructor() : UpdatableRecordImpl<Mem
         set(value): Unit = set(32, value)
         get(): UUID? = get(32) as UUID?
 
+    open var stepDueDays: Int?
+        set(value): Unit = set(33, value)
+        get(): Int? = get(33) as Int?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -161,7 +165,7 @@ open class MemoTypeVersionRecord private constructor() : UpdatableRecordImpl<Mem
     /**
      * Create a detached, initialised MemoTypeVersionRecord
      */
-    constructor(id: UUID, tenantId: UUID, memoTypeId: UUID, number: Int, state: String, revision: Long? = null, name: String, code: String, defaultClassificationId: UUID? = null, definitionKey: String, routePolicy: String, allowedApprovers: JSONB? = null, doaCheck: Boolean? = null, stepUpOnApprove: Boolean? = null, createdBy: UUID? = null, createdAt: OffsetDateTime, submittedBy: UUID? = null, submittedAt: OffsetDateTime? = null, reviewedBy: UUID? = null, reviewedAt: OffsetDateTime? = null, reviewRemark: String? = null, publishedAt: OffsetDateTime? = null, fields: JSONB? = null, raiseScope: JSONB? = null, numbering: JSONB? = null, retention: JSONB? = null, attachmentRules: JSONB? = null, autoCloseDays: Int? = null, templateFileId: UUID? = null, templateVersionId: UUID? = null, templateScan: JSONB? = null, templateScanVersionId: UUID? = null, templatePreviewedId: UUID? = null): this() {
+    constructor(id: UUID, tenantId: UUID, memoTypeId: UUID, number: Int, state: String, revision: Long? = null, name: String, code: String, defaultClassificationId: UUID? = null, definitionKey: String, routePolicy: String, allowedApprovers: JSONB? = null, doaCheck: Boolean? = null, stepUpOnApprove: Boolean? = null, createdBy: UUID? = null, createdAt: OffsetDateTime, submittedBy: UUID? = null, submittedAt: OffsetDateTime? = null, reviewedBy: UUID? = null, reviewedAt: OffsetDateTime? = null, reviewRemark: String? = null, publishedAt: OffsetDateTime? = null, fields: JSONB? = null, raiseScope: JSONB? = null, numbering: JSONB? = null, retention: JSONB? = null, attachmentRules: JSONB? = null, autoCloseDays: Int? = null, templateFileId: UUID? = null, templateVersionId: UUID? = null, templateScan: JSONB? = null, templateScanVersionId: UUID? = null, templatePreviewedId: UUID? = null, stepDueDays: Int? = null): this() {
         this.id = id
         this.tenantId = tenantId
         this.memoTypeId = memoTypeId
@@ -195,6 +199,7 @@ open class MemoTypeVersionRecord private constructor() : UpdatableRecordImpl<Mem
         this.templateScan = templateScan
         this.templateScanVersionId = templateScanVersionId
         this.templatePreviewedId = templatePreviewedId
+        this.stepDueDays = stepDueDays
         resetTouchedOnNotNull()
     }
 }

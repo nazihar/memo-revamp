@@ -1,5 +1,7 @@
 package com.memo.memo.internal
 
+import com.memo.common.authz.Permission
+import com.memo.common.authz.Policy
 import com.memo.identity.UserSummaries
 import com.memo.org.OrgDirectory
 import io.swagger.v3.oas.annotations.media.Schema
@@ -37,13 +39,17 @@ data class CoauthorView(
 
 /**
  * The parts of the memo view that redesign E11 T1 added: how it was closed, the declared interests in full, and the
- * co-authors' positions. Names already in [view] are reused; at most three small reads. Inside a tenant transaction.
+ * co-authors' positions; and those of the owner's updates of 2026-12-24: the attachments its type asks for, whether it can
+ * be a starting point, and its reminders. Names already in [view] are reused. Inside a tenant transaction.
  */
 @Component
 class MemoViewAdditions(
     private val interests: MemoInterestStore,
     private val users: UserSummaries,
     private val directory: OrgDirectory,
+    private val types: MemoTypes,
+    private val policy: Policy,
+    private val reminders: MemoReminders,
 ) {
     fun fill(
         view: MemoView,
@@ -68,7 +74,12 @@ class MemoViewAdditions(
             }
         val titles =
             if (view.coauthors.isEmpty()) emptyMap() else directory.positionsOf(view.coauthors.map { it.id }).mapValues { it.value.title }
+        val reminder = reminders.state(memo)
         return view.copy(
+            allowedActions = view.allowedActions + listOfNotNull(MemoAction.REMIND.takeIf { reminder?.second == true }),
+            reminder = reminder?.first,
+            attachmentRules = if (memo.status.editable) types.versionFor(memo)?.settings?.attachmentRules else null,
+            canCopy = memo.startingPoint && policy.allows(Permission.MEMO_CREATE),
             closing = closing(memo, view),
             interestDetails = declared,
             coauthors = view.coauthors.map { it.copy(position = titles[it.id]) },

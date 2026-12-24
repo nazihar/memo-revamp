@@ -42,6 +42,7 @@ export function memoListBody(view: MemoListView, search: InboxSearch, hash: stri
   const body: MemoListQuery = { view, limit, ...(q ? { q } : {}), ...(types.length > 0 ? { types } : {}) }
   switch (view) {
     case 'DRAFTS':
+    case 'DISCARDED':
       if (search.by) body.parts = [search.by === 'me' ? 'STARTED' : 'COAUTHORED']
       return body
     case 'ONGOING': {

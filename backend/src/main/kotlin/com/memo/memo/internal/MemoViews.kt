@@ -95,6 +95,9 @@ enum class MemoAction {
     /** Start the document from the type's template (ADR-0048): a draft without a document, of a type with one. */
     FILL_FROM_TEMPLATE,
 
+    /** Start the document in the browser (owner's update 1): no document yet, a type without a template, the editor on. */
+    WRITE_DOCUMENT,
+
     /** Change the copy list (ADR-0050): the initiator or a co-author of a draft or returned memo. */
     EDIT_COPIES,
 
@@ -127,6 +130,12 @@ enum class MemoAction {
 
     /** Close an approved memo for good (Phase 3 E01). */
     CLOSE,
+
+    /** Bring a discarded draft back (owner's update 29): its initiator. */
+    RESTORE,
+
+    /** Remind the people the memo waits for (owner's update 25): its initiator, once a day ([MemoView.reminder]). */
+    REMIND,
 }
 
 /**
@@ -253,6 +262,12 @@ data class MemoView(
     val changedSinceReturn: Boolean? = null,
     /** The declared interests in full (redesign E11 T1, decision 5), oldest first; [interests] keeps its shape. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val interestDetails: List<MemoInterestView> = emptyList(),
+    /** What its type asks for in attachments (owner's update 13); present only while it is a draft or returned. */
+    val attachmentRules: AttachmentRules? = null,
+    /** Whether the reader may start a new draft from it (owner's update 26): a submitted memo raised here, and `memo.create`. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val canCopy: Boolean = false,
+    /** The reminders its initiator sent (owner's update 25); null unless the reader is the initiator and it is in review. */
+    val reminder: MemoReminderView? = null,
 )
 
 /** Builds [MemoView]s: names from identity, the document from files. Inside a tenant transaction. */
@@ -472,6 +487,8 @@ class MemoViews(
 
             memo.status == MemoStatus.APPROVED -> listOf(MemoAction.CLOSE)
 
+            memo.status == MemoStatus.DISCARDED -> listOf(MemoAction.RESTORE)
+
             else -> emptyList()
         }
 
@@ -532,7 +549,12 @@ class MemoViews(
     ): List<MemoAction> =
         when {
             memo.documentFileId == null -> {
-                listOfNotNull(MemoAction.FILL_FROM_TEMPLATE.takeIf { MemoAction.UPLOAD_DOCUMENT in actions && hasTemplate(memo) })
+                when {
+                    MemoAction.UPLOAD_DOCUMENT !in actions -> emptyList()
+                    hasTemplate(memo) -> listOf(MemoAction.FILL_FROM_TEMPLATE)
+                    editing.enabled -> listOf(MemoAction.WRITE_DOCUMENT)
+                    else -> emptyList()
+                }
             }
 
             !editing.enabled -> {

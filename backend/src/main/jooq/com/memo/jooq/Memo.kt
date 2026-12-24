@@ -119,6 +119,7 @@ import com.memo.jooq.tables.MemoNumberCounter
 import com.memo.jooq.tables.MemoParticipant
 import com.memo.jooq.tables.MemoReceipt
 import com.memo.jooq.tables.MemoReferenceCounter
+import com.memo.jooq.tables.MemoReminder
 import com.memo.jooq.tables.MemoRendition
 import com.memo.jooq.tables.MemoRenditionPart
 import com.memo.jooq.tables.MemoRouteEntry
@@ -808,6 +809,11 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.memo_reference_counter</code>.
      */
     val MEMO_REFERENCE_COUNTER: MemoReferenceCounter get() = MemoReferenceCounter.MEMO_REFERENCE_COUNTER
+
+    /**
+     * The table <code>memo.memo_reminder</code>.
+     */
+    val MEMO_REMINDER: MemoReminder get() = MemoReminder.MEMO_REMINDER
 
     /**
      * The table <code>memo.memo_rendition</code>.
@@ -1887,6 +1893,7 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         MemoParticipant.MEMO_PARTICIPANT,
         MemoReceipt.MEMO_RECEIPT,
         MemoReferenceCounter.MEMO_REFERENCE_COUNTER,
+        MemoReminder.MEMO_REMINDER,
         MemoRendition.MEMO_RENDITION,
         MemoRenditionPart.MEMO_RENDITION_PART,
         MemoRouteEntry.MEMO_ROUTE_ENTRY,

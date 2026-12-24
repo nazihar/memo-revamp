@@ -54,11 +54,11 @@ endpoints:
     rule: signedIn
     headers: { Idempotency-Key: "{random}", If-Match: "\"0\"" }
   - { endpoint: "GET /api/v1/meetings/{meetingId}/minutes/approvals", rule: signedIn }
-  - { endpoint: "POST /api/v1/meetings/{meetingId}/minutes/approvals/{approvalId}/check", rule: signedIn }
+  - { endpoint: "POST /api/v1/meetings/{meetingId}/minutes/approvals/{approvalId}/check", rule: signedIn, expect: { user: 403, tenantAdmin: 403, tenantAdminStale: 403 } }
   # E06 T7: the approved minutes' record (the reader's approved copy), its versions and its check (MinutesRecordIT).
   - { endpoint: "GET /api/v1/meetings/{meetingId}/minutes/record", rule: signedIn }
   - { endpoint: "GET /api/v1/meetings/{meetingId}/minutes/records", rule: signedIn }
-  - { endpoint: "POST /api/v1/meetings/{meetingId}/minutes/records/{version}/check", rule: signedIn }
+  - { endpoint: "POST /api/v1/meetings/{meetingId}/minutes/records/{version}/check", rule: signedIn, expect: { user: 403, tenantAdmin: 403, tenantAdminStale: 403 } }
   # "Make the record again" (the fix after E08 T10): a secretary or forums.manage not recused from any item, once the
   # record or a reader's approved copy failed after its tries (RecordRetryIT: RECUSED, 403 to the others, RECORD_NOT_FAILED).
   - endpoint: "POST /api/v1/meetings/{meetingId}/minutes/record/retry"

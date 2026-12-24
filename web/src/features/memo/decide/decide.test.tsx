@@ -18,6 +18,7 @@ const ME = signedInSession().user?.id ?? ''
 
 const memo: MemoView = {
   origin: 'NATIVE',
+  canCopy: false,
   followsUp: [],
   interestDetails: [],
   counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
@@ -65,6 +66,7 @@ const history: HistoryRound[] = [
   {
     round: 2,
     current: true,
+    reminders: [],
     actions: [
       {
         seq: 4,

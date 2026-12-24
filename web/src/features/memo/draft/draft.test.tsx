@@ -13,6 +13,7 @@ const ME = signedInSession().user?.id ?? ''
 /** A credit proposal drafted by the signed-in person: no document, no approvers, the tenor still empty. */
 const draft: MemoView = {
   origin: 'NATIVE',
+  canCopy: false,
   followsUp: [],
   interestDetails: [],
   progress: [],

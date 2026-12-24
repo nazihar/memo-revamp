@@ -185,7 +185,7 @@ class Memos(
             },
         )
 
-    /** A draft the initiator no longer wants; it stays, marked discarded (never deleted). */
+    /** A draft the initiator no longer wants; it stays, marked discarded, and can be restored ([MemoRestoring]). */
     fun discard(id: UUID): Memo {
         val memo = own(id)
         refuseIf(memo.status != MemoStatus.DRAFT, "WRONG_STATE") { "Only a draft can be discarded." }

@@ -19,6 +19,7 @@ import { expectNoA11yViolations, renderRoute } from '@/test/render'
 
 const memo: MemoView = {
   origin: 'NATIVE',
+  canCopy: false,
   followsUp: [],
   interestDetails: [],
   counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
@@ -424,6 +425,7 @@ describe('the memo’s parts (redesign E05 T17)', () => {
     {
       round: 1,
       current: true,
+      reminders: [],
       actions: [
         {
           seq: 1,
@@ -484,7 +486,7 @@ describe('the memo’s parts (redesign E05 T17)', () => {
     expect(within(section).getByText('Restricted attachment')).toBeInTheDocument()
     expect(within(section).getByText('Classified above your clearance.')).toBeInTheDocument()
     // Reading only: no upload, no classification, no removal.
-    expect(within(section).queryByLabelText('Add an attachment')).not.toBeInTheDocument()
+    expect(within(section).queryByLabelText('Add attachments')).not.toBeInTheDocument()
     expect(within(section).queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
     expect(within(section).getByRole('link', { name: 'Download quotation.pdf' })).toHaveAttribute(
       'href',

@@ -55,6 +55,8 @@ data class MemoTypeSettingsRequest(
     val attachmentRules: AttachmentRules = AttachmentRules(),
     /** Close approved memos this many days after approval; left out: only by hand. */
     val autoCloseDays: Int? = null,
+    /** Working days each approval step has when the workflow sets no limit of its own (1 to 60); left out: no limit. */
+    val stepDueDays: Int? = null,
 )
 
 /** One version of a memo type, with who made, submitted and reviewed it. */
@@ -76,6 +78,7 @@ data class MemoTypeVersionResponse(
     val retention: Retention?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val attachmentRules: AttachmentRules,
     val autoCloseDays: Int?,
+    val stepDueDays: Int?,
     /** The names of the allowed people, the titles of the allowed positions and the names of the scope's units, by id. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val allowedNames: Map<UUID, String>,
     /** Null: created by the system. */
@@ -201,11 +204,7 @@ class MemoTypeVersionsController(
                 .of(
                     versions
                         .flatMap {
-                            listOfNotNull(
-                                it.createdBy,
-                                it.submittedBy,
-                                it.reviewedBy,
-                            ) + it.settings.allowedApprovers.people
+                            listOfNotNull(it.createdBy, it.submittedBy, it.reviewedBy) + it.settings.allowedApprovers.people
                         }.toSet(),
                 ).mapValues { it.value.displayName }
         val positions =
@@ -243,6 +242,7 @@ class MemoTypeVersionsController(
                 retention = s.retention,
                 attachmentRules = s.attachmentRules,
                 autoCloseDays = s.autoCloseDays,
+                stepDueDays = s.stepDueDays,
                 allowedNames =
                     people.filterKeys { it in s.allowedApprovers.people } + positions.filterKeys { it in s.allowedApprovers.positions } +
                         units.filterKeys { id -> s.raiseScope.units.any { it.id == id } },
@@ -280,6 +280,7 @@ class MemoTypeVersionsController(
             retention = retention,
             attachmentRules = attachmentRules.copy(note = attachmentRules.note?.trim()?.ifEmpty { null }),
             autoCloseDays = autoCloseDays,
+            stepDueDays = stepDueDays,
         )
     }
 }

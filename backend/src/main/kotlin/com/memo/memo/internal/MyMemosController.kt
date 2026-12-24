@@ -63,8 +63,8 @@ class MyMemosController(
     @Operation(
         operationId = "queryMyMemos",
         summary =
-            "The memos I have a part in, by list (drafts, sent back to me, ongoing, ended), filtered by words, my part, " +
-                "status, memo type, whether I get their updates and when they ended; the total on the first page",
+            "The memos I have a part in, by list (drafts, discarded drafts, sent back to me, ongoing, ended), filtered by words, my " +
+                "part, status, memo type, whether I get their updates and when they ended; the total on the first page",
     )
     fun memos(
         @RequestBody body: MemoListQuery,

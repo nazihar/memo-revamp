@@ -22,6 +22,12 @@ export async function lookOf(page: Page, theme: string, locale: string) {
   )
 }
 
+/**
+ * The width the page is laid out in: the window's, less a scrollbar that takes room. Chromium runs here without one;
+ * WebKit keeps the 10 px bar, also under a dialog, so what fills the screen ends there.
+ */
+export const pageWidth = (page: Page) => page.evaluate(() => document.documentElement.clientWidth)
+
 /** How far the page scrolls sideways (it must not, at any width: WCAG 1.4.10). */
 export const sideways = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

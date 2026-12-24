@@ -31,7 +31,8 @@ function said(page: Page) {
 }
 
 test.describe('as the company secretary', () => {
-  test.use({ role: 'secretary' })
+  // Wide enough for the item's panel beside the agenda in every browser (WebKit leaves its scrollbar out of the 1280 px).
+  test.use({ role: 'secretary', viewport: { width: 1440, height: 900 } })
 
   test('schedules a meeting, builds its agenda with the keyboard and publishes two revisions', async ({
     app,
@@ -90,7 +91,7 @@ test.describe('as the company secretary', () => {
       await expect(scheduled).toBeVisible({ timeout: 2_000 })
     }).toPass({ timeout: 20_000 })
     await expectNoSidewaysScroll(page, 'the page')
-    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.setViewportSize({ width: 1440, height: 900 })
     await page.getByRole('link', { name: meetingTitle }).click()
     await page.getByRole('link', { name: 'Agenda builder', exact: true }).click()
     const builder = page.url()
@@ -195,7 +196,7 @@ test.describe('as the company secretary', () => {
     await page.setViewportSize({ width: 320, height: 800 })
     await expect(agendaRow(page, noting)).toBeVisible()
     await expectNoSidewaysScroll(page, 'the page')
-    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.setViewportSize({ width: 1440, height: 900 })
 
     // The builder in Arabic, right to left.
     await chooseLanguage(page, 'العربية')

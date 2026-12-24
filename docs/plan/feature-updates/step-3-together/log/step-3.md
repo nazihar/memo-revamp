@@ -29,3 +29,14 @@ twice at once failed as a server error; now it goes once.
 - Looked at by eye: the chair's name on real approved minutes stands on its line, at the end.
 - First page's scripts within the 256,000-byte limit. Reference pictures: My security with a saved signature, and the phone's
   approve box, rendered again.
+
+## After the merge: the master-only checks (2026-12-24)
+
+- Master 55940abb: `ci`, `deploy-dev` and `load` (all eleven jobs) green; dev up.
+- Nightly 51637384336: the backend suite, whole in one test JVM, ran out of heap and skipped every job that needs the jar. It now runs in the PR stage's four shards, and the jar is a job of its own. `DemoMeetingsIT` failed from the 25th of a month on (Dhaka): the held review, 24 days ago, falls in the current month and the committee's year has one meeting more. The bound follows that now.
+- Nightly 51653301133 (without the backend suite): pictures, pseudo-locale, the Chromium documents leg (writing in the browser, the board cycle), Helm, ZAP and Gatling, book volume, PIT and Lighthouse green. Firefox and WebKit legs red; the causes, all fixed:
+  - the preview server sent "not modified" without the security headers, so WebKit refused PDF.js's worker and a document opened by its address stayed on "Opening". Production's nginx sends them (checked on dev);
+  - tests measured the window where WebKit's 10 px scrollbar takes room (the legs carried since Phase 5);
+  - axe read dialogs half faded; the settled check now wants three calm frames;
+  - a tooltip was 5 px wider than a 320 px screen (`ui/tooltip.tsx`): the one fault in the app;
+  - smaller ones: a row's menu opened before the filtered list came, "Staying, not voting" missing from a test's words, 30 s for four axe runs.

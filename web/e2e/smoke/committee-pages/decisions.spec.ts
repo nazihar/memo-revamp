@@ -2,6 +2,7 @@ import type { Browser, Locator, Page } from '@playwright/test'
 import { dhaka } from '../../actions'
 import { as, at, expectLongForm, isPhone, WIDTHS } from '../../committee-pages'
 import { expect, test } from '../../fixtures'
+import { pageWidth } from '../../focus'
 import { committeeId, MeetingApi, myId, type Draft } from '../../meetings'
 import { pageAs } from '../../roles'
 
@@ -81,10 +82,11 @@ async function meetingWithDecision(page: Page, browser: Browser, title: string):
 async function expectShortForm(dialog: Locator, width: number, wide: number) {
   await expect(dialog).toBeVisible()
   // Measured once it has come to rest: it opens with a zoom (owner feedback 2026-12-19).
-  await expect.poll(async () => (await dialog.boundingBox())?.width).toBeCloseTo(isPhone(width) ? width : wide, 0)
+  const across = await pageWidth(dialog.page())
+  await expect.poll(async () => (await dialog.boundingBox())?.width).toBeCloseTo(isPhone(width) ? across : wide, 0)
   const box = await dialog.boundingBox()
   if (isPhone(width)) {
-    expect(box?.width).toBeCloseTo(width, 0)
+    expect(box?.width).toBeCloseTo(across, 0)
   } else {
     expect(box?.width).toBeCloseTo(wide, 0)
     expect(box?.x ?? 0).toBeGreaterThan(0)

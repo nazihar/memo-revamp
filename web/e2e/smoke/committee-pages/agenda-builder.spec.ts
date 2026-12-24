@@ -62,7 +62,9 @@ for (const width of WIDTHS) {
         await expect(drag).toBeVisible()
       }
       await agendaRow(page, item).click()
-      const open = page.getByRole(isPhone(width) ? 'dialog' : 'region', { name: `: ${item}` })
+      // Beside the agenda from 1280 px on, which WebKit counts without the scrollbar: there it is a side sheet.
+      const sheet = page.getByRole('dialog', { name: `: ${item}` })
+      const open = isPhone(width) ? sheet : page.getByRole('region', { name: `: ${item}` }).or(sheet)
       await expect(open).toBeVisible()
       for (const name of ['Move up', 'Move down', 'Move to another section', 'Remove'])
         await expect(open.getByRole('button', { name, exact: true })).toBeVisible()

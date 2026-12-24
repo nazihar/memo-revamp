@@ -1043,11 +1043,18 @@ describe('Minutes elsewhere', () => {
     )
     renderRoute('/me/meetings')
     const section = await screen.findByRole('region', { name: 'Minutes to read' })
-    const cards = within(section).getAllByRole('listitem')
-    // One row each: the meeting, then its date and what is asked.
-    expect(cards.map((c) => within(c).getByText(/ · (Minutes|Draft minutes)/).textContent)).toEqual([
-      'Sat, 12 Dec 2026 · Minutes ready for your approval',
-      'Sat, 12 Dec 2026 · Draft minutes to read',
+    // The standard table, a row each: the meeting, its date, what is asked, and Open the minutes.
+    const table = within(section).getByRole('table', { name: 'Minutes to read' })
+    const rows = within(table).getAllByRole('row').slice(1)
+    expect(
+      rows.map((r) =>
+        within(r)
+          .getAllByRole('cell')
+          .map((c) => c.textContent),
+      ),
+    ).toEqual([
+      ['Board Risk Committee — BRC 2/2026', 'Sat, 12 Dec 2026', 'Minutes ready for your approval', 'Open the minutes'],
+      ['Board Risk Committee — BRC 3/2026', 'Sat, 12 Dec 2026', 'Draft minutes to read', 'Open the minutes'],
     ])
     expect(
       within(section).getByRole('link', { name: 'Open the minutes of Board Risk Committee — BRC 2/2026' }),

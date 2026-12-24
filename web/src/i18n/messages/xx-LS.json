@@ -10237,7 +10237,7 @@
   "agendaBuilder.access.everyone": [
     {
       "type": 0,
-      "value": "Everyone attending the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Everyone at the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.access.everyoneWhoSeesItem": [
@@ -10276,16 +10276,16 @@
       "value": "People attending the meeting. The restriction stays when a paper is replaced.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.access.people": [
+    {
+      "type": 0,
+      "value": "People who can see itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.actions": [
     {
       "type": 0,
       "value": "Agenda actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.add.break": [
-    {
-      "type": 0,
-      "value": "A breakSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.add.breakTitle": [
@@ -10294,46 +10294,70 @@
       "value": "BreakSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.add.item": [
-    {
-      "type": 0,
-      "value": "An itemSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.add.standing": [
-    {
-      "type": 0,
-      "value": "A standing itemSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.add.standingKind": [
-    {
-      "type": 0,
-      "value": "Standing itemSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.add.standingTitleHint": [
-    {
-      "type": 0,
-      "value": "Leave it empty to use the standing item’s usual title.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.add.submit": [
-    {
-      "type": 0,
-      "value": "AddSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.add.tabledHint": [
     {
       "type": 0,
       "value": "The meeting is in progress: the item is marked “Tabled at the meeting”.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.add.what": [
+  "agendaBuilder.addABreak": [
     {
       "type": 0,
-      "value": "What to addSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Add a breakSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addASection": [
+    {
+      "type": 0,
+      "value": "Add a sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addBox.add": [
+    {
+      "type": 0,
+      "value": "AddSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addBox.close": [
+    {
+      "type": 0,
+      "value": "Close the boxSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addBox.done": [
+    {
+      "type": 0,
+      "value": "DoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addBox.first": [
+    {
+      "type": 0,
+      "value": "Type the title of the first itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addBox.orPick": [
+    {
+      "type": 0,
+      "value": "Or pick oneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addBox.regular": [
+    {
+      "type": 0,
+      "value": "Regular itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addBox.title": [
+    {
+      "type": 0,
+      "value": "Title of the new itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addBox.waitingPaper": [
+    {
+      "type": 0,
+      "value": "Paper waiting for a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.addItem": [
@@ -10342,40 +10366,10 @@
       "value": "Add itemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.addSection": [
-    {
-      "type": 0,
-      "value": "Add sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.backToMeeting": [
     {
       "type": 0,
       "value": "Back to the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.banner": [
-    {
-      "type": 0,
-      "value": "Where the agenda standsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.banner.changes": [
-    {
-      "type": 0,
-      "value": "Changes the members do not see yetSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.banner.changesReader": [
-    {
-      "type": 0,
-      "value": "The secretary is changing the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.banner.cleanLine": [
-    {
-      "type": 0,
-      "value": "Members see the agenda as it is here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.banner.closed": [
@@ -10408,40 +10402,28 @@
       "value": "The secretary can still add items and papers, marked “Tabled at the meeting”.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.banner.unpublishedLine": [
+  "agendaBuilder.break.after": [
     {
       "type": 0,
-      "value": "Members see nothing until you publish revision 1.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "After which itemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.banner.unpublishedReader": [
+  "agendaBuilder.break.minutes": [
     {
       "type": 0,
-      "value": "Members see nothing until the secretary publishes it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "How long, in minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.banner.waitingChair": [
+  "agendaBuilder.break.none": [
     {
       "type": 0,
-      "value": "Waiting for the chair’s agreementSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "No items found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.banner.waitingChairLine": [
+  "agendaBuilder.break.search": [
     {
       "type": 0,
-      "value": "The chair agrees the agenda before it is first published. Members see nothing until then.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.banner.waitingYou": [
-    {
-      "type": 0,
-      "value": "Waiting for your agreementSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.banner.waitingYouLine": [
-    {
-      "type": 0,
-      "value": "Read the draft below, then agree it or send the secretary your comments.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search itemsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.cancel": [
@@ -10480,6 +10462,12 @@
       "value": "Comment to the secretarySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.chair.commentLead": [
+    {
+      "type": 0,
+      "value": "The secretary sees them above the agenda and can ask you again after changing it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.chair.comments": [
     {
       "type": 0,
@@ -10502,12 +10490,6 @@
     {
       "type": 0,
       "value": "Not yetSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.chair.record": [
-    {
-      "type": 0,
-      "value": "Record the chair’s agreementSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.chair.recordLead": [
@@ -10543,13 +10525,7 @@
   "agendaBuilder.chair.sent": [
     {
       "type": 0,
-      "value": "Your comment was sent to the secretaries.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.chair.waiting": [
-    {
-      "type": 0,
-      "value": "The draft agenda is waiting for your agreementSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Your comments were sent to the secretary.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.close": [
@@ -10562,48 +10538,6 @@
     {
       "type": 0,
       "value": "To move with the keyboard, press Space, then the arrow keys, then Space to drop or Escape to cancel. Every move is also in the item’s menu.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.emptySection": [
-    {
-      "type": 0,
-      "value": "No items in this section.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.facts": [
-    {
-      "type": 0,
-      "value": "About this agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.facts.agreement": [
-    {
-      "type": 0,
-      "value": "Chair’s agreementSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.facts.due": [
-    {
-      "type": 0,
-      "value": "Papers dueSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.facts.members": [
-    {
-      "type": 0,
-      "value": "Members readSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.facts.notYet": [
-    {
-      "type": 0,
-      "value": "not yetSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.facts.nothingYet": [
-    {
-      "type": 0,
-      "value": "nothing yet: the agenda has not been publishedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.flag.added": [
@@ -10795,7 +10729,7 @@
   "agendaBuilder.late.declineText": [
     {
       "type": 0,
-      "value": "The item is taken off the agenda and its paper goes back to Ready for an agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The item is taken off the agenda and its paper goes back to the papers waiting for a meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.late.forYou": [
@@ -10852,40 +10786,10 @@
       "value": "Loading…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.menu.addSubItem": [
-    {
-      "type": 0,
-      "value": "Add a sub-itemSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.menu.edit": [
-    {
-      "type": 0,
-      "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.menu.indent": [
-    {
-      "type": 0,
-      "value": "Make a sub-item of the item aboveSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.menu.moveDown": [
     {
       "type": 0,
       "value": "Move downSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.menu.moveToPosition": [
-    {
-      "type": 0,
-      "value": "Move to positionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.menu.moveToSection": [
-    {
-      "type": 0,
-      "value": "Move to sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.menu.moveUp": [
@@ -10894,28 +10798,10 @@
       "value": "Move upSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.menu.outdent": [
+  "agendaBuilder.moreActions": [
     {
       "type": 0,
-      "value": "Make an item againSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.menu.papers": [
-    {
-      "type": 0,
-      "value": "PapersSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.menu.remove": [
-    {
-      "type": 0,
-      "value": "Remove from agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.menu.whoCanSee": [
-    {
-      "type": 0,
-      "value": "Who can see thisSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "More actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.move.atEnd": [
@@ -10952,6 +10838,12 @@
     {
       "type": 0,
       "value": "Where in the sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.nextStep": [
+    {
+      "type": 0,
+      "value": "Next stepSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.noMeetingsFound": [
@@ -10996,6 +10888,150 @@
       "value": "The secretary has not started the agenda yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.panel.addPapers": [
+    {
+      "type": 0,
+      "value": "Add papersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.asked": [
+    {
+      "type": 0,
+      "value": "What the committee is asked to decideSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.atPosition": [
+    {
+      "type": 0,
+      "value": "At a place I chooseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.attendees": [
+    {
+      "type": 0,
+      "value": "Other people attending for this itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.attendeesHint": [
+    {
+      "type": 0,
+      "value": "For this item only. They can read its papers.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.back": [
+    {
+      "type": 0,
+      "value": "Back to the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.break": [
+    {
+      "type": 0,
+      "value": "BreakSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.close": [
+    {
+      "type": 0,
+      "value": "Close the itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.everyone": [
+    {
+      "type": 0,
+      "value": "everyone at the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.item": [
+    {
+      "type": 0,
+      "value": "ItemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.more": [
+    {
+      "type": 0,
+      "value": "More: note, other attendees, sub-itemsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.moreSub": [
+    {
+      "type": 0,
+      "value": "More: note, other attendeesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.movePlace": [
+    {
+      "type": 0,
+      "value": "Move to another placeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.moveSection": [
+    {
+      "type": 0,
+      "value": "Move to another sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.newSubItem": [
+    {
+      "type": 0,
+      "value": "Title of the new sub-itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.note": [
+    {
+      "type": 0,
+      "value": "Note for the membersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.openPaper": [
+    {
+      "type": 0,
+      "value": "Open the paper’s pageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.outdent": [
+    {
+      "type": 0,
+      "value": "Make it an item againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.presents": [
+    {
+      "type": 0,
+      "value": "Who presents itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.remove": [
+    {
+      "type": 0,
+      "value": "RemoveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.searchOrType": [
+    {
+      "type": 0,
+      "value": "Search or type a nameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.subItems": [
+    {
+      "type": 0,
+      "value": "Sub-itemsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.time": [
+    {
+      "type": 0,
+      "value": "TimeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.title": [
+    {
+      "type": 0,
+      "value": "TitleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.papers.accessLead": [
     {
       "type": 0,
@@ -11024,6 +11060,12 @@
     {
       "type": 0,
       "value": "No papers yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.papers.one": [
+    {
+      "type": 0,
+      "value": "A paperSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.papers.onlyThese": [
@@ -11077,7 +11119,7 @@
   "agendaBuilder.papers.removeUploadText": [
     {
       "type": 0,
-      "value": "The paper is taken off the item. Published revisions keep the version they carried.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The paper is taken off the item. Agendas already published keep it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.papers.rename": [
@@ -11095,7 +11137,7 @@
   "agendaBuilder.papers.replaceLead": [
     {
       "type": 0,
-      "value": "Members will see “Paper replaced” when you publish. The earlier version stays in the revisions already published.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Members will see “Paper replaced” when you publish. Agendas already published keep the earlier version.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.papers.replaced": [
@@ -11140,12 +11182,6 @@
       "value": "This person would see no item.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.preview.open": [
-    {
-      "type": 0,
-      "value": "PreviewSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.preview.person": [
     {
       "type": 0,
@@ -11168,6 +11204,12 @@
     {
       "type": 0,
       "value": "SectionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.previewAs": [
+    {
+      "type": 0,
+      "value": "Preview as a memberSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.problem.agendaStarted": [
@@ -11272,6 +11314,12 @@
       "value": "This is no longer on the agenda. The page shows the latest.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.problem.notRequired": [
+    {
+      "type": 0,
+      "value": "The chair’s agreement is not needed for this agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.problem.notScheduled": [
     {
       "type": 0,
@@ -11281,7 +11329,7 @@
   "agendaBuilder.problem.nothingToPublish": [
     {
       "type": 0,
-      "value": "Nothing changed since the last revision, so there is nothing to publish.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Nothing changed since the agenda was last published, so there is nothing to publish.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.problem.oneLevel": [
@@ -11386,10 +11434,34 @@
       "value": "This cannot be done now: the agenda has moved on. The page shows its latest state.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.publish.againTitle": [
+    {
+      "type": 0,
+      "value": "Publish the changesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.publish.book": [
     {
       "type": 0,
       "value": "The board book will be compiled for everyone the agenda is for.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.publish.changes": [
+    {
+      "type": 0,
+      "value": "What changed since the agenda was last published (members see only what they are allowed to see)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.publish.changesDone": [
+    {
+      "type": 0,
+      "value": "The changes are published.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.publish.done": [
+    {
+      "type": 0,
+      "value": "The agenda is published.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.publish.firstChanges": [
@@ -11407,7 +11479,7 @@
   "agendaBuilder.publish.lead": [
     {
       "type": 0,
-      "value": "Members see only what they are allowed to see. Until then they read the last revision.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Members see only what they are allowed to see. Until then they read the last published agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.publish.note": [
@@ -11446,6 +11518,12 @@
       "value": "PublishSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.publish.title": [
+    {
+      "type": 0,
+      "value": "Publish the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.purpose.decision": [
     {
       "type": 0,
@@ -11473,7 +11551,7 @@
   "agendaBuilder.remove.submission": [
     {
       "type": 0,
-      "value": "The item is taken off the draft. Its paper goes back to Ready for an agenda, still accepted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The item is taken off the draft. Its paper goes back to the papers waiting for a meeting, still accepted.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.remove.text": [
@@ -11488,10 +11566,76 @@
       "value": "The item is taken off the draft. Its sub-items stay and take its place.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.row.noPapers": [
+    {
+      "type": 0,
+      "value": "No papers yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.row.noPapersShort": [
+    {
+      "type": 0,
+      "value": "no papersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.row.noTime": [
+    {
+      "type": 0,
+      "value": "No timeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.row.otherTime": [
+    {
+      "type": 0,
+      "value": "Another timeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.row.otherTimeTitle": [
+    {
+      "type": 0,
+      "value": "Time in minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.row.setTime": [
+    {
+      "type": 0,
+      "value": "Set the timeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.row.setTimeSubmit": [
+    {
+      "type": 0,
+      "value": "SetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.save": [
     {
       "type": 0,
       "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.save.all": [
+    {
+      "type": 0,
+      "value": "All changes savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.save.failed": [
+    {
+      "type": 0,
+      "value": "Last change not savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.save.saving": [
+    {
+      "type": 0,
+      "value": "Saving…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.save.short": [
+    {
+      "type": 0,
+      "value": "SavedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.saved": [
@@ -11518,94 +11662,16 @@
       "value": "Search sectionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.section.add": [
+  "agendaBuilder.section.hideGuests": [
     {
       "type": 0,
-      "value": "Add sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Show to members only, not guestsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.section.consent": [
-    {
-      "type": 0,
-      "value": "Consent itemsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.consentField": [
-    {
-      "type": 0,
-      "value": "Consent sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.consentHint": [
-    {
-      "type": 0,
-      "value": "Taken together without discussion. Any member can ask for an item to be discussed.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.consentOff": [
-    {
-      "type": 0,
-      "value": "Make it an ordinary sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.consentOn": [
-    {
-      "type": 0,
-      "value": "Make it a consent sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.landsHere": [
-    {
-      "type": 0,
-      "value": "New items land hereSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.landsHereAction": [
-    {
-      "type": 0,
-      "value": "New items land hereSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.landsHereField": [
-    {
-      "type": 0,
-      "value": "New items land hereSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.landsHereHint": [
-    {
-      "type": 0,
-      "value": "Papers added from Ready for an agenda go to the end of this section. One section at most.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.membersOnly": [
+  "agendaBuilder.section.membersOnlyBadge": [
     {
       "type": 0,
       "value": "Members onlySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.membersOnlyField": [
-    {
-      "type": 0,
-      "value": "Members onlySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.membersOnlyHint": [
-    {
-      "type": 0,
-      "value": "For the chair, members and secretaries only. Guests do not see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.membersOnlyOff": [
-    {
-      "type": 0,
-      "value": "Members only: offSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.membersOnlyOn": [
-    {
-      "type": 0,
-      "value": "Members only: onSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.section.moveDown": [
@@ -11620,6 +11686,24 @@
       "value": "Move section upSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.section.noItemsYet": [
+    {
+      "type": 0,
+      "value": "No items yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.section.papersHere": [
+    {
+      "type": 0,
+      "value": "Add waiting papers hereSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.section.papersLand": [
+    {
+      "type": 0,
+      "value": "Waiting papers are added hereSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.section.remove": [
     {
       "type": 0,
@@ -11632,16 +11716,52 @@
       "value": "The section is empty. It is taken off the draft.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.section.rename": [
+  "agendaBuilder.section.renameOnly": [
     {
       "type": 0,
-      "value": "Rename and settingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "RenameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.section.showGuests": [
+    {
+      "type": 0,
+      "value": "Show to guests tooSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.section.title": [
     {
       "type": 0,
       "value": "Section titleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.section.together": [
+    {
+      "type": 0,
+      "value": "Approved togetherSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.section.togetherOff": [
+    {
+      "type": 0,
+      "value": "Discuss these one by oneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.section.togetherOn": [
+    {
+      "type": 0,
+      "value": "Approve these together, without discussionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.section.usualPurpose": [
+    {
+      "type": 0,
+      "value": "Usual purpose of new itemsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.section.usualPurposeHint": [
+    {
+      "type": 0,
+      "value": "Items already in the section keep theirs.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.sheet.access": [
@@ -11758,34 +11878,172 @@
       "value": "StartSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.state.changes": [
+  "agendaBuilder.step.afterChair": [
     {
       "type": 0,
-      "value": "Changes not publishedSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "After the chair agreesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.state.closed": [
+  "agendaBuilder.step.agree": [
     {
       "type": 0,
-      "value": "Closed to changesSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Chair agreesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.state.inProgress": [
+  "agendaBuilder.step.agreeLower": [
     {
       "type": 0,
-      "value": "Meeting in progressSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "the chair agreesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.state.notPublished": [
+  "agendaBuilder.step.alreadyAgreed": [
     {
       "type": 0,
-      "value": "Not published yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The chair already agreedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.state.notStarted": [
+  "agendaBuilder.step.askAgain": [
     {
       "type": 0,
-      "value": "Not startedSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Ask the chair againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.askChair": [
+    {
+      "type": 0,
+      "value": "Ask the chairSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.build": [
+    {
+      "type": 0,
+      "value": "Build the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.buildLower": [
+    {
+      "type": 0,
+      "value": "build the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.chairAsked": [
+    {
+      "type": 0,
+      "value": "The chair has been asked to agree the agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.changesReader": [
+    {
+      "type": 0,
+      "value": "The secretary is changing the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.changesReaderLine": [
+    {
+      "type": 0,
+      "value": "Members read the last published agenda until thenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.done": [
+    {
+      "type": 0,
+      "value": "Done:SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.noItems": [
+    {
+      "type": 0,
+      "value": "No items yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.notAskedYet": [
+    {
+      "type": 0,
+      "value": "You have not been asked yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.publish": [
+    {
+      "type": 0,
+      "value": "Publish to membersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.publishChanges": [
+    {
+      "type": 0,
+      "value": "Publish the changesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.publishLower": [
+    {
+      "type": 0,
+      "value": "publish to membersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.published": [
+    {
+      "type": 0,
+      "value": "Published to membersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.publishedLower": [
+    {
+      "type": 0,
+      "value": "published to membersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.readAll": [
+    {
+      "type": 0,
+      "value": "Read the commentsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.secretaryBuilds": [
+    {
+      "type": 0,
+      "value": "The secretary is working on itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.secretaryNext": [
+    {
+      "type": 0,
+      "value": "The secretary does this nextSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.showFirst": [
+    {
+      "type": 0,
+      "value": "Show the firstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.showIt": [
+    {
+      "type": 0,
+      "value": "Show itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.someChanges": [
+    {
+      "type": 0,
+      "value": "Members don’t see your latest changes yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.waitingForYou": [
+    {
+      "type": 0,
+      "value": "Waiting for youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.whenReady": [
+    {
+      "type": 0,
+      "value": "When the agenda is readySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.steps": [
+    {
+      "type": 0,
+      "value": "Steps to publish the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.t.deadlinePassed": [
@@ -11847,13 +12105,13 @@
   "agendaBuilder.template.addItem": [
     {
       "type": 0,
-      "value": "Add standing itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Add regular itemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.template.addItemTo": [
     {
       "type": 0,
-      "value": "Add standing item to "
+      "value": "Add regular item to "
     },
     {
       "type": 1,
@@ -11885,7 +12143,7 @@
   "agendaBuilder.template.consent": [
     {
       "type": 0,
-      "value": "Consent sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Approved together, without discussionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.template.itemActions": [
@@ -11905,13 +12163,13 @@
   "agendaBuilder.template.itemTitle": [
     {
       "type": 0,
-      "value": "Standing itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Regular itemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.template.itemsOf": [
     {
       "type": 0,
-      "value": "Standing items of "
+      "value": "Regular items of "
     },
     {
       "type": 1,
@@ -11925,7 +12183,7 @@
   "agendaBuilder.template.landsHere": [
     {
       "type": 0,
-      "value": "New items land hereSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Waiting papers are added hereSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.template.membersOnly": [
@@ -11967,7 +12225,7 @@
   "agendaBuilder.template.newItem": [
     {
       "type": 0,
-      "value": "New standing itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "New regular itemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.template.noKind": [
@@ -11991,7 +12249,7 @@
   "agendaBuilder.template.removeItem": [
     {
       "type": 0,
-      "value": "Remove standing itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Remove regular itemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.template.removeSection": [
@@ -12058,10 +12316,28 @@
       "value": "AgendaSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.template.usualPurpose": [
+    {
+      "type": 0,
+      "value": "Usual purpose of new itemsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.template.usualPurposeHint": [
+    {
+      "type": 0,
+      "value": "An item added to the section starts with it. It can be changed on the agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.tray.add": [
     {
       "type": 0,
       "value": "Add to agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.tray.addShort": [
+    {
+      "type": 0,
+      "value": "AddSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.tray.empty": [
@@ -12070,26 +12346,84 @@
       "value": "No accepted papers are waiting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.tray.late": [
+  "agendaBuilder.tray.lateAllow": [
     {
       "type": 0,
       "value": "LateSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.tray.lateBlock": [
+    {
+      "type": 0,
+      "value": "Late: not accepted any moreSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.tray.lateChair": [
+    {
+      "type": 0,
+      "value": "Late: the chair must agreeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.tray.lead": [
     {
       "type": 0,
-      "value": "Accepted papers waiting for an agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Accepted papers waiting for a meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.addSubItemTitle": [
+  "agendaBuilder.undo": [
     {
       "type": 0,
-      "value": "Add a sub-item to "
+      "value": "UndoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.addAsNew": [
+    {
+      "type": 0,
+      "value": "Add “"
+    },
+    {
+      "type": 8,
+      "value": "b",
+      "children": [
+        {
+          "type": 1,
+          "value": "title"
+        }
+      ]
+    },
+    {
+      "type": 0,
+      "value": "” as a new itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.addName": [
+    {
+      "type": 0,
+      "value": "Add the name “"
+    },
+    {
+      "type": 8,
+      "value": "b",
+      "children": [
+        {
+          "type": 1,
+          "value": "name"
+        }
+      ]
+    },
+    {
+      "type": 0,
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.addTo": [
+    {
+      "type": 0,
+      "value": "Add item to "
     },
     {
       "type": 1,
-      "value": "title"
+      "value": "section"
     },
     {
       "type": 0,
@@ -12162,14 +12496,14 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.agreement": [
+  "agendaBuilder.v.agreedOn": [
     {
       "type": 1,
       "value": "chair"
     },
     {
       "type": 0,
-      "value": ", "
+      "value": " agreed on "
     },
     {
       "type": 1,
@@ -12180,22 +12514,14 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.agreementOnBehalf": [
+  "agendaBuilder.v.agreedRecorded": [
     {
       "type": 1,
       "value": "chair"
     },
     {
       "type": 0,
-      "value": ", "
-    },
-    {
-      "type": 1,
-      "value": "when"
-    },
-    {
-      "type": 0,
-      "value": " (recorded by "
+      "value": " agreed, recorded by "
     },
     {
       "type": 1,
@@ -12203,7 +12529,33 @@
     },
     {
       "type": 0,
-      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.askedOn": [
+    {
+      "type": 1,
+      "value": "chair"
+    },
+    {
+      "type": 0,
+      "value": " was asked on "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.v.awaitingLeftOut": [
@@ -12316,43 +12668,22 @@
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.changesLine": [
+  "agendaBuilder.v.comment": [
     {
-      "type": 0,
-      "value": "Members still read revision "
-    },
-    {
-      "type": 2,
-      "value": "revision",
-      "style": null
+      "type": 1,
+      "value": "chair"
     },
     {
       "type": 0,
-      "value": ". Publish revision "
+      "value": ": “"
     },
     {
-      "type": 2,
-      "value": "next",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": " to show them what changed.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.v.changesReaderLine": [
-    {
-      "type": 0,
-      "value": "Members still read revision "
-    },
-    {
-      "type": 2,
-      "value": "revision",
-      "style": null
+      "type": 1,
+      "value": "text"
     },
     {
       "type": 0,
-      "value": " until the secretary publishes the changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.v.commentBy": [
@@ -12641,36 +12972,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.dueAllow": [
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": ", passed: late papers are marked “Late paper”SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.v.dueBlock": [
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": ", passed: late papers are not acceptedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.v.dueChair": [
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": ", passed: late papers go to the chair firstSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.v.dueOn": [
     {
       "type": 0,
@@ -12683,16 +12984,6 @@
     {
       "type": 0,
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.v.dueOnTime": [
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": ", published on timeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.v.editSectionTitle": [
@@ -12709,6 +13000,64 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.v.endsAfter": [
+    {
+      "type": 0,
+      "value": "Ends "
+    },
+    {
+      "type": 1,
+      "value": "ends"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": " after the planned endSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.endsAt": [
+    {
+      "type": 0,
+      "value": "Ends "
+    },
+    {
+      "type": 1,
+      "value": "ends"
+    },
+    {
+      "type": 0,
+      "value": ", the planned endSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.endsBefore": [
+    {
+      "type": 0,
+      "value": "Ends "
+    },
+    {
+      "type": 1,
+      "value": "ends"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": " before the planned endSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.v.fromQueue": [
     {
       "type": 0,
@@ -12723,14 +13072,28 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.itemActions": [
+  "agendaBuilder.v.indent": [
     {
       "type": 0,
-      "value": "Actions for "
+      "value": "Make it a sub-item of “"
     },
     {
       "type": 1,
       "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.itemNumber": [
+    {
+      "type": 0,
+      "value": "Item "
+    },
+    {
+      "type": 1,
+      "value": "number"
     },
     {
       "type": 0,
@@ -12745,6 +13108,86 @@
     {
       "type": 0,
       "value": " saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.itemsAndTime": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " item"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " items"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.itemsOnly": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " item"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " items"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.v.landsHereOn": [
@@ -12817,6 +13260,42 @@
     {
       "type": 0,
       "value": " is now for members only.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.missingTime": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " item has"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " items have"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " no time.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.v.moveToPositionTitle": [
@@ -12937,30 +13416,14 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.overrun": [
+  "agendaBuilder.v.onlySee": [
     {
       "type": 0,
-      "value": "Total "
-    },
-    {
-      "type": 1,
-      "value": "total"
-    },
-    {
-      "type": 0,
-      "value": ": ends "
-    },
-    {
-      "type": 1,
-      "value": "ends"
-    },
-    {
-      "type": 0,
-      "value": ", "
+      "value": "Only "
     },
     {
       "type": 6,
-      "value": "minutes",
+      "value": "count",
       "options": {
         "one": {
           "value": [
@@ -12969,7 +13432,7 @@
             },
             {
               "type": 0,
-              "value": " minute"
+              "value": " person"
             }
           ]
         },
@@ -12980,7 +13443,7 @@
             },
             {
               "type": 0,
-              "value": " minutes"
+              "value": " people"
             }
           ]
         }
@@ -12990,7 +13453,87 @@
     },
     {
       "type": 0,
-      "value": " after the planned end.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " can see thisSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.onlySeeHidden": [
+    {
+      "type": 0,
+      "value": "Only "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " can see this, title hidden from the othersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.onlyThese": [
+    {
+      "type": 0,
+      "value": "only "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.v.pageTitle": [
@@ -13065,6 +13608,42 @@
     {
       "type": 1,
       "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.paperCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " paper"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " papers"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
@@ -13183,83 +13762,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.papers": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " paper"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " papers"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 6,
-      "value": "pages",
-      "options": {
-        "=0": {
-          "value": []
-        },
-        "one": {
-          "value": [
-            {
-              "type": 0,
-              "value": " ("
-            },
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " page)"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": " ("
-            },
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " pages)"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.v.placeTitle": [
     {
       "type": 0,
@@ -13296,20 +13798,6 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.presenters": [
-    {
-      "type": 0,
-      "value": "Presenter: "
-    },
-    {
-      "type": 1,
-      "value": "names"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.v.previewBanner": [
     {
       "type": 0,
@@ -13324,71 +13812,52 @@
       "value": " would see if you published now.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.publishChanges": [
+  "agendaBuilder.v.publishedOn": [
     {
       "type": 0,
-      "value": "What changed since revision "
+      "value": "On "
     },
     {
       "type": 1,
-      "value": "revision"
+      "value": "when"
     },
     {
       "type": 0,
-      "value": " (members see only what they are allowed to see)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": ". Members see the agenda as it is here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.publishRevision": [
+  "agendaBuilder.v.purposeIs": [
     {
       "type": 0,
-      "value": "Publish revision "
+      "value": "Usual purpose of new items: "
     },
     {
-      "type": 1,
-      "value": "revision"
+      "type": 8,
+      "value": "b",
+      "children": [
+        {
+          "type": 1,
+          "value": "purpose"
+        }
+      ]
     },
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.publishTitle": [
+  "agendaBuilder.v.purposeOf": [
+    {
+      "type": 1,
+      "value": "purpose"
+    },
     {
       "type": 0,
-      "value": "Publish revision "
+      "value": ": purpose of "
     },
     {
       "type": 1,
-      "value": "revision"
-    },
-    {
-      "type": 0,
-      "value": " of the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.v.published": [
-    {
-      "type": 0,
-      "value": "Revision "
-    },
-    {
-      "type": 1,
-      "value": "revision"
-    },
-    {
-      "type": 0,
-      "value": " of the agenda is published.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.v.publishedState": [
-    {
-      "type": 0,
-      "value": "Published · revision "
-    },
-    {
-      "type": 2,
-      "value": "revision",
-      "style": null
+      "value": "title"
     },
     {
       "type": 0,
@@ -13503,109 +13972,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.restricted": [
-    {
-      "type": 0,
-      "value": "Only "
-    },
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " person"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " people"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": " can see thisSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.v.restrictedHidden": [
-    {
-      "type": 0,
-      "value": "Only "
-    },
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " person"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " people"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": " can see this · title hidden from othersSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.v.revision": [
-    {
-      "type": 0,
-      "value": "revision "
-    },
-    {
-      "type": 2,
-      "value": "revision",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": ", published "
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.v.sectionActions": [
     {
       "type": 0,
@@ -13634,6 +14000,42 @@
       "value": " added.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.v.sectionPurpose": [
+    {
+      "type": 0,
+      "value": "New items in "
+    },
+    {
+      "type": 1,
+      "value": "section"
+    },
+    {
+      "type": 0,
+      "value": " are now “"
+    },
+    {
+      "type": 1,
+      "value": "purpose"
+    },
+    {
+      "type": 0,
+      "value": "”.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.setTimeOf": [
+    {
+      "type": 0,
+      "value": "Set the time of "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.v.sheetTitle": [
     {
       "type": 0,
@@ -13646,6 +14048,52 @@
     {
       "type": 0,
       "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.stepOf": [
+    {
+      "type": 0,
+      "value": "Step "
+    },
+    {
+      "type": 2,
+      "value": "step",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.subItemAdd": [
+    {
+      "type": 0,
+      "value": "Add a sub-item to "
     },
     {
       "type": 1,
@@ -13670,6 +14118,38 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.v.timeOf": [
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ": time for "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.titleIn": [
+    {
+      "type": 0,
+      "value": "Title of the new item in "
+    },
+    {
+      "type": 1,
+      "value": "section"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.v.titleRestricted": [
     {
       "type": 1,
@@ -13680,40 +14160,25 @@
       "value": " — papers restrictedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.total": [
+  "agendaBuilder.v.tooLong": [
     {
       "type": 0,
-      "value": "Total "
+      "value": "At most "
     },
     {
-      "type": 1,
-      "value": "total"
-    },
-    {
-      "type": 0,
-      "value": " · ends "
-    },
-    {
-      "type": 1,
-      "value": "ends"
+      "type": 2,
+      "value": "max",
+      "style": null
     },
     {
       "type": 0,
-      "value": " · planned end "
-    },
-    {
-      "type": 1,
-      "value": "planned"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.trayAccepted": [
+  "agendaBuilder.v.trayDue": [
     {
       "type": 0,
-      "value": "accepted "
+      "value": "Papers were due on "
     },
     {
       "type": 1,
@@ -13721,13 +14186,13 @@
     },
     {
       "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.trayLead": [
+  "agendaBuilder.v.trayLeadAdd": [
     {
       "type": 0,
-      "value": "Accepted papers. Add puts one at the end of "
+      "value": "Add puts a paper at the end of “"
     },
     {
       "type": 1,
@@ -13735,13 +14200,27 @@
     },
     {
       "type": 0,
-      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "”.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.trayLeadDrag": [
+    {
+      "type": 0,
+      "value": "Add puts a paper at the end of “"
+    },
+    {
+      "type": 1,
+      "value": "section"
+    },
+    {
+      "type": 0,
+      "value": "”. You can also drag it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.v.trayTitle": [
     {
       "type": 0,
-      "value": "Ready for an agenda ("
+      "value": "Papers waiting for a meeting ("
     },
     {
       "type": 1,
@@ -13760,6 +14239,164 @@
     {
       "type": 1,
       "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.undoAdded": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.undoChanged": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.undoMoved": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” movedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.undoPurpose": [
+    {
+      "type": 0,
+      "value": "the purpose of “"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.undoTime": [
+    {
+      "type": 0,
+      "value": "the time of “"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.undone": [
+    {
+      "type": 0,
+      "value": "Undone: "
+    },
+    {
+      "type": 1,
+      "value": "what"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.unseen": [
+    {
+      "type": 0,
+      "value": "Members don’t see "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " change"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " changes"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.waitingPaper": [
+    {
+      "type": 0,
+      "value": "Paper waiting for a meeting · "
+    },
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.whoCanSeeIs": [
+    {
+      "type": 0,
+      "value": "Who can see this: "
+    },
+    {
+      "type": 8,
+      "value": "b",
+      "children": [
+        {
+          "type": 1,
+          "value": "who"
+        }
+      ]
     },
     {
       "type": 0,
@@ -32621,7 +33258,7 @@
           "value": [
             {
               "type": 0,
-              "value": "Consent section"
+              "value": "Section approved together"
             }
           ]
         },
@@ -32660,7 +33297,7 @@
           "value": [
             {
               "type": 0,
-              "value": ", new items land here"
+              "value": ", waiting papers are added here"
             }
           ]
         },
@@ -48930,6 +49567,12 @@
       "value": "Meeting agenda publishedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "mail.template.meetingAgreementAsked": [
+    {
+      "type": 0,
+      "value": "Agenda for the chair to agreeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "mail.template.meetingAlternateAsked": [
     {
       "type": 0,
@@ -56677,7 +57320,7 @@
   "meetings.cancel.explain": [
     {
       "type": 0,
-      "value": "Members will be told. Items from the queue go back to Ready for an agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Members will be told. Items from the queue go back to the papers waiting for a meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.cancel.submit": [
@@ -57758,7 +58401,7 @@
   "meetings.place.hint": [
     {
       "type": 0,
-      "value": "The paper is accepted and put at the end of the section where new items land.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The paper is accepted and put at the end of the section that takes waiting papers.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.place.lateAllow": [
@@ -57828,13 +58471,13 @@
   "meetings.place.notNow": [
     {
       "type": 0,
-      "value": "Not now: keep it in Ready for an agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Not now: keep it with the papers waiting for a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.place.notStarted": [
     {
       "type": 0,
-      "value": "The agenda of this meeting has not been started yet. The paper is accepted and waits in Ready for an agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The agenda of this meeting has not been started yet. The paper is accepted and stays with the papers waiting for a meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.place.other": [
@@ -58173,6 +58816,20 @@
     {
       "type": 0,
       "value": "ScheduledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.status.votingOpen": [
+    {
+      "type": 0,
+      "value": "Voting open, closes "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.tab": [
@@ -74470,6 +75127,24 @@
       "value": "The template asks for something this meeting does not have. Ask your administrator to check it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "minutesToRead.col.asked": [
+    {
+      "type": 0,
+      "value": "What is askedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutesToRead.col.date": [
+    {
+      "type": 0,
+      "value": "DateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutesToRead.col.meeting": [
+    {
+      "type": 0,
+      "value": "MeetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "minutesToRead.comment": [
     {
       "type": 0,
@@ -74480,24 +75155,6 @@
     {
       "type": 0,
       "value": "Minutes ready for your approvalSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "minutesToRead.dot": [
-    {
-      "type": 1,
-      "value": "first"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "second"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "minutesToRead.open": [
@@ -75898,6 +76555,28 @@
     {
       "type": 0,
       "value": " was publishedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.meetingAgreementAsked": [
+    {
+      "type": 0,
+      "value": "The agenda of "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " is waiting for you to agree itSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notificationKinds.meetingAlternateAsked": [
@@ -80035,7 +80714,7 @@
   "paperPage.accepted.tray": [
     {
       "type": 0,
-      "value": "It waits in Ready for an agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "It is with the papers waiting for a meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "paperPage.acceptedBy": [
@@ -92161,6 +92840,26 @@
       "value": "Choose files, or drop them on this area.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "uploads.dropLine": [
+    {
+      "type": 0,
+      "value": "Drop files here, or "
+    },
+    {
+      "type": 8,
+      "value": "link",
+      "children": [
+        {
+          "type": 0,
+          "value": "choose files"
+        }
+      ]
+    },
+    {
+      "type": 0,
+      "value": ". Several at once is fine.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "uploads.empty": [
     {
       "type": 0,
@@ -92730,10 +93429,98 @@
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "votesWaiting.closesIn": [
+    {
+      "type": 0,
+      "value": "Closes "
+    },
+    {
+      "type": 1,
+      "value": "relative"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.closesOn": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " motion"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " motions"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · closes "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.closing": [
+    {
+      "type": 0,
+      "value": "Closing nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "votesWaiting.closingNow": [
     {
       "type": 0,
       "value": "closing nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.col.closes": [
+    {
+      "type": 0,
+      "value": "ClosesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.col.motions": [
+    {
+      "type": 0,
+      "value": "MotionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.col.type": [
+    {
+      "type": 0,
+      "value": "TypeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.col.vote": [
+    {
+      "type": 0,
+      "value": "VoteSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "votesWaiting.count": [
@@ -92766,6 +93553,24 @@
       },
       "offset": 0,
       "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.dot": [
+    {
+      "type": 1,
+      "value": "first"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "second"
     },
     {
       "type": 0,
@@ -92826,6 +93631,42 @@
     {
       "type": 1,
       "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.motions": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " motion"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " motions"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
@@ -94092,7 +94933,7 @@
   "voting.circ.discard.lead": [
     {
       "type": 0,
-      "value": "Its motions are cancelled and its papers go back to Ready for an agenda. Nobody is told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Its motions are cancelled and its papers go back to the papers waiting for a meeting. Nobody is told.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "voting.circ.discard.title": [
@@ -94548,7 +95389,7 @@
   "voting.circ.withdraw.lead": [
     {
       "type": 0,
-      "value": "Its votes are cancelled and its papers go back to Ready for an agenda. The members it went to are told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Its votes are cancelled and its papers go back to the papers waiting for a meeting. The members it went to are told.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "voting.circ.withdraw.title": [

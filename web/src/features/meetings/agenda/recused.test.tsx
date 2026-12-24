@@ -103,6 +103,7 @@ const draft: AgendaDraftResponse = {
       kind: 'STANDARD',
       membersOnly: false,
       receivesSubmissions: true,
+      purpose: 'DECISION',
       minutes: 50,
       items: [
         item({ id: 'i5', title: 'Term loan, Delta Textiles', number: '5', minutes: 30 }),
@@ -238,8 +239,8 @@ describe('the builder for a recused secretary (Phase 4 E04 T7, flow T4)', () => 
     expect(row).toHaveTextContent('You declared an interest. Another secretary or an administrator handles this item.')
     expect(within(row).queryByRole('button')).toBeNull()
     expect(screen.queryByRole('button', { name: /Restricted item/ })).toBeNull()
-    // The other rows keep their menu and handle.
-    expect(screen.getByRole('button', { name: 'Actions for Term loan, Delta Textiles' })).toBeInTheDocument()
+    // The other rows open and keep their handle.
+    expect(screen.getByRole('button', { name: 'Term loan, Delta Textiles' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Drag to move: Term loan, Delta Textiles' })).toBeInTheDocument()
 
     // The quorum warning on the row (E04 §1.8).
@@ -256,7 +257,7 @@ describe('the builder for a recused secretary (Phase 4 E04 T7, flow T4)', () => 
     const user = userEvent.setup()
     setup()
     renderRoute('/meetings/m1/agenda')
-    await user.click(await screen.findByRole('button', { name: 'Preview' }))
+    await user.click(await screen.findByRole('button', { name: 'Preview as a member' }))
     const dialog = await screen.findByRole('dialog', { name: 'Preview the agenda' })
     await user.click(within(dialog).getByRole('combobox', { name: 'As' }))
     await user.click(await screen.findByRole('option', { name: 'Demo Director' }))

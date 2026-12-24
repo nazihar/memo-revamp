@@ -1,12 +1,14 @@
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
-import { addAgendaItem, moveAgendaRow } from '@/api/generated/sdk.gen'
+import { listReadySubmissionsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { AgendaMoveRequest, SubmissionResponse } from '@/api/generated/types.gen'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useTerms } from '@/features/terms/terms'
-import { newIdempotencyKey } from '@/lib/idempotency'
+import { bmv } from './builder-messages'
 import type { PlaceTarget } from './dnd'
-import { whereNow, type Draft } from './draft'
+import { allItems, whereNow, type Draft, type Item } from './draft'
+import { addItem, itemOf, moveRow } from './edits'
 import { ap, apv } from './messages'
 import { lateness } from './place'
 import { focusRow, useAgenda } from './useAgenda'
@@ -29,20 +31,21 @@ export function useWhere() {
   }
 }
 
-/** Sends one move and says where the item went; focus returns to its menu button (flow O2). */
+/** Sends one move and says where the item went; a row that lost the focus with its old place gets it back (flow O2). */
 export function useMove() {
-  const { meeting, change, announce } = useAgenda()
+  const intl = useIntl()
+  const { meeting, draft, change, announce } = useAgenda()
   const where = useWhere()
   const [refusal, setRefusal] = useState<string>()
   const move = async (body: AgendaMoveRequest) => {
     setRefusal(undefined)
-    const out = await change((headers) =>
-      moveAgendaRow({ path: { meetingId: meeting.id }, headers, body, throwOnError: true }),
-    )
+    const title =
+      (body.itemId ? itemOf(draft, body.itemId) : draft.sections.find((s) => s.id === body.sectionId))?.title ?? ''
+    const out = await change(...moveRow(meeting.id, body, intl.formatMessage(bmv.undoMoved, { title })))
     if (out.draft) {
       if (body.itemId) {
         announce(where(out.draft, body.itemId))
-        focusRow(body.itemId)
+        focusRow(body.itemId, true)
       }
     } else {
       setRefusal(out.refusal)
@@ -58,6 +61,18 @@ export function useMove() {
   }
 }
 
+/** The committee's papers waiting for a meeting: accepted, not yet on an agenda, those due by this meeting first. */
+export function useWaitingPapers(enabled = true) {
+  const { meeting } = useAgenda()
+  return useQuery({
+    ...listReadySubmissionsOptions({
+      path: { forumId: meeting.forumId },
+      query: { on: meeting.localStartsAt.slice(0, 10) },
+    }),
+    enabled,
+  })
+}
+
 /** A submission's line in the tray and the dialogs: its memo number and subject. */
 export function submissionTitle(s: SubmissionResponse): string {
   return s.memo ? `${s.memo.reference ?? ''} ${s.memo.subject}`.trim() : s.id
@@ -68,7 +83,12 @@ export function submissionTitle(s: SubmissionResponse): string {
  * once the paper deadline has passed, the committee's rule is said first (to the chair first, accepted as late, or not
  * accepted at all), and a refused placement is said in words.
  */
-export function usePlacing() {
+export function usePlacing({
+  onAdded,
+}: {
+  /** Told of the item a placed paper became; without it the item's row gets the focus. */
+  onAdded?: (item: Item) => void
+} = {}) {
   const intl = useIntl()
   const terms = useTerms()
   const { draft, meeting, change, announce } = useAgenda()
@@ -78,25 +98,24 @@ export function usePlacing() {
 
   const place = async (submission: SubmissionResponse, target?: PlaceTarget): Promise<string | undefined> => {
     setRefusal(undefined)
-    const before = new Set(draft.sections.flatMap((s) => s.items.map((i) => i.id)))
-    const out = await change((headers) =>
-      addAgendaItem({
-        path: { meetingId: meeting.id },
-        headers: { ...headers, 'Idempotency-Key': newIdempotencyKey() },
-        body: {
+    const out = await change(
+      ...addItem(
+        meeting.id,
+        {
           kind: 'SUBMISSION',
           submissionId: submission.id,
           sectionId: target?.sectionId ?? null,
           position: target?.position ?? null,
         },
-        throwOnError: true,
-      }),
+        intl.formatMessage(bmv.undoAdded, { title: submission.memo?.subject ?? submissionTitle(submission) }),
+      ),
     )
     if (out.draft) {
-      const added = out.draft.sections.flatMap((s) => s.items).find((i) => !before.has(i.id))
+      const added = allItems(out.draft).find((i) => i.submissionId === submission.id)
       if (added) {
         announce(where(out.draft, added.id, true))
-        focusRow(added.id)
+        if (onAdded) onAdded(added)
+        else focusRow(added.id)
       }
       return undefined
     }

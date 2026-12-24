@@ -502,7 +502,7 @@ describe('one paper (the Paper board, 2026-12-16)', () => {
     expect(screen.getByText('Paper for the Management Credit Committee')).toBeInTheDocument()
     const banner = screen.getByRole('region', { name: 'Where the paper stands' })
     expect(within(banner).getByText('Accepted, not on an agenda yet')).toBeInTheDocument()
-    expect(within(banner).getByText(/It waits in Ready for an agenda\./)).toBeInTheDocument()
+    expect(within(banner).getByText(/It is with the papers waiting for a meeting\./)).toBeInTheDocument()
     const timeline = screen.getByRole('list', { name: 'What has happened to the paper' })
     expect(within(timeline).getByText(/Accepted for the meeting of 12 Dec 2026/)).toBeInTheDocument()
     expect(screen.getByText('12 Dec 2026', { selector: 'dd' })).toBeInTheDocument()

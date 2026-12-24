@@ -95,7 +95,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     await user.click(await screen.findByRole('tab', { name: /Changes/ }))
     expect(screen.getByText('Agenda: the chair agrees it before it is first published')).toBeInTheDocument()
     expect(screen.getByText('Agenda section “Strategy”')).toBeInTheDocument()
-    expect(document.body.textContent).toContain('Consent section, members only')
+    expect(document.body.textContent).toContain('Section approved together, members only')
   }, 20_000)
 
   it('creates a type from a preset and opens its draft version 1', async () => {

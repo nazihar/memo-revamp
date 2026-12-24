@@ -2,7 +2,7 @@
 // bottom sheet titled "Actions for …" with one full-width button per action and Close (the committee boards' phone
 // pattern). The trigger is the ⋯ icon button, named by [label]; with [text] it is an outline button with words and ▾
 // ("Triage ▾" on a paper's row, redesign E09 T1), still named by [label] ("Triage P-2026-014"), which titles the sheet.
-import { ChevronDown, Ellipsis } from 'lucide-react'
+import { Check, ChevronDown, Ellipsis } from 'lucide-react'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { cn } from '@/lib/utils'
@@ -27,9 +27,11 @@ export function ResponsiveMenu({
   text,
   size,
   outline = false,
+  warn = false,
   disabled,
   align = 'end',
   className,
+  triggerClassName,
   children,
 }: {
   /** The trigger's id, for pages that put focus back on a row's menu by id (the agenda builder). */
@@ -51,10 +53,14 @@ export function ResponsiveMenu({
    * ghost in tables and lists (Rules §4). A trigger with words is always outlined.
    */
   outline?: boolean
+  /** Words in the amber of something still to fill in ("Set the time" on an agenda's row). */
+  warn?: boolean
   disabled?: boolean
   align?: 'start' | 'center' | 'end'
   /** The desktop menu's popup. */
   className?: string
+  /** The trigger's own classes (its width, in a form). */
+  triggerClassName?: string
   /** `ResponsiveMenuItem`s and `ResponsiveMenuSeparator`s. */
   children: ReactNode
 }) {
@@ -66,10 +72,11 @@ export function ResponsiveMenu({
   const trigger = (
     <Button
       {...(id === undefined ? {} : { id })}
-      variant={text === undefined && !outline ? 'ghost' : 'outline'}
+      variant={warn ? 'return' : text === undefined && !outline ? 'ghost' : 'outline'}
       size={size ?? (text === undefined ? 'icon-sm' : 'sm')}
       disabled={disabled}
       aria-label={label}
+      className={triggerClassName}
     />
   )
   const face =
@@ -124,6 +131,7 @@ export function ResponsiveMenuItem({
   onSelect,
   destructive = false,
   disabled,
+  current,
   className,
   children,
 }: {
@@ -131,16 +139,21 @@ export function ResponsiveMenuItem({
   /** The action that ends something: last, in red (Rules §9). */
   destructive?: boolean
   disabled?: boolean
+  /** Given in a menu that chooses a value: whether this is the one chosen now, which has a tick. */
+  current?: boolean
   className?: string
   children: ReactNode
 }) {
   const close = useContext(SheetClose)
+  const tick =
+    current === undefined ? null : <Check aria-hidden="true" className={cn('ms-auto', !current && 'invisible')} />
   if (close) {
     return (
       <Button
         variant="ghost"
         size="lg"
         disabled={disabled}
+        {...(current ? { 'aria-current': 'true' as const } : {})}
         className={cn('justify-start text-base', destructive && 'text-destructive hover:text-destructive', className)}
         onClick={() => {
           close()
@@ -148,17 +161,20 @@ export function ResponsiveMenuItem({
         }}
       >
         {children}
+        {tick}
       </Button>
     )
   }
   return (
     <DropdownMenuItem
+      {...(current ? { 'aria-current': 'true' as const } : {})}
       variant={destructive ? 'destructive' : 'default'}
       disabled={disabled}
       className={className}
       onSelect={onSelect}
     >
       {children}
+      {tick}
     </DropdownMenuItem>
   )
 }

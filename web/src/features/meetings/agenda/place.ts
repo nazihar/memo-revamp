@@ -32,15 +32,15 @@ export const placeMessages = defineMessages({
     defaultMessage: 'The meeting is in progress: this is added as “Tabled at the meeting”.',
   },
   field: { id: 'meetings.place.field', defaultMessage: 'Place on the agenda of' },
-  notNow: { id: 'meetings.place.notNow', defaultMessage: 'Not now: keep it in Ready for an agenda' },
+  notNow: { id: 'meetings.place.notNow', defaultMessage: 'Not now: keep it with the papers waiting for a meeting' },
   hint: {
     id: 'meetings.place.hint',
-    defaultMessage: 'The paper is accepted and put at the end of the section where new items land.',
+    defaultMessage: 'The paper is accepted and put at the end of the section that takes waiting papers.',
   },
   notStarted: {
     id: 'meetings.place.notStarted',
     defaultMessage:
-      'The agenda of this meeting has not been started yet. The paper is accepted and waits in Ready for an agenda.',
+      'The agenda of this meeting has not been started yet. The paper is accepted and stays with the papers waiting for a meeting.',
   },
   frozen: {
     id: 'meetings.place.frozen',

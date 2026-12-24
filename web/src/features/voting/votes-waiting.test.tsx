@@ -124,7 +124,6 @@ describe('Votes waiting for you (Phase 5 E05 T9, board B4)', () => {
     votesWaiting()
     const { container } = renderRoute('/')
     const region = await card()
-    expect(region).toHaveTextContent('2 votes waiting')
     const rows = within(region).getAllByRole('listitem')
     expect(rows).toHaveLength(2)
 
@@ -139,14 +138,12 @@ describe('Votes waiting for you (Phase 5 E05 T9, board B4)', () => {
 
     expect(await within(rows[1]!).findByText('Temporary limit increases before the year end')).toBeInTheDocument()
     expect(rows[1]).toHaveTextContent('Approval')
-    expect(rows[1]).toHaveTextContent('2 motions · closes Thu, 26 Nov, 05:00 PM (in 2 days)')
+    expect(rows[1]).toHaveTextContent('2 motions · closes Thu, 26 Nov, 5:00 PM')
+    expect(rows[1]).toHaveTextContent('Closes in 2 days')
     expect(
       within(rows[1]!).getByRole('link', { name: 'Vote: Temporary limit increases before the year end' }),
     ).toHaveAttribute('href', '/meetings/m1')
 
-    expect(region).toHaveTextContent(
-      'Most pressing first: a vote open in a meeting, then by deadline. Times are Dhaka time.',
-    )
     await expectNoA11yViolations(container)
   })
 
@@ -155,18 +152,49 @@ describe('Votes waiting for you (Phase 5 E05 T9, board B4)', () => {
     votesWaiting({ items: waiting.items.slice(1) })
     renderRoute('/')
     const region = await card()
-    expect(
-      await within(region).findByText(/2 motions · closes Thu, 26 Nov, 05:00 PM \(closing now\)/),
-    ).toBeInTheDocument()
+    expect(await within(region).findByText('Closing now')).toBeInTheDocument()
   })
 
-  it('is on Meetings too', async () => {
-    votesWaiting({ items: waiting.items.slice(1) })
-    renderRoute('/me/meetings')
+  it('is the standard table on Meetings: the vote, its type, motions, when it closes, and Vote', async () => {
+    votesWaiting()
+    const { container } = renderRoute('/me/meetings')
     const region = await card()
-    const rows = within(region).getAllByRole('listitem')
-    expect(rows).toHaveLength(1)
-    expect(await within(rows[0]!).findByText('Temporary limit increases before the year end')).toBeInTheDocument()
-    expect(region).toHaveTextContent('1 vote waiting')
+    expect(region).toHaveTextContent('2 votes waiting')
+    const table = within(region).getByRole('table', { name: 'Votes waiting for you' })
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Vote', 'Type', 'Motions', 'Closes', 'Vote'])
+    const rows = within(table).getAllByRole('row').slice(1)
+    expect(rows).toHaveLength(2)
+
+    const now = 'Item 5 — Credit line renewal for Meghna Agro'
+    expect(await within(rows[0]!).findByRole('link', { name: now })).toHaveAttribute('href', '/meetings/m2?tab=agenda')
+    expect(rows[0]).toHaveTextContent('MCC 12/2026 · Management Credit Committee')
+    expect(rows[0]).toHaveTextContent('Vote in the meeting')
+    expect(rows[0]).toHaveTextContent('Open now · the meeting is in progress')
+
+    const title = 'Temporary limit increases before the year end'
+    expect(await within(rows[1]!).findByRole('link', { name: title })).toHaveAttribute('href', '/meetings/m1')
+    expect(rows[1]).toHaveTextContent('MCC C3/2026 · Management Credit Committee')
+    expect(
+      within(rows[1]!)
+        .getAllByRole('cell')
+        .slice(1, 4)
+        .map((c) => c.textContent),
+    ).toEqual(['Approval', '2 motions', 'Thu, 26 Nov 2026, 5:00 PMin 2 days'])
+    expect(within(rows[1]!).getByRole('link', { name: `Vote: ${title}` })).toHaveAttribute('href', '/meetings/m1')
+    expect(region).toHaveTextContent(
+      'Most pressing first: a vote open in a meeting, then by deadline. Times are Dhaka time.',
+    )
+    await expectNoA11yViolations(container)
+  })
+
+  it('is not on Meetings while no vote waits', async () => {
+    votesWaiting({ items: [] })
+    renderRoute('/me/meetings')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Meetings' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Votes waiting for you' })).not.toBeInTheDocument()
   })
 })

@@ -12,13 +12,13 @@ import { ListFilters, type ListFilter, type ListToggle } from '@/components/page
 import { MinutesToRead } from '@/features/minutes/MinutesToRead'
 import { minutesWords } from '@/features/minutes/minutes-to-read-words'
 import { useTerms } from '@/features/terms/terms'
-import { usePhone } from '@/lib/use-media-query'
+import { useMediaQuery, usePhone } from '@/lib/use-media-query'
 import { mm, mms, mmt, mmv, mym } from './messages'
 import { useMyMeetings } from './mine'
 import type { MyMeetingsSearch, MyMeetingsTab } from './my-meetings-params'
 import { CardReply } from './replies/CardReply'
 import { ScheduleAction } from './ScheduleAction'
-import { VotesWaiting } from '@/features/voting/VotesWaiting'
+import { VotesTable } from '@/features/voting/VotesTable'
 import { fullName } from './shared'
 import { StatusBadge } from './StatusBadge'
 import { cityOf, fold, notEnded, whenIn, yourTimes } from './time'
@@ -74,7 +74,7 @@ export function MyMeetingsPage({
         <ErrorState error={mine.error} onRetry={() => void mine.refetch()} />
       ) : (
         <>
-          <VotesWaiting />
+          <VotesTable />
           <MinutesToRead meetings={all} />
           {/* Each tab is an address, as on the Inbox: the arrow keys move and Enter or Space opens. */}
           <Tabs
@@ -150,6 +150,7 @@ function MeetingList({
   const intl = useIntl()
   const terms = useTerms()
   const phone = usePhone()
+  const narrow = useMediaQuery(NARROW_QUERY)
   const batch = useListBatch()
   // Show more's count, for one list: a tab, filter or words of their own start again from one batch.
   const listKey = `${tab}|${search.committee ?? ''}|${String(search.waiting ?? false)}|${words}`
@@ -219,7 +220,7 @@ function MeetingList({
       </p>
       <DataTable
         caption={intl.formatMessage(mym.pageTitle)}
-        columns={phone ? phoneColumns(intl) : tableColumns(intl)}
+        columns={phone ? phoneColumns(intl) : tableColumns(intl, narrow)}
         rows={visible}
         getRowId={(m) => m.id}
         {...(rows.length > shown
@@ -262,9 +263,17 @@ const LINK = titleLink
 /** The meeting's id for its answer buttons' group name. */
 const titleIdOf = (m: MeetingSummaryResponse) => `my-meeting-${m.id}`
 
-/** Desktop: Date, Meeting, How and Status, as the committee's Meetings tab, then Your answer. */
-function tableColumns(intl: IntlShape): Column[] {
-  return [
+/** Below 1280 px the five columns do not fit beside the sidebar: How and Status go under the meeting's name. */
+const NARROW_QUERY = '(max-width: 1279.98px)'
+
+/**
+ * Desktop: Date, Meeting, How and Status, as the committee's Meetings tab, then Your answer. Every column wraps inside
+ * its own width, so none prints over the next and the last is never cut off (feature updates, item 24); [narrow] windows
+ * have three columns.
+ */
+function tableColumns(intl: IntlShape, narrow: boolean): Column[] {
+  const status = (m: MeetingSummaryResponse) => <StatusBadge meeting={m} officer={m.relation === 'OFFICER'} />
+  const columns: Column[] = [
     {
       id: 'date',
       header: intl.formatMessage(mm.colDate),
@@ -280,6 +289,12 @@ function tableColumns(intl: IntlShape): Column[] {
         <span className="flex flex-col gap-0.5">
           <MeetingLink meeting={row.original} />
           <span className="text-xs text-muted-foreground">{stateLine(intl, row.original)}</span>
+          {narrow ? (
+            <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+              {status(row.original)}
+              {howWords(intl, row.original)}
+            </span>
+          ) : null}
         </span>
       ),
     },
@@ -287,7 +302,7 @@ function tableColumns(intl: IntlShape): Column[] {
       id: 'how',
       header: intl.formatMessage(mm.colMode),
       cell: ({ row }) => (
-        <span className="flex w-40 flex-col gap-0.5">
+        <span className="flex w-32 flex-col gap-0.5">
           <span className="text-meta">{intl.formatMessage(mms[row.original.mode])}</span>
           {row.original.location ? (
             <span className="text-xs text-muted-foreground">{row.original.location}</span>
@@ -298,22 +313,26 @@ function tableColumns(intl: IntlShape): Column[] {
     {
       id: 'status',
       header: intl.formatMessage(mm.colStatus),
-      cell: ({ row }) => (
-        <span className="block w-32">
-          <StatusBadge meeting={row.original} officer={row.original.relation === 'OFFICER'} />
-        </span>
-      ),
+      cell: ({ row }) => <span className="block w-36">{status(row.original)}</span>,
     },
     {
       id: 'answer',
       header: intl.formatMessage(mym.myColAnswer),
       cell: ({ row }) => (
-        <span className="block w-56">
+        <span className="block w-44 min-[90rem]:w-60">
           <CardReply meeting={row.original} titleId={titleIdOf(row.original)} column />
         </span>
       ),
     },
   ]
+  return narrow ? columns.filter((c) => c.id !== 'how' && c.id !== 'status') : columns
+}
+
+/** "In person · Board Room, Level 12", or the mode alone; nothing for a vote in writing, which is held nowhere. */
+function howWords(intl: IntlShape, m: MeetingSummaryResponse): string {
+  if (m.kind === 'CIRCULATION') return ''
+  const mode = intl.formatMessage(mms[m.mode])
+  return m.location ? intl.formatMessage(mmv.dot, { first: mode, second: m.location }) : mode
 }
 
 /** Phones: a card per meeting. The meeting; its date and times; its state and how; the agenda; the answer. */
@@ -331,13 +350,7 @@ function phoneColumns(intl: IntlShape): Column[] {
       id: 'how',
       phone: { line: 1 },
       header: '',
-      cell: ({ row }) =>
-        row.original.location
-          ? intl.formatMessage(mmv.dot, {
-              first: intl.formatMessage(mms[row.original.mode]),
-              second: row.original.location,
-            })
-          : intl.formatMessage(mms[row.original.mode]),
+      cell: ({ row }) => howWords(intl, row.original),
     },
     { id: 'state', phone: { line: 2 }, header: '', cell: ({ row }) => stateLine(intl, row.original) },
     {
@@ -359,15 +372,23 @@ function MeetingLink({ meeting: m }: { meeting: MeetingSummaryResponse }) {
   )
 }
 
+/**
+ * When [m] is, for its row: its times, or for a vote in writing the moment it opens, since its status says when it
+ * closes and a range of days would fill the column (feature updates, item 24).
+ */
+const opening = (m: MeetingSummaryResponse) => (m.kind === 'CIRCULATION' ? { ...m, endsAt: m.startsAt } : m)
+const whenOf = (intl: IntlShape, m: MeetingSummaryResponse, zone: string) => whenIn(intl, opening(m), zone)
+const yourTimesOf = (intl: IntlShape, m: MeetingSummaryResponse) => yourTimes(intl, opening(m))
+
 /** The date, then the times on the meeting's clock with its city, and the viewer's own when they differ. */
 function When({ meeting: m }: { meeting: MeetingSummaryResponse }) {
   const intl = useIntl()
-  const { date, times } = whenIn(intl, m, m.timeZone)
-  const mine = yourTimes(intl, m)
+  const { date, times } = whenOf(intl, m, m.timeZone)
+  const mine = yourTimesOf(intl, m)
   return (
-    <span className="flex w-52 flex-col gap-0.5">
+    <span className="flex w-44 flex-col gap-0.5">
       <span className="font-medium">{date}</span>
-      <span className="text-meta whitespace-nowrap text-text-2">
+      <span className="text-meta text-text-2">
         {intl.formatMessage(mmv.zoneTimes, { times, city: cityOf(m.timeZone) })}
       </span>
       {mine ? (
@@ -379,12 +400,12 @@ function When({ meeting: m }: { meeting: MeetingSummaryResponse }) {
 
 /** The date and times on one line, for a phone's card. */
 function whenWords(intl: IntlShape, m: MeetingSummaryResponse): string {
-  const { date, times } = whenIn(intl, m, m.timeZone)
+  const { date, times } = whenOf(intl, m, m.timeZone)
   const line = intl.formatMessage(mmv.dot, {
     first: date,
     second: intl.formatMessage(mmv.zoneTimes, { times, city: cityOf(m.timeZone) }),
   })
-  const mine = yourTimes(intl, m)
+  const mine = yourTimesOf(intl, m)
   return mine ? `${line} ${intl.formatMessage(mmv.yourTimes, { times: mine })}` : line
 }
 

@@ -1,6 +1,6 @@
 import { CircleAlert, FileText, RotateCw, Upload, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
-import { defineMessages, useIntl, type IntlShape } from 'react-intl'
+import { defineMessages, useIntl, type IntlShape, type MessageTag } from 'react-intl'
 import { fileHeaders, postFile } from '@/api/upload'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -17,6 +17,14 @@ const messages = defineMessages({
   empty: { id: 'uploads.empty', defaultMessage: 'Not added. The file is empty.' },
   noRoom: { id: 'uploads.noRoom', defaultMessage: 'Not added. The limit is reached.' },
   tryAgain: { id: 'uploads.tryAgain', defaultMessage: 'Try again' },
+})
+
+/** `<link>` takes a function that draws the words to press. */
+const rich = defineMessages<{ dropLine: { link: MessageTag } }>({
+  dropLine: {
+    id: 'uploads.dropLine',
+    defaultMessage: 'Drop files here, or <link>choose files</link>. Several at once is fine.',
+  },
 })
 
 const valued = defineMessages<{
@@ -89,6 +97,7 @@ export function FilesUpload({
   room,
   error,
   background = false,
+  look = 'box',
   onUploaded,
   onBusy,
 }: {
@@ -104,6 +113,11 @@ export function FilesUpload({
   error?: string | undefined
   /** Files still waiting are sent after the control is gone (a tab left); without it they are dropped with the dialog. */
   background?: boolean
+  /**
+   * `line`, for a narrow panel (the item beside the agenda, item 30): one line, "Drop files here, or choose files", and
+   * on phones, where nothing is dropped, a button with [label]'s words. [label] then names the control without showing.
+   */
+  look?: 'box' | 'line'
   /** Puts an uploaded file in the page's list, one at a time; answers a sentence when it cannot be used. */
   onUploaded: (uploaded: Uploaded) => Promise<Placed> | Placed
   /** Told when files start and stop being on their way, for a form that must not be sent meanwhile. */
@@ -166,9 +180,11 @@ export function FilesUpload({
 
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
+      {look === 'box' ? (
+        <label htmlFor={id} className="text-sm font-medium">
+          {label}
+        </label>
+      ) : null}
       <div
         onDragOver={(e) => {
           e.preventDefault()
@@ -183,14 +199,32 @@ export function FilesUpload({
           take(e.dataTransfer.files)
         }}
         className={cn(
-          'flex flex-col items-start gap-2 rounded-md border border-dashed p-4',
+          'flex rounded-md border border-dashed',
+          look === 'box'
+            ? 'flex-col items-start gap-2 p-4'
+            : 'relative justify-center bg-sidebar p-3 text-center text-meta text-muted-foreground focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring max-sm:border-solid max-sm:bg-card',
           dragging ? 'border-primary bg-accent' : error ? 'border-destructive' : 'border-input',
         )}
       >
-        <span className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Upload aria-hidden="true" className="size-4" />
-          {intl.formatMessage(messages.drop)}
-        </span>
+        {look === 'box' ? (
+          <span className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Upload aria-hidden="true" className="size-4" />
+            {intl.formatMessage(messages.drop)}
+          </span>
+        ) : (
+          // The control lies unseen over the whole line, so a press anywhere on it chooses files.
+          <>
+            <span className="max-sm:hidden">
+              {intl.formatMessage(rich.dropLine, {
+                link: (words) => <span className="text-foreground underline underline-offset-4">{words}</span>,
+              })}
+            </span>
+            <span className="flex items-center gap-2 text-sm font-medium text-foreground sm:hidden">
+              <Upload aria-hidden="true" className="size-4" />
+              {label}
+            </span>
+          </>
+        )}
         <input
           id={id}
           type="file"
@@ -198,7 +232,12 @@ export function FilesUpload({
           accept={accept}
           aria-describedby={`${id}-hint ${id}-status`}
           aria-invalid={error ? true : undefined}
-          className="w-full min-w-0 text-sm file:me-3 file:rounded-md file:border file:border-input file:bg-card file:px-3 file:py-1.5"
+          {...(look === 'line' ? { 'aria-label': label } : {})}
+          className={cn(
+            look === 'line'
+              ? 'absolute inset-0 size-full cursor-pointer opacity-0'
+              : 'w-full min-w-0 text-sm file:me-3 file:rounded-md file:border file:border-input file:bg-card file:px-3 file:py-1.5',
+          )}
           onChange={(e) => {
             take(e.target.files)
             e.target.value = ''

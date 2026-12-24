@@ -141,7 +141,7 @@ describe('Accept and place (Phase 4 E03 T7, flow O6)', () => {
     await user.click(field)
     const options = await screen.findAllByRole('option')
     expect(options.map((o) => o.textContent)).toEqual([
-      'Not now: keep it in Ready for an agenda',
+      'Not now: keep it with the papers waiting for a meeting',
       'Next meeting: 14 Jan 2027',
       expect.stringMatching(/10 Feb 2027/),
     ])

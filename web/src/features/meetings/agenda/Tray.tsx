@@ -1,34 +1,28 @@
-import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import { Plus } from 'lucide-react'
 import { useIntl } from 'react-intl'
-import { listReadySubmissionsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { SubmissionResponse } from '@/api/generated/types.gen'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { TrayHandle } from './AgendaDnd'
-import { submissionTitle } from './hooks'
+import { submissionTitle, useWaitingPapers } from './hooks'
 import { bm, bmv } from './builder-messages'
 import { ap, apv, purposeLabels } from './messages'
 import { useAgenda } from './useAgenda'
 import { usePhone } from '@/lib/use-media-query'
 
 /**
- * "Ready for an agenda" (flow O2): accepted submissions not yet placed, due by this meeting first. Under the heading,
- * where Add puts a paper; each paper opens its page, and is marked Late once this meeting's papers were due (the
- * `Agenda` board, 2026-12-16).
+ * "Papers waiting for a meeting" (flow O2; feature updates, item 30): accepted papers not on an agenda yet, due by this
+ * meeting first. Under the heading, where Add puts a paper; each paper opens its page, and once this meeting's papers
+ * were due it says what the committee does with a late one.
  */
 export function Tray({ ask }: { ask: (s: SubmissionResponse) => void }) {
   const intl = useIntl()
-  const { meeting, draft, canAdd, editable } = useAgenda()
-  // Phones place papers with "Add to agenda" only (design §4.5): no drag.
+  const { draft, canAdd, editable } = useAgenda()
+  // Phones place papers with Add only (design §4.5): no drag.
   const phone = usePhone()
-  const tray = useQuery(
-    listReadySubmissionsOptions({
-      path: { forumId: meeting.forumId },
-      query: { on: meeting.localStartsAt.slice(0, 10) },
-    }),
-  )
+  const tray = useWaitingPapers()
   const list = tray.data ?? []
   const landing = draft.sections.find((s) => s.receivesSubmissions)
   const late = draft.deadlinePassed && draft.changes === 'ANY'
@@ -41,8 +35,15 @@ export function Tray({ ask }: { ask: (s: SubmissionResponse) => void }) {
         {list.length ? (
           <p className="text-meta text-muted-foreground">
             {landing && canAdd
-              ? intl.formatMessage(bmv.trayLead, { section: landing.title })
+              ? intl.formatMessage(editable && !phone ? bmv.trayLeadDrag : bmv.trayLead, { section: landing.title })
               : intl.formatMessage(bm.trayLead)}
+          </p>
+        ) : null}
+        {list.length && late && draft.paperDeadline ? (
+          <p className="text-meta text-muted-foreground">
+            {intl.formatMessage(bmv.trayDue, {
+              date: intl.formatDate(`${draft.paperDeadline}T12:00:00Z`, { dateStyle: 'medium', timeZone: 'UTC' }),
+            })}
           </p>
         ) : null}
       </div>
@@ -54,13 +55,7 @@ export function Tray({ ask }: { ask: (s: SubmissionResponse) => void }) {
       <ul className="flex flex-col gap-2">
         {list.map((s) => {
           const title = submissionTitle(s)
-          const meta = [
-            intl.formatMessage(purposeLabels[s.purpose]),
-            s.presenter?.name,
-            s.triagedAt
-              ? intl.formatMessage(bmv.accepted, { date: intl.formatDate(s.triagedAt, { dateStyle: 'medium' }) })
-              : undefined,
-          ].filter(Boolean)
+          const meta = [intl.formatMessage(purposeLabels[s.purpose]), s.presenter?.name].filter(Boolean)
           return (
             <li key={s.id} className="flex gap-2 rounded-md border bg-background p-3">
               <TrayHandle submissionId={s.id} title={title} enabled={editable && !phone} />
@@ -72,7 +67,7 @@ export function Tray({ ask }: { ask: (s: SubmissionResponse) => void }) {
                         {s.memo.reference}
                       </span>
                     ) : null}
-                    {late ? <Badge tone="warn">{intl.formatMessage(bm.late)}</Badge> : null}
+                    {late ? <Badge tone="warn">{intl.formatMessage(bm[`late${draft.lateMode}`])}</Badge> : null}
                   </span>
                 ) : null}
                 <Link
@@ -87,13 +82,15 @@ export function Tray({ ask }: { ask: (s: SubmissionResponse) => void }) {
                 {canAdd ? (
                   <Button
                     variant="outline"
+                    size="sm"
                     className="mt-1 w-fit"
                     aria-label={intl.formatMessage(apv.addToAgendaNamed, { title })}
                     onClick={() => {
                       ask(s)
                     }}
                   >
-                    {intl.formatMessage(ap.addToAgenda)}
+                    <Plus aria-hidden="true" />
+                    {intl.formatMessage(bm.trayAdd)}
                   </Button>
                 ) : null}
               </div>

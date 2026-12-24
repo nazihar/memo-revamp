@@ -18537,7 +18537,7 @@
     },
     {
       "type": 0,
-      "value": "Ḗṽḗḗřẏǿǿƞḗḗ ȧȧŧŧḗḗƞḓīƞɠ ŧħḗḗ ḿḗḗḗḗŧīƞɠ"
+      "value": "Ḗṽḗḗřẏǿǿƞḗḗ ȧȧŧ ŧħḗḗ ḿḗḗḗḗŧīƞɠ"
     },
     {
       "type": 0,
@@ -18628,6 +18628,20 @@
       "value": "]"
     }
   ],
+  "agendaBuilder.access.people": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥḗḗǿǿƥŀḗḗ ẇħǿǿ ƈȧȧƞ şḗḗḗḗ īŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "agendaBuilder.actions": [
     {
       "type": 0,
@@ -18636,20 +18650,6 @@
     {
       "type": 0,
       "value": "Ȧɠḗḗƞḓȧȧ ȧȧƈŧīǿǿƞş"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.add.break": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ȧ ƀřḗḗȧȧķ"
     },
     {
       "type": 0,
@@ -18670,76 +18670,6 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.add.item": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ȧƞ īŧḗḗḿ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.add.standing": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ȧ şŧȧȧƞḓīƞɠ īŧḗḗḿ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.add.standingKind": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şŧȧȧƞḓīƞɠ īŧḗḗḿ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.add.standingTitleHint": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŀḗḗȧȧṽḗḗ īŧ ḗḗḿƥŧẏ ŧǿǿ ŭŭşḗḗ ŧħḗḗ şŧȧȧƞḓīƞɠ īŧḗḗḿ’ş ŭŭşŭŭȧȧŀ ŧīŧŀḗḗ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.add.submit": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ȧḓḓ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "agendaBuilder.add.tabledHint": [
     {
       "type": 0,
@@ -18754,14 +18684,140 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.add.what": [
+  "agendaBuilder.addABreak": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ẇħȧȧŧ ŧǿǿ ȧȧḓḓ"
+      "value": "Ȧḓḓ ȧȧ ƀřḗḗȧȧķ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.addASection": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ ȧȧ şḗḗƈŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.addBox.add": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.addBox.close": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀǿǿşḗḗ ŧħḗḗ ƀǿǿẋ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.addBox.done": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.addBox.first": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧẏƥḗḗ ŧħḗḗ ŧīŧŀḗḗ ǿǿƒ ŧħḗḗ ƒīřşŧ īŧḗḗḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.addBox.orPick": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿř ƥīƈķ ǿǿƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.addBox.regular": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗɠŭŭŀȧȧř īŧḗḗḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.addBox.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧīŧŀḗḗ ǿǿƒ ŧħḗḗ ƞḗḗẇ īŧḗḗḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.addBox.waitingPaper": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥȧȧƥḗḗř ẇȧȧīŧīƞɠ ƒǿǿř ȧȧ ḿḗḗḗḗŧīƞɠ"
     },
     {
       "type": 0,
@@ -18782,20 +18838,6 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.addSection": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ȧḓḓ şḗḗƈŧīǿǿƞ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "agendaBuilder.backToMeeting": [
     {
       "type": 0,
@@ -18804,62 +18846,6 @@
     {
       "type": 0,
       "value": "Ɓȧȧƈķ ŧǿǿ ŧħḗḗ ḿḗḗḗḗŧīƞɠ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.banner": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ẇħḗḗřḗḗ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ şŧȧȧƞḓş"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.banner.changes": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƈħȧȧƞɠḗḗş ŧħḗḗ ḿḗḗḿƀḗḗřş ḓǿǿ ƞǿǿŧ şḗḗḗḗ ẏḗḗŧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.banner.changesReader": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ īş ƈħȧȧƞɠīƞɠ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.banner.cleanLine": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḿḗḗḿƀḗḗřş şḗḗḗḗ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ȧȧş īŧ īş ħḗḗřḗḗ."
     },
     {
       "type": 0,
@@ -18936,84 +18922,56 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.banner.unpublishedLine": [
+  "agendaBuilder.break.after": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ḿḗḗḿƀḗḗřş şḗḗḗḗ ƞǿǿŧħīƞɠ ŭŭƞŧīŀ ẏǿǿŭŭ ƥŭŭƀŀīşħ řḗḗṽīşīǿǿƞ 1."
+      "value": "Ȧƒŧḗḗř ẇħīƈħ īŧḗḗḿ"
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "agendaBuilder.banner.unpublishedReader": [
+  "agendaBuilder.break.minutes": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ḿḗḗḿƀḗḗřş şḗḗḗḗ ƞǿǿŧħīƞɠ ŭŭƞŧīŀ ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ ƥŭŭƀŀīşħḗḗş īŧ."
+      "value": "Ħǿǿẇ ŀǿǿƞɠ, īƞ ḿīƞŭŭŧḗḗş"
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "agendaBuilder.banner.waitingChair": [
+  "agendaBuilder.break.none": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ẇȧȧīŧīƞɠ ƒǿǿř ŧħḗḗ ƈħȧȧīř’ş ȧȧɠřḗḗḗḗḿḗḗƞŧ"
+      "value": "Ƞǿǿ īŧḗḗḿş ƒǿǿŭŭƞḓ."
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "agendaBuilder.banner.waitingChairLine": [
+  "agendaBuilder.break.search": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ŧħḗḗ ƈħȧȧīř ȧȧɠřḗḗḗḗş ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ƀḗḗƒǿǿřḗḗ īŧ īş ƒīřşŧ ƥŭŭƀŀīşħḗḗḓ. Ḿḗḗḿƀḗḗřş şḗḗḗḗ ƞǿǿŧħīƞɠ ŭŭƞŧīŀ ŧħḗḗƞ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.banner.waitingYou": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ẇȧȧīŧīƞɠ ƒǿǿř ẏǿǿŭŭř ȧȧɠřḗḗḗḗḿḗḗƞŧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.banner.waitingYouLine": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Řḗḗȧȧḓ ŧħḗḗ ḓřȧȧƒŧ ƀḗḗŀǿǿẇ, ŧħḗḗƞ ȧȧɠřḗḗḗḗ īŧ ǿǿř şḗḗƞḓ ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ ẏǿǿŭŭř ƈǿǿḿḿḗḗƞŧş."
+      "value": "Şḗḗȧȧřƈħ īŧḗḗḿş"
     },
     {
       "type": 0,
@@ -19104,6 +19062,20 @@
       "value": "]"
     }
   ],
+  "agendaBuilder.chair.commentLead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ şḗḗḗḗş ŧħḗḗḿ ȧȧƀǿǿṽḗḗ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ȧȧƞḓ ƈȧȧƞ ȧȧşķ ẏǿǿŭŭ ȧȧɠȧȧīƞ ȧȧƒŧḗḗř ƈħȧȧƞɠīƞɠ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "agendaBuilder.chair.comments": [
     {
       "type": 0,
@@ -19154,20 +19126,6 @@
     {
       "type": 0,
       "value": "Ƞǿǿŧ ẏḗḗŧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.chair.record": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Řḗḗƈǿǿřḓ ŧħḗḗ ƈħȧȧīř’ş ȧȧɠřḗḗḗḗḿḗḗƞŧ"
     },
     {
       "type": 0,
@@ -19251,21 +19209,7 @@
     },
     {
       "type": 0,
-      "value": "Ẏǿǿŭŭř ƈǿǿḿḿḗḗƞŧ ẇȧȧş şḗḗƞŧ ŧǿǿ ŧħḗḗ şḗḗƈřḗḗŧȧȧřīḗḗş."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.chair.waiting": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŧħḗḗ ḓřȧȧƒŧ ȧȧɠḗḗƞḓȧȧ īş ẇȧȧīŧīƞɠ ƒǿǿř ẏǿǿŭŭř ȧȧɠřḗḗḗḗḿḗḗƞŧ"
+      "value": "Ẏǿǿŭŭř ƈǿǿḿḿḗḗƞŧş ẇḗḗřḗḗ şḗḗƞŧ ŧǿǿ ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ."
     },
     {
       "type": 0,
@@ -19294,104 +19238,6 @@
     {
       "type": 0,
       "value": "Ŧǿǿ ḿǿǿṽḗḗ ẇīŧħ ŧħḗḗ ķḗḗẏƀǿǿȧȧřḓ, ƥřḗḗşş Şƥȧȧƈḗḗ, ŧħḗḗƞ ŧħḗḗ ȧȧřřǿǿẇ ķḗḗẏş, ŧħḗḗƞ Şƥȧȧƈḗḗ ŧǿǿ ḓřǿǿƥ ǿǿř Ḗşƈȧȧƥḗḗ ŧǿǿ ƈȧȧƞƈḗḗŀ. Ḗṽḗḗřẏ ḿǿǿṽḗḗ īş ȧȧŀşǿǿ īƞ ŧħḗḗ īŧḗḗḿ’ş ḿḗḗƞŭŭ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.emptySection": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƞǿǿ īŧḗḗḿş īƞ ŧħīş şḗḗƈŧīǿǿƞ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.facts": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ȧƀǿǿŭŭŧ ŧħīş ȧȧɠḗḗƞḓȧȧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.facts.agreement": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƈħȧȧīř’ş ȧȧɠřḗḗḗḗḿḗḗƞŧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.facts.due": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƥȧȧƥḗḗřş ḓŭŭḗḗ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.facts.members": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḿḗḗḿƀḗḗřş řḗḗȧȧḓ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.facts.notYet": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "ƞǿǿŧ ẏḗḗŧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.facts.nothingYet": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "ƞǿǿŧħīƞɠ ẏḗḗŧ: ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ħȧȧş ƞǿǿŧ ƀḗḗḗḗƞ ƥŭŭƀŀīşħḗḗḓ"
     },
     {
       "type": 0,
@@ -19839,7 +19685,7 @@
     },
     {
       "type": 0,
-      "value": "Ŧħḗḗ īŧḗḗḿ īş ŧȧȧķḗḗƞ ǿǿƒƒ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ȧȧƞḓ īŧş ƥȧȧƥḗḗř ɠǿǿḗḗş ƀȧȧƈķ ŧǿǿ Řḗḗȧȧḓẏ ƒǿǿř ȧȧƞ ȧȧɠḗḗƞḓȧȧ."
+      "value": "Ŧħḗḗ īŧḗḗḿ īş ŧȧȧķḗḗƞ ǿǿƒƒ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ȧȧƞḓ īŧş ƥȧȧƥḗḗř ɠǿǿḗḗş ƀȧȧƈķ ŧǿǿ ŧħḗḗ ƥȧȧƥḗḗřş ẇȧȧīŧīƞɠ ƒǿǿř ȧȧ ḿḗḗḗḗŧīƞɠ."
     },
     {
       "type": 0,
@@ -19972,48 +19818,6 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.menu.addSubItem": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ȧḓḓ ȧȧ şŭŭƀ-īŧḗḗḿ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.menu.edit": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḗḓīŧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.menu.indent": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḿȧȧķḗḗ ȧȧ şŭŭƀ-īŧḗḗḿ ǿǿƒ ŧħḗḗ īŧḗḗḿ ȧȧƀǿǿṽḗḗ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "agendaBuilder.menu.moveDown": [
     {
       "type": 0,
@@ -20022,34 +19826,6 @@
     {
       "type": 0,
       "value": "Ḿǿǿṽḗḗ ḓǿǿẇƞ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.menu.moveToPosition": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḿǿǿṽḗḗ ŧǿǿ ƥǿǿşīŧīǿǿƞ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.menu.moveToSection": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḿǿǿṽḗḗ ŧǿǿ şḗḗƈŧīǿǿƞ"
     },
     {
       "type": 0,
@@ -20070,56 +19846,14 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.menu.outdent": [
+  "agendaBuilder.moreActions": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ḿȧȧķḗḗ ȧȧƞ īŧḗḗḿ ȧȧɠȧȧīƞ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.menu.papers": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƥȧȧƥḗḗřş"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.menu.remove": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Řḗḗḿǿǿṽḗḗ ƒřǿǿḿ ȧȧɠḗḗƞḓȧȧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.menu.whoCanSee": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ẇħǿǿ ƈȧȧƞ şḗḗḗḗ ŧħīş"
+      "value": "Ḿǿǿřḗḗ ȧȧƈŧīǿǿƞş"
     },
     {
       "type": 0,
@@ -20204,6 +19938,20 @@
     {
       "type": 0,
       "value": "Ẇħḗḗřḗḗ īƞ ŧħḗḗ şḗḗƈŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.nextStep": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẋŧ şŧḗḗƥ"
     },
     {
       "type": 0,
@@ -20308,6 +20056,342 @@
       "value": "]"
     }
   ],
+  "agendaBuilder.panel.addPapers": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ ƥȧȧƥḗḗřş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.asked": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ŧħḗḗ ƈǿǿḿḿīŧŧḗḗḗḗ īş ȧȧşķḗḗḓ ŧǿǿ ḓḗḗƈīḓḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.atPosition": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧŧ ȧȧ ƥŀȧȧƈḗḗ Ī ƈħǿǿǿǿşḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.attendees": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿŧħḗḗř ƥḗḗǿǿƥŀḗḗ ȧȧŧŧḗḗƞḓīƞɠ ƒǿǿř ŧħīş īŧḗḗḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.attendeesHint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒǿǿř ŧħīş īŧḗḗḿ ǿǿƞŀẏ. Ŧħḗḗẏ ƈȧȧƞ řḗḗȧȧḓ īŧş ƥȧȧƥḗḗřş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.back": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɓȧȧƈķ ŧǿǿ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.break": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɓřḗḗȧȧķ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.close": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀǿǿşḗḗ ŧħḗḗ īŧḗḗḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.everyone": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ḗḗṽḗḗřẏǿǿƞḗḗ ȧȧŧ ŧħḗḗ ḿḗḗḗḗŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.item": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧḗḗḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.more": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿǿǿřḗḗ: ƞǿǿŧḗḗ, ǿǿŧħḗḗř ȧȧŧŧḗḗƞḓḗḗḗḗş, şŭŭƀ-īŧḗḗḿş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.moreSub": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿǿǿřḗḗ: ƞǿǿŧḗḗ, ǿǿŧħḗḗř ȧȧŧŧḗḗƞḓḗḗḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.movePlace": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿǿǿṽḗḗ ŧǿǿ ȧȧƞǿǿŧħḗḗř ƥŀȧȧƈḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.moveSection": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿǿǿṽḗḗ ŧǿǿ ȧȧƞǿǿŧħḗḗř şḗḗƈŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.newSubItem": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧīŧŀḗḗ ǿǿƒ ŧħḗḗ ƞḗḗẇ şŭŭƀ-īŧḗḗḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.note": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧḗḗ ƒǿǿř ŧħḗḗ ḿḗḗḿƀḗḗřş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.openPaper": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗƞ ŧħḗḗ ƥȧȧƥḗḗř’ş ƥȧȧɠḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.outdent": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿȧȧķḗḗ īŧ ȧȧƞ īŧḗḗḿ ȧȧɠȧȧīƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.presents": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħǿǿ ƥřḗḗşḗḗƞŧş īŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.remove": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗḿǿǿṽḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.searchOrType": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ ǿǿř ŧẏƥḗḗ ȧȧ ƞȧȧḿḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.subItems": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şŭŭƀ-īŧḗḗḿş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.time": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧīḿḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.panel.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧīŧŀḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "agendaBuilder.papers.accessLead": [
     {
       "type": 0,
@@ -20372,6 +20456,20 @@
     {
       "type": 0,
       "value": "Ƞǿǿ ƥȧȧƥḗḗřş ẏḗḗŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.papers.one": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧ ƥȧȧƥḗḗř"
     },
     {
       "type": 0,
@@ -20481,7 +20579,7 @@
     },
     {
       "type": 0,
-      "value": "Ŧħḗḗ ƥȧȧƥḗḗř īş ŧȧȧķḗḗƞ ǿǿƒƒ ŧħḗḗ īŧḗḗḿ. Ƥŭŭƀŀīşħḗḗḓ řḗḗṽīşīǿǿƞş ķḗḗḗḗƥ ŧħḗḗ ṽḗḗřşīǿǿƞ ŧħḗḗẏ ƈȧȧřřīḗḗḓ."
+      "value": "Ŧħḗḗ ƥȧȧƥḗḗř īş ŧȧȧķḗḗƞ ǿǿƒƒ ŧħḗḗ īŧḗḗḿ. Ȧɠḗḗƞḓȧȧş ȧȧŀřḗḗȧȧḓẏ ƥŭŭƀŀīşħḗḗḓ ķḗḗḗḗƥ īŧ."
     },
     {
       "type": 0,
@@ -20523,7 +20621,7 @@
     },
     {
       "type": 0,
-      "value": "Ḿḗḗḿƀḗḗřş ẇīŀŀ şḗḗḗḗ “Ƥȧȧƥḗḗř řḗḗƥŀȧȧƈḗḗḓ” ẇħḗḗƞ ẏǿǿŭŭ ƥŭŭƀŀīşħ. Ŧħḗḗ ḗḗȧȧřŀīḗḗř ṽḗḗřşīǿǿƞ şŧȧȧẏş īƞ ŧħḗḗ řḗḗṽīşīǿǿƞş ȧȧŀřḗḗȧȧḓẏ ƥŭŭƀŀīşħḗḗḓ."
+      "value": "Ḿḗḗḿƀḗḗřş ẇīŀŀ şḗḗḗḗ “Ƥȧȧƥḗḗř řḗḗƥŀȧȧƈḗḗḓ” ẇħḗḗƞ ẏǿǿŭŭ ƥŭŭƀŀīşħ. Ȧɠḗḗƞḓȧȧş ȧȧŀřḗḗȧȧḓẏ ƥŭŭƀŀīşħḗḗḓ ķḗḗḗḗƥ ŧħḗḗ ḗḗȧȧřŀīḗḗř ṽḗḗřşīǿǿƞ."
     },
     {
       "type": 0,
@@ -20628,20 +20726,6 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.preview.open": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƥřḗḗṽīḗḗẇ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "agendaBuilder.preview.person": [
     {
       "type": 0,
@@ -20692,6 +20776,20 @@
     {
       "type": 0,
       "value": "Şḗḗƈŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.previewAs": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥřḗḗṽīḗḗẇ ȧȧş ȧȧ ḿḗḗḿƀḗḗř"
     },
     {
       "type": 0,
@@ -20936,6 +21034,20 @@
       "value": "]"
     }
   ],
+  "agendaBuilder.problem.notRequired": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƈħȧȧīř’ş ȧȧɠřḗḗḗḗḿḗḗƞŧ īş ƞǿǿŧ ƞḗḗḗḗḓḗḗḓ ƒǿǿř ŧħīş ȧȧɠḗḗƞḓȧȧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "agendaBuilder.problem.notScheduled": [
     {
       "type": 0,
@@ -20957,7 +21069,7 @@
     },
     {
       "type": 0,
-      "value": "Ƞǿǿŧħīƞɠ ƈħȧȧƞɠḗḗḓ şīƞƈḗḗ ŧħḗḗ ŀȧȧşŧ řḗḗṽīşīǿǿƞ, şǿǿ ŧħḗḗřḗḗ īş ƞǿǿŧħīƞɠ ŧǿǿ ƥŭŭƀŀīşħ."
+      "value": "Ƞǿǿŧħīƞɠ ƈħȧȧƞɠḗḗḓ şīƞƈḗḗ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ẇȧȧş ŀȧȧşŧ ƥŭŭƀŀīşħḗḗḓ, şǿǿ ŧħḗḗřḗḗ īş ƞǿǿŧħīƞɠ ŧǿǿ ƥŭŭƀŀīşħ."
     },
     {
       "type": 0,
@@ -21202,6 +21314,20 @@
       "value": "]"
     }
   ],
+  "agendaBuilder.publish.againTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥŭŭƀŀīşħ ŧħḗḗ ƈħȧȧƞɠḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "agendaBuilder.publish.book": [
     {
       "type": 0,
@@ -21210,6 +21336,48 @@
     {
       "type": 0,
       "value": "Ŧħḗḗ ƀǿǿȧȧřḓ ƀǿǿǿǿķ ẇīŀŀ ƀḗḗ ƈǿǿḿƥīŀḗḗḓ ƒǿǿř ḗḗṽḗḗřẏǿǿƞḗḗ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ īş ƒǿǿř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.publish.changes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ƈħȧȧƞɠḗḗḓ şīƞƈḗḗ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ẇȧȧş ŀȧȧşŧ ƥŭŭƀŀīşħḗḗḓ (ḿḗḗḿƀḗḗřş şḗḗḗḗ ǿǿƞŀẏ ẇħȧȧŧ ŧħḗḗẏ ȧȧřḗḗ ȧȧŀŀǿǿẇḗḗḓ ŧǿǿ şḗḗḗḗ)"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.publish.changesDone": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƈħȧȧƞɠḗḗş ȧȧřḗḗ ƥŭŭƀŀīşħḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.publish.done": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ȧȧɠḗḗƞḓȧȧ īş ƥŭŭƀŀīşħḗḗḓ."
     },
     {
       "type": 0,
@@ -21251,7 +21419,7 @@
     },
     {
       "type": 0,
-      "value": "Ḿḗḗḿƀḗḗřş şḗḗḗḗ ǿǿƞŀẏ ẇħȧȧŧ ŧħḗḗẏ ȧȧřḗḗ ȧȧŀŀǿǿẇḗḗḓ ŧǿǿ şḗḗḗḗ. Ŭƞŧīŀ ŧħḗḗƞ ŧħḗḗẏ řḗḗȧȧḓ ŧħḗḗ ŀȧȧşŧ řḗḗṽīşīǿǿƞ."
+      "value": "Ḿḗḗḿƀḗḗřş şḗḗḗḗ ǿǿƞŀẏ ẇħȧȧŧ ŧħḗḗẏ ȧȧřḗḗ ȧȧŀŀǿǿẇḗḗḓ ŧǿǿ şḗḗḗḗ. Ŭƞŧīŀ ŧħḗḗƞ ŧħḗḗẏ řḗḗȧȧḓ ŧħḗḗ ŀȧȧşŧ ƥŭŭƀŀīşħḗḗḓ ȧȧɠḗḗƞḓȧȧ."
     },
     {
       "type": 0,
@@ -21342,6 +21510,20 @@
       "value": "]"
     }
   ],
+  "agendaBuilder.publish.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥŭŭƀŀīşħ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "agendaBuilder.purpose.decision": [
     {
       "type": 0,
@@ -21405,7 +21587,7 @@
     },
     {
       "type": 0,
-      "value": "Ŧħḗḗ īŧḗḗḿ īş ŧȧȧķḗḗƞ ǿǿƒƒ ŧħḗḗ ḓřȧȧƒŧ. Īŧş ƥȧȧƥḗḗř ɠǿǿḗḗş ƀȧȧƈķ ŧǿǿ Řḗḗȧȧḓẏ ƒǿǿř ȧȧƞ ȧȧɠḗḗƞḓȧȧ, şŧīŀŀ ȧȧƈƈḗḗƥŧḗḗḓ."
+      "value": "Ŧħḗḗ īŧḗḗḿ īş ŧȧȧķḗḗƞ ǿǿƒƒ ŧħḗḗ ḓřȧȧƒŧ. Īŧş ƥȧȧƥḗḗř ɠǿǿḗḗş ƀȧȧƈķ ŧǿǿ ŧħḗḗ ƥȧȧƥḗḗřş ẇȧȧīŧīƞɠ ƒǿǿř ȧȧ ḿḗḗḗḗŧīƞɠ, şŧīŀŀ ȧȧƈƈḗḗƥŧḗḗḓ."
     },
     {
       "type": 0,
@@ -21440,6 +21622,104 @@
       "value": "]"
     }
   ],
+  "agendaBuilder.row.noPapers": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ ƥȧȧƥḗḗřş ẏḗḗŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.row.noPapersShort": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ƞǿǿ ƥȧȧƥḗḗřş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.row.noTime": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ ŧīḿḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.row.otherTime": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƞǿǿŧħḗḗř ŧīḿḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.row.otherTimeTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧīḿḗḗ īƞ ḿīƞŭŭŧḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.row.setTime": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗŧ ŧħḗḗ ŧīḿḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.row.setTimeSubmit": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "agendaBuilder.save": [
     {
       "type": 0,
@@ -21448,6 +21728,62 @@
     {
       "type": 0,
       "value": "Şȧȧṽḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.save.all": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧŀŀ ƈħȧȧƞɠḗḗş şȧȧṽḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.save.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŀȧȧşŧ ƈħȧȧƞɠḗḗ ƞǿǿŧ şȧȧṽḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.save.saving": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şȧȧṽīƞɠ…"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.save.short": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şȧȧṽḗḗḓ"
     },
     {
       "type": 0,
@@ -21510,147 +21846,21 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.section.add": [
+  "agendaBuilder.section.hideGuests": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ȧḓḓ şḗḗƈŧīǿǿƞ"
+      "value": "Şħǿǿẇ ŧǿǿ ḿḗḗḿƀḗḗřş ǿǿƞŀẏ, ƞǿǿŧ ɠŭŭḗḗşŧş"
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "agendaBuilder.section.consent": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƈǿǿƞşḗḗƞŧ īŧḗḗḿş"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.section.consentField": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƈǿǿƞşḗḗƞŧ şḗḗƈŧīǿǿƞ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.section.consentHint": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŧȧȧķḗḗƞ ŧǿǿɠḗḗŧħḗḗř ẇīŧħǿǿŭŭŧ ḓīşƈŭŭşşīǿǿƞ. Ȧƞẏ ḿḗḗḿƀḗḗř ƈȧȧƞ ȧȧşķ ƒǿǿř ȧȧƞ īŧḗḗḿ ŧǿǿ ƀḗḗ ḓīşƈŭŭşşḗḗḓ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.section.consentOff": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḿȧȧķḗḗ īŧ ȧȧƞ ǿǿřḓīƞȧȧřẏ şḗḗƈŧīǿǿƞ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.section.consentOn": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḿȧȧķḗḗ īŧ ȧȧ ƈǿǿƞşḗḗƞŧ şḗḗƈŧīǿǿƞ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.section.landsHere": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƞḗḗẇ īŧḗḗḿş ŀȧȧƞḓ ħḗḗřḗḗ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.section.landsHereAction": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƞḗḗẇ īŧḗḗḿş ŀȧȧƞḓ ħḗḗřḗḗ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.section.landsHereField": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƞḗḗẇ īŧḗḗḿş ŀȧȧƞḓ ħḗḗřḗḗ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.section.landsHereHint": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƥȧȧƥḗḗřş ȧȧḓḓḗḗḓ ƒřǿǿḿ Řḗḗȧȧḓẏ ƒǿǿř ȧȧƞ ȧȧɠḗḗƞḓȧȧ ɠǿǿ ŧǿǿ ŧħḗḗ ḗḗƞḓ ǿǿƒ ŧħīş şḗḗƈŧīǿǿƞ. Ǿƞḗḗ şḗḗƈŧīǿǿƞ ȧȧŧ ḿǿǿşŧ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.section.membersOnly": [
+  "agendaBuilder.section.membersOnlyBadge": [
     {
       "type": 0,
       "value": "["
@@ -21658,62 +21868,6 @@
     {
       "type": 0,
       "value": "Ḿḗḗḿƀḗḗřş ǿǿƞŀẏ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.section.membersOnlyField": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḿḗḗḿƀḗḗřş ǿǿƞŀẏ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.section.membersOnlyHint": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƒǿǿř ŧħḗḗ ƈħȧȧīř, ḿḗḗḿƀḗḗřş ȧȧƞḓ şḗḗƈřḗḗŧȧȧřīḗḗş ǿǿƞŀẏ. Ɠŭŭḗḗşŧş ḓǿǿ ƞǿǿŧ şḗḗḗḗ īŧ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.section.membersOnlyOff": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḿḗḗḿƀḗḗřş ǿǿƞŀẏ: ǿǿƒƒ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.section.membersOnlyOn": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḿḗḗḿƀḗḗřş ǿǿƞŀẏ: ǿǿƞ"
     },
     {
       "type": 0,
@@ -21748,6 +21902,48 @@
       "value": "]"
     }
   ],
+  "agendaBuilder.section.noItemsYet": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ īŧḗḗḿş ẏḗḗŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.section.papersHere": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ ẇȧȧīŧīƞɠ ƥȧȧƥḗḗřş ħḗḗřḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.section.papersLand": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇȧȧīŧīƞɠ ƥȧȧƥḗḗřş ȧȧřḗḗ ȧȧḓḓḗḗḓ ħḗḗřḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "agendaBuilder.section.remove": [
     {
       "type": 0,
@@ -21776,14 +21972,28 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.section.rename": [
+  "agendaBuilder.section.renameOnly": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Řḗḗƞȧȧḿḗḗ ȧȧƞḓ şḗḗŧŧīƞɠş"
+      "value": "Řḗḗƞȧȧḿḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.section.showGuests": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħǿǿẇ ŧǿǿ ɠŭŭḗḗşŧş ŧǿǿǿǿ"
     },
     {
       "type": 0,
@@ -21798,6 +22008,76 @@
     {
       "type": 0,
       "value": "Şḗḗƈŧīǿǿƞ ŧīŧŀḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.section.together": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƥƥřǿǿṽḗḗḓ ŧǿǿɠḗḗŧħḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.section.togetherOff": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓīşƈŭŭşş ŧħḗḗşḗḗ ǿǿƞḗḗ ƀẏ ǿǿƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.section.togetherOn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƥƥřǿǿṽḗḗ ŧħḗḗşḗḗ ŧǿǿɠḗḗŧħḗḗř, ẇīŧħǿǿŭŭŧ ḓīşƈŭŭşşīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.section.usualPurpose": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŭşŭŭȧȧŀ ƥŭŭřƥǿǿşḗḗ ǿǿƒ ƞḗḗẇ īŧḗḗḿş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.section.usualPurposeHint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧḗḗḿş ȧȧŀřḗḗȧȧḓẏ īƞ ŧħḗḗ şḗḗƈŧīǿǿƞ ķḗḗḗḗƥ ŧħḗḗīřş."
     },
     {
       "type": 0,
@@ -22070,70 +22350,392 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.state.changes": [
+  "agendaBuilder.step.afterChair": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ƈħȧȧƞɠḗḗş ƞǿǿŧ ƥŭŭƀŀīşħḗḗḓ"
+      "value": "Ȧƒŧḗḗř ŧħḗḗ ƈħȧȧīř ȧȧɠřḗḗḗḗş"
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "agendaBuilder.state.closed": [
+  "agendaBuilder.step.agree": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ƈŀǿǿşḗḗḓ ŧǿǿ ƈħȧȧƞɠḗḗş"
+      "value": "Ƈħȧȧīř ȧȧɠřḗḗḗḗş"
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "agendaBuilder.state.inProgress": [
+  "agendaBuilder.step.agreeLower": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ḿḗḗḗḗŧīƞɠ īƞ ƥřǿǿɠřḗḗşş"
+      "value": "ŧħḗḗ ƈħȧȧīř ȧȧɠřḗḗḗḗş"
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "agendaBuilder.state.notPublished": [
+  "agendaBuilder.step.alreadyAgreed": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ƞǿǿŧ ƥŭŭƀŀīşħḗḗḓ ẏḗḗŧ"
+      "value": "Ŧħḗḗ ƈħȧȧīř ȧȧŀřḗḗȧȧḓẏ ȧȧɠřḗḗḗḗḓ"
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "agendaBuilder.state.notStarted": [
+  "agendaBuilder.step.askAgain": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ƞǿǿŧ şŧȧȧřŧḗḗḓ"
+      "value": "Ȧşķ ŧħḗḗ ƈħȧȧīř ȧȧɠȧȧīƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.askChair": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧşķ ŧħḗḗ ƈħȧȧīř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.build": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɓŭŭīŀḓ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.buildLower": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ƀŭŭīŀḓ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.chairAsked": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƈħȧȧīř ħȧȧş ƀḗḗḗḗƞ ȧȧşķḗḗḓ ŧǿǿ ȧȧɠřḗḗḗḗ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.changesReader": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ īş ƈħȧȧƞɠīƞɠ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.changesReaderLine": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿḗḗḿƀḗḗřş řḗḗȧȧḓ ŧħḗḗ ŀȧȧşŧ ƥŭŭƀŀīşħḗḗḓ ȧȧɠḗḗƞḓȧȧ ŭŭƞŧīŀ ŧħḗḗƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.done": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿƞḗḗ:"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.noItems": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ īŧḗḗḿş ẏḗḗŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.notAskedYet": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ħȧȧṽḗḗ ƞǿǿŧ ƀḗḗḗḗƞ ȧȧşķḗḗḓ ẏḗḗŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.publish": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥŭŭƀŀīşħ ŧǿǿ ḿḗḗḿƀḗḗřş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.publishChanges": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥŭŭƀŀīşħ ŧħḗḗ ƈħȧȧƞɠḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.publishLower": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ƥŭŭƀŀīşħ ŧǿǿ ḿḗḗḿƀḗḗřş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.published": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥŭŭƀŀīşħḗḗḓ ŧǿǿ ḿḗḗḿƀḗḗřş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.publishedLower": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ƥŭŭƀŀīşħḗḗḓ ŧǿǿ ḿḗḗḿƀḗḗřş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.readAll": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗȧȧḓ ŧħḗḗ ƈǿǿḿḿḗḗƞŧş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.secretaryBuilds": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ īş ẇǿǿřķīƞɠ ǿǿƞ īŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.secretaryNext": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ ḓǿǿḗḗş ŧħīş ƞḗḗẋŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.showFirst": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħǿǿẇ ŧħḗḗ ƒīřşŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.showIt": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħǿǿẇ īŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.someChanges": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿḗḗḿƀḗḗřş ḓǿǿƞ’ŧ şḗḗḗḗ ẏǿǿŭŭř ŀȧȧŧḗḗşŧ ƈħȧȧƞɠḗḗş ẏḗḗŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.waitingForYou": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇȧȧīŧīƞɠ ƒǿǿř ẏǿǿŭŭ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.step.whenReady": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħḗḗƞ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ īş řḗḗȧȧḓẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.steps": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şŧḗḗƥş ŧǿǿ ƥŭŭƀŀīşħ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ"
     },
     {
       "type": 0,
@@ -22235,7 +22837,7 @@
     },
     {
       "type": 0,
-      "value": "Ȧḓḓ şŧȧȧƞḓīƞɠ īŧḗḗḿ"
+      "value": "Ȧḓḓ řḗḗɠŭŭŀȧȧř īŧḗḗḿ"
     },
     {
       "type": 0,
@@ -22249,7 +22851,7 @@
     },
     {
       "type": 0,
-      "value": "Ȧḓḓ şŧȧȧƞḓīƞɠ īŧḗḗḿ ŧǿǿ "
+      "value": "Ȧḓḓ řḗḗɠŭŭŀȧȧř īŧḗḗḿ ŧǿǿ "
     },
     {
       "type": 1,
@@ -22309,7 +22911,7 @@
     },
     {
       "type": 0,
-      "value": "Ƈǿǿƞşḗḗƞŧ şḗḗƈŧīǿǿƞ"
+      "value": "Ȧƥƥřǿǿṽḗḗḓ ŧǿǿɠḗḗŧħḗḗř, ẇīŧħǿǿŭŭŧ ḓīşƈŭŭşşīǿǿƞ"
     },
     {
       "type": 0,
@@ -22341,7 +22943,7 @@
     },
     {
       "type": 0,
-      "value": "Şŧȧȧƞḓīƞɠ īŧḗḗḿ"
+      "value": "Řḗḗɠŭŭŀȧȧř īŧḗḗḿ"
     },
     {
       "type": 0,
@@ -22355,7 +22957,7 @@
     },
     {
       "type": 0,
-      "value": "Şŧȧȧƞḓīƞɠ īŧḗḗḿş ǿǿƒ "
+      "value": "Řḗḗɠŭŭŀȧȧř īŧḗḗḿş ǿǿƒ "
     },
     {
       "type": 1,
@@ -22373,7 +22975,7 @@
     },
     {
       "type": 0,
-      "value": "Ƞḗḗẇ īŧḗḗḿş ŀȧȧƞḓ ħḗḗřḗḗ"
+      "value": "Ẇȧȧīŧīƞɠ ƥȧȧƥḗḗřş ȧȧřḗḗ ȧȧḓḓḗḗḓ ħḗḗřḗḗ"
     },
     {
       "type": 0,
@@ -22471,7 +23073,7 @@
     },
     {
       "type": 0,
-      "value": "Ƞḗḗẇ şŧȧȧƞḓīƞɠ īŧḗḗḿ"
+      "value": "Ƞḗḗẇ řḗḗɠŭŭŀȧȧř īŧḗḗḿ"
     },
     {
       "type": 0,
@@ -22527,7 +23129,7 @@
     },
     {
       "type": 0,
-      "value": "Řḗḗḿǿǿṽḗḗ şŧȧȧƞḓīƞɠ īŧḗḗḿ"
+      "value": "Řḗḗḿǿǿṽḗḗ řḗḗɠŭŭŀȧȧř īŧḗḗḿ"
     },
     {
       "type": 0,
@@ -22654,6 +23256,34 @@
       "value": "]"
     }
   ],
+  "agendaBuilder.template.usualPurpose": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŭşŭŭȧȧŀ ƥŭŭřƥǿǿşḗḗ ǿǿƒ ƞḗḗẇ īŧḗḗḿş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.template.usualPurposeHint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƞ īŧḗḗḿ ȧȧḓḓḗḗḓ ŧǿǿ ŧħḗḗ şḗḗƈŧīǿǿƞ şŧȧȧřŧş ẇīŧħ īŧ. Īŧ ƈȧȧƞ ƀḗḗ ƈħȧȧƞɠḗḗḓ ǿǿƞ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "agendaBuilder.tray.add": [
     {
       "type": 0,
@@ -22662,6 +23292,20 @@
     {
       "type": 0,
       "value": "Ȧḓḓ ŧǿǿ ȧȧɠḗḗƞḓȧȧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.tray.addShort": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ"
     },
     {
       "type": 0,
@@ -22682,7 +23326,7 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.tray.late": [
+  "agendaBuilder.tray.lateAllow": [
     {
       "type": 0,
       "value": "["
@@ -22696,6 +23340,34 @@
       "value": "]"
     }
   ],
+  "agendaBuilder.tray.lateBlock": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŀȧȧŧḗḗ: ƞǿǿŧ ȧȧƈƈḗḗƥŧḗḗḓ ȧȧƞẏ ḿǿǿřḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.tray.lateChair": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŀȧȧŧḗḗ: ŧħḗḗ ƈħȧȧīř ḿŭŭşŧ ȧȧɠřḗḗḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "agendaBuilder.tray.lead": [
     {
       "type": 0,
@@ -22703,25 +23375,95 @@
     },
     {
       "type": 0,
-      "value": "Ȧƈƈḗḗƥŧḗḗḓ ƥȧȧƥḗḗřş ẇȧȧīŧīƞɠ ƒǿǿř ȧȧƞ ȧȧɠḗḗƞḓȧȧ."
+      "value": "Ȧƈƈḗḗƥŧḗḗḓ ƥȧȧƥḗḗřş ẇȧȧīŧīƞɠ ƒǿǿř ȧȧ ḿḗḗḗḗŧīƞɠ."
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "agendaBuilder.v.addSubItemTitle": [
+  "agendaBuilder.undo": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ȧḓḓ ȧȧ şŭŭƀ-īŧḗḗḿ ŧǿǿ "
+      "value": "Ŭƞḓǿǿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.addAsNew": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ “"
+    },
+    {
+      "type": 8,
+      "value": "b",
+      "children": [
+        {
+          "type": 1,
+          "value": "title"
+        }
+      ]
+    },
+    {
+      "type": 0,
+      "value": "” ȧȧş ȧȧ ƞḗḗẇ īŧḗḗḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.addName": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ ŧħḗḗ ƞȧȧḿḗḗ “"
+    },
+    {
+      "type": 8,
+      "value": "b",
+      "children": [
+        {
+          "type": 1,
+          "value": "name"
+        }
+      ]
+    },
+    {
+      "type": 0,
+      "value": "”"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.addTo": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ īŧḗḗḿ ŧǿǿ "
     },
     {
       "type": 1,
-      "value": "title"
+      "value": "section"
     },
     {
       "type": 0,
@@ -22814,7 +23556,7 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.v.agreement": [
+  "agendaBuilder.v.agreedOn": [
     {
       "type": 0,
       "value": "["
@@ -22825,7 +23567,7 @@
     },
     {
       "type": 0,
-      "value": ", "
+      "value": " ȧȧɠřḗḗḗḗḓ ǿǿƞ "
     },
     {
       "type": 1,
@@ -22836,7 +23578,7 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.v.agreementOnBehalf": [
+  "agendaBuilder.v.agreedRecorded": [
     {
       "type": 0,
       "value": "["
@@ -22847,15 +23589,7 @@
     },
     {
       "type": 0,
-      "value": ", "
-    },
-    {
-      "type": 1,
-      "value": "when"
-    },
-    {
-      "type": 0,
-      "value": " (řḗḗƈǿǿřḓḗḗḓ ƀẏ "
+      "value": " ȧȧɠřḗḗḗḗḓ, řḗḗƈǿǿřḓḗḗḓ ƀẏ "
     },
     {
       "type": 1,
@@ -22863,7 +23597,33 @@
     },
     {
       "type": 0,
-      "value": ")"
+      "value": " ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.askedOn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "chair"
+    },
+    {
+      "type": 0,
+      "value": " ẇȧȧş ȧȧşķḗḗḓ ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "when"
     },
     {
       "type": 0,
@@ -23004,55 +23764,26 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.v.changesLine": [
+  "agendaBuilder.v.comment": [
     {
       "type": 0,
       "value": "["
     },
     {
-      "type": 0,
-      "value": "Ḿḗḗḿƀḗḗřş şŧīŀŀ řḗḗȧȧḓ řḗḗṽīşīǿǿƞ "
-    },
-    {
-      "type": 2,
-      "value": "revision",
-      "style": null
+      "type": 1,
+      "value": "chair"
     },
     {
       "type": 0,
-      "value": ". Ƥŭŭƀŀīşħ řḗḗṽīşīǿǿƞ "
+      "value": ": “"
     },
     {
-      "type": 2,
-      "value": "next",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": " ŧǿǿ şħǿǿẇ ŧħḗḗḿ ẇħȧȧŧ ƈħȧȧƞɠḗḗḓ."
+      "type": 1,
+      "value": "text"
     },
     {
       "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.v.changesReaderLine": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ḿḗḗḿƀḗḗřş şŧīŀŀ řḗḗȧȧḓ řḗḗṽīşīǿǿƞ "
-    },
-    {
-      "type": 2,
-      "value": "revision",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": " ŭŭƞŧīŀ ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ ƥŭŭƀŀīşħḗḗş ŧħḗḗ ƈħȧȧƞɠḗḗş."
+      "value": "”"
     },
     {
       "type": 0,
@@ -23437,60 +24168,6 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.v.dueAllow": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": ", ƥȧȧşşḗḗḓ: ŀȧȧŧḗḗ ƥȧȧƥḗḗřş ȧȧřḗḗ ḿȧȧřķḗḗḓ “Ŀȧȧŧḗḗ ƥȧȧƥḗḗř”"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.v.dueBlock": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": ", ƥȧȧşşḗḗḓ: ŀȧȧŧḗḗ ƥȧȧƥḗḗřş ȧȧřḗḗ ƞǿǿŧ ȧȧƈƈḗḗƥŧḗḗḓ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.v.dueChair": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": ", ƥȧȧşşḗḗḓ: ŀȧȧŧḗḗ ƥȧȧƥḗḗřş ɠǿǿ ŧǿǿ ŧħḗḗ ƈħȧȧīř ƒīřşŧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "agendaBuilder.v.dueOn": [
     {
       "type": 0,
@@ -23507,24 +24184,6 @@
     {
       "type": 0,
       "value": "."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.v.dueOnTime": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": ", ƥŭŭƀŀīşħḗḗḓ ǿǿƞ ŧīḿḗḗ"
     },
     {
       "type": 0,
@@ -23549,6 +24208,88 @@
       "value": "]"
     }
   ],
+  "agendaBuilder.v.endsAfter": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗƞḓş "
+    },
+    {
+      "type": 1,
+      "value": "ends"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": " ȧȧƒŧḗḗř ŧħḗḗ ƥŀȧȧƞƞḗḗḓ ḗḗƞḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.endsAt": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗƞḓş "
+    },
+    {
+      "type": 1,
+      "value": "ends"
+    },
+    {
+      "type": 0,
+      "value": ", ŧħḗḗ ƥŀȧȧƞƞḗḗḓ ḗḗƞḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.endsBefore": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗƞḓş "
+    },
+    {
+      "type": 1,
+      "value": "ends"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": " ƀḗḗƒǿǿřḗḗ ŧħḗḗ ƥŀȧȧƞƞḗḗḓ ḗḗƞḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "agendaBuilder.v.fromQueue": [
     {
       "type": 0,
@@ -23567,18 +24308,40 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.v.itemActions": [
+  "agendaBuilder.v.indent": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ȧƈŧīǿǿƞş ƒǿǿř "
+      "value": "Ḿȧȧķḗḗ īŧ ȧȧ şŭŭƀ-īŧḗḗḿ ǿǿƒ “"
     },
     {
       "type": 1,
       "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "”"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.itemNumber": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧḗḗḿ "
+    },
+    {
+      "type": 1,
+      "value": "number"
     },
     {
       "type": 0,
@@ -23597,6 +24360,94 @@
     {
       "type": 0,
       "value": " şȧȧṽḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.itemsAndTime": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " īŧḗḗḿ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " īŧḗḗḿş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.itemsOnly": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " īŧḗḗḿ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " īŧḗḗḿş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
@@ -23713,6 +24564,50 @@
     {
       "type": 0,
       "value": " īş ƞǿǿẇ ƒǿǿř ḿḗḗḿƀḗḗřş ǿǿƞŀẏ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.missingTime": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " īŧḗḗḿ ħȧȧş"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " īŧḗḗḿş ħȧȧṽḗḗ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ƞǿǿ ŧīḿḗḗ."
     },
     {
       "type": 0,
@@ -23877,34 +24772,18 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.v.overrun": [
+  "agendaBuilder.v.onlySee": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ŧǿǿŧȧȧŀ "
-    },
-    {
-      "type": 1,
-      "value": "total"
-    },
-    {
-      "type": 0,
-      "value": ": ḗḗƞḓş "
-    },
-    {
-      "type": 1,
-      "value": "ends"
-    },
-    {
-      "type": 0,
-      "value": ", "
+      "value": "Ǿƞŀẏ "
     },
     {
       "type": 6,
-      "value": "minutes",
+      "value": "count",
       "options": {
         "one": {
           "value": [
@@ -23913,7 +24792,7 @@
             },
             {
               "type": 0,
-              "value": " ḿīƞŭŭŧḗḗ"
+              "value": " ƥḗḗřşǿǿƞ"
             }
           ]
         },
@@ -23924,7 +24803,7 @@
             },
             {
               "type": 0,
-              "value": " ḿīƞŭŭŧḗḗş"
+              "value": " ƥḗḗǿǿƥŀḗḗ"
             }
           ]
         }
@@ -23934,7 +24813,99 @@
     },
     {
       "type": 0,
-      "value": " ȧȧƒŧḗḗř ŧħḗḗ ƥŀȧȧƞƞḗḗḓ ḗḗƞḓ."
+      "value": " ƈȧȧƞ şḗḗḗḗ ŧħīş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.onlySeeHidden": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƞŀẏ "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥḗḗřşǿǿƞ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥḗḗǿǿƥŀḗḗ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ƈȧȧƞ şḗḗḗḗ ŧħīş, ŧīŧŀḗḗ ħīḓḓḗḗƞ ƒřǿǿḿ ŧħḗḗ ǿǿŧħḗḗřş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.onlyThese": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ǿǿƞŀẏ "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥḗḗřşǿǿƞ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥḗḗǿǿƥŀḗḗ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
@@ -24029,6 +25000,46 @@
     {
       "type": 1,
       "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.paperCount": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥȧȧƥḗḗř"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥȧȧƥḗḗřş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
@@ -24163,87 +25174,6 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.v.papers": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ƥȧȧƥḗḗř"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ƥȧȧƥḗḗřş"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 6,
-      "value": "pages",
-      "options": {
-        "=0": {
-          "value": []
-        },
-        "one": {
-          "value": [
-            {
-              "type": 0,
-              "value": " ("
-            },
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ƥȧȧɠḗḗ)"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": " ("
-            },
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ƥȧȧɠḗḗş)"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "agendaBuilder.v.placeTitle": [
     {
       "type": 0,
@@ -24296,24 +25226,6 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.v.presenters": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƥřḗḗşḗḗƞŧḗḗř: "
-    },
-    {
-      "type": 1,
-      "value": "names"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "agendaBuilder.v.previewBanner": [
     {
       "type": 0,
@@ -24336,103 +25248,68 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.v.publishChanges": [
+  "agendaBuilder.v.publishedOn": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ẇħȧȧŧ ƈħȧȧƞɠḗḗḓ şīƞƈḗḗ řḗḗṽīşīǿǿƞ "
+      "value": "Ǿƞ "
     },
     {
       "type": 1,
-      "value": "revision"
+      "value": "when"
     },
     {
       "type": 0,
-      "value": " (ḿḗḗḿƀḗḗřş şḗḗḗḗ ǿǿƞŀẏ ẇħȧȧŧ ŧħḗḗẏ ȧȧřḗḗ ȧȧŀŀǿǿẇḗḗḓ ŧǿǿ şḗḗḗḗ)"
+      "value": ". Ḿḗḗḿƀḗḗřş şḗḗḗḗ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ȧȧş īŧ īş ħḗḗřḗḗ."
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "agendaBuilder.v.publishRevision": [
+  "agendaBuilder.v.purposeIs": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ƥŭŭƀŀīşħ řḗḗṽīşīǿǿƞ "
+      "value": "Ŭşŭŭȧȧŀ ƥŭŭřƥǿǿşḗḗ ǿǿƒ ƞḗḗẇ īŧḗḗḿş: "
     },
     {
-      "type": 1,
-      "value": "revision"
+      "type": 8,
+      "value": "b",
+      "children": [
+        {
+          "type": 1,
+          "value": "purpose"
+        }
+      ]
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "agendaBuilder.v.publishTitle": [
+  "agendaBuilder.v.purposeOf": [
     {
       "type": 0,
       "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƥŭŭƀŀīşħ řḗḗṽīşīǿǿƞ "
     },
     {
       "type": 1,
-      "value": "revision"
+      "value": "purpose"
     },
     {
       "type": 0,
-      "value": " ǿǿƒ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.v.published": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Řḗḗṽīşīǿǿƞ "
+      "value": ": ƥŭŭřƥǿǿşḗḗ ǿǿƒ "
     },
     {
       "type": 1,
-      "value": "revision"
-    },
-    {
-      "type": 0,
-      "value": " ǿǿƒ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ īş ƥŭŭƀŀīşħḗḗḓ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.v.publishedState": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƥŭŭƀŀīşħḗḗḓ · řḗḗṽīşīǿǿƞ "
-    },
-    {
-      "type": 2,
-      "value": "revision",
-      "style": null
+      "value": "title"
     },
     {
       "type": 0,
@@ -24595,129 +25472,6 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.v.restricted": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ǿƞŀẏ "
-    },
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ƥḗḗřşǿǿƞ"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ƥḗḗǿǿƥŀḗḗ"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": " ƈȧȧƞ şḗḗḗḗ ŧħīş"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.v.restrictedHidden": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ǿƞŀẏ "
-    },
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ƥḗḗřşǿǿƞ"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " ƥḗḗǿǿƥŀḗḗ"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": " ƈȧȧƞ şḗḗḗḗ ŧħīş · ŧīŧŀḗḗ ħīḓḓḗḗƞ ƒřǿǿḿ ǿǿŧħḗḗřş"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "agendaBuilder.v.revision": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "řḗḗṽīşīǿǿƞ "
-    },
-    {
-      "type": 2,
-      "value": "revision",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": ", ƥŭŭƀŀīşħḗḗḓ "
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "agendaBuilder.v.sectionActions": [
     {
       "type": 0,
@@ -24758,6 +25512,54 @@
       "value": "]"
     }
   ],
+  "agendaBuilder.v.sectionPurpose": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẇ īŧḗḗḿş īƞ "
+    },
+    {
+      "type": 1,
+      "value": "section"
+    },
+    {
+      "type": 0,
+      "value": " ȧȧřḗḗ ƞǿǿẇ “"
+    },
+    {
+      "type": 1,
+      "value": "purpose"
+    },
+    {
+      "type": 0,
+      "value": "”."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.setTimeOf": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗŧ ŧħḗḗ ŧīḿḗḗ ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "agendaBuilder.v.sheetTitle": [
     {
       "type": 0,
@@ -24774,6 +25576,60 @@
     {
       "type": 0,
       "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.stepOf": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şŧḗḗƥ "
+    },
+    {
+      "type": 2,
+      "value": "step",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƒ "
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.subItemAdd": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ ȧȧ şŭŭƀ-īŧḗḗḿ ŧǿǿ "
     },
     {
       "type": 1,
@@ -24802,6 +25658,46 @@
       "value": "]"
     }
   ],
+  "agendaBuilder.v.timeOf": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ": ŧīḿḗḗ ƒǿǿř "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.titleIn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧīŧŀḗḗ ǿǿƒ ŧħḗḗ ƞḗḗẇ īŧḗḗḿ īƞ "
+    },
+    {
+      "type": 1,
+      "value": "section"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "agendaBuilder.v.titleRestricted": [
     {
       "type": 0,
@@ -24820,48 +25716,37 @@
       "value": "]"
     }
   ],
-  "agendaBuilder.v.total": [
+  "agendaBuilder.v.tooLong": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ŧǿǿŧȧȧŀ "
+      "value": "Ȧŧ ḿǿǿşŧ "
     },
     {
-      "type": 1,
-      "value": "total"
-    },
-    {
-      "type": 0,
-      "value": " · ḗḗƞḓş "
-    },
-    {
-      "type": 1,
-      "value": "ends"
+      "type": 2,
+      "value": "max",
+      "style": null
     },
     {
       "type": 0,
-      "value": " · ƥŀȧȧƞƞḗḗḓ ḗḗƞḓ "
-    },
-    {
-      "type": 1,
-      "value": "planned"
+      "value": " ƈħȧȧřȧȧƈŧḗḗřş."
     },
     {
       "type": 0,
       "value": "]"
     }
   ],
-  "agendaBuilder.v.trayAccepted": [
+  "agendaBuilder.v.trayDue": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "ȧȧƈƈḗḗƥŧḗḗḓ "
+      "value": "Ƥȧȧƥḗḗřş ẇḗḗřḗḗ ḓŭŭḗḗ ǿǿƞ "
     },
     {
       "type": 1,
@@ -24869,17 +25754,21 @@
     },
     {
       "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
       "value": "]"
     }
   ],
-  "agendaBuilder.v.trayLead": [
+  "agendaBuilder.v.trayLeadAdd": [
     {
       "type": 0,
       "value": "["
     },
     {
       "type": 0,
-      "value": "Ȧƈƈḗḗƥŧḗḗḓ ƥȧȧƥḗḗřş. Ȧḓḓ ƥŭŭŧş ǿǿƞḗḗ ȧȧŧ ŧħḗḗ ḗḗƞḓ ǿǿƒ "
+      "value": "Ȧḓḓ ƥŭŭŧş ȧȧ ƥȧȧƥḗḗř ȧȧŧ ŧħḗḗ ḗḗƞḓ ǿǿƒ “"
     },
     {
       "type": 1,
@@ -24887,7 +25776,29 @@
     },
     {
       "type": 0,
-      "value": "."
+      "value": "”."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.trayLeadDrag": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ ƥŭŭŧş ȧȧ ƥȧȧƥḗḗř ȧȧŧ ŧħḗḗ ḗḗƞḓ ǿǿƒ “"
+    },
+    {
+      "type": 1,
+      "value": "section"
+    },
+    {
+      "type": 0,
+      "value": "”. Ẏǿǿŭŭ ƈȧȧƞ ȧȧŀşǿǿ ḓřȧȧɠ īŧ."
     },
     {
       "type": 0,
@@ -24901,7 +25812,7 @@
     },
     {
       "type": 0,
-      "value": "Řḗḗȧȧḓẏ ƒǿǿř ȧȧƞ ȧȧɠḗḗƞḓȧȧ ("
+      "value": "Ƥȧȧƥḗḗřş ẇȧȧīŧīƞɠ ƒǿǿř ȧȧ ḿḗḗḗḗŧīƞɠ ("
     },
     {
       "type": 1,
@@ -24928,6 +25839,224 @@
     {
       "type": 1,
       "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.undoAdded": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” ȧȧḓḓḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.undoChanged": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” ƈħȧȧƞɠḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.undoMoved": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” ḿǿǿṽḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.undoPurpose": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ŧħḗḗ ƥŭŭřƥǿǿşḗḗ ǿǿƒ “"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” ƈħȧȧƞɠḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.undoTime": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ŧħḗḗ ŧīḿḗḗ ǿǿƒ “"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” ƈħȧȧƞɠḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.undone": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŭƞḓǿǿƞḗḗ: "
+    },
+    {
+      "type": 1,
+      "value": "what"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.unseen": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿḗḗḿƀḗḗřş ḓǿǿƞ’ŧ şḗḗḗḗ "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƈħȧȧƞɠḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƈħȧȧƞɠḗḗş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ẏḗḗŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.waitingPaper": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥȧȧƥḗḗř ẇȧȧīŧīƞɠ ƒǿǿř ȧȧ ḿḗḗḗḗŧīƞɠ · "
+    },
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.v.whoCanSeeIs": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħǿǿ ƈȧȧƞ şḗḗḗḗ ŧħīş: "
+    },
+    {
+      "type": 8,
+      "value": "b",
+      "children": [
+        {
+          "type": 1,
+          "value": "who"
+        }
+      ]
     },
     {
       "type": 0,
@@ -56837,7 +57966,7 @@
           "value": [
             {
               "type": 0,
-              "value": "Ƈǿǿƞşḗḗƞŧ şḗḗƈŧīǿǿƞ"
+              "value": "Şḗḗƈŧīǿǿƞ ȧȧƥƥřǿǿṽḗḗḓ ŧǿǿɠḗḗŧħḗḗř"
             }
           ]
         },
@@ -56876,7 +58005,7 @@
           "value": [
             {
               "type": 0,
-              "value": ", ƞḗḗẇ īŧḗḗḿş ŀȧȧƞḓ ħḗḗřḗḗ"
+              "value": ", ẇȧȧīŧīƞɠ ƥȧȧƥḗḗřş ȧȧřḗḗ ȧȧḓḓḗḗḓ ħḗḗřḗḗ"
             }
           ]
         },
@@ -84590,6 +85719,20 @@
       "value": "]"
     }
   ],
+  "mail.template.meetingAgreementAsked": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧɠḗḗƞḓȧȧ ƒǿǿř ŧħḗḗ ƈħȧȧīř ŧǿǿ ȧȧɠřḗḗḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "mail.template.meetingAlternateAsked": [
     {
       "type": 0,
@@ -97545,7 +98688,7 @@
     },
     {
       "type": 0,
-      "value": "Ḿḗḗḿƀḗḗřş ẇīŀŀ ƀḗḗ ŧǿǿŀḓ. Īŧḗḗḿş ƒřǿǿḿ ŧħḗḗ ɋŭŭḗḗŭŭḗḗ ɠǿǿ ƀȧȧƈķ ŧǿǿ Řḗḗȧȧḓẏ ƒǿǿř ȧȧƞ ȧȧɠḗḗƞḓȧȧ."
+      "value": "Ḿḗḗḿƀḗḗřş ẇīŀŀ ƀḗḗ ŧǿǿŀḓ. Īŧḗḗḿş ƒřǿǿḿ ŧħḗḗ ɋŭŭḗḗŭŭḗḗ ɠǿǿ ƀȧȧƈķ ŧǿǿ ŧħḗḗ ƥȧȧƥḗḗřş ẇȧȧīŧīƞɠ ƒǿǿř ȧȧ ḿḗḗḗḗŧīƞɠ."
     },
     {
       "type": 0,
@@ -99606,7 +100749,7 @@
     },
     {
       "type": 0,
-      "value": "Ŧħḗḗ ƥȧȧƥḗḗř īş ȧȧƈƈḗḗƥŧḗḗḓ ȧȧƞḓ ƥŭŭŧ ȧȧŧ ŧħḗḗ ḗḗƞḓ ǿǿƒ ŧħḗḗ şḗḗƈŧīǿǿƞ ẇħḗḗřḗḗ ƞḗḗẇ īŧḗḗḿş ŀȧȧƞḓ."
+      "value": "Ŧħḗḗ ƥȧȧƥḗḗř īş ȧȧƈƈḗḗƥŧḗḗḓ ȧȧƞḓ ƥŭŭŧ ȧȧŧ ŧħḗḗ ḗḗƞḓ ǿǿƒ ŧħḗḗ şḗḗƈŧīǿǿƞ ŧħȧȧŧ ŧȧȧķḗḗş ẇȧȧīŧīƞɠ ƥȧȧƥḗḗřş."
     },
     {
       "type": 0,
@@ -99712,7 +100855,7 @@
     },
     {
       "type": 0,
-      "value": "Ƞǿǿŧ ƞǿǿẇ: ķḗḗḗḗƥ īŧ īƞ Řḗḗȧȧḓẏ ƒǿǿř ȧȧƞ ȧȧɠḗḗƞḓȧȧ"
+      "value": "Ƞǿǿŧ ƞǿǿẇ: ķḗḗḗḗƥ īŧ ẇīŧħ ŧħḗḗ ƥȧȧƥḗḗřş ẇȧȧīŧīƞɠ ƒǿǿř ȧȧ ḿḗḗḗḗŧīƞɠ"
     },
     {
       "type": 0,
@@ -99726,7 +100869,7 @@
     },
     {
       "type": 0,
-      "value": "Ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ǿǿƒ ŧħīş ḿḗḗḗḗŧīƞɠ ħȧȧş ƞǿǿŧ ƀḗḗḗḗƞ şŧȧȧřŧḗḗḓ ẏḗḗŧ. Ŧħḗḗ ƥȧȧƥḗḗř īş ȧȧƈƈḗḗƥŧḗḗḓ ȧȧƞḓ ẇȧȧīŧş īƞ Řḗḗȧȧḓẏ ƒǿǿř ȧȧƞ ȧȧɠḗḗƞḓȧȧ."
+      "value": "Ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ǿǿƒ ŧħīş ḿḗḗḗḗŧīƞɠ ħȧȧş ƞǿǿŧ ƀḗḗḗḗƞ şŧȧȧřŧḗḗḓ ẏḗḗŧ. Ŧħḗḗ ƥȧȧƥḗḗř īş ȧȧƈƈḗḗƥŧḗḗḓ ȧȧƞḓ şŧȧȧẏş ẇīŧħ ŧħḗḗ ƥȧȧƥḗḗřş ẇȧȧīŧīƞɠ ƒǿǿř ȧȧ ḿḗḗḗḗŧīƞɠ."
     },
     {
       "type": 0,
@@ -100405,6 +101548,24 @@
     {
       "type": 0,
       "value": "Şƈħḗḗḓŭŭŀḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetings.status.votingOpen": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ṽǿǿŧīƞɠ ǿǿƥḗḗƞ, ƈŀǿǿşḗḗş "
+    },
+    {
+      "type": 1,
+      "value": "date"
     },
     {
       "type": 0,
@@ -128606,6 +129767,48 @@
       "value": "]"
     }
   ],
+  "minutesToRead.col.asked": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ īş ȧȧşķḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "minutesToRead.col.date": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓȧȧŧḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "minutesToRead.col.meeting": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿḗḗḗḗŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "minutesToRead.comment": [
     {
       "type": 0,
@@ -128628,28 +129831,6 @@
     {
       "type": 0,
       "value": "Ḿīƞŭŭŧḗḗş řḗḗȧȧḓẏ ƒǿǿř ẏǿǿŭŭř ȧȧƥƥřǿǿṽȧȧŀ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "minutesToRead.dot": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 1,
-      "value": "first"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "second"
     },
     {
       "type": 0,
@@ -130810,6 +131991,36 @@
     {
       "type": 0,
       "value": " ẇȧȧş ƥŭŭƀŀīşħḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "notificationKinds.meetingAgreementAsked": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " īş ẇȧȧīŧīƞɠ ƒǿǿř ẏǿǿŭŭ ŧǿǿ ȧȧɠřḗḗḗḗ īŧ"
     },
     {
       "type": 0,
@@ -136919,7 +138130,7 @@
     },
     {
       "type": 0,
-      "value": "Īŧ ẇȧȧīŧş īƞ Řḗḗȧȧḓẏ ƒǿǿř ȧȧƞ ȧȧɠḗḗƞḓȧȧ."
+      "value": "Īŧ īş ẇīŧħ ŧħḗḗ ƥȧȧƥḗḗřş ẇȧȧīŧīƞɠ ƒǿǿř ȧȧ ḿḗḗḗḗŧīƞɠ."
     },
     {
       "type": 0,
@@ -159661,6 +160872,34 @@
       "value": "]"
     }
   ],
+  "uploads.dropLine": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓřǿǿƥ ƒīŀḗḗş ħḗḗřḗḗ, ǿǿř "
+    },
+    {
+      "type": 8,
+      "value": "link",
+      "children": [
+        {
+          "type": 0,
+          "value": "ƈħǿǿǿǿşḗḗ ƒīŀḗḗş"
+        }
+      ]
+    },
+    {
+      "type": 0,
+      "value": ". Şḗḗṽḗḗřȧȧŀ ȧȧŧ ǿǿƞƈḗḗ īş ƒīƞḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "uploads.empty": [
     {
       "type": 0,
@@ -160810,6 +162049,86 @@
       "value": "]"
     }
   ],
+  "votesWaiting.closesIn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀǿǿşḗḗş "
+    },
+    {
+      "type": 1,
+      "value": "relative"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "votesWaiting.closesOn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ḿǿǿŧīǿǿƞ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ḿǿǿŧīǿǿƞş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · ƈŀǿǿşḗḗş "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "votesWaiting.closing": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀǿǿşīƞɠ ƞǿǿẇ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "votesWaiting.closingNow": [
     {
       "type": 0,
@@ -160818,6 +162137,62 @@
     {
       "type": 0,
       "value": "ƈŀǿǿşīƞɠ ƞǿǿẇ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "votesWaiting.col.closes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀǿǿşḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "votesWaiting.col.motions": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿǿǿŧīǿǿƞş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "votesWaiting.col.type": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧẏƥḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "votesWaiting.col.vote": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ṽǿǿŧḗḗ"
     },
     {
       "type": 0,
@@ -160858,6 +162233,28 @@
       },
       "offset": 0,
       "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "votesWaiting.dot": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "first"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "second"
     },
     {
       "type": 0,
@@ -160962,6 +162359,46 @@
     {
       "type": 1,
       "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "votesWaiting.motions": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ḿǿǿŧīǿǿƞ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ḿǿǿŧīǿǿƞş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
@@ -163092,7 +164529,7 @@
     },
     {
       "type": 0,
-      "value": "Īŧş ḿǿǿŧīǿǿƞş ȧȧřḗḗ ƈȧȧƞƈḗḗŀŀḗḗḓ ȧȧƞḓ īŧş ƥȧȧƥḗḗřş ɠǿǿ ƀȧȧƈķ ŧǿǿ Řḗḗȧȧḓẏ ƒǿǿř ȧȧƞ ȧȧɠḗḗƞḓȧȧ. Ƞǿǿƀǿǿḓẏ īş ŧǿǿŀḓ."
+      "value": "Īŧş ḿǿǿŧīǿǿƞş ȧȧřḗḗ ƈȧȧƞƈḗḗŀŀḗḗḓ ȧȧƞḓ īŧş ƥȧȧƥḗḗřş ɠǿǿ ƀȧȧƈķ ŧǿǿ ŧħḗḗ ƥȧȧƥḗḗřş ẇȧȧīŧīƞɠ ƒǿǿř ȧȧ ḿḗḗḗḗŧīƞɠ. Ƞǿǿƀǿǿḓẏ īş ŧǿǿŀḓ."
     },
     {
       "type": 0,
@@ -163884,7 +165321,7 @@
     },
     {
       "type": 0,
-      "value": "Īŧş ṽǿǿŧḗḗş ȧȧřḗḗ ƈȧȧƞƈḗḗŀŀḗḗḓ ȧȧƞḓ īŧş ƥȧȧƥḗḗřş ɠǿǿ ƀȧȧƈķ ŧǿǿ Řḗḗȧȧḓẏ ƒǿǿř ȧȧƞ ȧȧɠḗḗƞḓȧȧ. Ŧħḗḗ ḿḗḗḿƀḗḗřş īŧ ẇḗḗƞŧ ŧǿǿ ȧȧřḗḗ ŧǿǿŀḓ."
+      "value": "Īŧş ṽǿǿŧḗḗş ȧȧřḗḗ ƈȧȧƞƈḗḗŀŀḗḗḓ ȧȧƞḓ īŧş ƥȧȧƥḗḗřş ɠǿǿ ƀȧȧƈķ ŧǿǿ ŧħḗḗ ƥȧȧƥḗḗřş ẇȧȧīŧīƞɠ ƒǿǿř ȧȧ ḿḗḗḗḗŧīƞɠ. Ŧħḗḗ ḿḗḗḿƀḗḗřş īŧ ẇḗḗƞŧ ŧǿǿ ȧȧřḗḗ ŧǿǿŀḓ."
     },
     {
       "type": 0,

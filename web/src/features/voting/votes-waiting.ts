@@ -117,6 +117,13 @@ export function useVotesWaiting() {
   return { query: mine, rows }
 }
 
+/** What kind of vote [row] is: "Vote in the meeting", "Circular resolution", "Approval" or "Written consent". */
+export function formWords(intl: IntlShape, row: Pick<VoteRow, 'urgent' | 'form'>): string {
+  return intl.formatMessage(
+    row.urgent ? wm.inMeeting : wm[`form${row.form === 'MOTION' ? 'CIRCULAR_RESOLUTION' : row.form}`],
+  )
+}
+
 /**
  * "in 2 days", "in 5 hours": how long until [at]; "closing now" once it has passed (the sweep closes the vote within a
  * minute), never "in 1 hour" for a deadline gone.
@@ -127,4 +134,11 @@ export function untilWords(intl: IntlShape, at: string): string {
   return hours < 24
     ? intl.formatRelativeTime(Math.max(1, Math.round(hours)), 'hour', { numeric: 'always' })
     : intl.formatRelativeTime(Math.round(hours / 24), 'day', { numeric: 'always' })
+}
+
+/** "Closes in 2 days" for a chip, or "Closing" once the time has come. */
+export function closesInWords(intl: IntlShape, at: string): string {
+  return Date.parse(at) <= Date.now()
+    ? intl.formatMessage(wm.closing)
+    : intl.formatMessage(wmv.closesIn, { relative: untilWords(intl, at) })
 }

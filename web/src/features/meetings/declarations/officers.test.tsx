@@ -261,6 +261,7 @@ const draft: AgendaDraftResponse = {
       kind: 'STANDARD',
       membersOnly: false,
       receivesSubmissions: true,
+      purpose: 'DECISION',
       minutes: 60,
       items: [
         draftItem('i0', '1', 'Break', { kind: 'BREAK' }),

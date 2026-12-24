@@ -123,7 +123,7 @@ export const mm = defineMessages({
   rescheduleSubmit: { id: 'meetings.reschedule.submit', defaultMessage: 'Reschedule' },
   cancelExplain: {
     id: 'meetings.cancel.explain',
-    defaultMessage: 'Members will be told. Items from the queue go back to Ready for an agenda.',
+    defaultMessage: 'Members will be told. Items from the queue go back to the papers waiting for a meeting.',
   },
   cancelSubmit: { id: 'meetings.cancel.submit', defaultMessage: 'Cancel the meeting' },
   discardExplain: {
@@ -238,6 +238,7 @@ export const mym = defineMessages({
 /** Messages with values. */
 export const mmv = defineMessages<{
   caption: { name: string }
+  votingOpen: { date: string }
   newTitle: { name: string }
   actionsFor: { name: string }
   openNamed: { name: string; date: string }
@@ -279,6 +280,7 @@ export const mmv = defineMessages<{
     id: 'meetings.card.changes',
     defaultMessage: '{count, plural, one {# change} other {# changes}} since you last looked',
   },
+  votingOpen: { id: 'meetings.status.votingOpen', defaultMessage: 'Voting open, closes {date}' },
   caption: { id: 'meetings.caption', defaultMessage: 'Meetings of {name}' },
   newTitle: { id: 'meetings.new.title', defaultMessage: 'New meeting of {name}' },
   actionsFor: { id: 'meetings.actionsFor', defaultMessage: 'Actions for {name}' },

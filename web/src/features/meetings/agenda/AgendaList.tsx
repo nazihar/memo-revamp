@@ -1,116 +1,100 @@
-import { Coffee, Lock, Plus, TriangleAlert } from 'lucide-react'
+import { ChevronRight, Coffee, Lock, Plus, TriangleAlert } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
-import { useSelector } from '@tanstack/react-form'
 import { Link } from '@tanstack/react-router'
-import {
-  addAgendaItem,
-  addAgendaSection,
-  removeAgendaItem,
-  removeAgendaSection,
-  updateAgendaSection,
-} from '@/api/generated/sdk.gen'
-import type { AgendaItemRequest, AgendaMoveRequest } from '@/api/generated/types.gen'
+import type { AgendaMoveRequest } from '@/api/generated/types.gen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { AlertDialog } from '@/components/ui/dialog'
-import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
-import { all, atMost, formMessages, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { om } from '@/features/meetings/declarations/officer-messages'
 import { quorumWords } from '@/features/meetings/declarations/officers'
-import { CheckField } from './CheckField'
-import { FormDialog } from '@/components/ui/form-dialog'
-import { newIdempotencyKey } from '@/lib/idempotency'
-import { cn } from '@/lib/utils'
-import { DragRow, EmptySectionDrop, SortableList } from './AgendaDnd'
-import {
-  locate,
-  moveBody,
-  PURPOSES,
-  sectionChange,
-  sectionMove,
-  startAndLength,
-  type Item,
-  type MoveCommand,
-  type Purpose,
-  type Section,
-} from './draft'
-import { ap, apv, purposeLabels, STANDING_KINDS, standingLabels } from './messages'
-import { useWhere } from './hooks'
-import { MAX_MINUTES, wholeBetween } from './problems'
-import { focusWhenGone, neighbours } from './focus'
-import { focusRow, menuId, useAgenda } from './useAgenda'
 import { usePhone } from '@/lib/use-media-query'
+import { cn } from '@/lib/utils'
+import { AddBreakDialog } from './AddBreakDialog'
+import { AddItemBox, type AddingState } from './AddItemBox'
+import { DragRow, EmptySectionDrop, SortableList } from './AgendaDnd'
+import { bm, bmv } from './builder-messages'
+import { duration, lacksTime, longDuration, startAndLength, timeIn, type Item, type Section } from './draft'
+import { ap, apv, purposeLabels } from './messages'
+import { PurposeMenu, TimeMenu } from './RowControls'
+import { AddSectionDialog, SectionMenu } from './SectionMenu'
+import { menuId, useAgenda } from './useAgenda'
+import { useBuilder } from './useBuilder'
 
 /**
- * The agenda as its secretaries build it (flow O2; redesign E09 T8, the Agenda board): one card with the sections as
- * headed blocks and their start and length, items numbered as they would be published, each row's ⋯ menu and, on wider
- * screens, its drag handle (phones move by the menu only), then "Add item" and "Add section". Officers who only read
- * (the chair) see the same rows without menus.
+ * The agenda as its secretaries build it (feature updates, item 30, the agenda boards): one card with the sections as
+ * headed blocks, each with its own Add item at its end, and the items numbered as they would be published. An item's
+ * title opens it beside the agenda; its purpose and time change on the row; it is moved by its handle, or by the buttons
+ * of the open item. At the foot, a section or a break, and when the meeting would end. Officers who only read (the
+ * chair) see the same rows with their facts in words.
  */
 export function AgendaList({ onMove }: { onMove: (body: AgendaMoveRequest) => void }) {
   const intl = useIntl()
-  const { draft, editable, canAdd } = useAgenda()
-  const [adding, setAdding] = useState<{ sectionId?: string; parentId?: string }>()
-  const [addingSection, setAddingSection] = useState(false)
+  const { draft, editable } = useAgenda()
+  const [dialog, setDialog] = useState<'section' | 'break'>()
+  const close = () => {
+    setDialog(undefined)
+  }
+  const hasItems = draft.sections.some((s) => s.items.length > 0)
   return (
     <div className="flex flex-col">
       {draft.sections.length === 0 ? (
-        <p className="px-3 pt-3 text-muted-foreground">{intl.formatMessage(ap.noSections)}</p>
+        <p className="px-4 py-3 text-muted-foreground">{intl.formatMessage(ap.noSections)}</p>
       ) : null}
       {draft.sections.map((section, index) => (
-        <SectionBlock
-          key={section.id}
-          section={section}
-          index={index}
-          onMove={onMove}
-          onAddSubItem={(parentId) => {
-            setAdding({ sectionId: section.id, parentId })
-          }}
-        />
+        <SectionBlock key={section.id} section={section} index={index} onMove={onMove} />
       ))}
-      {canAdd ? (
-        <div className="flex flex-wrap gap-2 px-3 pt-3">
-          <Button
-            variant="outline"
-            disabled={draft.sections.length === 0}
-            onClick={() => {
-              setAdding({})
-            }}
-          >
-            <Plus aria-hidden="true" />
-            {intl.formatMessage(ap.addItem)}
-          </Button>
-          {editable ? (
+      <div className="flex flex-wrap items-center gap-2 border-t px-3 py-3 sm:px-4">
+        {editable ? (
+          <>
             <Button
               variant="outline"
               onClick={() => {
-                setAddingSection(true)
+                setDialog('section')
               }}
             >
               <Plus aria-hidden="true" />
-              {intl.formatMessage(ap.addSection)}
+              {intl.formatMessage(bm.addSection)}
             </Button>
-          ) : null}
-        </div>
-      ) : null}
-      {adding ? (
-        <AddItemDialog
-          sectionId={adding.sectionId}
-          parentId={adding.parentId}
-          onClose={() => {
-            setAdding(undefined)
-          }}
-        />
-      ) : null}
-      {addingSection ? (
-        <SectionDialog
-          onClose={() => {
-            setAddingSection(false)
-          }}
-        />
-      ) : null}
+            {hasItems ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setDialog('break')
+                }}
+              >
+                <Plus aria-hidden="true" />
+                {intl.formatMessage(bm.addBreak)}
+              </Button>
+            ) : null}
+          </>
+        ) : null}
+        {hasItems ? <EndLine /> : null}
+      </div>
+      {dialog === 'section' ? <AddSectionDialog onClose={close} /> : null}
+      {dialog === 'break' ? <AddBreakDialog onClose={close} /> : null}
     </div>
+  )
+}
+
+/** "Ends 1:00 PM, 1 hour before the planned end"; amber when it runs past it. */
+function EndLine() {
+  const intl = useIntl()
+  const { draft } = useAgenda()
+  const ends = timeIn(intl.locale, draft.plannedEndsAt, draft.timeZone)
+  const over = Math.round((Date.parse(draft.plannedEndsAt) - Date.parse(draft.endsAt)) / 60_000)
+  const time = longDuration(intl.locale, Math.abs(over))
+  if (over > 0) {
+    return (
+      <p className="ms-auto flex items-center gap-2 text-sm font-medium text-status-warn-fg">
+        <TriangleAlert aria-hidden="true" className="size-4 shrink-0" />
+        {intl.formatMessage(bmv.endsAfter, { ends, time })}
+      </p>
+    )
+  }
+  return (
+    <p className="ms-auto text-sm">
+      {over === 0 ? intl.formatMessage(bmv.endsAt, { ends }) : intl.formatMessage(bmv.endsBefore, { ends, time })}
+    </p>
   )
 }
 
@@ -118,120 +102,133 @@ function SectionBlock({
   section,
   index,
   onMove,
-  onAddSubItem,
 }: {
   section: Section
   index: number
   onMove: (body: AgendaMoveRequest) => void
-  onAddSubItem: (parentId: string) => void
 }) {
   const intl = useIntl()
-  const { draft, editable } = useAgenda()
+  const { draft, editable, canAdd } = useAgenda()
+  const [adding, setAdding] = useState<AddingState>({ open: false, text: '' })
   const headingId = `agenda-section-${section.id}`
   const first = section.items.find((i) => i.localStartsAt)?.localStartsAt
-  const when = startAndLength(intl.locale, first, section.minutes)
+  const when = section.items.length
+    ? startAndLength(intl.locale, first, section.minutes)
+    : intl.formatMessage(bm.noItemsYet)
   return (
-    <section aria-labelledby={headingId} className="flex flex-col">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b px-3 pt-3 pb-2">
+    <section aria-labelledby={headingId} className="group/section flex flex-col not-first:border-t">
+      <div className="flex min-h-12 flex-wrap items-center gap-x-2 gap-y-1 border-b bg-sidebar px-3 py-2 group-first/section:rounded-t-lg sm:px-4">
         <h2 id={headingId} dir="auto" className="text-base font-semibold">
           {section.title}
         </h2>
-        {section.kind === 'CONSENT' ? <Badge tone="muted">{intl.formatMessage(ap.consent)}</Badge> : null}
-        {section.membersOnly ? <Badge tone="muted">{intl.formatMessage(ap.membersOnly)}</Badge> : null}
-        {section.receivesSubmissions ? (
-          <span className="text-sm text-muted-foreground">{intl.formatMessage(ap.landsHere)}</span>
-        ) : null}
-        <span className="ms-auto flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
+        {section.kind === 'CONSENT' ? <Badge tone="muted">{intl.formatMessage(bm.together)}</Badge> : null}
+        {section.membersOnly ? <Badge tone="muted">{intl.formatMessage(bm.membersOnly)}</Badge> : null}
+        {section.receivesSubmissions && canAdd ? <Badge tone="muted">{intl.formatMessage(bm.papersLand)}</Badge> : null}
+        <span className="ms-auto flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
           {when ? <span>{when}</span> : null}
           {editable ? (
             <SectionMenu section={section} index={index} count={draft.sections.length} onMove={onMove} />
           ) : null}
         </span>
       </div>
-      {section.items.length === 0 ? (
-        <EmptySectionDrop sectionId={section.id} enabled={editable}>
-          <p className="px-3 py-3 text-sm text-muted-foreground">{intl.formatMessage(ap.emptySection)}</p>
-        </EmptySectionDrop>
-      ) : (
+      {section.items.length ? (
         <SortableList ids={section.items.map((i) => i.id)}>
           <ol aria-label={section.title} className="flex flex-col">
             {section.items.map((item) => (
-              <ItemRow key={item.id} item={item} onMove={onMove} onAddSubItem={onAddSubItem} />
+              <ItemRow key={item.id} item={item} />
             ))}
           </ol>
         </SortableList>
-      )}
+      ) : null}
+      <EmptySectionDrop sectionId={section.id} enabled={editable && section.items.length === 0}>
+        {canAdd ? <AddItemBox section={section} adding={adding} onChange={setAdding} /> : null}
+      </EmptySectionDrop>
     </section>
   )
 }
 
-function ItemRow({
-  item,
-  parent,
-  onMove,
-  onAddSubItem,
-}: {
-  item: Item
-  parent?: Item
-  onMove: (body: AgendaMoveRequest) => void
-  onAddSubItem: (parentId: string) => void
-}) {
+function ItemRow({ item, parent }: { item: Item; parent?: Item }) {
   const intl = useIntl()
-  const { meeting, editable, register } = useAgenda()
-  // Phones move items by the ⋯ menu only (design §4.5): no handle, no drag.
+  const { meeting, editable, canAdd, register, openSheet } = useAgenda()
+  const { openId, freshId } = useBuilder()
+  // Phones move items with the open item's buttons only (design §4.5): no handle, no drag.
   const phone = usePhone()
   const draggable = editable && !phone
   const isBreak = item.kind === 'BREAK'
-  // A row the officer is recused from (E04 T7, flow T4): its line only, no menu and no drag handle.
+  // A row the officer is recused from (E04 T7, flow T4): its line only, nothing to open and no drag handle.
   const recused = item.recused === true
   const title = recusedTitle(intl, item)
   const warning = register?.items.find((r) => r.itemId === item.id)?.quorumWarning
-  const when = startAndLength(intl.locale, item.localStartsAt, item.minutes)
+  const opens = !recused && (editable || (canAdd && !isBreak))
+  const controls = editable && !recused
+  const missing = controls && !parent && lacksTime(item)
+  const open = item.id === openId
   return (
     <DragRow
       id={item.id}
       title={title}
       enabled={draggable && !recused}
-      className={cn('flex flex-col', parent ? 'border-t border-hover' : 'not-first:border-t not-first:border-hover')}
+      className={cn('flex flex-col', parent ? 'border-t' : 'not-first:border-t')}
     >
       {(handle) => (
         <>
-          <div className={cn('flex items-start gap-2 px-3 py-2', parent && 'ps-9 max-sm:ps-6')}>
+          <div
+            data-open={open ? '' : undefined}
+            className={cn(
+              'relative flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3 py-2 sm:min-h-13 sm:flex-nowrap',
+              parent && 'ps-9 max-sm:ps-8',
+              opens && !open && 'hover:bg-hover',
+              freshId === item.id && 'bg-status-ok-bg hover:bg-status-ok-bg',
+              open &&
+                'bg-info-bg before:absolute before:inset-y-0 before:start-0 before:w-[3px] before:bg-submit hover:bg-info-bg',
+            )}
+          >
             {/* A recused row has no handle; its place is kept so the numbers stay in line. */}
-            {handle ?? (draggable ? <span aria-hidden="true" className="size-8 shrink-0 touch:size-11" /> : null)}
-            <span className="mt-1.5 w-10 touch:mt-2.5 shrink-0 font-semibold tabular-nums max-sm:w-8">
+            {handle ? <span className="relative z-1 -ms-1.5 shrink-0">{handle}</span> : null}
+            {!handle && draggable ? (
+              <span aria-hidden="true" className="-ms-1.5 size-8 shrink-0 touch:size-11" />
+            ) : null}
+            <span className={cn('w-7 shrink-0 font-semibold tabular-nums', parent && 'w-9')}>
               {isBreak ? (
                 <Coffee aria-hidden="true" className="size-4" />
               ) : (
                 (item.number ?? intl.formatMessage(ap.noNumber))
               )}
             </span>
-            <div className="mt-1 flex min-w-0 flex-1 flex-col gap-0.5 touch:mt-2">
-              <p className="flex flex-wrap items-baseline gap-x-3">
-                {/* A paper's item opens the paper (the `Agenda` board, 2026-12-16). */}
-                {item.submissionId && !recused ? (
-                  <Link
-                    to="/committees/$forumId/submissions/$submissionId"
-                    params={{ forumId: meeting.forumId, submissionId: item.submissionId }}
-                    dir="auto"
-                    className="font-semibold underline decoration-border-strong underline-offset-4 hover:decoration-foreground"
-                  >
-                    {title}
-                  </Link>
-                ) : (
-                  <span dir="auto" className="font-semibold">
-                    {title}
-                  </span>
-                )}
-                {item.purpose && !isBreak ? (
-                  <span className="text-sm text-muted-foreground">
-                    {intl.formatMessage(purposeLabels[item.purpose])}
-                  </span>
-                ) : null}
-              </p>
-              {recused ? <p className="text-sm">{intl.formatMessage(om.builderRecused)}</p> : <ItemFacts item={item} />}
-              {/* On phones the time goes under the facts; on wider screens it has its own column. */}
-              {phone && when ? <p className="text-sm text-muted-foreground tabular-nums">{when}</p> : null}
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5 max-sm:basis-1/2">
+              {opens ? (
+                // The whole row opens the item: the button's area is the row, under the row's own controls.
+                <button
+                  type="button"
+                  id={menuId(item.id)}
+                  dir="auto"
+                  aria-expanded={open}
+                  className="w-fit max-w-full cursor-pointer text-start font-medium break-words after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
+                  onClick={() => {
+                    openSheet(item.id)
+                  }}
+                >
+                  {title}
+                </button>
+              ) : item.submissionId && !recused ? (
+                <Link
+                  to="/committees/$forumId/submissions/$submissionId"
+                  params={{ forumId: meeting.forumId, submissionId: item.submissionId }}
+                  dir="auto"
+                  className="w-fit font-medium underline decoration-border-strong underline-offset-4 hover:decoration-foreground"
+                >
+                  {title}
+                </Link>
+              ) : (
+                <span dir="auto" className="font-medium">
+                  {title}
+                </span>
+              )}
+              {recused ? (
+                <p className="text-sm">{intl.formatMessage(om.builderRecused)}</p>
+              ) : (
+                <ItemFacts item={item} inWords={phone || !controls} missing={missing} />
+              )}
               {warning && !recused ? (
                 <p className="flex items-start gap-1.5 text-sm text-status-warn-fg">
                   <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -239,16 +236,25 @@ function ItemRow({
                 </p>
               ) : null}
             </div>
-            {!phone && when ? (
-              <span className="mt-1.5 shrink-0 text-sm text-muted-foreground tabular-nums touch:mt-2.5">{when}</span>
+            {controls && !phone ? (
+              <span className="relative z-1 ms-auto flex shrink-0 items-center gap-2.5">
+                {isBreak ? null : <PurposeMenu item={item} />}
+                {parent ? null : <TimeMenu item={item} />}
+              </span>
             ) : null}
-            {recused ? null : <ItemMenu item={item} parent={parent} onMove={onMove} onAddSubItem={onAddSubItem} />}
+            {phone && missing ? (
+              <span className="relative z-1 shrink-0">
+                <TimeMenu item={item} />
+              </span>
+            ) : phone && opens ? (
+              <ChevronRight aria-hidden="true" className="size-5 shrink-0 rtl:rotate-180" />
+            ) : null}
           </div>
           {item.subItems.length ? (
             <SortableList ids={item.subItems.map((s) => s.id)}>
               <ol aria-label={intl.formatMessage(apv.subItemsOf, { title })} className="flex flex-col">
                 {item.subItems.map((sub) => (
-                  <ItemRow key={sub.id} item={sub} parent={item} onMove={onMove} onAddSubItem={onAddSubItem} />
+                  <ItemRow key={sub.id} item={sub} parent={item} />
                 ))}
               </ol>
             </SortableList>
@@ -270,756 +276,50 @@ function recusedTitle(intl: IntlShape, item: Item): string {
 /** Between the facts of a row's second line (punctuation, not words: the same in every language). */
 const SEPARATOR = ' · '
 
-/** The second line of a row: presenters, papers, the memo's number, lateness and who can see it, in words. */
-function ItemFacts({ item }: { item: Item }) {
+/**
+ * The small line of a row: who presents it and its papers, then a late paper's state; [inWords] puts the purpose and the
+ * time first, where the row has no buttons for them (phones, the chair). Who can see it goes on a line of its own.
+ */
+function ItemFacts({ item, inWords, missing }: { item: Item; inWords: boolean; missing: boolean }) {
   const intl = useIntl()
-  const pages = item.papers.reduce((sum, p) => sum + (p.pages ?? 0), 0)
+  const isBreak = item.kind === 'BREAK'
   const facts: string[] = []
-  if (item.memoReference) facts.push(item.memoReference)
-  if (item.presenters.length) {
-    facts.push(intl.formatMessage(apv.presenters, { names: intl.formatList(item.presenters.map((p) => p.name)) }))
+  if (inWords) {
+    if (item.purpose && !isBreak) facts.push(intl.formatMessage(purposeLabels[item.purpose]))
+    if (item.minutes != null && !missing) facts.push(duration(intl.locale, item.minutes))
+  } else if (item.presenters.length) {
+    facts.push(intl.formatList(item.presenters.map((p) => p.name)))
   }
-  if (item.papers.length) facts.push(intl.formatMessage(apv.papers, { count: item.papers.length, pages }))
-  const late = item.late !== 'NONE' ? intl.formatMessage(ap[`late${item.late}`]) : undefined
-  const latePaper = item.papers.some((p) => p.late === 'AWAITING_CHAIR')
-    ? intl.formatMessage(ap.paperAwaitingChair)
-    : undefined
-  if (!facts.length && !late && !latePaper && !item.restrictedTo) return null
+  if (item.papers.length) facts.push(intl.formatMessage(bmv.paperCount, { count: item.papers.length }))
+  // A regular item ("Welcome and apologies") needs none.
+  else if (item.kind === 'ITEM' || item.kind === 'SUBMISSION') {
+    facts.push(intl.formatMessage(facts.length ? bm.noPapersShort : bm.noPapers))
+  }
+  const late = [
+    item.late !== 'NONE' ? intl.formatMessage(ap[`late${item.late}`]) : undefined,
+    item.papers.some((p) => p.late === 'AWAITING_CHAIR') ? intl.formatMessage(ap.paperAwaitingChair) : undefined,
+  ].filter((x): x is string => x !== undefined)
+  if (!facts.length && !late.length && !item.restrictedTo) return null
   return (
-    <div className="flex flex-col gap-0.5 text-sm text-muted-foreground">
-      {facts.length || late || latePaper ? (
-        // One line joined by " · ", as the board: "CR/2026/0142 · Presenter: … · 2 papers (18 pages) · Late paper".
+    <div className="flex flex-col gap-0.5 text-meta text-muted-foreground">
+      {facts.length || late.length ? (
         <p>
-          {[...facts, late, latePaper]
-            .filter((f): f is string => Boolean(f))
-            .map((f, i) => (
-              <Fragment key={f}>
-                {i > 0 ? SEPARATOR : null}
-                <span dir="auto" className={f === late || f === latePaper ? 'font-medium text-foreground' : undefined}>
-                  {f}
-                </span>
-              </Fragment>
-            ))}
+          {[...facts, ...late].map((f, i) => (
+            <Fragment key={f}>
+              {i > 0 ? SEPARATOR : null}
+              <span dir="auto" className={late.includes(f) ? 'font-medium text-status-warn-fg' : undefined}>
+                {f}
+              </span>
+            </Fragment>
+          ))}
         </p>
       ) : null}
       {item.restrictedTo ? (
-        <p className="flex items-center gap-1.5">
-          <Lock aria-hidden="true" className="size-3.5" />
-          {intl.formatMessage(item.titleHidden ? apv.restrictedHidden : apv.restricted, {
-            count: item.restrictedTo.length,
-          })}
+        <p className="flex items-center gap-1.5 text-foreground">
+          <Lock aria-hidden="true" className="size-3.5 shrink-0" />
+          {intl.formatMessage(item.titleHidden ? bmv.onlySeeHidden : bmv.onlySee, { count: item.restrictedTo.length })}
         </p>
       ) : null}
     </div>
-  )
-}
-
-/** The row's ⋯ menu (flow O2): the sheet's tabs, the moves, and removal. Commands that cannot apply are disabled. */
-function ItemMenu({
-  item,
-  parent,
-  onMove,
-  onAddSubItem,
-}: {
-  item: Item
-  parent?: Item
-  onMove: (body: AgendaMoveRequest) => void
-  onAddSubItem: (parentId: string) => void
-}) {
-  const intl = useIntl()
-  const { draft, editable, canAdd, openSheet } = useAgenda()
-  const [dialog, setDialog] = useState<'section' | 'position' | 'remove'>()
-  if (!editable && !canAdd) return null
-  const isBreak = item.kind === 'BREAK'
-  const body = (command: MoveCommand) => moveBody(draft, item.id, command)
-  const command = (c: MoveCommand) => {
-    const b = body(c)
-    if (b) onMove(b)
-  }
-  const label = intl.formatMessage(apv.itemActions, { title: item.title })
-  return (
-    <>
-      <ResponsiveMenu id={menuId(item.id)} label={label} className="min-w-64">
-        {editable ? (
-          <ResponsiveMenuItem
-            onSelect={() => {
-              openSheet(item.id, 'details')
-            }}
-          >
-            {intl.formatMessage(ap.edit)}
-          </ResponsiveMenuItem>
-        ) : null}
-        {!isBreak ? (
-          <ResponsiveMenuItem
-            onSelect={() => {
-              openSheet(item.id, 'papers')
-            }}
-          >
-            {intl.formatMessage(ap.papersAction)}
-          </ResponsiveMenuItem>
-        ) : null}
-        {editable && !isBreak ? (
-          <ResponsiveMenuItem
-            onSelect={() => {
-              openSheet(item.id, 'access')
-            }}
-          >
-            {intl.formatMessage(ap.whoCanSee)}
-          </ResponsiveMenuItem>
-        ) : null}
-        {editable ? (
-          <>
-            <ResponsiveMenuSeparator />
-            <ResponsiveMenuItem
-              disabled={!body('up')}
-              onSelect={() => {
-                command('up')
-              }}
-            >
-              {intl.formatMessage(ap.moveUp)}
-            </ResponsiveMenuItem>
-            <ResponsiveMenuItem
-              disabled={!body('down')}
-              onSelect={() => {
-                command('down')
-              }}
-            >
-              {intl.formatMessage(ap.moveDown)}
-            </ResponsiveMenuItem>
-            {!parent ? (
-              <ResponsiveMenuItem
-                disabled={draft.sections.length < 2}
-                onSelect={() => {
-                  setDialog('section')
-                }}
-              >
-                {intl.formatMessage(ap.moveToSection)}
-              </ResponsiveMenuItem>
-            ) : null}
-            {!parent ? (
-              <ResponsiveMenuItem
-                disabled={!body('indent')}
-                onSelect={() => {
-                  command('indent')
-                }}
-              >
-                {intl.formatMessage(ap.indent)}
-              </ResponsiveMenuItem>
-            ) : (
-              <ResponsiveMenuItem
-                onSelect={() => {
-                  command('outdent')
-                }}
-              >
-                {intl.formatMessage(ap.outdent)}
-              </ResponsiveMenuItem>
-            )}
-            <ResponsiveMenuItem
-              onSelect={() => {
-                setDialog('position')
-              }}
-            >
-              {intl.formatMessage(ap.moveToPosition)}
-            </ResponsiveMenuItem>
-            {!parent && !isBreak ? (
-              <ResponsiveMenuItem
-                onSelect={() => {
-                  onAddSubItem(item.id)
-                }}
-              >
-                {intl.formatMessage(ap.addSubItem)}
-              </ResponsiveMenuItem>
-            ) : null}
-            <ResponsiveMenuSeparator />
-            <ResponsiveMenuItem
-              destructive
-              onSelect={() => {
-                setDialog('remove')
-              }}
-            >
-              {intl.formatMessage(ap.remove)}
-            </ResponsiveMenuItem>
-          </>
-        ) : null}
-      </ResponsiveMenu>
-      {dialog === 'section' ? (
-        <MoveToSectionDialog
-          item={item}
-          onMove={onMove}
-          onClose={() => {
-            setDialog(undefined)
-          }}
-        />
-      ) : null}
-      {dialog === 'position' ? (
-        <MoveToPositionDialog
-          item={item}
-          onMove={onMove}
-          onClose={() => {
-            setDialog(undefined)
-          }}
-        />
-      ) : null}
-      {dialog === 'remove' ? (
-        <RemoveItemDialog
-          item={item}
-          onClose={() => {
-            setDialog(undefined)
-          }}
-        />
-      ) : null}
-    </>
-  )
-}
-
-function MoveToSectionDialog({
-  item,
-  onMove,
-  onClose,
-}: {
-  item: Item
-  onMove: (body: AgendaMoveRequest) => void
-  onClose: () => void
-}) {
-  const intl = useIntl()
-  const { draft } = useAgenda()
-  const at = locate(draft, item.id)
-  const others = draft.sections.filter((s) => s.id !== at?.section.id)
-  const form = useAppForm({ defaultValues: { sectionId: others[0]?.id ?? '', where: 'end' } })
-  return (
-    <FormDialog
-      form={form}
-      cancelLabel={intl.formatMessage(ap.cancel)}
-      title={intl.formatMessage(apv.moveToSectionTitle, { title: item.title })}
-      submitLabel={intl.formatMessage(ap.move)}
-      onClose={onClose}
-      onSubmit={({ sectionId, where }) => {
-        const section = draft.sections.find((s) => s.id === sectionId)
-        if (!section) return Promise.resolve(undefined)
-        onClose()
-        onMove({
-          itemId: item.id,
-          toSectionId: section.id,
-          toParentId: null,
-          toPosition: where === 'start' ? 0 : section.items.length,
-        })
-        return Promise.resolve(undefined)
-      }}
-    >
-      <form.AppField name="sectionId" validators={{ onDynamic: required }}>
-        {(field) => (
-          // The agenda's own sections, as many as the officer adds: a Combobox (redesign E02 T3, design §5).
-          <field.ComboboxField
-            label={intl.formatMessage(ap.section)}
-            required
-            options={others.map((s) => ({ value: s.id, label: s.title }))}
-            searchLabel={intl.formatMessage(ap.searchSections)}
-            emptyText={intl.formatMessage(ap.noSectionsFound)}
-          />
-        )}
-      </form.AppField>
-      <form.AppField name="where">
-        {(field) => (
-          <field.RadioField
-            label={intl.formatMessage(ap.where)}
-            options={(['end', 'start'] as const).map((w) => ({
-              value: w,
-              label: intl.formatMessage(w === 'end' ? ap.atEnd : ap.atStart),
-            }))}
-          />
-        )}
-      </form.AppField>
-    </FormDialog>
-  )
-}
-
-function MoveToPositionDialog({
-  item,
-  onMove,
-  onClose,
-}: {
-  item: Item
-  onMove: (body: AgendaMoveRequest) => void
-  onClose: () => void
-}) {
-  const intl = useIntl()
-  const { draft } = useAgenda()
-  const at = locate(draft, item.id)
-  const count = at?.siblings.length ?? 1
-  const form = useAppForm({ defaultValues: { position: String((at?.index ?? 0) + 1) } })
-  const where = at?.parent ? intl.formatMessage(apv.underItem, { title: at.parent.title }) : (at?.section.title ?? '')
-  return (
-    <FormDialog
-      form={form}
-      cancelLabel={intl.formatMessage(ap.cancel)}
-      title={intl.formatMessage(apv.moveToPositionTitle, { title: item.title })}
-      description={intl.formatMessage(apv.positionLead, { count, where })}
-      submitLabel={intl.formatMessage(ap.move)}
-      onClose={onClose}
-      onSubmit={({ position }) => {
-        const n = Number(position)
-        onClose()
-        if (at && n - 1 !== at.index) {
-          onMove({
-            itemId: item.id,
-            toSectionId: at.section.id,
-            toParentId: at.parent?.id ?? null,
-            toPosition: n - 1,
-          })
-        }
-        return Promise.resolve(undefined)
-      }}
-    >
-      <form.AppField name="position" validators={{ onDynamic: all(required, wholeBetween(1, count)) }}>
-        {(field) => (
-          <field.TextField
-            label={intl.formatMessage(ap.position)}
-            required
-            type="number"
-            inputMode="numeric"
-            className="w-28"
-          />
-        )}
-      </form.AppField>
-    </FormDialog>
-  )
-}
-
-function RemoveItemDialog({ item, onClose }: { item: Item; onClose: () => void }) {
-  const intl = useIntl()
-  const { meeting, draft, change, announce } = useAgenda()
-  return (
-    <AlertDialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
-      title={intl.formatMessage(apv.removeTitle, { title: item.title })}
-      description={intl.formatMessage(
-        item.kind === 'SUBMISSION' ? ap.removeSubmission : item.subItems.length ? ap.removeWithSubItems : ap.removeText,
-      )}
-      confirmLabel={intl.formatMessage(ap.removeConfirm)}
-      cancelLabel={intl.formatMessage(ap.keep)}
-      destructive
-      onConfirm={() => {
-        // The item's Move menu goes with it: focus moves to the next item's (its first sub-item, which takes its place,
-        // when it has some), else the one before, else the page.
-        const order = draft.sections.flatMap((sec) => sec.items.flatMap((i) => [i.id, ...i.subItems.map((x) => x.id)]))
-        const next = neighbours(order, item.id).map(menuId)
-        void change((headers) =>
-          removeAgendaItem({ path: { meetingId: meeting.id, itemId: item.id }, headers, throwOnError: true }),
-        ).then((out) => {
-          announce(out.draft ? intl.formatMessage(apv.removed, { title: item.title }) : out.refusal)
-          if (out.draft) focusWhenGone(menuId(item.id), next, 'main')
-        })
-      }}
-    />
-  )
-}
-
-/** A section's ⋯ menu: rename and flags, moves, removal (only when empty). */
-function SectionMenu({
-  section,
-  index,
-  count,
-  onMove,
-}: {
-  section: Section
-  index: number
-  count: number
-  onMove: (body: AgendaMoveRequest) => void
-}) {
-  const intl = useIntl()
-  const { draft, meeting, change, announce } = useAgenda()
-  const [dialog, setDialog] = useState<'edit' | 'remove'>()
-  const toggle = async (overrides: Parameters<typeof sectionChange>[1], done: string) => {
-    const out = await change((headers) =>
-      updateAgendaSection({
-        path: { meetingId: meeting.id, sectionId: section.id },
-        headers,
-        body: sectionChange(section, overrides),
-        throwOnError: true,
-      }),
-    )
-    announce(out.draft ? done : out.refusal)
-  }
-  const move = (up: boolean) => {
-    const body = sectionMove(draft, section.id, up)
-    if (body) onMove(body)
-  }
-  return (
-    <>
-      <ResponsiveMenu label={intl.formatMessage(apv.sectionActions, { title: section.title })} className="min-w-64">
-        <ResponsiveMenuItem
-          onSelect={() => {
-            setDialog('edit')
-          }}
-        >
-          {intl.formatMessage(ap.renameSection)}
-        </ResponsiveMenuItem>
-        <ResponsiveMenuItem
-          onSelect={() =>
-            void toggle(
-              { kind: section.kind === 'CONSENT' ? 'STANDARD' : 'CONSENT' },
-              intl.formatMessage(section.kind === 'CONSENT' ? apv.consentOff : apv.consentOn, {
-                title: section.title,
-              }),
-            )
-          }
-        >
-          {intl.formatMessage(section.kind === 'CONSENT' ? ap.consentOffAction : ap.consentOnAction)}
-        </ResponsiveMenuItem>
-        <ResponsiveMenuItem
-          onSelect={() =>
-            void toggle(
-              { membersOnly: !section.membersOnly },
-              intl.formatMessage(section.membersOnly ? apv.membersOnlyOff : apv.membersOnlyOn, {
-                title: section.title,
-              }),
-            )
-          }
-        >
-          {intl.formatMessage(section.membersOnly ? ap.membersOnlyOffAction : ap.membersOnlyOnAction)}
-        </ResponsiveMenuItem>
-        {!section.receivesSubmissions ? (
-          <ResponsiveMenuItem
-            onSelect={() =>
-              void toggle({ receivesSubmissions: true }, intl.formatMessage(apv.landsHereOn, { title: section.title }))
-            }
-          >
-            {intl.formatMessage(ap.landsHereAction)}
-          </ResponsiveMenuItem>
-        ) : null}
-        <ResponsiveMenuSeparator />
-        <ResponsiveMenuItem
-          disabled={index === 0}
-          onSelect={() => {
-            move(true)
-          }}
-        >
-          {intl.formatMessage(ap.moveSectionUp)}
-        </ResponsiveMenuItem>
-        <ResponsiveMenuItem
-          disabled={index === count - 1}
-          onSelect={() => {
-            move(false)
-          }}
-        >
-          {intl.formatMessage(ap.moveSectionDown)}
-        </ResponsiveMenuItem>
-        <ResponsiveMenuSeparator />
-        <ResponsiveMenuItem
-          destructive
-          disabled={section.items.length > 0}
-          onSelect={() => {
-            setDialog('remove')
-          }}
-        >
-          {intl.formatMessage(ap.removeSection)}
-        </ResponsiveMenuItem>
-      </ResponsiveMenu>
-      {dialog === 'edit' ? (
-        <SectionDialog
-          section={section}
-          onClose={() => {
-            setDialog(undefined)
-          }}
-        />
-      ) : null}
-      {dialog === 'remove' ? (
-        <AlertDialog
-          open
-          onOpenChange={(open) => {
-            if (!open) setDialog(undefined)
-          }}
-          title={intl.formatMessage(apv.removeSectionTitle, { title: section.title })}
-          description={intl.formatMessage(ap.removeSectionText)}
-          confirmLabel={intl.formatMessage(ap.removeConfirm)}
-          cancelLabel={intl.formatMessage(ap.keep)}
-          destructive
-          onConfirm={() => {
-            void change((headers) =>
-              removeAgendaSection({
-                path: { meetingId: meeting.id, sectionId: section.id },
-                headers,
-                throwOnError: true,
-              }),
-            ).then((out) => {
-              announce(out.draft ? intl.formatMessage(apv.removed, { title: section.title }) : out.refusal)
-            })
-          }}
-        />
-      ) : null}
-    </>
-  )
-}
-
-/** Adds a section, or renames one and sets its flags. */
-function SectionDialog({ section, onClose }: { section?: Section; onClose: () => void }) {
-  const intl = useIntl()
-  const { meeting, change, announce } = useAgenda()
-  const form = useAppForm({
-    defaultValues: {
-      title: section?.title ?? '',
-      consent: section?.kind === 'CONSENT',
-      membersOnly: section?.membersOnly ?? false,
-      receivesSubmissions: section?.receivesSubmissions ?? false,
-    },
-  })
-  const submit = async (values: {
-    title: string
-    consent: boolean
-    membersOnly: boolean
-    receivesSubmissions: boolean
-  }): Promise<Refusal | undefined> => {
-    const body = {
-      title: values.title.trim(),
-      kind: values.consent ? ('CONSENT' as const) : ('STANDARD' as const),
-      membersOnly: values.membersOnly,
-      receivesSubmissions: values.receivesSubmissions,
-    }
-    const path = { meetingId: meeting.id }
-    const out = await change((headers) =>
-      section
-        ? updateAgendaSection({ path: { ...path, sectionId: section.id }, headers, body, throwOnError: true })
-        : addAgendaSection({
-            path,
-            headers: { ...headers, 'Idempotency-Key': newIdempotencyKey() },
-            body,
-            throwOnError: true,
-          }),
-    )
-    if (out.draft) {
-      announce(intl.formatMessage(section ? ap.saved : apv.sectionAdded, { title: body.title }))
-      onClose()
-      return undefined
-    }
-    return refusalOf(out)
-  }
-  const check = (name: 'consent' | 'membersOnly' | 'receivesSubmissions', label: string, hint: string) => (
-    <form.AppField name={name}>
-      {(field) => (
-        <CheckField
-          label={label}
-          hint={hint}
-          checked={field.state.value}
-          onChange={(next) => {
-            field.handleChange(next)
-          }}
-        />
-      )}
-    </form.AppField>
-  )
-  return (
-    <FormDialog
-      form={form}
-      cancelLabel={intl.formatMessage(ap.cancel)}
-      title={
-        section ? intl.formatMessage(apv.editSectionTitle, { title: section.title }) : intl.formatMessage(ap.addSection)
-      }
-      submitLabel={intl.formatMessage(section ? ap.save : ap.addSectionSubmit)}
-      onClose={onClose}
-      onSubmit={submit}
-    >
-      <form.AppField name="title" validators={{ onDynamic: all(required, atMost(200)) }}>
-        {(field) => <field.TextField label={intl.formatMessage(ap.sectionTitle)} required dir="auto" />}
-      </form.AppField>
-      {check('consent', intl.formatMessage(ap.consentField), intl.formatMessage(ap.consentHint))}
-      {check('membersOnly', intl.formatMessage(ap.membersOnlyField), intl.formatMessage(ap.membersOnlyHint))}
-      {check('receivesSubmissions', intl.formatMessage(ap.landsHereField), intl.formatMessage(ap.landsHereHint))}
-    </FormDialog>
-  )
-}
-
-/** A refused change in the form's terms: the server's field problems under their fields, or the sentence. */
-function refusalOf(out: { fields: Record<string, string>; refusal: string }): Refusal {
-  return Object.keys(out.fields).length ? { fields: out.fields } : out.refusal
-}
-
-type AddKind = 'ITEM' | 'BREAK' | 'STANDING'
-
-interface AddItemValues {
-  kind: AddKind
-  standingKind: (typeof STANDING_KINDS)[number]
-  title: string
-  sectionId: string
-  purpose: Purpose
-  minutes: string
-}
-
-/** Adds an item, a break, a standing item or a sub-item (flow O2's "+ Add item"). */
-function AddItemDialog({
-  sectionId,
-  parentId,
-  onClose,
-}: {
-  sectionId?: string
-  parentId?: string
-  onClose: () => void
-}) {
-  const intl = useIntl()
-  const { draft, meeting, change, announce } = useAgenda()
-  const where = useWhere()
-  const parent = parentId ? locate(draft, parentId)?.siblings.find((i) => i.id === parentId) : undefined
-  const receiving = draft.sections.find((s) => s.receivesSubmissions)
-  const used = new Set(
-    draft.sections.flatMap((s) => s.items.flatMap((i) => [i, ...i.subItems])).map((i) => i.standingKind),
-  )
-  const form = useAppForm<AddItemValues>({
-    defaultValues: {
-      kind: 'ITEM',
-      standingKind: STANDING_KINDS.find((k) => !used.has(k)) ?? 'AOB',
-      title: '',
-      sectionId: sectionId ?? receiving?.id ?? draft.sections[0]?.id ?? '',
-      purpose: 'INFORMATION',
-      minutes: '',
-    },
-  })
-  const kind = useSelector(form.store, (s) => s.values.kind)
-  const kinds: AddKind[] = parent ? ['ITEM'] : ['ITEM', 'BREAK', 'STANDING']
-  /** The title the item gets: the break's own, the one typed, or the standing item's name. */
-  const shownTitle = (v: Pick<AddItemValues, 'kind' | 'title' | 'standingKind'>) =>
-    v.kind === 'BREAK'
-      ? intl.formatMessage(ap.breakTitle)
-      : v.title.trim() || (v.kind === 'STANDING' ? intl.formatMessage(standingLabels[v.standingKind]) : '')
-
-  const submit = async (values: AddItemValues): Promise<Refusal | undefined> => {
-    const before = new Set(
-      draft.sections.flatMap((s) => s.items.flatMap((i) => [i.id, ...i.subItems.map((x) => x.id)])),
-    )
-    const body: AgendaItemRequest = {
-      kind: values.kind,
-      title: shownTitle(values),
-      sectionId: parent ? null : values.sectionId,
-      parentId: parent?.id ?? null,
-      ...(values.kind === 'STANDING' ? { standingKind: values.standingKind } : {}),
-      ...(values.kind !== 'BREAK' ? { purpose: values.purpose } : {}),
-      minutes: parent || !values.minutes ? null : Number(values.minutes),
-    }
-    const out = await change((headers) =>
-      addAgendaItem({
-        path: { meetingId: meeting.id },
-        headers: { ...headers, 'Idempotency-Key': newIdempotencyKey() },
-        body,
-        throwOnError: true,
-      }),
-    )
-    if (out.draft) {
-      const added = out.draft.sections
-        .flatMap((s) => s.items.flatMap((i) => [i, ...i.subItems]))
-        .find((i) => !before.has(i.id))
-      if (added) {
-        announce(where(out.draft, added.id, true))
-        focusRow(added.id)
-      }
-      onClose()
-      return undefined
-    }
-    return refusalOf(out)
-  }
-
-  return (
-    <FormDialog
-      form={form}
-      cancelLabel={intl.formatMessage(ap.cancel)}
-      title={parent ? intl.formatMessage(apv.addSubItemTitle, { title: parent.title }) : intl.formatMessage(ap.addItem)}
-      description={meeting.status === 'IN_PROGRESS' ? intl.formatMessage(ap.tabledHint) : undefined}
-      submitLabel={intl.formatMessage(ap.addItemSubmit)}
-      onClose={onClose}
-      onSubmit={submit}
-    >
-      {kinds.length > 1 ? (
-        <form.AppField name="kind">
-          {(field) => (
-            <field.RadioField
-              label={intl.formatMessage(ap.whatToAdd)}
-              options={kinds.map((k) => ({ value: k, label: intl.formatMessage(ap[`kind${k}`]) }))}
-            />
-          )}
-        </form.AppField>
-      ) : null}
-      {kind === 'STANDING' ? (
-        <form.AppField
-          name="standingKind"
-          validators={{
-            onDynamic: ({ value }) => (used.has(value) ? intl.formatMessage(ap.standingDuplicate) : undefined),
-          }}
-        >
-          {(field) => (
-            // Always has a value (the first standing item not yet on the agenda), so neither required nor optional.
-            <field.SelectField
-              label={intl.formatMessage(ap.standingKind)}
-              options={STANDING_KINDS.map((k) => ({
-                value: k,
-                label: intl.formatMessage(standingLabels[k]),
-                disabled: used.has(k),
-              }))}
-            />
-          )}
-        </form.AppField>
-      ) : null}
-      {kind !== 'BREAK' ? (
-        <form.AppField
-          name="title"
-          validators={{
-            onDynamic: ({ value, fieldApi }) =>
-              shownTitle({ ...fieldApi.form.state.values, title: value })
-                ? atMost(300)({ value })
-                : formMessages.required,
-          }}
-        >
-          {(field) => (
-            <field.TextField
-              label={intl.formatMessage(ap.itemTitle)}
-              required={kind !== 'STANDING'}
-              optional={kind === 'STANDING'}
-              hint={kind === 'STANDING' ? intl.formatMessage(ap.standingTitleHint) : undefined}
-              dir="auto"
-            />
-          )}
-        </form.AppField>
-      ) : null}
-      {!parent ? (
-        <form.AppField name="sectionId" validators={{ onDynamic: required }}>
-          {(field) => (
-            <field.ComboboxField
-              label={intl.formatMessage(ap.section)}
-              required
-              options={draft.sections.map((s) => ({ value: s.id, label: s.title }))}
-              searchLabel={intl.formatMessage(ap.searchSections)}
-              emptyText={intl.formatMessage(ap.noSectionsFound)}
-            />
-          )}
-        </form.AppField>
-      ) : null}
-      {kind !== 'BREAK' ? (
-        // Three fixed choices that stay in view: radios (redesign E02 T3, design §5).
-        <form.AppField name="purpose">
-          {(field) => (
-            <field.RadioField
-              label={intl.formatMessage(ap.purpose)}
-              inline
-              listClassName="gap-x-6 gap-y-3"
-              options={PURPOSES.map((x) => ({ value: x, label: intl.formatMessage(purposeLabels[x]) }))}
-            />
-          )}
-        </form.AppField>
-      ) : null}
-      {!parent ? (
-        <form.AppField name="minutes" validators={{ onDynamic: wholeBetween(0, MAX_MINUTES) }}>
-          {(field) => (
-            <field.TextField
-              label={intl.formatMessage(ap.minutes)}
-              optional
-              type="number"
-              inputMode="numeric"
-              className="w-28"
-            />
-          )}
-        </form.AppField>
-      ) : (
-        <p className="text-sm text-muted-foreground">{intl.formatMessage(ap.subItemNoTime)}</p>
-      )}
-    </FormDialog>
   )
 }

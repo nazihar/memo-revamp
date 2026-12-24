@@ -506,7 +506,7 @@ export const ftv = defineMessages<{
   agendaSectionValue: {
     id: 'forumTypes.changes.agendaSectionValue',
     defaultMessage:
-      '{kind, select, CONSENT {Consent section} other {Section}}{membersOnly, select, true {, members only} other {}}{receives, select, true {, new items land here} other {}}',
+      '{kind, select, CONSENT {Section approved together} other {Section}}{membersOnly, select, true {, members only} other {}}{receives, select, true {, waiting papers are added here} other {}}',
   },
   agendaItemValue: {
     id: 'forumTypes.changes.agendaItemValue',

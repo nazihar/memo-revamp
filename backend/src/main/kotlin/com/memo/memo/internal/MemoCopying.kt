@@ -210,7 +210,8 @@ class MemoCopying(
         try {
             uploads.copyFrom(document.id, MemoDocumentPurpose.KEY, draftId.toString(), "memo-copy:$draftId", document.sha256)
         } catch (e: UploadRefusedException) {
-            log.warn("The document of memo {} was not copied to draft {}: {}", sourceId, draftId, e.message)
+            // The draft's audit entry (memo.copied) names the memo it came from.
+            log.warn("The earlier memo's document was not copied to draft {}: {}", draftId, e.reason)
             return
         }
         inTenant {

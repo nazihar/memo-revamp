@@ -1,3 +1,4 @@
+import { expectNoSidewaysScroll } from '../../director'
 import { dhaka } from '../../actions'
 import { as, at, isPhone, WIDTHS } from '../../committee-pages'
 import { expect, test } from '../../fixtures'
@@ -51,9 +52,7 @@ for (const width of WIDTHS) {
       const row = page.getByRole('list', { name: 'For decision' }).getByRole('listitem').filter({ hasText: item })
       await expect(row).toContainText('20 min')
       // The page never scrolls sideways.
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-      ).toBe(0)
+      await expectNoSidewaysScroll(page, 'the page')
 
       const drag = page.getByRole('button', { name: `Drag to move: ${item}` })
       if (isPhone(width)) {

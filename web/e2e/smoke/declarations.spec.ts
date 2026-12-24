@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
+import { expectNoSidewaysScroll } from '../director'
 import { chooseOption } from '../choose'
 import { assertNoA11yViolations, expect, test } from '../fixtures'
 import { pdf } from '../legacy'
@@ -175,9 +176,7 @@ test.describe('declarations of interest', () => {
     // At 400 % zoom (320 CSS pixels wide) nothing scrolls sideways (WCAG 1.4.10).
     await page.setViewportSize({ width: 320, height: 800 })
     await expect(recused).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
-      0,
-    )
+    await expectNoSidewaysScroll(page, 'the page')
     await page.setViewportSize({ width: 1280, height: 720 })
 
     // In Arabic, right to left, still without serious axe findings.

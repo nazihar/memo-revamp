@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { expectNoSidewaysScroll } from '../../director'
 import { dhaka } from '../../actions'
 import { expect, test } from '../../fixtures'
 import { agendaRow, committeeId, MeetingApi, openAgendaItem, type Draft } from '../../meetings'
@@ -137,9 +138,7 @@ test.describe('item 30: the agenda builder', () => {
     const next = page.getByRole('toolbar', { name: 'Next step' })
     await next.getByRole('button', { name: 'Ask the chair', exact: true }).click()
     await expect(page.getByRole('region', { name: 'Steps to publish the agenda' })).toContainText('Step 2 of 3')
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
-      0,
-    )
+    await expectNoSidewaysScroll(page, 'the page')
     await app.checkA11y()
   })
 })

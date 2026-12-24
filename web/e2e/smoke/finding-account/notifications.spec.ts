@@ -63,9 +63,9 @@ for (const width of WIDTHS) {
           .first()
           .or(page.getByText('No Meeting invitations notifications.')),
       ).toBeVisible()
-      for (const row of await page.getByRole('main').getByRole('listitem').all()) {
-        await expect(row.getByRole('button', { name: /^Mark as read: / })).toBeVisible()
-      }
+      // Other journeys change this approver's notices meanwhile: no row is without its mark, however many there are.
+      const marked = page.getByRole('button', { name: /^Mark as read: / })
+      await expect(page.getByRole('main').getByRole('listitem').filter({ hasNot: marked })).toHaveCount(0)
       await app.checkA11y()
     })
 

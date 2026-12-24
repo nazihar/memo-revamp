@@ -26,6 +26,7 @@ import java.util.UUID
  * document version current at that moment, by id and SHA-256.
  */
 @Component
+@Suppress("TooManyFunctions") // One function for each question the workflow asks of a subject, as WorkflowSubject.
 class MemoWorkflowSubject(
     private val store: MemoStore,
     private val lists: MemoListStore,

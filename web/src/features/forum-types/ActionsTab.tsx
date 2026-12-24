@@ -315,18 +315,16 @@ export function ActionsTab({
                 />
               )}
             </Field>
+            <Link
+              to="/admin/workflows/$key"
+              params={{ key: actions.definitionKey }}
+              className="inline-flex h-9 items-center text-primary underline underline-offset-4 touch:min-h-11"
+            >
+              {intl.formatMessage(fam.openBuilder)}
+            </Link>
           </div>
         </div>
       </ReadOnlyFieldset>
-      <p>
-        <Link
-          to="/admin/workflows/$key"
-          params={{ key: actions.definitionKey }}
-          className="inline-flex items-center text-primary underline underline-offset-4 touch:min-h-11"
-        >
-          {intl.formatMessage(fam.openBuilder)}
-        </Link>
-      </p>
     </div>
   )
 }

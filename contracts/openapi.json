@@ -1072,6 +1072,10 @@
             },
             "type" : "array"
           },
+          "matching" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "nextCursor" : {
             "type" : [ "string", "null" ]
           },
@@ -1167,6 +1171,10 @@
           "mfaEnrolled" : {
             "type" : "boolean"
           },
+          "pendingEmail" : {
+            "description" : "A new address waiting for its owner to confirm it; only when one person is read, never in the list",
+            "type" : [ "string", "null" ]
+          },
           "status" : {
             "enum" : [ "INVITED", "ACTIVE", "LOCKED", "DEACTIVATED" ],
             "type" : "string"
@@ -1194,6 +1202,11 @@
           "nextCursor" : {
             "description" : "Pass as cursor for the next page; absent at the end",
             "type" : [ "string", "null" ]
+          },
+          "total" : {
+            "description" : "How many users match; on the first page only",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           }
         },
         "required" : [ "items" ],
@@ -3012,9 +3025,16 @@
             "description" : "Pass as cursor for older entries; absent on the last page",
             "format" : "int64",
             "type" : [ "integer", "null" ]
+          },
+          "people" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "The names today of the people the entries name by id, by that id; looked up when read",
+            "type" : "object"
           }
         },
-        "required" : [ "items" ],
+        "required" : [ "items", "people" ],
         "type" : "object"
       },
       "AwaitingChairResponse" : {
@@ -3887,6 +3907,12 @@
             },
             "type" : "array"
           },
+          "kinds" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SubjectKind"
+            },
+            "type" : "array"
+          },
           "slots" : {
             "items" : {
               "type" : "string"
@@ -3897,7 +3923,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "attributes", "slots", "type" ],
+        "required" : [ "attributes", "kinds", "slots", "type" ],
         "type" : "object"
       },
       "ChairAgreementRequest" : {
@@ -4855,7 +4881,7 @@
             "type" : "boolean"
           },
           "key" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
@@ -6727,6 +6753,33 @@
         "required" : [ "enabled" ],
         "type" : "object"
       },
+      "EmailChange" : {
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "email" : {
+            "description" : "The new address, masked, for example n***@bank.example",
+            "type" : "string"
+          },
+          "organisation" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "email", "organisation" ],
+        "type" : "object"
+      },
+      "EmailChangeToken" : {
+        "properties" : {
+          "token" : {
+            "description" : "From the emailed link (its fragment)",
+            "maxLength" : 100,
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ],
+        "type" : "object"
+      },
       "EndMemberRequest" : {
         "properties" : {
           "endedOn" : {
@@ -7881,6 +7934,10 @@
           },
           "next" : {
             "type" : [ "string", "null" ]
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           }
         },
         "required" : [ "batches" ],
@@ -8940,6 +8997,11 @@
       },
       "InviteUserRequest" : {
         "properties" : {
+          "clearanceLevelId" : {
+            "description" : "The clearance to give at once (needs authz.classifications.manage)",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
           "displayName" : {
             "maxLength" : 200,
             "type" : "string"
@@ -8947,6 +9009,21 @@
           "email" : {
             "maxLength" : 320,
             "type" : "string"
+          },
+          "positionId" : {
+            "description" : "The position to hold from today (needs org.manage for its unit)",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "roleId" : {
+            "description" : "A role to give at once (needs authz.roles.manage)",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "roleUnitId" : {
+            "description" : "The unit the role is limited to; the whole organisation when left out",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
           },
           "tenantAdmin" : {
             "type" : "boolean"
@@ -9855,6 +9932,26 @@
           }
         },
         "required" : [ "entries" ],
+        "type" : "object"
+      },
+      "MailLogSearch" : {
+        "properties" : {
+          "address" : {
+            "maxLength" : 320,
+            "type" : [ "string", "null" ]
+          },
+          "cursor" : {
+            "type" : [ "string", "null" ]
+          },
+          "limit" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "PENDING", "SENT", "FAILED" ],
+            "type" : [ "string", "null" ]
+          }
+        },
         "type" : "object"
       },
       "MailSettingsRequest" : {
@@ -14406,6 +14503,42 @@
           }
         },
         "required" : [ "subjectId", "subjectKind" ],
+        "type" : "object"
+      },
+      "OpenTaskSearch" : {
+        "properties" : {
+          "assigneeId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "cursor" : {
+            "type" : [ "string", "null" ]
+          },
+          "due" : {
+            "enum" : [ "OVERDUE", "SOON", "LATER", "NONE" ],
+            "type" : [ "string", "null" ]
+          },
+          "filter" : {
+            "enum" : [ "OPEN", "BLOCKED", "OVERDUE" ],
+            "type" : "string"
+          },
+          "kinds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "limit" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "q" : {
+            "maxLength" : 200,
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "filter" ],
         "type" : "object"
       },
       "OrgAssignment" : {
@@ -19545,6 +19678,19 @@
         "required" : [ "problem" ],
         "type" : "object"
       },
+      "SubjectKind" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ],
+        "type" : "object"
+      },
       "SubmissionPolicy" : {
         "properties" : {
           "deadlineWorkingDays" : {
@@ -20461,6 +20607,20 @@
           }
         },
         "required" : [ "code", "name" ],
+        "type" : "object"
+      },
+      "UpdateUserRequest" : {
+        "properties" : {
+          "displayName" : {
+            "maxLength" : 200,
+            "type" : "string"
+          },
+          "email" : {
+            "maxLength" : 320,
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "email" ],
         "type" : "object"
       },
       "UserAccess" : {
@@ -23075,6 +23235,14 @@
             "format" : "int32",
             "type" : "integer"
           }
+        }, {
+          "description" : "Part of the name",
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -23843,6 +24011,35 @@
           }
         },
         "summary" : "Delivery log of the organisation's emails, newest first, or those of one status",
+        "tags" : [ "notifications" ]
+      }
+    },
+    "/api/v1/admin/mail-log/query" : {
+      "post" : {
+        "operationId" : "searchMailLog",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MailLogSearch"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MailLogPage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The delivery log of emails to an address, newest first",
         "tags" : [ "notifications" ]
       }
     },
@@ -24783,12 +24980,29 @@
             "type" : "string"
           }
         }, {
-          "description" : "Prefix of name or email",
+          "description" : "Start of a word of the name, or of the email",
           "in" : "query",
           "name" : "q",
           "required" : false,
           "schema" : {
             "type" : "string"
+          }
+        }, {
+          "description" : "Holders of this role, for the whole organisation or a unit",
+          "in" : "query",
+          "name" : "role",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "With two-step sign-in set up (true) or without (false)",
+          "in" : "query",
+          "name" : "mfa",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
           }
         }, {
           "in" : "query",
@@ -24907,6 +25121,60 @@
         },
         "summary" : "One user of the organisation",
         "tags" : [ "admin" ]
+      },
+      "put" : {
+        "description" : "The name changes at once. A new address must be confirmed through a link sent to it, and until then the old one signs in; someone who has not accepted their invitation gets a new one at the new address instead.",
+        "operationId" : "updateUser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateUserRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUser"
+                }
+              }
+            },
+            "description" : "The user; pendingEmail names an address waiting for confirmation"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Another account has the address (errors[].field email), or the account is deactivated (reason STATUS)"
+          }
+        },
+        "summary" : "Correct a user's name or email address",
+        "tags" : [ "admin" ]
       }
     },
     "/api/v1/admin/users/{id}/deactivate" : {
@@ -24945,6 +25213,38 @@
         "tags" : [ "admin" ]
       }
     },
+    "/api/v1/admin/users/{id}/invitation/resend" : {
+      "post" : {
+        "description" : "A new link (7 days) by email; earlier links stop working. Only while the invitation is not accepted.",
+        "operationId" : "resendInvitation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Sent"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The invitation was accepted, or the account is deactivated (reason STATUS)"
+          }
+        },
+        "summary" : "Send a user's invitation again",
+        "tags" : [ "admin" ]
+      }
+    },
     "/api/v1/admin/users/{id}/mfa-reset" : {
       "post" : {
         "description" : "The user sets up an authenticator again at the next sign-in; signs them out.",
@@ -24978,6 +25278,42 @@
           }
         },
         "summary" : "Reset two-step sign-in",
+        "tags" : [ "admin" ]
+      }
+    },
+    "/api/v1/admin/users/{id}/pending-email" : {
+      "delete" : {
+        "description" : "Its link stops working; the current address stays.",
+        "operationId" : "cancelEmailChange",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUser"
+                }
+              }
+            },
+            "description" : "The user"
+          }
+        },
+        "summary" : "Withdraw a new email address that waits for confirmation",
         "tags" : [ "admin" ]
       }
     },
@@ -26411,6 +26747,57 @@
         "tags" : [ "workflow" ]
       }
     },
+    "/api/v1/admin/workflow/tasks/kinds" : {
+      "get" : {
+        "operationId" : "listOpenTaskKinds",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SubjectKind"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The kinds of item open tasks can be about (memo types), by name",
+        "tags" : [ "workflow" ]
+      }
+    },
+    "/api/v1/admin/workflow/tasks/query" : {
+      "post" : {
+        "operationId" : "searchOpenTasks",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OpenTaskSearch"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminTaskPage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Open workflow tasks by words, kind of item and due time; the blocked ones first",
+        "tags" : [ "workflow" ]
+      }
+    },
     "/api/v1/admin/workflow/tasks/{taskId}/reassign" : {
       "post" : {
         "operationId" : "reassignTask",
@@ -26678,6 +27065,78 @@
           }
         },
         "summary" : "Issue the CSRF cookie",
+        "tags" : [ "auth" ]
+      }
+    },
+    "/api/v1/auth/email-change/confirm" : {
+      "post" : {
+        "description" : "From now on the new address signs in. The link works once; the old address is told.",
+        "operationId" : "confirmEmailChange",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EmailChangeToken"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Confirmed"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid or expired link (errors[].field token)"
+          }
+        },
+        "summary" : "Confirm a new email address",
+        "tags" : [ "auth" ]
+      }
+    },
+    "/api/v1/auth/email-change/lookup" : {
+      "post" : {
+        "operationId" : "lookUpEmailChange",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EmailChangeToken"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EmailChange"
+                }
+              }
+            },
+            "description" : "Waiting"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EmailChange"
+                }
+              }
+            },
+            "description" : "Unknown, used, withdrawn or expired link"
+          }
+        },
+        "summary" : "Show a new email address that waits for confirmation",
         "tags" : [ "auth" ]
       }
     },

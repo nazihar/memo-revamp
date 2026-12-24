@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import {
   getDoaVersionOptions,
@@ -19,9 +19,9 @@ import type { DoaRule, DoaVersionResponse } from '@/api/generated/types.gen'
 import { ReadOnlyFieldset } from '@/components/admin/read-only'
 import { useEditable } from '@/components/admin/read-only-context'
 import { useVersionProblems } from '@/components/admin/version-problems'
-import { VersionedEditor } from '@/components/admin/VersionedEditor'
+import { VersionedEditor, type VersionedHeader } from '@/components/admin/VersionedEditor'
 import { openVersionOf } from '@/components/admin/version-model'
-import { PageHeader } from '@/components/page/PageHeader'
+import { RecordHeader } from '@/components/page/RecordHeader'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { DatePicker } from '@/components/ui/date-picker'
@@ -60,15 +60,15 @@ export function DoaPage({ version }: { version?: number }) {
   const may = (permission: string) => access.data?.permissions.some((p) => p.key === permission) ?? false
   const [starting, setStarting] = useState(false)
 
-  const header = (
-    <PageHeader
-      title={<span id="doa-title">{intl.formatMessage(dm.title)}</span>}
-      description={intl.formatMessage(dm.lead)}
-    />
-  )
+  const title: VersionedHeader = {
+    titleId: 'doa-title',
+    title: intl.formatMessage(dm.title),
+    facts: [intl.formatMessage(dm.lead)],
+  }
+  const header = <RecordHeader {...title} />
   if (list.isPending) {
     return (
-      <section aria-labelledby="doa-title">
+      <section aria-labelledby="doa-title" className="flex flex-col gap-4">
         {header}
         <LoadingState />
       </section>
@@ -76,7 +76,7 @@ export function DoaPage({ version }: { version?: number }) {
   }
   if (list.isError) {
     return (
-      <section aria-labelledby="doa-title">
+      <section aria-labelledby="doa-title" className="flex flex-col gap-4">
         {header}
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
       </section>
@@ -104,34 +104,36 @@ export function DoaPage({ version }: { version?: number }) {
 
   return (
     <section aria-labelledby="doa-title" className="flex flex-col gap-4">
-      {header}
       {shown === undefined ? (
-        <EmptyState
-          title={intl.formatMessage(dm.emptyTitle)}
-          description={intl.formatMessage(dm.emptyLead)}
-          action={
-            may(MANAGE) ? (
-              <Button disabled={starting} onClick={() => void start()}>
-                {intl.formatMessage(dm.startDraft)}
-              </Button>
-            ) : undefined
-          }
-        />
-      ) : (
         <>
-          {phone ? null : <DoaVersionsTable versions={versions} shown={shown} inForce={inForce} onOpen={show} />}
-          <VersionPanel
-            key={shown}
-            number={shown}
-            versions={versions}
-            inForce={inForce}
-            canManage={may(MANAGE)}
-            canApprove={may(APPROVE)}
-            readsDirectory={may(DIRECTORY_READ)}
-            phone={phone}
-            onSelect={show}
+          {header}
+          <EmptyState
+            title={intl.formatMessage(dm.emptyTitle)}
+            description={intl.formatMessage(dm.emptyLead)}
+            action={
+              may(MANAGE) ? (
+                <Button disabled={starting} onClick={() => void start()}>
+                  {intl.formatMessage(dm.startDraft)}
+                </Button>
+              ) : undefined
+            }
           />
         </>
+      ) : (
+        <VersionPanel
+          key={shown}
+          number={shown}
+          versions={versions}
+          inForce={inForce}
+          canManage={may(MANAGE)}
+          canApprove={may(APPROVE)}
+          readsDirectory={may(DIRECTORY_READ)}
+          header={title}
+          table={
+            phone ? undefined : <DoaVersionsTable versions={versions} shown={shown} inForce={inForce} onOpen={show} />
+          }
+          onSelect={show}
+        />
       )}
     </section>
   )
@@ -144,15 +146,28 @@ interface PanelProps {
   canManage: boolean
   canApprove: boolean
   readsDirectory: boolean
-  phone: boolean
+  header: VersionedHeader
+  /** The versions as a table (desktop); the header's picker without it. */
+  table: ReactNode
   onSelect: (number: number) => void
 }
 
 function VersionPanel(props: PanelProps) {
   const path = { path: { number: String(props.number) } }
   const version = useQuery(getDoaVersionOptions(path))
-  if (version.isPending) return <LoadingState />
-  if (version.isError) return <ErrorState error={version.error} onRetry={() => void version.refetch()} />
+  if (version.isPending || version.isError) {
+    return (
+      <>
+        <RecordHeader {...props.header} />
+        {props.table}
+        {version.isError ? (
+          <ErrorState error={version.error} onRetry={() => void version.refetch()} />
+        ) : (
+          <LoadingState />
+        )}
+      </>
+    )
+  }
   return <VersionEditor {...props} data={version.data} />
 }
 
@@ -163,7 +178,8 @@ function VersionEditor({
   canManage,
   canApprove,
   readsDirectory,
-  phone,
+  header,
+  table,
   onSelect,
   data,
 }: PanelProps & { data: DoaVersionResponse }) {
@@ -190,7 +206,7 @@ function VersionEditor({
     ])
 
   const day = (iso: string) => formatIsoDay(intl.locale, iso)
-  const notes = (() => {
+  const force = (() => {
     if (data.state !== 'PUBLISHED' && data.state !== 'RETIRED') return undefined
     if (!data.effectiveFrom) return undefined
     const line =
@@ -201,9 +217,7 @@ function VersionEditor({
           : data.effectiveFrom > orgToday()
             ? dmv.takesEffect
             : dmv.wasInForce
-    return (
-      <p className="text-sm text-muted-foreground">{intl.formatMessage(line, { date: day(data.effectiveFrom) })}</p>
-    )
+    return intl.formatMessage(line, { date: day(data.effectiveFrom) })
   })()
 
   const approveLead = data.effectiveFrom
@@ -220,11 +234,13 @@ function VersionEditor({
       canManage={canManage}
       canApprove={canApprove}
       me={me}
-      heading={
-        phone ? undefined : <h2 className="text-base font-semibold">{intl.formatMessage(dmv.version, { number })}</h2>
-      }
+      header={{
+        ...header,
+        facts: [...(header.facts ?? []), table ? intl.formatMessage(dmv.version, { number }) : undefined, force],
+      }}
+      picker={!table}
+      above={table}
       {...(number === inForce ? { stateSuffix: intl.formatMessage(dm.inForceSuffix) } : {})}
-      notes={notes}
       dirty={dirty}
       check={data.state === 'DRAFT' && canManage ? () => checkDoaRules(intl, current) : undefined}
       onSave={() =>

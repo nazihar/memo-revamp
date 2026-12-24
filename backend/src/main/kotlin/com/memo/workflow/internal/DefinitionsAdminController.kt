@@ -79,8 +79,8 @@ data class ValidationResponse(
 )
 
 data class CreateDefinitionRequest(
-    /** Lower case letters, digits and dashes, starting with a letter; never changes. */
-    val key: String,
+    /** Lower case letters, digits and dashes, starting with a letter; made from the name when left out. Never changes. */
+    val key: String? = null,
     val name: String,
     val description: String? = null,
     val fragment: Boolean = false,

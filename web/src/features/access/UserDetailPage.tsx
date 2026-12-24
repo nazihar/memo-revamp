@@ -1,7 +1,7 @@
 import { useSelector } from '@tanstack/react-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
+import { MailQuestion, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
@@ -13,11 +13,13 @@ import {
   listRolesOptions,
   listUserAssignmentsOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
-import { grantRole, revokeGrant, setClearance } from '@/api/generated/sdk.gen'
+import { cancelEmailChange, grantRole, revokeGrant, setClearance } from '@/api/generated/sdk.gen'
 import type { AdminUser, Grant, OrgUserPosition } from '@/api/generated/types.gen'
+import { isProblem } from '@/api/http'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { RowActions } from '@/components/page/RowActions'
 import { EmptyLine, LoadingState, pageStateFor } from '@/components/page/States'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { required, useAppForm } from '@/components/ui/form'
@@ -61,7 +63,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
   const access = useQuery({ ...getUserAccessOptions({ path: { id: userId } }), enabled: canGrant })
   const units = useQuery({ ...listOrgUnitsOptions(), enabled: canGrant })
   const [action, setAction] = useState<UserAction>()
-  const [dialog, setDialog] = useState<'grant' | 'clearance'>()
+  const [dialog, setDialog] = useState<'grant' | 'clearance' | 'withdraw'>()
   const [revoking, setRevoking] = useState<Grant>()
   if (user.isPending) return <LoadingState />
   if (user.isError) {
@@ -101,11 +103,13 @@ export function UserDetailPage({ userId }: { userId: string }) {
     },
     {
       id: 'from',
+      phoneLabel: true,
       header: intl.formatMessage(am.colFrom),
       cell: ({ row }) => intl.formatDate(row.original.validFrom, { dateStyle: 'medium' }),
     },
     {
       id: 'until',
+      phoneLabel: true,
       header: intl.formatMessage(am.colUntil),
       cell: ({ row }) =>
         row.original.validTo
@@ -131,6 +135,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
     { id: 'scope', header: intl.formatMessage(am.colScope), cell: ({ row }) => unitName(row.original.scopeUnitId) },
     {
       id: 'granted',
+      phoneLabel: true,
       header: intl.formatMessage(am.colGranted),
       cell: ({ row }) => intl.formatDate(row.original.grantedAt, { dateStyle: 'medium' }),
     },
@@ -157,6 +162,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
   ]
 
   const actions = userActionsFor(person, self)
+  const waiting = person.pendingEmail
   const buttons = actions.length > MAX_BUTTONS ? actions.slice(0, 1) : actions
   const more = actions.slice(buttons.length)
   const clearance = access.data?.clearance
@@ -208,6 +214,27 @@ export function UserDetailPage({ userId }: { userId: string }) {
           </div>
         ) : null}
       </div>
+
+      {waiting ? (
+        <Alert role={undefined} className="mb-4">
+          <MailQuestion aria-hidden="true" />
+          <AlertTitle>{intl.formatMessage(amv.emailWaiting, { email: waiting })}</AlertTitle>
+          <AlertDescription className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span className="min-w-0 flex-1 basis-60">
+              {intl.formatMessage(amv.emailWaitingLead, { email: person.email })}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setDialog('withdraw')
+              }}
+            >
+              {intl.formatMessage(am.withdrawEmail)}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : null}
 
       <AccountFacts
         user={person}
@@ -276,6 +303,15 @@ export function UserDetailPage({ userId }: { userId: string }) {
           action={action}
           onClose={() => {
             setAction(undefined)
+          }}
+        />
+      ) : null}
+      {dialog === 'withdraw' && waiting ? (
+        <WithdrawEmailDialog
+          user={person}
+          email={waiting}
+          onClose={() => {
+            setDialog(undefined)
           }}
         />
       ) : null}
@@ -361,6 +397,41 @@ function AccountFacts({
         </div>
       ) : null}
     </dl>
+  )
+}
+
+/** The new address stops waiting: its link no longer works and the address in use stays. */
+function WithdrawEmailDialog({ user, email, onClose }: { user: AdminUser; email: string; onClose: () => void }) {
+  const intl = useIntl()
+  const toast = useToast()
+  const queryClient = useQueryClient()
+  const withStepUp = useWithStepUp()
+  return (
+    <FormDialog
+      title={intl.formatMessage(am.withdrawEmailTitle)}
+      description={intl.formatMessage(am.withdrawEmailLead)}
+      submitLabel={intl.formatMessage(am.withdrawEmail)}
+      cancelLabel={intl.formatMessage(am.keep)}
+      problemMessage={(error) => {
+        if (isProblem(error)) void queryClient.invalidateQueries()
+        return accessRefusal(intl, error)
+      }}
+      onSubmit={async () => {
+        await withStepUp(() =>
+          cancelEmailChange({
+            path: { id: user.id },
+            headers: { 'If-Match': `"${String(user.version)}"` },
+            throwOnError: true,
+          }),
+        )
+        toast.show(intl.formatMessage(am.saved))
+        onClose()
+        await queryClient.invalidateQueries()
+      }}
+      onClose={onClose}
+    >
+      <ConfirmDetail title={email} detail={user.displayName} />
+    </FormDialog>
   )
 }
 

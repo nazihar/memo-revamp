@@ -222,9 +222,23 @@ fun MockMvcTester.adminSession(
 ): Cookie {
     val password = aPassword()
     val admin = accounts.anActiveUser(transactions, tenant, password, tenantAdmin = true)
+    return signInWithCode(
+        tenant,
+        admin,
+        password,
+    ) { secret -> transactions.inTenant(tenant.id) { mfaSeeding.ensureTotp(admin.id, secret) } }
+}
+
+/** Signs [account] in with its password and a code; [enrol] sets up two-step sign-in with the secret it is given. */
+fun MockMvcTester.signInWithCode(
+    tenant: TestTenant,
+    account: UserAccount,
+    password: String,
+    enrol: (secret: String) -> Unit,
+): Cookie {
     val secret = Totp.base32(Totp.newSecret())
-    transactions.inTenant(tenant.id) { mfaSeeding.ensureTotp(admin.id, secret) }
-    val partial = requireNotNull(login(tenant, admin.email, password).sessionCookie())
+    enrol(secret)
+    val partial = requireNotNull(login(tenant, account.email, password).sessionCookie())
     val code = Totp.code(Totp.decodeBase32(secret), Totp.step(Instant.now()))
     return requireNotNull(postJson(tenant, "/api/v1/auth/mfa", partial, """{"code":"$code"}""").sessionCookie(partial))
 }

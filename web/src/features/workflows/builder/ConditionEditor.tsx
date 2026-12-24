@@ -1,8 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
-import { Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
-import { getBuilderCatalogueOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { ComboboxSelect } from '@/components/ui/combobox'
@@ -19,65 +17,47 @@ import {
   type SimpleCondition,
   type Value,
 } from './conditions'
+import { attributeLabel, CLASSIFICATION, levelLabel, MEMO_TYPE, opLabels, useConditionNames } from './condition-words'
 
 const cm = defineMessages({
   join: { id: 'builder.condition.join', defaultMessage: 'Holds when' },
   joinAll: { id: 'builder.condition.join.all', defaultMessage: 'all of these are true' },
   joinAny: { id: 'builder.condition.join.any', defaultMessage: 'any of these is true' },
-  attribute: { id: 'builder.condition.attribute', defaultMessage: 'Attribute' },
+  attribute: { id: 'builder.condition.attribute', defaultMessage: 'Compare' },
   comparison: { id: 'builder.condition.comparison', defaultMessage: 'Comparison' },
   value: { id: 'builder.condition.value', defaultMessage: 'Value' },
   valueList: { id: 'builder.condition.valueList', defaultMessage: 'Values, separated by commas' },
   addRow: { id: 'builder.condition.addRow', defaultMessage: 'Add a comparison' },
-  asCel: { id: 'builder.condition.asCel', defaultMessage: 'Write it as CEL' },
+  asCel: { id: 'builder.condition.asCel', defaultMessage: 'Write it as an expression' },
   asSimple: { id: 'builder.condition.asSimple', defaultMessage: 'Use the simple form' },
-  cel: { id: 'builder.condition.cel', defaultMessage: 'Condition (CEL)' },
+  cel: { id: 'builder.condition.cel', defaultMessage: 'Condition (expression)' },
   celHint: {
     id: 'builder.condition.celHint',
     defaultMessage: 'The simple form cannot show this condition; it is kept exactly as written.',
   },
   noAttributes: {
     id: 'builder.condition.noAttributes',
-    defaultMessage: 'Items of this kind have no attributes a condition can compare. Write the condition as CEL.',
+    defaultMessage: 'Items of this kind have nothing a condition can compare. Write the condition as an expression.',
   },
   yes: { id: 'builder.condition.true', defaultMessage: 'Yes' },
   no: { id: 'builder.condition.false', defaultMessage: 'No' },
-  searchAttributes: { id: 'builder.condition.searchAttributes', defaultMessage: 'Search attributes' },
-  noAttributesFound: { id: 'builder.condition.noAttributesFound', defaultMessage: 'No attributes found.' },
+  searchAttributes: { id: 'builder.condition.searchAttributes', defaultMessage: 'Search' },
+  chooseType: { id: 'builder.condition.chooseType', defaultMessage: 'Choose a memo type' },
+  addType: { id: 'builder.condition.addType', defaultMessage: 'Add a memo type' },
+  memoTypes: { id: 'builder.condition.memoTypes', defaultMessage: 'Memo types' },
+  searchTypes: { id: 'builder.condition.searchTypes', defaultMessage: 'Search memo types' },
+  noTypes: { id: 'builder.condition.noTypes', defaultMessage: 'No memo types found.' },
+  noAttributesFound: { id: 'builder.condition.noAttributesFound', defaultMessage: 'Nothing found.' },
 })
 
-const cmv = defineMessages<{ removeRow: { n: number }; row: { n: number } }>({
+const cmv = defineMessages<{ removeRow: { n: number }; row: { n: number }; removeValue: { name: string } }>({
+  removeValue: { id: 'builder.condition.removeValue', defaultMessage: 'Remove {name}' },
   removeRow: { id: 'builder.condition.removeRow', defaultMessage: 'Remove comparison {n}' },
   row: { id: 'builder.condition.row', defaultMessage: 'Comparison {n}' },
 })
 
-const opLabels = defineMessages({
-  '==': { id: 'builder.op.eq', defaultMessage: 'is' },
-  '!=': { id: 'builder.op.ne', defaultMessage: 'is not' },
-  '<': { id: 'builder.op.lt', defaultMessage: 'is less than' },
-  '<=': { id: 'builder.op.le', defaultMessage: 'is at most' },
-  '>': { id: 'builder.op.gt', defaultMessage: 'is more than' },
-  '>=': { id: 'builder.op.ge', defaultMessage: 'is at least' },
-  in: { id: 'builder.op.in', defaultMessage: 'is one of' },
-})
-
-const attributeLabels = defineMessages({
-  classificationRank: { id: 'builder.attribute.classificationRank', defaultMessage: 'Classification rank' },
-  memoTypeId: { id: 'builder.attribute.memoTypeId', defaultMessage: 'Memo type (id)' },
-})
-
-/** The attributes conditions may compare, from every item type the catalogue lists (the validator uses all of them). */
-function useAttributes(): Record<string, AttributeKind> {
-  const catalogue = useQuery(getBuilderCatalogueOptions())
-  const kinds: Record<string, AttributeKind> = {}
-  for (const subject of catalogue.data?.subjectTypes ?? []) {
-    for (const a of subject.attributes) kinds[a.name] = a.type as AttributeKind
-  }
-  return kinds
-}
-
 function defaultValue(kind: AttributeKind | undefined, op: Comparison): Value {
-  if (op === 'in') return []
+  if (op === 'in') return ['']
   if (kind === 'bool') return true
   if (kind === 'string') return ''
   return 0
@@ -95,13 +75,11 @@ export function ConditionEditor({
   onChange: (text: string, declare: { name: string; type: string }[]) => void
 }) {
   const intl = useIntl()
-  const kinds = useAttributes()
+  const conditionNames = useConditionNames()
+  const kinds = conditionNames.attributes
   const names = Object.keys(kinds).filter((n) => comparisonsFor(kinds[n] ?? 'timestamp').length > 0)
   const parsed = parseCondition(text)
   const [mode, setMode] = useState<'simple' | 'cel'>(parsed || text.trim() === '' ? 'simple' : 'cel')
-  const label = (name: string) =>
-    name in attributeLabels ? intl.formatMessage(attributeLabels[name as keyof typeof attributeLabels]) : name
-
   const write = (condition: SimpleCondition) => {
     const declare = [...new Set(condition.rows.map((r) => r.attribute))].map((name) => ({
       name,
@@ -110,6 +88,7 @@ export function ConditionEditor({
     onChange(printCondition(condition, kinds), declare)
   }
 
+  if (conditionNames.pending) return null
   if (mode === 'cel' || names.length === 0) {
     return (
       <div className="flex flex-col gap-2">
@@ -194,8 +173,10 @@ export function ConditionEditor({
                     setRow(i, { attribute, op, value: defaultValue(kinds[attribute], op) })
                   }}
                   options={[
-                    ...(names.includes(row.attribute) ? [] : [{ value: row.attribute, label: row.attribute }]),
-                    ...names.map((n) => ({ value: n, label: label(n) })),
+                    ...(names.includes(row.attribute)
+                      ? []
+                      : [{ value: row.attribute, label: attributeLabel(intl, row.attribute) }]),
+                    ...names.map((n) => ({ value: n, label: attributeLabel(intl, n) })),
                   ]}
                   searchLabel={intl.formatMessage(cm.searchAttributes)}
                   emptyText={intl.formatMessage(cm.noAttributesFound)}
@@ -222,6 +203,7 @@ export function ConditionEditor({
               key={`${row.attribute}:${row.op}`}
               kind={kind}
               row={row}
+              names={conditionNames}
               onChange={(value) => {
                 setRow(i, { ...row, value })
               }}
@@ -271,35 +253,51 @@ export function ConditionEditor({
 function ValueInput({
   kind,
   row,
+  names,
   onChange,
 }: {
   kind: AttributeKind | undefined
   row: ConditionRow
+  names: ReturnType<typeof useConditionNames>
   onChange: (value: Value) => void
 }) {
   const intl = useIntl()
-  if (row.op === 'in') {
-    const list = Array.isArray(row.value) ? row.value : []
-    return (
-      <Field label={intl.formatMessage(cm.valueList)}>
+  if (row.attribute === MEMO_TYPE && names.types.length > 0) {
+    return row.op === 'in' ? (
+      <MemoTypesInput value={row.value} types={names.types} onChange={onChange} />
+    ) : (
+      <Field label={intl.formatMessage(cm.value)}>
         {(p) => (
-          <Input
+          <MemoTypeSelect
             {...p}
-            dir="auto"
-            value={list.join(', ')}
-            onChange={(e) => {
-              onChange(
-                e.target.value
-                  .split(',')
-                  .map((v) => v.trim())
-                  .filter((v) => v !== ''),
-              )
-            }}
+            value={typeof row.value === 'string' ? row.value : ''}
+            types={names.types}
+            onChange={onChange}
           />
         )}
       </Field>
     )
   }
+  if (row.attribute === CLASSIFICATION && typeof row.value === 'number' && names.levels.length > 0) {
+    const ranks = names.levels.map((l) => l.rank)
+    // A level the organisation no longer has stays chosen, by its place.
+    const offered = ranks.includes(row.value) ? ranks : [row.value, ...ranks]
+    return (
+      <Field label={intl.formatMessage(cm.value)}>
+        {(p) => (
+          <SimpleSelect
+            {...p}
+            value={String(row.value)}
+            onValueChange={(rank) => {
+              onChange(Number(rank))
+            }}
+            options={offered.map((rank) => ({ value: String(rank), label: levelLabel(intl, names.labels, rank) }))}
+          />
+        )}
+      </Field>
+    )
+  }
+  if (row.op === 'in') return <ListInput value={row.value} onChange={onChange} />
   if (kind === 'bool') {
     return (
       <RadioField<'true' | 'false'>
@@ -317,6 +315,121 @@ function ValueInput({
     )
   }
   return <ScalarInput kind={kind} value={row.value} onChange={onChange} />
+}
+
+interface NamedType {
+  id: string
+  name: string
+}
+
+/** A memo type by its name; the condition keeps its id. One that is gone shows as its id until another is chosen. */
+function MemoTypeSelect({
+  value,
+  types,
+  placeholder,
+  onChange,
+  ...field
+}: {
+  value: string
+  types: readonly NamedType[]
+  placeholder?: string
+  onChange: (value: string) => void
+} & Pick<
+  Parameters<typeof ComboboxSelect>[0],
+  'id' | 'aria-describedby' | 'aria-invalid' | 'aria-required' | 'aria-label'
+>) {
+  const intl = useIntl()
+  return (
+    <ComboboxSelect
+      {...field}
+      value={value === '' ? null : value}
+      onValueChange={(next) => {
+        if (next !== null) onChange(next)
+      }}
+      options={types.map((t) => ({ value: t.id, label: t.name }))}
+      {...(value === '' ? {} : { selected: { value, label: value } })}
+      placeholder={placeholder ?? intl.formatMessage(cm.chooseType)}
+      searchLabel={intl.formatMessage(cm.searchTypes)}
+      emptyText={intl.formatMessage(cm.noTypes)}
+    />
+  )
+}
+
+/** Several memo types by name ("is one of"): the chosen ones, each with Remove, and a list that adds another. */
+function MemoTypesInput({
+  value,
+  types,
+  onChange,
+}: {
+  value: Value
+  types: readonly NamedType[]
+  onChange: (value: Value) => void
+}) {
+  const intl = useIntl()
+  const chosen = (Array.isArray(value) ? value : []).map(String).filter((id) => id !== '')
+  const nameOf = (id: string) => types.find((t) => t.id === id)?.name ?? id
+  return (
+    <Field label={intl.formatMessage(cm.memoTypes)}>
+      {(p) => (
+        <div className="flex flex-col gap-1.5">
+          {chosen.length > 0 ? (
+            <ul className="flex flex-wrap gap-1.5">
+              {chosen.map((id) => (
+                <li key={id} className="flex min-h-6.5 items-center gap-1 rounded-md border bg-background ps-2 text-sm">
+                  <span dir="auto">{nameOf(id)}</span>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={intl.formatMessage(cmv.removeValue, { name: nameOf(id) })}
+                    onClick={() => {
+                      const rest = chosen.filter((x) => x !== id)
+                      onChange(rest.length > 0 ? rest : [''])
+                    }}
+                  >
+                    <X aria-hidden="true" />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <MemoTypeSelect
+            {...p}
+            value=""
+            types={types.filter((t) => !chosen.includes(t.id))}
+            placeholder={intl.formatMessage(cm.addType)}
+            onChange={(id) => {
+              onChange([...chosen, id])
+            }}
+          />
+        </div>
+      )}
+    </Field>
+  )
+}
+
+/** Several words, separated by commas; what is typed is kept as typed, so a comma can be typed. */
+function ListInput({ value, onChange }: { value: Value; onChange: (value: Value) => void }) {
+  const intl = useIntl()
+  const [draft, setDraft] = useState((Array.isArray(value) ? value : []).join(', '))
+  return (
+    <Field label={intl.formatMessage(cm.valueList)}>
+      {(p) => (
+        <Input
+          {...p}
+          dir="auto"
+          value={draft}
+          onChange={(e) => {
+            setDraft(e.target.value)
+            const items = e.target.value
+              .split(',')
+              .map((v) => v.trim())
+              .filter((v) => v !== '')
+            onChange(items.length > 0 ? items : [''])
+          }}
+        />
+      )}
+    </Field>
+  )
 }
 
 /**

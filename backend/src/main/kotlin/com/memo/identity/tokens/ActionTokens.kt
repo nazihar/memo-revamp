@@ -20,6 +20,9 @@ enum class TokenPurpose(
 ) {
     INVITATION(Duration.ofDays(7)),
     PASSWORD_RESET(Duration.ofMinutes(30)),
+
+    /** Proves a new email address (feature update 23); long enough for a weekend. */
+    EMAIL_CHANGE(Duration.ofDays(3)),
 }
 
 /**

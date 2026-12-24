@@ -23,14 +23,17 @@ function valueText(value: unknown): string {
 /**
  * The fields an entry changed (design §4.9): each key of [before] or [after] whose value differs, in the order the
  * entry has them; an empty value and a missing one are the same. An entry that only creates (or only removes)
- * something lists every field it carries.
+ * something lists every field it carries. [say] puts a value in words (`valueWords`); without it, or where it has none,
+ * the value is as recorded.
  */
 export function auditChanges(
   before?: Record<string, unknown> | null,
   after?: Record<string, unknown> | null,
+  say: (value: unknown) => string | undefined = () => undefined,
 ): AuditChange[] {
   const keys = [...new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})])]
+  const text = (value: unknown) => say(value) ?? valueText(value)
   return keys
     .filter((key) => JSON.stringify(before?.[key] ?? null) !== JSON.stringify(after?.[key] ?? null))
-    .map((key) => ({ field: key, before: valueText(before?.[key]), after: valueText(after?.[key]) }))
+    .map((key) => ({ field: key, before: text(before?.[key]), after: text(after?.[key]) }))
 }

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as ShellRouteImport } from './routes/_shell'
 import { Route as PlatformRouteImport } from './routes/platform'
+import { Route as AuthConfirmEmailRouteImport } from './routes/_auth/confirm-email'
 import { Route as AuthInvitationRouteImport } from './routes/_auth/invitation'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
@@ -70,6 +71,8 @@ import { Route as ShellSignedInAdminImportsIndexRouteImport } from './routes/_sh
 import { Route as ShellSignedInAdminImportsBatchIdRouteImport } from './routes/_shell/_signedIn/admin.imports.$batchId'
 import { Route as ShellSignedInAdminMemoTypesIndexRouteImport } from './routes/_shell/_signedIn/admin.memo-types.index'
 import { Route as ShellSignedInAdminMemoTypesTypeIdRouteImport } from './routes/_shell/_signedIn/admin.memo-types.$typeId'
+import { Route as ShellSignedInAdminRolesRoleIdRouteImport } from './routes/_shell/_signedIn/admin.roles_.$roleId'
+import { Route as ShellSignedInAdminRolesNewRouteImport } from './routes/_shell/_signedIn/admin.roles_.new'
 import { Route as ShellSignedInAdminUsersUserIdRouteImport } from './routes/_shell/_signedIn/admin.users_.$userId'
 import { Route as ShellSignedInAdminWorkflowCalendarRouteImport } from './routes/_shell/_signedIn/admin.workflow.calendar'
 import { Route as ShellSignedInAdminWorkflowDoaRouteImport } from './routes/_shell/_signedIn/admin.workflow.doa'
@@ -105,6 +108,11 @@ const PlatformRoute = PlatformRouteImport.update({
   id: '/platform',
   path: '/platform',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthConfirmEmailRoute = AuthConfirmEmailRouteImport.update({
+  id: '/confirm-email',
+  path: '/confirm-email',
+  getParentRoute: () => AuthRoute,
 } as any)
 const AuthInvitationRoute = AuthInvitationRouteImport.update({
   id: '/invitation',
@@ -427,6 +435,18 @@ const ShellSignedInAdminMemoTypesTypeIdRoute =
     path: '/admin/memo-types/$typeId',
     getParentRoute: () => ShellSignedInRoute,
   } as any)
+const ShellSignedInAdminRolesRoleIdRoute =
+  ShellSignedInAdminRolesRoleIdRouteImport.update({
+    id: '/admin/roles_/$roleId',
+    path: '/admin/roles/$roleId',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
+const ShellSignedInAdminRolesNewRoute =
+  ShellSignedInAdminRolesNewRouteImport.update({
+    id: '/admin/roles_/new',
+    path: '/admin/roles/new',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
 const ShellSignedInAdminUsersUserIdRoute =
   ShellSignedInAdminUsersUserIdRouteImport.update({
     id: '/admin/users_/$userId',
@@ -565,6 +585,7 @@ const ShellSignedInAnalyticsCommitteesForumIdAttendanceUserIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof ShellSignedInIndexRoute
   '/platform': typeof PlatformRouteWithChildren
+  '/confirm-email': typeof AuthConfirmEmailRoute
   '/invitation': typeof AuthInvitationRoute
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
@@ -617,6 +638,8 @@ export interface FileRoutesByFullPath {
   '/admin/committee-types/$typeId': typeof ShellSignedInAdminCommitteeTypesTypeIdRoute
   '/admin/imports/$batchId': typeof ShellSignedInAdminImportsBatchIdRoute
   '/admin/memo-types/$typeId': typeof ShellSignedInAdminMemoTypesTypeIdRoute
+  '/admin/roles/$roleId': typeof ShellSignedInAdminRolesRoleIdRoute
+  '/admin/roles/new': typeof ShellSignedInAdminRolesNewRoute
   '/admin/users/$userId': typeof ShellSignedInAdminUsersUserIdRoute
   '/admin/workflow/calendar': typeof ShellSignedInAdminWorkflowCalendarRoute
   '/admin/workflow/doa': typeof ShellSignedInAdminWorkflowDoaRoute
@@ -646,6 +669,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof ShellSignedInIndexRoute
   '/platform': typeof PlatformOperatorIndexRoute
+  '/confirm-email': typeof AuthConfirmEmailRoute
   '/invitation': typeof AuthInvitationRoute
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
@@ -696,6 +720,8 @@ export interface FileRoutesByTo {
   '/admin/committee-types/$typeId': typeof ShellSignedInAdminCommitteeTypesTypeIdRoute
   '/admin/imports/$batchId': typeof ShellSignedInAdminImportsBatchIdRoute
   '/admin/memo-types/$typeId': typeof ShellSignedInAdminMemoTypesTypeIdRoute
+  '/admin/roles/$roleId': typeof ShellSignedInAdminRolesRoleIdRoute
+  '/admin/roles/new': typeof ShellSignedInAdminRolesNewRoute
   '/admin/users/$userId': typeof ShellSignedInAdminUsersUserIdRoute
   '/admin/workflow/calendar': typeof ShellSignedInAdminWorkflowCalendarRoute
   '/admin/workflow/doa': typeof ShellSignedInAdminWorkflowDoaRoute
@@ -725,6 +751,7 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/_shell': typeof ShellRouteWithChildren
   '/platform': typeof PlatformRouteWithChildren
+  '/_auth/confirm-email': typeof AuthConfirmEmailRoute
   '/_auth/invitation': typeof AuthInvitationRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/reset-password': typeof AuthResetPasswordRoute
@@ -780,6 +807,8 @@ export interface FileRoutesById {
   '/_shell/_signedIn/admin/committee-types/$typeId': typeof ShellSignedInAdminCommitteeTypesTypeIdRoute
   '/_shell/_signedIn/admin/imports/$batchId': typeof ShellSignedInAdminImportsBatchIdRoute
   '/_shell/_signedIn/admin/memo-types/$typeId': typeof ShellSignedInAdminMemoTypesTypeIdRoute
+  '/_shell/_signedIn/admin/roles_/$roleId': typeof ShellSignedInAdminRolesRoleIdRoute
+  '/_shell/_signedIn/admin/roles_/new': typeof ShellSignedInAdminRolesNewRoute
   '/_shell/_signedIn/admin/users_/$userId': typeof ShellSignedInAdminUsersUserIdRoute
   '/_shell/_signedIn/admin/workflow/calendar': typeof ShellSignedInAdminWorkflowCalendarRoute
   '/_shell/_signedIn/admin/workflow/doa': typeof ShellSignedInAdminWorkflowDoaRoute
@@ -811,6 +840,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/platform'
+    | '/confirm-email'
     | '/invitation'
     | '/login'
     | '/reset-password'
@@ -863,6 +893,8 @@ export interface FileRouteTypes {
     | '/admin/committee-types/$typeId'
     | '/admin/imports/$batchId'
     | '/admin/memo-types/$typeId'
+    | '/admin/roles/$roleId'
+    | '/admin/roles/new'
     | '/admin/users/$userId'
     | '/admin/workflow/calendar'
     | '/admin/workflow/doa'
@@ -892,6 +924,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/platform'
+    | '/confirm-email'
     | '/invitation'
     | '/login'
     | '/reset-password'
@@ -942,6 +975,8 @@ export interface FileRouteTypes {
     | '/admin/committee-types/$typeId'
     | '/admin/imports/$batchId'
     | '/admin/memo-types/$typeId'
+    | '/admin/roles/$roleId'
+    | '/admin/roles/new'
     | '/admin/users/$userId'
     | '/admin/workflow/calendar'
     | '/admin/workflow/doa'
@@ -970,6 +1005,7 @@ export interface FileRouteTypes {
     | '/_auth'
     | '/_shell'
     | '/platform'
+    | '/_auth/confirm-email'
     | '/_auth/invitation'
     | '/_auth/login'
     | '/_auth/reset-password'
@@ -1025,6 +1061,8 @@ export interface FileRouteTypes {
     | '/_shell/_signedIn/admin/committee-types/$typeId'
     | '/_shell/_signedIn/admin/imports/$batchId'
     | '/_shell/_signedIn/admin/memo-types/$typeId'
+    | '/_shell/_signedIn/admin/roles_/$roleId'
+    | '/_shell/_signedIn/admin/roles_/new'
     | '/_shell/_signedIn/admin/users_/$userId'
     | '/_shell/_signedIn/admin/workflow/calendar'
     | '/_shell/_signedIn/admin/workflow/doa'
@@ -1080,6 +1118,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/platform'
       preLoaderRoute: typeof PlatformRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_auth/confirm-email': {
+      id: '/_auth/confirm-email'
+      path: '/confirm-email'
+      fullPath: '/confirm-email'
+      preLoaderRoute: typeof AuthConfirmEmailRouteImport
+      parentRoute: typeof AuthRoute
     }
     '/_auth/invitation': {
       id: '/_auth/invitation'
@@ -1487,6 +1532,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellSignedInAdminMemoTypesTypeIdRouteImport
       parentRoute: typeof ShellSignedInRoute
     }
+    '/_shell/_signedIn/admin/roles_/$roleId': {
+      id: '/_shell/_signedIn/admin/roles_/$roleId'
+      path: '/admin/roles/$roleId'
+      fullPath: '/admin/roles/$roleId'
+      preLoaderRoute: typeof ShellSignedInAdminRolesRoleIdRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
+    '/_shell/_signedIn/admin/roles_/new': {
+      id: '/_shell/_signedIn/admin/roles_/new'
+      path: '/admin/roles/new'
+      fullPath: '/admin/roles/new'
+      preLoaderRoute: typeof ShellSignedInAdminRolesNewRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
     '/_shell/_signedIn/admin/users_/$userId': {
       id: '/_shell/_signedIn/admin/users_/$userId'
       path: '/admin/users/$userId'
@@ -1645,6 +1704,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthRouteChildren {
+  AuthConfirmEmailRoute: typeof AuthConfirmEmailRoute
   AuthInvitationRoute: typeof AuthInvitationRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
@@ -1652,6 +1712,7 @@ interface AuthRouteChildren {
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
+  AuthConfirmEmailRoute: AuthConfirmEmailRoute,
   AuthInvitationRoute: AuthInvitationRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
@@ -1756,6 +1817,8 @@ interface ShellSignedInRouteChildren {
   ShellSignedInAdminCommitteeTypesTypeIdRoute: typeof ShellSignedInAdminCommitteeTypesTypeIdRoute
   ShellSignedInAdminImportsBatchIdRoute: typeof ShellSignedInAdminImportsBatchIdRoute
   ShellSignedInAdminMemoTypesTypeIdRoute: typeof ShellSignedInAdminMemoTypesTypeIdRoute
+  ShellSignedInAdminRolesRoleIdRoute: typeof ShellSignedInAdminRolesRoleIdRoute
+  ShellSignedInAdminRolesNewRoute: typeof ShellSignedInAdminRolesNewRoute
   ShellSignedInAdminUsersUserIdRoute: typeof ShellSignedInAdminUsersUserIdRoute
   ShellSignedInAdminWorkflowCalendarRoute: typeof ShellSignedInAdminWorkflowCalendarRoute
   ShellSignedInAdminWorkflowDoaRoute: typeof ShellSignedInAdminWorkflowDoaRoute
@@ -1825,6 +1888,8 @@ const ShellSignedInRouteChildren: ShellSignedInRouteChildren = {
   ShellSignedInAdminImportsBatchIdRoute: ShellSignedInAdminImportsBatchIdRoute,
   ShellSignedInAdminMemoTypesTypeIdRoute:
     ShellSignedInAdminMemoTypesTypeIdRoute,
+  ShellSignedInAdminRolesRoleIdRoute: ShellSignedInAdminRolesRoleIdRoute,
+  ShellSignedInAdminRolesNewRoute: ShellSignedInAdminRolesNewRoute,
   ShellSignedInAdminUsersUserIdRoute: ShellSignedInAdminUsersUserIdRoute,
   ShellSignedInAdminWorkflowCalendarRoute:
     ShellSignedInAdminWorkflowCalendarRoute,

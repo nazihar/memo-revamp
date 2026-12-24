@@ -1,12 +1,14 @@
 // The versioned-editor shell (redesign E07 T1, Rules §9 "Versions and review", design §4): one frame for the memo type
-// editor, the workflow builder, the delegation of authority and the committee type editor. The page keeps its title,
-// its header buttons and its tabs; the shell gives the rest:
-// - the version picker and the state badge, with the version's own line ("Submitted by …", "Published …");
+// editor, the workflow builder, the delegation of authority and the committee type editor. The page gives its title, its
+// facts, its own buttons and its tabs; the shell gives the rest:
+// - the header (feature updates, item 19: the meeting page's, `RecordHeader`): the version's state as the one badge
+//   beside the title, the page's facts and the version's own ("Submitted by …", "Approved by …"), and at the top end the
+//   version picker, the page's buttons and, last and filled, what the state asks for: New draft on a published version,
+//   Send back and Approve and publish on one in review (dialogs, the remark required only to send back; approving goes
+//   through step-up);
 // - a sent-back draft's remark in amber, the read-only note (Rules §9 "Read-only"), "Fix these before saving:";
-// - the action bar that sticks to the bottom and changes with the state: Draft, Save and Submit for review; In review,
-//   Send back and Approve and publish (dialogs, the remark required only to send back; approving goes through step-up);
-//   Published, New draft (and the page's own, such as Export and Retire);
-// - the refusals: "Not done" in the bar, field problems under their fields (`useVersionProblems`), a concurrent change
+// - the action bar that sticks to the bottom, only while a draft is being edited: Save and Submit for review;
+// - the refusals: "Not done" in the bar, or under the header when there is no bar, field problems under their fields (`useVersionProblems`), a concurrent change
 //   reloaded (or kept, for the builder), a cancelled step-up saying nothing;
 // - the page's own checks (`check`, owner feedback 2026-12-19): run on Save before anything is sent, then again on every
 //   change once Save was pressed, their problems under their fields like the server's; Save moves focus to the first
@@ -18,6 +20,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import { useIntl } from 'react-intl'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { UnsavedChangesGuard } from '@/components/page/FormPage'
+import { RecordHeader } from '@/components/page/RecordHeader'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { useConfirm } from '@/components/ui/confirm'
@@ -56,6 +59,16 @@ function useToastsAbove(bar: RefObject<HTMLElement | null>, shown: boolean) {
 /** Reasons every versioned API gives, in the same words everywhere (Rules §7). */
 const SHARED_REASONS = { SAME_PERSON: m.samePerson, DRAFT_EXISTS: m.draftExists, WRONG_STATE: m.movedOn } as const
 
+/** What a page says about the thing it edits, in the shell's header. */
+export interface VersionedHeader {
+  title: ReactNode
+  titleId: string
+  /** Facts before the version's own: the code, "Switched off". */
+  facts?: readonly ReactNode[]
+  /** The page's own buttons, outlined. */
+  actions?: ReactNode
+}
+
 export interface VersionedEditorProps {
   /** Every version, newest first, for the picker. */
   versions: readonly { number: number; state: VersionState }[]
@@ -69,11 +82,12 @@ export interface VersionedEditorProps {
   canApprove: boolean
   /** The signed-in person's id: their own submission is someone else's to review (four eyes). */
   me?: string | undefined
-  /**
-   * In place of the version picker: the version's heading, for a page that lists its versions in a table on desktop
-   * (the delegation of authority); on phones it passes nothing and keeps the picker.
-   */
-  heading?: ReactNode
+  /** The page's part of the header: the title and its id, facts, and buttons of its own (Switch off). */
+  header: VersionedHeader
+  /** False on a page that lists its versions in a table (the delegation of authority on desktop): it gives the number as a fact. */
+  picker?: boolean
+  /** Under the header, before the version's notes: that table. */
+  above?: ReactNode
   /** After the state in its badge ("Published · in force"). */
   stateSuffix?: string
   /** Why nothing here can change whatever the state (a built-in workflow); replaces the state's note. */
@@ -112,7 +126,7 @@ export interface VersionedEditorProps {
   approveLead?: string
   /** More buttons in a draft's bar (the builder's Check and Import). */
   draftActions?: ReactNode
-  /** More buttons in a published version's bar (Export, Retire). */
+  /** More buttons in a published version's header (Export, Retire). */
   publishedActions?: ReactNode
   /** The page's tabs: read-only unless the shown version is a draft the viewer may change. */
   children: ReactNode
@@ -129,7 +143,9 @@ export function VersionedEditor({
   canManage,
   canApprove,
   me,
-  heading,
+  header,
+  picker = true,
+  above,
   stateSuffix,
   locked,
   notes,
@@ -325,74 +341,76 @@ export function VersionedEditor({
         ),
       }
     }
-    if (state === 'IN_REVIEW' && canApprove && !ownSubmission && (onApprove || onSendBack)) {
-      return {
-        note: intl.formatMessage(m.reviewNote),
-        actions: (
-          <>
-            {onSendBack ? (
-              <Button
-                // Each in the colour of the state it leads to (owner feedback 2026-12-19): Send back amber, Approve
-                // and publish green.
-                variant="return"
-                disabled={busy}
-                onClick={() => {
-                  setDialog('sendBack')
-                }}
-              >
-                {intl.formatMessage(m.sendBack)}
-              </Button>
-            ) : null}
-            {onApprove ? (
-              <Button
-                variant="approve"
-                disabled={busy}
-                onClick={() => {
-                  setDialog('approve')
-                }}
-              >
-                {intl.formatMessage(m.approve)}
-              </Button>
-            ) : null}
-          </>
-        ),
-      }
-    }
-    if (state === 'IN_REVIEW') {
-      return { note: intl.formatMessage(ownSubmission ? m.selfReview : m.waitingForReview) }
-    }
-    if (state === 'PUBLISHED') {
-      const other = open !== undefined && open !== version.number ? open : undefined
-      const canStart = canManage && !locked && other === undefined && newDraft !== undefined
-      if (!canStart && other === undefined && !publishedActions) return undefined
-      return {
-        note: other !== undefined ? intl.formatMessage(mv.otherOpen, { number: other }) : undefined,
-        actions: (
-          <>
-            {publishedActions}
-            {other !== undefined ? (
-              <Button
-                variant="outline"
-                onClick={() => {
-                  onSelect(other)
-                }}
-              >
-                {intl.formatMessage(mv.openVersion, { number: other })}
-              </Button>
-            ) : null}
-            {canStart ? (
-              <Button disabled={busy} onClick={newDraft}>
-                {intl.formatMessage(m.newDraft)}
-              </Button>
-            ) : null}
-          </>
-        ),
-      }
-    }
     return undefined
   })()
 
-  useToastsAbove(barRef, Boolean(bar ?? alert))
+  // What the state asks for, at the header's end, and what it means beside the read-only note.
+  const other = state === 'PUBLISHED' && open !== undefined && open !== version.number ? open : undefined
+  const reviews = state === 'IN_REVIEW' && canApprove && !ownSubmission && Boolean(onApprove ?? onSendBack)
+  const stateNote =
+    state === 'IN_REVIEW'
+      ? intl.formatMessage(reviews ? m.reviewNote : ownSubmission ? m.selfReview : m.waitingForReview)
+      : other !== undefined
+        ? intl.formatMessage(mv.otherOpen, { number: other })
+        : undefined
+  const stateActions = reviews ? (
+    <>
+      {onSendBack ? (
+        <Button
+          // Each in the colour of the state it leads to (owner feedback 2026-12-19): Send back amber, Approve
+          // and publish green.
+          variant="return"
+          disabled={busy}
+          onClick={() => {
+            setDialog('sendBack')
+          }}
+        >
+          {intl.formatMessage(m.sendBack)}
+        </Button>
+      ) : null}
+      {onApprove ? (
+        <Button
+          variant="approve"
+          disabled={busy}
+          onClick={() => {
+            setDialog('approve')
+          }}
+        >
+          {intl.formatMessage(m.approve)}
+        </Button>
+      ) : null}
+    </>
+  ) : state === 'PUBLISHED' ? (
+    <>
+      {publishedActions}
+      {other !== undefined ? (
+        <Button
+          variant="outline"
+          onClick={() => {
+            onSelect(other)
+          }}
+        >
+          {intl.formatMessage(mv.openVersion, { number: other })}
+        </Button>
+      ) : canManage && !locked && newDraft ? (
+        <Button disabled={busy} onClick={newDraft}>
+          {intl.formatMessage(m.newDraft)}
+        </Button>
+      ) : null}
+    </>
+  ) : null
+  const refused = alert ? (
+    <Alert variant="destructive">
+      <TriangleAlert aria-hidden="true" />
+      <AlertTitle>{intl.formatMessage(formMessages.notDone)}</AlertTitle>
+      <AlertDescription>{alert.text}</AlertDescription>
+      {alert.conflict && conflict === 'keep' && conflictActions ? (
+        <div className="col-start-2 mt-2 flex flex-wrap gap-2">{conflictActions}</div>
+      ) : null}
+    </Alert>
+  ) : null
+
+  useToastsAbove(barRef, Boolean(bar))
 
   return (
     <section
@@ -401,13 +419,23 @@ export function VersionedEditor({
       data-slot="versioned-editor"
       className={cn('flex flex-col gap-4', className)}
     >
-      <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
-        {heading ?? <VersionPicker versions={versions} selected={version.number} onSelect={onSelect} />}
-        <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1">
-          <VersionStateBadge state={state} {...(stateSuffix ? { suffix: stateSuffix } : {})} />
-          {ownLine ? <span className="text-sm text-muted-foreground">{ownLine}</span> : null}
-        </div>
-      </div>
+      <RecordHeader
+        title={header.title}
+        titleId={header.titleId}
+        status={
+          <VersionStateBadge number={version.number} state={state} {...(stateSuffix ? { suffix: stateSuffix } : {})} />
+        }
+        facts={[...(header.facts ?? []), ownLine]}
+        actions={
+          <>
+            {picker ? <VersionPicker versions={versions} selected={version.number} onSelect={onSelect} /> : null}
+            {header.actions}
+            {stateActions}
+          </>
+        }
+      />
+      {bar ? null : refused}
+      {above}
       {notes}
       {state === 'DRAFT' && version.reviewRemark ? (
         <Alert role={undefined} className="border-status-warn-border bg-status-warn-bg text-status-warn-fg">
@@ -425,7 +453,11 @@ export function VersionedEditor({
           </AlertDescription>
         </Alert>
       ) : null}
-      {readOnly ? <ReadOnlyNote>{readOnly}</ReadOnlyNote> : null}
+      {readOnly ? (
+        <ReadOnlyNote>
+          {other === undefined ? readOnly : null} {stateNote}
+        </ReadOnlyNote>
+      ) : null}
       {problemList.length > 0 ? (
         <Alert variant="destructive">
           <TriangleAlert aria-hidden="true" />
@@ -445,34 +477,21 @@ export function VersionedEditor({
         <ReadOnlyProvider editable={editable}>{children}</ReadOnlyProvider>
       </ProblemsContext.Provider>
 
-      {bar || alert ? (
+      {bar ? (
         <div
           ref={barRef}
           data-slot="version-action-bar"
           className="sticky bottom-0 z-10 -mx-1 flex [@media(max-height:30rem)]:static flex-col gap-2.5 rounded-lg border bg-card px-4 py-3 shadow-[0_-4px_16px_rgb(0_0_0/0.06)] max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0"
         >
-          {alert ? (
-            <Alert variant="destructive">
-              <TriangleAlert aria-hidden="true" />
-              <AlertTitle>{intl.formatMessage(formMessages.notDone)}</AlertTitle>
-              <AlertDescription>{alert.text}</AlertDescription>
-              {alert.conflict && conflict === 'keep' && conflictActions ? (
-                <div className="col-start-2 mt-2 flex flex-wrap gap-2">{conflictActions}</div>
-              ) : null}
-            </Alert>
-          ) : null}
-          {bar ? (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <p className={cn('min-w-0 flex-1 text-sm', bar.warn ? 'text-status-warn-fg' : 'text-muted-foreground')}>
-                {bar.note}
-              </p>
-              {bar.actions ? (
-                <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:flex-col-reverse max-sm:[&>*]:w-full">
-                  {bar.actions}
-                </div>
-              ) : null}
+          {refused}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <p className={cn('min-w-0 flex-1 text-sm', bar.warn ? 'text-status-warn-fg' : 'text-muted-foreground')}>
+              {bar.note}
+            </p>
+            <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:flex-col-reverse max-sm:[&>*]:w-full">
+              {bar.actions}
             </div>
-          ) : null}
+          </div>
         </div>
       ) : null}
 

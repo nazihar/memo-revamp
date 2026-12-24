@@ -162,7 +162,7 @@ open class IdentityActionToken(
     fun identityUser(): IdentityUserPath = identityUser
     val identityUser: IdentityUserPath by lazy { IdentityUserPath(this, IDENTITY_ACTION_TOKEN__IDENTITY_ACTION_TOKEN_TENANT_ID_USER_ID_FKEY, null) }
     override fun getChecks(): List<Check<IdentityActionTokenRecord>> = listOf(
-        Internal.createCheck(this, DSL.name("identity_action_token_purpose_check"), "((purpose = ANY (ARRAY['INVITATION'::text, 'PASSWORD_RESET'::text])))", true),
+        Internal.createCheck(this, DSL.name("identity_action_token_purpose_check"), "((purpose = ANY (ARRAY['INVITATION'::text, 'PASSWORD_RESET'::text, 'EMAIL_CHANGE'::text])))", true),
         Internal.createCheck(this, DSL.name("identity_action_token_token_hash_check"), "((length(token_hash) = 32))", true)
     )
     override fun `as`(alias: String): IdentityActionToken = IdentityActionToken(DSL.name(alias), this)

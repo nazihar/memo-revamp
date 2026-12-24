@@ -6,9 +6,10 @@ import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Field } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { formatFormError } from '@/components/ui/form'
 import { dayLocale } from '@/lib/day'
+import { durationProblem } from '../builder/checks'
+import { DurationInput } from '../builder/DurationInput'
 import { calendarMessages as m, calendarValues as mv } from './calendar-messages'
 import { DUE_EXAMPLE_KEY } from './month'
 
@@ -26,7 +27,7 @@ function dueTime(intl: IntlShape, iso: string, timeZone: string): string {
 }
 
 /**
- * "When is it due?" (board `BusinessCalendar`): a deadline in ISO form counted from now, in working time or not, worked
+ * "When is it due?" (board `BusinessCalendar`): a deadline of days, hours or minutes counted from now, in working time or not, worked
  * out by the server; and an example line, "a task due in 3 working days from now is due Thu 10 Dec 2026, 11:30",
  * from the same calculation, so it skips the days off and the holidays exactly as tasks do.
  */
@@ -43,9 +44,14 @@ export function DueCard({ timeZone }: { timeZone: string }) {
   })
 
   const calculate = async () => {
-    setError(undefined)
+    const problem = formatFormError(intl, durationProblem(due))
+    setError(problem)
+    if (problem) {
+      setResult(undefined)
+      return
+    }
     try {
-      const answer = await previewWorkflowDue({ body: { due: due.trim(), workingTime: working }, throwOnError: true })
+      const answer = await previewWorkflowDue({ body: { due, workingTime: working }, throwOnError: true })
       setResult(answer.data.due ?? null)
     } catch (problem) {
       setResult(undefined)
@@ -63,19 +69,7 @@ export function DueCard({ timeZone }: { timeZone: string }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <div className="flex flex-wrap items-end gap-3">
-          <Field label={intl.formatMessage(m.duration)} error={error}>
-            {(p) => (
-              <Input
-                {...p}
-                dir="ltr"
-                className="w-32"
-                value={due}
-                onChange={(e) => {
-                  setDue(e.target.value)
-                }}
-              />
-            )}
-          </Field>
+          <DurationInput label={intl.formatMessage(m.duration)} value={due} error={error} onChange={setDue} />
           <label className="flex min-h-9 items-center gap-2 text-sm">
             <Checkbox checked={working} onCheckedChange={setWorking} />
             {intl.formatMessage(m.workingTime)}

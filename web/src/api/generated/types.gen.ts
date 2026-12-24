@@ -326,6 +326,7 @@ export type ActiveRequest = {
 export type AdminTaskPage = {
     blocked?: number | null;
     items: Array<AdminTaskResponse>;
+    matching?: number | null;
     nextCursor?: string | null;
     overdue?: number | null;
     total?: number | null;
@@ -356,6 +357,10 @@ export type AdminUser = {
     id: string;
     lastLoginAt?: string | null;
     mfaEnrolled: boolean;
+    /**
+     * A new address waiting for its owner to confirm it; only when one person is read, never in the list
+     */
+    pendingEmail?: string | null;
     status: 'INVITED' | 'ACTIVE' | 'LOCKED' | 'DEACTIVATED';
     tenantAdmin: boolean;
     /**
@@ -370,6 +375,10 @@ export type AdminUserPage = {
      * Pass as cursor for the next page; absent at the end
      */
     nextCursor?: string | null;
+    /**
+     * How many users match; on the first page only
+     */
+    total?: number | null;
 };
 
 export type AgeBucket = {
@@ -1044,6 +1053,12 @@ export type AuditPage = {
      * Pass as cursor for older entries; absent on the last page
      */
     nextCursor?: number | null;
+    /**
+     * The names today of the people the entries name by id, by that id; looked up when read
+     */
+    people: {
+        [key: string]: string;
+    };
 };
 
 export type AwaitingChairResponse = {
@@ -1511,6 +1526,7 @@ export type CatalogueRole = {
 
 export type CatalogueSubjectType = {
     attributes: Array<CatalogueAttribute>;
+    kinds: Array<SubjectKind>;
     slots: Array<string>;
     type: string;
 };
@@ -1912,7 +1928,7 @@ export type CreateDefinitionRequest = {
     };
     description?: string | null;
     fragment?: boolean;
-    key?: string;
+    key?: string | null;
     name?: string;
 };
 
@@ -2502,6 +2518,22 @@ export type EditingStatus = {
     enabled: boolean;
 };
 
+export type EmailChange = {
+    displayName: string;
+    /**
+     * The new address, masked, for example n***@bank.example
+     */
+    email: string;
+    organisation: string;
+};
+
+export type EmailChangeToken = {
+    /**
+     * From the emailed link (its fragment)
+     */
+    token: string;
+};
+
 export type EndMemberRequest = {
     endedOn?: string | null;
     note?: string | null;
@@ -2882,6 +2914,7 @@ export type ImpactMeeting = {
 export type ImportBatchPage = {
     batches: Array<ImportBatchSummary>;
     next?: string | null;
+    total?: number | null;
 };
 
 export type ImportBatchRequest = {
@@ -3234,8 +3267,24 @@ export type InvitationsResponse = {
 };
 
 export type InviteUserRequest = {
+    /**
+     * The clearance to give at once (needs authz.classifications.manage)
+     */
+    clearanceLevelId?: string | null;
     displayName: string;
     email: string;
+    /**
+     * The position to hold from today (needs org.manage for its unit)
+     */
+    positionId?: string | null;
+    /**
+     * A role to give at once (needs authz.roles.manage)
+     */
+    roleId?: string | null;
+    /**
+     * The unit the role is limited to; the whole organisation when left out
+     */
+    roleUnitId?: string | null;
     tenantAdmin: boolean;
 };
 
@@ -3537,6 +3586,13 @@ export type MailLogPage = {
     entries: Array<MailLogEntry>;
     nextCursor?: string | null;
     total?: number | null;
+};
+
+export type MailLogSearch = {
+    address?: string | null;
+    cursor?: string | null;
+    limit?: number;
+    status?: 'PENDING' | 'SENT' | 'FAILED';
 };
 
 export type MailSettingsRequest = {
@@ -4999,6 +5055,16 @@ export type OpenEditorResponse = {
 export type OpenSignatureRequest = {
     subjectId: string;
     subjectKind: 'MINUTES_RECORD' | 'RESOLUTION_EXTRACT';
+};
+
+export type OpenTaskSearch = {
+    assigneeId?: string | null;
+    cursor?: string | null;
+    due?: 'OVERDUE' | 'SOON' | 'LATER' | 'NONE';
+    filter: 'OPEN' | 'BLOCKED' | 'OVERDUE';
+    kinds?: Array<string>;
+    limit?: number;
+    q?: string | null;
 };
 
 export type OrgAssignment = {
@@ -6796,6 +6862,11 @@ export type StructureProblemResponse = {
     tag?: string | null;
 };
 
+export type SubjectKind = {
+    id: string;
+    name: string;
+};
+
 export type SubmissionPolicy = {
     deadlineWorkingDays?: number;
     lateMode?: 'ALLOW' | 'BLOCK' | 'CHAIR_APPROVAL';
@@ -7125,6 +7196,11 @@ export type UnreadCount = {
 export type UpdateOrgUnitRequest = {
     code: string;
     name: string;
+};
+
+export type UpdateUserRequest = {
+    displayName: string;
+    email: string;
 };
 
 export type UserAccess = {
@@ -8274,6 +8350,10 @@ export type ListImportBatchesData = {
     query?: {
         cursor?: string;
         limit?: number;
+        /**
+         * Part of the name
+         */
+        q?: string;
     };
     url: '/api/v1/admin/imports';
 };
@@ -8671,6 +8751,22 @@ export type GetMailLogResponses = {
 };
 
 export type GetMailLogResponse = GetMailLogResponses[keyof GetMailLogResponses];
+
+export type SearchMailLogData = {
+    body: MailLogSearch;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/mail-log/query';
+};
+
+export type SearchMailLogResponses = {
+    /**
+     * OK
+     */
+    200: MailLogPage;
+};
+
+export type SearchMailLogResponse = SearchMailLogResponses[keyof SearchMailLogResponses];
 
 export type RemoveMailSettingsData = {
     body?: never;
@@ -9197,9 +9293,17 @@ export type ListUsersData = {
         cursor?: string;
         status?: 'INVITED' | 'ACTIVE' | 'LOCKED' | 'DEACTIVATED';
         /**
-         * Prefix of name or email
+         * Start of a word of the name, or of the email
          */
         q?: string;
+        /**
+         * Holders of this role, for the whole organisation or a unit
+         */
+        role?: string;
+        /**
+         * With two-step sign-in set up (true) or without (false)
+         */
+        mfa?: boolean;
         limit?: number;
     };
     url: '/api/v1/admin/users';
@@ -9276,6 +9380,36 @@ export type GetUserResponses = {
 
 export type GetUserResponse = GetUserResponses[keyof GetUserResponses];
 
+export type UpdateUserData = {
+    body: UpdateUserRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/users/{id}';
+};
+
+export type UpdateUserErrors = {
+    /**
+     * Another account has the address (errors[].field email), or the account is deactivated (reason STATUS)
+     */
+    409: ProblemDetail;
+};
+
+export type UpdateUserError = UpdateUserErrors[keyof UpdateUserErrors];
+
+export type UpdateUserResponses = {
+    /**
+     * The user; pendingEmail names an address waiting for confirmation
+     */
+    200: AdminUser;
+};
+
+export type UpdateUserResponse = UpdateUserResponses[keyof UpdateUserResponses];
+
 export type DeactivateUserData = {
     body?: never;
     headers?: {
@@ -9297,6 +9431,33 @@ export type DeactivateUserResponses = {
 
 export type DeactivateUserResponse = DeactivateUserResponses[keyof DeactivateUserResponses];
 
+export type ResendInvitationData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/users/{id}/invitation/resend';
+};
+
+export type ResendInvitationErrors = {
+    /**
+     * The invitation was accepted, or the account is deactivated (reason STATUS)
+     */
+    409: ProblemDetail;
+};
+
+export type ResendInvitationError = ResendInvitationErrors[keyof ResendInvitationErrors];
+
+export type ResendInvitationResponses = {
+    /**
+     * Sent
+     */
+    204: void;
+};
+
+export type ResendInvitationResponse = ResendInvitationResponses[keyof ResendInvitationResponses];
+
 export type ResetUserMfaData = {
     body?: never;
     headers?: {
@@ -9317,6 +9478,27 @@ export type ResetUserMfaResponses = {
 };
 
 export type ResetUserMfaResponse = ResetUserMfaResponses[keyof ResetUserMfaResponses];
+
+export type CancelEmailChangeData = {
+    body?: never;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/users/{id}/pending-email';
+};
+
+export type CancelEmailChangeResponses = {
+    /**
+     * The user
+     */
+    200: AdminUser;
+};
+
+export type CancelEmailChangeResponse = CancelEmailChangeResponses[keyof CancelEmailChangeResponses];
 
 export type ReactivateUserData = {
     body?: never;
@@ -10106,6 +10288,38 @@ export type ListOpenTasksResponses = {
 
 export type ListOpenTasksResponse = ListOpenTasksResponses[keyof ListOpenTasksResponses];
 
+export type ListOpenTaskKindsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/workflow/tasks/kinds';
+};
+
+export type ListOpenTaskKindsResponses = {
+    /**
+     * OK
+     */
+    200: Array<SubjectKind>;
+};
+
+export type ListOpenTaskKindsResponse = ListOpenTaskKindsResponses[keyof ListOpenTaskKindsResponses];
+
+export type SearchOpenTasksData = {
+    body: OpenTaskSearch;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/workflow/tasks/query';
+};
+
+export type SearchOpenTasksResponses = {
+    /**
+     * OK
+     */
+    200: AdminTaskPage;
+};
+
+export type SearchOpenTasksResponse = SearchOpenTasksResponses[keyof SearchOpenTasksResponses];
+
 export type ReassignTaskData = {
     body: ReassignRequest;
     headers: {
@@ -10250,6 +10464,56 @@ export type GetCsrfTokenResponses = {
 };
 
 export type GetCsrfTokenResponse = GetCsrfTokenResponses[keyof GetCsrfTokenResponses];
+
+export type ConfirmEmailChangeData = {
+    body: EmailChangeToken;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/email-change/confirm';
+};
+
+export type ConfirmEmailChangeErrors = {
+    /**
+     * Invalid or expired link (errors[].field token)
+     */
+    400: ProblemDetail;
+};
+
+export type ConfirmEmailChangeError = ConfirmEmailChangeErrors[keyof ConfirmEmailChangeErrors];
+
+export type ConfirmEmailChangeResponses = {
+    /**
+     * Confirmed
+     */
+    204: void;
+};
+
+export type ConfirmEmailChangeResponse = ConfirmEmailChangeResponses[keyof ConfirmEmailChangeResponses];
+
+export type LookUpEmailChangeData = {
+    body: EmailChangeToken;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/email-change/lookup';
+};
+
+export type LookUpEmailChangeErrors = {
+    /**
+     * Unknown, used, withdrawn or expired link
+     */
+    404: EmailChange;
+};
+
+export type LookUpEmailChangeError = LookUpEmailChangeErrors[keyof LookUpEmailChangeErrors];
+
+export type LookUpEmailChangeResponses = {
+    /**
+     * Waiting
+     */
+    200: EmailChange;
+};
+
+export type LookUpEmailChangeResponse = LookUpEmailChangeResponses[keyof LookUpEmailChangeResponses];
 
 export type AcceptInvitationData = {
     body: InvitationAcceptance;

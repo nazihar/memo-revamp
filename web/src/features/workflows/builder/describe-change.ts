@@ -1,8 +1,10 @@
 import { defineMessages, type IntlShape } from 'react-intl'
 import { actionLabels, bm, bmv } from './builder-messages'
+import { describeCondition } from './condition-words'
 import type { AssigneeJson, SlaJson, StepJson } from './definition'
 import { describeAssignee, describeDuration, describeSla, targetName, type Labels } from './describe'
 import type { Change } from './diff'
+import { noticeLabel } from './notices'
 
 export const cdm = defineMessages({
   none: { id: 'builder.change.none', defaultMessage: 'none' },
@@ -87,7 +89,10 @@ function valueText(intl: IntlShape, labels: Labels, steps: StepJson[], path: str
   }
   if (/^branches\[\d+\]$/.test(path)) {
     const b = value as { when: string; next: string }
-    return intl.formatMessage(cdv.branchLine, { condition: b.when, to: targetName(intl, steps, b.next) })
+    return intl.formatMessage(cdv.branchLine, {
+      condition: describeCondition(intl, labels, b.when) ?? b.when,
+      to: targetName(intl, steps, b.next),
+    })
   }
   if (path === 'assignee' || path === 'fallback' || path === 'sla.escalate.to') {
     return describeAssignee(intl, labels, value as AssigneeJson)
@@ -116,6 +121,7 @@ function valueText(intl: IntlShape, labels: Labels, steps: StepJson[], path: str
       }),
     )
   }
+  if (path === 'message' && typeof value === 'string') return noticeLabel(intl, value)
   if (typeof value === 'boolean') return intl.formatMessage(value ? cdm.yes : cdm.no)
   if (typeof value === 'string' || typeof value === 'number') return String(value)
   return JSON.stringify(value)

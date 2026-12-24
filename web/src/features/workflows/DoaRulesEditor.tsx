@@ -18,10 +18,14 @@ import { Input } from '@/components/ui/input'
 import { RadioField } from '@/components/ui/radio-field'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { cn } from '@/lib/utils'
+import { CLASSIFICATION, describeCondition } from './builder/condition-words'
+import { ConditionEditor } from './builder/ConditionEditor'
 import { dm, dmv } from './doa-messages'
 import { useDoaNames, type DoaNames } from './doa-names'
 
 const MEMO = 'memo'
+/** What a rule's condition starts as: the lowest level, or more. */
+const FIRST_CONDITION = `item.${CLASSIFICATION} >= 0`
 
 /** Who holds each position: from the version (E07-b), or nothing known (`known` false, without `directory.read`). */
 export interface DoaHolders {
@@ -244,6 +248,7 @@ function GroupsSummary({ groups, names, holders }: { groups: DoaRuleGroup[]; nam
 /** A closed rule: what it applies to, then its groups. */
 function RuleSummary({ rule, names, holders }: { rule: DoaRule; names: DoaNames; holders: DoaHolders }) {
   const intl = useIntl()
+  const inWords = rule.condition ? describeCondition(intl, names.conditions, rule.condition) : undefined
   const typeName = names.types.find((t) => t.id === rule.memoTypeId)?.name ?? rule.memoTypeId
   const unitName = names.units.find((u) => u.id === rule.unitId)?.name ?? rule.unitId
   return (
@@ -259,12 +264,14 @@ function RuleSummary({ rule, names, holders }: { rule: DoaRule; names: DoaNames;
         </dd>
         <dt className="text-muted-foreground">{intl.formatMessage(dm.condition)}</dt>
         <dd>
-          {rule.condition ? (
+          {!rule.condition ? (
+            intl.formatMessage(dm.everyMemo)
+          ) : inWords ? (
+            <bdi>{inWords}</bdi>
+          ) : (
             <code dir="ltr" className="font-mono text-xs">
               {rule.condition}
             </code>
-          ) : (
-            intl.formatMessage(dm.everyMemo)
           )}
         </dd>
       </dl>
@@ -358,24 +365,13 @@ function RuleForm({
           </label>
         ) : null}
       </div>
-      <Field
-        label={intl.formatMessage(dm.condition)}
-        hint={intl.formatMessage(dm.conditionHint)}
-        optional
+      <RuleCondition
+        condition={rule.condition ?? ''}
         error={problems[`${at}/condition`]}
-      >
-        {(p) => (
-          <Input
-            {...p}
-            dir="ltr"
-            className="font-mono"
-            value={rule.condition ?? ''}
-            onChange={(e) => {
-              onChange({ ...rule, condition: e.target.value || null })
-            }}
-          />
-        )}
-      </Field>
+        onChange={(condition) => {
+          onChange({ ...rule, condition: condition || null })
+        }}
+      />
       <h4 className="text-sm font-medium">{intl.formatMessage(dm.groups)}</h4>
       <ol className="flex flex-col gap-2.5">
         {groups.map((group, index) => (
@@ -411,6 +407,40 @@ function RuleForm({
           {intl.formatMessage(dm.addGroup)}
         </Button>
       </div>
+    </div>
+  )
+}
+
+/**
+ * Which memos an open rule is for: every one, or those that meet a condition, built from rows as in the workflow
+ * builder (feature updates, item 20). Ticking it starts with the lowest classification level, which every memo meets.
+ */
+function RuleCondition({
+  condition,
+  error,
+  onChange,
+}: {
+  condition: string
+  error: string | undefined
+  onChange: (condition: string) => void
+}) {
+  const intl = useIntl()
+  const id = useId()
+  return (
+    <div data-slot="field" data-invalid={error ? '' : undefined} className="flex flex-col gap-2">
+      <label className="flex min-h-6 items-center gap-2 text-sm">
+        <Checkbox
+          checked={condition !== ''}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          onCheckedChange={(checked) => {
+            onChange(checked ? FIRST_CONDITION : '')
+          }}
+        />
+        {intl.formatMessage(dm.onlySome)}
+      </label>
+      {condition === '' ? null : <ConditionEditor text={condition} onChange={onChange} />}
+      <FieldError id={`${id}-error`}>{error}</FieldError>
     </div>
   )
 }

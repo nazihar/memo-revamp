@@ -7,6 +7,8 @@ import com.memo.jooq.tables.references.MEMO_WATCH
 import com.memo.memo.MemoOrigin
 import com.memo.workflow.SubjectSummary
 import org.jooq.Condition
+import org.jooq.Record1
+import org.jooq.Select
 import org.jooq.impl.DSL
 import org.springframework.stereotype.Repository
 import java.time.Instant
@@ -100,6 +102,34 @@ class MemoListStore(
             .fetch()
             .associate { it.value1()!! to SubjectSummary(it.value2(), it.value3()!!, it.value4()!!, it.value5()) }
     }
+
+    /**
+     * The ids of the memos an administrator's search finds: [words] at the start of the reference or in the subject, of one
+     * of the types [types] (any when empty); a subject and a type match only up to [clearanceRank].
+     */
+    fun found(
+        words: String?,
+        types: Collection<UUID>,
+        clearanceRank: Int,
+    ): Select<Record1<UUID?>> {
+        val shown = MEMO.CLASSIFICATION_RANK.le(clearanceRank)
+        // jOOQ escapes `%`, `_` and its escape character in the value, so the words match as typed.
+        val conditions =
+            listOfNotNull(
+                words?.let { MEMO.REFERENCE.startsWithIgnoreCase(it).or(shown.and(MEMO.SUBJECT.containsIgnoreCase(it))) },
+                types.takeIf { it.isNotEmpty() }?.let { shown.and(MEMO.MEMO_TYPE_ID.`in`(it)) },
+            )
+        return DSL.select(MEMO.ID).from(MEMO).where(conditions)
+    }
+
+    /** Every memo type by name, the inactive ones too (their memos may still be on their way). */
+    fun types(): Map<UUID, String> =
+        tenantDsl
+            .current()
+            .select(MEMO_TYPE.ID, MEMO_TYPE.NAME)
+            .from(MEMO_TYPE)
+            .fetch()
+            .associate { it.value1()!! to it.value2()!! }
 
     /** Which of [ids] [user] takes part in and is cleared for ([clearanceRank]). */
     fun visibleAmong(

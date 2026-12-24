@@ -7,10 +7,19 @@ import { createDistributionList, deactivateDistributionList, replaceDistribution
 import type { DistributionListView } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { AdminList, RowMenu } from '@/components/admin/AdminList'
+import { matchesFilter } from '@/components/admin/admin-list-utils'
 import type { DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
-import { all, atMost, formatFormError, formMessages, required, useAppForm, type Refusal } from '@/components/ui/form'
+import {
+  all as both,
+  atMost,
+  formatFormError,
+  formMessages,
+  required,
+  useAppForm,
+  type Refusal,
+} from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
 import { listMessages as m, listValues as mv } from './lists-messages'
@@ -38,7 +47,9 @@ export function DistributionListsPage() {
   const lists = useQuery(listDistributionListsOptions())
   const [editing, setEditing] = useState<DistributionListView | 'new'>()
   const [switching, setSwitching] = useState<DistributionListView>()
-  const rows = lists.data ?? []
+  const all = lists.data ?? []
+  const [words, setWords] = useState('')
+  const rows = all.filter((list) => matchesFilter(words, list.name, ...list.members.map((x) => x.name)))
 
   const composition = (list: DistributionListView) => {
     const positions = list.members.filter((x) => x.kind === 'POSITION').length
@@ -130,7 +141,14 @@ export function DistributionListsPage() {
         getRowId={(row) => row.id}
         state={lists.isPending ? 'loading' : lists.isError ? 'error' : 'ready'}
         error={{ error: lists.error, onRetry: () => void lists.refetch() }}
-        note={rows.length > 0 ? intl.formatMessage(mv.footer, { count: rows.length }) : undefined}
+        note={intl.formatMessage(m.footer)}
+        results={rows.length}
+        filter={{
+          label: intl.formatMessage(m.search),
+          placeholder: intl.formatMessage(m.searchPlaceholder),
+          value: words,
+          onValueChange: setWords,
+        }}
         empty={{
           title: intl.formatMessage(m.emptyTitle),
           description: intl.formatMessage(m.emptyLead),
@@ -214,7 +232,7 @@ function ListDialog({
       }}
       onClose={onClose}
     >
-      <form.AppField name="name" validators={{ onDynamic: all(required, atMost(200)) }}>
+      <form.AppField name="name" validators={{ onDynamic: both(required, atMost(200)) }}>
         {(field) => <field.TextField label={intl.formatMessage(m.name)} required autoComplete="off" />}
       </form.AppField>
       <form.AppField name="members" validators={{ onDynamic: required }}>

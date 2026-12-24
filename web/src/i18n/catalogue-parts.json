@@ -150,6 +150,11 @@
     "routes": ["/resolutions"],
     "prefixes": ["registerLinks"]
   },
+  "auditActions": {
+    "$comment": "Every audit action in plain words and the entry's details (feature updates, item 20): both audit pages.",
+    "routes": ["/admin/audit", "/platform/audit"],
+    "prefixes": ["auditActions"]
+  },
   "imports": {
     "routes": ["/admin/imports"],
     "prefixes": ["imports"]
@@ -215,8 +220,8 @@
   },
   "signIn": {
     "$comment": "Sign-in, enrolment, reset and invitations, out of core (E06 T1); also My security's dialogs and the gallery's code list. stepUp stays in core.",
-    "routes": ["/login", "/reset-password", "/invitation", "/me/security", "/patterns"],
-    "prefixes": ["login", "reset", "enrol", "invitation", "password", "recoveryCodes", "signIn"]
+    "routes": ["/login", "/reset-password", "/invitation", "/confirm-email", "/me/security", "/patterns"],
+    "prefixes": ["login", "reset", "enrol", "invitation", "confirmEmail", "password", "recoveryCodes", "signIn"]
   },
   "org": {
     "$comment": "Organisation and Position, out of core (E06 T1); picker stays in core.",

@@ -15,7 +15,6 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
 import { memberValues } from '@/features/admin/lists/lists-messages'
 import { MemberChips, MembersField, type Member } from '@/features/admin/lists/members'
-import { wm } from './workflow-messages'
 
 const m = defineMessages({
   title: { id: 'workflows.queues.title', defaultMessage: 'Queues' },
@@ -26,7 +25,6 @@ const m = defineMessages({
   },
   caption: { id: 'workflows.queues.caption', defaultMessage: 'Workflow queues' },
   colName: { id: 'workflows.queues.col.name', defaultMessage: 'Name' },
-  colKey: { id: 'workflows.queues.col.key', defaultMessage: 'Key' },
   colMembers: { id: 'workflows.queues.col.members', defaultMessage: 'Members' },
   colActions: { id: 'workflows.queues.col.actions', defaultMessage: 'Actions' },
   emptyTitle: { id: 'workflows.queues.empty', defaultMessage: 'No queues yet.' },
@@ -40,12 +38,10 @@ const m = defineMessages({
   edit: { id: 'workflows.queues.edit', defaultMessage: 'Edit' },
   dialogLead: { id: 'workflows.queues.dialog.lead', defaultMessage: 'Every member gets the task; one claims it.' },
   key: { id: 'workflows.queues.key', defaultMessage: 'Key' },
-  keyHint: {
-    id: 'workflows.queues.key.hint',
-    defaultMessage:
-      'Definitions name the queue by its key: lower case letters, digits and dashes. It cannot change later.',
+  keyFixed: {
+    id: 'workflows.queues.key.fixed',
+    defaultMessage: 'Exported workflows name the queue by this. It never changes.',
   },
-  keyFixed: { id: 'workflows.queues.key.fixed', defaultMessage: 'It cannot change.' },
   name: { id: 'workflows.queues.name', defaultMessage: 'Name' },
   failed: { id: 'workflows.queues.failed', defaultMessage: 'That did not work. Try again.' },
   conflict: { id: 'workflows.queues.conflict', defaultMessage: 'Someone changed this queue meanwhile. Open it again.' },
@@ -58,11 +54,9 @@ const mv = defineMessages<{ editName: { name: string }; footer: { count: number 
   editName: { id: 'workflows.queues.editName', defaultMessage: 'Edit {name}' },
   footer: {
     id: 'workflows.queues.footer',
-    defaultMessage: '{count, plural, one {# queue} other {# queues}}. Workflow steps name a queue by its key.',
+    defaultMessage: '{count, plural, one {# queue} other {# queues}}.',
   },
 })
-
-const KEY = /^[a-z][a-z0-9-]{0,99}$/
 
 /** A queue's members as the editor shows them; a position is Vacant only when holders are known (X8). */
 function membersOf(queue: QueueResponse, directory: boolean): Member[] {
@@ -85,9 +79,10 @@ function membersOf(queue: QueueResponse, directory: boolean): Member[] {
 
 /**
  * `/admin/workflow/queues` (redesign E07 T9, design §4.7; board `Queues`): queues and their members, for holders of
- * `workflow.queues.manage`. Each row has the name and how many members, the key, the first members as chips and a ⋯
+ * `workflow.queues.manage`. Each row has the name and how many members, the first members as chips and a ⋯
  * menu. The dialog shows who holds each position now or "Vacant", and a person's job title, when the viewer may read
- * the directory (X8); Name and Key are checked each on its own field.
+ * the directory (X8); a new queue's key is made from
+ * its name and shown only here, on an existing one.
  */
 export function QueuesPage() {
   const intl = useIntl()
@@ -119,12 +114,6 @@ export function QueuesPage() {
           </span>
         </span>
       ),
-    },
-    {
-      id: 'key',
-      phone: 'meta',
-      header: intl.formatMessage(m.colKey),
-      cell: ({ row }) => <code className="font-mono text-xs">{row.original.key}</code>,
     },
     {
       id: 'members',
@@ -212,14 +201,12 @@ function QueueDialog({
   const form = useAppForm({
     defaultValues: {
       name: queue?.name ?? '',
-      key: queue?.key ?? '',
       members: queue ? membersOf(queue, directory) : ([] as Member[]),
     },
   })
 
-  const save = async (value: { name: string; key: string; members: Member[] }) => {
+  const save = async (value: { name: string; members: Member[] }) => {
     const body = {
-      key: queue ? undefined : value.key,
       name: value.name.trim(),
       members: value.members.map((x) => (x.kind === 'person' ? { userId: x.id } : { positionId: x.id })),
     }
@@ -238,7 +225,7 @@ function QueueDialog({
 
   const refusal = (problem: unknown): Refusal => {
     const p = isProblem(problem) ? problem : undefined
-    if (p?.reason === 'KEY_TAKEN') return { fields: { key: intl.formatMessage(formMessages.taken) } }
+    if (p?.reason === 'NAME_TAKEN') return { fields: { name: intl.formatMessage(formMessages.taken) } }
     if (p?.status === 412 || p?.status === 409) return intl.formatMessage(m.conflict)
     if (p?.errors?.length) return { fields: Object.fromEntries(p.errors.map((e) => [e.field, e.message])) }
     return intl.formatMessage(m.failed)
@@ -266,24 +253,7 @@ function QueueDialog({
           <code className="font-mono">{queue.key}</code>
           <span className="text-xs text-muted-foreground">{intl.formatMessage(m.keyFixed)}</span>
         </div>
-      ) : (
-        <form.AppField
-          name="key"
-          validators={{
-            onDynamic: all(required, atMost(100), ({ value }) => (KEY.test(String(value)) ? undefined : wm.keyFormat)),
-          }}
-        >
-          {(field) => (
-            <field.TextField
-              label={intl.formatMessage(m.key)}
-              hint={intl.formatMessage(m.keyHint)}
-              required
-              autoComplete="off"
-              dir="ltr"
-            />
-          )}
-        </form.AppField>
-      )}
+      ) : null}
       <form.AppField name="members">
         {(field) => (
           <MembersField

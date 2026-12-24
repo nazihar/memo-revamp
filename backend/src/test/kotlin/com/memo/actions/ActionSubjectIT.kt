@@ -4,8 +4,10 @@ import com.memo.actions.internal.ActionPriority
 import com.memo.actions.internal.ActionSource
 import com.memo.actions.internal.ActionStatus
 import com.memo.actions.subject.ActionItemSubject
+import com.memo.common.tenant.TenantDsl
 import com.memo.forum.ActionsPolicy
 import com.memo.forum.OutcomeKind
+import com.memo.jooq.tables.references.ACTIONS_ITEM
 import com.memo.minutes.internal.DecisionInput
 import com.memo.testsupport.aPassword
 import com.memo.testsupport.anActiveUser
@@ -15,6 +17,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import java.time.ZoneOffset
+import java.util.UUID
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 
@@ -26,6 +29,8 @@ import java.util.concurrent.Executors
  */
 class ActionSubjectIT : ActionFixture() {
     @Autowired lateinit var subject: ActionItemSubject
+
+    @Autowired lateinit var testDsl: TenantDsl
 
     override fun label() = "actsubject"
 
@@ -92,6 +97,43 @@ class ActionSubjectIT : ActionFixture() {
             assertThat(summary.reference to summary.classificationRank).isEqualTo(null to confidential.rank)
             assertThat(subject.snapshot(secret)).containsKeys("reference", "dueDate", "version")
         }
+    }
+
+    @Test
+    fun `an administrator's search finds an action by its title up to their clearance, and by its reference always`() {
+        val d = deciding()
+        val confidential = levels()[1]
+        val open = issue(raise(d.meeting.id, d.credit, fields(title = "Send the 100% valuation")))
+        asUser(admin) { access.ensureClearance(secretary.id.value, confidential.rank) }
+        val secret =
+            raise(
+                d.meeting.id,
+                d.credit,
+                fields(title = "Valuation of the site", owner = person(secretary), classificationId = confidential.id),
+            )
+
+        fun found(
+            words: String?,
+            rank: Int,
+            kinds: List<UUID> = emptyList(),
+        ) = asSystem {
+            subject.search(words, kinds, rank)?.let { filter ->
+                testDsl
+                    .current()
+                    .select(ACTIONS_ITEM.ID)
+                    .from(ACTIONS_ITEM)
+                    .where(filter.condition(ACTIONS_ITEM.ID))
+                    .fetch(ACTIONS_ITEM.ID)
+            }
+        }
+
+        assertThat(found("valuation", 0)).containsExactly(open.id)
+        assertThat(found("VALUATION", confidential.rank)).containsExactlyInAnyOrder(open.id, secret)
+        assertThat(found("100%", 0)).containsExactly(open.id)
+        assertThat(found("1%0", 0)).isEmpty()
+        assertThat(found(checkNotNull(open.reference), -1)).containsExactly(open.id)
+        assertThat(found(null, confidential.rank)).isNull()
+        assertThat(found("valuation", confidential.rank, listOf(UUID.randomUUID()))).isNull()
     }
 
     @Test

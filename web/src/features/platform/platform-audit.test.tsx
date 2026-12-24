@@ -77,13 +77,13 @@ describe('platform audit (redesign E08 T4)', () => {
     const queries = auditHandlers([created, operatorAdded, failedSignIn, byFormerOperator])
     const { container } = renderRoute('/platform/audit')
 
-    await screen.findByText('tenant.created', {}, { timeout: 10_000 })
+    await screen.findByText('Organisation added', {}, { timeout: 10_000 })
     const table = screen.getByRole('table', { name: 'Platform audit entries, newest first' })
     expect(
       within(table)
         .getAllByRole('columnheader')
         .map((h) => h.textContent),
-    ).toEqual(['Time', 'Who', 'Action', 'Object'])
+    ).toEqual(['Time', 'Who', 'Action', 'Object', 'Details'])
     const rows = within(table).getAllByRole('row').slice(1)
     expect(rows[0]).toHaveTextContent('Owner')
     expect(rows[0]).toHaveTextContent('Organisation · Rupsha Cooperative')
@@ -94,10 +94,12 @@ describe('platform audit (redesign E08 T4)', () => {
     expect(rows[1]).toHaveTextContent('Operator · second@memo.example')
     expect(within(rows[1]!).getByText('System')).toHaveClass('italic')
     expect(within(rows[2]!).getByText('Not signed in')).toHaveClass('italic')
-    expect(rows[2]).toHaveTextContent('platform.session s-9')
-    // An operator no longer on the platform; an organisation without a label is its type and id, not a link.
+    expect(rows[2]).toHaveTextContent('Platform session')
+    // An action with no words yet is read from its code.
+    expect(rows[2]).toHaveTextContent('Platform · Auth · Login failed')
+    // An operator no longer on the platform; an organisation without a label is its type, not a link.
     expect(within(rows[3]!).getByText('An operator no longer here')).toHaveClass('italic')
-    expect(rows[3]).toHaveTextContent('tenant t-2')
+    expect(rows[3]).toHaveTextContent('Organisation suspended')
     expect(within(rows[3]!).queryByRole('link')).not.toBeInTheDocument()
     expect(
       screen.getByText(
@@ -118,7 +120,7 @@ describe('platform audit (redesign E08 T4)', () => {
     const queries = auditHandlers([created])
     renderRoute('/platform/audit')
 
-    await screen.findByText('tenant.created', {}, { timeout: 10_000 })
+    await screen.findByText('Organisation added', {}, { timeout: 10_000 })
     const asked = queries.length
     expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /^Dates: / }))
@@ -130,7 +132,7 @@ describe('platform audit (redesign E08 T4)', () => {
     expect(await screen.findByText('At most one year at a time.')).toBeInTheDocument()
     expect(period).toHaveAttribute('aria-invalid', 'true')
     expect(queries).toHaveLength(asked)
-    expect(screen.getByText('tenant.created')).toBeInTheDocument()
+    expect(screen.getByText('Organisation added')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     await waitFor(() => {
@@ -141,30 +143,39 @@ describe('platform audit (redesign E08 T4)', () => {
     expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
   }, 20_000)
 
-  it('filters by the action prefix and offers Clear filters when nothing matches', async () => {
+  it('filters by the recorded action, found by its words, and offers Clear filters when nothing matches', async () => {
     const user = userEvent.setup()
     const queries = auditHandlers([created])
     renderRoute('/platform/audit')
 
-    await screen.findByText('tenant.created', {}, { timeout: 10_000 })
+    await screen.findByText('Organisation added', {}, { timeout: 10_000 })
     expect(screen.getByRole('search', { name: 'Filter the entries' })).toBeInTheDocument()
-    const action = screen.getByRole('searchbox', { name: 'Search actions' })
-    expect(action).toHaveAttribute('placeholder', 'Search actions, for example tenant…')
-    await user.type(action, 'platform.')
+    await user.click(screen.getByRole('button', { name: 'Recorded action' }))
+    // Only the kinds this record holds.
+    expect(await screen.findByRole('radio', { name: 'Operators: everything' })).toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: 'Memos: everything' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: 'Operators: everything' }))
     expect(await screen.findByText('Nothing in this period.')).toBeInTheDocument()
     expect(screen.getByText('Try a longer period, or clear the filters.')).toBeInTheDocument()
     expect(queries.at(-1)?.get('action')).toBe('platform.')
     const clear = screen.getAllByRole('button', { name: 'Clear filters' })
     await user.click(clear[clear.length - 1]!)
-    expect(await screen.findByText('tenant.created')).toBeInTheDocument()
-    expect(screen.getByRole('searchbox', { name: 'Search actions' })).toHaveValue('')
+    expect(await screen.findByText('Organisation added')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Recorded action' })).toBeInTheDocument()
+
+    // The entry's details, with the codes as recorded (items 20 and 21).
+    await user.click(screen.getByRole('button', { name: 'Details' }))
+    const panel = await screen.findByRole('dialog', { name: 'Organisation added' })
+    expect(within(panel).getByText('tenant.created')).toBeInTheDocument()
+    expect(within(panel).getByText('t-1')).toBeInTheDocument()
+    await expectNoA11yViolations(panel)
   }, 20_000)
 
   it('makes the action each card’s title on phones', async () => {
     media.phone = true
     auditHandlers([created])
     const { container } = renderRoute('/platform/audit')
-    const title = await screen.findByText('tenant.created', {}, { timeout: 10_000 })
+    const title = await screen.findByText('Organisation added', {}, { timeout: 10_000 })
     expect(title.closest('li, [role="listitem"], article')).not.toBeNull()
     expect(screen.getByRole('link', { name: 'Rupsha Cooperative' })).toBeInTheDocument()
     await expectNoA11yViolations(container)

@@ -251,6 +251,20 @@ data class RouteRequest(
     val entries: List<RouteEntry>? = null,
 )
 
+/** A decision on a memo's task: its remark, and the comments the approver chose to send with it (item 2). */
+data class TaskDecisionRequest(
+    /** Plain text; kept for older clients. Ignored when [remarkBody] is given. */
+    val remark: String? = null,
+    /** The remark as a note, `noteDoc/v1` (ADR-0049); its plain text becomes the action's remark. */
+    val remarkBody: tools.jackson.databind.JsonNode? = null,
+    /** The caller's own marks to send, by id, at most 50: only marks with words, never a drawing. None by default. */
+    val commentIds: List<UUID>? = null,
+    /** Approving only: the saved signature shown before confirming (`getMemoSigningPreview`), so another is never placed. */
+    val signatureId: UUID? = null,
+) {
+    fun asRemark() = RemarkRequest(remark, remarkBody)
+}
+
 data class RemarkRequest(
     /** Plain text; kept for older clients. Ignored when [remarkBody] is given. */
     val remark: String? = null,
@@ -466,10 +480,12 @@ class MemoTasksController(
     fun approve(
         @PathVariable taskId: UUID,
         @RequestHeader("Idempotency-Key") key: String,
-        @RequestBody(required = false) body: RemarkRequest?,
+        @RequestBody(required = false) body: TaskDecisionRequest?,
     ): ResponseEntity<MemoView> =
         act(key, "workflow.task.approve", taskId, body) {
-            notes.decision({ tasks.memoOf(taskId) }, body) { r -> tasks.approve(taskId, r) }
+            notes.decision({ tasks.memoOf(taskId) }, body?.asRemark(), body?.commentIds.orEmpty()) { r ->
+                tasks.approve(taskId, r, body?.signatureId)
+            }
         }
 
     @PostMapping("/{taskId}/return")
@@ -478,10 +494,10 @@ class MemoTasksController(
     fun returnToInitiator(
         @PathVariable taskId: UUID,
         @RequestHeader("Idempotency-Key") key: String,
-        @RequestBody body: RemarkRequest,
+        @RequestBody body: TaskDecisionRequest,
     ): ResponseEntity<MemoView> =
         act(key, "workflow.task.return", taskId, body) {
-            notes.decision({ tasks.memoOf(taskId) }, body) { r -> tasks.returnToInitiator(taskId, r) }
+            notes.decision({ tasks.memoOf(taskId) }, body.asRemark(), body.commentIds.orEmpty()) { r -> tasks.returnToInitiator(taskId, r) }
         }
 
     @PostMapping("/{taskId}/reject")
@@ -490,10 +506,10 @@ class MemoTasksController(
     fun reject(
         @PathVariable taskId: UUID,
         @RequestHeader("Idempotency-Key") key: String,
-        @RequestBody body: RemarkRequest,
+        @RequestBody body: TaskDecisionRequest,
     ): ResponseEntity<MemoView> =
         act(key, "workflow.task.reject", taskId, body) {
-            notes.decision({ tasks.memoOf(taskId) }, body) { r -> tasks.reject(taskId, r) }
+            notes.decision({ tasks.memoOf(taskId) }, body.asRemark(), body.commentIds.orEmpty()) { r -> tasks.reject(taskId, r) }
         }
 
     @PostMapping("/{taskId}/send-back")

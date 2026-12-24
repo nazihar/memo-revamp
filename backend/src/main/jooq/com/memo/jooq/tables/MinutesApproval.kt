@@ -167,6 +167,11 @@ open class MinutesApproval(
      */
     val CORRECTION_SHA256: TableField<MinutesApprovalRecord, String?> = createField(DSL.name("correction_sha256"), SQLDataType.CLOB, this, "")
 
+    /**
+     * The column <code>memo.minutes_approval.signed</code>.
+     */
+    val SIGNED: TableField<MinutesApprovalRecord, JSONB?> = createField(DSL.name("signed"), SQLDataType.JSONB, this, "")
+
     private constructor(alias: Name, aliased: Table<MinutesApprovalRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<MinutesApprovalRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<MinutesApprovalRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -240,7 +245,8 @@ open class MinutesApproval(
         Internal.createCheck(this, DSL.name("minutes_approval_kind_check"), "((kind = ANY (ARRAY['CONFIRMATION'::text, 'CORRECTION'::text])))", true),
         Internal.createCheck(this, DSL.name("minutes_approval_previous_hash_check"), "((previous_hash ~ '^[0-9a-f]{64}\$'::text))", true),
         Internal.createCheck(this, DSL.name("minutes_approval_record_hash_check"), "((record_hash ~ '^[0-9a-f]{64}\$'::text))", true),
-        Internal.createCheck(this, DSL.name("minutes_approval_role_check"), "((role = ANY (ARRAY['CHAIR'::text, 'VICE_CHAIR'::text])))", true)
+        Internal.createCheck(this, DSL.name("minutes_approval_role_check"), "((role = ANY (ARRAY['CHAIR'::text, 'VICE_CHAIR'::text])))", true),
+        Internal.createCheck(this, DSL.name("minutes_approval_signed_check"), "(((signed IS NULL) OR ((jsonb_typeof(signed) = 'object'::text) AND (octet_length((signed)::text) <= 4096))))", true)
     )
     override fun `as`(alias: String): MinutesApproval = MinutesApproval(DSL.name(alias), this)
     override fun `as`(alias: Name): MinutesApproval = MinutesApproval(alias, this)

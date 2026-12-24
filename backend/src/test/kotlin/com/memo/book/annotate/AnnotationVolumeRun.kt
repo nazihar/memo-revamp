@@ -1,6 +1,9 @@
 package com.memo.book.annotate
 
 import com.memo.book.compile.HeapWatch
+import com.memo.common.marks.AnnotationColour
+import com.memo.common.marks.AnnotationType
+import com.memo.common.marks.InkStroke
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Instant

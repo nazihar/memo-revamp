@@ -3079,6 +3079,10 @@
             "description" : "Padding, never stored, so that every ballot body has the same length. On a secret ballot the choice's name and the pad are 16 characters together (FOR with 13, AGAINST or ABSTAIN with 9), else 422 `pad` `SHAPE`; otherwise ignored.",
             "maxLength" : 16,
             "type" : [ "string", "null" ]
+          },
+          "signatureId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "choice" ],
@@ -11391,6 +11395,236 @@
         "required" : [ "view" ],
         "type" : "object"
       },
+      "MemoMarkBodyView" : {
+        "description" : "A mark's geometry, text and quote",
+        "properties" : {
+          "point" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "quote" : {
+            "type" : [ "string", "null" ]
+          },
+          "rects" : {
+            "items" : {
+              "items" : {
+                "format" : "int32",
+                "type" : "integer"
+              },
+              "type" : "array"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "strokes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationInkStroke"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "MemoMarkOpRequest" : {
+        "description" : "One change to one of the caller's marks. CREATE names the version, page, type, colour and the type's geometry, and may carry text and a quote; UPDATE sets any of colour, geometry, text and quote (an empty text clears it); DELETE sets nothing. The geometry is integers 0 to 10,000 in the page as shown, origin top left",
+        "properties" : {
+          "clock" : {
+            "description" : "The client's Lamport clock, 0 to 2^53 - 1",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "colour" : {
+            "enum" : [ "YELLOW", "GREEN", "BLUE", "PINK", "RED", "BLACK" ],
+            "type" : [ "string", "null" ]
+          },
+          "device" : {
+            "description" : "The client device's id",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "CREATE", "UPDATE", "DELETE" ],
+            "type" : "string"
+          },
+          "markId" : {
+            "description" : "The mark's id, the client's UUIDv7 given at CREATE",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "opId" : {
+            "description" : "The client's UUIDv7 for this operation: the idempotency key",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "page" : {
+            "description" : "CREATE: the page, from 1",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "point" : {
+            "description" : "A note's point [x, y]",
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "quote" : {
+            "description" : "The highlighted words, at most 1,000 characters",
+            "type" : [ "string", "null" ]
+          },
+          "rects" : {
+            "description" : "A highlight's 1 to 200 rectangles [x, y, w, h]",
+            "items" : {
+              "items" : {
+                "format" : "int32",
+                "type" : "integer"
+              },
+              "type" : "array"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "strokes" : {
+            "description" : "A drawing's 1 to 200 strokes",
+            "items" : {
+              "$ref" : "#/components/schemas/AnnotationInkStroke"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "text" : {
+            "description" : "Plain text, at most 4,000 characters",
+            "type" : [ "string", "null" ]
+          },
+          "type" : {
+            "description" : "CREATE: the type; never changed",
+            "enum" : [ "HIGHLIGHT", "NOTE", "INK" ],
+            "type" : [ "string", "null" ]
+          },
+          "versionId" : {
+            "description" : "CREATE: the version of the memo's document it is made on",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "MemoMarkOpResultView" : {
+        "properties" : {
+          "code" : {
+            "description" : "REJECTED: VERSION, PAGE_RANGE, UNKNOWN_ANNOTATION, OP_CONFLICT, TOO_MANY or BODY",
+            "type" : [ "string", "null" ]
+          },
+          "opId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "APPLIED", "DUPLICATE", "REJECTED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "opId", "status" ],
+        "type" : "object"
+      },
+      "MemoMarkOpsRequest" : {
+        "properties" : {
+          "ops" : {
+            "description" : "1 to 100 operations; each stands alone",
+            "items" : {
+              "$ref" : "#/components/schemas/MemoMarkOpRequest"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "MemoMarkOpsResponse" : {
+        "description" : "Each operation's outcome, and the marks they were about as they are now",
+        "properties" : {
+          "marks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MemoMarkView"
+            },
+            "type" : "array"
+          },
+          "results" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MemoMarkOpResultView"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "marks", "results" ],
+        "type" : "object"
+      },
+      "MemoMarkView" : {
+        "description" : "One of the caller's marks on a version of the memo's document",
+        "properties" : {
+          "body" : {
+            "description" : "Absent once deleted",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MemoMarkBodyView"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "colour" : {
+            "enum" : [ "YELLOW", "GREEN", "BLUE", "PINK", "RED", "BLACK" ],
+            "type" : "string"
+          },
+          "deleted" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sent" : {
+            "description" : "Already sent with a decision or note, as it stands",
+            "type" : "boolean"
+          },
+          "type" : {
+            "enum" : [ "HIGHLIGHT", "NOTE", "INK" ],
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "description" : "The version's number",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "versionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "colour", "deleted", "id", "page", "sent", "type", "updatedAt", "version", "versionId" ],
+        "type" : "object"
+      },
+      "MemoMarksView" : {
+        "properties" : {
+          "marks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MemoMarkView"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "marks" ],
+        "type" : "object"
+      },
       "MemoOriginLabel" : {
         "properties" : {
           "kind" : {
@@ -11449,6 +11683,84 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "MemoSignatureView" : {
+        "properties" : {
+          "actingFor" : {
+            "type" : [ "string", "null" ]
+          },
+          "approvalId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "chosen" : {
+            "type" : "boolean"
+          },
+          "hasPicture" : {
+            "type" : "boolean"
+          },
+          "holderPosition" : {
+            "type" : [ "string", "null" ]
+          },
+          "holders" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Named"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "order" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "position" : {
+            "type" : [ "string", "null" ]
+          },
+          "signedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "slot" : {
+            "type" : "string"
+          },
+          "spot" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SignatureSpotView"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "state" : {
+            "enum" : [ "PLANNED", "WAITING", "SIGNED", "EARLIER" ],
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "chosen", "hasPicture", "holders", "order", "slot", "state", "title" ],
+        "type" : "object"
+      },
+      "MemoSignaturesView" : {
+        "properties" : {
+          "documentVersionId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "ready" : {
+            "type" : "boolean"
+          },
+          "signatures" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MemoSignatureView"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "ready", "signatures" ],
         "type" : "object"
       },
       "MemoType" : {
@@ -11621,6 +11933,9 @@
           "routePolicy" : {
             "type" : "string"
           },
+          "signatureRequired" : {
+            "type" : "boolean"
+          },
           "stepDueDays" : {
             "format" : "int32",
             "type" : [ "integer", "null" ]
@@ -11764,6 +12079,9 @@
             "enum" : [ "INITIATOR_DEFINED", "FIXED", "BOTH" ],
             "type" : "string"
           },
+          "signatureRequired" : {
+            "type" : "boolean"
+          },
           "state" : {
             "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "RETIRED" ],
             "type" : "string"
@@ -11787,7 +12105,7 @@
             } ]
           }
         },
-        "required" : [ "allowedApprovers", "allowedNames", "attachmentRules", "code", "createdAt", "definitionKey", "doaCheck", "fields", "name", "number", "numbering", "raiseScope", "revision", "routePolicy", "state", "stepUpOnApprove" ],
+        "required" : [ "allowedApprovers", "allowedNames", "attachmentRules", "code", "createdAt", "definitionKey", "doaCheck", "fields", "name", "number", "numbering", "raiseScope", "revision", "routePolicy", "signatureRequired", "state", "stepUpOnApprove" ],
         "type" : "object"
       },
       "MemoView" : {
@@ -12815,6 +13133,10 @@
               "type" : "null"
             } ]
           },
+          "confirmerRole" : {
+            "enum" : [ "CHAIR", "VICE_CHAIR" ],
+            "type" : [ "string", "null" ]
+          },
           "copies" : {
             "items" : {
               "$ref" : "#/components/schemas/MinutesCopySetResponse"
@@ -13814,6 +14136,27 @@
         "required" : [ "at", "choice", "revision" ],
         "type" : "object"
       },
+      "MySignature" : {
+        "properties" : {
+          "addedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "description" : "Absent: none saved. Changes with the picture (use it in the picture's URL)",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "position" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
       "MySignatureItem" : {
         "properties" : {
           "meetingId" : {
@@ -14057,6 +14400,12 @@
           "canCorrect" : {
             "type" : "boolean"
           },
+          "comments" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SentCommentView"
+            },
+            "type" : "array"
+          },
           "committee" : {
             "type" : [ "string", "null" ]
           },
@@ -14111,7 +14460,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "attachments", "author", "body", "canCorrect", "correctedBy", "createdAt", "id", "kind", "readableMemos", "round", "text" ],
+        "required" : [ "attachments", "author", "body", "canCorrect", "comments", "correctedBy", "createdAt", "id", "kind", "readableMemos", "round", "text" ],
         "type" : "object"
       },
       "NoteFileView" : {
@@ -14141,6 +14490,13 @@
           },
           "body" : {
             "$ref" : "#/components/schemas/JsonNode"
+          },
+          "commentIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
           },
           "correctsId" : {
             "format" : "uuid",
@@ -18747,6 +19103,59 @@
         "required" : [ "holder", "stepId" ],
         "type" : "object"
       },
+      "SentCommentView" : {
+        "properties" : {
+          "colour" : {
+            "enum" : [ "YELLOW", "GREEN", "BLUE", "PINK", "RED", "BLACK" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "point" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "quote" : {
+            "type" : [ "string", "null" ]
+          },
+          "rects" : {
+            "items" : {
+              "items" : {
+                "format" : "int32",
+                "type" : "integer"
+              },
+              "type" : "array"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "HIGHLIGHT", "NOTE", "INK" ],
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "versionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "colour", "id", "page", "text", "type", "version", "versionId" ],
+        "type" : "object"
+      },
       "Session" : {
         "description" : "Who is signed in on this organisation's host, and what they must do next.",
         "properties" : {
@@ -18975,6 +19384,41 @@
         "required" : [ "id", "name" ],
         "type" : "object"
       },
+      "SignaturePlaceRequest" : {
+        "properties" : {
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "slot" : {
+            "type" : "string"
+          },
+          "x" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "y" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "SignaturePlacesRequest" : {
+        "properties" : {
+          "documentVersionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "places" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SignaturePlaceRequest"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "SignatureRequestView" : {
         "properties" : {
           "cancelReason" : {
@@ -19081,6 +19525,32 @@
         "required" : [ "id", "ordinal", "role", "state" ],
         "type" : "object"
       },
+      "SignatureSpotView" : {
+        "properties" : {
+          "height" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "width" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "x" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "y" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "required" : [ "height", "page", "width", "x", "y" ],
+        "type" : "object"
+      },
       "SignatureSubjectView" : {
         "properties" : {
           "id" : {
@@ -19116,6 +19586,37 @@
           }
         },
         "required" : [ "extracts", "minutes" ],
+        "type" : "object"
+      },
+      "SigningPreviewView" : {
+        "properties" : {
+          "actingFor" : {
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "position" : {
+            "type" : [ "string", "null" ]
+          },
+          "required" : {
+            "type" : "boolean"
+          },
+          "signatureId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "name", "required" ],
+        "type" : "object"
+      },
+      "SigningRequest" : {
+        "properties" : {
+          "signatureId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
         "type" : "object"
       },
       "SigningStatusView" : {
@@ -20005,6 +20506,32 @@
           }
         },
         "required" : [ "votesAbstain", "votesAgainst", "votesFor" ],
+        "type" : "object"
+      },
+      "TaskDecisionRequest" : {
+        "properties" : {
+          "commentIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "remark" : {
+            "type" : [ "string", "null" ]
+          },
+          "remarkBody" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/JsonNode"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "signatureId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
         "type" : "object"
       },
       "TaskRef" : {
@@ -31525,6 +32052,59 @@
         "tags" : [ "me" ]
       }
     },
+    "/api/v1/me/signature" : {
+      "delete" : {
+        "description" : "Documents already signed keep the signature they were signed with.",
+        "operationId" : "removeMySignature",
+        "responses" : {
+          "204" : {
+            "description" : "None saved now"
+          }
+        },
+        "summary" : "Remove my saved signature",
+        "tags" : [ "me" ]
+      },
+      "get" : {
+        "operationId" : "getMySignature",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MySignature"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My saved signature",
+        "tags" : [ "me" ]
+      }
+    },
+    "/api/v1/me/signature/picture" : {
+      "get" : {
+        "operationId" : "getMySignaturePicture",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/png" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "PNG"
+          },
+          "404" : {
+            "description" : "None saved"
+          }
+        },
+        "summary" : "The picture of my saved signature",
+        "tags" : [ "me" ]
+      }
+    },
     "/api/v1/me/signatures" : {
       "get" : {
         "operationId" : "listMySignatures",
@@ -35462,6 +36042,15 @@
             "type" : "string"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SigningRequest"
+              }
+            }
+          }
+        },
         "responses" : {
           "200" : {
             "content" : {
@@ -37964,6 +38553,72 @@
         "tags" : [ "memo" ]
       }
     },
+    "/api/v1/memos/{id}/marks" : {
+      "get" : {
+        "operationId" : "listMemoMarks",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoMarksView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The caller's own marks on the memo's document, on every version; nobody else ever sees them",
+        "tags" : [ "memo" ]
+      }
+    },
+    "/api/v1/memos/{id}/marks/ops" : {
+      "post" : {
+        "operationId" : "applyMemoMarkOps",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MemoMarkOpsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoMarkOpsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Applies 1 to 100 changes to the caller's own marks: each APPLIED, DUPLICATE (its opId again) or REJECTED with a code; 422 for a malformed batch; 120 batches a minute per person",
+        "tags" : [ "memo" ]
+      }
+    },
     "/api/v1/memos/{id}/notes" : {
       "get" : {
         "operationId" : "listMemoNotes",
@@ -38577,6 +39232,141 @@
           }
         },
         "summary" : "Revoke a share",
+        "tags" : [ "memo" ]
+      }
+    },
+    "/api/v1/memos/{id}/signature-places" : {
+      "put" : {
+        "description" : "By the memo's initiator, while it is a draft or returned to them. Replaces every place.",
+        "operationId" : "setMemoSignaturePlaces",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SignaturePlacesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoSignaturesView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Choose where each approver signs",
+        "tags" : [ "memo" ]
+      }
+    },
+    "/api/v1/memos/{id}/signatures" : {
+      "get" : {
+        "operationId" : "getMemoSignatures",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoSignaturesView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The signatures on a memo's document: who, where and how they stand",
+        "tags" : [ "memo" ]
+      }
+    },
+    "/api/v1/memos/{id}/signatures/{approvalId}/picture" : {
+      "get" : {
+        "operationId" : "getMemoSignaturePicture",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "approvalId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/png" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "PNG"
+          },
+          "404" : {
+            "description" : "Not on this memo, or the name was printed"
+          }
+        },
+        "summary" : "The signature an approval of the memo was signed with",
+        "tags" : [ "memo" ]
+      }
+    },
+    "/api/v1/memos/{id}/signing-preview" : {
+      "get" : {
+        "operationId" : "getMemoSigningPreview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SigningPreviewView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What my approval puts on the memo",
         "tags" : [ "memo" ]
       }
     },
@@ -40603,6 +41393,15 @@
             "type" : "string"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SigningRequest"
+              }
+            }
+          }
+        },
         "responses" : {
           "200" : {
             "content" : {
@@ -41295,7 +42094,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/RemarkRequest"
+                "$ref" : "#/components/schemas/TaskDecisionRequest"
               }
             }
           }
@@ -41644,7 +42443,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/RemarkRequest"
+                "$ref" : "#/components/schemas/TaskDecisionRequest"
               }
             }
           },
@@ -41724,7 +42523,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/RemarkRequest"
+                "$ref" : "#/components/schemas/TaskDecisionRequest"
               }
             }
           },
@@ -42187,6 +42986,35 @@
           }
         },
         "summary" : "Open a prepared vote while the meeting is in progress (secretaries)",
+        "tags" : [ "voting" ]
+      }
+    },
+    "/api/v1/votes/{voteId}/written-decision" : {
+      "get" : {
+        "operationId" : "getWrittenDecision",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voteId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "PDF"
+          }
+        },
+        "summary" : "A circular resolution or written consent with its page of signed answers, as a PDF",
         "tags" : [ "voting" ]
       }
     }

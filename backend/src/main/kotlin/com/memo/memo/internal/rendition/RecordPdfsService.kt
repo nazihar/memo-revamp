@@ -60,7 +60,7 @@ class RecordPdfsService(
     ): RecordPdf {
         val spool = Paths.createTempDirectory("record-pdfs-")
         try {
-            val parts = request.parts.mapIndexed { i, part -> prepare(part, i, request.key, spool) }
+            val parts = request.parts.flatMapIndexed { i, part -> signed(part, prepare(part, i, request.key, spool), request) }
             val m = request.metadata
             val description = "${m.description} · ${renderer.name}"
             val metadata = RecordMetadata(m.title, m.identifier, description, m.author, PRODUCER, m.created)
@@ -82,6 +82,25 @@ class RecordPdfsService(
         } finally {
             spool.toFile().deleteRecursively()
         }
+    }
+
+    /** [prepared] with its document's signatures on their places, and a page after it for those without one (ADR-0084). */
+    private fun signed(
+        part: RecordPdfPart,
+        prepared: RecordPart,
+        request: RecordPdfRequest,
+    ): List<RecordPart> {
+        if (part !is RecordPdfPart.Document || prepared !is RecordPart.Pdf || part.signatures.isEmpty()) return listOf(prepared)
+        val wanted = part.signatures.map { (place, signature) -> WantedSignature(signature) { it.mark(place) } }
+        val (placed, left) = SignatureArt.place(prepared.file, wanted)
+        val page =
+            if (left.isEmpty()) {
+                null
+            } else {
+                val title = "Signatures for ${request.metadata.identifier}"
+                RecordPart.Generated("Signatures", "S-", RecordSigning.signaturesPage(request.metadata.title, title, title, left))
+            }
+        return listOfNotNull(prepared.copy(signatures = placed), page)
     }
 
     private fun prepare(

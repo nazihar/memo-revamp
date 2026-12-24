@@ -67,9 +67,14 @@
     "prefixes": ["minutes"]
   },
   "docViewer": {
-    "$comment": "The committee pages’ document viewer (redesign E09 T3): a meeting’s papers, the minutes’ copies and record, and the committee type’s template preview; a signed extract on the resolution page (Phase 5 E06 T5).",
-    "routes": ["/meetings", "/admin/committee-types", "/resolutions"],
+    "$comment": "The committee pages’ document viewer (redesign E09 T3): a meeting’s papers, the minutes’ copies and record, and the committee type’s template preview; a signed extract on the resolution page (Phase 5 E06 T5); a memo's document (feature updates, item 2).",
+    "routes": ["/meetings", "/admin/committee-types", "/resolutions", "/memos/$/document", "/memos/$/signatures"],
     "prefixes": ["docViewer"]
+  },
+  "memoReader": {
+    "$comment": "The memo's reading page (feature updates, item 2): its version menu, About, the Notes panel and a mark's card. The rest of its words are the document viewer's.",
+    "routes": ["/memos/$/document"],
+    "prefixes": ["memoReader"]
   },
   "minutesToRead": {
     "$comment": "Minutes to read in My meetings (Phase 4 E06 T11, flow AF1).",
@@ -271,5 +276,15 @@
   "director": {
     "prefixes": ["director"],
     "routes": ["/director"]
+  },
+  "autograph": {
+    "$comment": "The saved signature (ADR-0084): My security's card and dialog, and what an approval, an extract or a written answer places.",
+    "routes": ["/me/security", "/memos", "/inbox", "/meetings", "/resolutions", "/committees"],
+    "prefixes": ["autograph"]
+  },
+  "memoSign": {
+    "$comment": "The signatures on a memo's document and choosing their places (ADR-0084), also in the submit dialog of My tasks' reading pane.",
+    "routes": ["/memos", "/inbox"],
+    "prefixes": ["memoSign"]
   }
 }

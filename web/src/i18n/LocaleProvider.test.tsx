@@ -103,7 +103,7 @@ describe('catalogue parts (redesign E06 T1)', () => {
     expect(partsForPath('/login/enrol-mfa')).toEqual(['signIn'])
     expect(partsForPath('/reset-password')).toEqual(['signIn'])
     expect(partsForPath('/invitation')).toEqual(['signIn'])
-    expect(partsForPath('/me/security')).toEqual(['mySecurity', 'listKit', 'signIn'])
+    expect(partsForPath('/me/security')).toEqual(['mySecurity', 'listKit', 'signIn', 'autograph'])
     expect(partsForPath('/org')).toEqual(['listKit', 'org'])
     expect(partsForPath('/org/positions/p1')).toEqual(['listKit', 'org'])
     // The status page left the app for the operator console (ADR-0016 amendment 2026-12-12), its words with it.

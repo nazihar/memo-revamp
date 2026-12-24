@@ -7,6 +7,7 @@ import { dv, dvPage, reasonWords, recordMaking, RETRYABLE, wordsOf, type DocUse 
 import { statusOf, usePdfDocument, type Opening } from './use-pdf-document'
 import { canMark, paintMarks, rangesIn } from './search-marks'
 import type { PageViews } from './page-views'
+import { findInPdf, type Found } from './pdf-search'
 import { typing, ZOOM_MAX } from './zoom'
 import './doc-viewer.css'
 
@@ -55,6 +56,7 @@ export default function DocPages({
   onTrouble,
   marks,
   draw: drawRef,
+  find: findRef,
   views,
 }: {
   use: DocUse
@@ -80,6 +82,8 @@ export default function DocPages({
   marks?: string | undefined
   /** Set to the way to draw a page as a JPEG for printing, while the document is loaded (E03 T6). */
   draw?: RefObject<((page: number) => Promise<string>) | undefined> | undefined
+  /** Set to the way to look for words in the document's own text, while it is loaded (a memo's; no server search). */
+  find?: RefObject<((words: string) => Promise<Found>) | undefined> | undefined
   /** Told of each page drawn near the screen and released again, for the annotations drawn over it (E04 T5). */
   views?: PageViews | undefined
 }) {
@@ -94,6 +98,14 @@ export default function DocPages({
       if (drawRef.current === drawn) drawRef.current = undefined
     }
   }, [pdf, drawRef])
+  useEffect(() => {
+    if (!pdf || !findRef) return
+    const look = (words: string) => findInPdf(pdf, words)
+    findRef.current = look
+    return () => {
+      if (findRef.current === look) findRef.current = undefined
+    }
+  }, [pdf, findRef])
   const ownJump = useRef<((page: number) => void) | undefined>(undefined)
   const jumpRef = jumpTo ?? ownJump
   const troubleTo = useRef(onTrouble)

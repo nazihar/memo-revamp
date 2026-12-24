@@ -302,6 +302,8 @@ data class MyTask(
     val shared: Boolean = false,
     /** Who claimed the shared step; while someone else has, the holder cannot decide. */
     val claimedBy: UUID? = null,
+    /** Whom a [delegated] task is decided for. */
+    val onBehalfOf: UUID? = null,
 )
 
 /** Where a step of a round stands (design E05 §6). PLANNED is a route not yet submitted, which the subject's module shows. */
@@ -341,6 +343,24 @@ data class StepProgress(
     val since: Instant? = null,
     val dueAt: Instant? = null,
     val forum: StepForum? = null,
+    /** Whether the step approves (a person's, a group's or an authority's), rather than recommends or waits for a committee. */
+    val approves: Boolean = false,
+    /** How many approvals the step takes: one, a group's members when all decide, or an authority group's count. */
+    val seats: Int = 1,
+    /** The approvals the step has now, oldest first; none once it is to run again. */
+    val approvals: List<StepApproval> = emptyList(),
+)
+
+/**
+ * One approval of a step: who gave it and for whom, as the action [seq] of the instance; [carried] when it is the person's
+ * approval of an earlier round that this round did not ask for again.
+ */
+data class StepApproval(
+    val actorId: UUID,
+    val actingFor: UUID?,
+    val seq: Long,
+    val at: Instant,
+    val carried: Boolean = false,
 )
 
 /** The administrators' open-task totals (redesign E07 X1): every open task, the blocked ones, and those overdue. */

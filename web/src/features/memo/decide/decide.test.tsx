@@ -5,11 +5,11 @@ import { http, HttpResponse } from 'msw'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { getMemoOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { HistoryRound, Me, MemoView } from '@/api/generated/types.gen'
+import type { HistoryRound, Me, MemoView, SigningPreviewView } from '@/api/generated/types.gen'
 import { ToastProvider } from '@/components/ui/toast'
 import { useSession } from '@/features/auth/session'
 import { StepUpProvider } from '@/features/auth/StepUpProvider'
-import { API_ORIGIN, server, sessionHandler, signedInSession } from '@/test/msw'
+import { API_ORIGIN, server, sessionHandler, signedInSession, signingPreviewHandler } from '@/test/msw'
 import { typeInPicker } from '@/test/picker'
 import { expectNoA11yViolations, renderWithProviders } from '@/test/render'
 import { DecisionDialog } from './DecisionDialog'
@@ -310,9 +310,83 @@ describe('decision dialogs', () => {
     })
     expect(sent.map((s) => s.path)).toEqual(['/tasks/k1/approve', '/tasks/k1/approve'])
     expect(sent[1]?.key).toBe(sent[0]?.key)
-    // No remark: nothing but the decision.
-    expect(sent[1]?.body).toEqual({})
+    // No remark: nothing but the decision, and that there is no saved signature to place.
+    expect(sent[1]?.body).toEqual({ signatureId: null })
   }, 20_000)
+
+  it('shows the signature that is placed and sends it; one saved since is shown before trying again', async () => {
+    const user = userEvent.setup()
+    const sent: Sent[] = []
+    let saved = 's1'
+    server.use(
+      ...baseHandlers(sent, (n) =>
+        n === 1
+          ? HttpResponse.json(
+              { type: 'urn:memo:problem:conflict', status: 409, reason: 'SIGNATURE_CHANGED' },
+              { status: 409 },
+            )
+          : undefined,
+      ),
+      http.get(`${API}/memos/m1/signing-preview`, () =>
+        HttpResponse.json<SigningPreviewView>({
+          required: true,
+          name: 'Nadia Karim',
+          position: 'Unit Head',
+          actingFor: 'Head of Credit',
+          signatureId: saved,
+        }),
+      ),
+    )
+    const { onDone } = open('approve')
+    const dialog = await screen.findByRole('dialog', { name: /^Approve / })
+    const placed = await within(dialog).findByRole('region', { name: 'What goes on the memo' })
+    const picture = await within(placed).findByRole('img', { name: 'Signature of Nadia Karim' })
+    expect(picture).toHaveAttribute('src', '/api/v1/me/signature/picture?v=s1')
+    // Acting for another, their position is said instead of one's own.
+    expect(placed).toHaveTextContent('Acting for Head of Credit')
+    expect(placed).not.toHaveTextContent('Unit Head')
+    expect(placed).toHaveTextContent('The date and time are added when you approve')
+
+    saved = 's2'
+    await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Your saved signature changed since you opened this',
+    )
+    await waitFor(() => {
+      expect(within(dialog).getByRole('img', { name: 'Signature of Nadia Karim' })).toHaveAttribute(
+        'src',
+        '/api/v1/me/signature/picture?v=s2',
+      )
+    })
+    await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalledTimes(1)
+    })
+    expect(sent.map((s) => s.body)).toEqual([{ signatureId: 's1' }, { signatureId: 's2' }])
+  })
+
+  it('asks for a signature when the memo type needs one and there is none; without it nothing is sent', async () => {
+    const user = userEvent.setup()
+    const sent: Sent[] = []
+    server.use(...baseHandlers(sent), signingPreviewHandler({ required: true }))
+    open('approve')
+    const dialog = await screen.findByRole('dialog', { name: /^Approve / })
+    const add = await within(dialog).findByRole('region', { name: 'Add your signature to approve' })
+    expect(add).toHaveTextContent('This memo type needs one. It is saved for next time.')
+    expect(await within(add).findByRole('tab', { name: 'Draw' })).toHaveAttribute('aria-selected', 'true')
+    await user.click(within(dialog).getByRole('button', { name: 'Save and approve' }))
+    expect(await within(add).findByRole('alert')).toHaveTextContent('Draw your signature, or upload a picture of it.')
+    expect(sent).toEqual([])
+    await expectNoA11yViolations(dialog)
+  })
+
+  it('returning never shows a signature', async () => {
+    server.use(...baseHandlers([]))
+    open('return')
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).queryByText('What goes on the memo')).not.toBeInTheDocument()
+    expect(within(dialog).queryByText(/date and time are added/)).not.toBeInTheDocument()
+  })
 
   it('says so when the step-up is cancelled, keeps what was typed, and sends nothing more', async () => {
     const user = userEvent.setup()

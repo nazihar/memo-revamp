@@ -8,6 +8,7 @@ import { isProblem, problemType, PROBLEM } from '@/api/http'
 import { RecoveryCodesStep } from '@/features/auth/EnrolMfaPage'
 import { useMe } from '@/features/auth/session'
 import { useWithStepUp } from '@/features/auth/step-up-context'
+import { SignatureSection } from '@/features/autograph/SignatureSection'
 import { shortWhen } from '@/features/inbox/when'
 import { ChangePasswordDialog } from './ChangePasswordDialog'
 import { deviceLabel } from './device-label'
@@ -115,8 +116,8 @@ const m = defineMessages<{
 
 /**
  * `/me/security` (E03 design §11; redesign E06 T7, design §4.5): the password with Change password in a dialog,
- * two-step sign-in with New recovery codes and Set up a new authenticator (both behind step-up), and the signed-in
- * devices, cards on phones.
+ * two-step sign-in with New recovery codes and Set up a new authenticator (both behind step-up), their signature
+ * (ADR-0084), and the signed-in devices, cards on phones.
  */
 export function MySecurityPage() {
   const intl = useIntl()
@@ -125,6 +126,7 @@ export function MySecurityPage() {
       <PageHeader title={intl.formatMessage(m.title)} description={intl.formatMessage(m.lead)} className="mb-0" />
       <PasswordSection />
       <MfaSection />
+      <SignatureSection />
       <SessionsSection />
     </div>
   )

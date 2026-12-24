@@ -1,5 +1,7 @@
 package com.memo.voting.internal
 
+import com.memo.autograph.Autographs
+import com.memo.autograph.SignedAs
 import com.memo.common.authz.StepUpCheck
 import com.memo.common.web.FieldProblem
 import com.memo.common.web.RefusedException
@@ -45,16 +47,19 @@ class Ballots(
     private val votes: VoteStore,
     private val locks: VoteLocks,
     private val circular: CircularVotes,
+    private val autographs: Autographs,
     private val clock: Clock,
 ) {
     /**
      * The actor's ballot on [voteId]: 404 for anyone who may not read the vote (the recused included), 409 `VOTE_NOT_OPEN`,
      * 409 `ALREADY_VOTED` (they, or someone for their seat, voted), 403 `NOT_ELIGIBLE` with the reason, then the step-up.
+     * On a written decision, [shown] is the saved signature they saw (409 `SIGNATURE_CHANGED` for another one since).
      */
     fun cast(
         voteId: UUID,
         choice: BallotChoice,
         padLength: Int? = null,
+        shown: UUID? = null,
     ): BallotRow {
         val scene = locked(scenes.readable(voteId))
         val vote = scene.vote
@@ -68,10 +73,13 @@ class Ballots(
         if (standing.reason == Ineligible.RECUSED) throw VoteNotFoundException()
         val seat = standing.seat ?: throw NotEligibleException(checkNotNull(standing.reason))
         refuseIf(cast.any { it.seatMemberId == seat }, ALREADY_VOTED) { "A vote was cast for your seat." }
+        val signs = vote.form.written && !vote.motion.secret
+        if (signs) autographs.check(shown, required = false)
         if (scene.policy.voting.stepUpToVote) stepUp.require(window())
         // A secret ballot keeps who voted in the open and how only sealed (T5); the row and its answer carry no choice.
         val open = choice.takeUnless { vote.motion.secret }
         val row = BallotRow(voteId, seat, me, standing.forUserId, open, now(), BallotHow.IN_APP, null, null, stepUp.provenAt())
+        if (signs) return after(insert(vote, row.copy(signed = signed(vote, standing, seat, shown))), vote)
         return after(insert(vote, row, secrets.sealed(vote, seat, choice)), vote)
     }
 
@@ -109,6 +117,20 @@ class Ballots(
         val row =
             BallotRow(voteId, seat, input.userId, standing.forUserId, input.choice, now(), input.how, recorder, note, stepUp.provenAt())
         return after(insert(vote, row).also { notifier.recordedFor(vote, it) }, vote)
+    }
+
+    /**
+     * What a ballot on a written decision prints beside the answer (ADR-0084): the voter's own signature and their seat's
+     * role, and for an alternate whom they stood in for.
+     */
+    private fun signed(
+        vote: VoteRow,
+        standing: Standing,
+        seat: UUID,
+        shown: UUID?,
+    ): SignedAs {
+        val role = electorate(vote).roster.firstOrNull { it.memberId == seat }?.role
+        return autographs.sign(VoteAudit.OBJECT_TYPE, vote.id, shown, actingFor = standing.forUserId, position = role?.words())
     }
 
     private fun insert(

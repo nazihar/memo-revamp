@@ -1,0 +1,84 @@
+/*
+ * Signatures over a page (ADR-0084): the same block, 170 by 80 points, that the final PDF is drawn with (SignatureArt.kt).
+ * Everything is in points of the page, scaled with it by the page's own --scale-factor. The page is white on every theme,
+ * so the block's colours do not change with it.
+ */
+.memo-sign {
+  --pt: calc(var(--scale-factor, 1) * 1px);
+  position: absolute;
+  width: calc(170 * var(--pt));
+  color: #0a0a0a;
+  font-size: calc(7.5 * var(--pt));
+  line-height: 1.28;
+  text-align: left;
+}
+
+.memo-sign-top {
+  display: flex;
+  align-items: flex-end;
+  height: calc(37 * var(--pt));
+  border-bottom: 1px solid #262626;
+}
+
+.memo-sign-top img {
+  max-width: calc(140 * var(--pt));
+  max-height: calc(34 * var(--pt));
+  object-fit: contain;
+  object-position: left bottom;
+}
+
+.memo-sign-printed {
+  overflow: hidden;
+  color: #1e3a8a;
+  font-family: ui-serif, Georgia, serif;
+  font-size: calc(12 * var(--pt));
+  font-style: italic;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memo-sign-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(37 * var(--pt));
+  padding: 0 calc(4 * var(--pt));
+  border: 1px solid #64748b;
+  border-radius: calc(5 * var(--pt));
+  background: rgb(248 250 252 / 0.92);
+  color: #404040;
+  text-align: center;
+}
+
+.memo-sign-box[data-look='chosen'] {
+  border: 2px solid #1d4ed8;
+  background: rgb(239 246 255 / 0.92);
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.memo-sign-box[data-look='earlier'] {
+  border-color: #d4d4d4;
+  background: rgb(250 250 250 / 0.92);
+}
+
+.memo-sign-name {
+  display: block;
+  overflow: hidden;
+  margin-top: calc(1 * var(--pt));
+  font-size: calc(8.5 * var(--pt));
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memo-sign-line {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memo-sign-time {
+  color: #525252;
+}

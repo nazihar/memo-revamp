@@ -24,6 +24,7 @@ import org.jooq.Field
 import org.jooq.ForeignKey
 import org.jooq.Index
 import org.jooq.InverseForeignKey
+import org.jooq.JSONB
 import org.jooq.Name
 import org.jooq.Path
 import org.jooq.PlainSQL
@@ -140,6 +141,11 @@ open class VotingBallot(
      */
     val STEP_UP_AT: TableField<VotingBallotRecord, OffsetDateTime?> = createField(DSL.name("step_up_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6), this, "")
 
+    /**
+     * The column <code>memo.voting_ballot.signed</code>.
+     */
+    val SIGNED: TableField<VotingBallotRecord, JSONB?> = createField(DSL.name("signed"), SQLDataType.JSONB, this, "")
+
     private constructor(alias: Name, aliased: Table<VotingBallotRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<VotingBallotRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<VotingBallotRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -190,7 +196,9 @@ open class VotingBallot(
         Internal.createCheck(this, DSL.name("voting_ballot_choice_check"), "((choice = ANY (ARRAY['FOR'::text, 'AGAINST'::text, 'ABSTAIN'::text])))", true),
         Internal.createCheck(this, DSL.name("voting_ballot_how_check"), "((how = ANY (ARRAY['IN_APP'::text, 'SHOW_OF_HANDS'::text, 'PHONE'::text, 'EMAIL'::text, 'PAPER'::text])))", true),
         Internal.createCheck(this, DSL.name("voting_ballot_note_check"), "(((char_length(note) >= 1) AND (char_length(note) <= 500)))", true),
-        Internal.createCheck(this, DSL.name("voting_ballot_sealed_choice_check"), "((octet_length(sealed_choice) <= 256))", true)
+        Internal.createCheck(this, DSL.name("voting_ballot_sealed_choice_check"), "((octet_length(sealed_choice) <= 256))", true),
+        Internal.createCheck(this, DSL.name("voting_ballot_signed_check"), "(((signed IS NULL) OR ((jsonb_typeof(signed) = 'object'::text) AND (octet_length((signed)::text) <= 4096))))", true),
+        Internal.createCheck(this, DSL.name("voting_ballot_signed_open"), "(((signed IS NULL) OR ((choice IS NOT NULL) AND (recorded_by IS NULL))))", true)
     )
     override fun `as`(alias: String): VotingBallot = VotingBallot(DSL.name(alias), this)
     override fun `as`(alias: Name): VotingBallot = VotingBallot(alias, this)

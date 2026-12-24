@@ -118,6 +118,10 @@ const actions = defineMessages({
   'authz.role.created': { id: 'auditActions.authz.role.created', defaultMessage: 'Role added' },
   'authz.role.deleted': { id: 'auditActions.authz.role.deleted', defaultMessage: 'Role deleted' },
   'authz.role.updated': { id: 'auditActions.authz.role.updated', defaultMessage: 'Role changed' },
+  'autograph.added': { id: 'auditActions.autograph.added', defaultMessage: 'Signature saved' },
+  'autograph.changed': { id: 'auditActions.autograph.changed', defaultMessage: 'Saved signature changed' },
+  'autograph.removed': { id: 'auditActions.autograph.removed', defaultMessage: 'Saved signature removed' },
+  'autograph.used': { id: 'auditActions.autograph.used', defaultMessage: 'Saved signature used' },
   'ballot.cast': { id: 'auditActions.ballot.cast', defaultMessage: 'Vote cast' },
   'ballot.recorded_on_behalf': {
     id: 'auditActions.ballot.recordedOnBehalf',
@@ -570,6 +574,7 @@ const actions = defineMessages({
   'memo.attachment.retitled': { id: 'auditActions.memo.attachment.retitled', defaultMessage: 'Attachment renamed' },
   'memo.closed': { id: 'auditActions.memo.closed', defaultMessage: 'Memo closed' },
   'memo.coauthors.changed': { id: 'auditActions.memo.coauthors.changed', defaultMessage: 'Memo co-authors changed' },
+  'memo.comments.sent': { id: 'auditActions.memo.comments.sent', defaultMessage: "Comments on a memo's document sent" },
   'memo.copied': { id: 'auditActions.memo.copied', defaultMessage: 'Memo started from an earlier one' },
   'memo.copy.added_after_approval': {
     id: 'auditActions.memo.copy.addedAfterApproval',
@@ -609,6 +614,10 @@ const actions = defineMessages({
   'memo.legacy.verified': { id: 'auditActions.memo.legacy.verified', defaultMessage: 'Imported memo checked' },
   'memo.link.added': { id: 'auditActions.memo.link.added', defaultMessage: 'Link between memos added' },
   'memo.link.removed': { id: 'auditActions.memo.link.removed', defaultMessage: 'Link between memos removed' },
+  'memo.marks.changed': {
+    id: 'auditActions.memo.marks.changed',
+    defaultMessage: "Private marks on a memo's document changed",
+  },
   'memo.mentioned': { id: 'auditActions.memo.mentioned', defaultMessage: 'Person mentioned on a memo' },
   'memo.note.corrected': { id: 'auditActions.memo.note.corrected', defaultMessage: 'Note on a memo corrected' },
   'memo.note.posted': { id: 'auditActions.memo.note.posted', defaultMessage: 'Note posted on a memo' },
@@ -656,6 +665,10 @@ const actions = defineMessages({
   'memo.share.expired': { id: 'auditActions.memo.share.expired', defaultMessage: 'Shared access to a memo ran out' },
   'memo.share.granted': { id: 'auditActions.memo.share.granted', defaultMessage: 'Memo shared' },
   'memo.share.revoked': { id: 'auditActions.memo.share.revoked', defaultMessage: 'Shared access to a memo taken away' },
+  'memo.signature_places.updated': {
+    id: 'auditActions.memo.signaturePlaces.updated',
+    defaultMessage: 'Signature places on a memo changed',
+  },
   'memo.type.created': { id: 'auditActions.memo.type.created', defaultMessage: 'Memo type added' },
   'memo.type.draft_created': {
     id: 'auditActions.memo.type.draftCreated',
@@ -1026,6 +1039,10 @@ const actions = defineMessages({
   'vote.secret_key_destroyed': {
     id: 'auditActions.vote.secretKeyDestroyed',
     defaultMessage: 'Secret ballot sealed for good',
+  },
+  'vote.written_decision.opened': {
+    id: 'auditActions.vote.writtenDecision.opened',
+    defaultMessage: 'Written decision opened to print',
   },
   'workflow.calendar.day_removed': {
     id: 'auditActions.workflow.calendar.dayRemoved',

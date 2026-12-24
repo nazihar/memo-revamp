@@ -293,6 +293,8 @@ object PaperSurfaceRegistry {
             "POST /api/v1/votes/{voteId}/ballots" to Surface.VOTES,
             // T4: the chair's casting vote on a tie, by the same rule as a ballot.
             "POST /api/v1/votes/{voteId}/casting" to Surface.VOTES,
+            // Feature update 12: a written decision's page of answers, by the vote's own reading rule.
+            "GET /api/v1/votes/{voteId}/written-decision" to Surface.VOTES,
             // Phase 5 E07 T2: the live stream, with a meeting: its topics are the audience's, its hints ids only.
             "GET /api/v1/live" to Surface.LIVE,
         )

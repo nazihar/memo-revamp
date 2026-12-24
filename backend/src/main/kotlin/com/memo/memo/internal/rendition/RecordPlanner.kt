@@ -14,6 +14,7 @@ import com.memo.memo.internal.MemoApprovalStore
 import com.memo.memo.internal.MemoAttachmentStore
 import com.memo.memo.internal.MemoNote
 import com.memo.memo.internal.MemoNoteStore
+import com.memo.memo.internal.MemoSentCommentStore
 import com.memo.memo.internal.MemoStatus
 import com.memo.memo.internal.MemoStore
 import com.memo.memo.internal.MemoTypes
@@ -22,7 +23,10 @@ import com.memo.memo.internal.NoteDocument
 import com.memo.memo.internal.NoteKind
 import com.memo.memo.internal.NoteParagraph
 import com.memo.memo.internal.NoteText
+import com.memo.memo.internal.SentComment
 import com.memo.memo.internal.namesOn
+import com.memo.memo.internal.signing.MemoSignatures
+import com.memo.memo.internal.unlinked
 import com.memo.workflow.ActionEntry
 import com.memo.workflow.ActionKind
 import com.memo.workflow.WorkflowForums
@@ -74,6 +78,11 @@ data class RecordPlan(
     val parts: List<PlannedPart>,
     /** What the text check expects, in order (generated pages only, so rasterised parts cannot hide them). */
     val textItems: List<String>,
+    /** The signatures its document shows, in the order of the route (ADR-0084). */
+    val signatures: List<PlannedSignature> = emptyList(),
+    /** The running header and footer of its generated pages. */
+    val header: String = "",
+    val footer: String = "",
 )
 
 /** A memo whose record cannot be built, ever (for example its stamps and its document disagree). */
@@ -94,12 +103,14 @@ class RecordPlanner(
     private val approvals: MemoApprovalStore,
     private val attachments: MemoAttachmentStore,
     private val notes: MemoNoteStore,
+    private val sent: MemoSentCommentStore,
     private val workflows: WorkflowQueries,
     private val forums: WorkflowForums,
     private val files: Files,
     private val users: UserSummaries,
     private val clearances: Clearances,
     private val json: JsonMapper,
+    private val signatures: MemoSignatures,
 ) {
     fun plan(
         memoId: UUID,
@@ -151,9 +162,10 @@ class RecordPlanner(
                 producer = "memo",
                 created = now,
             )
-        val textItems = listOf("Final record", number, memo.subject, "Approvals") + stampLines.map { it.recordHash } + "Note sheet"
+        val textItems = listOf("Final record", number, memo.subject, APPROVALS) + stampLines.map { it.recordHash } + "Note sheet"
         val fileName = "${number.replace(Regex("[^A-Za-z0-9-]"), "-")}-final-record-v$version.pdf"
-        return RecordPlan(memo.id, fileName, metadata, facts.recordLevel, parts, textItems)
+        val signed = PlannedSignature.of(signatures.of(memo), facts.document.source.versionId)
+        return RecordPlan(memo.id, fileName, metadata, facts.recordLevel, parts, textItems, signed, frame.header, frame.footer)
     }
 
     /** The running header and footer of the generated pages. */
@@ -171,6 +183,8 @@ class RecordPlanner(
         val bound: List<Pair<BoundAttachment, AttachmentRow>>,
         val notes: List<MemoNote>,
         val legacy: List<ActionEntry>,
+        /** The comments sent with a decision or a note (item 2). */
+        val comments: List<SentComment>,
         /** The committees' decisions on the memo (ADR-0065), from its workflow history. */
         val committees: List<ActionEntry>,
         val levelOf: (UUID?, Int?) -> ClassificationLevelRef,
@@ -186,9 +200,9 @@ class RecordPlanner(
         val stamps = approvals.of(memo.id)
         val final = stamps.lastOrNull { it.decision == ActionKind.APPROVE.name } ?: throw RecordPlanException("NO_APPROVAL")
         val noteList = notes.of(memo.id)
-        val linked = noteList.mapNotNull { it.actionSeq }.toSet()
+        val comments = sent.of(memo.id)
         val history = memo.workflowInstanceId?.let(workflows::history).orEmpty()
-        val legacy = history.filter { !it.remark.isNullOrBlank() && it.seq !in linked }
+        val legacy = unlinked(history, noteList, comments)
         val people =
             stamps.flatMap { listOfNotNull(it.actorId, it.actingForId) } +
                 noteList.flatMap { listOfNotNull(it.authorId, it.actingForId) } +
@@ -203,6 +217,7 @@ class RecordPlanner(
             bound = attachments.bound(memo.id, final.round),
             notes = noteList,
             legacy = legacy,
+            comments = comments,
             committees = history.filter { it.kind == ActionKind.FORUM_DECIDED },
             levelOf = { id, rank -> levels.firstOrNull { it.id == id } ?: levels.first { it.rank == (rank ?: 0) } },
             name = { id -> id?.let { names[it] ?: "Unknown person" } },
@@ -252,20 +267,25 @@ class RecordPlanner(
                     facts.name(n.actingForId),
                     noteLabel(n.kind, n.actionKind),
                     n.createdAt,
-                    body(n.body).withReason(n.reason),
+                    body(n.body)
+                        .withReason(n.reason)
+                        .withComments(facts.comments.filter { it.sentWith(n.id, n.actionSeq) }),
                     n.id in corrected,
                     restricted(n.body, facts.memo.classificationRank),
                 )
             }
         val remarks =
             facts.legacy.map { a ->
+                val said = a.remark?.takeIf { it.isNotBlank() }
                 NoteLine(
                     a.round,
                     facts.name(a.actorId).orEmpty(),
                     facts.name(a.actingForId),
-                    CommitteeDecisions.remarkLabel(a),
+                    // Comments sent without a remark have no remark to name (item 2).
+                    if (said == null) "Comments on ${a.kind.name.lowercase()}" else CommitteeDecisions.remarkLabel(a),
                     a.occurredAt,
-                    NoteDocument.ofText(a.remark.orEmpty()),
+                    (said?.let(NoteDocument::ofText) ?: NoteDocument(emptyList()))
+                        .withComments(facts.comments.filter { it.actionSeq == a.seq }),
                     false,
                 )
             }
@@ -382,15 +402,33 @@ class RecordPlanner(
             NoteKind.REMARK -> "Remark on ${action?.lowercase() ?: "a decision"}"
         }
 
-    private companion object {
+    companion object {
+        /** The heading of the approvals, which the record's text check looks for. */
+        const val APPROVALS = "Approvals"
+
         /** The system entries other modules write (`MemoSystemNotes`), by kind. */
-        val SYSTEM_NOTES = mapOf(MemoSystemNotes.FORUM_DECISION_CORRECTED to "The committee's decision corrected")
+        private val SYSTEM_NOTES = mapOf(MemoSystemNotes.FORUM_DECISION_CORRECTED to "The committee's decision corrected")
     }
 }
 
 /** A correction on the record says why: its reason (V22) as the last paragraph, as the note sheet shows it. */
 private fun NoteDocument.withReason(reason: String?): NoteDocument =
     if (reason == null) this else copy(blocks = blocks + NoteParagraph(listOf(NoteText("Reason:", bold = true), NoteText(" $reason"))))
+
+/** The comments sent with an entry (item 2), after its words: where each is, the words highlighted, and what was said. */
+private fun NoteDocument.withComments(comments: List<SentComment>): NoteDocument =
+    copy(
+        blocks =
+            blocks +
+                comments.flatMapIndexed { i, c ->
+                    listOfNotNull(
+                        NoteParagraph(
+                            listOf(NoteText("Comment ${i + 1} · Page ${c.place.page} · Version ${c.place.version}", bold = true)),
+                        ),
+                        c.quote?.let { NoteParagraph(listOf(NoteText("“$it”", italic = true))) },
+                    ) + NoteDocument.ofText(c.words).blocks
+                },
+    )
 
 /**
  * How a closed memo was closed, for the cover (redesign E11 decision 4): "Closed by {name} on {time}", or "Closed

@@ -11,10 +11,13 @@ import type { Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
+import { ag } from '@/features/autograph/messages'
+import { PlacedSignature } from '@/features/autograph/PlacedSignature'
+import { signatureChanged, useMySignature } from '@/features/autograph/saved'
 import type { OutcomeChoice } from '@/features/decisions/shared'
 import { useInDirectorFrame } from '@/features/director/mode'
 import { useLiveAgenda } from '@/features/meetings/live/live-agenda'
-import { ballotBody } from './ballot'
+import { ballotBody, inWriting } from './ballot'
 import { ifMatch, refreshVotes, stale, useKeyedWrite, voteRefusal, type Choice, type Names } from './data'
 import { um, umv } from './member-messages'
 import { vm, vmv } from './messages'
@@ -411,9 +414,13 @@ function ConfirmBallot({
   const write = useKeyedWrite()
   const withStepUp = useWithStepUp()
   const inFrame = useInDirectorFrame()
+  // An open answer in writing prints the member's signature on the decision's last page; a secret ballot never does.
+  const signs = inWriting(vote)
+  const mine = useMySignature(signs)
   return (
     <FormDialog
       large={inFrame}
+      waiting={signs && !mine.data}
       // A secret ballot's choice is not in the title or on the button (the screen may be on show): once, in the body.
       title={
         vote.secret
@@ -430,9 +437,9 @@ function ConfirmBallot({
       }
       cancelLabel={intl.formatMessage(um.goBack)}
       onSubmit={async (): Promise<Refusal | undefined> => {
-        const body = ballotBody(choice)
+        const body = signs ? { ...ballotBody(choice), signatureId: mine.data?.id ?? null } : ballotBody(choice)
         try {
-          await write([vote.id, body.choice], (key) =>
+          await write([vote.id, body], (key) =>
             withStepUp(() =>
               castBallot({ path: { voteId: vote.id }, headers: { 'Idempotency-Key': key }, body, throwOnError: true }),
             ),
@@ -451,6 +458,7 @@ function ConfirmBallot({
         } catch (problem) {
           // The step-up was cancelled: nothing was sent; the member may confirm again.
           if (problemType(problem) === PROBLEM.stepUpRequired) return {}
+          if (signatureChanged(queryClient, problem)) return intl.formatMessage(ag.changed)
           if (stale(problem)) await refreshVotes(queryClient, vote.meetingId, vote.id)
           return ballotRefusal(intl, problem, circulation)
         }
@@ -459,6 +467,15 @@ function ConfirmBallot({
     >
       {vote.secret ? <p className="text-sm">{intl.formatMessage(umv.confirmSecretChoice, { choice: label })}</p> : null}
       <p className="text-sm text-text-2">{intl.formatMessage(umv.confirmItem, { number, title })}</p>
+      {signs ? (
+        <PlacedSignature
+          title={intl.formatMessage(um.whatGoesOn)}
+          time={intl.formatMessage(ag.timeAddedAnswer)}
+          placing={mine.data && { signatureId: mine.data.id ?? null, name: mine.data.name }}
+          failed={mine.isError}
+          onRetry={() => void mine.refetch()}
+        />
+      ) : null}
     </FormDialog>
   )
 }

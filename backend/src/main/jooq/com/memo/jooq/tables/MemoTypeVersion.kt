@@ -255,6 +255,11 @@ open class MemoTypeVersion(
      */
     val STEP_DUE_DAYS: TableField<MemoTypeVersionRecord, Int?> = createField(DSL.name("step_due_days"), SQLDataType.INTEGER, this, "")
 
+    /**
+     * The column <code>memo.memo_type_version.signature_required</code>.
+     */
+    val SIGNATURE_REQUIRED: TableField<MemoTypeVersionRecord, Boolean?> = createField(DSL.name("signature_required"), SQLDataType.BOOLEAN.nullable(false).defaultValue(DSL.field(DSL.raw("false"), SQLDataType.BOOLEAN)), this, "")
+
     private constructor(alias: Name, aliased: Table<MemoTypeVersionRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<MemoTypeVersionRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<MemoTypeVersionRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)

@@ -1,6 +1,7 @@
 package com.memo.minutes.internal
 
 import com.memo.audit.AuditLog
+import com.memo.autograph.Autographs
 import com.memo.common.context.ActorContext
 import com.memo.common.id.IdGenerator
 import com.memo.common.tenant.TenantContext
@@ -17,6 +18,7 @@ import com.memo.memo.RecordPdfPart
 import com.memo.memo.RecordPdfRequest
 import com.memo.memo.RecordPdfRetry
 import com.memo.memo.RecordPdfs
+import com.memo.memo.RecordSignature
 import com.memo.signature.SignatureRequests
 import com.memo.signature.SignatureSubject
 import com.memo.signature.SignatureSubjectKind
@@ -37,6 +39,7 @@ import java.nio.file.Files as Paths
 @Component
 class MinutesRecordMaker(
     private val pdfs: RecordPdfs,
+    private val autographs: Autographs,
 ) {
     fun make(
         c: RecordContext,
@@ -50,7 +53,7 @@ class MinutesRecordMaker(
                 parts =
                     buildList {
                         add(RecordPdfPart.Pages("Cover", "C-", MinutesRecordPages.cover(c, set)))
-                        add(RecordPdfPart.Document("The minutes", "M-", DOCUMENT_NAME, FileType.DOCX, docx))
+                        add(RecordPdfPart.Document("The minutes", "M-", DOCUMENT_NAME, FileType.DOCX, docx, signatures(c)))
                         add(RecordPdfPart.Pages("Resolutions", "R-", MinutesRecordPages.annex(c, set)))
                         // E06 T8: from version 2, the approved corrections after the approved document, never inside it.
                         if (c.corrections.isNotEmpty()) {
@@ -65,6 +68,20 @@ class MinutesRecordMaker(
                 key = key,
             )
         return pdfs.build(request, out)
+    }
+
+    /** The chair's signature on its line at the end, on every version and copy; none on minutes approved before signatures. */
+    private fun signatures(c: RecordContext): Map<String, RecordSignature> {
+        val signed = c.confirmation.signed ?: return emptyMap()
+        val signature =
+            RecordSignature(
+                autographs.png(signed, c.confirmation.actorId),
+                signed.name,
+                signed.position,
+                signed.actingFor,
+                c.confirmation.at,
+            )
+        return mapOf(MinutesTemplateData.CHAIR_PLACE to signature)
     }
 
     /** veraPDF's verdict and what went in otherwise than as text, as the record row and the copy keep them. */

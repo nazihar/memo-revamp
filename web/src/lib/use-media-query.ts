@@ -34,5 +34,11 @@ export const SHELL_DRAWER_QUERY = '(max-width: 859.98px)'
 /** 1400 px and wider: room for My tasks' reading pane beside its 380 px list (redesign E04 design §7). */
 export const WIDE_QUERY = '(min-width: 1400px)'
 
+/**
+ * Too narrow for the words of a viewer's buttons (feature updates, item 10): under 1,024 px, or under 1,180 px on a
+ * touch screen, whose buttons are larger.
+ */
+export const VIEWER_NARROW_QUERY = '(max-width: 1023.98px), (pointer: coarse) and (max-width: 1179.98px)'
+
 /** From 1280 px: the open agenda item has room beside the agenda (feature updates, item 30). Tailwind's `xl`. */
 export const BESIDE_QUERY = '(min-width: 1280px)'

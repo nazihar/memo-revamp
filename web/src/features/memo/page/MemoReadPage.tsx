@@ -39,6 +39,7 @@ import { ProgressTimeline, StatusLine } from '../progress/ProgressTimeline'
 import { useMemoPapers } from '../progress/use-memo-papers'
 import { timelineOf } from '../progress/progress-model'
 import { ReturnedApprovers } from '../returned/ReturnedApprovers'
+import { SignatureNote } from '../signatures/SignatureNote'
 import { AttachmentsRow, ChangeMark, ResubmitBar, WhyItCameBack } from '../returned/ReturnedParts'
 import { useSinceReturn } from '../returned/since-return'
 import { ReviewApprovers } from '../review/ReviewApprovers'
@@ -213,15 +214,18 @@ export function MemoReadPage({
     view.rendition !== 'NONE' ? <FinalRecord memo={view} onProblem={api.onProblem} /> : null
   // Overview: the document (T12, `overview/DocumentCard`).
   const document: ReactNode = (
-    <DocumentCard
-      view={view}
-      returnedVersion={facts?.returnedVersion}
-      inReview={reviewing}
-      {...(returned ? { mark: sinceReturn ? <ChangeMark changed={sinceReturn.document.changed} yet /> : null } : {})}
-      onReplace={api.replace}
-      onUploaded={api.refetch}
-      onProblem={api.onProblem}
-    />
+    <>
+      <DocumentCard
+        view={view}
+        returnedVersion={facts?.returnedVersion}
+        inReview={reviewing}
+        {...(returned ? { mark: sinceReturn ? <ChangeMark changed={sinceReturn.document.changed} yet /> : null } : {})}
+        onReplace={api.replace}
+        onUploaded={api.refetch}
+        onProblem={api.onProblem}
+      />
+      <SignatureNote memo={view} />
+    </>
   )
   // Overview: the details (T12).
   const details: ReactNode = (
@@ -245,6 +249,7 @@ export function MemoReadPage({
   const notes: ReactNode = (
     <NoteSheet
       memoId={view.id}
+      documentVersion={view.document?.number}
       stage={ENDED.has(view.status) ? 'ended' : returned || model.outcome?.toYou ? 'returnedToYou' : 'live'}
       newSince={visit.data?.previousSeenAt ?? undefined}
       onChanged={() =>

@@ -342,6 +342,7 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
       'votingRule',
       'voting',
       'rooms',
+      'autograph',
     ])
     // Times: the meeting's clock and the reader's own, with the city; in About this meeting, the day and the times.
     expect(plain(screen.getByText(/12 Dec 2026 · .* Dhaka time/))).toBe(

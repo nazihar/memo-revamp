@@ -147,20 +147,21 @@ internal class PageLayout(
     private val top: Float,
     private val bottom: Float,
 ) {
-    private val pages = mutableListOf<MutableList<Draw>>(mutableListOf())
+    private val drawn = mutableListOf<MutableList<Draw>>(mutableListOf())
+    val pages: List<List<Draw>> get() = drawn
     private val breaker = LineBreaker(fonts)
     private var y = top
 
     // Nothing placed on the current page yet (spacers and page breaks do nothing then).
     private var fresh = true
 
-    fun pages(): List<List<Draw>> = pages
-
     fun place(block: Block) {
         when (block) {
             is Block.PageBreak -> if (!fresh) newPage()
             is Block.Box -> box(block)
             is Block.Table -> table(TableRows(breaker, block, width))
+            is Block.Signatures -> SignatureRows.signatures(fonts, block.signatures).forEach(::row)
+            is Block.Answers -> answers(block)
             else -> rows(block, MARGIN, width).forEach(::row)
         }
     }
@@ -174,7 +175,7 @@ internal class PageLayout(
         val capacity = ((top - bottom - header.height - table.height(0)) / TableRows.LINE).toInt().coerceAtLeast(1)
         val put = { r: Row ->
             val at = y
-            pages.last() += { canvas -> r.draw(canvas, at) }
+            drawn.last() += { canvas -> r.draw(canvas, at) }
             y -= r.height
             fresh = false
         }
@@ -198,6 +199,21 @@ internal class PageLayout(
         row(Row(SPACE * 2, spacer = true))
     }
 
+    /** Each answer whole on a page, under the header row. */
+    private fun answers(block: Block.Answers) {
+        val rows = SignatureRows(fonts, breaker, width)
+        if (y - rows.header.height - rows.height < bottom) newPage()
+        row(rows.header)
+        block.answers.forEach { answer ->
+            if (y - rows.height < bottom) {
+                newPage()
+                row(rows.header)
+            }
+            row(rows.of(answer))
+        }
+        row(Row(SPACE * 2, spacer = true))
+    }
+
     private fun box(block: Block.Box) {
         val inner = block.blocks.flatMap { rows(it, MARGIN + PAD, width - 2 * PAD) }.dropLastWhile { it.spacer }
         val height = inner.sumOf { it.height.toDouble() }.toFloat() + 2 * PAD
@@ -208,11 +224,11 @@ internal class PageLayout(
         }
         if (y - height < bottom) newPage()
         val boxTop = y
-        pages.last() += { canvas -> canvas.frame(MARGIN, boxTop - height, width, height) }
+        drawn.last() += { canvas -> canvas.frame(MARGIN, boxTop - height, width, height) }
         var rowTop = boxTop - PAD
         inner.forEach { r ->
             val at = rowTop
-            pages.last() += { canvas -> r.draw(canvas, at) }
+            drawn.last() += { canvas -> r.draw(canvas, at) }
             rowTop -= r.height
         }
         y -= height
@@ -227,13 +243,13 @@ internal class PageLayout(
             if (r.spacer) return
         }
         val at = y
-        pages.last() += { canvas -> r.draw(canvas, at) }
+        drawn.last() += { canvas -> r.draw(canvas, at) }
         y -= r.height
         if (!r.spacer) fresh = false
     }
 
     private fun newPage() {
-        pages += mutableListOf<Draw>()
+        drawn += mutableListOf<Draw>()
         y = top
         fresh = true
     }
@@ -265,7 +281,7 @@ internal class PageLayout(
                 listOf(Row(SPACE * 2) { canvas, at -> canvas.line(x, at - SPACE, x + width, at - SPACE) })
             }
 
-            is Block.Box, is Block.PageBreak, is Block.Table -> {
+            is Block.Box, is Block.PageBreak, is Block.Table, is Block.Signatures, is Block.Answers -> {
                 emptyList()
             }
         }

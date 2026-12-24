@@ -188,6 +188,7 @@ describe('the memo and its committee (Phase 4 E02 T4, flow M2–M3)', { timeout:
       attachments: [],
       readableMemos: [],
       canCorrect: false,
+      comments: [],
       committee: 'Management Credit Committee',
       committeeOutcome: 'RETURNED',
     }
@@ -228,6 +229,7 @@ describe('the memo and its committee (Phase 4 E02 T4, flow M2–M3)', { timeout:
       attachments: [],
       readableMemos: [],
       canCorrect: false,
+      comments: [],
       committee: 'Management Credit Committee',
       committeeOutcome: 'APPROVED_WITH_CONDITIONS',
       resolution: 'MCC/2026/001',

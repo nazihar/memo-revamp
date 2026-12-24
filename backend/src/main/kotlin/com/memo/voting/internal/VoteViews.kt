@@ -67,6 +67,8 @@ data class BallotRequest(
                 "otherwise ignored.",
     )
     val pad: String? = null,
+    /** On an open circular resolution or written consent: the saved signature shown before voting. Never sent on a secret ballot. */
+    val signatureId: UUID? = null,
 ) {
     /** Neither the choice nor the pad, should a request ever be logged. */
     override fun toString(): String = "BallotRequest"

@@ -366,7 +366,11 @@ export async function minutesByCirculation(
   const approve = chair.getByRole('toolbar', { name: 'Minutes actions' })
   await checkPageA11y(chair)
   await press(approve.getByRole('button', { name: 'Approve the minutes' }))
-  await press(chair.getByRole('alertdialog').getByRole('button', { name: 'Approve the minutes' }))
+  await press(
+    chair
+      .getByRole('dialog', { name: /^Approve the minutes of / })
+      .getByRole('button', { name: 'Approve the minutes' }),
+  )
   await confirmIfAsked(chair, demoSecret('MEMO_DEMO_TOTP_SECRET'), chair.getByText(/^Approved on /))
   await expect(chair.getByText(/^Approved on /)).toBeVisible()
   await chair.context().close()

@@ -5,6 +5,7 @@ import type {
   Me,
   MfaEnrolment,
   MySession,
+  MySignature,
   NotificationPage,
   PreferenceView,
   Session,
@@ -229,6 +230,17 @@ const invitation: Invitation = {
   organisation: 'Demo Organization',
 }
 
+/** A saved signature (feature update 11), drawn here so that its picture never changes. */
+const signature: MySignature = {
+  id: 's1',
+  name: 'Demo Head of Credit',
+  position: 'Head of Credit',
+  addedAt: '2026-11-02T09:00:00Z',
+}
+const signaturePicture =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="120" fill="none" stroke="#1b2a6b" stroke-width="5">' +
+  '<path d="M20 90C60 10 80 10 70 90S120 20 150 70 190 90 210 50 260 90 290 60 350 80 400 40"/></svg>'
+
 /** The look and the clock, and the reads every page shares; [session] says who is there (signed in by default). */
 async function setUp(page: Page, variant: Pick<Variant, 'theme' | 'locale'>, session: Session = signedIn) {
   await page.addInitScript(
@@ -268,6 +280,10 @@ async function setUp(page: Page, variant: Pick<Variant, 'theme' | 'locale'>, ses
   )
   await page.route('**/api/v1/dashboards/approvals?*', (route) => route.fulfill({ json: dashboard }))
   await page.route('**/api/v1/me/sessions', (route) => route.fulfill({ json: sessions }))
+  await page.route('**/api/v1/me/signature', (route) => route.fulfill({ json: signature }))
+  await page.route('**/api/v1/me/signature/picture?*', (route) =>
+    route.fulfill({ contentType: 'image/svg+xml', body: signaturePicture }),
+  )
 }
 
 const SHOW_AS_TABLE = /^(Show as table|عرض كجدول)$/

@@ -232,6 +232,7 @@ export function AnnotationLayer({
   focusFresh,
   card,
   selection,
+  sharedLabel: labelOf,
   onOpen,
   onOpenShared,
   onMove,
@@ -262,6 +263,8 @@ export function AnnotationLayer({
   card?: { at: FramePoint; node: ReactNode } | undefined
   /** The selection's bar, at the selection's first rectangle on this page. */
   selection?: FrameRect | undefined
+  /** The name of somebody else's mark, where it is not "shared with you" (a memo's sent comment). */
+  sharedLabel?: ((mark: SharedMark) => string) | undefined
   onOpen: (mark: Mark) => void
   onOpenShared: (mark: SharedMark) => void
   onMove: (mark: Mark, point: FramePoint) => void
@@ -306,6 +309,7 @@ export function AnnotationLayer({
   const sharedHighlights = shared.filter((m) => m.type === 'HIGHLIGHT')
   const sharedDrawings = shared.filter((m) => m.type === 'INK')
   const sharedLabel = (m: SharedMark) =>
+    labelOf?.(m) ??
     intl.formatMessage(
       m.type === 'NOTE' ? anv.sharedNote : m.type === 'HIGHLIGHT' ? anv.sharedHighlight : anv.sharedDrawing,
       { name: m.author.name },

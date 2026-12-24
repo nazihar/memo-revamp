@@ -1,6 +1,7 @@
 package com.memo.memo
 
 import java.io.OutputStream
+import java.time.Instant
 
 /**
  * One section of a report: a heading, then paragraphs, then label and value lines, then a [table] (the register's rows,
@@ -11,6 +12,23 @@ data class ReportSection(
     val paragraphs: List<String> = emptyList(),
     val lines: List<Pair<String, String>> = emptyList(),
     val table: ReportTable? = null,
+    /** Signatures under the section's text (a certified extract's secretary). */
+    val signatures: List<RecordSignature> = emptyList(),
+    /** Each member's answer on a line of their own with their signature (a circular resolution). */
+    val answers: List<ReportAnswer> = emptyList(),
+    /** Starts the section on a new page. */
+    val newPage: Boolean = false,
+)
+
+/** A member's answer: who, their role, what they answered, and when, with their signature or how it was given instead. */
+data class ReportAnswer(
+    val name: String,
+    val role: String?,
+    val answer: String,
+    val at: Instant,
+    /** PNG; null: [printed] in italics. */
+    val picture: ByteArray?,
+    val printed: String,
 )
 
 /**

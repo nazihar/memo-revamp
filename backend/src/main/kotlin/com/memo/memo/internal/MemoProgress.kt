@@ -94,19 +94,25 @@ class MemoProgress(
         }
     }
 
-    /** The steps the type's workflow would take if the draft were submitted now: a `FIXED` type's without a route, as submit does. */
     private fun workflowPlanned(
         memo: Memo,
         type: MemoType,
         route: List<RouteEntry>,
-    ): List<StepProgressView> {
+    ): List<StepProgressView> = lines(memo, plannedSteps(memo, type, route))
+
+    /** The steps the type's workflow would take if the draft were submitted now: a `FIXED` type's without a route, as submit does. */
+    fun plannedSteps(
+        memo: Memo,
+        type: MemoType,
+        route: List<RouteEntry>,
+    ): List<StepProgress> {
         val initiator = memo.initiatorId ?: return emptyList()
         val routed = if (type.routePolicy == RoutePolicy.FIXED) emptyList() else route
-        return lines(memo, workflows.planned(MemoWorkflowSubject.TYPE, memo.id, initiator, type.definitionKey, routed))
+        return workflows.planned(MemoWorkflowSubject.TYPE, memo.id, initiator, type.definitionKey, routed)
     }
 
     /** The workflow's lines, as it gives them: a running or ended round's, or a draft's planned ones. */
-    private fun lines(
+    fun lines(
         memo: Memo,
         steps: List<StepProgress>,
     ): List<StepProgressView> {

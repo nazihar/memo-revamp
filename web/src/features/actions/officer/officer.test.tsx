@@ -1641,7 +1641,15 @@ describe('Catalogue parts and refusal words', () => {
     expect(partsForPath('/committees/f1')).toEqual(expect.arrayContaining(['actions', 'actionsOfficer']))
     expect(partsForPath('/actions/a1')).toEqual(['listKit', 'actions', 'actionsOfficer'])
     expect(partsForPath('/admin/committee-types/t1')).toContain('forumActions')
-    expect(partsForPath('/inbox')).toEqual(['papers', 'inbox', 'listKit', 'memoPage', 'actions'])
+    expect(partsForPath('/inbox')).toEqual([
+      'papers',
+      'inbox',
+      'listKit',
+      'memoPage',
+      'actions',
+      'autograph',
+      'memoSign',
+    ])
   })
 
   it('words every officer refusal of design §3 and the field problems', () => {

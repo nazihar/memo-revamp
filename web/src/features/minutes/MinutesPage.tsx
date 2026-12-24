@@ -139,7 +139,7 @@ export function MinutesPage({ meetingId }: { meetingId: string }) {
         ) : null}
       </PageColumns>
       {phone ? toolbar : null}
-      <DeskDialogs desk={desk} page={p} items={items} />
+      <DeskDialogs desk={desk} page={p} items={items} meetingName={name} />
     </section>
   )
 }

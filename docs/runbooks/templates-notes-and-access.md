@@ -46,12 +46,16 @@
 | Audit `memo.type.template_uploaded`, `template_previewed`, `template_removed` | Template changes on draft versions | Normal maker activity |
 | Problem `TEMPLATE_FILL_FAILED` on create or "Start from the template" | Filling a template failed or took too long | Check the backend log for the template's file; preview the version again; the memo can still take an uploaded document |
 | Audit `memo.share.granted`, `memo.share.revoked`, `memo.share.expired` | Who opened a memo to whom, and why | Review with the auditor; shares are listed on the memo with their reason |
+| Audit `memo.marks.changed` | Someone marked a memo's document for themselves: how many changes, never the words | Nothing; the marks are private |
+| Audit `memo.comments.sent` | Someone sent comments of theirs with a decision or a note: how many, and with which | Read them on the note sheet |
 | Audit `memo.copy.sent` with recipients not sent | A copy reached people not cleared for the memo, or inactive | Expected; they are listed as not sent in the receipts |
 | Audit `memo.approval.checked` with problems | A stamp no longer matches what was approved | Treat as an incident: the approval record is append-only and hash-chained, so a mismatch means a change outside the application |
 
 ## Answering questions
 - **"Who could read this memo?"** Open People with access on the memo. It lists approvers, copies (with who has read them), and shares (with who gave them, why, and until when). Unit readers are not listed per memo; look for the roles that carry `memo.read.unit` under Administration → Roles, and who holds them on each person's page (Administration → Users).
 - **"Did they see it?"** Open "Copies and receipts" under People with access. It shows when each copy recipient and approver first opened the memo, and which document version they saw.
+- **"Who can see my notes on the document?"** Nobody else: not the other approvers, not an administrator, and no screen or export of ours shows them. Only the comments ticked under "Send your comments too" are copied to the note sheet, where everyone who can open the memo reads them; drawings can never be sent. A comment that was sent stays on the record, even when its mark is changed or deleted.
+- **"I cannot mark the document, only download it."** The pages are the document's PDF, which ONLYOFFICE makes after the upload. While it is being made the page says so and opens by itself; where it cannot be made, only the download is offered (see [Attachments and previews](attachments-and-previews.md)).
 - **"Was this approval really theirs?"** Use Check on the stamp. It re-computes the record's hash, its link to the previous approval, and the document hash.
 
 ## Known limits

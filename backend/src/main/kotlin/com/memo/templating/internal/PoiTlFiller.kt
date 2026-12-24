@@ -14,6 +14,7 @@ import com.memo.templating.TemplateData
 import com.memo.templating.TemplateFillException
 import com.memo.templating.TemplateFiller
 import org.apache.poi.xwpf.usermodel.XWPFDocument
+import org.apache.poi.xwpf.usermodel.XWPFParagraph
 import org.apache.poi.xwpf.usermodel.XWPFRun
 import org.springframework.beans.factory.DisposableBean
 import org.springframework.stereotype.Component
@@ -140,6 +141,7 @@ internal class PoiTlFiller(
                 .setRenderDataComputeFactory { env -> Lookup(data, env, markers) }
                 .apply { REFUSED_SIGNS.forEach { addPlugin(it, Refuse) } }
                 .apply { rowNames.forEach { bind(it, LoopRowTableRenderPolicy()) } }
+                .apply { data.anchors.keys.forEach { bind(it, Anchor) } }
                 .build()
         val source = if (markers == null) bytes else Markers.mark(bytes, controlled)
         XWPFTemplate.compile(ByteArrayInputStream(source), config).use { template ->
@@ -222,7 +224,7 @@ internal class PoiTlFiller(
                 when (root) {
                     is Map<*, *> -> root[el]
                     is TemplateData -> element(root, el)
-                    else -> resolve(data, el) ?: if (el.startsWith(SECTION)) data.blocks[el.substring(1)] else null
+                    else -> resolve(data, el) ?: if (el.startsWith(SECTION)) data.blocks[el.substring(1)] else data.anchors[el]
                 }
             return value ?: throw Missing(if (root is Map<*, *>) "[$el]" else "{{$el}}")
         }
@@ -235,7 +237,7 @@ internal class PoiTlFiller(
             when (el) {
                 Markers.START_TAG -> markers?.startOf(element)
                 Markers.END_TAG -> markers?.end
-                else -> resolve(element, el) ?: data.values[el]
+                else -> resolve(element, el) ?: data.values[el] ?: data.anchors[el]
             }
 
         private fun resolve(
@@ -265,6 +267,24 @@ internal class PoiTlFiller(
             }
     }
 
+    /** Leaves a place's mark ([TemplateData.anchors]) and room under it. */
+    private object Anchor : RenderPolicy {
+        override fun render(
+            eleTemplate: com.deepoove.poi.template.ElementTemplate,
+            data: Any?,
+            template: XWPFTemplate,
+        ) {
+            val run = (eleTemplate as RunTemplate).run
+            run.setText(data.toString(), 0)
+            run.setFontSize(ANCHOR_SIZE)
+            run.color = WHITE
+            val paragraph = run.parent as XWPFParagraph
+            val room = paragraph.insertNewRun(paragraph.runs.indexOf(run) + 1)
+            room.setFontSize(ROOM_SIZE)
+            repeat(ROOM_LINES) { room.addBreak() }
+        }
+    }
+
     private object Refuse : RenderPolicy {
         override fun render(
             eleTemplate: com.deepoove.poi.template.ElementTemplate,
@@ -279,6 +299,12 @@ internal class PoiTlFiller(
         const val MAX_TEMPLATE_BYTES = 10 shl 20
         val DEFAULT_TIMEOUT: Duration = Duration.ofSeconds(5)
         private const val SECTION = "?"
+        private const val WHITE = "FFFFFF"
+        private const val ANCHOR_SIZE = 2
+
+        /** Room for a signature's block (80 points) under its mark. */
+        private const val ROOM_SIZE = 12
+        private const val ROOM_LINES = 5
 
         /** Tag names poi-tl may match: ASCII, dotted (the scanner reports anything else as malformed). */
         private const val NAME_GRAMMAR = "([A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*)?"

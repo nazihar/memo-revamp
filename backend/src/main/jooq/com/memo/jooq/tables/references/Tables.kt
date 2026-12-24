@@ -25,6 +25,7 @@ import com.memo.jooq.tables.AuthzClearance
 import com.memo.jooq.tables.AuthzGrant
 import com.memo.jooq.tables.AuthzRole
 import com.memo.jooq.tables.AuthzRolePermission
+import com.memo.jooq.tables.Autograph
 import com.memo.jooq.tables.Book
 import com.memo.jooq.tables.BookAnnotatedCopy
 import com.memo.jooq.tables.BookAnnotation
@@ -115,6 +116,7 @@ import com.memo.jooq.tables.MemoLegacyApproval
 import com.memo.jooq.tables.MemoLegacyCorrection
 import com.memo.jooq.tables.MemoLegacyFile
 import com.memo.jooq.tables.MemoLink
+import com.memo.jooq.tables.MemoMark
 import com.memo.jooq.tables.MemoNote
 import com.memo.jooq.tables.MemoNoteAttachment
 import com.memo.jooq.tables.MemoNoteDraft
@@ -127,7 +129,9 @@ import com.memo.jooq.tables.MemoReminder
 import com.memo.jooq.tables.MemoRendition
 import com.memo.jooq.tables.MemoRenditionPart
 import com.memo.jooq.tables.MemoRouteEntry
+import com.memo.jooq.tables.MemoSentComment
 import com.memo.jooq.tables.MemoShare
+import com.memo.jooq.tables.MemoSignaturePlace
 import com.memo.jooq.tables.MemoSubmissionAttachment
 import com.memo.jooq.tables.MemoType
 import com.memo.jooq.tables.MemoTypeVersion
@@ -314,6 +318,11 @@ val AUTHZ_ROLE: AuthzRole = AuthzRole.AUTHZ_ROLE
  * The table <code>memo.authz_role_permission</code>.
  */
 val AUTHZ_ROLE_PERMISSION: AuthzRolePermission = AuthzRolePermission.AUTHZ_ROLE_PERMISSION
+
+/**
+ * The table <code>memo.autograph</code>.
+ */
+val AUTOGRAPH: Autograph = Autograph.AUTOGRAPH
 
 /**
  * The table <code>memo.book</code>.
@@ -766,6 +775,11 @@ val MEMO_LEGACY_FILE: MemoLegacyFile = MemoLegacyFile.MEMO_LEGACY_FILE
 val MEMO_LINK: MemoLink = MemoLink.MEMO_LINK
 
 /**
+ * The table <code>memo.memo_mark</code>.
+ */
+val MEMO_MARK: MemoMark = MemoMark.MEMO_MARK
+
+/**
  * The table <code>memo.memo_note</code>.
  */
 val MEMO_NOTE: MemoNote = MemoNote.MEMO_NOTE
@@ -826,9 +840,19 @@ val MEMO_RENDITION_PART: MemoRenditionPart = MemoRenditionPart.MEMO_RENDITION_PA
 val MEMO_ROUTE_ENTRY: MemoRouteEntry = MemoRouteEntry.MEMO_ROUTE_ENTRY
 
 /**
+ * The table <code>memo.memo_sent_comment</code>.
+ */
+val MEMO_SENT_COMMENT: MemoSentComment = MemoSentComment.MEMO_SENT_COMMENT
+
+/**
  * The table <code>memo.memo_share</code>.
  */
 val MEMO_SHARE: MemoShare = MemoShare.MEMO_SHARE
+
+/**
+ * The table <code>memo.memo_signature_place</code>.
+ */
+val MEMO_SIGNATURE_PLACE: MemoSignaturePlace = MemoSignaturePlace.MEMO_SIGNATURE_PLACE
 
 /**
  * The table <code>memo.memo_submission_attachment</code>.

@@ -118,6 +118,9 @@ class VoteAudit(
         events.publishEvent(BallotCast(tenant(), vote.id, ballot.seatMemberId, vote.meetingId))
     }
 
+    /** The page of a written decision's answers was opened. */
+    fun printed(vote: VoteRow) = record("vote.written_decision.opened", vote, mapOf("form" to vote.form.name))
+
     private fun record(
         action: String,
         vote: VoteRow,

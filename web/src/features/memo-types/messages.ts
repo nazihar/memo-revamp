@@ -136,6 +136,12 @@ export const tm = defineMessages({
     defaultMessage:
       'The approver is reminded before the limit and after it. Leave empty for no limit. A limit set in the workflow comes first.',
   },
+  signatures: { id: 'memoTypes.signatures', defaultMessage: 'Approvers’ signatures' },
+  signatureRequired: { id: 'memoTypes.signatures.required', defaultMessage: 'A saved signature is required' },
+  signatureOptional: {
+    id: 'memoTypes.signatures.optional',
+    defaultMessage: 'Not required: the printed name is used if there is none',
+  },
   noLimit: { id: 'memoTypes.stepDue.none', defaultMessage: 'No limit' },
   attachments: { id: 'memoTypes.attachments', defaultMessage: 'Attachments are required' },
   attachmentsMin: { id: 'memoTypes.attachments.min', defaultMessage: 'At least' },

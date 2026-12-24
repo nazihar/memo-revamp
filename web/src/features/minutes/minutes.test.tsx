@@ -20,6 +20,7 @@ import { partsForPath } from '@/i18n/catalogue-parts'
 import ar from '@/i18n/messages/ar.json'
 import {
   accessHandler,
+  mySignatureHandler,
   API_ORIGIN,
   csrfHandler,
   myMeetingsHandler,
@@ -711,7 +712,7 @@ describe('Approval (flow AG)', () => {
     let steppedUp = false
     let refuse = false
     server.use(
-      http.post(`${API}/meetings/m1/minutes/confirm`, ({ request }) => {
+      http.post(`${API}/meetings/m1/minutes/confirm`, async ({ request }) => {
         if (refuse)
           return HttpResponse.json(
             { type: 'urn:memo:problem:forbidden', status: 403, reason: 'NOT_CONFIRMER' },
@@ -725,7 +726,7 @@ describe('Approval (flow AG)', () => {
         }
         calls.posts.push({
           path: 'confirm',
-          body: null,
+          body: await request.json(),
           key: request.headers.get('Idempotency-Key'),
           ifMatch: request.headers.get('If-Match'),
         })
@@ -735,6 +736,7 @@ describe('Approval (flow AG)', () => {
         steppedUp = true
         return new HttpResponse(null, { status: 204 })
       }),
+      mySignatureHandler({ id: 's1' }),
       ...handlers(calls, [awaiting], { meeting: { ...meeting, relation: 'MEMBER', canManage: false } }),
     )
     renderRoute('/meetings/m1/minutes')
@@ -748,9 +750,11 @@ describe('Approval (flow AG)', () => {
     const card = screen.getByRole('toolbar', { name: 'Minutes actions' })
     expect(within(card).getByRole('button', { name: 'Read the final minutes' })).toBeInTheDocument()
     await user.click(within(card).getByRole('button', { name: 'Approve the minutes' }))
-    await user.click(
-      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Approve the minutes' }),
-    )
+    const approve = await screen.findByRole('dialog', { name: /^Approve the minutes of / })
+    const placed = within(approve).getByRole('region', { name: 'What goes on the minutes' })
+    expect(await within(placed).findByRole('img', { name: 'Signature of Nadia Karim' })).toBeInTheDocument()
+    expect(placed).toHaveTextContent('Chair')
+    await user.click(within(approve).getByRole('button', { name: 'Approve the minutes' }))
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
     await user.type(await within(stepUp).findByLabelText('Code'), '123456')
     await user.click(within(stepUp).getByRole('button', { name: 'Confirm' }))
@@ -759,11 +763,15 @@ describe('Approval (flow AG)', () => {
     })
     expect(calls.posts[0]?.ifMatch).toBe('"4"')
     expect(calls.posts[0]?.key).toMatch(UUID)
+    // The signature the chair was shown is the one that is placed (ADR-0084).
+    expect(calls.posts[0]?.body).toEqual({ signatureId: 's1' })
 
     refuse = true
     await user.click(within(card).getByRole('button', { name: 'Approve the minutes' }))
     await user.click(
-      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Approve the minutes' }),
+      within(await screen.findByRole('dialog', { name: /^Approve the minutes of / })).getByRole('button', {
+        name: 'Approve the minutes',
+      }),
     )
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Only the chair approves these minutes (the vice-chair when the chair declared an interest).',

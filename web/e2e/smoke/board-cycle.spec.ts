@@ -243,7 +243,9 @@ test.describe('the board cycle (Phase 5 exit, E10 T1)', () => {
           director.getByRole('link', { name: `Open the book of Management Credit Committee — ${cycle.label}` }),
         )
         await expect(director).toHaveURL(/[?&]copy=mine(&|$)/)
-        const viewer = director.getByRole('dialog', { name: /^Board book · .+ · revision 2$/ })
+        const viewer = director
+          .getByRole('dialog', { name: /^Board book · / })
+          .filter({ has: director.getByRole('button', { name: /^Revision 2, / }) })
         await expect(viewer.getByRole('group', { name: /^Page 1 of \d+$/ })).toContainText(/ · Copy [0-9A-Z]{8}/, {
           timeout: 60_000,
         })
@@ -272,7 +274,7 @@ test.describe('the board cycle (Phase 5 exit, E10 T1)', () => {
         // A note from the keyboard on the same page, shared with the secretary.
         const tools = viewer.getByRole('group', { name: 'Mark the page' })
         await press(tools.getByRole('button', { name: 'Note', exact: true }))
-        await press(viewer.getByRole('button', { name: 'Add a note to this page' }))
+        await press(viewer.getByRole('button', { name: 'Add without a mouse' }))
         const fresh = viewer.getByRole('button', {
           name: /^New note at the top right of page \d+\. Arrow keys move it\.$/,
         })

@@ -198,6 +198,18 @@ export function SettingsTab({
             />
             {intl.formatMessage(tm.stepUp)}
           </label>
+          <RadioField
+            label={intl.formatMessage(tm.signatures)}
+            value={settings.signatureRequired ? 'required' : 'optional'}
+            disabled={!editable}
+            onValueChange={(value) => {
+              set({ signatureRequired: value === 'required' })
+            }}
+            options={[
+              { value: 'required', label: intl.formatMessage(tm.signatureRequired) },
+              { value: 'optional', label: intl.formatMessage(tm.signatureOptional) },
+            ]}
+          />
           <Field
             label={intl.formatMessage(tm.stepDue)}
             hint={intl.formatMessage(tm.stepDueHint)}

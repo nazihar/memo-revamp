@@ -46,6 +46,7 @@ import { referenceOf } from '../memo-fields'
 import { rsm } from '../page/restore-messages'
 import { useRestoreMemo } from '../page/use-restore'
 import { routeProblem } from '../submit/submit-check'
+import { NoPlaceLine } from '../signatures/SignatureNote'
 import { NextTaskBox } from '../next/NextTaskBox'
 import type { NextTaskOffer } from '../next/useNextTask'
 import { actionButtons, dialogLeads, dialogTitles, mm, mmv } from '../memo-messages'
@@ -60,6 +61,8 @@ import {
 import { dm, dmv } from './decide-messages'
 import { forgetRemarks, keepRemark, keptRemark } from './remark-drafts'
 import { RemarkField } from './RemarkField'
+import { useSendComments } from './SendComments'
+import { useSigning } from './use-signing'
 
 export type { DecisionKind } from './decision-kinds'
 
@@ -110,14 +113,27 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
   const remarkDoc = useRef<NoteDoc | null>(kept?.doc ?? null)
   const form = useAppForm<DecisionValues>({ defaultValues: kept?.values ?? decisionDefaults(memo) })
   const sent = useRef(false)
-  useEffect(() => {
-    const { unsubscribe } = form.store.subscribe(() => {
-      if (!sent.current) keepRemark(person, memo, kind, { values: form.state.values, doc: remarkDoc.current })
-    })
-    return unsubscribe
-  }, [form, person, memo, kind])
   const rule = DECISION_RULES[kind]
+  // The comments ticked to go with it (item 2): none until the person ticks them, kept with the words.
+  const [chosen, setChosen] = useState<readonly string[]>(kept?.comments ?? [])
+  const comments = useSendComments({
+    memoId: memo.id,
+    documentVersion: memo.document?.number,
+    enabled: rule.comments === true,
+    chosen,
+    onChosen: setChosen,
+  })
+  useEffect(() => {
+    const keep = () => {
+      if (sent.current) return
+      keepRemark(person, memo, kind, { values: form.state.values, doc: remarkDoc.current, comments: chosen })
+    }
+    keep()
+    const { unsubscribe } = form.store.subscribe(keep)
+    return unsubscribe
+  }, [form, person, memo, kind, chosen])
   const offer = rule.leavesTask ? nextTask : undefined
+  const signing = useSigning(memo.id, kind === 'approve')
 
   const send = async (value: DecisionValues): Promise<MemoView> => {
     const headers = { 'Idempotency-Key': key }
@@ -125,18 +141,22 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
     // A note-sheet remark goes as the note; its plain text is what the workflow keeps.
     const doc = remarkDoc.current
     const body = rule.rich && doc && text ? { remarkBody: doc as never } : { remark: text }
+    const decision = comments.ids.length ? { ...body, commentIds: comments.ids } : body
     const memoPath = { path: { id: memo.id }, headers, throwOnError: true as const }
     const taskPath = { path: { taskId: memo.myTask?.id ?? '' }, headers, throwOnError: true as const }
     const to = value.person?.id ?? ''
     switch (kind) {
-      case 'approve':
+      case 'approve': {
+        const signatureId = await signing.settle()
+        return (await withStepUp(() => approveTask({ ...taskPath, body: { ...decision, signatureId } }))).data
+      }
       case 'recommend':
         // A review step's positive action is Recommend; the server records which one it was.
-        return (await withStepUp(() => approveTask({ ...taskPath, body }))).data
+        return (await withStepUp(() => approveTask({ ...taskPath, body: decision }))).data
       case 'return':
-        return (await returnTask({ ...taskPath, body })).data
+        return (await returnTask({ ...taskPath, body: decision })).data
       case 'reject':
-        return (await rejectTask({ ...taskPath, body })).data
+        return (await rejectTask({ ...taskPath, body: decision })).data
       case 'sendBack':
         return (await sendBackTask({ ...taskPath, body: { targetStepId: value.step, remark: text } })).data
       case 'forward':
@@ -173,6 +193,8 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
     try {
       next = await send(value)
     } catch (problem) {
+      const unsigned = signing.refusal(problem)
+      if (unsigned !== undefined) return unsigned
       return refusalOf(intl, queryClient, memo, rule, problem)
     }
     sent.current = true
@@ -192,7 +214,8 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
       form={form}
       title={intl.formatMessage(dialogTitles[kind], { reference: referenceOf(intl, memo.reference) })}
       description={intl.formatMessage(dialogLeads[kind], { number: memo.document?.number ?? 0 })}
-      submitLabel={intl.formatMessage(actionButtons[kind])}
+      submitLabel={intl.formatMessage(signing.adding ? dm.saveAndApprove : actionButtons[kind])}
+      waiting={signing.waiting}
       cancelLabel={intl.formatMessage(kind === 'discard' ? dm.keepIt : mm.cancel)}
       destructive={rule.destructive}
       {...(TONES[kind] ? { tone: TONES[kind] } : {})}
@@ -213,6 +236,9 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
           remarkDoc.current = doc
         }}
       />
+      {signing.part}
+      {kind === 'submit' || kind === 'resubmit' ? <NoPlaceLine memo={memo} /> : null}
+      {comments.part}
       {offer ? <NextTaskBox offer={offer} /> : null}
     </FormDialog>
   )

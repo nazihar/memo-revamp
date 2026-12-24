@@ -22,7 +22,10 @@ import com.memo.meeting.internal.MeetingRow
 import com.memo.minutes.internal.DecisionInput
 import com.memo.testsupport.AppRoleJdbc
 import com.memo.testsupport.Audit
+import com.memo.testsupport.FreshFactor
 import com.memo.testsupport.Overlap
+import com.memo.testsupport.Person
+import com.memo.testsupport.SignaturePngs
 import com.memo.testsupport.TestDatabase
 import com.memo.voting.internal.BallotChoice
 import com.memo.voting.internal.BallotStore
@@ -42,6 +45,9 @@ import com.memo.voting.internal.VoteRejectedException
 import com.memo.voting.internal.VoteRow
 import com.memo.voting.internal.VoteState
 import io.micrometer.core.instrument.MeterRegistry
+import org.apache.pdfbox.Loader
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject
+import org.apache.pdfbox.text.PDFTextStripper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -190,6 +196,72 @@ class CircularVotesIT : CirculationFixture() {
         assertThat(closed.result?.outcome).isEqualTo(PassOutcome.NOT_CARRIED)
         assertThat(decision(placed.single().item).entry.outcomeKind).isEqualTo(OutcomeKind.DEFERRED)
         assertThat(row(draft.id).status).isEqualTo(MeetingStatus.HELD)
+    }
+
+    @Test
+    fun `a written decision prints each member's answer with their signature, once closed, to those who read the vote`() {
+        val seen = saveSignature(chair)
+        val saved = saveSignature(chair, SignaturePngs.drawn(300, 90))
+        val (draft, placed) = circulation(CREDIT)
+        assertThat(circulate(draft)).hasStatusOk()
+        val c = row(draft.id)
+        val vote = voteOn(c, placed.single())
+        val uri = "/api/v1/votes/${vote.id}/written-decision"
+        assertThat(read(uri, chair.session).reason()).isEqualTo("VOTE_NOT_CLOSED")
+        assertThat(answer { signed(chair, vote.id, seen) }).describedAs("another saved since").isEqualTo("409 SIGNATURE_CHANGED")
+        signed(chair, vote.id, saved)
+        listOf(vice, director).forEach { ballot(it, vote.id) }
+        ballot(colleague, vote.id, BallotChoice.AGAINST)
+        assertThat(ballotsOn(vote.id).first { it.userId == chair.id }.signed?.let { it.autographId to it.position })
+            .isEqualTo(saved to "Chair")
+
+        val pdf = read(uri, colleague.session)
+        assertThat(pdf).hasStatusOk()
+        assertThat(pdf.response.contentType).isEqualTo("application/pdf")
+        assertThat(pdf.response.getHeader("Cache-Control")).contains("no-store")
+        Loader.loadPDF(pdf.response.contentAsByteArray).use { doc ->
+            val text = PDFTextStripper().getText(doc)
+            assertThat(text).contains("Answers to circular resolution ${c.label}", "Against", "Vice-chair")
+            assertThat(text).contains(*voters().map { it.account.displayName }.toTypedArray())
+            val last = doc.getPage(doc.numberOfPages - 1).resources
+            assertThat(last.xObjectNames.count { last.getXObject(it) is PDImageXObject }).describedAs("the chair's alone").isEqualTo(1)
+        }
+        Audit.assertAudited(tenant.id, "vote.written_decision.opened", vote.id.toString(), colleague.id.toString())
+        assertThat(read(uri, person().session)).hasStatus(HttpStatus.NOT_FOUND)
+    }
+
+    @Test
+    fun `a secret ballot is never signed and has no page of answers`() {
+        publishVoting { it.copy(secretBallot = SecretBallot.ALLOWED) }
+        saveSignature(chair)
+        val (draft, placed) = circulation(CREDIT, motions = false)
+        val motion = MotionInput(SECRET_MOTION, OutcomeKind.APPROVED, secret = true)
+        asUser(secretary.account) { votes.prepare(draft.id, placed.single().item, motion) }
+        assertThat(circulate(draft)).hasStatusOk()
+        val vote = voteOn(row(draft.id), placed.single())
+        voters().forEach { ballot(it, vote.id) }
+        assertThat(ballotsOn(vote.id).map { it.signed }).containsOnlyNulls()
+        assertThat(Audit.entries(tenant.id).none { it.action == "autograph.used" }).isTrue()
+        assertThat(read("/api/v1/votes/${vote.id}/written-decision", chair.session).reason()).isEqualTo("SECRET_BALLOT")
+        // The database refuses a signature beside a sealed choice, whoever asks.
+        val forced =
+            runCatching {
+                AppRoleJdbc.inTransaction(tenant.id) { conn ->
+                    conn.prepareStatement("update voting_ballot set signed = '{\"name\":\"x\"}' where vote_id = ?").use {
+                        it.setObject(1, vote.id)
+                        it.executeUpdate()
+                    }
+                }
+            }
+        assertThat(forced.isFailure).isTrue()
+    }
+
+    private fun signed(
+        person: Person,
+        voteId: UUID,
+        signature: UUID,
+    ) = FreshFactor.signedIn(tenant.id.value, person.id, Duration.ZERO) {
+        asUser(person.account) { ballots.cast(voteId, BallotChoice.FOR, shown = signature) }
     }
 
     @Test

@@ -42,9 +42,9 @@ async function copyReady(api: MeetingApi, id: string, revision: number): Promise
 
 /** The viewer's dialog at [revision]. */
 const viewerAt = (page: Page, revision: 1 | 2) =>
-  page.getByRole('dialog', {
-    name: revision === 1 ? /^Board book · .+ · revision 1$/ : /^Board book · .+ · revision 2$/,
-  })
+  page
+    .getByRole('dialog', { name: /^Board book · / })
+    .filter({ has: page.getByRole('button', { name: revision === 1 ? /^Revision 1, / : /^Revision 2, / }) })
 
 /** Page 1 of the book in [viewer], marked with the copy's code. */
 const markedPage = (viewer: ReturnType<typeof viewerAt>) =>
@@ -122,7 +122,7 @@ test.describe('a member’s board book at 1440 px (E03 T5)', () => {
     await markedPage(second)
 
     // The versions menu: revision 1 again, with its notice.
-    await second.getByRole('button', { name: /^Revision 2 · current/ }).click()
+    await second.getByRole('button', { name: /^Revision 2, current/ }).click()
     await page.getByRole('menuitemradio', { name: /^Revision 1/ }).click()
     await expect(viewer.getByText('This is revision 1. Your current version is revision 2.')).toBeVisible({
       timeout: 30_000,
@@ -136,15 +136,17 @@ test.describe('a member’s board book at 1440 px (E03 T5)', () => {
     // A jump fires every due timer once, at its end (E10 C30). One of them can move the pages (a layout still settling on
     // a slow runner), and a scroll counts as use: the idle check that runs after it then waits another 15 minutes. So
     // the clock jumps again until the viewer says so; a page left alone closes after one jump.
-    const closed = second.getByText('The book was closed after 15 minutes without use.')
+    // A closed book has no version to name: the dialog itself.
+    const dialog = page.getByRole('dialog', { name: /^Board book · / })
+    const closed = dialog.getByText('The book was closed after 15 minutes without use.')
     await page.clock.fastForward('15:01')
     await expect(async () => {
       if (!(await closed.isVisible())) await page.clock.fastForward('15:01')
       await expect(closed).toBeVisible({ timeout: 2_000 })
     }).toPass({ timeout: 30_000 })
-    await expect(second.locator('canvas')).toHaveCount(0)
+    await expect(dialog.locator('canvas')).toHaveCount(0)
     await assertNoA11yViolations(page)
-    await second.getByRole('button', { name: 'Open it again' }).click()
+    await dialog.getByRole('button', { name: 'Open it again' }).click()
     await expect(second.getByRole('group', { name: /^Page 1 of \d+$/ }).locator('canvas')).toBeVisible({
       timeout: 30_000,
     })

@@ -1,5 +1,6 @@
 package com.memo.book.annotate
 
+import com.memo.common.marks.AnnotationColour
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.arbitrary
 import io.kotest.property.arbitrary.element

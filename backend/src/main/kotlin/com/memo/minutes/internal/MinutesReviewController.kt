@@ -1,5 +1,6 @@
 package com.memo.minutes.internal
 
+import com.memo.autograph.SigningRequest
 import com.memo.common.authz.ForbiddenException
 import com.memo.common.authz.Permission
 import com.memo.common.authz.RequiresPermission
@@ -155,6 +156,7 @@ class MinutesReviewController(
     private val review: MinutesReview,
     private val comments: MinutesComments,
     private val confirmation: MinutesConfirmation,
+    private val signing: MinutesSigning,
     private val reading: MinutesReading,
     private val drafts: MinutesDrafts,
     private val checks: MinutesStructureChecks,
@@ -277,13 +279,17 @@ class MinutesReviewController(
         @PathVariable meetingId: UUID,
         @RequestHeader("Idempotency-Key") key: String,
         @RequestHeader("If-Match", required = false) ifMatch: String?,
+        @RequestBody(required = false) body: SigningRequest?,
     ): ResponseEntity<MinutesResponse> {
         val version = ifMatchVersion(ifMatch)
         // 404 and 403 before the step-up, so a refusal never asks for one; then the step-up; then the document's check.
-        read { confirmation.requireConfirmer(meetingId) }
+        read {
+            confirmation.requireConfirmer(meetingId)
+            signing.check(body?.signatureId)
+        }
         confirmation.requireStepUp()
         checks.requireReady(meetingId, MinutesStep.CIRCULATE)
-        return changed(meetingId, "minutes.confirm", key, "$version") { confirmation.confirm(meetingId, version) }
+        return changed(meetingId, "minutes.confirm", key, "$version") { confirmation.confirm(meetingId, version, body?.signatureId) }
     }
 
     /** The reviewer, or a secretary of the committee (403); 404 for a meeting the actor does not see. */

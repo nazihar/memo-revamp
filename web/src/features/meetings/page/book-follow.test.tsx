@@ -15,11 +15,12 @@ import type {
 import { followOnItem, followPaused, followResumed, pagesOf } from '@/components/doc-viewer/follow-meeting'
 import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { media } from '@/test/setup'
 
 /**
  * The book follows the meeting (Phase 5 E08 T5, design §7): the follow's rules, then the reader's viewer during a
  * meeting in progress: it opens at the item in progress, goes to each new item and says so without moving focus,
- * pauses on the reader's own moves (a bookmark, a page beyond the item) with "Now: item n · Go to it", and names an
+ * pauses on the reader's own moves (a bookmark, a page beyond the item), goes back with "Now Item n", and names an
  * item the reader's book does not carry by its number only. PDF.js is mocked at `getDocument` as in my-book.test.
  */
 const API = `${API_ORIGIN}/api/v1`
@@ -69,7 +70,7 @@ const lines = [
 ]
 
 describe('the follow’s rules (E08 T5)', () => {
-  it('moves on a new item while following and in the book; a reader’s move pauses; Go to it resumes', () => {
+  it('moves on a new item while following and in the book; a reader’s move pauses; Now resumes', () => {
     const start = { following: true }
     const first = followOnItem(start, { itemId: 'i5', seq: 1 }, true)
     expect(first).toMatchObject({ move: true, changed: true })
@@ -219,8 +220,7 @@ async function chairMoves(router: ReturnType<typeof renderRoute>['router']) {
   })
 }
 
-const viewerOf = () =>
-  screen.findByRole('dialog', { name: 'Board book · MCC 12/2026 · revision 2' }, { timeout: 10_000 })
+const viewerOf = () => screen.findByRole('dialog', { name: 'Board book · MCC 12/2026' }, { timeout: 10_000 })
 
 describe('the book follows the meeting (E08 T5)', () => {
   it('opens at the item in progress, follows each move without moving focus, and says it', async () => {
@@ -228,9 +228,8 @@ describe('the book follows the meeting (E08 T5)', () => {
     backend(state)
     const { router, container } = renderRoute('/meetings/m1?copy=mine')
     const viewer = await viewerOf()
-    const chip = await within(viewer).findByRole('group', { name: 'The meeting now' })
-    expect(chip).toHaveTextContent('Now: item 5')
-    expect(within(chip).queryByRole('button', { name: 'Go to it' })).toBeNull()
+    const chip = await within(viewer).findByRole('button', { name: /^Now/ })
+    expect(chip).toHaveTextContent('Now Item 5')
     expect(await within(viewer).findByText('12 / 50')).toBeInTheDocument()
     // Opened while the copy still loads, the focus goes to the pages once they are there (E10 C26); the follow's moves
     // below must leave it there.
@@ -243,12 +242,12 @@ describe('the book follows the meeting (E08 T5)', () => {
     state.current = progress('i6', 2)
     await chairMoves(router)
     expect(await within(viewer).findByText('34 / 50')).toBeInTheDocument()
-    expect(chip).toHaveTextContent('Now: item 6')
+    expect(chip).toHaveTextContent('Now Item 6')
     expect(screen.getByText('Now: item 6', { selector: '[aria-live="polite"]' })).toBeInTheDocument()
     expect(pages).toHaveFocus()
   }, 20_000)
 
-  it('pauses on a bookmark, offers Go to it, and Go to it goes to the item and follows again', async () => {
+  it('pauses on a bookmark, and Now goes to the item and follows again', async () => {
     const state = { current: progress('i5', 1) as ItemProgressResponse | null }
     backend(state)
     const user = userEvent.setup()
@@ -260,31 +259,40 @@ describe('the book follows the meeting (E08 T5)', () => {
     const contents = await within(viewer).findByRole('navigation', { name: 'Bookmarks' })
     await user.click(await within(contents).findByRole('button', { name: /Restructuring: Jamuna Steel Mills/ }))
     expect(await within(viewer).findByText('34 / 50')).toBeInTheDocument()
-    const chip = within(viewer).getByRole('group', { name: 'The meeting now' })
-    const go = await within(chip).findByRole('button', { name: 'Go to it' })
-    expect(chip).toHaveTextContent('Now: item 5')
+    const chip = within(viewer).getByRole('button', { name: /^Now/ })
+    expect(chip).toHaveTextContent('Now Item 5')
 
     // The chair moves on while paused: said, the pages stay.
     state.current = progress('i6', 2)
     await chairMoves(router)
     await waitFor(() => {
-      expect(chip).toHaveTextContent('Now: item 6')
+      expect(chip).toHaveTextContent('Now Item 6')
     })
     state.current = progress('i5', 3)
     await chairMoves(router)
     await waitFor(() => {
-      expect(chip).toHaveTextContent('Now: item 5')
+      expect(chip).toHaveTextContent('Now Item 5')
     })
     expect(within(viewer).getByText('34 / 50')).toBeInTheDocument()
 
-    await user.click(go)
+    await user.click(chip)
     expect(await within(viewer).findByText('12 / 50')).toBeInTheDocument()
-    await waitFor(() => {
-      expect(within(chip).queryByRole('button', { name: 'Go to it' })).toBeNull()
-    })
     state.current = progress('i6', 4)
     await chairMoves(router)
     expect(await within(viewer).findByText('34 / 50')).toBeInTheDocument()
+  }, 20_000)
+
+  it('on a phone, the item being discussed under the title, with its name; it goes there and follows again', async () => {
+    media.phone = true
+    const state = { current: progress('i5', 1) as ItemProgressResponse | null }
+    backend(state)
+    const user = userEvent.setup()
+    const { container } = renderRoute('/meetings/m1?copy=mine&page=2')
+    const viewer = await viewerOf()
+    const now = await within(viewer).findByRole('button', { name: 'Now Item 5: Credit line renewal for Meghna Agro' })
+    await expectNoA11yViolations(container.ownerDocument.body)
+    await user.click(now)
+    expect(await within(viewer).findByText('12 / 50')).toBeInTheDocument()
   }, 20_000)
 
   it('names an item not in the reader’s book by its number only, and the pages stay', async () => {
@@ -295,24 +303,22 @@ describe('the book follows the meeting (E08 T5)', () => {
     expect(await within(viewer).findByText('12 / 50')).toBeInTheDocument()
     state.current = progress('i7', 2)
     await chairMoves(router)
-    const chip = within(viewer).getByRole('group', { name: 'The meeting now' })
+    const chip = await within(viewer).findByRole('group', { name: 'The meeting now' })
     await waitFor(() => {
-      expect(chip).toHaveTextContent('Now: item 7not in your book')
+      expect(chip).toHaveTextContent('Now Item 7 not in your book')
     })
-    expect(within(chip).queryByRole('button', { name: 'Go to it' })).toBeNull()
     expect(within(viewer).getByText('12 / 50')).toBeInTheDocument()
     await expectNoA11yViolations(container.ownerDocument.body)
   }, 20_000)
 
-  it('opened at a place of the reader’s own, starts paused; no chip outside a meeting in progress', async () => {
+  it('opened at a place of the reader’s own, starts paused; no Now button outside a meeting in progress', async () => {
     const state = { current: progress('i6', 1) as ItemProgressResponse | null }
     backend(state)
     renderRoute('/meetings/m1?copy=mine&item=i5')
     const viewer = await viewerOf()
     expect(await within(viewer).findByText('12 / 50')).toBeInTheDocument()
-    const chip = await within(viewer).findByRole('group', { name: 'The meeting now' })
-    expect(await within(chip).findByRole('button', { name: 'Go to it' })).toBeInTheDocument()
-    expect(chip).toHaveTextContent('Now: item 6')
+    const chip = await within(viewer).findByRole('button', { name: /^Now/ })
+    expect(chip).toHaveTextContent('Now Item 6')
   }, 20_000)
 
   it('opened before the meeting started, starts paused: the start does not move the pages (review N4)', async () => {
@@ -323,7 +329,7 @@ describe('the book follows the meeting (E08 T5)', () => {
     const { router } = renderRoute('/meetings/m1?copy=mine')
     const viewer = await viewerOf()
     expect(await within(viewer).findByText('1 / 50')).toBeInTheDocument()
-    expect(within(viewer).queryByRole('group', { name: 'The meeting now' })).toBeNull()
+    expect(within(viewer).queryByRole('button', { name: /^Now/ })).toBeNull()
 
     status = 'IN_PROGRESS'
     state.current = progress('i6', 1)
@@ -332,9 +338,8 @@ describe('the book follows the meeting (E08 T5)', () => {
         predicate: (query) => (query.queryKey[0] as { _id?: string } | undefined)?._id === 'getMeeting',
       })
     })
-    const chip = await within(viewer).findByRole('group', { name: 'The meeting now' }, { timeout: 10_000 })
-    expect(await within(chip).findByRole('button', { name: 'Go to it' })).toBeInTheDocument()
-    expect(chip).toHaveTextContent('Now: item 6')
+    const chip = await within(viewer).findByRole('button', { name: /^Now/ }, { timeout: 10_000 })
+    expect(chip).toHaveTextContent('Now Item 6')
     expect(within(viewer).getByText('1 / 50')).toBeInTheDocument()
   }, 20_000)
 })

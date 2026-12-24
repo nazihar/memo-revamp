@@ -1,0 +1,17 @@
+# Visible signatures (owner's updates 11 and 12, ADR-0084). My saved signature is about the signed-in user only: no endpoint
+# takes a person, so an administrator is answered with their own like anyone. A memo's signatures follow the memo (unknown
+# ids are 404 for every signed-in user); who may place them, and that an administrator may not, is MemoSignaturesIT.
+epic: U-SIGNATURES
+endpoints:
+  - { endpoint: GET /api/v1/me/signature, rule: signedIn }
+  - { endpoint: GET /api/v1/me/signature/picture, rule: signedIn }
+  - { endpoint: DELETE /api/v1/me/signature, rule: signedIn }
+  - { endpoint: "GET /api/v1/memos/{id}/signatures", rule: signedIn }
+  - endpoint: "PUT /api/v1/memos/{id}/signature-places"
+    rule: signedIn
+    body: { documentVersionId: "{random}", places: [] }
+  - { endpoint: "GET /api/v1/memos/{id}/signatures/{approvalId}/picture", rule: signedIn }
+  - { endpoint: "GET /api/v1/memos/{id}/signing-preview", rule: signedIn }
+  - endpoint: "GET /api/v1/votes/{voteId}/written-decision"
+    rule: signedIn
+    recusal: { recused: 404, awaiting: 404, recusedSecretary: 404, recusedChair: 404 }

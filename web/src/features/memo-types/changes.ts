@@ -16,6 +16,7 @@ export const SETTING_KEYS = [
   'doaCheck',
   'stepUpOnApprove',
   'stepDueDays',
+  'signatureRequired',
   'raiseScope',
   'retention',
   'autoCloseDays',

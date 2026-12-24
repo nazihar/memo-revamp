@@ -1,5 +1,6 @@
 package com.memo.memo.internal
 
+import com.memo.autograph.Autographs
 import com.memo.common.authz.StepUpCheck
 import com.memo.identity.SecurityLimit
 import com.memo.identity.SecuritySettings
@@ -27,19 +28,31 @@ class MemoTasks(
     private val security: SecuritySettings,
     private val stepUp: StepUpCheck,
     private val approvals: MemoApprovals,
+    private val autographs: Autographs,
 ) {
+    /**
+     * [shown] is the saved signature the approver saw in the dialog, if any: another one since, or one where they saw none, is
+     * a 409 `SIGNATURE_CHANGED`; none where the memo's type requires one is a 409 `SIGNATURE_REQUIRED`.
+     */
     fun approve(
         taskId: UUID,
         remark: String?,
+        shown: UUID? = null,
     ): Memo {
         val memo = memoOf(taskId)
-        // Step-up guards approvals only; a review step's Recommend is not an approval (design E03 §2).
-        val approving = queries.task(taskId)?.positive != ActionKind.RECOMMEND
+        // Step-up guards approvals only; a review step's Recommend is not an approval (design E03 §2), nor does it sign.
+        val task = queries.task(taskId)
+        val approving = task?.positive != ActionKind.RECOMMEND
+        val required = approving && types.signatureRequired(memo)
+        // Said before the fresh sign-in is asked for, so nobody proves who they are only to be sent back (ADR-0084).
+        if (approving) autographs.check(shown, required)
         if (approving && types.forMemo(memo).stepUpOnApprove) {
             stepUp.require(Duration.ofMinutes(security.int(SecurityLimit.APPROVAL_STEP_UP_MINUTES).toLong()))
         }
         workflows.approve(taskId, remark)
-        approvals.record(memo.id)
+        // Signed after the approval is taken, in its transaction: a refused approval never places a signature.
+        val signed = if (approving) autographs.sign(Memos.OBJECT_TYPE, memo.id, shown, required, task?.onBehalfOf) else null
+        approvals.record(memo.id, signed)
         return memos.get(memo.id)
     }
 

@@ -21,7 +21,7 @@ import { expectNoA11yViolations, renderRoute } from '@/test/render'
 /**
  * The reader's marks in the book viewer (Phase 5 E04 T5, boards A1, A2, A3, A5 and A7): the Notes panel's states (the
  * marks by page with the item's title, "On an earlier version" with Open revision n, nothing yet, could not be read);
- * the keyboard's way (Note, Add a note to this page, the arrow keys, Enter, Save; a note's marker moved by the arrows);
+ * the keyboard's way (Note, Add without a mouse, the arrow keys, Enter, Save; a note's marker moved by the arrows);
  * a highlight from the words selected and from Search's "Highlight this"; "Not saved yet" kept in memory only, then
  * saved; a refused note with Copy the text and Discard; Delete asked first; Escape closing the annotations' things
  * before the panel. PDF.js is mocked at `getDocument` as in the search tests (every text layer holds one line).
@@ -281,8 +281,13 @@ function handlers(list: AnnotationListResponse | (() => Response), ops: Ops = { 
 
 const all = (ops: Ops) => ops.batches.flat()
 
-const viewerOf = (revision: number) =>
-  screen.findByRole('dialog', { name: `Board book · MCC 12/2026 · revision ${String(revision)}` }, { timeout: 10_000 })
+/** The viewer once it shows the copy of [revision]: its versions menu names it (on a phone the versions are in More). */
+const viewerOf = async (revision?: number) => {
+  const viewer = await screen.findByRole('dialog', { name: 'Board book · MCC 12/2026' }, { timeout: 10_000 })
+  if (revision)
+    await within(viewer).findByRole('button', { name: (name) => name.startsWith(`Revision ${String(revision)},`) })
+  return viewer
+}
 
 /** The viewer on copy 2 at page 12, its pages drawn and the marks read (the tools are offered). */
 async function openAt(where = '&page=12') {
@@ -303,15 +308,10 @@ describe('the Notes panel (board A3)', () => {
       await within(viewer).findByRole('button', { name: 'Your note on page 12: Ask about the collateral cover.' }),
     ).toBeInTheDocument()
     expect(container.ownerDocument.querySelectorAll('rect[data-mark]')).toHaveLength(1)
-    // The privacy line in Read.
-    expect(viewer).toHaveTextContent('Only you see your notes unless you share one.')
 
     await user.click(within(viewer).getByRole('button', { name: 'Notes' }))
     const panel = await within(viewer).findByRole('region', { name: 'Notes' })
     expect(panel).toHaveTextContent('Only you see your notes unless you share one.')
-    expect(panel).toHaveTextContent(
-      'Administrators never see them, and an officer who looks at your book sees it without your notes.',
-    )
     expect(within(panel).getByRole('tab', { name: 'Mine (3)' })).toHaveAttribute('aria-selected', 'true')
     const list = within(panel).getByRole('group', { name: 'Your notes' })
     const page12 = within(list).getByRole('region', { name: 'Page 12 · Credit line renewal for Meghna Agro' })
@@ -342,7 +342,7 @@ describe('the Notes panel (board A3)', () => {
     })
   }, 30_000)
 
-  it('says when there are no marks yet, every mark is here, and when the list could not be read', async () => {
+  it('says when there are no marks yet, and when the list could not be read', async () => {
     let fails = true
     server.use(
       ...handlers(() =>
@@ -366,24 +366,24 @@ describe('the Notes panel (board A3)', () => {
     ).toBeInTheDocument()
     expect(within(panel).getByRole('tab', { name: 'Mine (0)' })).toBeInTheDocument()
     await within(viewer).findByRole('group', { name: 'Mark the page' })
-    await user.click(within(panel).getByRole('tab', { name: 'Earlier (0)' }))
-    expect(panel).toHaveTextContent('Every one of your marks is in this version.')
+    // Nothing on an earlier version: no tab for it.
+    expect(within(panel).queryByRole('tab', { name: /^Earlier/ })).toBeNull()
     await expectNoA11yViolations(container.ownerDocument.body)
   }, 30_000)
 })
 
 describe('the keyboard’s way (board A5)', () => {
-  it('Note, Add a note to this page, the arrows, Enter, Save; a note’s marker moved by the arrows', async () => {
+  it('Note, Add without a mouse, the arrows, Enter, Save; a note’s marker moved by the arrows', async () => {
     const ops: Ops = { batches: [] }
     server.use(...handlers({ mine: [], shared: [], elsewhere: [] }, ops))
     const { user, viewer, container } = await openAt()
     const tools = within(viewer).getByRole('group', { name: 'Mark the page' })
-    expect(within(tools).getByRole('button', { name: 'Read' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(tools).queryByRole('button', { pressed: true })).toBeNull()
     await user.click(within(tools).getByRole('button', { name: 'Note' }))
     expect(within(tools).getByRole('button', { name: 'Note' })).toHaveAttribute('aria-pressed', 'true')
-    expect(viewer).toHaveTextContent('Click where the note goes, or add it from the keyboard.')
+    expect(viewer).toHaveTextContent('Click where the note goes.')
 
-    await user.click(within(viewer).getByRole('button', { name: 'Add a note to this page' }))
+    await user.click(within(viewer).getByRole('button', { name: 'Add without a mouse' }))
     const fresh = await within(viewer).findByRole('button', {
       name: 'New note at the top right of page 12. Arrow keys move it.',
     })
@@ -393,8 +393,8 @@ describe('the keyboard’s way (board A5)', () => {
     expect(within(viewer).getByRole('note')).toHaveTextContent(
       'Arrow keys move the note. Enter writes it. Escape takes it away.',
     )
-    // Placed from the keyboard, the tool goes back to Read.
-    expect(within(tools).getByRole('button', { name: 'Read' })).toHaveAttribute('aria-pressed', 'true')
+    // Placed from the keyboard, the tool is put away.
+    expect(within(tools).queryByRole('button', { pressed: true })).toBeNull()
     await user.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowDown}{ArrowDown}{Enter}')
     const card = await within(viewer).findByRole('dialog', { name: 'Your note · page 12' })
     const field = within(card).getByRole('textbox', { name: 'Your note' })
@@ -475,12 +475,12 @@ describe('the keyboard’s way (board A5)', () => {
     expect(all(ops)).toEqual([])
   }, 30_000)
 
-  it('Escape takes away a note being placed, closes a card, then puts the tool back to Read, then the panel', async () => {
+  it('Escape takes away a note being placed, closes a card, then puts the tool away, then the panel', async () => {
     server.use(...handlers(MARKS))
     const { user, viewer } = await openAt('&page=12&panel=notes')
     const tools = within(viewer).getByRole('group', { name: 'Mark the page' })
     await user.click(within(tools).getByRole('button', { name: 'Note' }))
-    await user.click(within(viewer).getByRole('button', { name: 'Add a note to this page' }))
+    await user.click(within(viewer).getByRole('button', { name: 'Add without a mouse' }))
     await within(viewer).findByRole('note')
     await user.keyboard('{Escape}')
     await waitFor(() => {
@@ -506,7 +506,7 @@ describe('the keyboard’s way (board A5)', () => {
 
     await user.click(within(tools).getByRole('button', { name: 'Highlight' }))
     await user.keyboard('{Escape}')
-    expect(within(tools).getByRole('button', { name: 'Read' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(tools).queryByRole('button', { pressed: true })).toBeNull()
     expect(within(viewer).getByRole('region', { name: 'Notes' })).toBeInTheDocument()
     await user.keyboard('{Escape}')
     await waitFor(() => {
@@ -517,7 +517,7 @@ describe('the keyboard’s way (board A5)', () => {
 })
 
 describe('highlights (boards A2 and A5)', () => {
-  it('highlights the words selected, from the bar in Read or at once in Highlight', async () => {
+  it('highlights the words selected, from the bar while reading or at once in Highlight', async () => {
     const ops: Ops = { batches: [] }
     server.use(...handlers({ mine: [], shared: [], elsewhere: [] }, ops))
     const { user, viewer } = await openAt()
@@ -578,7 +578,7 @@ describe('saving (board A7)', () => {
     const { user, viewer } = await openAt('&page=12&panel=notes')
     const tools = within(viewer).getByRole('group', { name: 'Mark the page' })
     await user.click(within(tools).getByRole('button', { name: 'Note' }))
-    await user.click(within(viewer).getByRole('button', { name: 'Add a note to this page' }))
+    await user.click(within(viewer).getByRole('button', { name: 'Add without a mouse' }))
     await user.keyboard('{Enter}')
     await user.type(await within(viewer).findByRole('textbox', { name: 'Your note' }), 'Ask for the cash flow')
     await user.click(within(viewer).getByRole('button', { name: 'Save' }))
@@ -625,7 +625,7 @@ describe('saving (board A7)', () => {
     const { user, viewer, container } = await openAt('&page=12&panel=notes')
     const tools = within(viewer).getByRole('group', { name: 'Mark the page' })
     await user.click(within(tools).getByRole('button', { name: 'Note' }))
-    await user.click(within(viewer).getByRole('button', { name: 'Add a note to this page' }))
+    await user.click(within(viewer).getByRole('button', { name: 'Add without a mouse' }))
     await user.keyboard('{Enter}')
     await user.type(await within(viewer).findByRole('textbox', { name: 'Your note' }), 'Refused words')
     await user.click(within(viewer).getByRole('button', { name: 'Save' }))

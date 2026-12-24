@@ -18,6 +18,8 @@ export interface TypeSettings {
   autoCloseDays?: number | null
   /** The working days each step has when its workflow sets no limit (owner's update 25). */
   stepDueDays?: number | null
+  /** Approving needs a saved signature (ADR-0084); otherwise the printed name is used when there is none. */
+  signatureRequired: boolean
 }
 
 export function settingsOf(v: MemoTypeVersionResponse): TypeSettings {
@@ -37,6 +39,7 @@ export function settingsOf(v: MemoTypeVersionResponse): TypeSettings {
     attachmentRules: v.attachmentRules,
     autoCloseDays: v.autoCloseDays ?? null,
     stepDueDays: v.stepDueDays ?? null,
+    signatureRequired: v.signatureRequired,
   }
 }
 

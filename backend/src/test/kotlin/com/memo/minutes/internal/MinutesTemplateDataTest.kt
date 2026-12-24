@@ -81,7 +81,8 @@ class MinutesTemplateDataTest {
         // Deprecated in E06 T7: always empty (the copies and the record carry the status).
         assertThat(data.values["minutes.status"]).isEmpty()
         assertThat(data.values["quorum.opening"]).isEqualTo("The meeting was quorate (4 present, 3 needed).")
-        assertThat(data.values.keys).containsExactlyInAnyOrderElementsOf(MinutesTemplateTags.MEETING.keys)
+        assertThat(data.values.keys + data.anchors.keys).containsExactlyInAnyOrderElementsOf(MinutesTemplateTags.MEETING.keys)
+        assertThat(data.anchors).isEqualTo(mapOf(MinutesTemplateTags.SIGNATURE to "[[sign:chair]]"))
         assertThat(data.rows.keys).containsExactlyInAnyOrderElementsOf(MinutesTemplateTags.LOOPS.keys)
         assertThat(data.rows.getValue("present").map { it["name"] to it["role"] })
             .containsExactly("Dr A. Rahman" to "Chair", "Mr T. Hossain" to "Member", "Ms S. Karim" to "Member")
@@ -239,6 +240,10 @@ class MinutesTemplateDataTest {
     fun `characters XML cannot carry are dropped, markup stays text`() {
         assertThat(MinutesTemplateData.clean("a\u0000b\u0007c\td\r\ne￾f")).isEqualTo("abc\td\nef")
         assertThat(MinutesTemplateData.clean("<w:p>{{item.notes}} & 😀")).isEqualTo("<w:p>{{item.notes}} & 😀")
+        assertThat(
+            MinutesTemplateData.clean("see [[sign:chair]] here"),
+        ).describedAs("the chair's mark, typed").isEqualTo("see [[chair]] here")
+        assertThat(MinutesTemplateData.clean("[[[[sign:sign:chair]]")).describedAs("one mark inside another").doesNotContain("[[sign:")
     }
 
     @Test

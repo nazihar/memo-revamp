@@ -1,5 +1,6 @@
 package com.memo.memo.internal
 
+import com.memo.memo.RecordPdfPart
 import com.memo.templating.TemplateData
 import java.math.BigDecimal
 import java.text.DecimalFormat
@@ -14,6 +15,10 @@ import java.util.Locale
  */
 object MemoTemplateValues {
     private val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.UK)
+
+    /** The mark each signature's tag leaves, which the converted document is searched for (`DocumentText.mark`). */
+    private val SIGNATURE_MARKS =
+        (1..MemoTemplateTags.MAX_SIGNATURES).associate { MemoTemplateTags.signature(it) to RecordPdfPart.mark(it.toString()) }
     const val UNNUMBERED = "(number on submit)"
 
     fun date(day: LocalDate): String = DATE.format(day)
@@ -71,7 +76,7 @@ object MemoTemplateValues {
                 "initiator.position" to initiatorPosition,
                 "initiator.unit" to initiatorUnit,
             ) + fields.associate { f -> MemoTemplateTags.field(f.key) to (details[f.key]?.let { field(f, it) } ?: "") }
-        return TemplateData(values, mapOf(MemoTemplateTags.APPROVALS to emptyList()))
+        return TemplateData(values, mapOf(MemoTemplateTags.APPROVALS to emptyList()), anchors = SIGNATURE_MARKS)
     }
 
     /** Values that show where each tag goes: labels in brackets, today's date, one sample approval. */
@@ -90,7 +95,8 @@ object MemoTemplateValues {
                 "initiator.name" to "[Initiator]",
                 "initiator.position" to "[Position]",
                 "initiator.unit" to "[Unit]",
-            ) + settings.fields.associate { MemoTemplateTags.field(it.key) to "[${it.label}]" }
+            ) + settings.fields.associate { MemoTemplateTags.field(it.key) to "[${it.label}]" } +
+                (1..MemoTemplateTags.MAX_SIGNATURES).associate { MemoTemplateTags.signature(it) to "[Signature of approver $it]" }
         val approval = mapOf("name" to "Sample approver", "position" to "[Position]", "decision" to "Approved", "decidedAt" to date)
         return TemplateData(values, mapOf(MemoTemplateTags.APPROVALS to listOf(approval)))
     }

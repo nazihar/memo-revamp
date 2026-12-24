@@ -16,6 +16,7 @@ import com.memo.jooq.tables.AuditAnchor
 import com.memo.jooq.tables.AuditEvent
 import com.memo.jooq.tables.AuthzClearance
 import com.memo.jooq.tables.AuthzGrant
+import com.memo.jooq.tables.Autograph
 import com.memo.jooq.tables.Book
 import com.memo.jooq.tables.BookAnnotatedCopy
 import com.memo.jooq.tables.BookAnnotation
@@ -85,11 +86,13 @@ import com.memo.jooq.tables.MemoLegacy
 import com.memo.jooq.tables.MemoLegacyCorrection
 import com.memo.jooq.tables.MemoLegacyFile
 import com.memo.jooq.tables.MemoLink
+import com.memo.jooq.tables.MemoMark
 import com.memo.jooq.tables.MemoNote
 import com.memo.jooq.tables.MemoNoteAttachment
 import com.memo.jooq.tables.MemoNoteMention
 import com.memo.jooq.tables.MemoParticipant
 import com.memo.jooq.tables.MemoRendition
+import com.memo.jooq.tables.MemoSentComment
 import com.memo.jooq.tables.MemoShare
 import com.memo.jooq.tables.MemoSubmissionAttachment
 import com.memo.jooq.tables.MemoType
@@ -175,6 +178,7 @@ val AUDIT_EVENT_TENANT_SEQ_IDX: Index = Internal.createIndex(DSL.name("audit_eve
 val AUTHZ_CLEARANCE_TENANT_LEVEL_IDX: Index = Internal.createIndex(DSL.name("authz_clearance_tenant_level_idx"), AuthzClearance.AUTHZ_CLEARANCE, arrayOf(AuthzClearance.AUTHZ_CLEARANCE.TENANT_ID, AuthzClearance.AUTHZ_CLEARANCE.LEVEL_ID), false)
 val AUTHZ_GRANT_TENANT_ROLE_IDX: Index = Internal.createIndex(DSL.name("authz_grant_tenant_role_idx"), AuthzGrant.AUTHZ_GRANT, arrayOf(AuthzGrant.AUTHZ_GRANT.TENANT_ID, AuthzGrant.AUTHZ_GRANT.ROLE_ID), false)
 val AUTHZ_GRANT_TENANT_SCOPE_IDX: Index = Internal.createIndex(DSL.name("authz_grant_tenant_scope_idx"), AuthzGrant.AUTHZ_GRANT, arrayOf(AuthzGrant.AUTHZ_GRANT.TENANT_ID, AuthzGrant.AUTHZ_GRANT.SCOPE_UNIT_ID), false)
+val AUTOGRAPH_CURRENT_UK: Index = Internal.createIndex(DSL.name("autograph_current_uk"), Autograph.AUTOGRAPH, arrayOf(Autograph.AUTOGRAPH.TENANT_ID, Autograph.AUTOGRAPH.USER_ID), true)
 val BOOK_ANNOTATED_COPY_COPY_IDX: Index = Internal.createIndex(DSL.name("book_annotated_copy_copy_idx"), BookAnnotatedCopy.BOOK_ANNOTATED_COPY, arrayOf(BookAnnotatedCopy.BOOK_ANNOTATED_COPY.TENANT_ID, BookAnnotatedCopy.BOOK_ANNOTATED_COPY.COPY_ID, BookAnnotatedCopy.BOOK_ANNOTATED_COPY.USER_ID, BookAnnotatedCopy.BOOK_ANNOTATED_COPY.CREATED_AT), false)
 val BOOK_ANNOTATED_COPY_LIVE_IDX: Index = Internal.createIndex(DSL.name("book_annotated_copy_live_idx"), BookAnnotatedCopy.BOOK_ANNOTATED_COPY, arrayOf(BookAnnotatedCopy.BOOK_ANNOTATED_COPY.TENANT_ID, BookAnnotatedCopy.BOOK_ANNOTATED_COPY.COPY_ID, BookAnnotatedCopy.BOOK_ANNOTATED_COPY.USER_ID), true)
 val BOOK_ANNOTATED_COPY_MEETING_IDX: Index = Internal.createIndex(DSL.name("book_annotated_copy_meeting_idx"), BookAnnotatedCopy.BOOK_ANNOTATED_COPY, arrayOf(BookAnnotatedCopy.BOOK_ANNOTATED_COPY.TENANT_ID, BookAnnotatedCopy.BOOK_ANNOTATED_COPY.MEETING_ID), false)
@@ -321,6 +325,7 @@ val MEMO_LEGACY_KEY_UK: Index = Internal.createIndex(DSL.name("memo_legacy_key_u
 val MEMO_LINK_STANDING_UK: Index = Internal.createIndex(DSL.name("memo_link_standing_uk"), MemoLink.MEMO_LINK, arrayOf(MemoLink.MEMO_LINK.TENANT_ID, MemoLink.MEMO_LINK.MEMO_ID, MemoLink.MEMO_LINK.TARGET_MEMO_ID), true)
 val MEMO_LINK_TENANT_MEMO_IDX: Index = Internal.createIndex(DSL.name("memo_link_tenant_memo_idx"), MemoLink.MEMO_LINK, arrayOf(MemoLink.MEMO_LINK.TENANT_ID, MemoLink.MEMO_LINK.MEMO_ID), false)
 val MEMO_LINK_TENANT_TARGET_IDX: Index = Internal.createIndex(DSL.name("memo_link_tenant_target_idx"), MemoLink.MEMO_LINK, arrayOf(MemoLink.MEMO_LINK.TENANT_ID, MemoLink.MEMO_LINK.TARGET_MEMO_ID), false)
+val MEMO_MARK_TENANT_MEMO_IDX: Index = Internal.createIndex(DSL.name("memo_mark_tenant_memo_idx"), MemoMark.MEMO_MARK, arrayOf(MemoMark.MEMO_MARK.TENANT_ID, MemoMark.MEMO_MARK.MEMO_ID, MemoMark.MEMO_MARK.USER_ID), false)
 val MEMO_NOTE_ATTACHMENT_TENANT_MEMO_IDX: Index = Internal.createIndex(DSL.name("memo_note_attachment_tenant_memo_idx"), MemoNoteAttachment.MEMO_NOTE_ATTACHMENT, arrayOf(MemoNoteAttachment.MEMO_NOTE_ATTACHMENT.TENANT_ID, MemoNoteAttachment.MEMO_NOTE_ATTACHMENT.MEMO_ID), false)
 val MEMO_NOTE_MENTION_TENANT_MEMO_IDX: Index = Internal.createIndex(DSL.name("memo_note_mention_tenant_memo_idx"), MemoNoteMention.MEMO_NOTE_MENTION, arrayOf(MemoNoteMention.MEMO_NOTE_MENTION.TENANT_ID, MemoNoteMention.MEMO_NOTE_MENTION.MEMO_ID), false)
 val MEMO_NOTE_MENTION_TENANT_USER_IDX: Index = Internal.createIndex(DSL.name("memo_note_mention_tenant_user_idx"), MemoNoteMention.MEMO_NOTE_MENTION, arrayOf(MemoNoteMention.MEMO_NOTE_MENTION.TENANT_ID, MemoNoteMention.MEMO_NOTE_MENTION.USER_ID), false)
@@ -332,6 +337,8 @@ val MEMO_PARTICIPANT_ACTIVE_IDX: Index = Internal.createIndex(DSL.name("memo_par
 val MEMO_PARTICIPANT_TENANT_USER_IDX: Index = Internal.createIndex(DSL.name("memo_participant_tenant_user_idx"), MemoParticipant.MEMO_PARTICIPANT, arrayOf(MemoParticipant.MEMO_PARTICIPANT.TENANT_ID, MemoParticipant.MEMO_PARTICIPANT.USER_ID, MemoParticipant.MEMO_PARTICIPANT.MEMO_ID), false)
 val MEMO_RENDITION_ONE_OPEN_IDX: Index = Internal.createIndex(DSL.name("memo_rendition_one_open_idx"), MemoRendition.MEMO_RENDITION, arrayOf(MemoRendition.MEMO_RENDITION.TENANT_ID, MemoRendition.MEMO_RENDITION.MEMO_ID), true)
 val MEMO_RENDITION_READY_IDX: Index = Internal.createIndex(DSL.name("memo_rendition_ready_idx"), MemoRendition.MEMO_RENDITION, arrayOf(MemoRendition.MEMO_RENDITION.TENANT_ID, MemoRendition.MEMO_RENDITION.CREATED_AT), false)
+val MEMO_SENT_COMMENT_TENANT_MEMO_IDX: Index = Internal.createIndex(DSL.name("memo_sent_comment_tenant_memo_idx"), MemoSentComment.MEMO_SENT_COMMENT, arrayOf(MemoSentComment.MEMO_SENT_COMMENT.TENANT_ID, MemoSentComment.MEMO_SENT_COMMENT.MEMO_ID, MemoSentComment.MEMO_SENT_COMMENT.CREATED_AT, MemoSentComment.MEMO_SENT_COMMENT.POSITION), false)
+val MEMO_SENT_COMMENT_TENANT_NOTE_IDX: Index = Internal.createIndex(DSL.name("memo_sent_comment_tenant_note_idx"), MemoSentComment.MEMO_SENT_COMMENT, arrayOf(MemoSentComment.MEMO_SENT_COMMENT.TENANT_ID, MemoSentComment.MEMO_SENT_COMMENT.NOTE_ID), false)
 val MEMO_SHARE_TENANT_EXPIRY_IDX: Index = Internal.createIndex(DSL.name("memo_share_tenant_expiry_idx"), MemoShare.MEMO_SHARE, arrayOf(MemoShare.MEMO_SHARE.TENANT_ID, MemoShare.MEMO_SHARE.EXPIRES_AT), false)
 val MEMO_SHARE_TENANT_MEMO_IDX: Index = Internal.createIndex(DSL.name("memo_share_tenant_memo_idx"), MemoShare.MEMO_SHARE, arrayOf(MemoShare.MEMO_SHARE.TENANT_ID, MemoShare.MEMO_SHARE.MEMO_ID, MemoShare.MEMO_SHARE.GRANTED_AT), false)
 val MEMO_SHARE_TENANT_USER_IDX: Index = Internal.createIndex(DSL.name("memo_share_tenant_user_idx"), MemoShare.MEMO_SHARE, arrayOf(MemoShare.MEMO_SHARE.TENANT_ID, MemoShare.MEMO_SHARE.USER_ID), false)

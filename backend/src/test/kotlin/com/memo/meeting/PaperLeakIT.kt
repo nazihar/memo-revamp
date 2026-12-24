@@ -1065,7 +1065,12 @@ class PaperLeakIT : RecusalFixture() {
                 p.votes.forEach { (item, vote) ->
                     val one = read("/api/v1/votes/$vote", person.session)
                     assertThat(one.response.status).describedAs("the vote on $item").isIn(200, 404)
-                    if (item in unseen) assertThat(one).hasStatus(HttpStatus.NOT_FOUND)
+                    val written = read("/api/v1/votes/$vote/written-decision", person.session)
+                    assertThat(written.response.status).describedAs("the written decision on $item").isIn(404, 409)
+                    if (item in unseen) {
+                        assertThat(one).hasStatus(HttpStatus.NOT_FOUND)
+                        assertThat(written).hasStatus(HttpStatus.NOT_FOUND)
+                    }
                     p
                         .canaries(
                             person,

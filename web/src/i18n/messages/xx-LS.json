@@ -17565,6 +17565,30 @@
       "value": "Role changedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "auditActions.autograph.added": [
+    {
+      "type": 0,
+      "value": "Signature savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.autograph.changed": [
+    {
+      "type": 0,
+      "value": "Saved signature changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.autograph.removed": [
+    {
+      "type": 0,
+      "value": "Saved signature removedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.autograph.used": [
+    {
+      "type": 0,
+      "value": "Saved signature usedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "auditActions.ballot.cast": [
     {
       "type": 0,
@@ -18829,6 +18853,12 @@
       "value": "Memo co-authors changedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "auditActions.memo.comments.sent": [
+    {
+      "type": 0,
+      "value": "Comments on a memo's document sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "auditActions.memo.copied": [
     {
       "type": 0,
@@ -18935,6 +18965,12 @@
     {
       "type": 0,
       "value": "Link between memos removedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.marks.changed": [
+    {
+      "type": 0,
+      "value": "Private marks on a memo's document changedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "auditActions.memo.mentioned": [
@@ -19055,6 +19091,12 @@
     {
       "type": 0,
       "value": "Shared access to a memo taken awaySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.signaturePlaces.updated": [
+    {
+      "type": 0,
+      "value": "Signature places on a memo changedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "auditActions.memo.type.created": [
@@ -20053,6 +20095,12 @@
       "value": "Secret ballot sealed for goodSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "auditActions.vote.writtenDecision.opened": [
+    {
+      "type": 0,
+      "value": "Written decision opened to printSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "auditActions.workflow.calendar.dayRemoved": [
     {
       "type": 0,
@@ -20333,6 +20381,258 @@
     {
       "type": 0,
       "value": "YesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.actingFor": [
+    {
+      "type": 0,
+      "value": "Acting for "
+    },
+    {
+      "type": 1,
+      "value": "whom"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.add": [
+    {
+      "type": 0,
+      "value": "Add your signatureSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.addToApprove": [
+    {
+      "type": 0,
+      "value": "Add your signature to approveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.addedOn": [
+    {
+      "type": 0,
+      "value": "Added on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ". Documents already signed keep the signature they were signed with.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.back": [
+    {
+      "type": 0,
+      "value": "BackSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.change": [
+    {
+      "type": 0,
+      "value": "ChangeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.changed": [
+    {
+      "type": 0,
+      "value": "Your saved signature changed since you opened this. Check it, then try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.choose": [
+    {
+      "type": 0,
+      "value": "Choose a pictureSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.choose.hint": [
+    {
+      "type": 0,
+      "value": "A photo or scan of your signature in dark ink on white paper. The paper is taken away.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.chosen": [
+    {
+      "type": 0,
+      "value": "The signature found in your pictureSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.clear": [
+    {
+      "type": 0,
+      "value": "ClearSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.draw": [
+    {
+      "type": 0,
+      "value": "DrawSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.failed": [
+    {
+      "type": 0,
+      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.how": [
+    {
+      "type": 0,
+      "value": "How to add itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.missing": [
+    {
+      "type": 0,
+      "value": "Draw your signature, or upload a picture of it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.needed": [
+    {
+      "type": 0,
+      "value": "This memo type needs one. It is saved for next time.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.noInk": [
+    {
+      "type": 0,
+      "value": "No signature could be seen in this picture. Use dark ink on plain white paper, in good light.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.none": [
+    {
+      "type": 0,
+      "value": "Not added yet. Some memo types need one before you can approve.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.notRead": [
+    {
+      "type": 0,
+      "value": "Your saved signature could not be read, so it cannot be shown to you first. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.onLine": [
+    {
+      "type": 0,
+      "value": "Sign on the lineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.onlyYou": [
+    {
+      "type": 0,
+      "value": "Only you can add or use it. It is placed only when you approve or sign something yourself.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.pictureOf": [
+    {
+      "type": 0,
+      "value": "Signature of "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.printed": [
+    {
+      "type": 0,
+      "value": "You have no saved signature, so your printed name is used. You can add one under My security.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.remove": [
+    {
+      "type": 0,
+      "value": "RemoveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.remove.text": [
+    {
+      "type": 0,
+      "value": "Documents already signed keep it. Until you add another, your printed name is used.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.remove.title": [
+    {
+      "type": 0,
+      "value": "Remove your signature?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.removed": [
+    {
+      "type": 0,
+      "value": "Your signature was removed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.save": [
+    {
+      "type": 0,
+      "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.saved": [
+    {
+      "type": 0,
+      "value": "Your signature was saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.space": [
+    {
+      "type": 0,
+      "value": "Space to sign in. To add a signature without drawing, upload a picture.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.timeAdded": [
+    {
+      "type": 0,
+      "value": "The date and time are added when you approveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.timeAdded.answer": [
+    {
+      "type": 0,
+      "value": "The date and time are added when you answerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.timeAdded.issue": [
+    {
+      "type": 0,
+      "value": "The date and time are added when you issue itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.title": [
+    {
+      "type": 0,
+      "value": "Your signatureSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.tooLarge": [
+    {
+      "type": 0,
+      "value": "This picture is too large. Choose one under 15 MB.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.tryAgain": [
+    {
+      "type": 0,
+      "value": "Try againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.unreadable": [
+    {
+      "type": 0,
+      "value": "This file is not a picture that can be read. Choose a PNG or JPEG.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.upload": [
+    {
+      "type": 0,
+      "value": "Upload a pictureSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.action.approve": [
@@ -32029,6 +32329,12 @@
       "value": "Back to the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "docViewer.back.memo": [
+    {
+      "type": 0,
+      "value": "Back to the memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.back.minutes": [
     {
       "type": 0,
@@ -32051,6 +32357,12 @@
     {
       "type": 0,
       "value": "What this copy allowsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.bar": [
+    {
+      "type": 0,
+      "value": "Reading and markingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.book.changedPages": [
@@ -32223,6 +32535,42 @@
       "value": "This is your first version of the book.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "docViewer.book.follow.item": [
+    {
+      "type": 0,
+      "value": "Item "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.follow.itemTitled": [
+    {
+      "type": 0,
+      "value": "Item "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.book.follow.label": [
     {
       "type": 0,
@@ -32239,6 +32587,12 @@
     {
       "type": 0,
       "value": "not in your bookSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.book.follow.now": [
+    {
+      "type": 0,
+      "value": "NowSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.book.gone": [
@@ -33099,28 +33453,6 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "docViewer.book.title": [
-    {
-      "type": 0,
-      "value": "Board book · "
-    },
-    {
-      "type": 1,
-      "value": "meeting"
-    },
-    {
-      "type": 0,
-      "value": " · revision "
-    },
-    {
-      "type": 1,
-      "value": "revision"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "docViewer.book.version.current": [
     {
       "type": 0,
@@ -33132,7 +33464,7 @@
     },
     {
       "type": 0,
-      "value": " · currentSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": ", currentSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.book.version.earlier": [
@@ -33146,7 +33478,7 @@
     },
     {
       "type": 0,
-      "value": " · earlierSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": ", earlierSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.book.version.issuedCurrent": [
@@ -33225,6 +33557,12 @@
       "value": "Versions of your bookSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "docViewer.book.versionsRow": [
+    {
+      "type": 0,
+      "value": "VersionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.book.whatChanged": [
     {
       "type": 0,
@@ -33273,6 +33611,24 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "docViewer.decision.failed": [
+    {
+      "type": 0,
+      "value": "The decision could not be shown. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.decision.loading": [
+    {
+      "type": 0,
+      "value": "Opening the decision…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.decision.missing": [
+    {
+      "type": 0,
+      "value": "This decision is not available to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.extract.loading": [
     {
       "type": 0,
@@ -33285,10 +33641,46 @@
       "value": "Fit widthSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "docViewer.memo.failed": [
+    {
+      "type": 0,
+      "value": "The document could not be shown. Try again, or download it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.memo.loading": [
+    {
+      "type": 0,
+      "value": "Opening the document…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.memo.making": [
+    {
+      "type": 0,
+      "value": "This version is being prepared for reading. It opens by itself when it is ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.memo.missing": [
+    {
+      "type": 0,
+      "value": "This document is not available to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.memo.notPossible": [
+    {
+      "type": 0,
+      "value": "This version cannot be shown here. Download it to open it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "docViewer.minutes.loading": [
     {
       "type": 0,
       "value": "Opening the minutes…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.addNoMouse": [
+    {
+      "type": 0,
+      "value": "Add without a mouseSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.addNoteHere": [
@@ -33846,31 +34238,31 @@
   "docViewer.notes.hint.draw": [
     {
       "type": 0,
-      "value": "Draw with a pen, mouse or finger. Drawing needs a pointer: from the keyboard, add a note instead.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Draw with a pen, finger or mouse.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.hint.drawPhone": [
     {
       "type": 0,
-      "value": "Draw with your finger or a pen.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Use a pen or your finger.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.hint.highlight": [
     {
       "type": 0,
-      "value": "Select words on the page to highlight them. Escape goes back to Read.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Select the words to highlight.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.hint.highlightPhone": [
     {
       "type": 0,
-      "value": "Select words to highlight them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Press and hold, then select words.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.hint.note": [
     {
       "type": 0,
-      "value": "Click where the note goes, or add it from the keyboard.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Click where the note goes.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.hint.notePhone": [
@@ -33907,6 +34299,36 @@
     {
       "type": 0,
       "value": "Your notes could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.markUp": [
+    {
+      "type": 0,
+      "value": "Mark upSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.markUp.draw": [
+    {
+      "type": 0,
+      "value": "Use a pen or your fingerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.markUp.highlight": [
+    {
+      "type": 0,
+      "value": "Press and hold, then select wordsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.markUp.note": [
+    {
+      "type": 0,
+      "value": "Tap where the note goesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "docViewer.notes.markUp.private": [
+    {
+      "type": 0,
+      "value": "Only you see your marks unless you share one.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.marker": [
@@ -33985,22 +34407,10 @@
       "value": "Drag the note where it goes, or use the arrow keys. Tap it to write.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "docViewer.notes.noAdmin": [
-    {
-      "type": 0,
-      "value": "Administrators never see them, and an officer who looks at your book sees it without your notes.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "docViewer.notes.noShared": [
     {
       "type": 0,
       "value": "No one has shared a note with you in this book.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "docViewer.notes.noneElsewhere": [
-    {
-      "type": 0,
-      "value": "Every one of your marks is in this version.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.noneYet": [
@@ -34063,12 +34473,6 @@
     {
       "type": 0,
       "value": "On an earlier versionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "docViewer.notes.onThisVersion": [
-    {
-      "type": 0,
-      "value": "On this versionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.openRevision": [
@@ -34532,7 +34936,7 @@
   "docViewer.notes.strokeUndone": [
     {
       "type": 0,
-      "value": "Last stroke undone.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Last line undone.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.tab.earlier": [
@@ -34583,12 +34987,6 @@
       "value": "NotesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "docViewer.notes.tool.addNote": [
-    {
-      "type": 0,
-      "value": "Add a noteSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "docViewer.notes.tool.draw": [
     {
       "type": 0,
@@ -34607,12 +35005,6 @@
       "value": "NoteSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "docViewer.notes.tool.read": [
-    {
-      "type": 0,
-      "value": "ReadSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "docViewer.notes.tools": [
     {
       "type": 0,
@@ -34622,7 +35014,7 @@
   "docViewer.notes.undoStroke": [
     {
       "type": 0,
-      "value": "Undo last strokeSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Undo last lineSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "docViewer.notes.unsaved": [
@@ -34791,20 +35183,6 @@
     {
       "type": 0,
       "value": "Saving your changes as a new version…SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "editor.viewing": [
-    {
-      "type": 0,
-      "value": "Reading "
-    },
-    {
-      "type": 1,
-      "value": "reference"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "editorFrame.about": [
@@ -66616,6 +66994,164 @@
       "value": "You are a co-author: you can edit the document and the attachments.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.comments.failed": [
+    {
+      "type": 0,
+      "value": "Your comments on the document could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.most": [
+    {
+      "type": 0,
+      "value": "At most "
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": " can be sent at a time.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.page": [
+    {
+      "type": 0,
+      "value": "Page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.pageVersion": [
+    {
+      "type": 0,
+      "value": "Page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " · Version "
+    },
+    {
+      "type": 1,
+      "value": "version"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.quoted": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "quote"
+    },
+    {
+      "type": 0,
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.sent": [
+    {
+      "type": 0,
+      "value": "Comments on the documentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.show": [
+    {
+      "type": 0,
+      "value": "Show on the pageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.tickAll": [
+    {
+      "type": 0,
+      "value": "Tick allSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.title": [
+    {
+      "type": 0,
+      "value": "Send your comments too ("
+    },
+    {
+      "type": 1,
+      "value": "chosen"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.tryAgain": [
+    {
+      "type": 0,
+      "value": "Try againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.untickAll": [
+    {
+      "type": 0,
+      "value": "Untick allSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.where": [
+    {
+      "type": 0,
+      "value": "Comment "
+    },
+    {
+      "type": 1,
+      "value": "index"
+    },
+    {
+      "type": 0,
+      "value": " · Page "
+    },
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " · Version "
+    },
+    {
+      "type": 1,
+      "value": "version"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.comments.who": [
+    {
+      "type": 0,
+      "value": "Everyone who can open the memo will see the comments you tick. They become part of its permanent record. Your other marks and drawings stay private.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.copy.addList": [
     {
       "type": 0,
@@ -67294,10 +67830,22 @@
       "value": "Goes on the note sheet with your name and position.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.decide.saveAndApprove": [
+    {
+      "type": 0,
+      "value": "Save and approveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.decide.stepUpCancelled": [
     {
       "type": 0,
       "value": "You did not confirm it is you, so nothing was sent.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.decide.whatGoesOn": [
+    {
+      "type": 0,
+      "value": "What goes on the memoSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.details.edit": [
@@ -67370,12 +67918,6 @@
       "value": "On your routeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.document.compare": [
-    {
-      "type": 0,
-      "value": "Compare versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.document.done": [
     {
       "type": 0,
@@ -67420,38 +67962,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.document.line.reading": [
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " · version "
-    },
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": " of "
-    },
-    {
-      "type": 1,
-      "value": "count"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.document.noVersions": [
-    {
-      "type": 0,
-      "value": "No versions found.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.document.note": [
     {
       "type": 0,
@@ -67466,64 +67976,10 @@
       "value": ". The memo cannot be submitted while the document is open here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.document.olderNone": [
-    {
-      "type": 0,
-      "value": "This version cannot be shown here. Download it to open it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.document.olderPending": [
-    {
-      "type": 0,
-      "value": "This version is still being prepared for reading. Try again in a moment, or download it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.document.option": [
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.document.option.current": [
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": " (current)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.document.pending": [
     {
       "type": 0,
       "value": "Saving…SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.document.phoneReadOnly": [
-    {
-      "type": 0,
-      "value": "Editing the document needs a computer.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.document.saved": [
@@ -67532,22 +67988,10 @@
       "value": "All changes savedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memoPage.document.searchVersions": [
-    {
-      "type": 0,
-      "value": "Search versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memoPage.document.tryAgain": [
     {
       "type": 0,
       "value": "Try againSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoPage.document.version": [
-    {
-      "type": 0,
-      "value": "VersionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.documentCard": [
@@ -73782,6 +74226,713 @@
       "value": "Watching: you get its updates. Click to stop.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoReader.about": [
+    {
+      "type": 0,
+      "value": "About this documentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.card.refused": [
+    {
+      "type": 0,
+      "value": "This note could not be saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.card.refused.limit": [
+    {
+      "type": 0,
+      "value": "This note could not be saved: your notes on this memo are at their limit. Delete some first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.card.sent": [
+    {
+      "type": 0,
+      "value": "Sent as a comment. Only you see this mark: changing it does not change what was sent.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.card.unsaved": [
+    {
+      "type": 0,
+      "value": "Your note is kept on this page until it is saved. If you leave the page first, it is lost.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.comment.gone": [
+    {
+      "type": 0,
+      "value": "That comment could not be found on this memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.comment.label": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "’s commentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.comment.line": [
+    {
+      "type": 0,
+      "value": "Sent as a comment. It is part of the memo’s permanent record and cannot be changed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.compare": [
+    {
+      "type": 0,
+      "value": "Compare versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.download": [
+    {
+      "type": 0,
+      "value": "DownloadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.earlier": [
+    {
+      "type": 0,
+      "value": "This is version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ". The current version is version "
+    },
+    {
+      "type": 1,
+      "value": "current"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.fact.file": [
+    {
+      "type": 0,
+      "value": "FileSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.fact.pages": [
+    {
+      "type": 0,
+      "value": "PagesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.fact.size": [
+    {
+      "type": 0,
+      "value": "SizeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.fact.uploaded": [
+    {
+      "type": 0,
+      "value": "UploadedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.fact.version": [
+    {
+      "type": 0,
+      "value": "VersionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.notes.drawings": [
+    {
+      "type": 0,
+      "value": "Drawings always stay private.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.notes.elsewhere": [
+    {
+      "type": 0,
+      "value": "Version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " note"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " notes"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.notes.onOther": [
+    {
+      "type": 0,
+      "value": "Your notes on other versionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.notes.private": [
+    {
+      "type": 0,
+      "value": "Only you see these. When you decide, you choose which comments to send.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.notes.sent": [
+    {
+      "type": 0,
+      "value": "SentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.openCurrent": [
+    {
+      "type": 0,
+      "value": "Open the current versionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.search.label": [
+    {
+      "type": 0,
+      "value": "Search this documentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.search.missed": [
+    {
+      "type": 0,
+      "value": "Search looks only at the words in this document. Words inside pictures, such as scanned pages, may not be found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.title": [
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.version.current": [
+    {
+      "type": 0,
+      "value": "Version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ", currentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.version.earlier": [
+    {
+      "type": 0,
+      "value": "Version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ", earlierSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.version.name": [
+    {
+      "type": 0,
+      "value": "Version "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.version.uploadedCurrent": [
+    {
+      "type": 0,
+      "value": "Uploaded "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " · currentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.version.uploadedEarlier": [
+    {
+      "type": 0,
+      "value": "Uploaded "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " · earlierSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoReader.versions": [
+    {
+      "type": 0,
+      "value": "Versions of this documentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.addedPage": [
+    {
+      "type": 0,
+      "value": "Signatures for "
+    },
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.allFromTemplate": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "The "
+            },
+            {
+              "type": 1,
+              "value": "type"
+            },
+            {
+              "type": 0,
+              "value": " template already has a place for the approver’s signature."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "The "
+            },
+            {
+              "type": 1,
+              "value": "type"
+            },
+            {
+              "type": 0,
+              "value": " template already has a place for each of the "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " approvers."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.allPlaced": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "The approver has a place to sign on the document."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Each of the "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " approvers has a place to sign on the document."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.back": [
+    {
+      "type": 0,
+      "value": "Back to the memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.backToDraft": [
+    {
+      "type": 0,
+      "value": "Back to the draftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.belongs": [
+    {
+      "type": 0,
+      "value": "A place belongs to the step, not the person. If the approver changes, the new one signs there.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.changed": [
+    {
+      "type": 0,
+      "value": "The document or the approvers changed meanwhile. The places were read again: check them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.check": [
+    {
+      "type": 0,
+      "value": "See the placesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.choose": [
+    {
+      "type": 0,
+      "value": "Choose the placesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.clickHere": [
+    {
+      "type": 0,
+      "value": "Click to place step "
+    },
+    {
+      "type": 2,
+      "value": "n",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " hereSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.clickPage": [
+    {
+      "type": 0,
+      "value": "Click the pageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.done": [
+    {
+      "type": 0,
+      "value": "DoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.earlier": [
+    {
+      "type": 0,
+      "value": "Approved an earlier versionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.how": [
+    {
+      "type": 0,
+      "value": "Choose a person, then click on the page. Drag a place to move it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.howKeys": [
+    {
+      "type": 0,
+      "value": "Without a mouse: put the place on the page shown, then move it with the arrow keys.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.locked": [
+    {
+      "type": 0,
+      "value": "The places are locked. They can change only if the memo is returned to its author.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.missing": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " approver has no place. You can still submit: their signature goes on a page added at the end."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " approvers have no place. You can still submit: their signatures go on a page added at the end."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.moved": [
+    {
+      "type": 0,
+      "value": "Moved, on page "
+    },
+    {
+      "type": 2,
+      "value": "page",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.noApprovers": [
+    {
+      "type": 0,
+      "value": "Add the document and the approvers first. Then choose where each approver signs.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.noPlace": [
+    {
+      "type": 0,
+      "value": "No place yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.nobody": [
+    {
+      "type": 0,
+      "value": "Nobody todaySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.notSaved": [
+    {
+      "type": 0,
+      "value": "Your last change was not saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.now": [
+    {
+      "type": 0,
+      "value": "Now "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.onPage": [
+    {
+      "type": 0,
+      "value": "Placed on page "
+    },
+    {
+      "type": 2,
+      "value": "page",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.place": [
+    {
+      "type": 0,
+      "value": "Place of step "
+    },
+    {
+      "type": 2,
+      "value": "n",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": ". Move it with the arrow keys.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.placed": [
+    {
+      "type": 0,
+      "value": "PlacedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.preparing": [
+    {
+      "type": 0,
+      "value": "The pages of the document are still being prepared. The places can be chosen when they are ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.putHere": [
+    {
+      "type": 0,
+      "value": "Put it on the page shownSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.saved": [
+    {
+      "type": 0,
+      "value": "SavedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.saving": [
+    {
+      "type": 0,
+      "value": "Saving…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.step": [
+    {
+      "type": 0,
+      "value": "Step "
+    },
+    {
+      "type": 2,
+      "value": "n",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.takeOff": [
+    {
+      "type": 0,
+      "value": "Take it off the pageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.title": [
+    {
+      "type": 0,
+      "value": "Places for signatures · "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.tryAgain": [
+    {
+      "type": 0,
+      "value": "Try againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.waiting": [
+    {
+      "type": 0,
+      "value": "WaitingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.whoSigns": [
+    {
+      "type": 0,
+      "value": "Who signsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoSign.zoom": [
+    {
+      "type": 0,
+      "value": "ZoomSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoTypes.active": [
     {
       "type": 0,
@@ -75046,6 +76197,24 @@
       "value": "Search workflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoTypes.signatures": [
+    {
+      "type": 0,
+      "value": "Approvers’ signaturesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.signatures.optional": [
+    {
+      "type": 0,
+      "value": "Not required: the printed name is used if there is noneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.signatures.required": [
+    {
+      "type": 0,
+      "value": "A saved signature is requiredSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoTypes.stepDue": [
     {
       "type": 0,
@@ -75536,13 +76705,7 @@
   "minutes.approve.confirm.text": [
     {
       "type": 0,
-      "value": "They become the meeting’s record. After that, they change only through a correction.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "minutes.approve.confirm.title": [
-    {
-      "type": 0,
-      "value": "Approve the minutes?SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "They become the final record, and members are told. After that, they change only through a correction.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "minutes.approve.done": [
@@ -75573,6 +76736,12 @@
     {
       "type": 0,
       "value": "Ready for your approvalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutes.approve.whatGoesOn": [
+    {
+      "type": 0,
+      "value": "What goes on the minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "minutes.ask": [
@@ -77255,6 +78424,20 @@
       },
       "offset": 0,
       "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutes.v.approveTitle": [
+    {
+      "type": 0,
+      "value": "Approve the minutes of "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
     },
     {
       "type": 0,
@@ -78954,6 +80137,12 @@
     {
       "type": 0,
       "value": "Memo numberingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "nav.memoSignatures": [
+    {
+      "type": 0,
+      "value": "Places for signaturesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "nav.memoType": [
@@ -89180,6 +90369,12 @@
       "value": "Being made. It opens from here when ready.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "resolutions.extracts.secretary": [
+    {
+      "type": 0,
+      "value": "SecretarySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "resolutions.extracts.sub": [
     {
       "type": 0,
@@ -89306,6 +90501,12 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "resolutions.extracts.whatGoesOn": [
+    {
+      "type": 0,
+      "value": "What goes on the extractSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "resolutions.failed": [
@@ -98112,6 +99313,12 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "voting.card.whatGoesOn": [
+    {
+      "type": 0,
+      "value": "What goes beside your answerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "voting.card.why.noSeat": [
     {
       "type": 0,
@@ -100589,6 +101796,18 @@
     {
       "type": 0,
       "value": "stepped outSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.written.read": [
+    {
+      "type": 0,
+      "value": "Read the decision with its answersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "voting.written.title": [
+    {
+      "type": 0,
+      "value": "The decision and its answersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "votingPolicy.abstentions": [

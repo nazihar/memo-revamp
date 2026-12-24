@@ -129,6 +129,8 @@ function settingText(
       return s.stepDueDays == null
         ? intl.formatMessage(tm.noLimit)
         : intl.formatMessage(tmv.days, { count: s.stepDueDays })
+    case 'signatureRequired':
+      return intl.formatMessage(s.signatureRequired ? tm.signatureRequired : tm.signatureOptional)
     case 'attachmentRules': {
       const rules = s.attachmentRules
       if (!rules.required) return intl.formatMessage(tm.notRequired)

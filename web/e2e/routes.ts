@@ -207,8 +207,16 @@ export const ROUTES: Route[] = [
     path: '/memos/$memoId/document',
     who: 'user',
     example: async (api) => `/memos/${await aMemoWithDocument(api)}/document?mode=view`,
-    note: 'Read-only: the PR stack has no document server, so the page says the editor is not available.',
-    embedded: EDITOR_FRAME,
+    note: 'Reading: the PR stack has no document server, so no PDF is made and the page offers the download only.',
+  },
+  {
+    kind: 'page',
+    file: '_shell/_signedIn/memos.$memoId_.signatures.tsx',
+    path: '/memos/$memoId/signatures',
+    who: 'user',
+    keyboard:
+      'Feature updates, signatures (smoke/signatures/memo-signatures.spec): a place is put and moved with the keyboard',
+    example: async (api) => `/memos/${await aMemoWithDocument(api)}/signatures`,
   },
   { kind: 'page', file: '_shell/_signedIn/search.tsx', path: '/search', who: 'user', keyboard: E06 },
   { kind: 'page', file: '_shell/_signedIn/search_.saved.tsx', path: '/search/saved', who: 'user', keyboard: E06 },

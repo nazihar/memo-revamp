@@ -2,17 +2,20 @@
 
 > Read at the start of every session; update at the end (see `AGENTS.md §0`). Keep this page short and current. Move history into the phase folder's `log.md`.
 
-**Last updated:** 2026-12-24 (UTC+06:00) by Claude (agent): the owner's 31 feature updates are being built in three pull requests; step 1 is merged (#415), step 2 (memos, meetings, administration) is built
+**Last updated:** 2026-12-24 (UTC+06:00) by Claude (agent): the owner's 31 feature updates are being built in three pull requests; steps 1 and 2 are merged (#415, #416), step 3 (viewer and marking, signatures) is built
 
 ## Current position
 - **The feature updates are being built (since 2026-12-24)**: 31 changes and bugs from the owner's walk, in three steps with one pull request each (`feature-updates/overview.md`). They come before the next phase, which is still the owner's choice.
   - **Step 1, shared rules and sidebar:** merged (#415, `feature-updates/step-1-shared-look/`). One look for buttons, badges, empty states and page width; every form asks before it loses what was typed; the sidebar in four groups with Actions as its own page; Inbox is now called Memos.
-  - **Step 2, memos, meetings and administration:** built and joined (`feature-updates/step-2-together/log/step-2.md`).
+  - **Step 2, memos, meetings and administration:** merged (#416, `feature-updates/step-2-together/log/step-2.md`).
     - Memos: several files at once; attachments are a step of the draft and what is missing is said before the submit form; a document written in the browser; a memo started from an earlier one; discarded drafts restored; memos linked by searching; a reminder to a slow approver and a time limit per memo type.
     - Meetings: a simpler agenda builder that says what comes next, and asking the chair to agree the agenda; votes and minutes waiting as tables; a vote's dates readable.
     - Administration: roles on their own page, search on open tasks and the email log, the audit in plain words, pick lists in the workflow builder, a person's name and address corrected, an invitation sent again.
     - Two nightly failures fixed with it: a tiny damaged PDF could use up the server's memory; a test lost its job to another.
-  - **Step 3** (viewer and marking, signatures) is being built.
+  - **Step 3, viewer, marking and signatures:** built and joined (`feature-updates/step-3-together/log/step-3.md`).
+    - Viewer and marking: the board book's buttons grouped (finding on the left, marking on the right, a bar at the bottom on phones); a memo's document is read the same way, and the editor opens only for editing; highlights, notes and drawings on a memo are private; comments chosen when deciding go with the decision and are printed in the final PDF.
+    - Signatures (ADR-0084): each person saves their own; the preparer chooses where each approver signs; a memo type may require one; the chair's on minutes, the secretary's on certified extracts, the members' on written decisions. The recorded approval stays the proof.
+    - Not built: item 11's pen, print and scan part, which waits for the client's legal team.
   - The owner looks at the result once all three steps are merged, then does the whole-application review.
 - **Phase 5 (board-grade governance, milestone M3) is closed (2026-12-23), and M3 is declared** (`phase-5-board-governance/retrospective.md`, `overview.md §10`).
   - **The owner's words (2026-12-23):** "I checked a little. Looked ok to me. We'll check overall application later. Not specifically this phase. I'll get back to you if I need any change like before. So you can move to close the phase if only my walk is left." The owner checked part of the walk on dev (2026-12-22/23), found it OK and accepted the phase. A full review of the whole application comes later and is not specific to this phase; changes, if any, come as requests.

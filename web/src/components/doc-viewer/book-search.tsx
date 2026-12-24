@@ -1,8 +1,7 @@
-import { useMutation } from '@tanstack/react-query'
 import { Highlighter } from 'lucide-react'
 import { useEffect, useRef, type RefObject } from 'react'
 import { useIntl } from 'react-intl'
-import { searchBookCopyMutation } from '@/api/generated/@tanstack/react-query.gen'
+import type { BookSearchResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
@@ -26,11 +25,12 @@ function fits(q: string): boolean {
  * The Search panel (Phase 5 E03 T6, board B3): "Search this book", the field and Search; then "12 results", "Showing the
  * first 100 results" with "Add words to narrow the search.", or "No results for “…”." with why words may be missed;
  * each result "Page 14 · …snippet…", which moves the pages there. The words go to the server in a POST body (never in
- * the address); only the reader's own copy is searched. The status line is polite, so the count is read out.
+ * the address); only the reader's own copy is searched. A memo's document is searched here in the browser ([ask]). The status line is polite, so the count is read out.
  */
 export function SearchPanel({
-  meetingId,
-  copyId,
+  ask,
+  label,
+  noneMore,
   search,
   onSearch,
   onChoose,
@@ -39,8 +39,11 @@ export function SearchPanel({
   phone,
   onHighlight,
 }: {
-  meetingId: string
-  copyId: string
+  /** Looks for the words: refused with a problem (401, 403, 404, 422, 429), as the server's search is. */
+  ask: (q: string) => Promise<BookSearchResponse>
+  /** What is searched, where it is not the board book: the field's name, and why words may be missed. */
+  label?: string | undefined
+  noneMore?: string | undefined
   search: BookSearch
   onSearch: (next: (was: BookSearch) => BookSearch) => void
   /** A result chosen: the viewer moves to its page and marks the words. */
@@ -53,8 +56,6 @@ export function SearchPanel({
   onHighlight?: ((index: number) => void) | undefined
 }) {
   const intl = useIntl()
-  // Nothing of an answer (it holds the book's words) is kept in the mutation cache.
-  const ask = useMutation({ ...searchBookCopyMutation(), gcTime: 0 })
   const asking = useRef(0)
   // An answer that comes after the panel went (another copy, the book closed or idle) is dropped: the viewer keys the
   // panel by its copy, so a late answer never lands on another copy's pages.
@@ -86,7 +87,7 @@ export function SearchPanel({
     const turn = ++asking.current
     onSearch((was) => ({ ...was, busy: true, error: undefined }))
     try {
-      const result = await ask.mutateAsync({ path: { meetingId, copyId }, body: { q } })
+      const result = await ask(q)
       if (turn !== asking.current) return
       onSearch((was) => ({ ...was, busy: false, asked: q, result, chosen: undefined }))
     } catch (error) {
@@ -129,7 +130,7 @@ export function SearchPanel({
         }}
       >
         <Field
-          label={intl.formatMessage(bs.label)}
+          label={label ?? intl.formatMessage(bs.label)}
           error={search.error === 'length' ? intl.formatMessage(bs.length) : undefined}
         >
           {(control) => (
@@ -162,7 +163,7 @@ export function SearchPanel({
         <p className="text-meta text-muted-foreground">{intl.formatMessage(bs.narrow)}</p>
       ) : null}
       {result && !search.busy && !hits.length ? (
-        <p className="text-meta text-muted-foreground">{intl.formatMessage(bs.noneMore)}</p>
+        <p className="text-meta text-muted-foreground">{noneMore ?? intl.formatMessage(bs.noneMore)}</p>
       ) : null}
       {hits.length ? (
         <ul aria-label={intl.formatMessage(bs.list)} className="-mx-2 flex flex-col gap-0.5">

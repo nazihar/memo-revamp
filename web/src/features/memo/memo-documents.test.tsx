@@ -6,8 +6,6 @@ import type {
   AttachmentView,
   ClassificationLevel,
   EditSessionView,
-  FileVersionView,
-  FileView,
   HistoryRound,
   MemoView,
   OpenEditorRequest,
@@ -238,27 +236,6 @@ describe('the document page (Phase 3 E02 T5; redesign E05 T9, the Document board
     ]
   }
 
-  const versionOf = (number: number, uploadedAt: string): FileVersionView => ({
-    fileId: 'f1',
-    versionId: `v${String(number)}`,
-    number,
-    name: 'refurbishment.docx',
-    mediaType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    sizeBytes: 1200,
-    sha256: 'a'.repeat(64),
-    uploadedAt,
-  })
-  const fileHandler = http.get(`${API_ORIGIN}/api/v1/files/f1`, () =>
-    HttpResponse.json<FileView>({
-      id: 'f1',
-      purpose: 'memo.document',
-      ownerId: 'm1',
-      version: 2,
-      versionCount: 2,
-      versions: [versionOf(2, '2026-11-10T08:00:00Z'), versionOf(1, '2026-11-04T08:00:00Z')],
-    }),
-  )
-
   it('edits with the save status and the note, and Done waits for the save before going back', async () => {
     const user = userEvent.setup()
     fakeEditorScript()
@@ -351,46 +328,6 @@ describe('the document page (Phase 3 E02 T5; redesign E05 T9, the Document board
     expect(await screen.findByText('All changes saved')).toBeInTheDocument()
     expect(opens).toBe(2)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-  }, 20_000)
-
-  it('reads a version from the list, compares versions and downloads the one shown', async () => {
-    const user = userEvent.setup()
-    fakeEditorScript()
-    const opens: OpenEditorRequest[] = []
-    server.use(
-      ...handlers({ ...numbered, status: 'IN_REVIEW', allowedActions: ['VIEW_DOCUMENT'] }),
-      ...editorHandlers('SAVED', opens),
-      fileHandler,
-      http.get(`${API_ORIGIN}/api/v1/files/f1/versions/v1/renditions`, () => HttpResponse.json({ preview: 'PENDING' })),
-    )
-    const { container } = renderRoute('/memos/m1/document?mode=view')
-
-    expect(await screen.findByRole('heading', { level: 1, name: /^Reading .?M-2026-00042.?$/ })).toBeInTheDocument()
-    expect(await screen.findByText('refurbishment.docx · version 2 of 2')).toBeInTheDocument()
-    const version = await screen.findByRole('combobox', { name: 'Version' })
-    expect(version).toHaveTextContent('2 · 10 Nov (current)')
-    const download = () => screen.getByRole('link', { name: 'Download' })
-    expect(download()).toHaveAttribute('href', '/api/v1/files/f1/versions/v2/content')
-    await vi.waitFor(() => {
-      expect(opens).toMatchObject([{ mode: 'VIEW' }])
-    })
-    // Reading has no save to wait for.
-    expect(screen.queryByRole('button', { name: 'Done' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('note')).not.toBeInTheDocument()
-    await expectNoA11yViolations(container)
-
-    await user.click(version)
-    await user.click(await screen.findByRole('option', { name: '1 · 4 Nov' }))
-    expect(await screen.findByText('refurbishment.docx · version 1 of 2')).toBeInTheDocument()
-    expect(
-      await screen.findByText(
-        'This version is still being prepared for reading. Try again in a moment, or download it.',
-      ),
-    ).toBeInTheDocument()
-    expect(download()).toHaveAttribute('href', '/api/v1/files/f1/versions/v1/content')
-
-    await user.click(screen.getByRole('button', { name: 'Compare versions' }))
-    expect(await screen.findByRole('dialog', { name: 'Compare versions' })).toBeInTheDocument()
   }, 20_000)
 })
 

@@ -235,8 +235,13 @@ function handlers(book: MyBookResponse, calls: Calls) {
   ]
 }
 
-const viewerOf = (revision: number) =>
-  screen.findByRole('dialog', { name: `Board book · MCC 12/2026 · revision ${String(revision)}` }, { timeout: 10_000 })
+/** The viewer once it shows the copy of [revision]: its versions menu names it (on a phone the versions are in More). */
+const viewerOf = async (revision?: number) => {
+  const viewer = await screen.findByRole('dialog', { name: 'Board book · MCC 12/2026' }, { timeout: 10_000 })
+  if (revision)
+    await within(viewer).findByRole('button', { name: (name) => name.startsWith(`Revision ${String(revision)},`) })
+  return viewer
+}
 
 async function openAt(where: string) {
   const user = userEvent.setup()

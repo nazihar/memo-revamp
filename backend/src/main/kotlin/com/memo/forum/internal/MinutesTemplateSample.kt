@@ -58,6 +58,7 @@ internal object MinutesTemplateSample {
                 "quorum.opening" to "The meeting was quorate (5 of 7 voting members present, 4 needed).",
                 "actions.count" to "1",
                 "circulars.count" to "1",
+                MinutesTemplateTags.SIGNATURE to "[Signature of the chair]",
             )
         check(values.keys == MinutesTemplateTags.MEETING.keys) { "the sample covers every meeting tag" }
         val rows =

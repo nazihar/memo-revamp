@@ -18,7 +18,10 @@ import type {
   LateRequestsResponse,
   NotificationPage,
   PasswordRules,
+  MemoSignaturesView,
+  MySignature,
   MySigningCertificateView,
+  SigningPreviewView,
   SigningStatusView,
   SavedSearchView,
   MyAccess,
@@ -340,7 +343,26 @@ export const directorModeHandler = (
   body: DirectorMode = { choice: 'AUTO', on: false, available: false, byDefault: false },
 ) => http.get(`${API_ORIGIN}/api/v1/me/director-mode`, () => HttpResponse.json<DirectorMode>(body))
 
+/** The user's saved signature (ADR-0084): none, unless a test says so. */
+export const mySignatureHandler = (body: Partial<MySignature> = {}) =>
+  http.get(`${API_ORIGIN}/api/v1/me/signature`, () => HttpResponse.json<MySignature>({ name: 'Nadia Karim', ...body }))
+
+/** What approving places (ADR-0084): the printed name and position, unless a test says so; the approve dialog asks. */
+export const signingPreviewHandler = (body: Partial<SigningPreviewView> = {}) =>
+  http.get(`${API_ORIGIN}/api/v1/memos/:id/signing-preview`, () =>
+    HttpResponse.json<SigningPreviewView>({ required: false, name: 'Nadia Karim', ...body }),
+  )
+
+/** The signatures on a memo's document (ADR-0084): none, unless a test says so. */
+export const memoSignaturesHandler = (body: Partial<MemoSignaturesView> = {}) =>
+  http.get(`${API_ORIGIN}/api/v1/memos/:id/signatures`, () =>
+    HttpResponse.json<MemoSignaturesView>(body as MemoSignaturesView),
+  )
+
 export const server = setupServer(
+  mySignatureHandler(),
+  signingPreviewHandler(),
+  memoSignaturesHandler(),
   directorModeHandler(),
   passwordRulesHandler(),
   signingStatusHandler(),

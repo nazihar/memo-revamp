@@ -229,6 +229,29 @@
     "shared" : false,
     "type" : "closed"
   },
+  "autograph" : {
+    "basePackage" : "com.memo.autograph",
+    "dependencies" : [ {
+      "target" : "audit",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "common",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "files",
+      "types" : [ "EVENT_LISTENER", "USES_COMPONENT" ]
+    }, {
+      "target" : "identity",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "org",
+      "types" : [ "USES_COMPONENT" ]
+    } ],
+    "displayName" : "Autograph",
+    "nested" : [ ],
+    "shared" : false,
+    "type" : "closed"
+  },
   "workflow" : {
     "basePackage" : "com.memo.workflow",
     "dependencies" : [ {
@@ -259,6 +282,9 @@
     "basePackage" : "com.memo.memo",
     "dependencies" : [ {
       "target" : "audit",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
+      "target" : "autograph",
       "types" : [ "USES_COMPONENT" ]
     }, {
       "target" : "common",
@@ -480,6 +506,9 @@
       "target" : "audit",
       "types" : [ "USES_COMPONENT" ]
     }, {
+      "target" : "autograph",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
       "target" : "common",
       "types" : [ "USES_COMPONENT" ]
     }, {
@@ -644,6 +673,9 @@
       "target" : "audit",
       "types" : [ "USES_COMPONENT" ]
     }, {
+      "target" : "autograph",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
       "target" : "common",
       "types" : [ "USES_COMPONENT" ]
     }, {
@@ -655,6 +687,9 @@
     }, {
       "target" : "meeting",
       "types" : [ "EVENT_LISTENER", "USES_COMPONENT" ]
+    }, {
+      "target" : "memo",
+      "types" : [ "USES_COMPONENT" ]
     }, {
       "target" : "minutes",
       "types" : [ "USES_COMPONENT" ]

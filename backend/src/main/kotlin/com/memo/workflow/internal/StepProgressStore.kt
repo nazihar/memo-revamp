@@ -12,6 +12,7 @@ import com.memo.workflow.EscalationTargets
 import com.memo.workflow.GroupMode
 import com.memo.workflow.InstanceStatus
 import com.memo.workflow.RouteEntry
+import com.memo.workflow.StepApproval
 import com.memo.workflow.StepForum
 import com.memo.workflow.StepOutcome
 import com.memo.workflow.StepProgress
@@ -23,6 +24,7 @@ import com.memo.workflow.definition.ConditionOutcome
 import com.memo.workflow.definition.Conditions
 import com.memo.workflow.definition.Definition
 import com.memo.workflow.definition.ParallelMode
+import com.memo.workflow.definition.ResubmitPolicy
 import com.memo.workflow.definition.StepDef
 import com.memo.workflow.definition.StepType
 import com.memo.workflow.engine.DoaGroup
@@ -55,6 +57,7 @@ class StepProgressStore(
     private val doa: DoaMatcher,
     private val resolvers: OrgResolvers,
     private val targets: List<EscalationTargets>,
+    private val earlier: EarlierApprovals,
 ) {
     fun of(instanceId: UUID): List<StepProgress> {
         val head = head(instanceId) ?: return emptyList()
@@ -68,7 +71,7 @@ class StepProgressStore(
                 forums = { targets.flatMap { it.list() }.associateBy { it.key } },
             )
         val steps = steps(head.roundId)
-        val actions = actions(instanceId, head.round)
+        val actions = withEarlier(instanceId, head, actions(instanceId, head.round))
         val slots = ProgressPath(head, steps, actions, sources).slots()
         val lines = ProgressLines(head, actions, sources)
         return slots.zip(ProgressStates(head, steps, actions).of(slots), lines::of)
@@ -106,16 +109,10 @@ class StepProgressStore(
                     roundId = row[r.ID]!!,
                     round = row[r.NUMBER]!!,
                     outcome = RoundOutcome.valueOf(row[r.OUTCOME]!!),
-                    route = route(row[r.ROUTE_ENTRIES], row[r.ROUTE]),
+                    route = json.route(row[r.ROUTE_ENTRIES], row[r.ROUTE]),
                 )
             }
     }
-
-    /** The round's route: its entries when it names more than people, else the people (design E04 §4.7). */
-    private fun route(
-        entries: JSONB?,
-        people: Array<UUID?>?,
-    ): List<RouteEntry> = entries?.let { json.readValue(it.data(), ROUTE) } ?: people.orEmpty().filterNotNull().map(RouteEntry::person)
 
     /** The round's steps in the order they were made, each with its tasks (oldest first). */
     private fun steps(roundId: UUID): List<StepRow> {
@@ -199,8 +196,32 @@ class StepProgressStore(
             }
     }
 
+    /**
+     * [actions] with the approval behind each CARRY, and, in a `resume` round, a CARRY for each approval of the steps before
+     * the one it started at, which stand without an action of their own: of each step's last run.
+     */
+    private fun withEarlier(
+        instanceId: UUID,
+        head: ProgressHead,
+        actions: List<ActionRow>,
+    ): List<ActionRow> {
+        val resumes = head.definition.resubmitPolicy == ResubmitPolicy.RESUME
+        val carried = resumes || actions.any { it.kind == ActionKind.CARRY }
+        val given = if (head.round > 1 && carried) earlier.of(instanceId, head.round) else emptyList()
+        val standing = if (resumes) lastRuns(given).map(::resumed) else emptyList()
+        return standing + actions.map { if (it.kind == ActionKind.CARRY) it.carrying(given) else it }
+    }
+
+    private fun lastRuns(given: List<GivenApproval>): List<GivenApproval> =
+        given
+            .groupBy { Triple(it.nodeId, it.doaGroup, it.entry) }
+            .values
+            .flatMap { runs -> runs.filter { it.stepId == runs.last().stepId } }
+
+    private fun resumed(given: GivenApproval) =
+        ActionRow(given.seq, ActionKind.CARRY, null, given.holder, null, given.at, mapOf("step" to given.nodeId), given, resumed = true)
+
     private companion object {
-        val ROUTE = object : TypeReference<List<RouteEntry>>() {}
         val DETAILS = object : TypeReference<Map<String, Any?>>() {}
         val READ_KINDS = DECISION_KINDS + STOP_KINDS + FORUM_KINDS + listOf(ActionKind.CARRY, ActionKind.ROUTE)
     }
@@ -259,9 +280,37 @@ private class ActionRow(
     val actingFor: UUID?,
     val at: Instant,
     val details: Map<String, Any?>,
+    /** The approval a CARRY stands for. */
+    val given: GivenApproval? = null,
+    /** A CARRY made here for a step before the one a `resume` round started at. */
+    val resumed: Boolean = false,
 ) {
     /** The definition step an automatic action names (`{"step": "<id>"}`). */
     val step: String? get() = details["step"] as? String
+
+    /** This CARRY with the approval it stands for: its person's last one of the step. */
+    fun carrying(approvals: List<GivenApproval>): ActionRow {
+        val own =
+            approvals.lastOrNull {
+                it.nodeId == step && it.holder == actor &&
+                    it.entry.let { entry -> entry == null || entry.userId == actor }
+            }
+        return ActionRow(seq, kind, taskId, actor, actingFor, at, details, own)
+    }
+
+    /** Whether this is the CARRY of [slot] in [route]: a route entry carries its own person's, or stands as the same entry. */
+    fun carries(
+        slot: Slot,
+        route: List<RouteEntry>,
+    ): Boolean {
+        val entry = slot.routeIndex?.let(route::getOrNull)
+        return when {
+            kind != ActionKind.CARRY || step != slot.node.id -> false
+            slot.routeIndex == null -> given == null || given.doaGroup == slot.doaGroup
+            resumed -> given?.entry == entry
+            else -> actor == entry?.userId
+        }
+    }
 }
 
 /** What the walk reads only when it needs it, each at most once. */
@@ -451,12 +500,7 @@ private class ProgressStates(
     }
 
     /** The CARRY of this line's approval from the last round (`skip-unchanged`): a route entry carries its own person's. */
-    private fun carry(slot: Slot): ActionRow? {
-        val person = slot.routeIndex?.let { head.route.getOrNull(it)?.userId }
-        return actions.lastOrNull {
-            it.kind == ActionKind.CARRY && it.step == slot.node.id && (slot.routeIndex == null || it.actor == person)
-        }
-    }
+    private fun carry(slot: Slot): ActionRow? = actions.lastOrNull { it.carries(slot, head.route) }
 
     /**
      * While the round runs, every line after the current step is still to come (a send back runs them again); once it has
@@ -531,8 +575,57 @@ private class ProgressLines(
             since = since(slot, raw.step).takeIf { reached },
             dueAt = open?.mapNotNull { it.dueAt }?.minOrNull(),
             forum = forum(slot.node),
+            approves = slot.node.type in PlannedSteps.APPROVING,
+            seats = seats(slot, raw.step, who),
+            approvals = approvals(slot, raw),
         )
     }
+
+    private fun seats(
+        slot: Slot,
+        step: StepRow?,
+        who: List<UUID>,
+    ): Int = if (mode(slot, step, who) == GroupMode.ALL) who.size.coerceAtLeast(1) else needed(slot, step) ?: 1
+
+    private fun needed(
+        slot: Slot,
+        step: StepRow?,
+    ): Int? = step?.needed ?: slot.doaGroup?.let { sources.doaGroups.getOrNull(it)?.needed }
+
+    /** The approvals the line stands on: of its tasks, or carried over; none when it is still to come or to run again. */
+    private fun approvals(
+        slot: Slot,
+        raw: Raw,
+    ): List<StepApproval> {
+        val runs = raw.state == StepProgressState.DONE || raw.state == StepProgressState.CURRENT
+        val latest = raw.action?.takeIf { runs && it.kind == ActionKind.CARRY }
+        val tasks =
+            raw.step
+                ?.tasks
+                .orEmpty()
+                .associateBy { it.id }
+        return when {
+            !runs -> {
+                emptyList()
+            }
+
+            latest != null -> {
+                carried(slot, latest).map { it.given?.standing() ?: StepApproval(it.actor, null, it.seq, it.at, true) }
+            }
+
+            else -> {
+                actions
+                    .filter { it.kind == ActionKind.APPROVE && it.taskId in tasks }
+                    .map { StepApproval(it.actor, it.actingFor ?: tasks[it.taskId]?.onBehalfOf, it.seq, it.at) }
+            }
+        }
+    }
+
+    /** The CARRYs of a line that [latest] is one of: a route's person has one; the others, each of their people's. */
+    private fun carried(
+        slot: Slot,
+        latest: ActionRow,
+    ): List<ActionRow> = actions.filter { it == latest || ((latest.resumed || slot.routeIndex == null) && it.carries(slot, head.route)) }
 
     /** Who holds or held the step (a group's members all); for a line still to come, who it would go to today. */
     private fun who(
@@ -543,7 +636,7 @@ private class ProgressLines(
         val carried = raw.action?.takeIf { it.kind == ActionKind.CARRY }
         return when {
             tasks.isNotEmpty() -> tasks.filter { it.state !in HANDED_ON }.mapNotNull { it.assignee }.distinct()
-            carried != null -> listOf(carried.actor)
+            carried != null -> carried(slot, carried).map { it.actor }.distinct()
             else -> planned(slot)
         }
     }
@@ -587,7 +680,7 @@ private class ProgressLines(
         who: List<UUID>,
     ): GroupMode? {
         val group = slot.routeIndex?.let { head.route.getOrNull(it) }?.group
-        val needed = step?.needed ?: slot.doaGroup?.let { sources.doaGroups.getOrNull(it)?.needed }
+        val needed = needed(slot, step)
         return when {
             group != null -> group.mode
             slot.node.type == StepType.PARALLEL -> if (slot.node.mode == ParallelMode.ALL) GroupMode.ALL else GroupMode.ANY

@@ -43,6 +43,7 @@ class ModularityTest {
                 "minutes",
                 "actions",
                 "signature",
+                "autograph",
                 "notification",
                 "search",
                 "analytics",

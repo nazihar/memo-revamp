@@ -1,6 +1,6 @@
 # Feature updates (after Phase 5): overview
 
-**Status:** approved by the owner on 2026-12-24 ("work as fast as you can but make sure all are properly done and tested"). Step 1 is merged (#415); step 2 is built.
+**Status:** approved by the owner on 2026-12-24 ("work as fast as you can but make sure all are properly done and tested"). Steps 1 and 2 are merged (#415, #416); step 3 is built.
 **What it is:** the 31 changes and bugs the owner and Claude collected on 2026-12-23 and 24 while walking the application. They are improvements to what is built, not a phase of `MASTER_PLAN.md`.
 
 ## 1. Items and steps

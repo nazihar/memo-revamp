@@ -53,7 +53,11 @@ class BallotsController(
         )
         // The pad stays out of the fingerprint: it is never stored, not even hashed.
         val request = json.writeValueAsString(mapOf("choice" to body.choice.name))
-        return created(write("voting.ballot.cast", key, voteId, request) { ballots.cast(voteId, body.choice, body.pad?.length ?: 0) })
+        return created(
+            write("voting.ballot.cast", key, voteId, request) {
+                ballots.cast(voteId, body.choice, body.pad?.length ?: 0, body.signatureId)
+            },
+        )
     }
 
     @PostMapping("/api/v1/votes/{voteId}/ballots/on-behalf")

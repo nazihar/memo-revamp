@@ -2,10 +2,10 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Fragment, useEffect, useRef, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
-import { AlertDialog } from '@/components/ui/dialog'
 import { FormRefusal } from '@/components/ui/form'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { cn } from '@/lib/utils'
+import { ApproveDialog } from './ApproveDialog'
 import { CopyViewer } from './CopyViewer'
 import {
   AskDialog,
@@ -291,7 +291,17 @@ export function MinutesToolbar({
 }
 
 /** The dialogs and copy viewers the page's actions open. */
-export function DeskDialogs({ desk, page, items }: { desk: Desk; page: Minutes; items: MinutesItem[] }) {
+export function DeskDialogs({
+  desk,
+  page,
+  items,
+  meetingName,
+}: {
+  desk: Desk
+  page: Minutes
+  items: MinutesItem[]
+  meetingName: string
+}) {
   const intl = useIntl()
   const open = desk.open
   if (!open) return null
@@ -321,17 +331,11 @@ export function DeskDialogs({ desk, page, items }: { desk: Desk; page: Minutes; 
       return <ReasonDialog page={page} kind={open.kind} onDone={done} onClose={close} />
     case 'approve':
       return (
-        <AlertDialog
-          open
-          onOpenChange={(next) => {
-            if (!next) close()
-          }}
-          title={intl.formatMessage(mn.approveConfirmTitle)}
-          description={intl.formatMessage(mn.approveConfirmText)}
-          confirmLabel={intl.formatMessage(mn.approve)}
-          cancelLabel={intl.formatMessage(mn.cancel)}
-          tone="approve"
-          onConfirm={() => void desk.approve(page)}
+        <ApproveDialog
+          page={page}
+          meetingName={meetingName}
+          onApprove={(signatureId) => desk.approve(page, signatureId)}
+          onClose={close}
         />
       )
     case 'deadline':

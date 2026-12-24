@@ -25,6 +25,7 @@ import com.memo.jooq.tables.AuthzClearance
 import com.memo.jooq.tables.AuthzGrant
 import com.memo.jooq.tables.AuthzRole
 import com.memo.jooq.tables.AuthzRolePermission
+import com.memo.jooq.tables.Autograph
 import com.memo.jooq.tables.Book
 import com.memo.jooq.tables.BookAnnotatedCopy
 import com.memo.jooq.tables.BookAnnotation
@@ -115,6 +116,7 @@ import com.memo.jooq.tables.MemoLegacyApproval
 import com.memo.jooq.tables.MemoLegacyCorrection
 import com.memo.jooq.tables.MemoLegacyFile
 import com.memo.jooq.tables.MemoLink
+import com.memo.jooq.tables.MemoMark
 import com.memo.jooq.tables.MemoNote
 import com.memo.jooq.tables.MemoNoteAttachment
 import com.memo.jooq.tables.MemoNoteDraft
@@ -127,7 +129,9 @@ import com.memo.jooq.tables.MemoReminder
 import com.memo.jooq.tables.MemoRendition
 import com.memo.jooq.tables.MemoRenditionPart
 import com.memo.jooq.tables.MemoRouteEntry
+import com.memo.jooq.tables.MemoSentComment
 import com.memo.jooq.tables.MemoShare
+import com.memo.jooq.tables.MemoSignaturePlace
 import com.memo.jooq.tables.MemoSubmissionAttachment
 import com.memo.jooq.tables.MemoType
 import com.memo.jooq.tables.MemoTypeVersion
@@ -209,6 +213,7 @@ import com.memo.jooq.tables.records.AuthzClearanceRecord
 import com.memo.jooq.tables.records.AuthzGrantRecord
 import com.memo.jooq.tables.records.AuthzRolePermissionRecord
 import com.memo.jooq.tables.records.AuthzRoleRecord
+import com.memo.jooq.tables.records.AutographRecord
 import com.memo.jooq.tables.records.BookAnnotatedCopyRecord
 import com.memo.jooq.tables.records.BookAnnotationLogRecord
 import com.memo.jooq.tables.records.BookAnnotationOpRecord
@@ -298,6 +303,7 @@ import com.memo.jooq.tables.records.MemoLegacyCorrectionRecord
 import com.memo.jooq.tables.records.MemoLegacyFileRecord
 import com.memo.jooq.tables.records.MemoLegacyRecord
 import com.memo.jooq.tables.records.MemoLinkRecord
+import com.memo.jooq.tables.records.MemoMarkRecord
 import com.memo.jooq.tables.records.MemoNoteAttachmentRecord
 import com.memo.jooq.tables.records.MemoNoteDraftRecord
 import com.memo.jooq.tables.records.MemoNoteMentionRecord
@@ -311,7 +317,9 @@ import com.memo.jooq.tables.records.MemoReminderRecord
 import com.memo.jooq.tables.records.MemoRenditionPartRecord
 import com.memo.jooq.tables.records.MemoRenditionRecord
 import com.memo.jooq.tables.records.MemoRouteEntryRecord
+import com.memo.jooq.tables.records.MemoSentCommentRecord
 import com.memo.jooq.tables.records.MemoShareRecord
+import com.memo.jooq.tables.records.MemoSignaturePlaceRecord
 import com.memo.jooq.tables.records.MemoSubmissionAttachmentRecord
 import com.memo.jooq.tables.records.MemoTypeRecord
 import com.memo.jooq.tables.records.MemoTypeVersionRecord
@@ -416,6 +424,8 @@ val AUTHZ_ROLE_PKEY: UniqueKey<AuthzRoleRecord> = Internal.createUniqueKey(Authz
 val AUTHZ_ROLE_TENANT_ID_ID_KEY: UniqueKey<AuthzRoleRecord> = Internal.createUniqueKey(AuthzRole.AUTHZ_ROLE, DSL.name("authz_role_tenant_id_id_key"), arrayOf(AuthzRole.AUTHZ_ROLE.TENANT_ID, AuthzRole.AUTHZ_ROLE.ID), true)
 val AUTHZ_ROLE_TENANT_ID_KEY_KEY: UniqueKey<AuthzRoleRecord> = Internal.createUniqueKey(AuthzRole.AUTHZ_ROLE, DSL.name("authz_role_tenant_id_key_key"), arrayOf(AuthzRole.AUTHZ_ROLE.TENANT_ID, AuthzRole.AUTHZ_ROLE.KEY), true)
 val AUTHZ_ROLE_PERMISSION_PKEY: UniqueKey<AuthzRolePermissionRecord> = Internal.createUniqueKey(AuthzRolePermission.AUTHZ_ROLE_PERMISSION, DSL.name("authz_role_permission_pkey"), arrayOf(AuthzRolePermission.AUTHZ_ROLE_PERMISSION.TENANT_ID, AuthzRolePermission.AUTHZ_ROLE_PERMISSION.ROLE_ID, AuthzRolePermission.AUTHZ_ROLE_PERMISSION.PERMISSION), true)
+val AUTOGRAPH_PKEY: UniqueKey<AutographRecord> = Internal.createUniqueKey(Autograph.AUTOGRAPH, DSL.name("autograph_pkey"), arrayOf(Autograph.AUTOGRAPH.TENANT_ID, Autograph.AUTOGRAPH.ID), true)
+val AUTOGRAPH_TENANT_ID_FILE_VERSION_ID_KEY: UniqueKey<AutographRecord> = Internal.createUniqueKey(Autograph.AUTOGRAPH, DSL.name("autograph_tenant_id_file_version_id_key"), arrayOf(Autograph.AUTOGRAPH.TENANT_ID, Autograph.AUTOGRAPH.FILE_VERSION_ID), true)
 val BOOK_PKEY: UniqueKey<BookRecord> = Internal.createUniqueKey(Book.BOOK, DSL.name("book_pkey"), arrayOf(Book.BOOK.TENANT_ID, Book.BOOK.ID), true)
 val BOOK_ANNOTATED_COPY_PKEY: UniqueKey<BookAnnotatedCopyRecord> = Internal.createUniqueKey(BookAnnotatedCopy.BOOK_ANNOTATED_COPY, DSL.name("book_annotated_copy_pkey"), arrayOf(BookAnnotatedCopy.BOOK_ANNOTATED_COPY.TENANT_ID, BookAnnotatedCopy.BOOK_ANNOTATED_COPY.ID), true)
 val BOOK_ANNOTATION_PKEY: UniqueKey<BookAnnotationRecord> = Internal.createUniqueKey(BookAnnotation.BOOK_ANNOTATION, DSL.name("book_annotation_pkey"), arrayOf(BookAnnotation.BOOK_ANNOTATION.TENANT_ID, BookAnnotation.BOOK_ANNOTATION.ID), true)
@@ -553,6 +563,7 @@ val MEMO_LEGACY_FILE_PKEY: UniqueKey<MemoLegacyFileRecord> = Internal.createUniq
 val MEMO_LEGACY_FILE_TENANT_ID_FILE_ID_KEY: UniqueKey<MemoLegacyFileRecord> = Internal.createUniqueKey(MemoLegacyFile.MEMO_LEGACY_FILE, DSL.name("memo_legacy_file_tenant_id_file_id_key"), arrayOf(MemoLegacyFile.MEMO_LEGACY_FILE.TENANT_ID, MemoLegacyFile.MEMO_LEGACY_FILE.FILE_ID), true)
 val MEMO_LINK_PKEY: UniqueKey<MemoLinkRecord> = Internal.createUniqueKey(MemoLink.MEMO_LINK, DSL.name("memo_link_pkey"), arrayOf(MemoLink.MEMO_LINK.ID), true)
 val MEMO_LINK_TENANT_ID_ID_KEY: UniqueKey<MemoLinkRecord> = Internal.createUniqueKey(MemoLink.MEMO_LINK, DSL.name("memo_link_tenant_id_id_key"), arrayOf(MemoLink.MEMO_LINK.TENANT_ID, MemoLink.MEMO_LINK.ID), true)
+val MEMO_MARK_PKEY: UniqueKey<MemoMarkRecord> = Internal.createUniqueKey(MemoMark.MEMO_MARK, DSL.name("memo_mark_pkey"), arrayOf(MemoMark.MEMO_MARK.TENANT_ID, MemoMark.MEMO_MARK.USER_ID, MemoMark.MEMO_MARK.ID), true)
 val MEMO_NOTE_PKEY: UniqueKey<MemoNoteRecord> = Internal.createUniqueKey(MemoNote.MEMO_NOTE, DSL.name("memo_note_pkey"), arrayOf(MemoNote.MEMO_NOTE.ID), true)
 val MEMO_NOTE_TENANT_ID_ID_KEY: UniqueKey<MemoNoteRecord> = Internal.createUniqueKey(MemoNote.MEMO_NOTE, DSL.name("memo_note_tenant_id_id_key"), arrayOf(MemoNote.MEMO_NOTE.TENANT_ID, MemoNote.MEMO_NOTE.ID), true)
 val MEMO_NOTE_ATTACHMENT_PKEY: UniqueKey<MemoNoteAttachmentRecord> = Internal.createUniqueKey(MemoNoteAttachment.MEMO_NOTE_ATTACHMENT, DSL.name("memo_note_attachment_pkey"), arrayOf(MemoNoteAttachment.MEMO_NOTE_ATTACHMENT.TENANT_ID, MemoNoteAttachment.MEMO_NOTE_ATTACHMENT.NOTE_ID, MemoNoteAttachment.MEMO_NOTE_ATTACHMENT.FILE_ID), true)
@@ -570,8 +581,11 @@ val MEMO_RENDITION_TENANT_ID_MEMO_ID_VERSION_KEY: UniqueKey<MemoRenditionRecord>
 val MEMO_RENDITION_PART_PKEY: UniqueKey<MemoRenditionPartRecord> = Internal.createUniqueKey(MemoRenditionPart.MEMO_RENDITION_PART, DSL.name("memo_rendition_part_pkey"), arrayOf(MemoRenditionPart.MEMO_RENDITION_PART.TENANT_ID, MemoRenditionPart.MEMO_RENDITION_PART.RENDITION_ID, MemoRenditionPart.MEMO_RENDITION_PART.POSITION), true)
 val MEMO_ROUTE_ENTRY_PKEY: UniqueKey<MemoRouteEntryRecord> = Internal.createUniqueKey(MemoRouteEntry.MEMO_ROUTE_ENTRY, DSL.name("memo_route_entry_pkey"), arrayOf(MemoRouteEntry.MEMO_ROUTE_ENTRY.TENANT_ID, MemoRouteEntry.MEMO_ROUTE_ENTRY.MEMO_ID, MemoRouteEntry.MEMO_ROUTE_ENTRY.ORDINAL), true)
 val MEMO_ROUTE_ENTRY_TENANT_ID_MEMO_ID_APPROVER_ID_KEY: UniqueKey<MemoRouteEntryRecord> = Internal.createUniqueKey(MemoRouteEntry.MEMO_ROUTE_ENTRY, DSL.name("memo_route_entry_tenant_id_memo_id_approver_id_key"), arrayOf(MemoRouteEntry.MEMO_ROUTE_ENTRY.TENANT_ID, MemoRouteEntry.MEMO_ROUTE_ENTRY.MEMO_ID, MemoRouteEntry.MEMO_ROUTE_ENTRY.APPROVER_ID), true)
+val MEMO_SENT_COMMENT_PKEY: UniqueKey<MemoSentCommentRecord> = Internal.createUniqueKey(MemoSentComment.MEMO_SENT_COMMENT, DSL.name("memo_sent_comment_pkey"), arrayOf(MemoSentComment.MEMO_SENT_COMMENT.ID), true)
+val MEMO_SENT_COMMENT_TENANT_ID_AUTHOR_ID_MARK_ID_MARK_OP_KEY: UniqueKey<MemoSentCommentRecord> = Internal.createUniqueKey(MemoSentComment.MEMO_SENT_COMMENT, DSL.name("memo_sent_comment_tenant_id_author_id_mark_id_mark_op_key"), arrayOf(MemoSentComment.MEMO_SENT_COMMENT.TENANT_ID, MemoSentComment.MEMO_SENT_COMMENT.AUTHOR_ID, MemoSentComment.MEMO_SENT_COMMENT.MARK_ID, MemoSentComment.MEMO_SENT_COMMENT.MARK_OP), true)
 val MEMO_SHARE_PKEY: UniqueKey<MemoShareRecord> = Internal.createUniqueKey(MemoShare.MEMO_SHARE, DSL.name("memo_share_pkey"), arrayOf(MemoShare.MEMO_SHARE.ID), true)
 val MEMO_SHARE_TENANT_ID_ID_KEY: UniqueKey<MemoShareRecord> = Internal.createUniqueKey(MemoShare.MEMO_SHARE, DSL.name("memo_share_tenant_id_id_key"), arrayOf(MemoShare.MEMO_SHARE.TENANT_ID, MemoShare.MEMO_SHARE.ID), true)
+val MEMO_SIGNATURE_PLACE_PKEY: UniqueKey<MemoSignaturePlaceRecord> = Internal.createUniqueKey(MemoSignaturePlace.MEMO_SIGNATURE_PLACE, DSL.name("memo_signature_place_pkey"), arrayOf(MemoSignaturePlace.MEMO_SIGNATURE_PLACE.TENANT_ID, MemoSignaturePlace.MEMO_SIGNATURE_PLACE.MEMO_ID, MemoSignaturePlace.MEMO_SIGNATURE_PLACE.SLOT), true)
 val MEMO_SUBMISSION_ATTACHMENT_PKEY: UniqueKey<MemoSubmissionAttachmentRecord> = Internal.createUniqueKey(MemoSubmissionAttachment.MEMO_SUBMISSION_ATTACHMENT, DSL.name("memo_submission_attachment_pkey"), arrayOf(MemoSubmissionAttachment.MEMO_SUBMISSION_ATTACHMENT.TENANT_ID, MemoSubmissionAttachment.MEMO_SUBMISSION_ATTACHMENT.MEMO_ID, MemoSubmissionAttachment.MEMO_SUBMISSION_ATTACHMENT.ROUND, MemoSubmissionAttachment.MEMO_SUBMISSION_ATTACHMENT.ATTACHMENT_ID), true)
 val MEMO_TYPE_PKEY: UniqueKey<MemoTypeRecord> = Internal.createUniqueKey(MemoType.MEMO_TYPE, DSL.name("memo_type_pkey"), arrayOf(MemoType.MEMO_TYPE.ID), true)
 val MEMO_TYPE_TENANT_ID_ID_KEY: UniqueKey<MemoTypeRecord> = Internal.createUniqueKey(MemoType.MEMO_TYPE, DSL.name("memo_type_tenant_id_id_key"), arrayOf(MemoType.MEMO_TYPE.TENANT_ID, MemoType.MEMO_TYPE.ID), true)
@@ -792,6 +806,7 @@ val MEMO_LEGACY_CORRECTION__MEMO_LEGACY_CORRECTION_TENANT_ID_MEMO_ID_FKEY: Forei
 val MEMO_LEGACY_FILE__MEMO_LEGACY_FILE_TENANT_ID_MEMO_ID_FKEY: ForeignKey<MemoLegacyFileRecord, MemoLegacyRecord> = Internal.createForeignKey(MemoLegacyFile.MEMO_LEGACY_FILE, DSL.name("memo_legacy_file_tenant_id_memo_id_fkey"), arrayOf(MemoLegacyFile.MEMO_LEGACY_FILE.TENANT_ID, MemoLegacyFile.MEMO_LEGACY_FILE.MEMO_ID), com.memo.jooq.keys.MEMO_LEGACY_PKEY, arrayOf(MemoLegacy.MEMO_LEGACY.TENANT_ID, MemoLegacy.MEMO_LEGACY.MEMO_ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEMO_LINK__MEMO_LINK_TENANT_ID_MEMO_ID_FKEY: ForeignKey<MemoLinkRecord, MemoRecord> = Internal.createForeignKey(MemoLink.MEMO_LINK, DSL.name("memo_link_tenant_id_memo_id_fkey"), arrayOf(MemoLink.MEMO_LINK.TENANT_ID, MemoLink.MEMO_LINK.MEMO_ID), com.memo.jooq.keys.MEMO_TENANT_ID_ID_KEY, arrayOf(Memo.MEMO_.TENANT_ID, Memo.MEMO_.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEMO_LINK__MEMO_LINK_TENANT_ID_TARGET_MEMO_ID_FKEY: ForeignKey<MemoLinkRecord, MemoRecord> = Internal.createForeignKey(MemoLink.MEMO_LINK, DSL.name("memo_link_tenant_id_target_memo_id_fkey"), arrayOf(MemoLink.MEMO_LINK.TENANT_ID, MemoLink.MEMO_LINK.TARGET_MEMO_ID), com.memo.jooq.keys.MEMO_TENANT_ID_ID_KEY, arrayOf(Memo.MEMO_.TENANT_ID, Memo.MEMO_.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val MEMO_MARK__MEMO_MARK_TENANT_ID_MEMO_ID_FKEY: ForeignKey<MemoMarkRecord, MemoRecord> = Internal.createForeignKey(MemoMark.MEMO_MARK, DSL.name("memo_mark_tenant_id_memo_id_fkey"), arrayOf(MemoMark.MEMO_MARK.TENANT_ID, MemoMark.MEMO_MARK.MEMO_ID), com.memo.jooq.keys.MEMO_TENANT_ID_ID_KEY, arrayOf(Memo.MEMO_.TENANT_ID, Memo.MEMO_.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEMO_NOTE__MEMO_NOTE_TENANT_ID_CORRECTS_ID_FKEY: ForeignKey<MemoNoteRecord, MemoNoteRecord> = Internal.createForeignKey(MemoNote.MEMO_NOTE, DSL.name("memo_note_tenant_id_corrects_id_fkey"), arrayOf(MemoNote.MEMO_NOTE.TENANT_ID, MemoNote.MEMO_NOTE.CORRECTS_ID), com.memo.jooq.keys.MEMO_NOTE_TENANT_ID_ID_KEY, arrayOf(MemoNote.MEMO_NOTE.TENANT_ID, MemoNote.MEMO_NOTE.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEMO_NOTE__MEMO_NOTE_TENANT_ID_MEMO_ID_FKEY: ForeignKey<MemoNoteRecord, MemoRecord> = Internal.createForeignKey(MemoNote.MEMO_NOTE, DSL.name("memo_note_tenant_id_memo_id_fkey"), arrayOf(MemoNote.MEMO_NOTE.TENANT_ID, MemoNote.MEMO_NOTE.MEMO_ID), com.memo.jooq.keys.MEMO_TENANT_ID_ID_KEY, arrayOf(Memo.MEMO_.TENANT_ID, Memo.MEMO_.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEMO_NOTE_ATTACHMENT__MEMO_NOTE_ATTACHMENT_TENANT_ID_MEMO_ID_FKEY: ForeignKey<MemoNoteAttachmentRecord, MemoRecord> = Internal.createForeignKey(MemoNoteAttachment.MEMO_NOTE_ATTACHMENT, DSL.name("memo_note_attachment_tenant_id_memo_id_fkey"), arrayOf(MemoNoteAttachment.MEMO_NOTE_ATTACHMENT.TENANT_ID, MemoNoteAttachment.MEMO_NOTE_ATTACHMENT.MEMO_ID), com.memo.jooq.keys.MEMO_TENANT_ID_ID_KEY, arrayOf(Memo.MEMO_.TENANT_ID, Memo.MEMO_.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
@@ -805,7 +820,10 @@ val MEMO_REMINDER__MEMO_REMINDER_TENANT_ID_MEMO_ID_FKEY: ForeignKey<MemoReminder
 val MEMO_RENDITION__MEMO_RENDITION_TENANT_ID_MEMO_ID_FKEY: ForeignKey<MemoRenditionRecord, MemoRecord> = Internal.createForeignKey(MemoRendition.MEMO_RENDITION, DSL.name("memo_rendition_tenant_id_memo_id_fkey"), arrayOf(MemoRendition.MEMO_RENDITION.TENANT_ID, MemoRendition.MEMO_RENDITION.MEMO_ID), com.memo.jooq.keys.MEMO_TENANT_ID_ID_KEY, arrayOf(Memo.MEMO_.TENANT_ID, Memo.MEMO_.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEMO_RENDITION_PART__MEMO_RENDITION_PART_TENANT_ID_RENDITION_ID_FKEY: ForeignKey<MemoRenditionPartRecord, MemoRenditionRecord> = Internal.createForeignKey(MemoRenditionPart.MEMO_RENDITION_PART, DSL.name("memo_rendition_part_tenant_id_rendition_id_fkey"), arrayOf(MemoRenditionPart.MEMO_RENDITION_PART.TENANT_ID, MemoRenditionPart.MEMO_RENDITION_PART.RENDITION_ID), com.memo.jooq.keys.MEMO_RENDITION_TENANT_ID_ID_KEY, arrayOf(MemoRendition.MEMO_RENDITION.TENANT_ID, MemoRendition.MEMO_RENDITION.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEMO_ROUTE_ENTRY__MEMO_ROUTE_ENTRY_TENANT_ID_MEMO_ID_FKEY: ForeignKey<MemoRouteEntryRecord, MemoRecord> = Internal.createForeignKey(MemoRouteEntry.MEMO_ROUTE_ENTRY, DSL.name("memo_route_entry_tenant_id_memo_id_fkey"), arrayOf(MemoRouteEntry.MEMO_ROUTE_ENTRY.TENANT_ID, MemoRouteEntry.MEMO_ROUTE_ENTRY.MEMO_ID), com.memo.jooq.keys.MEMO_TENANT_ID_ID_KEY, arrayOf(Memo.MEMO_.TENANT_ID, Memo.MEMO_.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val MEMO_SENT_COMMENT__MEMO_SENT_COMMENT_TENANT_ID_MEMO_ID_FKEY: ForeignKey<MemoSentCommentRecord, MemoRecord> = Internal.createForeignKey(MemoSentComment.MEMO_SENT_COMMENT, DSL.name("memo_sent_comment_tenant_id_memo_id_fkey"), arrayOf(MemoSentComment.MEMO_SENT_COMMENT.TENANT_ID, MemoSentComment.MEMO_SENT_COMMENT.MEMO_ID), com.memo.jooq.keys.MEMO_TENANT_ID_ID_KEY, arrayOf(Memo.MEMO_.TENANT_ID, Memo.MEMO_.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val MEMO_SENT_COMMENT__MEMO_SENT_COMMENT_TENANT_ID_NOTE_ID_FKEY: ForeignKey<MemoSentCommentRecord, MemoNoteRecord> = Internal.createForeignKey(MemoSentComment.MEMO_SENT_COMMENT, DSL.name("memo_sent_comment_tenant_id_note_id_fkey"), arrayOf(MemoSentComment.MEMO_SENT_COMMENT.TENANT_ID, MemoSentComment.MEMO_SENT_COMMENT.NOTE_ID), com.memo.jooq.keys.MEMO_NOTE_TENANT_ID_ID_KEY, arrayOf(MemoNote.MEMO_NOTE.TENANT_ID, MemoNote.MEMO_NOTE.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEMO_SHARE__MEMO_SHARE_TENANT_ID_MEMO_ID_FKEY: ForeignKey<MemoShareRecord, MemoRecord> = Internal.createForeignKey(MemoShare.MEMO_SHARE, DSL.name("memo_share_tenant_id_memo_id_fkey"), arrayOf(MemoShare.MEMO_SHARE.TENANT_ID, MemoShare.MEMO_SHARE.MEMO_ID), com.memo.jooq.keys.MEMO_TENANT_ID_ID_KEY, arrayOf(Memo.MEMO_.TENANT_ID, Memo.MEMO_.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val MEMO_SIGNATURE_PLACE__MEMO_SIGNATURE_PLACE_TENANT_ID_MEMO_ID_FKEY: ForeignKey<MemoSignaturePlaceRecord, MemoRecord> = Internal.createForeignKey(MemoSignaturePlace.MEMO_SIGNATURE_PLACE, DSL.name("memo_signature_place_tenant_id_memo_id_fkey"), arrayOf(MemoSignaturePlace.MEMO_SIGNATURE_PLACE.TENANT_ID, MemoSignaturePlace.MEMO_SIGNATURE_PLACE.MEMO_ID), com.memo.jooq.keys.MEMO_TENANT_ID_ID_KEY, arrayOf(Memo.MEMO_.TENANT_ID, Memo.MEMO_.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEMO_SUBMISSION_ATTACHMENT__MEMO_SUBMISSION_ATTACHMENT_TENANT_ID_ATTACHMENT_ID_FKEY: ForeignKey<MemoSubmissionAttachmentRecord, MemoAttachmentRecord> = Internal.createForeignKey(MemoSubmissionAttachment.MEMO_SUBMISSION_ATTACHMENT, DSL.name("memo_submission_attachment_tenant_id_attachment_id_fkey"), arrayOf(MemoSubmissionAttachment.MEMO_SUBMISSION_ATTACHMENT.TENANT_ID, MemoSubmissionAttachment.MEMO_SUBMISSION_ATTACHMENT.ATTACHMENT_ID), com.memo.jooq.keys.MEMO_ATTACHMENT_TENANT_ID_ID_KEY, arrayOf(MemoAttachment.MEMO_ATTACHMENT.TENANT_ID, MemoAttachment.MEMO_ATTACHMENT.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEMO_SUBMISSION_ATTACHMENT__MEMO_SUBMISSION_ATTACHMENT_TENANT_ID_MEMO_ID_FKEY: ForeignKey<MemoSubmissionAttachmentRecord, MemoRecord> = Internal.createForeignKey(MemoSubmissionAttachment.MEMO_SUBMISSION_ATTACHMENT, DSL.name("memo_submission_attachment_tenant_id_memo_id_fkey"), arrayOf(MemoSubmissionAttachment.MEMO_SUBMISSION_ATTACHMENT.TENANT_ID, MemoSubmissionAttachment.MEMO_SUBMISSION_ATTACHMENT.MEMO_ID), com.memo.jooq.keys.MEMO_TENANT_ID_ID_KEY, arrayOf(Memo.MEMO_.TENANT_ID, Memo.MEMO_.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEMO_TYPE_VERSION__MEMO_TYPE_VERSION_TENANT_ID_MEMO_TYPE_ID_FKEY: ForeignKey<MemoTypeVersionRecord, MemoTypeRecord> = Internal.createForeignKey(MemoTypeVersion.MEMO_TYPE_VERSION, DSL.name("memo_type_version_tenant_id_memo_type_id_fkey"), arrayOf(MemoTypeVersion.MEMO_TYPE_VERSION.TENANT_ID, MemoTypeVersion.MEMO_TYPE_VERSION.MEMO_TYPE_ID), com.memo.jooq.keys.MEMO_TYPE_TENANT_ID_ID_KEY, arrayOf(MemoType.MEMO_TYPE.TENANT_ID, MemoType.MEMO_TYPE.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)

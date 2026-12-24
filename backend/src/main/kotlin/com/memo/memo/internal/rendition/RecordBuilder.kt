@@ -27,6 +27,7 @@ class RecordBuilder(
     private val store: MemoRenditionStore,
     private val planner: RecordPlanner,
     private val sources: RecordSources,
+    private val signing: RecordSigning,
     private val maker: RecordFileMaker,
     private val renderer: PageRenderer,
     private val uploads: FileUploads,
@@ -92,10 +93,11 @@ class RecordBuilder(
 
     private fun make(
         rendition: MemoRendition,
-        plan: RecordPlan,
+        planned: RecordPlan,
         spool: Path,
     ): BuiltRecord {
-        val prepared = plan.parts.mapIndexed { i, planned -> sources.prepare(planned, i, rendition.id, spool) }
+        val (plan, prepared) =
+            signing.apply(planned, planned.parts.mapIndexed { i, part -> sources.prepare(part, i, rendition.id, spool) })
         val out = spool.resolve("record.pdf")
         val made = maker.make(prepared.map { it.part }, plan.metadata, plan.textItems, out)
         val assembly = made.assembly

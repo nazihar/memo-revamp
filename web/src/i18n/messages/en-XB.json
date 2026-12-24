@@ -20771,7 +20771,7 @@
     },
     {
       "type": 0,
-      "value": "∩dʅoɐp ɐ dɐdǝɹ"
+      "value": "∩dʅoɐp dɐdǝɹs"
     },
     {
       "type": 0,
@@ -101039,7 +101039,7 @@
     },
     {
       "type": 0,
-      "value": "∀pp ɐu ɐʇʇɐɔɥɯǝuʇ"
+      "value": "∀pp ɐʇʇɐɔɥɯǝuʇs"
     },
     {
       "type": 0,
@@ -103345,7 +103345,7 @@
     },
     {
       "type": 0,
-      "value": "∀pp ɐ ɟıʅǝ"
+      "value": "∀pp ɟıʅǝs"
     },
     {
       "type": 0,
@@ -158357,6 +158357,331 @@
     {
       "type": 0,
       "value": "∩dʅoɐpıuƃ ɐup ɔɥǝɔʞıuƃ…"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.added": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 2,
+      "value": "added",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " oɟ "
+    },
+    {
+      "type": 2,
+      "value": "chosen",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " ɐppǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.addedNamed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ʍɐs ɐppǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.because": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ɐppǝp. "
+    },
+    {
+      "type": 1,
+      "value": "reason"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.checking": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥǝɔʞıuƃ ɟoɹ ʌıɹnsǝs…"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.dismissNamed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɐʞǝ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " oɟɟ ʇɥıs ʅısʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.dropHint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄɥoosǝ ɟıʅǝs, oɹ pɹod ʇɥǝɯ ou ʇɥıs ɐɹǝɐ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.empty": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ɐppǝp. ⊥ɥǝ ɟıʅǝ ıs ǝɯdʇʎ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.failed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ɐppǝp. Iʇ pıp uoʇ ƃǝʇ ʇɥɹonƃɥ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.list": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎıʅǝs qǝıuƃ ɐppǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.noRoom": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ɐppǝp. ⊥ɥǝ ʅıɯıʇ ıs ɹǝɐɔɥǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.progressNamed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∩dʅoɐpıuƃ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.refused": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ɐppǝp. ⊥ɥıs ɟıʅǝ ʍɐs ɹǝɟnsǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.retryNamed": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɹʎ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ɐƃɐıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.sending": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∩dʅoɐpıuƃ · "
+    },
+    {
+      "type": 2,
+      "value": "percent",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "%"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.tooLarge": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ɐppǝp. ⊥oo ʅɐɹƃǝ: ɐʇ ɯosʇ "
+    },
+    {
+      "type": 1,
+      "value": "size"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.tryAgain": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɹʎ ɐƃɐıu"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.wait": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Soɯǝ ɟıʅǝs ɐɹǝ sʇıʅʅ qǝıuƃ ɐppǝp. Mɐıʇ ɐ ɯoɯǝuʇ, ʇɥǝu sǝup ʇɥıs ɐƃɐıu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.waiting": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɐıʇıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "uploads.wrongType": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Noʇ ɐppǝp. ⊥ɥıs ʇʎdǝ oɟ ɟıʅǝ ıs uoʇ ʇɐʞǝu ɥǝɹǝ."
     },
     {
       "type": 0,

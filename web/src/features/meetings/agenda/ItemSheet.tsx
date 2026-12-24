@@ -1,3 +1,4 @@
+import { isProblem } from '@/api/http'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { FileText, X } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
@@ -7,6 +8,8 @@ import { getAgendaDraftQueryKey, getFileOptions } from '@/api/generated/@tanstac
 import { addAgendaPaper, removeAgendaPaper, updateAgendaItem, updateAgendaPaper } from '@/api/generated/sdk.gen'
 import type { AgendaItemChangeRequest } from '@/api/generated/types.gen'
 import { FileUpload } from '@/components/page/FileUpload'
+import type { Placed, Uploaded } from '@/components/page/file-queue'
+import { FilesUpload } from '@/components/page/FilesUpload'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AlertDialog, Dialog } from '@/components/ui/dialog'
@@ -649,6 +652,9 @@ function AccessTab({ item, onClose }: { item: Item; onClose: () => void }) {
   )
 }
 
+/** The most papers an item takes; the server checks again. */
+const MAX_PAPERS = 20
+
 /** Papers (flow O3): the pack in the order members see it, memo files left out, uploads, and each paper's ⋯ menu. */
 function PapersTab({ item }: { item: Item }) {
   const intl = useIntl()
@@ -665,7 +671,19 @@ function PapersTab({ item }: { item: Item }) {
       }),
     )
     if (out.draft) announce(intl.formatMessage(ap.paperAdded))
-    else setRefusal(out.refusal)
+    return out
+  }
+  /** An uploaded paper joins the item; what the server refuses is said on its own line, anything else is tried again. */
+  const place = async (uploaded: Uploaded): Promise<Placed> => {
+    const out = await add(uploaded.fileId)
+    if (out.draft) return undefined
+    if (!isProblem(out.problem) || out.problem.status === 412 || (out.problem.status ?? 500) >= 500)
+      throw new Error(out.refusal)
+    return { refused: out.refusal }
+  }
+  const putBack = async (fileId: string) => {
+    const out = await add(fileId)
+    if (!out.draft) setRefusal(out.refusal)
   }
   return (
     <div className="flex flex-col gap-4">
@@ -697,7 +715,7 @@ function PapersTab({ item }: { item: Item }) {
                   })}
                 </span>
                 {editable ? (
-                  <Button variant="outline" onClick={() => void add(f.fileId)}>
+                  <Button variant="outline" onClick={() => void putBack(f.fileId)}>
                     {intl.formatMessage(ap.putBack)}
                   </Button>
                 ) : null}
@@ -708,15 +726,16 @@ function PapersTab({ item }: { item: Item }) {
       ) : null}
       {/* A refused upload, put-back or removal: the kit's "Not done" alert (owner feedback 2026-12-19). */}
       <FormRefusal sentences={refusal ? [refusal] : []} />
-      {canAdd && item.papers.length < 20 ? (
-        <FileUpload
+      {canAdd && item.papers.length < MAX_PAPERS ? (
+        <FilesUpload
           label={intl.formatMessage(ap.uploadPaper)}
           hint={intl.formatMessage(meeting.status === 'IN_PROGRESS' ? ap.uploadTabledHint : ap.uploadHint)}
           purpose="meeting.paper"
           owner={meeting.id}
           accept={PAPER_TYPES}
           maxBytes={PAPER_MAX_BYTES}
-          onUploaded={(uploaded) => void add(uploaded.fileId)}
+          room={MAX_PAPERS - item.papers.length}
+          onUploaded={place}
         />
       ) : null}
     </div>

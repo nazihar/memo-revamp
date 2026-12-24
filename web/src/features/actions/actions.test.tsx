@@ -29,10 +29,10 @@ import { actionRefusal, fieldProblems } from './problems'
 
 const API = `${API_ORIGIN}/api/v1`
 
-// The upload itself (ADR-0029) is FileUpload's: jsdom's fetch cannot send a file to a relative address, so here the
+// The upload itself (ADR-0029) is FilesUpload's: jsdom's fetch cannot send a file to a relative address, so here the
 // control hands back the uploaded file at once, with the purpose and owner it was given.
-vi.mock('@/components/page/FileUpload', () => ({
-  FileUpload: ({
+vi.mock('@/components/page/FilesUpload', () => ({
+  FilesUpload: ({
     label,
     purpose,
     owner,

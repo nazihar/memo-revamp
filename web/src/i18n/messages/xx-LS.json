@@ -11199,7 +11199,7 @@
   "agendaBuilder.papers.upload": [
     {
       "type": 0,
-      "value": "Upload a paperSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Upload papersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.papers.uploadHint": [
@@ -58491,7 +58491,7 @@
   "memo.attachments.upload": [
     {
       "type": 0,
-      "value": "Add an attachmentSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Add attachmentsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.cancel": [
@@ -59661,7 +59661,7 @@
   "memo.notes.dialog.addFile": [
     {
       "type": 0,
-      "value": "Add a fileSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Add filesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.notes.dialog.cancel": [
@@ -91353,6 +91353,187 @@
     {
       "type": 0,
       "value": "Uploading and checking…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.added": [
+    {
+      "type": 2,
+      "value": "added",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 2,
+      "value": "chosen",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.addedNamed": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " was added.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.because": [
+    {
+      "type": 0,
+      "value": "Not added. "
+    },
+    {
+      "type": 1,
+      "value": "reason"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.checking": [
+    {
+      "type": 0,
+      "value": "Checking for viruses…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.dismissNamed": [
+    {
+      "type": 0,
+      "value": "Take "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " off this listSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.dropHint": [
+    {
+      "type": 0,
+      "value": "Choose files, or drop them on this area.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.empty": [
+    {
+      "type": 0,
+      "value": "Not added. The file is empty.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.failed": [
+    {
+      "type": 0,
+      "value": "Not added. It did not get through.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.list": [
+    {
+      "type": 0,
+      "value": "Files being addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.noRoom": [
+    {
+      "type": 0,
+      "value": "Not added. The limit is reached.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.progressNamed": [
+    {
+      "type": 0,
+      "value": "Uploading "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.refused": [
+    {
+      "type": 0,
+      "value": "Not added. This file was refused.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.retryNamed": [
+    {
+      "type": 0,
+      "value": "Try "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.sending": [
+    {
+      "type": 0,
+      "value": "Uploading · "
+    },
+    {
+      "type": 2,
+      "value": "percent",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "%SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.tooLarge": [
+    {
+      "type": 0,
+      "value": "Not added. Too large: at most "
+    },
+    {
+      "type": 1,
+      "value": "size"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.tryAgain": [
+    {
+      "type": 0,
+      "value": "Try againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.wait": [
+    {
+      "type": 0,
+      "value": "Some files are still being added. Wait a moment, then send this again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.waiting": [
+    {
+      "type": 0,
+      "value": "WaitingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "uploads.wrongType": [
+    {
+      "type": 0,
+      "value": "Not added. This type of file is not taken here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.action.deactivate": [

@@ -5,7 +5,8 @@ import { defineMessages, useIntl } from 'react-intl'
 import { getMemoNoteDraft, postMemoNote, saveMemoNoteDraft, shareMemo } from '@/api/generated/sdk.gen'
 import type { NoteEntryView } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
-import { FileUpload } from '@/components/page/FileUpload'
+import { uploadsMessages } from '@/components/page/files-upload-messages'
+import { FilesUpload } from '@/components/page/FilesUpload'
 import { Button } from '@/components/ui/button'
 import { all, atMost, formMessages, required, useAppForm, type Refusal } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
@@ -17,7 +18,7 @@ const m = defineMessages({
   title: { id: 'memo.notes.dialog.title', defaultMessage: 'Write a note' },
   label: { id: 'memo.notes.dialog.label', defaultMessage: 'Note' },
   final: { id: 'memo.notes.dialog.final', defaultMessage: 'Notes cannot be edited. You can post a correction.' },
-  addFile: { id: 'memo.notes.dialog.addFile', defaultMessage: 'Add a file' },
+  addFile: { id: 'memo.notes.dialog.addFile', defaultMessage: 'Add files' },
   post: { id: 'memo.notes.dialog.post', defaultMessage: 'Post note' },
   cancel: { id: 'memo.notes.dialog.cancel', defaultMessage: 'Cancel' },
   shareAndMention: { id: 'memo.notes.dialog.shareAndMention', defaultMessage: 'Share and mention' },
@@ -114,6 +115,7 @@ export default function WriteNoteDialog({
   // Only the person's own changes are saved as the draft, not the note the dialog starts from.
   const [edited, setEdited] = useState(false)
   const [files, setFiles] = useState<{ fileId: string; name: string }[]>([])
+  const uploading = useRef(false)
   const [savedAt, setSavedAt] = useState<string | undefined>()
   const version = useRef<number | undefined>(undefined)
   const [blind, setBlind] = useState<{ ids: string[]; names: string[] } | undefined>()
@@ -188,6 +190,7 @@ export default function WriteNoteDialog({
 
   /** While someone mentioned cannot see the memo, the dialog's action is "Share and mention" (flow C2). */
   async function submit(values: NoteValues): Promise<Refusal | undefined> {
+    if (uploading.current) return intl.formatMessage(uploadsMessages.wait)
     if (!blind) return post(values)
     for (const userId of blind.ids) {
       await shareMemo({ path: { id: memoId }, body: { userId, reason: values.shareReason.trim() } })
@@ -273,7 +276,7 @@ export default function WriteNoteDialog({
                 size="icon-sm"
                 aria-label={intl.formatMessage(mv.removeFile, { name: f.name })}
                 onClick={() => {
-                  setFiles(files.filter((x) => x.fileId !== f.fileId))
+                  setFiles((now) => now.filter((x) => x.fileId !== f.fileId))
                 }}
               >
                 <X aria-hidden="true" />
@@ -283,15 +286,20 @@ export default function WriteNoteDialog({
         </ul>
       ) : null}
       {files.length < MAX_FILES ? (
-        <FileUpload
+        <FilesUpload
           label={intl.formatMessage(m.addFile)}
           hint={intl.formatMessage(mv.fileHint, { max: MAX_FILES })}
           purpose="memo.note.attachment"
           accept={NOTE_FILE_TYPES}
           owner={memoId}
           maxBytes={FILE_MAX_BYTES}
+          room={MAX_FILES - files.length}
           onUploaded={(u) => {
-            setFiles([...files, { fileId: u.fileId, name: (u as { name?: string }).name ?? '' }])
+            setFiles((now) => [...now, { fileId: u.fileId, name: u.name ?? '' }])
+            return undefined
+          }}
+          onBusy={(busy) => {
+            uploading.current = busy
           }}
         />
       ) : null}

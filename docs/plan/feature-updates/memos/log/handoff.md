@@ -1,7 +1,7 @@
 # Memos group: handoff
 
 Items 27, 13, 1, 26, 29, 28, 3 and 25, on `updates/step-2-memos`, which already holds the shared look and the sidebar
-(`82d8528e`). Built as `../plan.md` says; the differences are below. No pull request: the lead opens one for step 2.
+(step 1, merged from master at `49f1ebba`). Built as `../plan.md` says; the differences are below. No pull request: the lead opens one for step 2.
 
 ## What was built, and where
 | Item | Web | Backend |
@@ -28,7 +28,17 @@ Items 27, 13, 1, 26, 29, 28, 3 and 25, on `updates/step-2-memos`, which already 
 - A window dragged across the phone width while a dialog of More options is open closes the inner dialog (as before).
 
 ## Tests
-RESULTS
+- Backend: the memo, search, workflow, minutes, document editing, templating, notification, actions, authorization, identity
+  and architecture tests pass, with the OpenAPI contract test. `SubjectDueIT` and `AuthorizationMatrixTest` failed once; the
+  first was a fault of this work (reminders before a due date counted plain days), the second the tables above. Both pass.
+- Web: all 1,822 unit tests, on the shared look with the sidebar; type check, lint and the Arabic catalogue are clean.
+- Browser: ten journeys in `e2e/smoke/memo-updates/` (one skips itself without a document server), two files at once in
+  `meeting-agenda.spec` and `action-items.spec`. After the last merge 247 journeys of the memo pages and their neighbours ran:
+  212 passed, 35 skipped themselves, none failed; before it the first 169 of the whole suite passed. The **whole** suite has
+  not run in one go; it runs before the step 2 pull request.
+- First page's scripts: Home 250,849 of 256,000 bytes, 97 more than step 1 left.
+- Reference pictures: the New memo page's three were rendered again ("No template"); the others drawn from the memo, inbox,
+  actions and minutes pages did not change.
 
 ## For the other step 2 groups
 - Files: use `FilesUpload` (a list of files) and `FileUpload` (one file); don't build a third.

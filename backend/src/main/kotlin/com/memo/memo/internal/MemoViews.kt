@@ -297,7 +297,7 @@ class MemoViews(
         val people =
             route.flatMap { it.people } + holdersToday.values + holders + listOfNotNull(memo.initiatorId, open?.claimedBy) +
                 targets.map { it.holderId } + interests + coauthors
-        val names = users.of(people).mapValues { it.value.displayName }
+        val names = users.namesOn(memo, people)
         val level = clearances.level(memo.classificationId)
         val type = types.forMemo(memo)
         val details = details(memo)
@@ -379,7 +379,7 @@ class MemoViews(
         val unitIds = shown.filter { it.type == FieldType.UNIT }.mapNotNull { uuid(memo.metadata[it.key]) }
         val personIds = shown.filter { it.type == FieldType.PERSON }.mapNotNull { uuid(memo.metadata[it.key]) }
         val units = unitDirectory.units(unitIds).mapValues { it.value.name }
-        val people = users.of(personIds.toSet()).mapValues { it.value.displayName }
+        val people = users.namesOn(memo, personIds.toSet())
 
         fun view(field: MemoField): MemoDetailView? {
             val value = memo.metadata[field.key] ?: return null

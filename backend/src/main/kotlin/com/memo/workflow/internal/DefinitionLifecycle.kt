@@ -4,6 +4,7 @@ import com.memo.audit.AuditLog
 import com.memo.common.concurrency.ConcurrentModificationException
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
+import com.memo.common.text.KeyFromName
 import com.memo.common.web.FieldProblem
 import com.memo.common.web.refuseIf
 import com.memo.jooq.tables.references.WORKFLOW_DEFINITION_VERSION
@@ -90,12 +91,17 @@ class DefinitionLifecycle(
 ) {
     /** A new definition with [body] as its draft version 1 (the body may still be invalid). */
     fun create(
-        key: String,
+        givenKey: String?,
         name: String,
         description: String?,
         fragment: Boolean,
         body: JsonNode,
     ): LoadedVersion {
+        // Without a key it is made from the name; a name another definition has is then refused (a double submit).
+        refuseIf(givenKey == null && versions.definitions().any { it.name.equals(name, ignoreCase = true) }, "NAME_TAKEN") {
+            "A workflow definition with this name exists."
+        }
+        val key = givenKey ?: KeyFromName.of(name, "workflow") { versions.definition(it) != null }
         refuseIf(versions.definition(key) != null, "KEY_TAKEN") { "A workflow definition with this key exists." }
         val id = versions.create(key, name, description, fragment)
         versions.draft(id, json.writeValueAsString(body))

@@ -9,6 +9,7 @@ import com.memo.workflow.ActionKind
 import com.memo.workflow.AttributeType
 import com.memo.workflow.BlockedReason
 import com.memo.workflow.InstanceStatus
+import com.memo.workflow.SubjectFilter
 import com.memo.workflow.WorkflowActionTaken
 import com.memo.workflow.WorkflowSubject
 import com.memo.workflow.WorkflowTaskCreated
@@ -72,6 +73,14 @@ class MemoWorkflowSubject(
     }
 
     override fun summaries(subjectIds: Collection<UUID>) = lists.summaries(subjectIds)
+
+    override fun search(
+        words: String?,
+        kinds: Collection<UUID>,
+        clearanceRank: Int,
+    ) = SubjectFilter(type) { subjectId -> subjectId.`in`(lists.found(words, kinds, clearanceRank)) }
+
+    override fun kinds(): Map<UUID, String> = lists.types()
 
     /** The memo row, so uploads, edits and every workflow action on one memo are serialised in the same order. */
     override fun lock(subjectId: UUID) {

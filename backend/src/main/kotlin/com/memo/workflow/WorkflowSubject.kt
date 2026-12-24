@@ -10,6 +10,7 @@ import java.util.UUID
  * type and registered as a Spring bean (for example the memo in E01). Every call runs inside the action's tenant
  * transaction.
  */
+@Suppress("TooManyFunctions") // The engine's one question list to a subject; all but three have a default.
 interface WorkflowSubject {
     /** Stable key, for example `memo`: lower case, dots and dashes. */
     val type: String
@@ -49,6 +50,20 @@ interface WorkflowSubject {
      * never candidates for its steps (SOD-4, design E04 §4.4).
      */
     fun interested(subjectId: UUID): Set<UUID> = emptySet()
+
+    /**
+     * The items an administrator's search finds: [words] in the title or at the start of the reference, of one of [kinds]
+     * (any when empty). A title and a kind match only up to [clearanceRank], as lists show them ([SubjectSummary]); a
+     * reference always does. Null when this type has nothing to search by.
+     */
+    fun search(
+        words: String?,
+        kinds: Collection<UUID>,
+        clearanceRank: Int,
+    ): SubjectFilter? = null
+
+    /** The kinds of item a tenant tells apart, by id (a memo's types), for filters and conditions; empty when there are none. */
+    fun kinds(): Map<UUID, String> = emptyMap()
 
     /** What lists show of [subjectIds], in one query per page (absent ids are shown as unknown). */
     fun summaries(subjectIds: Collection<UUID>): Map<UUID, SubjectSummary> = emptyMap()

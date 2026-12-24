@@ -4,6 +4,7 @@ import com.memo.authz.internal.GrantAdmin
 import com.memo.authz.internal.RoleAdmin
 import com.memo.common.authz.Permission
 import com.memo.identity.MfaSeeding
+import com.memo.identity.UserCorrections
 import com.memo.identity.mfa.Totp
 import com.memo.testsupport.Audit
 import com.memo.testsupport.MemoIntegrationTest
@@ -31,6 +32,8 @@ class MemoApprovalsIT : MemoIntegrationTest() {
     @Autowired lateinit var roles: RoleAdmin
 
     @Autowired lateinit var grants: GrantAdmin
+
+    @Autowired lateinit var corrections: UserCorrections
 
     /** A person signed in with password and TOTP, optionally holding [permissions] through a role of their own. */
     private fun withTotp(vararg permissions: Permission): Person {
@@ -117,6 +120,31 @@ class MemoApprovalsIT : MemoIntegrationTest() {
         val check = post("/api/v1/memos/$memo/approvals/check", alice.session).json()
         assertThat(check["ok"].asBoolean()).isFalse()
         assertThat((0 until check["problems"].size()).map { check["problems"][it]["code"].asString() }).contains("RECORD_CHANGED")
+    }
+
+    @Test
+    fun `a corrected name leaves an approved memo as it was approved, and shows on what comes after`() {
+        val alice = person()
+        val bob = person()
+        val approved = aDraft(alice)
+        val open = aDraft(alice)
+        listOf(approved, open).forEach {
+            uploadDocument(it, alice.session)
+            route(it, alice, bob)
+            post("/api/v1/memos/$it/submit", alice.session)
+        }
+        post("/api/v1/tasks/${task(approved, bob)}/approve", bob.session, """{"remark":"Agreed"}""")
+        val before = transactions.inTenant(tenant.id) { accounts.find(bob.account.id)!! }
+
+        asUser(admin) { corrections.correct(before.id, before.version, "Bob Corrected", before.email, "Admin") }
+
+        assertThat(stamps(approved, alice)[0]["person"]["name"].asString()).isEqualTo(before.displayName)
+        val steps = get(approved, alice.session).json()["progress"].toString()
+        assertThat(steps).contains(before.displayName).doesNotContain("Bob Corrected")
+        assertThat(read("/api/v1/memos/$approved/notes", alice.session).json().toString()).doesNotContain("Bob Corrected")
+        assertThat(get(open, alice.session).json()["progress"].toString()).contains("Bob Corrected")
+        post("/api/v1/tasks/${task(open, bob)}/approve", bob.session)
+        assertThat(stamps(open, alice)[0]["person"]["name"].asString()).isEqualTo("Bob Corrected")
     }
 
     @Test

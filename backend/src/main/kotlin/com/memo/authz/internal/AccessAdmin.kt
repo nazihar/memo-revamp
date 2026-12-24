@@ -166,7 +166,8 @@ class GrantAdmin(
             after = mapOf("userId" to user.toString(), "roleId" to roleId.toString(), "scopeUnitId" to scopeUnit?.toString()),
         )
         changed(user, gained = true)
-        accounts.find(UserId(user))?.let {
+        // Someone who has not accepted their invitation yet hears from the invitation only (feature update 23).
+        accounts.find(UserId(user))?.takeIf { it.status != UserStatus.INVITED }?.let {
             notifications.notify(
                 it.recipient(),
                 NotificationKind.ROLE_GRANTED,

@@ -136,6 +136,8 @@ data class ImportBatchPage(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val batches: List<ImportBatchSummary>,
     /** Pass as `cursor` for the next page; absent on the last. */
     val next: String? = null,
+    /** How many batches match; on the first page only. */
+    val total: Int? = null,
 )
 
 /** A registered original (design E06 §5.1). */

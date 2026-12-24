@@ -170,6 +170,7 @@ class ImportBatchStore(
     fun page(
         after: Pair<Instant, UUID>?,
         limit: Int,
+        name: String? = null,
     ): List<ImportBatch> =
         tenantDsl
             .current()
@@ -178,9 +179,13 @@ class ImportBatchStore(
                 after?.let { (at, id) ->
                     DSL.row(IMPORTS_BATCH.CREATED_AT, IMPORTS_BATCH.ID).lt(at.atOffset(ZoneOffset.UTC), id)
                 } ?: DSL.noCondition(),
+                named(name),
             ).orderBy(IMPORTS_BATCH.CREATED_AT.desc(), IMPORTS_BATCH.ID.desc())
             .limit(limit)
             .fetch(::batch)
+
+    /** How many batches [name] finds, as [page] does. */
+    fun count(name: String?): Int = tenantDsl.current().fetchCount(IMPORTS_BATCH, named(name))
 
     /** Batches that count toward the tenant's limit (not CLOSED or ABANDONED). */
     fun countCounted(): Int =
@@ -287,24 +292,26 @@ class ImportBatchStore(
                 ),
         )
 
-    private fun sources(r: ImportsBatchRecord): List<BatchSource> =
-        SOURCE_COLUMNS.mapNotNull { (table, columns) ->
-            val file = r.get(columns.first)
-            val version = r.get(columns.second)
-            if (file != null && version != null) BatchSource(table, file, version) else null
-        }
-
     private fun now(): OffsetDateTime = OffsetDateTime.now(clock).withOffsetSameInstant(ZoneOffset.UTC)
 
     private companion object {
         val EDITABLE = BatchState.entries.filter { it.editable }.map { it.name }
-
-        val SOURCE_COLUMNS: Map<SourceTable, Pair<Field<UUID?>, Field<UUID?>>> =
-            mapOf(
-                SourceTable.WORKBOOK to (IMPORTS_BATCH.WORKBOOK_FILE_ID to IMPORTS_BATCH.WORKBOOK_VERSION_ID),
-                SourceTable.MEMOS to (IMPORTS_BATCH.MEMOS_FILE_ID to IMPORTS_BATCH.MEMOS_VERSION_ID),
-                SourceTable.FILES to (IMPORTS_BATCH.FILES_FILE_ID to IMPORTS_BATCH.FILES_VERSION_ID),
-                SourceTable.APPROVALS to (IMPORTS_BATCH.APPROVALS_FILE_ID to IMPORTS_BATCH.APPROVALS_VERSION_ID),
-            )
     }
 }
+
+private fun named(name: String?) = name?.let { IMPORTS_BATCH.NAME.containsIgnoreCase(it) } ?: DSL.noCondition()
+
+private fun sources(r: ImportsBatchRecord): List<BatchSource> =
+    SOURCE_COLUMNS.mapNotNull { (table, columns) ->
+        val file = r.get(columns.first)
+        val version = r.get(columns.second)
+        if (file != null && version != null) BatchSource(table, file, version) else null
+    }
+
+private val SOURCE_COLUMNS: Map<SourceTable, Pair<Field<UUID?>, Field<UUID?>>> =
+    mapOf(
+        SourceTable.WORKBOOK to (IMPORTS_BATCH.WORKBOOK_FILE_ID to IMPORTS_BATCH.WORKBOOK_VERSION_ID),
+        SourceTable.MEMOS to (IMPORTS_BATCH.MEMOS_FILE_ID to IMPORTS_BATCH.MEMOS_VERSION_ID),
+        SourceTable.FILES to (IMPORTS_BATCH.FILES_FILE_ID to IMPORTS_BATCH.FILES_VERSION_ID),
+        SourceTable.APPROVALS to (IMPORTS_BATCH.APPROVALS_FILE_ID to IMPORTS_BATCH.APPROVALS_VERSION_ID),
+    )

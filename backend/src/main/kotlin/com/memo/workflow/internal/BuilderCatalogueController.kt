@@ -31,6 +31,8 @@ data class CatalogueSubjectType(
      * to it (`"subject": "<type>"`); empty for types that name nobody.
      */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val slots: List<String> = emptyList(),
+    /** The kinds of item (a memo's types), by name, for conditions on them; empty when the type has none. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val kinds: List<SubjectKind> = emptyList(),
 )
 
 data class CatalogueRole(
@@ -91,6 +93,7 @@ class BuilderCatalogueController(
                                     s.type,
                                     s.attributes.map { CatalogueAttribute(it.key, it.value.json) },
                                     s.slots.sorted(),
+                                    SubjectKind.of(s),
                                 )
                             },
                     roles = roles.names().map { (id, name) -> CatalogueRole(id, name) },

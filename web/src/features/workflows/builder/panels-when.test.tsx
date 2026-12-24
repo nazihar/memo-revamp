@@ -19,6 +19,7 @@ const catalogue: BuilderCatalogue = {
         { name: 'memoTypeId', type: 'string' },
       ],
       slots: [],
+      kinds: [],
     },
   ],
   roles: [],

@@ -46,7 +46,10 @@ function auditHandler(items: AuditEvent[], queries: URLSearchParams[] = []) {
     const params = new URL(request.url).searchParams
     queries.push(params)
     const action = params.get('action')
-    return HttpResponse.json<AuditPage>({ items: items.filter((e) => !action || e.action.startsWith(action)) })
+    return HttpResponse.json<AuditPage>({
+      people: {},
+      items: items.filter((e) => !action || e.action.startsWith(action)),
+    })
   })
 }
 

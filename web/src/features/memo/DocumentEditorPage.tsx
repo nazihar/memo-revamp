@@ -23,8 +23,10 @@ import { newIdempotencyKey } from '@/lib/idempotency'
 import { CompareVersions } from './CompareVersions'
 import { documentLines, documentMessages as dm } from './document-messages'
 import { referenceOf } from './memo-fields'
+import { useSignatures } from './signatures/use-signatures'
 
 const PdfViewer = lazy(() => import('./PdfViewer'))
+const SignedDocument = lazy(() => import('./signatures/SignedDocument'))
 
 const m = defineMessages({
   back: { id: 'editor.back', defaultMessage: 'Back to the memo' },
@@ -61,6 +63,8 @@ type EditorState = 'loading' | 'ready' | 'failed' | 'saving' | 'notSaved'
  * - Reading: the Version list (an earlier version shows as its PDF rendition), Compare versions and Download.
  * - The editor failing to open: "Your document is safe", with Try again and Download.
  *
+ * - A memo with its approvers, or approved, is read with its signatures on its pages (ADR-0084).
+ *
  * No co-editor avatars (X13, not now).
  */
 export function DocumentEditorPage({ memoId, mode }: { memoId: string; mode: 'edit' | 'view' }) {
@@ -82,10 +86,17 @@ export function DocumentEditorPage({ memoId, mode }: { memoId: string; mode: 'ed
   const doc = memo.data?.document
   const fileId = doc?.fileId
   const reading = mode === 'view'
+  // Read with its signatures (ADR-0084): the pages of its PDF, because the editor shows the document alone.
+  const signatures = useSignatures(memo.data, reading)
+  const signed =
+    signatures.data?.ready && signatures.data.signatures.some((s) => s.state !== 'PLANNED')
+      ? signatures.data
+      : undefined
+  const edited = !reading || (!signatures.isPending && !signed)
   const file = useQuery({ ...getFileOptions({ path: { fileId: fileId ?? '' } }), enabled: reading && !!fileId })
 
   useEffect(() => {
-    if (!fileId) return
+    if (!fileId || !edited) return
     // An object, not a `let`: the cleanup flips it while the request is in flight.
     const run: { cancelled: boolean; untitle: () => void } = { cancelled: false, untitle: () => undefined }
     void (async () => {
@@ -122,7 +133,7 @@ export function DocumentEditorPage({ memoId, mode }: { memoId: string; mode: 'ed
       editor.current?.destroyEditor()
       editor.current = undefined
     }
-  }, [fileId, mode, intl.locale, attempt, frameTitle])
+  }, [fileId, mode, intl.locale, attempt, frameTitle, edited])
 
   const back = () => navigate({ to: '/memos/$memoId', params: { memoId } })
 
@@ -296,8 +307,18 @@ export function DocumentEditorPage({ memoId, mode }: { memoId: string; mode: 'ed
         </div>
       ) : null}
       {older ? <OlderVersion fileId={fileId} version={older} /> : null}
-      {state === 'loading' && !older ? <LoadingState rows={3} /> : null}
-      <div ref={frameHost} className="min-h-0 flex-1 overflow-hidden" hidden={state !== 'ready' || !!older}>
+      {signed && !older ? (
+        <Suspense fallback={<LoadingState rows={3} />}>
+          <SignedDocument
+            memoId={memoId}
+            document={doc}
+            signatures={signed}
+            reference={referenceOf(intl, memo.data.reference)}
+          />
+        </Suspense>
+      ) : null}
+      {state === 'loading' && !signed && !older ? <LoadingState rows={3} /> : null}
+      <div ref={frameHost} className="min-h-0 flex-1 overflow-hidden" hidden={state !== 'ready' || !!older || !!signed}>
         <div id="memo-document-editor" />
       </div>
       {comparing ? (

@@ -142,6 +142,16 @@ abstract class MemoIntegrationTest : FilesIntegrationTest() {
 
     fun routeBody(approvers: List<UUID>) = """{"approvers":[${approvers.joinToString(",") { "\"$it\"" }}]}"""
 
+    /** [person] draws and saves a signature in the app; its id. */
+    fun saveSignature(
+        person: Person,
+        png: ByteArray = SignaturePngs.drawn(),
+    ): UUID {
+        val saved = upload(person.session, png, "/api/v1/files?purpose=autograph.picture&owner=${person.id}", "signature.png")
+        check(saved.response.status == CREATED) { saved.response.contentAsString }
+        return UUID.fromString(read("/api/v1/me/signature", person.session).json()["id"].asString())
+    }
+
     /** Uploads a DOCX as the memo's document: its first file, or a new version once it has one. */
     fun uploadDocument(
         id: String,
@@ -201,4 +211,8 @@ abstract class MemoIntegrationTest : FilesIntegrationTest() {
         ActorContext.call(ActorScope(Actor.User(user.id.value), null)) {
             TenantContext.call(tenant.id) { transactions.inTenant(tenant.id, block) }
         }
+
+    private companion object {
+        const val CREATED = 201
+    }
 }

@@ -22,6 +22,7 @@ import com.memo.memo.internal.NoteDocument
 import com.memo.memo.internal.NoteKind
 import com.memo.memo.internal.NoteParagraph
 import com.memo.memo.internal.NoteText
+import com.memo.memo.internal.signing.MemoSignatures
 import com.memo.workflow.ActionEntry
 import com.memo.workflow.ActionKind
 import com.memo.workflow.WorkflowForums
@@ -73,6 +74,11 @@ data class RecordPlan(
     val parts: List<PlannedPart>,
     /** What the text check expects, in order (generated pages only, so rasterised parts cannot hide them). */
     val textItems: List<String>,
+    /** The signatures its document shows, in the order of the route (ADR-0084). */
+    val signatures: List<PlannedSignature> = emptyList(),
+    /** The running header and footer of its generated pages. */
+    val header: String = "",
+    val footer: String = "",
 )
 
 /** A memo whose record cannot be built, ever (for example its stamps and its document disagree). */
@@ -99,6 +105,7 @@ class RecordPlanner(
     private val users: UserSummaries,
     private val clearances: Clearances,
     private val json: JsonMapper,
+    private val signatures: MemoSignatures,
 ) {
     fun plan(
         memoId: UUID,
@@ -150,9 +157,10 @@ class RecordPlanner(
                 producer = "memo",
                 created = now,
             )
-        val textItems = listOf("Final record", number, memo.subject, "Approvals") + stampLines.map { it.recordHash } + "Note sheet"
+        val textItems = listOf("Final record", number, memo.subject, APPROVALS) + stampLines.map { it.recordHash } + "Note sheet"
         val fileName = "${number.replace(Regex("[^A-Za-z0-9-]"), "-")}-final-record-v$version.pdf"
-        return RecordPlan(memo.id, fileName, metadata, facts.recordLevel, parts, textItems)
+        val signed = PlannedSignature.of(signatures.of(memo), facts.document.source.versionId)
+        return RecordPlan(memo.id, fileName, metadata, facts.recordLevel, parts, textItems, signed, frame.header, frame.footer)
     }
 
     /** The running header and footer of the generated pages. */
@@ -381,9 +389,12 @@ class RecordPlanner(
             NoteKind.REMARK -> "Remark on ${action?.lowercase() ?: "a decision"}"
         }
 
-    private companion object {
+    companion object {
+        /** The heading of the approvals, which the record's text check looks for. */
+        const val APPROVALS = "Approvals"
+
         /** The system entries other modules write (`MemoSystemNotes`), by kind. */
-        val SYSTEM_NOTES = mapOf(MemoSystemNotes.FORUM_DECISION_CORRECTED to "The committee's decision corrected")
+        private val SYSTEM_NOTES = mapOf(MemoSystemNotes.FORUM_DECISION_CORRECTED to "The committee's decision corrected")
     }
 }
 

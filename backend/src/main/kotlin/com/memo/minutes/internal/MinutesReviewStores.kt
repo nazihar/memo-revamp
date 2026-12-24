@@ -1,5 +1,6 @@
 package com.memo.minutes.internal
 
+import com.memo.autograph.SignedAs
 import com.memo.common.tenant.TenantDsl
 import com.memo.jooq.tables.records.MinutesApprovalRecord
 import com.memo.jooq.tables.records.MinutesCommentRecord
@@ -118,6 +119,8 @@ data class ApprovalRow(
     /** A CORRECTION approval (E06 T8): the correction it approves and the SHA-256 of what it says. */
     val correctionId: UUID? = null,
     val correctionSha256: String? = null,
+    /** What the chair's confirmation prints on the minutes (ADR-0084); null on a correction and before signatures. */
+    val signed: SignedAs? = null,
 )
 
 /** The sweep's reminders on minutes (design E06 §9 (j)–(l)). */
@@ -454,6 +457,7 @@ class MinutesApprovalStore(
             .set(a.AT, row.at.atOffset(ZoneOffset.UTC))
             .set(a.CORRECTION_ID, row.correctionId)
             .set(a.CORRECTION_SHA256, row.correctionSha256)
+            .set(a.SIGNED, row.signed?.let { JSONB.jsonb(json.writeValueAsString(it.toMap())) })
             .execute()
     }
 
@@ -503,6 +507,7 @@ class MinutesApprovalStore(
             at = at.toInstant(),
             correctionId = correctionId,
             correctionSha256 = correctionSha256,
+            signed = signed?.let { SignedAs.of(json.readTree(it.data())) },
         )
 }
 

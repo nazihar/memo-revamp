@@ -13,6 +13,9 @@ import org.springframework.stereotype.Component
 object MinutesTemplateTags {
     const val ITEMS = "items"
 
+    /** Where the chair's signature goes (ADR-0084); a template without it gets a page for it at the end of the record. */
+    const val SIGNATURE = "signature.chair"
+
     /** The meeting's values, usable anywhere (also inside the items block). Each may open a block shown when not blank. */
     val MEETING: Map<String, String> =
         linkedMapOf(
@@ -32,6 +35,7 @@ object MinutesTemplateTags {
             "minutes.approvedBy" to "Deprecated, always empty: the record's cover and stamp say who",
             "quorum.opening" to "The quorum when the meeting opened (a sentence)",
             "actions.count" to "How many actions the meeting agreed on no item (empty when none)",
+            SIGNATURE to "Where the chair's signature goes when they approve the minutes",
             "circulars.count" to "How many circular resolutions were made final since the previous meeting (empty when none)",
         )
 
@@ -147,7 +151,7 @@ object MinutesTemplateTags {
     val vocabulary: TagVocabulary =
         TagVocabulary(
             values = MEETING.keys,
-            sections = MEETING.keys,
+            sections = MEETING.keys - SIGNATURE,
             loops = LOOPS.mapValues { it.value.keys },
             blocks =
                 mapOf(

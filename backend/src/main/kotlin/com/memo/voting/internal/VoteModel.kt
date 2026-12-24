@@ -1,5 +1,6 @@
 package com.memo.voting.internal
 
+import com.memo.autograph.SignedAs
 import com.memo.forum.OutcomeKind
 import com.memo.forum.PassOutcome
 import com.memo.forum.PassRule
@@ -11,7 +12,16 @@ import java.util.UUID
 enum class VoteKind { MEETING, CIRCULATION }
 
 /** What is voted on: a motion in a meeting; a circulation's circular resolution, approval or written consent (T7). */
-enum class VoteForm { MOTION, CIRCULAR_RESOLUTION, APPROVAL, WRITTEN_CONSENT }
+enum class VoteForm {
+    MOTION,
+    CIRCULAR_RESOLUTION,
+    APPROVAL,
+    WRITTEN_CONSENT,
+    ;
+
+    /** A decision taken in writing: its answers are signed and printed (ADR-0084). */
+    val written: Boolean get() = this == CIRCULAR_RESOLUTION || this == WRITTEN_CONSENT
+}
 
 /** Where a vote stands (design §1.4). */
 enum class VoteState {
@@ -196,6 +206,8 @@ data class BallotRow(
     val recordedBy: UUID?,
     val note: String?,
     val stepUpAt: Instant?,
+    /** What it prints on a written decision's page of answers (ADR-0084); never on a secret ballot or one recorded for someone. */
+    val signed: SignedAs? = null,
 )
 
 /**

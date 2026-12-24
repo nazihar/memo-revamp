@@ -169,6 +169,8 @@ data class MinutesResponse(
     val reviewer: MinutesPerson? = null,
     /** Who approves the minutes ("Waiting for Dr F. Karim to approve"), once circulated. */
     val confirmer: MinutesPerson? = null,
+    /** The role the confirmer approves in, printed under their signature. */
+    val confirmerRole: MinutesRole? = null,
     val commentsUntil: Instant? = null,
     val circulatedAt: Instant? = null,
     val approvedAt: Instant? = null,
@@ -246,6 +248,7 @@ class MinutesPages(
                 myAction = reading.action(reader, lazyOf(readers)),
                 reviewer = row.reviewerId?.takeIf { row.state != MinutesStage.DRAFT || scene.manager }?.let(scene.person),
                 confirmer = scene.confirmer?.userId?.let(scene.person),
+                confirmerRole = scene.confirmer?.role,
                 commentsUntil = row.commentsUntil.takeIf { row.state in MinutesReading.READ_STAGES || scene.manager },
                 circulatedAt = row.circulatedAt,
                 approvedAt = row.approvedAt,

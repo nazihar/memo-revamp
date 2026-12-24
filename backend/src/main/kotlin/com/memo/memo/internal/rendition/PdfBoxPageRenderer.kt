@@ -15,7 +15,17 @@ internal typealias Draw = (Canvas) -> Unit
 /** The content stream of one page, with the few operations generated pages need (RGB only, for PDF/A's sRGB intent). */
 internal class Canvas(
     private val stream: PDPageContentStream,
+    private val document: PDDocument,
 ) {
+    /** A picture inside a box, on its bottom line. */
+    fun picture(
+        png: ByteArray,
+        x: Float,
+        bottom: Float,
+        width: Float,
+        height: Float,
+    ) = stream.picture(document, png, x, bottom, width, height)
+
     fun text(
         x: Float,
         baseline: Float,
@@ -23,10 +33,11 @@ internal class Canvas(
         size: Float,
         text: String,
         grey: Boolean = false,
+        ink: Boolean = false,
     ) {
         if (text.isEmpty()) return
         val shade = if (grey) GREY else BLACK
-        stream.setNonStrokingColor(shade, shade, shade)
+        stream.setNonStrokingColor(shade, shade, if (ink) INK else shade)
         stream.beginText()
         stream.setFont(font, size)
         stream.newLineAtOffset(x, baseline)
@@ -65,6 +76,9 @@ internal class Canvas(
         const val BLACK = 0f
         const val GREY = 0.42f
         const val RULE = 0.7f
+
+        /** The blue of a printed name that stands in for a signature. */
+        const val INK = 0.55f
         const val LINE_WIDTH = 0.6f
     }
 }
@@ -88,7 +102,7 @@ class PdfBoxPageRenderer : PageRenderer {
             val size = if (document.landscape) LANDSCAPE else PAGE
             val layout = PageLayout(fonts, size.width - 2 * MARGIN, size.height - MARGIN - HEADER_SPACE, CONTENT_BOTTOM)
             document.blocks.forEach(layout::place)
-            val pages = layout.pages()
+            val pages = layout.pages
             // The header and footer are one line each: a line break in a memo's subject would reach the font as U+000A.
             val header = fonts.clean(document.header).replace('\n', ' ')
             val footer = fonts.clean(document.footer).replace('\n', ' ')
@@ -96,7 +110,7 @@ class PdfBoxPageRenderer : PageRenderer {
                 val page = PDPage(size)
                 pdf.addPage(page)
                 PDPageContentStream(pdf, page).use { stream ->
-                    val canvas = Canvas(stream)
+                    val canvas = Canvas(stream, pdf)
                     val count =
                         when {
                             !document.numbered -> ""

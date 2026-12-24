@@ -1,6 +1,7 @@
 package com.memo.minutes.internal
 
 import com.memo.audit.AuditLog
+import com.memo.autograph.Autographs
 import com.memo.common.authz.ForbiddenException
 import com.memo.common.id.IdGenerator
 import com.memo.common.web.refuseIf
@@ -82,6 +83,7 @@ class ResolutionExtracts(
     private val directory: ForumDirectory,
     private val evidence: ApprovalEvidence,
     private val certification: ExtractCertification,
+    private val autographs: Autographs,
     private val jobs: MinutesJobs,
     private val users: UserSummaries,
     private val ids: IdGenerator,
@@ -116,18 +118,24 @@ class ResolutionExtracts(
         return shown
     }
 
-    /** Issues an extract of [resolutionId] (inside a transaction, after [requireIssuer] and the step-up); audited. */
-    fun issue(resolutionId: UUID): ResolutionExtractResponse {
+    /**
+     * Issues an extract of [resolutionId] (inside a transaction, after [requireIssuer] and the step-up); audited. The
+     * certification carries the secretary's saved signature ([shownSignature]: the one they saw), or their printed name (ADR-0084).
+     */
+    fun issue(
+        resolutionId: UUID,
+        shownSignature: UUID? = null,
+    ): ResolutionExtractResponse {
         val shown = requireIssuer(resolutionId)
         val user = checkNotNull(actorOrNull())
         val now = clock.instant().truncatedTo(ChronoUnit.MICROS)
         val row = minutes.find(shown.meetingId)
         val approvedAt = row?.approvedAt?.takeIf { row.state == MinutesStage.APPROVED }
         val content = content(resolutionId) ?: throw MinutesNotFoundException("resolution")
-        val proof = evidence.of(now)
         val id = ids.next()
         val state = if (approvedAt != null) ExtractMinutesState.APPROVED else ExtractMinutesState.NOT_APPROVED
-        val signed = evidence.tree(mapOf("authentication" to proof.authentication, "client" to proof.client, "role" to "SECRETARY"))
+        val signed = autographs.sign(DecisionEffects.OBJECT_TYPE, shown.meetingId, shownSignature, position = "Secretary")
+        val certified = evidence.tree(certifiedNow(now) + (ExtractPages.SIGNED to signed.toMap()))
         val extract =
             ExtractRow(
                 id = id,
@@ -138,7 +146,7 @@ class ResolutionExtracts(
                 issuedAt = now,
                 minutesState = state,
                 minutesApprovedAt = approvedAt,
-                certification = signed,
+                certification = certified,
                 certificationHash = "",
                 state = RecordState.PENDING,
                 error = null,
@@ -169,6 +177,12 @@ class ResolutionExtracts(
         )
         jobs.extract(id)
         return response(hashed, users.names(setOf(user)))
+    }
+
+    /** Who certifies, proven at [now], as the certification keeps it. */
+    private fun certifiedNow(now: Instant): Map<String, Any?> {
+        val proof = evidence.of(now)
+        return mapOf("authentication" to proof.authentication, "client" to proof.client, "role" to "SECRETARY")
     }
 
     /** The extracts of [resolutionId] for its extract readers (403, 404 otherwise), the latest first. */

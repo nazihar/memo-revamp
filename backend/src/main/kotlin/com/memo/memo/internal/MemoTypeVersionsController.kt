@@ -57,6 +57,8 @@ data class MemoTypeSettingsRequest(
     val autoCloseDays: Int? = null,
     /** Working days each approval step has when the workflow sets no limit of its own (1 to 60); left out: no limit. */
     val stepDueDays: Int? = null,
+    /** Whether approving needs a saved signature; left out: no, the printed name is used when there is none. */
+    val signatureRequired: Boolean = false,
 )
 
 /** One version of a memo type, with who made, submitted and reviewed it. */
@@ -79,6 +81,7 @@ data class MemoTypeVersionResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val attachmentRules: AttachmentRules,
     val autoCloseDays: Int?,
     val stepDueDays: Int?,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val signatureRequired: Boolean,
     /** The names of the allowed people, the titles of the allowed positions and the names of the scope's units, by id. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val allowedNames: Map<UUID, String>,
     /** Null: created by the system. */
@@ -243,6 +246,7 @@ class MemoTypeVersionsController(
                 attachmentRules = s.attachmentRules,
                 autoCloseDays = s.autoCloseDays,
                 stepDueDays = s.stepDueDays,
+                signatureRequired = s.signatureRequired,
                 allowedNames =
                     people.filterKeys { it in s.allowedApprovers.people } + positions.filterKeys { it in s.allowedApprovers.positions } +
                         units.filterKeys { id -> s.raiseScope.units.any { it.id == id } },
@@ -281,6 +285,7 @@ class MemoTypeVersionsController(
             attachmentRules = attachmentRules.copy(note = attachmentRules.note?.trim()?.ifEmpty { null }),
             autoCloseDays = autoCloseDays,
             stepDueDays = stepDueDays,
+            signatureRequired = signatureRequired,
         )
     }
 }

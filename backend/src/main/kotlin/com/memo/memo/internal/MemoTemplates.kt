@@ -40,6 +40,12 @@ object MemoTemplateTags {
             "initiator.unit",
         )
 
+    /** Where the Nth approver of the route signs (ADR-0084): `signature.approver1` to `signature.approver12`. */
+    const val MAX_SIGNATURES = 12
+    val SIGNATURES: List<String> = (1..MAX_SIGNATURES).map(::signature)
+
+    fun signature(order: Int) = "signature.approver$order"
+
     val APPROVAL_FIELDS: List<String> = listOf("name", "position", "decision", "decidedAt")
 
     fun field(key: String) = "meta.$key"
@@ -47,7 +53,7 @@ object MemoTemplateTags {
     fun vocabulary(settings: MemoTypeSettings): TagVocabulary {
         val fields = settings.fields.map { field(it.key) }
         return TagVocabulary(
-            values = (STANDARD + fields).toSet(),
+            values = (STANDARD + SIGNATURES + fields).toSet(),
             sections = fields.toSet(),
             loops = mapOf(APPROVALS to APPROVAL_FIELDS.toSet()),
         )

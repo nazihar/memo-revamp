@@ -12,6 +12,7 @@ import com.memo.workflow.EscalationTargets
 import com.memo.workflow.GroupMode
 import com.memo.workflow.InstanceStatus
 import com.memo.workflow.RouteEntry
+import com.memo.workflow.StepApproval
 import com.memo.workflow.StepForum
 import com.memo.workflow.StepOutcome
 import com.memo.workflow.StepProgress
@@ -531,7 +532,56 @@ private class ProgressLines(
             since = since(slot, raw.step).takeIf { reached },
             dueAt = open?.mapNotNull { it.dueAt }?.minOrNull(),
             forum = forum(slot.node),
+            approves = slot.node.type in PlannedSteps.APPROVING,
+            seats = seats(slot, raw.step, who),
+            approvals = approvals(slot, raw),
         )
+    }
+
+    private fun seats(
+        slot: Slot,
+        step: StepRow?,
+        who: List<UUID>,
+    ): Int = if (mode(slot, step, who) == GroupMode.ALL) who.size.coerceAtLeast(1) else needed(slot, step) ?: 1
+
+    private fun needed(
+        slot: Slot,
+        step: StepRow?,
+    ): Int? = step?.needed ?: slot.doaGroup?.let { sources.doaGroups.getOrNull(it)?.needed }
+
+    /** The approvals the line stands on: of its tasks, or carried over; none when it is still to come or to run again. */
+    private fun approvals(
+        slot: Slot,
+        raw: Raw,
+    ): List<StepApproval> {
+        val runs = raw.state == StepProgressState.DONE || raw.state == StepProgressState.CURRENT
+        val latest = raw.action?.takeIf { runs && it.kind == ActionKind.CARRY }
+        // A route's step keeps one approval; a step the workflow names, each of its people's.
+        val carried =
+            actions.filter {
+                it.kind == ActionKind.CARRY && it.step == slot.node.id &&
+                    (slot.routeIndex == null || it == latest)
+            }
+        val tasks =
+            raw.step
+                ?.tasks
+                .orEmpty()
+                .associateBy { it.id }
+        return when {
+            !runs -> {
+                emptyList()
+            }
+
+            latest != null -> {
+                carried.map { StepApproval(it.actor, null, it.seq, it.at, true) }
+            }
+
+            else -> {
+                actions
+                    .filter { it.kind == ActionKind.APPROVE && it.taskId in tasks }
+                    .map { StepApproval(it.actor, it.actingFor ?: tasks[it.taskId]?.onBehalfOf, it.seq, it.at) }
+            }
+        }
     }
 
     /** Who holds or held the step (a group's members all); for a line still to come, who it would go to today. */
@@ -587,7 +637,7 @@ private class ProgressLines(
         who: List<UUID>,
     ): GroupMode? {
         val group = slot.routeIndex?.let { head.route.getOrNull(it) }?.group
-        val needed = step?.needed ?: slot.doaGroup?.let { sources.doaGroups.getOrNull(it)?.needed }
+        val needed = needed(slot, step)
         return when {
             group != null -> group.mode
             slot.node.type == StepType.PARALLEL -> if (slot.node.mode == ParallelMode.ALL) GroupMode.ALL else GroupMode.ANY

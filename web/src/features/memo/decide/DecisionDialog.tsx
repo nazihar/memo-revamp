@@ -46,6 +46,7 @@ import { referenceOf } from '../memo-fields'
 import { rsm } from '../page/restore-messages'
 import { useRestoreMemo } from '../page/use-restore'
 import { routeProblem } from '../submit/submit-check'
+import { NoPlaceLine } from '../signatures/SignatureNote'
 import { NextTaskBox } from '../next/NextTaskBox'
 import type { NextTaskOffer } from '../next/useNextTask'
 import { actionButtons, dialogLeads, dialogTitles, mm, mmv } from '../memo-messages'
@@ -60,6 +61,7 @@ import {
 import { dm, dmv } from './decide-messages'
 import { forgetRemarks, keepRemark, keptRemark } from './remark-drafts'
 import { RemarkField } from './RemarkField'
+import { useSigning } from './use-signing'
 
 export type { DecisionKind } from './decision-kinds'
 
@@ -118,6 +120,7 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
   }, [form, person, memo, kind])
   const rule = DECISION_RULES[kind]
   const offer = rule.leavesTask ? nextTask : undefined
+  const signing = useSigning(memo.id, kind === 'approve')
 
   const send = async (value: DecisionValues): Promise<MemoView> => {
     const headers = { 'Idempotency-Key': key }
@@ -129,7 +132,10 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
     const taskPath = { path: { taskId: memo.myTask?.id ?? '' }, headers, throwOnError: true as const }
     const to = value.person?.id ?? ''
     switch (kind) {
-      case 'approve':
+      case 'approve': {
+        const signatureId = await signing.settle()
+        return (await withStepUp(() => approveTask({ ...taskPath, body: { ...body, signatureId } }))).data
+      }
       case 'recommend':
         // A review step's positive action is Recommend; the server records which one it was.
         return (await withStepUp(() => approveTask({ ...taskPath, body }))).data
@@ -173,6 +179,8 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
     try {
       next = await send(value)
     } catch (problem) {
+      const unsigned = signing.refusal(problem)
+      if (unsigned !== undefined) return unsigned
       return refusalOf(intl, queryClient, memo, rule, problem)
     }
     sent.current = true
@@ -192,7 +200,8 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
       form={form}
       title={intl.formatMessage(dialogTitles[kind], { reference: referenceOf(intl, memo.reference) })}
       description={intl.formatMessage(dialogLeads[kind], { number: memo.document?.number ?? 0 })}
-      submitLabel={intl.formatMessage(actionButtons[kind])}
+      submitLabel={intl.formatMessage(signing.adding ? dm.saveAndApprove : actionButtons[kind])}
+      waiting={signing.waiting}
       cancelLabel={intl.formatMessage(kind === 'discard' ? dm.keepIt : mm.cancel)}
       destructive={rule.destructive}
       {...(TONES[kind] ? { tone: TONES[kind] } : {})}
@@ -213,6 +222,8 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
           remarkDoc.current = doc
         }}
       />
+      {signing.part}
+      {kind === 'submit' || kind === 'resubmit' ? <NoPlaceLine memo={memo} /> : null}
       {offer ? <NextTaskBox offer={offer} /> : null}
     </FormDialog>
   )

@@ -24,12 +24,15 @@ class ReportPagesRenderer(
         fun pagesOf(document: ReportDocument): PageDocument {
             val blocks = mutableListOf<Block>(Block.Title(document.title))
             document.sections.forEach { section ->
+                if (section.newPage) blocks += Block.PageBreak
                 blocks += Block.Heading(section.heading)
                 section.paragraphs.forEach { blocks += Block.Paragraph(it) }
                 if (section.lines.isNotEmpty()) blocks += Block.KeyValues(section.lines)
                 section.table?.let { table ->
                     blocks += Block.Table(table.columns.map { Block.Column(it.name, it.weight) }, table.rows)
                 }
+                if (section.answers.isNotEmpty()) blocks += Block.Answers(section.answers)
+                if (section.signatures.isNotEmpty()) blocks += Block.Signatures(section.signatures)
             }
             return PageDocument(
                 document.header,

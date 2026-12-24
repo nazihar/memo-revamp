@@ -42,6 +42,8 @@ sealed interface RecordPart {
         override val label: String,
         val file: Path,
         val fallback: PageDocument,
+        /** Drawn over its pages (ADR-0084). */
+        val signatures: List<PlacedSignature> = emptyList(),
     ) : RecordPart
 
     /** A PNG or JPEG, one page fitted to A4. */
@@ -169,9 +171,11 @@ class RecordAssembler(
             opened?.close()
             return PartMode.PLACEHOLDER to render(part.fallback, file)
         }
+        var glyphs = 0
         val mode =
             opened.use { doc ->
                 PdfNormaliser.normalise(doc)
+                glyphs = SignatureArt.over(doc, part.signatures)
                 PdfaMetadata.apply(doc, metadata)
                 doc.save(file.toFile())
                 if (validator.validate(file).compliant) {
@@ -181,7 +185,7 @@ class RecordAssembler(
                     PartMode.RASTERISED
                 }
             }
-        return mode to 0
+        return mode to glyphs
     }
 
     /** Every page as an sRGB picture at [RASTER_DPI], on a page of the same size. */

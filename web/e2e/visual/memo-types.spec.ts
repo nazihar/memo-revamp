@@ -66,6 +66,7 @@ const version: MemoTypeVersionResponse = {
   allowedNames: {},
   doaCheck: false,
   stepUpOnApprove: true,
+  signatureRequired: false,
   fields,
   raiseScope: {},
   numbering: {

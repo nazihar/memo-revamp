@@ -106,6 +106,8 @@ export const rsm = defineMessages({
     id: 'resolutions.extracts.issueNotApproved',
     defaultMessage: 'It will say that the minutes have not yet been approved.',
   },
+  whatGoesOn: { id: 'resolutions.extracts.whatGoesOn', defaultMessage: 'What goes on the extract' },
+  secretary: { id: 'resolutions.extracts.secretary', defaultMessage: 'Secretary' },
   issueWhat: {
     id: 'resolutions.extracts.issueWhat',
     defaultMessage:

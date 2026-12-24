@@ -180,6 +180,12 @@ data class TemplateData(
      * copy can drop the rows of items it redacts ([DocxControls.dropRows]). Tags as [ControlMark.tag]. Top level only.
      */
     val rowTags: Map<String, List<String?>> = emptyMap(),
+    /**
+     * Value tags that mark a place rather than print a value (ADR-0084: `{{signature.approver1}}`), with the mark each leaves: tiny
+     * white text that a PDF of the document carries at that spot, with empty lines under it that keep room for what is
+     * drawn there. Top level only.
+     */
+    val anchors: Map<String, String> = emptyMap(),
 )
 
 /**

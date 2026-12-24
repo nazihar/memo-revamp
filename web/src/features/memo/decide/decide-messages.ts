@@ -9,6 +9,8 @@ export const dm = defineMessages({
     id: 'memoPage.decide.conflict',
     defaultMessage: 'This memo changed meanwhile. It has been reloaded; check it and try again.',
   },
+  saveAndApprove: { id: 'memoPage.decide.saveAndApprove', defaultMessage: 'Save and approve' },
+  whatGoesOn: { id: 'memoPage.decide.whatGoesOn', defaultMessage: 'What goes on the memo' },
   stepUpCancelled: {
     id: 'memoPage.decide.stepUpCancelled',
     defaultMessage: 'You did not confirm it is you, so nothing was sent.',

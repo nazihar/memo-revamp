@@ -64,6 +64,8 @@ class PlannedSteps(
                         val target = forums[key]
                         StepForum(key, target?.id, target?.name ?: key, node.wait)
                     },
+                approves = node.type in APPROVING,
+                seats = if (mode(node, entry, step.needed, who) == GroupMode.ALL) who.size.coerceAtLeast(1) else step.needed ?: 1,
             )
         }
     }
@@ -104,8 +106,11 @@ class PlannedSteps(
         }
     }
 
-    private companion object {
+    internal companion object {
+        /** The steps whose decision is an approval (a review recommends, a committee decides in its meeting). */
+        val APPROVING = setOf(StepType.ROUTE, StepType.APPROVE, StepType.PARALLEL, StepType.DOA)
+
         /** The definition steps the progress shows as lines (as the progress of a running round does). */
-        val LINES = setOf(StepType.ROUTE, StepType.REVIEW, StepType.APPROVE, StepType.PARALLEL, StepType.DOA, StepType.ESCALATE_TO_FORUM)
+        private val LINES = APPROVING + StepType.REVIEW + StepType.ESCALATE_TO_FORUM
     }
 }

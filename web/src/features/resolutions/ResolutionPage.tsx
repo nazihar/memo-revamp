@@ -18,6 +18,9 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useWithStepUp } from '@/features/auth/step-up-context'
+import { ag } from '@/features/autograph/messages'
+import { PlacedSignature } from '@/features/autograph/PlacedSignature'
+import { signatureChanged, useMySignature } from '@/features/autograph/saved'
 import { OpenInRegisterButton } from '@/features/decision-register/links'
 import { CardFrame } from '@/features/memo/aside/state-card'
 import { sgv } from '@/features/signatures/messages'
@@ -490,11 +493,17 @@ function IssueDialog({
   const queryClient = useQueryClient()
   const withStepUp = useWithStepUp()
   const path = { path: { resolutionId: r.id } }
+  const mine = useMySignature()
   const issue = async (): Promise<string | undefined> => {
     const key = newIdempotencyKey()
     try {
       const result = await withStepUp(() =>
-        issueResolutionExtract({ ...path, headers: { 'Idempotency-Key': key }, throwOnError: true }),
+        issueResolutionExtract({
+          ...path,
+          headers: { 'Idempotency-Key': key },
+          body: { signatureId: mine.data?.id ?? null },
+          throwOnError: true,
+        }),
       )
       onIssued(result.data.id)
       await queryClient.invalidateQueries({ queryKey: listResolutionExtractsQueryKey(path) })
@@ -502,6 +511,7 @@ function IssueDialog({
     } catch (problem) {
       if (problemType(problem) === PROBLEM.stepUpRequired) return intl.formatMessage(rsm.stepUpCancelled)
       if (!isProblem(problem)) return intl.formatMessage(rsm.failed)
+      if (signatureChanged(queryClient, problem)) return intl.formatMessage(ag.changed)
       switch (problem.reason) {
         case 'NOT_SECRETARY':
         case 'RECUSED':
@@ -518,11 +528,25 @@ function IssueDialog({
       description={intl.formatMessage(rsmv.certifyAs, { committee: r.forumName })}
       submitLabel={intl.formatMessage(rsm.issueSubmit)}
       cancelLabel={intl.formatMessage(rsm.cancel)}
+      waiting={!mine.data}
       onSubmit={issue}
       onClose={onClose}
     >
       <p className="text-base">{intl.formatMessage(r.minutesApprovedAt ? rsm.issueApproved : rsm.issueNotApproved)}</p>
       <p className="text-base text-muted-foreground">{intl.formatMessage(rsm.issueWhat)}</p>
+      <PlacedSignature
+        title={intl.formatMessage(rsm.whatGoesOn)}
+        time={intl.formatMessage(ag.timeAddedIssue)}
+        placing={
+          mine.data && {
+            signatureId: mine.data.id ?? null,
+            name: mine.data.name,
+            position: intl.formatMessage(rsm.secretary),
+          }
+        }
+        failed={mine.isError}
+        onRetry={() => void mine.refetch()}
+      />
     </FormDialog>
   )
 }

@@ -1,5 +1,7 @@
 package com.memo.memo.internal.rendition
 
+import com.memo.memo.RecordSignature
+import com.memo.memo.ReportAnswer
 import java.io.OutputStream
 
 /** A piece of text with its style; drawn exactly as given (ADR-0052: no markup anywhere in the path). */
@@ -42,6 +44,16 @@ sealed interface Block {
     data object Rule : Block
 
     data object PageBreak : Block
+
+    /** Signatures side by side, two to a row, each kept whole (ADR-0084). */
+    data class Signatures(
+        val signatures: List<RecordSignature>,
+    ) : Block
+
+    /** Members' answers, one to a row with room for a signature; the header row again on every page (ADR-0084). */
+    data class Answers(
+        val answers: List<ReportAnswer>,
+    ) : Block
 
     /**
      * A table of text cells at the small size (a report's rows, E08 T3): the columns share the width by their weights, the

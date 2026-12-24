@@ -134,6 +134,9 @@ class MemoTypes(
     }
 }
 
+/** Whether approving [memo] needs a saved signature (ADR-0084): as its pinned version says. */
+fun MemoTypes.signatureRequired(memo: Memo): Boolean = versionFor(memo)?.settings?.signatureRequired == true
+
 /**
  * What a memo type's settings must satisfy (design E01 §3, E03 §4.7, E04 §4.7): a unique name and code, a known
  * classification, a published workflow definition that fits the route policy, and bounded approver lists. Checked when a
@@ -227,6 +230,7 @@ class MemoTypeChecks(
                 "attachmentRules" to mapOf("required" to settings.attachmentRules.required, "min" to settings.attachmentRules.min),
                 "autoCloseDays" to settings.autoCloseDays,
                 "stepDueDays" to settings.stepDueDays,
+                "signatureRequired" to settings.signatureRequired,
             )
     }
 }

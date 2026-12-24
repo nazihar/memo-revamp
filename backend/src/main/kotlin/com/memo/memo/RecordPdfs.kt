@@ -5,6 +5,21 @@ import java.nio.file.Path
 import java.time.Instant
 import java.util.UUID
 
+/**
+ * What an approval printed, as a record shows it (ADR-0084): the picture of the saved signature on a line, or the name in
+ * italics when there is none, with the name, the position, whom they acted for and the time under it. A [note] takes the
+ * picture's place ("Approved an earlier version").
+ */
+class RecordSignature(
+    /** PNG. */
+    val picture: ByteArray?,
+    val name: String,
+    val position: String?,
+    val actingFor: String?,
+    val at: Instant,
+    val note: String? = null,
+)
+
 /** One part of a record made by [RecordPdfs], in order, with its bookmark title and page-label prefix (for example `M-`). */
 sealed interface RecordPdfPart {
     val title: String
@@ -27,7 +42,19 @@ sealed interface RecordPdfPart {
         val name: String,
         val type: FileType,
         val file: Path,
+        /**
+         * Signatures by the name of the place a template left for them (`{{signature.chair}}`: `chair`), drawn over the
+         * converted pages, never into the document; one whose place is not there goes on a page added right after it.
+         */
+        val signatures: Map<String, RecordSignature> = emptyMap(),
     ) : RecordPdfPart
+
+    companion object {
+        /** The hidden text a template's signature tag leaves in the document at the place [name] (ADR-0084). */
+        fun mark(name: String): String = "$MARK_START$name]]"
+
+        internal const val MARK_START = "[[sign:"
+    }
 }
 
 /** What a record says about itself in its XMP and document information (ADR-0053). */

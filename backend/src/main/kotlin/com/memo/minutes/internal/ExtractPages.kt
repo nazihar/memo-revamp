@@ -1,6 +1,7 @@
 package com.memo.minutes.internal
 
 import com.memo.memo.RecordPdfMetadata
+import com.memo.memo.RecordSignature
 import com.memo.memo.ReportDocument
 import com.memo.memo.ReportSection
 import java.time.ZoneOffset
@@ -19,6 +20,9 @@ object ExtractPages {
     private val FACTORS = mapOf("TOTP" to "authenticator", "RECOVERY_CODE" to "recovery code")
     private const val HASH_SHOWN = 16
 
+    /** Where the certification keeps what the secretary signed with (ADR-0084). */
+    const val SIGNED = "signed"
+
     /** The sentence on the minutes' approval the extract carries. */
     fun minutesLine(row: ExtractRow): String =
         row.minutesApprovedAt?.let { "The minutes of this meeting were approved on ${DAY.format(it.atZone(ZoneOffset.UTC))}." }
@@ -29,6 +33,7 @@ object ExtractPages {
         c: ExtractContent,
         issuer: String,
         factors: List<String>,
+        signature: RecordSignature? = null,
     ): ReportDocument {
         val clean = MinutesTemplateData::clean
         val item =
@@ -71,6 +76,7 @@ object ExtractPages {
                             "Extract" to row.id.toString(),
                             "Fingerprint" to row.certificationHash,
                         ),
+                    signatures = listOfNotNull(signature),
                 ),
             )
         return ReportDocument("Certified extract", "${c.committee} · ${c.meetingLabel}", "Certified extract · ${c.number}", sections)

@@ -55,6 +55,7 @@ const published: MemoTypeVersionResponse = {
   allowedNames: {},
   doaCheck: false,
   stepUpOnApprove: true,
+  signatureRequired: false,
   fields: [
     {
       key: 'amount',

@@ -93,7 +93,7 @@ class MinutesDefaultTemplateTest {
  * Writes the built-in minutes template (design E06 §1.7): the committee and meeting, the DRAFT marker, the present, in
  * attendance and apologies tables, the quorum, then per item its heading, papers, declarations, the key points, the outcome
  * in bold capitals with the resolution, conditions, vote, dissent, abstentions, who took no part and the quorum; the
- * closing line and the chair's signature block. Each `{{?…}}` and `{{/…}}` is alone in its paragraph.
+ * closing line and the place for the chair's signature. Each `{{?…}}` and `{{/…}}` is alone in its paragraph.
  */
 object MinutesDefaultTemplates {
     private class Words(
@@ -111,7 +111,6 @@ object MinutesDefaultTemplates {
         val conditions: String,
         val validUntil: String,
         val closed: String,
-        val chairSignature: String,
         val headings: List<String>,
         val itemActions: String,
         val actionsArising: String,
@@ -139,7 +138,6 @@ object MinutesDefaultTemplates {
             conditions = "Conditions:",
             validUntil = "Valid until {{item.validUntil}}.",
             closed = "There being no other business, the meeting closed at {{meeting.closedAt}}.",
-            chairSignature = "Chair",
             headings = listOf("Attendance", "Business of the meeting"),
             itemActions = "Actions agreed:",
             actionsArising = "Other actions arising",
@@ -165,7 +163,6 @@ object MinutesDefaultTemplates {
             conditions = "الشروط:",
             validUntil = "ساري حتى {{item.validUntil}}.",
             closed = "ولعدم وجود أعمال أخرى، اختُتم الاجتماع الساعة {{meeting.closedAt}}.",
-            chairSignature = "رئيس الاجتماع",
             headings = listOf("الحضور", "أعمال الاجتماع"),
             itemActions = "الإجراءات المتفق عليها:",
             actionsArising = "إجراءات أخرى مترتبة",
@@ -240,9 +237,7 @@ object MinutesDefaultTemplates {
                 )
             }
             p(w.closed)
-            p("")
-            p("________________________________")
-            p(w.chairSignature, bold = true)
+            p("{{signature.chair}}")
         }
 
         /** A block shown only when [tag] is not blank, each end alone in its paragraph. */

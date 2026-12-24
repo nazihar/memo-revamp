@@ -65,6 +65,7 @@ class TaskDescriptions(
             sendBackTargets = if (decides) targets else emptyList(),
             shared = step.needed != null,
             claimedBy = step.claimedBy,
+            onBehalfOf = task.onBehalfOf,
         )
     }
 }

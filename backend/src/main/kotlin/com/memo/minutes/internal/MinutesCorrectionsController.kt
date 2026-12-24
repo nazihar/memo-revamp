@@ -1,5 +1,7 @@
 package com.memo.minutes.internal
 
+import com.memo.autograph.Autographs
+import com.memo.autograph.SigningRequest
 import com.memo.common.authz.SignedIn
 import com.memo.common.authz.StepUpCheck
 import com.memo.common.tenant.TenantContext
@@ -100,6 +102,7 @@ class MinutesCorrectionsController(
 @Tag(name = "minutes")
 class ResolutionExtractsController(
     private val extracts: ResolutionExtracts,
+    private val autographs: Autographs,
     private val streams: MinutesFileStreams,
     private val stepUp: StepUpCheck,
     private val idempotency: Idempotency,
@@ -114,15 +117,19 @@ class ResolutionExtractsController(
     fun issue(
         @PathVariable resolutionId: UUID,
         @RequestHeader("Idempotency-Key") key: String,
+        @RequestBody(required = false) body: SigningRequest?,
     ): ResponseEntity<ResolutionExtractResponse> {
         // Who may and whether it can be issued (404, 403, 409) come first, then the step-up.
-        transactions.readInTenant(TenantContext.current()) { extracts.requireIssuer(resolutionId) }
+        transactions.readInTenant(TenantContext.current()) {
+            extracts.requireIssuer(resolutionId)
+            autographs.check(body?.signatureId, required = false)
+        }
         stepUp.require()
         val answer =
             transactions.inTenant(TenantContext.current()) {
                 val id =
                     idempotency.once("minutes.extract.issue", key, fingerprint("$resolutionId")) {
-                        extracts.issue(resolutionId).id.toString()
+                        extracts.issue(resolutionId, body?.signatureId).id.toString()
                     }
                 extracts.list(resolutionId).single { it.id.toString() == id }
             }

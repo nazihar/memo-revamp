@@ -84,6 +84,10 @@ open class MinutesApprovalRecord private constructor() : UpdatableRecordImpl<Min
         set(value): Unit = set(15, value)
         get(): String? = get(15) as String?
 
+    open var signed: JSONB?
+        set(value): Unit = set(16, value)
+        get(): JSONB? = get(16) as JSONB?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -93,7 +97,7 @@ open class MinutesApprovalRecord private constructor() : UpdatableRecordImpl<Min
     /**
      * Create a detached, initialised MinutesApprovalRecord
      */
-    constructor(id: UUID, tenantId: UUID, meetingId: UUID, forumId: UUID, kind: String, actorId: UUID, role: String, authentication: JSONB, client: JSONB, docxVersionId: UUID, docxSha256: String, previousHash: String? = null, recordHash: String, at: OffsetDateTime, correctionId: UUID? = null, correctionSha256: String? = null): this() {
+    constructor(id: UUID, tenantId: UUID, meetingId: UUID, forumId: UUID, kind: String, actorId: UUID, role: String, authentication: JSONB, client: JSONB, docxVersionId: UUID, docxSha256: String, previousHash: String? = null, recordHash: String, at: OffsetDateTime, correctionId: UUID? = null, correctionSha256: String? = null, signed: JSONB? = null): this() {
         this.id = id
         this.tenantId = tenantId
         this.meetingId = meetingId
@@ -110,6 +114,7 @@ open class MinutesApprovalRecord private constructor() : UpdatableRecordImpl<Min
         this.at = at
         this.correctionId = correctionId
         this.correctionSha256 = correctionSha256
+        this.signed = signed
         resetTouchedOnNotNull()
     }
 }

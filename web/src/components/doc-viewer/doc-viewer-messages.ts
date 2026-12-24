@@ -5,9 +5,10 @@ import type { TermValues } from '@/features/terms/terms'
  * What the viewer shows (redesign E09 T3, design §5): a paper, a reader's copy, the record or the template's sample; and
  * a signed extract (Phase 5 E06 T5), opened from the resolution's page; a meeting's board book (Phase 5 E01 T5), the one
  * use with the PDF's outline beside the pages; or the reader's own copy of their board book in the book viewer (`myBook`,
- * Phase 5 E03 T5), with its outline too.
+ * Phase 5 E03 T5), with its outline too; a written decision with its signed answers (`decision`); a memo's document with
+ * its signatures (`memo`, ADR-0084).
  */
-export type DocUse = 'paper' | 'copy' | 'record' | 'template' | 'extract' | 'book' | 'myBook'
+export type DocUse = 'paper' | 'copy' | 'record' | 'template' | 'extract' | 'book' | 'myBook' | 'decision' | 'memo'
 
 /** The viewer's own words, in the `docViewer` catalogue part (the meeting pages and the committee type editor). */
 export const dv = defineMessages({
@@ -88,6 +89,13 @@ const words = defineMessages({
     defaultMessage: 'This book is no longer available to you. An item in it may have changed.',
   },
   myBookFailed: { id: 'docViewer.book.readFailed', defaultMessage: 'Your book could not be read. Try again.' },
+  decisionOpening: { id: 'docViewer.decision.loading', defaultMessage: 'Opening the decision…' },
+  decisionMissing: { id: 'docViewer.decision.missing', defaultMessage: 'This decision is not available to you.' },
+  decisionFailed: { id: 'docViewer.decision.failed', defaultMessage: 'The decision could not be shown. Try again.' },
+  memoOpening: { id: 'docViewer.memo.loading', defaultMessage: 'Opening the document…' },
+  memoMaking: { id: 'docViewer.memo.making', defaultMessage: 'The pages of this document are still being prepared.' },
+  memoMissing: { id: 'docViewer.memo.missing', defaultMessage: 'This document is not available to you.' },
+  memoFailed: { id: 'docViewer.memo.failed', defaultMessage: 'The document could not be shown. Try again.' },
   templateTooMany: {
     id: 'docViewer.template.tooMany',
     defaultMessage: 'Too many previews in the last minute. Wait a moment, then try again.',
@@ -146,6 +154,23 @@ export const wordsOf: Record<DocUse, UseWords> = {
     failed: words.myBookFailed,
   },
   extract: { ...minutes, back: backs.resolution, opening: words.openingExtract },
+  decision: {
+    back: backs.meeting,
+    opening: words.decisionOpening,
+    making: words.decisionOpening,
+    notReady: words.decisionFailed,
+    notAvailable: words.decisionMissing,
+    failed: words.decisionFailed,
+  },
+  // Shown in a page of its own, whose bar has the way back.
+  memo: {
+    back: backs.meeting,
+    opening: words.memoOpening,
+    making: words.memoMaking,
+    notReady: words.memoMaking,
+    notAvailable: words.memoMissing,
+    failed: words.memoFailed,
+  },
 }
 
 /** Why a copy could not be had, in words of its own (instead of the use's "failed"). */

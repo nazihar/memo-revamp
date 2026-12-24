@@ -1,9 +1,12 @@
 package com.memo.voting.internal
 
+import com.memo.autograph.SignedAs
 import com.memo.common.tenant.TenantDsl
 import com.memo.jooq.tables.records.VotingBallotRecord
 import com.memo.jooq.tables.references.VOTING_BALLOT
+import org.jooq.JSONB
 import org.springframework.stereotype.Repository
+import tools.jackson.databind.json.JsonMapper
 import java.time.ZoneOffset
 import java.util.UUID
 
@@ -14,6 +17,7 @@ import java.util.UUID
 @Repository
 class BallotStore(
     private val tenantDsl: TenantDsl,
+    private val json: JsonMapper,
 ) {
     /**
      * Inserts [row] (with a secret ballot's [sealed] choice, T5); false when its seat or its person already has a ballot on
@@ -39,6 +43,7 @@ class BallotStore(
             .set(b.RECORDED_BY, row.recordedBy)
             .set(b.NOTE, row.note)
             .set(b.STEP_UP_AT, row.stepUpAt?.atOffset(ZoneOffset.UTC))
+            .set(b.SIGNED, row.signed?.let { JSONB.jsonb(json.writeValueAsString(it.toMap())) })
             .onConflictDoNothing()
             .execute() == 1
     }
@@ -91,5 +96,6 @@ class BallotStore(
             recordedBy = recordedBy,
             note = note,
             stepUpAt = stepUpAt?.toInstant(),
+            signed = signed?.let { SignedAs.of(json.readTree(it.data())) },
         )
 }

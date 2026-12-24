@@ -1058,6 +1058,7 @@ export type BallotRequest = {
      * Padding, never stored, so that every ballot body has the same length. On a secret ballot the choice's name and the pad are 16 characters together (FOR with 13, AGAINST or ABSTAIN with 9), else 422 `pad` `SHAPE`; otherwise ignored.
      */
     pad?: string | null;
+    signatureId?: string | null;
 };
 
 export type BallotResponse = {
@@ -3997,6 +3998,29 @@ export type MemoRequest = {
     typeId?: string;
 };
 
+export type MemoSignatureView = {
+    actingFor?: string | null;
+    approvalId?: string | null;
+    chosen: boolean;
+    hasPicture: boolean;
+    holderPosition?: string | null;
+    holders: Array<Named>;
+    name?: string | null;
+    order: number;
+    position?: string | null;
+    signedAt?: string | null;
+    slot: string;
+    spot?: SignatureSpotView | null;
+    state: 'PLANNED' | 'WAITING' | 'SIGNED' | 'EARLIER';
+    title: string;
+};
+
+export type MemoSignaturesView = {
+    documentVersionId?: string | null;
+    ready: boolean;
+    signatures: Array<MemoSignatureView>;
+};
+
 export type MemoType = {
     active: boolean;
     allowedApprovers: AllowedApprovers;
@@ -4049,6 +4073,7 @@ export type MemoTypeSettingsRequest = {
     raiseScope?: RaiseScope;
     retention?: Retention | null;
     routePolicy?: string;
+    signatureRequired?: boolean;
     stepDueDays?: number | null;
     stepUpOnApprove?: boolean;
 };
@@ -4090,6 +4115,7 @@ export type MemoTypeVersionResponse = {
     reviewedBy?: Named | null;
     revision: number;
     routePolicy: 'INITIATOR_DEFINED' | 'FIXED' | 'BOTH';
+    signatureRequired: boolean;
     state: 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED' | 'RETIRED';
     stepDueDays?: number | null;
     stepUpOnApprove: boolean;
@@ -4413,6 +4439,7 @@ export type MinutesResponse = {
     circulatedAt?: string | null;
     commentsUntil?: string | null;
     confirmer?: MinutesPerson | null;
+    confirmerRole?: 'CHAIR' | 'VICE_CHAIR';
     copies: Array<MinutesCopySetResponse>;
     correctedAt?: string | null;
     draft?: MinutesDraftResponse | null;
@@ -4728,6 +4755,16 @@ export type MySignOffResponse = {
     choice: 'APPROVE' | 'COMMENT' | 'DECLINE';
     comment?: string | null;
     revision: number;
+};
+
+export type MySignature = {
+    addedAt?: string | null;
+    /**
+     * Absent: none saved. Changes with the picture (use it in the picture's URL)
+     */
+    id?: string | null;
+    name: string;
+    position?: string | null;
 };
 
 export type MySignatureItem = {
@@ -5874,6 +5911,7 @@ export type RegisterScopeView = {
 export type RemarkRequest = {
     remark?: string | null;
     remarkBody?: JsonNode | null;
+    signatureId?: string | null;
 };
 
 export type RemindReviewersResponse = {
@@ -6565,6 +6603,18 @@ export type SignaturePerson = {
     name: string;
 };
 
+export type SignaturePlaceRequest = {
+    page?: number;
+    slot?: string;
+    x?: number;
+    y?: number;
+};
+
+export type SignaturePlacesRequest = {
+    documentVersionId?: string;
+    places?: Array<SignaturePlaceRequest>;
+};
+
 export type SignatureRequestView = {
     cancelReason?: string | null;
     closedAt?: string | null;
@@ -6593,6 +6643,14 @@ export type SignatureSlotView = {
     status?: 'VALID' | 'VALID_TEST' | 'CHANGED' | 'UNTRUSTED' | 'CANNOT_CHECK';
 };
 
+export type SignatureSpotView = {
+    height: number;
+    page: number;
+    width: number;
+    x: number;
+    y: number;
+};
+
 export type SignatureSubjectView = {
     id: string;
     kind: 'MINUTES_RECORD' | 'RESOLUTION_EXTRACT';
@@ -6602,6 +6660,18 @@ export type SignatureSubjectView = {
 export type SigningPolicy = {
     extracts: Array<'CHAIR' | 'SECRETARY' | 'ISSUER'>;
     minutes: Array<'CHAIR' | 'SECRETARY' | 'ISSUER'>;
+};
+
+export type SigningPreviewView = {
+    actingFor?: string | null;
+    name: string;
+    position?: string | null;
+    required: boolean;
+    signatureId?: string | null;
+};
+
+export type SigningRequest = {
+    signatureId?: string | null;
 };
 
 export type SigningStatusView = {
@@ -12621,6 +12691,61 @@ export type RevokeMySessionResponses = {
 
 export type RevokeMySessionResponse = RevokeMySessionResponses[keyof RevokeMySessionResponses];
 
+export type RemoveMySignatureData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/signature';
+};
+
+export type RemoveMySignatureResponses = {
+    /**
+     * None saved now
+     */
+    204: void;
+};
+
+export type RemoveMySignatureResponse = RemoveMySignatureResponses[keyof RemoveMySignatureResponses];
+
+export type GetMySignatureData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/signature';
+};
+
+export type GetMySignatureResponses = {
+    /**
+     * OK
+     */
+    200: MySignature;
+};
+
+export type GetMySignatureResponse = GetMySignatureResponses[keyof GetMySignatureResponses];
+
+export type GetMySignaturePictureData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/signature/picture';
+};
+
+export type GetMySignaturePictureErrors = {
+    /**
+     * None saved
+     */
+    404: unknown;
+};
+
+export type GetMySignaturePictureResponses = {
+    /**
+     * PNG
+     */
+    200: Blob | File;
+};
+
+export type GetMySignaturePictureResponse = GetMySignaturePictureResponses[keyof GetMySignaturePictureResponses];
+
 export type ListMySignaturesData = {
     body?: never;
     path?: never;
@@ -14559,7 +14684,7 @@ export type RespondToMinutesCommentResponses = {
 export type RespondToMinutesCommentResponse = RespondToMinutesCommentResponses[keyof RespondToMinutesCommentResponses];
 
 export type ConfirmMinutesData = {
-    body?: never;
+    body?: SigningRequest;
     headers: {
         'Idempotency-Key': string;
         'If-Match'?: string;
@@ -16208,6 +16333,86 @@ export type RevokeMemoShareResponses = {
     200: unknown;
 };
 
+export type SetMemoSignaturePlacesData = {
+    body: SignaturePlacesRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{id}/signature-places';
+};
+
+export type SetMemoSignaturePlacesResponses = {
+    /**
+     * OK
+     */
+    200: MemoSignaturesView;
+};
+
+export type SetMemoSignaturePlacesResponse = SetMemoSignaturePlacesResponses[keyof SetMemoSignaturePlacesResponses];
+
+export type GetMemoSignaturesData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{id}/signatures';
+};
+
+export type GetMemoSignaturesResponses = {
+    /**
+     * OK
+     */
+    200: MemoSignaturesView;
+};
+
+export type GetMemoSignaturesResponse = GetMemoSignaturesResponses[keyof GetMemoSignaturesResponses];
+
+export type GetMemoSignaturePictureData = {
+    body?: never;
+    path: {
+        id: string;
+        approvalId: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{id}/signatures/{approvalId}/picture';
+};
+
+export type GetMemoSignaturePictureErrors = {
+    /**
+     * Not on this memo, or the name was printed
+     */
+    404: unknown;
+};
+
+export type GetMemoSignaturePictureResponses = {
+    /**
+     * PNG
+     */
+    200: Blob | File;
+};
+
+export type GetMemoSignaturePictureResponse = GetMemoSignaturePictureResponses[keyof GetMemoSignaturePictureResponses];
+
+export type GetMemoSigningPreviewData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{id}/signing-preview';
+};
+
+export type GetMemoSigningPreviewResponses = {
+    /**
+     * OK
+     */
+    200: SigningPreviewView;
+};
+
+export type GetMemoSigningPreviewResponse = GetMemoSigningPreviewResponses[keyof GetMemoSigningPreviewResponses];
+
 export type SubmitMemoData = {
     body?: RemarkRequest;
     headers: {
@@ -17351,7 +17556,7 @@ export type ListResolutionExtractsResponses = {
 export type ListResolutionExtractsResponse = ListResolutionExtractsResponses[keyof ListResolutionExtractsResponses];
 
 export type IssueResolutionExtractData = {
-    body?: never;
+    body?: SigningRequest;
     headers: {
         'Idempotency-Key': string;
     };
@@ -18170,3 +18375,21 @@ export type OpenVoteResponses = {
 };
 
 export type OpenVoteResponse = OpenVoteResponses[keyof OpenVoteResponses];
+
+export type GetWrittenDecisionData = {
+    body?: never;
+    path: {
+        voteId: string;
+    };
+    query?: never;
+    url: '/api/v1/votes/{voteId}/written-decision';
+};
+
+export type GetWrittenDecisionResponses = {
+    /**
+     * PDF
+     */
+    200: Blob | File;
+};
+
+export type GetWrittenDecisionResponse = GetWrittenDecisionResponses[keyof GetWrittenDecisionResponses];

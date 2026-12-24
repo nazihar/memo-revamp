@@ -25,6 +25,7 @@ import com.memo.jooq.tables.AuthzClearance
 import com.memo.jooq.tables.AuthzGrant
 import com.memo.jooq.tables.AuthzRole
 import com.memo.jooq.tables.AuthzRolePermission
+import com.memo.jooq.tables.Autograph
 import com.memo.jooq.tables.Book
 import com.memo.jooq.tables.BookAnnotatedCopy
 import com.memo.jooq.tables.BookAnnotation
@@ -126,6 +127,7 @@ import com.memo.jooq.tables.MemoRendition
 import com.memo.jooq.tables.MemoRenditionPart
 import com.memo.jooq.tables.MemoRouteEntry
 import com.memo.jooq.tables.MemoShare
+import com.memo.jooq.tables.MemoSignaturePlace
 import com.memo.jooq.tables.MemoSubmissionAttachment
 import com.memo.jooq.tables.MemoType
 import com.memo.jooq.tables.MemoTypeVersion
@@ -312,6 +314,11 @@ val AUTHZ_ROLE: AuthzRole = AuthzRole.AUTHZ_ROLE
  * The table <code>memo.authz_role_permission</code>.
  */
 val AUTHZ_ROLE_PERMISSION: AuthzRolePermission = AuthzRolePermission.AUTHZ_ROLE_PERMISSION
+
+/**
+ * The table <code>memo.autograph</code>.
+ */
+val AUTOGRAPH: Autograph = Autograph.AUTOGRAPH
 
 /**
  * The table <code>memo.book</code>.
@@ -817,6 +824,11 @@ val MEMO_ROUTE_ENTRY: MemoRouteEntry = MemoRouteEntry.MEMO_ROUTE_ENTRY
  * The table <code>memo.memo_share</code>.
  */
 val MEMO_SHARE: MemoShare = MemoShare.MEMO_SHARE
+
+/**
+ * The table <code>memo.memo_signature_place</code>.
+ */
+val MEMO_SIGNATURE_PLACE: MemoSignaturePlace = MemoSignaturePlace.MEMO_SIGNATURE_PLACE
 
 /**
  * The table <code>memo.memo_submission_attachment</code>.

@@ -84,6 +84,7 @@ import { Route as ShellSignedInMeetingsMeetingIdActionReportRouteImport } from '
 import { Route as ShellSignedInMeetingsMeetingIdAgendaRouteImport } from './routes/_shell/_signedIn/meetings.$meetingId_.agenda'
 import { Route as ShellSignedInMeetingsMeetingIdMinutesRouteImport } from './routes/_shell/_signedIn/meetings.$meetingId_.minutes'
 import { Route as ShellSignedInMemosMemoIdDocumentRouteImport } from './routes/_shell/_signedIn/memos.$memoId_.document'
+import { Route as ShellSignedInMemosMemoIdSignaturesRouteImport } from './routes/_shell/_signedIn/memos.$memoId_.signatures'
 import { Route as ShellSignedInOrgPositionsPositionIdRouteImport } from './routes/_shell/_signedIn/org_.positions.$positionId'
 import { Route as ShellSignedInAnalyticsCommitteesForumIdIndexRouteImport } from './routes/_shell/_signedIn/analytics.committees.$forumId.index'
 import { Route as ShellSignedInAnalyticsCommitteesForumIdAttendanceRouteImport } from './routes/_shell/_signedIn/analytics.committees.$forumId.attendance'
@@ -511,6 +512,12 @@ const ShellSignedInMemosMemoIdDocumentRoute =
     path: '/memos/$memoId/document',
     getParentRoute: () => ShellSignedInRoute,
   } as any)
+const ShellSignedInMemosMemoIdSignaturesRoute =
+  ShellSignedInMemosMemoIdSignaturesRouteImport.update({
+    id: '/memos/$memoId_/signatures',
+    path: '/memos/$memoId/signatures',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
 const ShellSignedInOrgPositionsPositionIdRoute =
   ShellSignedInOrgPositionsPositionIdRouteImport.update({
     id: '/org_/positions/$positionId',
@@ -629,6 +636,7 @@ export interface FileRoutesByFullPath {
   '/meetings/$meetingId/agenda': typeof ShellSignedInMeetingsMeetingIdAgendaRoute
   '/meetings/$meetingId/minutes': typeof ShellSignedInMeetingsMeetingIdMinutesRoute
   '/memos/$memoId/document': typeof ShellSignedInMemosMemoIdDocumentRoute
+  '/memos/$memoId/signatures': typeof ShellSignedInMemosMemoIdSignaturesRoute
   '/org/positions/$positionId': typeof ShellSignedInOrgPositionsPositionIdRoute
   '/admin/committee-types/': typeof ShellSignedInAdminCommitteeTypesIndexRoute
   '/admin/imports/': typeof ShellSignedInAdminImportsIndexRoute
@@ -707,6 +715,7 @@ export interface FileRoutesByTo {
   '/meetings/$meetingId/agenda': typeof ShellSignedInMeetingsMeetingIdAgendaRoute
   '/meetings/$meetingId/minutes': typeof ShellSignedInMeetingsMeetingIdMinutesRoute
   '/memos/$memoId/document': typeof ShellSignedInMemosMemoIdDocumentRoute
+  '/memos/$memoId/signatures': typeof ShellSignedInMemosMemoIdSignaturesRoute
   '/org/positions/$positionId': typeof ShellSignedInOrgPositionsPositionIdRoute
   '/admin/committee-types': typeof ShellSignedInAdminCommitteeTypesIndexRoute
   '/admin/imports': typeof ShellSignedInAdminImportsIndexRoute
@@ -792,6 +801,7 @@ export interface FileRoutesById {
   '/_shell/_signedIn/meetings/$meetingId_/agenda': typeof ShellSignedInMeetingsMeetingIdAgendaRoute
   '/_shell/_signedIn/meetings/$meetingId_/minutes': typeof ShellSignedInMeetingsMeetingIdMinutesRoute
   '/_shell/_signedIn/memos/$memoId_/document': typeof ShellSignedInMemosMemoIdDocumentRoute
+  '/_shell/_signedIn/memos/$memoId_/signatures': typeof ShellSignedInMemosMemoIdSignaturesRoute
   '/_shell/_signedIn/org_/positions/$positionId': typeof ShellSignedInOrgPositionsPositionIdRoute
   '/_shell/_signedIn/admin/committee-types/': typeof ShellSignedInAdminCommitteeTypesIndexRoute
   '/_shell/_signedIn/admin/imports/': typeof ShellSignedInAdminImportsIndexRoute
@@ -875,6 +885,7 @@ export interface FileRouteTypes {
     | '/meetings/$meetingId/agenda'
     | '/meetings/$meetingId/minutes'
     | '/memos/$memoId/document'
+    | '/memos/$memoId/signatures'
     | '/org/positions/$positionId'
     | '/admin/committee-types/'
     | '/admin/imports/'
@@ -953,6 +964,7 @@ export interface FileRouteTypes {
     | '/meetings/$meetingId/agenda'
     | '/meetings/$meetingId/minutes'
     | '/memos/$memoId/document'
+    | '/memos/$memoId/signatures'
     | '/org/positions/$positionId'
     | '/admin/committee-types'
     | '/admin/imports'
@@ -1037,6 +1049,7 @@ export interface FileRouteTypes {
     | '/_shell/_signedIn/meetings/$meetingId_/agenda'
     | '/_shell/_signedIn/meetings/$meetingId_/minutes'
     | '/_shell/_signedIn/memos/$memoId_/document'
+    | '/_shell/_signedIn/memos/$memoId_/signatures'
     | '/_shell/_signedIn/org_/positions/$positionId'
     | '/_shell/_signedIn/admin/committee-types/'
     | '/_shell/_signedIn/admin/imports/'
@@ -1585,6 +1598,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellSignedInMemosMemoIdDocumentRouteImport
       parentRoute: typeof ShellSignedInRoute
     }
+    '/_shell/_signedIn/memos/$memoId_/signatures': {
+      id: '/_shell/_signedIn/memos/$memoId_/signatures'
+      path: '/memos/$memoId/signatures'
+      fullPath: '/memos/$memoId/signatures'
+      preLoaderRoute: typeof ShellSignedInMemosMemoIdSignaturesRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
     '/_shell/_signedIn/org_/positions/$positionId': {
       id: '/_shell/_signedIn/org_/positions/$positionId'
       path: '/org/positions/$positionId'
@@ -1767,6 +1787,7 @@ interface ShellSignedInRouteChildren {
   ShellSignedInMeetingsMeetingIdAgendaRoute: typeof ShellSignedInMeetingsMeetingIdAgendaRoute
   ShellSignedInMeetingsMeetingIdMinutesRoute: typeof ShellSignedInMeetingsMeetingIdMinutesRoute
   ShellSignedInMemosMemoIdDocumentRoute: typeof ShellSignedInMemosMemoIdDocumentRoute
+  ShellSignedInMemosMemoIdSignaturesRoute: typeof ShellSignedInMemosMemoIdSignaturesRoute
   ShellSignedInOrgPositionsPositionIdRoute: typeof ShellSignedInOrgPositionsPositionIdRoute
   ShellSignedInAdminCommitteeTypesIndexRoute: typeof ShellSignedInAdminCommitteeTypesIndexRoute
   ShellSignedInAdminImportsIndexRoute: typeof ShellSignedInAdminImportsIndexRoute
@@ -1841,6 +1862,8 @@ const ShellSignedInRouteChildren: ShellSignedInRouteChildren = {
   ShellSignedInMeetingsMeetingIdMinutesRoute:
     ShellSignedInMeetingsMeetingIdMinutesRoute,
   ShellSignedInMemosMemoIdDocumentRoute: ShellSignedInMemosMemoIdDocumentRoute,
+  ShellSignedInMemosMemoIdSignaturesRoute:
+    ShellSignedInMemosMemoIdSignaturesRoute,
   ShellSignedInOrgPositionsPositionIdRoute:
     ShellSignedInOrgPositionsPositionIdRoute,
   ShellSignedInAdminCommitteeTypesIndexRoute:

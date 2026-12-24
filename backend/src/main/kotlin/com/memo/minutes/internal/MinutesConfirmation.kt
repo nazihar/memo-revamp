@@ -1,6 +1,7 @@
 package com.memo.minutes.internal
 
 import com.memo.audit.AuditLog
+import com.memo.autograph.SignedAs
 import com.memo.common.authz.ForbiddenException
 import com.memo.common.authz.Permission
 import com.memo.common.authz.Policy
@@ -77,6 +78,7 @@ class MinutesConfirmation(
     private val files: Files,
     private val evidence: ApprovalEvidence,
     private val stepUp: StepUpCheck,
+    private val signing: MinutesSigning,
     private val notifier: MinutesNotifier,
     private val users: UserSummaries,
     private val policy: Policy,
@@ -99,10 +101,14 @@ class MinutesConfirmation(
         return row
     }
 
-    /** Confirms [meetingId]'s minutes at [version] (412 otherwise): the checks before ran outside the transaction. */
+    /**
+     * Confirms [meetingId]'s minutes at [version] (412 otherwise): the checks before ran outside the transaction. The chair's
+     * saved signature goes on them ([shown]: the one they saw, else 409 `SIGNATURE_CHANGED`), or their printed name.
+     */
     fun confirm(
         meetingId: UUID,
         version: Long,
+        shown: UUID? = null,
     ): MinutesRow {
         val view = viewers.of(meetingId)
         val now = clock.instant().truncatedTo(ChronoUnit.MICROS)
@@ -117,7 +123,8 @@ class MinutesConfirmation(
         val confirmer = confirmerOf(row, view.userId)
         val docx = checkedDocx(row)
         approvals.lockChain(row.forumId)
-        val approval = approval(row, confirmer, docx.id to docx.sha256, approvals.head(row.forumId), now)
+        val signed = signing.sign(confirmer, meetingId, shown)
+        val approval = approval(row, confirmer, docx.id to docx.sha256, approvals.head(row.forumId), now, signed = signed)
         approvals.insert(approval)
         val after = row.copy(state = next, approvedAt = now, confirmedApprovalId = approval.id)
         check(store.update(row, after)) { "the locked minutes moved on" }
@@ -188,6 +195,7 @@ class MinutesConfirmation(
         previous: String?,
         at: Instant,
         correction: Pair<UUID, String>? = null,
+        signed: SignedAs? = null,
     ): ApprovalRow {
         val proof = evidence.of(at)
         val draft =
@@ -207,6 +215,7 @@ class MinutesConfirmation(
                 at = at,
                 correctionId = correction?.first,
                 correctionSha256 = correction?.second,
+                signed = signed,
             )
         return draft.copy(recordHash = hash(draft))
     }
@@ -289,7 +298,8 @@ class MinutesConfirmation(
 
     /**
      * SHA-256 of the canonical JSON of [a] without its own hash, followed by the previous approval's hash; a correction's
-     * approval (E06 T8) also covers the correction and what it says (a confirmation's fields are as T6 hashed them).
+     * approval (E06 T8) also covers the correction and what it says, and a confirmation what it signed with (ADR-0084); fields
+     * an approval does not have are left out, so earlier ones hash as they did.
      */
     fun hash(a: ApprovalRow): String {
         val fields =
@@ -306,7 +316,8 @@ class MinutesConfirmation(
                 "docxSha256" to a.docxSha256,
                 "at" to a.at.truncatedTo(ChronoUnit.MICROS).toString(),
             ) +
-                a.correctionId?.let { id -> mapOf("correctionId" to id.toString(), "correctionSha256" to a.correctionSha256) }.orEmpty()
+                a.correctionId?.let { id -> mapOf("correctionId" to id.toString(), "correctionSha256" to a.correctionSha256) }.orEmpty() +
+                a.signed?.let { mapOf("signed" to it.toMap()) }.orEmpty()
         return evidence.hash(fields, a.previousHash ?: "")
     }
 

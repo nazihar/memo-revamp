@@ -31,6 +31,7 @@ import com.memo.jooq.keys.MEMO_REMINDER__MEMO_REMINDER_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_RENDITION__MEMO_RENDITION_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_ROUTE_ENTRY__MEMO_ROUTE_ENTRY_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_SHARE__MEMO_SHARE_TENANT_ID_MEMO_ID_FKEY
+import com.memo.jooq.keys.MEMO_SIGNATURE_PLACE__MEMO_SIGNATURE_PLACE_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_SUBMISSION_ATTACHMENT__MEMO_SUBMISSION_ATTACHMENT_TENANT_ID_MEMO_ID_FKEY
 import com.memo.jooq.keys.MEMO_TENANT_ID_DOCUMENT_FILE_ID_KEY
 import com.memo.jooq.keys.MEMO_TENANT_ID_ID_KEY
@@ -57,6 +58,7 @@ import com.memo.jooq.tables.MemoReminder.MemoReminderPath
 import com.memo.jooq.tables.MemoRendition.MemoRenditionPath
 import com.memo.jooq.tables.MemoRouteEntry.MemoRouteEntryPath
 import com.memo.jooq.tables.MemoShare.MemoSharePath
+import com.memo.jooq.tables.MemoSignaturePlace.MemoSignaturePlacePath
 import com.memo.jooq.tables.MemoSubmissionAttachment.MemoSubmissionAttachmentPath
 import com.memo.jooq.tables.MemoType.MemoTypePath
 import com.memo.jooq.tables.MemoTypeVersion.MemoTypeVersionPath
@@ -641,6 +643,22 @@ open class Memo(
 
     val memoShare: MemoSharePath
         get(): MemoSharePath = memoShare()
+
+    private lateinit var _memoSignaturePlace: MemoSignaturePlacePath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.memo_signature_place</code> table
+     */
+    fun memoSignaturePlace(): MemoSignaturePlacePath {
+        if (!this::_memoSignaturePlace.isInitialized)
+            _memoSignaturePlace = MemoSignaturePlacePath(this, null, MEMO_SIGNATURE_PLACE__MEMO_SIGNATURE_PLACE_TENANT_ID_MEMO_ID_FKEY.inverseKey)
+
+        return _memoSignaturePlace;
+    }
+
+    val memoSignaturePlace: MemoSignaturePlacePath
+        get(): MemoSignaturePlacePath = memoSignaturePlace()
 
     private lateinit var _memoSubmissionAttachment: MemoSubmissionAttachmentPath
 

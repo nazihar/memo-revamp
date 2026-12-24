@@ -19,6 +19,7 @@ import com.memo.meeting.MeetingMode
 import com.memo.meeting.MeetingRef
 import com.memo.meeting.QuorumChangeKind
 import com.memo.meeting.QuorumSnapshot
+import com.memo.memo.RecordPdfPart
 import com.memo.minutes.CastingVote
 import com.memo.minutes.MinutesActionLine
 import com.memo.templating.ControlMark
@@ -75,6 +76,9 @@ data class CircularLine(
  * as text runs). Pure.
  */
 object MinutesTemplateData {
+    /** The name of the place the template leaves for the chair's signature (ADR-0084). */
+    const val CHAIR_PLACE = "chair"
+
     /** The values of the meeting and the items block for [source]. */
     fun of(source: DraftSource): TemplateData {
         val words = DraftWords(source)
@@ -122,6 +126,7 @@ object MinutesTemplateData {
             values.mapValues { clean(it.value) },
             rows.mapValues { (_, list) -> list.map { row -> row.mapValues { clean(it.value) } } },
             blocks = mapOf(MinutesTemplateTags.ITEMS to minuted.map(items::of)),
+            anchors = mapOf(MinutesTemplateTags.SIGNATURE to RecordPdfPart.mark(CHAIR_PLACE)),
             rowTags = mapOf("resolutions" to resolutions.map { MinutesStructure.rowTag(it.first) }),
         )
     }

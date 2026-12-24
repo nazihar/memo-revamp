@@ -20,7 +20,7 @@ enum class RenditionState { PENDING, BUILDING, READY, FAILED }
 /** Why a version was asked for. CLOSED: the memo closed, and this version holds the close (redesign E11 decision 9). */
 enum class RenditionTrigger { APPROVED, BACKFILL, REGENERATE, RETRY, CLOSED }
 
-enum class PartKind { COVER, DOCUMENT, APPROVALS, NOTES, ATTACHMENT, PLACEHOLDER }
+enum class PartKind { COVER, DOCUMENT, SIGNATURES, APPROVALS, NOTES, ATTACHMENT, PLACEHOLDER }
 
 /** One version of a memo's final record (design E04 §2). */
 data class MemoRendition(

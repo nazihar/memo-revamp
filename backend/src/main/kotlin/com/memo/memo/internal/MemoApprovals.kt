@@ -1,6 +1,7 @@
 package com.memo.memo.internal
 
 import com.memo.audit.AuditLog
+import com.memo.autograph.SignedAs
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
 import com.memo.common.id.IdGenerator
@@ -99,6 +100,9 @@ class MemoApprovalStore(
         )
 }
 
+/** Where an approval's content keeps what it signed with ([SignedAs]); absent for a decision that signs nothing. */
+const val SIGNED = "signed"
+
 /** What a check found wrong with one approval. */
 data class CheckProblem(
     val approvalId: UUID,
@@ -128,8 +132,14 @@ class MemoApprovals(
 ) {
     private val canonicalMapper: JsonMapper = json.rebuild().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).build()
 
-    /** Records the decision the actor just took on [memoId] (call right after the workflow action, in its transaction). */
-    fun record(memoId: UUID) {
+    /**
+     * Records the decision the actor just took on [memoId] (call right after the workflow action, in its transaction). An
+     * approval also records what it [signed] with (ADR-0084), inside the content its hash covers.
+     */
+    fun record(
+        memoId: UUID,
+        signed: SignedAs? = null,
+    ) {
         val actor = (ActorContext.current().actor as? Actor.User)?.userId
         val memo = memos.find(memoId)
         val action = memo?.workflowInstanceId?.let(queries::history)?.lastOrNull { it.actorId == actor && it.kind in DECISIONS }
@@ -155,7 +165,7 @@ class MemoApprovals(
                     attachments.bound(memo.id, action.round).map { (bound, _) ->
                         linkedMapOf("versionId" to bound.fileVersionId.toString(), "sha256" to bound.sha256)
                     },
-            )
+            ) + signed?.let { mapOf(SIGNED to it.toMap()) }.orEmpty()
         val prev = store.of(memo.id).lastOrNull()?.recordHash
         val draft =
             MemoApproval(

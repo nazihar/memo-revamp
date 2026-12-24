@@ -93,6 +93,8 @@ class FinalRenditionIT : MemoIntegrationTest() {
         assertThat(parts.map { it.kind }).containsExactly(
             PartKind.COVER,
             PartKind.DOCUMENT,
+            // No place on the document for the approver: their printed name is on the added page (ADR-0084).
+            PartKind.SIGNATURES,
             PartKind.APPROVALS,
             PartKind.NOTES,
             PartKind.ATTACHMENT,
@@ -101,6 +103,7 @@ class FinalRenditionIT : MemoIntegrationTest() {
         assertThat(parts.map { it.mode }).containsExactly(
             PartMode.GENERATED,
             PartMode.NORMALISED,
+            PartMode.GENERATED,
             PartMode.GENERATED,
             PartMode.GENERATED,
             PartMode.NORMALISED,

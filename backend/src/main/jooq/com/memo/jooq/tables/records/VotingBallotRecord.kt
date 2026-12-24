@@ -9,6 +9,7 @@ import com.memo.jooq.tables.VotingBallot
 import java.time.OffsetDateTime
 import java.util.UUID
 
+import org.jooq.JSONB
 import org.jooq.Record3
 import org.jooq.impl.UpdatableRecordImpl
 
@@ -67,6 +68,10 @@ open class VotingBallotRecord private constructor() : UpdatableRecordImpl<Voting
         set(value): Unit = set(11, value)
         get(): OffsetDateTime? = get(11) as OffsetDateTime?
 
+    open var signed: JSONB?
+        set(value): Unit = set(12, value)
+        get(): JSONB? = get(12) as JSONB?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -76,7 +81,7 @@ open class VotingBallotRecord private constructor() : UpdatableRecordImpl<Voting
     /**
      * Create a detached, initialised VotingBallotRecord
      */
-    constructor(tenantId: UUID, voteId: UUID, seatMemberId: UUID, userId: UUID, forUserId: UUID? = null, choice: String? = null, sealedChoice: ByteArray? = null, castAt: OffsetDateTime, how: String, recordedBy: UUID? = null, note: String? = null, stepUpAt: OffsetDateTime? = null): this() {
+    constructor(tenantId: UUID, voteId: UUID, seatMemberId: UUID, userId: UUID, forUserId: UUID? = null, choice: String? = null, sealedChoice: ByteArray? = null, castAt: OffsetDateTime, how: String, recordedBy: UUID? = null, note: String? = null, stepUpAt: OffsetDateTime? = null, signed: JSONB? = null): this() {
         this.tenantId = tenantId
         this.voteId = voteId
         this.seatMemberId = seatMemberId
@@ -89,6 +94,7 @@ open class VotingBallotRecord private constructor() : UpdatableRecordImpl<Voting
         this.recordedBy = recordedBy
         this.note = note
         this.stepUpAt = stepUpAt
+        this.signed = signed
         resetTouchedOnNotNull()
     }
 }

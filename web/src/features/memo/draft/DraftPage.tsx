@@ -17,6 +17,7 @@ import type { MemoPageApi } from '../page/MemoReadPage'
 import { isAuthor } from '../page/memo-page-state'
 import type { MemoSearch } from '../page/memo-search'
 import { useRouteDraft } from '../route-draft'
+import { SignatureNote } from '../signatures/SignatureNote'
 import { focusProblem } from '../submit/focus-problem'
 import { attachmentsMissing, useSubmitCheck, type SubmitProblem } from '../submit/submit-check'
 import { sbm } from '../submit/submit-messages'
@@ -237,6 +238,7 @@ export function DraftPage({ view, search, api }: { view: MemoView; search: MemoS
               />
             ) : null}
           </ol>
+          <SignatureNote memo={view} />
           <MoreOptions
             view={view}
             me={api.me}

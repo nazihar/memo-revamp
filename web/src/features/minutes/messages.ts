@@ -306,10 +306,11 @@ export const mn = defineMessages({
     defaultMessage: 'When you approve, the minutes are locked and kept as the permanent record.',
   },
   approve: { id: 'minutes.approve', defaultMessage: 'Approve the minutes' },
-  approveConfirmTitle: { id: 'minutes.approve.confirm.title', defaultMessage: 'Approve the minutes?' },
+  whatGoesOn: { id: 'minutes.approve.whatGoesOn', defaultMessage: 'What goes on the minutes' },
   approveConfirmText: {
     id: 'minutes.approve.confirm.text',
-    defaultMessage: 'They become the meeting’s record. After that, they change only through a correction.',
+    defaultMessage:
+      'They become the final record, and members are told. After that, they change only through a correction.',
   },
   approveStepUp: {
     id: 'minutes.approve.stepUp',
@@ -507,6 +508,7 @@ export const mnv = defineMessages<{
   withReviewerTitle: { name: string }
   approvingTitle: { meeting: string; date: string }
   approvedOnBy: { date: string; name: string; role: string }
+  approveTitle: { meeting: string }
   backTo: { meeting: string }
   heldOn: { date: string }
   savedBy: { when: string; name: string }
@@ -618,6 +620,7 @@ export const mnv = defineMessages<{
   withReviewerTitle: { id: 'minutes.v.withReviewerTitle', defaultMessage: 'With {name} for review' },
   approvingTitle: { id: 'minutes.v.approvingTitle', defaultMessage: 'To be approved at {meeting} on {date}' },
   approvedOnBy: { id: 'minutes.v.approvedOnBy', defaultMessage: 'Approved on {date} by {name}, {role}' },
+  approveTitle: { id: 'minutes.v.approveTitle', defaultMessage: 'Approve the minutes of {meeting}' },
   backTo: { id: 'minutes.v.backTo', defaultMessage: 'Back to {meeting}' },
   heldOn: { id: 'minutes.v.heldOn', defaultMessage: 'Held on {date}' },
   savedBy: { id: 'minutes.v.savedBy', defaultMessage: '{when}, by {name}' },

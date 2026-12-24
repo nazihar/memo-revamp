@@ -256,6 +256,8 @@ data class RemarkRequest(
     val remark: String? = null,
     /** The remark as a note, `noteDoc/v1` (ADR-0049); its plain text becomes the action's remark. */
     val remarkBody: tools.jackson.databind.JsonNode? = null,
+    /** Approving only: the saved signature shown before confirming (`getMemoSigningPreview`), so another is never placed. */
+    val signatureId: UUID? = null,
 )
 
 /** The request as [Idempotency] compares it: with the actor, so another user's replay of a key is refused (422). */
@@ -469,7 +471,7 @@ class MemoTasksController(
         @RequestBody(required = false) body: RemarkRequest?,
     ): ResponseEntity<MemoView> =
         act(key, "workflow.task.approve", taskId, body) {
-            notes.decision({ tasks.memoOf(taskId) }, body) { r -> tasks.approve(taskId, r) }
+            notes.decision({ tasks.memoOf(taskId) }, body) { r -> tasks.approve(taskId, r, body?.signatureId) }
         }
 
     @PostMapping("/{taskId}/return")

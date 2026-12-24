@@ -26,6 +26,8 @@ import {
   itemWords,
   stateWord,
 } from './words'
+import { inWriting } from './ballot'
+import { WrittenDecisionButton } from './WrittenDecision'
 
 type Dialog = 'prepare' | 'edit' | 'close' | 'onBehalf' | 'cancel'
 
@@ -153,6 +155,7 @@ export function ResultBox({ vote, names, children }: { vote: VoteResponse; names
         </ul>
       ) : null}
       {children}
+      {vote.state === 'CLOSED' && inWriting(vote) ? <WrittenDecisionButton vote={vote} /> : null}
     </Callout>
   )
 }

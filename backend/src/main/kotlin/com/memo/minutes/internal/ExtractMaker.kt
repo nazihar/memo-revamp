@@ -1,6 +1,8 @@
 package com.memo.minutes.internal
 
 import com.memo.audit.AuditLog
+import com.memo.autograph.Autographs
+import com.memo.autograph.SignedAs
 import com.memo.common.context.ActorContext
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
@@ -13,6 +15,7 @@ import com.memo.memo.RecordPdfPart
 import com.memo.memo.RecordPdfRequest
 import com.memo.memo.RecordPdfRetry
 import com.memo.memo.RecordPdfs
+import com.memo.memo.RecordSignature
 import com.memo.signature.SignatureRequests
 import com.memo.signature.SignatureSubject
 import com.memo.signature.SignatureSubjectKind
@@ -35,6 +38,7 @@ class ExtractMaker(
     private val extracts: ResolutionExtracts,
     private val certification: ExtractCertification,
     private val evidence: ApprovalEvidence,
+    private val autographs: Autographs,
     private val pdfs: RecordPdfs,
     private val maker: MinutesRecordMaker,
     private val signatures: SignatureRequests,
@@ -96,7 +100,7 @@ class ExtractMaker(
         content: ExtractContent,
         issuer: String,
     ): RecordPdfRequest {
-        val pages = ExtractPages.of(row, content, issuer, evidence.factors(row.certification["authentication"]))
+        val pages = ExtractPages.of(row, content, issuer, evidence.factors(row.certification["authentication"]), signature(row))
         return RecordPdfRequest(
             parts = listOf(RecordPdfPart.Pages("Certified extract", "E-", pages)),
             metadata = ExtractPages.metadata(row, content),
@@ -105,6 +109,12 @@ class ExtractMaker(
             key = "minutes-extract-${row.id}",
         )
     }
+
+    /** The secretary's signature as certified; none on an extract issued before signatures (ADR-0084). */
+    private fun signature(row: ExtractRow): RecordSignature? =
+        SignedAs.of(row.certification[ExtractPages.SIGNED])?.let {
+            RecordSignature(autographs.png(it), it.name, it.position, it.actingFor, row.issuedAt)
+        }
 
     private fun store(
         row: ExtractRow,

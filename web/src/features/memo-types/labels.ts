@@ -32,6 +32,7 @@ export const settingLabels: Record<SettingKey, MessageDescriptor> = {
   retention: tm.retention,
   autoCloseDays: tm.autoClose,
   stepDueDays: tm.stepDue,
+  signatureRequired: tm.signatures,
   attachmentRules: tm.attachments,
 }
 

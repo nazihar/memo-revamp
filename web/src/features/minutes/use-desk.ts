@@ -98,20 +98,23 @@ export function useMinutesDesk(page: Minutes | undefined, items: MinutesItem[]) 
       )
       requested()
     })
-  const approve = (p: Minutes) =>
-    run(async () => {
-      const headers = ifMatch(p)
-      await write({ headers }, (key) =>
-        withStepUp(() =>
-          confirmMinutes({
-            path: { meetingId: p.meetingId },
-            headers: { 'Idempotency-Key': key, ...headers },
-            throwOnError: true,
-          }),
-        ),
-      )
-      toast.show(intl.formatMessage(mn.approvedNow), 'success')
-    })
+  /** The dialog says why when it is refused; [signatureId] is the signature the chair was shown (null: none). */
+  const approve = async (p: Minutes, signatureId: string | null) => {
+    const headers = ifMatch(p)
+    const body = { signatureId }
+    await write({ headers, body }, (key) =>
+      withStepUp(() =>
+        confirmMinutes({
+          path: { meetingId: p.meetingId },
+          headers: { 'Idempotency-Key': key, ...headers },
+          body,
+          throwOnError: true,
+        }),
+      ),
+    )
+    setOpen(undefined)
+    toast.show(intl.formatMessage(mn.approvedNow), 'success')
+  }
 
   const byId = new Map(items.map((i) => [i.itemId, i]))
   // What the live region says: the job's progress first, then the last step's result.

@@ -8,6 +8,7 @@ import com.memo.common.web.FieldProblem
 import com.memo.common.web.refuseIf
 import com.memo.identity.UserStatus
 import com.memo.identity.UserSummaries
+import com.memo.memo.internal.signing.SignaturePlaceStore
 import com.memo.org.OrgDirectory
 import com.memo.workflow.RouteEntry
 import com.memo.workflow.WorkflowAuthority
@@ -37,6 +38,7 @@ class MemoRoutes(
     private val roles: RoleHolders,
     private val workflows: Workflows,
     private val authority: WorkflowAuthority,
+    private val places: SignaturePlaceStore,
     private val audit: AuditLog,
     private val clock: Clock,
 ) {
@@ -55,6 +57,7 @@ class MemoRoutes(
         if (before == entries) return memo
         val now = OffsetDateTime.now(clock).withOffsetSameInstant(ZoneOffset.UTC)
         if (!routes.replace(id, expectedVersion, entries, now)) throw ConcurrentModificationException("memo $id", expectedVersion)
+        places.routeChanged(id, before, entries)
         audit.record(
             "memo.route.updated",
             Memos.OBJECT_TYPE,

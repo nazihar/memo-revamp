@@ -4,6 +4,7 @@ import com.memo.templating.FillFailure
 import com.memo.templating.TemplateData
 import com.memo.templating.TemplateFillException
 import com.memo.testsupport.Docx
+import org.apache.poi.xwpf.usermodel.XWPFDocument
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowableOfType
 import org.junit.jupiter.api.AfterAll
@@ -59,6 +60,22 @@ class PoiTlFillerTest {
             "Dated 15 Nov 2026",
         )
         assertThat(text).doesNotContain("{{", "}}", "[name]", "[decision]")
+    }
+
+    @Test
+    fun `a place's tag leaves its mark, tiny and white, with room under it, and a sample its label`() {
+        val template = Docx.paragraphs(listOf("Approved by {{signature.approver1}}"), listOf("After"))
+        val filled = filler.fill(template.inputStream(), TemplateData(emptyMap(), anchors = mapOf("signature.approver1" to "[[sign:1]]")))
+        XWPFDocument(filled.inputStream()).use { document ->
+            val runs = document.paragraphs[0].runs
+            val mark = runs.single { "[[sign:1]]" in it.text() }
+            assertThat(mark.text()).isEqualTo("[[sign:1]]")
+            assertThat(mark.color to mark.fontSizeAsDouble).isEqualTo("FFFFFF" to 2.0)
+            assertThat(runs.sumOf { it.ctr.sizeOfBrArray() }).isGreaterThanOrEqualTo(5)
+            assertThat(document.paragraphs[1].text).isEqualTo("After")
+        }
+        val sample = TemplateData(mapOf("signature.approver1" to "[Signature of approver 1]"))
+        assertThat(Docx.text(filler.fill(template.inputStream(), sample))).contains("Approved by [Signature of approver 1]")
     }
 
     @Test

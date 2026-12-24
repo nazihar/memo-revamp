@@ -42,6 +42,8 @@ export type CataloguePart =
   | 'decisions'
   | 'resolutions'
   | 'signatures'
+  | 'autograph'
+  | 'memoSign'
   | 'forumMinutes'
   | 'actionsOfficer'
   | 'forumActions'

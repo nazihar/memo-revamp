@@ -75,16 +75,16 @@ export function DoaVersionsTable({
             <Button
               size="sm"
               data-row-open=""
-              variant={current ? 'default' : 'outline'}
+              variant="outline"
               aria-pressed={current}
-              aria-label={intl.formatMessage(current ? dmv.showingVersion : dmv.openVersion, {
+              aria-label={intl.formatMessage(dmv.openVersion, {
                 number: row.original.number,
               })}
               onClick={() => {
                 if (!current) onOpen(row.original.number)
               }}
             >
-              {intl.formatMessage(current ? dm.showing : dm.open)}
+              {intl.formatMessage(dm.open)}
             </Button>
           </RowActions>
         )

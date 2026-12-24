@@ -271,9 +271,7 @@ export function InvitationsPanel({ meeting: m }: { meeting: MeetingResponse }) {
       {m.status === 'SCHEDULED' ? <QuorumForecast meeting={m} /> : null}
       {!rows.length ? (
         data.created ? (
-          <div className="rounded-lg border bg-card">
-            <EmptyState icon={UserRound} title={intl.formatMessage(rm.nobody)} />
-          </div>
+          <EmptyState icon={UserRound} title={intl.formatMessage(rm.nobody)} />
         ) : null
       ) : phone ? (
         <>

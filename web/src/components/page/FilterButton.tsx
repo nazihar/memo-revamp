@@ -139,7 +139,7 @@ export function FilterButton({
 export function ClearFilters({ onClear, label }: { onClear: () => void; label?: string }) {
   const intl = useIntl()
   return (
-    <Button variant="outline" size="sm" onClick={onClear}>
+    <Button variant="outline" onClick={onClear}>
       {label ?? intl.formatMessage(messages.clearFilters)}
     </Button>
   )

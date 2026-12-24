@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 import { ButtonSizeContext, type ButtonSize } from './button-size'
 
 /** The icon-only sizes: their name shows in a tooltip (`icon-tips`). */
-const ICON_SIZES: ReadonlySet<string> = new Set(['icon', 'icon-sm'])
+const ICON_SIZES: ReadonlySet<string> = new Set(['icon', 'icon-sm', 'icon-lg'])
 
 const buttonVariants = cva(
   [
@@ -51,6 +51,8 @@ const buttonVariants = cva(
         lg: 'min-h-9 px-4 [&_svg]:size-4 touch:min-h-11',
         icon: 'size-8 touch:size-11',
         'icon-sm': 'size-7 touch:size-11',
+        // Beside `lg` buttons (a memo's decisions), so the row has one height.
+        'icon-lg': 'size-9 touch:size-11',
         // A room's label is long and large ("Ask someone else for comments…" is 298 px): at 320 px it wraps inside the
         // button rather than push the page sideways (WCAG 1.4.10; E10 T2, the circulated minutes on dev).
         room: 'max-w-full min-h-11 px-5 py-2 text-base text-center whitespace-normal [&_svg]:size-5 touch:[&_svg]:size-5',
@@ -77,7 +79,7 @@ function ButtonLook({ render, ...props }: { render: ButtonPrimitive.Props['rende
  * with no `role="button"` added (Base UI advises against button semantics on a link). To make a real button out of a
  * non-button element, pass `nativeButton={false}` as well; Base UI then adds the role and the keyboard handling.
  *
- * An icon-only button (`size` `icon` or `icon-sm`) shows its `aria-label` in a tooltip when pointed at or reached with
+ * An icon-only button (`size` `icon`, `icon-sm` or `icon-lg`) shows its `aria-label` in a tooltip when pointed at or reached with
  * the keyboard (`ui/icon-tips`, one for the page). A button with a tooltip of its own passes `data-icon-tip={undefined}`.
  */
 export function Button({ className, variant, size, type, render, nativeButton, children, ...rest }: ButtonProps) {

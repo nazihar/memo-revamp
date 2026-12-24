@@ -5,7 +5,7 @@ import { parseNewMemoSearch } from '@/features/memo/create/new-memo-search'
 
 const crumbs = defineMessages({
   page: { id: 'nav.newMemo', defaultMessage: 'New memo' },
-  inbox: { id: 'nav.inbox', defaultMessage: 'Inbox' },
+  inbox: { id: 'nav.inbox', defaultMessage: 'Memos' },
 })
 
 /**

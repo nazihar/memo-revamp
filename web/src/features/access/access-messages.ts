@@ -10,11 +10,9 @@ export const am = defineMessages({
   positions: { id: 'access.positions', defaultMessage: 'Positions' },
   positionsCaption: { id: 'access.positions.caption', defaultMessage: 'Positions held, newest first' },
   noPositions: { id: 'access.positions.none', defaultMessage: 'No positions.' },
-  noPositionsLead: { id: 'access.positions.none.lead', defaultMessage: 'The positions this person holds appear here.' },
   roles: { id: 'access.roles', defaultMessage: 'Roles' },
   rolesCaption: { id: 'access.roles.caption', defaultMessage: 'Roles given to this person' },
   noRoles: { id: 'access.roles.none', defaultMessage: 'Only the basic user role, which everyone has.' },
-  noRolesTitle: { id: 'access.roles.none.title', defaultMessage: 'No roles given.' },
   wholeOrganisation: { id: 'access.wholeOrganisation', defaultMessage: 'Whole organisation' },
   grant: { id: 'access.grant', defaultMessage: 'Give a role' },
   grantTitle: { id: 'access.grantTitle', defaultMessage: 'Give a role' },
@@ -314,7 +312,7 @@ export const catalogue = defineMessages({
   },
   'memo.dashboard.read': {
     id: 'access.permission.memoDashboardRead',
-    defaultMessage: 'See the approvals dashboard of a unit',
+    defaultMessage: 'See the memo reports of a unit',
   },
   'memo.import': {
     id: 'access.permission.memoImport',

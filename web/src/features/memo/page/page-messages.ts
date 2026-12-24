@@ -36,7 +36,7 @@ export const pm = defineMessages<{
   releaseHint: NoMessageValues
   reclassify: NoMessageValues
 }>({
-  backInbox: { id: 'memoPage.back.inbox', defaultMessage: 'Back to Inbox' },
+  backInbox: { id: 'memoPage.back.inbox', defaultMessage: 'Back to Memos' },
   backSearch: { id: 'memoPage.back.search', defaultMessage: 'Back to Search' },
   backHome: { id: 'memoPage.back.home', defaultMessage: 'Back to Home' },
   backNotifications: { id: 'memoPage.back.notifications', defaultMessage: 'Back to Notifications' },

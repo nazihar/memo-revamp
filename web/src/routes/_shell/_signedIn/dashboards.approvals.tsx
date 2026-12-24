@@ -4,11 +4,11 @@ import { ApprovalsDashboardPage } from '@/features/dashboard/ApprovalsDashboardP
 import { parseDashboardSearch } from '@/features/dashboard/dashboard-params'
 
 const crumbs = defineMessages({
-  page: { id: 'nav.dashboard', defaultMessage: 'Dashboard' },
+  page: { id: 'nav.dashboard', defaultMessage: 'Memo reports' },
 })
 
 /**
- * The Approvals dashboard (flow K). The scope and the period are in the address. The route's code, Recharts included,
+ * Memo reports (flow K; the Approvals dashboard until the feature updates' item 31). The scope and the period are in the address. The route's code, Recharts included,
  * loads only when the page opens (the router's automatic code splitting), so the shell's bundle does not grow.
  */
 export const Route = createFileRoute('/_shell/_signedIn/dashboards/approvals')({

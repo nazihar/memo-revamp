@@ -532,7 +532,6 @@ function VersionEditor({
                   variant="ghost"
                   size="icon"
                   aria-label={intl.formatMessage(bm.undo)}
-                  title={intl.formatMessage(bm.undo)}
                   disabled={!builder.canUndo}
                   onClick={() => {
                     builder.undo()
@@ -545,7 +544,6 @@ function VersionEditor({
                   variant="ghost"
                   size="icon"
                   aria-label={intl.formatMessage(bm.redo)}
-                  title={intl.formatMessage(bm.redo)}
                   disabled={!builder.canRedo}
                   onClick={() => {
                     builder.redo()

@@ -1,6 +1,5 @@
 import { lazy, type ComponentType } from 'react'
 import type { MessageDescriptor } from 'react-intl'
-import { am } from '@/features/actions/messages'
 import { fm, im } from './inbox-messages'
 import type { InboxSearch, InboxTab } from './inbox-params'
 
@@ -14,8 +13,8 @@ export interface TabProps {
   go: (search: InboxSearch, options?: { hash?: string; replace?: boolean }) => void
 }
 
-/** Who sees a tab: everyone; people with actions (or who open it by its address); people with a team view. */
-export type TabAudience = 'everyone' | 'actions' | 'team'
+/** Who sees a tab: everyone; people with a team view. */
+export type TabAudience = 'everyone' | 'team'
 
 export interface TabEntry {
   label: MessageDescriptor
@@ -45,6 +44,5 @@ export const TABS: Record<InboxTab, TabEntry> = {
     audience: 'everyone',
     Component: lazy(() => import('./MemoListTab').then((m) => ({ default: m.EndedTab }))),
   },
-  actions: { label: am.tabActions, audience: 'actions', Component: lazy(() => import('./ActionsTab')) },
   team: { label: im.tabTeam, audience: 'team', Component: lazy(() => import('./TeamTab')) },
 }

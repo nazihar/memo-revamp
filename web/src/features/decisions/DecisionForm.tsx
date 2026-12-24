@@ -573,7 +573,7 @@ export function DecisionForm({
         <>
           <div className="flex flex-col gap-1">
             <span className="text-sm font-medium">{intl.formatMessage(dm.recordVote)}</span>
-            <span className="flex min-h-9 items-center gap-2 rounded-lg border border-dashed bg-muted/50 px-2.5 text-sm text-text-2">
+            <span className="flex min-h-9 items-center gap-2 rounded-lg border bg-muted/50 px-2.5 text-sm text-text-2">
               <Lock aria-hidden="true" className="size-3.5 shrink-0" />
               {intl.formatMessage(dmv.vote, {
                 for: decision.vote.votesFor ?? 0,

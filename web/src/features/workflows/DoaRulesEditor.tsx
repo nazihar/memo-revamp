@@ -379,7 +379,7 @@ function RuleForm({
       <h4 className="text-sm font-medium">{intl.formatMessage(dm.groups)}</h4>
       <ol className="flex flex-col gap-2.5">
         {groups.map((group, index) => (
-          <li key={index} className="rounded-md border border-dashed p-3">
+          <li key={index} className="rounded-md border p-3">
             <GroupEditor
               at={`${at}/groups/${String(index)}`}
               index={index}

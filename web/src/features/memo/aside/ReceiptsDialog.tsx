@@ -1,10 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { Send, UserCheck } from 'lucide-react'
 import { useIntl } from 'react-intl'
 import { listMemoReceiptsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { CopyView, ReceiptView } from '@/api/generated/types.gen'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
-import { EmptyState } from '@/components/page/States'
+import { EmptyLine } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { am, amv } from './access-messages'
@@ -98,13 +97,7 @@ export function ReceiptsDialog({
             getRowId={rowId}
             state={state}
             error={error}
-            empty={
-              <EmptyState
-                icon={Send}
-                title={intl.formatMessage(am.noCopyReceipts)}
-                description={intl.formatMessage(am.noCopyReceiptsText)}
-              />
-            }
+            empty={<EmptyLine bordered>{intl.formatMessage(am.noCopyReceipts)}</EmptyLine>}
           />
         </section>
         {state === 'ready' ? (
@@ -115,13 +108,7 @@ export function ReceiptsDialog({
               columns={approverColumns}
               rows={receipts.data?.approvers ?? []}
               getRowId={rowId}
-              empty={
-                <EmptyState
-                  icon={UserCheck}
-                  title={intl.formatMessage(am.noApproverReceipts)}
-                  description={intl.formatMessage(am.noApproverReceiptsText)}
-                />
-              }
+              empty={<EmptyLine bordered>{intl.formatMessage(am.noApproverReceipts)}</EmptyLine>}
             />
           </section>
         ) : null}

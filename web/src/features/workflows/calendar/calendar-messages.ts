@@ -21,10 +21,6 @@ export const calendarMessages = defineMessages({
   saveNote: { id: 'workflows.calendar.saveNote', defaultMessage: 'Tasks already waiting keep their due times.' },
   days: { id: 'workflows.calendar.days', defaultMessage: 'Holidays and special days' },
   noDays: { id: 'workflows.calendar.noDays', defaultMessage: 'No special days this month.' },
-  noDaysLead: {
-    id: 'workflows.calendar.noDays.lead',
-    defaultMessage: 'Holidays and days with other hours in this month appear here.',
-  },
   colDay: { id: 'workflows.calendar.col.day', defaultMessage: 'Day' },
   colHours: { id: 'workflows.calendar.col.hours', defaultMessage: 'Hours' },
   colActions: { id: 'workflows.calendar.col.actions', defaultMessage: 'Actions' },

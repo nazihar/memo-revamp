@@ -143,7 +143,7 @@ function Recent({ unread, close }: { unread: number; close: () => void }) {
         </Button>
         <Button
           variant="ghost"
-          size="icon"
+          size="icon-sm"
           className="text-text-3"
           aria-label={intl.formatMessage(nm.prefsTitle)}
           render={<Link to="/me/notifications" onClick={close} />}

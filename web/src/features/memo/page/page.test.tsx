@@ -71,7 +71,7 @@ describe('the memo page frame (redesign E05 T7)', { timeout: 20_000 }, () => {
     expect(screen.getByText('In review')).toBeInTheDocument()
     const line = screen.getByText(/CR\/2026\/0142/).closest('p')!
     expect(line).toHaveTextContent(/^.?CR\/2026\/0142.? · Credit proposal · Round 2 · Internal/)
-    expect(screen.getByRole('link', { name: 'Back to Inbox' })).toHaveAttribute('href', '/inbox')
+    expect(screen.getByRole('link', { name: 'Back to Memos' })).toHaveAttribute('href', '/inbox')
     expect(screen.getByRole('button', { name: 'Edit details' })).toBeInTheDocument()
     // Watch is a bell beside More options for everyone but the memo's authors (2026-12-14).
     expect(await screen.findByRole('button', { name: 'Watch', pressed: false })).toBeInTheDocument()
@@ -182,7 +182,7 @@ describe('the memo page frame (redesign E05 T7)', { timeout: 20_000 }, () => {
     )
     const { router } = renderRoute('/memos/m1?from=progress')
     expect(await heading()).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to Inbox' })).toHaveAttribute('href', '/inbox?tab=progress')
+    expect(screen.getByRole('link', { name: 'Back to Memos' })).toHaveAttribute('href', '/inbox?tab=progress')
 
     await router.navigate({ to: '/memos/$memoId', params: { memoId: 'm1' }, search: { from: 'home' } })
     expect(await screen.findByRole('link', { name: 'Back to Home' })).toHaveAttribute('href', '/')
@@ -231,7 +231,7 @@ describe('the memo page frame (redesign E05 T7)', { timeout: 20_000 }, () => {
       expect(
         await screen.findByRole('heading', { level: 1, name: 'This memo does not exist, or you cannot see it.' }),
       ).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: 'Go to Inbox' })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Go to Memos' })).toBeInTheDocument()
       expect(screen.getByRole('link', { name: 'Search memos' })).toBeInTheDocument()
       await expectNoA11yViolations(container)
     },

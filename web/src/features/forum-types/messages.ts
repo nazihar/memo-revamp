@@ -14,7 +14,7 @@ export const ft = defineMessages({
   colStatus: { id: 'forumTypes.col.status', defaultMessage: 'Status' },
   notPublished: { id: 'forumTypes.notPublished', defaultMessage: 'Not yet' },
   noChanges: { id: 'forumTypes.noChanges', defaultMessage: 'None' },
-  active: { id: 'forumTypes.active', defaultMessage: 'Active' },
+  active: { id: 'forumTypes.active', defaultMessage: 'In use' },
   inactive: { id: 'forumTypes.inactive', defaultMessage: 'Switched off' },
   // New type
   name: { id: 'forumTypes.name', defaultMessage: 'Name' },

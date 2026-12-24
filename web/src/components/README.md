@@ -144,8 +144,9 @@ mirrors in Arabic. The decisions are in `docs/plan/web-redesign/epic-03-shell-an
   screen readers and as tooltips. Below 860 px (the `shell:` / `max-shell:` breakpoint, `SHELL_DRAWER_QUERY`) it is a
   drawer from the start side behind "Open navigation"; there is then no `navigation` landmark until it opens. The
   header is the organisation's logo or initial and name (`app/branding.ts`). The entries come from
-  `navigationGroups(viewer)` in `app/navigation.ts`: Administration shows one entry per section, its first page the
-  viewer may open; exactly one entry is current (`currentEntry`, the longest match), with `aria-current="page"`. A new
+  `navigationGroups(viewer)` in `app/navigation.ts`: four groups (Your work, Look up, Reports,
+  Administration), a group with nothing in it left out; Administration shows one entry per section, named after the
+  section (`menuLabel`) and opening the first page of it the viewer may see; exactly one entry is current (`currentEntry`, the longest match), with `aria-current="page"`. A new
   screen gets its entry there (`enabled: true` when its epic ships; `audience` for who may open it, `menuAudience`
   when the menu shows fewer people). `AppShell`'s `badges` (by entry id) puts a count inside an entry's link, so it is
   part of the link's name: give it words for screen readers, not a bare number.
@@ -240,23 +241,25 @@ states, `Draft`, `NewMemo`, `Imported`, `Document`, `MemoParts` and `MemoDialogs
   `since.spec.ts`. Journeys act through `e2e/decide.ts` `openMemoAction` (the state's card or its "More decisions"
   menu), `e2e/cycle.ts` `memoAction`, and `e2e/draft.ts` for the draft's upload and approvers.
 
-## Home and the Inbox (redesign E04)
+## Home and Memos (redesign E04; the Inbox until the feature updates)
 
 `/` (Home) lives in `features/home/`, `/inbox` in `features/inbox/`. The decisions are in
 `docs/plan/web-redesign/epic-04-home-and-inbox/` (design and log); the boards are `Home`, `HomePhone`, `Main`, `Phone`,
 `InboxWatching`, `InboxTeam`, `InboxActions` (with their phone boards) and `InboxReading`.
 
 - **The address** (`inbox-params.ts`): every parameter is defined there once, and each belongs to one tab (`tab`, My
-  tasks' `sort`, `type` and `due`, Sent's `status`, Team's `unit`, `status` and `person`, My actions' `list`, the
-  pane's `task`). Build addresses with `inboxSearch`. My tasks' words are only in the fragment (`#q=`) and the body of
+  tasks' `sort`, `type` and `due`, Sent's `status`, Team's `unit`, `status` and `person`, the pane's `task`). Build addresses with `inboxSearch`. My tasks' words are only in the fragment (`#q=`) and the body of
   `POST /inbox/tasks/query`, never in a query string, a log or Web Storage.
 - **The tabs** (`tabs.tsx`): one entry per tab, a lazy chunk of the route, with its audience (everyone, people with
-  actions, people with a team view). `InboxPage` is the frame: segmented tabs (pills on phones), each an address, the
+  a team view). `InboxPage` is the frame: segmented tabs (pills on phones), each an address, the
   arrow keys moving and Enter opening (`activateOnFocus={false}`, so the arrows do not load every list).
 - **The lists** use `InboxList` (the list kit above) with `SubjectCell` for the memo: the subject is the row's link, in
   its own direction (`dir="auto"`, so a cut English subject keeps its start in Arabic), with the unread dot and
   "Unread: " in its name; a restricted row is selectable but not a link. My tasks' and Team's Memo column is `grow`.
   Due words come from the server's `dueSoonBefore`; never re-sort the server's order on the client.
+- **Actions** (`features/actions/ActionsPage`, `/actions`) is a page and menu entry of its own (feature updates, items 5
+  and 31), its address parameters in `actions-params.ts`. `/inbox?tab=actions…` still opens it: `routes/…/inbox.tsx`
+  sends the address on with its choices and words. The page's address stays `/inbox`; only its name is Memos.
 - **The queue** (`queue.ts`): My tasks' view travels to the memo page in history state (`queueState`), so next task and
   the reading pane follow the list the person had; `actionable` skips restricted and blocked tasks.
 - **The figures** (`summary.ts`): one `GET /inbox/summary` query serves the sidebar's badge, Home's At a glance and
@@ -279,8 +282,8 @@ states, `Draft`, `NewMemo`, `Imported`, `Document`, `MemoParts` and `MemoDialogs
 
 The parts every Administration page is built from (Rules §9). The decisions are in
 `docs/plan/web-redesign/epic-07-administration/` (design §3); the gallery shows them at `/patterns` → "Admin kit".
-Strings are in the `adminKit` catalogue part, except the section names (`admin/section-messages.ts`), which are on
-every admin page.
+Strings are in the `adminKit` catalogue part, except the section names (`nav.section.*` in
+`app/navigation.ts`), which are the menu's too.
 
 - **Section links** (`SectionLinks`, `sectionLinksFor`): the row of underlined links under the top bar on a section's
   own pages (People and access: Users, Roles, Classification), from `adminSections` in `app/navigation.ts` and each

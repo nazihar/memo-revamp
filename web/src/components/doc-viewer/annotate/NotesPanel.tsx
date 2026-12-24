@@ -2,6 +2,7 @@ import { History, Lock } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import type { AnnotationElsewhereResponse, BookLineResponse } from '@/api/generated/types.gen'
+import { EmptyLine } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -150,9 +151,7 @@ export function NotesPanel({
     )
   }
 
-  const empty = (text: string) => (
-    <p className="rounded-lg border border-dashed px-3 py-4 text-center text-sm text-muted-foreground">{text}</p>
-  )
+  const empty = (text: string) => <EmptyLine bordered>{text}</EmptyLine>
 
   const mine = !ready ? null : (
     <div className="flex flex-col gap-2">

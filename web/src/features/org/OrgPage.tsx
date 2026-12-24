@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Briefcase, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import {
@@ -20,7 +20,7 @@ import {
 import type { OrgPositionWithHolder, OrgUnit, OrgUnitDetail } from '@/api/generated/types.gen'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
-import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
+import { EmptyLine, EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { TreePanel, type TreeNode } from '@/components/page/TreePanel'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -450,13 +450,7 @@ function UnitPanel({
           getRowId={(p) => p.position.id}
           state={positions.isPending ? 'loading' : positions.isError ? 'error' : 'ready'}
           error={{ error: positions.error, onRetry: () => void positions.refetch() }}
-          empty={
-            <EmptyState
-              icon={Briefcase}
-              title={intl.formatMessage(omt.noPositions, terms)}
-              description={intl.formatMessage(omt.noPositionsLead, terms)}
-            />
-          }
+          empty={<EmptyLine bordered>{intl.formatMessage(omt.noPositions, terms)}</EmptyLine>}
         />
       </section>
 

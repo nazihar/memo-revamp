@@ -131,7 +131,7 @@ export async function markHeldSendingDrafts(page: Page): Promise<void> {
 /** The action called [title] in [person]'s Committee actions; opens it. */
 export async function openFromMyActions(page: Page, title: string): Promise<Locator> {
   // Every part: the person may own it, verify it or be named on it.
-  await page.goto('/inbox?tab=actions&list=all')
+  await page.goto('/actions?list=all')
   const row = page.getByRole('link').filter({ hasText: title })
   await expect(row).toBeVisible()
   await row.click()

@@ -2,7 +2,7 @@ import { Link, useRouterState } from '@tanstack/react-router'
 import { X } from 'lucide-react'
 import { useIntl } from 'react-intl'
 import { useTenantBranding } from '@/app/branding'
-import { currentEntry, groupLabels, navigationGroups, type Viewer } from '@/app/navigation'
+import { currentEntry, groupLabels, menuLabel, navigationGroups, type Viewer } from '@/app/navigation'
 import { Button } from '@/components/ui/button'
 import {
   Sidebar,
@@ -48,8 +48,8 @@ function TenantIdentity() {
 }
 
 /**
- * A count at the end of a menu entry (the Inbox's, redesign E04 design §5): [text] is what shows ("8", "99+"), hidden
- * from screen readers; [name] gives the entry's name with the count in words ("Inbox, 8 waiting for you") from its label,
+ * A count at the end of a menu entry (Memos' and Actions', redesign E04 design §5): [text] is what shows ("8", "99+"), hidden
+ * from screen readers; [name] gives the entry's name with the count in words ("Memos, 8 waiting for you") from its label,
  * read by screen readers and repeated by the collapsed entry's tooltip. Collapsed, the icon has a dot instead.
  */
 export interface MenuBadge {
@@ -59,7 +59,7 @@ export interface MenuBadge {
 
 /**
  * The application's sidebar (E03 design §3.2): the organisation, then the menu's groups for [viewer], one entry marked
- * as the current page, [badges] at the end of their entries (by entry id: the Inbox's count, E04). In the drawer a link
+ * as the current page, [badges] at the end of their entries (by entry id: the Memos count, E04; Actions', feature updates). In the drawer a link
  * closes it.
  */
 export function AppSidebar({ viewer, badges }: { viewer: Viewer; badges?: Partial<Record<string, MenuBadge>> }) {
@@ -98,7 +98,7 @@ export function AppSidebar({ viewer, badges }: { viewer: Viewer; badges?: Partia
             <SidebarGroupLabel render={<h2 />}>{intl.formatMessage(groupLabels[group])}</SidebarGroupLabel>
             <SidebarMenu>
               {items.map((item) => {
-                const label = intl.formatMessage(item.label, terms)
+                const label = intl.formatMessage(menuLabel(item), terms)
                 const isCurrent = item === current
                 const badge = badges?.[item.id]
                 // With a badge, the entry's name has the count in words; the label's words stay what shows.

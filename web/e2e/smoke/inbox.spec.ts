@@ -40,7 +40,7 @@ async function sendToDesk(browser: Browser, subject: string) {
 }
 
 /** The names of the tabs shown, without the counts' digits. */
-async function tabNames(page: Page, list = 'Inbox'): Promise<string[]> {
+async function tabNames(page: Page, list = 'Memos'): Promise<string[]> {
   const names = await page.getByRole('tablist', { name: list }).getByRole('tab').allTextContents()
   return names.map((name) => name.replace(/[\d٠-٩]+$/, ''))
 }
@@ -60,7 +60,7 @@ test.describe('the Inbox frame', () => {
       await sendMemo(page, subject)
 
       await app.visit('/inbox')
-      const tabs = page.getByRole('tablist', { name: 'Inbox' })
+      const tabs = page.getByRole('tablist', { name: 'Memos' })
       await expect(tabs).toHaveAttribute('data-look', 'segmented')
       await expect(tabs.getByRole('tab', { name: 'Waiting for you', selected: true })).toBeVisible()
       expect((await tabNames(page)).filter((name) => EVERYONE.includes(name))).toEqual(EVERYONE)
@@ -99,7 +99,7 @@ test.describe('the Inbox frame', () => {
       await app.checkA11y()
 
       // Back to Waiting for you: the address is the Inbox's own.
-      await page.getByRole('tablist', { name: 'صندوق الوارد' }).getByRole('tab', { name: 'بانتظارك' }).click()
+      await page.getByRole('tablist', { name: 'المذكرات' }).getByRole('tab', { name: 'بانتظارك' }).click()
       await expect(page).toHaveURL(/\/inbox\?tab=tasks$/)
       await app.checkA11y()
     })
@@ -128,7 +128,7 @@ test.describe('the Inbox frame', () => {
       page,
     }) => {
       await app.visit('/inbox?tab=progress')
-      const tabs = page.getByRole('tablist', { name: 'Inbox' })
+      const tabs = page.getByRole('tablist', { name: 'Memos' })
       await expect(tabs).toHaveAttribute('data-look', 'pills')
       await expect(tabs.getByRole('tab', { name: 'Ongoing', selected: true })).toBeVisible()
       // One row that scrolls, never a page that scrolls sideways.
@@ -150,7 +150,7 @@ test.describe('the Inbox frame', () => {
 
       await chooseLanguage(page, 'العربية')
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-      await expect(page.getByRole('tablist', { name: 'صندوق الوارد' })).toHaveAttribute('data-look', 'pills')
+      await expect(page.getByRole('tablist', { name: 'المذكرات' })).toHaveAttribute('data-look', 'pills')
       await app.checkA11y()
     })
   })
@@ -329,19 +329,19 @@ test.describe('the Team tab', () => {
 test.describe('Committee actions', () => {
   test.use({ role: 'director' })
 
-  const EMPTY = 'You have no committee actions.'
+  const EMPTY = 'You have no actions.'
 
   test.describe('1280 px', () => {
     test.use({ viewport: { width: 1280, height: 800 } })
 
     test('one table under the toolbar, each choice an address, in light, dark and Arabic', async ({ app, page }) => {
-      await app.visit('/inbox?tab=actions')
-      const toolbar = page.getByRole('search', { name: 'Search and filter committee actions' })
+      await app.visit('/actions')
+      const toolbar = page.getByRole('search', { name: 'Search and filter actions' })
       await expect(toolbar.getByRole('button', { name: 'Your part: Assigned to you, You verify it' })).toBeVisible()
       await expect(toolbar.getByRole('button', { name: 'Sort: Due first' })).toBeVisible()
       await expect(page.getByRole('group', { name: 'Which actions' })).toHaveCount(0)
       await expect(page.getByRole('heading', { name: 'Key' })).toHaveCount(0)
-      const table = page.getByRole('table', { name: 'Committee actions' })
+      const table = page.getByRole('table', { name: 'Actions', exact: true })
       await expect(table.getByRole('columnheader')).toHaveText([
         'Action',
         'Your part',
@@ -357,7 +357,7 @@ test.describe('Committee actions', () => {
       // Every part, then the latest update first: each in the address.
       await toolbar.getByRole('button', { name: /^Your part/ }).click()
       await page.getByRole('checkbox', { name: 'Involved' }).click()
-      await expect(page).toHaveURL(/\/inbox\?tab=actions&list=mine%2Cverify%2Cinvolved$/)
+      await expect(page).toHaveURL(/\/actions\?list=mine%2Cverify%2Cinvolved$/)
       await page.keyboard.press('Escape')
       await toolbar.getByRole('button', { name: 'Sort: Due first' }).click()
       await page.getByRole('menuitemradio', { name: 'Latest update first' }).click()
@@ -371,7 +371,7 @@ test.describe('Committee actions', () => {
 
       await chooseLanguage(page, 'العربية')
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-      await expect(page.getByRole('table', { name: 'إجراءات اللجان' }).getByRole('columnheader')).toHaveCount(6)
+      await expect(page.getByRole('table', { name: 'الإجراءات', exact: true }).getByRole('columnheader')).toHaveCount(6)
       await app.checkA11y()
     })
   })
@@ -380,15 +380,13 @@ test.describe('Committee actions', () => {
     test.use({ viewport: { width: 390, height: 844 } })
 
     test('each action is a card, the filters in a sheet, in light and dark', async ({ app, page }) => {
-      await app.visit('/inbox?tab=actions&list=all')
+      await app.visit('/actions?list=all')
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
       await expect(page.getByRole('table')).toHaveCount(0)
-      const cards = page.getByRole('list', { name: 'Committee actions' })
+      const cards = page.getByRole('list', { name: 'Actions', exact: true })
       await expect(cards.or(page.getByText(EMPTY))).toBeVisible()
       await expect(
-        page
-          .getByRole('search', { name: 'Search and filter committee actions' })
-          .getByRole('button', { name: /^Filters/ }),
+        page.getByRole('search', { name: 'Search and filter actions' }).getByRole('button', { name: /^Filters/ }),
       ).toBeVisible()
       await app.checkA11y()
 
@@ -669,17 +667,17 @@ test.describe('the reading pane', () => {
  * Each focused control must show its outline and not sit under the top bar or the bulk bar (WCAG 2.4.7, 2.4.11). The
  * head of credit has every tab.
  */
-const ADDRESSES = ['tasks', 'drafts', 'progress', 'done', 'actions', 'team'] as const
+const ADDRESSES = ['tasks', 'drafts', 'progress', 'done', 'team'] as const
 const inboxWords = {
   en: {
-    tabs: 'Inbox',
+    tabs: 'Memos',
     filter: 'Search what waits for you',
     newMemo: 'New memo',
     pane: 'Reading pane',
     selected: 'Selected memo',
   },
   ar: {
-    tabs: 'صندوق الوارد',
+    tabs: 'المذكرات',
     filter: 'ابحث فيما ينتظرك',
     newMemo: 'مذكرة جديدة',
     pane: 'جزء القراءة',
@@ -706,6 +704,12 @@ test.describe('every tab at every width (T14)', () => {
           await expect(page.getByRole('tabpanel').first()).toBeVisible()
           expect(await sideways(page), `/inbox?tab=${tab} scrolls sideways`).toBe(0)
         }
+        // Actions, a page of its own in the menu (feature updates, item 31).
+        await app.visit('/actions')
+        await expect(
+          page.getByRole('table').or(page.getByRole('list')).or(page.locator('[data-slot="empty-state"]')).first(),
+        ).toBeVisible()
+        expect(await sideways(page), '/actions scrolls sideways').toBe(0)
       })
     }
   }

@@ -40,7 +40,7 @@ import type {
 } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
-import { ErrorState, LoadingState } from '@/components/page/States'
+import { EmptyLine, ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { all, atMost, FormRefusal, required, useAppForm, type Refusal } from '@/components/ui/form'
@@ -848,7 +848,7 @@ function InviteesPanel({
         rows={invitees}
         getRowId={(row) => row.userId}
         state="ready"
-        empty={<p className="text-sm text-muted-foreground">{intl.formatMessage(rm.nobodyInvited)}</p>}
+        empty={<EmptyLine bordered>{intl.formatMessage(rm.nobodyInvited)}</EmptyLine>}
       />
       <p className="text-meta text-muted-foreground">{intl.formatMessage(rm.removingNote)}</p>
       {inviting ? (

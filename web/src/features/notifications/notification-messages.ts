@@ -44,7 +44,7 @@ export const nm = defineMessages({
   categoryWATCHING: { id: 'notifications.category.watching', defaultMessage: 'Memos you follow' },
   categoryCALENDAR: { id: 'notifications.category.calendar', defaultMessage: 'Meeting invitations' },
 
-  mailTitle: { id: 'mail.title', defaultMessage: 'Email delivery' },
+  mailTitle: { id: 'mail.title', defaultMessage: 'Email' },
   mailLead: {
     id: 'mail.lead',
     defaultMessage:

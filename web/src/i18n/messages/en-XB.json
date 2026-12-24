@@ -1180,7 +1180,7 @@
     },
     {
       "type": 0,
-      "value": "Sǝǝ ʇɥǝ ɐddɹoʌɐʅs pɐsɥqoɐɹp oɟ ɐ nuıʇ"
+      "value": "Sǝǝ ʇɥǝ ɯǝɯo ɹǝdoɹʇs oɟ ɐ nuıʇ"
     },
     {
       "type": 0,
@@ -1557,20 +1557,6 @@
     {
       "type": 0,
       "value": "No dosıʇıous."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "access.positions.none.lead": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "⊥ɥǝ dosıʇıous ʇɥıs dǝɹsou ɥoʅps ɐddǝɐɹ ɥǝɹǝ."
     },
     {
       "type": 0,
@@ -2079,20 +2065,6 @@
     {
       "type": 0,
       "value": "Ouʅʎ ʇɥǝ qɐsıɔ nsǝɹ ɹoʅǝ, ʍɥıɔɥ ǝʌǝɹʎouǝ ɥɐs."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "access.roles.none.title": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "No ɹoʅǝs ƃıʌǝu."
     },
     {
       "type": 0,
@@ -4599,7 +4571,7 @@
     },
     {
       "type": 0,
-      "value": "⅁o ʇo Wʎ ɐɔʇıous"
+      "value": "⅁o ʇo ∀ɔʇıous"
     },
     {
       "type": 0,
@@ -4797,7 +4769,7 @@
     },
     {
       "type": 0,
-      "value": "⅄on ɥɐʌǝ uo ɔoɯɯıʇʇǝǝ ɐɔʇıous."
+      "value": "⅄on ɥɐʌǝ uo ɐɔʇıous."
     },
     {
       "type": 0,
@@ -4897,7 +4869,7 @@
     },
     {
       "type": 0,
-      "value": "Sǝɐɹɔɥ ɐup ɟıʅʇǝɹ ɔoɯɯıʇʇǝǝ ɐɔʇıous"
+      "value": "Sǝɐɹɔɥ ɐup ɟıʅʇǝɹ ɐɔʇıous"
     },
     {
       "type": 0,
@@ -4966,20 +4938,6 @@
     {
       "type": 0,
       "value": "⊥ɹʎ oʇɥǝɹ ʍoɹps, oɹ ɔʅǝɐɹ ʇɥǝ ɟıʅʇǝɹs."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "actions.inbox.noun": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "ɐɔʇıous"
     },
     {
       "type": 0,
@@ -5209,20 +5167,6 @@
     {
       "type": 0,
       "value": "ᗡnǝ ɟıɹsʇ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "actions.inbox.tab": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ↄoɯɯıʇʇǝǝ ɐɔʇıous"
     },
     {
       "type": 0,
@@ -5527,6 +5471,42 @@
       "value": "‬"
     }
   ],
+  "actions.list.lead": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥɐʇ "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " ƃɐʌǝ ʎon ʇo po, ʍɥɐʇ ʎon ʌǝɹıɟʎ, ɐup ʍɥɐʇ ʎon ɐɹǝ uɐɯǝp ou."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "actions.list.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ɔʇıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "actions.memos.approvedNext": [
     {
       "type": 0,
@@ -5696,7 +5676,7 @@
     },
     {
       "type": 0,
-      "value": "⊥ɥǝ ɐɔʇıous ƃıʌǝu ʇo ʎon ɐɹǝ nupǝɹ Wʎ ɐɔʇıous."
+      "value": "⊥ɥǝ ɐɔʇıous ƃıʌǝu ʇo ʎon ɐɹǝ nupǝɹ ∀ɔʇıous."
     },
     {
       "type": 0,
@@ -5934,7 +5914,7 @@
     },
     {
       "type": 0,
-      "value": "Ԑɐɔʞ ʇo ɯʎ ɐɔʇıous"
+      "value": "Ԑɐɔʞ ʇo ∀ɔʇıous"
     },
     {
       "type": 0,
@@ -15434,7 +15414,7 @@
     },
     {
       "type": 0,
-      "value": "∀pɯıuısʇɹɐʇıou"
+      "value": "Oʌǝɹʌıǝʍ"
     },
     {
       "type": 0,
@@ -17762,122 +17742,6 @@
     {
       "type": 0,
       "value": "∩usɐʌǝp ɔɥɐuƃǝs."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "adminKit.section.committeeTypes": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 1,
-      "value": "Forum"
-    },
-    {
-      "type": 0,
-      "value": " ʇʎdǝs"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "adminKit.section.memos": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Wǝɯos"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "adminKit.section.openTasks": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Odǝu ʇɐsʞs"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "adminKit.section.overview": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Oʌǝɹʌıǝʍ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "adminKit.section.people": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ԁǝodʅǝ ɐup ɐɔɔǝss"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "adminKit.section.records": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "ᴚǝɔoɹps"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "adminKit.section.settings": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Oɹƃɐuısɐʇıou-ʍıpǝ sǝʇʇıuƃs"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "adminKit.section.workflows": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Moɹʞɟʅoʍs"
     },
     {
       "type": 0,
@@ -25800,7 +25664,7 @@
     },
     {
       "type": 0,
-      "value": " ɐuɐʅʎʇıɔs"
+      "value": " ɹǝdoɹʇs"
     },
     {
       "type": 0,
@@ -27617,8 +27481,12 @@
       "value": "‮"
     },
     {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
       "type": 0,
-      "value": "∀uɐʅʎʇıɔs ɐɹǝ ɟoɹ "
+      "value": " ɹǝdoɹʇs ɐɹǝ ɟoɹ "
     },
     {
       "type": 1,
@@ -27871,7 +27739,7 @@
     },
     {
       "type": 0,
-      "value": " ɐuɐʅʎʇıɔs"
+      "value": " ɹǝdoɹʇs"
     },
     {
       "type": 0,
@@ -28919,7 +28787,7 @@
     },
     {
       "type": 0,
-      "value": " ɐuɐʅʎʇıɔs"
+      "value": " ɹǝdoɹʇs"
     },
     {
       "type": 0,
@@ -35531,7 +35399,7 @@
     },
     {
       "type": 0,
-      "value": "∀ddɹoʌɐʅs pɐsɥqoɐɹp"
+      "value": "Wǝɯo ɹǝdoɹʇs"
     },
     {
       "type": 0,
@@ -45222,7 +45090,7 @@
     },
     {
       "type": 0,
-      "value": "ᴚǝƃısʇǝɹ oɟ pǝɔʅɐɹɐʇıous oɟ ıuʇǝɹǝsʇ"
+      "value": "ᗡǝɔʅɐɹɐʇıous oɟ ıuʇǝɹǝsʇ"
     },
     {
       "type": 0,
@@ -56262,7 +56130,7 @@
     },
     {
       "type": 0,
-      "value": "∀ɔʇıʌǝ"
+      "value": "Iu nsǝ"
     },
     {
       "type": 0,
@@ -70809,7 +70677,7 @@
             },
             {
               "type": 0,
-              "value": " ɯoɹǝ ıu ʎonɹ Iuqox, uouǝ pnǝ ʇɥıs ʍǝǝʞ."
+              "value": " ɯoɹǝ ıu Wǝɯos, uouǝ pnǝ ʇɥıs ʍǝǝʞ."
             }
           ]
         },
@@ -70820,7 +70688,7 @@
             },
             {
               "type": 0,
-              "value": " ɯoɹǝ ıu ʎonɹ Iuqox, uouǝ pnǝ ʇɥıs ʍǝǝʞ."
+              "value": " ɯoɹǝ ıu Wǝɯos, uouǝ pnǝ ʇɥıs ʍǝǝʞ."
             }
           ]
         }
@@ -70849,7 +70717,7 @@
             },
             {
               "type": 0,
-              "value": " ɯoɹǝ ıu ʎonɹ Iuqox."
+              "value": " ɯoɹǝ ıu Wǝɯos."
             }
           ]
         },
@@ -70860,7 +70728,7 @@
             },
             {
               "type": 0,
-              "value": " ɯoɹǝ ıu ʎonɹ Iuqox."
+              "value": " ɯoɹǝ ıu Wǝɯos."
             }
           ]
         }
@@ -70880,7 +70748,7 @@
     },
     {
       "type": 0,
-      "value": "Noʇɥıuƃ ǝʅsǝ ıu ʎonɹ Iuqox."
+      "value": "Noʇɥıuƃ ǝʅsǝ ıu Wǝɯos."
     },
     {
       "type": 0,
@@ -70894,7 +70762,7 @@
     },
     {
       "type": 0,
-      "value": "Odǝu Iuqox"
+      "value": "Odǝu Wǝɯos"
     },
     {
       "type": 0,
@@ -70945,7 +70813,7 @@
     },
     {
       "type": 0,
-      "value": " ıu ʇɥǝ pɐsɥqoɐɹp."
+      "value": " ıu Wǝɯo ɹǝdoɹʇs."
     },
     {
       "type": 0,
@@ -71029,7 +70897,7 @@
     },
     {
       "type": 0,
-      "value": "ᗡɐsɥqoɐɹp"
+      "value": "Wǝɯo ɹǝdoɹʇs"
     },
     {
       "type": 0,
@@ -71143,7 +71011,7 @@
     },
     {
       "type": 0,
-      "value": "Odǝu ʇɥǝ pɐsɥqoɐɹp"
+      "value": "Odǝu Wǝɯo ɹǝdoɹʇs"
     },
     {
       "type": 0,
@@ -74290,7 +74158,7 @@
     },
     {
       "type": 0,
-      "value": "⅁o ʇo Iɯdoɹʇ ʅǝƃɐɔʎ ɯǝɯos"
+      "value": "⅁o ʇo Iɯdoɹʇ"
     },
     {
       "type": 0,
@@ -77716,7 +77584,7 @@
     },
     {
       "type": 0,
-      "value": "Iɯdoɹʇ ʅǝƃɐɔʎ ɯǝɯos"
+      "value": "Iɯdoɹʇ"
     },
     {
       "type": 0,
@@ -81621,7 +81489,7 @@
     },
     {
       "type": 0,
-      "value": "Iuqox"
+      "value": "Wǝɯos"
     },
     {
       "type": 0,
@@ -85480,7 +85348,7 @@
     },
     {
       "type": 0,
-      "value": "Ǝɯɐıʅ pǝʅıʌǝɹʎ"
+      "value": "Ǝɯɐıʅ"
     },
     {
       "type": 0,
@@ -105943,20 +105811,6 @@
       "value": "‬"
     }
   ],
-  "memoNumbering.register.none.lead": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ǝɐɔɥ unɯqǝɹ ƃıʌǝu ıu ʇɥıs dǝɹıop ɐddǝɐɹs ɥǝɹǝ, ıu oɹpǝɹ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memoNumbering.registerCaption": [
     {
       "type": 0,
@@ -106095,20 +105949,6 @@
     {
       "type": 0,
       "value": "Sɐʌǝp."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memoNumbering.showing": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sɥoʍıuƃ"
     },
     {
       "type": 0,
@@ -107293,7 +107133,7 @@
     },
     {
       "type": 0,
-      "value": "Ԑɐɔʞ ʇo Iuqox"
+      "value": "Ԑɐɔʞ ʇo Wǝɯos"
     },
     {
       "type": 0,
@@ -108669,7 +108509,7 @@
     },
     {
       "type": 0,
-      "value": "ᴚǝɐpǝɹs sǝǝ ʇɥıs ɟıɹsʇ ıu ʇɥǝıɹ ıuqox. Ӽǝǝd ıʇ sɥoɹʇ ɐup sdǝɔıɟıɔ."
+      "value": "ᴚǝɐpǝɹs sǝǝ ʇɥıs ɟıɹsʇ ıu ʇɥǝıɹ ʅısʇ oɟ ɯǝɯos. Ӽǝǝd ıʇ sɥoɹʇ ɐup sdǝɔıɟıɔ."
     },
     {
       "type": 0,
@@ -114832,20 +114672,6 @@
       "value": "‬"
     }
   ],
-  "memoPage.receipts.noApproversText": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ǝɐɔɥ ɐddɹoʌǝɹ sɥoʍs ɥǝɹǝ, ʍıʇɥ ʍɥǝu ʇɥǝʎ ɟıɹsʇ odǝuǝp ʇɥǝ ɯǝɯo."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "memoPage.receipts.noCopies": [
     {
       "type": 0,
@@ -114854,20 +114680,6 @@
     {
       "type": 0,
       "value": "No ɔodıǝs sǝuʇ ʎǝʇ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "memoPage.receipts.noCopiesText": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ǝɐɔɥ dǝɹsou ɐ ɔodʎ ƃoǝs ʇo sɥoʍs ɥǝɹǝ, ʍıʇɥ ʍɥǝu ʇɥǝʎ ɟıɹsʇ odǝuǝp ʇɥǝ ɯǝɯo."
     },
     {
       "type": 0,
@@ -119574,7 +119386,7 @@
     },
     {
       "type": 0,
-      "value": "Sɥoʍ ıu ıuqox ʅısʇs"
+      "value": "Sɥoʍ ıu Wǝɯos ʅısʇs"
     },
     {
       "type": 0,
@@ -119728,7 +119540,7 @@
     },
     {
       "type": 0,
-      "value": "Iuqox ʅısʇs"
+      "value": "Wǝɯos ʅısʇs"
     },
     {
       "type": 0,
@@ -127700,6 +127512,20 @@
       "value": "‬"
     }
   ],
+  "nav.actions": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ɔʇıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "nav.admin": [
     {
       "type": 0,
@@ -127739,7 +127565,7 @@
     },
     {
       "type": 0,
-      "value": " ɐuɐʅʎʇıɔs"
+      "value": " ɹǝdoɹʇs"
     },
     {
       "type": 0,
@@ -127851,7 +127677,7 @@
     },
     {
       "type": 0,
-      "value": "ᗡɐsɥqoɐɹp"
+      "value": "Wǝɯo ɹǝdoɹʇs"
     },
     {
       "type": 0,
@@ -128034,6 +127860,34 @@
       "value": "‬"
     }
   ],
+  "nav.group.lookUp": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅂ooʞ nd"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "nav.group.reports": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝdoɹʇs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "nav.group.work": [
     {
       "type": 0,
@@ -128041,7 +127895,7 @@
     },
     {
       "type": 0,
-      "value": "Moɹʞ"
+      "value": "⅄onɹ ʍoɹʞ"
     },
     {
       "type": 0,
@@ -128097,7 +127951,7 @@
     },
     {
       "type": 0,
-      "value": "Iuqox"
+      "value": "Wǝɯos"
     },
     {
       "type": 0,
@@ -128419,6 +128273,108 @@
     {
       "type": 0,
       "value": "Sǝɐɹɔɥ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "nav.section.committeeTypes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": " ʇʎdǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "nav.section.memoTypes": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Wǝɯo ʇʎdǝs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "nav.section.overview": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Oʌǝɹʌıǝʍ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "nav.section.people": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁǝodʅǝ ɐup ɐɔɔǝss"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "nav.section.records": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝɔoɹps"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "nav.section.settings": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Sǝʇʇıuƃs"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "nav.section.workflows": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Moɹʞɟʅoʍs"
     },
     {
       "type": 0,
@@ -134796,20 +134752,6 @@
       "value": "‬"
     }
   ],
-  "org.holders.none.lead": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ǝʌǝɹʎouǝ ʍɥo ɥoʅps ıʇ, uoʍ ɐup qǝɟoɹǝ, ɐddǝɐɹs ɥǝɹǝ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "org.keep": [
     {
       "type": 0,
@@ -135234,24 +135176,6 @@
           ]
         }
       }
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "org.positions.none.lead": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 1,
-      "value": "Positions"
-    },
-    {
-      "type": 0,
-      "value": " ɐup ʍɥo ɥoʅps ʇɥǝɯ ɐddǝɐɹ ɥǝɹǝ."
     },
     {
       "type": 0,
@@ -155036,20 +154960,6 @@
       "value": "‬"
     }
   ],
-  "security.sessions.none.lead": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Ǝɐɔɥ pǝʌıɔǝ ʍɥǝɹǝ ʎon ɐɹǝ sıƃuǝp ıu ɐddǝɐɹs ɥǝɹǝ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "security.sessions.notRecorded": [
     {
       "type": 0,
@@ -157423,7 +157333,7 @@
     },
     {
       "type": 0,
-      "value": "⅁o ʇo Iuqox"
+      "value": "⅁o ʇo Wǝɯos"
     },
     {
       "type": 0,
@@ -167866,20 +167776,6 @@
       "value": "‬"
     }
   ],
-  "workflows.calendar.noDays.lead": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Hoʅıpɐʎs ɐup pɐʎs ʍıʇɥ oʇɥǝɹ ɥonɹs ıu ʇɥıs ɯouʇɥ ɐddǝɐɹ ɥǝɹǝ."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "workflows.calendar.noWorkingTime": [
     {
       "type": 0,
@@ -169492,38 +169388,6 @@
     {
       "type": 0,
       "value": "Sǝɐɹɔɥ ʌǝɹsıous"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "workflows.doa.showing": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sɥoʍıuƃ"
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
-  "workflows.doa.showingVersion": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Sɥoʍıuƃ ʌǝɹsıou "
-    },
-    {
-      "type": 1,
-      "value": "number"
     },
     {
       "type": 0,

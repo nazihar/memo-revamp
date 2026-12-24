@@ -63,7 +63,7 @@ export const imv = defineMessages<{
 
 /** The Inbox's frame (2026-12-14): the header and the tabs. */
 export const fm = defineMessages({
-  title: { id: 'inbox.title', defaultMessage: 'Inbox' },
+  title: { id: 'inbox.title', defaultMessage: 'Memos' },
   lead: {
     id: 'inbox.lead',
     defaultMessage: 'What waits for you, your drafts, and every memo you have a part in, ongoing or ended.',

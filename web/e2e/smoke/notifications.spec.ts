@@ -74,7 +74,7 @@ test.describe('as a tenant admin', () => {
 
   test('the email page shows the mail server, its Change dialog and the delivery log', async ({ app, page }) => {
     await app.visit('/admin/email')
-    await expect(page.getByRole('heading', { level: 1, name: 'Email delivery' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Email' })).toBeVisible()
     // The log's tabs (redesign E07 T10); the demo tenant may have sent nothing yet.
     await expect(page.getByRole('tab', { name: /^Failed/ })).toBeVisible()
     await expect(

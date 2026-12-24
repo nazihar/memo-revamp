@@ -23,7 +23,7 @@ test.describe('the Approvals dashboard as a unit head at 1280 px', () => {
     page,
   }) => {
     await app.visit('/dashboards/approvals')
-    await expect(page.getByRole('heading', { level: 1, name: 'Approvals dashboard' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Memo reports' })).toBeVisible()
     // No scope in the address: the first unit, written into the address in place (E06 §4.3).
     await expect(page.getByText(/^Showing: (?!Me,)/)).toBeVisible()
     await expect(page).toHaveURL(/[?&]scope=unit%3A[\w-]+/)

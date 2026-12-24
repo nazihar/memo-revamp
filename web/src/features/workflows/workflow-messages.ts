@@ -2,6 +2,7 @@ import { defineMessages } from 'react-intl'
 
 /** Texts of the workflow definition screens (design E03 §12); the `workflows.` ids load with the admin catalogue part. */
 export const wm = defineMessages({
+  footer: { id: 'workflows.list.footer', defaultMessage: 'Memos keep the version they started on.' },
   title: { id: 'workflows.title', defaultMessage: 'Workflows' },
   lead: {
     id: 'workflows.lead',
@@ -141,13 +142,8 @@ export const wmv = defineMessages<{
   versionState: { number: number; state: string }
   selectMemo: { reference: string }
   migrated: { count: number }
-  footer: { count: number }
   running: { count: number }
 }>({
-  footer: {
-    id: 'workflows.list.footer',
-    defaultMessage: '{count, plural, one {# workflow.} other {# workflows.}} Memos keep the version they started on.',
-  },
   running: {
     id: 'workflows.running',
     defaultMessage: '{count, plural, =0 {No memos run on it.} one {# memo runs on it.} other {# memos run on it.}}',

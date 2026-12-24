@@ -1,3 +1,4 @@
+import { TWO_COLUMNS } from '@/components/page/widths'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, Copy, Plus, TriangleAlert, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -91,8 +92,8 @@ export function MinutesTab({
   // The kit's radios are not form elements, so the disabled fieldset does not reach them: each says so.
   const off = !onChange
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
-      <ReadOnlyFieldset className="flex flex-col gap-5">
+    <div className={TWO_COLUMNS}>
+      <ReadOnlyFieldset className={cn(TWO_COLUMNS, 'xl:col-span-2')}>
         <legend className="sr-only">{intl.formatMessage(fmm.tab)}</legend>
         <fieldset className="flex flex-col gap-2">
           <legend id={`${id}-approval`} className="text-base font-semibold">

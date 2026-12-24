@@ -101,11 +101,13 @@ export function UserDetailPage({ userId }: { userId: string }) {
     },
     {
       id: 'from',
+      phoneLabel: true,
       header: intl.formatMessage(am.colFrom),
       cell: ({ row }) => intl.formatDate(row.original.validFrom, { dateStyle: 'medium' }),
     },
     {
       id: 'until',
+      phoneLabel: true,
       header: intl.formatMessage(am.colUntil),
       cell: ({ row }) =>
         row.original.validTo
@@ -131,6 +133,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
     { id: 'scope', header: intl.formatMessage(am.colScope), cell: ({ row }) => unitName(row.original.scopeUnitId) },
     {
       id: 'granted',
+      phoneLabel: true,
       header: intl.formatMessage(am.colGranted),
       cell: ({ row }) => intl.formatDate(row.original.grantedAt, { dateStyle: 'medium' }),
     },

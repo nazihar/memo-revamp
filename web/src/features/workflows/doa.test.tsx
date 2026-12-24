@@ -90,11 +90,10 @@ describe('delegation of authority', () => {
     server.use(...handlers([published]))
     const { container } = renderRoute('/admin/workflow/doa')
 
-    expect(await screen.findByRole('heading', { name: 'Version 1' })).toBeInTheDocument()
-    const table = screen.getByRole('table', { name: 'Versions, newest first' })
+    const table = await screen.findByRole('table', { name: 'Versions, newest first' })
     expect(within(table).getByRole('button', { name: 'Showing version 1' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getAllByText('Published · in force').length).toBeGreaterThan(0)
-    expect(screen.getByText('In force since 1 Nov 2026.')).toBeInTheDocument()
+    expect(await screen.findByText('In force since 1 Nov 2026')).toBeInTheDocument()
     expect(screen.getByText('Rule 1 · Credit')).toBeInTheDocument()
     expect(screen.getByText('2 approvals')).toBeInTheDocument()
     expect(screen.getByText('Dina Director')).toBeInTheDocument()

@@ -9,8 +9,6 @@ export const aum = defineMessages({
   },
   filters: { id: 'admin.audit.filters', defaultMessage: 'Filter the entries' },
   period: { id: 'admin.audit.period', defaultMessage: 'Dates' },
-  action: { id: 'admin.audit.action', defaultMessage: 'Search actions' },
-  actionPlaceholder: { id: 'admin.audit.action.placeholder', defaultMessage: 'Search actions, for example authz…' },
   objectType: { id: 'admin.audit.objectType', defaultMessage: 'Object type' },
   clearFilters: { id: 'admin.audit.clearFilters', defaultMessage: 'Clear filters' },
   show: { id: 'admin.audit.show', defaultMessage: 'Show entries' },
@@ -23,11 +21,6 @@ export const aum = defineMessages({
   colObject: { id: 'admin.audit.col.object', defaultMessage: 'Object' },
   colChange: { id: 'admin.audit.col.change', defaultMessage: 'Change' },
   details: { id: 'admin.audit.details', defaultMessage: 'Details' },
-  hide: { id: 'admin.audit.hide', defaultMessage: 'Hide' },
-  diffCaption: { id: 'admin.audit.diff.caption', defaultMessage: 'What changed' },
-  field: { id: 'admin.audit.field', defaultMessage: 'Field' },
-  before: { id: 'admin.audit.before', defaultMessage: 'Before' },
-  after: { id: 'admin.audit.after', defaultMessage: 'After' },
   system: { id: 'admin.audit.system', defaultMessage: 'System' },
   platform: { id: 'admin.audit.platform', defaultMessage: 'Platform operator' },
   anonymous: { id: 'admin.audit.anonymous', defaultMessage: 'Not signed in' },
@@ -65,7 +58,7 @@ export const auv = defineMessages<{
     defaultMessage:
       'Filtered: {filters}. Only the matching entries are exported, so the export cannot prove that nothing is missing.',
   },
-  actionFilter: { id: 'admin.audit.filter.action', defaultMessage: 'Action starts with “{value}”' },
+  actionFilter: { id: 'admin.audit.filter.action', defaultMessage: 'Action “{value}”' },
   objectTypeFilter: { id: 'admin.audit.filter.objectType', defaultMessage: 'Object type “{value}”' },
   oneChange: { id: 'admin.audit.change.one', defaultMessage: '{field}: {before} → {after}' },
   fieldsChanged: {
@@ -116,12 +109,27 @@ const typeNames = defineMessages({
   savedSearch: { id: 'admin.audit.type.savedSearch', defaultMessage: 'Saved search' },
   operator: { id: 'admin.audit.type.operator', defaultMessage: 'Platform operator' },
   audit: { id: 'admin.audit.type.audit', defaultMessage: 'Audit' },
+  auditRecord: { id: 'admin.audit.type.auditRecord', defaultMessage: 'Audit record' },
+  directorView: { id: 'admin.audit.type.directorView', defaultMessage: 'Director view' },
+  fileVersion: { id: 'admin.audit.type.fileVersion', defaultMessage: 'File version' },
+  upload: { id: 'admin.audit.type.upload', defaultMessage: 'Upload' },
+  encryptionKey: { id: 'admin.audit.type.encryptionKey', defaultMessage: 'File encryption key' },
+  actionReport: { id: 'admin.audit.type.actionReport', defaultMessage: 'Action report' },
+  actionList: { id: 'admin.audit.type.actionList', defaultMessage: 'List of actions' },
+  book: { id: 'admin.audit.type.book', defaultMessage: 'Board book' },
+  bookCopy: { id: 'admin.audit.type.bookCopy', defaultMessage: 'Board book copy' },
+  bookMarks: { id: 'admin.audit.type.bookMarks', defaultMessage: 'Marks on a board book' },
+  declarations: { id: 'admin.audit.type.declarations', defaultMessage: 'Declarations of interest' },
+  certificate: { id: 'admin.audit.type.certificate', defaultMessage: 'Trusted certificate' },
+  signingCertificate: { id: 'admin.audit.type.signingCertificate', defaultMessage: 'Signing certificate' },
+  signatures: { id: 'admin.audit.type.signatures', defaultMessage: 'Request for signatures' },
+  vote: { id: 'admin.audit.type.vote', defaultMessage: 'Vote' },
 })
 
 /** The object types the modules record, by the string an entry carries. */
 const TYPES: Readonly<Record<string, keyof typeof typeNames>> = {
   'identity.user': 'user',
-  user: 'user',
+  user: 'directorView',
   'authz.role': 'role',
   'authz.grant': 'grant',
   'authz.clearance': 'clearance',
@@ -141,8 +149,8 @@ const TYPES: Readonly<Record<string, keyof typeof typeNames>> = {
   'memo.distribution_list': 'distributionList',
   'import.batch': 'importBatch',
   file: 'file',
-  'file.version': 'file',
-  'file.upload': 'file',
+  'file.version': 'fileVersion',
+  'file.upload': 'upload',
   workflow_definition_version: 'workflow',
   workflow_doa_version: 'doa',
   workflow_queue: 'queue',
@@ -162,7 +170,18 @@ const TYPES: Readonly<Record<string, keyof typeof typeNames>> = {
   'search.saved': 'savedSearch',
   'platform.operator': 'operator',
   audit: 'audit',
-  'audit.chain': 'audit',
+  'audit.chain': 'auditRecord',
+  'files.keyset': 'encryptionKey',
+  action_report: 'actionReport',
+  actions_tracker: 'actionList',
+  book: 'book',
+  book_copy: 'bookCopy',
+  book_annotation: 'bookMarks',
+  meeting_declaration_register: 'declarations',
+  'signature.anchor': 'certificate',
+  'signature.credential': 'signingCertificate',
+  signature_request: 'signatures',
+  'voting.vote': 'vote',
 }
 
 /** An entry's object type in words ("User" for `identity.user`); undefined for a type not listed here. */
@@ -171,14 +190,9 @@ export function objectTypeName(type: string): MessageDescriptor | undefined {
   return key ? typeNames[key] : undefined
 }
 
-/**
- * The Object type filter's choices (owner feedback 2026-12-19: a filter button in place of a typed field): every type
- * the modules record, by its name; a name that several types share says the type after it ("User (identity.user)").
- */
+/** The Object type filter's choices (owner feedback 2026-12-19): every type the modules record, by its name. */
 export function objectTypeChoices(intl: IntlShape): { value: string; label: string }[] {
-  const names = Object.entries(TYPES).map(([type, key]) => ({ type, name: intl.formatMessage(typeNames[key]) }))
-  const shared = (name: string) => names.filter((n) => n.name === name).length > 1
-  return names
-    .map(({ type, name }) => ({ value: type, label: shared(name) ? `${name} (${type})` : name }))
+  return Object.entries(TYPES)
+    .map(([type, key]) => ({ value: type, label: intl.formatMessage(typeNames[key]) }))
     .sort((a, b) => a.label.localeCompare(b.label, intl.locale))
 }

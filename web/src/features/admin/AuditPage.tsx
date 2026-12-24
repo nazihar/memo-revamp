@@ -1,5 +1,5 @@
 import { Download } from 'lucide-react'
-import { useDeferredValue, useId, useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { queryAuditInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { AuditEvent } from '@/api/generated/types.gen'
@@ -12,7 +12,6 @@ import { RowActions } from '@/components/page/RowActions'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Button } from '@/components/ui/button'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from '@/components/ui/table'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { ListFilters } from '@/components/page/ListFilters'
@@ -20,7 +19,11 @@ import { instant, lastSevenDays, period, periodProblem } from '@/lib/audit-perio
 import { browserTimeZone } from '@/lib/time-zones'
 import { cn } from '@/lib/utils'
 import { am } from './admin-messages'
-import { auditChanges, type AuditChange } from './audit-changes'
+import { ACTIONS_SHOWN, actionChoices, actionFilterName, actionFilterText, actionText } from './audit-actions'
+import type { AuditChange } from './audit-changes'
+import { fieldWords, humanised } from './audit-words'
+import { useAuditChanges } from './audit-entry'
+import { AuditEntryPanel } from './AuditEntryPanel'
 import { AuditDates } from './AuditDates'
 import { aum, auv, objectTypeChoices, objectTypeName } from './audit-messages'
 
@@ -43,30 +46,37 @@ const same = (a: Filters, b: Filters) =>
 function changeSummary(intl: IntlShape, changes: AuditChange[]): string | null {
   const [first] = changes
   if (!first) return null
-  if (changes.length === 1) return intl.formatMessage(auv.oneChange, { ...first })
-  const shown = changes.slice(0, 3).map((c) => c.field)
+  if (changes.length === 1) return intl.formatMessage(auv.oneChange, { ...first, field: fieldWords(first.field) })
+  const shown = changes.slice(0, 3).map((c) => fieldWords(c.field))
   return intl.formatMessage(auv.fieldsChanged, { fields: intl.formatList(shown), more: changes.length - shown.length })
+}
+
+/** An object type in words, one this page does not know read from its code. */
+function objectTypeText(intl: IntlShape, type: string): string {
+  const name = objectTypeName(type)
+  return name ? intl.formatMessage(name) : humanised(type)
 }
 
 /** The entry's object: its type in words beside what it is called (X11), else the type as recorded. */
 function objectText(intl: IntlShape, event: AuditEvent): string {
-  const name = objectTypeName(event.objectType)
-  const type = name ? intl.formatMessage(name) : event.objectType
+  const type = objectTypeText(intl, event.objectType)
   return event.objectLabel ? intl.formatMessage(auv.object, { type, label: event.objectLabel }) : type
 }
 
 /**
  * `/admin/audit` (ADR-0033, redesign E07 T11): filter, read newest first, and download the verifiable export. The
- * filters are the list kit's (owner feedback 2026-12-19): the action's first words in the search field, Object type and
- * Dates as filter buttons, and Clear filters while one of them is on.
+ * filters are the list kit's (owner feedback 2026-12-19): the recorded action, found by its words, the object type and
+ * the dates, and Clear filters while one of them is on. Actions, objects and values are in plain words; Details opens
+ * the entry in a side panel, with the codes as recorded (feature updates, items 20 and 21).
  */
 export function AuditPage() {
   const intl = useIntl()
   const [start] = useState(defaults)
+  const actions = useMemo(() => actionChoices(intl), [intl])
   const [values, setValues] = useState(start)
-  const [open, setOpen] = useState<number | null>(null)
+  const [open, setOpen] = useState<AuditEvent>()
   const [exporting, setExporting] = useState(false)
-  const current: Filters = { ...values, action: values.action.trim(), objectType: values.objectType.trim() }
+  const current: Filters = values
   const problem = periodProblem(values.from, values.to)
   // The list keeps the last period the server would take while From or To is being corrected.
   const [applied, setApplied] = useState(current)
@@ -87,11 +97,11 @@ export function AuditPage() {
   )
   const periodOn = values.from !== start.from || values.to !== start.to
   const narrowed = periodOn || current.action !== '' || current.objectType !== ''
-  /** Clear filters in the toolbar: the filters go back, the words stay (as every list's). */
-  const clearFilters = () => {
-    setValues((v) => ({ ...start, action: v.action }))
-  }
-  /** Clear filters in the empty list: everything goes back. */
+  const people = Object.assign({}, ...(audit.query.data?.pages.map((page) => page.people) ?? [])) as Record<
+    string,
+    string
+  >
+  const changesOf = useAuditChanges(people)
   const clear = () => {
     setValues(start)
   }
@@ -133,11 +143,7 @@ export function AuditPage() {
       id: 'action',
       phone: 'title',
       header: intl.formatMessage(aum.colAction),
-      cell: ({ row }) => (
-        <code dir="ltr" className="break-all font-mono text-xs">
-          {row.original.action}
-        </code>
-      ),
+      cell: ({ row }) => <span className="font-medium">{actionText(intl, row.original.action)}</span>,
     },
     {
       id: 'object',
@@ -149,34 +155,26 @@ export function AuditPage() {
       id: 'change',
       phone: 'meta',
       header: intl.formatMessage(aum.colChange),
-      cell: ({ row }) => (
-        <ChangeCell event={row.original} open={open === row.original.seq} summary={(c) => changeSummary(intl, c)} />
-      ),
+      cell: ({ row }) => changeSummary(intl, changesOf(row.original)),
     },
     {
       id: 'details',
       phone: 'actions',
       header: () => <span className="sr-only">{intl.formatMessage(aum.details)}</span>,
-      cell: ({ row }) => {
-        const seq = row.original.seq
-        if (auditChanges(row.original.before, row.original.after).length === 0) return null
-        const shown = open === seq
-        return (
-          <RowActions>
-            <Button
-              variant="outline"
-              size="sm"
-              aria-expanded={shown}
-              aria-controls={shown ? `audit-change-${String(seq)}` : undefined}
-              onClick={() => {
-                setOpen(shown ? null : seq)
-              }}
-            >
-              {intl.formatMessage(shown ? aum.hide : aum.details)}
-            </Button>
-          </RowActions>
-        )
-      },
+      cell: ({ row }) => (
+        <RowActions>
+          <Button
+            variant="outline"
+            size="sm"
+            aria-haspopup="dialog"
+            onClick={() => {
+              setOpen(row.original)
+            }}
+          >
+            {intl.formatMessage(aum.details)}
+          </Button>
+        </RowActions>
+      ),
     },
   ]
 
@@ -201,13 +199,19 @@ export function AuditPage() {
       />
       <ListFilters
         label={intl.formatMessage(aum.filters)}
-        words={current.action}
-        wordsLabel={intl.formatMessage(aum.action)}
-        placeholder={intl.formatMessage(aum.actionPlaceholder)}
-        onWords={(action) => {
-          setValues((v) => ({ ...v, action }))
-        }}
         filters={[
+          {
+            id: 'action',
+            label: intl.formatMessage(actionFilterName),
+            kind: 'one',
+            options: actions,
+            atMost: ACTIONS_SHOWN,
+            value: values.action ? [values.action] : [],
+            onChange: (chosen) => {
+              setValues((v) => ({ ...v, action: chosen.at(-1) ?? '' }))
+            },
+            className: 'w-80',
+          },
           {
             id: 'objectType',
             label: intl.formatMessage(aum.objectType),
@@ -236,7 +240,7 @@ export function AuditPage() {
           active: periodOn,
         }}
         showLabel={intl.formatMessage(aum.show)}
-        onClear={clearFilters}
+        onClear={clear}
       />
       {nothing ? (
         <EmptyState
@@ -259,6 +263,17 @@ export function AuditPage() {
           note={intl.formatMessage(auv.times, { zone: browserTimeZone() })}
         />
       )}
+      {open ? (
+        <AuditEntryPanel
+          entry={open}
+          who={actor(open)}
+          object={objectText(intl, open)}
+          people={people}
+          onClose={() => {
+            setOpen(undefined)
+          }}
+        />
+      ) : null}
       {exporting ? (
         <ExportDialog
           filters={applied}
@@ -268,57 +283,6 @@ export function AuditPage() {
         />
       ) : null}
     </section>
-  )
-}
-
-/** The Change cell: the one-line summary and, while open, each field before and after. */
-function ChangeCell({
-  event,
-  open,
-  summary,
-}: {
-  event: AuditEvent
-  open: boolean
-  summary: (changes: AuditChange[]) => string | null
-}) {
-  const intl = useIntl()
-  const changes = auditChanges(event.before, event.after)
-  const caption = useId()
-  return (
-    <span className="flex min-w-0 flex-col gap-2">
-      <span>{summary(changes)}</span>
-      {open && changes.length > 0 ? (
-        <div className="rounded-md border bg-card">
-          <Table
-            id={`audit-change-${String(event.seq)}`}
-            aria-labelledby={caption}
-            className="min-w-56 table-fixed text-xs"
-          >
-            <caption id={caption} className="sr-only">
-              {intl.formatMessage(aum.diffCaption)}
-            </caption>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="h-8">{intl.formatMessage(aum.field)}</TableHead>
-                <TableHead className="h-8">{intl.formatMessage(aum.before)}</TableHead>
-                <TableHead className="h-8">{intl.formatMessage(aum.after)}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {changes.map((c) => (
-                <TableRow key={c.field} className="align-top">
-                  <TableRowHead className="py-1 font-mono font-normal break-words whitespace-normal">
-                    <bdi>{c.field}</bdi>
-                  </TableRowHead>
-                  <TableCell className="py-1 break-words whitespace-normal text-status-danger-fg">{c.before}</TableCell>
-                  <TableCell className="py-1 break-words whitespace-normal text-status-ok-fg">{c.after}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      ) : null}
-    </span>
   )
 }
 
@@ -333,8 +297,10 @@ function ExportDialog({ filters, onClose }: { filters: Filters; onClose: () => v
   const withStepUp = useWithStepUp()
   const days = period(filters.from, filters.to)
   const narrowing = [
-    filters.action ? intl.formatMessage(auv.actionFilter, { value: filters.action }) : null,
-    filters.objectType ? intl.formatMessage(auv.objectTypeFilter, { value: filters.objectType }) : null,
+    filters.action ? intl.formatMessage(auv.actionFilter, { value: actionFilterText(intl, filters.action) }) : null,
+    filters.objectType
+      ? intl.formatMessage(auv.objectTypeFilter, { value: objectTypeText(intl, filters.objectType) })
+      : null,
   ].filter((f): f is string => f !== null)
   const date = (value: string) => intl.formatDate(`${value}T00:00:00`, { dateStyle: 'medium' })
 

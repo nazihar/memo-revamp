@@ -150,6 +150,11 @@
     "routes": ["/resolutions"],
     "prefixes": ["registerLinks"]
   },
+  "auditActions": {
+    "$comment": "Every audit action in plain words and the entry's details (feature updates, item 20): both audit pages.",
+    "routes": ["/admin/audit", "/platform/audit"],
+    "prefixes": ["auditActions"]
+  },
   "imports": {
     "routes": ["/admin/imports"],
     "prefixes": ["imports"]

@@ -2,12 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Mail, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
-import {
-  getMailLogInfiniteOptions,
-  getMailLogOptions,
-  getMailSettingsOptions,
-  getMailSettingsQueryKey,
-} from '@/api/generated/@tanstack/react-query.gen'
+import { getMailSettingsOptions, getMailSettingsQueryKey } from '@/api/generated/@tanstack/react-query.gen'
 import { removeMailSettings, setMailSettings, testMailSettings } from '@/api/generated/sdk.gen'
 import type { MailLogEntry, MailSettingsView } from '@/api/generated/types.gen'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
@@ -24,6 +19,7 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { sm, smv } from '@/features/admin/settings-messages'
 import { useWithStepUp } from '@/features/auth/step-up-context'
+import { mailCountOptions, mailLogOptions } from './mail-log'
 import { nm, nmv, statusLabel, templateLabel } from './notification-messages'
 
 /** How many times an email is tried in all before it fails (`MailDelivery.MAX_ATTEMPTS`, D4). */
@@ -370,21 +366,16 @@ function PlatformDialog({ onClose }: { onClose: () => void }) {
 function MailLog() {
   const intl = useIntl()
   const [tab, setTab] = useState<LogTab>('all')
+  const [address, setAddress] = useState('')
   const status = tab === 'failed' ? 'FAILED' : undefined
   const log = useShowMore(
-    (limit) => getMailLogInfiniteOptions({ query: { limit, status } }),
+    (limit) => mailLogOptions({ limit, ...(status ? { status } : {}), ...(address ? { address } : {}) }),
     (page) => ({ items: page.entries, next: page.nextCursor }),
   )
   // The tabs' counts: the first page's total of all the emails and of the failed ones (E07-c; owner feedback
   // 2026-12-19: every tab or none).
-  const total = useQuery({
-    ...getMailLogOptions({ query: { limit: 1 } }),
-    select: (page) => page.total ?? undefined,
-  })
-  const failed = useQuery({
-    ...getMailLogOptions({ query: { limit: 1, status: 'FAILED' } }),
-    select: (page) => page.total ?? undefined,
-  })
+  const total = useQuery(mailCountOptions({}))
+  const failed = useQuery(mailCountOptions({ status: 'FAILED' }))
   const columns: DataTableColumn<MailLogEntry>[] = [
     {
       id: 'to',
@@ -420,6 +411,7 @@ function MailLog() {
     {
       id: 'attempts',
       phone: 'meta',
+      phoneLabel: true,
       header: intl.formatMessage(nm.colAttempts),
       cell: ({ row }) => intl.formatNumber(row.original.attempts),
     },
@@ -447,12 +439,23 @@ function MailLog() {
             { value: 'failed', label: intl.formatMessage(sm.tabFailed), count: failed.data },
           ],
         }}
+        filter={{
+          label: intl.formatMessage(sm.logSearch),
+          placeholder: intl.formatMessage(sm.logSearchPlaceholder),
+          value: address,
+          onValueChange: setAddress,
+        }}
+        results={log.query.data?.pages[0]?.total ?? undefined}
         caption={intl.formatMessage(nm.logCaption)}
         columns={columns}
         getRowId={(r) => r.id}
         {...log.table}
         empty={{ title: intl.formatMessage(nm.logEmpty), description: intl.formatMessage(sm.logEmptyLead) }}
-        noMatch={{ title: intl.formatMessage(sm.noFailed), description: intl.formatMessage(sm.noFailedLead) }}
+        noMatch={
+          address
+            ? { title: intl.formatMessage(sm.noAddress), description: intl.formatMessage(sm.noAddressLead) }
+            : { title: intl.formatMessage(sm.noFailed), description: intl.formatMessage(sm.noFailedLead) }
+        }
       />
       <p className="text-sm text-muted-foreground">{intl.formatMessage(smv.retries, { count: MAX_ATTEMPTS })}</p>
     </section>

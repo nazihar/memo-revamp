@@ -27,8 +27,9 @@ import type {
   VersionSummary,
 } from '@/api/generated/types.gen'
 import { isProblem, problemType, PROBLEM, type Problem } from '@/api/http'
-import { VersionedEditor } from '@/components/admin/VersionedEditor'
-import { PageHeader } from '@/components/page/PageHeader'
+import { VersionedEditor, type VersionedHeader } from '@/components/admin/VersionedEditor'
+import { useEditorTabsLook } from '@/components/admin/admin-list-utils'
+import { RecordHeader } from '@/components/page/RecordHeader'
 import { ErrorState, LoadingState, pageStateFor } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -101,17 +102,14 @@ export function WorkflowDefinitionPage({ definitionKey, version }: { definitionK
   const shown = version ?? summary.openVersion?.number ?? summary.publishedVersion ?? versions[0]?.number
   const show = (number: number) => void navigate({ to: '.', search: { version: number } })
 
+  const header: VersionedHeader = {
+    titleId: 'workflow-title',
+    title: summary.name,
+    facts: [summary.description],
+  }
+
   return (
-    <section aria-labelledby="workflow-title" className="flex flex-col">
-      <PageHeader
-        title={<span id="workflow-title">{summary.name}</span>}
-        status={
-          <code dir="ltr" className="text-sm text-muted-foreground">
-            {summary.key}
-          </code>
-        }
-        description={summary.description ?? undefined}
-      />
+    <section aria-labelledby="workflow-title" className="flex flex-col gap-4">
       {shown ? (
         <VersionPanel
           key={shown}
@@ -121,8 +119,11 @@ export function WorkflowDefinitionPage({ definitionKey, version }: { definitionK
           manage={manage}
           approve={approve}
           onSelect={show}
+          header={header}
         />
-      ) : null}
+      ) : (
+        <RecordHeader {...header} />
+      )}
     </section>
   )
 }
@@ -140,6 +141,7 @@ interface PanelProps {
   manage: boolean
   approve: boolean
   onSelect: (number: number) => void
+  header: VersionedHeader
 }
 
 /** Loads the version shown; Reload after a conflict draws it again from the server, dropping the local work. */
@@ -147,8 +149,18 @@ function VersionPanel({ number, ...props }: PanelProps & { number: number }) {
   const path = { key: props.summary.key, number: String(number) }
   const version = useQuery(getWorkflowDefinitionVersionOptions({ path }))
   const [drawn, setDrawn] = useState(0)
-  if (version.isPending) return <LoadingState rows={6} />
-  if (version.isError) return <ErrorState error={version.error} onRetry={() => void version.refetch()} />
+  if (version.isPending || version.isError) {
+    return (
+      <>
+        <RecordHeader {...props.header} />
+        {version.isError ? (
+          <ErrorState error={version.error} onRetry={() => void version.refetch()} />
+        ) : (
+          <LoadingState rows={6} />
+        )}
+      </>
+    )
+  }
   return (
     <VersionEditor
       key={drawn}
@@ -173,6 +185,7 @@ function VersionEditor({
   manage,
   approve,
   onSelect,
+  header,
   data,
   onReload,
 }: PanelProps & { data: VersionResponse; onReload: () => Promise<void> }) {
@@ -180,6 +193,7 @@ function VersionEditor({
   const toast = useToast()
   const queryClient = useQueryClient()
   const phone = usePhone()
+  const look = useEditorTabsLook()
   const me = useSession().data?.user?.id
   const file = useRef<HTMLInputElement>(null)
   const definitionKey = summary.key
@@ -421,6 +435,7 @@ function VersionEditor({
 
   return (
     <VersionedEditor
+      header={header}
       versions={versions}
       version={data.version}
       onSelect={onSelect}
@@ -509,7 +524,7 @@ function VersionEditor({
         className="flex flex-col gap-3"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <TabsList aria-label={intl.formatMessage(bm.views)}>
+          <TabsList look={look} aria-label={intl.formatMessage(bm.views)}>
             <TabsTrigger value="diagram">{intl.formatMessage(bm.viewDiagram)}</TabsTrigger>
             <TabsTrigger value="steps">{intl.formatMessage(bm.viewSteps)}</TabsTrigger>
             <TabsTrigger value="json">{intl.formatMessage(bm.viewJson)}</TabsTrigger>

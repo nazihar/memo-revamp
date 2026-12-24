@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
-import { useDeferredValue, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { listPlatformTenantsInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { ListPlatformTenantsData, PlatformTenant } from '@/api/generated/types.gen'
@@ -55,7 +55,7 @@ export function TenantsPage({ tab, onTab }: { tab: TenantTab; onTab: (tab: Tenan
   const intl = useIntl()
   const phone = usePhone()
   const [search, setSearch] = useState('')
-  const q = useDeferredValue(search.trim())
+  const q = search.trim()
   const tenants = useShowMore(
     (limit) => listPlatformTenantsInfiniteOptions({ query: { limit, ...TAB_QUERY[tab], ...(q ? { q } : {}) } }),
     (page) => ({ items: page.items, next: page.nextCursor }),

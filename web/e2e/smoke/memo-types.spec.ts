@@ -1,7 +1,8 @@
 import { expect, test } from '../fixtures'
-import { chooseMemoType, memoTypeVersion, publishMemoType } from '../memo-type'
+import { chooseMemoType, publishMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 import { addApprover, fillDetails, uploadWordFile } from '../draft'
+import { versionState } from '../version'
 
 /**
  * The Phase 3 E01 journey (test plan, T8): an administrator builds a memo type with a required amount and a `TA-` number
@@ -32,7 +33,7 @@ test.describe('as a tenant admin', () => {
     await create.getByLabel('Name', { exact: true }).fill(typeName)
     await create.getByLabel('Code', { exact: true }).fill(`T${stamp.slice(-8)}`)
     await create.getByRole('button', { name: 'Create draft' }).click()
-    await expect(memoTypeVersion(page)).toHaveText(/Version 1 · Draft/)
+    await expect(versionState(page, 1)).toHaveText('Draft')
     const typeUrl = page.url()
 
     // A required amount, used in workflow rules; the preview shows it as authors will.
@@ -66,7 +67,7 @@ test.describe('as a tenant admin', () => {
     await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Submit for review' }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Submit', exact: true }).click()
-    await expect(memoTypeVersion(page)).toHaveText(/Version 1 · In review/)
+    await expect(versionState(page, 1)).toHaveText('In review')
 
     // The second administrator sees the changes and publishes it (maker-checker, ADR-0043).
     const reviewer = await pageAs(browser, 'reviewer')

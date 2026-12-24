@@ -216,6 +216,7 @@ function SeriesCard({
     {
       id: 'last',
       phone: 'meta',
+      phoneLabel: true,
       header: intl.formatMessage(m.last),
       cell: ({ row }) => (
         <span className="flex flex-wrap items-center gap-2">

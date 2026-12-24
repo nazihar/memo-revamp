@@ -1,3 +1,4 @@
+import { TWO_COLUMNS } from '@/components/page/widths'
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { useIntl } from 'react-intl'
@@ -84,7 +85,7 @@ export function NumberingTab({
   }, [body, code])
 
   return (
-    <ReadOnlyFieldset className="flex max-w-3xl flex-col gap-4" legend={intl.formatMessage(tm.tabNumbering)}>
+    <ReadOnlyFieldset className={TWO_COLUMNS} legend={intl.formatMessage(tm.tabNumbering)}>
       <Card role="group" aria-labelledby="numbering-parts">
         <CardHeader>
           <CardTitle as="h2" id="numbering-parts" className="text-base">

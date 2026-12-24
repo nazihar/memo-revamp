@@ -1,3 +1,4 @@
+import { TWO_COLUMNS } from '@/components/page/widths'
 import { ReadOnlyFieldset } from '@/components/admin/read-only'
 import { useId } from 'react'
 import { useIntl } from 'react-intl'
@@ -38,7 +39,7 @@ export function MeetingsTab({
   // The kit's checkboxes and radios are not form elements, so the disabled fieldset does not reach them: each says so.
   const off = !onChange
   return (
-    <ReadOnlyFieldset className="flex max-w-2xl flex-col gap-5">
+    <ReadOnlyFieldset className={TWO_COLUMNS}>
       <legend className="sr-only">{intl.formatMessage(ft.tabMeetings)}</legend>
       <fieldset className="flex flex-col gap-3" aria-describedby="meetings-neutral-lead">
         <legend className="text-base font-semibold">{intl.formatMessage(ft.meetingsInvitations)}</legend>

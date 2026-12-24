@@ -1,9 +1,9 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { UserPlus } from 'lucide-react'
-import { useDeferredValue, useState } from 'react'
+import { useState } from 'react'
 import { useIntl } from 'react-intl'
-import { listUsersInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
+import { listRolesOptions, listUsersInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { inviteUser } from '@/api/generated/sdk.gen'
 import type { AdminUser } from '@/api/generated/types.gen'
 import { isProblem, PROBLEM, problemType } from '@/api/http'
@@ -53,15 +53,24 @@ export function UsersPage() {
   const me = session.data?.user?.id
   const [tab, setTab] = useState<Tab>('all')
   const [search, setSearch] = useState('')
-  // The list is long (Rules §9): the text goes to the server's `q`, and the request follows the typing.
-  const q = useDeferredValue(search.trim())
+  const [role, setRole] = useState('')
+  const [mfa, setMfa] = useState<'' | 'on' | 'off'>('')
+  const roles = useQuery(listRolesOptions())
+  // The list is long (Rules §9): the words and the filters go to the server.
+  const q = search.trim()
   const counts = useUserCounts()
   const [inviting, setInviting] = useState(false)
   const [pending, setPending] = useState<{ id: string; action: UserAction }>()
   const list = useShowMore(
     (limit) =>
       listUsersInfiniteOptions({
-        query: { ...(q ? { q } : {}), ...(tab === 'all' ? {} : { status: tab }), limit },
+        query: {
+          ...(q ? { q } : {}),
+          ...(tab === 'all' ? {} : { status: tab }),
+          ...(role ? { role } : {}),
+          ...(mfa ? { mfa: mfa === 'on' } : {}),
+          limit,
+        },
       }),
     (page) => ({ items: page.items, next: page.nextCursor }),
   )
@@ -136,6 +145,7 @@ export function UsersPage() {
     },
     {
       id: 'mfa',
+      phoneLabel: true,
       header: intl.formatMessage(um.colMfa),
       cell: ({ row }) =>
         row.original.mfaEnrolled ? (
@@ -146,6 +156,7 @@ export function UsersPage() {
     },
     {
       id: 'lastLoginAt',
+      phoneLabel: true,
       header: intl.formatMessage(um.colLastSignIn),
       cell: ({ row }) =>
         row.original.lastLoginAt
@@ -191,6 +202,32 @@ export function UsersPage() {
           value: search,
           onValueChange: setSearch,
         }}
+        filters={[
+          {
+            id: 'role',
+            label: intl.formatMessage(um.filterRole),
+            kind: 'one',
+            options: (roles.data ?? []).map((r) => ({ value: r.id, label: r.name })),
+            value: role ? [role] : [],
+            onChange: (chosen) => {
+              setRole(chosen.at(-1) ?? '')
+            },
+          },
+          {
+            id: 'mfa',
+            label: intl.formatMessage(um.colMfa),
+            kind: 'one',
+            options: [
+              { value: 'on', label: intl.formatMessage(um.mfaOn) },
+              { value: 'off', label: intl.formatMessage(um.mfaOff) },
+            ],
+            value: mfa ? [mfa] : [],
+            onChange: (chosen) => {
+              setMfa((chosen.at(-1) ?? '') as typeof mfa)
+            },
+          },
+        ]}
+        results={list.query.data?.pages[0]?.total ?? undefined}
         empty={{
           title: intl.formatMessage(um.emptyTitle),
           description: intl.formatMessage(um.emptyLead),

@@ -53,7 +53,7 @@ export function RoomPolicyTab({
   const days = shownNumber(rooms.maxDays)
   const hours = shownNumber(rooms.reminderHours)
   return (
-    <div className="flex max-w-[900px] flex-col gap-2.5">
+    <div className="flex flex-col gap-2.5">
       <ReadOnlyFieldset className="flex flex-col gap-5">
         <legend className="sr-only">{intl.formatMessage(rpm.tab)}</legend>
         <Section title={intl.formatMessage(rpm.title)} lead={intl.formatMessage(rpm.lead)} first>

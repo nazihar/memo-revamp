@@ -154,9 +154,9 @@ export const dmv = defineMessages<{
     defaultMessage: '{needed, plural, one {# approval} other {# approvals}}',
   },
   roleIn: { id: 'workflows.doa.roleIn', defaultMessage: '{role} (initiator’s unit or above)' },
-  inForceSince: { id: 'workflows.doa.inForceSince', defaultMessage: 'In force since {date}.' },
-  takesEffect: { id: 'workflows.doa.takesEffect', defaultMessage: 'Takes effect on {date}.' },
-  wasInForce: { id: 'workflows.doa.wasInForce', defaultMessage: 'Took effect on {date}.' },
+  inForceSince: { id: 'workflows.doa.inForceSince', defaultMessage: 'In force since {date}' },
+  takesEffect: { id: 'workflows.doa.takesEffect', defaultMessage: 'Takes effect on {date}' },
+  wasInForce: { id: 'workflows.doa.wasInForce', defaultMessage: 'Took effect on {date}' },
   approveLead: {
     id: 'workflows.doa.approveLead',
     defaultMessage:

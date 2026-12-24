@@ -41,7 +41,7 @@ function usersBackend(onList?: (url: URL) => void, counts?: UserCounts) {
       const items = people.filter(
         (p) => (!status || p.status === status) && (!q || p.displayName.toLowerCase().startsWith(q)),
       )
-      return HttpResponse.json({ items })
+      return HttpResponse.json({ items, total: items.length })
     }),
   )
 }
@@ -87,6 +87,36 @@ describe('users', () => {
     expect(asked.at(-1)?.searchParams.get('q')).toBe('zz')
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(await screen.findByText('Kamal Hasan')).toBeInTheDocument()
+  })
+
+  it('narrows by role and by two-step sign-in on the server, and says how many it found (item 17)', async () => {
+    const user = userEvent.setup()
+    const asked: URL[] = []
+    usersBackend((url) => asked.push(url))
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/authz/roles`, () =>
+        HttpResponse.json([{ id: 'r-auditor', name: 'Auditor', builtin: 'AUDITOR', permissions: [], version: 1 }]),
+      ),
+    )
+    renderRoute('/admin/users')
+    expect(await screen.findByText('4 results')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Role' }))
+    await user.click(await screen.findByRole('radio', { name: 'Auditor' }))
+    await waitFor(() => {
+      expect(asked.at(-1)?.searchParams.get('role')).toBe('r-auditor')
+    })
+    await user.click(screen.getByRole('button', { name: 'Two-step sign-in' }))
+    await user.click(await screen.findByRole('radio', { name: 'Off' }))
+    await waitFor(() => {
+      expect(asked.at(-1)?.searchParams.get('mfa')).toBe('false')
+    })
+    expect(asked.at(-1)?.searchParams.get('role')).toBe('r-auditor')
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    await waitFor(() => {
+      expect(asked.at(-1)?.searchParams.has('mfa')).toBe(false)
+    })
+    expect(asked.at(-1)?.searchParams.has('role')).toBe(false)
   })
 
   it('offers the row’s actions in a menu, Open first; one’s own row only opens, and says why', async () => {

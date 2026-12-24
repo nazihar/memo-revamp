@@ -16,6 +16,10 @@ export const im = defineMessages({
   colState: { id: 'imports.col.state', defaultMessage: 'State' },
   colUpdated: { id: 'imports.col.updated', defaultMessage: 'Updated' },
   empty: { id: 'imports.empty', defaultMessage: 'No import batches yet.' },
+  search: { id: 'imports.search', defaultMessage: 'Search import batches' },
+  searchPlaceholder: { id: 'imports.search.placeholder', defaultMessage: 'Search name…' },
+  noMatch: { id: 'imports.noMatch', defaultMessage: 'No import batch matches.' },
+  noMatchText: { id: 'imports.noMatch.text', defaultMessage: 'Try another part of its name.' },
   emptyText: {
     id: 'imports.empty.text',
     defaultMessage:

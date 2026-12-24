@@ -1,3 +1,4 @@
+import { TWO_COLUMNS } from '@/components/page/widths'
 import { ReadOnlyFieldset } from '@/components/admin/read-only'
 import { Plus, Trash2 } from 'lucide-react'
 import { useId } from 'react'
@@ -36,7 +37,7 @@ export function TermsTab({
     set({ submissionPolicy: { ...papers, ...next } })
   }
   return (
-    <ReadOnlyFieldset className="flex max-w-2xl flex-col gap-4">
+    <ReadOnlyFieldset className={TWO_COLUMNS}>
       <legend className="sr-only">{intl.formatMessage(ft.tabTerms)}</legend>
       <Field
         label={intl.formatMessage(ft.termMonths)}

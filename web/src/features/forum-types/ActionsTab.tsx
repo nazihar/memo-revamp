@@ -1,3 +1,4 @@
+import { TWO_COLUMNS } from '@/components/page/widths'
 import { ReadOnlyFieldset } from '@/components/admin/read-only'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -59,7 +60,7 @@ export function ActionsTab({
   const updatesOffError = actions.updateRequestWorkingDays === 0 ? err('updateRequestWorkingDays') : undefined
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <p className="text-sm">{intl.formatMessage(fam.lead, terms)}</p>
       {onChange ? (
         <div className="flex flex-wrap items-end gap-2 rounded-md bg-muted/30 p-3">
@@ -96,7 +97,7 @@ export function ActionsTab({
           </p>
         </div>
       ) : null}
-      <ReadOnlyFieldset className="flex flex-col gap-5">
+      <ReadOnlyFieldset className={TWO_COLUMNS}>
         <legend className="sr-only">{intl.formatMessage(fam.tab)}</legend>
         <Field
           label={intl.formatMessage(fam.amber)}
@@ -311,17 +312,15 @@ export function ActionsTab({
               />
             )}
           </Field>
+          <Link
+            to="/admin/workflows/$key"
+            params={{ key: actions.definitionKey }}
+            className="inline-flex h-9 items-center text-primary underline underline-offset-4 touch:min-h-11"
+          >
+            {intl.formatMessage(fam.openBuilder)}
+          </Link>
         </div>
       </ReadOnlyFieldset>
-      <p>
-        <Link
-          to="/admin/workflows/$key"
-          params={{ key: actions.definitionKey }}
-          className="inline-flex items-center text-primary underline underline-offset-4 touch:min-h-11"
-        >
-          {intl.formatMessage(fam.openBuilder)}
-        </Link>
-      </p>
     </div>
   )
 }

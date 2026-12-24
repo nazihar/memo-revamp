@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { TWO_COLUMNS } from '@/components/page/widths'
 import { useIntl } from 'react-intl'
 import type { DefinitionChoice } from '@/api/generated/types.gen'
 import { EditOnly, ReadOnlyFieldset } from '@/components/admin/read-only'
@@ -69,9 +70,9 @@ export function SettingsTab({
   const rules = settings.attachmentRules
 
   return (
-    <ReadOnlyFieldset className="flex max-w-3xl flex-col gap-4" legend={intl.formatMessage(tm.tabSettings)}>
+    <ReadOnlyFieldset className={TWO_COLUMNS} legend={intl.formatMessage(tm.tabSettings)}>
       <SettingsCard id="settings-basics" title={intl.formatMessage(tm.cardBasics)}>
-        <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,13rem)]">
           <Field label={intl.formatMessage(tm.name)} required error={errors.name}>
             {(p) => (
               <Input

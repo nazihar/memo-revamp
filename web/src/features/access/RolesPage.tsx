@@ -122,6 +122,8 @@ export function RolesPage() {
     },
     {
       id: 'grants',
+      phone: { line: 1 },
+      phoneLabel: true,
       header: intl.formatMessage(am.colHolders),
       cell: ({ row }) =>
         isEveryone(row.original) ? (

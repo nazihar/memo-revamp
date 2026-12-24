@@ -3,10 +3,11 @@ import { confirmIfAsked, demoSecret } from '../auth'
 import { uploadWordFile } from '../draft'
 import { openMemoAction } from '../decide'
 import { expect, test } from '../fixtures'
-import { chooseMemoType, memoTypeVersion, publishMemoType } from '../memo-type'
+import { chooseMemoType, publishMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 import { pickInDirectory } from '../picker'
 import { chooseOption } from '../choose'
+import { versionState } from '../version'
 
 /**
  * The Phase 2 exit journey (E06 T9, overview §5): a tenant administrator builds a workflow in the builder's Steps view
@@ -174,7 +175,7 @@ test.describe('as a tenant admin', () => {
     await page.getByRole('button', { name: 'Submit for review' }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Submit', exact: true }).click()
     await expect(page.getByText('Submitted for review.')).toBeVisible()
-    await expect(page.getByRole('combobox', { name: 'Version' })).toHaveText(/Version 1 · In review/)
+    await expect(versionState(page, 1)).toHaveText('In review')
 
     // A second administrator approves and publishes it (maker-checker, with a step-up).
     const reviewer = await pageAs(browser, 'reviewer')
@@ -184,7 +185,7 @@ test.describe('as a tenant admin', () => {
       .getByRole('dialog', { name: 'Publish version 1?' })
       .getByRole('button', { name: 'Approve and publish' })
       .click()
-    const publishedVersion = reviewer.getByRole('combobox', { name: 'Version' }).filter({ hasText: /Published/ })
+    const publishedVersion = versionState(reviewer, 1).filter({ hasText: 'Published' })
     await confirmIfAsked(reviewer, demoSecret('MEMO_DEMO_TOTP_SECRET'), publishedVersion)
     await expect(publishedVersion).toHaveText(/Version 1 · Published/)
 
@@ -197,7 +198,7 @@ test.describe('as a tenant admin', () => {
     await typeDialog.getByLabel('Name', { exact: true }).fill(typeName)
     await typeDialog.getByLabel('Code', { exact: true }).fill(`B${stamp.slice(-8)}`)
     await typeDialog.getByRole('button', { name: 'Create draft' }).click()
-    await expect(memoTypeVersion(page)).toHaveText(/Version 1 · Draft/)
+    await expect(versionState(page, 1)).toHaveText('Draft')
     const typeUrl = page.url()
     await chooseOption(page.getByRole('combobox', { name: 'Workflow', exact: true }), name)
     await page.getByRole('radio', { name: 'The workflow names every step' }).check()
@@ -205,7 +206,7 @@ test.describe('as a tenant admin', () => {
     await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Submit for review' }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Submit', exact: true }).click()
-    await expect(memoTypeVersion(page)).toHaveText(/Version 1 · In review/)
+    await expect(versionState(page, 1)).toHaveText('In review')
     await reviewer.goto(typeUrl)
     await publishMemoType(reviewer)
 

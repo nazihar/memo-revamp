@@ -11,6 +11,7 @@ export const um = defineMessages({
   tabs: { id: 'users.tabs', defaultMessage: 'Show users' },
   search: { id: 'users.search', defaultMessage: 'Search users' },
   searchPlaceholder: { id: 'users.search.placeholder', defaultMessage: 'Search name or email…' },
+  filterRole: { id: 'users.filter.role', defaultMessage: 'Role' },
   all: { id: 'users.status.all', defaultMessage: 'All' },
   caption: { id: 'users.caption', defaultMessage: 'Users of the organisation' },
   colUser: { id: 'users.col.user', defaultMessage: 'User' },
@@ -23,7 +24,7 @@ export const um = defineMessages({
   mfaOff: { id: 'users.mfa.off', defaultMessage: 'Off' },
   never: { id: 'users.never', defaultMessage: 'Never' },
   noMatch: { id: 'users.empty', defaultMessage: 'No users match.' },
-  noMatchHint: { id: 'users.noMatch.hint', defaultMessage: 'Try another name, email or status.' },
+  noMatchHint: { id: 'users.noMatch.hint', defaultMessage: 'Try another name, email or filter.' },
   emptyTitle: { id: 'users.none.title', defaultMessage: 'Nobody can sign in yet.' },
   emptyLead: {
     id: 'users.none.lead',

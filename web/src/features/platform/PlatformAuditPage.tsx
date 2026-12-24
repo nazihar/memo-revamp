@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { useDeferredValue, useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { queryPlatformAuditInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { PlatformAuditEvent } from '@/api/generated/types.gen'
@@ -8,12 +8,19 @@ import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Button } from '@/components/ui/button'
+import { ACTIONS_SHOWN, actionChoices, actionFilterName, actionText } from '@/features/admin/audit-actions'
+import { humanised } from '@/features/admin/audit-words'
 import { AuditDates } from '@/features/admin/AuditDates'
+import { AuditEntryPanel } from '@/features/admin/AuditEntryPanel'
+import { RowActions } from '@/components/page/RowActions'
 import { ListFilters } from '@/components/page/ListFilters'
 import { instant, lastSevenDays, periodProblem } from '@/lib/audit-period'
 import { browserTimeZone } from '@/lib/time-zones'
 import { cn } from '@/lib/utils'
 import { objectMessage, pam, pamv } from './platform-audit-messages'
+
+/** The kinds of actions the platform's own record holds. */
+const PLATFORM_KINDS = ['platform', 'tenant', 'identity', 'audit', 'files'] as const
 
 interface Filters {
   from: string
@@ -30,16 +37,18 @@ const same = (a: Filters, b: Filters) => a.from === b.from && a.to === b.to && a
 
 /**
  * `/platform/audit` (ADR-0031, redesign E08 T4, design §4.5): the platform chain, newest first, with the organisation
- * Audit's filters (the action's first words, Dates, and Clear filters while the dates are changed; owner feedback
- * 2026-12-19) and its period checks before the server is asked.
+ * Audit's filters (the recorded action, the dates; owner feedback 2026-12-19) and side panel (feature updates, items 20 and
+ * 21) and its period checks before the server is asked.
  * Who is the operator by name (looked up when read; "Not signed in" and "System" in muted italics); Object is
- * "Organisation · {name}" linking to its page, "Operator · {email}", or the type and id when the server has no label.
+ * "Organisation · {name}" linking to its page, "Operator · {email}", or the type in words when the server has no label.
  */
 export function PlatformAuditPage() {
   const intl = useIntl()
   const [start] = useState(defaults)
   const [values, setValues] = useState(start)
-  const current: Filters = { ...values, action: values.action.trim() }
+  const [open, setOpen] = useState<PlatformAuditEvent>()
+  const actions = useMemo(() => actionChoices(intl, PLATFORM_KINDS), [intl])
+  const current: Filters = values
   const problem = periodProblem(values.from, values.to)
   // The list keeps the last period the server would take while From or To is being corrected.
   const [applied, setApplied] = useState(current)
@@ -94,11 +103,10 @@ export function PlatformAuditPage() {
     if (e.objectLabel && e.objectType === 'platform.operator') {
       return intl.formatMessage(objectMessage, { type: intl.formatMessage(pam.operator), label: e.objectLabel })
     }
-    return (
-      <span dir="ltr" className="font-mono text-xs break-all">
-        {[e.objectType, e.objectId].filter(Boolean).join(' ')}
-      </span>
-    )
+    // No name: what kind of thing it was; its id is on the details.
+    if (e.objectType === 'tenant') return intl.formatMessage(pam.organisation)
+    if (e.objectType === 'platform.operator') return intl.formatMessage(pam.operator)
+    return humanised(e.objectType)
   }
 
   const columns: DataTableColumn<PlatformAuditEvent>[] = [
@@ -129,17 +137,32 @@ export function PlatformAuditPage() {
       id: 'action',
       phone: 'title',
       header: intl.formatMessage(pam.colAction),
-      cell: ({ row }) => (
-        <code dir="ltr" className="font-mono text-xs break-all">
-          {row.original.action}
-        </code>
-      ),
+      cell: ({ row }) => <span className="font-medium">{actionText(intl, row.original.action)}</span>,
     },
     {
       id: 'object',
       phone: 'meta',
       header: intl.formatMessage(pam.colObject),
       cell: ({ row }) => object(row.original),
+    },
+    {
+      id: 'details',
+      phone: 'actions',
+      header: () => <span className="sr-only">{intl.formatMessage(pam.details)}</span>,
+      cell: ({ row }) => (
+        <RowActions>
+          <Button
+            variant="outline"
+            size="sm"
+            aria-haspopup="dialog"
+            onClick={() => {
+              setOpen(row.original)
+            }}
+          >
+            {intl.formatMessage(pam.details)}
+          </Button>
+        </RowActions>
+      ),
     },
   ]
 
@@ -153,13 +176,20 @@ export function PlatformAuditPage() {
       />
       <ListFilters
         label={intl.formatMessage(pam.filters)}
-        words={current.action}
-        wordsLabel={intl.formatMessage(pam.action)}
-        placeholder={intl.formatMessage(pam.actionPlaceholder)}
-        onWords={(action) => {
-          setValues((v) => ({ ...v, action }))
-        }}
-        filters={[]}
+        filters={[
+          {
+            id: 'action',
+            label: intl.formatMessage(actionFilterName),
+            kind: 'one',
+            options: actions,
+            atMost: ACTIONS_SHOWN,
+            value: values.action ? [values.action] : [],
+            onChange: (chosen) => {
+              setValues((v) => ({ ...v, action: chosen.at(-1) ?? '' }))
+            },
+            className: 'w-80',
+          },
+        ]}
         extra={{
           node: (
             <AuditDates
@@ -177,9 +207,7 @@ export function PlatformAuditPage() {
           active: periodOn,
         }}
         showLabel={intl.formatMessage(pam.show)}
-        onClear={() => {
-          setValues((v) => ({ ...start, action: v.action }))
-        }}
+        onClear={clear}
       />
       {nothing ? (
         <EmptyState
@@ -202,6 +230,16 @@ export function PlatformAuditPage() {
           note={intl.formatMessage(pamv.times, { zone: browserTimeZone() })}
         />
       )}
+      {open ? (
+        <AuditEntryPanel
+          entry={open}
+          who={who(open).text}
+          object={object(open)}
+          onClose={() => {
+            setOpen(undefined)
+          }}
+        />
+      ) : null}
     </section>
   )
 }

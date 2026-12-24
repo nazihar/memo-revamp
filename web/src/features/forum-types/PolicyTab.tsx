@@ -1,3 +1,4 @@
+import { TWO_COLUMNS } from '@/components/page/widths'
 import { ReadOnlyFieldset } from '@/components/admin/read-only'
 import { Plus } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
@@ -43,7 +44,7 @@ export function PolicyTab({
   const intl = useIntl()
   const set = (next: Partial<TypeSettings>) => onChange?.(next)
   return (
-    <ReadOnlyFieldset className="flex max-w-2xl flex-col gap-4">
+    <ReadOnlyFieldset className={TWO_COLUMNS}>
       <Field label={intl.formatMessage(ft.name)} required error={errors.name}>
         {(p) => (
           <Input

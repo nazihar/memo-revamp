@@ -37,7 +37,7 @@ for (const [width, height] of [
       await page.getByRole('button', { name: 'Clear filters' }).click()
 
       await page.getByRole('link', { name, exact: true }).click()
-      await expect(page.getByRole('combobox', { name: 'Version' })).toHaveText(/^Version \d+ · /)
+      await expect(page.getByRole('combobox', { name: 'Version' })).toHaveText(/^Version \d+$/)
       await expect(page.getByRole('link', { name: 'Back to Committee types' })).toBeVisible()
       for (const tab of [
         /^Policy$/,

@@ -48,6 +48,7 @@ export function DoaVersionsTable({
     },
     {
       id: 'effective',
+      phoneLabel: true,
       header: intl.formatMessage(dm.colEffective),
       cell: ({ row }) =>
         row.original.effectiveFrom
@@ -56,11 +57,13 @@ export function DoaVersionsTable({
     },
     {
       id: 'submitted',
+      phoneLabel: true,
       header: intl.formatMessage(dm.colSubmitted),
       cell: ({ row }) => row.original.submittedBy?.name ?? '—',
     },
     {
       id: 'reviewed',
+      phoneLabel: true,
       header: intl.formatMessage(dm.colReviewed),
       cell: ({ row }) => row.original.reviewedBy?.name ?? '—',
     },

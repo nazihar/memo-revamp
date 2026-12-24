@@ -122,7 +122,7 @@ export function QueuesPage() {
     },
     {
       id: 'key',
-      phone: 'meta',
+      phone: 'hidden',
       header: intl.formatMessage(m.colKey),
       cell: ({ row }) => <code className="font-mono text-xs">{row.original.key}</code>,
     },

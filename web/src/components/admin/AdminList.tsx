@@ -1,20 +1,20 @@
 // The admin list (redesign E07 T1, Rules §9 "Admin lists" and "Empty states"): segmented tabs for the main filter, the
-// search field, the table on a card (the kit's DataTable, with its phone cards, footer and Show more), a ⋯ menu
-// per row with the destructive item last and in red, and the two empty states (`EmptyState`): what to do with
-// its action, and "No … matches." with Clear the filter. On phones the tabs are pills and the ⋯ menu a bottom
-// sheet (ResponsiveMenu). Tabs and filter are optional: Roles, Queues and Distribution lists have neither.
+// work pages' search and filter bar (`ListFilters`; feature updates, item 17: the search first, the filters after it, the
+// number of results above the table), the table on a card (the kit's DataTable, with its phone cards, footer and Show
+// more), a ⋯ menu per row with the destructive item last and in red, and the two empty states (`EmptyState`): what to do
+// with its action, and "No … matches." with Clear filters. On phones the tabs are pills, the filters and the ⋯ menu
+// bottom sheets. Tabs and bar are optional: the very short lists, Roles and Queues, have neither.
 import type { RowData } from '@tanstack/react-table'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { DataTable, type DataTableProps } from '@/components/page/DataTable'
-import { ClearFilters } from '@/components/page/FilterButton'
+import { ListFilters, type CustomFilter, type ListFilter } from '@/components/page/ListFilters'
 import { RowActions } from '@/components/page/RowActions'
 import { EmptyState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Count } from '@/components/ui/count'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
-import { SearchField } from '@/components/ui/search-field'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 import { adminKitMessages as m, adminKitValues as mv } from './admin-kit-messages'
@@ -22,6 +22,8 @@ import { useAdminTabsLook } from './admin-list-utils'
 
 /** Between a tab's name and its count, so the accessible name reads "In use 2". */
 const SPACE = ' '
+
+const NONE = [] as const
 
 /**
  * A tab's count chip (the admin list's tabs, an editor's Changes tab): the chip colour with the secondary text colour,
@@ -86,17 +88,21 @@ export interface AdminListProps<T extends RowData> extends Omit<DataTableProps<T
     value: string
     onValueChange: (value: string) => void
   }
-  /** The search field: `label` names it, `placeholder` says what it searches and ends with "…" ("Search name or code…"). */
+  /**
+   * The search field, the bar's first: `label` names it (and the bar), `placeholder` says what it searches and ends with
+   * "…" ("Search name or code…"). The words arrive once they rest (300 ms).
+   */
   filter?: {
     label: string
     placeholder: string
     value: string
     onValueChange: (value: string) => void
   }
-  /** More controls at the end of the toolbar (a facet filter). */
-  toolbar?: ReactNode
-  /** The toolbar's filters are on: "Clear filters" after them, which [onClear]s them (and the words). */
-  clear?: { active: boolean; onClear: () => void }
+  /** The filters after it, as the work pages' (`ListFilters`): with choices, or with a picker of their own. */
+  filters?: readonly ListFilter[]
+  custom?: readonly CustomFilter[]
+  /** How many rows the words, the filters and the tab find: said above the table while there are any. */
+  results?: number | undefined
   /** The list has nothing yet: the empty box with the action that fills it. */
   empty: { title: ReactNode; description?: ReactNode; action?: ReactNode; icon?: LucideIcon }
   /**
@@ -115,8 +121,9 @@ export interface AdminListProps<T extends RowData> extends Omit<DataTableProps<T
 export function AdminList<T extends RowData>({
   tabs,
   filter,
-  toolbar,
-  clear,
+  filters = NONE,
+  custom = NONE,
+  results,
   empty,
   noMatch,
   narrowed,
@@ -125,8 +132,19 @@ export function AdminList<T extends RowData>({
 }: AdminListProps<T> & { className?: string }) {
   const intl = useIntl()
   const look = useAdminTabsLook()
+  const filtersOn = filters.some((f) => f.value.length > 0) || custom.some((c) => Boolean(c.value))
   const isNarrowed =
-    narrowed ?? (Boolean(filter?.value.trim()) || (tabs !== undefined && tabs.value !== tabs.items[0]?.value))
+    narrowed ??
+    (Boolean(filter?.value.trim()) || filtersOn || (tabs !== undefined && tabs.value !== tabs.items[0]?.value))
+  /** Every filter off; the words stay. */
+  const clearFilters = () => {
+    filters.forEach((f) => {
+      f.onChange([])
+    })
+    custom.forEach((c) => {
+      c.onClear()
+    })
+  }
   const state = table.state ?? 'ready'
   const nothing = state === 'ready' && table.rows.length === 0
 
@@ -137,12 +155,12 @@ export function AdminList<T extends RowData>({
         description={noMatch.description}
         action={
           noMatch.action ??
-          (filter?.value.trim() || clear?.active ? (
+          (filter?.value.trim() || filtersOn ? (
             <Button
               variant="outline"
               onClick={() => {
                 filter?.onValueChange('')
-                clear?.onClear()
+                clearFilters()
               }}
             >
               {intl.formatMessage(m.clearFilter)}
@@ -157,40 +175,46 @@ export function AdminList<T extends RowData>({
     <DataTable {...table} />
   )
 
-  const filterField = filter ? (
-    <SearchField
-      aria-label={filter.label}
-      placeholder={filter.placeholder}
-      value={filter.value}
-      onChange={(e) => {
-        filter.onValueChange(e.target.value)
-      }}
-    />
+  const tabList = tabs ? (
+    <TabsList look={look} aria-label={tabs.label} activateOnFocus={false}>
+      {tabs.items.map((tab) => (
+        <TabsTrigger key={tab.value} value={tab.value}>
+          {tab.label}
+          {tab.count === undefined ? null : SPACE}
+          {tab.count === undefined ? null : <TabCount count={tab.count} />}
+        </TabsTrigger>
+      ))}
+    </TabsList>
   ) : null
-
+  // A list with nothing yet has nothing to search.
   const bar =
-    tabs || filter || toolbar ? (
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 max-sm:flex-col max-sm:items-stretch">
-        {tabs ? (
-          <TabsList look={look} aria-label={tabs.label} activateOnFocus={false}>
-            {tabs.items.map((tab) => (
-              <TabsTrigger key={tab.value} value={tab.value}>
-                {tab.label}
-                {tab.count === undefined ? null : SPACE}
-                {tab.count === undefined ? null : <TabCount count={tab.count} />}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        ) : null}
-        {filterField || toolbar ? (
-          <div className="flex flex-wrap items-center gap-2 sm:ms-auto max-sm:w-full">
-            {filterField}
-            {toolbar}
-            {clear?.active ? <ClearFilters onClear={clear.onClear} /> : null}
-          </div>
-        ) : null}
-      </div>
+    !(nothing && !isNarrowed) && (filter || filters.length + custom.length > 0) ? (
+      <ListFilters
+        label={filter?.label ?? intl.formatMessage(m.filters)}
+        {...(filter
+          ? {
+              words: filter.value,
+              wordsLabel: filter.label,
+              placeholder: filter.placeholder,
+              onWords: filter.onValueChange,
+            }
+          : {})}
+        filters={filters}
+        custom={custom}
+        showLabel={
+          results === undefined
+            ? intl.formatMessage(m.showResults)
+            : intl.formatMessage(mv.showCount, { count: results })
+        }
+        onClear={clearFilters}
+      />
     ) : null
+  // Always in the page, so a screen reader hears the count change with the filters.
+  const found = bar ? (
+    <p role="status" className="text-meta text-muted-foreground empty:sr-only">
+      {state === 'ready' && results ? intl.formatMessage(mv.results, { count: results }) : null}
+    </p>
+  ) : null
 
   if (tabs) {
     return (
@@ -201,7 +225,9 @@ export function AdminList<T extends RowData>({
         }}
         className={cn('gap-3', className)}
       >
+        {tabList}
         {bar}
+        {found}
         <TabsContent value={tabs.value}>{body}</TabsContent>
       </Tabs>
     )
@@ -209,6 +235,7 @@ export function AdminList<T extends RowData>({
   return (
     <div className={cn('flex flex-col gap-3', className)}>
       {bar}
+      {found}
       {body}
     </div>
   )

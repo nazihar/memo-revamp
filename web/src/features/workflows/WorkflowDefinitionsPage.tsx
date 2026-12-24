@@ -131,6 +131,7 @@ export function WorkflowDefinitionsPage() {
     },
     {
       id: 'published',
+      phoneLabel: true,
       header: intl.formatMessage(wm.colPublished),
       cell: ({ row }) =>
         row.original.publishedVersion ? (
@@ -141,6 +142,7 @@ export function WorkflowDefinitionsPage() {
     },
     {
       id: 'open',
+      phoneLabel: true,
       header: intl.formatMessage(wm.colOpen),
       cell: ({ row }) => {
         const open = row.original.openVersion
@@ -215,7 +217,8 @@ export function WorkflowDefinitionsPage() {
         columns={columns}
         rows={rows}
         getRowId={(row) => row.key}
-        note={intl.formatMessage(wmv.footer, { count: all.length })}
+        results={rows.length}
+        note={intl.formatMessage(wm.footer)}
         state={definitions.isPending ? 'loading' : definitions.isError ? 'error' : 'ready'}
         error={{ error: definitions.error, onRetry: () => void definitions.refetch() }}
       />

@@ -12,8 +12,8 @@ import {
 import { createImportBatch, updateImportBatch } from '@/api/generated/sdk.gen'
 import type { ImportBatchSummary, ImportBatchView } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
-import { EmptyState } from '@/components/page/States'
-import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
+import { AdminList } from '@/components/admin/AdminList'
+import type { DataTableColumn } from '@/components/page/DataTable'
 import { useShowMore } from '@/components/page/use-show-more'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
@@ -59,8 +59,9 @@ function format(pattern: RegExp, words: () => string) {
 export function ImportsPage() {
   const intl = useIntl()
   const [adding, setAdding] = useState(false)
+  const [words, setWords] = useState('')
   const batches = useShowMore(
-    (limit) => listImportBatchesInfiniteOptions({ query: { limit } }),
+    (limit) => listImportBatchesInfiniteOptions({ query: { limit, ...(words ? { q: words } : {}) } }),
     (page) => ({ items: page.batches, next: page.next }),
   )
 
@@ -98,6 +99,7 @@ export function ImportsPage() {
     },
     {
       id: 'updated',
+      phoneLabel: true,
       header: intl.formatMessage(im.colUpdated),
       cell: ({ row }) => (
         <span className="whitespace-nowrap text-muted-foreground tabular-nums">
@@ -137,26 +139,31 @@ export function ImportsPage() {
           </>
         }
       />
-      {batches.table.state === 'ready' && batches.rows.length === 0 ? (
-        <EmptyState
-          title={intl.formatMessage(im.empty)}
-          description={intl.formatMessage(im.emptyText)}
-          action={
+      <AdminList
+        caption={intl.formatMessage(im.caption)}
+        columns={columns}
+        getRowId={(row) => row.id}
+        {...batches.table}
+        filter={{
+          label: intl.formatMessage(im.search),
+          placeholder: intl.formatMessage(im.searchPlaceholder),
+          value: words,
+          onValueChange: setWords,
+        }}
+        results={batches.query.data?.pages[0]?.total ?? undefined}
+        note={intl.formatMessage(im.listNote)}
+        empty={{
+          title: intl.formatMessage(im.empty),
+          description: intl.formatMessage(im.emptyText),
+          action: (
             <>
               {template}
               {newBatch()}
             </>
-          }
-        />
-      ) : (
-        <DataTable
-          caption={intl.formatMessage(im.caption)}
-          columns={columns}
-          getRowId={(row) => row.id}
-          {...batches.table}
-          note={intl.formatMessage(im.listNote)}
-        />
-      )}
+          ),
+        }}
+        noMatch={{ title: intl.formatMessage(im.noMatch), description: intl.formatMessage(im.noMatchText) }}
+      />
       {adding ? (
         <BatchSettingsDialog
           onClose={() => {

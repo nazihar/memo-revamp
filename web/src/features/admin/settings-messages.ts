@@ -189,6 +189,10 @@ export const sm = defineMessages({
   tabFailed: { id: 'mail.log.tab.failed', defaultMessage: 'Failed' },
   logEmptyLead: { id: 'mail.log.empty.lead', defaultMessage: 'Emails the app sends show here with their delivery.' },
   noFailed: { id: 'mail.log.noFailed', defaultMessage: 'No failed emails.' },
+  logSearch: { id: 'mail.log.search', defaultMessage: 'Search emails' },
+  logSearchPlaceholder: { id: 'mail.log.search.placeholder', defaultMessage: 'Search address…' },
+  noAddress: { id: 'mail.log.noAddress', defaultMessage: 'No email matches.' },
+  noAddressLead: { id: 'mail.log.noAddress.lead', defaultMessage: 'Try another part of the address.' },
   noFailedLead: { id: 'mail.log.noFailed.lead', defaultMessage: 'Every recent email was sent or is waiting to go.' },
 })
 

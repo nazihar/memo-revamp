@@ -23,11 +23,10 @@ import {
 } from '@/api/generated/sdk.gen'
 import type { MemoType, MemoTypeVersionResponse } from '@/api/generated/types.gen'
 import { TabCount } from '@/components/admin/AdminList'
-import { useAdminTabsLook } from '@/components/admin/admin-list-utils'
-import { VersionedEditor } from '@/components/admin/VersionedEditor'
-import { PageHeader } from '@/components/page/PageHeader'
+import { useEditorTabsLook } from '@/components/admin/admin-list-utils'
+import { VersionedEditor, type VersionedHeader } from '@/components/admin/VersionedEditor'
+import { RecordHeader } from '@/components/page/RecordHeader'
 import { ErrorState, LoadingState, MissingState, pageStateFor } from '@/components/page/States'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
@@ -49,9 +48,9 @@ const SPACE = ' '
 
 /**
  * `/admin/memo-types/$typeId` (design E01 §10 flow A2, ADR-0043; redesign E07 T5, design §4.3): one memo type on the
- * versioned-editor shell. The header names the type and whether it is in use (Switch off asks first); the shell gives
- * the version picker, the state's line, the read-only note and the bar (Save and Submit for review on a draft, Send
- * back and Approve and publish in review, New draft once published). The tabs are Settings, Form (fields and the
+ * versioned-editor shell. The page gives the header its name, its code and whether it is in use (Switch off asks first);
+ * the shell gives the state's badge, the version picker, the actions (New draft once published, Send back and Approve
+ * and publish in review), the read-only note and, on a draft, the bar with Save and Submit for review. The tabs are Settings, Form (fields and the
  * template), Numbering and Changes, the last with its count. The version shown is in the address.
  */
 export function MemoTypePage({ typeId, version }: { typeId: string; version?: number }) {
@@ -85,33 +84,25 @@ export function MemoTypePage({ typeId, version }: { typeId: string; version?: nu
   const open = (number: number) =>
     navigate({ to: '/admin/memo-types/$typeId', params: { typeId }, search: { version: number } })
 
+  const header: VersionedHeader = {
+    titleId: 'memo-type-title',
+    title: type.name,
+    facts: [type.code, intl.formatMessage(type.active ? tm.active : tm.inactive)],
+    actions: manage ? (
+      <Button
+        variant="outline"
+        onClick={() => {
+          if (type.active) setSwitchingOff(type)
+          else void switchOn(type)
+        }}
+      >
+        {intl.formatMessage(type.active ? tm.switchOff : tm.switchOn)}
+      </Button>
+    ) : undefined,
+  }
+
   return (
     <section aria-labelledby="memo-type-title" className="flex flex-col gap-4">
-      <PageHeader
-        title={
-          <span id="memo-type-title">
-            {type.name} <code className="font-mono text-base font-normal text-muted-foreground">{type.code}</code>
-          </span>
-        }
-        description={
-          <Badge tone={type.active ? 'ok' : 'neutral'}>
-            {intl.formatMessage(type.active ? tm.active : tm.inactive)}
-          </Badge>
-        }
-        actions={
-          manage ? (
-            <Button
-              variant="outline"
-              onClick={() => {
-                if (type.active) setSwitchingOff(type)
-                else void switchOn(type)
-              }}
-            >
-              {intl.formatMessage(type.active ? tm.switchOff : tm.switchOn)}
-            </Button>
-          ) : undefined
-        }
-      />
       <SwitchRefusal text={refusal} />
       {selected != null ? (
         <MemoTypeEditor
@@ -123,8 +114,11 @@ export function MemoTypePage({ typeId, version }: { typeId: string; version?: nu
           approve={holds(access.data, PERMISSION.memoTypesApprove)}
           me={session.data?.user?.id}
           onSelect={(number) => void open(number)}
+          header={header}
         />
-      ) : null}
+      ) : (
+        <RecordHeader {...header} />
+      )}
       {switchingOff ? (
         <SwitchOffDialog
           type={switchingOff}
@@ -146,6 +140,7 @@ function MemoTypeEditor({
   approve,
   me,
   onSelect,
+  header,
 }: {
   typeId: string
   number: number
@@ -154,9 +149,10 @@ function MemoTypeEditor({
   approve: boolean
   me: string | undefined
   onSelect: (number: number) => void
+  header: VersionedHeader
 }) {
   const intl = useIntl()
-  const look = useAdminTabsLook()
+  const look = useEditorTabsLook()
   const queryClient = useQueryClient()
   const path = { path: { typeId, number: String(number) } }
   const against = againstVersion(versions, number)
@@ -170,8 +166,18 @@ function MemoTypeEditor({
   const [picked, setPicked] = useState<Record<string, string>>({})
   const [tab, setTab] = useState<string>()
 
-  if (version.isPending) return <LoadingState />
-  if (version.isError) return <ErrorState error={version.error} onRetry={() => void version.refetch()} />
+  if (version.isPending || version.isError) {
+    return (
+      <>
+        <RecordHeader {...header} actions={undefined} />
+        {version.isError ? (
+          <ErrorState error={version.error} onRetry={() => void version.refetch()} />
+        ) : (
+          <LoadingState />
+        )}
+      </>
+    )
+  }
   const v = version.data
   const base = settingsOf(v)
   const settings = edited ?? base
@@ -220,6 +226,7 @@ function MemoTypeEditor({
   const count = changes?.length ?? 0
   return (
     <VersionedEditor
+      header={header}
       versions={versions}
       version={v}
       onSelect={onSelect}

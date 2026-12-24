@@ -142,7 +142,7 @@ function wordsOf(intl: IntlShape, view: MemoView, facts: OutcomeFacts | undefine
       }
     }
     case 'DISCARDED': {
-      // Only the initiator discards a draft, and only they see it afterwards.
+      // Only the initiator discards a draft, and only they restore it.
       const name = view.initiator?.name
       const who =
         name && me && view.initiator?.id === me

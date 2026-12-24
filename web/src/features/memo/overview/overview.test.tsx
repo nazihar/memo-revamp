@@ -439,12 +439,13 @@ describe('the Overview by state (redesign E05 T12)', () => {
     ).toBeInTheDocument()
   }, 20_000)
 
-  it('a discarded draft: never submitted, its planned approvers, New memo, and only its author can see it', async () => {
+  it('a discarded draft: never submitted, its planned approvers, who can see it, and Restore for its author', async () => {
     server.use(
       ...handlers(
         {
           ...base,
           status: 'DISCARDED',
+          allowedActions: ['RESTORE'],
           reference: null,
           readingAs: 'INITIATOR',
           submittedAt: null,
@@ -462,10 +463,16 @@ describe('the Overview by state (redesign E05 T12)', () => {
     expect(within(planned).getByText('Never submitted')).toBeInTheDocument()
     expect(within(planned).getByText('Planned')).toBeInTheDocument()
     expect(
-      within(screen.getByRole('region', { name: 'If you still need it' })).getByRole('link', { name: 'New memo' }),
-    ).toHaveAttribute('href', '/memos/new')
+      within(screen.getByRole('region', { name: 'If you still need it' })).getByRole('button', {
+        name: 'Restore the draft',
+      }),
+    ).toBeInTheDocument()
     const people = screen.getByRole('region', { name: 'People with access' })
-    expect(within(people).getByText('Only its author can see a discarded draft.')).toBeInTheDocument()
+    expect(
+      within(people).getByText(
+        'A discarded draft can be seen by its author, its co-authors and people who may read all of the unit’s memos.',
+      ),
+    ).toBeInTheDocument()
     expect(within(people).queryByRole('button', { name: 'Share' })).not.toBeInTheDocument()
     await expectNoA11yViolations(container)
   }, 20_000)

@@ -20,6 +20,22 @@ export const lm = defineMessages({
   you: { id: 'inbox.memos.you', defaultMessage: 'You' },
   nobody: { id: 'inbox.memos.nobody', defaultMessage: 'Nobody yet' },
 
+  discarded: { id: 'inbox.memos.discarded', defaultMessage: 'Discarded drafts' },
+  discardedLead: {
+    id: 'inbox.memos.discarded.lead',
+    defaultMessage:
+      'Drafts that were discarded, by you or by someone you co-write with. Their author can restore them.',
+  },
+  discardedRegion: { id: 'inbox.memos.discarded.region', defaultMessage: 'Search and filter discarded drafts' },
+  colDiscarded: { id: 'inbox.memos.col.discarded', defaultMessage: 'Discarded' },
+  colRestore: { id: 'inbox.memos.col.restore', defaultMessage: 'Restore' },
+  restore: { id: 'inbox.memos.restore', defaultMessage: 'Restore' },
+  backToDrafts: { id: 'inbox.memos.discarded.back', defaultMessage: 'Back to Drafts' },
+  emptyDiscarded: { id: 'inbox.memos.empty.discarded', defaultMessage: 'No discarded drafts' },
+  emptyDiscardedText: {
+    id: 'inbox.memos.empty.discarded.text',
+    defaultMessage: 'A draft you discard stays here, and you can restore it.',
+  },
   draftsRegion: { id: 'inbox.memos.drafts.region', defaultMessage: 'Search and filter your drafts' },
   ongoingRegion: { id: 'inbox.memos.ongoing.region', defaultMessage: 'Search and filter ongoing memos' },
   endedRegion: { id: 'inbox.memos.ended.region', defaultMessage: 'Search and filter ended memos' },
@@ -93,6 +109,8 @@ export const lmv = defineMessages<{
   sentBackTo: { name: string }
   watchName: { name: string }
   startedBy: { name: string }
+  discardedLink: { count: number }
+  restoreNamed: { subject: string }
 }>({
   show: { id: 'inbox.memos.filters.show', defaultMessage: 'Show {count, plural, one {# memo} other {# memos}}' },
   lastAction: {
@@ -103,6 +121,11 @@ export const lmv = defineMessages<{
   where: { id: 'inbox.memos.where', defaultMessage: '{step}: {names}' },
   withForum: { id: 'inbox.memos.withForum', defaultMessage: 'With {committee}' },
   sentBackTo: { id: 'inbox.memos.sentBackTo', defaultMessage: 'Sent back to {name}' },
+  discardedLink: {
+    id: 'inbox.memos.discarded.link',
+    defaultMessage: 'Discarded drafts ({count, number})',
+  },
+  restoreNamed: { id: 'inbox.memos.restore.named', defaultMessage: 'Restore {subject}' },
   watchName: { id: 'inbox.memos.watch.name', defaultMessage: 'Watch {name}' },
   startedBy: { id: 'inbox.memos.startedBy', defaultMessage: 'Started by {name}' },
 })

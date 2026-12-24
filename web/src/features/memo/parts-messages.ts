@@ -40,6 +40,7 @@ export const tm = defineMessages<{
   historyFailed: NoMessageValues
   historyFailedRest: NoMessageValues
   created: NoMessageValues
+  reminded: { count: number }
   forName: { name: string }
   toNames: { names: string }
   documentVersion: { version: number }
@@ -85,6 +86,10 @@ export const tm = defineMessages<{
   historyFailed: { id: 'memoPage.history.failed', defaultMessage: 'The history could not be loaded.' },
   historyFailedRest: { id: 'memoPage.history.failed.rest', defaultMessage: 'The rest of the memo is fine.' },
   created: { id: 'memoPage.history.created', defaultMessage: 'Created the draft' },
+  reminded: {
+    id: 'memoPage.history.reminded',
+    defaultMessage: 'Sent a reminder to {count, plural, one {the person} other {the # people}} it waited for',
+  },
   forName: { id: 'memoPage.history.for', defaultMessage: 'for {name}' },
   toNames: { id: 'memoPage.history.to', defaultMessage: 'to {names}' },
   documentVersion: { id: 'memoPage.history.document', defaultMessage: 'document version {version, number}' },

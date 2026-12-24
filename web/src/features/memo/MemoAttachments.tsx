@@ -91,9 +91,12 @@ function metaOf(intl: IntlShape, a: AttachmentView, submittedAt: string | null |
 export function MemoAttachments({
   memo,
   onProblem,
+  onBusy,
 }: {
   memo: MemoView
   onProblem: (problem: Problem | undefined) => void
+  /** Told when files start and stop being on their way. */
+  onBusy?: (busy: boolean) => void
 }) {
   const intl = useIntl()
   const queryClient = useQueryClient()
@@ -261,6 +264,7 @@ export function MemoAttachments({
             maxBytes={MAX_BYTES}
             room={MAX_ATTACHMENTS - rows.length}
             background
+            {...(onBusy ? { onBusy } : {})}
             onUploaded={async () => {
               await refresh()
               return undefined

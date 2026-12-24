@@ -43,8 +43,12 @@ import { AttachmentsRow, ChangeMark, ResubmitBar, WhyItCameBack } from '../retur
 import { useSinceReturn } from '../returned/since-return'
 import { ReviewApprovers } from '../review/ReviewApprovers'
 import { TaskBanner } from '../review/TaskBanner'
+import { focusProblem } from '../submit/focus-problem'
+import { useSubmitCheck } from '../submit/submit-check'
+import { SubmitProblems } from '../submit/SubmitProblems'
 import { SinceVisit } from '../since/SinceCard'
 import { useVisit } from '../since/useVisit'
+import { CopyMemoDialog } from './CopyMemoDialog'
 import { MemoAside } from './MemoAside'
 import { MemoHeader } from './MemoHeader'
 import { ENDED, tabOf, type MemoTab, type PageModel } from './memo-page-state'
@@ -100,6 +104,7 @@ export function MemoReadPage({
   const queryClient = useQueryClient()
   const [claiming, setClaiming] = useState(false)
   const [previewing, setPreviewing] = useState(false)
+  const [copying, setCopying] = useState(false)
   const allowed = new Set(view.allowedActions)
   const tab = tabOf(model, search.tab)
   // One visit per mount (T14, design §9.1): the since card and the note sheet's New tags read the same answer.
@@ -151,6 +156,27 @@ export function MemoReadPage({
   const decided: Decided = (taskId, next, kind) => {
     if (nextTask) nextTask.decided(view, next, kind)
     else if (next.myTask?.id !== taskId) void navigate({ to: '/inbox', search: { tab: 'tasks' } })
+  }
+  // Resubmit, as Submit on a draft (owner's update 13): what is missing is said beside its part before the form opens.
+  const check = useSubmitCheck({
+    view,
+    fields: view.details,
+    onReady: () => {
+      api.openDialog('resubmit')
+    },
+    onFound: () => {
+      selectTab('overview')
+      focusProblem()
+    },
+  })
+  const act = (kind: DecisionKind) => {
+    if (kind === 'resubmit') void check.run()
+    else api.openDialog(kind)
+  }
+  const copy = {
+    onCopy: () => {
+      setCopying(true)
+    },
   }
   const close = () => {
     api.openDialog('close')
@@ -251,7 +277,7 @@ export function MemoReadPage({
       model={model}
       me={api.me}
       bar={phone}
-      onAction={api.openDialog}
+      onAction={act}
       onDecided={decided}
       nextTask={nextTask?.offer}
     />
@@ -294,7 +320,7 @@ export function MemoReadPage({
       view={view}
       since={sinceReturn}
       onResubmit={() => {
-        api.openDialog('resubmit')
+        act('resubmit')
       }}
     />
   ) : (
@@ -309,6 +335,8 @@ export function MemoReadPage({
       <StatusLine
         view={view}
         papers={papers}
+        onReminded={api.replace}
+        onProblem={api.onProblem}
         onRecall={() => {
           api.openDialog('recall')
         }}
@@ -376,8 +404,12 @@ export function MemoReadPage({
   ) : null
   const returnedOverview: ReactNode = returned ? (
     <>
+      <SubmitProblems messages={check.at('other')} />
+      <SubmitProblems messages={check.at('document')} />
       {document}
+      <SubmitProblems messages={check.at('details')} />
       {details}
+      <SubmitProblems messages={check.at('attachments')} />
       <AttachmentsRow
         view={view}
         since={sinceReturn}
@@ -385,6 +417,7 @@ export function MemoReadPage({
           selectTab('attachments')
         }}
       />
+      <SubmitProblems messages={check.at('approvers')} />
       <ReturnedApprovers
         view={view}
         me={api.me}
@@ -483,18 +516,20 @@ export function MemoReadPage({
         queue={queue}
         actions={
           ended
-            ? // The ended boards: no menu; Watch only while news can still come (approved, not yet closed), for those
+            ? // The ended boards: the menu holds Use as a starting point alone; Watch only while news can still come (approved, not yet closed), for those
               // who don't get the memo's updates anyway.
-              { noWatch: view.status !== 'APPROVED' || author }
+              { ...copy, noWatch: view.status !== 'APPROVED' || author }
             : returned
               ? {
-                  // The `Returned` board: Edit sits on Details, and the menu holds Withdraw alone.
+                  // The `Returned` board: Edit sits on Details, and the menu holds the copy and Withdraw.
+                  ...copy,
                   onWithdraw: () => {
                     api.openDialog('withdraw')
                   },
                   noWatch: true,
                 }
               : {
+                  ...copy,
                   onEdit: api.editDetails,
                   onClose: () => {
                     api.openDialog('close')
@@ -529,6 +564,14 @@ export function MemoReadPage({
         </MemoAside>
       </div>
       {phoneBar}
+      {copying ? (
+        <CopyMemoDialog
+          memo={view}
+          onClose={() => {
+            setCopying(false)
+          }}
+        />
+      ) : null}
       {previewing ? (
         <DoaPreviewDialog
           memoId={view.id}

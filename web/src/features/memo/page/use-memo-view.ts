@@ -55,7 +55,8 @@ export function memoProblemText(intl: IntlShape, problem: Problem | undefined): 
   if (problem?.errors?.some((e) => e.field === 'document')) return intl.formatMessage(mm.documentRequired)
   const doa = problem?.errors?.find((e) => e.code === 'doa-missing')
   if (doa) return doa.message
-  if (problem?.errors?.some((e) => e.field.startsWith('route'))) return intl.formatMessage(mm.routeRequired)
+  const route = problem?.errors?.find((e) => e.field.startsWith('route'))
+  if (route) return route.code === 'empty' ? intl.formatMessage(mm.routeRequired) : route.message
   return problem?.detail ?? intl.formatMessage(mm.failed)
 }
 

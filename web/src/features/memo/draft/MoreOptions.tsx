@@ -27,6 +27,7 @@ import { MemoLinks } from '../MemoLinks'
 import { referenceOf } from '../memo-fields'
 import { mm } from '../memo-messages'
 import { NoteSheet } from '../notes/NoteSheet'
+import { attachmentsNeeded } from '../submit/submit-check'
 import { drm, drmv } from './draft-messages'
 import { useConfirm } from '@/components/ui/confirm'
 
@@ -112,6 +113,8 @@ export function MoreOptions({
       names: intl.formatList(list.slice(0, 3).map((p) => p.name)),
       more: Math.max(0, list.length - 3),
     })
+  // A type that asks for attachments has a step of its own for them.
+  const filesHere = attachmentsNeeded(view) === 0
   const editAttachments = allowed.has('UPLOAD_DOCUMENT')
   const sharer = view.readingAs === 'INITIATOR' || view.readingAs === 'COAUTHOR'
   const initiator = view.initiator?.id === me
@@ -119,7 +122,7 @@ export function MoreOptions({
   const coauthorIds = view.coauthors.map((c) => c.id)
 
   const set: string[] = [
-    ...(fileCount > 0 ? [intl.formatMessage(drmv.files, { count: fileCount })] : []),
+    ...(filesHere && fileCount > 0 ? [intl.formatMessage(drmv.files, { count: fileCount })] : []),
     ...(view.links.length > 0 ? [intl.formatMessage(drm.links)] : []),
     ...(view.coauthors.length > 0 ? [intl.formatMessage(drm.coauthors)] : []),
     ...(shareList.length + copyList.length > 0 ? [intl.formatMessage(drm.sharing)] : []),
@@ -266,6 +269,8 @@ export function MoreOptions({
     },
   ]
 
+  const shown = filesHere ? rows : rows.filter((row) => row.key !== 'attachments')
+
   function linksLine(links: readonly MemoLinkView[]): string {
     const first = links[0]
     if (!first) return intl.formatMessage(drm.linksNone)
@@ -292,7 +297,10 @@ export function MoreOptions({
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span>{intl.formatMessage(drm.more)}</span>
             <span className="text-sm font-normal text-muted-foreground">
-              {[intl.formatMessage(drm.moreSummary), ...(set.length > 0 ? [intl.formatList(set)] : [])].join(' · ')}
+              {[
+                intl.formatMessage(filesHere ? drm.moreSummary : drm.moreSummaryNoFiles),
+                ...(set.length > 0 ? [intl.formatList(set)] : []),
+              ].join(' · ')}
             </span>
           </span>
           <ChevronDown
@@ -304,7 +312,7 @@ export function MoreOptions({
       {expanded ? (
         <div id={`${id}-list`} className="flex flex-col">
           <ul className="flex flex-col divide-y border-t">
-            {rows.map((row) => (
+            {shown.map((row) => (
               <li key={row.key} className="flex flex-col gap-2 px-4 py-3">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="flex min-w-0 flex-[1_1_14rem] flex-col">

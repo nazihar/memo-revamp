@@ -196,6 +196,23 @@ export function SettingsTab({
           />
           {intl.formatMessage(tm.stepUp)}
         </label>
+        <Field
+          label={intl.formatMessage(tm.stepDue)}
+          hint={intl.formatMessage(tm.stepDueHint)}
+          optional
+          error={errors.stepDueDays}
+        >
+          {(p) => (
+            <NumberText
+              {...p}
+              className="w-24"
+              value={settings.stepDueDays ?? null}
+              onChange={(days) => {
+                set({ stepDueDays: days })
+              }}
+            />
+          )}
+        </Field>
       </SettingsCard>
 
       <SettingsCard id="settings-scope" title={intl.formatMessage(tm.scope)}>

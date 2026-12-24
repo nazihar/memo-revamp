@@ -90,7 +90,11 @@ export const am = defineMessages<{
     id: 'memoPage.access.approversReached',
     defaultMessage: 'The approvers it reached can read it too.',
   },
-  discardedOnly: { id: 'memoPage.access.discardedOnly', defaultMessage: 'Only its author can see a discarded draft.' },
+  discardedOnly: {
+    id: 'memoPage.access.discardedOnly',
+    defaultMessage:
+      'A discarded draft can be seen by its author, its co-authors and people who may read all of the unit’s memos.',
+  },
   copiesAgain: {
     id: 'memoPage.access.copiesAgain',
     defaultMessage: 'Copies can be changed again if the memo comes back to you.',

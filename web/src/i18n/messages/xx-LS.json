@@ -2987,36 +2987,6 @@
       "value": "The memo is linked to this action.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "actions.link.none": [
-    {
-      "type": 0,
-      "value": "No memo you can open matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.link.results": [
-    {
-      "type": 0,
-      "value": "Memos foundSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.link.search": [
-    {
-      "type": 0,
-      "value": "Find a memo by its number or subjectSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.link.searchHint": [
-    {
-      "type": 0,
-      "value": "Only memos you can open are found. Type at least two letters.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.link.searching": [
-    {
-      "type": 0,
-      "value": "Searching…SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "actions.link.title": [
     {
       "type": 0,
@@ -45455,6 +45425,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.memos.col.discarded": [
+    {
+      "type": 0,
+      "value": "DiscardedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.memos.col.edited": [
     {
       "type": 0,
@@ -45483,6 +45459,12 @@
     {
       "type": 0,
       "value": "Your partSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.col.restore": [
+    {
+      "type": 0,
+      "value": "RestoreSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.memos.col.startedBy": [
@@ -45515,6 +45497,45 @@
       "value": "Where it is nowSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "inbox.memos.discarded": [
+    {
+      "type": 0,
+      "value": "Discarded draftsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.discarded.back": [
+    {
+      "type": 0,
+      "value": "Back to DraftsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.discarded.lead": [
+    {
+      "type": 0,
+      "value": "Drafts that were discarded, by you or by someone you co-write with. Their author can restore them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.discarded.link": [
+    {
+      "type": 0,
+      "value": "Discarded drafts ("
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.discarded.region": [
+    {
+      "type": 0,
+      "value": "Search and filter discarded draftsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "inbox.memos.drafts.noun": [
     {
       "type": 0,
@@ -45525,6 +45546,18 @@
     {
       "type": 0,
       "value": "Search and filter your draftsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.empty.discarded": [
+    {
+      "type": 0,
+      "value": "No discarded draftsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.empty.discarded.text": [
+    {
+      "type": 0,
+      "value": "A draft you discard stays here, and you can restore it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.memos.empty.drafts": [
@@ -45959,6 +45992,26 @@
     {
       "type": 0,
       "value": "Shared with youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.restore": [
+    {
+      "type": 0,
+      "value": "RestoreSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "inbox.memos.restore.named": [
+    {
+      "type": 0,
+      "value": "Restore "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "inbox.memos.sentBackTo": [
@@ -58817,7 +58870,7 @@
   "memo.dialog.discard.lead": [
     {
       "type": 0,
-      "value": "It moves to Closed and cannot be submitted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "It moves to Discarded drafts, on your Drafts tab. You can restore it from there.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.dialog.forward": [
@@ -59316,6 +59369,122 @@
       "value": "Search memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memo.find": [
+    {
+      "type": 0,
+      "value": "Find the memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.find.change": [
+    {
+      "type": 0,
+      "value": "ChangeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.find.choose": [
+    {
+      "type": 0,
+      "value": "ChooseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.find.choose.named": [
+    {
+      "type": 0,
+      "value": "Choose "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.find.chosen": [
+    {
+      "type": 0,
+      "value": "Memo to linkSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.find.count": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " memo found"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " memos found"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.find.failed": [
+    {
+      "type": 0,
+      "value": "The memos could not be searched. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.find.found": [
+    {
+      "type": 0,
+      "value": "Memos foundSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.find.hint": [
+    {
+      "type": 0,
+      "value": "Part of its number or subject, or its author’s name. Only memos you can open are found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.find.noRecent": [
+    {
+      "type": 0,
+      "value": "Type to find a memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.find.none": [
+    {
+      "type": 0,
+      "value": "No memo you can open matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.find.recent": [
+    {
+      "type": 0,
+      "value": "Opened recentlySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.find.searching": [
+    {
+      "type": 0,
+      "value": "Searching…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memo.from": [
     {
       "type": 0,
@@ -59522,6 +59691,12 @@
       "value": "Linked.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memo.links.chooseFirst": [
+    {
+      "type": 0,
+      "value": "Choose the memo to link.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memo.links.from": [
     {
       "type": 0,
@@ -59568,18 +59743,6 @@
     {
       "type": 0,
       "value": "SupersedesSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.links.number": [
-    {
-      "type": 0,
-      "value": "Memo numberSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.links.number.hint": [
-    {
-      "type": 0,
-      "value": "The number of a memo you can open.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.links.remove": [
@@ -59630,12 +59793,6 @@
     {
       "type": 0,
       "value": "Something does not match:SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memo.notes.check.title": [
-    {
-      "type": 0,
-      "value": "Check the authenticated approvalsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.notes.close": [
@@ -59965,12 +60122,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "memo.notes.stamp.check": [
-    {
-      "type": 0,
-      "value": "CheckSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "memo.notes.stamp.client": [
     {
       "type": 0,
@@ -59996,19 +60147,11 @@
   "memo.notes.stamp.document": [
     {
       "type": 0,
-      "value": "Document v"
+      "value": "Document version "
     },
     {
       "type": 1,
       "value": "number"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "hash"
     },
     {
       "type": 0,
@@ -60043,6 +60186,12 @@
     {
       "type": 0,
       "value": "FormattingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memo.notes.verify": [
+    {
+      "type": 0,
+      "value": "Verify approval recordsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.notes.write": [
@@ -60524,7 +60673,7 @@
   "memo.refused.document": [
     {
       "type": 0,
-      "value": "Upload the document first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Add the document first.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memo.refused.route": [
@@ -61452,7 +61601,7 @@
   "memoPage.access.discardedOnly": [
     {
       "type": 0,
-      "value": "Only its author can see a discarded draft.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "A discarded draft can be seen by its author, its co-authors and people who may read all of the unit’s memos.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.access.initiator": [
@@ -62422,6 +62571,242 @@
       "value": "Copy toSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.copyMemo.action": [
+    {
+      "type": 0,
+      "value": "Use as a starting pointSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copyMemo.action.hint": [
+    {
+      "type": 0,
+      "value": "Start a new draft from this memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copyMemo.create": [
+    {
+      "type": 0,
+      "value": "Create the draftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copyMemo.document": [
+    {
+      "type": 0,
+      "value": "Copy the document tooSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copyMemo.document.hint": [
+    {
+      "type": 0,
+      "value": "Its text stays as it is: check it for old dates and memo numbers.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copyMemo.lead": [
+    {
+      "type": 0,
+      "value": "A new draft starts with this memo’s subject, details and approvers. Attachments, notes and links are not copied.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copyMemo.notice": [
+    {
+      "type": 0,
+      "value": "Started from "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copyMemo.notice.approvers": [
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "is"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "are"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " not on this draft, because "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "that approver"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "those approvers"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " cannot approve it now. Choose "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "another approver"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "other approvers"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " if you need to.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copyMemo.notice.details": [
+    {
+      "type": 0,
+      "value": "Left out, because this memo type does not ask for "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "it"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "them"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "fields"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copyMemo.notice.dismiss": [
+    {
+      "type": 0,
+      "value": "DismissSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copyMemo.notice.document": [
+    {
+      "type": 0,
+      "value": "The document was copied with its text as it was: check it for old dates and memo numbers.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copyMemo.notice.documentFailed": [
+    {
+      "type": 0,
+      "value": "The document could not be copied. Add it below.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copyMemo.title": [
+    {
+      "type": 0,
+      "value": "Use as a starting point?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copyMemo.typeGone": [
+    {
+      "type": 0,
+      "value": "You cannot start new memos of the type "
+    },
+    {
+      "type": 1,
+      "value": "type"
+    },
+    {
+      "type": 0,
+      "value": " now. Choose another type for the new draft.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copyMemo.typeOff": [
+    {
+      "type": 0,
+      "value": "This type cannot be used now. Choose another.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.copyMemo.typesFailed": [
+    {
+      "type": 0,
+      "value": "The memo types could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.create.classification.change": [
     {
       "type": 0,
@@ -62533,7 +62918,7 @@
   "memoPage.create.next.ownFile": [
     {
       "type": 0,
-      "value": "This type has no template: you upload your own Word file.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "This type has no template: you add the document yourself, on the draft.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.create.next.template": [
@@ -62597,7 +62982,7 @@
   "memoPage.create.type.ownFile": [
     {
       "type": 0,
-      "value": "Your own fileSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "No templateSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.create.type.question": [
@@ -62800,6 +63185,18 @@
     {
       "type": 0,
       "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.discard.done": [
+    {
+      "type": 0,
+      "value": "Draft discarded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.discard.undo": [
+    {
+      "type": 0,
+      "value": "UndoSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.doa.canApprove": [
@@ -63588,6 +63985,12 @@
       "value": "Attachments, linked memos, co-authors, sharing, interests and notesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.draft.more.summary.noFiles": [
+    {
+      "type": 0,
+      "value": "Linked memos, co-authors, sharing, interests and notesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.draft.names": [
     {
       "type": 1,
@@ -64051,6 +64454,52 @@
       "value": " step today. Submitted now, the memo would wait there.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.draft.step.attachments.add": [
+    {
+      "type": 0,
+      "value": "Add attachmentsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.attachments.added": [
+    {
+      "type": 2,
+      "value": "added",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 2,
+      "value": "needed",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.attachments.note": [
+    {
+      "type": 0,
+      "value": "Needed: "
+    },
+    {
+      "type": 1,
+      "value": "note"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.close": [
+    {
+      "type": 0,
+      "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.draft.step.details.gaps": [
     {
       "type": 0,
@@ -64131,6 +64580,12 @@
       "value": "The memo itself, as the approvers will read it, as a Word file.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.draft.step.document.chooseWrite": [
+    {
+      "type": 0,
+      "value": "The memo itself, as the approvers will read it. Write it here or bring your own.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.draft.step.document.lead": [
     {
       "type": 0,
@@ -64181,6 +64636,24 @@
     {
       "type": 0,
       "value": "Upload a Word fileSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.document.write": [
+    {
+      "type": 0,
+      "value": "Write it in the browserSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.document.write.hint": [
+    {
+      "type": 0,
+      "value": "A new Word document opens in the editor, headed with the memo type, subject, classification, author and date.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.draft.step.document.writeTodo": [
+    {
+      "type": 0,
+      "value": "Write it in the browser or upload a Word fileSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.draft.step.edit": [
@@ -64637,7 +65110,7 @@
   "memoPage.ended.discarded.foot": [
     {
       "type": 0,
-      "value": "Only its author can see it. It can’t be submitted, restored or linked.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Its author can restore it. Its author, its co-authors and people who may read all of the unit’s memos can see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.ended.discarded.line": [
@@ -65027,6 +65500,47 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.history.reminded": [
+    {
+      "type": 0,
+      "value": "Sent a reminder to "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "the person"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "the "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " it waited forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.history.round": [
     {
       "type": 0,
@@ -65156,7 +65670,7 @@
   "memoPage.lead.ifStillNeeded.text": [
     {
       "type": 0,
-      "value": "A discarded draft cannot be submitted, restored or linked. Start a new memo and copy what you need from this document.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Restore it and go on where you stopped: the subject, details, document, attachments and approvers are as you left them.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.lead.newMemo": [
@@ -66040,6 +66554,68 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.progress.remind": [
+    {
+      "type": 0,
+      "value": "Send a reminderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.remind.done": [
+    {
+      "type": 0,
+      "value": "Reminder sent.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.remind.last": [
+    {
+      "type": 0,
+      "value": "Last reminder: "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.remind.sentBy": [
+    {
+      "type": 0,
+      "value": "Reminder sent by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.remind.today": [
+    {
+      "type": 0,
+      "value": "Reminder sent today at "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ". You can send the next one tomorrow.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.progress.returnedBy": [
     {
       "type": 0,
@@ -66719,6 +67295,18 @@
     {
       "type": 0,
       "value": "Let others take itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.restore": [
+    {
+      "type": 0,
+      "value": "Restore the draftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.restore.done": [
+    {
+      "type": 0,
+      "value": "Restored. It is in your drafts again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.returned.addFile": [
@@ -68855,6 +69443,146 @@
       "value": " MBSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.submit.approvers": [
+    {
+      "type": 0,
+      "value": "Add at least one approver before you submit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.submit.attachmentOpen": [
+    {
+      "type": 0,
+      "value": "An attachment is open in the editor. Close it and wait for the save.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.submit.attachments": [
+    {
+      "type": 0,
+      "value": "This memo type needs "
+    },
+    {
+      "type": 6,
+      "value": "needed",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " attachment"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "at least "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " attachments"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " before you submit. "
+    },
+    {
+      "type": 6,
+      "value": "added",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "None is"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " is"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " are"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " added.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.submit.document": [
+    {
+      "type": 0,
+      "value": "Add the document before you submit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.submit.documentOpen": [
+    {
+      "type": 0,
+      "value": "The document is open in the editor. Close it and wait for the save.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.submit.named": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "problem"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.submit.noUnit": [
+    {
+      "type": 0,
+      "value": "Memos of this type are numbered by unit, and you hold no position in a unit. Ask an administrator.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.submit.typeOff": [
+    {
+      "type": 0,
+      "value": "This memo type is no longer used, so this memo cannot be submitted. Start a new one from another type.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.tab.attachments": [
     {
       "type": 0,
@@ -70241,6 +70969,24 @@
       "value": "Search workflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoTypes.stepDue": [
+    {
+      "type": 0,
+      "value": "Time limit for each step (working days)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.stepDue.hint": [
+    {
+      "type": 0,
+      "value": "The approver is reminded before the limit and after it. Leave empty for no limit. A limit set in the workflow comes first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoTypes.stepDue.none": [
+    {
+      "type": 0,
+      "value": "No limitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoTypes.stepUp": [
     {
       "type": 0,
@@ -70973,7 +71719,7 @@
   "minutes.check": [
     {
       "type": 0,
-      "value": "CheckSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Verify approval recordsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "minutes.check.documentChanged": [

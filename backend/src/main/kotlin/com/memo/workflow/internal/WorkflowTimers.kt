@@ -106,7 +106,8 @@ class WorkflowTimers(
                 move(from, created.task.id)
                 passedOn += from
             } else {
-                dueOf(step.id)?.let { due -> schedule(instanceId, step.id, created.task.id, sla, due, daysBack = own == null) { calendar } }
+                val daysBack = own?.fromSubject ?: true
+                dueOf(step.id)?.let { due -> schedule(instanceId, step.id, created.task.id, sla, due, daysBack) { calendar } }
             }
         }
         cancel(closed.map { it.taskId }.filterNot { it in passedOn })

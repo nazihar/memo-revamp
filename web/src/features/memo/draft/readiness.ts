@@ -2,11 +2,12 @@ import type { IntlShape } from 'react-intl'
 import type { DoaPreviewView, MemoField, MemoView } from '@/api/generated/types.gen'
 import { doaShort, doaShortfall } from '../doa-preview'
 import type { RouteItem } from '../route-entry'
+import { attachmentsNeeded } from '../submit/submit-check'
 import { drm, drmv } from './draft-messages'
 
 /** One step of the draft (design §10.1, the `Draft` board): its state and the line that sums it up. */
 export interface ReadinessLine {
-  key: 'details' | 'document' | 'approvers'
+  key: 'details' | 'document' | 'attachments' | 'approvers'
   title: string
   done: boolean
   text: string
@@ -24,6 +25,8 @@ export interface ReadinessInput {
   fields: readonly MemoField[] | undefined
   /** The DoA preview of the saved route; undefined while unknown or not the reader's to see. */
   doa: DoaPreviewView | undefined
+  /** A phone: the document cannot be written there. */
+  phone?: boolean
   route: { entries: readonly RouteItem[]; dirty: boolean }
 }
 
@@ -44,11 +47,15 @@ export function missingFields(view: MemoView, fields: readonly MemoField[] | und
 
 /**
  * The draft's steps (design §10.1, the `Draft` board): the type's details (left out when the type has no fields), the
- * document, the approvers. A pure function of what the page has read, so there is no new endpoint.
+ * document, the attachments (only while the type asks for some), the approvers. A pure function of what the page has read, so there is no new endpoint.
  */
-export function readiness(intl: IntlShape, { view, fields, doa, route }: ReadinessInput): ReadinessLine[] {
+export function readiness(
+  intl: IntlShape,
+  { view, fields, doa, phone = false, route }: ReadinessInput,
+): ReadinessLine[] {
   const missing = missingFields(view, fields)
   const editRoute = view.allowedActions.includes('EDIT_ROUTE')
+  const files = attachmentsNeeded(view)
   const hasFields = fields === undefined || fields.length > 0
   return [
     ...(hasFields
@@ -74,9 +81,26 @@ export function readiness(intl: IntlShape, { view, fields, doa, route }: Readine
       text: view.document
         ? intl.formatMessage(drmv.documentDone, { number: view.document.number })
         : intl.formatMessage(
-            view.allowedActions.includes('FILL_FROM_TEMPLATE') ? drm.documentTodo : drm.documentUploadTodo,
+            view.allowedActions.includes('FILL_FROM_TEMPLATE')
+              ? drm.documentTodo
+              : view.allowedActions.includes('WRITE_DOCUMENT') && !phone
+                ? drm.documentWriteTodo
+                : drm.documentUploadTodo,
           ),
     },
+    ...(files > 0
+      ? [
+          {
+            key: 'attachments' as const,
+            title: intl.formatMessage(drm.attachments),
+            done: view.counts.attachments >= files,
+            text: intl.formatMessage(drmv.attachmentsAdded, {
+              added: view.counts.attachments,
+              needed: Math.max(files, view.counts.attachments),
+            }),
+          },
+        ]
+      : []),
     { key: 'approvers', title: intl.formatMessage(drm.checkApprovers), ...approvers() },
   ]
 

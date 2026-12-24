@@ -1,9 +1,21 @@
 import { Link } from '@tanstack/react-router'
-import { CalendarDays, Check, ChevronRight, Clock3, Minus, Send, Undo2, X, type LucideIcon } from 'lucide-react'
+import {
+  BellRing,
+  CalendarDays,
+  Check,
+  ChevronRight,
+  Clock3,
+  Minus,
+  Send,
+  Undo2,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import type {
   HistoryAction,
+  HistoryReminder,
   MemoView,
   StampView,
   StepProgressView,
@@ -17,9 +29,11 @@ import { cn } from '@/lib/utils'
 import { cm, cmv } from '../aside/aside-messages'
 import { currentStep, dueWords, stepDay, stepTime } from '../aside/steps'
 import { isOverdue } from '../due'
+import type { Problem } from '@/api/http'
 import { edm, edmv } from '../ended/ended-messages'
 import { actionLabels } from '../memo-messages'
 import { prm, prmv } from './progress-messages'
+import { ReminderPart } from './ReminderPart'
 import type { EarlierRound, Timeline, TimelineStep } from './progress-model'
 import { Badge } from '@/components/ui/badge'
 
@@ -91,16 +105,20 @@ function holdLine(intl: IntlShape, step: StepProgressView, me: string | undefine
 /**
  * **Where it is now** (the `Sent` board): who has the memo, at which step, since when and when it is due; amber once
  * overdue. A committee step says its meeting. While nobody has acted in this round (RECALL allowed), Recall to change
- * it sits here too.
+ * it sits here too, and so does Send a reminder, once a day (REMIND, owner's update 25; [ReminderPart]).
  */
 export function StatusLine({
   view,
   papers,
   onRecall,
+  onReminded,
+  onProblem,
 }: {
   view: MemoView
   papers: SubmissionResponse[] | undefined
   onRecall: () => void
+  onReminded: (next: MemoView) => void
+  onProblem: (problem: Problem | undefined) => void
 }) {
   const intl = useIntl()
   const step = currentStep(view, undefined)
@@ -180,6 +198,7 @@ export function StatusLine({
           </span>
         </div>
       ) : null}
+      <ReminderPart view={view} onReminded={onReminded} onProblem={onProblem} />
     </section>
   )
 }
@@ -395,7 +414,7 @@ function StepRow({
   stamp?: StampView | undefined
 }) {
   const intl = useIntl()
-  const { step, remark, isNew } = item
+  const { step, remark, reminders, isNew } = item
   const decided = step.state === 'DONE' || step.state === 'RETURNED' || step.state === 'REJECTED'
   const overdue = step.state === 'CURRENT' && isOverdue(step.dueAt)
   const names = step.who.map((w) => (w.id === me ? intl.formatMessage(prmv.you, { name: w.name }) : w.name))
@@ -460,6 +479,9 @@ function StepRow({
       ) : remark ? (
         <Quote>{remark}</Quote>
       ) : null}
+      {reminders.map((r) => (
+        <ReminderLine key={r.at} reminder={r} me={me} />
+      ))}
       {step.state === 'STOPPED' ? (
         <span className="text-meta text-muted-foreground">
           {step.since
@@ -493,6 +515,20 @@ function StepRow({
         )
       ) : null}
     </Row>
+  )
+}
+
+/** A reminder of the author's in the memo's history: who sent it, and when (owner's update 25). */
+function ReminderLine({ reminder, me }: { reminder: HistoryReminder; me: string | undefined }) {
+  const intl = useIntl()
+  return (
+    <span className="flex items-baseline gap-1.5 text-meta text-muted-foreground">
+      <BellRing aria-hidden="true" className="size-3.5 shrink-0 self-center" />
+      {intl.formatMessage(prmv.remindedBy, {
+        name: reminder.by.id === me ? intl.formatMessage(prmv.you, { name: reminder.by.name }) : reminder.by.name,
+        time: stepTime(intl, reminder.at),
+      })}
+    </span>
   )
 }
 
@@ -591,6 +627,11 @@ function Earlier({ round, me }: { round: EarlierRound; me: string | undefined })
                   {a.remark}
                 </span>
               ) : null}
+            </li>
+          ))}
+          {round.reminders.map((r) => (
+            <li key={r.at}>
+              <ReminderLine reminder={r} me={me} />
             </li>
           ))}
         </ol>

@@ -54,6 +54,19 @@ export function MemoHistory({ memo }: { memo: MemoView }) {
       what: what(intl, a),
       round: a.round,
     }))
+  // The author's reminders (owner's update 25) are not workflow actions; they take their place by time.
+  for (const round of history.data) {
+    for (const r of round.reminders) {
+      rows.push({
+        key: `reminder-${r.at}`,
+        at: r.at,
+        who: r.by.name,
+        what: intl.formatMessage(tm.reminded, { count: r.recipients }),
+        round: round.round,
+      })
+    }
+  }
+  rows.sort((a, b) => b.at.localeCompare(a.at))
   rows.push({
     key: 'created',
     at: memo.createdAt,

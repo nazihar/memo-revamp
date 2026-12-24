@@ -18,6 +18,7 @@ import { Dialog } from '@/components/ui/dialog'
 import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { pdm, pdmv } from '@/features/forums/papers-decision-messages'
 import { pm, pmv } from '@/features/forums/papers-messages'
+import { holds, PERMISSION, useMyAccess } from '@/features/access/access'
 import { useSession } from '@/features/auth/session'
 import { cn } from '@/lib/utils'
 import { actionLabels } from '../memo-messages'
@@ -39,8 +40,7 @@ const m = defineMessages({
   correctionOf: { id: 'memo.notes.correctionOf', defaultMessage: 'Correction of an earlier note' },
   correct: { id: 'memo.notes.correct', defaultMessage: 'Correct' },
   more: { id: 'memo.notes.more', defaultMessage: 'More actions for this note' },
-  check: { id: 'memo.notes.stamp.check', defaultMessage: 'Check' },
-  checkTitle: { id: 'memo.notes.check.title', defaultMessage: 'Check the authenticated approvals' },
+  verify: { id: 'memo.notes.verify', defaultMessage: 'Verify approval records' },
   checkOk: {
     id: 'memo.notes.check.ok',
     defaultMessage:
@@ -77,7 +77,7 @@ const sm = defineMessages({
 const mv = defineMessages<{
   forName: { name: string }
   authenticated: { second: string; minutes: number }
-  document: { number: number; hash: string }
+  document: { number: number }
   client: { ip: string; agent: string }
   stampLabel: { name: string; decision: string }
 }>({
@@ -87,7 +87,7 @@ const mv = defineMessages<{
     defaultMessage:
       '{second, select, yes {Authenticated with password and authenticator, {minutes, plural, =0 {verified less than a minute before} one {verified # minute before} other {verified # minutes before}}} other {Authenticated with password}}',
   },
-  document: { id: 'memo.notes.stamp.document', defaultMessage: 'Document v{number} · {hash}' },
+  document: { id: 'memo.notes.stamp.document', defaultMessage: 'Document version {number}' },
   client: { id: 'memo.notes.stamp.client', defaultMessage: 'From {ip} · {agent}' },
   stampLabel: { id: 'memo.notes.stamp.label', defaultMessage: '{name} · {decision}' },
 })
@@ -122,8 +122,9 @@ export interface NoteSheetProps {
 /**
  * The note sheet (ADR-0049, flow C; redesign E05 design §12, the `MemoParts` board): every round, newest first, with
  * its hint ("Current round", "Earlier round: its approvals no longer count"); in each, the remarks, comments and
- * corrections (a correction under the note it corrects), decisions as authenticated stamps (ADR-0051) with Check, and
- * the workflow's other events as small grey lines.
+ * corrections (a correction under the note it corrects), decisions as authenticated stamps (ADR-0051), and
+ * the workflow's other events as small grey lines. An auditor checks every approval at once with
+ * "Verify approval records" at the top.
  */
 export function NoteSheet({ memoId, onChanged, stage = 'live', newSince }: NoteSheetProps) {
   const intl = useIntl()
@@ -137,6 +138,7 @@ export function NoteSheet({ memoId, onChanged, stage = 'live', newSince }: NoteS
   const history = useQuery(getMemoHistoryOptions({ path: { id: memoId } }))
   const [writing, setWriting] = useState<{ corrects?: NoteEntryView } | undefined>()
   const [checking, setChecking] = useState(false)
+  const access = useMyAccess()
 
   if (notes.isPending || stamps.isPending || history.isPending) return <LoadingState rows={3} />
   if (notes.isError || stamps.isError || history.isError) {
@@ -166,23 +168,38 @@ export function NoteSheet({ memoId, onChanged, stage = 'live', newSince }: NoteS
     if (round !== currentRound) return sm.earlier
     return stage === 'returnedToYou' ? sm.returnedToYou : sm.current
   }
+  // The check is the auditors' (owner's update 3), and only where there is an approval to check.
+  const canVerify = holds(access.data, PERMISSION.auditRead) && stamps.data.length > 0
   const canWrite = notes.data.canWrite && stage !== 'ended'
 
   return (
     <section aria-label={intl.formatMessage(m.title)} className="rounded-lg border bg-card text-card-foreground">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5">
         <p className="text-meta text-muted-foreground">{intl.formatMessage(stage === 'ended' ? sm.ended : sm.live)}</p>
-        {canWrite ? (
-          <Button
-            variant="outline"
-            onClick={() => {
-              setWriting({})
-            }}
-          >
-            <PenLine aria-hidden="true" />
-            {intl.formatMessage(m.write)}
-          </Button>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-2">
+          {canVerify ? (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setChecking(true)
+              }}
+            >
+              <ShieldCheck aria-hidden="true" />
+              {intl.formatMessage(m.verify)}
+            </Button>
+          ) : null}
+          {canWrite ? (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setWriting({})
+              }}
+            >
+              <PenLine aria-hidden="true" />
+              {intl.formatMessage(m.write)}
+            </Button>
+          ) : null}
+        </div>
       </div>
       {rounds.length === 0 ? (
         <p className="px-4 py-3 text-sm text-muted-foreground">{intl.formatMessage(tm.notesEmpty)}</p>
@@ -218,9 +235,6 @@ export function NoteSheet({ memoId, onChanged, stage = 'live', newSince }: NoteS
                     isNew={isNew(item.stamp.person.id, item.stamp.decidedAt)}
                     remark={item.remark}
                     plainRemark={item.plainRemark}
-                    onCheck={() => {
-                      setChecking(true)
-                    }}
                   />
                 ) : (
                   <EventLine action={item.action} />
@@ -408,13 +422,11 @@ function Stamp({
   remark,
   plainRemark,
   isNew,
-  onCheck,
 }: {
   stamp: StampView
   remark?: NoteEntryView
   plainRemark?: string
   isNew: boolean
-  onCheck: () => void
 }) {
   const intl = useIntl()
   const label = intl.formatMessage(actionLabels[stamp.decision as keyof typeof actionLabels])
@@ -450,22 +462,14 @@ function Stamp({
           <span>
             {intl.formatMessage(mv.authenticated, { second: stamp.factors.includes('TOTP') ? 'yes' : 'no', minutes })}
           </span>
-          {stamp.documentNumber != null && stamp.documentHash ? (
-            <span className="font-mono">
-              {intl.formatMessage(mv.document, { number: stamp.documentNumber, hash: stamp.documentHash })}
-            </span>
+          {stamp.documentNumber != null ? (
+            <span>{intl.formatMessage(mv.document, { number: stamp.documentNumber })}</span>
           ) : null}
           {stamp.client ? (
             <span>
               {intl.formatMessage(mv.client, { ip: stamp.client.ip ?? '–', agent: stamp.client.userAgent ?? '–' })}
             </span>
           ) : null}
-          <span>
-            <Button variant="outline" className="text-foreground" onClick={onCheck}>
-              <Check aria-hidden="true" />
-              {intl.formatMessage(m.check)}
-            </Button>
-          </span>
         </div>
       </div>
     </article>
@@ -486,7 +490,7 @@ function EventLine({ action }: { action: HistoryAction }) {
   )
 }
 
-/** Check (the `MemoParts` board): opening it runs the check, then says what it found. */
+/** Verify approval records (the `MemoParts` board's Check): opening it runs the check, then says what it found. */
 function CheckDialog({ memoId, onClose }: { memoId: string; onClose: () => void }) {
   const intl = useIntl()
   const check = useMutation({
@@ -502,7 +506,7 @@ function CheckDialog({ memoId, onClose }: { memoId: string; onClose: () => void 
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
-      title={intl.formatMessage(m.checkTitle)}
+      title={intl.formatMessage(m.verify)}
       footer={
         <Button variant="outline" onClick={onClose}>
           {intl.formatMessage(m.close)}

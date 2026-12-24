@@ -370,17 +370,9 @@ export const am = plain(
       defaultMessage: 'There is no memo type you may create. Ask your administrator.',
     },
     linkTitle: { id: 'actions.link.title', defaultMessage: 'Link an existing memo' },
-    linkSearch: { id: 'actions.link.search', defaultMessage: 'Find a memo by its number or subject' },
-    linkSearchHint: {
-      id: 'actions.link.searchHint',
-      defaultMessage: 'Only memos you can open are found. Type at least two letters.',
-    },
-    linkResults: { id: 'actions.link.results', defaultMessage: 'Memos found' },
-    linkNone: { id: 'actions.link.none', defaultMessage: 'No memo you can open matches.' },
     linkChoose: { id: 'actions.link.choose', defaultMessage: 'Link {name}' },
     linkButton: { id: 'actions.link.button', defaultMessage: 'Link' },
     linkChosen: { id: 'actions.link.chosen', defaultMessage: 'The memo is linked to this action.' },
-    linkSearching: { id: 'actions.link.searching', defaultMessage: 'Searching…' },
 
     // The timeline.
     timeline: { id: 'actions.timeline.title', defaultMessage: 'Timeline' },

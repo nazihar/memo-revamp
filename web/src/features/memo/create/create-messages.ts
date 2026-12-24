@@ -49,7 +49,7 @@ export const cm = defineMessages<{
   savedNote: { id: 'memoPage.create.savedNote', defaultMessage: 'Nobody else sees it until you submit.' },
   typeQuestion: { id: 'memoPage.create.type.question', defaultMessage: 'What kind of memo?' },
   factTemplate: { id: 'memoPage.create.type.template', defaultMessage: 'Template' },
-  factOwnFile: { id: 'memoPage.create.type.ownFile', defaultMessage: 'Your own file' },
+  factOwnFile: { id: 'memoPage.create.type.ownFile', defaultMessage: 'No template' },
   factDetails: { id: 'memoPage.create.type.details', defaultMessage: 'Asks for details' },
   factOnSubmit: { id: 'memoPage.create.type.onSubmit', defaultMessage: 'Numbered on submit' },
   factOnApproval: { id: 'memoPage.create.type.onApproval', defaultMessage: 'Numbered on approval' },
@@ -73,7 +73,7 @@ export const cm = defineMessages<{
   },
   nextOwnFile: {
     id: 'memoPage.create.next.ownFile',
-    defaultMessage: 'This type has no template: you upload your own Word file.',
+    defaultMessage: 'This type has no template: you add the document yourself, on the draft.',
   },
   followsUp: { id: 'memoPage.create.followsUp', defaultMessage: 'Follows up {reference} · {subject}' },
   followsUpRemove: { id: 'memoPage.create.followsUp.remove', defaultMessage: 'Remove' },

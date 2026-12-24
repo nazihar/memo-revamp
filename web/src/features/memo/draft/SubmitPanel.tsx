@@ -19,6 +19,7 @@ export function SubmitPanel({
   canSubmit,
   canDiscard,
   bar = false,
+  checking = false,
   onSubmit,
   onUnfinished,
   onDiscard,
@@ -30,6 +31,8 @@ export function SubmitPanel({
   canDiscard: boolean
   /** The phone's bottom bar. */
   bar?: boolean
+  /** Submit was pressed and the check is on its way. */
+  checking?: boolean
   onSubmit: () => void
   /** Submit pressed while a step is still to do: open it. */
   onUnfinished: (line: ReadinessLine) => void
@@ -68,7 +71,7 @@ export function SubmitPanel({
           {bars}
         </span>
         {canSubmit ? (
-          <Button className="h-11 flex-1" variant={left > 0 ? 'outline' : 'submit'} onClick={press}>
+          <Button className="h-11 flex-1" variant={left > 0 ? 'outline' : 'submit'} disabled={checking} onClick={press}>
             {intl.formatMessage(drm.submit)}
           </Button>
         ) : null}
@@ -105,6 +108,7 @@ export function SubmitPanel({
             variant="submit"
             className="w-full"
             {...(note ? { 'aria-describedby': `${ids}-note` } : {})}
+            disabled={checking}
             onClick={press}
           >
             <Send aria-hidden="true" />

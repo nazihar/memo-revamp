@@ -16,6 +16,7 @@ import {
 } from '@/api/generated/sdk.gen'
 import type { MinutesCorrectionResponse, MinutesRecordCheckResponse } from '@/api/generated/types.gen'
 import { Badge } from '@/components/ui/badge'
+import { holds, PERMISSION, useMyAccess } from '@/features/access/access'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { ComboboxSelect } from '@/components/ui/combobox'
@@ -76,6 +77,7 @@ export function ApprovedPanel({
     refetchInterval: (q) => (q.state.data?.some((r) => r.state === 'PENDING') ? POLL_MS : false),
   })
   const approvals = useQuery({ ...listMinutesApprovalsOptions({ path: { meetingId } }), retry: false })
+  const access = useMyAccess()
   const [reading, setReading] = useState<number>()
   const [result, setResult] = useState<MinutesRecordCheckResponse>()
   const [checkFailed, setCheckFailed] = useState(false)
@@ -116,7 +118,8 @@ export function ApprovedPanel({
         title={intl.formatMessage(mn.recordTitle)}
         sub={intl.formatMessage(mn.recordLead)}
         end={
-          current && file ? (
+          // The check is the auditors' (owner's update 3).
+          current && file && holds(access.data, PERMISSION.auditRead) ? (
             <Button variant="outline" size="sm" disabled={checking} onClick={() => void check(current.version)}>
               {intl.formatMessage(mn.check)}
             </Button>

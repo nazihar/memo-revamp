@@ -118,10 +118,10 @@ const ROW_STATE: Record<RowState, string> = { selected: 'bg-hover/60', muted: 'b
 
 /**
  * A card's meta line and numbered lines: small muted values joined by "·", empty values left out. The dot belongs to
- * the value before it, so a value that wraps never starts its line with one.
+ * the value before it, glued to its last word, so a line never starts with one. A value drawn as an icon and words stays
+ * in the line.
  */
-const JOINED =
-  "flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground *:flex *:min-w-0 *:items-end [&>:not(:empty):has(~:not(:empty))]:after:ms-1 [&>:not(:empty):has(~:not(:empty))]:after:content-['·']"
+const JOINED = String.raw`flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground *:min-w-0 [&>*>.flex]:inline-flex [&>*>.flex]:align-middle [&>:not(:empty):has(~:not(:empty))]:after:content-['\00a0·']`
 
 /** Rows with something to open show the pointer. */
 const OPENS =

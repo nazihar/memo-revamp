@@ -670,7 +670,7 @@ describe('Phone lines (redesign E09 T1)', () => {
     expect([...lines[0]!.children].map((c) => c.textContent)).toEqual(['ALCO', '', 'Management'])
     expect([...lines[1]!.children].map((c) => c.textContent)).toEqual(['Amina', '9'])
     // The "·" goes between the values that are there (the empty one is hidden), as on the meta line.
-    expect(lines[0]).toHaveClass("[&>:not(:empty):has(~:not(:empty))]:after:content-['·']")
+    expect(lines[0]).toHaveClass(String.raw`[&>:not(:empty):has(~:not(:empty))]:after:content-['\00a0·']`)
     expect(lines[0]!.children[1]).toHaveClass('empty:hidden')
     await expectNoA11yViolations(container)
   })

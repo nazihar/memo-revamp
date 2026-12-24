@@ -54,10 +54,6 @@ const m = defineMessages({
     id: 'patterns.adminKit.switchOffHint',
     defaultMessage: 'Memos already written keep it.',
   },
-  footer: {
-    id: 'patterns.adminKit.footer',
-    defaultMessage: 'Every change is reviewed by a second administrator before it applies.',
-  },
   emptyList: { id: 'patterns.adminKit.emptyList', defaultMessage: 'Show the list with nothing in it' },
   emptyTitle: { id: 'patterns.adminKit.empty.title', defaultMessage: 'No memo types yet.' },
   emptyDescription: {
@@ -192,7 +188,7 @@ function DemoList() {
         columns={columns}
         rows={rows}
         getRowId={(row) => row.id}
-        note={intl.formatMessage(m.footer)}
+        results={rows.length}
         tabs={{
           label: intl.formatMessage(m.show),
           value: tab,
@@ -315,6 +311,7 @@ function DemoEditor() {
       </div>
       <div className="rounded-lg border p-4">
         <VersionedEditor
+          header={{ titleId: 'patterns-editor-title', title: shown, facts: ['CR'] }}
           versions={versions}
           version={version}
           onSelect={(number) => {
@@ -352,7 +349,7 @@ function DemoEditor() {
               setTab(String(v))
             }}
           >
-            <TabsList look="segmented" aria-label={intl.formatMessage(m.tabs)}>
+            <TabsList look="underline" aria-label={intl.formatMessage(m.tabs)}>
               <TabsTrigger value="settings">{intl.formatMessage(m.tabSettings)}</TabsTrigger>
               <TabsTrigger value="changes">{intl.formatMessage(m.tabChanges)}</TabsTrigger>
             </TabsList>

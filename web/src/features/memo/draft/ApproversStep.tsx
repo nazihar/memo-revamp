@@ -30,12 +30,14 @@ export const ApproversStep = forwardRef<
     route: RouteDraft
     doa: DoaPreviewView | undefined
     open: boolean
+    /** What Submit for approval found wrong here. */
+    problems: readonly string[]
     onToggle: () => void
     onSaved: (memo: MemoView) => void
     onProblem: (problem: Problem | undefined) => void
     onPreview: (() => void) | undefined
   }
->(function ApproversStep({ n, view, line, route, doa, open, onToggle, onSaved, onProblem, onPreview }, ref) {
+>(function ApproversStep({ n, view, line, route, doa, open, problems, onToggle, onSaved, onProblem, onPreview }, ref) {
   const intl = useIntl()
   const editable = view.allowedActions.includes('EDIT_ROUTE')
   const editing = editable && open
@@ -76,6 +78,7 @@ export const ApproversStep = forwardRef<
       ref={ref}
       name="approvers"
       n={n}
+      problems={problems}
       title={intl.formatMessage(mm.route)}
       done={line.done}
       open={editing}

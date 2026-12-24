@@ -146,7 +146,7 @@ erDiagram
 3. In a sequential round exactly one step is `ACTIVE` while the round is open; it has exactly one `OPEN` task (E01).
 4. Only the assignee of an `OPEN` task may approve, return or reject it (acting-for in E04).
 5. The instance becomes `APPROVED` only when the last step of the **current** round is completed by an `APPROVE`. Actions of earlier rounds never count.
-6. `APPROVED`, `REJECTED`, `WITHDRAWN` (instance) and `APPROVED`, `REJECTED`, `WITHDRAWN`, `DISCARDED` (memo) are terminal.
+6. `APPROVED`, `REJECTED`, `WITHDRAWN` (instance) and `APPROVED`, `REJECTED`, `WITHDRAWN`, `DISCARDED` (memo) are terminal, except that its author may restore a discarded draft (`DISCARDED` → `DRAFT`, 2026-12-24, owner's update 29).
 7. `workflow_action` rows are never updated or deleted; `seq` is gapless per instance (locked instance row).
 8. `current_step_id` and `current_assignees` always equal what the open tasks say.
 9. A memo's document can get a new version only in `DRAFT` or `RETURNED`, and only by the initiator.
@@ -163,6 +163,7 @@ stateDiagram-v2
   [*] --> DRAFT: create
   DRAFT --> DRAFT: edit fields / upload version / edit route
   DRAFT --> DISCARDED: discard (initiator)
+  DISCARDED --> DRAFT: restore (initiator)
   DRAFT --> IN_REVIEW: submit (initiator; document + valid route)
   IN_REVIEW --> IN_REVIEW: approve (not last) / reassign
   IN_REVIEW --> APPROVED: approve (last approver of current round)
@@ -216,7 +217,7 @@ All under `/api/v1`, Problem Details for errors, cursor pagination, `ETag`/`If-M
 | `POST /memos/{id}/submit` | Round 1 | initiator, `DRAFT` | Needs a document version and a valid route |
 | `POST /memos/{id}/resubmit` | Round N+1 | initiator, `RETURNED` | Optional response remark |
 | `POST /memos/{id}/withdraw` | Withdraw | initiator, `IN_REVIEW` / `RETURNED` | Optional remark |
-| `POST /memos/{id}/discard` | Discard a draft | initiator, `DRAFT` | Soft state; never deleted |
+| `POST /memos/{id}/discard` | Discard a draft | initiator, `DRAFT` | Soft state; never deleted; `POST /memos/{id}/restore` brings it back |
 | `POST /tasks/{taskId}/approve` | Approve | task assignee, task `OPEN`, not blocked | Step-up per type (approval window); optional remark |
 | `POST /tasks/{taskId}/return`, `/reject` | Return, reject | task assignee | Remark required (1–4,000 chars) |
 | `GET /memos/{id}/history` | Actions grouped by round | as `GET /memos/{id}` | |
@@ -251,7 +252,7 @@ Submit, resubmit and withdraw are audited once, by the workflow module (T2), not
 | `memo.created` | memo | type, classification (the subject text stays in the memo row and is not copied into the audit entry) |
 | `memo.updated` | memo | changed field names; classification before/after |
 | `memo.route.updated` | memo | approver ids before/after |
-| `memo.discarded` | memo | — |
+| `memo.discarded`, `memo.restored` | memo | — |
 | `workflow.instance.started`, `workflow.instance.resubmitted`, `workflow.instance.withdrawn` | instance (with subject type and id) | round, subject snapshot (document version id + SHA-256) |
 | `workflow.task.approved`, `workflow.task.returned`, `workflow.task.rejected` | task (with instance and subject ids) | round, document version id + SHA-256, step-up age |
 | `workflow.task.reassigned` | task | from, to, reason length (reason text in the action row) |

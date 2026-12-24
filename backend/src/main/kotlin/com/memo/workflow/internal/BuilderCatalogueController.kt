@@ -31,6 +31,8 @@ data class CatalogueSubjectType(
      * to it (`"subject": "<type>"`); empty for types that name nobody.
      */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val slots: List<String> = emptyList(),
+    /** The kinds of item (a memo's types), by name, for conditions on them; empty when the type has none. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val kinds: List<SubjectKind> = emptyList(),
 )
 
 data class CatalogueRole(
@@ -56,7 +58,8 @@ data class BuilderCatalogue(
 /**
  * What the workflow builder's panels choose from (design E06 §5): the attributes conditions may read, roles, queues and
  * published fragments. For authors and reviewers of definitions, so they need neither `authz.roles.manage` nor
- * `workflow.queues.manage` to name a role or a queue. People, units and positions come from the directory.
+ * `workflow.queues.manage` to name a role or a queue; and for those of the delegation of authority, whose rules compare
+ * the same attributes. People, units and positions come from the directory.
  */
 @RestController
 @RequestMapping("/api/v1/admin/workflow-builder")
@@ -69,7 +72,10 @@ class BuilderCatalogueController(
     private val transactions: TenantTransactions,
 ) {
     @GetMapping("/catalogue")
-    @RequiresPermission(Permission.WORKFLOW_DEFINITIONS_MANAGE, orAnyOf = [Permission.WORKFLOW_DEFINITIONS_APPROVE])
+    @RequiresPermission(
+        Permission.WORKFLOW_DEFINITIONS_MANAGE,
+        orAnyOf = [Permission.WORKFLOW_DEFINITIONS_APPROVE, Permission.WORKFLOW_DOA_MANAGE, Permission.WORKFLOW_DOA_APPROVE],
+    )
     @Operation(operationId = "getBuilderCatalogue", summary = "Attributes, roles, queues and sub-workflows the builder offers")
     fun catalogue(): ResponseEntity<BuilderCatalogue> {
         val catalogue =
@@ -91,6 +97,7 @@ class BuilderCatalogueController(
                                     s.type,
                                     s.attributes.map { CatalogueAttribute(it.key, it.value.json) },
                                     s.slots.sorted(),
+                                    SubjectKind.of(s),
                                 )
                             },
                     roles = roles.names().map { (id, name) -> CatalogueRole(id, name) },

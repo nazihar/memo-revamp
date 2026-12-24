@@ -9,6 +9,7 @@ import {
 } from '../actions'
 import { pressAction } from '../committee-pages'
 import { expect, test } from '../fixtures'
+import { pdfFile } from '../memo-updates'
 import { checkPageA11y, committeeId, dayFromNow, MeetingApi, myId } from '../meetings'
 import { pageAs } from '../roles'
 
@@ -141,6 +142,11 @@ test.describe('an action from a condition', () => {
     await director.getByRole('button', { name: 'Mark as done' }).click()
     const done = director.getByRole('dialog', { name: 'Mark as done' })
     await done.getByRole('textbox', { name: /What was done/ }).fill('Both reports are in; the desk has checked them.')
+    // Its evidence, two files picked together.
+    await done.getByLabel(/^Evidence/).setInputFiles([pdfFile('report-1.pdf'), pdfFile('report-2.pdf')])
+    // Their names show while they are uploaded; attached, each can be removed.
+    await expect(done.getByRole('button', { name: 'Remove report-1.pdf', exact: true })).toBeVisible()
+    await expect(done.getByRole('button', { name: 'Remove report-2.pdf', exact: true })).toBeVisible()
     await done.getByRole('button', { name: 'Mark as done' }).click()
     await expect(said(director, /^Sent to the .+ secretary to verify\./)).toBeFocused()
     await expect(director.locator('[data-rag]').first()).toHaveText('Marked done')

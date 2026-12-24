@@ -168,7 +168,7 @@ class MemoDraftIT : FilesIntegrationTest() {
         val discarded = post("/api/v1/memos/$id/discard", aliceSession)
         assertThat(discarded).hasStatusOk()
         assertThat(discarded.json()["status"].asString()).isEqualTo("DISCARDED")
-        assertThat(discarded.json()["allowedActions"]).isEmpty()
+        assertThat(discarded.json()["allowedActions"].toString()).isEqualTo("""["RESTORE"]""")
         Audit.assertAudited(tenant.id, "memo.discarded", id, alice.id.value.toString())
         assertThat(put(id, aliceSession, body, 2)).hasStatus(HttpStatus.CONFLICT)
         assertThat(post("/api/v1/memos/$id/discard", aliceSession)).hasStatus(HttpStatus.CONFLICT)

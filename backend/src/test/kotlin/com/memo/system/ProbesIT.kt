@@ -2,6 +2,7 @@ package com.memo.system
 
 import com.memo.common.context.ActorContext
 import com.memo.tenancy.TenantRegistry
+import com.memo.testsupport.QuietJobs
 import com.memo.testsupport.TestDatabase
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -73,6 +74,7 @@ class ProbesIT {
         @DynamicPropertySource
         fun databaseProperties(registry: DynamicPropertyRegistry) {
             TestDatabase.properties().forEach { (key, value) -> registry.add(key) { value } }
+            QuietJobs.register(registry)
         }
     }
 }

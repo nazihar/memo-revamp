@@ -43,7 +43,7 @@ export function joinDuration(amount: string, unit: 'D' | 'H' | 'M'): string {
 }
 
 /** A duration's problem: "Required." when empty, "Must be 1 or more." for an amount under 1. */
-function durationProblem(iso: string): FormError | undefined {
+export function durationProblem(iso: string): FormError | undefined {
   const parts = splitDuration(iso)
   if (!parts) return required({ value: iso })
   if (parts.amount === '') return required({ value: '' })

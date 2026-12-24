@@ -367,7 +367,6 @@ export const ft = defineMessages({
 
 /** Texts with values besides the terms. */
 export const ftv = defineMessages<{
-  versionShort: { number: number }
   inReview: { number: number }
   inReviewBy: { number: number; name: string }
   draft: { number: number }
@@ -443,7 +442,6 @@ export const ftv = defineMessages<{
   amountCount: { id: 'forumTypes.quorum.amount.count', defaultMessage: 'At least {count} of the {base}' },
   floor: { id: 'forumTypes.quorum.floor', defaultMessage: ', and never fewer than {minimum}' },
   including: { id: 'forumTypes.quorum.including', defaultMessage: ', including {roles}' },
-  versionShort: { id: 'forumTypes.version.short', defaultMessage: 'v{number}' },
   inReview: { id: 'forumTypes.pending.inReview', defaultMessage: 'In review v{number}' },
   inReviewBy: { id: 'forumTypes.pending.inReviewBy', defaultMessage: 'In review v{number} · {name}' },
   draft: { id: 'forumTypes.pending.draft', defaultMessage: 'Draft v{number}' },
@@ -506,7 +504,7 @@ export const ftv = defineMessages<{
   agendaSectionValue: {
     id: 'forumTypes.changes.agendaSectionValue',
     defaultMessage:
-      '{kind, select, CONSENT {Consent section} other {Section}}{membersOnly, select, true {, members only} other {}}{receives, select, true {, new items land here} other {}}',
+      '{kind, select, CONSENT {Section approved together} other {Section}}{membersOnly, select, true {, members only} other {}}{receives, select, true {, waiting papers are added here} other {}}',
   },
   agendaItemValue: {
     id: 'forumTypes.changes.agendaItemValue',
@@ -643,6 +641,10 @@ export const ftl = defineMessages<
 
 /** The list's and the editor's words without the terms (redesign E09 T12). */
 export const ftw = defineMessages({
+  listNote: {
+    id: 'forumTypes.list.count',
+    defaultMessage: 'Every change is reviewed by a second administrator before it applies.',
+  },
   tabAll: { id: 'forumTypes.list.all', defaultMessage: 'All' },
   tabInUse: { id: 'forumTypes.list.inUse', defaultMessage: 'In use' },
   filterPlaceholder: { id: 'forumTypes.list.filterPlaceholder', defaultMessage: 'Search name or code…' },
@@ -654,16 +656,10 @@ export const ftw = defineMessages({
 
 /** The list's and the editor's words with values (redesign E09 T12). */
 export const ftwv = defineMessages<{
-  count: Record<string, string | number>
   switchOffTitle: { name: string }
   changesLead: { number: number; against: number }
   fieldInTab: { field: string; tab: string }
 }>({
-  count: {
-    id: 'forumTypes.list.count',
-    defaultMessage:
-      '{count, plural, one {# {forum} type} other {# {forum} types}}. Every change is reviewed by a second administrator before it applies.',
-  },
   switchOffTitle: { id: 'forumTypes.switchOff.title', defaultMessage: 'Switch off {name}?' },
   changesLead: {
     id: 'forumTypes.changes.leadVersions',

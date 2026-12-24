@@ -18,6 +18,9 @@ enum class MyMemoView(
     val authorsOnly: Boolean,
 ) {
     DRAFTS(setOf(MemoStatus.DRAFT), true),
+
+    /** Drafts their authors discarded (owner's update 29): their own and those they co-wrote. */
+    DISCARDED(setOf(MemoStatus.DISCARDED), true),
     RETURNED(setOf(MemoStatus.RETURNED), true),
     ONGOING(setOf(MemoStatus.IN_REVIEW, MemoStatus.RETURNED), false),
     ENDED(

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { createIntl } from 'react-intl'
@@ -29,15 +29,17 @@ import { actionRefusal, fieldProblems } from './problems'
 
 const API = `${API_ORIGIN}/api/v1`
 
-// The upload itself (ADR-0029) is FileUpload's: jsdom's fetch cannot send a file to a relative address, so here the
+// The upload itself (ADR-0029) is FilesUpload's: jsdom's fetch cannot send a file to a relative address, so here the
 // control hands back the uploaded file at once, with the purpose and owner it was given.
-vi.mock('@/components/page/FileUpload', () => ({
-  FileUpload: ({
+let filesOnTheirWay: ((busy: boolean) => void) | undefined
+vi.mock('@/components/page/FilesUpload', () => ({
+  FilesUpload: ({
     label,
     purpose,
     owner,
     error,
     onUploaded,
+    onBusy,
   }: {
     label: string
     purpose: string
@@ -45,11 +47,15 @@ vi.mock('@/components/page/FileUpload', () => ({
     // The form's problem with the files, in the upload's status line (owner feedback 2026-12-19).
     error?: string
     onUploaded: (u: { fileId: string; versionId: string; name: string }) => void
+    onBusy?: (busy: boolean) => void
   }) => (
     <>
       <label>
         {label}
         <input
+          ref={() => {
+            filesOnTheirWay = onBusy
+          }}
           type="file"
           data-purpose={purpose}
           data-owner={owner}
@@ -891,6 +897,28 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     })
   })
 
+  it('is not sent while files are on their way, and stops saying so once they are in', async () => {
+    const { sent, answer } = actionPage(action())
+    answer('done', () => action({ version: 5, status: 'DONE_PENDING' }))
+    const user = userEvent.setup()
+    renderRoute('/actions/a1')
+    await user.click(await screen.findByRole('button', { name: 'Mark as done' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Mark as done' })
+    await user.type(within(dialog).getByRole('textbox', { name: /What was done/ }), 'Plan revised.')
+    act(() => filesOnTheirWay?.(true))
+    await user.click(within(dialog).getByRole('button', { name: 'Mark as done' }))
+    expect(await within(dialog).findByText(/^Some files are still being added\./)).toBeInTheDocument()
+    act(() => filesOnTheirWay?.(false))
+    await waitFor(() => {
+      expect(within(dialog).queryByText(/^Some files are still being added\./)).toBeNull()
+    })
+    expect(sent).toHaveLength(0)
+    await user.click(within(dialog).getByRole('button', { name: 'Mark as done' }))
+    await waitFor(() => {
+      expect(sent[0]?.body).toEqual({ note: 'Plan revised.' })
+    })
+  })
+
   it('says “Overdue” without a number when no working day has passed since the due date', async () => {
     actionPage(action({ overdueWorkingDays: 0 }))
     renderRoute('/actions/a1')
@@ -1159,11 +1187,19 @@ describe('follow-up memos (Phase 4 E07 T11, flow AP)', () => {
     )
     const terms: string[] = []
     server.use(
-      http.post(`${API}/search/suggest`, async ({ request }) => {
-        const { q } = (await request.json()) as { q: string }
-        terms.push(q)
+      http.post(`${API}/search/memos`, async ({ request }) => {
+        const { q } = (await request.json()) as { q?: string }
+        terms.push(q ?? '')
         return HttpResponse.json([
-          { memoId: 'm8', number: 'MEMO/2026/0412', subject: 'Revised contingency funding plan' },
+          {
+            memoId: 'm8',
+            number: 'MEMO/2026/0412',
+            subject: 'Revised contingency funding plan',
+            typeName: 'General memo',
+            authorName: 'Rahim Uddin',
+            status: 'IN_REVIEW',
+            createdAt: '2026-11-20T09:00:00Z',
+          },
         ])
       }),
     )
@@ -1171,14 +1207,13 @@ describe('follow-up memos (Phase 4 E07 T11, flow AP)', () => {
     renderRoute('/actions/a1')
     await press(user, 'Link an existing memo')
     const dialog = await screen.findByRole('dialog', { name: 'Link an existing memo' })
-    await user.type(
-      within(dialog).getByRole('searchbox', { name: 'Find a memo by its number or subject' }),
-      'contingency',
-    )
-    const link = await within(dialog).findByRole('button', {
-      name: 'Link MEMO/2026/0412 — Revised contingency funding plan',
-    })
-    expect(terms.at(-1)).toBe('contingency')
+    // The memos opened recently, before anything is typed; then those the words find.
+    const recent = await within(dialog).findByRole('list', { name: 'Opened recently' })
+    expect(recent).toHaveTextContent('General memo · Rahim Uddin · 20 Nov 2026')
+    await user.type(within(dialog).getByRole('searchbox', { name: 'Find the memo' }), 'contingency')
+    await within(dialog).findByRole('list', { name: 'Memos found' })
+    expect(terms).toEqual(['', 'contingency'])
+    const link = within(dialog).getByRole('button', { name: /^Link .*MEMO\/2026\/0412.* · Revised contingency/ })
     await user.click(link)
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('This memo already follows up the action.')
     already = false

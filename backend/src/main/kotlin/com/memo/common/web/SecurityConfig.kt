@@ -110,6 +110,8 @@ class SecurityConfig {
                 "/api/v1/auth/password-reset",
                 "/api/v1/auth/password-reset/complete",
                 "/api/v1/auth/invitations/lookup",
+                "/api/v1/auth/email-change/lookup",
+                "/api/v1/auth/email-change/confirm",
                 "/api/v1/auth/invitations/accept",
                 // The password's minimum for the sign-in screens (E06-h).
                 "/api/v1/auth/password-rules",

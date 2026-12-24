@@ -25,7 +25,7 @@ for (const [width, height] of [
       await page.keyboard.press('Escape')
 
       await page.getByRole('link', { name: 'Credit facility' }).click()
-      await expect(page.getByRole('combobox', { name: 'Version' })).toHaveText(/Version \d+ · /)
+      await expect(page.getByRole('combobox', { name: 'Version' })).toHaveText(/^Version \d+$/)
       if (width < 640) {
         // Phones: no diagram; the Steps view is the default, and Simulate opens as a sheet.
         await page.getByRole('tab', { name: 'Diagram' }).click()

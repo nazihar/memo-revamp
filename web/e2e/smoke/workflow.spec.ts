@@ -6,6 +6,7 @@ import { expect, test } from '../fixtures'
 import { chooseMemoType } from '../memo-type'
 import { pageAs } from '../roles'
 import { pickInDirectory } from '../picker'
+import { versionState } from '../version'
 
 /**
  * The E03 journey (test plan T11): a memo of the demo "Credit facility" type, whose definition names every step
@@ -100,7 +101,7 @@ test.describe('as a tenant admin', () => {
     await page.getByRole('link', { name: 'Credit facility' }).click()
     // Version 1 on a fresh stack; a stack seeded before E05 has the deadlines in version 2. The versioned-editor shell
     // names the version in its picker (redesign E07 T7).
-    await expect(page.getByRole('combobox', { name: 'Version' })).toHaveText(/Version \d+ · Published/)
+    await expect(versionState(page)).toHaveText('Published')
     // E06 T1: the diagram draws under the real CSP; the Steps view says the same in words.
     const diagram = page.getByRole('group', { name: 'Workflow diagram' })
     await expect(diagram.getByLabel(/^Step 1 of 5, Review, Credit review\./)).toBeVisible()

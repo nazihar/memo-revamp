@@ -145,6 +145,8 @@ data class HistoryRound(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val round: Int,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val current: Boolean,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val actions: List<HistoryAction>,
+    /** The reminders the initiator sent in this round (owner's update 25), oldest first. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val reminders: List<HistoryReminder> = emptyList(),
 )
 
 /**
@@ -162,6 +164,7 @@ class MemoInbox(
     private val taskSummaries: TaskSummaries,
     private val filters: InboxQueries,
     private val myTasks: MyTaskQueries,
+    private val reminders: MemoReminders,
 ) {
     /** `GET /inbox/tasks`: newest first, or by due time; the rows carry the redesign's fields, never a total. */
     fun tasks(
@@ -276,6 +279,7 @@ class MemoInbox(
         val names = users.of(actions.flatMap { listOfNotNull(it.actorId, it.actingForId) + handedTo(it) }.toSet())
 
         fun named(user: UUID) = Named(user, names[user]?.displayName.orEmpty())
+        val reminded = reminders.history(id)
         return actions
             .groupBy { it.round }
             .toSortedMap(compareByDescending { it })
@@ -283,6 +287,7 @@ class MemoInbox(
                 HistoryRound(
                     round = round,
                     current = round == memo.currentRound,
+                    reminders = reminded[round].orEmpty(),
                     actions =
                         entries.map {
                             HistoryAction(

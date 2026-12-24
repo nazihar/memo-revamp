@@ -91,7 +91,8 @@ closes it ("You were signed out" does not; see Frame).
   role (`title`, `meta`, `badge`, `actions`, `hidden`), or `{ line: n }` for a line of its own under the meta line, the
   columns of one line joined by "·" ("ALCO · Management", then "Chair: Amina Rahman · 9 members"). `rowHeader: true`
   makes a column's cells row headers; `grow: true` makes one column take the room the others leave, its truncated
-  content never widening the table (the Memo column of a table with many columns). The whole row opens the item through
+  content never widening the table (the Memo column of a table with many columns). `phoneLabel: true` puts the column's
+  header before its value on the card ("Approver: Demo Director"), for a value that says nothing alone. The whole row opens the item through
   its own link. A hand-written `<table>` goes in `TableScroll`, so a wide table scrolls inside it at 320 px (WCAG 1.4.10).
 - **The list kit** (redesign E04 T4; the gallery's "Lists" section), for lists with filters and bulk actions:
   - The toolbar is `page/ListFilters`: the words (`SearchField`, debounced), a `FilterButton` per filter,
@@ -102,7 +103,8 @@ closes it ("You were signed out" does not; see Frame).
     picker that closes once chosen): a dashed ⊕ button; once chosen it is solid and shows up to two values as chips,
     then one "3 selected" chip. It opens a Popover with the picker and Clear at its foot. A list of choices is always
     `FilterOptions` (with `flush`); dates a `DateRangePicker`; a person a `PeoplePicker`. `FilterToggle` is an on/off
-    filter in the same look.
+    filter in the same look. `atMost` on a filter shows that many choices and asks for words to find the rest (the
+    audit's recorded actions).
   - `ui/search-field` (`SearchField`): every list's search box, 320 px, the magnifier inside, "Search name or code…".
   - `RowActions`: a row's actions at its end. Two or more: one ⋯ menu (`RowMenu`, destructive last and red); one
     that is the row's purpose: an outline sm button.
@@ -122,7 +124,7 @@ closes it ("You were signed out" does not; see Frame).
 - **Forms:** `FormPage` (with `FormGrid`, `FormActions`, `UnsavedBanner`, `UnsavedChangesGuard`) for a page's form.
   Every form asks before what was typed is lost: a page with a form of its own puts `UnsavedChangesGuard` beside it.
 - **Trees:** `TreePanel` (WAI-ARIA tree keyboard pattern).
-  **Files:** `FileUpload`.
+  **Files:** `FileUpload` (one file), `FilesUpload` (several at once; `look="line"` is one drop line with the choose link in it, for a narrow panel).
 - **Page states** (`page/States`, redesign E03 T5; the gallery's "Page states"): `LoadingState` (`rows`, `rowHeight`:
   the list's real row height) and `PageSkeleton`, both saying "Still loading…" after 10 s; `EmptyState` (one action,
   or `onClearFilters`), a solid bordered box that brings its own border, so never inside another card, and in a
@@ -289,10 +291,10 @@ Strings are in the `adminKit` catalogue part, except the section names (`nav.sec
   own pages (People and access: Users, Roles, Classification), from `adminSections` in `app/navigation.ts` and each
   page's `audience`. Mounted once in `routes/_shell.tsx`; pages do nothing. Hidden on detail pages (they keep their
   back link) and when the viewer may open only one page of the section. `SectionLinksNav` draws a given row.
-- **Admin list** (`AdminList`): `DataTable` plus `tabs` (segmented, pills on phones, a count chip each), `filter` (a
-  search field; filter client-side with `matchesFilter`, or pass the text to the server's `q` on long lists),
-  `toolbar`, `empty` (`EmptyState` with its action) and `noMatch` ("No … matches." with Clear the
-  filter when there is filter text). `RowMenu` is the row's ⋯ menu: actions in order, the destructive one last after
+- **Admin list** (`AdminList`): `DataTable` plus `tabs` (segmented, pills on phones, a count chip each), the list kit's
+  `ListFilters` as its one search and filter bar (feature updates, item 17; filter client-side with `matchesFilter`, or
+  pass the words to the server on long lists), the count of what is found under it, `empty` (`EmptyState` with its action) and `noMatch` ("No … matches." with Clear filters;
+  `alsoClear` for a page that clears its tab too). `RowMenu` is the row's ⋯ menu: actions in order, the destructive one last after
   a separator.
 - **Versioned editor** (`VersionedEditor`): the shell around a memo type, workflow, delegation of authority or
   committee type editor. The page keeps its query, form and mutations and passes `versions`, `version`, `onSelect`,
@@ -304,6 +306,19 @@ Strings are in the `adminKit` catalogue part, except the section names (`nav.sec
   `conflictActions`) and the unsaved-changes guard. Extra buttons go in `draftActions` and `publishedActions`;
   `locked` makes a version read-only with its own reason. `VersionStateBadge`, `VersionPicker`, `versionEditable` and
   `openVersionOf` are there for pages that need them alone.
+  Its header is the meeting page's `RecordHeader` (feature updates, item 19): the back link, the name with the state's
+  badge, who submitted or approved it, the version picker at the end; underlined tabs under it. The bottom bar shows only
+  while there is something to do: a draft's Save and Submit, or a review's Send back and Approve.
+- **Words, not codes** (feature updates, item 20). A condition is said by `describeCondition`
+  (`workflows/builder/condition-words.ts`: "Classification is at least Confidential") and edited in `ConditionEditor`,
+  levels and memo types by name. A deadline is `DurationInput` (an amount and a unit), never `P2D`. A recorded action is
+  `actionText` (`admin/audit-actions.ts`; a test asks for a sentence for each code in `contracts/audit-actions.json`) and
+  its values `valueWords`. A key is made by the server from the name: no form asks for one. The code itself stays in one
+  place, for whoever needs it: the audit entry's panel ("As recorded"), a queue's edit dialog, the JSON tab.
+- **An entry's details** open in a side panel (`Dialog` with `side="end"`; feature updates, item 21), never in a row that
+  grows. A panel that holds only text gives its content `tabIndex={0}`, so it scrolls by keyboard on a phone.
+- **A long form is a page**, not a dialog: a role (`/admin/roles/new`, `/admin/roles/$roleId`; feature updates, item 23),
+  its permissions in groups, two columns on a wide screen.
 - **Read-only mode** (`ReadOnlyProvider`, `ReadOnlyFieldset`, `useEditable`, `EditOnly`, `ReadOnlyNote`): inside
   `VersionedEditor` it is set from the version's state. `ReadOnlyFieldset` disables and greys native controls; Base UI
   controls (Checkbox, Switch, RadioGroup, Select, Combobox) ignore a fieldset, so give them
@@ -359,6 +374,9 @@ The committees, meetings, minutes, registers, analytics and committee types (Rul
   A form not in the table follows the rule. Refusals stay in the dialog's "Not done" alert or on the page, never in a
   toast.
 
+- **A choice on a row:** `ResponsiveMenu` with `text` set to the value now ("30 min ▾"), `current` on the item chosen
+  (a tick), and `warn` while the value is missing (amber, "Set the time"); `label` names the value and the row. The agenda
+  builder's purpose and time are the example.
 - **Menus from words:** `ResponsiveMenu text="Triage" label="Triage {reference}"` ("Triage ▾" on a paper's row): a
   menu named by the trigger on desktop, a bottom sheet titled by `label` on phones. `label` starts with `text`.
 - **Cards that read as lines:** `phone: { line: n }` on `DataTable` columns (see Lists above), so a phone card says

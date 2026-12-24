@@ -14,6 +14,10 @@ import { PURPOSES, type Purpose } from './draft'
 import { purposeLabels, STANDING_KINDS, standingLabels } from './messages'
 import { tm, tmv } from './template-messages'
 
+/** The purpose a section gives its new items when none is set, as the server reads it. */
+const usualPurpose = (section: AgendaTemplateSection): Purpose =>
+  section.purpose ?? (section.kind === 'CONSENT' || section.receivesSubmissions ? 'DECISION' : 'INFORMATION')
+
 type StandingKind = (typeof STANDING_KINDS)[number]
 
 /** Moves [list]'s entry at [from] one place up or down; the list is unchanged at its edge. */
@@ -28,8 +32,8 @@ function shift<T>(list: T[], from: number, up: boolean): T[] {
 
 /**
  * The committee type's Agenda tab (flow R): whether the chair agrees the agenda before its first publication, and the
- * standard agenda new meetings start from — sections (consent, members only, where new items land) and their standing
- * items, each with its Move menu. Only a draft version changes; meetings already started keep their agenda.
+ * standard agenda new meetings start from: sections (approved together, members only, where waiting papers go, the usual
+ * purpose of new items) and their regular items, each with its Move menu. Only a draft version changes; meetings already started keep their agenda.
  *
  * Each problem the versioned editor has for the tab (the server's, and `templateProblems` once the page merges them)
  * shows under its field; nothing is cut short as it is typed (owner feedback 2026-12-19: no silent limits).
@@ -149,6 +153,23 @@ export function TemplateTab({
                   }}
                 />
               </div>
+              <Field
+                label={intl.formatMessage(tm.usualPurpose)}
+                hint={intl.formatMessage(tm.usualPurposeHint)}
+                className="max-w-80"
+              >
+                {(p) => (
+                  <SimpleSelect<Purpose>
+                    {...p}
+                    disabled={off}
+                    value={usualPurpose(section)}
+                    onValueChange={(purpose) => {
+                      setSection(index, { purpose })
+                    }}
+                    options={PURPOSES.map((x) => ({ value: x, label: intl.formatMessage(purposeLabels[x]) }))}
+                  />
+                )}
+              </Field>
               <StandingItems
                 at={`agenda.sections[${String(index)}]`}
                 section={section}
@@ -160,7 +181,7 @@ export function TemplateTab({
             </li>
           ))}
         </ol>
-        {/* The list's own problems: too many sections or items, more than one where new items land, too large. */}
+        {/* The list's own problems: too many sections or items, more than one for waiting papers, too large. */}
         <FieldError>{problems['agenda.sections'] ?? problems.agenda}</FieldError>
         <EditOnly>
           <div>
@@ -310,7 +331,7 @@ function StandingItems({
                 {
                   title: free ? intl.formatMessage(standingLabels[free]) : intl.formatMessage(tm.newItem),
                   ...(free ? { standingKind: free } : {}),
-                  purpose: 'INFORMATION',
+                  purpose: usualPurpose(section),
                   minutes: 5,
                 },
               ])

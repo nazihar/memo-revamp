@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
+import { expectNoSidewaysScroll } from '../director'
 import { assertNoA11yViolations, expect, test } from '../fixtures'
 import { pdf } from '../legacy'
 import { checkPageA11y, committeeId, dayFromNow, MeetingApi, myId, type Draft } from '../meetings'
@@ -185,9 +186,7 @@ test.describe('as a committee member', () => {
     await expect(
       page.getByRole('region', { name: 'About this meeting' }).getByRole('button', { name: /^Revision 1, / }),
     ).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
-      0,
-    )
+    await expectNoSidewaysScroll(page, 'the page')
     await page.setViewportSize({ width: 1280, height: 720 })
 
     // In Arabic, right to left, still without serious axe findings.

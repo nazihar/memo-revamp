@@ -22,6 +22,7 @@ import { statusIcon, statusTone } from '../memo-status'
 import { backTargetOf, type MemoFrom } from './memo-search'
 import { prm } from '../progress/progress-messages'
 import { rtm } from '../returned/returned-messages'
+import { cpm } from './copy-messages'
 import { pm } from './page-messages'
 import { PageTitle } from '@/components/page/PageHeader'
 
@@ -45,6 +46,8 @@ export interface MemoHeaderActions {
    */
   onRecall?: () => void
   onWithdraw?: () => void
+  /** `canCopy`: Use as a starting point (owner's update 26), in More options. */
+  onCopy?: () => void
   /** Leaves out the bell: the initiator and co-authors always follow their memo (2026-12-14). */
   noWatch?: boolean
 }
@@ -210,13 +213,15 @@ function PageActions({
   actions: MemoHeaderActions
 }) {
   const intl = useIntl()
-  const { onEdit, onClose, onClaim, onReclassify, onCorrectLegacy, busy, onRecall, onWithdraw, noWatch } = actions
+  const { onEdit, onClose, onClaim, onReclassify, onCorrectLegacy, busy, onRecall, onWithdraw, onCopy, noWatch } =
+    actions
   const claim = onClaim !== undefined && allowed.has('CLAIM')
   const release = onClaim !== undefined && allowed.has('RELEASE')
   const reclassify = onReclassify !== undefined && allowed.has('RECLASSIFY')
   const withdraw = onWithdraw !== undefined && allowed.has('WITHDRAW')
   const recall = onRecall !== undefined && allowed.has('RECALL')
-  const more = claim || release || reclassify || recall || withdraw
+  const copy = onCopy !== undefined && view.canCopy
+  const more = claim || release || reclassify || recall || withdraw || copy
   return (
     <div className="flex flex-wrap items-center gap-2">
       {onEdit && allowed.has('EDIT') ? (
@@ -275,9 +280,18 @@ function PageActions({
               />
             </ResponsiveMenuItem>
           ) : null}
+          {copy ? (
+            <ResponsiveMenuItem
+              onSelect={() => {
+                onCopy()
+              }}
+            >
+              <MenuLine label={intl.formatMessage(cpm.action)} hint={intl.formatMessage(cpm.actionHint)} />
+            </ResponsiveMenuItem>
+          ) : null}
           {withdraw ? (
             <>
-              {claim || release || onRecall !== undefined ? <ResponsiveMenuSeparator /> : null}
+              {claim || release || copy || onRecall !== undefined ? <ResponsiveMenuSeparator /> : null}
               <ResponsiveMenuItem
                 destructive
                 onSelect={() => {

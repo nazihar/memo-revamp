@@ -4,6 +4,7 @@ import type { FieldProblem } from '@/api/generated/types.gen'
 import { bm, bmv } from './builder-messages'
 import type { DefinitionBody, StepJson } from './definition'
 import { describeType, describeWho, stepName, targetName, type Labels } from './describe'
+import { describeCondition } from './condition-words'
 import { layout } from './layout'
 import { END_NODE, START_NODE, toGraph } from './model'
 import { problemsByStep } from './problems'
@@ -89,18 +90,15 @@ export function diagram(
   const edges: Edge[] = graph.edges
     .filter((e) => !e.dangling)
     .map((e) => {
+      const condition = describeCondition(intl, labels, e.condition ?? '') ?? e.condition ?? ''
       const label =
-        e.kind === 'branch'
-          ? short(e.condition ?? '')
-          : e.kind === 'otherwise'
-            ? intl.formatMessage(bm.otherwise)
-            : undefined
+        e.kind === 'branch' ? short(condition) : e.kind === 'otherwise' ? intl.formatMessage(bm.otherwise) : undefined
       const from = nodeName(e.source)
       const to = nodeName(e.target)
       // Every connection is named in words, never by step ids (React Flow's default).
       const ariaLabel =
         e.kind === 'branch'
-          ? intl.formatMessage(bmv.edgeIf, { from, to, condition: e.condition ?? '' })
+          ? intl.formatMessage(bmv.edgeIf, { from, to, condition })
           : e.kind === 'otherwise'
             ? intl.formatMessage(bmv.edgeOtherwise, { from, to })
             : intl.formatMessage(bmv.edge, { from, to })

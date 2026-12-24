@@ -55,10 +55,10 @@ function apiOf(page: Page): Api {
 }
 
 /**
- * The patterns gallery shows a list page's header as the page has it, an `h1`, below its own: it is a gallery of parts
- * in the e2e build, not a page of the app, so it alone has two.
+ * The patterns gallery shows two headers as pages have them, each an `h1`, below its own: a list page's and an
+ * administration editor's. It is a gallery of parts in the e2e build, not a page of the app, so it alone has three.
  */
-const TWO_H1 = new Set(['/patterns'])
+const THREE_H1 = '/patterns'
 
 /** The direction, the theme, one level-one heading and no sideways scroll. */
 async function expectLook(page: Page, look: Look, where: string, path = '') {
@@ -67,7 +67,7 @@ async function expectLook(page: Page, look: Look, where: string, path = '') {
   if (look.theme === 'dark') await expect(html, where).toHaveClass(/\bdark\b/)
   else await expect(html, where).not.toHaveClass(/\bdark\b/)
   await expect(page.getByRole('heading', { level: 1 }).first(), where).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByRole('heading', { level: 1 }), `${where}: one h1`).toHaveCount(TWO_H1.has(path) ? 2 : 1)
+  await expect(page.getByRole('heading', { level: 1 }), `${where}: one h1`).toHaveCount(path === THREE_H1 ? 3 : 1)
   expect(await sideways(page), `${where} scrolls sideways`).toBe(0)
 }
 

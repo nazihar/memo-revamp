@@ -156,6 +156,11 @@ open class MeetingAgenda(
      */
     val VERSION: TableField<MeetingAgendaRecord, Long?> = createField(DSL.name("version"), SQLDataType.BIGINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.BIGINT)), this, "")
 
+    /**
+     * The column <code>memo.meeting_agenda.chair_request</code>.
+     */
+    val CHAIR_REQUEST: TableField<MeetingAgendaRecord, JSONB?> = createField(DSL.name("chair_request"), SQLDataType.JSONB, this, "")
+
     private constructor(alias: Name, aliased: Table<MeetingAgendaRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<MeetingAgendaRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<MeetingAgendaRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -320,6 +325,7 @@ open class MeetingAgenda(
         get(): MeetingSectionPath = meetingSection()
     override fun getChecks(): List<Check<MeetingAgendaRecord>> = listOf(
         Internal.createCheck(this, DSL.name("meeting_agenda_chair_agreement_check"), "(((chair_agreement IS NULL) OR ((jsonb_typeof(chair_agreement) = 'object'::text) AND (octet_length((chair_agreement)::text) <= 4096))))", true),
+        Internal.createCheck(this, DSL.name("meeting_agenda_chair_request_check"), "(((chair_request IS NULL) OR ((jsonb_typeof(chair_request) = 'object'::text) AND (octet_length((chair_request)::text) <= 1024))))", true),
         Internal.createCheck(this, DSL.name("meeting_agenda_check"), "(((started_from = 'MEETING'::text) = (source_meeting_id IS NOT NULL)))", true),
         Internal.createCheck(this, DSL.name("meeting_agenda_current_revision_check"), "((current_revision >= 0))", true),
         Internal.createCheck(this, DSL.name("meeting_agenda_started_from_check"), "((started_from = ANY (ARRAY['TEMPLATE'::text, 'MEETING'::text])))", true),

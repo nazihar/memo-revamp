@@ -7,6 +7,8 @@ import { defineMessages } from 'react-intl'
 export const adminKitMessages = defineMessages({
   // Admin lists (Rules §9).
   clearFilter: { id: 'adminKit.list.clearFilter', defaultMessage: 'Clear filters' },
+  filters: { id: 'adminKit.list.filters', defaultMessage: 'Filters' },
+  showResults: { id: 'adminKit.list.showResults', defaultMessage: 'Show results' },
 
   // Versions and review (Rules §9).
   stateDraft: { id: 'adminKit.version.state.draft', defaultMessage: 'Draft' },
@@ -120,7 +122,9 @@ export const adminKitMessages = defineMessages({
 /** Messages with values. */
 export const adminKitValues = defineMessages<{
   rowMenu: { name: string }
-  version: { number: number; state: string }
+  results: { count: number }
+  showCount: { count: number }
+  versionNumber: { number: number }
   submittedBy: { name: string; date: string }
   sentBackBy: { name: string; date: string }
   startedBy: { name: string; date: string }
@@ -135,12 +139,17 @@ export const adminKitValues = defineMessages<{
   fieldProblem: { label: string; message: string }
 }>({
   rowMenu: { id: 'adminKit.list.rowMenu', defaultMessage: 'Actions for {name}' },
-  version: { id: 'adminKit.version.option', defaultMessage: 'Version {number} · {state}' },
-  submittedBy: { id: 'adminKit.version.submittedBy', defaultMessage: 'Submitted by {name}, {date}.' },
+  results: { id: 'adminKit.list.results', defaultMessage: '{count, plural, one {# result} other {# results}}' },
+  showCount: {
+    id: 'adminKit.list.showCount',
+    defaultMessage: 'Show {count, plural, one {# result} other {# results}}',
+  },
+  versionNumber: { id: 'adminKit.version.number', defaultMessage: 'Version {number}' },
+  submittedBy: { id: 'adminKit.version.submittedBy', defaultMessage: 'Submitted by {name}, {date}' },
   sentBackBy: { id: 'adminKit.version.sentBackBy', defaultMessage: 'Sent back by {name}, {date}' },
-  startedBy: { id: 'adminKit.version.startedBy', defaultMessage: 'Started by {name}, {date}.' },
-  publishedOn: { id: 'adminKit.version.publishedOn', defaultMessage: 'Published {date} by {name}.' },
-  publishedOnNoName: { id: 'adminKit.version.publishedOnNoName', defaultMessage: 'Published {date}.' },
+  startedBy: { id: 'adminKit.version.startedBy', defaultMessage: 'Started by {name}, {date}' },
+  publishedOn: { id: 'adminKit.version.publishedOn', defaultMessage: 'Approved by {name}, {date}' },
+  publishedOnNoName: { id: 'adminKit.version.publishedOnNoName', defaultMessage: 'Since {date}' },
   otherOpen: {
     id: 'adminKit.version.otherOpen',
     defaultMessage: 'Changes are being made in version {number}.',

@@ -32,6 +32,11 @@ export interface PhoneLine {
 export type DataTableColumn<T extends RowData> = ColumnDef<DataTableFeatures, T> & {
   phone?: PhoneRole | PhoneLine
   /**
+   * On a card, the header goes before the value ("Attempts: 1"; feature updates, item 21): for a value that says
+   * nothing without its column header, such as a number, a date or "Off". The header must be plain text.
+   */
+  phoneLabel?: boolean
+  /**
    * The column that names each row (a person in an attendance list): its cells are row headers (`<th scope="row">`),
    * so a screen reader says the row's name with each of its cells, and tests find the row by it (`rowheader`).
    */

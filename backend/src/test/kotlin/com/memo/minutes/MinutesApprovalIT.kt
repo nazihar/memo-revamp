@@ -184,16 +184,19 @@ class MinutesApprovalIT : MinutesFixture() {
         m: UUID,
         stampId: UUID,
     ) {
-        // The stamps, for the approved minutes' readers; the check recomputes them.
+        // The stamps, for the approved minutes' readers; the auditors' check recomputes them.
         val stamps = read("/api/v1/meetings/$m/minutes/approvals", director.session)
         assertThat(stamps).hasStatusOk()
         assertThat(stamps.json()[0]["factors"].toString()).contains("PASSWORD")
         assertThat(stamps.json()[0]["client"]?.isNull ?: true).describedAs("client fields are the auditors'").isTrue()
         assertThat(read("/api/v1/meetings/$m/minutes/approvals", outsider.session)).hasStatus(HttpStatus.NOT_FOUND)
-        val check = post("/api/v1/meetings/$m/minutes/approvals/$stampId/check", director.session)
+        val uri = "/api/v1/meetings/$m/minutes/approvals/$stampId/check"
+        listOf(director, chair, secretary).forEach { assertThat(post(uri, it.session)).hasStatus(HttpStatus.FORBIDDEN) }
+        val auditor = audits(director)
+        val check = post(uri, auditor.session)
         assertThat(check).hasStatusOk()
         assertThat(check.json()["matches"].asBoolean()).isTrue()
-        Audit.assertAudited(tenant.id, "minutes.approval.checked", m.toString(), director.id.toString())
+        Audit.assertAudited(tenant.id, "minutes.approval.checked", m.toString(), auditor.id.toString())
         // Everyone who read the circulated minutes is told.
         assertThat(kinds(colleague)).contains("MINUTES_APPROVED")
     }

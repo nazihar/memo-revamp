@@ -155,6 +155,16 @@ export function longPast(m: Pick<MeetingTimes, 'endsAt'>, now = Date.now()): boo
   return new Date(m.endsAt).getTime() < now - 24 * 60 * 60 * 1000
 }
 
+/** Whether [m] is a vote in writing people can vote in now: it has gone out and its deadline has not passed. */
+export function votingOpen(
+  m: Pick<MeetingTimes, 'startsAt' | 'endsAt'> & { kind: string; status: string },
+  now = Date.now(),
+): boolean {
+  return (
+    m.kind === 'CIRCULATION' && m.status === 'SCHEDULED' && Date.parse(m.startsAt) <= now && now < Date.parse(m.endsAt)
+  )
+}
+
 /** Whether [m] has not ended yet (defined beside "My meetings", which the home page loads). */
 export { notEnded } from './mine'
 

@@ -20,6 +20,7 @@ const REASONS = [
   'WRONG_KIND',
   'AGENDA_STARTED',
   'ALREADY_AGREED',
+  'NOT_REQUIRED',
   'WRONG_STATE',
 ] as const
 

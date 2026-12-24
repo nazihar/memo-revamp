@@ -7,12 +7,16 @@ package com.memo.jooq.tables
 import com.memo.jooq.Memo
 import com.memo.jooq.indexes.IDENTITY_USER_TENANT_EMAIL_UK
 import com.memo.jooq.keys.IDENTITY_ACTION_TOKEN__IDENTITY_ACTION_TOKEN_TENANT_ID_USER_ID_FKEY
+import com.memo.jooq.keys.IDENTITY_EMAIL_CHANGE__IDENTITY_EMAIL_CHANGE_TENANT_ID_USER_ID_FKEY
 import com.memo.jooq.keys.IDENTITY_MFA__IDENTITY_MFA_TENANT_ID_USER_ID_FKEY
+import com.memo.jooq.keys.IDENTITY_NAME_HISTORY__IDENTITY_NAME_HISTORY_TENANT_ID_USER_ID_FKEY
 import com.memo.jooq.keys.IDENTITY_RECOVERY_CODE__IDENTITY_RECOVERY_CODE_TENANT_ID_USER_ID_FKEY
 import com.memo.jooq.keys.IDENTITY_USER_PKEY
 import com.memo.jooq.keys.IDENTITY_USER_TENANT_ID_ID_KEY
 import com.memo.jooq.tables.IdentityActionToken.IdentityActionTokenPath
+import com.memo.jooq.tables.IdentityEmailChange.IdentityEmailChangePath
 import com.memo.jooq.tables.IdentityMfa.IdentityMfaPath
+import com.memo.jooq.tables.IdentityNameHistory.IdentityNameHistoryPath
 import com.memo.jooq.tables.IdentityRecoveryCode.IdentityRecoveryCodePath
 import com.memo.jooq.tables.records.IdentityUserRecord
 
@@ -206,6 +210,22 @@ open class IdentityUser(
     val identityActionToken: IdentityActionTokenPath
         get(): IdentityActionTokenPath = identityActionToken()
 
+    private lateinit var _identityEmailChange: IdentityEmailChangePath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.identity_email_change</code> table
+     */
+    fun identityEmailChange(): IdentityEmailChangePath {
+        if (!this::_identityEmailChange.isInitialized)
+            _identityEmailChange = IdentityEmailChangePath(this, null, IDENTITY_EMAIL_CHANGE__IDENTITY_EMAIL_CHANGE_TENANT_ID_USER_ID_FKEY.inverseKey)
+
+        return _identityEmailChange;
+    }
+
+    val identityEmailChange: IdentityEmailChangePath
+        get(): IdentityEmailChangePath = identityEmailChange()
+
     private lateinit var _identityMfa: IdentityMfaPath
 
     /**
@@ -221,6 +241,22 @@ open class IdentityUser(
 
     val identityMfa: IdentityMfaPath
         get(): IdentityMfaPath = identityMfa()
+
+    private lateinit var _identityNameHistory: IdentityNameHistoryPath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.identity_name_history</code> table
+     */
+    fun identityNameHistory(): IdentityNameHistoryPath {
+        if (!this::_identityNameHistory.isInitialized)
+            _identityNameHistory = IdentityNameHistoryPath(this, null, IDENTITY_NAME_HISTORY__IDENTITY_NAME_HISTORY_TENANT_ID_USER_ID_FKEY.inverseKey)
+
+        return _identityNameHistory;
+    }
+
+    val identityNameHistory: IdentityNameHistoryPath
+        get(): IdentityNameHistoryPath = identityNameHistory()
 
     private lateinit var _identityRecoveryCode: IdentityRecoveryCodePath
 

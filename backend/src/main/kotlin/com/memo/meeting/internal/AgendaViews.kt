@@ -104,6 +104,8 @@ data class AgendaSectionResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val kind: AgendaSectionKind,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val membersOnly: Boolean,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val receivesSubmissions: Boolean,
+    /** What an item added to it is for, unless it says (feature updates, item 30). */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val purpose: SubmissionPurpose,
     /** The planned minutes of its items. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val minutes: Int,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val items: List<AgendaItemResponse>,
@@ -125,6 +127,13 @@ data class ChairAgreementResponse(
     val onBehalfBy: PersonResponse?,
     /** How it was given ("by email on 4 Dec"). */
     val note: String?,
+)
+
+/** The chair was asked to agree the agenda's first publication: who was asked, by whom and when. */
+data class ChairRequestResponse(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val of: PersonResponse,
+    val by: PersonResponse?,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val at: Instant,
 )
 
 data class ChairCommentResponse(
@@ -181,6 +190,8 @@ data class AgendaDraftResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val state: AgendaState,
     /** The chair's agreement to the first publication, once given. */
     val chairAgreement: ChairAgreementResponse?,
+    /** The last time the chair was asked to agree it; null while nobody has asked in the app. */
+    val chairRequest: ChairRequestResponse?,
     /**
      * Whether the viewer is the chair in office (the vice-chair when there is none): they agree the first publication and
      * comment. Who decides each late request is its item's `decides`.
@@ -247,6 +258,7 @@ class AgendaDraftViews(
             template = if (rows == null) start.template(meeting) else null,
             state = rows?.agenda?.state ?: AgendaState.DRAFT,
             chairAgreement = rows?.agenda?.chairAgreement?.let { agreement(it) },
+            chairRequest = rows?.agenda?.chairRequest?.let { request(it) },
             canAgree = access.chairs(meeting.forumId),
             chairComments = if (rows == null) emptyList() else commentsOf(meeting.id),
             revisions = if (rows == null) emptyList() else revisionsOf(meeting.id),
@@ -294,6 +306,7 @@ class AgendaDraftViews(
                 kind = s.kind,
                 membersOnly = s.membersOnly,
                 receivesSubmissions = s.receivesSubmissions,
+                purpose = s.usual,
                 minutes = times.sectionMinutes[s.id] ?: 0,
                 items =
                     ordered.filter { it.first.sectionId == s.id }.map { (item, subs) ->
@@ -315,6 +328,15 @@ class AgendaDraftViews(
             at = agreement.at,
             onBehalfBy = agreement.onBehalfBy?.let { PersonResponse(it, names[it].orEmpty()) },
             note = agreement.note,
+        )
+    }
+
+    private fun request(request: ChairRequest): ChairRequestResponse {
+        val names = users.names(listOfNotNull(request.of, request.by))
+        return ChairRequestResponse(
+            of = PersonResponse(request.of, names[request.of].orEmpty()),
+            by = request.by?.let { PersonResponse(it, names[it].orEmpty()) },
+            at = request.at,
         )
     }
 

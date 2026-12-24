@@ -114,7 +114,7 @@ test.describe('as the initiator', () => {
     const attachments = (await moreOptionsRow(page, 'Add file', 'Attachments')).getByRole('region', {
       name: 'Attachments',
     })
-    await attachments.getByLabel('Add an attachment').setInputFiles({
+    await attachments.getByLabel('Add attachments').setInputFiles({
       name: 'rent-schedule.txt',
       mimeType: 'text/plain',
       buffer: Buffer.from(`Rent schedule for floors 3 and 4.\nThe ${word} clause applies from January.\n`),

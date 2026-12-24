@@ -23,7 +23,11 @@ Everyone else gets 404: a meeting, item or paper they may not see does not exist
 
 ## Building the agenda
 - The first time the builder opens, the secretary starts from the committee type's **standard agenda** or **copies an earlier meeting** (structure, times, presenters and restrictions; never papers, queue items, lateness or agreements). Restrictions that named people not on the new meeting are dropped and listed.
-- Every row has a **Move menu** (up, down, to a section, to a position, make a sub-item, make an item again); dragging is an extra. One level of sub-items only (`ONE_LEVEL`).
+- **Adding an item:** every section has its own **Add item** button, and an empty section shows the box straight away. Type a title and press Enter; nothing else is needed, and the box stays for the next one. A paper waiting for a meeting, or a regular item not on the agenda yet, can be picked from the same box.
+- **Usual purpose of new items:** a new item takes its section's usual purpose. The secretary changes it in the section's ⋯ menu for this meeting; the committee type's **Agenda** tab sets it for meetings scheduled from then on.
+- **Opening an item:** click its row. It opens beside the agenda (a side sheet on a narrow window, the whole screen on a phone). Changes save by themselves; **Undo** at the top takes the last ones back, as long as the page stays open. "Who can see this" is the exception: it has a Save button. Purpose and time also change on the row; an item with no time is marked, which blocks nothing.
+- **Moving:** Move up and Move down in the open item, "Move to another section" there, or dragging the dots. One level of sub-items only (`ONE_LEVEL`).
+- **The three steps at the top:** build the agenda, the chair agrees, publish to members. Each says what is left and holds its button. **Ask the chair** tells the chair, in the app and by email, and shows when they were asked; it can be pressed again once they have sent comments. Committees whose agendas need no agreement have two steps.
 - **Papers** come from the memo's pack (its final record or document, then attachments; the secretary may leave files out and put them back) or are uploaded for the meeting (PDF, Office, OpenDocument or images, up to 50 MB; members read them as PDF). At most 20 papers per item, 150 items and 30 sections per agenda.
 - **Who can see this:** an item or paper can be limited to "only these people" from the meeting's audience. Others see the item's line with "papers restricted"; with "hide the title" they see "Restricted item". A restricted paper is not listed at all for the others. Replacing a paper keeps its restriction.
 - **Two secretaries at once:** every change carries the agenda's version. The second one gets "the agenda has moved on" (412) and the page reloads the latest draft; nothing is lost silently.
@@ -32,7 +36,7 @@ Everyone else gets 404: a meeting, item or paper they may not see does not exist
 
 ## Publishing and revisions
 - Publishing copies the draft into **revision n**: numbers, times, restrictions and each paper pinned to its current file version. Revisions never change afterwards. Members keep reading revision n until n+1 is published, whatever the secretary changes meanwhile.
-- **Revision 1** needs the chair's agreement when the committee type says so (the default). The chair agrees in the builder, or the secretary records it ("By email on 4 Dec"); the record names the chair and the secretary who recorded it.
+- **Revision 1** needs the chair's agreement when the committee type says so (the default). The chair agrees in the builder, asked or not, or the secretary records it with **The chair already agreed** ("By email on 4 Dec"); the record names the chair and the secretary who recorded it.
 - **From revision 2** a one-line note is required ("Updated credit paper"). Members see "Changes since you last looked": items added, removed, moved (with the old number), renamed, retimed, and papers added, replaced or removed. Restriction changes are never shown as changes.
 - **Tell the members** is on by default. Each person is told once per revision, and only if something they may see changed. Email subjects carry no meeting or item names. Turn it off for a minor correction.
 - **Publishing is refused when:**
@@ -50,7 +54,7 @@ Everyone else gets 404: a meeting, item or paper they may not see does not exist
 - After the deadline, what happens to a paper placed from the queue or uploaded follows the type's **Late papers** setting:
   - **allowed**: published with "Late paper";
   - **held for the next meeting**: refused (409 `PAPER_DEADLINE_PASSED`); the paper stays ready for a later meeting;
-  - **only if the chair agrees** (the default): the paper waits for the chair, who is told. It is left out of revisions until the chair agrees ("Late paper" when published). If the chair declines, an item goes back to "Ready for an agenda" and an uploaded paper is taken off. The secretary can record an answer the chair gave by email or in person.
+  - **only if the chair agrees** (the default): the paper waits for the chair, who is told. It is left out of revisions until the chair agrees ("Late paper" when published). If the chair declines, an item goes back to the papers waiting for a meeting and an uploaded paper is taken off. The secretary can record an answer the chair gave by email or in person.
 - Papers from the memo's pack ride with their item. Standing items, breaks and items without papers are never late.
 - **During the meeting**, items and papers can still be added; they are marked "Tabled at the meeting" and no late rule applies.
 

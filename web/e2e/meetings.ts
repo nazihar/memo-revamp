@@ -17,6 +17,48 @@ export function dayFromNow(days: number): string {
   return `${String(d.getFullYear())}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
+/** The agenda builder's row of [title]: pressing it opens the item. */
+export function agendaRow(page: Page, title: string): Locator {
+  return page.getByRole('main').getByRole('button', { name: title, exact: true })
+}
+
+/** Opens [title] in the agenda builder with the keyboard: its panel beside the agenda (windows of 1280 px and wider). */
+export async function openAgendaItem(page: Page, title: string): Promise<Locator> {
+  const row = agendaRow(page, title)
+  await row.focus()
+  await row.press('Enter')
+  const panel = page.getByRole('region', { name: `: ${title}` })
+  await expect(panel).toBeVisible()
+  return panel
+}
+
+/** Takes the memo's own document out of the open item's pack: without a converter it has no PDF for members. */
+export async function leaveMemoDocumentOut(page: Page, panel: Locator): Promise<void> {
+  await panel.getByRole('button', { name: /^Actions for the paper Paper: / }).press('Enter')
+  await page.getByRole('menuitem', { name: 'Remove from the pack' }).press('Enter')
+  await page
+    .getByRole('alertdialog', { name: /from the pack\?$/ })
+    .getByRole('button', { name: 'Remove from the pack' })
+    .press('Enter')
+  await expect(panel.getByRole('button', { name: 'Put back in the pack' })).toBeVisible()
+}
+
+/** Publishes the agenda from the builder, with the keyboard; [again] once members have an earlier one. */
+export async function publishAgenda(
+  page: Page,
+  { again = false, note, check }: { again?: boolean; note?: string; check?: (dialog: Locator) => Promise<void> } = {},
+): Promise<void> {
+  await page
+    .getByRole('button', { name: again ? 'Publish the changes' : 'Publish to members', exact: true })
+    .press('Enter')
+  const publishing = page.getByRole('dialog', { name: again ? 'Publish the changes' : 'Publish the agenda' })
+  await expect(publishing).toBeVisible()
+  if (check) await check(publishing)
+  if (note) await publishing.getByRole('textbox', { name: /Note to members/ }).fill(note)
+  await publishing.getByRole('button', { name: 'Publish', exact: true }).press('Enter')
+  await expect(page.getByText(again ? 'The changes are published.' : 'The agenda is published.').first()).toBeAttached()
+}
+
 /** Opens [button]'s dialog on the memo and confirms it (with a step-up if asked). */
 async function act(page: Page, memoUrl: string, button: string) {
   await page.goto(memoUrl)

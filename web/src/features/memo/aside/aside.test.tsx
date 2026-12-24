@@ -80,6 +80,7 @@ const progress: StepProgressView[] = [
 
 const memo: MemoView = {
   origin: 'NATIVE',
+  canCopy: false,
   followsUp: [],
   interestDetails: [],
   counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
@@ -337,6 +338,7 @@ describe('your memo in review (the Sent board)', () => {
     {
       round: 2,
       current: true,
+      reminders: [],
       actions: [
         {
           seq: 5,
@@ -429,6 +431,7 @@ describe('Back with you', () => {
     {
       round: 2,
       current: true,
+      reminders: [],
       actions: [
         {
           seq: 9,

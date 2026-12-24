@@ -79,14 +79,17 @@ class ImportsController(
     fun list(
         @RequestParam(required = false) cursor: String?,
         @RequestParam(required = false) limit: Int?,
+        @Parameter(description = "Part of the name") @RequestParam(required = false) q: String?,
     ): ResponseEntity<ImportBatchPage> {
+        val name = q?.trim()?.take(MAX_QUERY)?.ifEmpty { null }
         val size = (limit ?: DEFAULT_PAGE).coerceIn(1, MAX_PAGE)
         val page =
             transactions.readInTenant(TenantContext.current()) {
-                val found = batches.page(cursor?.let(Cursors::decode), size + 1)
+                val found = batches.page(cursor?.let(Cursors::decode), size + 1, name)
                 ImportBatchPage(
                     found.take(size).map(views::summary),
                     if (found.size > size) found[size - 1].let { Cursors.encode(it.createdAt, it.id) } else null,
+                    if (cursor == null) batches.count(name) else null,
                 )
             }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(page)
@@ -196,6 +199,7 @@ class ImportsController(
         const val TEMPLATE_NAME = "memo-import-template.xlsx"
         const val DEFAULT_PAGE = 50
         const val MAX_PAGE = 100
+        const val MAX_QUERY = 200
         const val DEFAULT_INTAKE_PAGE = 1_000
         const val MAX_INTAKE_PAGE = 5_000
 

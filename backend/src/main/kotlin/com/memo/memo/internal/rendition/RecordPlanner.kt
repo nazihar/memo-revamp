@@ -22,6 +22,7 @@ import com.memo.memo.internal.NoteDocument
 import com.memo.memo.internal.NoteKind
 import com.memo.memo.internal.NoteParagraph
 import com.memo.memo.internal.NoteText
+import com.memo.memo.internal.namesOn
 import com.memo.workflow.ActionEntry
 import com.memo.workflow.ActionKind
 import com.memo.workflow.WorkflowForums
@@ -192,7 +193,7 @@ class RecordPlanner(
             stamps.flatMap { listOfNotNull(it.actorId, it.actingForId) } +
                 noteList.flatMap { listOfNotNull(it.authorId, it.actingForId) } +
                 legacy.flatMap { listOfNotNull(it.actorId, it.actingForId) } + listOfNotNull(memo.initiatorId, memo.closedBy)
-        val names = users.names(people)
+        val names = users.namesOn(memo, people)
         val levels = clearances.levels()
         return Facts(
             memo = memo,

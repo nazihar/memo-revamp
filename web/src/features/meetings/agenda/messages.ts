@@ -35,12 +35,7 @@ export const ap = defineMessages({
     defaultMessage: 'The agenda has no sections yet. Add a section first.',
   },
   noNumber: { id: 'agendaBuilder.noNumber', defaultMessage: '–' },
-  emptySection: { id: 'agendaBuilder.emptySection', defaultMessage: 'No items in this section.' },
-  consent: { id: 'agendaBuilder.section.consent', defaultMessage: 'Consent items' },
-  membersOnly: { id: 'agendaBuilder.section.membersOnly', defaultMessage: 'Members only' },
-  landsHere: { id: 'agendaBuilder.section.landsHere', defaultMessage: 'New items land here' },
   addItem: { id: 'agendaBuilder.addItem', defaultMessage: 'Add item' },
-  addSection: { id: 'agendaBuilder.addSection', defaultMessage: 'Add section' },
   // Lateness as officers read it
   lateLATE: { id: 'agendaBuilder.late.late', defaultMessage: 'Late paper' },
   lateAWAITING_CHAIR: {
@@ -54,24 +49,9 @@ export const ap = defineMessages({
     defaultMessage: 'A late paper is waiting for the chair',
   },
   // Row menu
-  edit: { id: 'agendaBuilder.menu.edit', defaultMessage: 'Edit' },
-  papersAction: { id: 'agendaBuilder.menu.papers', defaultMessage: 'Papers' },
-  whoCanSee: { id: 'agendaBuilder.menu.whoCanSee', defaultMessage: 'Who can see this' },
   moveUp: { id: 'agendaBuilder.menu.moveUp', defaultMessage: 'Move up' },
   moveDown: { id: 'agendaBuilder.menu.moveDown', defaultMessage: 'Move down' },
-  moveToSection: { id: 'agendaBuilder.menu.moveToSection', defaultMessage: 'Move to section' },
-  indent: { id: 'agendaBuilder.menu.indent', defaultMessage: 'Make a sub-item of the item above' },
-  outdent: { id: 'agendaBuilder.menu.outdent', defaultMessage: 'Make an item again' },
-  moveToPosition: { id: 'agendaBuilder.menu.moveToPosition', defaultMessage: 'Move to position' },
-  addSubItem: { id: 'agendaBuilder.menu.addSubItem', defaultMessage: 'Add a sub-item' },
-  remove: { id: 'agendaBuilder.menu.remove', defaultMessage: 'Remove from agenda' },
   // Section menu
-  renameSection: { id: 'agendaBuilder.section.rename', defaultMessage: 'Rename and settings' },
-  consentOnAction: { id: 'agendaBuilder.section.consentOn', defaultMessage: 'Make it a consent section' },
-  consentOffAction: { id: 'agendaBuilder.section.consentOff', defaultMessage: 'Make it an ordinary section' },
-  membersOnlyOnAction: { id: 'agendaBuilder.section.membersOnlyOn', defaultMessage: 'Members only: on' },
-  membersOnlyOffAction: { id: 'agendaBuilder.section.membersOnlyOff', defaultMessage: 'Members only: off' },
-  landsHereAction: { id: 'agendaBuilder.section.landsHereAction', defaultMessage: 'New items land here' },
   moveSectionUp: { id: 'agendaBuilder.section.moveUp', defaultMessage: 'Move section up' },
   moveSectionDown: { id: 'agendaBuilder.section.moveDown', defaultMessage: 'Move section down' },
   removeSection: { id: 'agendaBuilder.section.remove', defaultMessage: 'Remove section' },
@@ -81,22 +61,6 @@ export const ap = defineMessages({
   },
   // Section dialog
   sectionTitle: { id: 'agendaBuilder.section.title', defaultMessage: 'Section title' },
-  consentField: { id: 'agendaBuilder.section.consentField', defaultMessage: 'Consent section' },
-  consentHint: {
-    id: 'agendaBuilder.section.consentHint',
-    defaultMessage: 'Taken together without discussion. Any member can ask for an item to be discussed.',
-  },
-  membersOnlyField: { id: 'agendaBuilder.section.membersOnlyField', defaultMessage: 'Members only' },
-  membersOnlyHint: {
-    id: 'agendaBuilder.section.membersOnlyHint',
-    defaultMessage: 'For the chair, members and secretaries only. Guests do not see it.',
-  },
-  landsHereField: { id: 'agendaBuilder.section.landsHereField', defaultMessage: 'New items land here' },
-  landsHereHint: {
-    id: 'agendaBuilder.section.landsHereHint',
-    defaultMessage: 'Papers added from Ready for an agenda go to the end of this section. One section at most.',
-  },
-  addSectionSubmit: { id: 'agendaBuilder.section.add', defaultMessage: 'Add section' },
   // Moves
   move: { id: 'agendaBuilder.move.submit', defaultMessage: 'Move' },
   section: { id: 'agendaBuilder.move.section', defaultMessage: 'Section' },
@@ -112,26 +76,17 @@ export const ap = defineMessages({
   },
   removeSubmission: {
     id: 'agendaBuilder.remove.submission',
-    defaultMessage: 'The item is taken off the draft. Its paper goes back to Ready for an agenda, still accepted.',
+    defaultMessage:
+      'The item is taken off the draft. Its paper goes back to the papers waiting for a meeting, still accepted.',
   },
   removeConfirm: { id: 'agendaBuilder.remove.confirm', defaultMessage: 'Remove' },
   keep: { id: 'agendaBuilder.keep', defaultMessage: 'Keep it' },
   // Add item
-  whatToAdd: { id: 'agendaBuilder.add.what', defaultMessage: 'What to add' },
-  kindITEM: { id: 'agendaBuilder.add.item', defaultMessage: 'An item' },
-  kindBREAK: { id: 'agendaBuilder.add.break', defaultMessage: 'A break' },
-  kindSTANDING: { id: 'agendaBuilder.add.standing', defaultMessage: 'A standing item' },
-  standingKind: { id: 'agendaBuilder.add.standingKind', defaultMessage: 'Standing item' },
-  standingTitleHint: {
-    id: 'agendaBuilder.add.standingTitleHint',
-    defaultMessage: 'Leave it empty to use the standing item’s usual title.',
-  },
   breakTitle: { id: 'agendaBuilder.add.breakTitle', defaultMessage: 'Break' },
   itemTitle: { id: 'agendaBuilder.item.title', defaultMessage: 'Title on the agenda' },
   purpose: { id: 'agendaBuilder.item.purpose', defaultMessage: 'Purpose' },
   minutes: { id: 'agendaBuilder.item.minutes', defaultMessage: 'Time in minutes' },
   subItemNoTime: { id: 'agendaBuilder.item.subItemNoTime', defaultMessage: 'A sub-item has no time of its own.' },
-  addItemSubmit: { id: 'agendaBuilder.add.submit', defaultMessage: 'Add' },
   tabledHint: {
     id: 'agendaBuilder.add.tabledHint',
     defaultMessage: 'The meeting is in progress: the item is marked “Tabled at the meeting”.',
@@ -161,9 +116,10 @@ export const ap = defineMessages({
   loading: { id: 'agendaBuilder.loading', defaultMessage: 'Loading…' },
   // Who can see this
   whoCanSeeField: { id: 'agendaBuilder.access.field', defaultMessage: 'Who can see this' },
-  everyone: { id: 'agendaBuilder.access.everyone', defaultMessage: 'Everyone attending the meeting' },
+  everyone: { id: 'agendaBuilder.access.everyone', defaultMessage: 'Everyone at the meeting' },
   everyoneWhoSeesItem: { id: 'agendaBuilder.access.everyoneWhoSeesItem', defaultMessage: 'Everyone who sees the item' },
   onlyThese: { id: 'agendaBuilder.access.onlyThese', defaultMessage: 'Only these people' },
+  peopleChosen: { id: 'agendaBuilder.access.people', defaultMessage: 'People who can see it' },
   onlyTheseHint: {
     id: 'agendaBuilder.access.onlyTheseHint',
     defaultMessage: 'People attending the meeting. The restriction stays when a paper is replaced.',
@@ -182,7 +138,7 @@ export const ap = defineMessages({
   noPapers: { id: 'agendaBuilder.papers.none', defaultMessage: 'No papers yet.' },
   outOfPack: { id: 'agendaBuilder.papers.outOfPack', defaultMessage: 'Memo files left out of the pack' },
   putBack: { id: 'agendaBuilder.papers.putBack', defaultMessage: 'Put back in the pack' },
-  uploadPaper: { id: 'agendaBuilder.papers.upload', defaultMessage: 'Upload a paper' },
+  uploadPaper: { id: 'agendaBuilder.papers.upload', defaultMessage: 'Upload papers' },
   uploadHint: {
     id: 'agendaBuilder.papers.uploadHint',
     defaultMessage: 'PDF, Word, Excel, PowerPoint or an image, up to 50 MB. Members read it as a PDF.',
@@ -191,6 +147,7 @@ export const ap = defineMessages({
     id: 'agendaBuilder.papers.uploadTabledHint',
     defaultMessage: 'The meeting is in progress: the paper is marked “Tabled at the meeting”.',
   },
+  paperOne: { id: 'agendaBuilder.papers.one', defaultMessage: 'A paper' },
   paperAdded: { id: 'agendaBuilder.papers.added', defaultMessage: 'Paper added.' },
   rename: { id: 'agendaBuilder.papers.rename', defaultMessage: 'Rename' },
   replace: { id: 'agendaBuilder.papers.replace', defaultMessage: 'Replace with a new version' },
@@ -202,7 +159,7 @@ export const ap = defineMessages({
   },
   removeUploadText: {
     id: 'agendaBuilder.papers.removeUploadText',
-    defaultMessage: 'The paper is taken off the item. Published revisions keep the version they carried.',
+    defaultMessage: 'The paper is taken off the item. Agendas already published keep it.',
   },
   paperTitle: { id: 'agendaBuilder.papers.title', defaultMessage: 'Title of the paper' },
   paperAccessLead: {
@@ -212,7 +169,7 @@ export const ap = defineMessages({
   replaceLead: {
     id: 'agendaBuilder.papers.replaceLead',
     defaultMessage:
-      'Members will see “Paper replaced” when you publish. The earlier version stays in the revisions already published.',
+      'Members will see “Paper replaced” when you publish. Agendas already published keep the earlier version.',
   },
   newVersion: { id: 'agendaBuilder.papers.newVersion', defaultMessage: 'New version' },
   replaced: { id: 'agendaBuilder.papers.replaced', defaultMessage: 'Paper replaced.' },
@@ -223,13 +180,21 @@ export const ap = defineMessages({
   publish: { id: 'agendaBuilder.publish.submit', defaultMessage: 'Publish' },
   publishLead: {
     id: 'agendaBuilder.publish.lead',
-    defaultMessage: 'Members see only what they are allowed to see. Until then they read the last revision.',
+    defaultMessage: 'Members see only what they are allowed to see. Until then they read the last published agenda.',
   },
   publishFirstLead: {
     id: 'agendaBuilder.publish.firstLead',
     defaultMessage:
       'The first publication: the meeting takes its number (for example “BRC 3/2026”) and the members can read the agenda.',
   },
+  publishTitle: { id: 'agendaBuilder.publish.title', defaultMessage: 'Publish the agenda' },
+  publishAgainTitle: { id: 'agendaBuilder.publish.againTitle', defaultMessage: 'Publish the changes' },
+  publishChanges: {
+    id: 'agendaBuilder.publish.changes',
+    defaultMessage: 'What changed since the agenda was last published (members see only what they are allowed to see)',
+  },
+  published: { id: 'agendaBuilder.publish.done', defaultMessage: 'The agenda is published.' },
+  changesPublished: { id: 'agendaBuilder.publish.changesDone', defaultMessage: 'The changes are published.' },
   publishFirstChanges: { id: 'agendaBuilder.publish.firstChanges', defaultMessage: 'What will be published' },
   note: { id: 'agendaBuilder.publish.note', defaultMessage: 'Note to members' },
   noteHint: {
@@ -245,7 +210,6 @@ export const ap = defineMessages({
     defaultMessage: 'The board book will be compiled for everyone the agenda is for.',
   },
   // Chair
-  recordAgreement: { id: 'agendaBuilder.chair.record', defaultMessage: 'Record the chair’s agreement' },
   recordAgreementTitle: { id: 'agendaBuilder.chair.recordTitle', defaultMessage: 'Record the chair’s agreement' },
   recordAgreementLead: {
     id: 'agendaBuilder.chair.recordLead',
@@ -256,14 +220,14 @@ export const ap = defineMessages({
   howGivenField: { id: 'agendaBuilder.chair.howGiven', defaultMessage: 'When and how it was given' },
   howGivenHint: { id: 'agendaBuilder.chair.howGivenHint', defaultMessage: 'For example “By email on 4 Dec”.' },
   agreementRecorded: { id: 'agendaBuilder.chair.recorded', defaultMessage: 'The chair’s agreement is recorded.' },
-  chairWaiting: {
-    id: 'agendaBuilder.chair.waiting',
-    defaultMessage: 'The draft agenda is waiting for your agreement',
-  },
   chairComments: { id: 'agendaBuilder.chair.comments', defaultMessage: 'Comments from the chair' },
+  commentLead: {
+    id: 'agendaBuilder.chair.commentLead',
+    defaultMessage: 'The secretary sees them above the agenda and can ask you again after changing it.',
+  },
   commentField: { id: 'agendaBuilder.chair.commentField', defaultMessage: 'Comment to the secretary' },
   sendComments: { id: 'agendaBuilder.chair.send', defaultMessage: 'Send comments' },
-  commentSent: { id: 'agendaBuilder.chair.sent', defaultMessage: 'Your comment was sent to the secretaries.' },
+  commentSent: { id: 'agendaBuilder.chair.sent', defaultMessage: 'Your comments were sent to the secretary.' },
   agreeAgenda: { id: 'agendaBuilder.chair.agree', defaultMessage: 'Agree the agenda' },
   agreeTitle: { id: 'agendaBuilder.chair.agreeTitle', defaultMessage: 'Agree the agenda?' },
   agreeText: {
@@ -278,7 +242,7 @@ export const ap = defineMessages({
   agreeInclude: { id: 'agendaBuilder.late.agree', defaultMessage: 'Agree to include it' },
   declineText: {
     id: 'agendaBuilder.late.declineText',
-    defaultMessage: 'The item is taken off the agenda and its paper goes back to Ready for an agenda.',
+    defaultMessage: 'The item is taken off the agenda and its paper goes back to the papers waiting for a meeting.',
   },
   declinePaperText: {
     id: 'agendaBuilder.late.declinePaperText',
@@ -292,7 +256,6 @@ export const ap = defineMessages({
   recordAnswerSubmit: { id: 'agendaBuilder.late.recordSubmit', defaultMessage: 'Record the answer' },
   chairAnswer: { id: 'agendaBuilder.late.answer', defaultMessage: 'The chair’s answer' },
   // Preview
-  preview: { id: 'agendaBuilder.preview.open', defaultMessage: 'Preview' },
   previewNothing: { id: 'agendaBuilder.preview.nothing', defaultMessage: 'This person would see no item.' },
   untitledSection: { id: 'agendaBuilder.preview.untitledSection', defaultMessage: 'Section' },
   consentTaken: { id: 'agendaBuilder.preview.consent', defaultMessage: '— taken together without discussion' },
@@ -336,7 +299,7 @@ export const ap = defineMessages({
   },
   NOTHING_TO_PUBLISH: {
     id: 'agendaBuilder.problem.nothingToPublish',
-    defaultMessage: 'Nothing changed since the last revision, so there is nothing to publish.',
+    defaultMessage: 'Nothing changed since the agenda was last published, so there is nothing to publish.',
   },
   MEETING_NOT_SCHEDULED: {
     id: 'agendaBuilder.problem.notScheduled',
@@ -355,6 +318,10 @@ export const ap = defineMessages({
   ALREADY_AGREED: {
     id: 'agendaBuilder.problem.alreadyAgreed',
     defaultMessage: 'The chair has already agreed the agenda.',
+  },
+  NOT_REQUIRED: {
+    id: 'agendaBuilder.problem.notRequired',
+    defaultMessage: 'The chair’s agreement is not needed for this agenda.',
   },
   WRONG_STATE: {
     id: 'agendaBuilder.problem.wrongState',
@@ -421,19 +388,11 @@ export const ap = defineMessages({
 export const apv = defineMessages<{
   outOfPackFile: { title: string | number; source: string | number }
   pageTitle: { name: string | number }
-  publishRevision: { revision: string | number }
   meetingOption: { name: string | number; date: string | number }
   copyDropped: { count: string | number; names: string | number }
   copySkipped: { count: string | number; titles: string | number }
-  total: { total: string | number; ends: string | number; planned: string | number }
-  overrun: { total: string | number; ends: string | number; minutes: string | number }
   subItemsOf: { title: string | number }
-  presenters: { names: string | number }
-  papers: { count: string | number; pages: string | number }
   pages: { count: string | number }
-  restricted: { count: string | number }
-  restrictedHidden: { count: string | number }
-  itemActions: { title: string | number }
   sectionActions: { title: string | number }
   dragHandle: { title: string | number }
   dragTray: { title: string | number }
@@ -466,7 +425,6 @@ export const apv = defineMessages<{
   membersOnlyOn: { title: string | number }
   membersOnlyOff: { title: string | number }
   landsHereOn: { title: string | number }
-  addSubItemTitle: { title: string | number }
   sheetTitle: { number: string | number; title: string | number }
   fromQueue: { reference: string | number }
   itemSaved: { title: string | number }
@@ -480,13 +438,10 @@ export const apv = defineMessages<{
   trayTitle: { count: string | number }
   addToAgendaNamed: { title: string | number }
   placeTitle: { title: string | number }
-  publishTitle: { revision: string | number }
-  publishChanges: { revision: string | number }
   changeItem: { number: string | number; title: string | number }
   changeLine: { flags: string | number; item: string | number }
   changeLineWas: { flags: string | number; item: string | number; was: string | number }
   awaitingLeftOut: { count: string | number; titles: string | number }
-  published: { revision: string | number }
   PAPER_NOT_READABLE: { count: string | number; titles: string | number }
   commentBy: { name: string | number; when: string | number }
   paperOfItem: { paper: string | number; item: string | number }
@@ -500,7 +455,6 @@ export const apv = defineMessages<{
 }>({
   outOfPackFile: { id: 'agendaBuilder.papers.outOfPackFile', defaultMessage: '{title} ({source})' },
   pageTitle: { id: 'agendaBuilder.v.pageTitle', defaultMessage: 'Agenda: {name}' },
-  publishRevision: { id: 'agendaBuilder.v.publishRevision', defaultMessage: 'Publish revision {revision}' },
   meetingOption: { id: 'agendaBuilder.v.meetingOption', defaultMessage: '{name} — {date}' },
   copyDropped: {
     id: 'agendaBuilder.v.copyDropped',
@@ -512,29 +466,8 @@ export const apv = defineMessages<{
     defaultMessage:
       '{count, plural, one {# item was} other {# items were}} not copied, because nobody on this meeting may see {count, plural, one {it} other {them}}: {titles}.',
   },
-  total: { id: 'agendaBuilder.v.total', defaultMessage: 'Total {total} · ends {ends} · planned end {planned}' },
-  overrun: {
-    id: 'agendaBuilder.v.overrun',
-    defaultMessage:
-      'Total {total}: ends {ends}, {minutes, plural, one {# minute} other {# minutes}} after the planned end.',
-  },
   subItemsOf: { id: 'agendaBuilder.v.subItemsOf', defaultMessage: 'Sub-items of {title}' },
-  presenters: { id: 'agendaBuilder.v.presenters', defaultMessage: 'Presenter: {names}' },
-  papers: {
-    id: 'agendaBuilder.v.papers',
-    defaultMessage:
-      '{count, plural, one {# paper} other {# papers}}{pages, plural, =0 {} one { (# page)} other { (# pages)}}',
-  },
   pages: { id: 'agendaBuilder.v.pages', defaultMessage: '{count, plural, one {# page} other {# pages}}' },
-  restricted: {
-    id: 'agendaBuilder.v.restricted',
-    defaultMessage: 'Only {count, plural, one {# person} other {# people}} can see this',
-  },
-  restrictedHidden: {
-    id: 'agendaBuilder.v.restrictedHidden',
-    defaultMessage: 'Only {count, plural, one {# person} other {# people}} can see this · title hidden from others',
-  },
-  itemActions: { id: 'agendaBuilder.v.itemActions', defaultMessage: 'Actions for {title}' },
   sectionActions: { id: 'agendaBuilder.v.sectionActions', defaultMessage: 'Actions for the section {title}' },
   dragHandle: { id: 'agendaBuilder.v.dragHandle', defaultMessage: 'Drag to move: {title}' },
   dragTray: { id: 'agendaBuilder.v.dragTray', defaultMessage: 'Drag onto the agenda: {title}' },
@@ -568,7 +501,6 @@ export const apv = defineMessages<{
   membersOnlyOn: { id: 'agendaBuilder.v.membersOnlyOn', defaultMessage: '{title} is now for members only.' },
   membersOnlyOff: { id: 'agendaBuilder.v.membersOnlyOff', defaultMessage: '{title} is no longer for members only.' },
   landsHereOn: { id: 'agendaBuilder.v.landsHereOn', defaultMessage: 'New items now land in {title}.' },
-  addSubItemTitle: { id: 'agendaBuilder.v.addSubItemTitle', defaultMessage: 'Add a sub-item to {title}' },
   sheetTitle: { id: 'agendaBuilder.v.sheetTitle', defaultMessage: 'Item {number} · {title}' },
   fromQueue: { id: 'agendaBuilder.v.fromQueue', defaultMessage: 'From the queue: {reference}' },
   itemSaved: { id: 'agendaBuilder.v.itemSaved', defaultMessage: '{title} saved.' },
@@ -582,14 +514,9 @@ export const apv = defineMessages<{
   renamePaperTitle: { id: 'agendaBuilder.v.renamePaperTitle', defaultMessage: 'Rename {title}' },
   paperAccessTitle: { id: 'agendaBuilder.v.paperAccessTitle', defaultMessage: 'Who can see {title}' },
   replaceTitle: { id: 'agendaBuilder.v.replaceTitle', defaultMessage: 'Replace {title}' },
-  trayTitle: { id: 'agendaBuilder.v.trayTitle', defaultMessage: 'Ready for an agenda ({count})' },
+  trayTitle: { id: 'agendaBuilder.v.trayTitle', defaultMessage: 'Papers waiting for a meeting ({count})' },
   addToAgendaNamed: { id: 'agendaBuilder.v.addToAgendaNamed', defaultMessage: 'Add to agenda: {title}' },
   placeTitle: { id: 'agendaBuilder.v.placeTitle', defaultMessage: 'Add {title} to the agenda' },
-  publishTitle: { id: 'agendaBuilder.v.publishTitle', defaultMessage: 'Publish revision {revision} of the agenda' },
-  publishChanges: {
-    id: 'agendaBuilder.v.publishChanges',
-    defaultMessage: 'What changed since revision {revision} (members see only what they are allowed to see)',
-  },
   changeItem: { id: 'agendaBuilder.v.changeItem', defaultMessage: 'Item {number} {title}' },
   changeLine: { id: 'agendaBuilder.v.changeLine', defaultMessage: '{flags}: {item}' },
   changeLineWas: { id: 'agendaBuilder.v.changeLineWas', defaultMessage: '{flags}: {item} (was {was})' },
@@ -598,7 +525,6 @@ export const apv = defineMessages<{
     defaultMessage:
       '{count, plural, one {# item is} other {# items are}} waiting for the chair and will not be published yet: {titles}.',
   },
-  published: { id: 'agendaBuilder.v.published', defaultMessage: 'Revision {revision} of the agenda is published.' },
   PAPER_NOT_READABLE: {
     id: 'agendaBuilder.v.paperNotReadable',
     defaultMessage:

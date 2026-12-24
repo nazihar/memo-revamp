@@ -225,6 +225,7 @@ const kindsWithValues = defineMessages<{
   forumSubmissionWaiting: { committee: string }
   meetingCancelled: { committee: string; date: string }
   meetingLatePaper: { committee: string; date: string }
+  meetingAgreementAsked: { committee: string; date: string }
   meetingAgendaPublished: { committee: string; date: string }
   meetingAgendaChanged: { committee: string; date: string }
   meetingItemWithdrawn: { committee: string; date: string }
@@ -365,6 +366,10 @@ const kindsWithValues = defineMessages<{
   meetingLatePaper: {
     id: 'notificationKinds.meetingLatePaper',
     defaultMessage: 'A late paper for {committee} on {date} needs your agreement',
+  },
+  meetingAgreementAsked: {
+    id: 'notificationKinds.meetingAgreementAsked',
+    defaultMessage: 'The agenda of {committee} on {date} is waiting for you to agree it',
   },
   meetingAgendaPublished: {
     id: 'notificationKinds.meetingAgendaPublished',
@@ -836,6 +841,8 @@ export function notificationText(intl: IntlShape, kind: string, given: Record<st
       })
     case 'MEETING_LATE_PAPER':
       return intl.formatMessage(kindsWithValues.meetingLatePaper, meetingValues(params))
+    case 'MEETING_AGREEMENT_ASKED':
+      return intl.formatMessage(kindsWithValues.meetingAgreementAsked, meetingValues(params))
     case 'MEETING_AGENDA_PUBLISHED':
       return intl.formatMessage(kindsWithValues.meetingAgendaPublished, meetingValues(params))
     case 'MEETING_AGENDA_CHANGED':
@@ -1103,6 +1110,9 @@ const mailTemplates = defineMessages({
   INVITATION: { id: 'mail.template.invitation', defaultMessage: 'Invitation' },
   PASSWORD_RESET: { id: 'mail.template.passwordReset', defaultMessage: 'Password reset' },
   PASSWORD_CHANGED: { id: 'mail.template.passwordChanged', defaultMessage: 'Password changed' },
+  EMAIL_CHANGE_CONFIRM: { id: 'mail.template.emailChangeConfirm', defaultMessage: 'Confirm a new email address' },
+  EMAIL_CHANGE_REQUESTED: { id: 'mail.template.emailChangeRequested', defaultMessage: 'Email address about to change' },
+  EMAIL_CHANGED: { id: 'mail.template.emailChanged', defaultMessage: 'Email address changed' },
   MFA_RESET: { id: 'mail.template.mfaReset', defaultMessage: 'Two-step sign-in reset' },
   SIGN_IN_ALERT: { id: 'mail.template.signInAlert', defaultMessage: 'New sign-in' },
   ROLE_GRANTED: { id: 'mail.template.roleGranted', defaultMessage: 'Role granted' },
@@ -1134,6 +1144,10 @@ const mailTemplates = defineMessages({
   FORUM_SUBMISSION_WAITING: { id: 'mail.template.forumSubmissionWaiting', defaultMessage: 'Paper waiting for triage' },
   MEETING_CANCELLED: { id: 'mail.template.meetingCancelled', defaultMessage: 'Meeting cancelled' },
   MEETING_LATE_PAPER: { id: 'mail.template.meetingLatePaper', defaultMessage: 'Late paper for the chair' },
+  MEETING_AGREEMENT_ASKED: {
+    id: 'mail.template.meetingAgreementAsked',
+    defaultMessage: 'Agenda for the chair to agree',
+  },
   MEETING_AGENDA_PUBLISHED: { id: 'mail.template.meetingAgendaPublished', defaultMessage: 'Meeting agenda published' },
   MEETING_AGENDA_CHANGED: { id: 'mail.template.meetingAgendaChanged', defaultMessage: 'Meeting agenda changed' },
   MEETING_ITEM_WITHDRAWN: { id: 'mail.template.meetingItemWithdrawn', defaultMessage: 'Item left a published agenda' },

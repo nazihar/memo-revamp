@@ -2,7 +2,7 @@ import { Paperclip, X } from 'lucide-react'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import type { EvidenceFile } from '@/api/generated/types.gen'
-import { FileUpload } from '@/components/page/FileUpload'
+import { FilesUpload } from '@/components/page/FilesUpload'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
 import { am } from './messages'
@@ -37,7 +37,7 @@ export interface Attached {
 }
 
 /**
- * Files attached to an update or to "Mark as done": each uploaded at once (scanned and checked by the server), listed with
+ * Files attached to an update or to "Mark as done": several at a time, each uploaded at once (scanned and checked by the server), listed with
  * a 44 px "Remove", and announced as it is added or removed. The form's problem with the files ([error]) shows in the
  * upload's status line, red and `aria-invalid` (owner feedback 2026-12-19); with no upload left (10 files), under the list.
  */
@@ -45,12 +45,16 @@ export function EvidenceFiles({
   actionId,
   files,
   onChange,
+  onBusy,
   label,
   error,
 }: {
   actionId: string
   files: Attached[]
-  onChange: (files: Attached[]) => void
+  /** Changes the newest list: several files may be added at about the same time. */
+  onChange: (change: (files: Attached[]) => Attached[]) => void
+  /** Files are on their way: the form waits for them. */
+  onBusy: (busy: boolean) => void
   label: string
   error?: string
 }) {
@@ -70,7 +74,7 @@ export function EvidenceFiles({
                 size="icon-sm"
                 aria-label={intl.formatMessage(am.removeFile, { name: f.name })}
                 onClick={() => {
-                  onChange(files.filter((x) => x.fileId !== f.fileId))
+                  onChange((now) => now.filter((x) => x.fileId !== f.fileId))
                   setSaid(intl.formatMessage(am.fileRemoved, { name: f.name }))
                 }}
               >
@@ -81,7 +85,7 @@ export function EvidenceFiles({
         </ul>
       ) : null}
       {files.length < EVIDENCE_MAX_FILES ? (
-        <FileUpload
+        <FilesUpload
           label={label}
           hint={intl.formatMessage(am.attachHint)}
           purpose={EVIDENCE_PURPOSE}
@@ -89,11 +93,14 @@ export function EvidenceFiles({
           accept={EVIDENCE_TYPES}
           maxBytes={EVIDENCE_MAX_BYTES}
           error={error}
+          room={EVIDENCE_MAX_FILES - files.length}
           onUploaded={(u) => {
-            const name = (u as { name?: string }).name ?? ''
-            onChange([...files, { fileId: u.fileId, name }])
+            const name = u.name ?? ''
+            onChange((now) => [...now, { fileId: u.fileId, name }])
             setSaid(intl.formatMessage(am.fileAdded, { name }))
+            return undefined
           }}
+          onBusy={onBusy}
         />
       ) : (
         <p className="text-sm text-muted-foreground">{intl.formatMessage(am.tooManyFiles)}</p>

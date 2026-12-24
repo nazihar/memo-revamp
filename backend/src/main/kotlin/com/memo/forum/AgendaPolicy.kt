@@ -28,7 +28,19 @@ data class AgendaTemplateSection(
     val membersOnly: Boolean = false,
     val receivesSubmissions: Boolean = false,
     val items: List<AgendaTemplateItem> = emptyList(),
+    /** What new items in it are usually for (feature updates, item 30); null: [usualPurpose] decides. */
+    val purpose: SubmissionPurpose? = null,
 )
+
+/**
+ * What a section's new items are for when it does not say: a decision where waiting papers land and in a consent section,
+ * whose items are approved together; for noting elsewhere.
+ */
+fun usualPurpose(
+    kind: AgendaSectionKind,
+    receivesSubmissions: Boolean,
+): SubmissionPurpose =
+    if (receivesSubmissions || kind == AgendaSectionKind.CONSENT) SubmissionPurpose.DECISION else SubmissionPurpose.INFORMATION
 
 /**
  * A committee type's agenda policy (ADR-0060, design E03 §1.7, flow R): whether the chair agrees the agenda before it is
@@ -65,11 +77,12 @@ val STANDARD_AGENDA: List<AgendaTemplateSection> =
                     AgendaTemplateItem("Matters arising and actions", StandingKind.MATTERS_ARISING, SubmissionPurpose.INFORMATION, LONGER),
                 ),
         ),
-        AgendaTemplateSection("For decision", receivesSubmissions = true),
-        AgendaTemplateSection("Consent items", kind = AgendaSectionKind.CONSENT),
-        AgendaTemplateSection("For noting"),
+        AgendaTemplateSection("For decision", receivesSubmissions = true, purpose = SubmissionPurpose.DECISION),
+        AgendaTemplateSection("Consent items", kind = AgendaSectionKind.CONSENT, purpose = SubmissionPurpose.DECISION),
+        AgendaTemplateSection("For noting", purpose = SubmissionPurpose.INFORMATION),
         AgendaTemplateSection(
             "Any other business",
+            purpose = SubmissionPurpose.DISCUSSION,
             items =
                 listOf(
                     AgendaTemplateItem("Any other business (notified in advance)", StandingKind.AOB, SubmissionPurpose.INFORMATION, SHORT),

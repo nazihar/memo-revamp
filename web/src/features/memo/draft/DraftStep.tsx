@@ -2,6 +2,7 @@ import { Check } from 'lucide-react'
 import { forwardRef, useId, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { cn } from '@/lib/utils'
+import { SubmitProblems } from '../submit/SubmitProblems'
 import { drm } from './draft-messages'
 
 /**
@@ -22,9 +23,11 @@ export const DraftStep = forwardRef<
     /** The summary says what is still needed. */
     warn?: boolean
     action?: ReactNode
+    /** What Submit for approval found wrong with this step. */
+    problems?: readonly string[]
     children?: ReactNode
   }
->(function DraftStep({ name, n, title, done, open, summary, warn = false, action, children }, ref) {
+>(function DraftStep({ name, n, title, done, open, summary, warn = false, action, problems = [], children }, ref) {
   const intl = useIntl()
   const id = useId()
   return (
@@ -68,6 +71,7 @@ export const DraftStep = forwardRef<
             <div className="flex flex-wrap items-center gap-2 max-sm:basis-full max-sm:ps-10">{action}</div>
           ) : null}
         </div>
+        <SubmitProblems messages={problems} className="sm:ms-10" />
         {children}
       </section>
     </li>

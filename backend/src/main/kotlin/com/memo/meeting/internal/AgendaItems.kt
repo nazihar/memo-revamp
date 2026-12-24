@@ -27,6 +27,7 @@ data class ItemInput(
     val standingKind: StandingKind? = null,
     /** SUBMISSION items only. */
     val submissionId: UUID? = null,
+    /** Null: what its section's items are usually for. */
     val purpose: SubmissionPurpose? = null,
     val minutes: Int? = null,
 )
@@ -189,7 +190,7 @@ class AgendaItems(
                 memoId = null,
                 title = title,
                 description = null,
-                purpose = if (input.kind == ItemKind.BREAK) null else input.purpose ?: SubmissionPurpose.INFORMATION,
+                purpose = if (input.kind == ItemKind.BREAK) null else input.purpose ?: edit.section(sectionId).usual,
                 resolutionSought = null,
                 minutes = input.minutes,
                 presenters = emptyList(),

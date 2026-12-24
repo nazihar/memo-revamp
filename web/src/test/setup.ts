@@ -3,7 +3,7 @@ import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest'
 import { client } from '@/api/generated/client.gen'
 import { configureHttp } from '@/api/http'
-import { PHONE_QUERY, SHELL_DRAWER_QUERY, WIDE_QUERY } from '@/lib/use-media-query'
+import { BESIDE_QUERY, PHONE_QUERY, SHELL_DRAWER_QUERY, WIDE_QUERY } from '@/lib/use-media-query'
 import { rememberOrgToday } from '@/lib/org-today'
 import './prosemirror'
 import { API_ORIGIN, server } from './msw'
@@ -18,9 +18,10 @@ configure({ asyncUtilTimeout: 10_000 })
 /**
  * jsdom has no matchMedia; tests can flip `prefersDark` to simulate the OS theme and `phone` a window below 640 px
  * (`usePhone`, lib/use-media-query), or `narrow` one below 860 px where the sidebar is a drawer (a phone is narrow too),
- * set before rendering; `wide` a window of 1400 px or more (My tasks' reading pane).
+ * set before rendering; `wide` a window of 1400 px or more (My tasks' reading pane);
+ * `beside` one of 1280 px or more (the open item beside the agenda).
  */
-export const media = { prefersDark: false, phone: false, narrow: false, wide: false }
+export const media = { prefersDark: false, phone: false, narrow: false, wide: false, beside: false }
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' })
@@ -33,7 +34,9 @@ beforeAll(() => {
           ? media.phone || media.narrow
           : query === WIDE_QUERY
             ? media.wide && !media.phone
-            : false,
+            : query === BESIDE_QUERY
+              ? media.beside && !media.phone
+              : false,
     media: query,
     onchange: null,
     addEventListener: () => undefined,
@@ -53,6 +56,7 @@ beforeEach(() => {
   media.phone = false
   media.narrow = false
   media.wide = false
+  media.beside = false
   document.documentElement.className = ''
   document.documentElement.lang = 'en'
   document.documentElement.dir = 'ltr'

@@ -23,14 +23,13 @@ import {
 } from '@/api/generated/sdk.gen'
 import type { ForumTypeVersionResponse } from '@/api/generated/types.gen'
 import { TabCount } from '@/components/admin/AdminList'
-import { useAdminTabsLook } from '@/components/admin/admin-list-utils'
+import { useEditorTabsLook } from '@/components/admin/admin-list-utils'
 import { useEditable } from '@/components/admin/read-only-context'
-import { VersionedEditor } from '@/components/admin/VersionedEditor'
+import { VersionedEditor, type VersionedHeader } from '@/components/admin/VersionedEditor'
 import { versionEditable } from '@/components/admin/version-model'
 import { useVersionProblems } from '@/components/admin/version-problems'
-import { PageHeader } from '@/components/page/PageHeader'
+import { RecordHeader } from '@/components/page/RecordHeader'
 import { ErrorState, LoadingState, pageStateFor } from '@/components/page/States'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PERMISSION, holds, useMyAccess } from '@/features/access/access'
@@ -67,10 +66,10 @@ const SPACE = ' '
 
 /**
  * `/admin/committee-types/$typeId` (flow J2, ADR-0056; redesign E09 T12, design §4.8): one committee type on the
- * versioned-editor shell, as memo types. The header names the type and whether new committees may use it (Switch off
- * asks first); the shell gives the version picker, the state's line, the sent-back remark, the read-only note, "Fix
- * these before saving:" with each field's tab, and the sticky bar (Save and Submit for review on a draft; Send back and
- * Approve and publish, through step-up, in review; New draft once published). The tabs are Policy, Quorum, Outcomes,
+ * versioned-editor shell, as memo types. The page gives the header the type's name, code and whether new committees may
+ * use it (Switch off asks first); the shell gives the state's badge, the version picker, the actions (Send back and
+ * Approve and publish, through step-up, in review; New draft once published), the sent-back remark, the read-only note,
+ * "Fix these before saving:" with each field's tab and, on a draft, the bar with Save and Submit for review. The tabs are Policy, Quorum, Outcomes,
  * Terms, Agenda, Meetings, Minutes, Actions and Changes with its count; a version in review opens on Changes for every
  * viewer. The version shown is in the address (`?version=`, which the administration overview links to).
  */
@@ -105,32 +104,29 @@ export function ForumTypePage({ typeId, version }: { typeId: string; version?: n
   const open = (number: number) =>
     navigate({ to: '/admin/committee-types/$typeId', params: { typeId }, search: { version: number } })
 
+  const header: VersionedHeader = {
+    titleId: 'forum-type-title',
+    title: t.name,
+    facts: [
+      t.code,
+      intl.formatMessage(t.active ? ft.active : ft.inactive),
+      t.active ? undefined : intl.formatMessage(ftt.switchedOffHint, terms),
+    ],
+    actions: manage ? (
+      <Button
+        variant="outline"
+        onClick={() => {
+          if (t.active) setSwitchingOff(true)
+          else void switchOn(typeId)
+        }}
+      >
+        {intl.formatMessage(t.active ? ft.switchOff : ft.switchOn)}
+      </Button>
+    ) : undefined,
+  }
+
   return (
     <section aria-labelledby="forum-type-title" className="flex flex-col gap-4">
-      <PageHeader
-        title={
-          <span id="forum-type-title">
-            {t.name} <code className="font-mono text-base font-normal text-muted-foreground">{t.code}</code>
-          </span>
-        }
-        status={
-          <Badge tone={t.active ? 'ok' : 'neutral'}>{intl.formatMessage(t.active ? ft.active : ft.inactive)}</Badge>
-        }
-        description={t.active ? undefined : intl.formatMessage(ftt.switchedOffHint, terms)}
-        actions={
-          manage ? (
-            <Button
-              variant="outline"
-              onClick={() => {
-                if (t.active) setSwitchingOff(true)
-                else void switchOn(typeId)
-              }}
-            >
-              {intl.formatMessage(t.active ? ft.switchOff : ft.switchOn)}
-            </Button>
-          ) : undefined
-        }
-      />
       <SwitchRefusal text={refusal} />
       {selected != null ? (
         <ForumTypeEditor
@@ -142,8 +138,11 @@ export function ForumTypePage({ typeId, version }: { typeId: string; version?: n
           approve={holds(access.data, PERMISSION.forumTypesApprove)}
           me={session.data?.user?.id}
           onSelect={(number) => void open(number)}
+          header={header}
         />
-      ) : null}
+      ) : (
+        <RecordHeader {...header} />
+      )}
       {switchingOff ? (
         <SwitchOffDialog
           type={t}
@@ -165,6 +164,7 @@ function ForumTypeEditor({
   approve,
   me,
   onSelect,
+  header,
 }: {
   typeId: string
   number: number
@@ -173,6 +173,7 @@ function ForumTypeEditor({
   approve: boolean
   me: string | undefined
   onSelect: (number: number) => void
+  header: VersionedHeader
 }) {
   const intl = useIntl()
   const terms = useTerms()
@@ -185,8 +186,18 @@ function ForumTypeEditor({
   const impactHeading = useRef<HTMLHeadingElement>(null)
   const impact = useTypeImpact(typeId, number, version.data?.state ?? '')
 
-  if (version.isPending) return <LoadingState />
-  if (version.isError) return <ErrorState error={version.error} onRetry={() => void version.refetch()} />
+  if (version.isPending || version.isError) {
+    return (
+      <>
+        <RecordHeader {...header} actions={undefined} />
+        {version.isError ? (
+          <ErrorState error={version.error} onRetry={() => void version.refetch()} />
+        ) : (
+          <LoadingState />
+        )}
+      </>
+    )
+  }
   const v = version.data
   const base = settingsOf(v)
   const settings = edited ?? base
@@ -212,6 +223,7 @@ function ForumTypeEditor({
 
   return (
     <VersionedEditor
+      header={header}
       versions={versions}
       version={v}
       onSelect={onSelect}
@@ -283,7 +295,7 @@ function ForumTypeEditor({
 }
 
 /**
- * The version's tabs (segmented, pills on phones), inside the shell: read-only unless the shown version is a draft the
+ * The version's tabs (underlined, pills on phones), inside the shell: read-only unless the shown version is a draft the
  * viewer may change ([onChange] set), with the server's problems under their fields. A version in review opens on
  * Changes, for the approver and everyone else (decision 9).
  */
@@ -317,7 +329,7 @@ function EditorTabs({
 }) {
   const intl = useIntl()
   const terms = useTerms()
-  const look = useAdminTabsLook()
+  const look = useEditorTabsLook()
   const problems = useVersionProblems()
   // The shell says it once (`ReadOnlyProvider`); a tab changes only through [onChange], given only then.
   const change = useEditable() ? onChange : undefined

@@ -2,6 +2,7 @@ package com.memo.memo.internal
 
 import com.memo.common.authz.Permission
 import com.memo.common.authz.Policy
+import com.memo.common.authz.RequiresPermission
 import com.memo.common.authz.SignedIn
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
@@ -80,9 +81,9 @@ class MemoApprovalsController(
     ): ResponseEntity<List<StampView>> {
         val stamps =
             transactions.readInTenant(TenantContext.current()) {
-                memos.get(id)
+                val memo = memos.get(id)
                 val rows = approvals.of(id)
-                val names = users.of(rows.flatMap { listOfNotNull(it.actorId, it.actingForId) }).mapValues { it.value.displayName }
+                val names = users.namesOn(memo, rows.flatMap { listOfNotNull(it.actorId, it.actingForId) })
                 val titles = directory.positions(rows.mapNotNull { it.positionId }).mapValues { it.value.title }
                 val auditor = policy.allows(Permission.AUDIT_READ)
                 rows.map { stamp(it, names, titles, auditor) }
@@ -90,8 +91,9 @@ class MemoApprovalsController(
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(stamps)
     }
 
+    /** For auditors who may read the memo (owner's update 3): everyone else sees the stamps, not the technical check. */
     @PostMapping("/api/v1/memos/{id}/approvals/check")
-    @SignedIn
+    @RequiresPermission(Permission.AUDIT_READ)
     @Operation(operationId = "checkMemoApprovals", summary = "Recompute the approvals' hashes and chain from storage")
     fun check(
         @PathVariable id: UUID,

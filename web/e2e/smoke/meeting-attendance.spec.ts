@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
+import { expectNoSidewaysScroll } from '../director'
 import { expect, test } from '../fixtures'
 import { checkPageA11y, committeeId, MeetingApi, recordByHand, type Draft } from '../meetings'
 import { chooseLanguage } from '../preferences'
@@ -133,9 +134,7 @@ test.describe('attendance and quorum at the meeting', () => {
     // (WCAG 1.4.10).
     await page.setViewportSize({ width: 320, height: 800 })
     await expect(page.getByRole('list', { name: 'Members' })).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
-      0,
-    )
+    await expectNoSidewaysScroll(page, 'the page')
     await page.setViewportSize({ width: 1280, height: 720 })
 
     // The quorum of the item by name.

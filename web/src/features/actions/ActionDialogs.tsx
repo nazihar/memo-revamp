@@ -1,4 +1,5 @@
 import { useSelector } from '@tanstack/react-form'
+import { useRef } from 'react'
 import { useIntl } from 'react-intl'
 import {
   changeActionDue,
@@ -8,6 +9,7 @@ import {
   verifyAction,
 } from '@/api/generated/sdk.gen'
 import type { ActionResponse } from '@/api/generated/types.gen'
+import { uploadsMessages } from '@/components/page/files-upload-messages'
 import { all, atMost, notBefore, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useTerms } from '@/features/terms/terms'
@@ -87,6 +89,7 @@ function useSend(onStale: () => void) {
 function UpdateDialog({ action, onClose, onDone, onStale }: DialogProps) {
   const s = useSend(onStale)
   const { intl } = s
+  const uploading = useRef(false)
   const form = useAppForm<{ text: string; confidence: Confidence | ''; fileIds: Attached[] }>({
     defaultValues: { text: '', confidence: action.confidence ?? '', fileIds: [] },
   })
@@ -128,14 +131,22 @@ function UpdateDialog({ action, onClose, onDone, onStale }: DialogProps) {
           )}
         </form.AppField>
       ) : null}
-      <form.AppField name="fileIds">
+      <form.AppField
+        name="fileIds"
+        validators={{ onDynamic: () => (uploading.current ? uploadsMessages.wait : undefined) }}
+      >
         {(field) => (
           <div data-slot="field" data-invalid={field.state.meta.errors.length ? '' : undefined}>
             <EvidenceFiles
               actionId={action.id}
               files={field.state.value}
-              onChange={(files) => {
-                field.handleChange(files)
+              onChange={(change) => {
+                field.handleChange(change)
+              }}
+              onBusy={(busy) => {
+                uploading.current = busy
+                // Everything is in: "still being added" is no longer true, so the field is checked again.
+                if (!busy && field.state.meta.errors.length) field.handleChange((now) => now)
               }}
               label={intl.formatMessage(am.attach)}
               error={problemOf(intl, field.state.meta.errors)}
@@ -200,6 +211,7 @@ function DueDialog({ action, onClose, onDone, onStale, direct }: DialogProps & {
 function DoneDialog({ action, onClose, onDone, onStale }: DialogProps) {
   const s = useSend(onStale)
   const { intl, terms } = s
+  const uploading = useRef(false)
   const form = useAppForm({ defaultValues: { note: '', fileIds: [] as Attached[] } })
   return (
     <FormDialog
@@ -236,7 +248,8 @@ function DoneDialog({ action, onClose, onDone, onStale }: DialogProps) {
         name="fileIds"
         validators={{
           // The committee type's rule, said before sending (the server's 422 EVIDENCE_REQUIRED says the same).
-          onDynamic: (field) => (action.evidenceRequired ? required(field) : undefined),
+          onDynamic: (field) =>
+            uploading.current ? uploadsMessages.wait : action.evidenceRequired ? required(field) : undefined,
         }}
       >
         {(field) => (
@@ -244,8 +257,13 @@ function DoneDialog({ action, onClose, onDone, onStale }: DialogProps) {
             <EvidenceFiles
               actionId={action.id}
               files={field.state.value}
-              onChange={(files) => {
-                field.handleChange(files)
+              onChange={(change) => {
+                field.handleChange(change)
+              }}
+              onBusy={(busy) => {
+                uploading.current = busy
+                // Everything is in: "still being added" is no longer true, so the field is checked again.
+                if (!busy && field.state.meta.errors.length) field.handleChange((now) => now)
               }}
               label={intl.formatMessage(am.evidence)}
               error={problemOf(intl, field.state.meta.errors)}

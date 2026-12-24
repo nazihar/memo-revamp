@@ -37,7 +37,7 @@ const MyMeetingsCard = lazy(() => import('@/features/meetings/MyMeetings').then(
 const CommitteeWork = lazy(() => import('./CommitteeWork').then((m) => ({ default: m.CommitteeWork })))
 
 // And for Votes waiting for you (Phase 5 E05 T9): only while a vote waits for the person.
-const VotesWaiting = lazy(() => import('@/features/voting/VotesWaiting').then((m) => ({ default: m.VotesWaiting })))
+const VotesToCast = lazy(() => import('./VotesToCast').then((m) => ({ default: m.VotesToCast })))
 
 // And for To review (Phase 5 E09 T7, board R5): only while a review room waits for the person.
 const ToReview = lazy(() => import('@/features/rooms/ToReview').then((m) => ({ default: m.ToReview })))
@@ -111,7 +111,7 @@ function Waiting() {
   if (!mine.data?.items.length) return null
   return (
     <Suspense fallback={null}>
-      <VotesWaiting />
+      <VotesToCast />
     </Suspense>
   )
 }

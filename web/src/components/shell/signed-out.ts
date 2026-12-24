@@ -16,7 +16,14 @@ function emit() {
 }
 
 /** The sign-in steps, where a 401 belongs to the step itself and there is nothing left to come back to. */
-const SIGN_IN_PATHS = ['/login', '/reset-password', '/invitation', '/platform/login', '/platform/enrol']
+const SIGN_IN_PATHS = [
+  '/login',
+  '/reset-password',
+  '/invitation',
+  '/confirm-email',
+  '/platform/login',
+  '/platform/enrol',
+]
 
 export function isSignInPath(pathname: string): boolean {
   return SIGN_IN_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))

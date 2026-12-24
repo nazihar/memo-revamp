@@ -5,7 +5,7 @@ import { chooseOption } from './choose'
 import { openMemoAction } from './decide'
 import { addApprover, fillDetails, saveApprovers, uploadWordFile } from './draft'
 import { expect } from './fixtures'
-import { checkPageA11y } from './meetings'
+import { agendaRow, checkPageA11y, leaveMemoDocumentOut, openAgendaItem, publishAgenda } from './meetings'
 import { chooseMemoType } from './memo-type'
 import { pageAs } from './roles'
 
@@ -120,11 +120,6 @@ export async function convertsDocuments(page: Page): Promise<boolean> {
   return editing.ok() && ((await editing.json()) as { enabled: boolean }).enabled
 }
 
-/** The agenda builder's row menu of [title]. */
-function rowMenu(page: Page, title: string): Locator {
-  return page.getByRole('button', { name: `Actions for ${title}` })
-}
-
 /**
  * E03 (`meeting-agenda.spec`, flows N and O): from the committee's Meetings tab, the secretary schedules [title] for now
  * (it started ten minutes ago, Dhaka time, for three hours: the invitations go out), opens the agenda builder, starts
@@ -169,7 +164,7 @@ export async function scheduleNowAndPlace(
   const builder = page.url()
 
   await page.getByRole('button', { name: 'Start', exact: true }).click()
-  await expect(rowMenu(page, 'Welcome and apologies')).toBeVisible()
+  await expect(agendaRow(page, 'Welcome and apologies')).toBeVisible()
   const place = page
     .getByRole('listitem')
     .filter({ hasText: subject })
@@ -180,33 +175,23 @@ export async function scheduleNowAndPlace(
   const late = page.getByRole('dialog', { name: /^Add .+ to the agenda$/ })
   await expect(late).toContainText('This goes to the chair for agreement first')
   await late.getByRole('button', { name: 'Add to agenda' }).click()
-  await expect(rowMenu(page, subject)).toBeVisible()
+  await expect(agendaRow(page, subject)).toBeVisible()
   await expect(page.getByText(/waiting for the chair/).first()).toBeVisible()
   await checkPageA11y(page)
 
   if (!(await convertsDocuments(page))) {
-    const menu = rowMenu(page, subject)
-    await menu.focus()
-    await menu.press('Enter')
-    await page.getByRole('menuitem', { name: 'Papers', exact: true }).press('Enter')
-    const pack = page.getByRole('dialog').filter({ has: page.getByRole('heading', { level: 2, name: subject }) })
     // The memo's document is the item's one paper.
-    await pack.getByRole('button', { name: /^Actions for the paper Paper: / }).press('Enter')
-    await page.getByRole('menuitem', { name: 'Remove from the pack' }).press('Enter')
-    await page
-      .getByRole('alertdialog', { name: /from the pack\?$/ })
-      .getByRole('button', { name: 'Remove from the pack' })
-      .press('Enter')
-    await expect(pack.getByRole('button', { name: 'Put back in the pack' })).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(pack).toBeHidden()
+    const panel = await openAgendaItem(page, subject)
+    await leaveMemoDocumentOut(page, panel)
+    await panel.getByRole('button', { name: 'Close the item' }).press('Enter')
+    await expect(panel).toBeHidden()
   }
   return { meetingId, builder }
 }
 
 /**
  * E03 (flows Q1 and Q2): the chair agrees to include the late item [subject] and agrees the agenda in the builder; the
- * secretary publishes revision 1.
+ * secretary publishes the agenda.
  */
 export async function chairAgreesAndPublish(
   page: Page,
@@ -228,11 +213,7 @@ export async function chairAgreesAndPublish(
   await chair.context().close()
 
   await page.goto(builder)
-  await page.getByRole('button', { name: 'Publish revision 1' }).click()
-  const publishing = page.getByRole('dialog', { name: 'Publish revision 1 of the agenda' })
-  await checkPageA11y(page)
-  await publishing.getByRole('button', { name: 'Publish' }).press('Enter')
-  await expect(page.getByText('Revision 1 of the agenda is published.').first()).toBeAttached()
+  await publishAgenda(page, { check: () => checkPageA11y(page) })
 }
 
 /** E05 (`meeting-replies.spec`, flow V): the member on [page] answers "Will you attend?" with "Yes, in person". */

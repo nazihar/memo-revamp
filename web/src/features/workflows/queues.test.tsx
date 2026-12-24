@@ -40,9 +40,10 @@ describe('queues (redesign E07 T9)', () => {
       'tr',
     ) as HTMLElement
     expect(within(row).getByText('4 members')).toBeInTheDocument()
-    expect(within(row).getByText('credit-desk')).toBeInTheDocument()
+    // The key is a code: it is in the dialog, not on the page (feature updates, item 20).
+    expect(within(row).queryByText('credit-desk')).not.toBeInTheDocument()
     expect(within(row).getByText('+1 more')).toBeInTheDocument()
-    expect(screen.getByText(/^1 queue\. Workflow steps name a queue by its key\./)).toBeInTheDocument()
+    expect(screen.getByText(/^1 queue\./)).toBeInTheDocument()
     await expectNoA11yViolations(container)
 
     await user.click(within(row).getByRole('button', { name: 'Actions for Credit desk' }))
@@ -53,7 +54,7 @@ describe('queues (redesign E07 T9)', () => {
     expect(within(dialog).getByText('Person · Legal Counsel')).toBeInTheDocument()
     // The key cannot change: it is shown, not a field.
     expect(within(dialog).queryByRole('textbox', { name: /^Key/ })).not.toBeInTheDocument()
-    expect(within(dialog).getByText('It cannot change.')).toBeInTheDocument()
+    expect(within(dialog).getByText('credit-desk')).toBeInTheDocument()
     // The member kind is a radio group (redesign E02 T6b).
     const kind = within(dialog).getByRole('radiogroup', { name: 'Add a' })
     expect(within(kind).getByRole('radio', { name: 'Person' })).toBeChecked()
@@ -63,7 +64,7 @@ describe('queues (redesign E07 T9)', () => {
     await expectNoA11yViolations(document.body)
   }, 20_000)
 
-  it('checks Name and Key each on its own field, and a key in use comes back under Key', async () => {
+  it('makes a queue from its name alone; a name in use comes back under Name', async () => {
     const user = userEvent.setup()
     const bodies: QueueRequest[] = []
     server.use(
@@ -73,7 +74,7 @@ describe('queues (redesign E07 T9)', () => {
         bodies.push((await request.json()) as QueueRequest)
         if (bodies.length === 1) {
           return HttpResponse.json(
-            { type: 'urn:memo:problem:refused', status: 409, reason: 'KEY_TAKEN' },
+            { type: 'urn:memo:problem:refused', status: 409, reason: 'NAME_TAKEN' },
             { status: 409 },
           )
         }
@@ -85,24 +86,19 @@ describe('queues (redesign E07 T9)', () => {
     expect(await screen.findByText('No queues yet.', {}, { timeout: 10_000 })).toBeInTheDocument()
     await user.click(screen.getAllByRole('button', { name: 'Add queue' })[0]!)
     const dialog = await screen.findByRole('dialog', { name: 'Add queue' })
-    await user.type(within(dialog).getByRole('textbox', { name: /^Key/ }), 'Legal Team')
+    expect(within(dialog).queryByRole('textbox', { name: /^Key/ })).not.toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
     expect(within(dialog).getByText('Required.')).toBeInTheDocument()
-    expect(
-      within(dialog).getByText('Lower-case letters, digits and dashes, starting with a letter.'),
-    ).toBeInTheDocument()
     expect(within(dialog).getByRole('textbox', { name: /^Name/ })).toHaveFocus()
 
     await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'Legal')
-    await user.clear(within(dialog).getByRole('textbox', { name: /^Key/ }))
-    await user.type(within(dialog).getByRole('textbox', { name: /^Key/ }), 'legal-team')
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
     expect(await within(dialog).findByText('Already in use.')).toBeInTheDocument()
-    expect(within(dialog).getByRole('textbox', { name: /^Key/ })).toHaveAttribute('aria-invalid', 'true')
+    expect(within(dialog).getByRole('textbox', { name: /^Name/ })).toHaveAttribute('aria-invalid', 'true')
 
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
     await screen.findByText('Saved.')
-    expect(bodies[1]).toEqual({ key: 'legal-team', name: 'Legal', members: [] })
+    expect(bodies[1]).toEqual({ name: 'Legal', members: [] })
   }, 20_000)
 })
 

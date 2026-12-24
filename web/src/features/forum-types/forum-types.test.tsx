@@ -12,6 +12,7 @@ import type {
 import { partsForPath } from '@/i18n/catalogue-parts'
 import { API_ORIGIN, server } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { versionShown } from '@/test/version'
 import { BASE, draft, handlers, inReview, published, types } from './forum-types.fixtures'
 
 // PDF.js does not run in jsdom: the document viewer loads, and the test reads which address it was given.
@@ -44,7 +45,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     const row = (await screen.findByRole('link', { name: 'Board committee' })).closest('tr')
     const cells = within(row as HTMLElement)
     expect(cells.getByText('BC')).toBeInTheDocument()
-    expect(cells.getByText('v2')).toBeInTheDocument()
+    expect(cells.getByText('Version 2')).toBeInTheDocument()
     expect(cells.getByText('In review v3 · Admin Two')).toBeInTheDocument()
     expect(screen.getByText('Draft v2')).toBeInTheDocument()
     const board = (await screen.findByRole('link', { name: 'Board' })).closest('tr') as HTMLElement
@@ -95,7 +96,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     await user.click(await screen.findByRole('tab', { name: /Changes/ }))
     expect(screen.getByText('Agenda: the chair agrees it before it is first published')).toBeInTheDocument()
     expect(screen.getByText('Agenda section “Strategy”')).toBeInTheDocument()
-    expect(document.body.textContent).toContain('Consent section, members only')
+    expect(document.body.textContent).toContain('Section approved together, members only')
   }, 20_000)
 
   it('creates a type from a preset and opens its draft version 1', async () => {
@@ -128,7 +129,7 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     await user.click(await within(dialog).findByRole('radio', { name: 'Board committee' }))
     await user.click(within(dialog).getByRole('button', { name: 'Create draft' }))
 
-    expect(await screen.findByRole('combobox', { name: 'Version' })).toHaveTextContent('Version 1 · Draft')
+    expect(await versionShown()).toBe('Version 1 · Draft')
     expect(bodies).toEqual([{ name: 'Audit and risk', code: 'ARC', preset: 'BOARD_COMMITTEE' }])
     expect(router.state.location.pathname).toBe('/admin/committee-types/t9')
   }, 20_000)
@@ -391,14 +392,12 @@ describe('committee types (Phase 4 E01 T4, flow J)', () => {
     expect(screen.getByText('Outcome “Approved” label')).toBeInTheDocument()
     expect(screen.getByText('Sanctioned')).toBeInTheDocument()
     expect(screen.getByText(/^Two-thirds of the voting members in office, rounded up/)).toBeInTheDocument()
-    // Submitted by someone else: Send back and Approve and publish are in the bar.
-    const bar = container.querySelector<HTMLElement>('[data-slot="version-action-bar"]')!
-    expect(within(bar).getByRole('button', { name: 'Send back' })).toBeEnabled()
-    // Sticky, except in a window under 30rem high (400 % zoom), where it would hide most of the page (E10 T2).
-    expect(bar).toHaveClass('sticky', '[@media(max-height:30rem)]:static')
+    // Submitted by someone else: Send back and Approve and publish are in the header, and no bar covers the page.
+    expect(screen.getByRole('button', { name: 'Send back' })).toBeEnabled()
+    expect(container.querySelector('[data-slot="version-action-bar"]')).toBeNull()
     await expectNoA11yViolations(container)
 
-    await user.click(within(bar).getByRole('button', { name: 'Approve and publish' }))
+    await user.click(screen.getByRole('button', { name: 'Approve and publish' }))
     const publish = await screen.findByRole('dialog', { name: 'Publish version 3?' })
     await user.click(within(publish).getByRole('button', { name: 'Approve and publish' }))
     const stepUp = await screen.findByRole('dialog', { name: 'Confirm it is you' })
@@ -574,19 +573,21 @@ describe('committee types on the admin kit (redesign E09 T12)', () => {
     const { container } = renderRoute('/admin/committee-types')
 
     expect(await screen.findByRole('tab', { name: 'All 3' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByText(/^3 committee types\. Every change is reviewed/)).toBeInTheDocument()
+    expect(screen.getByText(/^Every change is reviewed/)).toBeInTheDocument()
     await user.click(screen.getByRole('tab', { name: 'Switched off 1' }))
     expect(screen.getByRole('link', { name: 'Board' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Board committee' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('tab', { name: 'All 3' }))
 
     await user.type(screen.getByRole('searchbox', { name: 'Search committee types' }), 'zz none')
-    expect(screen.getByText('No committee type matches.')).toBeInTheDocument()
+    expect(await screen.findByText('No committee type matches.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     await user.type(screen.getByRole('searchbox', { name: 'Search committee types' }), 'mc')
+    expect(await screen.findByText('1 result')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Management committee' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Board committee' })).not.toBeInTheDocument()
     await user.clear(screen.getByRole('searchbox', { name: 'Search committee types' }))
+    expect(await screen.findByText('3 results')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Actions for Board committee' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Switch off' }))
@@ -633,7 +634,7 @@ describe('committee types on the admin kit (redesign E09 T12)', () => {
     )
     const { container } = renderRoute('/admin/committee-types/t1')
 
-    expect(await screen.findByRole('combobox', { name: 'Version' })).toHaveTextContent('Version 2 · Published')
+    expect(await versionShown()).toBe('Version 2 · Published')
     // Greyed, not hidden: the fields are disabled in a read-only fieldset; add and remove are gone.
     const name = screen.getByRole('textbox', { name: /Name/ })
     expect(name).toBeDisabled()
@@ -666,8 +667,8 @@ describe('committee types on the admin kit (redesign E09 T12)', () => {
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('button', { name: 'New draft' }))
-    await waitFor(() => {
-      expect(screen.getByRole('combobox', { name: 'Version' })).toHaveTextContent('Version 3 · Draft')
+    await waitFor(async () => {
+      expect(await versionShown()).toBe('Version 3 · Draft')
     })
     await user.click(screen.getByRole('tab', { name: 'Policy' }))
     expect(screen.getByRole('textbox', { name: /Name/ })).toBeEnabled()

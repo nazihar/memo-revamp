@@ -1,7 +1,8 @@
+import { expectNoSidewaysScroll } from '../../director'
 import { dhaka } from '../../actions'
 import { as, at, isPhone, WIDTHS } from '../../committee-pages'
 import { expect, test } from '../../fixtures'
-import { committeeId, MeetingApi, type Draft } from '../../meetings'
+import { agendaRow, committeeId, MeetingApi, type Draft } from '../../meetings'
 
 /**
  * The committee pages at 1280 and 390 px (redesign E09, design §3.3 and §10, test plan): each page opens under the real
@@ -11,17 +12,14 @@ import { committeeId, MeetingApi, type Draft } from '../../meetings'
  */
 
 // E09 T8: the agenda builder (design §4.5), for the MCC secretary, on a draft meeting four weeks ahead made through the
-// API with the committee's standard agenda and one item. Desktop: a drag handle and a ⋯ menu per row. Phones: one
-// column, no drag, every move in the ⋯ menu as a bottom sheet titled by the row. The item sheet's Who can see this has
-// no "from the next release" line (E09-D15).
+// API with the committee's standard agenda and one item. Desktop: a drag handle, the purpose and the time on the row,
+// and the open item beside the agenda. Phones: one column, no drag, the item over the whole screen. Every move is a
+// button in the open item (feature updates, item 30).
 for (const width of WIDTHS) {
   test.describe(`the agenda builder at ${String(width)} px`, () => {
     test.use({ role: as.secretary, ...at(width) })
 
-    test('the way back above the title, the status box, the rows with their menus, and the item sheet', async ({
-      app,
-      page,
-    }) => {
+    test('the way back above the title, the steps, the rows, and the open item', async ({ app, page }) => {
       const item = `E2E agenda builder ${String(width)} ${String(Date.now())}`
       const api = new MeetingApi(page)
       const mcc = await committeeId(api, 'MCC')
@@ -49,40 +47,31 @@ for (const width of WIDTHS) {
       await expect(title).toHaveText(/^Agenda: /)
       // Above the title (E03, Rules §5).
       expect((await back.boundingBox())?.y ?? 0).toBeLessThan((await title.boundingBox())?.y ?? 0)
-      // The state beside the title, and where the agenda stands in the banner (the Agenda board, 2026-12-16).
-      await expect(page.locator('[data-slot=badge]').filter({ hasText: 'Not published yet' })).toBeVisible()
-      await expect(page.getByRole('region', { name: 'Where the agenda stands' })).toBeVisible()
+      // The steps to the members' agenda.
+      await expect(page.getByRole('region', { name: 'Steps to publish the agenda' })).toBeVisible()
       const row = page.getByRole('list', { name: 'For decision' }).getByRole('listitem').filter({ hasText: item })
       await expect(row).toContainText('20 min')
       // The page never scrolls sideways.
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-      ).toBe(0)
+      await expectNoSidewaysScroll(page, 'the page')
 
       const drag = page.getByRole('button', { name: `Drag to move: ${item}` })
-      const actions = page.getByRole('button', { name: `Actions for ${item}` })
       if (isPhone(width)) {
         await expect(drag).toHaveCount(0)
         await expect(page.getByRole('button', { name: /^Drag to move: / })).toHaveCount(0)
       } else {
         await expect(drag).toBeVisible()
       }
-      await actions.click()
-      const menu = isPhone(width)
-        ? page.getByRole('dialog', { name: `Actions for ${item}` })
-        : page.getByRole('menu', { name: `Actions for ${item}` })
-      await expect(menu).toBeVisible()
-      const command = isPhone(width) ? 'button' : 'menuitem'
-      for (const name of ['Move up', 'Move to position']) await expect(menu.getByRole(command, { name })).toBeVisible()
+      await agendaRow(page, item).click()
+      const open = page.getByRole(isPhone(width) ? 'dialog' : 'region', { name: `: ${item}` })
+      await expect(open).toBeVisible()
+      for (const name of ['Move up', 'Move down', 'Move to another section', 'Remove'])
+        await expect(open.getByRole('button', { name, exact: true })).toBeVisible()
       await app.checkA11y()
-      await menu.getByRole(command, { name: 'Who can see this', exact: true }).click()
-
-      const sheet = page.getByRole('dialog', { name: `· ${item}` })
-      await expect(sheet.getByRole('radio', { name: 'Only these people' })).toBeVisible()
-      await expect(sheet.getByText(/from the next release/)).toHaveCount(0)
+      await open.getByText('Who can see this: everyone at the meeting').click()
+      await expect(open.getByRole('radio', { name: 'Only these people' })).toBeVisible()
       await app.checkA11y()
       await page.keyboard.press('Escape')
-      await expect(sheet).toBeHidden()
+      await expect(open).toBeHidden()
     })
   })
 }

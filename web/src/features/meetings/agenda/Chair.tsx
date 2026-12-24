@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { agreeAgenda, commentOnAgenda, decideLateItem, decideLatePaper } from '@/api/generated/sdk.gen'
 import { Button } from '@/components/ui/button'
-import { AlertDialog } from '@/components/ui/dialog'
+import { AlertDialog, Dialog } from '@/components/ui/dialog'
+import { useToast } from '@/components/ui/toast-context'
 import { RadioField } from '@/components/ui/radio-field'
-import { all, atMost, FormRefusal, required, useAppForm, useFormSubmit } from '@/components/ui/form'
+import { all, atMost, FormRefusal, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { waitingForChair, type Waiting } from './draft'
@@ -56,123 +57,105 @@ export function RecordAgreementDialog({ onClose }: { onClose: () => void }) {
   )
 }
 
-/**
- * The chair's side (flow Q1): while the first publication waits for the agreement, "Agree the agenda"; at any time a
- * comment to the secretaries. The secretaries read the chair's comments here too.
- *
- * The comment is the kit's form (owner feedback 2026-12-19): "Send comments" checks it (required, at most 2,000
- * characters), then re-checks as the chair types; a refusal of the comment or of "Agree the agenda" shows in the kit's
- * "Not done" alert above the buttons.
- */
-export function ChairPanel() {
+/** "Agree the agenda" (flow Q1), asked once: the secretary can publish from then on. */
+export function AgreeDialog({ onRefused, onClose }: { onRefused: (refusal: string) => void; onClose: () => void }) {
   const intl = useIntl()
-  const { draft, meeting, change, announce } = useAgenda()
-  const form = useAppForm({ defaultValues: { text: '' } })
-  const { ref, submit, busy, notDone } = useFormSubmit(form)
-  const [agreeRefusal, setAgreeRefusal] = useState<string>()
-  const [confirming, setConfirming] = useState(false)
-  const awaiting = draft.chairAgreementRequired && !draft.chairAgreement && draft.currentRevision === 0
-  if (!draft.canAgree && !draft.chairComments.length) return null
-
-  const send = async ({ text }: { text: string }) => {
-    setAgreeRefusal(undefined)
-    const out = await change(() =>
-      commentOnAgenda({
-        path: { meetingId: meeting.id },
-        headers: { 'Idempotency-Key': newIdempotencyKey() },
-        body: { text: text.trim() },
-        throwOnError: true,
-      }),
-    )
-    if (out.draft) {
-      form.reset()
-      announce(intl.formatMessage(ap.commentSent))
-      return undefined
-    }
-    return out.fields.text ? { fields: { text: out.fields.text } } : out.refusal
-  }
-
-  const agree = async () => {
-    setAgreeRefusal(undefined)
-    const out = await change((headers) =>
-      agreeAgenda({ path: { meetingId: meeting.id }, headers, body: {}, throwOnError: true }),
-    )
-    if (out.draft) announce(intl.formatMessage(ap.agreedDone))
-    else setAgreeRefusal(out.refusal)
-  }
-  // The refusal of the last thing tried: the comment's, or the agreement's.
-  const refusals = agreeRefusal ? [agreeRefusal] : notDone
-
+  const { meeting, change, announce } = useAgenda()
   return (
-    <section aria-labelledby="agenda-chair" className="flex flex-col gap-3 rounded-lg border bg-card px-4 py-3.5">
-      <h2 id="agenda-chair" className="text-base font-semibold">
-        {draft.canAgree && awaiting ? intl.formatMessage(ap.chairWaiting) : intl.formatMessage(ap.chairComments)}
-      </h2>
-      {draft.chairComments.length ? (
-        <ul className="flex flex-col gap-2">
-          {draft.chairComments.map((c) => (
-            <li key={c.id} className="rounded-md bg-muted/40 p-2 text-sm">
-              <p className="text-muted-foreground">
-                {intl.formatMessage(apv.commentBy, {
-                  name: c.by?.name ?? '',
-                  when: intl.formatDate(c.at, { dateStyle: 'medium', timeStyle: 'short' }),
-                })}
-              </p>
-              <p dir="auto" className="whitespace-pre-line">
-                {c.text}
-              </p>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {draft.canAgree ? (
-        <form
-          ref={ref}
-          noValidate
-          className="flex flex-col gap-3"
-          onSubmit={(e) => {
-            e.preventDefault()
-            void submit(send)
-          }}
-        >
-          <form.AppField name="text" validators={{ onDynamic: all(required, atMost(2000)) }}>
-            {(field) => (
-              <field.TextareaField label={intl.formatMessage(ap.commentField)} required dir="auto" rows={3} />
-            )}
-          </form.AppField>
-          <FormRefusal sentences={refusals} />
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" variant="outline" disabled={busy}>
-              {intl.formatMessage(ap.sendComments)}
-            </Button>
-            {awaiting ? (
-              <Button
-                variant="approve"
-                onClick={() => {
-                  setConfirming(true)
-                }}
-              >
-                {intl.formatMessage(ap.agreeAgenda)}
-              </Button>
-            ) : null}
-          </div>
-        </form>
-      ) : null}
-      {confirming ? (
-        <AlertDialog
-          open
-          onOpenChange={(open) => {
-            if (!open) setConfirming(false)
-          }}
-          title={intl.formatMessage(ap.agreeTitle)}
-          description={intl.formatMessage(ap.agreeText)}
-          confirmLabel={intl.formatMessage(ap.agreeAgenda)}
-          cancelLabel={intl.formatMessage(ap.notYet)}
-          tone="approve"
-          onConfirm={() => void agree()}
-        />
-      ) : null}
-    </section>
+    <AlertDialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+      title={intl.formatMessage(ap.agreeTitle)}
+      description={intl.formatMessage(ap.agreeText)}
+      confirmLabel={intl.formatMessage(ap.agreeAgenda)}
+      cancelLabel={intl.formatMessage(ap.notYet)}
+      tone="approve"
+      onConfirm={() => {
+        void change((headers) =>
+          agreeAgenda({ path: { meetingId: meeting.id }, headers, body: {}, throwOnError: true }),
+        ).then((out) => {
+          if (out.draft) announce(intl.formatMessage(ap.agreedDone))
+          else {
+            announce(out.refusal)
+            onRefused(out.refusal)
+          }
+        })
+      }}
+    />
+  )
+}
+
+/** The chair's comment to the secretaries: required, at most 2,000 characters. */
+export function SendCommentsDialog({ onClose }: { onClose: () => void }) {
+  const intl = useIntl()
+  const toast = useToast()
+  const { meeting, change, announce } = useAgenda()
+  const form = useAppForm({ defaultValues: { text: '' } })
+  return (
+    <FormDialog
+      form={form}
+      title={intl.formatMessage(ap.sendComments)}
+      description={intl.formatMessage(ap.commentLead)}
+      submitLabel={intl.formatMessage(ap.sendComments)}
+      cancelLabel={intl.formatMessage(ap.cancel)}
+      onClose={onClose}
+      onSubmit={async ({ text }) => {
+        const out = await change(() =>
+          commentOnAgenda({
+            path: { meetingId: meeting.id },
+            headers: { 'Idempotency-Key': newIdempotencyKey() },
+            body: { text: text.trim() },
+            throwOnError: true,
+          }),
+        )
+        if (out.draft) {
+          const sent = intl.formatMessage(ap.commentSent)
+          toast.show(sent, 'success')
+          announce(sent)
+          onClose()
+          return undefined
+        }
+        return out.fields.text ? { fields: { text: out.fields.text } } : out.refusal
+      }}
+    >
+      <form.AppField name="text" validators={{ onDynamic: all(required, atMost(2000)) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(ap.commentField)} required dir="auto" rows={4} />}
+      </form.AppField>
+    </FormDialog>
+  )
+}
+
+/** Every comment the chair sent on the agenda, the latest first. */
+export function CommentsDialog({ onClose }: { onClose: () => void }) {
+  const intl = useIntl()
+  const { draft } = useAgenda()
+  const comments = [...draft.chairComments].sort((a, b) => b.at.localeCompare(a.at))
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+      title={intl.formatMessage(ap.chairComments)}
+    >
+      <ul className="flex flex-col gap-3">
+        {comments.map((c) => (
+          <li key={c.id} className="flex flex-col gap-1 rounded-md border p-3 text-sm">
+            <p className="text-muted-foreground">
+              {intl.formatMessage(apv.commentBy, {
+                name: c.by?.name ?? '',
+                when: intl.formatDate(c.at, { dateStyle: 'medium', timeStyle: 'short' }),
+              })}
+            </p>
+            <p dir="auto" className="whitespace-pre-line">
+              {c.text}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Dialog>
   )
 }
 

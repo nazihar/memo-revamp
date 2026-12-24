@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { FileText, Lock } from 'lucide-react'
 import { useSelector } from '@tanstack/react-form'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
   getActionEntriesQueryKey,
@@ -10,16 +10,15 @@ import {
   listClassificationLevelsOptions,
   listMemoTypesOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
-import { linkActionMemo, raiseActionMemo, suggestSearch } from '@/api/generated/sdk.gen'
+import { linkActionMemo, raiseActionMemo } from '@/api/generated/sdk.gen'
 import type { ActionMemoResponse, ActionResponse } from '@/api/generated/types.gen'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
-import { Field } from '@/components/ui/field'
 import { atMost, formatFormError, FormRefusal, formMessages, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { Input } from '@/components/ui/input'
 import { useMyAccess } from '@/features/access/access'
+import { FindMemo } from '@/features/memo/find/FindMemo'
 import { statusLabels } from '@/features/memo/memo-messages'
 import { CardFrame } from '@/features/memo/aside/state-card'
 import { MemoTypeChooser } from '@/features/memo/MemoTypeChooser'
@@ -298,23 +297,9 @@ export function RaiseMemoDialog({ action, onClose }: { action: ActionResponse; o
   )
 }
 
-/** Waits [ms] after the last change of [value] before giving it. */
-function useSettled(value: string, ms = 300): string {
-  const [settled, setSettled] = useState(value)
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setSettled(value)
-    }, ms)
-    return () => {
-      clearTimeout(t)
-    }
-  }, [value, ms])
-  return settled
-}
-
 /**
- * AP3, "Link an existing memo": a search over the memos the person can read (the search suggestions, which apply the
- * memo's read rule), each found memo with its own "Link" button.
+ * AP3, "Link an existing memo": the same search as on a memo (`memo/find/FindMemo`), each found memo with its own
+ * "Link" button.
  */
 export function LinkMemoDialog({
   action,
@@ -330,19 +315,9 @@ export function LinkMemoDialog({
   const intl = useIntl()
   const terms = useTerms()
   const [key] = useState(() => newIdempotencyKey())
-  const [q, setQ] = useState('')
-  const term = useSettled(q.trim())
   const [busy, setBusy] = useState<string>()
   const [refusal, setRefusal] = useState<string>()
   const refusalRef = useRef<HTMLDivElement>(null)
-  const found = useQuery({
-    queryKey: ['actions', 'link-suggest', term],
-    queryFn: async ({ signal }) => (await suggestSearch({ body: { q: term }, signal, throwOnError: true })).data,
-    enabled: term.length >= 2,
-  })
-  const linked = new Set(action.memos.map((m) => m.memoId))
-  const results = (found.data ?? []).filter((r) => !linked.has(r.memoId))
-
   const link = async (memoId: string) => {
     setBusy(memoId)
     setRefusal(undefined)
@@ -379,54 +354,21 @@ export function LinkMemoDialog({
       }
     >
       <div className="flex flex-col gap-4">
-        <Field label={intl.formatMessage(am.linkSearch)} hint={intl.formatMessage(am.linkSearchHint)}>
-          {(p) => (
-            <Input
-              {...p}
-              type="search"
-              name="q"
-              value={q}
-              className="text-base"
-              onChange={(e) => {
-                setQ(e.target.value)
-              }}
-            />
+        <FindMemo
+          exclude={action.memos.map((m) => m.memoId)}
+          action={(memo, name) => (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={busy !== undefined}
+              aria-label={intl.formatMessage(am.linkChoose, { name })}
+              onClick={() => void link(memo.memoId)}
+            >
+              {intl.formatMessage(am.linkButton)}
+            </Button>
           )}
-        </Field>
-        <div aria-live="polite">
-          {term.length < 2 ? null : found.isPending ? (
-            <p className="text-sm text-muted-foreground">{intl.formatMessage(am.linkSearching)}</p>
-          ) : results.length === 0 ? (
-            <p className="text-sm">{intl.formatMessage(am.linkNone)}</p>
-          ) : (
-            <ul aria-label={intl.formatMessage(am.linkResults)} className="flex flex-col gap-2">
-              {results.map((r) => {
-                const name = intl.formatMessage(am.memoLine, {
-                  reference: r.number ?? intl.formatMessage(am.memoUnnumbered),
-                  subject: r.subject,
-                })
-                return (
-                  <li
-                    key={r.memoId}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2"
-                  >
-                    <span className="min-w-0 flex-1">{name}</span>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={busy !== undefined}
-                      aria-label={intl.formatMessage(am.linkChoose, { name })}
-                      onClick={() => void link(r.memoId)}
-                    >
-                      {intl.formatMessage(am.linkButton)}
-                    </Button>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </div>
+        />
         {refusal ? (
           <div ref={refusalRef} tabIndex={-1} className="outline-none">
             <FormRefusal sentences={[refusal]} />

@@ -47,7 +47,7 @@ function Harness({ onChange }: { onChange: (agenda: AgendaPolicy) => void }) {
 }
 
 describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
-  it('edits the chair’s agreement, the sections and the standing items, with a Move menu', async () => {
+  it('edits the chair’s agreement, the sections and the regular items, with a Move menu', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn<(agenda: AgendaPolicy) => void>()
     const { container } = renderWithProviders(<Harness onChange={onChange} />)
@@ -57,7 +57,7 @@ describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
     expect(latest()?.chairAgreement).toBe(false)
 
     const consent = screen.getByRole('listitem', { name: 'Consent items' })
-    await user.click(within(consent).getByRole('checkbox', { name: 'New items land here' }))
+    await user.click(within(consent).getByRole('checkbox', { name: 'Waiting papers are added here' }))
     expect(latest()?.sections?.map((s) => s.receivesSubmissions)).toEqual([false, false, true])
 
     await user.click(screen.getByRole('button', { name: 'Actions for the section Opening' }))
@@ -72,11 +72,11 @@ describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
       'Welcome and apologies',
     ])
 
-    await user.click(screen.getByRole('button', { name: 'Add standing item to For decision' }))
+    await user.click(screen.getByRole('button', { name: 'Add regular item to For decision' }))
     expect(latest()?.sections?.[0]?.items).toEqual([
       { title: 'Minutes of the last meeting', standingKind: 'PREVIOUS_MINUTES', purpose: 'INFORMATION', minutes: 5 },
     ])
-    const decide = screen.getByRole('list', { name: 'Standing items of For decision' })
+    const decide = screen.getByRole('list', { name: 'Regular items of For decision' })
     await user.click(within(decide).getByRole('combobox', { name: 'Purpose' }))
     await user.click(await screen.findByRole('option', { name: 'For decision' }))
     expect(latest()?.sections?.[0]?.items?.[0]?.purpose).toBe('DECISION')
@@ -87,6 +87,16 @@ describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
       'true',
     )
     await user.keyboard('{Escape}')
+
+    // The purpose new items of the section start with (feature updates, item 30).
+    const section = screen.getByRole('listitem', { name: 'For decision' })
+    const usual = within(section).getByRole('combobox', { name: 'Usual purpose of new items' })
+    expect(usual).toHaveTextContent('For noting')
+    await user.click(usual)
+    await user.click(await screen.findByRole('option', { name: 'For discussion' }))
+    expect(latest()?.sections?.[0]?.purpose).toBe('DISCUSSION')
+    await user.click(screen.getByRole('button', { name: 'Add regular item to For decision' }))
+    expect(latest()?.sections?.[0]?.items?.[1]?.purpose).toBe('DISCUSSION')
 
     await user.click(screen.getByRole('button', { name: 'Add section' }))
     expect(latest()?.sections).toHaveLength(4)
@@ -103,10 +113,10 @@ describe('the committee type’s Agenda tab (Phase 4 E03 T7, flow R)', () => {
     expect(chair).toHaveAttribute('aria-disabled', 'true')
     const consent = screen.getByRole('listitem', { name: 'Consent items' })
     expect(within(consent).getByRole('textbox', { name: 'Section title' })).toBeDisabled()
-    expect(within(consent).getByRole('checkbox', { name: 'Consent section' })).toBeChecked()
+    expect(within(consent).getByRole('checkbox', { name: 'Approved together, without discussion' })).toBeChecked()
     expect(container.querySelector('fieldset[data-read-only]')).not.toBeNull()
     expect(screen.queryByRole('button', { name: 'Add section' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /^Add standing item/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Add regular item/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Actions for/ })).not.toBeInTheDocument()
     await expectNoA11yViolations(container)
   })

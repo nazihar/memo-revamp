@@ -114,6 +114,17 @@ class AgendaPublishController(
         return calls.changed(meetingId) { chair.agree(meetingId, version, body.onBehalf, body.note) }
     }
 
+    @PostMapping("/api/v1/meetings/{meetingId}/agenda/chair-request")
+    @SignedIn
+    @Operation(operationId = "askChairToAgree", summary = "Ask the chair to agree the agenda's first publication: they are told")
+    fun ask(
+        @PathVariable meetingId: UUID,
+        @RequestHeader("If-Match", required = false) ifMatch: String?,
+    ): ResponseEntity<AgendaDraftResponse> {
+        val version = ifMatchVersion(ifMatch)
+        return calls.changed(meetingId) { chair.ask(meetingId, version) }
+    }
+
     @PostMapping("/api/v1/meetings/{meetingId}/agenda/chair-comments")
     @SignedIn
     @Operation(operationId = "commentOnAgenda", summary = "The chair comments on the draft agenda to the secretaries")

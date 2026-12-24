@@ -104,7 +104,12 @@ class ForumTypes(
             "chairAgreement=${policy.chairAgreement}; " +
                 policy.sections.joinToString(" | ") { s ->
                     val flags =
-                        listOfNotNull(s.kind.name, "membersOnly".takeIf { s.membersOnly }, "receives".takeIf { s.receivesSubmissions })
+                        listOfNotNull(
+                            s.kind.name,
+                            "membersOnly".takeIf { s.membersOnly },
+                            "receives".takeIf { s.receivesSubmissions },
+                            s.purpose?.let { "purpose=$it" },
+                        )
                     "${s.title} [${flags.joinToString(",")}]: " +
                         s.items.joinToString("; ") { "${it.title} (${it.standingKind ?: "ITEM"}, ${it.purpose}, ${it.minutes ?: "-"})" }
                 }

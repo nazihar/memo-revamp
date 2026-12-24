@@ -250,6 +250,11 @@ open class MemoTypeVersion(
      */
     val TEMPLATE_PREVIEWED_ID: TableField<MemoTypeVersionRecord, UUID?> = createField(DSL.name("template_previewed_id"), SQLDataType.UUID, this, "")
 
+    /**
+     * The column <code>memo.memo_type_version.step_due_days</code>.
+     */
+    val STEP_DUE_DAYS: TableField<MemoTypeVersionRecord, Int?> = createField(DSL.name("step_due_days"), SQLDataType.INTEGER, this, "")
+
     private constructor(alias: Name, aliased: Table<MemoTypeVersionRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<MemoTypeVersionRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<MemoTypeVersionRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -324,6 +329,7 @@ open class MemoTypeVersion(
         Internal.createCheck(this, DSL.name("memo_type_version_review_remark_check"), "(((length(review_remark) >= 1) AND (length(review_remark) <= 4000)))", true),
         Internal.createCheck(this, DSL.name("memo_type_version_route_policy_check"), "((route_policy = ANY (ARRAY['INITIATOR_DEFINED'::text, 'FIXED'::text, 'BOTH'::text])))", true),
         Internal.createCheck(this, DSL.name("memo_type_version_state_check"), "((state = ANY (ARRAY['DRAFT'::text, 'IN_REVIEW'::text, 'PUBLISHED'::text, 'RETIRED'::text])))", true),
+        Internal.createCheck(this, DSL.name("memo_type_version_step_due_days_check"), "(((step_due_days >= 1) AND (step_due_days <= 60)))", true),
         Internal.createCheck(this, DSL.name("memo_type_version_template"), "(((template_file_id IS NULL) = (template_version_id IS NULL)))", true),
         Internal.createCheck(this, DSL.name("memo_type_version_template_scan"), "(((template_scan IS NULL) = (template_scan_version_id IS NULL)))", true),
         Internal.createCheck(this, DSL.name("memo_type_version_template_scan_check"), "(((template_scan IS NULL) OR ((jsonb_typeof(template_scan) = 'object'::text) AND (octet_length((template_scan)::text) <= 1048576))))", true)

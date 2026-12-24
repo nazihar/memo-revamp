@@ -53,7 +53,7 @@ data class QueueMemberRequest(
 )
 
 data class QueueRequest(
-    /** Lower case letters, digits and dashes, starting with a letter; never changes (ignored on update). */
+    /** Lower case letters, digits and dashes, starting with a letter; made from the name when left out. Never changes. */
     val key: String? = null,
     val name: String,
     val members: List<QueueMemberRequest> = emptyList(),
@@ -85,8 +85,8 @@ class QueuesAdminController(
     fun create(
         @RequestBody body: QueueRequest,
     ): ResponseEntity<QueueResponse> {
-        val key = body.key?.trim().orEmpty()
-        require(KEY.matches(key)) { "The key is lower case letters, digits and dashes, starting with a letter." }
+        val key = body.key?.trim()?.ifEmpty { null }
+        require(key == null || KEY.matches(key)) { "The key is lower case letters, digits and dashes, starting with a letter." }
         val created =
             transactions.inTenant(
                 TenantContext.current(),

@@ -11,6 +11,7 @@ const API = `${API_ORIGIN}/api/v1`
 /** A credit proposal waiting for the Management Credit Committee (ADR-0058): no holder, no task. */
 const memo: MemoView = {
   origin: 'NATIVE',
+  canCopy: false,
   followsUp: [],
   interestDetails: [],
   counts: { notes: 0, noteRounds: 0, attachments: 0, links: 0 },
@@ -193,7 +194,9 @@ describe('the memo and its committee (Phase 4 E02 T4, flow M2–M3)', { timeout:
     server.use(
       http.get(`${API}/memos/m1/notes`, () => HttpResponse.json({ entries: [entry], canWrite: false })),
       http.get(`${API}/memos/m1/approvals`, () => HttpResponse.json([])),
-      http.get(`${API}/memos/m1/history`, () => HttpResponse.json([{ round: 1, current: true, actions: [] }])),
+      http.get(`${API}/memos/m1/history`, () =>
+        HttpResponse.json([{ round: 1, current: true, reminders: [], actions: [] }]),
+      ),
     )
     renderWithProviders(<NoteSheet memoId="m1" onChanged={() => undefined} />)
     expect(await screen.findByText('Returned by the Management Credit Committee')).toBeInTheDocument()

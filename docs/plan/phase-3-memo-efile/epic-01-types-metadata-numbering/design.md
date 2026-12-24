@@ -111,6 +111,7 @@ stateDiagram-v2
   [*] --> DRAFT
   DRAFT --> IN_REVIEW: submit (pins version; number if ON_SUBMIT)
   DRAFT --> DISCARDED: discard
+  DISCARDED --> DRAFT: restore
   IN_REVIEW --> RETURNED: return
   RETURNED --> IN_REVIEW: resubmit (keeps version and number)
   IN_REVIEW --> APPROVED: final approval (number if ON_APPROVAL)

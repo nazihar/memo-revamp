@@ -13,6 +13,7 @@ import type {
 import { partsForPath } from '@/i18n/catalogue-parts'
 import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
+import { versionShown } from '@/test/version'
 import { againstVersion, typeChanges } from './changes'
 import { settingsOf } from './settings'
 import { expectFocused } from '@/test/focus'
@@ -179,10 +180,10 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
     const row = await screen.findByRole('row', { name: /Credit proposal/ })
     const cells = within(row)
     expect(cells.getByText('CP')).toBeInTheDocument()
-    expect(cells.getByText('v1')).toBeInTheDocument()
+    expect(cells.getByText('Version 1')).toBeInTheDocument()
     expect(cells.getByText('Version 2 in review, submitted by Maker Mo')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'In use 1' })).toBeInTheDocument()
-    expect(screen.getByText(/^2 memo types\./)).toBeInTheDocument()
+    expect(screen.getByText(/^Every change is reviewed/)).toBeInTheDocument()
     expect(partsForPath('/admin/memo-types')).toContain('memoAdmin')
     await expectNoA11yViolations(container)
 
@@ -190,7 +191,7 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
     expect(screen.getByRole('row', { name: /Leave request/ })).toBeInTheDocument()
     expect(screen.queryByRole('row', { name: /Credit proposal/ })).not.toBeInTheDocument()
     await user.type(screen.getByRole('searchbox', { name: 'Search memo types' }), 'zz')
-    expect(screen.getByText('No memo type matches.')).toBeInTheDocument()
+    expect(await screen.findByText('No memo type matches.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(screen.getByRole('row', { name: /Leave request/ })).toBeInTheDocument()
   }, 20_000)
@@ -239,7 +240,7 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
     )
     const { container } = renderRoute('/admin/memo-types/t1?version=2')
 
-    expect(await screen.findByRole('combobox', { name: 'Version' })).toHaveTextContent('Version 2 · Draft')
+    expect(await versionShown()).toBe('Version 2 · Draft')
     const name = screen.getByRole('textbox', { name: /Name/ })
     await user.clear(name)
     await user.type(name, 'Credit proposals')
@@ -267,6 +268,40 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
     expect(bodies[0]?.name).toBe('Credit proposals')
     expect(bodies[0]?.fields.map((f) => f.key)).toEqual(['amount', 'customerName'])
   }, 30_000)
+
+  it('the time limit for each step is checked, saved and named under Changes (owner’s update 25)', async () => {
+    const user = userEvent.setup()
+    const limits: unknown[] = []
+    let mine = draft
+    server.use(
+      ...handlers(() => [mine, published]),
+      http.put(`${API_ORIGIN}/api/v1/admin/memo-types/t1/versions/2`, async ({ request }) => {
+        const body = (await request.json()) as MemoTypeVersionResponse
+        limits.push(body.stepDueDays)
+        mine = { ...draft, ...body, revision: 1 }
+        return HttpResponse.json<MemoTypeVersionResponse>(mine)
+      }),
+    )
+    renderRoute('/admin/memo-types/t1?version=2')
+    const limit = await screen.findByRole('textbox', { name: /^Time limit for each step \(working days\)/ })
+    await user.type(limit, '61')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => {
+      expect(limit).toBeInvalid()
+    })
+    expect(limits).toEqual([])
+
+    await user.clear(limit)
+    await user.type(limit, '3')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await screen.findByText('Saved.')
+    expect(limits).toEqual([3])
+    await user.click(screen.getByRole('tab', { name: 'Changes 1' }))
+    const changes = await screen.findByRole('tabpanel')
+    expect(changes).toHaveTextContent('Time limit for each step (working days)')
+    expect(changes).toHaveTextContent('No limit')
+    expect(changes).toHaveTextContent('3 days')
+  }, 20_000)
 
   it('submitting a draft whose template is not previewed is refused in the bar', async () => {
     const user = userEvent.setup()
@@ -354,7 +389,7 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
     expect(within(row).getByText(/^“Loan amount”/)).toBeInTheDocument()
     expect(screen.getByText('What version 2 changes compared with version 1.')).toBeInTheDocument()
     // In review nothing can change.
-    expect(screen.getByText('In review: nothing can change until it is published or sent back.')).toBeInTheDocument()
+    expect(screen.getByText(/^In review: nothing can change until it is published or sent back\./)).toBeInTheDocument()
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('button', { name: 'Send back' }))
@@ -383,7 +418,7 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
     )
     const { container } = renderRoute('/admin/memo-types/t1')
 
-    expect(await screen.findByRole('combobox', { name: 'Version' })).toHaveTextContent('Version 1 · Published')
+    expect(await versionShown()).toBe('Version 1 · Published')
     expect(screen.getByText('Only a draft can change. Start a new draft to change it.')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: /Name/ })).toBeDisabled()
     expect(screen.queryByRole('button', { name: 'Add a unit' })).not.toBeInTheDocument()
@@ -393,8 +428,8 @@ describe('memo types (Phase 3 E01 T6; redesign E07 T5)', () => {
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('button', { name: 'New draft' }))
-    await waitFor(() => {
-      expect(screen.getByRole('combobox', { name: 'Version' })).toHaveTextContent('Version 2 · Draft')
+    await waitFor(async () => {
+      expect(await versionShown()).toBe('Version 2 · Draft')
     })
     await user.click(screen.getByRole('tab', { name: 'Settings' }))
     expect(screen.getByRole('textbox', { name: /Name/ })).toBeEnabled()

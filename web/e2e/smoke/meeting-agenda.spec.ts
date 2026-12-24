@@ -1,32 +1,30 @@
 import type { Page } from '@playwright/test'
+import { expectNoSidewaysScroll } from '../director'
 import { chooseOption } from '../choose'
 import { triageMenu } from '../cycle'
 import { expect, test } from '../fixtures'
 import { pdf } from '../legacy'
-import { checkPageA11y, creditProposalToCommittee, dayFromNow } from '../meetings'
+import {
+  agendaRow,
+  checkPageA11y,
+  creditProposalToCommittee,
+  dayFromNow,
+  leaveMemoDocumentOut,
+  openAgendaItem,
+  publishAgenda,
+} from '../meetings'
 import { chooseLanguage } from '../preferences'
 import { pageAs } from '../roles'
 
 /**
  * The E03 secretary's journey (test plan T6–T8, flows N, O and Q): a credit proposal above the committee threshold
  * waits for the Management Credit Committee; its secretary accepts it, schedules a meeting, starts the agenda from the
- * committee's standard agenda and places the paper from the tray. With the keyboard only, an item is moved to another
- * section and made a sub-item, and a paper is uploaded. The committee's chair (Demo Director) agrees the agenda in the
- * app, the secretary publishes revision 1, replaces the paper and publishes revision 2 with a note. axe finds nothing
+ * committee's standard agenda and places the paper from the tray. With the keyboard only, an item is added inside a
+ * section, moved to another one and made a sub-item, and a paper is uploaded. The secretary asks the committee's chair
+ * (Demo Director), who agrees the agenda in the app; the secretary publishes it, replaces the paper and publishes the
+ * change with a note. axe finds nothing
  * serious in English or Arabic.
  */
-function menu(page: Page, title: string) {
-  return page.getByRole('button', { name: `Actions for ${title}` })
-}
-
-/** Opens [title]'s row menu and chooses [command], with the keyboard. */
-async function command(page: Page, title: string, label: string) {
-  const trigger = menu(page, title)
-  await trigger.focus()
-  await trigger.press('Enter')
-  await page.getByRole('menuitem', { name: label }).press('Enter')
-}
-
 /** What the builder said last to a screen reader (its polite live region). */
 function said(page: Page) {
   return page.locator('main p[role="status"][aria-live="polite"]').first()
@@ -91,9 +89,7 @@ test.describe('as the company secretary', () => {
         await page.getByRole('button', { name: 'Show more' }).click({ timeout: 2_000 })
       await expect(scheduled).toBeVisible({ timeout: 2_000 })
     }).toPass({ timeout: 20_000 })
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
-      0,
-    )
+    await expectNoSidewaysScroll(page, 'the page')
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.getByRole('link', { name: meetingTitle }).click()
     await page.getByRole('link', { name: 'Agenda builder', exact: true }).click()
@@ -101,45 +97,39 @@ test.describe('as the company secretary', () => {
 
     // Start from the committee's standard agenda and place the paper from the tray.
     await page.getByRole('button', { name: 'Start', exact: true }).click()
-    await expect(menu(page, 'Welcome and apologies')).toBeVisible()
+    await expect(agendaRow(page, 'Welcome and apologies')).toBeVisible()
     const place = page
       .getByRole('listitem')
       .filter({ hasText: subject })
       .getByRole('button', { name: /^Add to agenda: / })
     await place.focus()
     await place.press('Enter')
-    await expect(menu(page, subject)).toBeVisible()
+    await expect(agendaRow(page, subject)).toBeVisible()
     // Once the builder has said where it went, the rows have stopped moving.
     await expect(said(page)).toHaveText(/added at position 1 in For decision\.$/)
     await checkPageA11y(page)
 
     // The smoke stack has no document converter, so the memo's Word document has no PDF for members and would refuse
     // the publication (PAPER_NOT_READABLE): the secretary leaves it out of the pack, which keeps it with the memo.
-    await command(page, subject, 'Papers')
-    const pack = page.getByRole('dialog', { name: `· ${subject}` })
-    await pack.getByRole('button', { name: /^Actions for the paper Paper: / }).press('Enter')
-    await page.getByRole('menuitem', { name: 'Remove from the pack' }).press('Enter')
-    await page
-      .getByRole('alertdialog', { name: /from the pack\?$/ })
-      .getByRole('button', { name: 'Remove from the pack' })
-      .press('Enter')
-    await expect(pack.getByRole('button', { name: 'Put back in the pack' })).toBeVisible()
-    // The paper's own menu went with it: focus stays in the sheet, on the line that heads the papers (none is left).
-    await expect(pack.getByText('Papers in the order members see them.')).toBeFocused()
+    let panel = await openAgendaItem(page, subject)
+    await leaveMemoDocumentOut(page, panel)
+    // The paper's own menu went with it: focus stays in the panel, on the heading of the papers (none is left).
+    await expect(panel.getByRole('heading', { name: 'Papers', exact: true })).toBeFocused()
     await page.keyboard.press('Escape')
-    await expect(pack).toBeHidden()
+    await expect(panel).toBeHidden()
 
-    // An item of the builder's own, in For noting.
-    await page.getByRole('button', { name: 'Add item' }).click()
-    const adding = page.getByRole('dialog', { name: 'Add item' })
-    await adding.getByRole('textbox', { name: /^Title on the agenda/ }).fill(noting)
-    await chooseOption(adding.getByRole('combobox', { name: /^Section/ }), 'For noting')
-    await adding.getByRole('button', { name: 'Add' }).press('Enter')
-    await expect(menu(page, noting)).toBeVisible()
+    // An item of the builder's own, typed inside For noting: a title and Enter, nothing else.
+    const typing = page.getByRole('combobox', { name: 'Title of the new item in For noting' })
+    if (!(await typing.isVisible())) await page.getByRole('button', { name: 'Add item to For noting' }).press('Enter')
+    await typing.fill(noting)
+    await typing.press('Enter')
+    await expect(agendaRow(page, noting)).toBeVisible()
+    await expect(typing).toBeFocused()
 
     // With the keyboard: to For decision, then a sub-item of the credit paper above it.
-    await command(page, noting, 'Move to section')
-    const moving = page.getByRole('dialog', { name: `Move ${noting} to another section` })
+    panel = await openAgendaItem(page, noting)
+    await panel.getByRole('button', { name: 'Move to another section' }).press('Enter')
+    const moving = page.getByRole('dialog', { name: noting })
     await chooseOption(moving.getByRole('combobox', { name: /^Section/ }), 'For decision')
     await moving.getByRole('radio', { name: 'At the end' }).check()
     // On PR #408 CI an Enter sent while the dialog was still settling after the section list and the radio went
@@ -150,26 +140,24 @@ test.describe('as the company secretary', () => {
       await expect(moving).toBeHidden({ timeout: 2_000 })
     }).toPass({ timeout: 15_000 })
     await expect(said(page)).toContainText(`, ${noting}, moved to position 2 in For decision.`)
-    await expect(menu(page, noting)).toBeFocused()
-    await command(page, noting, 'Make a sub-item of the item above')
+    await panel.locator('summary').filter({ hasText: 'More: note' }).press('Enter')
+    await panel.getByRole('button', { name: `Make it a sub-item of “${subject}”` }).press('Enter')
     await expect(said(page)).toHaveText(`${noting} is now sub-item 1 of ${subject}.`)
     await expect(page.getByRole('list', { name: `Sub-items of ${subject}` })).toContainText(noting)
 
-    // A paper on it, from the item's side sheet.
-    await command(page, noting, 'Papers')
-    let side = page.getByRole('dialog', { name: `· ${noting}` })
-    await side.getByLabel('Upload a paper').setInputFiles({
+    // A paper on it, in the open item.
+    await panel.getByLabel('Add papers').setInputFiles({
       name: 'noting.pdf',
       mimeType: 'application/pdf',
       buffer: pdf('Noting paper, version 1'),
     })
-    await expect(side.getByRole('list', { name: 'Papers', exact: true })).toContainText('noting.pdf')
+    await expect(panel.getByRole('list', { name: 'Papers', exact: true })).toContainText('noting.pdf')
     await app.checkA11y()
-    await page.keyboard.press('Escape')
-    await expect(side).toBeHidden()
 
-    // The chair agrees the agenda in the app.
-    await expect(page.getByText('Waiting for the chair’s agreement')).toBeVisible()
+    // The secretary asks the chair, who gets a notice and agrees the agenda in the app.
+    const steps = page.getByRole('region', { name: 'Steps to publish the agenda' })
+    await steps.getByRole('button', { name: 'Ask the chair', exact: true }).press('Enter')
+    await expect(steps).toContainText('Demo Director was asked on')
     const chair = await pageAs(browser, 'director')
     await chair.goto(builder)
     await chair.getByRole('button', { name: 'Agree the agenda' }).click()
@@ -180,21 +168,14 @@ test.describe('as the company secretary', () => {
     await expect(chair.getByText('You agreed the agenda.').first()).toBeAttached()
     await chair.context().close()
 
-    // Revision 1.
+    // The members' agenda.
     await page.reload()
-    await page.getByRole('button', { name: 'Publish revision 1' }).click()
-    let publishing = page.getByRole('dialog', { name: 'Publish revision 1 of the agenda' })
-    await app.checkA11y()
-    await publishing.getByRole('button', { name: 'Publish' }).press('Enter')
-    await expect(page.getByText('Revision 1 of the agenda is published.').first()).toBeAttached()
-    await expect(page.getByRole('region', { name: 'Where the agenda stands' })).toContainText(
-      'Members see the agenda as it is here.',
-    )
+    await publishAgenda(page, { check: () => app.checkA11y() })
+    await expect(steps).toContainText('Members see the agenda as it is here.')
 
-    // Replace the paper, and publish revision 2 with a note.
-    await command(page, noting, 'Papers')
-    side = page.getByRole('dialog', { name: `· ${noting}` })
-    await side.getByRole('button', { name: 'Actions for the paper noting.pdf' }).press('Enter')
+    // Replace the paper, and publish the change with a note.
+    panel = await openAgendaItem(page, noting)
+    await panel.getByRole('button', { name: 'Actions for the paper noting.pdf' }).press('Enter')
     await page.getByRole('menuitem', { name: 'Replace with a new version', exact: true }).press('Enter')
     await page.getByLabel('New version').setInputFiles({
       name: 'noting.pdf',
@@ -203,22 +184,17 @@ test.describe('as the company secretary', () => {
     })
     await expect(said(page)).toHaveText('Paper replaced.')
     await page.keyboard.press('Escape')
-    await expect(page.getByRole('region', { name: 'Where the agenda stands' })).toContainText(
-      'Changes the members do not see yet',
-    )
-    await page.getByRole('button', { name: 'Publish revision 2' }).click()
-    publishing = page.getByRole('dialog', { name: 'Publish revision 2 of the agenda' })
-    await expect(publishing.getByRole('list')).toContainText('Paper replaced')
-    await publishing.getByRole('textbox', { name: /Note to members/ }).fill('Updated noting paper')
-    await publishing.getByRole('button', { name: 'Publish' }).press('Enter')
-    await expect(page.getByText('Revision 2 of the agenda is published.').first()).toBeAttached()
+    await expect(steps).toContainText('Members don’t see 1 change yet')
+    await publishAgenda(page, {
+      again: true,
+      note: 'Updated noting paper',
+      check: (publishing) => expect(publishing.getByRole('list')).toContainText('Paper replaced'),
+    })
 
     // At 400 % zoom (320 CSS pixels wide) the builder and its tray do not scroll sideways (WCAG 1.4.10).
     await page.setViewportSize({ width: 320, height: 800 })
-    await expect(menu(page, noting)).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
-      0,
-    )
+    await expect(agendaRow(page, noting)).toBeVisible()
+    await expectNoSidewaysScroll(page, 'the page')
     await page.setViewportSize({ width: 1280, height: 720 })
 
     // The builder in Arabic, right to left.

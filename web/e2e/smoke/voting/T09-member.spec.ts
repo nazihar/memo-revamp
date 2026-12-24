@@ -218,7 +218,8 @@ test.describe('voting: a member', () => {
     const waiting = page.getByRole('region', { name: 'Votes waiting for you' })
     const row = waiting.getByRole('listitem').filter({ hasText: title })
     await expect(row).toContainText('Circular resolution')
-    await expect(row).toContainText(/1 motion · closes .+ \(in \d+ (days|hours)\)/)
+    await expect(row).toContainText(/1 motion · closes .+/)
+    await expect(row).toContainText(/Closes in \d+ (days|hours)/)
     await checkPageA11y(page)
     await press(row.getByRole('link', { name: `Vote: ${title}` }))
 

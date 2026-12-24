@@ -213,6 +213,34 @@ export function sectionChange(section: Section, overrides: Partial<SectionReques
     kind: section.kind,
     membersOnly: section.membersOnly,
     receivesSubmissions: section.receivesSubmissions,
+    purpose: section.purpose,
     ...overrides,
   }
+}
+
+/** What a section or the agenda holds, for "5 items": breaks are not counted, sub-items count with their item. */
+export function countItems(draft: Pick<Draft, 'sections'>): number {
+  return draft.sections.reduce((n, s) => n + s.items.filter((i) => i.kind !== 'BREAK').length, 0)
+}
+
+/**
+ * The items still without a time, in order: a reminder, nothing waits for them. A sub-item has none of its own, and a
+ * late paper has none until the chair agrees it.
+ */
+export function withoutTime(draft: Pick<Draft, 'sections'>): Item[] {
+  return draft.sections.flatMap((s) => s.items.filter(lacksTime))
+}
+
+export function lacksTime(item: Item): boolean {
+  return item.minutes == null && item.late !== 'AWAITING_CHAIR' && item.recused !== true
+}
+
+/** "1 hour 10 min", "45 min", "2 hours": the agenda's length in the steps at the top. */
+export function longDuration(locale: string, minutes: number): string {
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  const unit = (value: number, u: 'hour' | 'minute', unitDisplay: 'long' | 'short') =>
+    new Intl.NumberFormat(locale, { style: 'unit', unit: u, unitDisplay }).format(value)
+  if (h && m) return `${unit(h, 'hour', 'long')} ${unit(m, 'minute', 'short')}`
+  return h ? unit(h, 'hour', 'long') : unit(m, 'minute', 'short')
 }

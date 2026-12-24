@@ -324,6 +324,7 @@ object PaperSurfaceRegistry {
                 "PATCH /api/v1/meetings/{meetingId}/agenda/papers/{paperId}",
                 "POST /api/v1/meetings/{meetingId}/agenda/papers/{paperId}/remove",
                 "POST /api/v1/meetings/{meetingId}/agenda/publish",
+                "POST /api/v1/meetings/{meetingId}/agenda/chair-request",
             ).associateWith { "the builder: secretaries and forums.manage, answered with the draft" } +
             listOf(
                 "POST /api/v1/meetings/{meetingId}/agenda/chair-agreement",
@@ -512,6 +513,7 @@ object PaperSurfaceRegistry {
     val search: Map<String, String> =
         listOf(
             "POST /api/v1/search",
+            "POST /api/v1/search/memos",
             "POST /api/v1/search/suggest",
         ).associateWith { "memo search: memos by the memo's own rule; no paper, agenda item or decision is indexed (SEARCH probe)" } +
             listOf(

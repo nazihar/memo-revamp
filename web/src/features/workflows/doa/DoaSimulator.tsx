@@ -6,7 +6,7 @@ import { useIntl } from 'react-intl'
 import { simulateDoa } from '@/api/generated/sdk.gen'
 import type { DoaSimulationMember, DoaSimulationResponse, DoaVersionResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
-import { all, FormRefusal, required, useAppForm, useFormSubmit, type FormError } from '@/components/ui/form'
+import { FormRefusal, required, useAppForm, useFormSubmit } from '@/components/ui/form'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
 import { formatIsoDay } from '@/lib/day'
 import { cn } from '@/lib/utils'
@@ -28,12 +28,6 @@ function holderLine(intl: ReturnType<typeof useIntl>, member: DoaSimulationMembe
   }
   if (holder) return holder
   return member.kind === 'POSITION' ? intl.formatMessage(dm.vacant) : undefined
-}
-
-/** A classification rank: a whole number, 0 or more (ranks count from 0). An empty value is `required`'s. */
-function wholeRank({ value }: { value: unknown }): FormError | undefined {
-  const text = typeof value === 'string' ? value.trim() : ''
-  return text === '' || /^\d+$/.test(text) ? undefined : dm.rankWhole
 }
 
 /**
@@ -126,13 +120,12 @@ export function DoaSimulator({ versions, className }: { versions: readonly DoaVe
           )}
         </form.AppField>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-          <form.AppField name="rank" validators={{ onDynamic: all(required, wholeRank) }}>
+          <form.AppField name="rank">
             {(field) => (
-              <field.TextField
-                label={intl.formatMessage(dm.classificationRank)}
+              <field.SelectField
+                label={intl.formatMessage(dm.classification)}
                 required
-                type="number"
-                inputMode="numeric"
+                options={names.levels.map((l) => ({ value: String(l.rank), label: l.name }))}
               />
             )}
           </form.AppField>

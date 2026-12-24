@@ -15,7 +15,7 @@ import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { referenceOf } from '@/features/memo/memo-fields'
 import { memoTitles, mm } from '@/features/memo/memo-messages'
-import { SEARCH_PAUSE_MS } from '@/features/org/PeoplePicker'
+import { SEARCH_PAUSE_MS } from '@/features/org/directory-search'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { tm, tmv } from './tasks-messages'
 

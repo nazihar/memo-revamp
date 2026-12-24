@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
+import { expectNoSidewaysScroll } from '../../director'
 import { dhaka } from '../../actions'
 import { as, at, isPhone, WIDTHS } from '../../committee-pages'
 import { expect, test } from '../../fixtures'
@@ -121,9 +122,7 @@ for (const width of WIDTHS) {
       await expect(members.getByText(/^In person since /).first()).toBeVisible()
       expect(await smallIn(banner)).toEqual([])
       expect(await smallIn(register)).toEqual([])
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-      ).toBe(0)
+      await expectNoSidewaysScroll(page, 'the page')
       await app.checkA11y()
 
       // The row's ⋯: a menu on desktop, a bottom sheet titled by it on a phone.

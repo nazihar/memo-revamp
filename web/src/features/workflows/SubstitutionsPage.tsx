@@ -8,6 +8,7 @@ import { applySubstitution, createSubstitution, endSubstitution } from '@/api/ge
 import type { SubstitutionResponse } from '@/api/generated/types.gen'
 import { isProblem, PROBLEM, problemType } from '@/api/http'
 import { AdminList, RowMenu, type RowAction } from '@/components/admin/AdminList'
+import { matchesFilter } from '@/components/admin/admin-list-utils'
 import type { DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
@@ -33,6 +34,8 @@ const m = defineMessages({
   colReason: { id: 'workflows.substitutions.col.reason', defaultMessage: 'Reason' },
   colStatus: { id: 'workflows.substitutions.col.status', defaultMessage: 'Status' },
   colActions: { id: 'workflows.substitutions.col.actions', defaultMessage: 'Actions' },
+  search: { id: 'workflows.substitutions.search', defaultMessage: 'Search substitutions' },
+  searchPlaceholder: { id: 'workflows.substitutions.search.placeholder', defaultMessage: 'Search person or reason…' },
   show: { id: 'workflows.substitutions.show', defaultMessage: 'Show' },
   all: { id: 'workflows.substitutions.all', defaultMessage: 'All' },
   emptyTitle: { id: 'workflows.substitutions.empty', defaultMessage: 'No substitutions yet.' },
@@ -78,8 +81,11 @@ const m = defineMessages({
   person: { id: 'workflows.substitutions.person', defaultMessage: 'Person away' },
   substitute: { id: 'workflows.substitutions.substitute', defaultMessage: 'Substitute' },
   from: { id: 'workflows.substitutions.from', defaultMessage: 'From' },
-  to: { id: 'workflows.substitutions.to', defaultMessage: 'Until (not included)' },
-  toHint: { id: 'workflows.substitutions.to.hint', defaultMessage: 'Leave empty until someone ends it.' },
+  to: { id: 'workflows.substitutions.lastDay', defaultMessage: 'Last day away' },
+  toHint: {
+    id: 'workflows.substitutions.lastDay.hint',
+    defaultMessage: 'Leave empty if you do not know; end it when they are back.',
+  },
   reason: { id: 'workflows.substitutions.reason', defaultMessage: 'Reason' },
   OVERLAP: {
     id: 'workflows.substitutions.refused.overlap',
@@ -140,10 +146,13 @@ function phaseOf(row: SubstitutionResponse, today: string): Phase {
   return row.validTo && row.validTo <= today ? 'ended' : 'inForce'
 }
 
-/** The day before [iso]: a substitution's end is kept exclusive, and people read the last day. */
-function dayBefore(iso: string): string {
+/**
+ * [iso] moved by [days]: a substitution's end is kept exclusive, while people read and enter the last day (feature
+ * updates, item 23).
+ */
+function moveDay(iso: string, days: number): string {
   const d = new Date(`${iso}T12:00:00Z`)
-  d.setUTCDate(d.getUTCDate() - 1)
+  d.setUTCDate(d.getUTCDate() + days)
   return d.toISOString().slice(0, 10)
 }
 
@@ -174,12 +183,17 @@ export function SubstitutionsPage() {
   const [confirming, setConfirming] = useState<Confirming>()
   const today = orgToday()
   const all = list.data ?? []
-  const rows = all.filter((row) => tab === 'all' || phaseOf(row, today) === tab)
+  const [words, setWords] = useState('')
+  const rows = all.filter(
+    (row) =>
+      (tab === 'all' || phaseOf(row, today) === tab) &&
+      matchesFilter(words, row.principal.name, row.substitute.name, row.reason ?? ''),
+  )
 
   const day = (iso: string) => formatIsoDay(intl.locale, iso)
   const dates = ({ validFrom, validTo }: SubstitutionResponse) => {
     if (!validTo) return intl.formatMessage(mv.openEnded, { from: day(validFrom) })
-    const last = dayBefore(validTo)
+    const last = moveDay(validTo, -1)
     return last <= validFrom
       ? intl.formatMessage(mv.oneDay, { day: day(validFrom) })
       : intl.formatMessage(mv.dates, { from: day(validFrom), to: day(last) })
@@ -286,7 +300,14 @@ export function SubstitutionsPage() {
         getRowId={(row) => row.id}
         state={list.isPending ? 'loading' : list.isError ? 'error' : 'ready'}
         error={{ error: list.error, onRetry: () => void list.refetch() }}
-        note={rows.length > 0 ? intl.formatMessage(m.footer) : undefined}
+        note={intl.formatMessage(m.footer)}
+        results={rows.length}
+        filter={{
+          label: intl.formatMessage(m.search),
+          placeholder: intl.formatMessage(m.searchPlaceholder),
+          value: words,
+          onValueChange: setWords,
+        }}
         tabs={{
           label: intl.formatMessage(m.show),
           value: tab,
@@ -409,7 +430,7 @@ function AddDialog({ defaultFrom, onClose }: { defaultFrom: string; onClose: () 
             principalId: value.principal.id,
             substituteId: value.substitute.id,
             validFrom: value.from,
-            validTo: value.to || undefined,
+            validTo: value.to ? moveDay(value.to, 1) : undefined,
             reason: value.reason.trim() || undefined,
           },
           throwOnError: true,

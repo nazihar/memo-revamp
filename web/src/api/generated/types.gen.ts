@@ -326,6 +326,7 @@ export type ActiveRequest = {
 export type AdminTaskPage = {
     blocked?: number | null;
     items: Array<AdminTaskResponse>;
+    matching?: number | null;
     nextCursor?: string | null;
     overdue?: number | null;
     total?: number | null;
@@ -356,6 +357,10 @@ export type AdminUser = {
     id: string;
     lastLoginAt?: string | null;
     mfaEnrolled: boolean;
+    /**
+     * A new address waiting for its owner to confirm it; only when one person is read, never in the list
+     */
+    pendingEmail?: string | null;
     status: 'INVITED' | 'ACTIVE' | 'LOCKED' | 'DEACTIVATED';
     tenantAdmin: boolean;
     /**
@@ -370,6 +375,10 @@ export type AdminUserPage = {
      * Pass as cursor for the next page; absent at the end
      */
     nextCursor?: string | null;
+    /**
+     * How many users match; on the first page only
+     */
+    total?: number | null;
 };
 
 export type AgeBucket = {
@@ -383,6 +392,7 @@ export type AgendaDraftResponse = {
     chairAgreement?: ChairAgreementResponse | null;
     chairAgreementRequired: boolean;
     chairComments: Array<ChairCommentResponse>;
+    chairRequest?: ChairRequestResponse | null;
     changes: 'ANY' | 'TABLED_ONLY' | 'NONE';
     copied?: CopyReportResponse | null;
     currentRevision: number;
@@ -509,6 +519,7 @@ export type AgendaSectionResponse = {
     kind: 'STANDARD' | 'CONSENT';
     membersOnly: boolean;
     minutes: number;
+    purpose: 'DECISION' | 'DISCUSSION' | 'INFORMATION';
     receivesSubmissions: boolean;
     title: string;
 };
@@ -524,6 +535,7 @@ export type AgendaTemplateSection = {
     items?: Array<AgendaTemplateItem>;
     kind?: 'STANDARD' | 'CONSENT';
     membersOnly?: boolean;
+    purpose?: 'DECISION' | 'DISCUSSION' | 'INFORMATION';
     receivesSubmissions?: boolean;
     title: string;
 };
@@ -1044,6 +1056,12 @@ export type AuditPage = {
      * Pass as cursor for older entries; absent on the last page
      */
     nextCursor?: number | null;
+    /**
+     * The names today of the people the entries name by id, by that id; looked up when read
+     */
+    people: {
+        [key: string]: string;
+    };
 };
 
 export type AwaitingChairResponse = {
@@ -1511,6 +1529,7 @@ export type CatalogueRole = {
 
 export type CatalogueSubjectType = {
     attributes: Array<CatalogueAttribute>;
+    kinds: Array<SubjectKind>;
     slots: Array<string>;
     type: string;
 };
@@ -1536,6 +1555,12 @@ export type ChairCommentResponse = {
     by?: PersonResponse | null;
     id: string;
     text: string;
+};
+
+export type ChairRequestResponse = {
+    at: string;
+    by?: PersonResponse | null;
+    of: PersonResponse;
 };
 
 export type ChangePasswordRequest = {
@@ -1845,6 +1870,11 @@ export type CopyDetailResponse = {
     revision?: number;
 };
 
+export type CopyMemoRequest = {
+    copyDocument?: boolean;
+    typeId?: string | null;
+};
+
 export type CopyRecipient = {
     id?: string;
     kind?: 'USER' | 'POSITION' | 'LIST';
@@ -1907,7 +1937,7 @@ export type CreateDefinitionRequest = {
     };
     description?: string | null;
     fragment?: boolean;
-    key?: string;
+    key?: string | null;
     name?: string;
 };
 
@@ -2497,6 +2527,22 @@ export type EditingStatus = {
     enabled: boolean;
 };
 
+export type EmailChange = {
+    displayName: string;
+    /**
+     * The new address, masked, for example n***@bank.example
+     */
+    email: string;
+    organisation: string;
+};
+
+export type EmailChangeToken = {
+    /**
+     * From the emailed link (its fragment)
+     */
+    token: string;
+};
+
 export type EndMemberRequest = {
     endedOn?: string | null;
     note?: string | null;
@@ -2592,6 +2638,21 @@ export type FileView = {
 export type FilesAndBytes = {
     bytes: number;
     files: number;
+};
+
+export type FindMemosRequest = {
+    /**
+     * Other memos not to offer, for example those an action has already; at most 100
+     */
+    exclude?: Array<string> | null;
+    /**
+     * The memo the link starts from: it and the memos it links to already are left out
+     */
+    linkFrom?: string | null;
+    /**
+     * Part of the number or the subject, or the author's name; blank for the memos opened last
+     */
+    q?: string | null;
 };
 
 export type FixityTotals = {
@@ -2769,6 +2830,16 @@ export type FoundInView = {
     name?: string | null;
 };
 
+export type FoundMemoView = {
+    authorName?: string | null;
+    createdAt: string;
+    memoId: string;
+    number?: string | null;
+    status: string;
+    subject: string;
+    typeName: string;
+};
+
 export type Grant = {
     builtIn?: string | null;
     grantedAt: string;
@@ -2823,9 +2894,16 @@ export type HistoryAction = {
     to: Array<Named>;
 };
 
+export type HistoryReminder = {
+    at: string;
+    by: Named;
+    recipients: number;
+};
+
 export type HistoryRound = {
     actions: Array<HistoryAction>;
     current: boolean;
+    reminders: Array<HistoryReminder>;
     round: number;
 };
 
@@ -2845,6 +2923,7 @@ export type ImpactMeeting = {
 export type ImportBatchPage = {
     batches: Array<ImportBatchSummary>;
     next?: string | null;
+    total?: number | null;
 };
 
 export type ImportBatchRequest = {
@@ -3197,8 +3276,24 @@ export type InvitationsResponse = {
 };
 
 export type InviteUserRequest = {
+    /**
+     * The clearance to give at once (needs authz.classifications.manage)
+     */
+    clearanceLevelId?: string | null;
     displayName: string;
     email: string;
+    /**
+     * The position to hold from today (needs org.manage for its unit)
+     */
+    positionId?: string | null;
+    /**
+     * A role to give at once (needs authz.roles.manage)
+     */
+    roleId?: string | null;
+    /**
+     * The unit the role is limited to; the whole organisation when left out
+     */
+    roleUnitId?: string | null;
     tenantAdmin: boolean;
 };
 
@@ -3449,7 +3544,8 @@ export type LinkMemoRequest = {
 
 export type LinkRequest = {
     kind?: 'REFERS_TO' | 'SUPERSEDES' | 'FOLLOWS_UP';
-    targetReference: string;
+    targetId?: string | null;
+    targetReference?: string | null;
 };
 
 export type ListMember = {
@@ -3499,6 +3595,13 @@ export type MailLogPage = {
     entries: Array<MailLogEntry>;
     nextCursor?: string | null;
     total?: number | null;
+};
+
+export type MailLogSearch = {
+    address?: string | null;
+    cursor?: string | null;
+    limit?: number;
+    status?: 'PENDING' | 'SENT' | 'FAILED';
 };
 
 export type MailSettingsRequest = {
@@ -3853,6 +3956,13 @@ export type MemoClosingView = {
     remark?: string | null;
 };
 
+export type MemoCopyView = {
+    approversLeftOut: Array<string>;
+    detailsLeftOut: Array<string>;
+    documentCopied: boolean;
+    memoId: string;
+};
+
 export type MemoCountsView = {
     attachments: number;
     links: number;
@@ -3922,7 +4032,7 @@ export type MemoListQuery = {
      * Memo types (ids), any of them
      */
     types?: Array<string> | null;
-    view: 'DRAFTS' | 'RETURNED' | 'ONGOING' | 'ENDED';
+    view: 'DRAFTS' | 'DISCARDED' | 'RETURNED' | 'ONGOING' | 'ENDED';
     /**
      * Only memos whose updates the reader gets (true) or does not get (false)
      */
@@ -3935,6 +4045,11 @@ export type MemoOriginLabel = {
     recordId?: string | null;
     recordType: string;
     reference: string;
+};
+
+export type MemoReminderView = {
+    lastSentAt?: string | null;
+    sentToday: boolean;
 };
 
 export type MemoRequest = {
@@ -3999,6 +4114,7 @@ export type MemoTypeSettingsRequest = {
     raiseScope?: RaiseScope;
     retention?: Retention | null;
     routePolicy?: string;
+    stepDueDays?: number | null;
     stepUpOnApprove?: boolean;
 };
 
@@ -4040,13 +4156,16 @@ export type MemoTypeVersionResponse = {
     revision: number;
     routePolicy: 'INITIATOR_DEFINED' | 'FIXED' | 'BOTH';
     state: 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED' | 'RETIRED';
+    stepDueDays?: number | null;
     stepUpOnApprove: boolean;
     submittedAt?: string | null;
     submittedBy?: Named | null;
 };
 
 export type MemoView = {
-    allowedActions: Array<'EDIT' | 'UPLOAD_DOCUMENT' | 'EDIT_ROUTE' | 'SUBMIT' | 'DISCARD' | 'RESUBMIT' | 'WITHDRAW' | 'APPROVE' | 'RETURN' | 'REJECT' | 'EDIT_DOCUMENT' | 'VIEW_DOCUMENT' | 'FILL_FROM_TEMPLATE' | 'EDIT_COPIES' | 'ADD_COPIES' | 'CORRECT_LEGACY' | 'RECLASSIFY' | 'RECOMMEND' | 'SEND_BACK' | 'FORWARD' | 'DELEGATE' | 'ASK' | 'REFER' | 'ANSWER' | 'OPINION' | 'RECALL' | 'CLAIM' | 'RELEASE' | 'RECUSE' | 'CLOSE'>;
+    allowedActions: Array<'EDIT' | 'UPLOAD_DOCUMENT' | 'EDIT_ROUTE' | 'SUBMIT' | 'DISCARD' | 'RESUBMIT' | 'WITHDRAW' | 'APPROVE' | 'RETURN' | 'REJECT' | 'EDIT_DOCUMENT' | 'VIEW_DOCUMENT' | 'FILL_FROM_TEMPLATE' | 'WRITE_DOCUMENT' | 'EDIT_COPIES' | 'ADD_COPIES' | 'CORRECT_LEGACY' | 'RECLASSIFY' | 'RECOMMEND' | 'SEND_BACK' | 'FORWARD' | 'DELEGATE' | 'ASK' | 'REFER' | 'ANSWER' | 'OPINION' | 'RECALL' | 'CLAIM' | 'RELEASE' | 'RECUSE' | 'CLOSE' | 'RESTORE' | 'REMIND'>;
+    attachmentRules?: AttachmentRules | null;
+    canCopy: boolean;
     canLink: boolean;
     changedSinceReturn?: boolean | null;
     classification: ClassificationView;
@@ -4075,6 +4194,7 @@ export type MemoView = {
     progress: Array<StepProgressView>;
     readingAs?: 'INITIATOR' | 'COAUTHOR' | 'APPROVER' | 'NOTIFIED' | 'COPY' | 'SHARED' | 'FORUM';
     reference?: string | null;
+    reminder?: MemoReminderView | null;
     rendition: 'NONE' | 'PENDING' | 'READY' | 'FAILED';
     round: number;
     route: Array<RouteEntryView>;
@@ -4944,6 +5064,16 @@ export type OpenEditorResponse = {
 export type OpenSignatureRequest = {
     subjectId: string;
     subjectKind: 'MINUTES_RECORD' | 'RESOLUTION_EXTRACT';
+};
+
+export type OpenTaskSearch = {
+    assigneeId?: string | null;
+    cursor?: string | null;
+    due?: 'OVERDUE' | 'SOON' | 'LATER' | 'NONE';
+    filter: 'OPEN' | 'BLOCKED' | 'OVERDUE';
+    kinds?: Array<string>;
+    limit?: number;
+    q?: string | null;
 };
 
 export type OrgAssignment = {
@@ -6364,6 +6494,7 @@ export type SectionRequest = {
     kind?: 'STANDARD' | 'CONSENT';
     membersOnly?: boolean;
     position?: number | null;
+    purpose?: 'DECISION' | 'DISCUSSION' | 'INFORMATION';
     receivesSubmissions?: boolean;
     title?: string | null;
 };
@@ -6741,6 +6872,11 @@ export type StructureProblemResponse = {
     tag?: string | null;
 };
 
+export type SubjectKind = {
+    id: string;
+    name: string;
+};
+
 export type SubmissionPolicy = {
     deadlineWorkingDays?: number;
     lateMode?: 'ALLOW' | 'BLOCK' | 'CHAIR_APPROVAL';
@@ -6772,6 +6908,11 @@ export type SubmissionResponse = {
     triagedBy?: PersonRef | null;
     version: number;
     waits: boolean;
+};
+
+export type SubmitCheckView = {
+    problems: Array<FieldProblem>;
+    ready: boolean;
 };
 
 export type SubmittedMemo = {
@@ -7065,6 +7206,11 @@ export type UnreadCount = {
 export type UpdateOrgUnitRequest = {
     code: string;
     name: string;
+};
+
+export type UpdateUserRequest = {
+    displayName: string;
+    email: string;
 };
 
 export type UserAccess = {
@@ -8214,6 +8360,10 @@ export type ListImportBatchesData = {
     query?: {
         cursor?: string;
         limit?: number;
+        /**
+         * Part of the name
+         */
+        q?: string;
     };
     url: '/api/v1/admin/imports';
 };
@@ -8611,6 +8761,22 @@ export type GetMailLogResponses = {
 };
 
 export type GetMailLogResponse = GetMailLogResponses[keyof GetMailLogResponses];
+
+export type SearchMailLogData = {
+    body: MailLogSearch;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/mail-log/query';
+};
+
+export type SearchMailLogResponses = {
+    /**
+     * OK
+     */
+    200: MailLogPage;
+};
+
+export type SearchMailLogResponse = SearchMailLogResponses[keyof SearchMailLogResponses];
 
 export type RemoveMailSettingsData = {
     body?: never;
@@ -9137,9 +9303,17 @@ export type ListUsersData = {
         cursor?: string;
         status?: 'INVITED' | 'ACTIVE' | 'LOCKED' | 'DEACTIVATED';
         /**
-         * Prefix of name or email
+         * Start of a word of the name, or of the email
          */
         q?: string;
+        /**
+         * Holders of this role, for the whole organisation or a unit
+         */
+        role?: string;
+        /**
+         * With two-step sign-in set up (true) or without (false)
+         */
+        mfa?: boolean;
         limit?: number;
     };
     url: '/api/v1/admin/users';
@@ -9216,6 +9390,36 @@ export type GetUserResponses = {
 
 export type GetUserResponse = GetUserResponses[keyof GetUserResponses];
 
+export type UpdateUserData = {
+    body: UpdateUserRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/users/{id}';
+};
+
+export type UpdateUserErrors = {
+    /**
+     * Another account has the address (errors[].field email), or the account is deactivated (reason STATUS)
+     */
+    409: ProblemDetail;
+};
+
+export type UpdateUserError = UpdateUserErrors[keyof UpdateUserErrors];
+
+export type UpdateUserResponses = {
+    /**
+     * The user; pendingEmail names an address waiting for confirmation
+     */
+    200: AdminUser;
+};
+
+export type UpdateUserResponse = UpdateUserResponses[keyof UpdateUserResponses];
+
 export type DeactivateUserData = {
     body?: never;
     headers?: {
@@ -9237,6 +9441,33 @@ export type DeactivateUserResponses = {
 
 export type DeactivateUserResponse = DeactivateUserResponses[keyof DeactivateUserResponses];
 
+export type ResendInvitationData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/users/{id}/invitation/resend';
+};
+
+export type ResendInvitationErrors = {
+    /**
+     * The invitation was accepted, or the account is deactivated (reason STATUS)
+     */
+    409: ProblemDetail;
+};
+
+export type ResendInvitationError = ResendInvitationErrors[keyof ResendInvitationErrors];
+
+export type ResendInvitationResponses = {
+    /**
+     * Sent
+     */
+    204: void;
+};
+
+export type ResendInvitationResponse = ResendInvitationResponses[keyof ResendInvitationResponses];
+
 export type ResetUserMfaData = {
     body?: never;
     headers?: {
@@ -9257,6 +9488,27 @@ export type ResetUserMfaResponses = {
 };
 
 export type ResetUserMfaResponse = ResetUserMfaResponses[keyof ResetUserMfaResponses];
+
+export type CancelEmailChangeData = {
+    body?: never;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/users/{id}/pending-email';
+};
+
+export type CancelEmailChangeResponses = {
+    /**
+     * The user
+     */
+    200: AdminUser;
+};
+
+export type CancelEmailChangeResponse = CancelEmailChangeResponses[keyof CancelEmailChangeResponses];
 
 export type ReactivateUserData = {
     body?: never;
@@ -10046,6 +10298,38 @@ export type ListOpenTasksResponses = {
 
 export type ListOpenTasksResponse = ListOpenTasksResponses[keyof ListOpenTasksResponses];
 
+export type ListOpenTaskKindsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/workflow/tasks/kinds';
+};
+
+export type ListOpenTaskKindsResponses = {
+    /**
+     * OK
+     */
+    200: Array<SubjectKind>;
+};
+
+export type ListOpenTaskKindsResponse = ListOpenTaskKindsResponses[keyof ListOpenTaskKindsResponses];
+
+export type SearchOpenTasksData = {
+    body: OpenTaskSearch;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/workflow/tasks/query';
+};
+
+export type SearchOpenTasksResponses = {
+    /**
+     * OK
+     */
+    200: AdminTaskPage;
+};
+
+export type SearchOpenTasksResponse = SearchOpenTasksResponses[keyof SearchOpenTasksResponses];
+
 export type ReassignTaskData = {
     body: ReassignRequest;
     headers: {
@@ -10190,6 +10474,56 @@ export type GetCsrfTokenResponses = {
 };
 
 export type GetCsrfTokenResponse = GetCsrfTokenResponses[keyof GetCsrfTokenResponses];
+
+export type ConfirmEmailChangeData = {
+    body: EmailChangeToken;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/email-change/confirm';
+};
+
+export type ConfirmEmailChangeErrors = {
+    /**
+     * Invalid or expired link (errors[].field token)
+     */
+    400: ProblemDetail;
+};
+
+export type ConfirmEmailChangeError = ConfirmEmailChangeErrors[keyof ConfirmEmailChangeErrors];
+
+export type ConfirmEmailChangeResponses = {
+    /**
+     * Confirmed
+     */
+    204: void;
+};
+
+export type ConfirmEmailChangeResponse = ConfirmEmailChangeResponses[keyof ConfirmEmailChangeResponses];
+
+export type LookUpEmailChangeData = {
+    body: EmailChangeToken;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/email-change/lookup';
+};
+
+export type LookUpEmailChangeErrors = {
+    /**
+     * Unknown, used, withdrawn or expired link
+     */
+    404: EmailChange;
+};
+
+export type LookUpEmailChangeError = LookUpEmailChangeErrors[keyof LookUpEmailChangeErrors];
+
+export type LookUpEmailChangeResponses = {
+    /**
+     * Waiting
+     */
+    200: EmailChange;
+};
+
+export type LookUpEmailChangeResponse = LookUpEmailChangeResponses[keyof LookUpEmailChangeResponses];
 
 export type AcceptInvitationData = {
     body: InvitationAcceptance;
@@ -12891,6 +13225,27 @@ export type CommentOnAgendaResponses = {
 
 export type CommentOnAgendaResponse = CommentOnAgendaResponses[keyof CommentOnAgendaResponses];
 
+export type AskChairToAgreeData = {
+    body?: never;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agenda/chair-request';
+};
+
+export type AskChairToAgreeResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type AskChairToAgreeResponse = AskChairToAgreeResponses[keyof AskChairToAgreeResponses];
+
 export type GetAgendaDraftData = {
     body?: never;
     path: {
@@ -15559,6 +15914,27 @@ export type AddMemoCopiesResponses = {
 
 export type AddMemoCopiesResponse = AddMemoCopiesResponses[keyof AddMemoCopiesResponses];
 
+export type CopyMemoData = {
+    body?: CopyMemoRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{id}/copy';
+};
+
+export type CopyMemoResponses = {
+    /**
+     * OK
+     */
+    200: MemoCopyView;
+};
+
+export type CopyMemoResponse = CopyMemoResponses[keyof CopyMemoResponses];
+
 export type DiscardMemoData = {
     body?: never;
     headers: {
@@ -15597,6 +15973,24 @@ export type PreviewMemoDoaResponses = {
 };
 
 export type PreviewMemoDoaResponse = PreviewMemoDoaResponses[keyof PreviewMemoDoaResponses];
+
+export type StartMemoDocumentData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{id}/document/blank';
+};
+
+export type StartMemoDocumentResponses = {
+    /**
+     * OK
+     */
+    200: MemoView;
+};
+
+export type StartMemoDocumentResponse = StartMemoDocumentResponses[keyof StartMemoDocumentResponses];
 
 export type FillMemoDocumentFromTemplateData = {
     body?: never;
@@ -15899,6 +16293,27 @@ export type ListMemoReceiptsResponses = {
 
 export type ListMemoReceiptsResponse = ListMemoReceiptsResponses[keyof ListMemoReceiptsResponses];
 
+export type RemindMemoData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{id}/remind';
+};
+
+export type RemindMemoResponses = {
+    /**
+     * OK
+     */
+    200: MemoView;
+};
+
+export type RemindMemoResponse = RemindMemoResponses[keyof RemindMemoResponses];
+
 export type GetMemoRenditionData = {
     body?: never;
     path: {
@@ -15952,6 +16367,27 @@ export type RetryMemoRenditionResponses = {
 };
 
 export type RetryMemoRenditionResponse = RetryMemoRenditionResponses[keyof RetryMemoRenditionResponses];
+
+export type RestoreMemoData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{id}/restore';
+};
+
+export type RestoreMemoResponses = {
+    /**
+     * OK
+     */
+    200: MemoView;
+};
+
+export type RestoreMemoResponse = RestoreMemoResponses[keyof RestoreMemoResponses];
 
 export type ResubmitMemoData = {
     body?: RemarkRequest;
@@ -16087,6 +16523,24 @@ export type SubmitMemoResponses = {
 };
 
 export type SubmitMemoResponse = SubmitMemoResponses[keyof SubmitMemoResponses];
+
+export type CheckMemoSubmitData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{id}/submit-check';
+};
+
+export type CheckMemoSubmitResponses = {
+    /**
+     * OK
+     */
+    200: SubmitCheckView;
+};
+
+export type CheckMemoSubmitResponse = CheckMemoSubmitResponses[keyof CheckMemoSubmitResponses];
 
 export type VisitMemoData = {
     body: MemoVisitRequest;
@@ -17316,6 +17770,22 @@ export type SearchResponses = {
 };
 
 export type SearchResponse = SearchResponses[keyof SearchResponses];
+
+export type FindMemosData = {
+    body: FindMemosRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/search/memos';
+};
+
+export type FindMemosResponses = {
+    /**
+     * OK
+     */
+    200: Array<FoundMemoView>;
+};
+
+export type FindMemosResponse = FindMemosResponses[keyof FindMemosResponses];
 
 export type SuggestSearchData = {
     body: SuggestRequest;

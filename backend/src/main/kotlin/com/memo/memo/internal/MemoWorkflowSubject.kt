@@ -9,6 +9,7 @@ import com.memo.workflow.ActionKind
 import com.memo.workflow.AttributeType
 import com.memo.workflow.BlockedReason
 import com.memo.workflow.InstanceStatus
+import com.memo.workflow.SubjectFilter
 import com.memo.workflow.WorkflowActionTaken
 import com.memo.workflow.WorkflowSubject
 import com.memo.workflow.WorkflowTaskCreated
@@ -25,6 +26,7 @@ import java.util.UUID
  * document version current at that moment, by id and SHA-256.
  */
 @Component
+@Suppress("TooManyFunctions") // One function for each question the workflow asks of a subject, as WorkflowSubject.
 class MemoWorkflowSubject(
     private val store: MemoStore,
     private val lists: MemoListStore,
@@ -73,6 +75,14 @@ class MemoWorkflowSubject(
 
     override fun summaries(subjectIds: Collection<UUID>) = lists.summaries(subjectIds)
 
+    override fun search(
+        words: String?,
+        kinds: Collection<UUID>,
+        clearanceRank: Int,
+    ) = SubjectFilter(type) { subjectId -> subjectId.`in`(lists.found(words, kinds, clearanceRank)) }
+
+    override fun kinds(): Map<UUID, String> = lists.types()
+
     /** The memo row, so uploads, edits and every workflow action on one memo are serialised in the same order. */
     override fun lock(subjectId: UUID) {
         store.lock(subjectId)
@@ -109,6 +119,18 @@ class MemoWorkflowSubject(
             throw MemoRejectedException(listOf(FieldProblem("document", "required", "Upload the memo document first.")))
         }
     }
+
+    /**
+     * The time limit of the memo's type (owner's update 25), from the version it was submitted under, so a later change of
+     * the type never moves a running memo.
+     */
+    override fun defaultStepDays(subjectId: UUID): Int? =
+        store
+            .find(subjectId)
+            ?.memoTypeVersionId
+            ?.let(types::byId)
+            ?.settings
+            ?.stepDueDays
 
     companion object {
         const val TYPE = "memo"

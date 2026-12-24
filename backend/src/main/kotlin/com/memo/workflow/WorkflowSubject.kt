@@ -5,12 +5,33 @@ import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
 import java.util.UUID
 
+/** When the steps on a subject are due, beyond what their definition says; part of [WorkflowSubject]. */
+interface SubjectTimes {
+    /**
+     * When the task of the step [nodeId] on [subjectId] is due, for steps whose SLA is `from: "subject"` (ADR-0068);
+     * null means no due time and no timers. Read when the step activates and on [Workflows.redue].
+     */
+    fun dueAt(
+        subjectId: UUID,
+        nodeId: String,
+    ): Instant? = null
+
+    /**
+     * The working days a step on [subjectId] has when its definition sets no SLA (owner's update 25); a step's own SLA
+     * always wins. Its holder is reminded one working day before (limits of two days or more) and again one and three
+     * working days after. Asked at every action, so it must stay the same for as long as the item runs. The default, null:
+     * such steps have no due time and no timers.
+     */
+    fun defaultStepDays(subjectId: UUID): Int? = null
+}
+
 /**
  * What the engine cannot know about the thing it routes (ADR-0034), implemented by the owning module once per subject
  * type and registered as a Spring bean (for example the memo in E01). Every call runs inside the action's tenant
  * transaction.
  */
-interface WorkflowSubject {
+@Suppress("TooManyFunctions") // The engine's one question list to a subject; all but three have a default.
+interface WorkflowSubject : SubjectTimes {
     /** Stable key, for example `memo`: lower case, dots and dashes. */
     val type: String
 
@@ -50,6 +71,20 @@ interface WorkflowSubject {
      */
     fun interested(subjectId: UUID): Set<UUID> = emptySet()
 
+    /**
+     * The items an administrator's search finds: [words] in the title or at the start of the reference, of one of [kinds]
+     * (any when empty). A title and a kind match only up to [clearanceRank], as lists show them ([SubjectSummary]); a
+     * reference always does. Null when this type has nothing to search by.
+     */
+    fun search(
+        words: String?,
+        kinds: Collection<UUID>,
+        clearanceRank: Int,
+    ): SubjectFilter? = null
+
+    /** The kinds of item a tenant tells apart, by id (a memo's types), for filters and conditions; empty when there are none. */
+    fun kinds(): Map<UUID, String> = emptyMap()
+
     /** What lists show of [subjectIds], in one query per page (absent ids are shown as unknown). */
     fun summaries(subjectIds: Collection<UUID>): Map<UUID, SubjectSummary> = emptyMap()
 
@@ -80,15 +115,6 @@ interface WorkflowSubject {
         subjectId: UUID,
         slot: String,
     ): List<SlotHolder> = emptyList()
-
-    /**
-     * When the task of the step [nodeId] on [subjectId] is due, for steps whose SLA is `from: "subject"` (ADR-0068);
-     * null means no due time and no timers. Read when the step activates and on [Workflows.redue].
-     */
-    fun dueAt(
-        subjectId: UUID,
-        nodeId: String,
-    ): Instant? = null
 
     /**
      * This subject's own rules for definitions bound to it (ADR-0068), checked at submit and publish beside the engine's.

@@ -97,7 +97,7 @@ export const mm = defineMessages({
   done: { id: 'memo.done', defaultMessage: 'Done.' },
   conflict: { id: 'memo.conflict', defaultMessage: 'Someone acted on this memo meanwhile. It was reloaded.' },
   failed: { id: 'memo.failed', defaultMessage: 'That did not work. Try again.' },
-  documentRequired: { id: 'memo.refused.document', defaultMessage: 'Upload the document first.' },
+  documentRequired: { id: 'memo.refused.document', defaultMessage: 'Add the document first.' },
   routeRequired: { id: 'memo.refused.route', defaultMessage: 'Add at least one approver first.' },
 })
 
@@ -289,7 +289,10 @@ export const dialogLeads = defineMessages<{
     defaultMessage: 'A new round starts with the first approver. Approvals of earlier rounds no longer count.',
   },
   withdraw: { id: 'memo.dialog.withdraw.lead', defaultMessage: 'The approval ends for good.' },
-  discard: { id: 'memo.dialog.discard.lead', defaultMessage: 'It moves to Closed and cannot be submitted.' },
+  discard: {
+    id: 'memo.dialog.discard.lead',
+    defaultMessage: 'It moves to Discarded drafts, on your Drafts tab. You can restore it from there.',
+  },
   approve: {
     id: 'memo.dialog.approve.lead',
     defaultMessage: 'You approve document version {number}. You may be asked to confirm it is you.',

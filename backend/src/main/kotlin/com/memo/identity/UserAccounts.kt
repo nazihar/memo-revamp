@@ -99,8 +99,8 @@ class UserAccounts(
         tenantAdmin: Boolean = false,
     ): UserAccount {
         val normalised = normaliseEmail(email)
-        require(EMAIL.matches(normalised)) { "invalid email" }
-        require(displayName.isNotBlank() && displayName.length <= MAX_NAME) { "invalid display name" }
+        require(validEmail(normalised)) { "invalid email" }
+        require(validName(displayName)) { "invalid display name" }
         if (findByEmail(normalised) != null) throw DuplicateEmailException()
         val now = now()
         val created =
@@ -224,6 +224,11 @@ class UserAccounts(
         private val EMAIL = Regex("^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]+$")
 
         fun normaliseEmail(email: String): String = email.trim().lowercase(Locale.ROOT)
+
+        /** Whether [email], normalised, looks like an address. */
+        fun validEmail(email: String): Boolean = EMAIL.matches(email)
+
+        fun validName(name: String): Boolean = name.isNotBlank() && name.length <= MAX_NAME
     }
 }
 

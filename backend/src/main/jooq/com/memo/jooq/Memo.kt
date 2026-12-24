@@ -49,9 +49,11 @@ import com.memo.jooq.tables.ForumTermReminder
 import com.memo.jooq.tables.ForumType
 import com.memo.jooq.tables.ForumTypeVersion
 import com.memo.jooq.tables.IdentityActionToken
+import com.memo.jooq.tables.IdentityEmailChange
 import com.memo.jooq.tables.IdentityHttpSession
 import com.memo.jooq.tables.IdentityHttpSessionAttributes
 import com.memo.jooq.tables.IdentityMfa
+import com.memo.jooq.tables.IdentityNameHistory
 import com.memo.jooq.tables.IdentityOperator
 import com.memo.jooq.tables.IdentityRateLimitBucket
 import com.memo.jooq.tables.IdentityRecoveryCode
@@ -119,6 +121,7 @@ import com.memo.jooq.tables.MemoNumberCounter
 import com.memo.jooq.tables.MemoParticipant
 import com.memo.jooq.tables.MemoReceipt
 import com.memo.jooq.tables.MemoReferenceCounter
+import com.memo.jooq.tables.MemoReminder
 import com.memo.jooq.tables.MemoRendition
 import com.memo.jooq.tables.MemoRenditionPart
 import com.memo.jooq.tables.MemoRouteEntry
@@ -455,6 +458,11 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
     val IDENTITY_ACTION_TOKEN: IdentityActionToken get() = IdentityActionToken.IDENTITY_ACTION_TOKEN
 
     /**
+     * The table <code>memo.identity_email_change</code>.
+     */
+    val IDENTITY_EMAIL_CHANGE: IdentityEmailChange get() = IdentityEmailChange.IDENTITY_EMAIL_CHANGE
+
+    /**
      * The table <code>memo.identity_http_session</code>.
      */
     val IDENTITY_HTTP_SESSION: IdentityHttpSession get() = IdentityHttpSession.IDENTITY_HTTP_SESSION
@@ -468,6 +476,11 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.identity_mfa</code>.
      */
     val IDENTITY_MFA: IdentityMfa get() = IdentityMfa.IDENTITY_MFA
+
+    /**
+     * The table <code>memo.identity_name_history</code>.
+     */
+    val IDENTITY_NAME_HISTORY: IdentityNameHistory get() = IdentityNameHistory.IDENTITY_NAME_HISTORY
 
     /**
      * The table <code>memo.identity_operator</code>.
@@ -808,6 +821,11 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.memo_reference_counter</code>.
      */
     val MEMO_REFERENCE_COUNTER: MemoReferenceCounter get() = MemoReferenceCounter.MEMO_REFERENCE_COUNTER
+
+    /**
+     * The table <code>memo.memo_reminder</code>.
+     */
+    val MEMO_REMINDER: MemoReminder get() = MemoReminder.MEMO_REMINDER
 
     /**
      * The table <code>memo.memo_rendition</code>.
@@ -1816,9 +1834,11 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         ForumType.FORUM_TYPE,
         ForumTypeVersion.FORUM_TYPE_VERSION,
         IdentityActionToken.IDENTITY_ACTION_TOKEN,
+        IdentityEmailChange.IDENTITY_EMAIL_CHANGE,
         IdentityHttpSession.IDENTITY_HTTP_SESSION,
         IdentityHttpSessionAttributes.IDENTITY_HTTP_SESSION_ATTRIBUTES,
         IdentityMfa.IDENTITY_MFA,
+        IdentityNameHistory.IDENTITY_NAME_HISTORY,
         IdentityOperator.IDENTITY_OPERATOR,
         IdentityRateLimitBucket.IDENTITY_RATE_LIMIT_BUCKET,
         IdentityRecoveryCode.IDENTITY_RECOVERY_CODE,
@@ -1887,6 +1907,7 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         MemoParticipant.MEMO_PARTICIPANT,
         MemoReceipt.MEMO_RECEIPT,
         MemoReferenceCounter.MEMO_REFERENCE_COUNTER,
+        MemoReminder.MEMO_REMINDER,
         MemoRendition.MEMO_RENDITION,
         MemoRenditionPart.MEMO_RENDITION_PART,
         MemoRouteEntry.MEMO_ROUTE_ENTRY,

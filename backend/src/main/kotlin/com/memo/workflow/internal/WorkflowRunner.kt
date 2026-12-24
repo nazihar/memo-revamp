@@ -205,9 +205,10 @@ class WorkflowRunner(
         val snapshot = subject.snapshot(instance.subjectId)
         val snapshotJson = JSONB.valueOf(json.writeValueAsString(snapshot))
         val at = now()
-        val dueOf = dues.of(instance.definition, outcome, at.toInstant()) { node -> subject.dueAt(instance.subjectId, node) }
+        val sla = DefaultSla.of(subject.defaultStepDays(instance.subjectId))
+        val dueOf = dues.of(instance.definition, outcome, at.toInstant(), sla) { node -> subject.dueAt(instance.subjectId, node) }
         val (actionId, version) = writer.write(instance.id, before, instance.version, outcome, snapshotJson, actor.actingAs, at, dueOf)
-        timers.plan(instance.id, instance.definition, outcome, dueOf)
+        timers.plan(instance.id, instance.definition, outcome, sla, dueOf)
         effects.audit(instance, outcome, snapshot)
         effects.publish(instance, before, outcome, actionId)
         return view(instance, outcome.state, version)

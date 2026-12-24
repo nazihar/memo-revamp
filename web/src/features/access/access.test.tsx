@@ -114,7 +114,7 @@ describe('roles', () => {
     const { container } = renderRoute('/admin/roles')
 
     const table = await screen.findByRole('table', { name: 'Roles of the organisation' }, { timeout: 15_000 })
-    expect(await within(table).findByRole('button', { name: 'Organisation administrator' })).toBeInTheDocument()
+    expect(await within(table).findByRole('link', { name: 'Organisation administrator' })).toBeInTheDocument()
     expect(within(table).getByText(/Everything, except the permissions given on purpose/)).toBeInTheDocument()
     await expectNoA11yViolations(container)
 
@@ -125,54 +125,89 @@ describe('roles', () => {
     expect((await screen.findAllByRole('menuitem')).map((i) => i.textContent)).toEqual(['Edit', 'Remove'])
   })
 
-  it('shows a built-in role read-only with the note, and copies it into a new role', async () => {
+  it('shows a built-in role on its page, read-only with the note, and copies it into a new role', async () => {
     const user = userEvent.setup()
     adminBackend()
     renderRoute('/admin/roles')
 
-    await user.click(await screen.findByRole('button', { name: 'Org directory administrator' }, { timeout: 15_000 }))
-    const dialog = await screen.findByRole('dialog', { name: 'Org directory administrator' })
-    expect(within(dialog).getByText('Built-in roles cannot change. Copy it to make your own.')).toBeInTheDocument()
-    expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument()
+    await user.click(await screen.findByRole('link', { name: 'Org directory administrator' }, { timeout: 15_000 }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Org directory administrator' })).toBeInTheDocument()
+    const main = screen.getByRole('main')
+    expect(within(main).getByText('Built-in roles cannot change. Copy it to make your own.')).toBeInTheDocument()
+    expect(within(main).queryByRole('textbox')).not.toBeInTheDocument()
+    expect(within(main).queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()
     // Only what the role holds, ticked and greyed, in its groups.
-    const boxes = within(dialog).getAllByRole('checkbox')
+    const boxes = within(main).getAllByRole('checkbox')
     expect(boxes).toHaveLength(2)
     for (const box of boxes) {
       expect(box).toBeChecked()
       expect(box).toHaveAttribute('aria-disabled', 'true')
     }
-    expect(within(dialog).getByRole('group', { name: 'Organisation' })).toBeInTheDocument()
-    await expectNoA11yViolations(dialog)
+    expect(within(main).getByRole('group', { name: 'Organisation' })).toBeInTheDocument()
+    await expectNoA11yViolations(main)
 
-    await user.click(within(dialog).getByRole('button', { name: 'Copy to a new role' }))
-    const copy = await screen.findByRole('dialog', { name: 'New role' })
-    expect(within(copy).getByRole('checkbox', { name: /Manage units, positions and assignments/ })).toBeChecked()
-    expect(within(copy).getByRole('checkbox', { name: /Read the audit history/ })).not.toBeChecked()
-    expect(within(copy).getByText('2 of 5 chosen')).toBeInTheDocument()
+    await user.click(within(main).getByRole('link', { name: 'Copy to a new role' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'New role' })).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: /Manage units, positions and assignments/ })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: /Read the audit history/ })).not.toBeChecked()
+    expect(screen.getByText('2 of 5 chosen')).toBeInTheDocument()
   })
 
-  it('asks for at least one permission and labels the committee and settings permissions', async () => {
+  it('makes a role on its page once, asks for a permission first, and goes back to the list', async () => {
     const user = userEvent.setup()
-    let sent = 0
+    const sent: unknown[] = []
     adminBackend()
     server.use(
-      http.post(`${API_ORIGIN}/api/v1/authz/roles`, () => {
-        sent += 1
+      http.post(`${API_ORIGIN}/api/v1/authz/roles`, async ({ request }) => {
+        sent.push(await request.json())
         return HttpResponse.json({}, { status: 201 })
       }),
     )
-    renderRoute('/admin/roles')
+    const { container } = renderRoute('/admin/roles/new')
 
-    await user.click(await screen.findByRole('button', { name: 'New role' }, { timeout: 15_000 }))
-    const dialog = await screen.findByRole('dialog', { name: 'New role' })
-    expect(within(dialog).getByRole('checkbox', { name: /Manage organisation settings/ })).toBeInTheDocument()
-    expect(within(dialog).getByRole('checkbox', { name: /Manage committees and their members/ })).toBeInTheDocument()
-    await user.type(within(dialog).getByLabelText(/^Name/), 'Readers')
-    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
-    expect(await within(dialog).findByText('Required.')).toBeInTheDocument()
-    await expectFocused(within(dialog).getAllByRole('checkbox')[0]!)
-    expect(sent).toBe(0)
-    await expectNoA11yViolations(dialog)
+    const name = await screen.findByLabelText(/^Name/, {}, { timeout: 15_000 })
+    expect(screen.getByRole('checkbox', { name: /Manage organisation settings/ })).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: /Manage committees and their members/ })).toBeInTheDocument()
+    await user.type(name, 'Readers')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('Required.')).toBeInTheDocument()
+    await expectFocused(screen.getAllByRole('checkbox')[0]!)
+    expect(sent).toEqual([])
+    await expectNoA11yViolations(container)
+
+    await user.click(screen.getByRole('checkbox', { name: /Read the audit history/ }))
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByRole('table', { name: 'Roles of the organisation' })).toBeInTheDocument()
+    expect(sent).toEqual([{ name: 'Readers', permissions: ['audit.read'] }])
+  })
+
+  it('edits a role with the version it was read at, and keeps a refusal on the page', async () => {
+    const user = userEvent.setup()
+    const matches: (string | null)[] = []
+    adminBackend()
+    server.use(
+      http.put(`${API_ORIGIN}/api/v1/authz/roles/r-custom`, ({ request }) => {
+        matches.push(request.headers.get('If-Match'))
+        return HttpResponse.json(
+          { type: 'urn:memo:problem:conflict', status: 409, reason: 'DUPLICATE_NAME' },
+          { status: 409 },
+        )
+      }),
+    )
+    renderRoute('/admin/roles/r-custom')
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Edit Branch auditor' }, { timeout: 15_000 }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('Already in use.')).toBeInTheDocument()
+    expect(matches).toEqual(['"2"'])
+  })
+
+  it('says a role that does not exist is not there', async () => {
+    adminBackend()
+    renderRoute('/admin/roles/gone')
+    expect(await screen.findByText('This role does not exist.', {}, { timeout: 15_000 })).toBeInTheDocument()
   })
 })
 
@@ -329,10 +364,11 @@ describe('user access', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Omar Haddad' }, { timeout: 15_000 }),
     ).toBeInTheDocument()
-    // Locked: Unlock stays a button; the other three are under ⋯, Deactivate last.
+    // Locked: Unlock stays a button; the other four are under ⋯, Deactivate last.
     expect(screen.getByRole('button', { name: 'Unlock' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'More account actions' }))
     expect((await screen.findAllByRole('menuitem')).map((i) => i.textContent)).toEqual([
+      'Edit name and email',
       'Reset two-step sign-in',
       'Sign out everywhere',
       'Deactivate',
@@ -374,5 +410,101 @@ describe('user access', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Save clearance' }))
     await screen.findByText('Saved.')
     expect(sent.levelId).toBe('l2')
+  })
+
+  it('corrects a name and an address, says the new one waits, and can withdraw it', async () => {
+    const user = userEvent.setup()
+    const sent: unknown[] = []
+    let person: AdminUser = omar
+    adminBackend()
+    userBackend([])
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/admin/users/u1`, () => HttpResponse.json<AdminUser>(person)),
+      http.put(`${API_ORIGIN}/api/v1/admin/users/u1`, async ({ request }) => {
+        const body = (await request.json()) as { displayName: string; email: string }
+        sent.push([request.headers.get('If-Match'), body])
+        if (body.email === 'taken@bank.example') {
+          return HttpResponse.json(
+            {
+              type: 'urn:memo:problem:validation',
+              status: 409,
+              errors: [{ field: 'email', code: 'TAKEN', message: 'x' }],
+            },
+            { status: 409 },
+          )
+        }
+        person = { ...omar, displayName: body.displayName, pendingEmail: body.email, version: omar.version + 1 }
+        return HttpResponse.json<AdminUser>(person)
+      }),
+      http.delete(`${API_ORIGIN}/api/v1/admin/users/u1/pending-email`, () => {
+        person = { ...person, pendingEmail: null, version: person.version + 1 }
+        return HttpResponse.json<AdminUser>(person)
+      }),
+    )
+    renderRoute('/admin/users/u1')
+
+    await user.click(await screen.findByRole('button', { name: 'Edit name and email' }, { timeout: 15_000 }))
+    const dialog = await screen.findByRole('dialog', { name: 'Edit name and email' })
+    const name = within(dialog).getByLabelText('Full name')
+    const email = within(dialog).getByLabelText('Work email')
+    expect(name).toHaveValue('Omar Haddad')
+    expect(email).toHaveAccessibleDescription(/must be confirmed through a link/)
+    await expectNoA11yViolations(dialog)
+    await user.clear(name)
+    await user.clear(email)
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(within(dialog).getAllByText('Required.')).toHaveLength(2)
+    expect(sent).toEqual([])
+
+    await user.type(name, 'Omar Haddad Khan')
+    await user.type(email, 'taken@bank.example')
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(await within(dialog).findByText('Already in use.')).toBeInTheDocument()
+    await user.clear(email)
+    await user.type(email, 'omar.khan@bank.example')
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(
+      await screen.findByText('Saved. We sent a link to omar.khan@bank.example to confirm it.'),
+    ).toBeInTheDocument()
+    expect(sent.at(-1)).toEqual([
+      `"${String(omar.version)}"`,
+      { displayName: 'Omar Haddad Khan', email: 'omar.khan@bank.example' },
+    ])
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Omar Haddad Khan' })).toBeInTheDocument()
+    expect(screen.getByText('Waiting for omar.khan@bank.example to be confirmed')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Withdraw the new address' }))
+    const withdraw = await screen.findByRole('dialog', { name: 'Withdraw the new address?' })
+    await user.click(within(withdraw).getByRole('button', { name: 'Withdraw the new address' }))
+    await waitFor(() => {
+      expect(screen.queryByText(/^Waiting for/)).not.toBeInTheDocument()
+    })
+  }, 20_000)
+
+  it('sends an invitation again to someone who has not accepted it', async () => {
+    const user = userEvent.setup()
+    let sent = 0
+    adminBackend()
+    userBackend([], { ...omar, status: 'INVITED', mfaEnrolled: false })
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/admin/users/u1/invitation/resend`, () => {
+        sent += 1
+        return sent === 1
+          ? HttpResponse.json({ type: 'urn:memo:problem:rate-limited', status: 429 }, { status: 429 })
+          : new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderRoute('/admin/users/u1')
+
+    await user.click(await screen.findByRole('button', { name: 'Send invitation again' }, { timeout: 15_000 }))
+    const dialog = await screen.findByRole('dialog', { name: 'Send Omar Haddad the invitation again?' })
+    const send = within(dialog).getByRole('button', { name: 'Send invitation again' })
+    await user.click(send)
+    expect(
+      await within(dialog).findByText('This person was sent several emails just now. Wait a while and try again.'),
+    ).toBeInTheDocument()
+    await user.click(send)
+    expect(await screen.findByText(`Invitation sent to ${omar.email}.`)).toBeInTheDocument()
+    expect(sent).toBe(2)
   })
 })

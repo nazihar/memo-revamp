@@ -1072,6 +1072,10 @@
             },
             "type" : "array"
           },
+          "matching" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "nextCursor" : {
             "type" : [ "string", "null" ]
           },
@@ -1167,6 +1171,10 @@
           "mfaEnrolled" : {
             "type" : "boolean"
           },
+          "pendingEmail" : {
+            "description" : "A new address waiting for its owner to confirm it; only when one person is read, never in the list",
+            "type" : [ "string", "null" ]
+          },
           "status" : {
             "enum" : [ "INVITED", "ACTIVE", "LOCKED", "DEACTIVATED" ],
             "type" : "string"
@@ -1194,6 +1202,11 @@
           "nextCursor" : {
             "description" : "Pass as cursor for the next page; absent at the end",
             "type" : [ "string", "null" ]
+          },
+          "total" : {
+            "description" : "How many users match; on the first page only",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           }
         },
         "required" : [ "items" ],
@@ -1235,6 +1248,13 @@
               "$ref" : "#/components/schemas/ChairCommentResponse"
             },
             "type" : "array"
+          },
+          "chairRequest" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ChairRequestResponse"
+            }, {
+              "type" : "null"
+            } ]
           },
           "changes" : {
             "enum" : [ "ANY", "TABLED_ONLY", "NONE" ],
@@ -1702,6 +1722,10 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "purpose" : {
+            "enum" : [ "DECISION", "DISCUSSION", "INFORMATION" ],
+            "type" : "string"
+          },
           "receivesSubmissions" : {
             "type" : "boolean"
           },
@@ -1709,7 +1733,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "id", "items", "kind", "membersOnly", "minutes", "receivesSubmissions", "title" ],
+        "required" : [ "id", "items", "kind", "membersOnly", "minutes", "purpose", "receivesSubmissions", "title" ],
         "type" : "object"
       },
       "AgendaTemplateItem" : {
@@ -1747,6 +1771,10 @@
           },
           "membersOnly" : {
             "type" : "boolean"
+          },
+          "purpose" : {
+            "enum" : [ "DECISION", "DISCUSSION", "INFORMATION" ],
+            "type" : [ "string", "null" ]
           },
           "receivesSubmissions" : {
             "type" : "boolean"
@@ -3012,9 +3040,16 @@
             "description" : "Pass as cursor for older entries; absent on the last page",
             "format" : "int64",
             "type" : [ "integer", "null" ]
+          },
+          "people" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "The names today of the people the entries name by id, by that id; looked up when read",
+            "type" : "object"
           }
         },
-        "required" : [ "items" ],
+        "required" : [ "items", "people" ],
         "type" : "object"
       },
       "AwaitingChairResponse" : {
@@ -3887,6 +3922,12 @@
             },
             "type" : "array"
           },
+          "kinds" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SubjectKind"
+            },
+            "type" : "array"
+          },
           "slots" : {
             "items" : {
               "type" : "string"
@@ -3897,7 +3938,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "attributes", "slots", "type" ],
+        "required" : [ "attributes", "kinds", "slots", "type" ],
         "type" : "object"
       },
       "ChairAgreementRequest" : {
@@ -3968,6 +4009,26 @@
           }
         },
         "required" : [ "at", "id", "text" ],
+        "type" : "object"
+      },
+      "ChairRequestResponse" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "by" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PersonResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "of" : {
+            "$ref" : "#/components/schemas/PersonResponse"
+          }
+        },
+        "required" : [ "at", "of" ],
         "type" : "object"
       },
       "ChangePasswordRequest" : {
@@ -4702,6 +4763,18 @@
         },
         "type" : "object"
       },
+      "CopyMemoRequest" : {
+        "properties" : {
+          "copyDocument" : {
+            "type" : "boolean"
+          },
+          "typeId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "CopyRecipient" : {
         "properties" : {
           "id" : {
@@ -4843,7 +4916,7 @@
             "type" : "boolean"
           },
           "key" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
@@ -6715,6 +6788,33 @@
         "required" : [ "enabled" ],
         "type" : "object"
       },
+      "EmailChange" : {
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "email" : {
+            "description" : "The new address, masked, for example n***@bank.example",
+            "type" : "string"
+          },
+          "organisation" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "email", "organisation" ],
+        "type" : "object"
+      },
+      "EmailChangeToken" : {
+        "properties" : {
+          "token" : {
+            "description" : "From the emailed link (its fragment)",
+            "maxLength" : 100,
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ],
+        "type" : "object"
+      },
       "EndMemberRequest" : {
         "properties" : {
           "endedOn" : {
@@ -7003,6 +7103,28 @@
           }
         },
         "required" : [ "bytes", "files" ],
+        "type" : "object"
+      },
+      "FindMemosRequest" : {
+        "properties" : {
+          "exclude" : {
+            "description" : "Other memos not to offer, for example those an action has already; at most 100",
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "linkFrom" : {
+            "description" : "The memo the link starts from: it and the memos it links to already are left out",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "q" : {
+            "description" : "Part of the number or the subject, or the author's name; blank for the memos opened last",
+            "type" : [ "string", "null" ]
+          }
+        },
         "type" : "object"
       },
       "FixityTotals" : {
@@ -7593,6 +7715,35 @@
         "required" : [ "kind" ],
         "type" : "object"
       },
+      "FoundMemoView" : {
+        "properties" : {
+          "authorName" : {
+            "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "memoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "number" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "typeName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "memoId", "status", "subject", "typeName" ],
+        "type" : "object"
+      },
       "Grant" : {
         "properties" : {
           "builtIn" : {
@@ -7728,6 +7879,23 @@
         "required" : [ "actor", "details", "kind", "occurredAt", "seq", "to" ],
         "type" : "object"
       },
+      "HistoryReminder" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "by" : {
+            "$ref" : "#/components/schemas/Named"
+          },
+          "recipients" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "at", "by", "recipients" ],
+        "type" : "object"
+      },
       "HistoryRound" : {
         "properties" : {
           "actions" : {
@@ -7739,12 +7907,18 @@
           "current" : {
             "type" : "boolean"
           },
+          "reminders" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HistoryReminder"
+            },
+            "type" : "array"
+          },
           "round" : {
             "format" : "int32",
             "type" : "integer"
           }
         },
-        "required" : [ "actions", "current", "round" ],
+        "required" : [ "actions", "current", "reminders", "round" ],
         "type" : "object"
       },
       "ImpactDeadline" : {
@@ -7795,6 +7969,10 @@
           },
           "next" : {
             "type" : [ "string", "null" ]
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           }
         },
         "required" : [ "batches" ],
@@ -8854,6 +9032,11 @@
       },
       "InviteUserRequest" : {
         "properties" : {
+          "clearanceLevelId" : {
+            "description" : "The clearance to give at once (needs authz.classifications.manage)",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
           "displayName" : {
             "maxLength" : 200,
             "type" : "string"
@@ -8861,6 +9044,21 @@
           "email" : {
             "maxLength" : 320,
             "type" : "string"
+          },
+          "positionId" : {
+            "description" : "The position to hold from today (needs org.manage for its unit)",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "roleId" : {
+            "description" : "A role to give at once (needs authz.roles.manage)",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "roleUnitId" : {
+            "description" : "The unit the role is limited to; the whole organisation when left out",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
           },
           "tenantAdmin" : {
             "type" : "boolean"
@@ -9600,11 +9798,14 @@
             "enum" : [ "REFERS_TO", "SUPERSEDES", "FOLLOWS_UP" ],
             "type" : "string"
           },
+          "targetId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
           "targetReference" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "targetReference" ],
         "type" : "object"
       },
       "ListMember" : {
@@ -9766,6 +9967,26 @@
           }
         },
         "required" : [ "entries" ],
+        "type" : "object"
+      },
+      "MailLogSearch" : {
+        "properties" : {
+          "address" : {
+            "maxLength" : 320,
+            "type" : [ "string", "null" ]
+          },
+          "cursor" : {
+            "type" : [ "string", "null" ]
+          },
+          "limit" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "PENDING", "SENT", "FAILED" ],
+            "type" : [ "string", "null" ]
+          }
+        },
         "type" : "object"
       },
       "MailSettingsRequest" : {
@@ -10961,6 +11182,31 @@
         "required" : [ "at", "automatic" ],
         "type" : "object"
       },
+      "MemoCopyView" : {
+        "properties" : {
+          "approversLeftOut" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "detailsLeftOut" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "documentCopied" : {
+            "type" : "boolean"
+          },
+          "memoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "approversLeftOut", "detailsLeftOut", "documentCopied", "memoId" ],
+        "type" : "object"
+      },
       "MemoCountsView" : {
         "properties" : {
           "attachments" : {
@@ -11134,7 +11380,7 @@
             "type" : [ "array", "null" ]
           },
           "view" : {
-            "enum" : [ "DRAFTS", "RETURNED", "ONGOING", "ENDED" ],
+            "enum" : [ "DRAFTS", "DISCARDED", "RETURNED", "ONGOING", "ENDED" ],
             "type" : "string"
           },
           "watching" : {
@@ -11166,6 +11412,19 @@
           }
         },
         "required" : [ "kind", "owner", "recordType", "reference" ],
+        "type" : "object"
+      },
+      "MemoReminderView" : {
+        "properties" : {
+          "lastSentAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "sentToday" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "sentToday" ],
         "type" : "object"
       },
       "MemoRequest" : {
@@ -11362,6 +11621,10 @@
           "routePolicy" : {
             "type" : "string"
           },
+          "stepDueDays" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "stepUpOnApprove" : {
             "type" : "boolean"
           }
@@ -11505,6 +11768,10 @@
             "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "RETIRED" ],
             "type" : "string"
           },
+          "stepDueDays" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "stepUpOnApprove" : {
             "type" : "boolean"
           },
@@ -11527,10 +11794,20 @@
         "properties" : {
           "allowedActions" : {
             "items" : {
-              "enum" : [ "EDIT", "UPLOAD_DOCUMENT", "EDIT_ROUTE", "SUBMIT", "DISCARD", "RESUBMIT", "WITHDRAW", "APPROVE", "RETURN", "REJECT", "EDIT_DOCUMENT", "VIEW_DOCUMENT", "FILL_FROM_TEMPLATE", "EDIT_COPIES", "ADD_COPIES", "CORRECT_LEGACY", "RECLASSIFY", "RECOMMEND", "SEND_BACK", "FORWARD", "DELEGATE", "ASK", "REFER", "ANSWER", "OPINION", "RECALL", "CLAIM", "RELEASE", "RECUSE", "CLOSE" ],
+              "enum" : [ "EDIT", "UPLOAD_DOCUMENT", "EDIT_ROUTE", "SUBMIT", "DISCARD", "RESUBMIT", "WITHDRAW", "APPROVE", "RETURN", "REJECT", "EDIT_DOCUMENT", "VIEW_DOCUMENT", "FILL_FROM_TEMPLATE", "WRITE_DOCUMENT", "EDIT_COPIES", "ADD_COPIES", "CORRECT_LEGACY", "RECLASSIFY", "RECOMMEND", "SEND_BACK", "FORWARD", "DELEGATE", "ASK", "REFER", "ANSWER", "OPINION", "RECALL", "CLAIM", "RELEASE", "RECUSE", "CLOSE", "RESTORE", "REMIND" ],
               "type" : "string"
             },
             "type" : "array"
+          },
+          "attachmentRules" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AttachmentRules"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "canCopy" : {
+            "type" : "boolean"
           },
           "canLink" : {
             "type" : "boolean"
@@ -11675,6 +11952,13 @@
           "reference" : {
             "type" : [ "string", "null" ]
           },
+          "reminder" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MemoReminderView"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "rendition" : {
             "enum" : [ "NONE", "PENDING", "READY", "FAILED" ],
             "type" : "string"
@@ -11731,7 +12015,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "allowedActions", "canLink", "classification", "coauthors", "counts", "createdAt", "details", "followsUp", "holders", "id", "interestDetails", "interests", "linkedFrom", "links", "origin", "progress", "rendition", "round", "route", "sendBackTargets", "staleDetails", "status", "subject", "type", "updatedAt", "version" ],
+        "required" : [ "allowedActions", "canCopy", "canLink", "classification", "coauthors", "counts", "createdAt", "details", "followsUp", "holders", "id", "interestDetails", "interests", "linkedFrom", "links", "origin", "progress", "rendition", "round", "route", "sendBackTargets", "staleDetails", "status", "subject", "type", "updatedAt", "version" ],
         "type" : "object"
       },
       "MemoVisitRequest" : {
@@ -14254,6 +14538,42 @@
           }
         },
         "required" : [ "subjectId", "subjectKind" ],
+        "type" : "object"
+      },
+      "OpenTaskSearch" : {
+        "properties" : {
+          "assigneeId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "cursor" : {
+            "type" : [ "string", "null" ]
+          },
+          "due" : {
+            "enum" : [ "OVERDUE", "SOON", "LATER", "NONE" ],
+            "type" : [ "string", "null" ]
+          },
+          "filter" : {
+            "enum" : [ "OPEN", "BLOCKED", "OVERDUE" ],
+            "type" : "string"
+          },
+          "kinds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "limit" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "q" : {
+            "maxLength" : 200,
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "filter" ],
         "type" : "object"
       },
       "OrgAssignment" : {
@@ -18294,6 +18614,10 @@
             "format" : "int32",
             "type" : [ "integer", "null" ]
           },
+          "purpose" : {
+            "enum" : [ "DECISION", "DISCUSSION", "INFORMATION" ],
+            "type" : [ "string", "null" ]
+          },
           "receivesSubmissions" : {
             "type" : "boolean"
           },
@@ -19393,6 +19717,19 @@
         "required" : [ "problem" ],
         "type" : "object"
       },
+      "SubjectKind" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ],
+        "type" : "object"
+      },
       "SubmissionPolicy" : {
         "properties" : {
           "deadlineWorkingDays" : {
@@ -19513,6 +19850,21 @@
           }
         },
         "required" : [ "forumId", "forumName", "id", "purpose", "status", "subjectId", "subjectType", "submittedAt", "submittedBy", "version", "waits" ],
+        "type" : "object"
+      },
+      "SubmitCheckView" : {
+        "properties" : {
+          "problems" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FieldProblem"
+            },
+            "type" : "array"
+          },
+          "ready" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "problems", "ready" ],
         "type" : "object"
       },
       "SubmittedMemo" : {
@@ -20294,6 +20646,20 @@
           }
         },
         "required" : [ "code", "name" ],
+        "type" : "object"
+      },
+      "UpdateUserRequest" : {
+        "properties" : {
+          "displayName" : {
+            "maxLength" : 200,
+            "type" : "string"
+          },
+          "email" : {
+            "maxLength" : 320,
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "email" ],
         "type" : "object"
       },
       "UserAccess" : {
@@ -22908,6 +23274,14 @@
             "format" : "int32",
             "type" : "integer"
           }
+        }, {
+          "description" : "Part of the name",
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -23676,6 +24050,35 @@
           }
         },
         "summary" : "Delivery log of the organisation's emails, newest first, or those of one status",
+        "tags" : [ "notifications" ]
+      }
+    },
+    "/api/v1/admin/mail-log/query" : {
+      "post" : {
+        "operationId" : "searchMailLog",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MailLogSearch"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MailLogPage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The delivery log of emails to an address, newest first",
         "tags" : [ "notifications" ]
       }
     },
@@ -24616,12 +25019,29 @@
             "type" : "string"
           }
         }, {
-          "description" : "Prefix of name or email",
+          "description" : "Start of a word of the name, or of the email",
           "in" : "query",
           "name" : "q",
           "required" : false,
           "schema" : {
             "type" : "string"
+          }
+        }, {
+          "description" : "Holders of this role, for the whole organisation or a unit",
+          "in" : "query",
+          "name" : "role",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "With two-step sign-in set up (true) or without (false)",
+          "in" : "query",
+          "name" : "mfa",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
           }
         }, {
           "in" : "query",
@@ -24740,6 +25160,60 @@
         },
         "summary" : "One user of the organisation",
         "tags" : [ "admin" ]
+      },
+      "put" : {
+        "description" : "The name changes at once. A new address must be confirmed through a link sent to it, and until then the old one signs in; someone who has not accepted their invitation gets a new one at the new address instead.",
+        "operationId" : "updateUser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateUserRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUser"
+                }
+              }
+            },
+            "description" : "The user; pendingEmail names an address waiting for confirmation"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Another account has the address (errors[].field email), or the account is deactivated (reason STATUS)"
+          }
+        },
+        "summary" : "Correct a user's name or email address",
+        "tags" : [ "admin" ]
       }
     },
     "/api/v1/admin/users/{id}/deactivate" : {
@@ -24778,6 +25252,38 @@
         "tags" : [ "admin" ]
       }
     },
+    "/api/v1/admin/users/{id}/invitation/resend" : {
+      "post" : {
+        "description" : "A new link (7 days) by email; earlier links stop working. Only while the invitation is not accepted.",
+        "operationId" : "resendInvitation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Sent"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The invitation was accepted, or the account is deactivated (reason STATUS)"
+          }
+        },
+        "summary" : "Send a user's invitation again",
+        "tags" : [ "admin" ]
+      }
+    },
     "/api/v1/admin/users/{id}/mfa-reset" : {
       "post" : {
         "description" : "The user sets up an authenticator again at the next sign-in; signs them out.",
@@ -24811,6 +25317,42 @@
           }
         },
         "summary" : "Reset two-step sign-in",
+        "tags" : [ "admin" ]
+      }
+    },
+    "/api/v1/admin/users/{id}/pending-email" : {
+      "delete" : {
+        "description" : "Its link stops working; the current address stays.",
+        "operationId" : "cancelEmailChange",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUser"
+                }
+              }
+            },
+            "description" : "The user"
+          }
+        },
+        "summary" : "Withdraw a new email address that waits for confirmation",
         "tags" : [ "admin" ]
       }
     },
@@ -26244,6 +26786,57 @@
         "tags" : [ "workflow" ]
       }
     },
+    "/api/v1/admin/workflow/tasks/kinds" : {
+      "get" : {
+        "operationId" : "listOpenTaskKinds",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SubjectKind"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The kinds of item open tasks can be about (memo types), by name",
+        "tags" : [ "workflow" ]
+      }
+    },
+    "/api/v1/admin/workflow/tasks/query" : {
+      "post" : {
+        "operationId" : "searchOpenTasks",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OpenTaskSearch"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminTaskPage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Open workflow tasks by words, kind of item and due time; the blocked ones first",
+        "tags" : [ "workflow" ]
+      }
+    },
     "/api/v1/admin/workflow/tasks/{taskId}/reassign" : {
       "post" : {
         "operationId" : "reassignTask",
@@ -26511,6 +27104,78 @@
           }
         },
         "summary" : "Issue the CSRF cookie",
+        "tags" : [ "auth" ]
+      }
+    },
+    "/api/v1/auth/email-change/confirm" : {
+      "post" : {
+        "description" : "From now on the new address signs in. The link works once; the old address is told.",
+        "operationId" : "confirmEmailChange",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EmailChangeToken"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Confirmed"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid or expired link (errors[].field token)"
+          }
+        },
+        "summary" : "Confirm a new email address",
+        "tags" : [ "auth" ]
+      }
+    },
+    "/api/v1/auth/email-change/lookup" : {
+      "post" : {
+        "operationId" : "lookUpEmailChange",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EmailChangeToken"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EmailChange"
+                }
+              }
+            },
+            "description" : "Waiting"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EmailChange"
+                }
+              }
+            },
+            "description" : "Unknown, used, withdrawn or expired link"
+          }
+        },
+        "summary" : "Show a new email address that waits for confirmation",
         "tags" : [ "auth" ]
       }
     },
@@ -30051,7 +30716,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "The memos I have a part in, by list (drafts, sent back to me, ongoing, ended), filtered by words, my part, status, memo type, whether I get their updates and when they ended; the total on the first page",
+        "summary" : "The memos I have a part in, by list (drafts, discarded drafts, sent back to me, ongoing, ended), filtered by words, my part, status, memo type, whether I get their updates and when they ended; the total on the first page",
         "tags" : [ "memo" ]
       }
     },
@@ -31467,6 +32132,41 @@
           }
         },
         "summary" : "The chair comments on the draft agenda to the secretaries",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/agenda/chair-request" : {
+      "post" : {
+        "operationId" : "askChairToAgree",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgendaDraftResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask the chair to agree the agenda's first publication: they are told",
         "tags" : [ "meeting" ]
       }
     },
@@ -36787,6 +37487,50 @@
         "tags" : [ "memo" ]
       }
     },
+    "/api/v1/memos/{id}/copy" : {
+      "post" : {
+        "operationId" : "copyMemo",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CopyMemoRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoCopyView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Start a new draft from a memo, with its subject, details and approvers",
+        "tags" : [ "memo" ]
+      }
+    },
     "/api/v1/memos/{id}/discard" : {
       "post" : {
         "operationId" : "discardMemo",
@@ -36847,6 +37591,34 @@
           }
         },
         "summary" : "Who the delegation of authority asks to approve the memo",
+        "tags" : [ "memo" ]
+      }
+    },
+    "/api/v1/memos/{id}/document/blank" : {
+      "post" : {
+        "operationId" : "startMemoDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Start a draft's document in the browser, with a short heading",
         "tags" : [ "memo" ]
       }
     },
@@ -37152,7 +37924,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Link the memo to another one by its number",
+        "summary" : "Link the memo to another one, by its id or its number",
         "tags" : [ "memo" ]
       }
     },
@@ -37419,6 +38191,41 @@
         "tags" : [ "memo" ]
       }
     },
+    "/api/v1/memos/{id}/remind" : {
+      "post" : {
+        "operationId" : "remindMemo",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Remind the people the memo waits for, at most once a day",
+        "tags" : [ "memo" ]
+      }
+    },
     "/api/v1/memos/{id}/rendition" : {
       "get" : {
         "operationId" : "getMemoRendition",
@@ -37510,6 +38317,41 @@
           }
         },
         "summary" : "Try a failed final record again",
+        "tags" : [ "memo" ]
+      }
+    },
+    "/api/v1/memos/{id}/restore" : {
+      "post" : {
+        "operationId" : "restoreMemo",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Bring a discarded draft back",
         "tags" : [ "memo" ]
       }
     },
@@ -37779,6 +38621,34 @@
           }
         },
         "summary" : "Send a draft to its first approver",
+        "tags" : [ "memo" ]
+      }
+    },
+    "/api/v1/memos/{id}/submit-check" : {
+      "get" : {
+        "operationId" : "checkMemoSubmit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubmitCheckView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What is still missing before the memo can be submitted or resubmitted",
         "tags" : [ "memo" ]
       }
     },
@@ -39925,6 +40795,38 @@
           }
         },
         "summary" : "Memos the reader may read that match, with counts, facets and snippets",
+        "tags" : [ "search" ]
+      }
+    },
+    "/api/v1/search/memos" : {
+      "post" : {
+        "operationId" : "findMemos",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FindMemosRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FoundMemoView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Up to 8 memos to link to, by part of the number, the subject or the author; without words, those I opened last",
         "tags" : [ "search" ]
       }
     },

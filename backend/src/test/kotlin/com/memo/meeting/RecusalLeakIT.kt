@@ -746,6 +746,9 @@ class RecusalLeakIT : RecusalVotesFixture() {
             "POST /api/v1/meetings/{meetingId}/agenda/chair-agreement" to { p ->
                 send(HttpMethod.POST, "${base(p)}/agenda/chair-agreement", chair, """{"onBehalf":false}""", versioned(version(p.meeting)))
             },
+            "POST /api/v1/meetings/{meetingId}/agenda/chair-request" to { p ->
+                send(HttpMethod.POST, "${base(p)}/agenda/chair-request", secretary, "{}", versioned(version(p.meeting)))
+            },
             "POST /api/v1/meetings/{meetingId}/agenda/chair-comments" to
                 { p -> send(HttpMethod.POST, "${base(p)}/agenda/chair-comments", chair, """{"text":"Please add the capital plan"}""") },
             "POST /api/v1/meetings/{meetingId}/agenda/publish" to { p ->

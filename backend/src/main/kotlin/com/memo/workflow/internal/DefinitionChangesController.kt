@@ -39,8 +39,8 @@ class DefinitionChangesController(
     fun create(
         @RequestBody body: CreateDefinitionRequest,
     ): ResponseEntity<VersionResponse> {
-        val key = body.key.trim()
-        require(KEY.matches(key)) { "The key is lower case letters, digits and dashes, starting with a letter." }
+        val key = body.key?.trim()?.ifEmpty { null }
+        require(key == null || KEY.matches(key)) { "The key is lower case letters, digits and dashes, starting with a letter." }
         val name = body.name.trim()
         require(name.length in 1..MAX_NAME) { "The name is 1 to $MAX_NAME characters." }
         val description = body.description?.trim()?.ifEmpty { null }

@@ -5,12 +5,12 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cityOf, viewerZone } from '@/features/meetings/time'
 import { cn } from '@/lib/utils'
-import { untilWords, useVotesWaiting } from './votes-waiting'
+import { formWords, untilWords, useVotesWaiting } from './votes-waiting'
 import { wm, wmv } from './votes-waiting-messages'
 
 /**
- * "Votes waiting for you" (Phase 5 E05 T9, board B4), on Home, on Meetings and in director mode's Votes and signatures
- * (E08): each vote open in a meeting the person may vote in, then each circulation out to them, most pressing first,
+ * "Votes waiting for you" (Phase 5 E05 T9, board B4) in director mode's Votes and signatures (E08); Home's rows are
+ * `VotesToCast` and Meetings' table is `VotesTable`: each vote open in a meeting the person may vote in, then each circulation out to them, most pressing first,
  * with the committee, the form, the title, when it closes in the person's own time zone, and Vote. Nothing at all while
  * none waits (or while it loads).
  */
@@ -63,9 +63,7 @@ export function VotesWaiting({ className }: { className?: string }) {
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="flex flex-wrap items-center gap-1.5">
                   <Badge tone={urgent ? 'warn' : 'neutral'} {...(urgent ? { icon: Clock3 } : {})}>
-                    {intl.formatMessage(
-                      urgent ? wm.inMeeting : wm[`form${row.form === 'MOTION' ? 'CIRCULAR_RESOLUTION' : row.form}`],
-                    )}
+                    {formWords(intl, row)}
                   </Badge>
                   {meeting ? (
                     <span className="flex flex-wrap gap-x-1.5 text-meta text-text-2">

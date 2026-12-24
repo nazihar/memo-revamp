@@ -33,8 +33,10 @@ import com.memo.jooq.tables.ForumMember
 import com.memo.jooq.tables.ForumSubmission
 import com.memo.jooq.tables.ForumTypeVersion
 import com.memo.jooq.tables.IdentityActionToken
+import com.memo.jooq.tables.IdentityEmailChange
 import com.memo.jooq.tables.IdentityHttpSession
 import com.memo.jooq.tables.IdentityMfa
+import com.memo.jooq.tables.IdentityNameHistory
 import com.memo.jooq.tables.IdentityOperator
 import com.memo.jooq.tables.IdentityRateLimitBucket
 import com.memo.jooq.tables.IdentityRecoveryCode
@@ -221,10 +223,12 @@ val FORUM_TYPE_VERSION_ONE_OPEN_IDX: Index = Internal.createIndex(DSL.name("foru
 val FORUM_TYPE_VERSION_ONE_PUBLISHED_IDX: Index = Internal.createIndex(DSL.name("forum_type_version_one_published_idx"), ForumTypeVersion.FORUM_TYPE_VERSION, arrayOf(ForumTypeVersion.FORUM_TYPE_VERSION.TENANT_ID, ForumTypeVersion.FORUM_TYPE_VERSION.FORUM_TYPE_ID), true)
 val IDENTITY_ACTION_TOKEN_TENANT_HASH_UK: Index = Internal.createIndex(DSL.name("identity_action_token_tenant_hash_uk"), IdentityActionToken.IDENTITY_ACTION_TOKEN, arrayOf(IdentityActionToken.IDENTITY_ACTION_TOKEN.TENANT_ID, IdentityActionToken.IDENTITY_ACTION_TOKEN.TOKEN_HASH), true)
 val IDENTITY_ACTION_TOKEN_TENANT_USER_IDX: Index = Internal.createIndex(DSL.name("identity_action_token_tenant_user_idx"), IdentityActionToken.IDENTITY_ACTION_TOKEN, arrayOf(IdentityActionToken.IDENTITY_ACTION_TOKEN.TENANT_ID, IdentityActionToken.IDENTITY_ACTION_TOKEN.USER_ID), false)
+val IDENTITY_EMAIL_CHANGE_TENANT_USER_IDX: Index = Internal.createIndex(DSL.name("identity_email_change_tenant_user_idx"), IdentityEmailChange.IDENTITY_EMAIL_CHANGE, arrayOf(IdentityEmailChange.IDENTITY_EMAIL_CHANGE.TENANT_ID, IdentityEmailChange.IDENTITY_EMAIL_CHANGE.USER_ID), false)
 val IDENTITY_HTTP_SESSION_EXPIRY_IDX: Index = Internal.createIndex(DSL.name("identity_http_session_expiry_idx"), IdentityHttpSession.IDENTITY_HTTP_SESSION, arrayOf(IdentityHttpSession.IDENTITY_HTTP_SESSION.EXPIRY_TIME), false)
 val IDENTITY_HTTP_SESSION_ID_UK: Index = Internal.createIndex(DSL.name("identity_http_session_id_uk"), IdentityHttpSession.IDENTITY_HTTP_SESSION, arrayOf(IdentityHttpSession.IDENTITY_HTTP_SESSION.SESSION_ID), true)
 val IDENTITY_HTTP_SESSION_PRINCIPAL_IDX: Index = Internal.createIndex(DSL.name("identity_http_session_principal_idx"), IdentityHttpSession.IDENTITY_HTTP_SESSION, arrayOf(IdentityHttpSession.IDENTITY_HTTP_SESSION.PRINCIPAL_NAME), false)
 val IDENTITY_MFA_TENANT_USER_IDX: Index = Internal.createIndex(DSL.name("identity_mfa_tenant_user_idx"), IdentityMfa.IDENTITY_MFA, arrayOf(IdentityMfa.IDENTITY_MFA.TENANT_ID, IdentityMfa.IDENTITY_MFA.USER_ID), false)
+val IDENTITY_NAME_HISTORY_USER_IDX: Index = Internal.createIndex(DSL.name("identity_name_history_user_idx"), IdentityNameHistory.IDENTITY_NAME_HISTORY, arrayOf(IdentityNameHistory.IDENTITY_NAME_HISTORY.TENANT_ID, IdentityNameHistory.IDENTITY_NAME_HISTORY.USER_ID, IdentityNameHistory.IDENTITY_NAME_HISTORY.VALID_UNTIL), false)
 val IDENTITY_OPERATOR_ENROLMENT_UK: Index = Internal.createIndex(DSL.name("identity_operator_enrolment_uk"), IdentityOperator.IDENTITY_OPERATOR, arrayOf(IdentityOperator.IDENTITY_OPERATOR.ENROLMENT_TOKEN_HASH), true)
 val IDENTITY_RATE_LIMIT_BUCKET_EXPIRY_IDX: Index = Internal.createIndex(DSL.name("identity_rate_limit_bucket_expiry_idx"), IdentityRateLimitBucket.IDENTITY_RATE_LIMIT_BUCKET, arrayOf(IdentityRateLimitBucket.IDENTITY_RATE_LIMIT_BUCKET.EXPIRES_AT), false)
 val IDENTITY_RECOVERY_CODE_TENANT_USER_IDX: Index = Internal.createIndex(DSL.name("identity_recovery_code_tenant_user_idx"), IdentityRecoveryCode.IDENTITY_RECOVERY_CODE, arrayOf(IdentityRecoveryCode.IDENTITY_RECOVERY_CODE.TENANT_ID, IdentityRecoveryCode.IDENTITY_RECOVERY_CODE.USER_ID), false)

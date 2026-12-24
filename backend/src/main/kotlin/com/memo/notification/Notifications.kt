@@ -89,6 +89,10 @@ enum class NotificationKind(
     // Parameters `committee`, `date`, `organisation`, `link`; never the item's title (ADR-0030).
     MEETING_LATE_PAPER(NotificationCategory.WORKFLOW, MailTemplate.MEETING_LATE_PAPER),
 
+    // A secretary asks the chair to agree the agenda before it is published (feature updates, item 30): to the chair (the
+    // vice-chair when there is none). Parameters as above.
+    MEETING_AGREEMENT_ASKED(NotificationCategory.WORKFLOW, MailTemplate.MEETING_AGREEMENT_ASKED),
+
     // Agenda revisions (design E03 §9): the first publication, and a later revision changing what the person sees; to each
     // person of the audience once per revision. Parameters `committee`, `date`, `organisation`, `link`; never an item's title.
     MEETING_AGENDA_PUBLISHED(NotificationCategory.WORKFLOW, MailTemplate.MEETING_AGENDA_PUBLISHED),

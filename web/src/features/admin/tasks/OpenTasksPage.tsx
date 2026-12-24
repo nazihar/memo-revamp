@@ -1,15 +1,14 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Lock } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
-import { listOpenTasksInfiniteOptions, listOpenTasksQueryKey } from '@/api/generated/@tanstack/react-query.gen'
+import { listOpenTaskKindsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { releaseClaimedTask } from '@/api/generated/sdk.gen'
 import type { AdminTaskResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { AdminList, RowMenu } from '@/components/admin/AdminList'
 import type { DataTableColumn } from '@/components/page/DataTable'
-import { FilterButton } from '@/components/page/FilterButton'
 import { PageHeader } from '@/components/page/PageHeader'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Badge } from '@/components/ui/badge'
@@ -25,9 +24,13 @@ import { dueTone } from '@/lib/due'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { referenceOf } from '@/features/memo/memo-fields'
 import { ReassignDialog } from './ReassignDialog'
+import { OPEN_TASKS_KEY, openTasksOptions } from './task-search'
 import { tm, tmv } from './tasks-messages'
 
-type Tab = 'open' | 'blocked' | 'overdue'
+type Tab = 'OPEN' | 'BLOCKED' | 'OVERDUE'
+
+const DUES = ['OVERDUE', 'SOON', 'LATER', 'NONE'] as const
+type Due = (typeof DUES)[number]
 
 /** The subject types a task can be on, and where each opens. */
 const MEMO = 'memo'
@@ -35,26 +38,36 @@ const ACTION_ITEM = 'action-item'
 
 /**
  * `/admin/workflow/tasks` (redesign E07 T3, design §4.1, the Tasks boards): every open task, blocked first, on the
- * admin list: tabs with the server's counts (X1), the memo's type (X2), a filter by approver (a filter button holding the
- * people picker, with Clear filters while it is on; owner feedback 2026-12-19), and each row's menu with Reassign
+ * admin list: tabs with the server's counts (X1), a search by title or number and filters by memo type, due date and
+ * approver (feature updates, item 17), the memo's type (X2), and each row's menu with Reassign
  * (eligibility per candidate, X3) and Release (a step claimed from a queue).
  */
 export function OpenTasksPage() {
   const intl = useIntl()
   const ids = useId()
   const queryClient = useQueryClient()
-  const [tab, setTab] = useState<Tab>('open')
+  const [tab, setTab] = useState<Tab>('OPEN')
+  const [words, setWords] = useState('')
+  const [kinds, setKinds] = useState<string[]>([])
+  const [due, setDue] = useState<Due>()
   const [approver, setApprover] = useState<Picked>()
-  const query = { filter: tab, sort: 'blocked' as const, ...(approver ? { assignee: approver.id } : {}) }
+  const types = useQuery(listOpenTaskKindsOptions())
+  const query = {
+    filter: tab,
+    ...(words ? { q: words } : {}),
+    ...(kinds.length > 0 ? { kinds } : {}),
+    ...(due ? { due } : {}),
+    ...(approver ? { assigneeId: approver.id } : {}),
+  }
   const list = useShowMore(
-    (limit) => listOpenTasksInfiniteOptions({ query: { ...query, limit } }),
+    (limit) => openTasksOptions({ ...query, limit }),
     (page) => ({ items: page.items, next: page.nextCursor }),
   )
   // The totals come with the first page, whatever the tab (X1).
   const first = list.query.data?.pages[0]
   const [reassigning, setReassigning] = useState<AdminTaskResponse>()
   const [releasing, setReleasing] = useState<AdminTaskResponse>()
-  const refresh = () => queryClient.invalidateQueries({ queryKey: listOpenTasksQueryKey() })
+  const refresh = () => queryClient.invalidateQueries({ queryKey: OPEN_TASKS_KEY })
 
   const columns: DataTableColumn<AdminTaskResponse>[] = [
     {
@@ -112,6 +125,8 @@ export function OpenTasksPage() {
     },
     {
       id: 'assignee',
+      phone: { line: 1 },
+      phoneLabel: true,
       header: intl.formatMessage(tm.colAssignee),
       cell: ({ row }) => (
         <span className="flex flex-wrap items-center gap-2">
@@ -130,7 +145,8 @@ export function OpenTasksPage() {
     },
     {
       id: 'due',
-      phone: 'badge',
+      // A line of its own: beside the title a long date left it no room (feature updates, item 21).
+      phone: { line: 2 },
       header: intl.formatMessage(tm.colDue),
       cell: ({ row }) =>
         row.original.dueAt ? (
@@ -138,7 +154,7 @@ export function OpenTasksPage() {
             {dueLabel(intl, row.original.dueAt)}
           </Badge>
         ) : (
-          <span className="text-sm text-muted-foreground">{intl.formatMessage(tm.noDue)}</span>
+          <span className="text-muted-foreground">{intl.formatMessage(tm.noDue)}</span>
         ),
     },
     {
@@ -169,9 +185,9 @@ export function OpenTasksPage() {
   ]
 
   const tabs: { value: Tab; label: string; count?: number | undefined }[] = [
-    { value: 'open', label: intl.formatMessage(tm.tabOpen), count: first?.total ?? undefined },
-    { value: 'blocked', label: intl.formatMessage(tm.tabBlocked), count: first?.blocked ?? undefined },
-    { value: 'overdue', label: intl.formatMessage(tm.tabOverdue), count: first?.overdue ?? undefined },
+    { value: 'OPEN', label: intl.formatMessage(tm.tabOpen), count: first?.total ?? undefined },
+    { value: 'BLOCKED', label: intl.formatMessage(tm.tabBlocked), count: first?.blocked ?? undefined },
+    { value: 'OVERDUE', label: intl.formatMessage(tm.tabOverdue), count: first?.overdue ?? undefined },
   ]
 
   return (
@@ -194,18 +210,46 @@ export function OpenTasksPage() {
             setTab(value as Tab)
           },
         }}
-        toolbar={
-          <FilterButton
-            label={intl.formatMessage(tm.approverFilter)}
-            value={approver?.label}
-            onClear={() => {
+        filter={{
+          label: intl.formatMessage(tm.search),
+          placeholder: intl.formatMessage(tm.searchPlaceholder),
+          value: words,
+          onValueChange: setWords,
+        }}
+        filters={[
+          {
+            id: 'type',
+            label: intl.formatMessage(tm.typeFilter),
+            kind: 'many',
+            options: (types.data ?? []).map((t) => ({ value: t.id, label: t.name })),
+            value: kinds,
+            onChange: setKinds,
+          },
+          {
+            id: 'due',
+            label: intl.formatMessage(tm.colDue),
+            kind: 'one',
+            options: DUES.map((d) => ({ value: d, label: intl.formatMessage(tm[`due${d}`]) })),
+            value: due ? [due] : [],
+            onChange: (chosen) => {
+              setDue(DUES.find((d) => d === chosen.at(-1)))
+            },
+          },
+        ]}
+        custom={[
+          {
+            id: 'approver',
+            label: intl.formatMessage(tm.approverFilter),
+            value: approver?.label,
+            onClear: () => {
               setApprover(undefined)
-            }}
-            className="w-80"
-          >
-            {(close) => (
+            },
+            className: 'w-80',
+            render: (close) => (
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor={`${ids}-approver`}>{intl.formatMessage(tm.approverFilter)}</Label>
+                <Label htmlFor={`${ids}-approver`} className="max-sm:sr-only">
+                  {intl.formatMessage(tm.approverFilter)}
+                </Label>
                 <PeoplePicker
                   id={`${ids}-approver`}
                   kind="user"
@@ -216,21 +260,21 @@ export function OpenTasksPage() {
                   }}
                 />
               </div>
-            )}
-          </FilterButton>
-        }
-        clear={{
-          active: approver !== undefined,
-          onClear: () => {
-            setApprover(undefined)
+            ),
           },
-        }}
-        narrowed={tab !== 'open' || approver !== undefined}
+        ]}
+        results={first?.matching ?? undefined}
         empty={{ title: intl.formatMessage(tm.emptyTitle), description: intl.formatMessage(tm.emptyLead) }}
         noMatch={{
           title: intl.formatMessage(tm.noMatch),
           description: intl.formatMessage(
-            approver ? tm.noMatchApprover : tab === 'overdue' ? tm.noMatchOverdue : tm.noMatchBlocked,
+            words || kinds.length > 0 || due
+              ? tm.noMatchFilters
+              : approver
+                ? tm.noMatchApprover
+                : tab === 'OVERDUE'
+                  ? tm.noMatchOverdue
+                  : tm.noMatchBlocked,
           ),
         }}
         caption={intl.formatMessage(tm.caption)}

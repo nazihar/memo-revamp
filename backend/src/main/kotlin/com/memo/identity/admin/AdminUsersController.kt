@@ -5,21 +5,18 @@ import com.memo.common.authz.Permission
 import com.memo.common.authz.RequiresPermission
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
-import com.memo.common.web.FieldProblem
 import com.memo.common.web.PreconditionRequiredException
-import com.memo.common.web.ProblemTypes
-import com.memo.identity.DuplicateEmailException
+import com.memo.identity.InvitationSetup
 import com.memo.identity.Invitations
-import com.memo.identity.LifecycleRefusedException
 import com.memo.identity.StepUp
 import com.memo.identity.UserAccount
 import com.memo.identity.UserAccounts
 import com.memo.identity.UserDirectory
+import com.memo.identity.UserFilter
 import com.memo.identity.UserId
 import com.memo.identity.UserLifecycle
 import com.memo.identity.UserListItem
 import com.memo.identity.UserStatus
-import com.memo.identity.mfa.MfaService
 import com.memo.identity.session.SessionPrincipal
 import com.memo.identity.session.SessionRevocation
 import com.memo.system.Idempotency
@@ -30,11 +27,9 @@ import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.CacheControl
-import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
-import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -63,6 +58,8 @@ data class AdminUserResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED)
     val mfaEnrolled: Boolean,
     val lastLoginAt: Instant? = null,
+    @field:Schema(description = "A new address waiting for its owner to confirm it; only when one person is read, never in the list")
+    val pendingEmail: String? = null,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Send as If-Match on lifecycle actions")
     val version: Long,
 )
@@ -73,6 +70,8 @@ data class AdminUserPageResponse(
     val items: List<AdminUserResponse>,
     @field:Schema(description = "Pass as cursor for the next page; absent at the end")
     val nextCursor: String? = null,
+    @field:Schema(description = "How many users match; on the first page only")
+    val total: Int? = null,
 )
 
 @Schema(name = "InviteUserRequest")
@@ -83,6 +82,14 @@ data class InviteUserRequest(
     val displayName: String,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED)
     val tenantAdmin: Boolean = false,
+    @field:Schema(description = "A role to give at once (needs authz.roles.manage)")
+    val roleId: UUID? = null,
+    @field:Schema(description = "The unit the role is limited to; the whole organisation when left out")
+    val roleUnitId: UUID? = null,
+    @field:Schema(description = "The clearance to give at once (needs authz.classifications.manage)")
+    val clearanceLevelId: UUID? = null,
+    @field:Schema(description = "The position to hold from today (needs org.manage for its unit)")
+    val positionId: UUID? = null,
 )
 
 /** How many accounts are in each status (redesign E07-d): the Users page's tabs and the Overview's locked line. */
@@ -130,7 +137,7 @@ class AdminUsersController(
     private val lifecycle: UserLifecycle,
     private val invitations: Invitations,
     private val accounts: UserAccounts,
-    private val mfa: MfaService,
+    private val views: AdminUserViews,
     private val sessions: SessionRevocation,
     private val stepUp: StepUp,
     private val idempotency: Idempotency,
@@ -143,16 +150,20 @@ class AdminUsersController(
     fun list(
         @RequestParam(required = false) cursor: String?,
         @RequestParam(required = false) status: UserStatus?,
-        @Parameter(description = "Prefix of name or email") @RequestParam(required = false) q: String?,
+        @Parameter(description = "Start of a word of the name, or of the email") @RequestParam(required = false) q: String?,
+        @Parameter(description = "Holders of this role, for the whole organisation or a unit") @RequestParam(required = false) role: UUID?,
+        @Parameter(description = "With two-step sign-in set up (true) or without (false)") @RequestParam(required = false) mfa: Boolean?,
         @RequestParam(required = false, defaultValue = "50") limit: Int,
     ): ResponseEntity<AdminUserPageResponse> {
-        val page = transactions.readInTenant(tenant()) { directory.page(cursor, status, q?.take(MAX_QUERY), limit) }
+        val filter = UserFilter(status, q?.take(MAX_QUERY), role, mfa)
+        val page = transactions.readInTenant(tenant()) { directory.page(cursor, filter, limit) }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
             AdminUserPageResponse(
                 page.items.map {
                     it.toResponse()
                 },
                 page.nextCursor,
+                page.total,
             ),
         )
     }
@@ -194,6 +205,7 @@ class AdminUsersController(
                                 body.displayName.trim().take(MAX_NAME),
                                 body.tenantAdmin,
                                 inviter,
+                                InvitationSetup(body.roleId, body.roleUnitId, body.clearanceLevelId, body.positionId),
                             ).id
                             .toString()
                     }
@@ -268,28 +280,6 @@ class AdminUsersController(
         return ResponseEntity.noContent().build()
     }
 
-    @ExceptionHandler(LifecycleRefusedException::class)
-    fun refused(ex: LifecycleRefusedException): ResponseEntity<ProblemDetail> =
-        ResponseEntity.status(HttpStatus.CONFLICT).body(
-            ProblemTypes
-                .of(
-                    HttpStatus.CONFLICT,
-                    ProblemTypes.CONFLICT,
-                    ex.message ?: "Not possible.",
-                ).apply { setProperty("reason", ex.reason) },
-        )
-
-    @ExceptionHandler(DuplicateEmailException::class)
-    fun duplicate(): ResponseEntity<ProblemDetail> =
-        ResponseEntity
-            .status(HttpStatus.CONFLICT)
-            .body(
-                ProblemTypes.validation(listOf(FieldProblem("email", "TAKEN", "An account with this email already exists."))).apply {
-                    status =
-                        HttpStatus.CONFLICT.value()
-                },
-            )
-
     /** Step-up, If-Match, the change, and (for deactivation and MFA reset) signing the user out everywhere. */
     private fun act(
         id: UUID,
@@ -304,19 +294,7 @@ class AdminUsersController(
         return ResponseEntity.ok().eTag(etag(updated.version)).body(updated)
     }
 
-    private fun item(id: UserId): AdminUserResponse {
-        val account = requireNotNull(accounts.find(id)) { "unknown user" }
-        return AdminUserResponse(
-            account.id.value,
-            account.email,
-            account.displayName,
-            account.status,
-            accounts.isTenantAdmin(account.id),
-            mfa.isEnrolled(account.id),
-            account.lastLoginAt,
-            account.version,
-        )
-    }
+    private fun item(id: UserId): AdminUserResponse = requireNotNull(views.of(id)) { "unknown user" }
 
     private companion object {
         const val MAX_QUERY = 100
@@ -325,7 +303,8 @@ class AdminUsersController(
     }
 }
 
-private fun UserListItem.toResponse() = AdminUserResponse(id, email, displayName, status, tenantAdmin, mfaEnrolled, lastLoginAt, version)
+private fun UserListItem.toResponse() =
+    AdminUserResponse(id, email, displayName, status, tenantAdmin, mfaEnrolled, lastLoginAt, version = version)
 
 /** `If-Match: "<version>"` (a weak `W/` prefix is accepted); missing or unreadable is 428. */
 private fun parseIfMatch(header: String?): Long =

@@ -67,14 +67,17 @@ export function WeekCard({ calendar, onSaved }: { calendar: CalendarResponse; on
               const name = weekdayName(intl.locale, index)
               const periods = week[day] ?? []
               return (
-                <li key={day} className="flex flex-wrap items-start gap-3 border-t px-3 py-2 first:border-t-0">
-                  <span className="w-24 shrink-0 pt-2 text-sm font-medium">{name}</span>
+                <li
+                  key={day}
+                  className="flex flex-wrap items-start gap-x-2 gap-y-3 border-t px-3 py-2 first:border-t-0"
+                >
+                  <span className="w-20 shrink-0 pt-2 text-sm font-medium">{name}</span>
                   <span className="flex min-w-min flex-1 flex-col gap-2">
                     {periods.length === 0 ? (
                       <span className="pt-2 text-sm text-muted-foreground">{intl.formatMessage(m.notWorked)}</span>
                     ) : null}
                     {periods.map((period, i) => (
-                      <span key={i} className="flex flex-wrap items-center gap-2">
+                      <span key={i} className="flex items-center gap-2 max-[22.5rem]:flex-wrap">
                         <TimeInput
                           aria-label={intl.formatMessage(mv.periodFrom, { day: name })}
                           value={period[0] ?? ''}

@@ -38,7 +38,7 @@ for (const [width, height] of [
       await page.getByRole('button', { name: 'Clear filters' }).click()
 
       await page.getByRole('link', { name: 'Credit proposal', exact: true }).click()
-      await expect(memoTypeVersion(page)).toHaveText(/^Version \d+ · /)
+      await expect(memoTypeVersion(page)).toHaveText(/^Version \d+$/)
       await expect(page.getByRole('link', { name: 'Back to Memo types' })).toBeVisible()
       for (const tab of [/^Settings$/, /^Form$/, /^Numbering$/, /^Changes/]) {
         await page.getByRole('tab', { name: tab }).click()

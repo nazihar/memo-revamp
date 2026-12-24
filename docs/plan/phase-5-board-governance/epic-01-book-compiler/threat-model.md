@@ -56,3 +56,6 @@
 - **I5 and L7:** the dedicated, encrypted filesystem for the spool is required by the runbook. Recorded as known and accepted in `docs/security/pen-test-scope.md` (Phase 5).
 - The residual risk (no rescan of stored papers) is unchanged.
 - The ASVS rows are unchanged; the purge sweep has a row of its own (V14).
+
+## After the nightly of 2026-12-24
+- **D1:** a 598-byte paper with an object numbered 744444444 took the whole heap when saved (found by the nightly's fuzzing). A paper whose object numbers run more than 250,000 past its objects is now UNREADABLE before anything is written. Tests: `BookSanitiserTest`, stored fuzz input `huge-object-number`.

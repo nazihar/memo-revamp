@@ -102,7 +102,10 @@ class MeetingNotifier(
         secretaries(forum.id).forEach { notify(it, NotificationKind.MEETING_CHAIR_COMMENTED, meeting, forum) }
     }
 
-    /** A revision of the agenda, to one person of the audience (design E03 §9): its first publication, or a change they see. */
+    /**
+     * The agenda, to one person: a revision to someone of the audience (design E03 §9: its first publication, or a change they
+     * see), or to the chair, who is asked to agree it (feature updates, item 30).
+     */
     fun agenda(
         user: UUID,
         kind: NotificationKind,

@@ -73,11 +73,13 @@ class MinutesRecordIT : MinutesFixture() {
             assertThat(read("/api/v1/meetings/$m/minutes/records", p.session)).hasStatus(HttpStatus.NOT_FOUND)
         }
 
-        // The check re-hashes the approved document and the reader's file.
-        val check = post("/api/v1/meetings/$m/minutes/records/1/check", colleague.session)
+        // The check re-hashes the approved document and the auditor's file.
+        assertThat(post("/api/v1/meetings/$m/minutes/records/1/check", colleague.session)).hasStatus(HttpStatus.FORBIDDEN)
+        val auditor = audits(colleague)
+        val check = post("/api/v1/meetings/$m/minutes/records/1/check", auditor.session)
         assertThat(check).hasStatusOk()
         assertThat(check.json()["matches"].asBoolean()).describedAs(check.response.contentAsString).isTrue()
-        Audit.assertAudited(tenant.id, "minutes.record.checked", m.toString(), colleague.id.toString())
+        Audit.assertAudited(tenant.id, "minutes.record.checked", m.toString(), auditor.id.toString())
 
         assertFixity(m, record)
     }
@@ -181,7 +183,7 @@ class MinutesRecordIT : MinutesFixture() {
         assertThat(tampered.sources.getValue("minutes.record.verified").mismatched).isEqualTo(1)
         assertThat(tampered.mismatched).describedAs("the memos' records, apart").isZero()
         Audit.assertAudited(tenant.id, "minutes.record.mismatch", m.toString())
-        val after = post("/api/v1/meetings/$m/minutes/records/1/check", colleague.session).json()
+        val after = post("/api/v1/meetings/$m/minutes/records/1/check", audits(colleague).session).json()
         assertThat(after["problems"].toString()).contains("FILE_CHANGED")
     }
 
